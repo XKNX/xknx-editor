@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from xknxeditor.app.import_note_texts import (
     note_text,
@@ -20,12 +20,14 @@ from xknxeditor.app.import_note_texts import (
 )
 from xknxeditor.proj.core.import_notes import (
     IP_CONFIG,
+    MISSING_FUNCTION_ADDRESSES,
     MULTI_SEGMENT,
     MULTIPLE_INSTALLATIONS,
     NEWER_PRODUCT_SCHEMA,
     NEWER_PROJECT_SCHEMA,
     NEWEST_SCHEMA,
     SKIPPED_INSTALLATIONS,
+    UNKNOWN_SPACE_TYPES,
     ImportLoss,
 )
 
@@ -129,3 +131,24 @@ def test_the_window_after_an_import(
         imgui.end_frame()
         assert is_open
     assert texts == [notes_intro(notes, exported=False), *map(note_text, notes)]
+
+
+def test_functions_without_an_address_are_counted_and_named() -> None:
+    one = ImportLoss(MISSING_FUNCTION_ADDRESSES, 1, "Hall / Light (GA-99)")
+    assert note_text(one).startswith("1 function refers to")
+    assert note_text(one).endswith("without them: Hall / Light (GA-99)")
+    two = ImportLoss(MISSING_FUNCTION_ADDRESSES, 2, "Light (GA-98), Fan (GA-99)")
+    assert note_text(two).startswith("2 functions refer to")
+    assert note_text(two).endswith(": Light (GA-98), Fan (GA-99)")
+    assert notes_title([one]) == S.IMPORT_NOTES_TITLE_MISSING
+
+
+def test_building_parts_of_an_unknown_type_are_counted_and_named() -> None:
+    one = ImportLoss(UNKNOWN_SPACE_TYPES, 1, "Garden (Pool)")
+    assert note_text(one).startswith("1 building part has")
+    assert note_text(one).endswith("a general building part: Garden (Pool)")
+    two = ImportLoss(UNKNOWN_SPACE_TYPES, 2, "Garden (Pool), Shed")
+    assert note_text(two).startswith("2 building parts have")
+    assert note_text(two).endswith(": Garden (Pool), Shed")
+    # Nothing of the building part is missing.
+    assert notes_title([one]) == S.IMPORT_NOTES_TITLE

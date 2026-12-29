@@ -8,7 +8,7 @@ from collections.abc import Iterator
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.tests.app_patch import patch_app_global
 
 URL = "https://github.com/example/repository/blob/0123456789abcdef/some/long/path/file.py#L439"

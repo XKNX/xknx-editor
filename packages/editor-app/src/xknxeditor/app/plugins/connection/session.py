@@ -71,7 +71,6 @@ from xknxeditor.app.plugins.connection.messages import S
 from xknxeditor.app.plugins.connection.service import (
     LOG_ONLY,
     SHOWN_IN_WINDOW,
-    TOLD,
     BusmonitorState,
     ConnectionState,
     LinkInfo,
@@ -621,9 +620,7 @@ class ConnectionSession:
         self, log: Callable[..., None], event: str, text: str, **fields: Any
     ) -> None:
         """Log ``event`` and tell the user ``text`` instead of the technical entry."""
-        if self._api.connection.tell_user(text):
-            fields["shown"] = TOLD
-        log(event, **fields)
+        self._api.connection.log_and_tell(log, event, text, **fields)
 
     @property
     def api(self) -> PluginAPI:
@@ -2694,6 +2691,7 @@ class ConnectionSession:
             # Closed by the user: the operations using it fail, and it is not closed again.
             self._operation_open = False
             self._restore_connection_settings()
+        self._api.connection.dispatch_disconnect_requested()
         stopping = self._stopping_identification()
         self._session += 1
         self._retry_on_credentials = False

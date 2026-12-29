@@ -24,6 +24,7 @@ from xknx.telegram import Telegram, TelegramDirection
 from xknx.telegram.apci import (
     DeviceDescriptorRead,
     DeviceDescriptorResponse,
+    IndividualAddressResponse,
     Restart,
     SecureAPDU,
 )
@@ -270,7 +271,8 @@ async def _restart_taken(
     the restart comes late it looks the same, so the question follows once more: a device that
     restarted meanwhile stays silent.
 
-    Raises :class:`.RestartUnconfirmed` when that can't be told: the question could not be sent,
+    Raises :class:`.RestartUnconfirmed` when that can't be told: the question could not be sent
+    (a missing confirmation of the interface is accepted once, and the question asked again),
     the device is still there but does not answer, or it is silent and ``in_doubt`` tells that
     this may have another reason than the restart."""
 
@@ -288,6 +290,8 @@ async def _restart_taken(
     waits = [_RESTART_QUESTION_WAIT] * _RESTART_QUESTIONS
     # Whether a question was acknowledged, and whether the one behind that was as well.
     acknowledged = still_there = False
+    # Whether the interface left a question without a confirmation.
+    unconfirmed = False
     try:
         while waits and connected() and not check.answer.done():
             ack = connection._ack_waiter = loop.create_future()  # pyright: ignore[reportPrivateUsage]
@@ -296,7 +300,17 @@ async def _restart_taken(
                 await connection.xknx.cemi_handler.send_telegram(question)
             except (ConfirmationError, CommunicationError) as exc:
                 if not ack.done() and not check.answer.done():
-                    raise RestartUnconfirmed(connection.address) from exc
+                    if unconfirmed or not isinstance(exc, ConfirmationError):
+                        raise RestartUnconfirmed(connection.address) from exc
+                    # Seen with a KNXnet/IP interface that confirmed the restart and the frames
+                    # after the question at once. It does not count as asked.
+                    logger.info(
+                        "%s: the interface did not confirm the question after the restart, "
+                        "asking again",
+                        connection.address,
+                    )
+                    unconfirmed = True
+                    continue
             await asyncio.wait(
                 {ack, check.answer},
                 timeout=waits.pop(0),
@@ -729,11 +743,45 @@ def _repeats_last_answer(xknx: XKNX, data: CEMILData) -> bool:
     )
 
 
+# xknx drops the hop count when turning an indication into a Telegram.
+_ADDRESS_REPLIES: dict[int, list[dict[tuple[int, type[APCI]], int]]] = {}
+
+
+@contextlib.contextmanager
+def address_reply_hops(xknx: XKNX) -> Generator[dict[tuple[int, type[APCI]], int]]:
+    """First hop count per source and reply during a programming-button check."""
+    replies: dict[tuple[int, type[APCI]], int] = {}
+    watches = _ADDRESS_REPLIES.setdefault(id(xknx), [])
+    watches.append(replies)
+    try:
+        yield replies
+    finally:
+        watches[:] = [watch for watch in watches if watch is not replies]
+        if not watches:
+            del _ADDRESS_REPLIES[id(xknx)]
+
+
 def _watched_handle_cemi_frame(self: CEMIHandler, cemi: CEMIFrame) -> None:
     """Note the link layer confirmation of a frame being watched, then handle the frame as
     xknx does - but a T_Connect from a device a connection is open to, which xknx 4.1.1
     answers with a T_Disconnect while it keeps the connection, is ignored."""
     data = cemi.data
+    if (
+        _ADDRESS_REPLIES
+        and cemi.code is CEMIMessageCode.L_DATA_IND
+        and isinstance(data, CEMILData)
+        and isinstance(
+            data.payload, IndividualAddressResponse | DeviceDescriptorResponse
+        )
+        and (
+            isinstance(data.payload, IndividualAddressResponse)
+            or data.dst_addr == self.xknx.current_address
+        )
+    ):
+        for replies in _ADDRESS_REPLIES.get(id(self.xknx), ()):
+            replies.setdefault(
+                (data.src_addr.raw, type(data.payload)), data.flags.hop_count
+            )
     if (
         cemi.code is CEMIMessageCode.L_DATA_IND
         and isinstance(data, CEMILData)

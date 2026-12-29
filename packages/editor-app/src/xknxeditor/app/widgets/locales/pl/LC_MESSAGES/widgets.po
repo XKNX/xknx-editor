@@ -31,8 +31,20 @@ msgstr "Kopiuj powiązania ({count})"
 msgid "Paste Links ({count})"
 msgstr "Wklej powiązania ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Przypisuje skopiowane powiązania i flagi do zaznaczonych obiektów po kolei (1. do 1., 2. do 2., …), zastępując bieżące powiązania każdego obiektu docelowego."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Przypisuje skopiowane powiązania do zaznaczonych obiektów po kolei (1. do 1., 2. do 2., …), zastępując bieżące powiązania każdego obiektu docelowego."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Flagi są również przejmowane, gdy oba obiekty mają w swoich produktach takie same flagi."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Liczba skopiowanych obiektów grupowych różni się od liczby obiektów docelowych. Skopiowane: {copied}, docelowe: {targets}, wklejone: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "Pominięto {count} obiekt grupowy, ponieważ skopiowany ma inny rozmiar:"
+msgstr[1] "Pominięto {count} obiekty grupowe, ponieważ skopiowane mają inny rozmiar:"
+msgstr[2] "Pominięto {count} obiektów grupowych, ponieważ skopiowane mają inny rozmiar:"
 
 msgid "Merge"
 msgstr "Scal"
@@ -256,6 +268,9 @@ msgstr "Hex wielkimi literami"
 msgid "Show ASCII"
 msgstr "Pokaż ASCII"
 
+msgid "Show in Log"
+msgstr "Pokaż w logach"
+
 msgid "Copy"
 msgstr "Kopiuj"
 
@@ -435,3 +450,9 @@ msgstr "Parametry urządzenia ukrywają obecnie ten obiekt grupowy."
 
 msgid "“{task}” failed: {error}"
 msgstr "Błąd podczas operacji „{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Sterowane parametrami"
+
+msgid "No visible parameter controls this group object"
+msgstr "Żaden widoczny parametr nie steruje tym obiektem grupowym"

@@ -8,8 +8,8 @@ from typing import Any
 import pytest
 from imgui_bundle import hello_imgui
 
-from editor_gui import main
-from editor_gui.main import (
+from editor_gui import classic as main
+from editor_gui.classic import (
     _apply_new_layout_once,  # pyright: ignore[reportPrivateUsage]
     _restore_wide_layout,  # pyright: ignore[reportPrivateUsage]
     compact_docking_splits,

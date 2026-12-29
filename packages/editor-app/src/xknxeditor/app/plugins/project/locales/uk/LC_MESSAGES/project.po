@@ -262,6 +262,24 @@ msgstr "Замінює пристрій копією іншого пристро
 msgid "Not taken over:"
 msgstr "Не перенесено:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Зв'язано з груповим об'єктом, який може означати інше:"
+
+msgid "Different data type"
+msgstr "Інший тип даних"
+
+msgid "Different direction"
+msgstr "Інший напрямок"
+
+msgid "Different channel"
+msgstr "Інший канал"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} об'єкт може означати інше. Перевірте й інші рядки, оскільки знаходяться не всі відмінності."
+msgstr[1] "{count} об'єкти можуть означати інше. Перевірте й інші рядки, оскільки знаходяться не всі відмінності."
+msgstr[2] "{count} об'єктів можуть означати інше. Перевірте й інші рядки, оскільки знаходяться не всі відмінності."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: немає відповідного групового об'єкта"
 
@@ -1082,9 +1100,6 @@ msgstr "Налаштування групових об'єктів ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Назви каналів ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Не вдалося оновити прикладну програму"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Оновлення видалило перелічене нижче. Команда «Відмінити» відновить це."
 
@@ -1291,8 +1306,8 @@ msgstr "Немає пристроїв. Відкрийте або імпорту�
 msgid "Filter group addresses (address, name)…"
 msgstr "Фільтрувати групові адреси (адреса, ім'я)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Фільтрувати групові адреси за адресою, ім'ям або описом…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Фільтрувати групові адреси за адресою, ім'ям, описом або типом даних…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Фільтрувати кімнати, пристрої, функції, описи…"
@@ -3695,6 +3710,12 @@ msgstr[0] "Створено {count} копію"
 msgstr[1] "Створено {count} копії"
 msgstr[2] "Створено {count} копій"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Копії використовують {count} групову адресу джерела: {addresses}"
+msgstr[1] "Копії використовують {count} групові адреси джерела: {addresses}"
+msgstr[2] "Копії використовують {count} групових адрес джерела: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "Буде змінено {count} адресу"
@@ -4139,14 +4160,20 @@ msgstr "Цей символ фіксований і не може бути зм�
 msgid "No symbol preview is available in this project."
 msgstr "У цьому проєкті немає попереднього перегляду символу."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Імпорт: PNG/BMP розміром рівно 64 x 64 пікселі або MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Імпорт: PNG/BMP будь-якого розміру або MDT .data."
 
 msgid "Format Details"
 msgstr "Відомості про формат"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Розмір зображень не змінюється. Використовуйте чорно-біле зображення з непрозорим білим тлом. Прозорість ігнорується."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Зображення масштабуються до 64 x 64 пікселів зі збереженням пропорцій і розміщуються по центру на білому тлі. Прозорість стає білою, тому використовуйте темний символ."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "В імпортованому зображенні немає нічого достатньо темного, щоб відображатися чорним, тому символ повністю білий. Використовуйте зображення з темним символом."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Зображення завелике. Воно може мати щонайбільше стільки пікселів, скільки зображення 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Кольори перетворюються на середнє значення червоного, зеленого та синього. Значення нижче 128 відображаються на пристрої чорним, від 128 — білим."
@@ -5872,8 +5899,8 @@ msgstr "Не створено"
 msgid "Existing group used"
 msgstr "Використано наявну групу"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Зв'язується кожною копією: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Копії використовують групові адреси джерела. Щоб надати їм нові, виберіть «{create}» у розділі «{associations}»."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Деякі прив'язки втрачаються, оскільки не всі нові групові адреси вдалося створити."
@@ -6583,6 +6610,12 @@ msgstr "Лише без зв'язку"
 msgid "Every group address is linked with a group object."
 msgstr "Кожна групова адреса пов'язана з груповим об'єктом."
 
+msgid "Only without a data type"
+msgstr "Лише без типу даних"
+
+msgid "Every group address has a data type."
+msgstr "Кожна групова адреса має тип даних."
+
 msgid "Used elsewhere"
 msgstr "Використовується деінде"
 
@@ -6868,6 +6901,18 @@ msgstr "Починаючи з {start} недостатньо місця для �
 msgid "Without a start address, the lowest free one is used."
 msgstr "Без початкової адреси використовується найменша вільна."
 
+msgid "Find Free Range"
+msgstr "Знайти вільний діапазон"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "У групі адреси {start} немає достатньо великого проміжку. Наступний починається з {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Починаючи з {start} немає достатньо великого проміжку."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Забагато рядків для однієї групи: {count} (максимум: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Тривога вітру"
 
@@ -6891,6 +6936,87 @@ msgstr "Режим HVAC"
 
 msgid "Window Contact"
 msgstr "Віконний контакт"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Оновити {count} пристрій"
+msgstr[1] "Оновити {count} пристрої"
+msgstr[2] "Оновити {count} пристроїв"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} пристрій із цією версією"
+msgstr[1] "Усі {count} пристрої з цією версією"
+msgstr[2] "Усі {count} пристроїв із цією версією"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "Оновлено {count} пристрій. Тепер він потребує повного завантаження."
+msgstr[1] "Оновлено {count} пристрої. Кожен із них тепер потребує повного завантаження."
+msgstr[2] "Оновлено {count} пристроїв. Кожен із них тепер потребує повного завантаження."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} пристрій не має новішої версії й залишився без змін."
+msgstr[1] "{count} пристрої не мають новішої версії й залишилися без змін."
+msgstr[2] "{count} пристроїв не мають новішої версії й залишилися без змін."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} оновлений пристрій можна оновити ще раз, до ще новішої версії."
+msgstr[1] "{count} оновлені пристрої можна оновити ще раз, до ще новішої версії."
+msgstr[2] "{count} оновлених пристроїв можна оновити ще раз, до ще новішої версії."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "Не вдалося оновити {count} пристрій:"
+msgstr[1] "Не вдалося оновити {count} пристрої:"
+msgstr[2] "Не вдалося оновити {count} пристроїв:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Оновити прикладну програму {count} пристрою"
+msgstr[1] "Оновити прикладну програму {count} пристроїв"
+msgstr[2] "Оновити прикладну програму {count} пристроїв"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Оновлення скасовано, нічого не змінено"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "У каталозі немає новішої версії, яка замінює цю"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Не вдається прочитати новішу версію з каталогу"
+
+msgid "The update failed: {error}"
+msgstr "Не вдалося виконати оновлення: {error}"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Редагувати призначення каналу Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Призначення каналів на лінії 2 доступні лише для читання, доки проєкт Siemens N 141/32 не підтвердить нумерацію каналів на лінії 2."
+
+msgid "Channel Assignments"
+msgstr "Призначення каналів"
+
+msgid "No channel assignments saved on this line."
+msgstr "На цій лінії немає збережених призначень каналів."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "У параметрах пристрою не ввімкнено жодного каналу цього типу."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Встановіть цю лінію DALI у звичайний режим шини в параметрах пристрою, щоб призначати канали."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Зчитайте або проскануйте лінію DALI, щоб призначити новознайдені пристрої."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Призначення кнопок не підтримуються цією версією програми."
+
+msgid "Resolution"
+msgstr "Роздільна здатність"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "«{name}» не може бути у вибраному місці. Виберіть як ціль: {places}"
@@ -6927,3 +7053,114 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} копія"
 msgstr[1] "{count} копії"
 msgstr[2] "{count} копій"
+
+msgid "Reset all parameters of {target}"
+msgstr "Скинути всі параметри: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Цей пристрій налаштовується на власних сторінках, яких скидання параметрів не торкнулося б."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Цей пристрій має збережені дані інструмента виробника, яких скидання параметрів не змінило б."
+
+msgid "All parameters already have their default values."
+msgstr "Усі параметри вже мають значення за замовчуванням."
+
+msgid "Reset All Parameters…"
+msgstr "Скинути всі параметри…"
+
+msgid "Reset All Parameters"
+msgstr "Скинути всі параметри"
+
+msgid "Resetting the parameters…"
+msgstr "Скидання параметрів…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} параметр пристрою '{name}' отримає значення за замовчуванням із продукту. Це можна відмінити."
+msgstr[1] "{count} параметри пристрою '{name}' отримають значення за замовчуванням із продукту. Це можна відмінити."
+msgstr[2] "{count} параметрів пристрою '{name}' отримають значення за замовчуванням із продукту. Це можна відмінити."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Серед них {count} текст, наприклад введене ім’я."
+msgstr[1] "Серед них {count} тексти, наприклад введені імена."
+msgstr[2] "Серед них {count} текстів, наприклад введені імена."
+
+msgid "Not linked with a group object"
+msgstr "Не зв'язано з груповим об'єктом"
+
+msgid "Show in Group Addresses"
+msgstr "Показати в групових адресах"
+
+msgid "Sends"
+msgstr "Надсилає"
+
+msgid "Receives"
+msgstr "Приймає"
+
+msgid "Sends and receives"
+msgstr "Надсилає та приймає"
+
+msgid "Neither sends nor receives"
+msgstr "Не надсилає й не приймає"
+
+msgid "The product data of the device is missing"
+msgstr "Відсутні дані продукту пристрою"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Ще {count} груповий об'єкт у групових адресах"
+msgstr[1] "Ще {count} групові об'єкти в групових адресах"
+msgstr[2] "Ще {count} групових об'єктів у групових адресах"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Лінію 1 потрібно налаштувати на звичайну роботу шини (DaliLine.0.LineConfig = 1) перед призначенням каналів."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "На лінії 1 немає вільного місця для призначення."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "На лінії 1 не увімкнено жодного каналу ECG (спочатку збільште DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Щоб призначити щойно знайдений ECG, потрібна випадкова адреса."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Випадкову адресу {address} вже призначено ECG {short_address}; спочатку скасуйте призначення."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} не призначено на лінії {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Роздільна здатність застосовується лише до датчиків яскравості."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Тип каналу не підтримується цією версією застосунку: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "На лінії 1 не увімкнено жодного каналу цього типу (спочатку збільште {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Пристрій введення {short_address}, екземпляр {instance_number}, вже призначено як {kind}; спочатку скасуйте призначення."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Пристрій введення {short_address} вже зіставлено з випадковою адресою {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Випадкову адресу {address} вже призначено пристрою введення {short_address}; спочатку скасуйте призначення."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Щоб призначити пристрій введення, якого немає у збереженому переліку, потрібна випадкова адреса."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Пристрій введення {short_address}, екземпляр {instance_number}, має тип DALI {actual}, а цей тип каналу потребує типу {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} вже призначено пристрою введення {short_address}, екземпляр {instance_number}; спочатку скасуйте призначення."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Для датчиків яскравості потрібна роздільна здатність від 0 до 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Пристрій введення {short_address}, екземпляр {instance_number}, не призначено на лінії {line}."

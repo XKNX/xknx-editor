@@ -328,6 +328,23 @@ msgstr "Vervang een apparaat door een kopie van een ander apparaat in het projec
 msgid "Not taken over:"
 msgstr "Niet overgenomen:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Gekoppeld aan een groepsobject dat iets anders kan betekenen:"
+
+msgid "Different data type"
+msgstr "Ander datatype"
+
+msgid "Different direction"
+msgstr "Andere richting"
+
+msgid "Different channel"
+msgstr "Ander kanaal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} object kan iets anders betekenen. Controleer ook de andere rijen, want niet elk verschil wordt gevonden."
+msgstr[1] "{count} objecten kunnen iets anders betekenen. Controleer ook de andere rijen, want niet elk verschil wordt gevonden."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: geen passend groepsobject"
 
@@ -909,9 +926,6 @@ msgstr "Instellingen van groepsobjecten ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Namen van kanalen ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Bijwerken van het applicatieprogramma mislukt"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "De update heeft het onderstaande verwijderd. Ongedaan maken herstelt dit."
 
@@ -1123,8 +1137,8 @@ msgstr "Logboek filteren"
 msgid "Filter parameters…"
 msgstr "Parameters filteren…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Groepsadressen filteren op adres, naam of beschrijving…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Groepsadressen filteren op adres, naam, beschrijving of datatype…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Ruimtes, apparaten, functies, beschrijvingen filteren…"
@@ -3684,6 +3698,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} kopie gemaakt"
 msgstr[1] "{count} kopieën gemaakt"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "De kopieën gebruiken {count} groepsadres van de bron: {addresses}"
+msgstr[1] "De kopieën gebruiken {count} groepsadressen van de bron: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adres wordt gewijzigd"
@@ -4104,14 +4123,20 @@ msgstr "Dit symbool is vastgelegd en kan niet worden gewijzigd."
 msgid "No symbol preview is available in this project."
 msgstr "In dit project is geen symboolvoorbeeld beschikbaar."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Import: PNG/BMP, precies 64 x 64 pixels, of MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Import: PNG/BMP van elke grootte, of MDT .data."
 
 msgid "Format Details"
 msgstr "Formaatdetails"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Afbeeldingen worden niet geschaald. Gebruik zwart-wit met een ondoorzichtige witte achtergrond. Transparantie wordt genegeerd."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Afbeeldingen worden passend gemaakt voor 64 x 64 pixels en gecentreerd op wit. Transparantie wordt wit, gebruik dus een donker symbool."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "De geïmporteerde afbeelding bevat niets dat donker genoeg is om zwart te verschijnen, dus het symbool is helemaal wit. Gebruik een afbeelding met een donker symbool."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "De afbeelding is te groot. Ze mag hoogstens zoveel pixels hebben als 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Kleuren worden omgezet naar het gemiddelde van rood, groen en blauw. Waarden onder 128 verschijnen zwart op het apparaat; vanaf 128 wit."
@@ -5836,8 +5861,8 @@ msgstr "Niet aangemaakt"
 msgid "Existing group used"
 msgstr "Bestaande groep gebruikt"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Door elke kopie gekoppeld: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "De kopieën gebruiken de groepsadressen van de bron. Kies ‘{create}’ onder ‘{associations}’ om ze nieuwe te geven."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Sommige koppelingen gaan verloren, omdat niet alle nieuwe groepsadressen aangemaakt konden worden."
@@ -6536,6 +6561,12 @@ msgstr "Alleen zonder koppeling"
 msgid "Every group address is linked with a group object."
 msgstr "Elk groepsadres is gekoppeld aan een groepsobject."
 
+msgid "Only without a data type"
+msgstr "Alleen zonder datatype"
+
+msgid "Every group address has a data type."
+msgstr "Elk groepsadres heeft een datatype."
+
 msgid "Used elsewhere"
 msgstr "Elders gebruikt"
 
@@ -6814,6 +6845,18 @@ msgstr "Vanaf {start} is er niet genoeg ruimte voor alle."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Zonder startadres wordt het laagste vrije adres gebruikt."
 
+msgid "Find Free Range"
+msgstr "Vrij bereik zoeken"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "De groep van {start} heeft geen gat dat groot genoeg is. Het volgende begint bij {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Vanaf {start} is er geen gat dat groot genoeg is."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Te veel rijen voor één groep: {count} (maximum: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Windalarm"
 
@@ -6837,6 +6880,80 @@ msgstr "Klimaatmodus"
 
 msgid "Window Contact"
 msgstr "Raamcontact"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "{count} apparaat bijwerken"
+msgstr[1] "{count} apparaten bijwerken"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} apparaat met deze versie"
+msgstr[1] "Alle {count} apparaten met deze versie"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} apparaat bijgewerkt. Het heeft nu een volledige download nodig."
+msgstr[1] "{count} apparaten bijgewerkt. Elk daarvan heeft nu een volledige download nodig."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} apparaat heeft geen nieuwere versie en bleef ongewijzigd."
+msgstr[1] "{count} apparaten hebben geen nieuwere versie en bleven ongewijzigd."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} bijgewerkt apparaat kan nog een keer worden bijgewerkt, naar een nog nieuwere versie."
+msgstr[1] "{count} bijgewerkte apparaten kunnen nog een keer worden bijgewerkt, naar een nog nieuwere versie."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} apparaat kon niet worden bijgewerkt:"
+msgstr[1] "{count} apparaten konden niet worden bijgewerkt:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Applicatieprogramma van {count} apparaat bijwerken"
+msgstr[1] "Applicatieprogramma van {count} apparaten bijwerken"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Bijwerken geannuleerd, er is niets gewijzigd"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "De catalogus heeft geen nieuwere versie die deze vervangt"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "De nieuwere versie kan niet uit de catalogus worden gelezen"
+
+msgid "The update failed: {error}"
+msgstr "Het bijwerken is mislukt: {error}"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Siemens DALI-2-kanaaltoewijzing bewerken"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Kanaaltoewijzingen op lijn 2 zijn alleen-lezen totdat een Siemens N 141/32-project bevestigt hoe kanalen op lijn 2 worden genummerd."
+
+msgid "Channel Assignments"
+msgstr "Kanaaltoewijzingen"
+
+msgid "No channel assignments saved on this line."
+msgstr "Geen kanaaltoewijzingen opgeslagen op deze lijn."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Er zijn geen kanalen van dit type ingeschakeld in de apparaatparameters."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Stel deze DALI-lijn in op normaal busbedrijf in de apparaatparameters om kanalen toe te wijzen."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lees of scan de DALI-lijn om nieuw gevonden apparaten toe te wijzen."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Drukknoptoewijzingen worden niet ondersteund door deze applicatieversie."
+
+msgid "Resolution"
+msgstr "Resolutie"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "‘{name}’ kan niet op de gekozen plaats staan. Kies als doel: {places}"
@@ -6871,3 +6988,111 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopie"
 msgstr[1] "{count} kopieën"
+
+msgid "Reset all parameters of {target}"
+msgstr "Alle parameters van {target} terugzetten"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Dit apparaat wordt op eigen pagina's ingesteld, die bij het terugzetten van de parameters niet worden meegenomen."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Dit apparaat heeft opgeslagen gegevens van een fabrikanttool, die het terugzetten van de parameters niet zou wijzigen."
+
+msgid "All parameters already have their default values."
+msgstr "Alle parameters hebben al hun standaardwaarden."
+
+msgid "Reset All Parameters…"
+msgstr "Alle parameters terugzetten…"
+
+msgid "Reset All Parameters"
+msgstr "Alle parameters terugzetten"
+
+msgid "Resetting the parameters…"
+msgstr "Parameters worden teruggezet…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parameter van '{name}' krijgt de standaardwaarde van het product terug. Dit kan ongedaan worden gemaakt."
+msgstr[1] "{count} parameters van '{name}' krijgen de standaardwaarden van het product terug. Dit kan ongedaan worden gemaakt."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Daaronder is {count} tekst, zoals een ingevoerde naam."
+msgstr[1] "Daaronder zijn {count} teksten, zoals ingevoerde namen."
+
+msgid "Not linked with a group object"
+msgstr "Niet gekoppeld aan een groepsobject"
+
+msgid "Show in Group Addresses"
+msgstr "Tonen in groepsadressen"
+
+msgid "Sends"
+msgstr "Zendt"
+
+msgid "Receives"
+msgstr "Ontvangt"
+
+msgid "Sends and receives"
+msgstr "Zendt en ontvangt"
+
+msgid "Neither sends nor receives"
+msgstr "Zendt niet en ontvangt niet"
+
+msgid "The product data of the device is missing"
+msgstr "De productgegevens van het apparaat ontbreken"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Nog {count} groepsobject in groepsadressen"
+msgstr[1] "Nog {count} groepsobjecten in groepsadressen"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Lijn 1 moet op normale busbediening worden ingesteld (DaliLine.0.LineConfig = 1) voordat kanalen worden toegewezen."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Op lijn 1 is geen vrije toewijzingsplaats beschikbaar."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Op lijn 1 zijn geen ECG-kanalen ingeschakeld (verhoog eerst DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Voor het toewijzen van een nieuw gevonden ECG is een willekeurig adres nodig."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Willekeurig adres {address} is al toegewezen aan ECG {short_address}; hef eerst de toewijzing op."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} is op lijn {line} niet toegewezen."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Een resolutie geldt alleen voor helderheidssensoren."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Kanaaltype wordt niet ondersteund door deze applicatieversie: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Op lijn 1 zijn geen kanalen van dit type ingeschakeld (verhoog eerst {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Ingangsapparaat {short_address}, instantie {instance_number}, is al toegewezen als {kind}; hef eerst de toewijzing op."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Ingangsapparaat {short_address} is al gekoppeld aan willekeurig adres {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Willekeurig adres {address} is al toegewezen aan ingangsapparaat {short_address}; hef eerst de toewijzing op."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Voor het toewijzen van een ingangsapparaat dat niet in de opgeslagen inventaris staat, is een willekeurig adres nodig."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Ingangsapparaat {short_address}, instantie {instance_number}, heeft DALI-type {actual}, maar dit kanaaltype vereist type {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} is al toegewezen aan ingangsapparaat {short_address}, instantie {instance_number}; hef eerst de toewijzing op."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Helderheidssensoren vereisen een resolutie van 0 tot 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Ingangsapparaat {short_address}, instantie {instance_number}, is op lijn {line} niet toegewezen."

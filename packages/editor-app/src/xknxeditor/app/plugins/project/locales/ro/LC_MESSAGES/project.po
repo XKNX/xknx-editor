@@ -336,8 +336,8 @@ msgstr "Niciun dispozitiv. Deschideți sau importați un proiect (meniul {menu})
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrare adrese de grup (adresă, nume)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Filtrare adrese de grup după adresă, nume sau descriere…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Filtrare adrese de grup după adresă, nume, descriere sau tip de date…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Filtrare camere, dispozitive, funcții, descrieri…"
@@ -626,6 +626,24 @@ msgstr "Înlocuiește un dispozitiv cu o copie a altuia din proiect (șablonul).
 
 msgid "Not taken over:"
 msgstr "Nu s-au preluat:"
+
+msgid "Linked to a group object that may mean something else:"
+msgstr "Legat de un obiect de comunicare care poate avea altă semnificație:"
+
+msgid "Different data type"
+msgstr "Alt tip de date"
+
+msgid "Different direction"
+msgstr "Altă direcție"
+
+msgid "Different channel"
+msgstr "Alt canal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} obiect poate avea altă semnificație. Verificați și celelalte rânduri, deoarece nu sunt găsite toate diferențele."
+msgstr[1] "{count} obiecte pot avea altă semnificație. Verificați și celelalte rânduri, deoarece nu sunt găsite toate diferențele."
+msgstr[2] "{count} de obiecte pot avea altă semnificație. Verificați și celelalte rânduri, deoarece nu sunt găsite toate diferențele."
 
 msgid "{object}: no matching group object"
 msgstr "{object}: niciun obiect de comunicare corespunzător"
@@ -1247,9 +1265,6 @@ msgstr "Setări ale obiectelor de comunicare ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Numele canalelor ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Actualizarea programului de aplicație a eșuat"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Actualizarea a eliminat elementele de mai jos. Anulare le restabilește."
@@ -3722,6 +3737,12 @@ msgstr[0] "{count} copie creată"
 msgstr[1] "{count} copii create"
 msgstr[2] "{count} de copii create"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Copiile folosesc {count} adresă de grup a sursei: {addresses}"
+msgstr[1] "Copiile folosesc {count} adrese de grup ale sursei: {addresses}"
+msgstr[2] "Copiile folosesc {count} de adrese de grup ale sursei: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresă se va modifica"
@@ -4166,14 +4187,20 @@ msgstr "Acest simbol este fix și nu poate fi modificat."
 msgid "No symbol preview is available in this project."
 msgstr "Nu este disponibilă o previzualizare a simbolului în acest proiect."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Import: PNG/BMP de exact 64 x 64 pixeli sau MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Import: PNG/BMP de orice dimensiune sau MDT .data."
 
 msgid "Format Details"
 msgstr "Detalii despre format"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Imaginile nu sunt redimensionate. Folosește alb și negru cu un fundal alb opac. Transparența este ignorată."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Imaginile sunt scalate ca să încapă în 64 x 64 pixeli și centrate pe alb. Transparența devine albă, așa că folosește un simbol închis la culoare."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Imaginea importată nu are nimic destul de închis la culoare ca să apară negru, așa că simbolul este complet alb. Folosește o imagine cu un simbol închis la culoare."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Imaginea este prea mare. Poate avea cel mult atâția pixeli cât una de 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Culorile sunt convertite în media valorilor de roșu, verde și albastru. Valorile sub 128 apar negre pe dispozitiv; de la 128 în sus apar albe."
@@ -5898,8 +5925,8 @@ msgstr "Necreat"
 msgid "Existing group used"
 msgstr "S-a folosit grupa existentă"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Legată de fiecare copie: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Copiile folosesc adresele de grup ale sursei. Pentru a le da unele noi, alegeți „{create}” la „{associations}”."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Unele asocieri se pierd, deoarece nu toate adresele de grup noi au putut fi create."
@@ -6609,6 +6636,12 @@ msgstr "Numai fără legătură"
 msgid "Every group address is linked with a group object."
 msgstr "Fiecare adresă de grup este legată de un obiect de comunicare."
 
+msgid "Only without a data type"
+msgstr "Numai fără tip de date"
+
+msgid "Every group address has a data type."
+msgstr "Fiecare adresă de grup are un tip de date."
+
 msgid "Used elsewhere"
 msgstr "Folosită în altă parte"
 
@@ -6894,6 +6927,18 @@ msgstr "Nu este loc suficient pentru toate începând cu {start}."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Fără adresă de început se folosește cea mai mică liberă."
 
+msgid "Find Free Range"
+msgstr "Caută interval liber"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Grupa adresei {start} nu are niciun gol suficient de mare. Următorul începe la {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Nu există niciun gol suficient de mare începând cu {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Prea multe rânduri pentru o singură grupă: {count} (maximum: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Alarmă de vânt"
 
@@ -6917,6 +6962,87 @@ msgstr "Mod HVAC"
 
 msgid "Window Contact"
 msgstr "Contact de fereastră"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Actualizare {count} dispozitiv"
+msgstr[1] "Actualizare {count} dispozitive"
+msgstr[2] "Actualizare {count} de dispozitive"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} dispozitiv cu această versiune"
+msgstr[1] "Toate cele {count} dispozitive cu această versiune"
+msgstr[2] "Toate cele {count} de dispozitive cu această versiune"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} dispozitiv actualizat. Acum are nevoie de o descărcare completă."
+msgstr[1] "{count} dispozitive actualizate. Fiecare are nevoie acum de o descărcare completă."
+msgstr[2] "{count} de dispozitive actualizate. Fiecare are nevoie acum de o descărcare completă."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} dispozitiv nu are o versiune mai nouă și a rămas neschimbat."
+msgstr[1] "{count} dispozitive nu au o versiune mai nouă și au rămas neschimbate."
+msgstr[2] "{count} de dispozitive nu au o versiune mai nouă și au rămas neschimbate."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} dispozitiv actualizat poate fi actualizat încă o dată, la o versiune și mai nouă."
+msgstr[1] "{count} dispozitive actualizate pot fi actualizate încă o dată, la o versiune și mai nouă."
+msgstr[2] "{count} de dispozitive actualizate pot fi actualizate încă o dată, la o versiune și mai nouă."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} dispozitiv nu a putut fi actualizat:"
+msgstr[1] "{count} dispozitive nu au putut fi actualizate:"
+msgstr[2] "{count} de dispozitive nu au putut fi actualizate:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Actualizare program de aplicație pentru {count} dispozitiv"
+msgstr[1] "Actualizare program de aplicație pentru {count} dispozitive"
+msgstr[2] "Actualizare program de aplicație pentru {count} de dispozitive"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Actualizare anulată, nu s-a modificat nimic"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Catalogul nu are o versiune mai nouă care să o înlocuiască pe aceasta"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Versiunea mai nouă nu poate fi citită din catalog"
+
+msgid "The update failed: {error}"
+msgstr "Actualizarea a eșuat: {error}"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Editează atribuirea de canal Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Atribuirile de canale pe linia 2 sunt doar citire până când un proiect Siemens N 141/32 confirmă numerotarea canalelor pe linia 2."
+
+msgid "Channel Assignments"
+msgstr "Atribuiri de canale"
+
+msgid "No channel assignments saved on this line."
+msgstr "Nu există atribuiri de canale salvate pe această linie."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Nu există canale de acest tip activate în parametrii dispozitivului."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Setați această linie DALI pe funcționare normală pe bus în parametrii dispozitivului pentru a atribui canale."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Citiți sau scanați linia DALI pentru a atribui dispozitivele nou descoperite."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Atribuirile de butoane nu sunt acceptate de această versiune a aplicației."
+
+msgid "Resolution"
+msgstr "Rezoluție"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "„{name}” nu poate fi în locul ales. Alegeți ca țintă: {places}"
@@ -6953,3 +7079,114 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} copie"
 msgstr[1] "{count} copii"
 msgstr[2] "{count} de copii"
+
+msgid "Reset all parameters of {target}"
+msgstr "Resetare a tuturor parametrilor: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Acest dispozitiv se configurează în pagini proprii, pe care o resetare a parametrilor nu le-ar cuprinde."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Acest dispozitiv are date salvate ale unui instrument al producătorului, pe care o resetare a parametrilor nu le-ar modifica."
+
+msgid "All parameters already have their default values."
+msgstr "Toți parametrii au deja valorile implicite."
+
+msgid "Reset All Parameters…"
+msgstr "Resetare toți parametrii…"
+
+msgid "Reset All Parameters"
+msgstr "Resetare toți parametrii"
+
+msgid "Resetting the parameters…"
+msgstr "Se resetează parametrii…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parametru al dispozitivului '{name}' revine la valoarea implicită a produsului. Operația poate fi anulată."
+msgstr[1] "{count} parametri ai dispozitivului '{name}' revin la valorile implicite ale produsului. Operația poate fi anulată."
+msgstr[2] "{count} de parametri ai dispozitivului '{name}' revin la valorile implicite ale produsului. Operația poate fi anulată."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Printre ei se află {count} text, de exemplu un nume introdus."
+msgstr[1] "Printre ei se află {count} texte, de exemplu nume introduse."
+msgstr[2] "Printre ei se află {count} de texte, de exemplu nume introduse."
+
+msgid "Not linked with a group object"
+msgstr "Nelegată de un obiect de comunicare"
+
+msgid "Show in Group Addresses"
+msgstr "Afișare în adresele de grup"
+
+msgid "Sends"
+msgstr "Transmite"
+
+msgid "Receives"
+msgstr "Recepționează"
+
+msgid "Sends and receives"
+msgstr "Transmite și recepționează"
+
+msgid "Neither sends nor receives"
+msgstr "Nici nu transmite, nici nu recepționează"
+
+msgid "The product data of the device is missing"
+msgstr "Lipsesc datele de produs ale dispozitivului"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Încă {count} obiect de comunicare în adresele de grup"
+msgstr[1] "Încă {count} obiecte de comunicare în adresele de grup"
+msgstr[2] "Încă {count} de obiecte de comunicare în adresele de grup"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linia 1 trebuie setată la funcționarea normală a magistralei (DaliLine.0.LineConfig = 1) înainte de atribuirea canalelor."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Nu există un loc liber de atribuire pe linia 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Niciun canal ECG nu este activat pe linia 1 (măriți mai întâi DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Pentru atribuirea unui ECG nou descoperit este necesară o adresă aleatorie."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Adresa aleatorie {address} este deja atribuită ECG-ului {short_address}; anulați mai întâi atribuirea."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG-ul {short_address} nu este atribuit pe linia {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Rezoluția se aplică numai senzorilor de luminozitate."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Tipul de canal nu este acceptat de această versiune a aplicației: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Niciun canal de acest tip nu este activat pe linia 1 (măriți mai întâi {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Dispozitivul de intrare {short_address}, instanța {instance_number}, este deja atribuit ca {kind}; anulați mai întâi atribuirea."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Dispozitivul de intrare {short_address} este deja mapat cu adresa aleatorie {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Adresa aleatorie {address} este deja atribuită dispozitivului de intrare {short_address}; anulați mai întâi atribuirea."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Pentru atribuirea unui dispozitiv de intrare care nu se află în inventarul salvat este necesară o adresă aleatorie."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Dispozitivul de intrare {short_address}, instanța {instance_number}, are tipul DALI {actual}, dar acest tip de canal necesită tipul {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} este deja atribuit dispozitivului de intrare {short_address}, instanța {instance_number}; anulați mai întâi atribuirea."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Senzorii de luminozitate necesită o rezoluție de la 0 la 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Dispozitivul de intrare {short_address}, instanța {instance_number}, nu este atribuit pe linia {line}."

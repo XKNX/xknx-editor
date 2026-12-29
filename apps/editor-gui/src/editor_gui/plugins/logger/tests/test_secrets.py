@@ -25,7 +25,7 @@ from xknx.telegram.tpci import TDataConnected
 
 from editor_gui import web
 from editor_gui.app import product_import
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.web import server as web_server
 from editor_gui.web.server import WebHub
 from xknxeditor.app.cemi_diagnostics import (

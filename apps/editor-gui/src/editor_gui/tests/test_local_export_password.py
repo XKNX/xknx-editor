@@ -11,7 +11,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
 from xknxeditor.app.concurrency import MainThreadExecutor
@@ -41,6 +41,7 @@ def test_local_export_forwards_password(
         _ui_executor=MainThreadExecutor(),
         _export_remove_unused=False,
         _export_schema="23",
+        _export_for_editor=False,
         _ets_is5=False,
         _log=Mock(),
         _begin_progress=Mock(),
@@ -111,6 +112,7 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
         _ui_executor=MainThreadExecutor(),
         _export_remove_unused=False,
         _export_schema="23",
+        _export_for_editor=False,
         _ets_is5=False,
         _log=Mock(),
         _begin_progress=Mock(),

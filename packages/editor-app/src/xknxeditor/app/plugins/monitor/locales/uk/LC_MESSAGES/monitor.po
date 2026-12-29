@@ -538,6 +538,24 @@ msgstr "Приховати групову адресу {address}"
 msgid "Hide Device {address}"
 msgstr "Приховати пристрій {address}"
 
+msgid "Show Group Address {address}"
+msgstr "Показати групову адресу {address}"
+
+msgid "Show Device {address}"
+msgstr "Показати пристрій {address}"
+
+msgid "This group address is not in the project"
+msgstr "Цієї групової адреси немає в проєкті"
+
+msgid "No device in the project has this address"
+msgstr "Жоден пристрій у проєкті не має цієї адреси"
+
+msgid "Several devices in the project have this address"
+msgstr "Кілька пристроїв у проєкті мають цю адресу"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Проєкт використовується іншим завданням. Спробуйте ще раз за мить."
+
 msgid "Only: {address}"
 msgstr "Лише: {address}"
 

@@ -61,10 +61,11 @@ class KeyringPlugin:
         return True
 
     def _refuse_export(self, path: str) -> None:
+        text = APP_S.EXPORT_OTHER_PROJECT.format(path=path)
         self._log.warning(
-            "export refused: another project is open", path=path, shown=True
+            "export refused: another project is open", path=path, told=text
         )
-        self._api.tell_refused(APP_S.EXPORT_OTHER_PROJECT.format(path=path))
+        self._api.tell_refused(text)
 
     def render_menu(self) -> None:
         """The KNX Secure menu's content (the app draws the menu itself, see ``menu_label``)."""

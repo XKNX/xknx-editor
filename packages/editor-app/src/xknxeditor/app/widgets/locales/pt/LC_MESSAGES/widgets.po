@@ -31,8 +31,20 @@ msgstr "Copiar Vinculações ({count})"
 msgid "Paste Links ({count})"
 msgstr "Colar Vinculações ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Atribui as vinculações e os sinalizadores copiados aos objetos marcados por ordem (1.º ao 1.º, 2.º ao 2.º, …), substituindo as vinculações atuais de cada destino."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Atribui as vinculações copiadas aos objetos marcados por ordem (1.º ao 1.º, 2.º ao 2.º, …), substituindo as vinculações atuais de cada destino."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Os sinalizadores também são aplicados quando ambos os objetos têm os mesmos sinalizadores nos seus produtos."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "O número de objetos de grupo copiados é diferente do número de destinos. Copiados: {copied}, destinos: {targets}, colados: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} objeto de grupo foi omitido, pois o copiado tem outro tamanho:"
+msgstr[1] "{count} de objetos de grupo foram omitidos, pois os copiados têm outro tamanho:"
+msgstr[2] "{count} objetos de grupo foram omitidos, pois os copiados têm outro tamanho:"
 
 msgid "Merge"
 msgstr "Combinar"
@@ -256,6 +268,9 @@ msgstr "Hex em Maiúsculas"
 msgid "Show ASCII"
 msgstr "Mostrar ASCII"
 
+msgid "Show in Log"
+msgstr "Mostrar no registo"
+
 msgid "Copy"
 msgstr "Copiar"
 
@@ -435,3 +450,9 @@ msgstr "Os parâmetros do dispositivo ocultam este objeto de grupo neste momento
 
 msgid "“{task}” failed: {error}"
 msgstr "Erro em «{task}»: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Controlado por Parâmetros"
+
+msgid "No visible parameter controls this group object"
+msgstr "Nenhum parâmetro visível controla este objeto de grupo"

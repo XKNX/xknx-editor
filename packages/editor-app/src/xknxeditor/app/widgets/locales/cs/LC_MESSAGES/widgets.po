@@ -31,8 +31,20 @@ msgstr "Kopírovat propojení ({count})"
 msgid "Paste Links ({count})"
 msgstr "Vložit propojení ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Přiřadí zkopírovaná propojení a příznaky zaškrtnutým objektům v pořadí (1. k 1., 2. k 2., …) a nahradí aktuální propojení každého cíle."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Přiřadí zkopírovaná propojení zaškrtnutým objektům v pořadí (1. k 1., 2. k 2., …) a nahradí aktuální propojení každého cíle."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Příznaky se převezmou také, pokud mají oba objekty ve svých produktech stejné příznaky."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Počet zkopírovaných skupinových objektů se liší od počtu cílů. Zkopírováno: {copied}, cílů: {targets}, vloženo: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} skupinový objekt byl vynechán, protože zkopírovaný má jinou velikost:"
+msgstr[1] "{count} skupinové objekty byly vynechány, protože zkopírované mají jinou velikost:"
+msgstr[2] "{count} skupinových objektů bylo vynecháno, protože zkopírované mají jinou velikost:"
 
 msgid "Merge"
 msgstr "Sloučit"
@@ -256,6 +268,9 @@ msgstr "Hex velkými písmeny"
 msgid "Show ASCII"
 msgstr "Zobrazit ASCII"
 
+msgid "Show in Log"
+msgstr "Zobrazit v protokolu"
+
 msgid "Copy"
 msgstr "Kopírovat"
 
@@ -435,3 +450,9 @@ msgstr "Parametry zařízení tento skupinový objekt momentálně skrývají."
 
 msgid "“{task}” failed: {error}"
 msgstr "Chyba při akci „{task}“: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Řízeno parametry"
+
+msgid "No visible parameter controls this group object"
+msgstr "Tento skupinový objekt neřídí žádný viditelný parametr"

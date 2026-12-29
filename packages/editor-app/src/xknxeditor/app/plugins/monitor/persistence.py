@@ -164,7 +164,7 @@ class LogSaver:
         path: Path,
         max_file_mb: int,
         previous: Path | None = None,
-        keep: Literal["nothing", "unsaved", "all"] = "nothing",
+        keep: Literal["nothing", "unsaved", "new", "all"] = "nothing",
         going_on: Callable[[], list[MonitorRecord]] = list,
     ) -> None:
         """Replace the log with the records in ``path``. Telegrams recorded since the last write
@@ -305,10 +305,15 @@ class ProjectLog:
         if value == self._persist:
             return
         if not value:
-            # Turn off: write a final time to the current owner, while still persisting.
+            # Turn off: switch to a newly-opened project first so its file keeps its own
+            # telegrams, then write a final time while still persisting.
             current = self._current_project()
             if current is not None:
-                self._owner_guid, self._owner_name = current
+                guid, name = current
+                if guid != self._owner_guid:
+                    self._adopt(guid, name)
+                else:
+                    self._owner_name = name
             self.flush_current()
             self._persist = False
             self._save_setting("persist", False)
@@ -321,9 +326,15 @@ class ProjectLog:
         if current is None:
             self._owner_guid = ""
             return
-        self._owner_guid, self._owner_name = current
+        guid, name = current
+        # Another project's saved telegrams stay in its own file; only what was recorded since
+        # moves into this one.
+        keep: Literal["new", "all"] = (
+            "new" if self._owner_guid and self._owner_guid != guid else "all"
+        )
+        self._owner_guid, self._owner_name = guid, name
         self._saver.restore(
-            group_file(*current), self._max_file_mb, None, "all", self._going_on
+            group_file(guid, name), self._max_file_mb, None, keep, self._going_on
         )
         self.flush_current()
         self._last_autosave = time.monotonic()
@@ -374,9 +385,26 @@ class ProjectLog:
             "saved telegrams of the group monitor not readable",
             path=str(kept),
             error=error,
-            shown=True,
+            told=S.SAVED_UNREADABLE.format(path=kept),
         )
         self._kept_files.append(kept)
+
+    def _adopt(self, guid: str, name: str) -> None:
+        """Adopt ``guid``/``name`` as owner and replace the log with its saved telegrams.
+        Unsaved telegrams go to the previous owner's file, or stay after the loaded ones when
+        there was no previous owner."""
+        previous = (
+            group_file(self._owner_guid, self._owner_name) if self._owner_guid else None
+        )
+        self._owner_guid, self._owner_name = guid, name
+        self._saver.restore(
+            group_file(guid, name),
+            self._max_file_mb,
+            previous,
+            "unsaved" if previous is None else "nothing",
+            self._going_on,
+        )
+        self._last_autosave = time.monotonic()
 
     def autosave_tick(self) -> None:
         """Called each frame from the app loop: load a newly-opened project's file, write it
@@ -390,23 +418,8 @@ class ProjectLog:
             return
         guid, name = current
         if guid != self._owner_guid:
-            # A different project is open now: adopt it and load its persisted telegrams. Those
-            # recorded since the last project closed are still its own. Without a last project
-            # they belong to this one.
-            previous = (
-                group_file(self._owner_guid, self._owner_name)
-                if self._owner_guid
-                else None
-            )
-            self._owner_guid, self._owner_name = guid, name
-            self._saver.restore(
-                group_file(guid, name),
-                self._max_file_mb,
-                previous,
-                "unsaved" if previous is None else "nothing",
-                self._going_on,
-            )
-            self._last_autosave = time.monotonic()
+            # A different project is open now: switch to it before autosaving.
+            self._adopt(guid, name)
             return
         self._owner_name = name  # keep the file name current across a rename
         now = time.monotonic()

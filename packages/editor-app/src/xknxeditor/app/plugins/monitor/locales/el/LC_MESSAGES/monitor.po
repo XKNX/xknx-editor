@@ -528,6 +528,24 @@ msgstr "Απόκρυψη Διεύθυνσης Ομάδας {address}"
 msgid "Hide Device {address}"
 msgstr "Απόκρυψη Συσκευής {address}"
 
+msgid "Show Group Address {address}"
+msgstr "Εμφάνιση Διεύθυνσης Ομάδας {address}"
+
+msgid "Show Device {address}"
+msgstr "Εμφάνιση Συσκευής {address}"
+
+msgid "This group address is not in the project"
+msgstr "Αυτή η διεύθυνση ομάδας δεν υπάρχει στο έργο"
+
+msgid "No device in the project has this address"
+msgstr "Καμία συσκευή στο έργο δεν έχει αυτή τη διεύθυνση"
+
+msgid "Several devices in the project have this address"
+msgstr "Πολλές συσκευές στο έργο έχουν αυτή τη διεύθυνση"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Το έργο χρησιμοποιείται από άλλη εργασία. Δοκιμάστε ξανά σε λίγο."
+
 msgid "Only: {address}"
 msgstr "Μόνο: {address}"
 

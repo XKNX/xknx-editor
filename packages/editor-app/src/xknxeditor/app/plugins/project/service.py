@@ -84,10 +84,25 @@ from xknxeditor.app.plugins.project.service_mixins.history_labels import (
     _History,
     _uses_project_code_page,
 )
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    FunctionAddress as FunctionAddress,
+)
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    LinkedGroupObject as LinkedGroupObject,
+)
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    LinkedObjectsMixin,
+)
 from xknxeditor.app.plugins.project.service_mixins.mdt import MdtMixin
 from xknxeditor.app.plugins.project.service_mixins.navigation import (
     NavigationMixin,
     _NavigationState,
+)
+from xknxeditor.app.plugins.project.service_mixins.parameter_reset import (
+    ParameterReset as ParameterReset,
+)
+from xknxeditor.app.plugins.project.service_mixins.parameter_reset import (
+    ParameterResetMixin,
 )
 from xknxeditor.app.plugins.project.service_mixins.parameters import ParametersMixin
 from xknxeditor.app.plugins.project.service_mixins.parameters import (
@@ -255,12 +270,14 @@ class ProjectService(
     ProjectInfoMixin,
     GroupLinksMixin,
     FunctionsMixin,
+    LinkedObjectsMixin,
     TopologyMixin,
     NavigationMixin,
     GroupAddressesMixin,
     ComObjectsMixin,
     BuildingsMixin,
     DevicesMixin,
+    ParameterResetMixin,
     ParametersMixin,
     DeviceViewsMixin,
     ProjectFileMixin,
@@ -847,6 +864,7 @@ class ProjectService(
                 "SyncDeviceComObjects",
                 "SyncDeviceModuleInstances",
                 "SetParameter",
+                "ResetDeviceParameters",
                 "SetDeviceIpConfig",
                 "SetDeviceCommissioning",
                 "UpsertDeviceBinaryData",

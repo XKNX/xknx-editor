@@ -350,7 +350,6 @@ def test_a_longer_name_that_is_there_is_kept() -> None:
             S.E64_UNSUPPORTED_OPERATION,
         ),
         (Edit("scenes", "0", "import", value="<Scene />"), S.E64_UNSUPPORTED_OPERATION),
-        (Edit("templates", "0", "add"), S.E64_UNSUPPORTED_OPERATION),
         (Edit("effects", "0", "add"), S.E64_UNSUPPORTED_OPERATION),
     ],
 )

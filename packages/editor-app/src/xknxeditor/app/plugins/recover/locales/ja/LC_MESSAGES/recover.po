@@ -349,3 +349,32 @@ msgstr "範囲の一部だけがスキャンされました。その他のアド
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "スキャン中にインターフェースへの接続が中断されました。それ以降に応答しなかったアドレスは表示されません。"
+
+msgid "Project"
+msgstr "プロジェクト"
+
+msgid "Not in the project"
+msgstr "プロジェクトにありません"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s：別のバージョン（プロジェクト %(project)s、デバイス %(device)s）"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s：別のアプリケーション"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s：アプリケーションの報告なし"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s：比較対象なし"
+
+msgid "Hide devices with the same application and version"
+msgstr "アプリケーションとバージョンが同じデバイスを非表示"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "非表示のデバイス%(count)d台"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "うち選択済み%(count)d台"

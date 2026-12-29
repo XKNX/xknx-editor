@@ -32,6 +32,7 @@ from editor_gui.plugins.project.ui.group_addresses import (
 )
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.move_menu import render_move_menu
+from editor_gui.plugins.project.ui.parameter_reset import render_reset_item
 from editor_gui.plugins.project.ui.paste_special import (
     MenuGroups,
     PasteSpecialDialog,
@@ -103,7 +104,7 @@ from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.space_rules import ROOM, child_types, holds_devices
 
 if TYPE_CHECKING:
-    from xknxeditor.app.plugins.project.service import BuildingsView
+    from xknxeditor.app.plugins.project.service import BuildingsView, ParameterReset
     from xknxeditor.proj.core.service import (
         FunctionGroupAddressInfo,
         FunctionInfo,
@@ -202,6 +203,8 @@ class SpacesPanel:
         on_remove_space: Callable[[int], None] | None = None,
         on_set_device_space: Callable[[int, int | None], str | None] | None = None,
         on_copy_config: Callable[[int], None] | None = None,
+        get_parameter_reset: "Callable[[int], ParameterReset] | None" = None,
+        on_reset_parameters: Callable[[int], None] = lambda _n: None,
         on_paste_config: Callable[[int, bool, bool, bool], None] | None = None,
         on_duplicate_config: Callable[[int, bool, bool, bool], None] | None = None,
         can_paste_config: Callable[[int], bool] | None = None,
@@ -235,6 +238,7 @@ class SpacesPanel:
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
         suggestions: FunctionSuggestions | None = None,
         light: LightFromObjects | None = None,
+        on_show_group_address: Callable[[int], None] | None = None,
     ) -> None:
         """``on_add_devices`` opens the catalog to add new devices into a space (by id);
         ``notify`` shows the reason an edit was refused; ``one_undo_step`` makes the edits of
@@ -250,7 +254,9 @@ class SpacesPanel:
         KNX Secure key of the project, which the question before deleting one mentions.
         ``suggestions`` is the dialog of "Suggest Functions…", ``light`` that of "Function from
         Group Objects…". ``take_requested`` gives, once, the
-        building part ("space") or function another view asked to show here (kind, id)."""
+        building part ("space") or function another view asked to show here (kind, id).
+        ``on_show_group_address`` shows a group address (by id) in the Group Addresses tree."""
+        self._on_show_group_address = on_show_group_address
         self._take_requested = take_requested
         # What was asked for, until it is drawn: scrolled to, with the building parts it is in
         # opened.
@@ -317,6 +323,8 @@ class SpacesPanel:
         self._on_remove_space = on_remove_space
         self._on_set_device_space = on_set_device_space
         self._on_copy_config = on_copy_config
+        self._get_parameter_reset = get_parameter_reset
+        self._on_reset_parameters = on_reset_parameters
         self._can_paste_config_cb = can_paste_config
         self._on_device_info = on_device_info
         self._on_compare = on_compare
@@ -1216,6 +1224,10 @@ class SpacesPanel:
                     else False,
                 )[0]:
                     self._config_dialog.open(device.id, config_label, "paste")
+            if self._get_parameter_reset is not None and groups.show():
+                render_reset_item(
+                    device.id, self._get_parameter_reset, self._on_reset_parameters
+                )
             groups.next()
             self._render_move_device_menu(device.id, space_id, trade_id, groups.show)
             render_copy_device_address_item(device.individual_address, groups.show)
@@ -1579,7 +1591,8 @@ class SpacesPanel:
 
     def _render_function_link(self, ref: "FunctionGroupAddressInfo") -> None:
         """A group address a function is linked with: a click selects the group address (its
-        details show), its menu's "Delete" (or the Delete key) unlinks it."""
+        details show), its menu shows it in the Group Addresses tree, and "Delete" there (or the
+        Delete key) unlinks it."""
         text = function_link_text(ref)
         selected = self._selected_link == ref.id and self._get_selected_element() in (
             None,
@@ -1600,11 +1613,18 @@ class SpacesPanel:
             self._clear_selection()
             self._selected_link = ref.id
             self._on_select_element("group_address", ref.group_address_id)
-        if remove is not None and context_menu(f"##fnga_ctx{ref.id}"):
+        show = self._on_show_group_address
+        if context_menu(f"##fnga_ctx{ref.id}"):
             render_copy_group_address_item(ref.text)
-            imgui.separator()
-            if render_delete_item():
-                remove(ref.id)
+            if (
+                show is not None
+                and imgui.menu_item(S.SHOW_IN_GROUP_ADDRESSES, "", False)[0]
+            ):
+                show(ref.group_address_id)
+            if remove is not None:
+                imgui.separator()
+                if render_delete_item():
+                    remove(ref.id)
             imgui.end_popup()
 
     def _render_function_context_menu(

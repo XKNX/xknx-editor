@@ -23,7 +23,7 @@ from xknx.dpt import DPTBinary
 from xknx.profile.const import ResourceDevicePropertyId, ResourceObjectType
 from xknx.telegram import GroupAddress, IndividualAddress, apci, tpci
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.plugins.connection.plugin import (
     ConnectionPlugin,
 )

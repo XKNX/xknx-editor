@@ -55,6 +55,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``problems_at_last_exit`` is what failed while the editor ended and the user has not
         confirmed yet, e.g. a project not written back to its network drive or a backup not made:
         texts with the project's path and what to do, usually [].
+        ``read_only``: the user lets AI tools change nothing, neither the project nor files,
+        settings, the connection or devices; tools that would do so refuse, except a preview with
+        dry_run=true.
         ``connection.interrupted``: the open connection is lost at the moment, see
         ``connection_status``."""
         from xknxeditor.app import __version__, build_info, exit_notes, feedback
@@ -92,6 +95,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "installation": feedback.installation(),
                 "operating_system": feedback.operating_system(),
             },
+            "read_only": ctx.read_only(),
             "project": project,
             "problems_at_last_exit": [
                 exit_notes.text(note) for note in exit_notes.load()
