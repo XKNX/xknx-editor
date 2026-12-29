@@ -14,6 +14,7 @@ from editor_mcp.tests.server_support import _build, _data
 from xknxeditor.app.plugins.project import code_page
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.settings import load_settings
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 _ROOMS = (
     "No.;Name;Room;Address;Data type\n"
@@ -259,3 +260,36 @@ async def test_the_encoding_of_a_table_that_is_not_unicode(
         )
         assert (result["encoding"], result["sample"]) == ("cp1251", "Свет")
         assert _names(project) == {"1/0/1": "Свет"}
+
+
+async def test_free_addresses_make_no_groups_that_overlap(
+    tmp_path: Path, built: tuple[Any, ProjectService]
+) -> None:
+    server, project = built
+    project.new(tmp_path / "p.xknx", group_address_style=GroupAddressStyle.FREE)
+    project.create_free_group_range(None, "Light", 1, 100)
+    project.create_free_group_range(None, "Heating", 101, 200)
+    source = _table(tmp_path, "Name;Address\nA;50\nB;150\nC;300\n")
+
+    def groups() -> dict[tuple[int, int], list[int]]:
+        return {
+            (group.range_start, group.range_end): [
+                ga.address for ga in group.group_addresses
+            ]
+            for group in project.get_group_range_tree()
+        }
+
+    async with Client(server) as client:
+        await _data(client, "project_import_group_addresses", source=source)
+        assert groups() == {
+            (1, 100): [50],
+            (101, 200): [150],
+            (201, 65535): [300],
+        }
+        await _data(
+            client,
+            "project_new_from_group_addresses",
+            source=source,
+            dest=str(tmp_path / "new.xknx"),
+        )
+        assert groups() == {(1, 65535): [50, 150, 300]}

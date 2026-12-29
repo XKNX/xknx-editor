@@ -19,6 +19,8 @@ group write also when it would send it through Home Assistant's connection.
 
 Protected Group Addresses (e.g. the ones of gates or an alarm system) are checked at the same two
 places, but always: nothing is sent to them, not even reads, whether Block Bus Writes is on or off.
+A secured group telegram that a device sends for the editor is checked before the device is asked
+(``ConnectionService._send_through_device``): the frame that asks it names the device only.
 """
 
 from __future__ import annotations

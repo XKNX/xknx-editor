@@ -44,7 +44,7 @@ from xknxeditor.proj.core.addressing import (
 )
 from xknxeditor.proj.core.control_characters import CleanedText, log_cleaned, xml_bytes
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
-from xknxeditor.proj.core.group_range_search import GroupRangeSearch
+from xknxeditor.proj.core.group_range_search import GroupRangeSearch, innermost_search
 from xknxeditor.proj.core.import_folders import ImportFolders
 from xknxeditor.proj.core.skeleton import DEFAULT_INSTALLATION, seed_new_project
 from xknxeditor.proj.core.whole_file import write_whole
@@ -1030,7 +1030,11 @@ def import_ga_export(
             )
             ranges = _new_ranges(installation, folders)
             # A folder with the same start and end as its parent takes the addresses.
-            search = GroupRangeSearch(ranges, last_of_equal=True)
+            search = (
+                innermost_search(ranges, [entry[5] for entry in folders.entries])
+                if export.style is GroupAddressStyle.FREE
+                else GroupRangeSearch(ranges, last_of_equal=True)
+            )
             added: dict[int, GroupAddress] = {}
             for addr in export.addresses:
                 group_address = added.get(addr.address)
