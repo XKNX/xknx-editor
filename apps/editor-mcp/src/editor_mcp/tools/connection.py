@@ -1474,7 +1474,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           count as not loaded either way.
         - INDIVIDUAL_ADDRESS: write ONLY the project address to the single device in programming mode
           (waits until its programming button is pressed, up to ``timeout``); refused when another
-          device already uses the address. OVERWRITE_INDIVIDUAL_ADDRESS writes it to the device
+          device already uses the address, and when several devices are in programming mode (as in
+          every scope that writes an address: the error names the ones that answered). OVERWRITE_INDIVIDUAL_ADDRESS writes it to the device
           currently answering at ``current_address`` (required), switching it to programming mode
           remotely.
 
@@ -1908,7 +1909,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         programming mode. Identify the project device by ``node_id`` OR ``device_address`` (the
         address it has in the project, which is the one written); pass exactly one. Needs an open connection and an unused project address set beforehand with
         project_set_individual_address (this does not check address occupancy); exactly one device
-        must be in programming mode. This bus change is NOT undoable. ``timeout`` in seconds. When
+        must be in programming mode. When several are, nothing is written and the error names those
+        that answered: their addresses, with name and room where the project has a device there, and
+        whether new devices (15.15.255) are among them. This bus change is NOT undoable. ``timeout`` in seconds. When
         that device has another serial number than the project's, its other parts count as not
         loaded (pending_download_parts), which project_undo does not take back.
 
