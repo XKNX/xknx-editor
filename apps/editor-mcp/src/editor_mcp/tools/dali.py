@@ -2,14 +2,15 @@
 # pyright: reportUnusedFunction=false
 """DALI tools (BUS): the commissioning of a DALI gateway's bus as its DALI tabs do it.
 
-MDT and Theben gateways: scan a DALI channel, identify an ECG or a group, run a new or a post
-installation, and program the ECG numbers, groups, scenes and time control; a programmed channel is saved into the device's
+MDT, Theben and related gateways: scan a DALI channel, identify an ECG or a group, run a new or a
+post installation, and program the ECG numbers, groups, scenes and time control; a programmed channel is saved into the device's
 backup data in the project, as the tab does. Siemens KNX/DALI Gateway plus N 141/03: a read-only
 scan and programming the DALI device data the project holds for it.
 
 The Schneider MTN6725-0004 is written with application version 4.0 only; with any other version,
-and on the Schneider MTN6725-0003 (application versions 1.1 and 4.0) and Theben S64/S128 KNX V2
-(application version 2.1), everything that writes is refused.
+and on the Schneider MTN6725-0003 (application versions 1.1 and 4.0), Theben S64/S128 KNX V2
+(application version 2.1), IPAS 4101-145-11/-21, Ekinex EK-BF1-TP-D1/-D2, Johnson Controls
+GRDALI-TW01/-TW02-KNX and Eelectron IC01D01DAL, everything that writes is refused.
 
 As in the tab, programming ECG numbers and groups needs a scan first. Only requested ECGs enter the plan;
 the commissioner reads the other assignments immediately before writing.
@@ -229,8 +230,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Set as_export for the same standalone device XML as the DCA export button.
 
         Also reads the saved data of gateways that keep one backup per DALI channel (MDT
-        SCN-DA641.04 / SCN-DA642.04, Eelectron, Schneider MTN6725-0004). channel (from 0) chooses
-        it; as_export is not available. Further results for them:
+        SCN-DA641.04 / SCN-DA642.04, Eelectron, Schneider MTN6725-0003 / -0004, Theben S64/S128,
+        IPAS 4101-145, Ekinex, Johnson Controls). channel (from 0) chooses it; as_export is not
+        available. Further results for them:
         channels: the channels that can be read here. editable: false for a gateway that is only
         read. saved: false while the project has no data of the channel yet. xml is then what
         planning starts with (no scenes, no time control), and the first project_e64pro_edit with
@@ -1002,9 +1004,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         channel: int = 0,
     ) -> dict[str, Any]:
-        """Read the ECGs the project plans for a DALI channel of an MDT, Theben, IPAS, Eelectron
-        or Schneider gateway (by ``node_id`` OR ``device_address``; ``channel`` 0, or 1 on a 2x64
-        gateway), without bus access. Returns {node_id, channel, ecgs}: each of the 64 ECGs has
+        """Read the ECGs the project plans for a DALI channel of an MDT, Theben, IPAS, Eelectron,
+        Ekinex, Johnson Controls or Schneider gateway (by ``node_id`` OR ``device_address``;
+        ``channel`` 0, or 1 on a 2x64 gateway), without bus access. Returns {node_id, channel, ecgs}: each of the 64 ECGs has
         {ecg_number (0-63; the window shows it counted from 1), name, group (0-15, "single" or
         null without one)}. connection_dali_program_groups assigns a lamp found to such a
         number."""
@@ -1032,15 +1034,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
         timeout: float = 120.0,
     ) -> dict[str, Any]:
-        """Read the state of a DALI channel of an MDT, Theben, Eelectron or Schneider DALI gateway (by
-        ``node_id`` OR ``device_address``, its individual address like "1.0.30"; ``channel`` 0,
-        or 1 on a 2x64 gateway) over the bus; changes nothing. Returns {node_id, channel, firmware, ecgs,
+        """Read the state of a DALI channel of an MDT, Theben, IPAS, Eelectron, Ekinex, Johnson
+        Controls or Schneider DALI gateway (by ``node_id`` OR ``device_address``, its
+        individual address like "1.0.30"; ``channel`` 0, or 1 on a 2x64 gateway) over the bus; changes nothing. Returns {node_id, channel, firmware, ecgs,
         groups}: each present ECG has {slot (its DALI short address 0-63), ecg_number, group
         (0-15, "single", "unassigned" or null), type, sub_type, long_address, min_value, alarm};
         each group {index, ecg_count, lamp_failures, ecg_failures, run_hours}.
         The tools that change a gateway refuse a Schneider MTN6725-0004 unless it has application
-        version 4.0, as well as the read-only Schneider MTN6725-0003 (v1.1/v4.0) and Theben
-        S64/S128 KNX V2 (v2.1)."""
+        version 4.0, as well as the read-only Schneider MTN6725-0003 (v1.1/v4.0), Theben
+        S64/S128 KNX V2 (v2.1), IPAS 4101-145-11/-21, Ekinex EK-BF1-TP-D1/-D2, Johnson Controls
+        GRDALI-TW01/-TW02-KNX and Eelectron IC01D01DAL."""
         device = _gateway(node_id, device_address, channel)
 
         def op(c: Any) -> Any:
@@ -1064,8 +1067,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
         timeout: float = 120.0,
     ) -> dict[str, Any]:
-        """Read the scene tables of a DALI channel of an MDT, Theben, Eelectron or Schneider gateway (by
-        ``node_id`` OR ``device_address``; ``channel`` 0, or 1 on a 2x64 gateway) over the bus;
+        """Read the scene tables of a DALI channel of an MDT, Theben, IPAS, Eelectron, Ekinex,
+        Johnson Controls or Schneider gateway (by ``node_id`` OR ``device_address``;
+        ``channel`` 0, or 1 on a 2x64 gateway) over the bus;
         changes nothing. Returns {node_id, channel, knx_mapping, scenes}: ``knx_mapping`` is whether
         the gateway has a KNX scene map; each of the 16 scenes has {scene (0-15), knx_scene
         (1-64, 0 unmapped, null without a map), fade_time, values}, and each value {group
@@ -1119,9 +1123,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 120.0,
     ) -> dict[str, Any]:
         """Read the time control templates (timed brightness and colour, e.g. human centric
-        lighting) of a DALI channel of an MDT, Theben, IPAS, Eelectron or Schneider gateway (by
-        ``node_id`` OR ``device_address``; ``channel`` 0, or 1 on a 2x64 gateway) over the bus
-        and compare them with those its app saved in the project; changes nothing, in the gateway
+        lighting) of a DALI channel of an MDT, Theben, IPAS, Eelectron, Ekinex, Johnson
+        Controls or Schneider gateway (by ``node_id`` OR ``device_address``; ``channel`` 0, or 1
+        on a 2x64 gateway) over the bus and compare them with those its app saved in the project; changes nothing, in the gateway
         or the project. Returns {node_id, channel, compared, comparison_error, templates}.
         ``compared`` is false without saved data, or when it cannot be read
         (``comparison_error``). Each template used in the gateway or the project has {template

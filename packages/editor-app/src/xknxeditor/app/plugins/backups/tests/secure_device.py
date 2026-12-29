@@ -8,8 +8,11 @@ from pathlib import Path
 
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj import ProjectService as CoreProjectService
+from xknxeditor.proj.core.fdsk import Fdsk
 
 PASSWORD = "secret"
+# Of made-up device certificates, as they are shown.
+SERIAL_NUMBERS = ("00FA:00000001", "00FA:00000002")
 
 
 def add_device(project: ProjectService, path: Path, *names: str) -> None:
@@ -63,6 +66,27 @@ def give_key(project: ProjectService, path: Path, name: str = "Sensor") -> str:
     core.close(pid)
     project.open(path, PASSWORD)
     return base64.b64encode(keys.tool_key).decode()
+
+
+def scan_certificates(project: ProjectService) -> None:
+    """Scan the labels of two devices the open project does not have."""
+    if project.project_password is None:
+        project.set_project_password(PASSWORD)
+    for number in SERIAL_NUMBERS:
+        project.add_device_certificate(
+            Fdsk(bytes.fromhex(number.replace(":", "")), b"\x55" * 16).label
+        )
+
+
+def scan_in_another_project(project: ProjectService, path: Path) -> None:
+    """Put another project in the place of the open one, as an import does, and scan the labels
+    there."""
+    project.close()
+    path.unlink()
+    core = CoreProjectService()
+    core.close(core.create(path, "P-0C09"))
+    project.open(path)
+    scan_certificates(project)
 
 
 def held(project: ProjectService, name: str = "Sensor") -> list[str]:

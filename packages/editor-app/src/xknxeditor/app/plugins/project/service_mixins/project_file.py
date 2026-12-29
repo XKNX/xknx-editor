@@ -118,28 +118,40 @@ _UNTITLED_NAME = re.compile(r"untitled-\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.xknx")
 @dataclass(frozen=True)
 class DeviceWithKey:
     """A device with a KNX Secure key, as a question about the key names it. ``serial_number``
-    ("" for the device's own key) is that of the device it was before or after a replacement."""
+    ("" for the device's own key) is that of the device it was before or after a replacement.
+    ``id_reused``: it was removed, and ``node_id`` is that of another device by now. ``node_id`` None:
+    not a key a device holds, but the scanned certificate for the device with this serial number."""
 
-    node_id: int
+    node_id: int | None
     individual_address: str
     name: str
     serial_number: str = ""
+    id_reused: bool = False
+
+    @property
+    def is_certificate(self) -> bool:
+        return self.node_id is None
 
     @property
     def label(self) -> str:
-        """Its address and name, with the serial number the key belongs to."""
+        """Its address and name, with the serial number the key belongs to; of a certificate only
+        that."""
+        if self.is_certificate:
+            return self.serial_number
         serial = f"({self.serial_number})" if self.serial_number else ""
         texts = self.individual_address, self.name or "-", serial
         return " ".join(filter(None, texts))
 
 
 class KeysLost(Exception):
-    """With a backup restored, the project would not have the KNX Secure keys of ``devices``, which
-    the backup does not have. The project is as it was."""
+    """With a backup restored, the project would not have the KNX Secure keys of ``devices`` (among
+    them the certificates), which the backup does not have. The project is as it was."""
 
     def __init__(self, devices: list[DeviceWithKey]) -> None:
         names = ", ".join(device.label for device in devices)
-        super().__init__(f"the backup lacks the KNX Secure keys of: {names}")
+        super().__init__(
+            f"the backup lacks the KNX Secure keys or certificates of: {names}"
+        )
         self.devices = devices
 
 
@@ -165,7 +177,7 @@ def _same_file(a: Path, b: Path) -> bool:
 
 
 def _serial(key: LostKey) -> str:
-    return serial_text(serial_from_project(key.serial_number)) or ""
+    return serial_text(serial_from_project(key.serial_number)) or key.serial_number
 
 
 def _keep_source(source: Path, dest: Path) -> None:
@@ -1507,7 +1519,7 @@ class ProjectFileMixin(Declared):
     def keys_lost_by(self, source: Path, password: str | None) -> list[DeviceWithKey]:
         """The devices downloaded with KNX Secure whose key the project would not have after
         :meth:`replace_with` with the same arguments, as ``source`` does not have the device; in
-        the order of their addresses."""
+        the order of their addresses. Then the scanned certificates it would not have."""
         if self._pid is None:
             return []
         with self._io_lock:
@@ -1536,11 +1548,16 @@ class ProjectFileMixin(Declared):
         devices = {d.node_id: d for d in (*self.devices, *self.unloaded_devices)}
         found: list[DeviceWithKey] = []
         for key in lost:
-            device = None if key.id_reused else devices.get(key.device_id)
+            node_id = None if key.id_reused else key.device_id
+            device = devices.get(node_id) if node_id is not None else None
             address = (device.individual_address if device else None) or ""
             name = (device.name or device.product_name if device else None) or key.name
-            found.append(DeviceWithKey(key.device_id, address, name, _serial(key)))
-        return sorted(found, key=lambda d: address_order(d.individual_address))
+            found.append(
+                DeviceWithKey(key.device_id, address, name, _serial(key), key.id_reused)
+            )
+        return sorted(
+            found, key=lambda d: (d.is_certificate, address_order(d.individual_address))
+        )
 
     def replace_with(
         self,

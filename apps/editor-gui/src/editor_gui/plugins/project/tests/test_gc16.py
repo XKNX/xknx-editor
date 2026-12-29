@@ -231,6 +231,14 @@ def test_parameter_edits_reach_the_blob_of_their_channel(gateway):
         "M-0064_A-7312-11-E511-O00EF",
         "M-0064_A-7312-10-5233-O00EF",
         "M-0064_A-7313-11-A4B6-O00EF",
+        "M-00EF_A-DA22-11-9CCD",
+        "M-00EF_A-DA23-11-6593",
+        "M-00B6_A-DA22-11-489B-O00EF",
+        "M-00B6_A-DA23-11-18C6-O00EF",
+        "M-019C_A-C030-11-DF04-O00EF",
+        "M-019C_A-C02F-40-462D-O00EF",
+        "M-019C_A-C030-40-B402-O00EF",
+        "M-006C_A-C02F-40-06FB-O00EF",
     ],
 )
 def test_read_only_gateway_keeps_saved_blob_untouched_by_parameter_and_backup_edits(

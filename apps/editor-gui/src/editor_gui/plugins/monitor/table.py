@@ -1340,14 +1340,8 @@ class TelegramView:
                     count=plan.skipped_secure
                 )
             )
-        if plan.blocked:
-            messages.append(S.REPLAY_BLOCKED)
-        elif plan.refused:
-            local = self._service.local_device_reason()
-            messages.append(
-                plan.refused if local and plan.refused == local else S.REPLAY_PROTECTED
-            )
-        elif not plan.items:
+        # Why it was refused is told already.
+        if not (plan.items or plan.blocked or plan.refused):
             messages.append(S.REPLAY_NOTHING)
         self._message = (". ".join(messages), True) if messages else None
         if plan.skipped_secure and self._notify is not None:
