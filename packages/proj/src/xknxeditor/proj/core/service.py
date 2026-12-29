@@ -6238,15 +6238,24 @@ class ProjectService:
         keys = self.secured_group_keys(project_id)
         return {**self.stored_group_keys(project_id), **keys}
 
-    def stored_group_keys(self, project_id: str) -> dict[int, bytes]:
+    def stored_group_keys(
+        self, project_id: str, *, skip_damaged: bool = False
+    ) -> dict[int, bytes]:
         """The key of every group address that has one stored (raw address -> 16 octets). Only
-        reads the project, unlike :meth:`group_keys`, which makes the keys that are missing."""
+        reads the project, unlike :meth:`group_keys`, which makes the keys that are missing.
+        A key that cannot be decrypted raises, or is left out with ``skip_damaged``."""
         state = self._state(project_id)
         keys: dict[int, bytes] = {}
         for address, stored in state.session.query(
             GroupAddress.address, GroupAddress.security_key
         ).filter(GroupAddress.security_key.is_not(None)):
-            key = _key(state.cipher.value(stored) if state.cipher else stored)
+            try:
+                key = _key(state.cipher.value(stored) if state.cipher else stored)
+            # TypeError: a binary value in the file, which SQLite hands over as bytes.
+            except (ValueError, TypeError):
+                if not skip_damaged:
+                    raise
+                continue
             if key is not None:
                 keys[address] = key
         return keys

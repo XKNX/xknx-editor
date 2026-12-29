@@ -252,6 +252,27 @@ def test_a_key_changed_in_the_project(rt: Runtime, tmp_path: Path) -> None:
     ]
 
 
+def test_a_damaged_key_leaves_the_others_usable(rt: Runtime, tmp_path: Path) -> None:
+    path = tmp_path / "p.xknx"
+    ga, damaged = _new_project(rt, path)
+    other = rt.project.create_group_address("1/0/2", "Blind")
+    assert other is not None
+    rt.project.set_group_address_security(other, "On")
+    good = rt.project.stored_group_keys()[GroupAddress("1/0/2").raw]
+    core, pid = rt.project._svc, rt.project.pid
+    assert pid is not None
+    session = core._state(pid).session
+    row = session.get_one(StoredGroupAddress, ga)
+    assert row.security_key is not None
+    row.security_key = row.security_key[:12]
+    session.commit()
+    rt.project.close()
+    rt.project.open(path, _PASSWORD)
+    rt.tick()
+    telegrams = _load(rt, secured(damaged), secured(good, "1/0/2"))
+    assert _types(telegrams) == ["SecureService", "GroupValueWrite"]
+
+
 def test_showing_a_recording_makes_no_key(rt: Runtime, tmp_path: Path) -> None:
     path = tmp_path / "p.xknx"
     ga, key = _new_project(rt, path)
