@@ -91,6 +91,11 @@ def test_every_group_object_has_the_flags_xknxproject_finds(archive: Path) -> No
     for instance in found:
         program.fill(instance)
     assert [_flags(i) for i in found] == [_flags(i) for i in expected]
+    # Also what a group object is named by (xknxproject has put in the defaults of parameters).
+    assert [
+        (i.number, re.sub(r"\{\{\d+:([^{}]*)\}\}", r"\1", i.text or "")) for i in found
+    ] == [(i.number, i.text or "") for i in expected]
+    assert all(i.number is not None for i in found)
 
 
 def _xml(objects: str, *, head: str = '<?xml version="1.0"?>', tail: str = "") -> bytes:
@@ -102,6 +107,37 @@ def _xml(objects: str, *, head: str = '<?xml version="1.0"?>', tail: str = "") -
 
 _OBJECT = '<ComObject Id="O-1" ReadFlag="Enabled" WriteFlag="Disabled" />'
 _REF = '<ComObjectRef Id="R-1" RefId="O-1" TransmitFlag="Enabled" />'
+
+
+@pytest.mark.parametrize(
+    ("objects", "number", "text"),
+    [
+        (
+            '<ComObject Id="O-1" Number="5" Text="Up &amp; Down"/>' + _REF,
+            5,
+            "Up & Down",
+        ),
+        (
+            '<ComObject Id="O-1" Number="5" Text="Object"/>'
+            '<ComObjectRef Id="R-1" RefId="O-1" Text="Reference"/>',
+            5,
+            "Reference",
+        ),
+        ('<ComObject Id="O-1" Number="odd"/>' + _REF, None, None),
+        (_REF, None, None),
+    ],
+)
+def test_the_number_and_text_of_a_group_object(
+    objects: str, number: int | None, text: str | None
+) -> None:
+    program = read_application_flags(_xml(objects), {"R-1"})
+    assert program is not None
+    found, renamed = _instance("R-1"), _instance("R-1")
+    renamed.text = "Own"
+    program.fill(found)
+    program.fill(renamed)
+    assert (found.number, found.text) == (number, text)
+    assert (renamed.number, renamed.text) == (number, "Own")
 
 
 @pytest.mark.parametrize(

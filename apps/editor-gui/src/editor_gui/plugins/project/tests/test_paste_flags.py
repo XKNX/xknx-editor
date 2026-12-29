@@ -17,7 +17,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.tests import object_drop_support
-from editor_gui.widgets.group_objects_widgets import _sizes_differ
+from editor_gui.widgets.group_objects_widgets import sizes_differ
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tests._tree_input import RIGHT, input_context
 from xknxeditor.app.device import ComObject, Device
@@ -317,7 +317,7 @@ def test_one_message_tells_everything(dimming: _Pasting) -> None:
     ],
 )
 def test_only_known_sizes_differ(first: str, second: str, differ: bool) -> None:
-    assert _sizes_differ(first, second) is differ
+    assert sizes_differ(first, second) is differ
 
 
 def test_the_hints_say_what_is_taken_over(
