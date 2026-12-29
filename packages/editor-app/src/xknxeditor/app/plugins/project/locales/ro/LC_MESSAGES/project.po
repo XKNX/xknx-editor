@@ -6953,3 +6953,36 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} copie"
 msgstr[1] "{count} copii"
 msgstr[2] "{count} de copii"
+
+msgid "Reset all parameters of {target}"
+msgstr "Resetare a tuturor parametrilor: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Acest dispozitiv se configurează în pagini proprii, pe care o resetare a parametrilor nu le-ar cuprinde."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Acest dispozitiv are date salvate ale unui instrument al producătorului, pe care o resetare a parametrilor nu le-ar modifica."
+
+msgid "All parameters already have their default values."
+msgstr "Toți parametrii au deja valorile implicite."
+
+msgid "Reset All Parameters…"
+msgstr "Resetare toți parametrii…"
+
+msgid "Reset All Parameters"
+msgstr "Resetare toți parametrii"
+
+msgid "Resetting the parameters…"
+msgstr "Se resetează parametrii…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parametru al dispozitivului '{name}' revine la valoarea implicită a produsului. Operația poate fi anulată."
+msgstr[1] "{count} parametri ai dispozitivului '{name}' revin la valorile implicite ale produsului. Operația poate fi anulată."
+msgstr[2] "{count} de parametri ai dispozitivului '{name}' revin la valorile implicite ale produsului. Operația poate fi anulată."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Printre ei se află {count} text, de exemplu un nume introdus."
+msgstr[1] "Printre ei se află {count} texte, de exemplu nume introduse."
+msgstr[2] "Printre ei se află {count} de texte, de exemplu nume introduse."

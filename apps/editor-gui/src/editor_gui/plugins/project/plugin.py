@@ -44,6 +44,7 @@ from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.object_drop import GroupObjectDrop
+from editor_gui.plugins.project.ui.parameter_reset import ParameterResetDialog
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
 from editor_gui.plugins.project.ui.problem_report import ProblemReportDialog
@@ -244,6 +245,11 @@ class ProjectPlugin(ParamEdits):
         # Copied device configuration (params + GA links) for "Paste configuration".
         self._device_config_clipboard: DeviceConfigClipboard | None = None
 
+        self._parameter_reset_dialog = ParameterResetDialog(
+            api.project.find_device_by_node_id,
+            api.project.parameter_reset,
+            self._reset_parameters,
+        )
         self._topology_panel = TopologyPanel(
             get_devices=lambda: api.project.devices,
             get_areas=self._get_areas,
@@ -260,6 +266,8 @@ class ProjectPlugin(ParamEdits):
             on_delete_device=self._on_delete_device,
             get_loaded_key_ids=api.project.loaded_key_ids,
             on_copy_config=self._on_copy_config,
+            get_parameter_reset=api.project.parameter_reset,
+            on_reset_parameters=self._parameter_reset_dialog.ask,
             on_paste_config=self._on_paste_config,
             on_duplicate_config=self._on_duplicate_config,
             can_paste_config=self._can_paste_config,
@@ -618,6 +626,8 @@ class ProjectPlugin(ParamEdits):
             on_remove_space=api.project.remove_space,
             on_set_device_space=api.project.set_device_space,
             on_copy_config=self._on_copy_config,
+            get_parameter_reset=api.project.parameter_reset,
+            on_reset_parameters=self._parameter_reset_dialog.ask,
             # This tree marks one device: only that one gets it.
             on_paste_config=self._on_paste_config_alone,
             on_duplicate_config=self._on_duplicate_config,
@@ -889,6 +899,17 @@ class ProjectPlugin(ParamEdits):
         clip = self._api.project.copy_device_config(node_id)
         if clip is not None:
             self._device_config_clipboard = clip
+
+    def _reset_parameters(self, node_id: int) -> None:
+        """Reset all parameters of the device, once the question is confirmed."""
+
+        def reset() -> None:
+            try:
+                self._api.project.reset_parameters(node_id)
+            except ValueError as exc:
+                self._api.tell_refused(str(exc))
+
+        self._edit_shortly(S.RESETTING_PARAMETERS, reset)
 
     def _device_text(self, node_id: int) -> str:
         """The device as the device lists show it; empty when it is not loaded."""
@@ -3015,10 +3036,12 @@ class ProjectPlugin(ParamEdits):
         if self._overlay_session.switched():
             self._object_group_value.cancel()
             self._update_loss_dialog.cancel()
+            self._parameter_reset_dialog.cancel()
         self._group_addresses_panel.render_import()
         self._read_device_dialog.render()
         self._problem_report_dialog.render()
         self._update_loss_dialog.render()
+        self._parameter_reset_dialog.render()
         self._certificate_dialog.render()
         self._secure_commissioning_dialog.render()
         self._object_group_value.render()

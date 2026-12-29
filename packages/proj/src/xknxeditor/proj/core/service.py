@@ -134,6 +134,7 @@ from xknxeditor.proj.core.events import (
     RenameLine,
     RenameSegment,
     RenameSpace,
+    ResetDeviceParameters,
     SetBusInterfaceGroupAddresses,
     SetComment,
     SetComObjectDatapointType,
@@ -7308,6 +7309,48 @@ class ProjectService:
             store.append(events[0])
         else:
             store.append(CompositeEvent(events=events, label=label))
+
+    def reset_device_parameters(
+        self,
+        project_id: str,
+        device_id: int,
+        values: Sequence[tuple[str, str]],
+        *,
+        com_object_target: Sequence[str] | None = None,
+        app_program_id: str = "",
+        module_instances: Sequence[tuple[str, str]] = (),
+        removed_module_instances: Sequence[str] = (),
+        target: str = "",
+    ) -> None:
+        """Take away every stored parameter value of a device and store ``values``, what its
+        application calculates in a new device, as one undo step with the module instances and
+        the group objects this makes and ends (as for :meth:`set_parameters`; the refs of all
+        group objects the device then has, ``None``: they stay). ``target`` is the device as the
+        history names it."""
+        events: list[Event] = [
+            ResetDeviceParameters(
+                device_id=device_id, values=[list(row) for row in values], target=target
+            )
+        ]
+        if module_instances or removed_module_instances:
+            events.append(
+                SyncDeviceModuleInstances(
+                    device_id=device_id,
+                    instances=[list(row) for row in module_instances],
+                    remove=list(removed_module_instances),
+                )
+            )
+        if com_object_target is not None:
+            events.append(
+                SyncDeviceComObjects(
+                    device_id=device_id,
+                    target=[[ref_id, None] for ref_id in com_object_target],
+                    app_program_id=app_program_id,
+                )
+            )
+        self._state(project_id).store.append(
+            events[0] if len(events) == 1 else CompositeEvent(events=events)
+        )
 
     @staticmethod
     def _binary_data_events(

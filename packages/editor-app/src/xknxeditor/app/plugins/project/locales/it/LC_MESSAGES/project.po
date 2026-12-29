@@ -6934,3 +6934,36 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} copia"
 msgstr[1] "{count} di copie"
 msgstr[2] "{count} copie"
+
+msgid "Reset all parameters of {target}"
+msgstr "Reset di tutti i parametri di {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Questo dispositivo si configura in pagine proprie, che un reset dei parametri non interesserebbe."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Questo dispositivo contiene dati salvati di uno strumento del produttore, che un reset dei parametri non modificherebbe."
+
+msgid "All parameters already have their default values."
+msgstr "Tutti i parametri hanno già i valori predefiniti."
+
+msgid "Reset All Parameters…"
+msgstr "Reset di tutti i parametri…"
+
+msgid "Reset All Parameters"
+msgstr "Reset di tutti i parametri"
+
+msgid "Resetting the parameters…"
+msgstr "Reset dei parametri in corso…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parametro di '{name}' riprende il valore predefinito del prodotto. L'operazione può essere annullata."
+msgstr[1] "{count} di parametri di '{name}' riprendono i valori predefiniti del prodotto. L'operazione può essere annullata."
+msgstr[2] "{count} parametri di '{name}' riprendono i valori predefiniti del prodotto. L'operazione può essere annullata."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Tra questi c'è {count} testo, ad esempio un nome inserito."
+msgstr[1] "Tra questi ci sono {count} di testi, ad esempio nomi inseriti."
+msgstr[2] "Tra questi ci sono {count} testi, ad esempio nomi inseriti."

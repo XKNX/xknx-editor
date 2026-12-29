@@ -6837,3 +6837,34 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopya"
 msgstr[1] "{count} kopya"
+
+msgid "Reset all parameters of {target}"
+msgstr "Tüm parametreleri sıfırla: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Bu cihaz, parametre sıfırlamasının kapsamayacağı kendi sayfalarında ayarlanır."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Bu cihazda, parametre sıfırlamasının değiştirmeyeceği kayıtlı üretici aracı verileri var."
+
+msgid "All parameters already have their default values."
+msgstr "Tüm parametreler zaten varsayılan değerlerinde."
+
+msgid "Reset All Parameters…"
+msgstr "Tüm Parametreleri Sıfırla…"
+
+msgid "Reset All Parameters"
+msgstr "Tüm Parametreleri Sıfırla"
+
+msgid "Resetting the parameters…"
+msgstr "Parametreler sıfırlanıyor…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "'{name}' cihazının {count} parametresi ürünün varsayılan değerine döner. Bu geri alınabilir."
+msgstr[1] "'{name}' cihazının {count} parametresi ürünün varsayılan değerlerine döner. Bu geri alınabilir."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Bunların arasında, girdiğiniz bir ad gibi {count} metin var."
+msgstr[1] "Bunların arasında, girdiğiniz adlar gibi {count} metin var."

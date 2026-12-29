@@ -6837,3 +6837,34 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopio"
 msgstr[1] "{count} kopiota"
+
+msgid "Reset all parameters of {target}"
+msgstr "Nollaa kaikki parametrit: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Tämä laite määritetään omilla sivuillaan, joita parametrien nollaus ei koskisi."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Tällä laitteella on valmistajan työkalun tallennettuja tietoja, joita parametrien nollaus ei muuttaisi."
+
+msgid "All parameters already have their default values."
+msgstr "Kaikilla parametreilla on jo oletusarvonsa."
+
+msgid "Reset All Parameters…"
+msgstr "Nollaa kaikki parametrit…"
+
+msgid "Reset All Parameters"
+msgstr "Nollaa kaikki parametrit"
+
+msgid "Resetting the parameters…"
+msgstr "Nollataan parametreja…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} laitteen '{name}' parametri saa takaisin tuotteen oletusarvon. Tämän voi kumota."
+msgstr[1] "{count} laitteen '{name}' parametria saa takaisin tuotteen oletusarvot. Tämän voi kumota."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Niistä {count} on teksti, kuten antamasi nimi."
+msgstr[1] "Niistä {count} on tekstejä, kuten antamiasi nimiä."

@@ -52,6 +52,7 @@ from xknxeditor.proj.core.events import (
     RemoveGroupRange,
     RemoveLine,
     RemoveSegment,
+    ResetDeviceParameters,
     SetBusInterfaceGroupAddresses,
     SetComObjectFlag,
     SetComObjectSending,
@@ -148,6 +149,7 @@ _CHANGES_SECURITY = (
 # nothing these write.
 _PARAMETER_EDIT = (
     RemoveDeviceBinaryData,
+    ResetDeviceParameters,
     SetParameter,
     SyncDeviceModuleInstances,
     UpsertDeviceBinaryData,

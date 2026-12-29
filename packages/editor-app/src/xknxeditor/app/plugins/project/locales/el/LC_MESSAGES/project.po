@@ -6840,3 +6840,34 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} αντίγραφο"
 msgstr[1] "{count} αντίγραφα"
+
+msgid "Reset all parameters of {target}"
+msgstr "Επαναφορά όλων των παραμέτρων: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Αυτή η συσκευή ρυθμίζεται σε δικές της σελίδες, τις οποίες δεν θα κάλυπτε η επαναφορά των παραμέτρων."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Αυτή η συσκευή έχει αποθηκευμένα δεδομένα εργαλείου κατασκευαστή, τα οποία δεν θα άλλαζε η επαναφορά των παραμέτρων."
+
+msgid "All parameters already have their default values."
+msgstr "Όλες οι παράμετροι έχουν ήδη τις προεπιλεγμένες τιμές τους."
+
+msgid "Reset All Parameters…"
+msgstr "Επαναφορά Όλων των Παραμέτρων…"
+
+msgid "Reset All Parameters"
+msgstr "Επαναφορά Όλων των Παραμέτρων"
+
+msgid "Resetting the parameters…"
+msgstr "Επαναφορά των παραμέτρων…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} παράμετρος της συσκευής '{name}' παίρνει ξανά την προεπιλεγμένη τιμή του προϊόντος. Αυτό μπορεί να αναιρεθεί."
+msgstr[1] "{count} παράμετροι της συσκευής '{name}' παίρνουν ξανά τις προεπιλεγμένες τιμές του προϊόντος. Αυτό μπορεί να αναιρεθεί."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Ανάμεσά τους είναι {count} κείμενο, όπως ένα όνομα που εισαγάγατε."
+msgstr[1] "Ανάμεσά τους είναι {count} κείμενα, όπως ονόματα που εισαγάγατε."

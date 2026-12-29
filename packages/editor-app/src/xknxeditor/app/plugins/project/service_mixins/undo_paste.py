@@ -175,7 +175,11 @@ class UndoPasteMixin(Declared):
             elif event_type in _NOT_IN_DEVICES_EVENTS:
                 self._bump(structural=False)
                 return
-            elif event_type in ("Composite", "SyncDeviceComObjects"):
+            elif event_type in (
+                "Composite",
+                "ResetDeviceParameters",
+                "SyncDeviceComObjects",
+            ):
                 changed = _changed_devices(event_type, data)
                 built = {device.node_id for device in self._devices_cache}
                 # Several devices: a full rebuild, which builds only the changed ones again.

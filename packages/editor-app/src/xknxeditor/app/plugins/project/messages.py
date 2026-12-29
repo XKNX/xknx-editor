@@ -3426,6 +3426,30 @@ class ProjectMessages:
         return _("Set {ref} = {value}")
 
     @property
+    def HISTORY_EV_RESET_PARAMETERS_OF(self) -> str:
+        return _("Reset all parameters of {target}")
+
+    @property
+    def RESET_PARAMETERS_NONE(self) -> str:
+        return _("This item has no parameters.")
+
+    @property
+    def RESET_PARAMETERS_OWN_PAGES(self) -> str:
+        return _(
+            "This device is set up in pages of its own, which a reset of its parameters would not cover."
+        )
+
+    @property
+    def RESET_PARAMETERS_PLUGIN_DATA(self) -> str:
+        return _(
+            "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+        )
+
+    @property
+    def RESET_PARAMETERS_UNCHANGED(self) -> str:
+        return _("All parameters already have their default values.")
+
+    @property
     def HISTORY_EV_CHANGE(self) -> str:
         return _("Change")
 

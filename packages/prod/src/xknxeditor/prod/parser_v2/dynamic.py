@@ -3035,6 +3035,20 @@ class DynamicUI:
         tc = self._idx.type_of(self.local_ref_id(ref_id))
         return tc is not None and not has_value(tc)
 
+    def same_value(self, ref_id: str, first: str | None, second: str | None) -> bool:
+        """Whether two values of the (possibly module-qualified) parameter ref ``ref_id`` are the
+        same one for its type, however they are written (``1`` and ``1.0`` of a float)."""
+        if first == second:
+            return True
+        tc = self._idx.type_of(self.local_ref_id(ref_id))
+        if first is None or second is None or tc is None:
+            return False
+        try:
+            first = check_value(first, tc, text_encoding=self.text_encoding)
+        except ValueError:
+            return False
+        return _same_value(first, second, tc, self.text_encoding)
+
     def argument_value(self, ref_id: str) -> str | None:
         """The value of the module argument the module-qualified parameter ``ref_id`` takes its
         value from (its Parameter's ``BaseValue``); ``None`` for a parameter without one, or
