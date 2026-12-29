@@ -78,7 +78,7 @@ def _entry(proj: ProjectService, number: int, name: str = "Kitchen") -> str:
     from editor_gui.plugins.project.ui import mass_linker
 
     co = _object(proj, number, name)
-    return f"{mass_linker._co_text(co)}##c{co.db_id}"  # pyright: ignore[reportPrivateUsage]
+    return f"{mass_linker.object_text(co)}##c{co.db_id}"
 
 
 def _addresses(proj: ProjectService, *addresses: tuple[str, str, str]) -> list[int]:

@@ -58,7 +58,7 @@ from xknxeditor.app.device_plugins import (
 from xknxeditor.app.hardware_text import bus_current_text, rail_text
 from xknxeditor.app.local_time import stamp_text
 from xknxeditor.app.native_pages import native_pages
-from xknxeditor.app.plugins.health.service import datapoint_type_size
+from xknxeditor.app.plugins.health.type_sizes import datapoint_type_size
 from xknxeditor.app.plugins.project.abb_ibus.strings import S as IBUS
 from xknxeditor.app.plugins.project.carel.strings import S as CAREL
 from xknxeditor.app.plugins.project.griesser.strings import S as GRIESSER

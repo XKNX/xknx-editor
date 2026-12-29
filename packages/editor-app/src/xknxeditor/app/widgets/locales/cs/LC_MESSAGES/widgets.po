@@ -199,6 +199,12 @@ msgstr "Po Út St Čt Pá So Ne"
 msgid "General"
 msgstr "Všeobecně"
 
+msgid "Found by an Option ({count})"
+msgstr "Nalezeno podle možnosti ({count})"
+
+msgid "Option: {option}"
+msgstr "Možnost: {option}"
+
 msgid "Enter a number."
 msgstr "Zadejte číslo."
 

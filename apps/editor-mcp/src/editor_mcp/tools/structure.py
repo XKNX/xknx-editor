@@ -76,6 +76,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.function_preview import FunctionPreview
     from xknxeditor.proj.core.service import (
         FunctionCandidate,
+        FunctionGroupAddressInfo,
         FunctionInfo,
         GroupRangeInfo,
     )
@@ -283,6 +284,32 @@ def add_function_group_address(
         "function_id": function_id,
         "group_address_id": ga_id,
         "role": role,
+    }
+
+
+def set_function_group_address_role(
+    project: ProjectService, link_id: int, role: str
+) -> dict[str, Any]:
+    """project_set_function_group_address_role, also as an operation of project_batch."""
+
+    def find() -> tuple[FunctionInfo, FunctionGroupAddressInfo]:
+        for function in _functions(project).values():
+            for ref in function.group_addresses:
+                if ref.id == link_id:
+                    return function, ref
+        raise ToolError(f"no function group address with id {link_id}")
+
+    function, ref = find()
+    if role != ref.role:
+        _role_type(function.function_type, role)
+        project.set_function_group_address_role(link_id, role)
+        function, ref = find()
+    return {
+        "link_id": link_id,
+        "function_id": function.id,
+        "group_address_id": ref.group_address_id,
+        "role": ref.role,
+        "effective_role": ref.effective_role,
     }
 
 
@@ -926,13 +953,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in the
         project's style); pass exactly one. Undoable with project_undo. Returns {link_id,
         function_id, group_address_id, role}; pass link_id to
-        project_remove_function_group_address."""
+        project_set_function_group_address_role or project_remove_function_group_address."""
         require_project(ctx)
 
         return ctx.run_locked(
             lambda: add_function_group_address(
                 project, function_id, group_address_id, group_address, role
             )
+        )
+
+    @tool("write", edits_project=True)
+    def project_set_function_group_address_role(
+        link_id: int, role: Name = ""
+    ) -> dict[str, Any]:
+        """Set what a group address is for in its building function, as "Used For" in its menu in
+        the Buildings view does; it keeps its place in the function. link_id is the ``id`` of the
+        entry in the function's group_addresses (project_spaces) or a returned link_id. ``role``
+        as for project_add_function_group_address; several group addresses can have the same one.
+        Without a role a chosen one is taken away, and it is derived again. Undoable with
+        project_undo. Returns {link_id, function_id, group_address_id, role, effective_role}:
+        role is the chosen one ("" for none), effective_role the one an export writes, chosen or
+        derived ("" when none is left)."""
+        require_project(ctx)
+        return ctx.run_locked(
+            lambda: set_function_group_address_role(project, link_id, role)
         )
 
     @tool("destructive", edits_project=True)

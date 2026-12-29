@@ -22,7 +22,7 @@ import contextlib
 import itertools
 import re
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -117,7 +117,7 @@ def _words(text: str) -> str:
     return " ".join(re.findall(r"[^\W_]+", text.lower()))
 
 
-def _co_text(co: ComObject) -> str:
+def object_text(co: ComObject) -> str:
     """Distinguishable com-object label: number, name, function, DPT and size — so objects that
     share a channel name (e.g. several 'G: Schlafzimmer') can still be told apart by their function
     ('Switch', 'Status', ...) in lists/combos."""
@@ -131,6 +131,18 @@ def _co_text(co: ComObject) -> str:
     if getattr(co, "object_size", ""):
         parts.append(object_size_text(co.object_size))
     return "  ".join(parts)
+
+
+def all_objects(devices: Iterable[Device]) -> list[tuple[str, int, ComObject]]:
+    """The visible objects of the ``devices`` with the device's address and name and its id,
+    devices in address order and objects by number."""
+    out: list[tuple[str, int, ComObject]] = []
+    for device in sorted(devices, key=lambda d: address_order(d.individual_address)):
+        label = device_label(device)
+        for co in sorted(device.get_visible_com_objects(), key=lambda c: c.number):
+            if co.db_id is not None:
+                out.append((label, device.node_id, co))
+    return out
 
 
 # The status color (see ``status_color``, None: dimmed) and glyph of each row status.
@@ -389,7 +401,7 @@ class _Row:
 
     @property
     def label(self) -> str:
-        return f"{self.device_name}  {_co_text(self.co)}"
+        return f"{self.device_name}  {object_text(self.co)}"
 
     @property
     def request(self) -> tuple[int | None, str, str]:
@@ -708,7 +720,7 @@ class MassLinkerPanel:
             imgui.table_set_column_index(1)
             imgui.text_unformatted(row.device_name)
             imgui.table_set_column_index(2)
-            imgui.text_unformatted(_co_text(row.co))
+            imgui.text_unformatted(object_text(row.co))
             imgui.table_set_column_index(3)
             imgui.text_disabled(_dpt_label(row.co))
             imgui.table_set_column_index(4)
@@ -1172,7 +1184,7 @@ class MassLinkerPanel:
         )
         imgui.table_setup_column("##rm", imgui.TableColumnFlags_.width_fixed, px(28.0))
         data_table_headers()
-        candidates = self._all_objects()
+        candidates = all_objects(self._get_devices())
         for i, row in enumerate(self._rows2):
             imgui.table_next_row()
             imgui.table_set_column_index(0)
@@ -1239,7 +1251,7 @@ class MassLinkerPanel:
         """The partner object: every device's objects under a header with the device's address and
         name, devices in address order. The filter matches the device or the object."""
         label = (
-            f"{row.target_device}  ·  {_co_text(row.target_co)}"
+            f"{row.target_device}  ·  {object_text(row.target_co)}"
             if row.target_co is not None
             else S.ML_TARGET_NONE
         )
@@ -1271,7 +1283,7 @@ class MassLinkerPanel:
                 and co_major != obj_major
             ):
                 continue
-            text = _co_text(co)
+            text = object_text(co)
             if flt and flt not in dev_label.lower() and flt not in text.lower():
                 continue
             if dev_label != header:
@@ -1388,20 +1400,6 @@ class MassLinkerPanel:
         sending = next((a for a in links if a.is_sending), None)
         return (sending or links[0]).group_address_id
 
-    def _all_objects(self) -> list[tuple[str, int, ComObject]]:
-        """Every device's objects with the device's address and name and its id, devices in
-        address order and objects by number."""
-        out: list[tuple[str, int, ComObject]] = []
-        devices = sorted(
-            self._get_devices(), key=lambda d: address_order(d.individual_address)
-        )
-        for device in devices:
-            label = device_label(device)
-            for co in sorted(device.get_visible_com_objects(), key=lambda c: c.number):
-                if co.db_id is not None:
-                    out.append((label, device.node_id, co))
-        return out
-
     def _flat_gas(self) -> tuple[list[_FlatGa], dict[int, _FlatGa]]:
         """Every group address by its value, and by its id. Listed again only for another tree:
         the project makes a new one after each change and never edits the one it returned."""
@@ -1469,7 +1467,7 @@ class MassLinkerPanel:
                         assert co.db_id is not None
                         checked = co.db_id in self._pick_obj_selected
                         changed, new = checkbox(
-                            f"{_co_text(co)}##co{co.db_id}", checked
+                            f"{object_text(co)}##co{co.db_id}", checked
                         )
                         if changed:
                             self._toggle(self._pick_obj_selected, co.db_id, new)

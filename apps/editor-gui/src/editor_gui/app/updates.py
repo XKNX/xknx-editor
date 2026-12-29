@@ -1,6 +1,5 @@
 import platform
 import shutil
-import tempfile
 import threading
 from collections.abc import Callable
 from pathlib import Path
@@ -229,7 +228,7 @@ class UpdatesMixin(Declared):
         def worker() -> None:
             folder: Path | None = None
             try:
-                folder = Path(tempfile.mkdtemp(prefix="xknx-update-"))
+                folder = self_update.new_download_folder()
                 target = folder / installer.name
                 self_update.download(installer, target, report)
             except Exception as e:
