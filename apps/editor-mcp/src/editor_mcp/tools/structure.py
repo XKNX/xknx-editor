@@ -614,7 +614,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             targets = list(dict.fromkeys(targets))
             with (
                 project.noticing_unsecured() as unsecured,
-                project.one_undo_step(PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True),
+                project.one_undo_step(
+                    PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True, structural=False
+                ),
             ):
                 for target in targets:
                     refused: list[str] = []

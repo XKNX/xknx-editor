@@ -99,6 +99,7 @@ from xknxeditor.app.word_search import (
     missing_words,
     search_words,
 )
+from xknxeditor.proj.core.addressing import format_ga, parse_ga
 from xknxeditor.proj.core.control_characters import CleanedText
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS, GaCsvExport
@@ -2300,9 +2301,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         without some of their data); for both ``detail`` lists all of them. With
         "unreadable_products" the devices are there, but have no parameters and group objects, as
         the data of their products could not be read (``detail`` lists each product with its
-        devices): import the product into the catalog, and they are complete. project_info returns
-        the same list later, also once a product was imported. When the import fails, the open
-        project and the file at ``dest`` stay as they were; ``dest`` cannot be the ``source`` file
+        devices): import the product into the catalog, and they are complete. With
+        "missing_function_addresses" functions of the buildings refer to group addresses the archive
+        does not contain and were imported without them (``detail`` lists each function with its
+        building part and these references). With "unknown_space_types" building parts of a type
+        that does not exist became general ones (``detail`` lists them with that type).
+        project_info returns the same list later, also once a product was imported. When the import
+        fails, the open project and the file at ``dest`` stay as they were; ``dest`` cannot be the ``source`` file
         itself. While an import runs, also one started in the window, other calls fail with
         "project busy" and change nothing."""
         import_notes: list[dict[str, Any]] = []
@@ -4156,15 +4161,41 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_read)
 
     @tool("read")
-    def project_next_free_group_address() -> dict[str, Any]:
+    def project_next_free_group_address(
+        start_address: str | None = None, count: int | None = None
+    ) -> dict[str, Any]:
         """Return {address} for the next unused project group address, formatted per project_info's
         group_address_style. This does not reserve it or check the bus. Pass address to
-        project_create_group_address to create it."""
+        project_create_group_address to create it.
+
+        ``start_address`` (a printed address in the project's style, like "1/1/0") looks from there
+        on instead of from the first address. ``count`` finds that many free addresses in a row, as
+        Find Free Range in the Mass Linker does: address is the first of them and last_address, only
+        returned with count, the last one. They are all in one middle group (three levels) or one
+        main group (two levels); in the free style they only follow each other. When the group of
+        start_address has no such gap, the next group with one is taken, so compare address with
+        start_address if the group matters; it may be a group the project does not have yet. Fails
+        when there is none up to the last address, and for a count larger than a group (256
+        addresses with three levels, 2048 with two)."""
         require_project(ctx)
-        address = ctx.run_locked(project.next_free_group_address)
-        if address is None:
-            raise ToolError("no free group address available")
-        return {"address": address}
+
+        def _read() -> dict[str, Any]:
+            try:
+                address = project.next_free_group_address(
+                    start_address, 1 if count is None else count
+                )
+            except ValueError as exc:
+                raise ToolError(str(exc)) from exc
+            if address is None:
+                raise ToolError("no free group address available")
+            result = {"address": address}
+            if count is not None:
+                style = project.group_address_style
+                last = parse_ga(address, style) + count - 1
+                result["last_address"] = format_ga(last, style)
+            return result
+
+        return ctx.run_locked(_read)
 
     @tool("read")
     def project_get_ga_assignments(

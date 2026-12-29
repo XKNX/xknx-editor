@@ -8,6 +8,7 @@ from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, Literal
 
 from fastmcp.exceptions import ToolError
+from pydantic import StrictInt
 
 from editor_mcp.context import McpContext, make_tool, no_connection
 from editor_mcp.tools.connection import (
@@ -23,6 +24,7 @@ if TYPE_CHECKING:
 
     from xknxeditor.app.dali_lamps import LampNumbers
     from xknxeditor.app.device import Device
+    from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.app.programming_siemens_dali2 import (
         Action,
         IdentificationControl,
@@ -30,7 +32,39 @@ if TYPE_CHECKING:
         Result,
         Target,
     )
+    from xknxeditor.app.siemens_dali2_assignments import (
+        AssignmentAction,
+        SensorKind,
+    )
     from xknxeditor.dali.siemens_dali2 import Scan
+
+
+def apply_siemens_dali2_edit(
+    project: ProjectService,
+    device: Device,
+    *,
+    action: AssignmentAction,
+    line: int = 0,
+    short_address: int,
+    channel: int | None = None,
+    random_address: int | None = None,
+    kind: SensorKind | None = None,
+    instance_number: int | None = None,
+    resolution: int | None = None,
+) -> dict[str, Any]:
+    """Apply one offline Siemens DALI-2 channel assignment edit via the shared service."""
+    updated = project.edit_siemens_dali2_assignment(
+        device,
+        action,
+        line=line,
+        short_address=short_address,
+        channel=channel,
+        random_address=random_address,
+        kind=kind,
+        instance_number=instance_number,
+        resolution=resolution,
+    )
+    return updated.to_dict(node_id=device.node_id)
 
 
 def scan_dict(node_id: int, scan: Scan | None) -> dict[str, Any]:
@@ -442,4 +476,76 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             address,
             new_address,
             random_address,
+        )
+
+    @tool("read")
+    def project_siemens_dali2_assignments(
+        node_id: StrictInt | None = None,
+        device_address: str | None = None,
+        line: StrictInt = 0,
+    ) -> dict[str, Any]:
+        """Read saved Siemens DALI-2 channel assignments and cached inventory offline.
+        Select the gateway by node_id OR device_address; line is zero-based (0 or 1 for twin).
+        Returns line, line_count, line_config (0=deactivated, 1=normal bus, 2=broadcast),
+        writable, writable_reason, capacities, active_counts, enabled channels (1-based),
+        saved assignments (ecgs, brightness, presence, keys) and cached discovery data from
+        Dali2DcaBinaryData (cached_ecgs, cached_sensors).
+        Supported applications: Siemens N 141/14 (9A1B) and N 141/32 (9A1C), versions 01/02/03/30.
+        Line 1 (line=0) is writable; line 2 (line=1) is read-only until channel numbering on
+        line 2 is confirmed from a real N 141/32 project.
+        """
+        return ctx.run_locked(
+            lambda: (
+                (device := require_device(ctx.api.project, node_id, device_address)),
+                ctx.api.project.siemens_dali2_assignments(device, line).to_dict(
+                    node_id=device.node_id
+                ),
+            )[1]
+        )
+
+    @tool("write", edits_project=True)
+    def project_siemens_dali2_edit(
+        action: Literal[
+            "assign_ecg", "unassign_ecg", "assign_sensor", "unassign_sensor"
+        ],
+        short_address: StrictInt,
+        node_id: StrictInt | None = None,
+        device_address: str | None = None,
+        line: StrictInt = 0,
+        channel: StrictInt | None = None,
+        random_address: StrictInt | None = None,
+        kind: Literal["brightness", "presence", "key"] | None = None,
+        instance_number: StrictInt | None = None,
+        resolution: StrictInt | None = None,
+    ) -> dict[str, Any]:
+        """Edit Siemens DALI-2 channel assignments in project parameters offline (one undo step).
+        Select the gateway by node_id OR device_address; line is zero-based (only line=0 is
+        writable; line=1 is read-only). short_address is 0..63; channel is 1-based within the
+        enabled channels of that type (DaliLine.0.LineConfig must be 1 for assign actions).
+        Actions:
+        - assign_ecg: short_address, channel (1..ChannelCount) and random_address (1..0xFFFFFE;
+          optional when moving an already-assigned ECG). Multiple ECGs may share a channel.
+        - unassign_ecg: short_address.
+        - assign_sensor: kind ('brightness'|'presence'|'key'), short_address, instance_number
+          (0..254), channel (1..active count; for 'key', 1..KeyPairCount*2), optional
+          random_address (resolved from existing mapping or cached Dali2DcaBinaryData if omitted),
+          and resolution (0..254, brightness sensors only; resolved from cache/mapping if omitted).
+          Updates LinkedToSensorNumber in Dali2DcaBinaryData when that blob is present.
+        - unassign_sensor: short_address, instance_number, optional kind.
+        Returns the updated assignment state like project_siemens_dali2_assignments.
+        Does not touch the KNX bus; download the application afterward to apply on the gateway.
+        """
+        return ctx.run_locked(
+            lambda: apply_siemens_dali2_edit(
+                ctx.api.project,
+                require_device(ctx.api.project, node_id, device_address),
+                action=action,
+                line=line,
+                short_address=short_address,
+                channel=channel,
+                random_address=random_address,
+                kind=kind,
+                instance_number=instance_number,
+                resolution=resolution,
+            )
         )

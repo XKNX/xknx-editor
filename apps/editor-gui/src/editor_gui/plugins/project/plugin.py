@@ -1042,7 +1042,9 @@ class ProjectPlugin(ParamEdits):
         lost: list[tuple[str, str]] = []
         removed: list[RemovedLink] = []
         gone: list[MissingLinks] = []
-        with self._api.project.one_undo_step(M.HISTORY_EV_PASTED_CONFIG):
+        with self._api.project.one_undo_step(
+            M.HISTORY_EV_PASTED_CONFIG, structural=False
+        ):
             for nid in node_ids:
                 device = self._api.project.find_device_by_node_id(nid)
                 target = device_label(device) if device is not None else ""
