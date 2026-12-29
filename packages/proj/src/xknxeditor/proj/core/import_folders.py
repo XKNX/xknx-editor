@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from xknxeditor.proj.core.addressing import GroupAddressStyle, RangeNames, ranges_for
+from xknxeditor.proj.core.group_range_search import free_gap
 
 if TYPE_CHECKING:
     from xknxeditor.proj.core.ga_export import GaRange
@@ -26,6 +27,9 @@ class ImportFolders:
         self._names = names
         self._rows: list[GroupRange | None] = []
         self._windows = [(r.range_start, r.range_end) for r in rows]
+        self._top_windows = [
+            (r.range_start, r.range_end) for r in rows if r.parent_id is None
+        ]
         self._children: dict[int | None, list[GroupRange]] = {}
         for row in rows:
             self._children.setdefault(row.parent_id, []).append(row)
@@ -60,16 +64,30 @@ class ImportFolders:
 
     def add_missing(self, address: int) -> None:
         """The default folders a new group address gets, when no folder that can hold it does: in
-        the three-level style a middle group, else any."""
+        the three-level style a middle group, else any. In the Free style the new folder fills the
+        free space between those at the top, as for an address added by hand."""
         three_level = self._style is GroupAddressStyle.THREE_LEVEL
         if any(
             start <= address <= end and not (three_level and end - start > 0xFF)
             for start, end in self._windows
         ):
             return
+        if self._style is GroupAddressStyle.FREE:
+            gap = free_gap(address, self._top_windows)
+            self._add_default((*gap, self._names.free), None)
+            return
         parent: int | None = None
         for level in ranges_for(address, self._style, self._names):
             parent = self._add_default(level, parent)
+
+    def changed_descriptions(self) -> dict[int, str]:
+        """Those of ``descriptions`` that are new: of new folders, and of folders of the project
+        that have another one."""
+        return {
+            position: text
+            for position, text in self.descriptions.items()
+            if (row := self._rows[position]) is None or row.description != text
+        }
 
     def _add_default(self, level: tuple[int, int, str], parent: int | None) -> int:
         """The folder ``level`` (see :func:`ranges_for`), named so only when it is new."""
@@ -101,6 +119,8 @@ class ImportFolders:
         )
         self._rows.append(row)
         self._windows.append((start, end))
+        if parent is None:
+            self._top_windows.append((start, end))
         return position
 
     def _position(self, parent: int | None, start: int, end: int) -> int | None:

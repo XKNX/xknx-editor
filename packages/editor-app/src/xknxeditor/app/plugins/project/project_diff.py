@@ -10,7 +10,8 @@ differing attributes).
 Devices are matched as the same device, not only by their address, so a device that got another
 individual address is one changed device: first by the id the project file it was imported from
 gave it, then (both files being the same project) by its id in the project, then by its address,
-then, without an address, by what it is.
+then, without an address, by what it is. An id the two files gave to different elements, as one
+was deleted and another created since they parted, does not count (:data:`ReusedIds`).
 Everything else is matched alike (see ``project_items``): by the two ids, then by its place, so
 what was renamed or moved is one changed entry. What only follows from it is no difference of
 its own: a device in a room that was renamed, or one linked with a group address that got another
@@ -32,6 +33,7 @@ from xknxeditor.app.plugins.project.project_items import (
     Element,
     Item,
     Matcher,
+    SameProject,
     match_items,
     natural_key,
 )
@@ -64,6 +66,23 @@ class StoredSettings:
             for name, value in (*self.chosen.items(), *self.derived.items())
             if name.startswith(PARAMETER) and other.get(name, value) != value
         ]
+
+    def parameters_only_here(self, other: StoredSettings) -> dict[str, str]:
+        """The values of the parameters set here for which ``other`` has nothing stored, by ref
+        id, without those with a label of their own or released for the customer."""
+        found: dict[str, str] = {}
+        for name, stored in self.chosen.items():
+            if name.startswith(PARAMETER) and other.get(name) is None:
+                value, text, released = json.loads(stored)
+                if not text and released in (None, "false", "0"):
+                    found[name.removeprefix(PARAMETER)] = value
+        return found
+
+    def without_parameters(self, ref_ids: Collection[str]) -> StoredSettings:
+        left_out = {f"{PARAMETER}{ref_id}" for ref_id in ref_ids}
+        return StoredSettings(
+            {n: v for n, v in self.chosen.items() if n not in left_out}, self.derived
+        )
 
     def differs_as_numbers(
         self, other: StoredSettings, decimals: Collection[str]
@@ -160,13 +179,17 @@ class GaSnap:
 @dataclass(frozen=True)
 class ProjectSnapshot:
     """A project as compared; ``name`` is what the comparison calls it, the project's own name
-    is in ``info``, its fields by their names in ``FIELD_NAMES``."""
+    is in ``info``, its fields by their names in ``FIELD_NAMES``. ``backbone`` has those of the IP
+    routing of the backbone in the same way, each with its default where it is not set, and
+    ``backbone_key_digest`` tells its keys apart without holding one ("" without a key)."""
 
     name: str
     devices: tuple[DeviceSnap, ...]
     group_addresses: dict[str, GaSnap]  # keyed by formatted address
     # The project's id; two files of the same project share it (and their device ids).
     project_id: str = ""
+    # Whether this is the project it is compared with, after edits (see ``SameProject``).
+    later_state: bool = False
     info: Mapping[str, str] = field(default_factory=dict[str, str])
     group_ranges: tuple[Item, ...] = ()
     spaces: tuple[Item, ...] = ()
@@ -175,6 +198,13 @@ class ProjectSnapshot:
     lines: tuple[Item, ...] = ()
     segments: tuple[Item, ...] = ()
     trades: tuple[Item, ...] = ()
+    backbone: Mapping[str, str] = field(default_factory=dict[str, str])
+    backbone_key_digest: str = field(default="", repr=False)
+
+
+# The ids that stand for different elements in two files of one project, by the kind of element
+# ("Device", "GroupAddress", "GroupRange", "Space", ...; see ``ProjectService.reused_ids``).
+type ReusedIds = Mapping[str, Collection[int]]
 
 
 type Side = Literal["open_project", "other_project"]
@@ -244,6 +274,8 @@ FIELD_NAMES = {
     "line": "current line",
     "medium": "medium",
     "domain_address": "domain address",
+    "multicast_address": "multicast address",
+    "latency": "network latency in ms",
     # Stored settings that differ only where no parameter or group object shows it (e.g. a
     # hidden parameter).
     "settings": "stored settings",
@@ -261,8 +293,9 @@ class DiffEntry:
     rows: tuple[DetailRow, ...] = ()
     # The fields that differ, for a changed entry.
     changes: tuple[FieldChange, ...] = ()
-    # What it is where a section has several types: "area", "line", "segment", the type of a
-    # part of the building ("Room") or of a function ("FT-1").
+    # What it is where a section has several types: "backbone" (its IP routing; the backbone
+    # itself is area 0), "area", "line", "segment", the type of a part of the building ("Room")
+    # or of a function ("FT-1").
     type: str = ""
 
     @property
@@ -282,7 +315,7 @@ class DiffResult:
     # Rooms and the other parts of the building.
     spaces: list[DiffEntry] = field(default_factory=list[DiffEntry])
     functions: list[DiffEntry] = field(default_factory=list[DiffEntry])
-    # Areas, lines and segments.
+    # The IP routing of the backbone, areas, lines and segments.
     topology: list[DiffEntry] = field(default_factory=list[DiffEntry])
     trades: list[DiffEntry] = field(default_factory=list[DiffEntry])
 
@@ -340,7 +373,8 @@ class DiffJob:
 
 
 # The differing parameters and group objects of a device in both projects (base, other); None
-# where its stored settings differ only in how a number is written.
+# where its stored settings differ only in how a number is written or in a value that is stored
+# on one side and the same without being stored on the other.
 DeviceDetails = Callable[[DeviceSnap, DeviceSnap], list[DetailRow] | None]
 # How far the detailed comparison is: devices compared, of how many.
 DiffProgress = Callable[[int, int], None]
@@ -354,20 +388,25 @@ def diff_projects(
     other: ProjectSnapshot,
     details: DeviceDetails | None = None,
     progress: DiffProgress | None = None,
+    reused: ReusedIds | None = None,
 ) -> DiffResult:
     """Report how ``other`` differs from ``base``; ``details`` lists the differing parameters
     and group objects of a device whose settings differ, and ``progress`` learns how many of
-    those devices are compared."""
+    those devices are compared. ``reused``: for two files of one project."""
     same_project = _same_project(base, other)
-    addresses = _match_addresses(base, other)
-    lines, topology = _diff_topology(base, other, same_project)
-    spaces = _match(base.spaces, other.spaces, same_project)
+    reused = reused or {}
+    addresses = _match_addresses(base, other, reused)
+    lines, topology = _diff_topology(base, other, same_project, reused)
+    spaces = _match(
+        base.spaces, other.spaces, same_project, reused=reused.get("Space", ())
+    )
     rooms = _ids(spaces.pairs)
     devices = match_devices(
         base.devices,
         _with_addresses(other.devices, _address_names(addresses)),
         same_project=same_project,
         rooms=rooms,
+        reused=reused.get("Device", ()),
     )
     device_ids = {b.id: o.id for b, o in devices if b and o}
     return DiffResult(
@@ -375,23 +414,38 @@ def diff_projects(
         devices=_diff_devices(devices, details, progress, rooms),
         group_addresses=_diff_addresses(addresses),
         group_ranges=_diff_items(
-            _match(base.group_ranges, other.group_ranges, same_project)
+            _match(
+                base.group_ranges,
+                other.group_ranges,
+                same_project,
+                reused=reused.get("GroupRange", ()),
+            )
         ),
         spaces=_diff_items(spaces, lines=lines),
         functions=_diff_items(
-            _match(base.functions, other.functions, same_project, rooms),
+            _match(
+                base.functions,
+                other.functions,
+                same_project,
+                rooms,
+                reused.get("Function", ()),
+            ),
             above=rooms,
             members=("group_address", _ids(addresses.pairs)),
         ),
         topology=topology,
         trades=_diff_items(
-            _match(base.trades, other.trades, same_project),
+            _match(
+                base.trades, other.trades, same_project, reused=reused.get("Trade", ())
+            ),
             members=("device", device_ids),
         ),
     )
 
 
-def _same_project(base: ProjectSnapshot, other: ProjectSnapshot) -> bool:
+def _same_project(base: ProjectSnapshot, other: ProjectSnapshot) -> SameProject:
+    if other.later_state:
+        return "later"
     return bool(base.project_id) and base.project_id == other.project_id
 
 
@@ -404,17 +458,20 @@ def match_devices(
     base: Iterable[DeviceSnap],
     other: Iterable[DeviceSnap],
     *,
-    same_project: bool = False,
+    same_project: SameProject = False,
     rooms: Mapping[int, int] | None = None,
+    reused: Collection[int] = (),
 ) -> list[tuple[DeviceSnap | None, DeviceSnap | None]]:
     """Pair the devices of two projects that are the same device: by the id of the project file
     they were imported from, then (``same_project``: two files of one project) by their id for
-    those added in the editor, then by their individual address. Those without an address are
-    paired by name, product, application and location (``rooms``: the same rooms in both
-    projects), the ones with the same settings first. A device left over is only in its project
-    (the pair's other side is None)."""
+    those added in the editor, except for one ``reused`` for another device, then by their
+    individual address. Those without an address are paired by name, product, application and
+    location (``rooms``: the same rooms in both projects), the ones with the same settings first.
+    A device left over is only in its project (the pair's other side is None)."""
     matcher = Matcher(base, other)
-    matcher.by_id(same_project=same_project)
+    matcher.by_id(same_project=same_project, reused=reused)
+    if same_project == "later":
+        return matcher.all()
     matcher.by(lambda d: d.ia or None)
     for same_settings in (True, False):
         for left, device in list(matcher.left.items()):
@@ -430,19 +487,23 @@ def match_devices(
     return matcher.all()
 
 
-def _match_addresses(base: ProjectSnapshot, other: ProjectSnapshot) -> Matcher[GaSnap]:
+def _match_addresses(
+    base: ProjectSnapshot, other: ProjectSnapshot, reused: ReusedIds
+) -> Matcher[GaSnap]:
     matcher = Matcher(base.group_addresses.values(), other.group_addresses.values())
-    matcher.by_id(same_project=_same_project(base, other))
-    matcher.by(lambda g: g.place)
+    same_project = _same_project(base, other)
+    matcher.by_id(same_project=same_project, reused=reused.get("GroupAddress", ()))
+    if same_project != "later":
+        matcher.by(lambda g: g.place)
     return matcher
 
 
 def renumbered_addresses(
-    base: ProjectSnapshot, other: ProjectSnapshot
+    base: ProjectSnapshot, other: ProjectSnapshot, reused: ReusedIds | None = None
 ) -> dict[str, str]:
     """What the group addresses of ``other`` are called in ``base``, for those that are called
     something else there, so that a link with the same group address is the same."""
-    return _address_names(_match_addresses(base, other))
+    return _address_names(_match_addresses(base, other, reused or {}))
 
 
 def _address_names(matcher: Matcher[GaSnap]) -> dict[str, str]:
@@ -511,27 +572,41 @@ def _sorted(entries: Iterable[DiffEntry]) -> list[DiffEntry]:
 def _match(
     base: Sequence[Item],
     other: Sequence[Item],
-    same_project: bool,
+    same_project: SameProject,
     above: Mapping[int, int] | None = None,
+    reused: Collection[int] = (),
 ) -> Matcher[Item]:
     return match_items(
         base,
         other,
         same_project=same_project,
         above=above,
+        reused=reused,
         alike=lambda b, o: not _mapping_changes(b.fields, o.fields),
     )
 
 
 def _diff_topology(
-    base: ProjectSnapshot, other: ProjectSnapshot, same_project: bool
+    base: ProjectSnapshot,
+    other: ProjectSnapshot,
+    same_project: SameProject,
+    reused: ReusedIds,
 ) -> tuple[dict[int, int], list[DiffEntry]]:
-    """The lines that are the same, and what differs in areas, lines and segments."""
-    areas = _match(base.areas, other.areas, same_project)
+    """The lines that are the same, and what differs in the IP routing of the backbone, in areas,
+    lines and segments."""
+    areas = _match(base.areas, other.areas, same_project, reused=reused.get("Area", ()))
     in_areas = _ids(areas.pairs)
-    lines = _match(base.lines, other.lines, same_project, in_areas)
+    lines = _match(
+        base.lines, other.lines, same_project, in_areas, reused.get("Line", ())
+    )
     in_lines = _ids(lines.pairs)
-    segments = _match(base.segments, other.segments, same_project, in_lines)
+    segments = _match(
+        base.segments,
+        other.segments,
+        same_project,
+        in_lines,
+        reused.get("Segment", ()),
+    )
     # A line is added or removed with its segments: they are no differences of their own.
     for alone, of_lines in (
         (segments.left, lines.left),
@@ -542,11 +617,29 @@ def _diff_topology(
             del alone[index]
     return in_lines, _sorted(
         [
+            *_diff_backbone(base, other),
             *_diff_items(areas),
             *_diff_items(lines, above=in_areas),
             *_diff_items(segments, above=in_lines, same_project=same_project),
         ]
     )
+
+
+def _diff_backbone(base: ProjectSnapshot, other: ProjectSnapshot) -> list[DiffEntry]:
+    changes = _mapping_changes(base.backbone, other.backbone)
+    mine, theirs = base.backbone_key_digest, other.backbone_key_digest
+    # With "Auto" the backbone is secured once it has a key, so a key only one project has counts
+    # too, except where the security is off in both. With another mode that is named already.
+    used = {b.get("security") for b in (base.backbone, other.backbone)}
+    if mine != theirs and ((mine and theirs) or used in ({"Auto"}, {"On"})):
+        changes = (*changes, FieldChange("key"))
+    if not changes:
+        return []
+    return [
+        DiffEntry(
+            "0", "changed", _changes_text(changes), changes=changes, type="backbone"
+        )
+    ]
 
 
 def _diff_items(
@@ -555,7 +648,7 @@ def _diff_items(
     above: Mapping[int, int] | None = None,
     lines: Mapping[int, int] | None = None,
     members: tuple[str, Mapping[int, int]] = ("", {}),
-    same_project: bool = True,
+    same_project: SameProject = True,
 ) -> list[DiffEntry]:
     """What differs in the items of one tree. ``above`` are the pairs of what they are in (None:
     items of the same tree), ``lines`` the pairs of the lines a room can name, and ``members``

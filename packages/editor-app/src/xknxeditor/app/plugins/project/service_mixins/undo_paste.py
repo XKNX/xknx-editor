@@ -15,15 +15,21 @@ from xknxeditor.app.concurrency import (
 from xknxeditor.app.device import (
     Device,
 )
+from xknxeditor.app.i18n import get_locale
 from xknxeditor.app.plugins.project.extended_copy import (
+    CopyOptionsError,
     ExtendedCopyOptions,
+    General,
     SourceKind,
     copy_sources,
     copy_targets,
     empty_summary,
+    keeps_group_addresses,
     plan_extended_copy,
     plan_summary,
     range_level,
+    shared_addresses,
+    sharing_options,
 )
 from xknxeditor.app.plugins.project.history import HistoryEntry
 from xknxeditor.app.plugins.project.medium_text import (
@@ -174,7 +180,11 @@ class UndoPasteMixin(Declared):
             elif event_type in _NOT_IN_DEVICES_EVENTS:
                 self._bump(structural=False)
                 return
-            elif event_type in ("Composite", "SyncDeviceComObjects"):
+            elif event_type in (
+                "Composite",
+                "ResetDeviceParameters",
+                "SyncDeviceComObjects",
+            ):
                 changed = _changed_devices(event_type, data)
                 built = {device.node_id for device in self._devices_cache}
                 # Several devices: a full rebuild, which builds only the changed ones again.
@@ -310,7 +320,7 @@ class UndoPasteMixin(Declared):
     @contextlib.contextmanager
     def one_undo_step(
         self,
-        label: str | Callable[[], str] | None = None,
+        label: str | Callable[[], str | None] | None = None,
         *,
         atomic: bool = False,
         structural: bool = True,
@@ -323,23 +333,39 @@ class UndoPasteMixin(Declared):
         if self._pid is None:
             yield
             return
-        pid, start = self._pid, self._svc.cursor(self._pid)
+        pid = self._pid
         # Once for all edits: one can fill a table that a later one empties, and each look at
         # what is secured evaluates the whole project.
-        with self.noticing_outgrown(), self._noticing_unsecured_once():
-            try:
-                with (
-                    self._svc.keep_security_tables(pid),
-                    self._svc.keep_used_addresses(pid),
-                    self.rollback_on_error(enabled=atomic, group=True),
-                ):
-                    yield
-            finally:
-                if self._pid == pid and self._svc.cursor(pid) > start:
-                    self._svc.group_since(
-                        pid, start, label() if callable(label) else label
-                    )
-                    self._bump(structural=structural)
+        with (
+            self.noticing_outgrown(),
+            self._noticing_unsecured_once(),
+            self.grouped_steps(label, structural=structural),
+            self._svc.keep_security_tables(pid),
+            self._svc.keep_used_addresses(pid),
+            self.rollback_on_error(enabled=atomic, group=True),
+        ):
+            yield
+
+    @contextlib.contextmanager
+    def grouped_steps(
+        self,
+        label: str | Callable[[], str | None] | None = None,
+        *,
+        structural: bool = True,
+    ) -> Generator[None]:
+        """The edits made inside as one undo step, as :meth:`one_undo_step` makes them, but each
+        still tells for itself what it puts in the clear and which security tables it outgrows,
+        for a caller that reports every edit."""
+        if self._pid is None:
+            yield
+            return
+        pid, start = self._pid, self._svc.cursor(self._pid)
+        try:
+            yield
+        finally:
+            if self._pid == pid and self._svc.cursor(pid) > start:
+                self._svc.group_since(pid, start, label() if callable(label) else label)
+                self._bump(structural=structural)
 
     def as_one_event[T](self, edits: Callable[[], T]) -> T | None:
         """Make ``edits``, which gives something but None, with one change of the project: much
@@ -465,6 +491,7 @@ class UndoPasteMixin(Declared):
         *,
         accept_losses: bool = False,
         on_lost: OnLost | None = None,
+        on_shared: Callable[[list[str]], None] | None = None,
     ) -> list[int]:
         """Extended Copy (Tools): ``options.count`` copies of the elements ``ids`` of
         ``options.source`` (devices by node id) with what is in them and their group addresses
@@ -475,7 +502,8 @@ class UndoPasteMixin(Declared):
         ``CopyOptionsError`` for options that cannot be used, ``KeyError`` for an unknown element or target, ``MediumError`` when the medium
         rules refuse a copy and ``SecurityTablesFull`` when the security tables of a device
         have no room for it (nothing is changed then). ``on_lost`` is told what the copied
-        devices do not get (see :meth:`copy_plugin_data`)."""
+        devices do not get (see :meth:`copy_plugin_data`), ``on_shared`` which group addresses
+        (as printed) the copies made share with their sources."""
         paster = self._paster(on_lost)
         if paster is None or not ids:
             return []
@@ -505,6 +533,8 @@ class UndoPasteMixin(Declared):
             return created
 
         created = self._checked_steps(copy, [])
+        if created and on_shared is not None:
+            on_shared(shared_addresses(plan, paster))
         self._log.info(
             "extended copy",
             kind=options.source.value,
@@ -512,6 +542,29 @@ class UndoPasteMixin(Declared):
             copies=len(created),
         )
         return created
+
+    def extended_copy_keeps_group_addresses(
+        self, ids: list[int], options: ExtendedCopyOptions
+    ) -> bool:
+        """Whether copies of ``ids`` share group addresses with them because Associations is
+        "Keep" (see :func:`.extended_copy.keeps_group_addresses`); False for a copy that cannot
+        be made. The Tools window asks in every frame."""
+        if options.associations is not General.KEEP or not ids:
+            return False
+        return self._keeps_group_addresses(tuple(ids), sharing_options(options))
+
+    @io_guarded(lambda: False)
+    @revision_cached_by_args
+    def _keeps_group_addresses(
+        self, ids: tuple[int, ...], options: ExtendedCopyOptions
+    ) -> bool:
+        paster = self._paster()
+        if paster is None:
+            return False
+        try:
+            return keeps_group_addresses(paster, ids, options)
+        except (CopyOptionsError, KeyError):
+            return False
 
     @io_guarded(list)
     @revision_cached_by_args
@@ -796,7 +849,11 @@ class UndoPasteMixin(Declared):
         if self._pid is None:
             return []
         style = self.group_address_style
-        return [
+        key = self._svc.history_base(self._pid), style, get_locale()
+        cached = self._labelled_history
+        previous = cached[1] if cached is not None and cached[0] == key else []
+        after = previous[0].id if previous else 0
+        steps = [
             HistoryEntry(
                 id=entry.id,
                 display_text=_history_label(entry.event_type, entry.data, style),
@@ -804,8 +861,11 @@ class UndoPasteMixin(Declared):
                 timestamp=entry.timestamp,
                 origin=entry.origin,
             )
-            for entry in self._svc.history(self._pid)
+            for entry in self._svc.history(self._pid, after=after)
         ]
+        steps.extend(previous)
+        self._labelled_history = key, steps
+        return steps
 
     def _read_history(self) -> _History:
         """The currently-effective (non-reverted) steps.

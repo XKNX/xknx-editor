@@ -4,8 +4,11 @@ A device commissioned securely only takes the Tool Key it holds, and its factory
 by its serial number. A backup from before a key was loaded has neither. :func:`carry_keys` gives
 them to the restored project, by these rules:
 
-1. A device is the one with the same id that the same step added. One the open project removed is
-   looked for by its serial number, too.
+1. A device is the one with the same id that the same step added, or that came from an imported file
+   with the same id there, as far as nothing shows that the id means another device there (see
+   ``Knowledge.tell_apart``). One the open project removed, or that belongs to another project
+   imported over the one of the backup, is looked for by its serial number, also among those the
+   open project removed.
 2. The device keeps the keys of both projects, first those of the one with the later download. A
    download tries one after the other and notes the one the device answered to: a key too many
    costs a moment, a lost one the way into the device.
@@ -23,7 +26,7 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
 from itertools import groupby
@@ -116,15 +119,21 @@ class _Carry:
         self.serial_numbers: set[str] = set()
         present = [self._known(load) for load in now.rows.values()]
         self._present = {known.load.device_id: known for known in present}
-        # The last state of each device, by its id and the step that added it.
+        # The last state of each device, by its id and its origin.
         self._states = {
-            (known.load.device_id, known.load.added): known
+            (known.load.device_id, known.load.origin): known
             for known in (*map(self._known, now.kept.values()), *present)
         }
         self._by_serial: dict[str, list[_Known]] = defaultdict(list)
         for known in present:
             if known.owner:
                 self._by_serial[known.owner].append(known)
+        # Those the project removed, and those of its undone steps.
+        self._gone = [
+            known
+            for known in self._states.values()
+            if known is not self._present.get(known.load.device_id)
+        ]
 
     def _known(self, load: Load) -> _Known:
         subtrees = load.values.get("extra_subtrees")
@@ -142,11 +151,13 @@ class _Carry:
         was = _Known(
             load, *held_keys(load.serial_number, subtrees, self._keys.of_backup)
         )
-        own = self._states.get((load.device_id, load.added))
+        own = self._states.get((load.device_id, load.origin))
         now = own
         if own is None or own is not self._present.get(load.device_id):
             # It can have been added again.
             now = next(iter(self._by_serial.get(was.owner, ())), own)
+        if now is None:
+            now = next(self._gone_with(was.owner), None)
         self.serial_numbers.add(was.owner)
         if now is None:
             return {}
@@ -155,6 +166,7 @@ class _Carry:
         sources = [now, *(k for k in self._by_serial.get(owner, ()) if k is not now)]
         if own is not None and own is not now:
             sources.append(own)
+        sources += [k for k in self._gone_with(owner) if k not in sources]
         sources.insert(0 if was.later_than(now) else len(sources), was)
         keys: dict[str, HeldKeys] = {}
         for source in sources:
@@ -191,6 +203,10 @@ class _Carry:
             if config != (load.values.get("ip_config") or {}):
                 changed["ip_config"] = config or None
         return changed
+
+    def _gone_with(self, owner: str) -> Iterator[_Known]:
+        """The devices the open project does not have any more with this serial number."""
+        return (known for known in self._gone if owner and known.owner == owner)
 
     @staticmethod
     def _serial(was: _Known, now: _Known) -> tuple[str, str, bool]:
@@ -260,27 +276,27 @@ class _Carry:
                 step.data = data
 
     def lost(self) -> list[LostKey]:
-        """The devices of the open project with a key no device of the restored one has now."""
+        """The devices of the open project with a key no device of the restored one has now. When it
+        was imported over that of the backup, also those removed from it since."""
         there: set[str] = set()
         for device in self._backup.devices.values():
             _owner, keys = held_keys(
                 device.serial_number, device.extra_subtrees, self._keys.of_backup
             )
             there.update(key for held in keys.values() for key in held.tool_keys)
-        lost: list[LostKey] = []
-        for device_id, load in self._now.rows.items():
-            owner, keys = held_keys(
-                load.serial_number,
-                load.values.get("extra_subtrees"),
-                self._keys.of_current,
-            )
-            name = load.values.get("name") or ""
-            lost += [
-                LostKey(device_id, name, "" if holder == owner else holder)
-                for holder, held in keys.items()
-                if not there.issuperset(held.tool_keys)
-            ]
-        return lost
+        gone = [] if self._now.continues else self._gone
+        lost: dict[LostKey, None] = {}
+        for known in (*self._present.values(), *gone):
+            device_id = known.load.device_id
+            name = known.load.values.get("name") or ""
+            # The id can be that of another device by now.
+            other = self._present.get(device_id, known) is not known
+            for holder, held in known.keys.items():
+                if not there.issuperset(held.tool_keys):
+                    own = holder == known.owner and not other
+                    serial = "" if own else holder
+                    lost[LostKey(device_id, name, serial, other)] = None
+        return list(lost)
 
 
 def _moment(time: str | None) -> tuple[str, str] | None:

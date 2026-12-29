@@ -12,6 +12,7 @@ import pytest
 _ROOT = Path(__file__).resolve().parents[3]
 _APP = _ROOT / "packages/editor-app/src/xknxeditor/app"
 _MCP = _ROOT / "apps/editor-mcp/src/editor_mcp"
+_HA = _ROOT / "packages/home-assistant/src/xknxeditor/home_assistant"
 _GUI = _ROOT / "apps/editor-gui/src/editor_gui"
 
 
@@ -45,20 +46,28 @@ def _imports(tree: ast.AST) -> Iterator[tuple[int, str]]:
                 yield node.lineno, name
 
 
+def _blocked(name: str, prefixes: tuple[str, ...]) -> bool:
+    return any(name == prefix or name.startswith(prefix + ".") for prefix in prefixes)
+
+
 @pytest.mark.parametrize(
     ("root", "blocked"),
     [
-        (_APP, ("editor_gui", "editor_mcp", "imgui_bundle")),
-        (_MCP, ("editor_gui", "imgui_bundle")),
+        (
+            _APP,
+            ("editor_gui", "editor_mcp", "imgui_bundle", "xknxeditor.home_assistant"),
+        ),
+        (_MCP, ("editor_gui", "imgui_bundle", "xknxeditor.home_assistant")),
+        (_HA, ("editor_gui", "imgui_bundle")),
     ],
 )
 def test_editor_imports(root: Path, blocked: tuple[str, ...]) -> None:
     """Check the same boundaries in tests, type annotations and runtime imports."""
     modules: list[str] = []
-    src = root.parents[1] if root == _APP else root.parent
+    src = root.parent if root == _MCP else root.parents[1]
     for path in sorted(src.parent.rglob("*.py")):
         for line, name in _imports(ast.parse(path.read_bytes())):
-            assert name.partition(".")[0] not in blocked, f"{path}:{line}: {name}"
+            assert not _blocked(name, blocked), f"{path}:{line}: {name}"
     for path in _sources(root):
         modules.append(
             ".".join(path.relative_to(src).with_suffix("").parts).removesuffix(
@@ -103,26 +112,27 @@ def _check_test_imports() -> None:
 
 def test_core_imports() -> None:
     _check_test_imports()
-    forbidden = ("editor_gui", "editor_mcp", "imgui_bundle", "xknxeditor.app")
+    forbidden = (
+        "editor_gui",
+        "editor_mcp",
+        "imgui_bundle",
+        "xknxeditor.app",
+        "xknxeditor.home_assistant",
+    )
+    tokens = (
+        *(prefix.encode() for prefix in forbidden),
+        b"from xknxeditor import",
+        b"home_assistant",
+    )
     for package in (_ROOT / "packages").glob("*/src/xknxeditor"):
-        if package == _APP.parent:
+        if package in (_APP.parent, _HA.parent):
             continue
-        for path in _sources(package):
+        for path in package.parents[1].rglob("*.py"):
             source = path.read_bytes()
-            if not any(name.encode() in source for name in (*forbidden, "import app")):
+            if not any(token in source for token in tokens):
                 continue
-            for node in ast.walk(ast.parse(source)):
-                if isinstance(node, ast.Import):
-                    names = [alias.name for alias in node.names]
-                elif isinstance(node, ast.ImportFrom):
-                    names = [f"{node.module}.{alias.name}" for alias in node.names]
-                else:
-                    continue
-                for name in names:
-                    assert not any(
-                        name == prefix or name.startswith(prefix + ".")
-                        for prefix in forbidden
-                    ), f"{path}:{node.lineno}: {name}"
+            for line, name in _imports(ast.parse(source)):
+                assert not _blocked(name, forbidden), f"{path}:{line}: {name}"
 
 
 def test_services_import_without_imgui() -> None:
@@ -133,6 +143,7 @@ import sys
 sys.modules["imgui_bundle"] = None
 sys.modules["editor_gui.strings"] = None
 from xknxeditor.app.concurrency import MainThreadExecutor
+from editor_gui import main
 from editor_gui.web import wake_frame
 
 wake_frame()
@@ -194,7 +205,7 @@ sys.modules["imgui_bundle"] = None
 sys.modules["editor_gui"] = None
 from xknxeditor.app.plugins.monitor import persistence
 from xknxeditor.app.settings import save_settings
-from xknxeditor.app.runtime import RuntimeHooks, RuntimeOptions, build_runtime
+from xknxeditor.app.runtime import RuntimeHooks, build_runtime
 from xknxeditor.app.runtime.projects import ProjectFiles
 from xknxeditor.prod import MasterData
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -204,10 +215,10 @@ save_settings("monitor", {"persist": True})
 runtime = build_runtime(
     Path("catalog.xknxcatalog"),
     RuntimeHooks(),
-    options=RuntimeOptions(home_assistant=True),
     master=master,
 )
 try:
+    assert not any(m.startswith("xknxeditor.home_assistant") for m in sys.modules)
     assert "editor_mcp" not in sys.modules
     from editor_mcp import McpServerPlugin
     from editor_mcp.settings import McpSettings
@@ -220,7 +231,8 @@ try:
     assert ctx.api is runtime.api and ctx.run_on_ui == runtime.executor.run
     assert ctx.monitor is runtime.monitor and ctx.keyring is runtime.keyring
     assert ctx.backups is runtime.backups and ctx.recover is runtime.recover
-    assert ctx.home_assistant is runtime.home_assistant
+    assert ctx.integrations == ()
+    assert not any(m.startswith("xknxeditor.home_assistant") for m in sys.modules)
     config.set_discovery("search")
     assert ctx.tool_discovery() == "search"
     assert runtime.connection.master is master

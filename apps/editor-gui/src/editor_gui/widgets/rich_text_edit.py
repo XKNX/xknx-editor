@@ -321,12 +321,31 @@ class RichTextEdit:
         row = self._rows[index]
         return row.xs[pos[1] - row.start], index * self._line_height
 
+    def _row_index(self, y: float) -> int:
+        index = int((y - self._origin.y) // self._line_height)
+        return max(0, min(index, len(self._rows) - 1))
+
     def _hit(self, x: float, y: float) -> Pos:
         """The text position nearest to the screen point ``(x, y)``."""
-        index = int((y - self._origin.y) // self._line_height)
-        index = max(0, min(index, len(self._rows) - 1))
+        index = self._row_index(y)
         row = self._rows[index]
         return (row.line, self._column_at(row, index, x - self._origin.x))
+
+    def _character_at(self, x: float, y: float) -> Pos:
+        """The character at the screen point ``(x, y)``."""
+        row = self._rows[self._row_index(y)]
+        if row.start == row.end:
+            return (row.line, row.start)
+        offset = x - self._origin.x
+        column = next(
+            (
+                row.start + k
+                for k in range(row.end - row.start)
+                if offset < row.xs[k + 1]
+            ),
+            row.end - 1,
+        )
+        return (row.line, column)
 
     def _column_at(self, row: _Row, index: int, x: float) -> int:
         col = row.start
@@ -486,7 +505,7 @@ class RichTextEdit:
             self._focused = True
             pos = self._hit(mouse.x, mouse.y)
             if imgui.is_mouse_double_clicked(0):
-                start, end = doc.word_at(pos)
+                start, end = doc.word_at(self._character_at(mouse.x, mouse.y))
                 doc.move_to(start)
                 doc.move_to(end, extend=True)
             else:

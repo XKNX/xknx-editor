@@ -25,12 +25,14 @@ from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.checkbox import checkbox, radio_button, radio_button_width
 
 # The module, not status_color: the theme module imports the widgets package itself.
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.fonts import bold, bold_font, semilight
 from editor_gui.widgets.hint_colors import hint_colors
 from editor_gui.widgets.icons import Icon, Picture, draw_icon
 from editor_gui.widgets.mdt_display_text import DisplayTextMark, annotate_display_widths
+from editor_gui.widgets.parameter_jump import ParameterJump
 from editor_gui.widgets.parameter_search import SearchHits
 from editor_gui.widgets.star_columns import star_widths
 from editor_gui.widgets.strings import S
@@ -54,6 +56,7 @@ from xknxeditor.app.device_channels import (
 from xknxeditor.app.device_channels import (
     instance_label as _instance_label,
 )
+from xknxeditor.app.device_channels import placed_parameters
 from xknxeditor.app.device_channels import (
     repeated_labels as _repeated_labels,
 )
@@ -535,14 +538,14 @@ def _render_enum_combo(
             selected = current is not None and choice.value == current.value
             choice_icon = _choice_icon(choice)
             if choice_icon is None:
-                clicked = imgui.selectable(f"{choice_text(choice)}##{i}", selected)[0]
+                clicked = combo_entry(f"{choice_text(choice)}##{i}", selected)
             else:
-                clicked = imgui.selectable(
+                clicked = combo_entry(
                     f"##{i}",
                     selected,
-                    0,
-                    imgui.ImVec2(0, imgui.get_text_line_height()),
-                )[0]
+                    text=choice.label,
+                    size=imgui.ImVec2(0, imgui.get_text_line_height()),
+                )
                 _draw_choice(
                     choice,
                     choice_icon,
@@ -552,8 +555,6 @@ def _render_enum_combo(
                 )
             if clicked:
                 on_change(str(choice.value))
-            if selected:
-                imgui.set_item_default_focus()
         end_combo()
     if custom and current is not None:
         _draw_choice(current, icon, draw, low, high)
@@ -690,7 +691,7 @@ def _render_text_param(
             )
         else:
             _, new_value = imgui.input_text(f"##{widget_id}", value)
-        edited = imgui.is_item_deactivated_after_edit()
+        edited = finished_edit("" if differs else value, new_value)
     # Escape ends an edit with the value as it was (empty where the devices differ).
     if edited and new_value != ("" if differs else value):
         on_change(new_value)
@@ -710,7 +711,7 @@ def _render_float_param(
         _, text = imgui.input_text_with_hint(f"##{widget_id}", S.PARAM_DIFFERS, "")
     else:
         _, text = imgui.input_text(f"##{widget_id}", shown)
-    if not imgui.is_item_deactivated_after_edit() or text == shown:
+    if not finished_edit(shown, text) or text == shown:
         return
     stored = parse_float(
         text, widget.min, widget.max, decimal=regional.decimal, group=regional.group
@@ -904,7 +905,7 @@ def _render_time_param(
         _, text = imgui.input_text_with_hint(f"##{widget_id}", S.PARAM_DIFFERS, "")
     else:
         _, text = imgui.input_text(f"##{widget_id}", shown)
-    edited = imgui.is_item_deactivated_after_edit() and text != shown
+    edited = finished_edit(shown, text) and text != shown
     _render_suffix(_time_unit(widget))
     if edited:
         stored = parse_time(text, widget.unit.value, hint, widget.min, widget.max)
@@ -962,6 +963,8 @@ def _hint(widget: TimeWidget) -> str | None:
 
 # Whether the page being drawn is in the narrow editor (see render_ui_tree).
 _narrow_page = [False]
+# The jump to a parameter of the page drawn now.
+_jump: list[ParameterJump | None] = [None]
 
 
 def _spin_width() -> float:
@@ -1154,9 +1157,9 @@ def _render_differs_text(widget_id: str, on_change: Callable[[str], None]) -> No
     """A checkbox cannot show a third "differs" state, so offer an explicit Off/On choice that,
     once picked, writes the same value to every selected device."""
     if begin_combo(f"##{widget_id}", S.PARAM_DIFFERS):
-        if imgui.selectable(S.PARAM_OFF, False)[0]:
+        if combo_entry(S.PARAM_OFF, False):
             on_change("0")
-        if imgui.selectable(S.PARAM_ON, False)[0]:
+        if combo_entry(S.PARAM_ON, False):
             on_change("1")
         end_combo()
 
@@ -1191,12 +1194,12 @@ def _render_int_param(
                 "",
                 imgui.InputTextFlags_.chars_decimal,
             )
-            edited = imgui.is_item_deactivated_after_edit() and bool(new_text)
+            edited = finished_edit("", new_text) and bool(new_text)
         else:
             _, new_text = imgui.input_text(
                 f"##{widget_id}", value, imgui.InputTextFlags_.chars_decimal
             )
-            edited = imgui.is_item_deactivated_after_edit()
+            edited = finished_edit(value, new_text)
     steps = _spin_buttons(widget_id, enabled=not differs, frame=frame) if spin else 0
     # Escape ends an edit with the value as it was, also one outside the limits.
     edited = edited and new_text != value
@@ -1411,6 +1414,24 @@ def filter_pages(
     return tuple(result)
 
 
+def _contains(nodes: tuple[UiNode, ...], ref_id: str) -> bool:
+    """Whether ``nodes`` show the parameter ``ref_id``."""
+    return any(
+        parameter.ref_id == ref_id
+        for parameter, _pages in placed_parameters(nodes, hidden=False)
+    )
+
+
+def _page_of(pages: tuple[ParameterPage, ...], ref_id: str) -> ParameterPage | None:
+    """The page that shows the parameter ``ref_id``."""
+    for page in pages:
+        if page.selectable and _contains(page.content, ref_id):
+            return page
+        if (found := _page_of(page.children, ref_id)) is not None:
+            return found
+    return None
+
+
 def _first_selectable(pages: tuple[ParameterPage, ...]) -> ParameterPage | None:
     for page in pages:
         if page.selectable:
@@ -1519,7 +1540,7 @@ def _render_page_choice(
                 imgui.indent(indent)
             if page.selectable:
                 is_selected = page.key == selected
-                if imgui.selectable(f"{page.label}##{page.key}", is_selected)[0]:
+                if combo_entry(f"{page.label}##{page.key}", is_selected):
                     chosen.append(page.key)
                 if is_selected and imgui.is_window_appearing():
                     imgui.set_scroll_here_y()
@@ -1558,6 +1579,7 @@ def render_ui_tree(
     footer: Callable[[float], None] | None = None,
     footer_height: float = 0.0,
     channel_menu: Callable[[str], None] | None = None,
+    jump: ParameterJump | None = None,
 ) -> EnumPopupRequest | None:
     """The page tree beside the selected page, with filter and multi-device diff markers, filling
     the rest of the window.
@@ -1568,6 +1590,8 @@ def render_ui_tree(
     exact height left for it.
 
     ``channel_menu`` draws the items of a channel page's context menu, given the channel's id.
+
+    ``jump`` opens the page of a parameter and highlights the parameter there.
     """
     if not nodes:
         return None
@@ -1577,6 +1601,14 @@ def render_ui_tree(
         _page_cache.pop(device.node_id, None)
     on_change = _hits.keep_edited(on_change)
     pages = _device_pages(device, nodes, words)
+    if jump is not None and (wanted := jump.wanted(device.node_id)) is not None:
+        target = _page_of(pages, wanted)
+        if target is not None:
+            _selected_pages[device.node_id] = target.key
+            jump.opened()
+        else:
+            jump.forget()  # An edit has hidden it since.
+    jumping = jump is not None and jump.scrolls_to(device.node_id) is not None
     path = _page_path(pages, _selected_pages.get(device.node_id, ""))
     if path is None or not path[-1].selectable:
         first = _first_selectable(pages)
@@ -1619,6 +1651,7 @@ def render_ui_tree(
                 bool(words),
                 get_icon,
                 channel_menu=channel_menu,
+                show_selected=jumping,
             )
             imgui.unindent(px(_TREE_INDENT))
             # An item after the tree's last move of the cursor (imgui asserts on a cursor moved
@@ -1653,6 +1686,7 @@ def render_ui_tree(
             _get_picture = get_picture
             _get_icon = get_icon
             _narrow_page[0] = stacked
+            _jump[0] = jump
             try:
                 request = _render_page(
                     device,
@@ -1667,6 +1701,7 @@ def render_ui_tree(
                 _get_picture = None
                 _get_icon = None
                 _narrow_page[0] = False
+                _jump[0] = None
             # Capture the page's real extent BEFORE the guard dummy below: the dummy only clears
             # ImGui's "SetCursorPos extends boundaries" state (asserted in end_child when a cursor
             # move is the last thing submitted), but it would otherwise re-extend cursor_max_pos by
@@ -1881,10 +1916,12 @@ def _render_page_tree(
     *,
     top_level: bool = True,
     channel_menu: Callable[[str], None] | None = None,
+    show_selected: bool = False,
 ) -> str | None:
     """Draw ``pages`` as tree nodes; returns the key of a page clicked this frame. A top-level
     page with pages below is a group, boxed with them. ``channel_menu`` draws the items of a
-    channel page's context menu."""
+    channel page's context menu. ``show_selected`` opens the pages above the selected one also
+    when they were closed, and scrolls to it."""
     clicked: str | None = None
     icon_size = px(_PAGE_ICON)
     if top_level:
@@ -1907,7 +1944,9 @@ def _render_page_tree(
         if open_all:
             imgui.set_next_item_open(True, imgui.Cond_.always)
         elif page.key in opened:
-            imgui.set_next_item_open(True, imgui.Cond_.once)
+            imgui.set_next_item_open(
+                True, imgui.Cond_.always if show_selected else imgui.Cond_.once
+            )
         is_selected = page.key == selected
         is_hovered = page.key == _hovered_page[0]
         # The selected page and the one under the mouse (in the frame before) are bold.
@@ -1960,6 +1999,11 @@ def _render_page_tree(
         imgui.pop_style_color(2)
         if imgui.is_item_hovered():
             _hovered_page[1] = page.key
+        if is_selected and show_selected:
+            internal.scroll_to_item(
+                internal.ScrollFlags_.keep_visible_edge_y
+                | internal.ScrollFlags_.no_scroll_parent
+            )
         if icon is not None:
             top = imgui.get_item_rect_min()
             x = row_x + imgui.get_tree_node_to_label_spacing()
@@ -1994,6 +2038,7 @@ def _render_page_tree(
                 get_icon,
                 top_level=False,
                 channel_menu=channel_menu,
+                show_selected=show_selected,
             )
             if step:
                 imgui.indent(step)
@@ -2270,7 +2315,10 @@ def _render_block(
     label = _instance_label(block, repeated)
     param_count = count_parameters(block.children)
     popup_request: EnumPopupRequest | None = None
-    if searching:  # while filtering, expand matching blocks so hits are visible
+    jump = _jump[0]
+    wanted = jump.scrolls_to(device.node_id) if jump is not None else None
+    # While filtering, expand matching blocks so hits are visible, and the one jumped into.
+    if searching or (wanted is not None and _contains(block.children, wanted)):
         imgui.set_next_item_open(True, imgui.Cond_.always)
     # "###" keeps the node's identity keyed on its unique path (block_prefix), so a parameter edit
     # that changes the block's label does not collapse the tree. block_prefix is already unique.
@@ -2602,6 +2650,7 @@ def _render_grid_cells(
             elif isinstance(node, UiButton):
                 _render_button(device, node, prefix, buttons, fill=True)
             elif node is not None:
+                _mark_jump(device, node, imgui.TableBgTarget_.cell_bg, own)
                 req = _render_grid_param(
                     device, node, on_change, deferred_enum, differing_refs
                 )
@@ -2785,6 +2834,14 @@ def render_table_param(
     _render_suffix(param.suffix)
 
 
+def _mark_jump(
+    device: Device, param: UiParameter, target: imgui.TableBgTarget_, height: float
+) -> None:
+    """Highlight the table row or cell just begun when it is the parameter jumped to."""
+    if (jump := _jump[0]) is not None:
+        jump.mark(device.node_id, param.ref_id, target, height)
+
+
 def _render_param_table(
     device: Device,
     params: list[UiParameter | UiButton],
@@ -2856,6 +2913,7 @@ def _render_param_table(
             imgui.table_set_column_index(0)
             # The row's top, above the cell padding the table puts in front of a cell's content.
             row_top = imgui.get_cursor_pos_y() - padding.y
+            _mark_jump(device, param, imgui.TableBgTarget_.row_bg1, row_height)
             # Each level indents by one step.
             if indent > 0:
                 imgui.indent(indent)
@@ -2896,6 +2954,7 @@ def _render_param_table(
                 imgui.table_next_row(
                     imgui.TableRowFlags_.none, 0.0 if text_row else row_height
                 )
+                _mark_jump(device, param, imgui.TableBgTarget_.row_bg1, row_height)
             imgui.table_set_column_index(value_column)
             if layout is not None:
                 imgui.set_cursor_pos_y(row_top + layout.value_top)

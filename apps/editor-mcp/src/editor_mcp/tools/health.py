@@ -53,10 +53,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     project = ctx.api.project
 
     def _health() -> HealthService:
-        """The checks as Health computes them: with Home Assistant's senders and what the
+        """The checks as Health computes them: with the integrations' senders and what the
         Group Monitor saw."""
         health = HealthService(project)
-        use_health_senders(health, ctx.monitor, ctx.home_assistant)
+        use_health_senders(health, ctx.monitor, ctx.integrations)
         return health
 
     def _selected(
@@ -95,7 +95,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         duplicate_group_address, invalid_group_address, incomplete_ip_settings,
         duplicate_ip_address, invalid_ip_address,
         invalid_subnet_mask, gateway_outside_network, router_without_secured_routing,
-        secure_tables_too_small, size_mismatch, no_address,
+        secure_tables_too_small, group_tables_too_small, size_mismatch, no_address,
         missing_application, download_pending, unlinked_objects, no_datapoint_type,
         no_value_source, several_senders; Health groups its list by it. A duplicate has a finding
         for each device or group address that shares it. duplicate_address counts the additional
@@ -118,6 +118,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         senders (the devices and tunnels that send on them), each naming the places the table has
         and how many are needed. Fewer secured group addresses on the device, or fewer senders on
         them, solve it.
+        group_tables_too_small (an error) is on each device with more group addresses or links than
+        its application allows, so that its next download is refused: one finding for the group
+        addresses (each counts once) and one for the links (each group address of each group
+        object), each naming the places there are and how many are needed. Only active group
+        objects count. Where the limit is not known, there is no finding.
         size_mismatch is an active
         group object linked to a group address whose datapoint type has another size (4 Bit to
         1.001), with both device_node_id and ga_id; a group address without a datapoint type has
@@ -138,7 +143,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         with communication and transmit enabled on their sending link; write/update flags do
         not exclude them. Multiple transmitters are a hint (severity info), not proof of a
         conflict. Read responders also provide values, and unresolved objects suppress
-        missing-source findings. A group address has a value source too when Home Assistant
+        missing-source findings. A group address has a value source too when an integration
         sends to it, when it is marked as written by another program
         (project_set_group_address_written_by_another_program, also on a main or middle group
         above it), or when the Group Monitor's current recording has a write or response to it
@@ -189,7 +194,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         duplicate_group_address,
         invalid_group_address, incomplete_ip_settings, duplicate_ip_address, invalid_ip_address,
         invalid_subnet_mask, gateway_outside_network, router_without_secured_routing,
-        secure_tables_too_small, size_mismatch, no_address,
+        secure_tables_too_small, group_tables_too_small, size_mismatch, no_address,
         missing_application, download_pending, unlinked_objects, no_datapoint_type,
         no_value_source, several_senders. Returns {hidden_checks, names}: the checks hidden now
         and the name of each check as Health shows it."""

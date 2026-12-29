@@ -127,8 +127,8 @@ msgstr "Μέγιστη"
 msgid "Search Again"
 msgstr "Νέα Αναζήτηση"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Αναζητά ξανά τις ρυθμίσεις των επιλεγμένων ελλιπών συσκευών σε όσα διαβάστηκαν από αυτές, με την επιλεγμένη έκταση αναζήτησης. Δεν χρειάζεται δίαυλο. Μια συσκευή που έχει ήδη προστεθεί στο έργο αντικαθίσταται (ένα βήμα αναίρεσης)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Αναζητά ξανά τις ρυθμίσεις των επιλεγμένων ελλιπών συσκευών σε όσα διαβάστηκαν από αυτές, με την επιλεγμένη έκταση αναζήτησης. Δεν χρειάζεται δίαυλο. Μια συσκευή που έχει ήδη προστεθεί στο έργο παίρνει τις νέες παραμέτρους, σημαίες και συνδέσεις (ένα βήμα αναίρεσης)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Νέα αναζήτηση για %(address)s  (%(done)d/%(total)d)…"
@@ -284,6 +284,9 @@ msgstr "Δεν αντικαταστάθηκε στο έργο: η συσκευή
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Δεν αντικαταστάθηκε στο έργο: η συσκευή φορτίστηκε με ασφάλεια και το κλειδί KNX Secure της θα διαγραφόταν μαζί της. Το νέο αποτέλεσμα διατηρείται εδώ."
 
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Δεν αντικαταστάθηκε στο έργο: ρυθμίσεις της συσκευής (π.χ. παράμετροι, σημαίες ή συνδέσεις) άλλαξαν μετά την προσθήκη της και οι αλλαγές θα χάνονταν. Το νέο αποτέλεσμα διατηρείται εδώ. Για να το χρησιμοποιήσετε, διαγράψτε τη συσκευή και επιλέξτε «Προσθήκη στο Ανοιχτό Έργο»."
+
 msgid "Adding the devices to the project…"
 msgstr "Προσθήκη των συσκευών στο έργο…"
 
@@ -362,3 +365,34 @@ msgstr "Σαρώθηκε μόνο ένα μέρος της περιοχής. Γ�
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Η σύνδεση με τη διεπαφή διακόπηκε κατά τη σάρωση. Οι διευθύνσεις που δεν απάντησαν από εκείνη τη στιγμή και μετά δεν αναφέρονται."
+
+msgid "Project"
+msgstr "Έργο"
+
+msgid "Not in the project"
+msgstr "Δεν υπάρχει στο έργο"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Άλλη έκδοση (έργο %(project)s, συσκευή %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Άλλη εφαρμογή"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Δεν αναφέρθηκε εφαρμογή"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Τίποτα προς σύγκριση"
+
+msgid "Hide devices with the same application and version"
+msgstr "Απόκρυψη συσκευών με ίδια εφαρμογή και έκδοση"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d κρυμμένη συσκευή"
+msgstr[1] "%(count)d κρυμμένες συσκευές"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "από αυτές %(count)d επιλεγμένη"
+msgstr[1] "από αυτές %(count)d επιλεγμένες"

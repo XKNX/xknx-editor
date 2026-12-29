@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import collections
     import threading
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
     from contextlib import AbstractContextManager
     from pathlib import Path
     from typing import Any
@@ -15,14 +15,15 @@ if TYPE_CHECKING:
     from editor_gui.app.palette_search import PaletteItem, PaletteSearch
     from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
     from editor_gui.dock_proportions import SectionProportions
+    from editor_gui.integration_plugin import IntegrationPlugin
     from editor_gui.keep_awake import KeepAwake
     from editor_gui.late_views import LateViews
     from editor_gui.plugins.backups import BackupsPlugin
     from editor_gui.plugins.catalog import CatalogPlugin, CatalogService
     from editor_gui.plugins.connection.plugin import ConnectionPlugin
-    from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
     from editor_gui.plugins.keyring import KeyringPlugin
     from editor_gui.plugins.logger import LogService
+    from editor_gui.plugins.logger.plugin import LoggerPlugin
     from editor_gui.plugins.monitor import MonitorPlugin
     from editor_gui.plugins.project import ProjectPlugin, ProjectService
     from editor_gui.plugins.recover.plugin import RecoverPlugin
@@ -35,9 +36,11 @@ if TYPE_CHECKING:
     from editor_gui.widgets.toasts import Toasts
     from xknxeditor.app.concurrency import MainThreadExecutor
     from xknxeditor.app.exit_notes import ExitNote
+    from xknxeditor.app.export_outcome import ExportTarget
     from xknxeditor.app.instances import Instance, Registry
     from xknxeditor.app.master_data import MasterDataInfo
     from xknxeditor.app.plugins.base import Logger, PanelDefinition
+    from xknxeditor.app.plugins.base.api import CountedWork
     from xknxeditor.app.plugins.connection.service import ConnectionService
     from xknxeditor.app.plugins.connection.session import ConnectionSession
     from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
@@ -48,7 +51,6 @@ if TYPE_CHECKING:
     from xknxeditor.proj import (
         CompactResult,
         EtsDetection,
-        EtsInstall,
         ExportResult,
         MyKnxSession,
         ProjectWriteError,
@@ -70,6 +72,7 @@ class Declared:
         _cache_has_files: bool
         _catalog_plugin: CatalogPlugin
         _catalog_service: CatalogService
+        _ai_app: str
         _clear_cache_requested: bool
         _clear_cache_size: int
         _compact_analysis: CompactResult | None
@@ -79,6 +82,7 @@ class Declared:
         _compact_result_requested: bool
         _compact_session: int
         _connection_plugin: ConnectionPlugin
+        _logger_plugin: LoggerPlugin
         _connection_session: ConnectionSession
         _connection_service: ConnectionService
         _copy_conflict: tuple[LocalCopyConflict, Callable[[Choice], None]] | None
@@ -86,15 +90,14 @@ class Declared:
         _editor_requests: collections.deque[dict[str, Any]]
         _elsewhere: tuple[str, list[Instance], str | None, str | None] | None
         _ets_accept_untested: bool
-        _ets_backend_ok: bool
         _ets_detection: EtsDetection | None
-        _ets_install: EtsInstall | None
         _ets_install_checked: bool
         _ets_is5: bool
         _ets_result: str | None
         _ets_result_requested: bool
         _exit_notes: list[ExitNote]
         _exit_requested: bool
+        _export_for_editor: bool
         _export_failure: tuple[str, str, bool] | None
         _export_failure_requested: bool
         _export_ga_export_dialog: file_dialogs.SaveFileDialog | None
@@ -103,17 +106,20 @@ class Declared:
         _export_knxproj_dialog: file_dialogs.SaveFileDialog | PortalSaveDialog | None
         _export_knxproj_session: int
         _export_method: str
+        _export_method_ets5: str
         _export_pending: tuple[str, int] | None
-        _export_preselect: bool
         _export_remove_unused: bool
         _export_schema: str
         _export_summary: ExportResult | None
         _export_summary_at: str
         _export_summary_incompat_rows: list[tuple[int, str]]
+        _export_summary_leave_out: list[str]
+        _export_summary_left_out: list[tuple[int, str]]
         _export_summary_path: str
         _export_summary_requested: bool
         _export_summary_schema: str
         _export_summary_session: int
+        _export_summary_target: ExportTarget
         _export_summary_signer: Callable[[str, bytes, str], bytes | None] | None
         _file_dialog_error_requested: bool
         _file_dialog_install_command: str
@@ -131,7 +137,7 @@ class Declared:
         _ga_export_options_session: int
         _gl_logged: bool
         _highlight_changes: bool
-        _home_assistant_plugin: HomeAssistantPlugin
+        _integrations: tuple[IntegrationPlugin, ...]
         _idle_frames: int
         _import_ga_export_save_dialog: file_dialogs.SaveFileDialog | None
         _import_ga_export_source: str | None
@@ -209,7 +215,7 @@ class Declared:
         _open_password_requested: bool
         _open_project_dialog: file_dialogs.OpenFileDialog | None
         _operations: OperationsService
-        _overwrite_queue: list[tuple[str, Callable[[], None]]]
+        _overwrite_queue: list[tuple[str, Callable[[], None], str]]
         _palette_focus: bool
         _palette_index: int
         _palette_open: bool
@@ -252,7 +258,13 @@ class Declared:
         _signing_plugin: SigningPlugin
         _signing_warning_acknowledged: bool
         _signing_warning_pending: (
-            tuple[str, int, Callable[[str, bytes, str], bytes | None] | None] | None
+            tuple[
+                str,
+                int,
+                Callable[[str, bytes, str], bytes | None] | None,
+                Sequence[str],
+            ]
+            | None
         )
         _status_full: bool
         _status_reserved: float
@@ -283,6 +295,8 @@ class Declared:
         _url_input: str
         _url_prompt_requested: bool
         _vd_password: str
+        _vd_password_files: str
+        _vd_password_given_up: Callable[[], None] | None
         _vd_password_requested: bool
         _vd_password_retry: Callable[[], None] | None
         _welcome_dismissed: bool
@@ -311,7 +325,12 @@ class Declared:
         def _ask_project_password(
             self, prompt: str, then: Callable[[], None], cancel: Callable[[], None]
         ) -> None: ...
-        def _ask_vd_password(self, retry: Callable[[], None]) -> None: ...
+        def _ask_vd_password(
+            self,
+            retry: Callable[[], None],
+            given_up: Callable[[], None] | None = None,
+            files: Sequence[str] = (),
+        ) -> None: ...
         def _begin_export_sign_prompt(self, dest: str, session: int) -> None: ...
         def _begin_progress(self, text: str) -> None: ...
         def _begin_projectstore_export(
@@ -328,9 +347,6 @@ class Declared:
         def _choose_language(self, code: str, *, ask: bool = True) -> None: ...
         def _choose_product_file(self) -> None: ...
         def _clear_import_prompt(self) -> None: ...
-        def _connect_like_home_assistant(
-            self, transport: str, address: str
-        ) -> None: ...
         def _context_help_setting(self) -> tuple[str, bool]: ...
         def _count_idle_frames(self) -> None: ...
         def _do_export_ga_export(self, dest: str, session: int) -> None: ...
@@ -339,6 +355,7 @@ class Declared:
             dest: str,
             session: int,
             signer: Callable[[str, bytes, str], bytes | None] | None = None,
+            leave_out: Sequence[str] = (),
         ) -> None: ...
         def _do_export_via_ets(
             self, dest: str, session: int, *, accept_untested: bool
@@ -365,7 +382,7 @@ class Declared:
         def _keep_section_shares(self) -> None: ...
         def _keep_selected_tab(self) -> None: ...
         def _last_project_to_reopen(self) -> str | None: ...
-        def _load_product(self, path: str) -> None: ...
+        def _load_product(self, *paths: str) -> None: ...
         def _maybe_consent_then(
             self,
             home: str,
@@ -379,6 +396,10 @@ class Declared:
             *,
             save_in_place_ok: bool = False,
             confirmed: bool = False,
+            prompt: str | None = None,
+        ) -> None: ...
+        def _maybe_replace_by_import(
+            self, path: str, action: Callable[[], None]
         ) -> None: ...
         @staticmethod
         def _mcp_managed_text() -> str: ...
@@ -423,6 +444,7 @@ class Declared:
         def _render_file_dialog_error_modal(self) -> None: ...
         def _render_ga_export_empty_modal(self) -> None: ...
         def _render_ga_export_options_modal(self) -> None: ...
+        def _render_import_failure_modal(self) -> None: ...
         def _render_import_notes_modal(self) -> None: ...
         def _render_import_password_modal(self) -> None: ...
         def _render_knxprod_result_modal(self) -> None: ...
@@ -468,11 +490,15 @@ class Declared:
             cancel: threading.Event | None = None,
             ask_on_exit: bool = True,
         ) -> None: ...
+        def _run_counted(self, text: str, fn: CountedWork) -> None: ...
         def _run_short(self, text: str, fn: Callable[[], None]) -> None: ...
         def _save_as(self) -> None: ...
         def _save_layout_state(self) -> None: ...
         def _set_context_help(self, shown: bool) -> None: ...
-        def _set_export_method(self, method: str) -> None: ...
+        def _set_export_method(
+            self, method: str, target: ExportTarget = ...
+        ) -> None: ...
+        def _set_export_target(self, target: ExportTarget) -> None: ...
         def _set_export_schema(self, code: str) -> None: ...
         def _set_highlight_changes(self, shown: bool) -> None: ...
         def _set_theme(self, name: object) -> None: ...

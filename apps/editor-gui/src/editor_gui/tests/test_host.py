@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from concurrent.futures import Future
 from types import SimpleNamespace
 from typing import Any, cast
 from unittest.mock import MagicMock
@@ -11,14 +12,28 @@ import pytest
 from editor_mcp.plugin import DISCOVERY_TOKENS
 from editor_mcp.settings import McpSettings
 
-from editor_gui import host, main
+from editor_gui import classic as main
+from editor_gui import host
+from editor_gui.classic import KnxGuiApp
 from editor_gui.host import HostOptions, host_options
-from editor_gui.main import KnxGuiApp
+from editor_gui.integration_plugin import IntegrationPlugin
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.markdown import COMPACT, Layout
+from editor_gui.widgets.menu_action import MenuAction
 from editor_gui.widgets.text_selection import TextSelection
+from xknxeditor.app.plugins.project.program_queue import (
+    ORIGIN_MCP,
+    OperationState,
+    ProgramQueue,
+    QueueItem,
+)
+from xknxeditor.app.plugins.project.service import (
+    BusInterfaceInfo,
+    SuggestedGroupAddresses,
+)
 from xknxeditor.app.ports import PortInUseError
+from xknxeditor.download.scope import DownloadScope
 
 
 @pytest.fixture(autouse=True)
@@ -240,24 +255,62 @@ def test_update_found_inside_home_assistant(monkeypatch: pytest.MonkeyPatch) -> 
     assert skipped == ["9.9.0"]
 
 
-def test_the_home_assistant_menu_only_inside_home_assistant() -> None:
-    app = KnxGuiApp.__new__(KnxGuiApp)
-    app._connection_plugin = cast(  # pyright: ignore[reportPrivateUsage]
-        Any, SimpleNamespace(menu_label="Gateway", render_menu=lambda: None)
+class _Integration(IntegrationPlugin):
+    def __init__(self, label: str) -> None:
+        self.label = label
+
+    @property
+    def menu_label(self) -> str:
+        return self.label
+
+    def menu_actions(self) -> list[MenuAction]:
+        return [MenuAction(f"Show {self.label}", lambda: None)]
+
+
+def test_integration_menus_and_palette() -> None:
+    app = cast(Any, KnxGuiApp.__new__(KnxGuiApp))
+    other = SimpleNamespace(
+        menu_label="Other", render_menu=lambda: None, menu_actions=lambda: []
     )
-    app._keyring_plugin = cast(  # pyright: ignore[reportPrivateUsage]
-        Any, SimpleNamespace(menu_label="KNX Secure", render_menu=lambda: None)
-    )
-    home_assistant = SimpleNamespace(
-        active=False, menu_label="Home Assistant", render_menu=lambda: None
-    )
-    app._home_assistant_plugin = cast(Any, home_assistant)  # pyright: ignore[reportPrivateUsage]
-    labels = [label for label, _render in app._menus()]  # pyright: ignore[reportPrivateUsage]
-    assert "Home Assistant" not in labels
-    home_assistant.active = True
-    labels = [label for label, _render in app._menus()]  # pyright: ignore[reportPrivateUsage]
-    # A menu of its own, after the MCP menu.
-    assert labels[labels.index(S.MENU_MCP) + 1] == "Home Assistant"
+    app._connection_plugin = app._keyring_plugin = app._monitor_plugin = other
+    app._integrations = ()
+    labels = [label for label, _ in app._menus()]
+    assert labels[labels.index(S.MENU_MCP) + 1] == "Other"
+    assert app._palette_plugin_menus() == []
+
+    app._integrations = (_Integration("Example"), _Integration("Second"))
+    labels = [label for label, _ in app._menus()]
+    start = labels.index(S.MENU_MCP) + 1
+    assert labels[start : start + 3] == ["Example", "Second", "Other"]
+    assert [(item.where, item.label) for item in app._palette_plugin_menus()] == [
+        ("Example", "Show Example"),
+        ("Second", "Show Second"),
+    ]
+
+
+def test_all_group_address_details_and_first_tunnel_suggestion() -> None:
+    rendered: list[tuple[str, int]] = []
+
+    class Suggestion(_Integration):
+        def __init__(self, label: str) -> None:
+            super().__init__(label)
+            self.suggestion = SuggestedGroupAddresses({})
+
+        def render_group_address(self, raw: int) -> None:
+            rendered.append((self.label, raw))
+
+        def addresses_for_tunnel(
+            self, interface: BusInterfaceInfo
+        ) -> SuggestedGroupAddresses:
+            return self.suggestion
+
+    app = cast(Any, KnxGuiApp.__new__(KnxGuiApp))
+    first = Suggestion("First")
+    app._integrations = (_Integration("Menu only"), first, Suggestion("Second"))
+    app._render_group_address_extras(42)
+    assert rendered == [("First", 42), ("Second", 42)]
+    tunnel = BusInterfaceInfo("BI-1", "Tunneling", 1, None, "", [])
+    assert app._addresses_for_tunnel(tunnel) is first.suggestion
 
 
 @pytest.mark.parametrize("managed", [False, True])
@@ -293,7 +346,50 @@ def test_tool_discovery_is_stored_on_its_own(
     setting.set(mode)
     # Kept also where the launcher sets up the server, whose other fields are not stored.
     assert stub._mcp_config.discovery == mode
-    assert saved == [("mcp_tools", {"discovery": mode})]
+    assert [(name, value["discovery"]) for name, value in saved] == [
+        ("mcp_tools", mode)
+    ]
     with pytest.raises(ValueError):
         setting.set("everything")
     assert stub._mcp_config.discovery == mode
+
+
+@pytest.mark.parametrize("managed", [False, True])
+def test_read_only_is_a_switch_only_the_user_turns_off(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path_factory: pytest.TempPathFactory,
+    managed: bool,
+) -> None:
+    """The settings in a folder of its own: they are kept from one test to the next."""
+    for name in ("XDG_DATA_HOME", "WIN_PD_OVERRIDE_LOCAL_APPDATA"):
+        monkeypatch.setenv(name, str(tmp_path_factory.mktemp("settings")))
+    if managed:
+        host.set_current(HostOptions(mcp_host="127.0.0.1", mcp_port=41000))
+
+    from editor_gui.app.settings_pages import SettingsPagesMixin
+
+    stub = SettingsPagesMixin()
+    stub._mcp_config = McpSettings(  # pyright: ignore[reportPrivateUsage]
+        managed_endpoint=("127.0.0.1", 41000) if managed else None
+    )
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda item: Future())
+    stub._operations = cast(Any, SimpleNamespace(program_queue=queue))  # pyright: ignore[reportPrivateUsage]
+    running, waiting, mine = (
+        QueueItem(node, f"1.1.{node}", "", DownloadScope.FULL, origin=origin)
+        for node, origin in ((1, ORIGIN_MCP), (2, ORIGIN_MCP), (3, None))
+    )
+    for item in (running, waiting, mine):
+        queue.enqueue(item)
+    settings = {s.key: s for s in stub._mcp_settings()}  # pyright: ignore[reportPrivateUsage]
+    setting = settings["mcp_read_only"]
+    assert setting.kind == "bool" and setting.shown() and not setting.read_only()
+    assert setting.get is not None and setting.set is not None
+    assert setting.get() is False
+    assert setting.mcp_may_set(True) and not setting.mcp_may_set(False)
+    setting.set(True)
+    assert setting.get() is True and stub._mcp_config.read_only  # pyright: ignore[reportPrivateUsage]
+    # What an AI tool had waiting does not start any more; the rest goes on.
+    assert queue.active == [running, mine]
+    assert waiting.state is OperationState.CANCELED
+    setting.set(False)
+    assert setting.get() is False

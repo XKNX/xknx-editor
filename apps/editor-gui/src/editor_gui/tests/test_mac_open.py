@@ -10,8 +10,9 @@ from typing import Any
 
 import pytest
 
-from editor_gui import mac_open, main
-from editor_gui.main import KnxGuiApp
+from editor_gui import classic as main
+from editor_gui import mac_open
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 
@@ -301,3 +302,22 @@ def test_the_app_starts_without_the_finder_when_glfw_has_no_such_delegate(
     monkeypatch.setattr(mac_open, "_DELEGATE", "NoSuchDelegate")
     assert not mac_open.install(lambda _files: None)
     assert "NoSuchDelegate" in caplog.text
+
+
+def test_a_value_left_out_of_the_command_line_is_passed_over_once(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    methods: list[Any] = []
+    objc = SimpleNamespace(
+        error=LookupError,
+        lookUpClass=lambda _name: object,
+        selector=lambda function, **_kinds: function,
+        classAddMethods=lambda _delegate, added: methods.extend(added),
+    )
+    monkeypatch.setattr(mac_open.importlib, "import_module", lambda _name: objc)
+    opened: list[list[str]] = []
+    assert mac_open.install(opened.append, ["/x"])
+    application = SimpleNamespace(replyToOpenOrPrint_=lambda _reply: None)
+    methods[0](None, application, ["/x", "/Haus.xknx"])
+    methods[0](None, application, ["/x"])
+    assert opened == [["/Haus.xknx"], ["/x"]]

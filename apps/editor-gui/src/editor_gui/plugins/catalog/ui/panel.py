@@ -71,7 +71,11 @@ from xknxeditor.app.plugins.catalog.search_words import (
 )
 
 if TYPE_CHECKING:
-    from xknxeditor.app.plugins.catalog.filters import OnlineFilters
+    from xknxeditor.app.plugins.catalog.filters import (
+        HiddenProducts,
+        OnlineFilters,
+        OnlineHits,
+    )
     from xknxeditor.app.plugins.catalog.online_catalog import (
         OnlineCatalogItem,
         OnlineCatalogSection,
@@ -358,10 +362,7 @@ class CatalogPanel:
         ]
         | None = None,
         get_online_index_status: Callable[[], OnlineIndexStatus] | None = None,
-        search_online_products: Callable[
-            [str, int], tuple[list[OnlineCatalogItem], int]
-        ]
-        | None = None,
+        search_online_products: Callable[[str, int, bool], OnlineHits] | None = None,
         online_filters: OnlineFilters | None = None,
         find_local_product: Callable[[str], ProductSummary | None] | None = None,
         can_add_to_project: Callable[[], bool] | None = None,
@@ -439,11 +440,21 @@ class CatalogPanel:
         self._local_hits: tuple[list[_LocalManufacturer], str, _ProductRows] | None = (
             None
         )
-        # Manufacturer id -> (products, (search text, language, market and language filters),
-        # section tree) of the tree last built.
+        # Manufacturer id -> (products, (search text, language, market and language filters, whether
+        # hidden ones are shown), section tree, those the filters hide) of the tree last built.
         self._online_trees: dict[
-            int, tuple[list[OnlineCatalogItem], tuple[object, ...], _SectionNode]
+            int,
+            tuple[
+                list[OnlineCatalogItem],
+                tuple[object, ...],
+                _SectionNode,
+                HiddenProducts | None,
+            ],
         ] = {}
+        # Where the products the filters hide are shown all the same, until the filters change:
+        # in the search (until it is emptied) and in these manufacturers.
+        self._search_shows_hidden = False
+        self._manufacturers_show_hidden: set[int] = set()
         self._online_items_loading: set[int] = set()
         # The products downloading, each with where to add it then (see _pending_adds).
         self._online_downloading: dict[str, list[_Add]] = {}
@@ -475,6 +486,7 @@ class CatalogPanel:
         self._flat_query: str | None = None
         self._flat_results: list[OnlineCatalogItem] = []
         self._flat_total = 0
+        self._flat_hidden: HiddenProducts | None = None
         # An online product is added as the local product it was imported as
         # (``find_local_product``), downloaded first when it is not in the local catalog yet. The
         # ones downloaded and still to add, oldest first: set from the download worker threads
@@ -985,8 +997,8 @@ class CatalogPanel:
 
     def _render_line_picker(self) -> bool:
         """The line a new device goes on, "Automatic" first (the room's Current Line, else the
-        first TP line; told when hovered). Hidden when no line getter is wired or the project
-        has no lines. Whether it was shown."""
+        first TP line below a main line; told when hovered). Hidden when no line getter is wired
+        or the project has no lines. Whether it was shown."""
         if self._get_lines is None:
             return False
         # There seem to be no lines while another thread holds the project: the one chosen is kept.
@@ -1118,6 +1130,11 @@ class CatalogPanel:
             or filters != self._flat_filters
             or index != self._flat_index
         ):  # None sentinel (after a build) always forces a recompute
+            if filters != self._flat_filters:
+                self._search_shows_hidden = False
+                self._manufacturers_show_hidden.clear()
+            if not query:
+                self._search_shows_hidden = False
             self._flat_filters = filters
             self._flat_index = index
             self._recompute_flat(query)
@@ -1173,9 +1190,12 @@ class CatalogPanel:
                 self._start_fetch_items(manufacturer_id)
             loading(f"##products-loading-{manufacturer_id}", S.ONLINE_LOADING_PRODUCTS)
             return
-        tree = self._section_tree(manufacturer_id, items, query)
+        tree, hidden = self._section_tree(manufacturer_id, items, query)
         if not tree.children and not tree.items:
-            imgui.text_disabled(S.ONLINE_NO_PRODUCTS)
+            if not hidden:
+                imgui.text_disabled(S.ONLINE_NO_PRODUCTS)
+            elif self._render_hidden(hidden, f"mfr_{manufacturer_id}"):
+                self._manufacturers_show_hidden.add(manufacturer_id)
             return
         self._render_section(
             tree, manufacturer_id, leaf_flags, downloading, bool(query)
@@ -1183,30 +1203,47 @@ class CatalogPanel:
 
     def _section_tree(
         self, manufacturer_id: int, items: list[OnlineCatalogItem], query: str
-    ) -> _SectionNode:
-        """The products matching ``query`` filed into their sections, kept while the products,
-        the filter and the language stay the same."""
+    ) -> tuple[_SectionNode, HiddenProducts | None]:
+        """The products matching ``query`` filed into their sections, and those the filters hide;
+        kept while the products, the filter and the language stay the same."""
         locale = product_text_languages()
         filters = self._online_filters
-        state = (query, locale, filters.key() if filters else None)
+        show_hidden = manufacturer_id in self._manufacturers_show_hidden
+        state = (query, locale, filters.key() if filters else None, show_hidden)
         cached = self._online_trees.get(manufacturer_id)
         if cached is not None and cached[0] is items and cached[1] == state:
-            return cached[2]
-        keep = filters.predicate() if filters else None
-        shown = [
+            return cached[2], cached[3]
+        matching = [
             i
             for i in items
-            if (
-                not query
-                or query in i.name.lower()
-                or query in i.name_in(locale).lower()
-                or query in i.order_number.lower()
-            )
-            and (keep is None or keep(i))
+            if not query
+            or query in i.name.lower()
+            or query in i.name_in(locale).lower()
+            or query in i.order_number.lower()
         ]
+        shown, hidden = matching, None
+        if filters is not None and not show_hidden:
+            shown = list(filter(filters.predicate(), matching))
+            hidden = filters.hidden(matching)
         tree = section_tree(shown, locale)
-        self._online_trees[manufacturer_id] = (items, state, tree)
-        return tree
+        self._online_trees[manufacturer_id] = (items, state, tree, hidden)
+        return tree, hidden
+
+    def _render_hidden(self, hidden: HiddenProducts, key: str) -> bool:
+        """How many products the filters hide, and which filter does it, with a button (its id
+        from ``key``); True once it is clicked, to show them."""
+        for count, text in (
+            (hidden.market, S.ONLINE_HIDDEN_BY_MARKET),
+            (hidden.language, S.ONLINE_HIDDEN_BY_LANGUAGE),
+            (hidden.both, S.ONLINE_HIDDEN_BY_BOTH),
+        ):
+            if count:
+                imgui.align_text_to_frame_padding()
+                imgui.push_text_wrap_pos(0.0)
+                imgui.text_disabled(text(count).format(count=count))
+                imgui.pop_text_wrap_pos()
+        same_line_if_fits(button_width(S.ONLINE_SHOW_HIDDEN))
+        return imgui.button(f"{S.ONLINE_SHOW_HIDDEN}##show_hidden_{key}")
 
     def _render_section(
         self,
@@ -1482,7 +1519,7 @@ class CatalogPanel:
             imgui.text_unformatted(S.ONLINE_MARKET)
             imgui.same_line()
             imgui.set_next_item_width(px(180.0))
-            changed, chosen = combo("##online_market", current, names, 16)
+            changed, chosen = combo("##online_market", current, names)
             if changed:
                 filters.set_market(ids[chosen])
             label = S.ONLINE_ONLY_PRODUCT_LANGUAGE.format(
@@ -1510,9 +1547,11 @@ class CatalogPanel:
         """Refresh the cached flat search results for ``query`` (only called on query change)."""
         self._flat_query = query
         if not query or self._search_online_products is None:
-            self._flat_results, self._flat_total = [], 0
+            self._flat_results, self._flat_total, self._flat_hidden = [], 0, None
             return
-        self._flat_results, self._flat_total = self._search_online_products(query, 300)
+        self._flat_results, self._flat_total, self._flat_hidden = (
+            self._search_online_products(query, 300, self._search_shows_hidden)
+        )
 
     def _render_flat_results(self, leaf_flags: int) -> None:
         """Flat cross-manufacturer product hits for the current query; double-click adds."""
@@ -1521,8 +1560,8 @@ class CatalogPanel:
             if not status.products:
                 imgui.text_disabled(S.ONLINE_SEARCH_BUILD_HINT)
                 return
-        if not self._flat_results:
-            imgui.text_disabled(S.ONLINE_NO_PRODUCTS)
+        if not self._flat_results and not self._flat_hidden:
+            imgui.text_disabled(S.ONLINE_NOTHING_FOUND)
             return
         if self._flat_total > len(self._flat_results):
             imgui.text_disabled(
@@ -1530,10 +1569,13 @@ class CatalogPanel:
                     shown=len(self._flat_results), total=self._flat_total
                 )
             )
-        else:
+        elif self._flat_total:
             imgui.text_disabled(
                 S.ONLINE_MATCH_COUNT(self._flat_total).format(count=self._flat_total)
             )
+        if self._flat_hidden and self._render_hidden(self._flat_hidden, "search"):
+            self._search_shows_hidden = True
+            self._flat_query = None  # search again
         with self._online_lock:
             downloading = set(self._online_downloading)
         local = self._local_versions_by_order()

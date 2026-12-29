@@ -14,7 +14,7 @@ from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import theme, web, window_title, zoom
 from editor_gui.app import menus
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from xknxeditor.app.settings import load_settings, save_settings
 

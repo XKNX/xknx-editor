@@ -18,6 +18,7 @@ from xknxeditor.app.device import (
     UnloadedDevice,
 )
 from xknxeditor.app.device_info import serial_to_project
+from xknxeditor.app.instances import others, with_project
 from xknxeditor.app.plugins.project.commissioning import (
     LOADED_PARTS,
     pending_download_text,
@@ -898,6 +899,80 @@ class DownloadsMixin(Declared):
             parameters_loaded=False if "parameters_loaded" in parts else None,
         )
 
+    def note_running_download(
+        self, node_id: int, scope_value: str, *, medium_config: bool = False
+    ) -> None:
+        """Note in the project file that a download or unload of ``scope_value`` writes the device
+        from now on. Should the editor end without recording how it went (a crash, a power
+        failure), the project knows on its next opening that the device may be partially loaded
+        (see :meth:`_record_downloads_cut_off`)."""
+        if self._pid is None:
+            return
+        try:
+            with self._io_lock:
+                self._svc.note_running_download(
+                    self._pid, node_id, scope_value, medium_config=medium_config
+                )
+        except Exception as e:
+            # The download goes on, and its end is recorded as always.
+            self._log.warning(
+                "running download not noted", error=f"{type(e).__name__}: {e}"
+            )
+
+    def drop_running_download(self, node_id: int) -> None:
+        """The download noted with :meth:`note_running_download` has ended and is recorded."""
+        if self._pid is None:
+            return
+        try:
+            with self._io_lock:
+                self._svc.drop_running_download(self._pid, node_id)
+        except Exception as e:
+            # The device counts as not loaded on the next opening, which costs a download.
+            self._log.warning(
+                "end of the download not noted", error=f"{type(e).__name__}: {e}"
+            )
+
+    def _record_downloads_cut_off(self) -> None:
+        """Record the downloads an editor was running when it ended without recording them, on
+        opening the project; not those of another editor that has the project open and may still
+        run them. Whether a device took the Tool Key it was given is open."""
+        from xknxeditor.proj import ProjectPasswordRequired
+
+        if self._pid is None or self._read_only or self._model_snapshot:
+            return
+        if self._saved_session is not None:
+            return  # saved as another file: its downloads go on in this one
+        try:
+            cut_off = self._svc.running_downloads(self._pid)
+            if not cut_off or with_project(str(self._path), others()):
+                return
+            for node_id, (scope_value, medium_config) in cut_off.items():
+                device = self.find_device_by_node_id(node_id)
+                if not isinstance(device, Device):
+                    continue  # until its product data is there: it tells about its Tool Key
+                try:
+                    tool_key = self.download_tool_key(device)
+                except ProjectPasswordRequired:
+                    tool_key = None
+                self.record_interrupted_download(
+                    node_id,
+                    scope_value,
+                    medium_config=medium_config,
+                    tool_key=tool_key,
+                    tool_key_sent=tool_key is not None,
+                )
+                self._svc.drop_running_download(self._pid, node_id)
+                self._log.warning(
+                    "the editor ended during a download: the device may be partially loaded",
+                    node_id=node_id,
+                    scope=scope_value,
+                )
+        except Exception as e:
+            # The project opens all the same, and this is tried again the next time.
+            self._log.warning(
+                "interrupted downloads not recorded", error=f"{type(e).__name__}: {e}"
+            )
+
     def _serial_to_complete(self, node_id: int, serial: bytes) -> bytes | None:
         """``serial`` when the project has no serial number for the device yet and no other
         device of the project has this one, else None."""
@@ -1017,6 +1092,17 @@ class DownloadsMixin(Declared):
 
         if address != NONE_ADDRESS and self.serial_to_find_ip(node_id) is not None:
             self.set_device_commissioning(node_id, ip_address=address, download=True)
+
+    @io_guarded(set)
+    def product_refs(self) -> set[tuple[str, str]]:
+        """Each product of the project's devices with its hardware program, where both are known."""
+        if self._pid is None:
+            return set()
+        return {
+            (d.product, d.hardware2program)
+            for d in self._svc.device_products(self._pid)
+            if d.product and d.hardware2program
+        }
 
     @io_guarded(set)
     def program_refs(self) -> set[str]:

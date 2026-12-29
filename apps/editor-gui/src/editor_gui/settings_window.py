@@ -11,7 +11,7 @@ from imgui_bundle import imgui
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
     begin_dialog,
     dialog_buttons,
@@ -19,6 +19,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.text_util import control_hint
 from xknxeditor.app.settings_model import Setting, SettingsModel, SettingsPage
 
@@ -131,7 +132,7 @@ class SettingsWindow:
             for index, page in enumerate(pages):
                 if index == 1:
                     imgui.separator()
-                if imgui.selectable(page.title(), page.key == self._page)[0]:
+                if combo_entry(page.title(), page.key == self._page):
                     self._page = page.key
             end_combo()
 
@@ -194,10 +195,11 @@ _drafts: dict[str, str] = {}
 def _render_text_applied_when_done(setting: Setting, value: str, flags: int) -> None:
     """The field of a text ``applied_when_done``: what is typed stays in it, and the setting is
     set once the field is done (Enter, or leaving it)."""
-    changed, text = imgui.input_text("##value", _drafts.get(setting.key, value), flags)
+    before = _drafts.get(setting.key, value)
+    changed, text = imgui.input_text("##value", before, flags)
     if changed:
         _drafts[setting.key] = text
-    if imgui.is_item_deactivated_after_edit():
+    if finished_edit(before, text):
         done = _drafts.pop(setting.key, text)
         if setting.set is not None and done != value:
             setting.set(done)
@@ -253,7 +255,7 @@ def _render_control(setting: Setting, label: str) -> None:
         )
         if begin_combo("##value", preview):
             for key, text in choices:
-                chosen = imgui.selectable(f"{text}##{key}", key == value)[0]
+                chosen = combo_entry(f"{text}##{key}", key == value)
                 if chosen and key != value and change is not None:
                     change(key)
             end_combo()

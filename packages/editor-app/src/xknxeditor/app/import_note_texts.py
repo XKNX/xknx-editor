@@ -36,6 +36,14 @@ def note_text(note: ImportLoss) -> str:
         return S.IMPORT_NOTE_UNREADABLE_PRODUCTS(note.count).format(
             count=note.count, products=note.detail
         )
+    if note.code == import_notes.MISSING_FUNCTION_ADDRESSES:
+        return S.IMPORT_NOTE_MISSING_FUNCTION_ADDRESSES(note.count).format(
+            count=note.count, functions=note.detail
+        )
+    if note.code == import_notes.UNKNOWN_SPACE_TYPES:
+        return S.IMPORT_NOTE_UNKNOWN_SPACE_TYPES(note.count).format(
+            count=note.count, parts=note.detail
+        )
     template = {
         import_notes.MULTIPLE_INSTALLATIONS: S.IMPORT_NOTE_MULTIPLE_INSTALLATIONS,
         import_notes.UNASSIGNED_DEVICES: S.IMPORT_NOTE_UNASSIGNED_DEVICES,
@@ -73,6 +81,13 @@ def notes_intro(notes: Sequence[ImportLoss], *, exported: bool) -> str:
             else S.IMPORT_NOTES_INTRO_IMPORT_MISSING
         )
     return S.IMPORT_NOTES_INTRO_EXPORT if exported else S.IMPORT_NOTES_INTRO_IMPORT
+
+
+def notes_as_text(notes: Sequence[ImportLoss], intro: str) -> str:
+    """``notes`` below ``intro`` as plain text to copy, a line for each."""
+    return "\n".join(
+        [*([intro, ""] if intro else []), *(f"- {note_text(note)}" for note in notes)]
+    )
 
 
 def notes_data(notes: Sequence[ImportLoss]) -> list[dict[str, Any]]:

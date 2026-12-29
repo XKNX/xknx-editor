@@ -15,9 +15,10 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import draw_guard, main
+from editor_gui import classic as main
+from editor_gui import draw_guard
 from editor_gui.app import instances
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.keyring.ui import KeyringPanel
 from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
@@ -207,8 +208,13 @@ def _language() -> Callable[[], None]:
 
 
 def _overwrite() -> Callable[[], None]:
-    app = _app(_overwrite_queue=[("a.xknx", lambda: None)])
+    app = _app(_overwrite_queue=[("a.xknx", lambda: None, "Replace?")])
     return lambda: KnxGuiApp._render_overwrite_modal(app)
+
+
+def _project_import_failure() -> Callable[[], None]:
+    app = _app(_import_failure=MagicMock(), _import_thread=None)
+    return lambda: KnxGuiApp._render_import_failure_modal(app)
 
 
 def _copy_conflict() -> Callable[[], None]:
@@ -353,6 +359,7 @@ def _light() -> Callable[[], None]:
 _ASKED = [
     _language,
     _overwrite,
+    _project_import_failure,
     _copy_conflict,
     _import_result,
     _signing_warning,

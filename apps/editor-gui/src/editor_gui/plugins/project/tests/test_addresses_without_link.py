@@ -19,13 +19,14 @@ from editor_gui.plugins.project.tests._tree_user import (
 )
 from editor_gui.plugins.project.ui import group_addresses
 from editor_gui.widgets.tests._tree_input import RIGHT
-from xknxeditor.app.integrations.home_assistant.service import (
-    GroupAddressUsage,
-    HomeAssistantService,
-)
+from xknxeditor.app.integrations import Integration
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.service_mixins.group_links import GroupAddressUse
 from xknxeditor.app.plugins.project.tests.tunnel_group_addresses_support import _FIRST
+from xknxeditor.home_assistant.service import (
+    GroupAddressUsage,
+    HomeAssistantService,
+)
 
 from .tunnel_group_addresses_support import _Site
 from .tunnel_group_addresses_support import site as site
@@ -197,8 +198,12 @@ def test_nothing_is_worked_out_without_a_change(
     built.clear()
     user.frames(5)
     assert (read, built) == ([], [])
-    # Once after a change, however many group addresses there are.
+    # Once after a change, however many group addresses there are. The links only if they changed.
     user.project._bump(structural=False)
+    user.frames(5)
+    assert sorted(read) == ["all_bus_interface_group_addresses", "space_tree"]
+    read.clear()
+    _link(user, "Four", 1)
     user.frames(5)
     assert sorted(read) == [
         "all_bus_interface_group_addresses",
@@ -238,10 +243,39 @@ def test_what_a_tunnel_uses(site: _Site) -> None:
     }
 
 
+def test_integrations_come_before_tunnels_and_functions(site: _Site) -> None:
+    project = site.project
+    ga_id = site.ga("1/0/3")
+    raw = next(ga.raw for ga in project.group_addresses if ga.id == ga_id)
+    assert site.change(_FIRST, add=[ga_id]) is not None
+    light = project.create_function(project.get_space_tree()[0].id, "FT-1", "Light")
+    assert light is not None
+    project.add_function_group_address(light, ga_id)
+
+    class Timer(Integration):
+        name = "timer"
+        label = "Timer"
+
+        def uses(self) -> frozenset[int]:
+            return frozenset({raw})
+
+    ha = HomeAssistantService(project, lambda: None, persist=False)
+    ha.usage = {raw: GroupAddressUsage(sends=True)}
+    project.integrations = (Timer(), ha)
+    uses = project.group_address_uses()
+    assert [use.kind for use in uses[ga_id]] == [
+        "timer",
+        "home_assistant",
+        "tunnel",
+        "function",
+    ]
+    assert project.group_address_uses() is uses
+
+
 def test_what_home_assistant_uses(user: TreeUser) -> None:
     project = user.project
     service = HomeAssistantService(project, lambda: None, persist=False)
-    project.home_assistant_uses = service.uses
+    project.integrations = (service,)
     raw = {ga.name: ga.raw for ga in project.group_addresses}
     assert _ga(project, "Four") not in project.group_address_uses()
     service.usage = {
@@ -260,7 +294,10 @@ def test_what_home_assistant_uses(user: TreeUser) -> None:
     assert service.uses() is service.uses()
 
 
-def test_the_texts_name_the_uses() -> None:
+def test_the_texts_name_the_uses(user: TreeUser) -> None:
+    user.project.integrations = (
+        HomeAssistantService(user.project, lambda: None, persist=False),
+    )
     lines = group_addresses._uses_text(
         [
             GroupAddressUse("home_assistant"),
@@ -268,7 +305,9 @@ def test_the_texts_name_the_uses() -> None:
             GroupAddressUse("function", "Hall / Light"),
             GroupAddressUse("another_program"),
             GroupAddressUse("another_program", "Weather"),
-        ]
+            GroupAddressUse("unknown"),
+        ],
+        user.project.integration_label,
     ).splitlines()
     assert lines == [
         "Home Assistant",
@@ -276,6 +315,7 @@ def test_the_texts_name_the_uses() -> None:
         S.GA_USE_FUNCTION.format(name="Hall / Light"),
         S.GA_WRITTEN_BY_ANOTHER_PROGRAM,
         f"{S.GA_WRITTEN_BY_ANOTHER_PROGRAM} (Weather)",
+        "unknown",
     ]
 
 

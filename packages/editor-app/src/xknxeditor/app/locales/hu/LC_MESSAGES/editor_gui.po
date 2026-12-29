@@ -160,9 +160,6 @@ msgstr "Legutóbbi projektek"
 msgid "Export .knxproj…"
 msgstr "Exportálás .knxproj fájlként…"
 
-msgid "Sign Export"
-msgstr "Export aláírása"
-
 msgid "You can sign the .knxproj with your license so it can be opened in ETS. Log in to sign it, or save the .knxproj without a license."
 msgstr "A .knxproj fájlt aláírhatja a licencével, hogy az ETS-ben megnyitható legyen. Jelentkezzen be az aláíráshoz, vagy mentse a .knxproj fájlt licenc nélkül."
 
@@ -183,12 +180,6 @@ msgstr "Ehhez a fiókhoz nem található licenc"
 
 msgid "Login failed: {error}"
 msgstr "A bejelentkezés nem sikerült: {error}"
-
-msgid "Sign & Export"
-msgstr "Aláírás és exportálás"
-
-msgid "Export Without Certificate"
-msgstr "Exportálás tanúsítvány nélkül"
 
 msgid "Export ETS Project"
 msgstr "ETS-projekt exportálása"
@@ -307,9 +298,6 @@ msgstr "Licencelés donglével…"
 msgid "If you have a licensed ETS (dongle or local license), you can license this project in your own ETS instead of signing it online. Export it here without a certificate, then bring it into ETS.\n\nStep 1 - Export: choose 'Export without certificate' below and save the .knxproj.\n\nStep 2 - Import into ETS (try this first):\nETS 5: on the dashboard, click 'Project import', pick the .knxproj and open it.\nETS 6: on the dashboard, click 'Import Project' under the 'Overview' tab (also on the 'Local Projects' list or the taskbar context menu).\n\nA licensed ETS may refuse the import: the file carries only the normal folder signature, not the online project certificate a licensed ETS writes on export. If the import is rejected, use Step 3.\n\nStep 3 - Copy into the ProjectStore (fallback that always works):\n1. A .knxproj is a ZIP; unzip it to get the project folder named P-XXXX.\n2. Copy that P-XXXX folder into your ETS ProjectStore:\n   ETS 5: C:\\ProgramData\\KNX\\ETS5\\ProjectStore\n   ETS 6: C:\\ProgramData\\KNX\\ETS6\\ProjectStore\n   (ProgramData is hidden - enable 'Hidden items' in Explorer.)\n3. ETS 6 only: inside the copied folder create an empty file named P-XXXX_M-dummy (no file extension) so ETS 6 lists the project.\n4. Start ETS with the dongle plugged in; the project appears in the local project list and your license applies.\n\nTip: to confirm a folder's project name, open the 'P' (P.xml) file inside P-XXXX in a text editor - the name is near the top.\n\nNote: license device limits still apply to what you can commission - ETS Demo up to 5 devices, Lite up to 20, Professional unlimited."
 msgstr "Ha licencelt ETS-sel rendelkezik (dongle vagy helyi licenc), a projektet online aláírás helyett a saját ETS-ében is licencelheti. Exportálja itt tanúsítvány nélkül, majd vigye át az ETS-be.\n\n1. lépés – Exportálás: válassza lent az „Exportálás tanúsítvány nélkül” lehetőséget, és mentse a .knxproj fájlt.\n\n2. lépés – Importálás az ETS-be (először ezt próbálja):\nETS 5: az irányítópulton kattintson a „Project import” gombra, válassza ki a .knxproj fájlt, és nyissa meg.\nETS 6: az irányítópulton kattintson az „Overview” lapon az „Import Project” gombra (a „Local Projects” listában vagy a tálca helyi menüjében is elérhető).\n\nA licencelt ETS elutasíthatja az importálást: a fájl csak a szokásos mappa-aláírást tartalmazza, nem azt az online projekttanúsítványt, amelyet a licencelt ETS exportáláskor ír bele. Ha az importálást elutasítja, használja a 3. lépést.\n\n3. lépés – Másolás a ProjectStore-ba (tartalék megoldás, mindig működik):\n1. A .knxproj egy ZIP-fájl; csomagolja ki, így megkapja a P-XXXX nevű projektmappát.\n2. Másolja ezt a P-XXXX mappát az ETS ProjectStore mappájába:\n   ETS 5: C:\\ProgramData\\KNX\\ETS5\\ProjectStore\n   ETS 6: C:\\ProgramData\\KNX\\ETS6\\ProjectStore\n   (A ProgramData rejtett – a Fájlkezelőben kapcsolja be a „Rejtett elemek” beállítást.)\n3. Csak ETS 6 esetén: a bemásolt mappában hozzon létre egy P-XXXX_M-dummy nevű üres fájlt (kiterjesztés nélkül), hogy az ETS 6 megjelenítse a projektet.\n4. Indítsa el az ETS-t a csatlakoztatott donglével; a projekt megjelenik a helyi projektlistában, és érvényes rá a licence.\n\nTipp: egy mappa projektnevének ellenőrzéséhez nyissa meg a P-XXXX mappában lévő „P” (P.xml) fájlt egy szövegszerkesztőben – a név a fájl elején található.\n\nMegjegyzés: a licenc készülékszám-korlátai továbbra is érvényesek az üzembe helyezésre – ETS Demo legfeljebb 5 készülék, Lite legfeljebb 20, Professional korlátlan."
 
-msgid "Format Version"
-msgstr "Formátumverzió"
-
 msgid "ETS 6 (schema 20)"
 msgstr "ETS 6 (20-as séma)"
 
@@ -318,9 +306,6 @@ msgstr "ETS 5 (14-es séma)"
 
 msgid "MCP Server"
 msgstr "MCP-kiszolgáló"
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store below:\n   1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n   2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n   3. Restart ETS 6 - the project appears in the project overview.\n   4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed: go Back and choose 'Export without Certificate' (with ETS 5 as the file type) to save a .knxproj, then import that file into ETS 5. It opens unsigned and is re-licensed when you save it there.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Licencelje újra a projektet a saját licencelt ETS-ével, amely a másolatot a dongle-licencével újra aláírja:\n\nETS 6 – az alábbi helyi projekttár használatával:\n   1. Kattintson az „Exportálás a ProjectStore-ba” gombra. Ez a projekt „P-XXXX” mappáját közvetlenül az ETS 6 projekttárába írja. Ha az ETS nincs telepítve erre a számítógépre, a program bekéri a tár mappáját (vagy bármely mappát, ahonnan utána kézzel átmásolja).\n   2. Az exportáláshoz szükség van az „installer.guid” fájlra a C:\\ProgramData\\KNX\\ETS6\\Installer mappából. Ha a program nem találja meg automatikusan, kéri, hogy válassza ki.\n   3. Indítsa újra az ETS 6-ot – a projekt megjelenik a projektáttekintésben.\n   4. Ott készítsen róla másolatot (Copy az áttekintésben). A másolatot a program az Ön licencével újra aláírja – nyissa meg, majd használja vagy exportálja a szokásos módon.\n\nETS 5 – nincs szükség projekttárra: lépjen vissza, és válassza az „Exportálás tanúsítvány nélkül” lehetőséget (ETS 5 fájltípussal) egy .knxproj fájl mentéséhez, majd importálja ezt a fájlt az ETS 5-be. A fájl aláírás nélkül nyílik meg, és az ott történő mentéskor újra licencelődik.\n\nEzt a licenc projektenkénti készülékszám-korlátja határolja be."
 
 msgid "Select the ETS installer.guid file"
 msgstr "Válassza ki az ETS installer.guid fájlját"
@@ -367,8 +352,56 @@ msgstr "Ez a szerkesztő egy MI-asszisztenssel (Claude, Codex, …) vezérelhet�
 msgid "MCP Endpoint"
 msgstr "MCP-végpont"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Példa: az MCP-kiszolgáló regisztrálása az MI-eszközben (a gazdagépet/portot igazítsa):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Válassza ki az MI-alkalmazását. Használat közben az MCP-kiszolgálónak futnia kell."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "A ChatGPT-alkalmazásban ezen a számítógépen nyissa meg a Beállítások > MCP-kiszolgálók > Kiszolgáló hozzáadása menüpontot. Válassza a Streamable HTTP lehetőséget, névként adja meg ezt: {name}, címként pedig az alábbi címet, majd mentse, és indítsa újra az alkalmazást:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Írja be ezt a parancsot egy terminálba:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Illessze be ezt a következő fájlba: {file}, majd indítsa újra az alkalmazást:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Kattintson a gombra, és erősítse meg az alkalmazásban. Ha ez nem működik, illessze be ezt a következő fájlba: {file}, majd indítsa újra az alkalmazást:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "A ~ az Ön felhasználói mappája (Windowson %USERPROFILE%). Ha a fájl nem létezik, hozza létre."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Ha a fájlban az „mcpServers” alatt már vannak más kiszolgálók, csak ezt a bejegyzést adja hozzá: „{name}”."
+
+msgid "Add to {app}"
+msgstr "Hozzáadás ehhez: {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "Az alkalmazás nem nyitható meg: {app}. Telepítve van?"
+
+msgid "Example Questions"
+msgstr "Példakérdések"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Kipróbáláshoz másolja be az egyiket az MI-alkalmazásába."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Adj áttekintést a megnyitott projektről. Ne módosíts semmit."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Ellenőrizd a projektet, és magyarázd el egyszerű szavakkal, mi hibás vagy befejezetlen. Ne módosíts semmit."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "Az előszobai nyomógomb nem kapcsolja a lámpát. Derítsd ki, miért, de még ne módosíts semmit."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Mely csoportcímek nincsenek összekapcsolva egyetlen készülékkel sem?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Hasonlítsd össze az összes redőnyaktor menetidejét, és mutasd meg, melyek térnek el a többitől."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Tervezd meg a világítás, a zsaluk és a fűtés csoportcímeit ezekhez a helyiségekhez: ... Mutasd meg a listát, mielőtt bármit létrehozol."
 
 msgid "Copied"
 msgstr "Másolva"
@@ -572,9 +605,6 @@ msgstr "Aláírókulcs…"
 
 msgid "Signing Key"
 msgstr "Aláírókulcs"
-
-msgid "Folder signature uses a placeholder key. Enter a valid signature under 'Signing Key…' or use the 'License with a Dongle' way."
-msgstr "A mappa-aláírás helyőrző kulcsot használ. Adjon meg érvényes aláírást az „Aláírókulcs…” alatt, vagy használja a „Licencelés donglével” módszert."
 
 msgid "View"
 msgstr "Nézet"
@@ -819,18 +849,6 @@ msgstr "Háromszintű"
 msgid "Create…"
 msgstr "Létrehozás…"
 
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-
 msgid "Export Group Addresses…"
 msgstr "Csoportcímek exportálása…"
 
@@ -888,8 +906,8 @@ msgstr "lejárt"
 msgid "None of these licenses can sign online. Only ETS6 (or a cloud-enabled ETS app) licenses produce a certificate; ETS5/older licenses cannot. Use 'License with a dongle' instead."
 msgstr "Ezek közül egyik licenc sem tud online aláírni. Csak az ETS6-licencek (vagy felhőképes ETS-alkalmazások licencei) állítanak ki tanúsítványt; az ETS5- és régebbi licencek nem. Használja helyette a „Licencelés donglével” módszert."
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX-termék (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX-termékek (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Group-Address Export (*.xml)"
 msgstr "ETS csoportcím-export (*.xml)"
@@ -1179,6 +1197,12 @@ msgstr "A tanúsítvány lekérése a MyKNX-től…"
 msgid "Cancelling…"
 msgstr "Megszakítás…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Ezek a szövegek láthatatlan vezérlőkaraktereket tartalmaznak, amelyek a fájlban nem szerepelhetnek. A fájlból kimaradtak, vagy szóköz került a helyükre:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Ezek a paraméterértékek láthatatlan vezérlőkaraktereket tartalmaznak, amelyek a fájlban nem szerepelhetnek. Adja meg újra az értékeket, majd ismételje meg az exportálást:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Az exportálás megszakítva, nem készült fájl"
 
@@ -1208,6 +1232,26 @@ msgstr "Fájlok a kiszolgálón"
 
 msgid "No files yet."
 msgstr "Még nincsenek fájlok."
+
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} más típusú fájl nem látható."
+msgstr[1] "{count} más típusú fájl nem látható."
+
+msgid "No folders here."
+msgstr "Itt nincsenek mappák."
+
+msgid "This folder cannot be read."
+msgstr "Ez a mappa nem olvasható."
+
+msgid "There is no folder {name} here."
+msgstr "Itt nincs {name} mappa."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Név nélkül a megjelenített mappa lesz kiválasztva."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "A(z) {name} nem tölthető le: {error}"
 
 msgid "Open"
 msgstr "Megnyitás"
@@ -1278,13 +1322,10 @@ msgstr "Adja meg a szerkesztő eléréséhez szükséges jelszót."
 msgid "Wrong password."
 msgstr "Hibás jelszó."
 
-msgid "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\nETS 5: just use 'Export Without Certificate'."
-msgstr "ETS 6: licencelt .knxproj fájl kell, MyKNX-bejelentkezéssel vagy donglével.\nETS 5: egyszerűen használja az „Exportálás tanúsítvány nélkül” lehetőséget."
-
-msgid "Sign with MyKNX Login"
+msgid "Sign with MyKNX login"
 msgstr "Aláírás MyKNX-bejelentkezéssel"
 
-msgid "License with a Dongle"
+msgid "License with a dongle"
 msgstr "Licencelés donglével"
 
 msgid "ETS must not be running on any computer with this MyKNX account while you log in and export here."
@@ -1296,14 +1337,8 @@ msgstr "Bejelentkezés"
 msgid "(only in the export, the project stays unchanged)"
 msgstr "(csak az exportban, a projekt nem változik)"
 
-msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
-msgstr "A tanúsítvány nélküli exportáláshoz válassza az „Export aláírása” ablakban az „Exportálás tanúsítvány nélkül” lehetőséget vagy a „Licencelés donglével” lapot."
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Licencelje újra a projektet a saját licencelt ETS-ével, amely a másolatot a dongle-licencével újra aláírja:\n\nETS 6 – használja a helyi projekttárat:\n1. Kattintson az „Exportálás a ProjectStore-ba” gombra. Ez a projekt „P-XXXX” mappáját közvetlenül az ETS 6 projekttárába írja. Ha az ETS nincs telepítve erre a számítógépre, a program bekéri a tár mappáját (vagy bármely mappát, ahonnan utána kézzel átmásolja). A projekt jelszava nem védi ezt a mappát: a biztonságos csoportcímek kulcsai olvashatók benne.\n2. Az exportáláshoz szükség van az „installer.guid” fájlra a C:\\ProgramData\\KNX\\ETS6\\Installer mappából. Ha a program nem találja meg automatikusan, kéri, hogy válassza ki.\n3. Indítsa újra az ETS 6-ot – a projekt megjelenik a projektáttekintésben.\n4. Ott készítsen róla másolatot (Copy az áttekintésben). A másolatot a program az Ön licencével újra aláírja – nyissa meg, majd használja vagy exportálja a szokásos módon.\n\nETS 5 – nincs szükség projekttárra:\nVálassza az „Exportálás tanúsítvány nélkül” lehetőséget (ETS 5 verzióval) aktív aláírókulccsal egy .knxproj fájl mentéséhez, majd importálja ezt a fájlt az ETS 5-be.\n\nEzt a licenc projektenkénti készülékszám-korlátja határolja be."
-
-msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
-msgstr "Csak kétlépcsős hitelesítést használó fiókokhoz szükséges. A kétlépcsős bejelentkezés automatikusan megnyílik a böngészőben, ha a szokásos bejelentkezést a kiszolgáló elutasítja. Adja meg az OAuth ügyfél-azonosítót és -kulcsot, vagy nyerje ki őket a telepített ETS-ből: válassza ki a „Knx.Ets.MyKnx.dll” fájlt az ETS programmappájából (pl. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nMásik lehetőség: ha bármilyen licencelt ETS telepítve van, hagyja ki teljesen az online aláírást, és használja helyette a helyi projekttárat – lásd a „Licencelés donglével” lapot."
+msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
+msgstr "Csak kétlépcsős hitelesítést használó fiókokhoz szükséges. A kétlépcsős bejelentkezés automatikusan megnyílik a böngészőben, ha a szokásos bejelentkezést a kiszolgáló elutasítja. Adja meg az OAuth ügyfél-azonosítót és -kulcsot, vagy nyerje ki őket a telepített ETS-ből: válassza ki a „Knx.Ets.MyKnx.dll” fájlt az ETS programmappájából (pl. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nMásik lehetőség: ha bármilyen licencelt ETS telepítve van, hagyja ki teljesen az online aláírást, és használja helyette a helyi projekttárat – lásd a „Licencelés donglével” módot."
 
 msgid "Checking for updates…"
 msgstr "Frissítések keresése…"
@@ -1356,14 +1391,14 @@ msgstr "Túl sok hibás jelszó. Próbálja újra néhány perc múlva."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "A port már használatban van egy másik programnál, ezért a böngészős felület nem indulhat el rajta: {port}. Indítsa más porttal (pl. --web={example}), vagy port nélkül, hogy szabad portot válasszon."
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "OpenKNX betöltése URL-ről vagy mappából…"
+msgid "Load Products from URL or Folder…"
+msgstr "Termékek betöltése URL-ről vagy mappából…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "OpenKNX betöltése URL-ről vagy mappából"
+msgid "Load Products from URL or Folder"
+msgstr "Termékek betöltése URL-ről vagy mappából"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Vagy válasszon egy termékfájlokat (.knxprod, .vd1-.vd5, OpenKNX kiadási .zip vagy KNX-termék XML) tartalmazó helyi mappát az összes importálásához."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Vagy válasszon egy termékfájlokat (.knxprod, .vd1-.vd5, ilyen fájlokat tartalmazó .zip, OpenKNX kiadási .zip vagy KNX-termék XML) tartalmazó helyi mappát az összes importálásához."
 
 msgid "Choose Folder…"
 msgstr "Mappa kiválasztása…"
@@ -1383,14 +1418,14 @@ msgstr "Semmi új nem lett importálva a mappából (nem található termékfáj
 msgid "Import from folder failed: {error}"
 msgstr "Az importálás mappából nem sikerült: {error}"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "OpenKNX betöltése URL-ről vagy fájlokból…"
+msgid "Load Products from URL or Files…"
+msgstr "Termékek betöltése URL-ről vagy fájlokból…"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "OpenKNX betöltése URL-ről vagy fájlokból"
+msgid "Load Products from URL or Files"
+msgstr "Termékek betöltése URL-ről vagy fájlokból"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Vagy töltsön fel termékfájlokat (.knxprod, .vd1-.vd5, OpenKNX kiadási .zip vagy KNX-termék XML) erről a számítógépről az összes importálásához."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Vagy töltsön fel termékfájlokat (.knxprod, .vd1-.vd5, ilyen fájlokat tartalmazó .zip, OpenKNX kiadási .zip vagy KNX-termék XML) erről a számítógépről az összes importálásához."
 
 msgid "Choose Files…"
 msgstr "Fájlok kiválasztása…"
@@ -1632,9 +1667,6 @@ msgstr "A hálózaton"
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Ez a szerkesztő egy MI-asszisztenssel vezérelhető a beépített MCP-kiszolgálón keresztül: a katalógust és a projektet eszközökként teszi elérhetővé Streamable HTTP-n keresztül. Regisztrálja a végpontját az MI-eszközében."
 
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Példa: az MCP-kiszolgáló regisztrálása az MI-eszközben:"
-
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Példa: az MCP-kiszolgáló regisztrálása az MI-eszközben, a HOME_ASSISTANT_TOKEN helyén a saját tokenjével:"
 
@@ -1656,11 +1688,8 @@ msgstr "Funkció javaslása"
 msgid "Show All Issues"
 msgstr "Összes bejelentés megtekintése"
 
-msgid "License Through Installed ETS"
+msgid "License through installed ETS"
 msgstr "Licencelés a telepített ETS-sel"
-
-msgid "Export Through ETS"
-msgstr "Exportálás ETS-sel"
 
 msgid "Found ETS {version}."
 msgstr "ETS {version} megtalálva."
@@ -1671,8 +1700,8 @@ msgstr "(ismeretlen verzió)"
 msgid "No installed ETS was found."
 msgstr "Nem található telepített ETS."
 
-msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "Az ETS-en keresztüli exportálás licenccel rendelkező hardverkulccsal vagy MyKNX-felhőlicenccel (ETS 6.4) működik. Az exportálás befejezéséig tartsa zárva az ETS-t. Felhőlicenc esetén először jelentkezzen be egyszer a MyKNX-be az ETS-ben. Az ETS 5 fizikai hardverkulcsot igényel."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first."
+msgstr "Az ETS-en keresztüli exportálás licenccel rendelkező hardverkulccsal vagy MyKNX-felhőlicenccel (ETS 6.4) működik. Az exportálás befejezéséig tartsa zárva az ETS-t. Felhőlicenc esetén először jelentkezzen be egyszer a MyKNX-be az ETS-ben."
 
 msgid "Use this untested ETS version anyway"
 msgstr "A nem tesztelt ETS-verzió használata mindenképp"
@@ -1686,26 +1715,11 @@ msgstr "Nem található telepített ETS, vagy ez nem Windows."
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Csak Windowson működik telepített ETS-sel; ez a rendszer nem Windows."
 
-msgid "No installed ETS was found in the usual locations."
-msgstr "A szokásos helyeken nem található telepített ETS."
-
 msgid "ETS was found, but the .NET SDK (or a prebuilt helper) is needed to run the export."
 msgstr "Az ETS megtalálva, de az exportálás futtatásához .NET SDK (vagy előre elkészített segéd) szükséges."
 
-msgid "Two ETS versions are installed — choose which one signs the export:"
-msgstr "Két ETS-verzió van telepítve — válaszd ki, melyik írja alá az exportot:"
-
-msgid "ETS 6 ({version})"
-msgstr "ETS 6 ({version})"
-
-msgid "ETS 5 ({version})"
-msgstr "ETS 5 ({version})"
-
-msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects. The \"{tab}\" tab is the faster way."
-msgstr "Az ETS 5-ön keresztüli exportálás lassú: körülbelül 3 perc 80 eszközhöz és 800 csoportcímhez, nagyobb projekteknél hosszabb. A gyorsabb út a \"{tab}\" lap."
-
-msgid "No signing key is needed for \"{action}\"; it only signs \"{skip}\"."
-msgstr "A(z) \"{action}\" nem igényel aláíró kulcsot; az csak a(z) \"{skip}\" lehetőséget írja alá."
+msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects."
+msgstr "Az ETS 5-ön keresztüli exportálás lassú: körülbelül 3 perc 80 eszközhöz és 800 csoportcímhez, nagyobb projekteknél hosszabb."
 
 msgid "Product Database Password"
 msgstr "Termékadatbázis jelszava"
@@ -1836,9 +1850,6 @@ msgstr ".knxproj-aláírókulcs"
 msgid ".knxproj Signing Key…"
 msgstr ".knxproj-aláírókulcs…"
 
-msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "A mappa-aláírás helyőrző kulcsot használ. Adjon meg érvényes aláírást a „.knxproj-aláírókulcs…” alatt, vagy használja a „Licencelés donglével” módszert."
-
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
 
@@ -1847,9 +1858,6 @@ msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
 msgstr "Exportformátum"
-
-msgid "Export Method"
-msgstr "Exportálási módszer"
 
 msgid "Automatic"
 msgstr "Automatikus"
@@ -1894,6 +1902,16 @@ msgid_plural "{count} groups"
 msgstr[0] "{count} csoport"
 msgstr[1] "{count} csoport"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} funkció olyan csoportcímekre hivatkozik, amelyek hiányoznak az eredeti fájlból. Ezek nélkül lett importálva: {functions}"
+msgstr[1] "{count} funkció olyan csoportcímekre hivatkozik, amelyek hiányoznak az eredeti fájlból. Ezek nélkül lettek importálva: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} épületrész típusát ez a szerkesztő nem ismeri. Általános épületrészként lett importálva: {parts}"
+msgstr[1] "{count} épületrész típusát ez a szerkesztő nem ismeri. Általános épületrészként lettek importálva: {parts}"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Az eredeti fájl {count} telepítést tartalmazott. Ezek egybe lettek vonva."
@@ -1924,15 +1942,20 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} vonalnak azonos címe volt különböző telepítésekben. Az egyesítéskor mindegyikből egy maradt meg."
 msgstr[1] "{count} vonalnak azonos címe volt különböző telepítésekben. Az egyesítéskor mindegyikből egy maradt meg."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Készülékek eltávolítása és újraexportálás"
-msgstr[1] "Készülékek eltávolítása és újraexportálás"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Exportálás e készülék nélkül"
+msgstr[1] "Exportálás e készülékek nélkül"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "{count} inkompatibilis készülék eltávolítva; újraexportálás"
-msgstr[1] "{count} inkompatibilis készülék eltávolítva; újraexportálás"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Ez a készülék hiányzik a fájlból, mert a kiválasztott ETS-verzió nem tudja olvasni a termékadatait. A projektben továbbra is megvan:"
+msgstr[1] "Ezek a készülékek hiányoznak a fájlból, mert a kiválasztott ETS-verzió nem tudja olvasni a termékadataikat. A projektben továbbra is megvannak:"
+
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importálja a hiányzó terméket a katalógusba, és exportáljon újra. A fájlból hiányzik ennek a készüléknek a terméke:"
+msgstr[1] "Importálja a hiányzó termékeket a katalógusba, és exportáljon újra. A fájlból hiányoznak ezeknek a készülékeknek a termékei:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Az export aláírása érvénytelen lehet, ezért az ETS elutasíthatja az importálást: az alábbi fájlnevek olyan különleges karaktereket tartalmaznak, amelyek rendezési sorrendje ismeretlen (pl. cirill vagy japán). Nevezd át ezeket a fájlokat az eredeti projektben, és importáld újra."
@@ -1943,10 +1966,10 @@ msgstr "Nem történt tanúsítványkérés, mert helyes aláírás nélkül nem
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Ez a fájl NEM importálható a kiválasztott ETS-verzióba: ezeknek a gyártóknak a termékadatai csak újabb ETS-hez léteznek (pl. ETS 6-termék ETS 5-exportban), ezért az ETS a teljes projektet elutasítja."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Távolítsa el az érintett készülékeket, vagy exportáljon az újabb ETS-hez."
-msgstr[1] "Távolítsa el az érintett készülékeket, vagy exportáljon az újabb ETS-hez."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Exportáljon az újabb ETS-hez, vagy hagyja ki az érintett készüléket a fájlból. A projektben megmarad."
+msgstr[1] "Exportáljon az újabb ETS-hez, vagy hagyja ki az érintett készülékeket a fájlból. A projektben megmaradnak."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -1988,6 +2011,12 @@ msgstr "Az ETS elutasítja ezt a fájlt: aláíró kulccsal kell aláírni, és 
 
 msgid "Export Anyway"
 msgstr "Exportálás mindenképp"
+
+msgid "Read Only"
+msgstr "Csak olvasás"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Az MI-eszközök megnézhetik a projektet, előnézetben mutathatják a változtatásokat, és olvashatnak a buszról, de semmit sem változtathatnak meg: nem szerkeszthetnek, nem írhatnak fájlokat, nem csatlakozhatnak, és nem programozhatnak készülékeket. Ezt csak Ön kapcsolhatja ki újra. Az MI-eszköz az újracsatlakozás után látja a változást."
 
 msgid "Tool Discovery"
 msgstr "Eszközök felderítése"
@@ -2064,8 +2093,6 @@ msgstr "A projekt nem hozható létre a következő néven: {path}: {error}"
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nem lett mentve mint {path}: a projektet időközben bezárták, vagy egy másikat nyitottak meg."
 
-
-
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nem lett exportálva a(z) {path} helyre: a projektet időközben bezárták, vagy egy másikat nyitottak meg."
 
@@ -2075,7 +2102,202 @@ msgstr "A készülék nem erősítette meg, hogy a programozó LED-je kialudt: {
 msgid "Problems at the Last Exit"
 msgstr "Problémák a legutóbbi kilépéskor"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Helye: {dir}. A benne lévő projektet a csere előtt biztonsági mentésként megőrizzük. Utána itt állíthatja vissza: {menu}"
+
+msgid "{ets} can open the file."
+msgstr "Az {ets} meg tudja nyitni a fájlt."
+
+msgid "{ets} will reject the file."
+msgstr "Az {ets} el fogja utasítani a fájlt."
+
+msgid "It is not known whether {ets} can open the file."
+msgstr "Nem ismert, hogy az {ets} meg tudja-e nyitni a fájlt."
+
+msgid "This file is not made for ETS: ETS may reject it."
+msgstr "Ez a fájl nem az ETS számára készült: az ETS elutasíthatja."
+
+msgid "No signing key is set."
+msgstr "Nincs beállítva aláírókulcs."
+
+msgid "It lacks product data the project refers to."
+msgstr "Hiányoznak belőle termékadatok, amelyekre a projekt hivatkozik."
+
+msgid "The product data of some devices only exists for a newer ETS."
+msgstr "Néhány eszköz termékadatai csak újabb ETS-hez léteznek."
+
+msgid "The signature may be invalid, as some file names contain special characters."
+msgstr "Az aláírás érvénytelen lehet, mert néhány fájlnév különleges karaktereket tartalmaz."
+
+msgid "The product of a device is missing in the file."
+msgstr "A fájlból hiányzik egy készülék terméke."
+
+msgid "Some names are longer than a KNX project allows."
+msgstr "Néhány név hosszabb, mint amit egy KNX-projekt megenged."
+
+msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
+msgstr "Az ETS 6 tanúsítványt kér, és a szerkesztő nem tudja, hogy ez kis projektekre is érvényes-e."
+
+msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
+msgstr "A szerkesztő nem tudja, hogy az ETS 5 dongle nélkül bármekkora projektet megnyit-e."
+
+msgid "Export Project"
+msgstr "Projekt exportálása"
+
+msgid "What is the file for?"
+msgstr "Mire való a fájl?"
+
+msgid "For the editor, or to pass it on"
+msgstr "A szerkesztőhöz vagy továbbadásra"
+
+msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
+msgstr "Az ETS 6 a licencéhez tartozó tanúsítvánnyal nyit meg egy projektet. Válassza ki, hogyan szerzi be:"
+
+msgid "ETS 5 opens a project only if it is signed with the key from your own ETS."
+msgstr "Az ETS 5 csak akkor nyit meg egy projektet, ha azt a saját ETS-éből származó kulccsal írták alá."
+
+msgid "No login and no key are needed. The editor can open the file."
+msgstr "Nincs szükség bejelentkezésre vagy kulcsra. A szerkesztő meg tudja nyitni a fájlt."
+
+msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
+msgstr "A fájlt az ezen a számítógépen lévő ETS 6 írja. Windows és az Ön licence kell hozzá, aláírókulcs nem."
+
+msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no signing key. Keep ETS closed until the export finishes."
+msgstr "A fájlt az ezen a számítógépen lévő ETS 5 írja. Windows és dongle kell hozzá, aláírókulcs nem. Tartsa zárva az ETS-t az exportálás végéig."
+
+msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
+msgstr "A szerkesztő az ETS 6 projekttárába teszi a projektet, Ön pedig ott lemásolja. Dongle kell hozzá, aláírókulcs nem."
+
+msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
+msgstr "A tanúsítványt a MyKNX állítja ki online. Felhőlicenc és az aláírókulcs kell hozzá."
+
+msgid "Without a certificate"
+msgstr "Tanúsítvány nélkül"
+
+msgid "The editor only signs the file. It needs the signing key."
+msgstr "A szerkesztő csak aláírja a fájlt. Az aláírókulcs kell hozzá."
+
+msgid "Sign with the signing key"
+msgstr "Aláírás az aláírókulccsal"
+
+msgid "The editor signs the file. It needs the signing key and nothing else."
+msgstr "A szerkesztő aláírja a fájlt. Csak az aláírókulcs kell hozzá."
+
+msgid "Other Ways"
+msgstr "Más módok"
+
+msgid "This considers only the signature and the certificate. Whether the product data and the names fit is known after the export."
+msgstr "Itt csak az aláírás és a tanúsítvány számít. Az, hogy a termékadatok és a nevek megfelelők-e, csak az exportálás után derül ki."
+
+msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
+msgstr "Az ETS az aláírókulccsal ellenőrzi a projektfájlokat. A szerkesztő ki tudja olvasni a saját ETS-telepítéséből."
+
+msgid "Set Signing Key…"
+msgstr "Aláírókulcs beállítása…"
+
+msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
+msgstr "Ez a böngészőben nem működik, mert a szerkesztő nem éri el az Ön számítógépén lévő ETS-t."
+
+msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
+msgstr "A projekt a projekttárban van. Indítsa újra az ETS 6-ot, és készítsen ott másolatot a projektről."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Másolja a(z) {folder} mappát az ETS 6 ProjectStore mappájába. Ezután indítsa újra az ETS 6-ot, és készítsen ott másolatot a projektről."
+
+msgid "{ets} was not found on this computer."
+msgstr "Az {ets} nem található ezen a számítógépen."
+
+msgid "Export Method for ETS 6"
+msgstr "Exportálási mód ETS 6-hoz"
+
+msgid "Export Method for ETS 5"
+msgstr "Exportálási mód ETS 5-höz"
+
+msgid "The ways to export without it are in the Export Project window."
+msgstr "A tanúsítvány nélküli exportálás módjai a „Projekt exportálása” ablakban találhatók."
+
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Licencelje újra a projektet a saját licencelt ETS-ével, amely a másolatot a dongle-licencével újra aláírja:\n\nETS 6 – használja a helyi projekttárat:\n1. Kattintson az „Exportálás a ProjectStore-ba” gombra. Ez a projekt „P-XXXX” mappáját közvetlenül az ETS 6 projekttárába írja. Ha az ETS nincs telepítve erre a számítógépre, a program bekéri a tár mappáját (vagy bármely mappát, ahonnan utána kézzel átmásolja). A projekt jelszava nem védi ezt a mappát: a biztonságos csoportcímek kulcsai olvashatók benne.\n2. Az exportáláshoz szükség van az „installer.guid” fájlra a C:\\ProgramData\\KNX\\ETS6\\Installer mappából. Ha a program nem találja meg automatikusan, kéri, hogy válassza ki.\n3. Indítsa újra az ETS 6-ot – a projekt megjelenik a projektáttekintésben.\n4. Ott készítsen róla másolatot (Copy az áttekintésben). A másolatot a program az Ön licencével újra aláírja – nyissa meg, majd használja vagy exportálja a szokásos módon.\n\nEzt a licenc projektenkénti készülékszám-korlátja határolja be."
+
+msgid "Import Failed"
+msgstr "Az importálás nem sikerült"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "A(z) {file} ETS-projektet nem sikerült megnyitni."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "A(z) {file} ETS-projekt importálása megtörtént, de hiba lépett fel."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "A fájl sérült vagy hiányos, például mert nem töltődött le teljesen. Szerezze be újra, vagy exportálja újra az ETS-ből."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Ebben a fájlban nincs ETS-projekt. Válasszon az ETS-ből exportált .knxproj fájlt."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "A fájl nem olvasható. Ellenőrizze, hogy megvan-e még, csatlakoztatva van-e a meghajtója, és van-e joga megnyitni."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Az új projekt lecserélné azt a fájlt, amelyből az importálás történik. Válasszon neki másik nevet."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Az új projekt nem menthető ide: {path}. Ellenőrizze, hogy nincs-e tele a lemez, nem használja-e másik program a fájlt, és van-e írási joga a mappában, vagy válasszon másik mappát."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Váratlan hiba történt. Próbálja újra. Ha ismét előfordul, jelentse itt: „{menu}”."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Az új projekt mentése megtörtént, de utána váratlan hiba lépett fel. Ellenőrizze, hogy a projekt teljes-e."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "A(z) {path} projektfájlt nem sikerült a korábbi állapotába visszaállítani. A korábbi tartalma itt maradt meg: {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Befejezetlen projektfájl maradt itt: {path}. Törölheti."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "A korábban megnyitott projektet nem sikerült újra megnyitni: {path}"
+
+msgid "The project open now: {path}"
+msgstr "A most megnyitott projekt: {path}"
+
+msgid "No project is open now."
+msgstr "Most nincs megnyitott projekt."
+
+msgid "Details: {error}"
+msgstr "Részletek: {error}"
+
+msgid "No products found in it"
+msgstr "Nem található benne termék"
+
+msgid "No password was entered"
+msgstr "Nem adtak meg jelszót"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Ez egy ETS-projekt, nem termékfájl. Nyissa meg a Fájl menüben (ha ZIP-ben van, előbb csomagolja ki)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "A ZIP-en belüli ZIP nem olvasható be. Előbb csomagolja ki a külsőt."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Túl nagy ahhoz, hogy itt ki lehessen csomagolni. Előbb csomagolja ki a ZIP-et."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "A ZIP jelszóval védett. Előbb csomagolja ki."
+
+msgid "User Interface"
+msgstr "Felhasználói felület"
+
+msgid "Classic"
+msgstr "Klasszikus"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "A felhasználói felület a szerkesztő következő indításakor változik meg."
+
 msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
 msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
 msgstr[0] "{count} eszköz nincs vonalhoz rendelve, ezért hiányzik az exportált ETS-projektből. Először helyezze egy vonalra, majd exportálja újra."
 msgstr[1] "{count} eszköz nincs vonalhoz rendelve, ezért hiányoznak az exportált ETS-projektből. Először helyezze őket egy vonalra, majd exportálja újra."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Adja hozzá a hiányzó termékadatokat a katalógushoz, majd exportáljon újra: {references}"

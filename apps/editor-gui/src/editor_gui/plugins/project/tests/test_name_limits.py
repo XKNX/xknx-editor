@@ -12,7 +12,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.app.project_files import ProjectFilesMixin
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.project.ui import mass_linker
 from editor_gui.plugins.project.ui.add_dialog import AddDialog, AddRow
 from editor_gui.plugins.project.ui.project_info import ProjectInfoPanel

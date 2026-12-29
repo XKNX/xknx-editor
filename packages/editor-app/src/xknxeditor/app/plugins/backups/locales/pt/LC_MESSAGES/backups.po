@@ -306,3 +306,36 @@ msgstr "Sem a sua chave, um dispositivo só pode voltar a ser usado após uma re
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "O ficheiro danificado não indica de forma fiável o que foi carregado nos dispositivos desde que esta cópia de segurança foi criada. Pode ser necessário programar mais dispositivos do que o projeto mostra."
+
+msgid "Before going back in the history"
+msgstr "Antes de retroceder no histórico"
+
+msgid "Restore Step"
+msgstr "Restaurar passo"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "A próxima alteração elimina os passos posteriores do histórico. Ficam guardados na cópia de segurança de {created} (Ficheiro > Cópias de segurança)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Os passos posteriores não podem ser guardados como cópia de segurança: {error}\n\nRestaurar mesmo assim o passo escolhido? A próxima alteração elimina então definitivamente os passos posteriores."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "O projeto mudou enquanto a cópia de segurança era criada, por isso o passo não foi restaurado. Tente novamente."
+
+msgid "Before import"
+msgstr "Antes da importação"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "O projeto que estava em {name} antes da importação foi guardado como cópia de segurança, consulte {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Não havia nenhum projeto intacto em {name}, pelo que não foi criada uma cópia de segurança. O ficheiro foi mantido como {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} não foi substituído, porque não foi possível criar uma cópia de segurança na pasta de cópias de segurança {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} não é um caminho completo. A pasta de cópias de segurança continua a ser {current}.\nIntroduza o caminho completo da pasta. ~ representa a sua pasta pessoal."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "A pasta de cópias de segurança foi guardada sem o caminho completo: {folder}\nAs cópias de segurança estão agora em {path}. As anteriores podem estar em {earlier} ou numa pasta {folder} no local a partir do qual o editor foi então iniciado. Escolha novamente a pasta de cópias de segurança com o caminho completo."

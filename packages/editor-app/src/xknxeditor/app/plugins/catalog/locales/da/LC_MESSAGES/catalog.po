@@ -193,8 +193,8 @@ msgstr "Automatisk"
 msgid "Add to"
 msgstr "Tilføj til"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automatisk: enheden placeres på den valgte rums aktuelle linje, ellers på den første TP-linje."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automatisk: enheden placeres på det valgte rums aktuelle linje, ellers på den første TP-linje under en hovedlinje. Kun hvis der ingen er, placeres den på en hovedlinje eller rygraden."
 
 msgid "Download to Local Catalog"
 msgstr "Download til lokalt katalog"
@@ -363,3 +363,24 @@ msgstr "Linjen har ikke flere ledige individuelle adresser."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Der bedes om hver enheds certifikat, når den programmeres."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} produkt skjult af markedsfilteret"
+msgstr[1] "{count} produkter skjult af markedsfilteret"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} produkt skjult af sprogfilteret"
+msgstr[1] "{count} produkter skjult af sprogfilteret"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} produkt skjult af markeds- og sprogfiltrene"
+msgstr[1] "{count} produkter skjult af markeds- og sprogfiltrene"
+
+msgid "Show Hidden Products"
+msgstr "Vis skjulte produkter"
+
+msgid "Nothing found for this search"
+msgstr "Intet fundet for denne søgning"

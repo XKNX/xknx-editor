@@ -636,6 +636,7 @@ class TestInterfaceAddress:
         plugin.release_operation()
         await tasks[-1]
         assert plugin._state is ConnectionState.DISCONNECTED
+        assert ("disconnect requested" in plugin.test_events) == (closed_by == "user")
         assert not plugin.opened_for_operations
         assert plugin._usb_target.path == b"usb-path-1"
 
@@ -1029,7 +1030,7 @@ class TestConnectionTypeSetting:
             state=ConnectionState.DISCONNECTED,
             use_serial_number=True,
             busmonitor_active=False,
-            tell_user=lambda _text: False,
+            log_and_tell=lambda log, event, _text, **fields: log(event, **fields),
             busy_operation=None,
         )
         saved: list[bool] = []

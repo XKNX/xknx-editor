@@ -1,6 +1,7 @@
 import functools
 from collections.abc import (
     Callable,
+    Collection,
     Mapping,
 )
 from dataclasses import replace
@@ -104,6 +105,26 @@ def object_history_target(device: Device, co: ComObject) -> str:
 
 
 class ComObjectsMixin(Declared):
+    def product_flags(
+        self, device: Device, co_ids: Collection[str]
+    ) -> dict[str, dict[str, bool]]:
+        """The flags the group objects ``co_ids`` have by default, without what was changed on
+        the device: those the plug-in gives them for its configuration, else those of the
+        product. One whose product is not known is left out."""
+        roles = self._object_roles(device) or {}
+        dyn = device.dynamic_ui
+        found: dict[str, dict[str, bool]] = {}
+        for co_id in co_ids:
+            if co_id in roles:
+                given = roles[co_id][0].flags
+                found[co_id] = {name: bool(given.get(name)) for name in _FLAG_COLUMNS}
+            elif (
+                dyn is not None
+                and (flags := dyn.product_com_object_flags(co_id)) is not None
+            ):
+                found[co_id] = flags
+        return found
+
     def set_flag(self, device: Device, co_id: str, flag_name: str, value: bool) -> None:
         if self._pid is None or self._edit_blocked(device.node_id):
             return

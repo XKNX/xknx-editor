@@ -19,7 +19,7 @@ The pure helpers (:func:`shifted_ia`, :func:`shifted_ga`) are unit-tested withou
 from __future__ import annotations
 
 import weakref
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
@@ -32,6 +32,7 @@ from editor_gui.plugins.health.ui import SEVERITY_KIND, row_keys
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
+from editor_gui.plugins.project.ui.element_details import latency_options
 from editor_gui.plugins.project.ui.extended_copy import ExtendedCopyTab, OnCopy, Preview
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, checkbox_row_height, radio_button
@@ -55,6 +56,12 @@ from xknxeditor.app.plugins.project.bulk_edits import (
 from xknxeditor.app.plugins.project.element_status import status_label, usage_label
 from xknxeditor.app.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.object_meaning import (
+    Difference,
+    MovedLinks,
+    ObjectMeaning,
+    differences,
+)
 from xknxeditor.app.plugins.project.project_diff import (
     DiffEntry,
     DiffJob,
@@ -66,6 +73,7 @@ from xknxeditor.app.plugins.project.space_text import (
     function_type_label,
     space_type_name,
 )
+from xknxeditor.app.word_search import has_words, search_text, search_words
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.whole_file import write_whole_text
 
@@ -111,6 +119,7 @@ def _change_text(change: FieldChange, other_name: str) -> str:
         "status": status_label,
         "type": _type_text,
         "usage": lambda usage: usage_label(usage) if usage else "",
+        "latency": lambda ms: dict(latency_options()).get(int(ms), f"{ms} ms"),
     }
 
     def value(raw: str | bool | None) -> str:
@@ -221,7 +230,10 @@ def match_by_number(
 
     Returns ``(old_co, new_co | None)`` for every old object; ``None`` means no compatible match
     (Replace Device then reports it as unmapped)."""
-    by_number = {co.number: co for co in new_cos}
+    by_number: dict[int, ComObject] = {}
+    for co in new_cos:
+        # The first of a number, as the replacement takes it.
+        by_number.setdefault(co.number, co)
     result: list[tuple[ComObject, ComObject | None]] = []
     for co in old_cos:
         candidate = by_number.get(co.number)
@@ -258,6 +270,23 @@ def _why_not_replace(target: Device | None, template: Device | None) -> str:
     return ""
 
 
+def _moved_text(moved: MovedLinks) -> str:
+    """Links that went to a group object that differs, as a line of the result."""
+    addresses = ", ".join(moved.group_addresses)
+    reason = _differences_text(moved.differences)
+    return f"- {moved.old_object}  ->  {moved.new_object}, {addresses}  ({reason})"
+
+
+def _differences_text(found: Sequence[Difference]) -> str:
+    """In what a group object differs from the one it replaces."""
+    texts = {
+        Difference.DATAPOINT_TYPE: S.TOOLS_REPLACE_OTHER_TYPE,
+        Difference.DIRECTION: S.TOOLS_REPLACE_OTHER_DIRECTION,
+        Difference.CHANNEL: S.TOOLS_REPLACE_OTHER_CHANNEL,
+    }
+    return "; ".join(texts[difference] for difference in found)
+
+
 class ToolsPanel:
     def __init__(
         self,
@@ -279,6 +308,9 @@ class ToolsPanel:
         on_extended_copy_preview: Callable[
             [list[int], ExtendedCopyOptions], tuple[Preview | None, list[str]]
         ] = lambda _ids, _options: (None, []),
+        keeps_group_addresses: Callable[
+            [list[int], ExtendedCopyOptions], bool
+        ] = lambda _ids, _options: False,
         get_segment_choices: Callable[[], list[tuple[int, str]]] = list,
         load_copy_options: Callable[[SourceKind], ExtendedCopyOptions] = lambda kind: (
             ExtendedCopyOptions(source=kind)
@@ -294,10 +326,18 @@ class ToolsPanel:
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
         get_unloaded_devices: Callable[[], Sequence[UnloadedDevice]] = tuple,
         get_address_findings: Callable[[], list[Finding] | None] = lambda: None,
+        get_project_name: Callable[[], str] = lambda: "",
+        get_object_meanings: Callable[[Device], Mapping[str, ObjectMeaning]] = (
+            lambda _device: {}
+        ),
+        get_differing_links: Callable[[], Sequence[MovedLinks]] = tuple,
+        get_revision: Callable[[], int] = lambda: 0,
+        application_ready: Callable[[Device], bool] = lambda _device: True,
     ) -> None:
         """``compare`` is the "Compare Devices" tab, after "Replace Device";
         ``get_project_generation`` changes whenever another project is opened or the project
-        is closed. The Extended Copy tab previews with ``on_extended_copy_preview``, offers
+        is closed. The Extended Copy tab previews with ``on_extended_copy_preview``, tells
+        beforehand that the copies share group addresses when ``keeps_group_addresses``, offers
         the target lines of ``get_segment_choices`` for devices, the other sources of
         ``get_copy_sources`` with their targets of ``get_copy_targets`` (group ranges by their
         level, ``get_copy_level``) and starts with ``load_copy_options`` of the kind of source,
@@ -305,13 +345,19 @@ class ToolsPanel:
         devices (ids) that hold a KNX Secure key of the project, which Replace Device warns
         of, ``get_unloaded_devices`` those without product data, whose addresses Shift Addresses
         counts as in use. ``get_address_findings`` gives what Topology Check shows (see
-        ``HealthService.individual_address_findings``), None while that is not known yet."""
+        ``HealthService.individual_address_findings``), None while that is not known yet.
+        ``get_project_name`` gives the name the labels and the legend show in their heading.
+        The preview of Replace Device marks the group objects that differ by what
+        ``get_object_meanings`` tells, once the applications are loaded (``application_ready``)
+        and anew when ``get_revision`` changes; ``get_differing_links`` gives the links the last
+        replacement moved to such objects."""
         self._copy_tab = ExtendedCopyTab(
             get_style=get_group_address_style,
             get_segments=get_segment_choices,
             on_copy=on_extended_copy,
             show_status=self._show_status,
             on_preview=on_extended_copy_preview,
+            keeps_group_addresses=keeps_group_addresses,
             load_options=load_copy_options,
             save_options=save_copy_options,
             get_sources=get_copy_sources,
@@ -330,10 +376,15 @@ class ToolsPanel:
         self._on_shift_addresses = on_shift_addresses
         self._on_navigate = on_navigate
         self._on_replace_device = on_replace_device
+        self._get_object_meanings = get_object_meanings
+        self._get_differing_links = get_differing_links
+        self._get_revision = get_revision
+        self._application_ready = application_ready
         self._get_loaded_key_ids = get_loaded_key_ids
         self._get_unloaded_devices = get_unloaded_devices
         self._get_address_findings = get_address_findings
         self._get_space_path = get_space_path
+        self._get_project_name = get_project_name
         self._get_device_gas = get_device_gas
         self._get_group_addresses = get_group_addresses
         self._get_group_address_style = get_group_address_style
@@ -370,6 +421,10 @@ class ToolsPanel:
         self._repl_target_node: int | None = None
         self._repl_template_node: int | None = None
         self._repl_filters: dict[str, str] = {}
+        # What differs in the preview, by the reference of the old object, and what it is for:
+        # it evaluates both devices, so never in every frame.
+        self._repl_differences: dict[str, tuple[Difference, ...]] = {}
+        self._repl_differences_key: tuple[int, int, int] | None = None
         # Extended Copy state: the device list's filter, the rest is the tab's own.
         self._copy_filter = ""
         self._copy_tab.reset()
@@ -383,6 +438,8 @@ class ToolsPanel:
         # Shared device multi-selection (node ids) used by Shift + Labels.
         self._selected_nodes: set[int] = set()
         self._device_filter = ""
+        # The heading typed for the legend; None: the usual one, with the name of the project.
+        self._legend_heading: str | None = None
         # Cache of immutable device metadata (product/order/manufacturer) for the list rows, with
         # the device it is of: a new device can get the node id of one that is gone.
         self._info_cache: dict[int, tuple[weakref.ref[Device], DeviceInfo | None]] = {}
@@ -561,6 +618,32 @@ class ToolsPanel:
         imgui.end_child()
         return chosen
 
+    def _replace_differences(
+        self,
+        target: Device,
+        template: Device,
+        pairs: Sequence[tuple[ComObject, ComObject | None]],
+    ) -> Mapping[str, tuple[Difference, ...]] | None:
+        """In what the matched group objects differ, by the reference of the old one (none: not
+        in it); None while an application still loads in the background."""
+        key = (target.node_id, template.node_id, self._get_revision())
+        if key != self._repl_differences_key:
+            # Both asked for, so both load at the same time.
+            if not all([self._application_ready(d) for d in (target, template)]):
+                return None
+            old = self._get_object_meanings(target)
+            new = self._get_object_meanings(template)
+            self._repl_differences = {
+                old_co.id: found
+                for old_co, new_co in pairs
+                if new_co is not None
+                and old_co.id in old
+                and new_co.id in new
+                and (found := differences(old[old_co.id], new[new_co.id]))
+            }
+            self._repl_differences_key = key
+        return self._repl_differences
+
     def _render_replace_tab(self) -> None:
         devices = self._get_devices()
         if not devices:
@@ -590,18 +673,42 @@ class ToolsPanel:
         )
         # Counted here: the preview draws nothing while it is scrolled out of view.
         mapped = sum(new_co is not None for _, new_co in pairs)
+        differing: Mapping[str, tuple[Difference, ...]] | None = {}
+        if target is not None and template is not None and mapped:
+            differing = self._replace_differences(target, template, pairs)
         if imgui.begin_child("##repl_prev", px_vec2(0.0, 220.0), True):
             for old_co, new_co in pairs:
                 if new_co is None:
                     imgui.text_colored(
                         status_color("error"), f"{_co_label(old_co)}  ->  —"
                     )
+                    continue
+                row = f"{_co_label(old_co)}  ->  {_co_label(new_co)}"
+                if differing and (found := differing.get(old_co.id)):
+                    imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+                    imgui.text_wrapped(f"{row}  ({_differences_text(found)})")
+                    imgui.pop_style_color()
                 else:
-                    imgui.text_wrapped(f"{_co_label(old_co)}  ->  {_co_label(new_co)}")
+                    imgui.text_wrapped(row)
         imgui.end_child()
         imgui.text_disabled(
             why_not or S.TOOLS_REPLACE_COUNT(mapped).format(count=mapped)
         )
+        if differing is None:
+            ready = [
+                self._application_ready(device)
+                for device in (target, template)
+                if device is not None
+            ]
+            loading(
+                "##repl_loading",
+                S.COMPARE_LOADING.format(done=sum(ready), total=len(ready)),
+            )
+        elif differing:
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            count = len(differing)
+            imgui.text_wrapped(S.TOOLS_REPLACE_DIFFERING(count).format(count=count))
+            imgui.pop_style_color()
         # The device replaced is deleted, with the key it holds.
         if (
             target is not None
@@ -625,6 +732,9 @@ class ToolsPanel:
                 if errors:
                     lost = "\n".join(f"- {error}" for error in errors)
                     self._status += f"\n{S.TOOLS_REPLACE_LOST}\n{lost}"
+                if moved := self._get_differing_links():
+                    self._status += f"\n{S.TOOLS_REPLACE_DIFFERING_LINKS}\n"
+                    self._status += "\n".join(map(_moved_text, moved))
         imgui.end_disabled()
         self._render_status()
 
@@ -690,7 +800,7 @@ class ToolsPanel:
             len(selected),
             len(valid),
             len(valid.keys() - {d.node_id for d in shown}),
-            address_used_twice(address for address in after if address),
+            address_used_twice((address for address in after if address), wanted),
         )
         imgui.begin_disabled(not valid or self._shift_offset == 0)
         if imgui.button(S.TOOLS_SHIFT_RUN, imgui.ImVec2(-1, 0)):
@@ -814,7 +924,8 @@ class ToolsPanel:
             valid = [g for g in selected if shifted_ga(g.raw, offset, style)]
             moved = {g.id for g in valid}
             twice = address_used_twice(
-                g.raw + offset if g.id in moved else g.raw for g in shown.source
+                (g.raw + offset if g.id in moved else g.raw for g in shown.source),
+                {g.raw + offset for g in valid},
             )
             counts = _ShiftCounts(
                 shown,
@@ -892,6 +1003,31 @@ class ToolsPanel:
         hay = f"{device_label(device)} {self._describe(device)}"
         return flt in hay.lower()
 
+    def _filtered_with_places(self, devices: list[Device]) -> list[Device]:
+        """Render the filter box of the Labels tab and return the devices matching it: each word
+        anywhere in the row's text, the product or the place, so that the name of a distribution
+        board finds the devices in it."""
+        self._device_filter = filter_box(
+            "##flt_labels", S.TOOLS_LABELS_FILTER_HINT, self._device_filter
+        )
+        words = search_words(self._device_filter)
+        if not words:
+            return devices
+        return [
+            d
+            for d in devices
+            if has_words(
+                words,
+                search_text(
+                    (
+                        device_label(d),
+                        self._describe(d),
+                        self._get_space_path(d.node_id),
+                    )
+                ),
+            )
+        ]
+
     def _filtered(self, devices: list[Device], key: str) -> list[Device]:
         """Render the filter box for ``key`` and return the devices matching it."""
         self._device_filter = filter_box(
@@ -924,7 +1060,7 @@ class ToolsPanel:
         _desc(S.TOOLS_LABELS_DESC)
         # Devices to include.
         imgui.separator_text(S.TOOLS_TAB_LABELS)
-        shown = self._filtered(devices, "labels")
+        shown = self._filtered_with_places(devices)
         self._device_toolbar(devices, shown)
         if imgui.begin_child("##label_list", px_vec2(0.0, 200.0), True):
             for d in shown:
@@ -980,6 +1116,25 @@ class ToolsPanel:
         imgui.new_line()
         if self._label_mode == _MODE_SHEET:
             self._render_sheet_controls()
+        elif self._label_mode == _MODE_LEGEND:
+            self._render_heading()
+
+    def _render_heading(self) -> None:
+        """The heading of the legend, which follows the project's name until it is changed."""
+        usual = self._page_title(S.TOOLS_LABELS_LEGEND_TITLE)
+        imgui.text_disabled(S.TOOLS_LABELS_HEADING)
+        imgui.set_next_item_width(-1)
+        changed, typed = imgui.input_text(
+            "##legend_heading",
+            usual if self._legend_heading is None else self._legend_heading,
+        )
+        if changed:
+            self._legend_heading = None if typed == usual else typed
+
+    def _page_title(self, kind: str) -> str:
+        """``kind`` of page (labels or legend) with the name of the project."""
+        name = " ".join(self._get_project_name().split())
+        return f"{kind}: {name}" if name else kind
 
     def _render_sheet_controls(self) -> None:
         _, self._label_use_custom = checkbox(
@@ -1023,9 +1178,18 @@ class ToolsPanel:
                 if self._label_use_custom
                 else label_render.SHEET_L7651
             )
-            self._label_content = label_render.render_labels_html(rows, sheet)
+            self._label_content = label_render.render_labels_html(
+                rows,
+                sheet,
+                title=self._page_title(S.TOOLS_LABELS_SHEET_TITLE),
+                shortened=S.TOOLS_LABELS_SHORTENED,
+            )
         else:
-            self._label_content = label_render.render_legend_html(header, rows)
+            title = self._page_title(S.TOOLS_LABELS_LEGEND_TITLE)
+            heading = title if self._legend_heading is None else self._legend_heading
+            self._label_content = label_render.render_legend_html(
+                header, rows, fields, heading=heading.strip(), title=title
+            )
         self._label_open_after = True
         self._label_dialog = file_dialogs.save_file(
             S.TOOLS_LABELS_EXPORT_HTML, "labels.html", ["HTML", "*.html"]
@@ -1036,7 +1200,7 @@ class ToolsPanel:
         info = self._get_device_info(device.node_id)
         rec: dict[str, str] = {
             "ia": device.individual_address,
-            "name": device.name,
+            "name": device.name or self._shown_without_name(device),
             "application": device.app.name if device.app else "",
         }
         if info is not None:
@@ -1048,12 +1212,27 @@ class ToolsPanel:
                 hardware=info.hardware_name,
                 serial=serial_text(serial_from_project(info.serial_number)) or "",
             )
+            # On paper, the product is not printed again beside a name that already shows it. A
+            # CSV file keeps it: there it is data, in a column of its own.
+            if (
+                not device.name
+                and self._label_mode != _MODE_CSV
+                and "name" in self._label_fields
+                and info.product_name in rec["name"]
+            ):
+                rec["product"] = ""
         # Lazily resolve the two expensive fields only when the user selected them.
         if "location" in self._label_fields:
             rec["location"] = self._get_space_path(device.node_id)
         if "gas" in self._label_fields:
             rec["gas"] = "; ".join(self._get_device_gas(device))
         return rec
+
+    def _shown_without_name(self, device: Device) -> str:
+        """What the list shows instead of the name of a device that has none of its own."""
+        shown = device.display_name or "?"
+        desc = self._unnamed_description(device)
+        return f"{shown}  ·  {desc}" if desc else shown
 
     def _poll_label_dialog(self) -> None:
         if self._label_dialog is None or not self._label_dialog.ready():

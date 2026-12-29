@@ -28,12 +28,57 @@ _ARROW_END = 0.8
 _ARROW_FREE_HEIGHT = 0.5 - 0.4 * 0.866
 
 
+# The next row takes the keyboard: whether it is selected then; None for none.
+_keyboard_to_next: bool | None = None
+
+
+def give_keyboard(selects: bool | None) -> None:
+    """Called right before a tree row: it takes the keyboard once it is drawn and
+    :func:`keyboard_moved_here` is asked, which tells ``selects``, and scrolls into view. None: no
+    row takes it."""
+    global _keyboard_to_next
+    _keyboard_to_next = selects
+
+
+def focus_tree() -> None:
+    """Give the tree area being drawn the keyboard, but none of its rows."""
+    internal.focus_window(internal.get_current_window())
+    internal.set_nav_id(
+        0, internal.NavLayer.main, 0, internal.ImRect(0.0, 0.0, 0.0, 0.0)
+    )
+
+
+def cancel_arrow_key() -> None:
+    """The arrow key just pressed moves the keyboard nowhere. While no row has it (see
+    :func:`focus_tree`), imgui answers the key with a request for the first row of the window,
+    which :func:`imgui.internal.nav_move_request_cancel` leaves open."""
+    context = imgui.get_current_context()
+    context.nav_init_request = False
+    context.nav_init_request_from_move = False
+    context.nav_init_result.clear()
+    internal.nav_move_request_cancel()
+
+
+def _take_keyboard(item: int) -> None:
+    """The item drawn last has the keyboard, as if an arrow key had moved it there."""
+    window = internal.get_current_window()
+    internal.focus_window(window)
+    internal.set_focus_id(item, window)
+    imgui.set_nav_cursor_visible(True)
+    internal.scroll_to_item(internal.ScrollFlags_.keep_visible_edge_y)
+
+
 def keyboard_moved_here() -> bool:
     """Whether the keyboard (an arrow key, Tab) just moved the focus onto the item drawn last:
     a tree row is selected then, as by a click. With Ctrl held the focus moves alone, as in
     Windows Explorer. Not when a panel takes the focus first (it focuses its first row then,
     with no key pressed)."""
+    global _keyboard_to_next
     item = imgui.get_item_id()
+    if _keyboard_to_next is not None:
+        selects, _keyboard_to_next = _keyboard_to_next, None
+        _take_keyboard(item)
+        return selects
     context = imgui.get_current_context()
     return (
         item != 0

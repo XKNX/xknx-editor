@@ -4,16 +4,22 @@ lines and segments, with the group address options, one undo step each."""
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import pytest
 
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
-from xknxeditor.app.plugins.project.paste import PasteError, PasteTarget
+from xknxeditor.app.plugins.project.paste import (
+    PasteError,
+    PasteTarget,
+    paste_error_text,
+)
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import Allocation, GroupAddressCopy, PasteOptions
+from xknxeditor.proj.models import Function, Segment
 
 _APP_ID = "M-0008_A-7072-21-5CC3-O000A"
 
@@ -88,6 +94,60 @@ def _addresses(proj: ProjectService) -> dict[str, str]:
 
 def _last_history(proj: ProjectService) -> str:
     return proj.history()[0].display_text
+
+
+def _add_named_function_link(
+    proj: ProjectService,
+    function_id: int,
+    ga_id: int,
+    role: str,
+    name: str,
+    context: str,
+) -> None:
+    link_id = proj.add_function_group_address(function_id, ga_id, role)
+    assert link_id is not None
+    pid = proj._pid
+    assert pid is not None
+    proj._svc.set_fields(
+        pid,
+        [["function_group_address", link_id, {"name": name, "context": context}]],
+    )
+
+
+def _function_links(
+    proj: ProjectService, function_id: int
+) -> list[tuple[int, str, str, str]]:
+    """Group address, role, name and context of each link of a function."""
+    pid = proj._pid
+    assert pid is not None
+    function = proj._svc.row(pid, Function, function_id)
+    assert function is not None
+    return [
+        (link.group_address_id, link.role, link.name, link.context)
+        for link in sorted(function.group_addresses, key=lambda link: link.id)
+    ]
+
+
+def _room_with_named_function(
+    proj: ProjectService,
+) -> tuple[int, int, int, int, int]:
+    """Building, floor and room ids, a group address id and a function in the room linking
+    that address in two roles with their own names and contexts."""
+    building = proj.create_space(None, "Building", "House")
+    assert building is not None
+    floor = proj.create_space(building, "Floor", "Ground floor")
+    assert floor is not None
+    room = proj.create_space(floor, "Room", "Kitchen")
+    assert room is not None
+    ga = proj.create_group_address_value(0x0901, "Light")
+    assert ga is not None
+    function = proj.create_function(room, "FT-1", "Ceiling light")
+    assert function is not None
+    _add_named_function_link(
+        proj, function, ga, "SwitchOnOff", "Ceiling switch", "ctx-1"
+    )
+    _add_named_function_link(proj, function, ga, "Status", "Ceiling status", "ctx-2")
+    return building, floor, room, ga, function
 
 
 def test_device_copies_keep_name_comment_and_links(
@@ -262,6 +322,219 @@ def test_group_copies_refused_without_room(
     assert raised.value.reason == "group_ranges"
 
 
+def _groups(proj: ProjectService, *addresses: int) -> dict[str, int]:
+    """Make the group addresses, each named as it is shown; the ids of the main
+    groups by number ("1") and of the middle groups ("1/0")."""
+    for address in addresses:
+        made = proj.create_group_address_value(address, "x")
+        assert made is not None
+        info = proj.get_group_address(made)
+        assert info is not None
+        proj.rename_group_address(made, info.address)
+    ids: dict[str, int] = {}
+    for main in proj.get_group_range_tree():
+        ids[str(main.range_start >> 11)] = main.id
+        for middle in main.children:
+            number = f"{middle.range_start >> 11}/{(middle.range_start >> 8) & 7}"
+            ids[number] = middle.id
+    return ids
+
+
+def _copies(proj: ProjectService, before: dict[str, str]) -> dict[str, str]:
+    """The new group addresses, each with the one it is a copy of."""
+    return {a: name for a, name in _addresses(proj).items() if a not in before}
+
+
+def _steps(proj: ProjectService) -> int:
+    """How many steps can be undone."""
+    return sum(not entry.reverted for entry in proj.history())
+
+
+def _paste_groups(
+    proj: ProjectService,
+    ids: list[int],
+    target: int | None = None,
+    options: PasteOptions | None = None,
+) -> dict[str, str]:
+    before = _addresses(proj)
+    steps = _steps(proj)
+    proj.paste(
+        "group_range",
+        ids,
+        PasteTarget("group_range", target),
+        options or PasteOptions(),
+    )
+    assert _steps(proj) == steps + 1
+    return _copies(proj, before)
+
+
+def test_a_main_group_copy_keeps_its_first_group_address(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    """0/0/0 is no group address, so a group with x/0/0 does not get number 0."""
+    proj, _ = setup
+    ids = _groups(proj, 0x0800, 0x0801, 0x0802, 0x0900, 0x0901, 0x0902)
+    before, tree = _addresses(proj), proj.get_group_range_tree()
+
+    assert _paste_groups(proj, [ids["1"]]) == {
+        "2/0/0": "1/0/0",
+        "2/0/1": "1/0/1",
+        "2/0/2": "1/0/2",
+        "2/1/0": "1/1/0",
+        "2/1/1": "1/1/1",
+        "2/1/2": "1/1/2",
+    }
+
+    assert proj.undo()
+    assert (_addresses(proj), proj.get_group_range_tree()) == (before, tree)
+
+
+def test_a_middle_group_copy_keeps_its_first_group_address_in_main_group_0(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    proj, _ = setup
+    ids = _groups(proj, 0x0800, 0x0801, 0x0901, 0x0201, 0x1300)  # 0/2/1 and 2/3/0
+
+    assert _paste_groups(proj, [ids["1/0"]], ids["0"]) == {
+        "0/1/0": "1/0/0",
+        "0/1/1": "1/0/1",
+    }
+    # Without an address at that place it still gets number 0.
+    assert _paste_groups(proj, [ids["1/1"]], ids["0"]) == {"0/0/1": "1/1/1"}
+    # In another main group x/0/0 is a group address.
+    assert _paste_groups(proj, [ids["1/0"]], ids["2"]) == {
+        "2/0/0": "1/0/0",
+        "2/0/1": "1/0/1",
+    }
+
+
+def test_a_main_group_copy_keeps_its_first_group_address_in_two_level_style(
+    setup: tuple[ProjectService, CatalogService], tmp_path: Path
+) -> None:
+    proj, _ = setup
+    proj.new(tmp_path / "two.xknx", group_address_style=GroupAddressStyle.TWO_LEVEL)
+    ids = _groups(proj, 0x0800, 0x0801, 0x1001)
+
+    assert _paste_groups(proj, [ids["1"]]) == {"3/0": "1/0", "3/1": "1/1"}
+    assert _paste_groups(proj, [ids["2"]]) == {"0/1": "2/1"}
+
+
+@pytest.mark.parametrize(
+    ("options", "numbers"),
+    [
+        # In the order pasted: 1/0/0 (not 0), 2/0/1, then both again.
+        (PasteOptions(count=2), [3, 0, 4, 5]),
+        (PasteOptions(count=2, allocation=Allocation.APPEND), [3, 4, 5, 6]),
+        (
+            PasteOptions(count=2, allocation=Allocation.START_WITH, start_with=30),
+            [30, 31, 3, 0],
+        ),
+        (
+            PasteOptions(count=2, allocation=Allocation.OFFSET, offset=9),
+            [10, 11, 3, 0],
+        ),
+        # The place an offset asks for is taken: the lowest free one.
+        (PasteOptions(count=1, allocation=Allocation.OFFSET, offset=0), [3, 0]),
+    ],
+)
+def test_only_a_group_that_would_lose_an_address_skips_number_0(
+    setup: tuple[ProjectService, CatalogService],
+    options: PasteOptions,
+    numbers: list[int],
+) -> None:
+    proj, _ = setup
+    ids = _groups(proj, 0x0800, 0x1001)
+
+    copies = _paste_groups(proj, [ids["1"], ids["2"]], options=options)
+
+    expected = {
+        f"{number}/0/{index % 2}": ("1/0/0", "2/0/1")[index % 2]
+        for index, number in enumerate(numbers)
+    }
+    assert copies == expected
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        PasteOptions(count=3),
+        PasteOptions(count=3, allocation=Allocation.APPEND),
+        PasteOptions(count=3, allocation=Allocation.START_WITH, start_with=5),
+        PasteOptions(count=3, allocation=Allocation.OFFSET, offset=1),
+    ],
+)
+def test_groups_without_that_address_get_the_numbers_as_before(
+    setup: tuple[ProjectService, CatalogService], options: PasteOptions
+) -> None:
+    proj, _ = setup
+    ids = _groups(proj, 0x0801, 0x1001)
+    expected = {
+        Allocation.FILL_UP: ["0/0/1", "3/0/1", "4/0/1"],
+        Allocation.APPEND: ["3/0/1", "4/0/1", "5/0/1"],
+        Allocation.START_WITH: ["5/0/1", "6/0/1", "7/0/1"],
+        Allocation.OFFSET: ["0/0/1", "3/0/1", "4/0/1"],
+    }
+
+    copies = _paste_groups(proj, [ids["1"]], options=options)
+
+    assert list(copies) == expected[options.allocation]
+
+
+def test_a_group_leaves_the_last_other_number_to_the_one_that_cannot_have_0(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    """0/0 and 0/7 are free: the group without x/0/0 takes 0, though asked to start with 7."""
+    proj, _ = setup
+    ids = _groups(proj, *(n << 8 | 1 for n in range(1, 7)), 0x0800, 0x0901)
+
+    copies = _paste_groups(
+        proj,
+        [ids["1/1"], ids["1/0"]],
+        ids["0"],
+        PasteOptions(allocation=Allocation.START_WITH, start_with=7),
+    )
+
+    assert copies == {"0/0/1": "1/1/1", "0/7/0": "1/0/0"}
+
+
+def test_a_group_is_refused_when_only_number_0_is_free(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    proj, _ = setup
+    ids = _groups(proj, *(n << 8 | 1 for n in range(1, 8)), 0x0800, 0x0901)
+    _redo_branch(proj)
+    before = _state(proj)
+
+    for sources in ([ids["1/0"]], [ids["1/1"], ids["1/0"]]):
+        with pytest.raises(PasteError) as raised:
+            _paste_groups(proj, sources, ids["0"])
+        assert raised.value.reason == "group_ranges"
+        assert _state(proj) == before
+    with pytest.raises(PasteError) as raised:
+        _paste_groups(proj, [ids["1/0"]], ids["0"])
+    # The reason is that address, not that every number is taken.
+    assert paste_error_text(raised.value) == (
+        "Group address 1/0/0 would become 0/0/0, which is not valid. "
+        "Give it another number first."
+    )
+    assert _paste_groups(proj, [ids["1/1"]], ids["0"]) == {"0/0/1": "1/1/1"}
+
+
+def test_a_group_is_refused_when_number_0_would_not_be_enough(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    """Two copies, 0 and 7 are free: the second one has no number."""
+    proj, _ = setup
+    ids = _groups(proj, *(n << 8 | 1 for n in range(1, 7)), 0x0800)
+    before = _state(proj)
+
+    with pytest.raises(PasteError):
+        _paste_groups(proj, [ids["1/0"]], ids["0"], PasteOptions(count=2))
+    assert _state(proj) == before
+
+    assert _paste_groups(proj, [ids["1/0"]], ids["0"]) == {"0/7/0": "1/0/0"}
+
+
 def test_building_part_copies_with_functions_and_devices(
     setup: tuple[ProjectService, CatalogService],
 ) -> None:
@@ -297,6 +570,93 @@ def test_building_part_copies_with_functions_and_devices(
         (ga, "SwitchOnOff")
     ]
     assert _last_history(proj) == "Copied 'Kitchen' to 'Ground floor'."
+
+
+@pytest.mark.parametrize("kind", ["function", "room"])
+@pytest.mark.parametrize(
+    "group_addresses",
+    [GroupAddressCopy.KEEP, GroupAddressCopy.CREATE_NEW],
+)
+def test_pasted_functions_keep_link_names_and_context(
+    setup: tuple[ProjectService, CatalogService],
+    kind: Literal["function", "room"],
+    group_addresses: GroupAddressCopy,
+) -> None:
+    proj, _cat = setup
+    building, floor, room, ga, function = _room_with_named_function(proj)
+    options = PasteOptions(group_addresses=group_addresses, target_range="2/3")
+
+    if kind == "function":
+        (copied_function,) = proj.paste(
+            "function", [function], PasteTarget("space", room), options
+        )
+    else:
+        (room_copy,) = proj.paste("space", [room], PasteTarget("space", floor), options)
+        house = next(space for space in proj.get_space_tree() if space.id == building)
+        floor_info = next(space for space in house.children if space.id == floor)
+        copied_room = next(
+            space for space in floor_info.children if space.id == room_copy
+        )
+        (copied_info,) = copied_room.functions
+        copied_function = copied_info.id
+
+    links = _function_links(proj, copied_function)
+    assert len(links) == 2
+    assert {(role, name, context) for _, role, name, context in links} == {
+        ("SwitchOnOff", "Ceiling switch", "ctx-1"),
+        ("Status", "Ceiling status", "ctx-2"),
+    }
+    addresses = {group_address_id for group_address_id, *_ in links}
+    if group_addresses is GroupAddressCopy.KEEP:
+        assert addresses == {ga}
+    else:
+        assert len(addresses) == 1 and ga not in addresses
+
+
+def test_a_pasted_function_leaves_out_links_without_group_addresses(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    proj, _cat = setup
+    _building, _floor, room, _ga, function = _room_with_named_function(proj)
+
+    (copied,) = proj.paste(
+        "function",
+        [function],
+        PasteTarget("space", room),
+        PasteOptions(group_addresses=GroupAddressCopy.DONT_COPY),
+    )
+
+    assert _function_links(proj, copied) == []
+
+
+def test_pasted_function_link_names_take_one_undo_step(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    proj, _cat = setup
+    _building, _floor, room, ga, function = _room_with_named_function(proj)
+    before = len(proj.history())
+    expected = sorted(
+        [
+            (ga, "SwitchOnOff", "Ceiling switch", "ctx-1"),
+            (ga, "Status", "Ceiling status", "ctx-2"),
+        ]
+    )
+
+    (copied,) = proj.paste(
+        "function",
+        [function],
+        PasteTarget("space", room),
+        PasteOptions(group_addresses=GroupAddressCopy.KEEP),
+    )
+
+    assert len(proj.history()) == before + 1
+    assert sorted(_function_links(proj, copied)) == expected
+    assert proj.undo()
+    pid = proj._pid
+    assert pid is not None
+    assert proj._svc.row(pid, Function, copied) is None
+    assert proj.redo()
+    assert sorted(_function_links(proj, copied)) == expected
 
 
 def test_trade_copies_hold_device_copies_without_address(
@@ -354,6 +714,44 @@ def test_segment_and_line_copies(setup: tuple[ProjectService, CatalogService]) -
         if proj.device_segments()[d.node_id] == segment_copy
     }
     assert numbers == {f"{area.area_number}.{new_line.line_number}.2"}
+
+
+def test_a_pasted_line_keeps_its_main_segment_texts(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    proj, cat = setup
+    device = _add(proj, cat, "Switch")
+    segment = proj.device_segments()[device]
+    line = next(
+        line
+        for area in proj.get_areas()
+        for line in proj.get_lines(area.id)
+        if line.main_segment_id == segment
+    )
+    area = next(a for a in proj.get_areas() if a.id == line.area_id)
+    pid = proj._pid
+    assert pid is not None
+    fields = {
+        "name": "Main segment",
+        "description": "Main description",
+        "comment": "{\\rtf1 Main comment}",
+        "completion_status": "FinishedDesign",
+    }
+    proj._svc.set_fields(pid, [["segment", segment, fields]])
+
+    (line_copy,) = proj.paste(
+        "line", [line.id], PasteTarget("area", area.id), PasteOptions()
+    )
+
+    new_line = next(ln for ln in proj.get_lines(area.id) if ln.id == line_copy)
+    main_segment_id = new_line.main_segment_id
+    assert main_segment_id is not None
+    copied = proj._svc.row(pid, Segment, main_segment_id)
+    assert copied is not None
+    assert copied.name == "Main segment"
+    assert copied.description == "Main description"
+    assert copied.comment == "{\\rtf1 Main comment}"
+    assert copied.completion_status == "FinishedDesign"
 
 
 def _state(proj: ProjectService) -> tuple[object, ...]:
@@ -502,6 +900,7 @@ def test_a_paste_that_fails_halfway_changes_nothing(
 
     proj, cat = setup
     node = _add(proj, cat, "Button")
+    trade = proj.create_trade(None, "Lighting")
     _redo_branch(proj)
     before, devices = _state(proj), [d.node_id for d in proj.devices]
     copy, made = Paster._device_copy, 0  # pyright: ignore[reportPrivateUsage]
@@ -518,7 +917,7 @@ def test_a_paste_that_fails_halfway_changes_nothing(
         count=2, group_addresses=GroupAddressCopy.CREATE_NEW, target_range="9/1"
     )
     with pytest.raises(OSError, match="disk full"):
-        proj.paste("device", [node], PasteTarget("trade", None), options)
+        proj.paste("device", [node], PasteTarget("trade", trade), options)
     assert made == 2
     assert _state(proj) == before
     assert [d.node_id for d in proj.devices] == devices

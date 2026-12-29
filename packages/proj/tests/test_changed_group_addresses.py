@@ -190,9 +190,11 @@ def test_new_and_deleted_group_addresses_leave_the_others_unread(site: _Site) ->
     assert read_after(lambda: svc.undo(pid)) == [1]
 
     def several() -> None:
-        """The id of the one deleted last is given to the next one created."""
+        """The id of the one deleted last is given to the next one created, as another program
+        with the project open can do: this one gives it to no other."""
         newest = max(info.id for _range_id, info in before)
         svc.remove_group_address(pid, newest)
+        svc._state(pid).store.highest_removed_address = 0
         assert svc.create_group_address(pid, 0, 0x30F1, "Same id") == newest
         svc.create_group_address(pid, 0, 0x30F2, "One more")
 

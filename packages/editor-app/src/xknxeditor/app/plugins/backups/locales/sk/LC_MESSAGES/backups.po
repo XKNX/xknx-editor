@@ -306,3 +306,36 @@ msgstr "Bez svojho kľúča sa zariadenie dá znova použiť až po ručnom rese
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Poškodený súbor spoľahlivo neuvádza, čo sa do zariadení nahralo od vytvorenia tejto zálohy. Naprogramovať môže byť potrebné viac zariadení, než projekt ukazuje."
+
+msgid "Before going back in the history"
+msgstr "Pred návratom v histórii"
+
+msgid "Restore Step"
+msgstr "Obnoviť krok"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Ďalšia zmena odstráni neskoršie kroky z histórie. Zostanú uložené v zálohe z {created} (Súbor > Zálohy)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Neskoršie kroky nemožno uložiť ako zálohu: {error}\n\nNapriek tomu obnoviť vybraný krok? Ďalšia zmena potom neskoršie kroky natrvalo odstráni."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Projekt sa počas vytvárania zálohy zmenil, preto krok nebol obnovený. Skúste to znova."
+
+msgid "Before import"
+msgstr "Pred importom"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekt, ktorý bol v {name} pred importom, bol uchovaný ako záloha, pozrite {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "V {name} nebol neporušený projekt, preto nebola vytvorená jeho záloha. Súbor bol uchovaný ako {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} nebol nahradený, pretože jeho zálohu nebolo možné vytvoriť v priečinku záloh {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} nie je úplná cesta. Priečinok záloh je naďalej {current}.\nZadajte úplnú cestu k priečinku. ~ znamená váš domovský priečinok."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Priečinok záloh bol uložený bez úplnej cesty: {folder}\nZálohy sa teraz ukladajú do {path}. Staršie môžu byť v {earlier} alebo v priečinku {folder} na mieste, odkiaľ bol editor vtedy spustený. Vyberte priečinok záloh znova s úplnou cestou."

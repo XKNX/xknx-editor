@@ -6,15 +6,22 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any
 
 import pytest
 from imgui_bundle import imgui
 from xknx.telegram import GroupAddress, IndividualAddress
 
 from editor_gui.plugins.monitor import table
+from editor_gui.plugins.monitor.address_menu import Address
 from editor_gui.plugins.monitor.strings import S
-from editor_gui.plugins.monitor.tests.telegram_table_support import SHIFT, Table
+from editor_gui.plugins.monitor.tests.telegram_table_support import (
+    SHIFT,
+    Filtered,
+    device,
+    group,
+    sent,
+)
+from editor_gui.plugins.monitor.tests.telegram_view_support import NotedPlaces
 from xknxeditor.app.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
 from xknxeditor.app.plugins.monitor import address_filter
 from xknxeditor.app.plugins.monitor.address_filter import (
@@ -23,9 +30,7 @@ from xknxeditor.app.plugins.monitor.address_filter import (
     AddressKind,
 )
 from xknxeditor.app.plugins.monitor.formatting import (
-    DeviceEntry,
     GroupAddressEntry,
-    ProjectIndex,
 )
 from xknxeditor.app.plugins.monitor.frames import FrameInfo
 from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
@@ -36,108 +41,8 @@ from xknxeditor.app.plugins.monitor.xmlio import import_xml
 GROUP, DEVICE = AddressKind.GROUP_ADDRESS, AddressKind.DEVICE
 
 
-def sent(source: str, destination: str, ticks: int = 0) -> MonitorRecord:
-    """A telegram of a device to a group address ("1/1/1") or to a device ("1.1.1")."""
-    group = "/" in destination
-    target = (GroupAddress if group else IndividualAddress)(destination).raw
-    raw = (
-        bytes((0x29, 0, 0xBC, 0xE0 if group else 0x60))
-        + IndividualAddress(source).raw.to_bytes(2, "big")
-        + target.to_bytes(2, "big")
-        # a value for a group, else a read of the device's mask version
-        + (b"\x01\x00\x81" if group else b"\x01\x03\x00")
-    )
-    return MonitorRecord(kind=RecordKind.TELEGRAM, ticks=ticks, raw=raw)
-
-
 def event(kind: RecordKind = RecordKind.CONNECTION_LOST) -> MonitorRecord:
     return MonitorRecord(kind=kind, ticks=0)
-
-
-def group(address: str, hide: bool = False) -> AddressFilter:
-    return AddressFilter(GROUP, GroupAddress(address).raw, hide)
-
-
-def device(address: str, hide: bool = False) -> AddressFilter:
-    return AddressFilter(DEVICE, IndividualAddress(address).raw, hide)
-
-
-class Filtered(Table):
-    """A monitor whose context menu and filter buttons are clicked where they are drawn."""
-
-    def __init__(self, monkeypatch: pytest.MonkeyPatch, kind: MonitorKind) -> None:
-        super().__init__(monkeypatch, kind)
-        self.index = ProjectIndex(
-            group_addresses={
-                GroupAddress("1/1/1").raw: GroupAddressEntry("1/1/1", "Lamp Switch"),
-                GroupAddress("1/1/2").raw: GroupAddressEntry("1/1/2", "Lamp Status"),
-            },
-            devices={IndividualAddress("1.1.1").raw: DeviceEntry("Actuator")},
-        )
-        # The items of the context menu in the last frame: where, and whether they can be chosen.
-        self.menu: dict[str, tuple[float, float]] = {}
-        self.enabled: dict[str, bool] = {}
-        # Where each button was drawn: left, top, right.
-        self.drawn: dict[str, tuple[float, float, float]] = {}
-        menu_item, button = imgui.menu_item, imgui.button
-
-        def note_item(
-            label: str, shortcut: str, selected: bool, enabled: bool = True
-        ) -> tuple[bool, bool]:
-            result = menu_item(label, shortcut, selected, enabled)
-            low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
-            text = label.split("##")[0]
-            self.menu[text] = ((low.x + high.x) / 2, (low.y + high.y) / 2)
-            self.enabled[text] = enabled
-            return result
-
-        def note_button(label: str, *args: Any) -> bool:
-            result = button(label, *args)
-            low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
-            self.drawn[label] = (low.x, low.y, high.x)
-            return result
-
-        monkeypatch.setattr(imgui, "menu_item", note_item)
-        monkeypatch.setattr(imgui, "button", note_button)
-
-    def frame(self) -> None:
-        self.menu, self.enabled, self.drawn = {}, {}, {}
-        super().frame()
-
-    def right_click(self, record: MonitorRecord) -> list[str]:
-        """The items of the menu this opens."""
-        self.frame()
-        io = imgui.get_io()
-        io.add_mouse_pos_event(*self.rows[record.number])
-        for down in (True, False):
-            io.add_mouse_button_event(1, down)
-            self.frame()
-        self.frame()
-        self.frame()
-        return list(self.menu)
-
-    def choose(self, record: MonitorRecord, item: str) -> None:
-        self.right_click(record)
-        position = self.menu[item]
-        for down in (False, True, False):
-            self._mouse(position, down)
-        self.frame()
-        assert not self.menu
-
-    @property
-    def chips(self) -> list[str]:
-        """The texts of the filters shown above the table."""
-        return [
-            label.split("##")[0].removeprefix(f"{table.ICON_REMOVE} ")
-            for label in self.drawn
-            if label.startswith(table.ICON_REMOVE)
-        ]
-
-    def shown(self, *filters: AddressFilter) -> list[MonitorRecord]:
-        """The rows with these filters."""
-        self.view.address_filters = AddressFilters(filters)
-        self.frame()
-        return self.view.view
 
 
 @pytest.fixture
@@ -447,8 +352,8 @@ def test_each_monitor_has_filters_of_its_own(
 
 
 def test_selecting_copying_and_double_clicks_with_a_filter(monitor: Filtered) -> None:
-    chosen: list[int] = []
-    monitor.view._on_select_device = chosen.append  # pyright: ignore[reportPrivateUsage]
+    places = NotedPlaces()
+    monitor.view._places = places  # pyright: ignore[reportPrivateUsage]
     records = [sent("1.1.1", f"1/1/{1 + n % 2}", n) for n in range(8)]
     monitor.record(*records)
     monitor.click(records[1])
@@ -459,10 +364,10 @@ def test_selecting_copying_and_double_clicks_with_a_filter(monitor: Filtered) ->
     monitor.click(lamps[2], SHIFT)
     assert monitor.marked == lamps[:3]
     assert len(monitor.copied()) == 3
-    assert chosen == []
+    assert places.shown == []
     monitor.click(lamps[3])
     monitor.click(lamps[3])
-    assert chosen == [IndividualAddress("1.1.1").raw]
+    assert places.shown == [Address(DEVICE, IndividualAddress("1.1.1").raw)]
     monitor.shown()
     assert monitor.marked == [lamps[3]]
 

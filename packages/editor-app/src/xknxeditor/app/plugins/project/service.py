@@ -35,7 +35,10 @@ from xknxeditor.app.plugins.project.local_copy import (
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins import ParamMode as ParamMode
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
-from xknxeditor.app.plugins.project.service_mixins.app_change import AppChangeMixin
+from xknxeditor.app.plugins.project.service_mixins.app_change import (
+    AppChangeMixin,
+    ApplicationUpdateResult,
+)
 from xknxeditor.app.plugins.project.service_mixins.app_change import (
     UpdateApplicationResult as UpdateApplicationResult,
 )
@@ -84,10 +87,25 @@ from xknxeditor.app.plugins.project.service_mixins.history_labels import (
     _History,
     _uses_project_code_page,
 )
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    FunctionAddress as FunctionAddress,
+)
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    LinkedGroupObject as LinkedGroupObject,
+)
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    LinkedObjectsMixin,
+)
 from xknxeditor.app.plugins.project.service_mixins.mdt import MdtMixin
 from xknxeditor.app.plugins.project.service_mixins.navigation import (
     NavigationMixin,
     _NavigationState,
+)
+from xknxeditor.app.plugins.project.service_mixins.parameter_reset import (
+    ParameterReset as ParameterReset,
+)
+from xknxeditor.app.plugins.project.service_mixins.parameter_reset import (
+    ParameterResetMixin,
 )
 from xknxeditor.app.plugins.project.service_mixins.parameters import ParametersMixin
 from xknxeditor.app.plugins.project.service_mixins.parameters import (
@@ -183,7 +201,13 @@ from xknxeditor.app.plugins.project.service_mixins.views import (
     FilterTableEntry as FilterTableEntry,
 )
 from xknxeditor.app.plugins.project.service_mixins.views import (
+    FunctionOfGroupAddress as FunctionOfGroupAddress,
+)
+from xknxeditor.app.plugins.project.service_mixins.views import (
     GroupAddressInfo as GroupAddressInfo,
+)
+from xknxeditor.app.plugins.project.service_mixins.views import (
+    MissingLinks as MissingLinks,
 )
 from xknxeditor.app.plugins.project.service_mixins.views import (
     ProjectInfo as ProjectInfo,
@@ -249,12 +273,14 @@ class ProjectService(
     ProjectInfoMixin,
     GroupLinksMixin,
     FunctionsMixin,
+    LinkedObjectsMixin,
     TopologyMixin,
     NavigationMixin,
     GroupAddressesMixin,
     ComObjectsMixin,
     BuildingsMixin,
     DevicesMixin,
+    ParameterResetMixin,
     ParametersMixin,
     DeviceViewsMixin,
     ProjectFileMixin,
@@ -295,6 +321,8 @@ class ProjectService(
         # The session Save As is going on with: it closes and opens the project meanwhile, which
         # the window sees while Save As runs on a worker.
         self._saved_session: int | None = None
+        # What the application updates did since the project was opened, newest first.
+        self._update_results: tuple[ApplicationUpdateResult, ...] = ()
         self._dali_reports: dict[
             tuple[int, int], tuple[str, str, DiagnosticReport]
         ] = {}
@@ -315,6 +343,12 @@ class ProjectService(
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         # Messages about the local copy of a project on a network drive: (level, text).
         self._notices: list[tuple[str, str]] = []
+        # Saves the project in a file as a backup before an import replaces it (see
+        # BackupService.back_up_replaced, which sets it), and where the last import saved it.
+        self.back_up_replaced: Callable[[Path, Path, bool], Path | None] | None = None
+        self.replaced_backups: tuple[Path, ...] = ()
+        # Whether the open project is closing because an import replaces it.
+        self.being_replaced = False
         # The group addresses edits put in the clear, not told yet (see noticing_unsecured), and
         # whether the running edit looks for them.
         self._unsecured: set[int] = set()
@@ -349,7 +383,12 @@ class ProjectService(
         self._opened_history = _History({}, {})
         # The last state key and key of the undone steps (see state_key and undone_key), and the
         # (generation, revision) they were taken at.
-        self._history_keys: tuple[tuple[int, int], str, str] = ((-1, -1), "", "")
+        self._history_keys: tuple[tuple[int, int], str, str, str] = (
+            (-1, -1),
+            "",
+            "",
+            "",
+        )
         # Optional (i_done, total) callback invoked while (re)building the device views — lets the
         # GUI show a determinate "opening project" progress bar sized to the project's device count.
         self.build_progress: Callable[[int, int, str], None] | None = None
@@ -378,7 +417,10 @@ class ProjectService(
         # generation). One background sync at a time; another round is due when the project changed
         # while it ran (see _sync_product_data).
         self._imported_programs: frozenset[str] | None = None
-        self._unavailable_products: set[str] = set()
+        self._imported_products: frozenset[str] = frozenset()
+        self._undeclared_products: set[tuple[str, str]] = set()
+        self._checked_programs: set[str] = set()
+        self._unavailable_products: set[tuple[str, str]] = set()
         self._unavailable_generation = -1
         self._product_lock = threading.Lock()
         self._product_running = False
@@ -437,6 +479,7 @@ class ProjectService(
         # idling and churned the GC). Cleared on _reset so one project's cache is never reused for the
         # next. Adding a new per-frame read is now just the decorator, no bespoke cache fields.
         self._revision_cache: dict[str, tuple[int, object]] = {}
+        self._labelled_history = None
         # Reads per device that depend on the catalog too (see _device_read).
         self._device_reads: dict[tuple[str, int], tuple[tuple[int, int], object]] = {}
         self._plugin_reads: dict[tuple[str, int], tuple[Device, object]] = {}
@@ -505,6 +548,11 @@ class ProjectService(
         self._programming = programming
         self._reserved_certificate = certificate
         self._refused = refused
+
+    @property
+    def catalog(self) -> "CatalogService":
+        """The catalog the project's devices are loaded from."""
+        return self._catalog
 
     def programming_conflict(self, node_id: int | None) -> str | None:
         return self._programming(node_id)
@@ -830,6 +878,7 @@ class ProjectService(
                 "SyncDeviceComObjects",
                 "SyncDeviceModuleInstances",
                 "SetParameter",
+                "ResetDeviceParameters",
                 "SetDeviceIpConfig",
                 "SetDeviceCommissioning",
                 "UpsertDeviceBinaryData",
@@ -976,16 +1025,34 @@ class ProjectService(
         open, or while a background open or import holds the project."""
         return "" if self._pid is None else self._read_history_keys(self._pid)[1]
 
-    def _read_history_keys(self, pid: str) -> tuple[str, str]:
-        """The keys of the steps made and of those undone, read again when the project changed."""
+    @io_guarded(lambda: "")
+    def steps_key(self) -> str:
+        """A key of all steps of the history, those made and those undone: it stays the same while
+        the project goes back and forth between them, and changes with every edit. Empty with no
+        project open, or while a background open or import holds the project."""
+        return "" if self._pid is None else self._read_history_keys(self._pid)[2]
+
+    def leaves_later_steps(self, event_id: int) -> bool:
+        """Whether :meth:`jump_to` ``event_id`` changes the project and leaves undone steps, which
+        the next change deletes."""
+        if self._pid is None or event_id == self._svc.cursor(self._pid):
+            return False
+        return any(entry.id > event_id for entry in self._svc.history(self._pid))
+
+    def _read_history_keys(self, pid: str) -> tuple[str, str, str]:
+        """The keys of the steps made, of those undone and of all, read again when the project
+        changed."""
         at = (self._generation, self._version)
         if self._history_keys[0] != at:
             # The history only tells what changed since the project was made or imported.
             digest = hashlib.sha256(self._svc.origin(pid).encode())
             undone = hashlib.sha256()
+            steps = digest.copy()
             any_undone = False
             for entry in self._svc.history(pid):
                 step = repr((entry.id, entry.event_type, entry.data)).encode()
+                # Undoing a step can change its data; an id is given again, but not at that time.
+                steps.update(repr((entry.id, entry.timestamp)).encode())
                 if entry.reverted:
                     undone.update(step)
                     any_undone = True
@@ -999,6 +1066,7 @@ class ProjectService(
                 at,
                 digest.hexdigest(),
                 undone.hexdigest() if any_undone else "",
+                steps.hexdigest(),
             )
         return self._history_keys[1:]
 
@@ -1011,9 +1079,11 @@ class ProjectService(
             return self._svc.ensure_guid(self._pid)
 
     def _reset(self) -> None:
+        self._labelled_history = None
         if self._pid is not None:
             self._svc.set_history_listener(self._pid, self._history_changed)
         self._navigation = _NavigationState()
+        self._update_results = ()
         self._devices_cache = None
         self._object_index = None
         self._unsecured.clear()

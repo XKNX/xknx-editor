@@ -205,6 +205,18 @@ msgstr "Az interfész nem érhető el, vagy nem válaszol."
 msgid "All tunnels of the interface are in use."
 msgstr "Az interfész összes alagútja használatban van."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Az interfésznek nincs egyedi fizikai címmel rendelkező szabad alagútja. Ellenőrizze az interfész alagútcímeit."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Az interfész kért alagútja már használatban van."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "A használt jelszavak nem engednek hozzáférést a kért alagúthoz. Ellenőrizze, hogy a projekt vagy a kulcskarika az interfészhez tartozik-e."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "A kért cím nem az interfész alagútcíme. Ellenőrizze, hogy a projekt vagy a kulcskarika az interfészhez tartozik-e."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Az interfész elutasította a kapcsolatot ({code})."
 

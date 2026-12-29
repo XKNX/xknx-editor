@@ -336,8 +336,8 @@ msgstr "Nincsenek készülékek. Nyisson meg vagy importáljon egy projektet ({m
 msgid "Filter group addresses (address, name)…"
 msgstr "Csoportcímek szűrése (cím, név)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Csoportcímek szűrése cím, név vagy leírás szerint…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Csoportcímek szűrése cím, név, leírás vagy adattípus szerint…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Helyiségek, készülékek, funkciók, leírások szűrése…"
@@ -626,6 +626,23 @@ msgstr "Egy eszköz cseréje a projekt egy másik eszközének (a sablonnak) a m
 
 msgid "Not taken over:"
 msgstr "Nem lett átvéve:"
+
+msgid "Linked to a group object that may mean something else:"
+msgstr "Olyan kommunikációs objektummal összekapcsolva, amely mást jelenthet:"
+
+msgid "Different data type"
+msgstr "Eltérő adattípus"
+
+msgid "Different direction"
+msgstr "Eltérő irány"
+
+msgid "Different channel"
+msgstr "Eltérő csatorna"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objektum mást jelenthet. Ellenőrizze a többi sort is, mert nem minden eltérés ismerhető fel."
+msgstr[1] "{count} objektum mást jelenthet. Ellenőrizze a többi sort is, mert nem minden eltérés ismerhető fel."
 
 msgid "{object}: no matching group object"
 msgstr "{object}: nincs megfelelő kommunikációs objektum"
@@ -1130,8 +1147,17 @@ msgstr "Ez a készülék a gyártó külön szoftverével is konfigurálandó."
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amelyet az XKNX Editor nem tud futtatni. A készülék szabványos paraméterei továbbra is programozhatók, de az alkalmazás által nyújtott további funkciók nem."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amely közvetlenül nem futtatható az XKNX Editorban – de át lett ültetve, így a legfontosabb funkciói itt is használhatók (lásd a DALI lapot)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "Az XKNX Editor nem tudja futtatni a gyártói beépülő modult, de a funkcióinak egy része itt, a(z) {tab} lapon elérhető."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "Az XKNX Editor nem tudja futtatni a gyártói beépülő modult. Az adatok itt, a(z) {tab} lapon csak megtekinthetők."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amely közvetlenül nem futtatható az XKNX Editorban, de a funkcióinak egy része itt, a(z) {tab} lapon elérhető."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amelyet az XKNX Editor nem tud futtatni. Az adatok itt, a(z) {tab} lapon csak megtekinthetők. A készülék szabványos paraméterei továbbra is programozhatók."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "A gyártó ezt a készüléket csak a beépülő moduljával engedi programozni, amely itt nem érhető el. A beépülő modul nélküli programozás után a készülék hibásan konfigurált vagy hibaállapotban maradhat."
@@ -1235,9 +1261,6 @@ msgstr "Kommunikációs objektumok beállításai ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Csatornák nevei ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Az alkalmazási program frissítése nem sikerült"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "A frissítés eltávolította az alább felsoroltakat. A Visszavonás visszaállítja őket."
 
@@ -1291,9 +1314,6 @@ msgstr "Adattípus"
 
 msgid "Value"
 msgstr "Érték"
-
-msgid "Set the data type of the group address to write a value."
-msgstr "Érték írásához állítsa be a csoportcím adattípusát."
 
 msgid "Write"
 msgstr "Írás"
@@ -1393,6 +1413,22 @@ msgstr "Az ETS titkosítja a napló megjegyzéseit. Az olvasásukhoz nyerje ki a
 
 msgid "Export HTML…"
 msgstr "HTML exportálása…"
+
+msgid "Filter devices (name, address, place)…"
+msgstr "Készülékek szűrése (név, cím, hely)…"
+
+msgid "Heading"
+msgstr "Címsor"
+
+msgid "KNX Legend"
+msgstr "KNX jelmagyarázat"
+
+msgid "KNX Labels"
+msgstr "KNX címkék"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Rövidített szövegű címkék: {count}"
 
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Kinyerés a Knx.Ets.Common.dll fájlból…"
@@ -1913,6 +1949,9 @@ msgid ""
 "configuration."
 msgstr "Az XKNX Editor egyelőre csak olvassa ezt az átjárót. A DALI-konfigurációját az ETS-ben módosíthatja."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "A projektben még nincsenek DALI-adatok ehhez a csatornához; az első itteni módosítás menti őket. Az átjáró meglévő tartalma nem látható, és a terv későbbi programozása lecseréli."
+
 msgid "Read Time Control"
 msgstr "Idővezérlés kiolvasása"
 
@@ -2011,6 +2050,21 @@ msgstr "Ezek a módosítások már nem illenek a megtalált lámpákhoz, ezért 
 
 msgid "Program Assignment…"
 msgstr "Hozzárendelés programozása…"
+
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Beírja a projektben mentett jeleneteket az átjáró ezen DALI-csatornájába? Ott pontosan a projekt csoportjait, előtétjeit és beállításait kapják. Az összes többi jelenet változatlan marad. Ez a projektben nem vonható vissza."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Lecserélve az átjáróban: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Ezek törlése is az átjáróból, a projektben üresek: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Mentett jelenetek programozása…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "A projektben nincs programozható jelenet ehhez a DALI-csatornához."
 
 msgid "Program Time Control…"
 msgstr "Idővezérlés programozása…"
@@ -3642,6 +3696,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} másolat létrehozva"
 msgstr[1] "{count} másolat létrehozva"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "A másolatok a forrás {count} csoportcímét használják: {addresses}"
+msgstr[1] "A másolatok a forrás {count} csoportcímét használják: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} cím megváltozik"
@@ -3739,6 +3798,11 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count} frissítve"
 msgstr[1] "{count} frissítve"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} csoport új leírást kapott."
+msgstr[1] "{count} csoport új leírást kapott."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -4055,14 +4119,20 @@ msgstr "Ez a szimbólum rögzített, és nem módosítható."
 msgid "No symbol preview is available in this project."
 msgstr "Ebben a projektben nincs szimbólum-előnézet."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Importálás: pontosan 64 x 64 képpontos PNG/BMP vagy MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Importálás: bármilyen méretű PNG/BMP vagy MDT .data."
 
 msgid "Format Details"
 msgstr "Formátum részletei"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "A képek mérete nem változik. Használj fekete-fehér képet átlátszatlan fehér háttérrel. Az átlátszóságot figyelmen kívül hagyjuk."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "A képek 64 x 64 képpontba illeszkedő méretet kapnak, fehér háttéren középre igazítva. Az átlátszó részek fehérek lesznek, ezért használj sötét szimbólumot."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Az importált képen semmi sem elég sötét ahhoz, hogy feketén jelenjen meg, ezért a szimbólum teljesen fehér. Használj sötét szimbólumot tartalmazó képet."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "A kép túl nagy. Legfeljebb annyi képpontja lehet, mint egy 4096 x 4096 méretű képnek."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "A színek a vörös, zöld és kék átlagára alakulnak. A 128 alatti értékek feketén, a 128 vagy nagyobb értékek fehéren jelennek meg az eszközön."
@@ -5785,8 +5855,8 @@ msgstr "Nem jött létre"
 msgid "Existing group used"
 msgstr "Meglévő csoport használva"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Minden másolat kapcsolja: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "A másolatok a forrás csoportcímeit használják. Ha újakat szeretne adni nekik, válassza a(z) „{associations}” részben a(z) „{create}” lehetőséget."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Egyes hozzárendelések elvesznek, mert nem minden új csoportcímet sikerült létrehozni."
@@ -6347,9 +6417,6 @@ msgstr "Az ezen a DALI-vonalon lévő eszközöknek több mint 190 mA kellene. E
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Az ezen a DALI-vonalon lévő érzékelőknek több mint 64 cím kellene. Először távolítson el egyet."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "A(z) {address} nem érvényes csoportcím. Helyette a következő szabad címek lettek felhasználva."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "A(z) {device} súgója és képei nem olvashatók ki a termékfájlból. Importálja újra a terméket."
 
@@ -6383,8 +6450,8 @@ msgstr "A(z) {serial} sorozatszámú eszköz nem erősítette meg a(z) {address}
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Az eszköz sorozatszáma {found}, a projektben {stored} szerepel hozzá. Ellenőrizze, hogy ez a megfelelő eszköz-e, vagy javítsa ki a sorozatszámot a projektben."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "A programozási módban lévő eszköz nem közölte a sorozatszámát, ezért lehet, hogy nem a(z) {stored} sorozatszámú eszköz. Ellenőrizze, hogy ez a megfelelő eszköz-e, majd indítsa újra a műveletet."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "A programozási módban lévő eszköz nem közölte a sorozatszámát, ezért lehet, hogy nem a(z) {stored} sorozatszámú eszköz. Ellenőrizze, hogy ez a megfelelő eszköz-e, majd indítsa újra a műveletet. Ha a projektben lévő eszközt váltja fel, először adja hozzá az eszköztanúsítványát a projekthez."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Egy másik eszköz már használja a(z) {address} címet. Adjon a kettő közül az egyiknek másik címet, majd indítsa újra a műveletet."
@@ -6487,6 +6554,12 @@ msgstr "Csak összekapcsolás nélkül"
 
 msgid "Every group address is linked with a group object."
 msgstr "Minden csoportcím össze van kapcsolva kommunikációs objektummal."
+
+msgid "Only without a data type"
+msgstr "Csak adattípus nélkül"
+
+msgid "Every group address has a data type."
+msgstr "Minden csoportcímnek van adattípusa."
 
 msgid "Used elsewhere"
 msgstr "Máshol használatban"
@@ -6757,6 +6830,27 @@ msgstr "Nincs kiválasztva kommunikációs objektum a leállításhoz."
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "A KNX-ben ennek nincs szerepe az ilyen típusú funkcióban: a csoportcíme és az összekapcsolásai létrejönnek, de nem részei a funkciónak."
 
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Megengedett itt: „{field}”: {low} – {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Nincs elég hely mindegyiknek innen kezdve: {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Kezdőcím nélkül a legalacsonyabb szabad cím lesz használva."
+
+msgid "Find Free Range"
+msgstr "Szabad tartomány keresése"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "A(z) {start} csoportjában nincs elég nagy hézag. A következő itt kezdődik: {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Nincs elég nagy hézag innen kezdve: {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Túl sok sor egy csoporthoz: {count} (legfeljebb: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Szélriasztás"
 
@@ -6780,3 +6874,237 @@ msgstr "HVAC-üzemmód"
 
 msgid "Window Contact"
 msgstr "Ablakérintkező"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "{count} készülék frissítése"
+msgstr[1] "{count} készülék frissítése"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} ilyen verziójú készülék"
+msgstr[1] "Mind a(z) {count} ilyen verziójú készülék"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} készülék frissítve. Most teljes letöltésre van szüksége."
+msgstr[1] "{count} készülék frissítve. Most mindegyiknek teljes letöltésre van szüksége."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} készüléknek nincs újabb verziója, ezért változatlan maradt."
+msgstr[1] "{count} készüléknek nincs újabb verziója, ezért változatlan maradt."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} frissített készülék még egyszer frissíthető, egy még újabb verzióra."
+msgstr[1] "{count} frissített készülék még egyszer frissíthető, egy még újabb verzióra."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} készüléket nem sikerült frissíteni:"
+msgstr[1] "{count} készüléket nem sikerült frissíteni:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "{count} készülék alkalmazási programjának frissítése"
+msgstr[1] "{count} készülék alkalmazási programjának frissítése"
+
+msgid "Update Results"
+msgstr "Frissítési eredmények"
+
+msgid "Update Results…"
+msgstr "Frissítési eredmények…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "A projekt megnyitása óta egyetlen alkalmazási program sem frissült"
+
+msgid "{time} (undone)"
+msgstr "{time} (visszavonva)"
+
+msgid "Removed by the update:"
+msgstr "A frissítés eltávolította:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Frissítve, semmi sem lett eltávolítva:"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Frissítés megszakítva, semmi sem változott"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "A katalógusban nincs újabb verzió, amely ezt felváltja"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Az újabb verzió nem olvasható be a katalógusból"
+
+msgid "The update failed: {error}"
+msgstr "A frissítés nem sikerült: {error}"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Siemens DALI-2 csatorna-hozzárendelés szerkesztése"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "A 2. vonal csatorna-hozzárendelései írásvédettek, amíg egy Siemens N 141/32 projekt meg nem erősíti a 2. vonal csatornáinak számozását."
+
+msgid "Channel Assignments"
+msgstr "Csatorna-hozzárendelések"
+
+msgid "No channel assignments saved on this line."
+msgstr "Ezen a vonalon nincs mentett csatorna-hozzárendelés."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Az eszköz paramétereiben nincs engedélyezve ilyen típusú csatorna."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "A csatornák hozzárendeléséhez állítsa ezt a DALI-vonalat normál buszüzemmódra az eszköz paramétereiben."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Olvassa ki vagy keresse meg a DALI-vonalat az újonnan talált eszközök hozzárendeléséhez."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Ez az alkalmazásverzió nem támogatja a nyomógomb-hozzárendeléseket."
+
+msgid "Resolution"
+msgstr "Felbontás"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "„{name}” nem lehet a kiválasztott helyen. Válassza célként: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Adja meg a szöveget, amelyet a másolatok nevei lecserélnek."
+
+msgid "Enter a name for each copy."
+msgstr "Adjon meg egy nevet minden másolathoz."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Minden másolathoz egy név kell. Megadva: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Ez a név túl hosszú lenne: {name}"
+
+msgid "Names of the Copies"
+msgstr "A másolatok nevei"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Soronként egy név minden másolathoz, például Konyha, Fürdő és Folyosó. A másolat minden nevében a keresett szöveg helyére kerül. Az alábbi oldalak átnevezése ezután következik."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "A keresett szöveg itt hiányzik, ezért minden másolat megtartja a nevet: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} név"
+msgstr[1] "{count} név"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} másolat"
+msgstr[1] "{count} másolat"
+
+msgid "Reset all parameters of {target}"
+msgstr "Összes paraméter alaphelyzetbe állítása: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Ez a készülék saját oldalakon állítható be, amelyekre a paraméterek alaphelyzetbe állítása nem terjedne ki."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Ez a készülék egy gyártói eszköz mentett adatait tartalmazza, amelyeket a paraméterek alaphelyzetbe állítása nem módosítana."
+
+msgid "All parameters already have their default values."
+msgstr "Már minden paraméter az alapértelmezett értékén áll."
+
+msgid "Reset All Parameters…"
+msgstr "Összes paraméter alaphelyzetbe állítása…"
+
+msgid "Reset All Parameters"
+msgstr "Összes paraméter alaphelyzetbe állítása"
+
+msgid "Resetting the parameters…"
+msgstr "Paraméterek alaphelyzetbe állítása…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "A(z) '{name}' {count} paramétere visszakapja a termék alapértelmezett értékét. Ez visszavonható."
+msgstr[1] "A(z) '{name}' {count} paramétere visszakapja a termék alapértelmezett értékeit. Ez visszavonható."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Ezek között {count} szöveg van, például egy megadott név."
+msgstr[1] "Ezek között {count} szöveg van, például megadott nevek."
+
+msgid "Not linked with a group object"
+msgstr "Nincs kommunikációs objektummal összekapcsolva"
+
+msgid "Show in Group Addresses"
+msgstr "Megjelenítés a csoportcímeknél"
+
+msgid "Sends"
+msgstr "Küld"
+
+msgid "Receives"
+msgstr "Fogad"
+
+msgid "Sends and receives"
+msgstr "Küld és fogad"
+
+msgid "Neither sends nor receives"
+msgstr "Nem küld és nem fogad"
+
+msgid "The product data of the device is missing"
+msgstr "A készülék termékadatai hiányoznak"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "További {count} kommunikációs objektum a csoportcímeknél"
+msgstr[1] "További {count} kommunikációs objektum a csoportcímeknél"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Az 1. vonalat normál buszüzemre kell állítani (DaliLine.0.LineConfig = 1), mielőtt csatornákat rendelne hozzá."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Az 1. vonalon nincs szabad hozzárendelési hely."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Az 1. vonalon nincs engedélyezett ECG-csatorna (először növelje a DaliLine.0.ChannelCount értékét)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Újonnan felismert ECG hozzárendeléséhez véletlen címre van szükség."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "A(z) {address} véletlen cím már hozzá van rendelve a(z) {short_address} ECG-hez; előbb szüntesse meg a hozzárendelést."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "Az ECG {short_address} nincs hozzárendelve a(z) {line}. vonalon."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "A felbontás csak a fényerő-érzékelőkre vonatkozik."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Ez az alkalmazásverzió nem támogatja a csatornatípust: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Az 1. vonalon nincs engedélyezett csatorna ebből a típusból (először növelje a(z) {parameter} értékét)."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "A(z) {short_address} bemeneti eszköz {instance_number}. példánya már hozzá van rendelve ehhez: {kind}; előbb szüntesse meg a hozzárendelést."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "A(z) {short_address} bemeneti eszköz már hozzá van rendelve a(z) {address} véletlen címhez."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "A {address} véletlen cím már hozzá van rendelve a(z) {short_address} bemeneti eszközhöz; előbb szüntesse meg a hozzárendelést."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "A mentett leltárban nem szereplő bemeneti eszköz hozzárendeléséhez véletlen címre van szükség."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "A(z) {short_address} bemeneti eszköz {instance_number}. példányának DALI-típusa {actual}, de ez a csatornatípus a(z) {expected} típust igényli."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "A(z) {channel} már hozzá van rendelve a(z) {short_address} bemeneti eszköz {instance_number}. példányához; előbb szüntesse meg a hozzárendelést."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "A fényerő-érzékelőkhöz 0 és 254 közötti felbontás szükséges."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "A(z) {short_address} bemeneti eszköz {instance_number}. példánya nincs hozzárendelve a(z) {line}. vonalon."

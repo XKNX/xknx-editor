@@ -1,15 +1,16 @@
 """Selecting help text: dragging over it selects, a double click a word, Ctrl+A everything, and a
-copy keeps the text as written (wrapped lines joined by spaces, blocks by line feeds, list items
-with their marker)."""
+copy keeps the text as written (wrapped lines joined as the text was before wrapping, blocks by
+line feeds, list items with their marker)."""
 
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.widgets import text_selection
+from editor_gui.widgets import text_layout, text_selection, wrapping
 from editor_gui.widgets.markdown import render_markdown
 from editor_gui.widgets.text_selection import TextSelection
 
@@ -106,6 +107,81 @@ def test_a_double_click_selects_a_word() -> None:
     assert selection.selected_text() == "Title"
 
 
+def _measured_line(selection: TextSelection, text: str) -> text_selection._Line:  # pyright: ignore[reportPrivateUsage]
+    _frame(selection, text=text)
+    line = _lines(selection)[0]
+    _frame(
+        selection,
+        text=text,
+        before=_mouse(line.x + 1, line.y + line.height / 2),
+    )
+    return _lines(selection)[0]
+
+
+def _half_point(
+    line: text_selection._Line,  # pyright: ignore[reportPrivateUsage]
+    index: int,
+    fraction: float,
+) -> tuple[float, float]:
+    left, right = line.edges[index], line.edges[index + 1]
+    return line.x + left + (right - left) * fraction, line.y + line.height / 2
+
+
+def _double_click_at(
+    selection: TextSelection, text: str, point: tuple[float, float]
+) -> None:
+    _frame(selection, text=text, before=_mouse(*point))
+    for down in (True, False, True, False):
+        _frame(selection, text=text, before=_mouse(*point, down=down))
+
+
+@pytest.mark.parametrize(
+    ("text", "index", "fraction", "expected"),
+    [
+        ("One two. Three", 2, 0.25, "One"),
+        ("One two. Three", 2, 0.75, "One"),
+        ("One two. Three", 3, 0.25, " "),
+        ("One two. Three", 3, 0.75, " "),
+        ("One two.", 6, 0.75, "two"),
+        ("One two.", 7, 0.75, "."),
+    ],
+)
+@pytest.mark.usefixtures("context")
+def test_a_double_click_selects_the_character_under_the_mouse(
+    text: str, index: int, fraction: float, expected: str
+) -> None:
+    selection = TextSelection("help")
+    line = _measured_line(selection, text)
+    _double_click_at(selection, text, _half_point(line, index, fraction))
+    assert selection.selected_text() == expected
+
+
+@pytest.mark.parametrize(("side", "expected"), [("left", "One"), ("right", "two")])
+@pytest.mark.usefixtures("context")
+def test_a_double_click_beside_the_line_selects_its_end_word(
+    side: str, expected: str
+) -> None:
+    selection = TextSelection("help")
+    text = "One two"
+    line = _measured_line(selection, text)
+    x = line.x + (-3.0 if side == "left" else line.width + 30.0)
+    _double_click_at(selection, text, (x, line.y + line.height / 2))
+    assert selection.selected_text() == expected
+
+
+@pytest.mark.usefixtures("context")
+def test_a_single_click_keeps_the_gap_after_a_character() -> None:
+    selection = TextSelection("help")
+    text = "One two"
+    line = _measured_line(selection, text)
+    x, y = _half_point(line, 1, 0.75)
+    _frame(selection, text=text, before=_mouse(x, y))
+    _frame(selection, text=text, before=_mouse(x, y, down=True))
+    _frame(selection, text=text, before=_mouse(x, y, down=False))
+    assert selection._focus == (0, 2)  # pyright: ignore[reportPrivateUsage]
+    assert selection.selected_text() == ""
+
+
 @pytest.mark.usefixtures("context")
 def test_a_copy_of_everything_keeps_the_blocks_and_the_list_markers(
     clipboard: list[str],
@@ -173,3 +249,149 @@ def test_the_word_around_a_place() -> None:
     assert word("one two", 3) == (3, 4)
     assert word("a, b", 1) == (1, 2)
     assert word("", 0) == (0, 0)
+
+
+@contextmanager
+def _wrapped_window(font: str) -> Iterator[None]:
+    context = imgui.create_context()
+    io = imgui.get_io()
+    io.set_ini_filename(None)
+    io.display_size = imgui.ImVec2(800, 600)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    io.delta_time = 1 / 60
+    path = text_layout._ASSETS / "fonts" / font  # pyright: ignore[reportPrivateUsage]
+    io.fonts.add_font_from_file_ttf(str(path), 14.0)
+    imgui.new_frame()
+    imgui.begin("Wrapped", None, imgui.WindowFlags_.no_saved_settings)
+    try:
+        yield
+    finally:
+        imgui.end()
+        imgui.end_frame()
+        imgui.destroy_context(context)
+
+
+@pytest.fixture
+def wrapped() -> Iterator[None]:
+    with _wrapped_window("XKNXSans-Regular.ttf"):
+        yield
+
+
+@pytest.fixture
+def wrapped_chinese() -> Iterator[None]:
+    with _wrapped_window("NotoSansSC-Regular.otf"):
+        yield
+
+
+def _copy_wrapped(text: str, width: float) -> tuple[str, list[text_selection._Line]]:  # pyright: ignore[reportPrivateUsage]
+    selection = TextSelection("wrapped")
+    selection.begin(text)
+    wrapping.wrapped_text(text, width, selection)
+    selection.select_all()
+    copied = selection.selected_text()
+    selection.end()
+    return copied, _lines(selection)
+
+
+@pytest.mark.parametrize(
+    ("text", "broken_after"),
+    [
+        (
+            "https://github.com/XKNX/xknx-editor/releases/tag/v2026.12.1-beta",
+            "https://github.com/XKNX/xknx-",
+        ),
+        (
+            "https://github.com/XKNX/xknx-editor/releases/tag/v2026.12.1-beta",
+            "https://github.com/",
+        ),
+    ],
+    ids=["hyphen", "slash"],
+)
+@pytest.mark.usefixtures("wrapped")
+def test_copying_a_link_keeps_it_whole_where_it_breaks(
+    text: str, broken_after: str
+) -> None:
+    copied, lines = _copy_wrapped(text, text_layout.text_width(broken_after) + 1.0)
+    assert len(lines) > 1
+    assert lines[0].text == broken_after
+    assert copied == text
+
+
+@pytest.mark.usefixtures("wrapped")
+def test_copying_a_word_cut_in_two_keeps_it_whole() -> None:
+    text = "abcdefgh"
+    copied, lines = _copy_wrapped(text, text_layout.text_width("abcd") + 1.0)
+    assert len(lines) > 1
+    assert lines[0].text == "abcd"
+    assert copied == text
+
+
+@pytest.mark.usefixtures("wrapped_chinese")
+def test_copying_chinese_text_keeps_it_whole() -> None:
+    text = "设备参数设置说明文本"
+    prefix = "设备参数"
+    copied, lines = _copy_wrapped(text, text_layout.text_width(prefix) + 1.0)
+    assert len(lines) > 1
+    assert lines[0].text == prefix
+    assert copied == text
+
+
+@pytest.mark.usefixtures("wrapped")
+def test_copying_keeps_several_spaces_at_a_break() -> None:
+    text = "one   two"
+    copied, lines = _copy_wrapped(text, text_layout.text_width("one") + 1.0)
+    assert len(lines) > 1
+    assert lines[0].text == "one"
+    assert copied == text
+
+
+@pytest.mark.usefixtures("wrapped")
+def test_copying_a_line_feed_keeps_its_indent() -> None:
+    text = "First\n    second"
+    copied, lines = _copy_wrapped(text, 1000.0)
+    assert len(lines) > 1
+    assert [line.text for line in lines] == ["First", "    second"]
+    assert copied == text
+
+
+@pytest.mark.usefixtures("wrapped")
+def test_copying_an_empty_line_keeps_both_line_feeds() -> None:
+    text = "a\n\nb"
+    copied, lines = _copy_wrapped(text, 1000.0)
+    assert len(lines) > 1
+    assert [line.text for line in lines] == ["a", "", "b"]
+    assert copied == text
+
+
+@pytest.mark.usefixtures("wrapped")
+def test_a_part_selection_across_a_break_without_a_space_copies_that_part() -> None:
+    text = "transfer-operation"
+    widest = max(
+        text_layout.text_width("transfer-"), text_layout.text_width("operation")
+    )
+    selection = TextSelection("wrapped")
+    selection.begin(text)
+    wrapping.wrapped_text(text, widest + 1.0, selection)
+    lines = _lines(selection)
+    assert [line.text for line in lines] == ["transfer-", "operation"]
+    selection._anchor = (0, 4)  # pyright: ignore[reportPrivateUsage]
+    selection._focus = (1, 4)  # pyright: ignore[reportPrivateUsage]
+    assert selection.selected_text() == "sfer-oper"
+    selection.end()
+
+
+@pytest.mark.usefixtures("wrapped")
+def test_copying_a_mixed_text_keeps_it_whole_at_every_width() -> None:
+    text = (
+        "https://example.org/xknx-editor "
+        "Rahmenbedingungen "
+        "one   two  \n"
+        "    indented line\n\n"
+        "before\u2028after"
+    )
+    line_counts: list[int] = []
+    for width in range(10, 401, 7):
+        copied, lines = _copy_wrapped(text, width)
+        assert copied == text, width
+        line_counts.append(len(lines))
+    assert line_counts[0] > line_counts[-1]

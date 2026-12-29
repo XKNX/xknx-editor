@@ -127,8 +127,8 @@ msgstr "最大"
 msgid "Search Again"
 msgstr "重新搜索"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "以所选搜索强度，在从所选不完整设备读取的数据中重新搜索其设置。无需总线。已添加到项目中的设备将被替换（一个撤销步骤）。"
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "以所选搜索强度，在从所选不完整设备读取的数据中重新搜索其设置。无需总线。已添加到项目中的设备将获得新的参数、标志和链接（一个撤销步骤）。"
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "正在重新搜索 %(address)s  (%(done)d/%(total)d)…"
@@ -270,6 +270,9 @@ msgstr "未在项目中替换：之前添加的设备已被删除，或其地址
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "未在项目中替换：该设备已安全下载，替换会同时删除其 KNX Secure 密钥。新结果保留在此处。"
 
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "未在项目中替换：该设备的设置（例如参数、标志或链接）在添加后已被更改，替换会丢失这些更改。新结果保留在此处。要使用新结果，请删除该设备并选择“添加到打开的项目”。"
+
 msgid "Adding the devices to the project…"
 msgstr "正在将设备添加到项目…"
 
@@ -346,3 +349,32 @@ msgstr "只扫描了范围的一部分。其他地址的情况未知。"
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "扫描期间与接口的连接中断。此后未应答的地址不会列出。"
+
+msgid "Project"
+msgstr "项目"
+
+msgid "Not in the project"
+msgstr "不在项目中"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s：其他版本（项目 %(project)s，设备 %(device)s）"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s：其他应用程序"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s：未报告应用程序"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s：没有可比较的内容"
+
+msgid "Hide devices with the same application and version"
+msgstr "隐藏应用程序和版本相同的设备"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "已隐藏 %(count)d 台设备"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "其中已选 %(count)d 台"

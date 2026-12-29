@@ -24,11 +24,6 @@ from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
 from xknxeditor.app import running_tasks
 from xknxeditor.app.concurrency import MainThreadExecutor
-from xknxeditor.app.integrations.home_assistant.tests.project_model_integration_support import (
-    _activate_tree_objects,
-    _with_allocator_application,
-    _with_tree_application,
-)
 from xknxeditor.app.plugins.project.knxproj_manufacturer import catalog_export_sources
 from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
 from xknxeditor.app.plugins.project.service import ProjectService
@@ -36,6 +31,11 @@ from xknxeditor.app.plugins.project.tests._replaced_file import (
     HOW,
     not_on_windows,
     take_file,
+)
+from xknxeditor.app.plugins.project.tests.project_model_integration_support import (
+    _activate_tree_objects,
+    _with_allocator_application,
+    _with_tree_application,
 )
 from xknxeditor.app.tests.export_evaluation_support import _content, _device
 from xknxeditor.proj.core import export_inputs
@@ -265,6 +265,9 @@ async def test_the_export_is_that_of_the_open_project(
     else:
         # No signing key is set in the tests.
         expected["signed"] = False
+    # The editor signs with no key here; the installed ETS needs none.
+    opens = "no" if tool == "project_export_knxproj" else "yes"
+    assert answer.pop("ets_result")["opens"] == opens
     assert answer == expected
 
 

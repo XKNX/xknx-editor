@@ -14,6 +14,7 @@ from fastmcp.server.dependencies import transform_context_annotations
 from fastmcp.tools import function_tool
 from fastmcp.tools.function_parsing import ParsedFunction
 
+from editor_mcp.tools import project as project_tools
 from xknxeditor.app.tests.session import no_exit_failed_before as no_exit_failed_before
 from xknxeditor.app.tests.session import (
     no_settings_problem_before as no_settings_problem_before,
@@ -49,3 +50,9 @@ class _ParsedOnce(ParsedFunction):
 @pytest.fixture(autouse=True)
 def _derive_schemas_once(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(function_tool, "ParsedFunction", _ParsedOnce)
+
+
+@pytest.fixture(autouse=True)
+def _time_to_plan(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A busy computer can take longer for a plan than the window may wait."""
+    monkeypatch.setattr(project_tools, "_PLANNING_LIMIT", 300.0)

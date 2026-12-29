@@ -9,6 +9,8 @@ import pytest
 
 from xknxeditor.catalog import CatalogService
 from xknxeditor.catalog.db import knxprod_dir_for
+from xknxeditor.namespaces import detect_version
+from xknxeditor.prod import Archive, parse_cache
 
 _FIXTURE = (
     Path(__file__).parents[3]
@@ -117,7 +119,10 @@ def test_delete_last_product_empties_catalog(tmp_path: Path) -> None:
     svc, db, stored = _setup(tmp_path)
     assert svc.get_application(_APP) is not None  # fills the parse cache
     cache_dir = stored.parent.parent / "ir_cache"
-    assert list(cache_dir.glob("ir_*.pkl"))
+    with Archive(stored) as archive:
+        master = archive.get_master_xml()
+    entry = parse_cache._cache_path(master, detect_version(master), cache_dir)  # pyright: ignore[reportPrivateUsage]
+    assert len(list(cache_dir.glob("ir_*.pkl"))) == 2
 
     deletion = svc.delete_product(_PRODUCT)
 
@@ -131,7 +136,7 @@ def test_delete_last_product_empties_catalog(tmp_path: Path) -> None:
     assert deletion.removed_files == [str(stored)]
     assert all(rows == [] for rows in _snapshot(db).values())
     assert not stored.exists()
-    assert list(cache_dir.glob("ir_*.pkl")) == []
+    assert list(cache_dir.glob("ir_*.pkl")) == [entry]
     assert svc.list_products() == []
     assert svc.get_application(_APP) is None
     assert _freelist(db) == 0  # vacuumed

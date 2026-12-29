@@ -135,8 +135,8 @@ msgstr "Maximal"
 msgid "Search Again"
 msgstr "Erneut suchen"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Sucht die Einstellungen der ausgewählten unvollständigen Geräte erneut in den von ihnen gelesenen Daten, mit dem gewählten Suchaufwand. Benötigt keinen Bus. Ein bereits zum Projekt hinzugefügtes Gerät wird ersetzt (ein Rückgängig-Schritt)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Sucht die Einstellungen der ausgewählten unvollständigen Geräte erneut in den von ihnen gelesenen Daten, mit dem gewählten Suchaufwand. Benötigt keinen Bus. Ein bereits zum Projekt hinzugefügtes Gerät erhält die neuen Parameter, Flags und Verknüpfungen (ein Rückgängig-Schritt)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Erneute Suche für %(address)s  (%(done)d/%(total)d)…"
@@ -292,6 +292,9 @@ msgstr "Im Projekt nicht ersetzt: Das zuvor hinzugefügte Gerät wurde entfernt,
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Im Projekt nicht ersetzt: Das Gerät wurde sicher geladen, und sein KNX-Secure-Schlüssel würde mit ihm gelöscht. Das neue Ergebnis bleibt hier erhalten."
 
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Im Projekt nicht ersetzt: Einstellungen des Geräts (z. B. Parameter, Flags oder Verknüpfungen) wurden seit dem Hinzufügen geändert, und diese Änderungen gingen verloren. Das neue Ergebnis bleibt hier erhalten. Um es zu verwenden, löschen Sie das Gerät und wählen Sie „Zum geöffneten Projekt hinzufügen“."
+
 msgid "Adding the devices to the project…"
 msgstr "Geräte werden zum Projekt hinzugefügt…"
 
@@ -370,3 +373,34 @@ msgstr "Nur ein Teil des Bereichs wurde durchsucht. Über die übrigen Adressen 
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Die Verbindung zur Schnittstelle wurde während der Suche unterbrochen. Adressen, die ab dann nicht geantwortet haben, sind nicht aufgeführt."
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Not in the project"
+msgstr "Nicht im Projekt"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Andere Version (Projekt %(project)s, Gerät %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Andere Applikation"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Keine Applikation gemeldet"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Nichts zu vergleichen"
+
+msgid "Hide devices with the same application and version"
+msgstr "Geräte mit gleicher Applikation und Version ausblenden"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d Gerät ausgeblendet"
+msgstr[1] "%(count)d Geräte ausgeblendet"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "davon %(count)d ausgewählt"
+msgstr[1] "davon %(count)d ausgewählt"

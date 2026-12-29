@@ -35,14 +35,16 @@ from uuid import uuid4
 from sqlalchemy.engine import Connection
 from sqlalchemy.orm import Session
 
+from xknxeditor.namespaces.xml_text import clean_xml_text
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
     RangeNames,
     format_ga,
     parse_ga,
 )
+from xknxeditor.proj.core.control_characters import CleanedText, log_cleaned, xml_bytes
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
-from xknxeditor.proj.core.group_range_search import GroupRangeSearch
+from xknxeditor.proj.core.group_range_search import GroupRangeSearch, innermost_search
 from xknxeditor.proj.core.import_folders import ImportFolders
 from xknxeditor.proj.core.skeleton import DEFAULT_INSTALLATION, seed_new_project
 from xknxeditor.proj.core.whole_file import write_whole
@@ -767,7 +769,9 @@ def _csv_rows(data: bytes) -> tuple[list[list[str]], dict[int, _CsvTorn]]:
     outside = re.sub(r'"[^"]*"', "", text)
     if "\r" in outside and "\n" not in outside:
         text = re.sub(r"\r\n?", "\n", text)  # the line ends of old Macs
-    first = next((line for line in text.splitlines() if line.strip()), "")
+    # Not splitlines(), which also ends a line at the 0x0B of a line break in a cell.
+    lines = re.split(r"\r\n?|\n", text)
+    first = next((line for line in lines if line.strip()), "")
     delimiter = max("\t;,", key=first.count)
     # A cell can be as long as the file.
     csv.field_size_limit(max(csv.field_size_limit(), len(text)))
@@ -789,7 +793,8 @@ def _csv_rows(data: bytes) -> tuple[list[list[str]], dict[int, _CsvTorn]]:
             or any(delimiter in cell for cell in row)
         ):
             torn[number] = _csv_torn(own, delimiter)
-    return [row for row, _end in rows], torn
+    # An office program writes a line break in a cell as 0x0B, which a project file cannot hold.
+    return [[clean_xml_text(cell) for cell in row] for row, _end in rows], torn
 
 
 def _csv_split(lines: list[str], delimiter: str) -> list[tuple[list[str], int]]:
@@ -957,7 +962,11 @@ def import_ga_export(
             )
             ranges = _new_ranges(installation, folders)
             # A folder with the same start and end as its parent takes the addresses.
-            search = GroupRangeSearch(ranges, last_of_equal=True)
+            search = (
+                innermost_search(ranges, [entry[5] for entry in folders.entries])
+                if export.style is GroupAddressStyle.FREE
+                else GroupRangeSearch(ranges, last_of_equal=True)
+            )
             added: dict[int, GroupAddress] = {}
             for addr in export.addresses:
                 group_address = added.get(addr.address)
@@ -1044,7 +1053,11 @@ def _reading(source: Path | str | Connection) -> Generator[Session]:
         engine.dispose()
 
 
-def write_ga_export(source: Path | str | Connection, dest: Path | str) -> int:
+def write_ga_export(
+    source: Path | str | Connection,
+    dest: Path | str,
+    cleaned: list[CleanedText] | None = None,
+) -> int:
     """Write the group-address tree of the project at ``source`` to ``dest``: a ``.xknx`` file, or
     the connection of an open project (:meth:`ProjectService.connection`).
 
@@ -1053,7 +1066,8 @@ def write_ga_export(source: Path | str | Connection, dest: Path | str) -> int:
     each with name, datapoint type and description. No devices, topology or product data,
     matching what an ETS GA export carries. The range nesting is reproduced verbatim so the
     file re-imports to the same tree. Returns the number of addresses written. An existing
-    ``dest`` is overwritten.
+    ``dest`` is overwritten. The texts written without the characters XML cannot hold are added
+    to ``cleaned``.
     """
     with _reading(source) as session:
         project = session.query(Project).one()
@@ -1073,10 +1087,11 @@ def write_ga_export(source: Path | str | Connection, dest: Path | str) -> int:
     tree = ET.ElementTree(root_el)
     ET.indent(tree, space="  ")
     # Byte layout of the exports this format comes from: UTF-8 BOM, standalone declaration, CRLF.
-    body = ET.tostring(root_el, encoding="unicode")
-    declaration = '<?xml version="1.0" encoding="utf-8" standalone="yes"?>'
-    text = f"{declaration}\n{body}".replace("\n", "\r\n")
-    write_whole(dest, b"\xef\xbb\xbf" + text.encode())
+    cleaned = [] if cleaned is None else cleaned
+    body = xml_bytes(root_el, cleaned)
+    declaration = b'<?xml version="1.0" encoding="utf-8" standalone="yes"?>\n'
+    write_whole(dest, b"\xef\xbb\xbf" + (declaration + body).replace(b"\n", b"\r\n"))
+    log_cleaned(cleaned)
     logger.info("ga-export write done: addresses=%d -> %s", count, dest)
     return count
 

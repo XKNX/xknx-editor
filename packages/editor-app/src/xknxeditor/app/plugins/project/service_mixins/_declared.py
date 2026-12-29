@@ -39,14 +39,19 @@ if TYPE_CHECKING:
         ApplicationsAhead,
     )
     from xknxeditor.app.plugins.project.device_loading import DeviceLoader
+    from xknxeditor.app.plugins.project.history import HistoryEntry
     from xknxeditor.app.plugins.project.local_copy import (
         WriteBack,
     )
+    from xknxeditor.app.plugins.project.manufacturer_tool import ManufacturerTool
     from xknxeditor.app.plugins.project.paste import Shortfall
     from xknxeditor.app.plugins.project.project_diff import DetailRow, DeviceSnap
     from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
     from xknxeditor.app.plugins.project.project_snapshot import ProjectRead
     from xknxeditor.app.plugins.project.service_mixins import ParamMode
+    from xknxeditor.app.plugins.project.service_mixins.app_change import (
+        ApplicationUpdateResult,
+    )
     from xknxeditor.app.plugins.project.service_mixins.carry_over import (
         CopiedData,
         ObjectSettings,
@@ -58,6 +63,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         Assignment,
         GroupAddressInfo,
+        OutgrownGroupTables,
         PassThrough,
     )
     from xknxeditor.app.plugins.project.service_mixins.history_labels import (
@@ -111,6 +117,7 @@ if TYPE_CHECKING:
         DeviceInfo,
         DeviceKeys,
         DeviceLinkInfo,
+        FunctionInfo,
         GroupAddressSecurityError,
         GroupRangeInfo,
         LinkAddress,
@@ -167,6 +174,8 @@ class Declared:
             tuple[tuple[int, int, int], list[tuple[int, CoreGroupAddressInfo]]] | None
         )
         _handled_failures: set[str]
+        _checked_programs: set[str]
+        _imported_products: frozenset[str]
         _imported_programs: frozenset[str] | None
         _io_lock: threading.RLock
         _ip_secure_cache: dict[int, tuple[tuple[int, int], IpSecureSettings | None]]
@@ -180,6 +189,9 @@ class Declared:
         _navigation: _NavigationState
         _new_snapshots: dict[int, tuple[str, str]]
         _notices: list[tuple[str, str]]
+        back_up_replaced: Callable[[Path, Path, bool], Path | None] | None
+        replaced_backups: tuple[Path, ...]
+        being_replaced: bool
         _noticing_outgrown: bool
         _noticing_unsecured: bool
         _object_index: dict[int, tuple[Device, ComObject]] | None
@@ -203,7 +215,9 @@ class Declared:
         _warnings_of_attempt: list[tuple[str, dict[str, Any]]] | None
         _removed_links_seen: list[RemovedLink] | None
         _revision_cache: dict[str, tuple[int, object]]
+        _labelled_history: tuple[object, list[HistoryEntry]] | None
         _saved_session: int | None
+        _update_results: tuple[ApplicationUpdateResult, ...]
         _secured_before_step: set[int] | None
         _security_products: tuple[int, int] | None
         _selected_element: tuple[str, int] | None
@@ -221,7 +235,8 @@ class Declared:
         _told_unwritable: bool
         _topology_cache_version: int
         _unavailable_generation: int
-        _unavailable_products: set[str]
+        _unavailable_products: set[tuple[str, str]]
+        _undeclared_products: set[tuple[str, str]]
         _unloaded_devices: list[UnloadedDevice]
         _unsecured: set[int]
         _version: int
@@ -236,6 +251,7 @@ class Declared:
         product_import_share: Callable[[float], None] | None
         ui_busy: Callable[[], bool]
 
+        def download_tool_key(self, device: Device) -> bytes | None: ...
         def programming_conflict(self, node_id: int | None) -> str | None: ...
         def _edit_blocked(self, node_id: int) -> bool: ...
         def _step_conflict(self, step: Callable[[], object]) -> str | None: ...
@@ -295,16 +311,28 @@ class Declared:
         @contextlib.contextmanager
         def whole_copy(self, replaced: Device | None = None) -> Generator[None]: ...
         def _warn_of_edit(self, event: str, **fields: Any) -> None: ...
+        @contextlib.contextmanager
+        def rollback_on_error(
+            self, *, enabled: bool = True, group: bool = False
+        ) -> Generator[None]: ...
         def as_one_event[T](self, edits: Callable[[], T]) -> T | None: ...
         @contextlib.contextmanager
         def one_undo_step(
             self,
-            label: str | Callable[[], str] | None = None,
+            label: str | Callable[[], str | None] | None = None,
             *,
             atomic: bool = False,
             structural: bool = True,
         ) -> Generator[None]: ...
+        @contextlib.contextmanager
+        def grouped_steps(
+            self,
+            label: str | Callable[[], str | None] | None = None,
+            *,
+            structural: bool = True,
+        ) -> Generator[None]: ...
         def _read_history(self) -> _History: ...
+        def history(self) -> list[HistoryEntry]: ...
         @staticmethod
         def is_carel(device: Device | None) -> bool: ...
         def carel_values(self, device: Device) -> dict[str, str]: ...
@@ -317,9 +345,15 @@ class Declared:
         def apply_carel_objects(
             self, node_id: int, settings: Sequence[ObjectSettings]
         ) -> None: ...
+        def _object_roles(
+            self, device: Device
+        ) -> dict[str, tuple[NativeObject, tuple[str, ...]]] | None: ...
         def carel_object_roles(
             self, device: Device
         ) -> dict[str, tuple[NativeObject, tuple[str, ...]]]: ...
+        def _plugin_read[T](
+            self, name: str, device: Device, read: Callable[[], T]
+        ) -> T: ...
         def persist_device_blob(
             self, device: Device, name: str, data: bytes, *, label: str | None = None
         ) -> None: ...
@@ -370,6 +404,13 @@ class Declared:
             self, name: str, node_id: int, read: Callable[[], T]
         ) -> T: ...
         def _device_row(self, node_id: int) -> DeviceRow | None: ...
+        def _links_of_objects(
+            self, device: Device, objects: Sequence[ComObjectRow]
+        ) -> list[RemovedLink]: ...
+        def manufacturer_tool(self, device: Device) -> ManufacturerTool: ...
+        def _report_removed_links(
+            self, device: Device, removed: list[RemovedLink]
+        ) -> None: ...
         def object_settings(self, device: Device) -> list[ObjectSettings]: ...
         def apply_object_settings(
             self, node_id: int, settings: Sequence[ObjectSettings], *, reset: bool
@@ -437,6 +478,7 @@ class Declared:
         @revision_cached
         def couplers_needing_download(self) -> frozenset[int]: ...
         def _note_loaded_filter_tables(self, *, imported: bool = False) -> None: ...
+        def _record_downloads_cut_off(self) -> None: ...
         def _is_ip_device_on_line(self, row: "DeviceRow") -> bool: ...
         def set_device_commissioning(
             self,
@@ -564,11 +606,18 @@ class Declared:
         @io_guarded(list)
         @revision_cached
         def device_links(self) -> list["DeviceLinkInfo"]: ...
+        @contextlib.contextmanager
+        def reading(self) -> Generator[bool]: ...
+        @io_guarded(lambda: False)
+        def has_group_address(self, ga_id: int) -> bool: ...
         @io_guarded(list)
         @revision_cached_by_args
         def get_links_for_com_object(
             self, com_object_db_id: int
         ) -> list[Assignment]: ...
+        def _outgrown_group_tables(
+            self, devices: Iterable[Device]
+        ) -> list[OutgrownGroupTables]: ...
         def group_communication_for(
             self, device: Device
         ) -> "GroupCommunication | None": ...
@@ -744,6 +793,7 @@ class Declared:
             self, kind: str, element_id: int
         ) -> "_Area | _Line | None": ...
         def find_space(self, space_id: int) -> "SpaceInfo | None": ...
+        def find_function(self, function_id: int) -> "FunctionInfo | None": ...
         def move_space(
             self, space_id: int, new_parent_id: int | None
         ) -> str | None: ...
@@ -823,7 +873,8 @@ class Declared:
             self, device: Device, old_active: set[str], current: set[str] | None = None
         ) -> set[str] | None: ...
         def calculated_devices(self) -> frozenset[int]: ...
-        def _refresh_device(self, node_id: int) -> None: ...
+        def _refresh_device(self, node_id: int) -> bool: ...
+        def _bump_device(self, node_id: int) -> None: ...
         def _calculate_anew(
             self, node_ids: Collection[int], *, now: bool = False
         ) -> None: ...

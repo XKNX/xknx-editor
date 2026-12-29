@@ -13,7 +13,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app.plugins.base import Logger
@@ -86,7 +86,7 @@ class _App:
         self.ran.append("work")
         work()
 
-    def _save_file(self, _title: str, name: str, *_: Any) -> None:
+    def _save_file(self, _title: str, name: str, *_: Any, **__: Any) -> None:
         self.asked.append(name)
 
     def _dialog_buttons(self, *labels: str) -> int | None:

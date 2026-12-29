@@ -44,6 +44,7 @@ def test_device_without_application_stays_listed(tmp_path: Path) -> None:
     path, device_id, program = _project_with_device(tmp_path)
     # Neither the catalog nor the project (which otherwise carries it) has the product data.
     with sqlite3.connect(path) as db:
+        ((application,),) = db.execute("SELECT application_program_ref_id FROM devices")
         db.execute("UPDATE projects SET imported_product_members = NULL")
         db.execute("DELETE FROM product_data")
 
@@ -56,7 +57,9 @@ def test_device_without_application_stays_listed(tmp_path: Path) -> None:
         product_name="",
         individual_address=unloaded.individual_address,
         program_ref=program,
+        application_ref=application,
     )
+    assert application
     assert unloaded.individual_address
     assert unloaded.display_name == "Button"
     assert device_id in proj.pending_downloads()

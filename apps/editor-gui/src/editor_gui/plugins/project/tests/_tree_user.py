@@ -157,6 +157,7 @@ class TreeUser(TreeInput):
             imgui.begin_child(f"##{tree}", imgui.ImVec2(0, height - 5))
             self.panel(tree).render()
             imgui.end_child()
+        self.plugin._parameter_reset_dialog.render()
 
     def _record(self, monkeypatch: pytest.MonkeyPatch) -> None:
         def record(name: str, enabled_at: int | None = None) -> None:
@@ -182,7 +183,16 @@ class TreeUser(TreeInput):
 
             monkeypatch.setattr(imgui, name, item)
 
-        for name in ("tree_node_ex", "selectable", "button", "begin_menu", "checkbox"):
+        for name in (
+            "tree_node_ex",
+            "selectable",
+            "button",
+            "begin_menu",
+            "checkbox",
+            "radio_button",
+            "input_int",
+            "input_text",
+        ):
             record(name)
         record("menu_item", 2)
         real_text = imgui.text_wrapped
@@ -261,6 +271,14 @@ class TreeUser(TreeInput):
         for item in path:
             self.press(item)
         self.frames(_DIALOG_FRAMES)
+
+    def type(self, name: str, text: str) -> None:
+        """Type ``text`` in place of what the field ``name`` holds, and press Enter."""
+        self.press(name)
+        self.key(KEY.a, CTRL)
+        imgui.get_io().add_input_characters_utf8(text)
+        self.frames(2)
+        self.key(KEY.enter)
 
     def hit(self, key: imgui.Key, *held: imgui.Key) -> None:
         """Press ``key``, and wait for the dialog it may open."""

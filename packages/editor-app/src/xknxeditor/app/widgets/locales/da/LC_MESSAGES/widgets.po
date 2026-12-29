@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(billede)"
 
+msgid "Copy All"
+msgstr "Kopier alt"
+
 msgid "Search…"
 msgstr "Søg…"
 
@@ -31,8 +34,19 @@ msgstr "Kopier sammenkædninger ({count})"
 msgid "Paste Links ({count})"
 msgstr "Indsæt sammenkædninger ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Tildeler de kopierede sammenkædninger og flag til de markerede objekter i rækkefølge (1. til 1., 2. til 2., …) og erstatter hvert måls nuværende sammenkædninger."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Tildeler de kopierede sammenkædninger til de markerede objekter i rækkefølge (1. til 1., 2. til 2., …) og erstatter hvert måls nuværende sammenkædninger."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Flagene overtages også, når begge objekter har de samme flag i deres produkter."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Antallet af kopierede gruppeobjekter er forskelligt fra antallet af mål. Kopieret: {copied}, mål: {targets}, indsat: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} gruppeobjekt blev udeladt, da det kopierede har en anden størrelse:"
+msgstr[1] "{count} gruppeobjekter blev udeladt, da de kopierede har en anden størrelse:"
 
 msgid "Merge"
 msgstr "Flet"
@@ -136,6 +150,15 @@ msgstr "Adresse"
 msgid "Name"
 msgstr "Navn"
 
+msgid "The main group is a number from 0 to 31."
+msgstr "Hovedgruppen er et tal fra 0 til 31."
+
+msgid "The middle group is a number from 0 to 7."
+msgstr "Mellemgruppen er et tal fra 0 til 7."
+
+msgid "The subgroup is a number from 0 to 255."
+msgstr "Undergruppen er et tal fra 0 til 255."
+
 msgid "Create & Link"
 msgstr "Opret & sammenkæd"
 
@@ -193,6 +216,15 @@ msgstr "Denne værdi kan ikke sendes med denne datatype."
 msgid "No value can be entered for this data type."
 msgstr "Der kan ikke indtastes nogen værdi for denne datatype."
 
+msgid "Choose a data type to write a value."
+msgstr "Vælg en datatype for at skrive en værdi."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Der er ingen datatyper at vælge: KNX-stamdataene er ikke indlæst."
+
+msgid "Filter data types…"
+msgstr "Filtrer datatyper…"
+
 msgid "Edit…"
 msgstr "Rediger…"
 
@@ -247,6 +279,9 @@ msgstr "Hex med store bogstaver"
 msgid "Show ASCII"
 msgstr "Vis ASCII"
 
+msgid "Show in Log"
+msgstr "Vis i loggen"
+
 msgid "Copy"
 msgstr "Kopier"
 
@@ -295,6 +330,24 @@ msgid "The text may take at most {count} byte."
 msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "Teksten må højst fylde {count} byte."
 msgstr[1] "Teksten må højst fylde {count} byte."
+
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Der blev ikke indsat noget, da projektet bruges af en anden opgave. Prøv igen om et øjeblik."
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} kopieret gruppeadresse er slettet og forbindes ikke:"
+msgstr[1] "{count} kopierede gruppeadresser er slettet og forbindes ikke:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} gruppeobjekt skulle sende på en slettet gruppeadresse og sender nu på en anden:"
+msgstr[1] "{count} gruppeobjekter skulle sende på en slettet gruppeadresse og sender nu på en anden:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "Ingen af de kopierede gruppeadresser er tilbage for {count} gruppeobjekt, som beholder sine sammenkædninger:"
+msgstr[1] "Ingen af de kopierede gruppeadresser er tilbage for {count} gruppeobjekter, som beholder deres sammenkædninger:"
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
@@ -400,3 +453,9 @@ msgstr "Enhedens parametre skjuler dette gruppeobjekt i øjeblikket."
 
 msgid "“{task}” failed: {error}"
 msgstr "Fejl under “{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Styres af parametre"
+
+msgid "No visible parameter controls this group object"
+msgstr "Ingen synlig parameter styrer dette gruppeobjekt"

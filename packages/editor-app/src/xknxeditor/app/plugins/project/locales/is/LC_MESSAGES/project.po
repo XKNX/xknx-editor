@@ -335,8 +335,8 @@ msgstr "Engin tæki. Opnaðu eða fluttu inn verkefni (valmyndin {menu}), eða h
 msgid "Filter group addresses (address, name)…"
 msgstr "Sía hópvistföng (vistfang, heiti)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Sía hópvistföng eftir vistfangi, heiti eða lýsingu…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Sía hópvistföng eftir vistfangi, heiti, lýsingu eða gagnagerð…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Sía herbergi, tæki, aðgerðir, lýsingar…"
@@ -625,6 +625,23 @@ msgstr "Skipta út tæki fyrir afrit af öðru tæki í verkefninu (sniðmátinu
 
 msgid "Not taken over:"
 msgstr "Ekki flutt:"
+
+msgid "Linked to a group object that may mean something else:"
+msgstr "Tengt samskiptahlut sem gæti þýtt eitthvað annað:"
+
+msgid "Different data type"
+msgstr "Önnur gagnagerð"
+
+msgid "Different direction"
+msgstr "Önnur stefna"
+
+msgid "Different channel"
+msgstr "Önnur rás"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} hlutur gæti þýtt eitthvað annað. Athugaðu einnig hinar línurnar, því ekki finnst allur munur."
+msgstr[1] "{count} hlutir gætu þýtt eitthvað annað. Athugaðu einnig hinar línurnar, því ekki finnst allur munur."
 
 msgid "{object}: no matching group object"
 msgstr "{object}: enginn samsvarandi samskiptahlutur"
@@ -1129,8 +1146,17 @@ msgstr "Þetta tæki er einnig stillt með sérstökum hugbúnaði frá framlei�
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem XKNX Editor getur ekki keyrt. Samt er hægt að forrita hefðbundnar færibreytur tækisins, en ekki þá viðbótarvirkni sem forritið veitir."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem ekki er hægt að keyra beint í XKNX Editor — en það hefur verið flutt yfir, svo mikilvægustu aðgerðir þess eru nothæfar hér (sjá DALI-flipann)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor getur ekki keyrt viðbót framleiðandans, en hluti aðgerða hennar er tiltækur hér á flipanum {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor getur ekki keyrt viðbót framleiðandans. Gögnin eru aðeins sýnd hér, á flipanum {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem ekki er hægt að keyra beint í XKNX Editor, en hluti aðgerða þess er tiltækur hér á flipanum {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem XKNX Editor getur ekki keyrt. Gögnin eru aðeins sýnd hér, á flipanum {tab}. Samt er hægt að forrita hefðbundnar færibreytur tækisins."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Framleiðandinn leyfir aðeins forritun þessa tækis með viðbót sinni, sem er ekki tiltæk hér. Forritun án viðbótarinnar getur skilið tækið eftir rangt stillt eða í villuástandi."
@@ -1234,9 +1260,6 @@ msgstr "Stillingar samskiptahluta ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Heiti rása ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Ekki tókst að uppfæra verkforritið"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Uppfærslan fjarlægði það sem talið er upp hér að neðan. Afturkalla endurheimtir það."
 
@@ -1290,9 +1313,6 @@ msgstr "Gagnagerð"
 
 msgid "Value"
 msgstr "Gildi"
-
-msgid "Set the data type of the group address to write a value."
-msgstr "Settu gagnagerð hópvistfangsins til að skrifa gildi."
 
 msgid "Write"
 msgstr "Skrifa"
@@ -1392,6 +1412,22 @@ msgstr "ETS dulritar athugasemdirnar í annálnum. Dragðu afkóðunarlykilinn �
 
 msgid "Export HTML…"
 msgstr "Flytja út HTML…"
+
+msgid "Filter devices (name, address, place)…"
+msgstr "Sía tæki (heiti, vistfang, staðsetning)…"
+
+msgid "Heading"
+msgstr "Fyrirsögn"
+
+msgid "KNX Legend"
+msgstr "KNX-skýringar"
+
+msgid "KNX Labels"
+msgstr "KNX-merkimiðar"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Merkimiðar með styttum texta: {count}"
 
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Draga út úr Knx.Ets.Common.dll…"
@@ -1912,6 +1948,9 @@ msgid ""
 "configuration."
 msgstr "XKNX Editor les aðeins þessa gátt enn sem komið er. Notaðu ETS til að breyta DALI-stillingum hennar."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Verkefnið á engin DALI-gögn fyrir þessa rás enn; fyrsta breytingin hér vistar þau. Það sem gáttin geymir nú þegar er ekki sýnt og verður skipt út þegar þessi áætlun er forrituð síðar."
+
 msgid "Read Time Control"
 msgstr "Lesa tímastýringu"
 
@@ -2010,6 +2049,21 @@ msgstr "Þessar breytingar passa ekki lengur við lampana sem fundust og var hen
 
 msgid "Program Assignment…"
 msgstr "Forrita úthlutun…"
+
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Skrifa senurnar sem eru vistaðar í verkefninu á þessa DALI-rás gáttarinnar? Þar fá þær nákvæmlega hópa, straumfesta og stillingar verkefnisins. Allar aðrar senur haldast óbreyttar. Ekki er hægt að afturkalla þetta í verkefninu."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Skipt út í gáttinni: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Eyða líka þessum í gáttinni, þær eru tómar í verkefninu: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Forrita vistaðar senur…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Verkefnið hefur engar senur til að forrita fyrir þessa DALI-rás."
 
 msgid "Program Time Control…"
 msgstr "Forrita tímastýringu…"
@@ -3641,6 +3695,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} afrit búið til"
 msgstr[1] "{count} afrit búin til"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Afritin nota {count} hópvistfang upprunans: {addresses}"
+msgstr[1] "Afritin nota {count} hópvistföng upprunans: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} vistfang breytist"
@@ -3738,6 +3797,11 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count} uppfært"
 msgstr[1] "{count} uppfærð"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} hópur fékk aðra lýsingu."
+msgstr[1] "{count} hópar fengu aðra lýsingu."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -4054,14 +4118,20 @@ msgstr "Þetta tákn er fast og því er ekki hægt að breyta."
 msgid "No symbol preview is available in this project."
 msgstr "Engin forskoðun tákns er tiltæk í þessu verkefni."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Innflutningur: PNG/BMP, nákvæmlega 64 x 64 myndpunktar, eða MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Innflutningur: PNG/BMP af hvaða stærð sem er, eða MDT .data."
 
 msgid "Format Details"
 msgstr "Upplýsingar um snið"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Stærð mynda er ekki breytt. Notaðu svart og hvítt með ógegnsæjum hvítum bakgrunni. Gagnsæi er hunsað."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Myndir eru skalaðar svo þær passi í 64 x 64 myndpunkta og miðjaðar á hvítum grunni. Gagnsæi verður hvítt, notaðu því dökkt tákn."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Ekkert í innfluttu myndinni er nógu dökkt til að birtast svart, svo táknið er alveg hvítt. Notaðu mynd með dökku tákni."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Myndin er of stór. Hún má í mesta lagi hafa jafn marga myndpunkta og 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Litum er breytt í meðaltal rauðs, græns og blás. Gildi undir 128 birtast svört á tækinu; 128 og hærri birtast hvít."
@@ -5783,8 +5853,8 @@ msgstr "Ekki búið til"
 msgid "Existing group used"
 msgstr "Fyrirliggjandi hópur notaður"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Tengt af hverju afriti: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Afritin nota hópvistföng upprunans. Til að gefa þeim ný skaltu velja „{create}“ undir „{associations}“."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Sumar tengingar glatast, því ekki var hægt að búa til öll ný hópvistföng."
@@ -6345,9 +6415,6 @@ msgstr "Tækin á þessari DALI-línu þyrftu meira en 190 mA. Fjarlægðu fyrst
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Skynjararnir á þessari DALI-línu þyrftu meira en 64 vistföng. Fjarlægðu fyrst einn þeirra."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} er ekki gilt hópvistfang. Næstu lausu vistföng voru notuð í staðinn."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Ekki er hægt að lesa hjálp og myndir fyrir {device} úr vöruskránni. Flyttu vöruna inn aftur."
 
@@ -6381,8 +6448,8 @@ msgstr "Tækið með raðnúmerið {serial} staðfesti ekki vistfangið {address
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Tækið hefur raðnúmerið {found}, verkefnið hefur {stored} fyrir það. Athugaðu hvort þetta sé rétta tækið eða leiðréttu raðnúmerið í verkefninu."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Tækið í forritunarham gaf ekki upp raðnúmer sitt, svo það er hugsanlega ekki tækið með raðnúmerið {stored}. Athugaðu hvort þetta sé rétta tækið og byrjaðu aðgerðina aftur."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Tækið í forritunarham gaf ekki upp raðnúmer sitt, svo það er hugsanlega ekki tækið með raðnúmerið {stored}. Athugaðu hvort þetta sé rétta tækið og byrjaðu aðgerðina aftur. Ef það kemur í stað tækis verkefnisins skaltu fyrst bæta tækjaskírteini þess við verkefnið."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Annað tæki notar nú þegar vistfangið {address}. Gefðu öðru þeirra annað vistfang og byrjaðu aðgerðina aftur."
@@ -6485,6 +6552,12 @@ msgstr "Aðeins án tengingar"
 
 msgid "Every group address is linked with a group object."
 msgstr "Hvert hópvistfang er tengt við samskiptahlut."
+
+msgid "Only without a data type"
+msgstr "Aðeins án gagnagerðar"
+
+msgid "Every group address has a data type."
+msgstr "Hvert hópvistfang hefur gagnagerð."
 
 msgid "Used elsewhere"
 msgstr "Notað annars staðar"
@@ -6755,6 +6828,27 @@ msgstr "Enginn samskiptahlutur fyrir stöðvun er valinn."
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX hefur ekkert hlutverk fyrir þetta í þessari gerð aðgerðar: hópvistfangið og tengingarnar verða til en tilheyra ekki aðgerðinni."
 
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Leyfilegt fyrir „{field}“: {low} til {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Það er ekki nóg pláss fyrir allt frá {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Án upphafsvistfangs er lægsta lausa vistfangið notað."
+
+msgid "Find Free Range"
+msgstr "Finna laust svið"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Hópur {start} hefur ekkert nógu stórt bil. Það næsta byrjar á {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Ekkert nógu stórt bil er frá {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Of margar línur fyrir einn hóp: {count} (hámark: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Vindviðvörun"
 
@@ -6778,3 +6872,237 @@ msgstr "HVAC-hamur"
 
 msgid "Window Contact"
 msgstr "Gluggasnerta"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Uppfæra {count} tæki"
+msgstr[1] "Uppfæra {count} tæki"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} tæki með þessari útgáfu"
+msgstr[1] "Öll {count} tæki með þessari útgáfu"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} tæki uppfært. Það þarf nú fullt niðurhal."
+msgstr[1] "{count} tæki uppfærð. Hvert þeirra þarf nú fullt niðurhal."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} tæki á enga nýrri útgáfu og er óbreytt."
+msgstr[1] "{count} tæki eiga enga nýrri útgáfu og eru óbreytt."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "Hægt er að uppfæra {count} uppfært tæki aftur, í enn nýrri útgáfu."
+msgstr[1] "Hægt er að uppfæra {count} uppfærð tæki aftur, í enn nýrri útgáfu."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "Ekki tókst að uppfæra {count} tæki:"
+msgstr[1] "Ekki tókst að uppfæra {count} tæki:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Uppfæra verkforrit {count} tækis"
+msgstr[1] "Uppfæra verkforrit {count} tækja"
+
+msgid "Update Results"
+msgstr "Niðurstöður uppfærslna"
+
+msgid "Update Results…"
+msgstr "Niðurstöður uppfærslna…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Ekkert verkforrit hefur verið uppfært síðan verkefnið var opnað"
+
+msgid "{time} (undone)"
+msgstr "{time} (afturkallað)"
+
+msgid "Removed by the update:"
+msgstr "Fjarlægt við uppfærsluna:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Uppfært, ekkert var fjarlægt:"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Hætt við uppfærslu, engu var breytt"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Vörulistinn hefur enga nýrri útgáfu sem kemur í stað þessarar"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Ekki er hægt að lesa nýrri útgáfuna úr vörulistanum"
+
+msgid "The update failed: {error}"
+msgstr "Uppfærslan mistókst: {error}"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Breyta Siemens DALI-2 rásarúthlutun"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Rásarúthlutanir á línu 2 eru skrifvarðar þar til Siemens N 141/32 verkefni staðfestir hvernig rásir á línu 2 eru númeraðar."
+
+msgid "Channel Assignments"
+msgstr "Rásarúthlutanir"
+
+msgid "No channel assignments saved on this line."
+msgstr "Engar rásarúthlutanir vistaðar á þessari línu."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Engar rásir af þessari gerð eru virkar í færibreytum tækisins."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Stilltu þessa DALI-línu á venjulegan strætisrekstur í færibreytum tækisins til að úthluta rásum."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lestu eða skannaðu DALI-línuna til að úthluta nýfundnum tækjum."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Þessi útgáfa forritsins styður ekki úthlutun þrýstihnappa."
+
+msgid "Resolution"
+msgstr "Upplausn"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "„{name}“ getur ekki verið á völdum stað. Veldu sem mark: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Sláðu inn textann sem nöfn afritanna koma í staðinn fyrir."
+
+msgid "Enter a name for each copy."
+msgstr "Sláðu inn nafn fyrir hvert afrit."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Hvert afrit þarf eitt nafn. Gefið: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Þetta nafn yrði of langt: {name}"
+
+msgid "Names of the Copies"
+msgstr "Nöfn afritanna"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Eitt nafn í línu fyrir hvert afrit, til dæmis Eldhús, Bað og Gangur. Það kemur í stað textans sem leitað er að í öllum nöfnum afritsins. Endurnefningin á síðunum hér að neðan kemur á eftir."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Textann sem leitað er að vantar hér, svo hvert afrit heldur nafninu: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} nafn"
+msgstr[1] "{count} nöfn"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} afrit"
+msgstr[1] "{count} afrit"
+
+msgid "Reset all parameters of {target}"
+msgstr "Endurstilla allar færibreytur: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Þetta tæki er sett upp á eigin síðum sem endurstilling á færibreytum næði ekki til."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Þetta tæki er með vistuð gögn úr verkfæri framleiðanda sem endurstilling á færibreytum myndi ekki breyta."
+
+msgid "All parameters already have their default values."
+msgstr "Allar færibreytur eru nú þegar með sjálfgefin gildi."
+
+msgid "Reset All Parameters…"
+msgstr "Endurstilla allar færibreytur…"
+
+msgid "Reset All Parameters"
+msgstr "Endurstilla allar færibreytur"
+
+msgid "Resetting the parameters…"
+msgstr "Endurstilli færibreytur…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} færibreyta í '{name}' fær aftur sjálfgefið gildi vörunnar. Hægt er að afturkalla þetta."
+msgstr[1] "{count} færibreytur í '{name}' fá aftur sjálfgefin gildi vörunnar. Hægt er að afturkalla þetta."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Þar á meðal er {count} texti, til dæmis nafn sem þú slóst inn."
+msgstr[1] "Þar á meðal eru {count} textar, til dæmis nöfn sem þú slóst inn."
+
+msgid "Not linked with a group object"
+msgstr "Ekki tengt við samskiptahlut"
+
+msgid "Show in Group Addresses"
+msgstr "Sýna í hópvistföngum"
+
+msgid "Sends"
+msgstr "Sendir"
+
+msgid "Receives"
+msgstr "Tekur við"
+
+msgid "Sends and receives"
+msgstr "Sendir og tekur við"
+
+msgid "Neither sends nor receives"
+msgstr "Hvorki sendir né tekur við"
+
+msgid "The product data of the device is missing"
+msgstr "Vörugögn tækisins vantar"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} samskiptahlutur til viðbótar í hópvistföngum"
+msgstr[1] "{count} samskiptahlutir til viðbótar í hópvistföngum"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Lína 1 verður að vera stillt á venjulegan rútuaðgerð (DaliLine.0.LineConfig = 1) áður en rásum er úthlutað."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Engin laus úthlutunarstaða er tiltæk á línu 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Engar ECG-rásir eru virkar á línu 1 (hækkaðu fyrst DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Til að úthluta nýfundnum ECG þarf slembivistfang."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Slembivistfangið {address} er þegar úthlutað ECG {short_address}; afturkallaðu úthlutunina fyrst."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} er ekki úthlutað á línu {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Upplausn á aðeins við um birtuskynjara."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Rásagerð er ekki studd af þessari útgáfu forritsins: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Engar rásir af þessari gerð eru virkar á línu 1 (hækkaðu fyrst {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Inntakstæki {short_address}, tilvik {instance_number}, er þegar úthlutað sem {kind}; afturkallaðu úthlutunina fyrst."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Inntakstæki {short_address} er þegar tengt við slembivistfangið {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Slembivistfangið {address} er þegar úthlutað inntakstæki {short_address}; afturkallaðu úthlutunina fyrst."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Til að úthluta inntakstæki sem er ekki í vistaðri skrá þarf slembivistfang."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Inntakstæki {short_address}, tilvik {instance_number}, hefur DALI-gerðina {actual}, en þessi rásagerð krefst gerðar {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} er þegar úthlutað inntakstæki {short_address}, tilviki {instance_number}; afturkallaðu úthlutunina fyrst."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Birtuskynjarar þurfa upplausn frá 0 til 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Inntakstæki {short_address}, tilvik {instance_number}, er ekki úthlutað á línu {line}."

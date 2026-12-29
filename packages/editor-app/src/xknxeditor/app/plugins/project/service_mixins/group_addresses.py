@@ -88,11 +88,6 @@ class GroupAddressesMixin(Declared):
             return None
         if dpt:
             normalize_datapoint_type(dpt)
-            with self.one_undo_step(structural=False):
-                ga_id = self.create_group_address(address, name)
-                if ga_id is not None:
-                    self.set_group_address_dpt(ga_id, dpt)
-            return ga_id
         if address:
             style = GroupAddressStyle(self._svc.project(self._pid).group_address_style)
             try:
@@ -102,9 +97,24 @@ class GroupAddressesMixin(Declared):
                 return None
         else:
             value = self._svc.next_free_group_address(self._pid, _INSTALLATION)
-        ga_id = self._svc.create_group_address(self._pid, _INSTALLATION, value, name)
-        self._bump(structural=False)
-        return ga_id
+
+        pid = self._pid
+
+        def create() -> int:
+            ga_id = self._svc.create_group_address(pid, _INSTALLATION, value, name)
+            self._bump(structural=False)
+            if dpt:
+                self.set_group_address_dpt(ga_id, dpt)
+            return ga_id
+
+        # A batch already making one event owns the transaction.
+        if not dpt or self._warnings_of_attempt is not None:
+            return create()
+        made = self.as_one_event(create)
+        if made is not None:
+            return made
+        with self.one_undo_step(structural=False):
+            return create()
 
     def create_group_address_value(self, value: int, name: str = "") -> int | None:
         """Return the id of the group address with this raw value, creating it if absent.
@@ -564,6 +574,7 @@ class GroupAddressesMixin(Declared):
             list(export.left_out),
             list(export.unknown_types),
             list(export.swallowed),
+            event.described,
         )
 
     def remove_group_range(self, range_id: int) -> None:

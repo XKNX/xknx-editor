@@ -193,8 +193,8 @@ msgstr "Automatiskt"
 msgid "Add to"
 msgstr "Lägg till i"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automatiskt: enheten hamnar på det valda rummets aktuella linje, annars på den första TP-linjen."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automatiskt: enheten hamnar på det valda rummets aktuella linje, annars på den första TP-linjen under en huvudlinje. Bara om det inte finns någon hamnar den på en huvudlinje eller områdeslinjen."
 
 msgid "Download to Local Catalog"
 msgstr "Ladda ned till lokal katalog"
@@ -363,3 +363,24 @@ msgstr "Linjen har ingen ledig individuell adress kvar."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Certifikatet för varje enhet efterfrågas när den programmeras."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} produkt dold av marknadsfiltret"
+msgstr[1] "{count} produkter dolda av marknadsfiltret"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} produkt dold av språkfiltret"
+msgstr[1] "{count} produkter dolda av språkfiltret"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} produkt dold av marknads- och språkfiltren"
+msgstr[1] "{count} produkter dolda av marknads- och språkfiltren"
+
+msgid "Show Hidden Products"
+msgstr "Visa dolda produkter"
+
+msgid "Nothing found for this search"
+msgstr "Inget hittades för den här sökningen"

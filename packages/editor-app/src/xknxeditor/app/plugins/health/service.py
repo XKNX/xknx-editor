@@ -62,6 +62,7 @@ CHECK_INVALID_SUBNET_MASK = "invalid_subnet_mask"
 CHECK_GATEWAY_OUTSIDE = "gateway_outside_network"
 CHECK_ROUTER_WITHOUT_SECURED_ROUTING = "router_without_secured_routing"
 CHECK_SECURE_TABLES_TOO_SMALL = "secure_tables_too_small"
+CHECK_GROUP_TABLES_TOO_SMALL = "group_tables_too_small"
 CHECK_SIZE_MISMATCH = "size_mismatch"
 CHECK_MISSING_APPLICATION = "missing_application"
 CHECK_DOWNLOAD_PENDING = "download_pending"
@@ -82,6 +83,7 @@ CHECKS = (
     CHECK_GATEWAY_OUTSIDE,
     CHECK_ROUTER_WITHOUT_SECURED_ROUTING,
     CHECK_SECURE_TABLES_TOO_SMALL,
+    CHECK_GROUP_TABLES_TOO_SMALL,
     CHECK_SIZE_MISMATCH,
     CHECK_NO_ADDRESS,
     CHECK_MISSING_APPLICATION,
@@ -150,6 +152,7 @@ def check_names() -> Mapping[str, str]:
             CHECK_GATEWAY_OUTSIDE: S.CHECK_GATEWAY_OUTSIDE,
             CHECK_ROUTER_WITHOUT_SECURED_ROUTING: S.CHECK_ROUTER_WITHOUT_SECURED_ROUTING,
             CHECK_SECURE_TABLES_TOO_SMALL: S.CHECK_SECURE_TABLES_TOO_SMALL,
+            CHECK_GROUP_TABLES_TOO_SMALL: S.CHECK_GROUP_TABLES_TOO_SMALL,
             CHECK_SIZE_MISMATCH: S.CHECK_SIZE_MISMATCH,
             CHECK_NO_ADDRESS: S.CHECK_NO_ADDRESS,
             CHECK_MISSING_APPLICATION: S.CHECK_MISSING_APPLICATION,
@@ -174,6 +177,8 @@ def check_description(check: str) -> str:
         return S.CHECK_NO_VALUE_SOURCE_HINT
     if check == CHECK_SECURE_TABLES_TOO_SMALL:
         return S.CHECK_SECURE_TABLES_TOO_SMALL_HINT
+    if check == CHECK_GROUP_TABLES_TOO_SMALL:
+        return S.CHECK_GROUP_TABLES_TOO_SMALL_HINT
     return ""
 
 
@@ -537,7 +542,9 @@ class HealthService:
                     ga.raw,
                     ga.has_another_program_sender,
                 )
-                for ga in self._project.group_addresses
+                for ga in sorted(
+                    self._project.group_addresses, key=lambda ga: (ga.raw, ga.id)
+                )
             ),
             tuple(links),
             MappingProxyType(active_objects),
@@ -569,6 +576,7 @@ class HealthService:
             self._check_secured_routing([*devices, *self._project.unloaded_devices])
         )
         out.extend(self._check_secure_tables())
+        out.extend(self._check_group_tables())
         out.extend(self._check_sizes(devices, links, active_objects))
         pending = self._project.pending_downloads()
         for device in [*devices, *self._project.unloaded_devices]:
@@ -775,6 +783,37 @@ class HealthService:
             )
             for tables in self._project.outgrown_security_tables()
             for line in tables.lines()
+        ]
+
+    def _check_group_tables(self) -> list[Finding]:
+        """Devices with more group addresses or links than their application allows, one finding
+        for each of the two: a download refuses either before it writes anything."""
+        return [
+            Finding(
+                Severity.ERROR,
+                "com-object",
+                text.format(
+                    device=device_label(tables.device), places=places, needed=needed
+                ),
+                tables.device.node_id,
+                check=CHECK_GROUP_TABLES_TOO_SMALL,
+            )
+            for tables in self._project.outgrown_group_tables()
+            for text, too_many, places, needed in (
+                (
+                    S.HEALTH_GROUP_ADDRESS_PLACES,
+                    tables.too_many_addresses,
+                    tables.address_places,
+                    tables.addresses,
+                ),
+                (
+                    S.HEALTH_LINK_PLACES,
+                    tables.too_many_links,
+                    tables.link_places,
+                    tables.links,
+                ),
+            )
+            if too_many
         ]
 
     def _check_sizes(

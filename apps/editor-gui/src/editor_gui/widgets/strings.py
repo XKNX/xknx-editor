@@ -28,6 +28,11 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     def NODE_IMAGE_PLACEHOLDER(self) -> str:
         return _("(image)")
 
+    # Copies all texts of a window.
+    @property
+    def COPY_ALL(self) -> str:
+        return _("Copy All")
+
     @property
     def SEARCH_HINT(self) -> str:
         return _("Search…")
@@ -76,8 +81,15 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def GROUP_OBJECTS_PASTE_LINKS_HINT(self) -> str:
         return _(
-            "Assigns the copied links and flags to the checked objects in order (1st to "
-            "1st, 2nd to 2nd, …), replacing each target's current links."
+            "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, "
+            "…), replacing each target's current links."
+        )
+
+    @property
+    def GROUP_OBJECTS_PASTE_FLAGS_HINT(self) -> str:
+        return _(
+            "The flags are taken over too when both objects have the same flags in their "
+            "products."
         )
 
     @property
@@ -94,6 +106,53 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def GROUP_OBJECTS_PASTE_MERGE_HINT(self) -> str:
         return _("Keep each target's existing links and only add the copied ones.")
+
+    @property
+    def PASTE_NUMBERS_DIFFER(self) -> str:
+        return _(
+            "The number of copied group objects differs from that of the targets. Copied: "
+            "{copied}, targets: {targets}, pasted: {pasted}."
+        )
+
+    @property
+    def PASTE_PROJECT_IN_USE(self) -> str:
+        return _(
+            "Nothing was pasted, as the project is in use by another task. Try again in a "
+            "moment."
+        )
+
+    # What pasting links tells, each followed by a list.
+    def PASTE_SIZES_DIFFER(self, count: int) -> str:
+        return _.plural(
+            "{count} group object was left out, as the copied one has another size:",
+            "{count} group objects were left out, as the copied ones have another size:",
+            count,
+        )
+
+    def PASTE_ADDRESSES_GONE(self, count: int) -> str:
+        return _.plural(
+            "{count} copied group address was deleted and is not linked:",
+            "{count} copied group addresses were deleted and are not linked:",
+            count,
+        )
+
+    def PASTE_SENDS_ELSEWHERE(self, count: int) -> str:
+        return _.plural(
+            "{count} group object was to send on a deleted group address and sends on another "
+            "one now:",
+            "{count} group objects were to send on a deleted group address and send on another "
+            "one now:",
+            count,
+        )
+
+    def PASTE_LINKS_KEPT(self, count: int) -> str:
+        return _.plural(
+            "None of the copied group addresses is left for {count} group object, which keeps "
+            "its links:",
+            "None of the copied group addresses is left for {count} group objects, which keep "
+            "their links:",
+            count,
+        )
 
     @property
     def GROUP_OBJECTS_CHECK_SEVERAL(self) -> str:
@@ -163,6 +222,14 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def GROUP_OBJECTS_CTX_COPY_TEXT(self) -> str:
         return _("Copy Addresses as Text")
+
+    @property
+    def GROUP_OBJECTS_CTX_CONTROLLED_BY(self) -> str:
+        return _("Controlled by Parameters")
+
+    @property
+    def GROUP_OBJECTS_NOT_CONTROLLED(self) -> str:
+        return _("No visible parameter controls this group object")
 
     @property
     def GROUP_OBJECTS_BATCH_TITLE(self) -> str:
@@ -265,6 +332,19 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def GA_CREATE_ADDR_HINT(self) -> str:
         return _("Address")
+
+    # Shown when the address typed for a new group address (main/middle/sub) is refused.
+    @property
+    def GA_CREATE_MAIN_INVALID(self) -> str:
+        return _("The main group is a number from 0 to 31.")
+
+    @property
+    def GA_CREATE_MIDDLE_INVALID(self) -> str:
+        return _("The middle group is a number from 0 to 7.")
+
+    @property
+    def GA_CREATE_SUB_INVALID(self) -> str:
+        return _("The subgroup is a number from 0 to 255.")
 
     @property
     def GA_CREATE_NAME_HINT(self) -> str:
@@ -372,6 +452,18 @@ class WidgetStrings(BaseStrings, WidgetMessages):
         return _("No value can be entered for this data type.")
 
     @property
+    def DPT_CHOOSE_TYPE(self) -> str:
+        return _("Choose a data type to write a value.")
+
+    @property
+    def DPT_TYPES_MISSING(self) -> str:
+        return _("No data types to choose from: the KNX master data is not loaded.")
+
+    @property
+    def DPT_TYPE_FILTER_HINT(self) -> str:
+        return _("Filter data types…")
+
+    @property
     def DPT_VALUE_EDIT(self) -> str:
         return _("Edit…")
 
@@ -461,6 +553,10 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def COPY(self) -> str:
         return _("Copy")
+
+    @property
+    def TOAST_SHOW_IN_LOG(self) -> str:
+        return _("Show in Log")
 
     @property
     def HEX_COPY_BYTES(self) -> str:

@@ -11,6 +11,7 @@ from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.cemi.const import CEMIMessageCode
 from xknx.telegram import GroupAddress, Telegram
 
+from xknxeditor.app.plugins.monitor.keys import key_removed
 from xknxeditor.app.plugins.monitor.records import TICKS_PER_SECOND, MonitorRecord
 
 
@@ -45,6 +46,9 @@ def build_plan(records: Iterable[MonitorRecord]) -> ReplayPlan:
             continue
         if frame.data_secure:
             skipped += 1
+            continue
+        # It would set a wrong key, or none.
+        if key_removed(record.raw):
             continue
         if frame.apci is None or frame.destination is None:
             continue

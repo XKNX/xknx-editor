@@ -1,29 +1,40 @@
 import re
 import threading
+from collections.abc import Generator
+from contextlib import contextmanager
 
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs, web
 from editor_gui.app._declared import Declared
+from editor_gui.app.export_ways import (
+    ExportWay,
+    chosen_way,
+    outcome_color,
+    way_outcome,
+)
 from editor_gui.os_open import open_url
 from editor_gui.strings import S
 from editor_gui.theme import status_color
-from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.checkbox import (
+    checkbox,
+    checkbox_text_indent,
+    wrapped_radio_button,
+)
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
     begin_dialog,
     closed_by_error,
     dialog_buttons,
     end_dialog,
     keep_dialog_open,
-    outlined_tabs,
-    tab_page,
 )
 from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.fonts import fitted_heading
 from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_width
-from editor_gui.widgets.tabs import begin_tab_bar
+from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.app.cache import helper_build_dir
+from xknxeditor.app.export_outcome import ExportOutcome, ExportTarget, export_target
 from xknxeditor.app.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
 )
@@ -82,6 +93,47 @@ def _title_in_front(label: str, value_x: float, *, dim: bool = True) -> None:
     else:
         imgui.text(label)
     imgui.same_line(value_x)
+
+
+@contextmanager
+def disabled(when: bool) -> Generator[None]:
+    imgui.begin_disabled(when)
+    try:
+        yield
+    finally:
+        imgui.end_disabled()
+
+
+@contextmanager
+def _framed(str_id: str) -> Generator[None]:
+    """A framed page with what the chosen way asks for, as high as its content."""
+    imgui.spacing()
+    imgui.push_style_color(imgui.Col_.child_bg, imgui.ImVec4(0.0, 0.0, 0.0, 0.0))
+    imgui.begin_child(
+        str_id,
+        imgui.ImVec2(0.0, 0.0),
+        imgui.ChildFlags_.borders | imgui.ChildFlags_.auto_resize_y,
+    )
+    imgui.pop_style_color()
+    try:
+        yield
+    finally:
+        imgui.end_child()
+
+
+def _dim_text(text: str) -> None:
+    imgui.push_style_color(
+        imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
+    )
+    imgui.text_wrapped(text)
+    imgui.pop_style_color()
+
+
+def _render_outcome(outcome: ExportOutcome) -> None:
+    """Whether ETS will open the file, with the reasons, as the summary after the export says it."""
+    imgui.push_style_color(imgui.Col_.text, outcome_color(outcome))
+    imgui.text_wrapped(outcome.text)
+    imgui.pop_style_color()
 
 
 def _wrap_text(text: str, width: float) -> str:
@@ -251,11 +303,8 @@ class ExportSigningMixin(Declared):
             )
 
     def _render_myknx_sign_modal(self) -> None:
-        """After the save dialog, ask whether to also sign the export with a MyKnx certificate.
-
-        The user logs in first; we fetch the account's licenses and let them pick one (they need
-        not know the product id). 'Export without certificate' always saves a normally-signed file.
-        """
+        """After the save dialog, ask what the file is for, and show only what that needs: the ways
+        to export it, and below them whether ETS will open the file."""
         if closed_by_error(S.MYKNX_SIGN_TITLE):
             self._export_pending = None
         pending = self._export_pending
@@ -272,7 +321,6 @@ class ExportSigningMixin(Declared):
             self._myknx_prompt_requested = False
             self._myknx_products = None  # fresh login each export
             self._myknx_login_error = ""
-            self._export_preselect = True  # select the preferred way once, this opening
         # Fixed width so the wrapped text actually wraps and labels aren't pushed off-screen
         # (auto-resize + full-width inputs made this window span the whole screen before).
         if not begin_dialog(S.MYKNX_SIGN_TITLE, width=700.0):
@@ -282,39 +330,158 @@ class ExportSigningMixin(Declared):
             end_dialog()
             return
         dest, session = pending
-        fitted_heading(S.MYKNX_SIGN_PROMPT)
+        if not self._ets_install_checked:
+            self._ets_install_checked = True
+            self._probe_ets()
+        # Lock the credential fields, and the choices that would hide them, while a login is in
+        # flight so an in-flight response for old credentials can't populate licenses after the
+        # fields changed (which would sign with new credentials against the old account's product id).
+        logging_in = bool(
+            self._myknx_login_thread and self._myknx_login_thread.is_alive()
+        )
+        with disabled(logging_in):
+            target = self._render_export_target()
         imgui.spacing()
-        # The fields' titles in front of them, every field from the same column, also the ones on
-        # the login tab's page (inside its padding).
-        style = imgui.get_style()
-        self._sign_title_w = (
-            max(
-                imgui.calc_text_size(label).x
-                for label in (
-                    S.EXPORT_FORMAT,
-                    S.MYKNX_SIGN_USERNAME,
-                    S.MYKNX_SIGN_PASSWORD,
-                    S.MYKNX_SIGN_LICENSE,
-                )
+        has_key = not signing_key_is_placeholder()
+        way = ExportWay.NONE
+        selected_pid = ""
+        if target is ExportTarget.EDITOR:
+            imgui.text_wrapped(S.EXPORT_NEEDS_EDITOR)
+        else:
+            imgui.text_wrapped(
+                S.EXPORT_NEEDS_ETS5
+                if target is ExportTarget.ETS5
+                else S.EXPORT_NEEDS_ETS6
             )
-            + style.item_spacing.x
+            imgui.spacing()
+            with disabled(logging_in):
+                way = self._render_export_ways(target, has_key)
+            if way is ExportWay.MYKNX:
+                with _framed("##myknx_page"):
+                    selected_pid = self._render_myknx_login_tab(logging_in)
+            elif way is ExportWay.DONGLE:
+                with _framed("##dongle_page"):
+                    self._render_dongle_tab()
+            elif way is ExportWay.ETS:
+                with _framed("##ets_page"):
+                    self._render_ets_local_tab(target)
+            if way.needs_key and not has_key:
+                imgui.spacing()
+                imgui.text_wrapped(S.SIGNING_KEY_EXPLAINED)
+                if imgui.button(S.SIGNING_KEY_SET):
+                    imgui.open_popup(S.SIGNING_KEY_TITLE)
+            # Child modal: closing it returns to the export dialog.
+            self._render_signing_key_modal()
+            # OAuth-credentials config modal: opened automatically from "Start 2FA sign-in" when no
+            # credentials are available yet (no manual button).
+            if self._myknx_open_oauth_config:
+                imgui.open_popup(S.MYKNX_OAUTH_TITLE)
+                self._myknx_open_oauth_config = False
+            self._render_myknx_oauth_modal()
+        imgui.spacing()
+        self._render_remove_unused()
+        imgui.spacing()
+        _render_outcome(way_outcome(target, way, signing_key=has_key))
+        if target is not ExportTarget.EDITOR and way.needs_key:
+            _dim_text(S.EXPORT_BEFORE_NOTE)
+
+        dongle = way is ExportWay.DONGLE
+        ready = way is not ExportWay.MYKNX or (bool(selected_pid) and not logging_in)
+        clicked = dialog_buttons(
+            S.MYKNX_DONGLE_EXPORT_STORE if dongle else S.BTN_EXPORT,
+            S.BTN_CANCEL,
+            enabled=[ready, True],
         )
-        # Target format: schema 23 (the default) or schema 20.
-        _title_in_front(
-            S.EXPORT_FORMAT,
-            imgui.get_cursor_start_pos().x
-            + style.window_padding.x
-            + style.child_border_size
-            + self._sign_title_w,
+        if clicked is not None:
+            self._export_pending = None
+            imgui.close_current_popup()
+        if clicked == 0:
+            if way is ExportWay.ETS:
+                # The installed tool imports and re-exports the project, so it writes the
+                # certificate.
+                self._ets_is5 = target is ExportTarget.ETS5
+                self._do_export_via_ets(
+                    dest, session, accept_untested=self._ets_accept_untested
+                )
+            elif dongle:
+                # The dongle way writes the project into the ETS 6 ProjectStore instead of a file.
+                # ETS 5 ProjectStore export is disabled for now: a fresh ETS 5 store still needs
+                # the split manufacturer cache (H/C/A + binary COC/PC/CPC) this writer does not
+                # produce yet, without which ETS 5 can crash opening an area with devices, so the
+                # way is not offered for ETS 5. Re-enable when the cache is produced:
+                # self._begin_projectstore_export(project_store.StoreFormat.ETS5, session)
+                self._begin_projectstore_export(project_store.StoreFormat.ETS6, session)
+            elif way is ExportWay.MYKNX:
+                # An OAuth (2FA) session is already authenticated; otherwise sign with
+                # username/password.
+                if self._myknx_oauth_session is not None:
+                    signer = session_certificate_signer(
+                        self._myknx_oauth_session, selected_pid
+                    )
+                else:
+                    signer = myknx_certificate_signer(
+                        self._myknx_username, self._myknx_password, selected_pid
+                    )
+                self._do_export_knxproj(dest, session, signer)
+            else:
+                self._do_export_knxproj(dest, session)
+        end_dialog()
+
+    def _render_export_target(self) -> ExportTarget:
+        """The first question: what the file is for."""
+        fitted_heading(S.EXPORT_FOR_QUESTION)
+        chosen = export_target(self._export_schema, self._export_for_editor)
+        for target, label in (
+            (ExportTarget.ETS6, ExportTarget.ETS6.ets_name),
+            (ExportTarget.ETS5, ExportTarget.ETS5.ets_name),
+            (ExportTarget.EDITOR, S.EXPORT_FOR_EDITOR),
+        ):
+            if wrapped_radio_button(f"{label}##for_{target}", target is chosen):
+                self._set_export_target(target)
+                chosen = target
+        return chosen
+
+    def _render_export_ways(self, target: ExportTarget, has_key: bool) -> ExportWay:
+        """The ways to export for ``target``, each with what it needs. One that cannot be used on
+        this computer is gray, with the reason."""
+        no_ets = self._ets_unavailable(target)
+        chosen = chosen_way(
+            target,
+            self._export_method_ets5
+            if target is ExportTarget.ETS5
+            else self._export_method,
+            has_ets=not no_ets,
+            has_key=has_key,
         )
-        formats = [("23", S.EXPORT_FORMAT_ETS6), ("20", S.EXPORT_FORMAT_ETS5)]
-        current = next(lbl for code, lbl in formats if code == self._export_schema)
-        imgui.set_next_item_width(-1)
-        if begin_combo("##export_schema", current):
-            for code, lbl in formats:
-                if imgui.selectable(lbl, code == self._export_schema)[0]:
-                    self._set_export_schema(code)
-            end_combo()
+
+        def offer(way: ExportWay, label: str, text: str, reason: str = "") -> None:
+            nonlocal chosen
+            with disabled(bool(reason)):
+                if wrapped_radio_button(f"{label}##way_{way}", way is chosen):
+                    self._set_export_method(way, target)
+                    chosen = way
+            indent = checkbox_text_indent()
+            imgui.indent(indent)
+            _dim_text(text)
+            if reason:
+                _dim_text(reason)
+            imgui.unindent(indent)
+
+        if target is ExportTarget.ETS5:
+            offer(ExportWay.NONE, S.EXPORT_WAY_KEY, S.EXPORT_WAY_KEY_HELP)
+            offer(ExportWay.ETS, S.MYKNX_ETS_TAB, S.EXPORT_WAY_ETS5_HELP, no_ets)
+            if chosen is ExportWay.MYKNX:
+                imgui.set_next_item_open(True, imgui.Cond_.appearing)
+            if collapsing_header(S.EXPORT_OTHER_WAYS):
+                offer(ExportWay.MYKNX, S.MYKNX_SIGN_TAB, S.EXPORT_WAY_MYKNX_HELP)
+        else:
+            offer(ExportWay.ETS, S.MYKNX_ETS_TAB, S.EXPORT_WAY_ETS6_HELP, no_ets)
+            offer(ExportWay.DONGLE, S.MYKNX_DONGLE_TAB, S.EXPORT_WAY_DONGLE_HELP)
+            offer(ExportWay.MYKNX, S.MYKNX_SIGN_TAB, S.EXPORT_WAY_MYKNX_HELP)
+            offer(ExportWay.NONE, S.EXPORT_WAY_NONE, S.EXPORT_WAY_NONE_HELP)
+        return chosen
+
+    def _render_remove_unused(self) -> None:
         changed, self._export_remove_unused = checkbox(
             S.EXPORT_REMOVE_UNUSED, self._export_remove_unused
         )
@@ -324,207 +491,22 @@ class ExportSigningMixin(Declared):
             save_settings("app", data)
         # The note next to the checkbox; it wraps below its start where the line is too short.
         imgui.same_line()
-        imgui.push_style_color(
-            imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-        )
-        imgui.text_wrapped(S.EXPORT_REMOVE_UNUSED_HELP)
-        imgui.pop_style_color()
-        imgui.spacing()
-        # Lock the credential fields while a login is in flight so an in-flight response for old
-        # credentials can't populate licenses after the fields changed (which would sign with new
-        # credentials against the old account's product id).
-        logging_in = bool(
-            self._myknx_login_thread and self._myknx_login_thread.is_alive()
-        )
-        # The two ways to license the export: signing online with a MyKnx login, or through the
-        # user's own ETS with a dongle.
-        selected_pid = ""
-        dongle = False
-        # Both tabs share one height so the dialog does not jump on switch, sized to the dongle steps
-        # (the taller tab) so they show without an inner scrollbar. The dongle box's text width is the
-        # tab page's content width (page padding + the box's own frame padding/border), without the
-        # copy button right of the box.
-        style = imgui.get_style()
-        steps_w = (
-            imgui.get_content_region_avail().x
-            - 2 * style.window_padding.x
-            - 2 * style.frame_padding.x
-            - 2 * style.frame_border_size
-            - icon_button_width(ICON_COPY)
-            - style.item_spacing.x
-        )
-        steps_key = (S.MYKNX_DONGLE_STEPS, steps_w)
-        if self._dongle_steps_wrapped[0] != steps_key:
-            self._dongle_steps_wrapped = (steps_key, _wrap_text(steps_key[0], steps_w))
-        steps_lines = self._dongle_steps_wrapped[1].count("\n") + 1
-        tab_page_h = (
-            steps_lines * imgui.get_text_line_height()
-            + 2 * style.frame_padding.y  # the steps box's own padding
-            + 2 * style.window_padding.y  # the tab page's own padding
-        )
-        # Local-ETS re-export drives the installed tool, so it makes no sense on a server (web mode):
-        # hidden there. On a desktop the tab always shows -- first and default when an installation
-        # was found, otherwise last with a hint why. Detection is independent of the build backend so
-        # the message can tell "no ETS" apart from "ETS found but no .NET SDK" and "not Windows".
-        if not self._ets_install_checked:
-            self._ets_install_checked = True
-            self._probe_ets()
-        ets_found = self._ets_install is not None
-        ets_available = ets_found and web.active_hub is None
-        ets_unavailable = web.active_hub is None and not ets_found
-        ets_local = False
-        active_tab = ""
-
-        def _tab_flags(key: str) -> int:
-            # Select the preferred way once, the frame the dialog opens.
-            if self._export_preselect and self._export_method == key:
-                return int(imgui.TabItemFlags_.set_selected)
-            return 0
-
-        with outlined_tabs():
-            if begin_tab_bar("##export_license"):
-                if (
-                    ets_available
-                    and imgui.begin_tab_item(S.MYKNX_ETS_TAB, None, _tab_flags("ets"))[
-                        0
-                    ]
-                ):
-                    ets_local = True
-                    active_tab = "ets"
-                    with tab_page("##ets_page", tab_page_h):
-                        self._render_ets_local_tab()
-                    imgui.end_tab_item()
-                if imgui.begin_tab_item(S.MYKNX_SIGN_TAB, None, _tab_flags("myknx"))[0]:
-                    active_tab = "myknx"
-                    with tab_page("##myknx_page", tab_page_h):
-                        selected_pid = self._render_myknx_login_tab(logging_in)
-                    imgui.end_tab_item()
-                if imgui.begin_tab_item(S.MYKNX_DONGLE_TAB, None, _tab_flags("dongle"))[
-                    0
-                ]:
-                    dongle = True
-                    active_tab = "dongle"
-                    with tab_page("##dongle_page", tab_page_h):
-                        self._render_dongle_tab()
-                    imgui.end_tab_item()
-                if (
-                    ets_unavailable
-                    and imgui.begin_tab_item(S.MYKNX_ETS_TAB, None, _tab_flags("ets"))[
-                        0
-                    ]
-                ):
-                    ets_local = True
-                    active_tab = "ets"
-                    with tab_page("##ets_page", tab_page_h):
-                        self._render_ets_local_tab()
-                    imgui.end_tab_item()
-                imgui.end_tab_bar()
-        self._export_preselect = False
-        # Remember the way the user settled on, so the next export preselects it.
-        if active_tab:
-            self._set_export_method(active_tab)
-        imgui.spacing()
-        # The folder-signing key signs plain .knxproj exports. The button is shown on every tab;
-        # on the ETS tab a note says the primary Export Through ETS needs no key (ETS re-signs the
-        # project itself), so the key only matters for Export Without Certificate there. Child
-        # modal: closing it returns to the export dialog.
-        if ets_local:
-            imgui.text_wrapped(
-                S.MYKNX_ETS_KEY_NOTE.format(
-                    action=S.MYKNX_ETS_CONFIRM, skip=S.MYKNX_SIGN_SKIP
-                )
-            )
-        if signing_key_is_placeholder():
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(S.SIGNING_KEY_PLACEHOLDER_HINT)
-            imgui.pop_style_color()
-        if imgui.button(S.SIGNING_KEY_BUTTON, imgui.ImVec2(-1, 0)):
-            imgui.open_popup(S.SIGNING_KEY_TITLE)
-        self._render_signing_key_modal()
-        # OAuth-credentials config modal: opened automatically from "Start 2FA sign-in" when no
-        # credentials are available yet (no manual button).
-        if self._myknx_open_oauth_config:
-            imgui.open_popup(S.MYKNX_OAUTH_TITLE)
-            self._myknx_open_oauth_config = False
-        self._render_myknx_oauth_modal()
-
-        if ets_local:
-            # The installed tool imports and re-exports the project, so it writes the certificate.
-            # Confirm is disabled unless an install was found AND its build backend is present.
-            # Read after the tab render so a changed ETS 6/5 choice applies on the same frame.
-            ets_ready = self._ets_install is not None and self._ets_backend_ok
-            # "Export Without Certificate" is the plain .knxproj route (folder-signed, no
-            # certificate), the same as on the other tabs and the fast way out of the slow ETS run.
-            clicked = dialog_buttons(
-                S.MYKNX_ETS_CONFIRM,
-                S.MYKNX_SIGN_SKIP,
-                S.BTN_CANCEL,
-                enabled=[ets_ready, True, True],
-            )
-            if clicked == 0 and ets_ready:
-                self._do_export_via_ets(
-                    dest, session, accept_untested=self._ets_accept_untested
-                )
-                self._export_pending = None
-                imgui.close_current_popup()
-            elif clicked == 1:
-                self._do_export_knxproj(dest, session)
-                self._export_pending = None
-                imgui.close_current_popup()
-            elif clicked == 2:
-                self._export_pending = None
-                imgui.close_current_popup()
-            end_dialog()
-            return
-        if dongle:
-            # The dongle way writes the project into the ETS 6 ProjectStore instead of a file.
-            clicked = dialog_buttons(
-                S.MYKNX_DONGLE_EXPORT_STORE, S.MYKNX_SIGN_SKIP, S.BTN_CANCEL
-            )
-            if clicked == 0:
-                # ETS 5 ProjectStore export is disabled for now: a fresh ETS 5 store still needs
-                # the split manufacturer cache (H/C/A + binary COC/PC/CPC) this writer does not
-                # produce yet, without which ETS 5 can crash opening an area with devices. For
-                # ETS 5 use the "Export without Certificate" .knxproj route instead (see the
-                # steps). Re-enable when the cache is produced:
-                # self._begin_projectstore_export(project_store.StoreFormat.ETS5, session)
-                self._begin_projectstore_export(project_store.StoreFormat.ETS6, session)
-                self._export_pending = None
-                imgui.close_current_popup()
-                end_dialog()
-                return
-        else:
-            clicked = dialog_buttons(
-                S.MYKNX_SIGN_CONFIRM,
-                S.MYKNX_SIGN_SKIP,
-                S.BTN_CANCEL,
-                enabled=[bool(selected_pid) and not logging_in, True, True],
-            )
-        sign, skip, cancel = clicked == 0, clicked == 1, clicked == 2
-        if sign and selected_pid:
-            # An OAuth (2FA) session is already authenticated; otherwise sign with username/password.
-            if self._myknx_oauth_session is not None:
-                signer = session_certificate_signer(
-                    self._myknx_oauth_session, selected_pid
-                )
-            else:
-                signer = myknx_certificate_signer(
-                    self._myknx_username, self._myknx_password, selected_pid
-                )
-            self._do_export_knxproj(dest, session, signer)
-            self._export_pending = None
-            imgui.close_current_popup()
-        elif skip:
-            self._do_export_knxproj(dest, session)
-            self._export_pending = None
-            imgui.close_current_popup()
-        elif cancel:
-            self._export_pending = None
-            imgui.close_current_popup()
-        end_dialog()
+        _dim_text(S.EXPORT_REMOVE_UNUSED_HELP)
 
     def _render_myknx_login_tab(self, logging_in: bool) -> str:
         """Credentials, login and license choice. Returns the selected product id ("" if none)."""
+        # The fields' titles in front of them, every field from the same column.
+        self._sign_title_w = (
+            max(
+                imgui.calc_text_size(label).x
+                for label in (
+                    S.MYKNX_SIGN_USERNAME,
+                    S.MYKNX_SIGN_PASSWORD,
+                    S.MYKNX_SIGN_LICENSE,
+                )
+            )
+            + imgui.get_style().item_spacing.x
+        )
         # An ETS running with the same account claims the license for its own session.
         imgui.push_style_color(imgui.Col_.text, status_color("error"))
         imgui.text_wrapped(S.MYKNX_SIGN_ETS_RUNNING)
@@ -553,7 +535,7 @@ class ExportSigningMixin(Declared):
         return self._render_myknx_license_section(logging_in)
 
     def _sign_value_x(self) -> float:
-        """Where the Sign Export fields start in the current window (page)."""
+        """Where the login fields start in the current window (page)."""
         return imgui.get_cursor_start_pos().x + self._sign_title_w
 
     def _render_myknx_license_section(self, logging_in: bool) -> str:
@@ -628,9 +610,9 @@ class ExportSigningMixin(Declared):
                 # user sees the whole account and why a license cannot sign online.
                 if not enabled:
                     imgui.begin_disabled()
-                    imgui.selectable(lbl, False)
+                    combo_entry(lbl, False)
                     imgui.end_disabled()
-                elif imgui.selectable(lbl, pid == self._myknx_selected_pid)[0]:
+                elif combo_entry(lbl, pid == self._myknx_selected_pid):
                     self._myknx_selected_pid = pid
             end_combo()
         if not any(enabled for _pid, _lbl, enabled in self._myknx_products):
@@ -732,76 +714,47 @@ class ExportSigningMixin(Declared):
         the reason for an unavailable export (not Windows / no ETS / missing .NET SDK) is visible.
         """
         if web.active_hub is not None:
-            self._ets_install, self._ets_is5, self._ets_detection = None, False, None
-            self._ets_backend_ok = False
+            self._ets_detection = None
             return
         det = detect_local_ets()
         self._ets_detection = det
-        self._apply_ets_choice(det.ets6 is None)
         self._log.info(
             "local ETS detection",
             windows=det.is_windows,
-            found=self._ets_install.directory if self._ets_install else None,
-            backend=self._ets_backend_ok,
+            ets6=det.ets6.directory if det.ets6 else None,
+            ets5=det.ets5.directory if det.ets5 else None,
+            ets6_backend=det.ets6_backend,
+            ets5_backend=det.ets5_backend,
             detail=" | ".join(det.probed),
         )
 
-    def _apply_ets_choice(self, use5: bool) -> None:
-        """Select ETS 6 or ETS 5 from the probe, clamping to what was actually found."""
+    def _ets_unavailable(self, target: ExportTarget) -> str:
+        """Why the installed ETS of ``target`` cannot write the file; "" when it can. Tells "no ETS"
+        apart from "ETS found but no .NET SDK" and "not Windows"."""
+        if web.active_hub is not None:
+            return S.MYKNX_ETS_NOT_IN_BROWSER
         det = self._ets_detection
-        if det is None:
-            self._ets_install, self._ets_is5, self._ets_backend_ok = None, False, False
-            return
-        if use5 and det.ets5 is None:
-            use5 = False
-        if not use5 and det.ets6 is None:
-            use5 = det.ets5 is not None
-        self._ets_is5 = use5
-        self._ets_install = det.ets5 if use5 else det.ets6
-        self._ets_backend_ok = det.ets5_backend if use5 else det.ets6_backend
+        if det is None or not det.is_windows:
+            return S.MYKNX_ETS_NOT_WINDOWS
+        is5 = target is ExportTarget.ETS5
+        if (det.ets5 if is5 else det.ets6) is None:
+            return S.MYKNX_ETS_NONE_FOUND.format(ets=target.ets_name)
+        if not (det.ets5_backend if is5 else det.ets6_backend):
+            return S.MYKNX_ETS_NO_BACKEND
+        return ""
 
-    def _render_ets_local_tab(self) -> None:
-        """'License through the installed ETS' tab: show the detected install and run the re-export."""
-        amber = status_color("warning")
-        green = status_color("success")
+    def _render_ets_local_tab(self, target: ExportTarget) -> None:
+        """The page of the way through the installed ETS: the installation found, and what to know."""
         det = self._ets_detection
-        install = self._ets_install
+        is5 = target is ExportTarget.ETS5
+        install = None if det is None else det.ets5 if is5 else det.ets6
         if install is None:
-            imgui.push_style_color(imgui.Col_.text, amber)
-            if det is not None and not det.is_windows:
-                imgui.text_wrapped(S.MYKNX_ETS_NOT_WINDOWS)
-            else:
-                imgui.text_wrapped(S.MYKNX_ETS_NONE_FOUND)
-            imgui.pop_style_color()
-            # Debug detail: the probed locations and why each failed (raw paths, not translated).
-            if det is not None:
-                for line in det.probed:
-                    imgui.text_disabled(line)
             return
-        # When both ETS 6 and ETS 5 are installed, let the user pick which one signs.
-        if det is not None and det.ets6 is not None and det.ets5 is not None:
-            imgui.text_wrapped(S.MYKNX_ETS_PICK)
-            if radio_button(
-                S.MYKNX_ETS_PICK_ETS6.format(version=det.ets6.version or "?"),
-                not self._ets_is5,
-            ):
-                self._apply_ets_choice(False)
-            imgui.same_line()
-            if radio_button(
-                S.MYKNX_ETS_PICK_ETS5.format(version=det.ets5.version or "?"),
-                self._ets_is5,
-            ):
-                self._apply_ets_choice(True)
-        else:
-            version = install.version or S.MYKNX_ETS_VERSION_UNKNOWN
-            imgui.text_colored(green, S.MYKNX_ETS_FOUND.format(version=version))
-        imgui.text_wrapped(S.MYKNX_ETS_HINT)
-        if self._ets_is5:
-            imgui.text_wrapped(S.MYKNX_ETS5_SLOW_HINT.format(tab=S.MYKNX_DONGLE_TAB))
-        if not self._ets_backend_ok:
-            imgui.push_style_color(imgui.Col_.text, amber)
-            imgui.text_wrapped(S.MYKNX_ETS_NO_BACKEND)
-            imgui.pop_style_color()
+        version = install.version or S.MYKNX_ETS_VERSION_UNKNOWN
+        imgui.text_colored(
+            status_color("success"), S.MYKNX_ETS_FOUND.format(version=version)
+        )
+        imgui.text_wrapped(S.MYKNX_ETS5_SLOW_HINT if is5 else S.MYKNX_ETS_HINT)
         if not install.tested:
             _, self._ets_accept_untested = checkbox(
                 S.MYKNX_ETS_ACCEPT_UNTESTED, self._ets_accept_untested

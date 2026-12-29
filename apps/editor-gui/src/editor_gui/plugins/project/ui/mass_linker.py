@@ -6,7 +6,8 @@ per row, so the order of rows never matters:
 - **Object <> GA**: rows are com-objects; each row picks an existing group address (inline combo).
   Helpers fill the targets fast: "assign sequential from <address>" and "match by name".
 - **Object <> Object**: rows are source com-objects; each row picks a target com-object. Every
-  pair gets a freshly created group address (name template + optional start address). A pair that
+  pair gets a freshly created group address (name template + optional start address, which "Find
+  Free Range" sets to the next gap that is large enough for all of them). A pair that
   shares a group address already is left out, unless another address is typed for it.
 - **Log**: chronological record of every mass operation.
 
@@ -17,6 +18,7 @@ plugin over ``ProjectService``), so the logic is testable without a UI.
 
 from __future__ import annotations
 
+import contextlib
 import itertools
 import re
 import time
@@ -312,6 +314,18 @@ def first_free_values(
     return out
 
 
+def start_address_allowed(field: str, style: GroupAddressStyle) -> str:
+    """Why what is typed in ``field`` is refused when it is no group address in ``style``: the
+    range allowed."""
+    from xknxeditor.proj.core.addressing import format_ga
+
+    return S.RANGE_ALLOWED.format(
+        field=field,
+        low=format_ga(1, style),
+        high=format_ga(GA_MAX_VALUE, style),
+    )
+
+
 def match_by_name(name: str, existing: list[tuple[int, str]]) -> int | None:
     """Pick the existing group address whose name best matches ``name`` (or ``None``).
 
@@ -450,6 +464,9 @@ class MassLinkerPanel:
         self._suggestion_cache: (
             tuple[_SuggestionInputs, dict[int, tuple[str, str]]] | None
         ) = None
+        # What Find Free Range told and whether it found nothing, with the suggestions then shown:
+        # it stands until they change.
+        self._range_note: tuple[dict[int, tuple[str, str]], str, bool] | None = None
         # The range tree last read, and the group addresses _flat_gas listed from it.
         self._flat_cache: (
             tuple[list[GroupRangeInfo], list[_FlatGa], dict[int, _FlatGa]] | None
@@ -519,6 +536,7 @@ class MassLinkerPanel:
         self._open_obj_pending = False
         self._open_result_pending = False
         self._suggestion_cache = None
+        self._range_note = None
         self._flat_cache = None
         self._object_cache.clear()
 
@@ -810,14 +828,18 @@ class MassLinkerPanel:
     def _sequential_start(self) -> int | None:
         """The address Assign Sequential starts from (0, before all, when none is given), or None
         while the text is no group address."""
+        return self._typed_start(self._seq_start, 0)
+
+    def _typed_start(self, text: str, lowest: int) -> int | None:
+        """The start address in ``text`` (``lowest`` when none is given), or None while it is no
+        group address."""
         from xknxeditor.proj.core.addressing import parse_ga
 
-        text = self._seq_start.strip()
-        if not text:
-            return 0
+        if not text.strip():
+            return lowest
         try:
             return parse_ga(text, self._group_style())
-        except (ValueError, IndexError):
+        except ValueError:
             return None
 
     def _assign_sequential(
@@ -851,9 +873,14 @@ class MassLinkerPanel:
                 [
                     _field_width(px(220.0), S.ML_NAME_TEMPLATE),
                     _field_width(px(140.0), S.ML_START_ADDRESS),
+                    _button_width(S.ML_FIND_RANGE),
                 ]
             )
             * imgui.get_frame_height_with_spacing()
+            + imgui.calc_text_size(
+                self._start_note()[0], wrap_width=imgui.get_content_region_avail().x
+            ).y
+            + imgui.get_style().item_spacing.y
         )
         table_h = max(imgui.get_content_region_avail().y - below, px(120.0))
         if imgui.begin_child("##ml2_table", imgui.ImVec2(0.0, table_h)):
@@ -868,11 +895,108 @@ class MassLinkerPanel:
         _continue_row(_field_width(px(140.0), S.ML_START_ADDRESS))
         imgui.set_next_item_width(px(140.0))
         _, self._co_start = imgui.input_text(S.ML_START_ADDRESS, self._co_start)
+        _continue_row(_button_width(S.ML_FIND_RANGE))
+        imgui.begin_disabled(not self._can_find_range())
+        if imgui.button(S.ML_FIND_RANGE):
+            self._find_free_range()
+        imgui.end_disabled()
+        note, refused = self._start_note()
+        if refused:
+            imgui.push_style_color(imgui.Col_.text, status_color("error"))
+            imgui.text_wrapped(note)
+            imgui.pop_style_color()
+        else:
+            _hint(note)
         paired = self._linkable_rows()
         imgui.begin_disabled(not paired)
         if imgui.button(S.ML_LINK_ALL.format(count=len(paired)), imgui.ImVec2(-1, 0)):
             self._do_link_co_co()
         imgui.end_disabled()
+
+    def _start_note(self) -> tuple[str, bool]:
+        """The line below the start address, and whether it tells what is wrong with it: no
+        group address, too little room from there on, or no free range found."""
+        text = self._co_start.strip()
+        if self._typed_start(text, 1) is None:
+            return start_address_allowed(S.ML_START_ADDRESS, self._group_style()), True
+        suggestions = self._co_suggestions()
+        if self._range_note is not None and self._range_note[0] is suggestions:
+            return self._range_note[1:]
+        if text and any(
+            not address and not self._rows2[i].ga_addr.strip()
+            for i, (address, _name) in suggestions.items()
+        ):
+            return S.NO_ROOM_FROM.format(start=text), True
+        return S.ML_START_HINT, False
+
+    def _can_find_range(self) -> bool:
+        """Whether a row needs an address and the start address is one. Not while the project is
+        busy: it reads as one without group addresses then."""
+        if self._typed_start(self._co_start, 1) is None:
+            return False
+        if self._is_loading is not None and self._is_loading():
+            return False
+        # Without the suggestions, which read all group addresses: this is asked in every frame.
+        return any(
+            row.target_co is not None
+            and not row.ga_addr.strip()
+            and not self._is_done(row)
+            for row in self._rows2
+        )
+
+    def _find_free_range(self) -> None:
+        """Put the start of the next gap with room for all rows that need an address into the
+        start address, or tell why there is none."""
+        from xknxeditor.proj.core.addressing import (
+            format_ga,
+            free_block,
+            group_capacity,
+            in_same_group,
+        )
+
+        style = self._group_style()
+        start = self._typed_start(self._co_start, 1)
+        if start is None:
+            return
+        done = [self._is_done(row) for row in self._rows2]
+        count = len(self._rows_to_address(done))
+        used = {ga.value for ga in self._flat_gas()[0]} | self._typed_values(done)
+        note = ""
+        found = None
+        if count > (limit := group_capacity(style)):
+            note = S.ML_RANGE_TOO_MANY.format(count=count, limit=limit)
+        elif (found := free_block(used, start, count, style)) is None:
+            note = S.ML_RANGE_NONE.format(start=format_ga(start, style))
+        else:
+            if self._co_start.strip() and not in_same_group(start, found, style):
+                note = S.ML_RANGE_ELSEWHERE.format(
+                    start=format_ga(start, style), found=format_ga(found, style)
+                )
+            self._co_start = format_ga(found, style)
+        self._range_note = (
+            (self._co_suggestions(), note, found is None) if note else None
+        )
+
+    def _rows_to_address(self, done: list[bool]) -> list[int]:
+        """The rows that get a new group address and have none typed. ``done`` tells for each row
+        whether it is linked already."""
+        return [
+            i
+            for i, row in enumerate(self._rows2)
+            if row.target_co is not None and not done[i] and not row.ga_addr.strip()
+        ]
+
+    def _typed_values(self, done: list[bool]) -> set[int]:
+        """The group addresses typed in the rows that are not linked already."""
+        from xknxeditor.proj.core.addressing import parse_ga
+
+        style = self._group_style()
+        values: set[int] = set()
+        for row, is_done in zip(self._rows2, done, strict=True):
+            if not is_done and (typed := row.ga_addr.strip()):
+                with contextlib.suppress(ValueError, IndexError):
+                    values.add(parse_ga(typed, style))
+        return values
 
     def _shared(self, row: _Row) -> list[int]:
         """The ids of the group addresses both objects of the row are linked to. While the project
@@ -909,8 +1033,11 @@ class MassLinkerPanel:
     def _linkable_rows(
         self,
     ) -> list[tuple[_Row, tuple[ComObject, ComObject, str, str]]]:
-        """Each row to link that shows source, target, group address and name, with these. A row
-        has no address when none is free from the start address on."""
+        """Each row to link that shows source, target, group address and name, with these: none
+        while the start address is no group address. A row has no address when none is free from
+        the start address on."""
+        if self._typed_start(self._co_start, 1) is None:
+            return []
         # The table and footer can change rows or inputs after the frame's hints were built.
         suggestions = self._co_suggestions()
         pairs: list[tuple[_Row, tuple[ComObject, ComObject, str, str]]] = []
@@ -927,11 +1054,9 @@ class MassLinkerPanel:
     def _co_suggestions(self) -> dict[int, tuple[str, str]]:
         """Per-row suggested (group-address, name) for paired object<->object rows, keyed by row
         index, without the pairs that are linked already. Address = first free value from the
-        (optional) start; name = the template. These are shown as editable defaults; a non-empty
-        per-row override wins over the suggestion."""
-        import contextlib
-
-        from xknxeditor.proj.core.addressing import format_ga, parse_ga
+        (optional) start, none while that is no group address; name = the template. These are
+        shown as editable defaults; a non-empty per-row override wins over the suggestion."""
+        from xknxeditor.proj.core.addressing import format_ga
 
         style = self._group_style()
         done = [self._is_done(row) for row in self._rows2]
@@ -955,7 +1080,8 @@ class MassLinkerPanel:
         if self._suggestion_cache is not None and self._suggestion_cache[0] == inputs:
             return self._suggestion_cache[1]
 
-        used = {value for value, _ in addresses}
+        # Manual overrides are reserved before suggesting values for any row.
+        used = {value for value, _ in addresses} | self._typed_values(done)
         # Count existing GA names so generated names stay unique across the whole project (and the
         # batch): a repeated base name gets a "(2)", "(3)", ... suffix.
         name_counts: dict[str, int] = {}
@@ -963,29 +1089,20 @@ class MassLinkerPanel:
             key = name.strip().lower()
             if key:
                 name_counts[key] = name_counts.get(key, 0) + 1
-        # Reserve manual overrides before suggesting values for any row.
         for row, is_done in zip(self._rows2, done, strict=True):
             if is_done:
                 continue
             if row.target_co is not None and (name := row.ga_name.strip()):
                 name_counts[name.lower()] = 1
-            typed = row.ga_addr.strip()
-            if typed:
-                with contextlib.suppress(ValueError, IndexError):
-                    used.add(parse_ga(typed, style))
-        try:
-            start = (
-                parse_ga(self._co_start.strip(), style) if self._co_start.strip() else 1
-            )
-        except (ValueError, IndexError):
-            start = 1
+        # Not from the first address because of a typing error.
+        start = self._typed_start(self._co_start, 1)
         paired = [i for i, r in enumerate(self._rows2) if r.target_co is not None]
         # Only rows without a typed address need a suggested one; skipping the others means a
         # typed override never "wastes" a free value and leaves a gap for the remaining rows.
-        need_addr = [
-            i for i in paired if not done[i] and not self._rows2[i].ga_addr.strip()
-        ]
-        values = first_free_values(used, start, len(need_addr))
+        need_addr = self._rows_to_address(done)
+        values = (
+            first_free_values(used, start, len(need_addr)) if start is not None else []
+        )
         addr_by_row = {
             i: format_ga(values[k], style)
             for k, i in enumerate(need_addr)

@@ -16,11 +16,13 @@ from editor_gui.plugins.project.ui.add_dialog import (
     add_rows,
     no_room,
     no_undo_step,
+    numbers_fit,
     start_add,
 )
 from editor_gui.plugins.project.ui.config_dialog import DeviceConfigDialog
 from editor_gui.plugins.project.ui.filter_table import FilterTableDialog
 from editor_gui.plugins.project.ui.move_menu import render_move_menu
+from editor_gui.plugins.project.ui.parameter_reset import render_reset_item
 from editor_gui.plugins.project.ui.paste_special import (
     MenuGroups,
     PasteSpecialDialog,
@@ -36,6 +38,7 @@ from editor_gui.plugins.project.ui.tree_drag import (
     dragged_ids,
     drop_target,
 )
+from editor_gui.plugins.project.ui.tree_rows import TreeRows
 from editor_gui.strings import S as APP_S
 from editor_gui.theme import status_color
 from editor_gui.widgets.description import (
@@ -96,7 +99,10 @@ from xknxeditor.proj.core.medium import (
 from xknxeditor.proj.core.paste import AddressPool
 
 if TYPE_CHECKING:
-    from xknxeditor.app.plugins.project.service import CouplerFilterTable
+    from xknxeditor.app.plugins.project.service import (
+        CouplerFilterTable,
+        ParameterReset,
+    )
 
 TreeDevice = Device | UnloadedDevice
 
@@ -210,6 +216,17 @@ class _DeleteElement:
     delete: Callable[[], None]
 
 
+def _numbers(request: AddRequest, taken: Iterable[Area | Line]) -> AddressPool:
+    """The free numbers of areas or lines beside ``taken``, given out as ``request`` says."""
+    return AddressPool(
+        0,
+        15,
+        (each.number for each in taken),
+        request.allocation,
+        start_with=request.start_with,
+    )
+
+
 def _segment_ids(*lines: Line) -> frozenset[int]:
     """The main segments and sub-segments of ``lines``."""
     ids = {segment.id for line in lines for segment in line.segments}
@@ -234,6 +251,8 @@ class TopologyPanel:
         get_selected_node_ids: Callable[[], set[int]] = lambda: set(),
         on_delete_device: Callable[[TreeDevice], None] = lambda _d: None,
         on_copy_config: Callable[[int], None] = lambda _n: None,
+        get_parameter_reset: "Callable[[int], ParameterReset] | None" = None,
+        on_reset_parameters: Callable[[int], None] = lambda _n: None,
         on_paste_config: Callable[
             [int, bool, bool, bool], None
         ] = lambda _n, _p, _l, _o: None,
@@ -341,6 +360,8 @@ class TopologyPanel:
         self._last_selected: int | None = None
         self._on_delete_device = on_delete_device
         self._on_copy_config = on_copy_config
+        self._get_parameter_reset = get_parameter_reset
+        self._on_reset_parameters = on_reset_parameters
         self._can_paste_config_cb = can_paste_config
         self._config_dialog = DeviceConfigDialog(
             "topology",
@@ -357,6 +378,7 @@ class TopologyPanel:
         self._filter_text: str = ""
         # The selected row as Ctrl+C/X/V take it, and the devices selected, found each frame.
         self._shortcut_row: ShortcutRow | None = None
+        self._rows = TreeRows()
         self._selected_devices: set[int] = set()
         # Those of them the tree shows, also in closed branches, in tree order: what acts on
         # several devices takes these, never one the filter hides.
@@ -395,6 +417,7 @@ class TopologyPanel:
         self._press_in_selection = None
         self._last_selected = None
         self._shortcut_row = None
+        self._rows = TreeRows()
         self._marked = ()
         self._reveal = frozenset()
 
@@ -420,6 +443,7 @@ class TopologyPanel:
         words = search_words(self._filter_text)
         begin_tree_area("##topology_tree", real=real)
         self._shortcut_row = None
+        self._rows.begin()
         rows: dict[int, list[_LineRows]] = {}
         ordered_ids: list[int] = []
         # The Shift range includes matching devices in collapsed branches, in tree order.
@@ -458,10 +482,11 @@ class TopologyPanel:
             areas, rows, unassigned, ordered_ids, words, empty=not devices and not areas
         )
         self._reveal = frozenset()
+        self._rows.end(real=real)
         if self._paste_dialog is not None:
-            self._paste_dialog.handle_shortcuts(self._shortcut_row)
+            self._paste_dialog.handle_shortcuts(self._shortcut_row, self._rows)
         else:
-            handle_row_keys(self._shortcut_row)
+            handle_row_keys(self._shortcut_row, self._rows)
         imgui.end_child()
 
     def _render_tree(
@@ -543,6 +568,7 @@ class TopologyPanel:
                 area_flags |= imgui.TreeNodeFlags_.leaf
             if target == (kind, area.id):
                 area_flags |= imgui.TreeNodeFlags_.selected
+                self._rows.selected(("area", area.id))
                 if main is not None:
                     self._shortcut_row = ShortcutRow(
                         None,
@@ -555,6 +581,7 @@ class TopologyPanel:
                 imgui.set_next_item_open(True, imgui.Cond_.always)
             label = node_label(self._format_area_label(area, main), f"area_{area.id}")
             # The context menu belongs to the node whether it is open or closed.
+            self._rows.row(("area", area.id))
             area_open = tree_node(label, area_flags)
             if row_chosen():
                 self._select_element(kind, area.id)
@@ -586,7 +613,10 @@ class TopologyPanel:
                 S.DEVICE_UNASSIGNED.format(count=len(unassigned)),
                 "found##unassigned" if words else "unassigned",
             )
-            if tree_node(label, unassigned_flags):
+            self._rows.row(("unassigned",))
+            unassigned_open = tree_node(label, unassigned_flags)
+            keyboard_moved_here()
+            if unassigned_open:
                 with leaf_rows(nodes=True):
                     for device in unassigned:
                         self._render_device_node(device, _leaf, ordered_ids, "")
@@ -613,6 +643,7 @@ class TopologyPanel:
             flags |= imgui.TreeNodeFlags_.leaf
         if self._get_selected_topology() == ("line", line.id):
             flags |= imgui.TreeNodeFlags_.selected
+            self._rows.selected(("line", line.id))
             self._shortcut_row = ShortcutRow(
                 Dragged("line", (line.id,)),
                 lambda c: self._line_copy_target(area, line, c),
@@ -621,6 +652,7 @@ class TopologyPanel:
         label = self._format_line_label(area, line)
         if self._filter_text.strip() or self._reveals(row):
             imgui.set_next_item_open(True, imgui.Cond_.always)
+        self._rows.row(("line", line.id))
         opened = tree_node(node_label(label, f"line_{line.id}"), flags)
         if row_chosen():
             self._select_element("line", line.id)
@@ -674,6 +706,7 @@ class TopologyPanel:
             flags |= imgui.TreeNodeFlags_.leaf
         if self._get_selected_topology() == ("segment", segment.id):
             flags |= imgui.TreeNodeFlags_.selected
+            self._rows.selected(("segment", segment.id))
             self._shortcut_row = ShortcutRow(
                 Dragged("segment", (segment.id,)),
                 lambda c: (
@@ -686,6 +719,7 @@ class TopologyPanel:
             device.node_id in self._reveal for device in devices
         ):
             imgui.set_next_item_open(True, imgui.Cond_.always)
+        self._rows.row(("segment", segment.id))
         opened = tree_node(node_label(label, f"segment_{segment.id}"), flags)
         if row_chosen():
             self._select_element("segment", segment.id)
@@ -725,7 +759,16 @@ class TopologyPanel:
         ordered_ids: list[int],
         path: str,
     ) -> None:
-        if row_out_of_view(keep=device.node_id in self._always_drawn):
+        row = ("device", device.node_id)
+        named = (
+            isinstance(device, Device)
+            and device.node_id in self._selected_devices
+            and self._shortcut_row is None
+        )
+        if named:
+            self._rows.selected(row)
+        takes_keyboard = self._rows.row(row)
+        if row_out_of_view(keep=takes_keyboard or device.node_id in self._always_drawn):
             return
         device_path = self._join_path(path, device.name or self._device_label(device))
         if isinstance(device, UnloadedDevice):
@@ -733,6 +776,7 @@ class TopologyPanel:
             imgui.push_style_color(imgui.Col_.text, status_color("warning"))
             tree_node(self._device_label(device), leaf(device))
             imgui.pop_style_color()
+            keyboard_moved_here()
             hovered = row_details_wanted()
             self._render_unloaded_device_context_menu(device, device_path)
             if self._render_description(device) or not hovered:
@@ -741,7 +785,7 @@ class TopologyPanel:
             return
         tree_node(self._device_label(device), leaf(device))
         hovered = row_details_wanted()  # capture before the context menu below
-        if device.node_id in self._selected_devices and self._shortcut_row is None:
+        if named:
             segment = self._get_device_segments().get(device.node_id)
             dragged = self._dragged_devices(device)
             self._shortcut_row = ShortcutRow(
@@ -794,6 +838,11 @@ class TopologyPanel:
             if render_copy_name_path_items(device.name or "", path):
                 imgui.separator()
             groups = MenuGroups()
+            if self._get_parameter_reset is not None and groups.show():
+                render_reset_item(
+                    device.node_id, self._get_parameter_reset, self._on_reset_parameters
+                )
+            groups.next()
             self._render_move_device_menu(device, groups.show)
             render_copy_device_address_item(device.individual_address, groups.show)
             groups.next()
@@ -958,6 +1007,10 @@ class TopologyPanel:
                 self._can_paste_config_cb(device.node_id),
             )[0]:
                 self._config_dialog.open(device.node_id, label, "paste")
+            if not several and self._get_parameter_reset is not None:
+                render_reset_item(
+                    device.node_id, self._get_parameter_reset, self._on_reset_parameters
+                )
             groups.next()
             self._render_move_device_menu(device, groups.show, dragged.ids)
             if not several:
@@ -1389,19 +1442,16 @@ class TopologyPanel:
                 ),
                 choice=choice,
                 numbered=True,
-                start_maximum=15,
+                start_range=(1, 15),
+                has_room=lambda request: numbers_fit(
+                    request, _numbers(request, self._get_areas())
+                ),
                 limit=_MAX_AREAS - len(areas),
             ),
         )
 
     def _add_areas(self, request: AddRequest, target: str) -> None:
-        pool = AddressPool(
-            0,
-            15,
-            (a.number for a in self._get_areas()),
-            request.allocation,
-            start_with=request.start_with,
-        )
+        pool = _numbers(request, self._get_areas())
 
         def add(row: AddRow) -> str | None:
             number = pool.take()
@@ -1438,7 +1488,10 @@ class TopologyPanel:
                 ),
                 choice=choice,
                 numbered=True,
-                start_maximum=15,
+                start_range=(1, 15),
+                has_room=lambda request: numbers_fit(
+                    request, _numbers(request, self._get_lines(area.id))
+                ),
                 limit=MAX_LINES - len(lines),
             ),
         )
@@ -1449,13 +1502,7 @@ class TopologyPanel:
         if deleted:
             self._notify(M.ELEMENT_DELETED)
             return
-        pool = AddressPool(
-            0,
-            15,
-            (ln.number for ln in self._get_lines(area.id)),
-            request.allocation,
-            start_with=request.start_with,
-        )
+        pool = _numbers(request, self._get_lines(area.id))
 
         def add(row: AddRow) -> str | None:
             number = pool.take()

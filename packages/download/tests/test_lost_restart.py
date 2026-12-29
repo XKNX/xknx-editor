@@ -575,6 +575,41 @@ async def test_an_interface_that_confirms_nothing_any_more_leaves_it_open(
     assert line.restarts == 1
 
 
+@pytest.mark.parametrize("missing", [2, 3])
+async def test_a_question_the_interface_does_not_confirm_is_asked_again(
+    line: _Line, missing: int
+) -> None:
+    """As a real KNXnet/IP interface: it confirmed the restart and every frame after the question,
+    but not the question itself (the first or the second one)."""
+    line.interface_silent = lambda: len(line.sent) == missing
+    confirmed, seconds = await line.restart()
+    assert confirmed
+    assert line.restarts == 1
+    # Two questions the interface confirmed, as without the missing confirmation.
+    assert line.sent[1:] == [("Restart", 1), *[("DeviceDescriptorRead", 1)] * 3]
+    assert seconds < 4
+
+
+async def test_a_lost_restart_is_noticed_behind_a_question_that_was_not_confirmed(
+    line: _Line,
+) -> None:
+    line.interface_silent = lambda: len(line.sent) == 2
+    line.lost_restarts = line.lost_questions = 1
+    confirmed, _ = await line.restart()
+    assert confirmed
+    assert line.restarts == 1
+    assert [name for name, _ in line.sent].count("Restart") == 2
+
+
+async def test_two_questions_the_interface_does_not_confirm_leave_it_open(
+    line: _Line,
+) -> None:
+    line.interface_silent = lambda: len(line.sent) in (2, 3)
+    confirmed, _ = await line.restart()
+    assert not confirmed
+    assert line.restarts == 1
+
+
 async def test_a_device_heard_without_the_confirmation_of_the_interface(
     line: _Line,
 ) -> None:
@@ -775,6 +810,39 @@ async def test_the_button_was_pressed_and_the_restart_is_not_known() -> None:
     )
     assert serial == _SERIAL
     assert [type(doubt) for doubt in doubts] == [RestartUnconfirmed]
+    assert device.state == ("1.1.5", True)
+
+
+@pytest.mark.parametrize("connection_lost", [False, True])
+async def test_a_new_secured_device_addressed_by_its_number_does_not_restart(
+    connection_lost: bool,
+) -> None:
+    """Its button was pressed as well, so it would take the next address too."""
+    key = bytes(range(16))
+    device = Device(FACTORY, _SERIAL, programming_mode=True, lost_restarts=100, key=key)
+    bus = AddressBus(device)
+    if connection_lost:
+        _lose_the_connection_at_the_restart(bus, 100)
+    doubts: list[RestartDoubt] = []
+    call = download_individual_address(
+        bus.xknx,
+        _ADDRESS,
+        serial_number=_SERIAL,
+        security=DeviceSecurity(_ADDRESS, key),
+        restart_doubt=doubts.append,
+    )
+    if connection_lost:
+        await call
+    else:
+        with pytest.raises(ProgrammingModeLeftOn) as raised:
+            await call
+        assert raised.value.addresses == (_ADDRESS,)
+    assert [type(doubt) for doubt in doubts] == (
+        [RestartUnconfirmed] if connection_lost else []
+    )
+    assert [type(what) for _to, what in bus.writes()] == [
+        apci.IndividualAddressSerialWrite
+    ]
     assert device.state == ("1.1.5", True)
 
 

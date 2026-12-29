@@ -33,10 +33,6 @@ from xknx.telegram import IndividualAddress
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.strings import S
-from editor_gui.plugins.connection.tests.connection_window_support import (
-    _Link,
-    _Network,
-)
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S as app_strings
 from editor_gui.widgets.menu_action import MenuAction
@@ -50,6 +46,13 @@ from xknxeditor.app.plugins.connection.tests.conftest import until
 from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
 from xknxeditor.app.plugins.connection.tests.server.conftest import (
     FakeInterface as FakeBus,
+)
+from xknxeditor.app.plugins.connection.tests.simulated_network import (
+    _Link,
+    _Network,
+)
+from xknxeditor.app.plugins.connection.tests.simulated_network import (
+    network as network,
 )
 from xknxeditor.app.plugins.connection.usb import UsbTarget, usb_device_name
 from xknxeditor.app.plugins.connection.write_guard import (
@@ -213,26 +216,6 @@ def clicks(monkeypatch: pytest.MonkeyPatch) -> Iterator[Clicks]:
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
     yield Clicks(monkeypatch, plugin_module)
     imgui.destroy_context(ctx)
-
-
-@pytest.fixture
-async def network(monkeypatch: pytest.MonkeyPatch) -> _Network:
-    network = _Network()
-    monkeypatch.setattr(controller, "search_usb_interfaces", network.search_usb)
-    monkeypatch.setattr(session_module, "search_usb_interfaces", network.search_usb)
-    monkeypatch.setattr(controller, "search_gateways", network.search)
-    monkeypatch.setattr(controller, "scan_addresses", lambda: [])
-    monkeypatch.setattr(session_module, "request_description", network.describe)
-    monkeypatch.setattr(controller, "request_description", network.describe)
-    monkeypatch.setattr(session_module, "ObservableKNXIPInterfaceThreaded", network.ip)
-
-    class UsbLink(_Link):
-        def __init__(self, xknx: XKNX, target: Any, **_kwargs: Any) -> None:
-            super().__init__(network, xknx, target.name, None)
-            network.links.append(self)
-
-    monkeypatch.setattr(session_module, "ObservableUSBInterfaceThreaded", UsbLink)
-    return network
 
 
 @pytest.fixture
@@ -553,12 +536,27 @@ async def test_another_choice_ends_the_wait_for_the_password(
             lambda: M.CONNECT_NO_FREE_TUNNEL,
         ),
         (
+            _refused(
+                RequestResponseError(
+                    "", error_code=ErrorCode.E_NO_MORE_UNIQUE_CONNECTIONS
+                )
+            ),
+            lambda: M.CONNECT_NO_UNIQUE_ADDRESS,
+        ),
+        (
             _refused(RequestResponseError("", error_code=ErrorCode.E_CONNECTION_TYPE)),
             lambda: M.CONNECT_REFUSED.format(code="E_CONNECTION_TYPE"),
         ),
         (CommunicationError("something else"), lambda: "something else"),
     ],
-    ids=["unreachable", "no answer", "tunnels in use", "refused", "other"],
+    ids=[
+        "unreachable",
+        "no answer",
+        "tunnels in use",
+        "no unique address",
+        "refused",
+        "other",
+    ],
 )
 async def test_a_failed_connect_says_why_and_can_be_tried_again(
     window: _Window, error: Exception, reason: Callable[[], str]

@@ -193,8 +193,8 @@ msgstr "Automatike"
 msgid "Add to"
 msgstr "Shto në"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automatike: pajisja vendoset në linjën aktuale të dhomës së zgjedhur; nëse dhoma nuk ka të tillë, në linjën e parë TP."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automatike: pajisja vendoset në linjën aktuale të dhomës së zgjedhur; nëse dhoma nuk ka të tillë, në linjën e parë TP nën një linjë kryesore. Vetëm nëse nuk ka asnjë, vendoset në një linjë kryesore ose në backbone."
 
 msgid "Download to Local Catalog"
 msgstr "Shkarko në katalogun lokal"
@@ -363,3 +363,24 @@ msgstr "Linja nuk ka më asnjë adresë individuale të lirë."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Certifikata e çdo pajisjeje kërkohet kur ajo programohet."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} produkt i fshehur nga filtri i tregut"
+msgstr[1] "{count} produkte të fshehura nga filtri i tregut"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} produkt i fshehur nga filtri i gjuhës"
+msgstr[1] "{count} produkte të fshehura nga filtri i gjuhës"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} produkt i fshehur nga filtrat e tregut dhe të gjuhës"
+msgstr[1] "{count} produkte të fshehura nga filtrat e tregut dhe të gjuhës"
+
+msgid "Show Hidden Products"
+msgstr "Shfaq produktet e fshehura"
+
+msgid "Nothing found for this search"
+msgstr "Nuk u gjet asgjë për këtë kërkim"

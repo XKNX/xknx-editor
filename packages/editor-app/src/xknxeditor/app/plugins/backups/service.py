@@ -2,8 +2,10 @@
 
 Backups are written on a thread of their own, one at a time, so the editor keeps going while a
 large project is compressed. They are made on request, when a project is closed and at an
-interval while it changes (see ``settings``); a project whose state did not change since its
-newest backup gets no automatic one."""
+interval while it changes (see ``settings``); a project whose state did not change since the
+newest backup of its file gets no automatic one. Several files can be of the same project (Save As,
+the same ``.knxproj`` imported twice): their backups are listed together, but each file has its own
+newest ones."""
 
 from __future__ import annotations
 
@@ -28,13 +30,17 @@ from xknxeditor.app.plugins.backups.messages import S
 from xknxeditor.app.plugins.backups.settings import BackupSettings
 from xknxeditor.app.plugins.backups.store import (
     KIND_CLOSE,
+    KIND_HISTORY,
+    KIND_IMPORT,
     KIND_INTERVAL,
     KIND_MANUAL,
     KIND_RESTORE,
+    NOT_RESTORED,
     Backup,
     BackupError,
     BackupInfo,
     backups_of_file,
+    backups_of_project,
     check_backup,
     check_project_file,
     delete_backup,
@@ -43,7 +49,9 @@ from xknxeditor.app.plugins.backups.store import (
     list_backups,
     machine_name,
     move_aside,
+    of_file,
     project_folder,
+    project_identity,
     same_path,
     set_pinned,
     snapshot,
@@ -51,10 +59,16 @@ from xknxeditor.app.plugins.backups.store import (
     user_name,
     write_backup,
 )
+from xknxeditor.app.plugins.project.local_copy import (
+    copy_to_read,
+    is_damaged,
+    tells_damage,
+)
 from xknxeditor.app.plugins.project.service_mixins.project_file import (
     DeviceWithKey,
     KeysLost,
 )
+from xknxeditor.proj import ProjectStorageError
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.base import Logger
@@ -68,7 +82,8 @@ _INTERVAL_CHECK = 60.0
 class ProjectMeta:
     """What a backup of the open project records, read while it is open. ``file`` is the file at
     ``working`` then, to notice another one put in its place, and ``generation`` tells the
-    project from one opened later. ``undone`` is the key of its undone steps."""
+    project from one opened later. ``undone`` is the key of its undone steps, ``steps`` that of
+    all its steps."""
 
     guid: str
     name: str
@@ -76,6 +91,7 @@ class ProjectMeta:
     working: Path
     state: str
     undone: str
+    steps: str
     file: os.stat_result | None
     generation: int
 
@@ -106,6 +122,17 @@ class ProjectDamaged(Exception):
         self.keys_lost = keys_lost if complete else None
 
 
+class StepsChanged(Exception):
+    """The project changed while its steps were saved as a backup, so it did not go to another
+    step: that one may be gone."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "the project changed while its later steps were saved as a backup, so it was not "
+            "brought to that step"
+        )
+
+
 class BackupJob:
     """A backup task on the backup thread: ``step`` says what it does now and ``done`` of
     ``total`` how far it is; ``future`` ends with the backup made (None when none was due) or
@@ -128,6 +155,24 @@ class BackupJob:
             self.step, self.done, self.total = step, done, total
 
         return report
+
+
+@dataclass
+class StepRestore:
+    """The open project ``generation`` on its way to the step ``event_id`` of its history (see
+    :meth:`BackupService.begin_step`). ``job`` saves its ``steps`` first, None when that is not
+    needed; ``kept`` is the backup that has them, None when none are left behind."""
+
+    event_id: int
+    generation: int
+    steps: str
+    job: BackupJob | None = None
+    kept: Backup | None = None
+
+    @property
+    def ready(self) -> bool:
+        """Whether :meth:`BackupService.finish_step` need not wait."""
+        return self.job is None or self.job.future.done()
 
 
 def _reason(error: Exception) -> str:
@@ -175,20 +220,24 @@ class BackupService:
         # Set while a restore replaces the project: its closing needs no backup.
         self._restoring = False
         self._last_interval_check: float | None = None
+        # The backup that has the steps of the open project, and in which backup folder it is, once
+        # they were saved or found there.
+        self._steps_kept: tuple[Path, Backup] | None = None
         # The generation of a project whose interval backup is due and whose file is not in its
         # place any more: the next tick makes the backup, as the backup thread cannot copy that
         # project.
         self._copy_due: int | None = None
         # When the open project was opened (first seen by tick), by its generation.
         self._opened: tuple[int, datetime] = (-1, datetime.min.replace(tzinfo=UTC))
-        # The listed backups of the open project: (its GUID, the backups), and whether the
-        # list is to be read again.
-        self._listing: tuple[str, list[Backup]] = ("", [])
+        # The listed backups of the open project: (its GUID, its file, the backups), and whether
+        # the list is to be read again.
+        self._listing: tuple[str, Path | None, list[Backup]] = ("", None, [])
         self._listing_stale = True
         # The open project's GUID, by the generation of the project it was read from.
         self._guid_of: tuple[int, str] = (-1, "")
         project.subscribe("closing", self._on_closing)
         project.subscribe("closed", self._on_closed)
+        project.back_up_replaced = self.back_up_replaced
 
     # --- settings ---------------------------------------------------------
 
@@ -229,6 +278,7 @@ class BackupService:
                 working,
                 state,
                 undone,
+                project.steps_key(),
                 file,
                 project.generation,
             )
@@ -251,31 +301,41 @@ class BackupService:
     def backups(self) -> list[Backup]:
         """The open project's backups as last read, the newest first; reads them again in the
         background when they may have changed."""
-        guid = self._guid()
-        if guid != self._listing[0]:
-            self._listing = (guid, [])
+        guid, source = self._guid(), self._project.path
+        if (guid, source) != self._listing[:2]:
+            self._listing = (guid, source, [])
             self._listing_stale = True
-        if self._listing_stale and guid:
+        if self._listing_stale and guid and source is not None:
             self._listing_stale = False
             root = self.root
-            self._submit(BackupJob("list"), lambda _job: self._read_listing(root, guid))
-        return self._listing[1]
+            self._submit(
+                BackupJob("list"), lambda _job: self._read_listing(root, guid, source)
+            )
+        return self._listing[2]
 
     def folder(self) -> Path:
         """The folder of the open project's backups once it has some, else the backup
         folder."""
-        listed = self._listing[1] if self._listing[0] == self._guid() else []
-        return listed[0].path.parent if listed else self.root
+        guid = self._guid()
+        return self.folder_of(
+            self._listing[2] if self._listing[0] == guid else [], guid
+        )
 
-    def _read_listing(self, root: Path, guid: str) -> None:
-        found = list_backups(root, guid)
-        if self._listing[0] == guid:
-            self._listing = (guid, found)
+    def folder_of(self, backups: list[Backup], guid: str) -> Path:
+        """The folder with ``backups``, those listed for the project ``guid``: its own one when some
+        are in it, as those of a project an import replaced are in another one."""
+        own = [b for b in backups if b.info.project_guid == guid]
+        return next((b.path.parent for b in own or backups), self.root)
+
+    def _read_listing(self, root: Path, guid: str, source: Path) -> None:
+        found = backups_of_project(root, guid, source)
+        if self._listing[:2] == (guid, source):
+            self._listing = (guid, source, found)
 
     def list_now(self) -> list[Backup]:
         """The open project's backups, read now (for a caller that may wait)."""
-        guid = self.project_guid()
-        return list_backups(self.root, guid) if guid else []
+        guid, source = self.project_guid(), self._project.path
+        return backups_of_project(self.root, guid, source) if guid and source else []
 
     def refresh(self) -> None:
         self._listing_stale = True
@@ -334,7 +394,8 @@ class BackupService:
                 self._current = None
                 with self._lock:
                     self._unfinished.remove(job)
-                    if job.kind != "list":
+                    # The import that waits for its backup tells the outcome.
+                    if job.kind not in ("list", KIND_IMPORT):
                         self._finished.append(job)
                     self._pending -= 1
                     if self._pending == 0:
@@ -423,6 +484,7 @@ class BackupService:
             state=meta.state,
             app_version=__version__,
             undone=meta.undone,
+            steps=meta.steps,
         )
 
     def _make_live(
@@ -463,24 +525,31 @@ class BackupService:
         problem = check_project_file(copy)
         if problem is not None:
             raise BackupError(problem)
-        folder = project_folder(root, meta.guid, meta.name)
-        backup = write_backup(
-            copy, folder, self._info(meta, kind, comment), job.progress("write")
+        return self._store(
+            root, copy, self._info(meta, kind, comment), meta.source, job
         )
+
+    def _store(
+        self, root: Path, copy: Path, info: BackupInfo, source: Path, job: BackupJob
+    ) -> Backup:
+        """Write the intact project file ``copy`` of ``source`` as a backup; then delete the
+        automatic backups that are due."""
+        folder = project_folder(root, info.project_guid, info.project_name)
+        backup = write_backup(copy, folder, info, job.progress("write"))
         self._log.info(
-            "backup created", kind=kind, path=str(backup.path), size=backup.size
+            "backup created", kind=info.kind, path=str(backup.path), size=backup.size
         )
-        exit_notes.settled(meta.source, backup=True)
-        self._expire(root, meta.guid)
+        exit_notes.settled(source, backup=True)
+        self._expire(root, info.project_guid, source)
         self._listing_stale = True
         return backup
 
-    def _expire(self, root: Path, guid: str) -> None:
+    def _expire(self, root: Path, guid: str, source: Path) -> None:
         settings = self._settings
         if not settings.expire:
             return
         due = expired(
-            list_backups(root, guid),
+            backups_of_project(root, guid, source),
             days=settings.expire_days,
             keep_newest=settings.keep_newest,
             now=self._now(),
@@ -494,22 +563,88 @@ class BackupService:
                     "old backup not deleted", path=str(backup.path), error=str(e)
                 )
 
+    def _of_file(self, root: Path, meta: ProjectMeta) -> list[Backup]:
+        """The backups in ``root`` made from the file of the project ``meta`` (on a network drive:
+        that file, not its local copy), the newest first."""
+        return of_file(list_backups(root, meta.guid), meta.source)
+
     def _unchanged(self, root: Path, meta: ProjectMeta) -> bool:
-        """Whether the newest backup holds the project's state already."""
-        found = list_backups(root, meta.guid)
+        """Whether the newest backup of the project's file holds its state already."""
+        found = self._of_file(root, meta)
         return bool(found) and found[0].info.state == meta.state
 
     def _kept(self, root: Path, meta: ProjectMeta) -> bool:
-        """Whether the newest backup holds all that a restore replaces: the project's state and
-        the steps undone in it."""
-        found = list_backups(root, meta.guid)
+        """Whether the newest backup of the project's file holds all that a restore replaces: the
+        project's state and the steps undone in it."""
+        found = self._of_file(root, meta)
         if not found or found[0].info.state != meta.state:
             return False
         return not meta.undone or found[0].info.undone == meta.undone
 
+    # --- before an import replaces a project file --------------------------------------
+
+    def back_up_replaced(self, file: Path, source: Path, network: bool) -> Path | None:
+        """Save the project in ``file``, the content of the project file ``source`` that an import
+        is about to replace, as a backup, also when automatic backups are off, and return where it
+        is. Always a new one: the state alone does not tell whether an earlier backup has the undone
+        steps too. ``network``: ``file`` is on a network drive. The project need not be open, and a
+        password is not needed.
+
+        None when there is no intact project in ``file``. Raises ``ProjectStorageError`` with the
+        reason for the user when the backup cannot be made. Waits for the backup, so it is not
+        called where the window is drawn, but for a project tool of MCP."""
+        folder: Path | str = self._settings.folder
+        try:
+            root = folder = self.root
+            job = self._submit(
+                BackupJob(KIND_IMPORT, source, root),
+                lambda job: self._make_replaced(file, source, network, root, job),
+            )
+            backup = job.future.result()
+        except Exception as e:
+            raise ProjectStorageError(
+                S.NOT_REPLACED.format(name=source, folder=folder, error=_reason(e))
+            ) from e
+        return backup.path if backup is not None else None
+
+    def _make_replaced(
+        self, file: Path, source: Path, network: bool, root: Path, job: BackupJob
+    ) -> Backup | None:
+        with tempfile.TemporaryDirectory(prefix="xknx-backup-") as tmp:
+            copy = Path(tmp) / "project.xknx"
+            job.progress("copy")(0, 0)
+            try:
+                copy_to_read(file, copy, network=network, check=lambda: None)
+            except (BackupError, sqlite3.Error) as e:
+                cause = e.__cause__ if isinstance(e, BackupError) else e
+                if isinstance(cause, sqlite3.Error) and tells_damage(cause):
+                    return None
+                raise
+            job.progress("check")(0, 0)
+            # Read with write access, which restores a copy taken after a crash from its journal.
+            if is_damaged(copy):
+                return None
+            guid, name = project_identity(copy)
+            info = BackupInfo(
+                project_guid=guid,
+                project_name=name or source.stem,
+                created=self._now(),
+                kind=KIND_IMPORT,
+                user=user_name(),
+                machine=machine_name(),
+                source=str(source),
+                app_version=__version__,
+            )
+            return self._store(root, copy, info, source, job)
+
     def _on_closing(self) -> None:
         self._closing = self._closing_copy = None
-        if self._restoring or not self._settings.on_close:
+        # An import that replaces the project keeps it as a backup itself.
+        if (
+            self._restoring
+            or self._project.being_replaced
+            or not self._settings.on_close
+        ):
             return
         try:
             meta = self.meta()
@@ -521,9 +656,9 @@ class BackupService:
             self._failed(KIND_CLOSE, e, self._project.path)
 
     def _on_closed(self, working: Path) -> None:
-        """Write the backup of the closed project in the background, unless its newest backup
-        holds the same state: from the copy made on closing, else from a copy of its file (now no
-        longer written to)."""
+        """Write the backup of the closed project in the background, unless the newest backup of its
+        file holds the same state: from the copy made on closing, else from a copy of its file (now
+        no longer written to)."""
         meta, self._closing = self._closing, None
         copy, self._closing_copy = self._closing_copy, None
         if meta is None:
@@ -555,7 +690,7 @@ class BackupService:
 
     def tick(self) -> None:
         """Called every frame: start an interval backup once one is due and the project changed
-        since its newest backup."""
+        since the newest backup of its file."""
         settings = self._settings
         if not settings.interval or not self._project.is_open:
             return
@@ -582,11 +717,11 @@ class BackupService:
         opened = self._opened_at()
 
         def work(job: BackupJob) -> Backup | None:
-            found = list_backups(root, meta.guid)
+            found = self._of_file(root, meta)
             if found and found[0].info.state == meta.state:
                 return None
-            # The interval counts from the newest backup, but not from before the project was
-            # opened.
+            # The interval counts from the newest backup of this file, but not from before the
+            # project was opened.
             since = max(found[0].info.created, opened) if found else opened
             if self._now() - since < timedelta(minutes=minutes):
                 return None
@@ -603,6 +738,104 @@ class BackupService:
         if self._opened[0] != generation:
             self._opened = (generation, self._now())
         return self._opened[1]
+
+    # --- going back in the history --------------------------------------------------
+
+    def begin_step(self, event_id: int) -> StepRestore:
+        """Bring the open project to the step ``event_id`` of its history (0: before the first), as
+        the user chose there. The next change deletes the steps left undone after it, so the project
+        is saved as a backup first, with all its steps, unless an intact backup of its file has them
+        already (one of another file can be deleted with that file's old ones): also when automatic
+        backups are off. A backup is only reused once it reads back intact, and a damaged one is
+        passed over for an intact one, or for a new backup. Nothing has to be stopped later then,
+        neither an edit nor the record of a download.
+
+        Saves in the background: call :meth:`finish_step` once it is ``ready``. Called where the
+        project may be read (raises :class:`BackupError` when it cannot be)."""
+        with self._io_lock:
+            project = self._project
+            if not project.is_open or project.loading:
+                raise BackupError("no project is open")
+            # A project whose file is gone or was replaced cannot be changed: going there says so.
+            if not project.file_in_place or not project.leaves_later_steps(event_id):
+                return StepRestore(event_id, project.generation, project.steps_key())
+            meta = self.meta()
+            if meta is None:
+                raise BackupError("no project is open")
+            root = self.root
+            step = StepRestore(event_id, meta.generation, meta.steps)
+            known = self._known_with_steps(root, meta)
+
+        def work(job: BackupJob) -> Backup | None:
+            # Reusing a backup means reading it through, which takes a while: that is checked on
+            # the backup thread, never in the window. The backup kept last comes first, then the
+            # others with the same steps, the newest first. A damaged one is skipped, not deleted.
+            # Where none is intact, a new backup is made; when that fails too, nothing is kept and
+            # finish_step does not jump.
+            # Only what the folder holds now: a backup kept before may have been replaced at its
+            # path since, by one with other steps.
+            found = [b for b in self._of_file(root, meta) if b.info.steps == meta.steps]
+            found.sort(key=lambda b: known is None or b.path != known.path)
+            for backup in found:
+                if check_backup(backup.path) is None:
+                    step.kept = backup
+                    return None
+                self._log.warning(
+                    "backup not reused, it is damaged", path=str(backup.path)
+                )
+            step.kept = self._make_live(meta, root, KIND_HISTORY, "", job, None)
+            return step.kept
+
+        step.job = self._submit(BackupJob(KIND_HISTORY, meta.source, root), work)
+        return step
+
+    def _known_with_steps(self, root: Path, meta: ProjectMeta) -> Backup | None:
+        """The backup of the project's file last kept for its steps, if it is still a file. Not
+        yet checked to be intact: :meth:`begin_step` does that in the background."""
+        if self._steps_kept is None:
+            return None
+        folder, backup = self._steps_kept
+        same = (folder, backup.info.project_guid, backup.info.steps) == (
+            root,
+            meta.guid,
+            meta.steps,
+        )
+        if not same or not of_file([backup], meta.source):
+            return None
+        return backup if backup.path.is_file() else None
+
+    def finish_step(self, step: StepRestore, *, without_backup: bool = False) -> bool:
+        """Go to the step of ``step``. Raises why its backup could not be made, with the project as
+        it was, unless ``without_backup`` (after the user confirmed it), and
+        :class:`StepsChanged` when the project changed since :meth:`begin_step`. Called where the
+        project may be changed. Returns whether the project went there (an edit can be refused while
+        a device is programmed)."""
+        if step.job is not None:
+            # Always waited for, so the worker cannot set ``kept`` after the jump has read it.
+            try:
+                step.job.future.result()
+            except BackupError:
+                if not without_backup:
+                    raise
+        with self._io_lock:
+            project = self._project
+            if (project.generation, project.steps_key()) != (
+                step.generation,
+                step.steps,
+            ):
+                raise StepsChanged
+            if step.kept is not None:
+                if step.kept.path.is_file():
+                    self._steps_kept = (self.root, step.kept)
+                elif without_backup:
+                    step.kept = None
+                else:
+                    raise BackupError(
+                        "the backup that holds the later steps no longer exists"
+                    )
+            before = project.cursor
+            project.jump_to(step.event_id)
+            return project.cursor != before
 
     # --- using backups ----------------------------------------------------------
 
@@ -775,12 +1008,12 @@ class BackupService:
         except Exception as e:
             reason = _reason(e)
             self._log.error(
-                "project not restored",
+                NOT_RESTORED,
                 backup=str(backup.path),
                 error=f"{type(e).__name__}: {reason}",
                 shown=True,
             )
-            raise BackupError(reason) from e
+            raise BackupError(reason, logged=True) from e
 
     def restore_file(self, backup: Backup, path: Path) -> Path | None:
         """Write the project of ``backup`` to ``path`` (a project file that is damaged or gone);

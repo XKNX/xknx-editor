@@ -59,7 +59,7 @@ IP_PROPERTY_WIDTHS = {
 DEFAULT_ROUTING_MULTICAST_ADDRESS = "224.0.23.12"
 _PROJECT_INSTALLATION_ID = 0
 _TTL = 32
-_FRIENDLY_NAME_LENGTH = 30
+FRIENDLY_NAME_LENGTH = 30
 _ASSIGN_FIXED = 0x01
 _ASSIGN_DHCP = 0x04
 _LINE_COUPLER_MASK = "MV-091A"
@@ -103,15 +103,32 @@ def _ipv4(text: str | None) -> bytes | None:
 def friendly_name(name: str) -> bytes:
     """The name as the device stores it: in ISO 8859-1, transliterated where needed, cut or
     padded with zeros to 30."""
-    text = name.strip()
-    try:
-        data = text.encode("latin-1")
-    except UnicodeEncodeError:
-        ascii_text = (
-            unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
-        )
-        data = ascii_text.strip().encode("latin-1")
-    return data[:_FRIENDLY_NAME_LENGTH].ljust(_FRIENDLY_NAME_LENGTH, b"\x00")
+    text = unicodedata.normalize("NFC", name).strip()
+    joined = "".join(
+        character
+        if character <= "\xff"
+        else unicodedata.normalize("NFKD", character)
+        .encode("ascii", "ignore")
+        .decode("ascii")
+        for character in text
+    )
+    data = joined.strip().encode("latin-1")
+    return data[:FRIENDLY_NAME_LENGTH].ljust(FRIENDLY_NAME_LENGTH, b"\x00")
+
+
+def stored_names(name: str) -> set[str]:
+    """The spellings of ``name`` a device can hold: as :func:`friendly_name` stores it, and the
+    ASCII one an earlier version stored, which made the whole name ASCII when a character did
+    not fit into ISO 8859-1."""
+    current = friendly_name(name).rstrip(b"\x00").decode("latin-1").strip()
+    old = (
+        unicodedata.normalize("NFKD", name)
+        .encode("ascii", "ignore")
+        .decode("ascii")
+        .strip()[:FRIENDLY_NAME_LENGTH]
+        .strip()
+    )
+    return {spelling for spelling in (current, old) if spelling}
 
 
 def device_additional_addresses(
@@ -201,7 +218,7 @@ def ip_config_controls(
         _write(
             PID_FRIENDLY_NAME,
             friendly_name(config.friendly_name),
-            _FRIENDLY_NAME_LENGTH,
+            FRIENDLY_NAME_LENGTH,
         )
     )
     controls.append(

@@ -14,7 +14,7 @@ from xknxeditor.app.plugins.backups.store import BackupError
 from xknxeditor.proj import ExportCancelled, ExportInputs
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Collection, Mapping
     from threading import Event
 
     from xknxeditor.app.concurrency import MainThreadExecutor
@@ -36,18 +36,30 @@ class OtherProjectOpen(Exception):
 
 
 class CapturedSources:
-    """Where the catalog had the product data of each hardware program when the project was
-    copied, None for a program it does not have. An export asks this in place of the catalog, which
+    """Where the catalog had the product data of each hardware program, and of each product with
+    its program, when the project was copied, None for one it does not have. An export asks this in place of the catalog, which
     also answers None while another task holds the shared lock."""
 
-    def __init__(self, sources: Mapping[str, tuple[str, str] | None]) -> None:
+    def __init__(
+        self,
+        sources: Mapping[str, tuple[str, str] | None],
+        products: Mapping[tuple[str, str], tuple[str, str] | None],
+    ) -> None:
         self._sources = sources
-        self._files = {s[0] for s in sources.values() if s and os.path.exists(s[0])}
+        self._products = products
+        found = [*sources.values(), *products.values()]
+        self._files = {s[0] for s in found if s and os.path.exists(s[0])}
 
     def get_program_source(self, program_id: str) -> tuple[str, str] | None:
         """As :meth:`CatalogService.get_program_source`; a program that was not looked up is an
         error, not one the catalog does not have."""
         return self._sources[program_id]
+
+    def get_product_source(
+        self, product_id: str, program_id: str
+    ) -> tuple[str, str] | None:
+        """As :meth:`CatalogService.get_product_source`, see :meth:`get_program_source`."""
+        return self._products[product_id, program_id]
 
     def check(self) -> None:
         """Raise :class:`ValueError` when a product file is gone that was there when the project
@@ -73,6 +85,19 @@ class ExportSnapshot:
     # opened anew.
     outdated_couplers: frozenset[int] = frozenset()
     evaluated: EvaluatedExport | None = field(default=None, init=False, repr=False)
+    _devices_left_out: bool = field(default=False, init=False, repr=False)
+
+    def leave_out(self, folders: Collection[str]) -> list[tuple[int, str]]:
+        """Take the devices of the manufacturer ``folders`` out of the copy, with their product
+        data; the open project keeps them. To be called before :meth:`evaluate`. Gives (node_id,
+        label) of the devices (see :func:`leave_out_manufacturers`)."""
+        from xknxeditor.app.plugins.project.schema_products import (
+            leave_out_manufacturers,
+        )
+
+        left_out = leave_out_manufacturers(self.source, folders)
+        self._devices_left_out = self._devices_left_out or bool(left_out)
+        return left_out
 
     def evaluate(
         self, cancel: Event, report: Callable[[float | None, str], None]
@@ -96,6 +121,9 @@ class ExportSnapshot:
             # The copy reads the catalog later than the open project did.
             raise ValueError(DELETED_MEANWHILE)
         self.evaluated = evaluated
+        if self._devices_left_out:
+            # The filter tables are those without these devices, which only the copy knows.
+            return evaluated.inputs
         return replace(evaluated.inputs, outdated_couplers=self.outdated_couplers)
 
     @property
@@ -165,6 +193,9 @@ def capture_export(
                 raise OtherProjectOpen
             refs = project.program_refs()
             sources = {ref: catalog.get_program_source(ref) for ref in refs}
+            products = {
+                key: catalog.get_product_source(*key) for key in project.product_refs()
+            }
             database = Path(directory.name) / "project.xknx"
             try:
                 project.copy_to(database)
@@ -179,7 +210,7 @@ def capture_export(
         return ExportSnapshot(
             database,
             refs,
-            CapturedSources(sources),
+            CapturedSources(sources, products),
             password,
             directory,
             model,

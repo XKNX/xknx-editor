@@ -193,8 +193,8 @@ msgstr "Automatique"
 msgid "Add to"
 msgstr "Ajouter à"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automatique : l'appareil va sur la ligne courante de la pièce choisie, sinon sur la première ligne TP."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automatique : l'appareil va sur la ligne courante de la pièce choisie, sinon sur la première ligne TP sous une ligne principale. Seulement s'il n'y en a aucune, il va sur une ligne principale ou la ligne réseau."
 
 msgid "Download to Local Catalog"
 msgstr "Télécharger dans le catalogue local"
@@ -375,3 +375,27 @@ msgstr "La ligne n'a plus d'adresse individuelle libre."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Le certificat de chaque participant est demandé lors de son téléchargement."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} produit masqué par le filtre de marché"
+msgstr[1] "{count} de produits masqués par le filtre de marché"
+msgstr[2] "{count} produits masqués par le filtre de marché"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} produit masqué par le filtre de langue"
+msgstr[1] "{count} de produits masqués par le filtre de langue"
+msgstr[2] "{count} produits masqués par le filtre de langue"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} produit masqué par les filtres de marché et de langue"
+msgstr[1] "{count} de produits masqués par les filtres de marché et de langue"
+msgstr[2] "{count} produits masqués par les filtres de marché et de langue"
+
+msgid "Show Hidden Products"
+msgstr "Afficher les produits masqués"
+
+msgid "Nothing found for this search"
+msgstr "Aucun résultat pour cette recherche"

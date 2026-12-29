@@ -205,6 +205,18 @@ msgstr "Η θύρα επικοινωνίας δεν είναι προσβάσι�
 msgid "All tunnels of the interface are in use."
 msgstr "Όλες οι σήραγγες της θύρας επικοινωνίας χρησιμοποιούνται."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Η θύρα επικοινωνίας δεν έχει ελεύθερη σήραγγα με μοναδική ατομική διεύθυνση. Ελέγξτε τις διευθύνσεις σήραγγας της θύρας επικοινωνίας."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Η ζητούμενη σήραγγα της θύρας επικοινωνίας χρησιμοποιείται ήδη."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Οι κωδικοί που χρησιμοποιήθηκαν δεν επιτρέπουν την πρόσβαση στη ζητούμενη σήραγγα. Ελέγξτε αν το έργο ή το keyring αντιστοιχεί στη θύρα επικοινωνίας."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "Η ζητούμενη διεύθυνση δεν είναι διεύθυνση σήραγγας της θύρας επικοινωνίας. Ελέγξτε αν το έργο ή το keyring αντιστοιχεί στη θύρα επικοινωνίας."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Η θύρα επικοινωνίας απέρριψε τη σύνδεση ({code})."
 

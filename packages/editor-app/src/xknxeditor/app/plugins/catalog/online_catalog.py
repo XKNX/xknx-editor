@@ -25,9 +25,12 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 import zlib
+from collections import deque
 from collections.abc import Callable, Iterable
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from itertools import islice
 from pathlib import Path
 from typing import TypeGuard, cast
 
@@ -46,6 +49,8 @@ _INDEX_FORMAT = 8
 _INDEX_SAVE_EVERY = (
     10  # persist the growing index every N manufacturers, for resumability
 )
+# How many manufacturers are asked for at the same time.
+_INDEX_PARALLEL = 6
 _WAIT_SECONDS = 0.1  # how often one who waits for another fetch looks for its progress
 _TIMEOUT_SECONDS = 30.0
 # More than any index or product: an answer that does not end does not fill the memory.
@@ -84,16 +89,24 @@ def market_for_region(markets: Iterable[OnlineMarket], region: str) -> str | Non
     return next((m.id for m in markets if m.name == name), None) if name else None
 
 
+def in_market(item: OnlineCatalogItem, market: str | None) -> bool:
+    """Whether ``item`` is offered in ``market`` (an id; None for all markets). Unknown markets
+    count as offered, so an older index hides nothing."""
+    return market is None or item.markets is None or market in item.markets
+
+
+def in_language(item: OnlineCatalogItem, language: str | None) -> bool:
+    """Whether ``item`` has texts in ``language`` ("de-DE", any region; None for all). Unknown
+    languages count as offered."""
+    if language is None or not item.languages:
+        return True
+    base = language.split("-")[0].lower()
+    return any(code.split("-")[0].lower() == base for code in item.languages)
+
+
 def offered(item: OnlineCatalogItem, market: str | None, language: str | None) -> bool:
-    """Whether ``item`` is offered in ``market`` (an id; None for all markets) and has texts in
-    ``language`` ("de-DE", any region; None for all). Unknown markets or languages count as
-    offered, so an older index hides nothing."""
-    if market is not None and item.markets is not None and market not in item.markets:
-        return False
-    if language is not None and item.languages:
-        base = language.split("-")[0].lower()
-        return any(code.split("-")[0].lower() == base for code in item.languages)
-    return True
+    """Whether ``item`` is offered in ``market`` and has texts in ``language``."""
+    return in_market(item, market) and in_language(item, language)
 
 
 def with_variants(wanted: list[str], offered: Iterable[str]) -> list[str]:
@@ -775,6 +788,58 @@ def _json_bytes(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=False).encode("utf-8", "replace")
 
 
+def matching_items(
+    index: dict[int, list[OnlineCatalogItem]], query: str
+) -> list[OnlineCatalogItem]:
+    """The items of ``index`` that have every word of ``query`` in one of their searchable
+    fields: order number, name (also the translated ones, for a product whose default name is in
+    another language), application program name or manufacturer name."""
+    tokens = search_words(query)
+    if not tokens:
+        return []
+
+    def text(item: OnlineCatalogItem) -> str:
+        # A character no word has stands between the fields, so none is found across two of them.
+        fields = [
+            item.order_number,
+            item.name,
+            item.application_program_name,
+            item.manufacturer_name,
+        ]
+        fields += [name for _, name in item.name_translations]
+        return squash("\0".join(fields))
+
+    found = [(text(item), item) for items in index.values() for item in items]
+    for token in tokens:
+        found = [pair for pair in found if token in pair[0]]
+    return [item for _, item in found]
+
+
+def most_relevant_first(
+    items: Iterable[OnlineCatalogItem], query: str
+) -> list[OnlineCatalogItem]:
+    """The hits of ``query``: order-number exact > order-number prefix > order-number contains >
+    name > other."""
+    tokens = search_words(query)
+    joined = "".join(tokens)
+
+    def rank(item: OnlineCatalogItem) -> int:
+        order = squash(item.order_number)
+        if order == joined:
+            return 0
+        if order.startswith(tokens[0]):
+            return 1
+        if any(token in order for token in tokens):
+            return 2
+        if squash(item.name).startswith(tokens[0]):
+            return 3
+        return 4
+
+    return sorted(
+        items, key=lambda i: (rank(i), i.order_number.lower(), i.name.lower())
+    )
+
+
 def search_index(
     index: dict[int, list[OnlineCatalogItem]],
     query: str,
@@ -784,52 +849,21 @@ def search_index(
     """Flat cross-manufacturer product search over a built index.
 
     The query is split into whitespace-separated tokens; an item matches when EVERY token is a
-    substring (case- and inner-whitespace-insensitive) of one of its searchable fields: order
-    number, name, application program name, or manufacturer name. So ``mdt akd`` finds MDT's
-    AKD controllers (``mdt`` in the manufacturer, ``akd`` in the order number), ``akd mdt`` finds
-    the same, and ``TXA207C-a2`` finds the catalogue's ``TXA207C - a2``.
+    substring (case- and inner-whitespace-insensitive) of one of its searchable fields (see
+    :func:`matching_items`). So ``mdt akd`` finds MDT's AKD controllers (``mdt`` in the
+    manufacturer, ``akd`` in the order number), ``akd mdt`` finds the same, and ``TXA207C-a2``
+    finds the catalogue's ``TXA207C - a2``.
 
-    Returns ``(results, total_matches)``; ``results`` is capped at ``limit`` and ordered so the
-    most relevant come first (order-number exact > order-number prefix > order-number contains >
-    name > other). ``keep`` leaves out the items it rejects (the market and language filters)."""
-    tokens = search_words(query)
-    if not tokens:
-        return [], 0
-    joined = "".join(tokens)
+    Returns ``(results, total_matches)``; ``results`` is capped at ``limit``, the most relevant
+    first (see :func:`most_relevant_first`). ``keep`` leaves out the items it rejects."""
+    found = matching_items(index, query)
+    if keep is not None:
+        found = [item for item in found if keep(item)]
+    return most_relevant_first(found, query)[:limit], len(found)
 
-    def fields(item: OnlineCatalogItem) -> tuple[str, ...]:
-        # Index 0 is the order number and 1 the default name (``rank`` relies on that); the
-        # translated names follow so a query in the preferred product language still matches a
-        # product whose default name is in another language.
-        return (
-            squash(item.order_number),
-            squash(item.name),
-            squash(item.application_program_name),
-            squash(item.manufacturer_name),
-            *(squash(text) for _, text in item.name_translations),
-        )
 
-    def rank(order: str, name: str) -> int:
-        if order == joined:
-            return 0
-        if order.startswith(tokens[0]):
-            return 1
-        if any(token in order for token in tokens):
-            return 2
-        if name.startswith(tokens[0]):
-            return 3
-        return 4
-
-    matches: list[tuple[int, OnlineCatalogItem]] = []
-    for items in index.values():
-        for item in items:
-            if keep is not None and not keep(item):
-                continue
-            searchable = fields(item)
-            if all(any(token in f for f in searchable) for token in tokens):
-                matches.append((rank(searchable[0], searchable[1]), item))
-    matches.sort(key=lambda m: (m[0], m[1].order_number.lower(), m[1].name.lower()))
-    return [item for _, item in matches[:limit]], len(matches)
+# When a manufacturer's index was asked for, its products and its markets.
+type _FetchedIndex = tuple[str, list[OnlineCatalogItem], list[OnlineMarket]]
 
 
 class OnlineCatalogClient:
@@ -1009,7 +1043,10 @@ class OnlineCatalogClient:
         """Build/refresh the full product index. Resumable: only the manufacturers still missing
         are fetched, so a refresh that was canceled or failed in part continues where it stopped.
         ``renew`` fetches all of them anew once the index was finished; ``force`` in any case.
-        ``should_cancel`` stops the loop early.
+        ``should_cancel`` stops the loop early; the manufacturers being asked for at that moment
+        are still waited for and taken over.
+
+        Several manufacturers are asked for at the same time, and taken over in their order.
 
         While cached manufacturers are fetched anew, the index stays as it was until the refresh
         ends; a cancel then takes over those fetched so far. A growing index is published every
@@ -1071,33 +1108,42 @@ class OnlineCatalogClient:
         since_save = fetched = failed = 0
         canceled = False
         error: OnlineCatalogError | None = None
-        for done, mid in enumerate(ids, start=1):
-            if should_cancel is not None and should_cancel():
-                canceled = True
-                break
-            if mid in todo:
-                asked = datetime.now(UTC).isoformat(timespec="seconds")
-                try:
-                    data = self.download_index(mid)
-                    items, offered_in = parse_catalog_items(data), parse_markets(data)
-                except OnlineCatalogError as exc:
-                    # Stays pending, so a later refresh asks for it again.
-                    failed += 1
-                    error = exc
-                else:
-                    index[mid], dates[mid] = items, asked
-                    markets.update((m.id, m) for m in offered_in)
-                    pending.discard(mid)
-                    fetched += 1
-                    since_save += 1
-                    if growing and since_save >= _INDEX_SAVE_EVERY:
-                        self._publish_index(
-                            index, markets, _IndexProgress(dates, frozenset(pending))
-                        )
-                        since_save = 0
-            self._build_progress = (done, len(ids))
-            if progress_cb is not None:
-                progress_cb(done, len(ids))
+        to_ask = iter([mid for mid in ids if mid in todo])
+        asking: deque[Future[_FetchedIndex]] = deque()
+        with ThreadPoolExecutor(
+            _INDEX_PARALLEL, thread_name_prefix="online-index"
+        ) as pool:
+            for done, mid in enumerate(ids, start=1):
+                if should_cancel is not None and should_cancel():
+                    canceled = True
+                if canceled and not asking:
+                    break
+                if mid in todo:
+                    if not canceled:
+                        for ahead in islice(to_ask, _INDEX_PARALLEL - len(asking)):
+                            asking.append(pool.submit(self._fetch_index, ahead))
+                    try:
+                        asked, items, offered_in = asking.popleft().result()
+                    except OnlineCatalogError as exc:
+                        # Stays pending, so a later refresh asks for it again.
+                        failed += 1
+                        error = exc
+                    else:
+                        index[mid], dates[mid] = items, asked
+                        markets.update((m.id, m) for m in offered_in)
+                        pending.discard(mid)
+                        fetched += 1
+                        since_save += 1
+                        if growing and since_save >= _INDEX_SAVE_EVERY:
+                            self._publish_index(
+                                index,
+                                markets,
+                                _IndexProgress(dates, frozenset(pending)),
+                            )
+                            since_save = 0
+                self._build_progress = (done, len(ids))
+                if progress_cb is not None:
+                    progress_cb(done, len(ids))
         if error is not None and not index:
             raise error
         if not canceled:
@@ -1124,6 +1170,11 @@ class OnlineCatalogClient:
             self._last_status = status
             self._builds_done += 1
         return status
+
+    def _fetch_index(self, manufacturer_id: int) -> _FetchedIndex:
+        asked = datetime.now(UTC).isoformat(timespec="seconds")
+        data = self.download_index(manufacturer_id)
+        return asked, parse_catalog_items(data), parse_markets(data)
 
     def _publish_index(
         self,

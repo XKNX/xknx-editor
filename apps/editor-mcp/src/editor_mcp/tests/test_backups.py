@@ -20,8 +20,10 @@ from fastmcp import Client
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
+from packages.proj.tests.project_model_fixture import knxproj_fixture
 from xknxeditor.app import exit_notes
 from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.backups import service as service_mod
 from xknxeditor.app.plugins.backups import settings as backup_settings
 from xknxeditor.app.plugins.backups.store import read_backup, write_backup
 from xknxeditor.app.plugins.backups.tests.damage import damage, halve_page
@@ -655,3 +657,112 @@ async def test_status_tells_what_failed_at_the_last_exit(tmp_path: Path) -> None
         assert "disk full" in backup
     # Asking does not confirm it for the user.
     assert len(exit_notes.load()) == 2
+
+
+async def _named(client: Client, tmp_path: Path) -> list[int]:
+    """A new project named "One", "Two" and "Three" in turn: the ids of these steps."""
+    await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+    await _data(client, "project_new", path=str(tmp_path / "home.xknx"))
+    for name in ("One", "Two", "Three"):
+        await _data(client, "project_set_name", name=name)
+    items = (await _data(client, "project_history"))["items"]
+    return [item["id"] for item in reversed(items[:3])]
+
+
+async def test_a_jump_back_keeps_the_later_steps(tmp_path: Path) -> None:
+    mcp, ctx = _server(tmp_path)
+    async with Client(mcp) as client:
+        one, two, three = await _named(client, tmp_path)
+        revision = ctx.api.project.project_revision
+        jumped = await _data(
+            client,
+            "project_jump_to",
+            event_id=two,
+            expected_project_revision=revision,
+        )
+        assert jumped["event_id"] == str(two)
+        kept = jumped["later_steps_backup"]
+        # The same later steps are saved once.
+        jumped = await _data(client, "project_jump_to", event_id=one)
+        assert jumped["later_steps_backup"] == kept
+        await _data(client, "project_set_name", name="Other")
+        (backup,) = (await _data(client, "backup_list"))["backups"]
+        assert (backup["path"], backup["kind"]) == (kept, "history")
+
+        await _data(client, "backup_restore", path=kept)
+        info = ctx.api.project.get_project_metadata()
+        assert info is not None and info.name == "Three"
+        ctx.api.project.undo()
+        jumped = await _data(client, "project_jump_to", event_id=three)
+        assert jumped["later_steps_backup"] is None
+
+
+async def test_a_jump_back_without_a_backup_has_to_be_confirmed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, ctx = _server(tmp_path)
+    monkeypatch.setattr(service_mod, "check_project_file", lambda _path: "damaged")
+    async with Client(mcp) as client:
+        one, _two, three = await _named(client, tmp_path)
+        await _error(client, "project_jump_to", "without_backup=true", event_id=one)
+        assert ctx.api.project.cursor == three
+        jumped = await _data(
+            client, "project_jump_to", event_id=one, without_backup=True
+        )
+        assert jumped["later_steps_backup"] is None
+        assert ctx.api.project.cursor == one
+
+
+async def test_a_batch_rolled_back_leaves_no_backup(tmp_path: Path) -> None:
+    mcp, ctx = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _named(client, tmp_path)
+        ctx.api.project.undo()
+        applied = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {"op": "create_group_address", "params": {"address": "1/1/1"}},
+                {"op": "create_group_address", "params": {"address": "99/1/1"}},
+            ],
+        )
+        assert applied["rolled_back"]
+        assert ctx.api.project.can_redo()
+        assert (await _data(client, "backup_list"))["backups"] == []
+
+
+@pytest.mark.parametrize("opened", [True, False])
+@pytest.mark.parametrize(
+    "tool", ["project_import_knxproj", "project_new_from_group_addresses"]
+)
+async def test_an_import_names_the_backup_of_the_project_it_replaces(
+    tmp_path: Path, tool: str, opened: bool
+) -> None:
+    mcp, ctx = _server(tmp_path)
+    table = tmp_path / "table.csv"
+    table.write_text("Name;Address\nLamp;1/0/1\n", encoding="utf-8")
+    source = knxproj_fixture() if tool == "project_import_knxproj" else table
+    files = {"source": str(source), "dest": str(tmp_path / "home.xknx")}
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        assert (await _data(client, tool, **files))["replaced_backups"] == []
+        ctx.api.project.create_group_address("9/1/1", "mine")
+        if not opened:
+            await _data(client, "project_close")
+
+        result = await _data(client, tool, **files)
+        [path] = result["replaced_backups"]
+        assert any(path in notice for notice in result["notices"])
+        [backup] = (await _data(client, "backup_list"))["backups"]
+        assert (backup["path"], backup["kind"]) == (path, "import")
+        assert backup["of_open_file"] is True
+        await _data(client, "backup_restore", path=path)
+        assert "mine" in [ga.name for ga in ctx.api.project.group_addresses]
+
+        # Without a backup nothing is replaced, and the reason is told.
+        blocked = tmp_path / "blocked"
+        blocked.write_text("a file", encoding="utf-8")
+        await _data(client, "backup_set_settings", folder=str(blocked))
+        await _error(client, tool, "was not replaced", **files)
+        assert "mine" in [ga.name for ga in ctx.api.project.group_addresses]
+    ctx.api.project.close()

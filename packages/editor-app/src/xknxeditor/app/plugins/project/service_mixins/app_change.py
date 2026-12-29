@@ -1,16 +1,22 @@
+import datetime
+import enum
 import functools
 from collections.abc import (
     Callable,
+    Iterable,
 )
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, cast
 
 from xknxeditor.app.concurrency import (
     io_guarded,
+    revision_cached,
 )
 from xknxeditor.app.device import (
     Device,
+    device_label,
 )
+from xknxeditor.app.error_text import error_text
 from xknxeditor.app.plugins.project.application_update import (
     ApplicationChangeLoss,
     ApplicationUpdateLoss,
@@ -20,6 +26,7 @@ from xknxeditor.app.plugins.project.application_update import (
     has_carried_settings,
     has_other_value,
 )
+from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.com_objects import (
     object_history_target,
@@ -27,9 +34,10 @@ from xknxeditor.app.plugins.project.service_mixins.com_objects import (
 from xknxeditor.app.plugins.project.service_mixins.parameters import parameter_place
 from xknxeditor.app.plugins.project.service_mixins.views import RemovedLink
 from xknxeditor.prod import Application
+from xknxeditor.proj import ProjectWriteError
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Sequence
+    from collections.abc import Collection, Iterable, Sequence
 
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
@@ -47,6 +55,84 @@ class UpdateApplicationResult:
     kept: int
     dropped: int
     lost: ApplicationUpdateLoss
+
+
+class NotUpdated(enum.Enum):
+    """Why an application update did not take place."""
+
+    # No version in the catalog replaces the one the device has.
+    NO_NEWER_VERSION = enum.auto()
+    # The device, or one whose tables the update changes, is being programmed.
+    PROGRAMMING = enum.auto()
+    # The device's product data or the new version cannot be read.
+    NOT_READABLE = enum.auto()
+    # An error while it was made.
+    FAILED = enum.auto()
+
+
+class ApplicationNotUpdated(Exception):
+    """An application update that did not take place, with the reason for the user."""
+
+    def __init__(self, why: NotUpdated, reason: str) -> None:
+        super().__init__(reason)
+        self.why = why
+
+
+@dataclass(frozen=True)
+class DeviceUpdate:
+    """What an update of several devices did with one of them: ``result``, or ``why`` it was not
+    updated and the ``reason`` for the user. ``name`` is its address and name."""
+
+    node_id: int
+    name: str
+    result: UpdateApplicationResult | None = None
+    why: NotUpdated | None = None
+    reason: str = ""
+
+
+@dataclass(frozen=True)
+class ApplicationUpdates:
+    """Outcome of an update of several devices, in the order they were given. ``canceled``: it
+    was canceled and nothing has changed. ``again``: those of the updated ones that a still newer
+    version replaces (their node ids)."""
+
+    devices: tuple[DeviceUpdate, ...] = ()
+    canceled: bool = False
+    again: tuple[int, ...] = ()
+
+    @property
+    def updated(self) -> tuple[DeviceUpdate, ...]:
+        return tuple(d for d in self.devices if d.result is not None)
+
+    @property
+    def without_update(self) -> tuple[DeviceUpdate, ...]:
+        return tuple(d for d in self.devices if d.why is NotUpdated.NO_NEWER_VERSION)
+
+    @property
+    def failed(self) -> tuple[DeviceUpdate, ...]:
+        """Those that have an update, or may have one, but did not get it."""
+        return tuple(
+            d
+            for d in self.devices
+            if d.why is not None and d.why is not NotUpdated.NO_NEWER_VERSION
+        )
+
+
+@dataclass(frozen=True)
+class ApplicationUpdateResult:
+    """What an update made since the project was opened did, and when (UTC). ``undone``: it is not
+    in effect, as it was undone."""
+
+    time: datetime.datetime
+    made: ApplicationUpdates
+    # Its undo step: an id is given again after an undo, but not at that time. None when no
+    # device was updated.
+    step: tuple[int, datetime.datetime | None] | None = None
+    undone: bool = False
+
+
+class _UpdatesCanceled(Exception):
+    """The user canceled an update of several devices: all of it is taken back."""
 
 
 class AppChangeMixin(Declared):
@@ -144,19 +230,198 @@ class AppChangeMixin(Declared):
     def update_application(self, device: Device) -> UpdateApplicationResult | None:
         """See :meth:`_update_application`; holds the IO lock so it can run on a worker."""
         with self._io_lock:
-            if self._edit_blocked(device.node_id):
-                return None
-            return self._update_application(device)
+            try:
+                return self._update_application(device)
+            except ApplicationNotUpdated as exc:
+                refused = exc
+            if refused.why is NotUpdated.PROGRAMMING:
+                self._refuse_edit(str(refused))
+            return None
 
-    def _update_application(self, device: Device) -> UpdateApplicationResult | None:
+    @io_guarded(list)
+    def devices_with_update(self, node_ids: Iterable[int]) -> list[int]:
+        """Those of the devices ``node_ids`` that :meth:`update_applications` can update. The
+        device settings ask every frame, for all selected ones: each program is looked up once."""
+        wanted = set(node_ids)
+        programs = self._device_read("device_programs", 0, self._device_programs)
+        replaced: dict[str | None, bool] = {}
+        found: list[int] = []
+        for device in self.devices:
+            if device.node_id not in wanted or device.app is None:
+                continue
+            program = programs.get(device.node_id)
+            if program not in replaced:
+                replaced[program] = self.local_update_target(device) is not None
+            if replaced[program]:
+                found.append(device.node_id)
+        return found
+
+    def _device_programs(self) -> dict[int, str | None]:
+        """The hardware program of every device, read in one go."""
+        if self._pid is None:
+            return {}
+        return {
+            row.id: row.hardware2program_ref_id for row in self._svc.devices(self._pid)
+        }
+
+    def devices_of_same_version(self, device: Device) -> list[int]:
+        """The devices of the project with the same application program in the same version as
+        ``device``, itself included."""
+        if device.app is None:
+            return [device.node_id]
+        app_id = device.app.id
+        return [
+            d.node_id for d in self.devices if d.app is not None and d.app.id == app_id
+        ]
+
+    def update_applications(
+        self,
+        node_ids: Iterable[int],
+        progress: Callable[[int, int, str], None] | None = None,
+        canceled: Callable[[], bool] = lambda: False,
+    ) -> ApplicationUpdates:
+        """Update several devices as :meth:`update_application` does one, each to the version that
+        replaces its own, as one undo step. A device that has no update, or cannot be updated, is
+        left as it is and does not keep the others from it. ``progress`` is told how many devices
+        are done, of how many, and the next one's name. ``canceled`` is asked between the devices:
+        once it is true, the project is as before, its undone steps included. Holds the IO lock so
+        it can run on a worker."""
+        with self._io_lock:
+            wanted = list(dict.fromkeys(node_ids))
+            names = {d.node_id: device_label(d) for d in self.devices}
+            unloaded = {d.node_id: device_label(d) for d in self.unloaded_devices}
+            outcomes: dict[int, DeviceUpdate] = {}
+            waiting: list[int] = []
+            with_update = set(self.devices_with_update(wanted))
+            for node_id in wanted:
+                if node_id in with_update:
+                    waiting.append(node_id)
+                elif node_id in unloaded:
+                    outcomes[node_id] = DeviceUpdate(
+                        node_id,
+                        unloaded[node_id],
+                        why=NotUpdated.NOT_READABLE,
+                        reason=S.DEVICE_PRODUCT_DATA_MISSING,
+                    )
+                elif node_id in names:
+                    outcomes[node_id] = DeviceUpdate(
+                        node_id,
+                        names[node_id],
+                        why=NotUpdated.NO_NEWER_VERSION,
+                        reason=S.UPDATE_APP_NO_NEWER_VERSION,
+                    )
+
+            def label() -> str | None:
+                count = sum(o.result is not None for o in outcomes.values())
+                # A single one is named as an update of one device is.
+                return (
+                    S.HISTORY_UPDATE_APPS(count).format(count=count)
+                    if count > 1
+                    else None
+                )
+
+            try:
+                with self.one_undo_step(label, atomic=True):
+                    for done, node_id in enumerate(waiting):
+                        if canceled():
+                            raise _UpdatesCanceled
+                        if progress is not None:
+                            progress(done, len(waiting), names[node_id])
+                        outcomes[node_id] = self._update_one_of_several(
+                            node_id, names[node_id]
+                        )
+                    # Also while the last one was updated.
+                    if canceled():
+                        raise _UpdatesCanceled
+            except _UpdatesCanceled:
+                self._log.info("application updates canceled", devices=len(waiting))
+                return ApplicationUpdates(canceled=True)
+            ordered = tuple(outcomes[n] for n in wanted if n in outcomes)
+            updated = [o.node_id for o in ordered if o.result is not None]
+            made = ApplicationUpdates(
+                ordered, again=tuple(self.devices_with_update(updated))
+            )
+            self._keep_update_result(made)
+            return made
+
+    def _keep_update_result(self, made: ApplicationUpdates) -> None:
+        """Remember what an update did, when it did something or could not (see
+        :meth:`application_update_results`)."""
+        step = None
+        if made.updated:
+            # An update drops the undone steps, so the newest one is its own.
+            newest = self.history()[0]
+            step = (newest.id, newest.timestamp)
+        elif not made.failed:
+            return
+        self._update_results = (
+            ApplicationUpdateResult(datetime.datetime.now(datetime.UTC), made, step),
+            *self._update_results,
+        )
+
+    @property
+    def has_application_update_results(self) -> bool:
+        """Whether :meth:`application_update_results` has any; the device settings ask every
+        frame."""
+        return bool(self._update_results)
+
+    def application_update_results(self) -> tuple[ApplicationUpdateResult, ...]:
+        """What the updates of application programs did since the project was opened, newest
+        first, whoever made them. They are kept only while it is open: nothing of them is in the
+        project file. Save As keeps them."""
+        in_effect = self._steps_in_effect()
+        results = self._update_results
+        if in_effect is not None:
+            results = tuple(
+                replace(r, undone=r.step is not None and r.step not in in_effect)
+                for r in results
+            )
+        return results
+
+    @io_guarded(lambda: None)
+    @revision_cached
+    def _steps_in_effect(
+        self,
+    ) -> frozenset[tuple[int, datetime.datetime | None]] | None:
+        """The steps of the history that are not undone; None while they cannot be read."""
+        return frozenset((e.id, e.timestamp) for e in self.history() if not e.reverted)
+
+    def _update_one_of_several(self, node_id: int, name: str) -> DeviceUpdate:
+        """The update of one device within an undo step; what a failed one did is taken back."""
+        device = self.find_device_by_node_id(node_id)
+        try:
+            if device is None:
+                raise ApplicationNotUpdated(
+                    NotUpdated.NOT_READABLE, S.DEVICE_PRODUCT_DATA_MISSING
+                )
+            with self.rollback_on_error(group=True):
+                result = self._update_application(device)
+        except ProjectWriteError:
+            # The project file cannot be written: that ends the update of all.
+            raise
+        except ApplicationNotUpdated as exc:
+            return DeviceUpdate(node_id, name, why=exc.why, reason=str(exc))
+        except Exception as exc:
+            self._log.error(
+                "application update failed", device=node_id, error=error_text(exc)
+            )
+            return DeviceUpdate(
+                node_id,
+                name,
+                why=NotUpdated.FAILED,
+                reason=S.UPDATE_APP_ERROR.format(error=error_text(exc)),
+            )
+        return DeviceUpdate(node_id, name, result)
+
+    def _update_application(self, device: Device) -> UpdateApplicationResult:
         """Update ``device`` to the local application version that replaces its own ("Update
         Application Program Version"). Every parameter of the old device is matched by
         ParameterRef number and set on the new one in the old application's order, its value or,
         without one, its old default, as an edit sets it (see ``carry_values``): a value the new
         version refuses is left out and logged, one whose calculations fail is kept and logged.
         Group objects of the same size carry over by ComObjectRef number with their flags,
-        priority, datapoint type, description and links. Returns the outcome, or
-        ``None`` when there is no such version or it cannot be resolved."""
+        priority, datapoint type, description and links. Returns the outcome; raises
+        :class:`ApplicationNotUpdated` when it cannot take place, before anything changed."""
         from xknxeditor.app.plugins.project.application_update import (
             carry_com_objects,
             carry_parameters,
@@ -168,23 +433,36 @@ class AppChangeMixin(Declared):
         )
         from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
 
-        if self._pid is None or device.app is None:
-            return None
+        if reason := self.programming_conflict(device.node_id):
+            raise ApplicationNotUpdated(NotUpdated.PROGRAMMING, reason)
         target = self.local_update_target(device)
         if (
-            target is None
+            self._pid is None
+            or device.app is None
+            or target is None
             or target.application_id is None
             or target.application_version is None
         ):
-            return None
+            raise ApplicationNotUpdated(
+                NotUpdated.NO_NEWER_VERSION, S.UPDATE_APP_NO_NEWER_VERSION
+            )
         new_app = self._catalog.get_application(target.application_id)
+        if new_app is None:
+            raise ApplicationNotUpdated(
+                NotUpdated.NOT_READABLE, S.UPDATE_APP_NOT_READABLE
+            )
+        old_ui = device.dynamic_ui
+        # Store what a calculation anew wrote before reading the device's rows and before the
+        # step, not into the updated device after it.
+        self._store_calculated(edited=device)
         row = next(
             (r for r in self._svc.devices(self._pid) if r.id == device.node_id), None
         )
-        if new_app is None or row is None:
-            return None
+        if row is None:
+            raise ApplicationNotUpdated(
+                NotUpdated.NOT_READABLE, S.UPDATE_APP_NOT_READABLE
+            )
         indexer = ApplicationIndexer(new_app.program)
-        old_ui = device.dynamic_ui
         old_indexer = (
             old_ui.indexer
             if old_ui is not None
@@ -277,8 +555,8 @@ class AppChangeMixin(Declared):
             binary_data=binary_data,
             bus_interfaces=self._changed_bus_interfaces(device, new_app),
         )
-        if self._step_blocked(step):
-            return None
+        if reason := self._step_conflict(step):
+            raise ApplicationNotUpdated(NotUpdated.PROGRAMMING, reason)
         # Named while the device still has its old application.
         lost = self._update_loss(
             device,
@@ -340,32 +618,48 @@ class AppChangeMixin(Declared):
                 parameters.append(LostParameter(place, value))
             if stored.customized_text:
                 parameters.append(LostParameter(place, stored.customized_text))
-        shown = {co.db_id: co for co in device.com_objects}
-        links: list[RemovedLink] = []
-        settings: list[str] = []
-        for lost in lost_objects:
-            co = shown.get(lost.id)
-            if co is not None:
-                name = object_history_target(device, co)
-            else:  # in a module not shown now, whose instances share the ref id
-                name = lost.instance_ref_id or lost.ref_id
-            for link in lost.links:
-                group = self.get_group_address(link.group_address_id)
-                address = f"{group.address} {group.name}".strip() if group else "?"
-                links.append(RemovedLink(name, address))
-            if has_carried_settings(lost):
-                settings.append(name)
+        names = self._object_names(device, lost_objects)
+        settings = [
+            names[lost.id] for lost in lost_objects if has_carried_settings(lost)
+        ]
         data = [r.name for r in row.binary_data if r.name not in kept_data]
         data += [r.app_id for r in row.addin_data]
         return ApplicationUpdateLoss(
             parameters=tuple(parameters),
-            links=tuple(links),
+            links=tuple(self._links_of_objects(device, lost_objects)),
             group_objects=tuple(settings),
             channels=tuple(
                 channel_names((row.extra_subtrees or {}).get("ChannelInstances"))
             ),
             plugin_data=tuple(dict.fromkeys(data)),
         )
+
+    @staticmethod
+    def _object_names(
+        device: Device, objects: "Iterable[ComObjectRow]"
+    ) -> dict[int, str]:
+        """The stored group objects ``objects`` of ``device`` as the history names them, by id."""
+        shown = {co.db_id: co for co in device.com_objects}
+        return {
+            row.id: object_history_target(device, co)
+            if (co := shown.get(row.id)) is not None
+            # In a module not shown now, whose instances share the ref id.
+            else row.instance_ref_id or row.ref_id
+            for row in objects
+        }
+
+    def _links_of_objects(
+        self, device: Device, objects: "Sequence[ComObjectRow]"
+    ) -> list[RemovedLink]:
+        """The group address links of the stored group objects ``objects`` of ``device``."""
+        names = self._object_names(device, objects)
+        links: list[RemovedLink] = []
+        for row in objects:
+            for link in row.links:
+                group = self.get_group_address(link.group_address_id)
+                address = f"{group.address} {group.name}".strip() if group else "?"
+                links.append(RemovedLink(names[row.id], address))
+        return links
 
     def _changed_bus_interfaces(
         self, device: Device, new_app: Application

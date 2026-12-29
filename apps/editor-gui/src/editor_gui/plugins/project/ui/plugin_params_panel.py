@@ -43,6 +43,7 @@ from xknxeditor.app.plugin_params import (
 )
 from xknxeditor.app.plugin_providers import PluginConfirmation
 from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.dali.profiles import is_read_only
 from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.triton import DeviceType
 
@@ -159,6 +160,11 @@ class PluginParamsPanel:
     _e64_reports: dict[int, ReportView] = field(default_factory=dict[int, ReportView])
     _e64_views: dict[int, Workspace] = field(default_factory=dict[int, Workspace])
     _e64_bus: dict[int, BusView] = field(default_factory=dict[int, BusView])
+    # A gateway with a gc16 backup per DALI channel: the channel shown, and the drafts of each.
+    _gc16_channels: dict[int, int] = field(default_factory=dict[int, int])
+    _gc16_views: dict[tuple[int, int], Workspace] = field(
+        default_factory=dict[tuple[int, int], Workspace]
+    )
     _dgwd_project: ProjectService | None = None
     _dgwd_views: dict[int, DgwdExchange] = field(
         default_factory=dict[int, DgwdExchange]
@@ -173,6 +179,8 @@ class PluginParamsPanel:
             self._e64_views.clear()
             self._e64_reports.clear()
             self._e64_bus.clear()
+            self._gc16_channels.clear()
+            self._gc16_views.clear()
             self._dgwd_views.clear()
             self._closed_sections.clear()
             self._seen_sections.clear()
@@ -214,7 +222,9 @@ class PluginParamsPanel:
         except ValueError as exc:
             imgui.text_colored(status_color("error"), str(exc))
             return
-        if not sections:
+        project = self._e64_project if mapping.blob_reader == "dali_backup" else None
+        channels = project.dali_channels(device) if project is not None else []
+        if not sections and not channels:
             if mapping.provider:
                 return
             if (
@@ -241,6 +251,14 @@ class PluginParamsPanel:
         if mapping.blob_reader == "triton_lcd":
             self._render_triton_actions(device)
         self._render_program_dca(device)
+        if project is not None and channels:
+            self._render_gc16(
+                device,
+                channels,
+                project,
+                lambda: self._render_sections(device, sections),
+            )
+            return
         self._render_sections(device, sections)
 
     def _render_program_dca(self, device: Device) -> None:
@@ -302,6 +320,62 @@ class PluginParamsPanel:
                 report=report if self._e64_run is not None else None,
                 service=service if self._e64_run is not None else None,
             )
+
+    def _render_gc16(
+        self,
+        device: Device,
+        channels: list[int],
+        project: ProjectService,
+        details: Callable[[], None],
+    ) -> None:
+        """The scenes and time control of a gateway that keeps one gc16 backup per DALI channel, and
+        ``details``."""
+        first = next(iter(e64pro.saved_channels(device)), channels[0])
+        channel = self._gc16_channels.get(device.node_id, first)
+        if channel not in channels:
+            channel = first
+        backup = project.dali_channel_data(device, channel)
+        assert backup is not None
+        _, data, fmt, saved = backup
+        read_only = is_read_only(device.app.id if device.app is not None else None)
+
+        def above() -> None:
+            if read_only:
+                imgui.text_wrapped(S.DALI_READ_ONLY)
+            if len(channels) > 1 or channel:
+                imgui.set_next_item_width(
+                    min(px(220), imgui.get_content_region_avail().x * 0.65)
+                )
+                changed, index = combo(
+                    M.DALI_CHANNEL,
+                    channels.index(channel),
+                    [M.DALI_CHANNEL_N.format(n=n + 1) for n in channels],
+                )
+                if changed:
+                    self._gc16_channels[device.node_id] = channels[index]
+            if not saved:
+                imgui.text_wrapped(S.DALI_NOTHING_SAVED)
+
+        try:
+            root = e64pro.document(data, fmt)
+            types = project.dali_color_types(device, channel)
+        except ValueError as exc:
+            above()
+            imgui.text_wrapped(str(exc))
+            details()
+            return
+        workspace = self._gc16_views.setdefault((device.node_id, channel), Workspace())
+        workspace.render(
+            device,
+            data,
+            root,
+            partial(project.edit_e64pro, channel=channel),
+            details,
+            fmt=fmt,
+            colour_types=types,
+            read_only=read_only,
+            above=above,
+        )
 
     def _render_sections(
         self, device: Device, sections: list[PluginSectionView]

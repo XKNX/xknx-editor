@@ -20,6 +20,12 @@ from editor_mcp.tests.export_schema_support import _export_offline
 from editor_mcp.tests.server_support import _build_ctx, _data
 from packages.proj.tests.project_model_fixture import knxproj_fixture
 from xknxeditor.app import running_tasks
+from xknxeditor.app.export_outcome import Reason
+from xknxeditor.app.plugins.project.tests.newer_product_support import (
+    NEW,
+    NEW_NAME,
+    newer_product_project,
+)
 from xknxeditor.proj import EtsExportError, export_knxproj
 
 
@@ -35,11 +41,14 @@ async def test_export_uses_the_export_format(
         return_value=SimpleNamespace(
             signed=True,
             placeholder_key=placeholder,
+            certificate=False,
             unverifiable_folders=[],
             missing_references=[],
+            missing_products=[],
             schema_incompatible_products=[],
             import_notes=[],
             long_texts=[],
+            cleaned_texts=[],
         )
     )
     monkeypatch.setattr("xknxeditor.proj.export_knxproj", export)
@@ -55,6 +64,24 @@ async def test_export_uses_the_export_format(
         assert export.call_args.args[1] == tmp_path / "out 2.0.knxproj"
         # A file signed with the placeholder key is none ETS takes as signed.
         assert result["signed"] is not placeholder
+        # The same as the window after an export says.
+        ets = "ETS 5" if chosen == "20" else "ETS 6"
+        assert result["ets_result"] == (
+            {
+                "ets": ets,
+                "opens": "no",
+                "reasons": ["no_signing_key"],
+                "text": f"{ets} will reject the file. No signing key is set.",
+            }
+            if placeholder
+            else {
+                "ets": ets,
+                "opens": "unknown",
+                "reasons": ["no_certificate"],
+                "text": f"It is not known whether {ets} can open the file. "
+                f"{Reason.NO_CERTIFICATE.text}",
+            }
+        )
         assert export.call_args.kwargs["schema"] == chosen
         # Couplers with an outdated filter table are exported as such, as from the menu.
         assert export.call_args.kwargs["outdated_couplers"] == {7}
@@ -83,7 +110,12 @@ async def test_local_export_uses_the_export_format(
     project.new(tmp_path / "project.xknx")
     monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({7}))
     stage = Mock(
-        return_value=SimpleNamespace(missing_references=[], unverifiable_files=[])
+        return_value=SimpleNamespace(
+            missing_references=[],
+            missing_products=[],
+            unverifiable_files=[],
+            cleaned_texts=[],
+        )
     )
     asked: list[str] = []
 
@@ -116,6 +148,9 @@ async def test_local_export_uses_the_export_format(
             )
         assert result["status"] == "exported"
         assert result["dest"] == str(tmp_path / "out 2.0.knxproj")
+        # Whatever the format was, the installed ETS writes the file.
+        assert result["ets_result"]["ets"] == ("ETS 6" if version_6 else "ETS 5")
+        assert result["ets_result"]["opens"] == "yes"
         signer.assert_called_once()
         assert stage.call_args.kwargs["schema"] == staged
         (label,) = asked
@@ -198,6 +233,11 @@ async def test_export_names_devices_whose_product_data_is_too_new(
 
     assert result["status"] == "exported"
     if readable:
+        ets_result = result.pop("ets_result")
+        assert (ets_result["opens"], ets_result["reasons"]) == (
+            "no",
+            ["no_signing_key"],
+        )
         assert result == {"status": "exported", "dest": str(dest), "signed": False}
         return
     (incompatible,) = result["incompatible_devices"]
@@ -221,7 +261,10 @@ async def test_a_failed_local_export_names_files_without_a_reliable_signature(
         "xknxeditor.proj.export_knxproj",
         Mock(
             return_value=SimpleNamespace(
-                missing_references=[], unverifiable_files=["P-1/UserFiles/план.pdf"]
+                missing_references=[],
+                missing_products=[],
+                unverifiable_files=["P-1/UserFiles/план.pdf"],
+                cleaned_texts=[],
             )
         ),
     )
@@ -310,3 +353,88 @@ def _lose_product_data(ctx: McpContext) -> set[str]:
     with closing(sqlite3.connect(project.working_path)) as connection, connection:
         connection.execute("UPDATE projects SET imported_product_members = NULL")
     return refs
+
+
+@pytest.mark.parametrize("chosen", ["20", "23"])
+async def test_an_export_leaves_devices_out_only_when_asked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chosen: str
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.import_knxproj(
+        newer_product_project(tmp_path / "in.knxproj"), tmp_path / "project.xknx"
+    )
+    newer = next(d.node_id for d in project.devices if d.name == NEW_NAME)
+    monkeypatch.setattr(
+        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+    )
+    monkeypatch.setattr("editor_mcp.tools.project.export_schema", lambda: chosen)
+    dest = tmp_path / "out.knxproj"
+    before = (project.state_key, project.history())
+    try:
+        async with Client(build_server(ctx)) as client:
+            plain = await _data(client, "project_export_knxproj", dest=str(dest))
+            assert _has_newer(dest)
+            result = await _data(
+                client,
+                "project_export_knxproj",
+                dest=str(dest),
+                leave_out_incompatible=True,
+            )
+        assert (project.state_key, project.history()) == before
+        assert len(project.devices) == 2
+    finally:
+        project.close()
+
+    assert "left_out_devices" not in plain
+    assert "incompatible_devices" not in result
+    if chosen == "23":
+        # That version reads all of them.
+        assert result == plain
+        assert _has_newer(dest)
+        return
+    assert [d["node_id"] for d in plain["incompatible_devices"]] == [newer]
+    assert "leave_out_incompatible" in plain["warning"]
+    assert result["left_out_devices"] == plain["incompatible_devices"]
+    assert (result["status"], result.get("warning")) == ("exported", None)
+    assert not _has_newer(dest)
+    assert {p.name for p in tmp_path.glob("*.part")} == set()
+
+
+async def test_a_failed_export_without_devices_keeps_the_file_before(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.import_knxproj(
+        newer_product_project(tmp_path / "in.knxproj"), tmp_path / "project.xknx"
+    )
+    done: list[int] = []
+
+    def export(*args: Any, **options: Any) -> Any:
+        if done:
+            raise OSError("disk full")
+        done.append(1)
+        return _export_offline(export_knxproj, *args, **options)
+
+    monkeypatch.setattr("xknxeditor.proj.export_knxproj", export)
+    monkeypatch.setattr("editor_mcp.tools.project.export_schema", lambda: "20")
+    dest = tmp_path / "out.knxproj"
+    dest.write_bytes(b"before")
+    try:
+        async with Client(build_server(ctx)) as client:
+            with pytest.raises(ToolError, match="cannot write"):
+                await client.call_tool(
+                    "project_export_knxproj",
+                    {"dest": str(dest), "leave_out_incompatible": True},
+                )
+        assert len(project.devices) == 2
+    finally:
+        project.close()
+    assert done
+    assert dest.read_bytes() == b"before"
+
+
+def _has_newer(archive: Path) -> bool:
+    with zipfile.ZipFile(archive) as file:
+        return any(name.startswith(f"{NEW}/") for name in file.namelist())

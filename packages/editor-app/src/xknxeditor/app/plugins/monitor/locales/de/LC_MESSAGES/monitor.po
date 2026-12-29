@@ -118,6 +118,9 @@ msgstr "Erweiterte Informationen anzeigen"
 msgid "Hide Extended Information"
 msgstr "Erweiterte Informationen ausblenden"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Schlüssel in den Telegrammen wurden durch Nullen ersetzt"
+
 msgid "Export failed: {error}"
 msgstr "Export fehlgeschlagen: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Laden fehlgeschlagen: {error}"
 
 msgid "Connection was established"
 msgstr "Verbindung wurde aufgebaut"
+
+msgid "Key removed: {data}"
+msgstr "Schlüssel entfernt: {data}"
 
 msgid "Connection was lost"
 msgstr "Verbindung wurde unterbrochen"
@@ -189,8 +195,11 @@ msgid_plural "{count} telg."
 msgstr[0] "{count} Telg."
 msgstr[1] "{count} Telg."
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Geben Sie eine Gruppenadresse des Projekts ein, um an sie zu senden."
+msgid "Data Type:"
+msgstr "Datentyp:"
+
+msgid "Enter a group address to send to it."
+msgstr "Geben Sie eine Gruppenadresse ein, um an sie zu senden."
 
 msgid "Not a valid group address"
 msgstr "Keine gültige Gruppenadresse"
@@ -524,6 +533,24 @@ msgstr "Gruppenadresse {address} ausblenden"
 
 msgid "Hide Device {address}"
 msgstr "Gerät {address} ausblenden"
+
+msgid "Show Group Address {address}"
+msgstr "Gruppenadresse {address} anzeigen"
+
+msgid "Show Device {address}"
+msgstr "Gerät {address} anzeigen"
+
+msgid "This group address is not in the project"
+msgstr "Diese Gruppenadresse ist nicht im Projekt"
+
+msgid "No device in the project has this address"
+msgstr "Kein Gerät im Projekt hat diese Adresse"
+
+msgid "Several devices in the project have this address"
+msgstr "Mehrere Geräte im Projekt haben diese Adresse"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Das Projekt wird gerade von einer anderen Aufgabe verwendet. Bitte gleich noch einmal versuchen."
 
 msgid "Only: {address}"
 msgstr "Nur: {address}"

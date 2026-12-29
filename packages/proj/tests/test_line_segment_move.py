@@ -4,11 +4,13 @@ couplers on them, and one undo step for all of it."""
 
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
 
-from xknxeditor.proj import ProjectService
+from packages.proj.tests.exported_xml_support import local_name, zero_xml
+from xknxeditor.proj import ProjectService, export_knxproj
 from xknxeditor.proj.core.coupler_rules import CouplerDevice
 from xknxeditor.proj.core.medium import (
     MAX_LINES,
@@ -24,6 +26,8 @@ from xknxeditor.proj.core.medium import (
     check_line_move,
     check_segment_move,
 )
+from xknxeditor.proj.core.project_store import StoreFormat
+from xknxeditor.proj.core.project_store_serialize import build_store_streams
 
 
 def _view(area: int, address: int, *media: str) -> LineView:
@@ -132,6 +136,57 @@ def _main_segment(svc: ProjectService, pid: str, line_id: int) -> int:
         for s in ln.segments
         if s.number == 0
     )
+
+
+def _segment_domain(svc: ProjectService, pid: str, segment_id: int) -> int | None:
+    return next(
+        s.domain_address
+        for a in svc.topology(pid, 0).areas
+        for ln in a.lines
+        for s in ln.segments
+        if s.id == segment_id
+    )
+
+
+def _ets5_streams(svc: ProjectService, pid: str) -> dict[str, bytes]:
+    return build_store_streams(
+        svc.project(pid),
+        svc._installation(svc._state(pid), 0),
+        store_format=StoreFormat.ETS5,
+    ).streams
+
+
+def _store_line(streams: dict[str, bytes], pid: str, name: str) -> ET.Element:
+    for key, data in streams.items():
+        if not key.startswith(f"{pid}-0_A-"):
+            continue
+        root = ET.fromstring(data.decode("utf-8-sig"))
+        for line in root.iter("Line"):
+            if line.get("Name") == name:
+                return line
+    raise AssertionError(f"No line named {name!r} in the ETS 5 store")
+
+
+def _exported_line(root: ET.Element, name: str) -> ET.Element:
+    return next(
+        element
+        for element in root.iter()
+        if local_name(element) == "Line" and element.get("Name") == name
+    )
+
+
+def _device_addresses(parent: ET.Element) -> list[str | None]:
+    return [
+        child.get("Address")
+        for child in parent
+        if local_name(child) == "DeviceInstance"
+    ]
+
+
+def _device_ids(parent: ET.Element) -> list[str | None]:
+    return [
+        child.get("Id") for child in parent if local_name(child) == "DeviceInstance"
+    ]
 
 
 def test_a_line_moves_into_another_area(tmp_path: Path) -> None:
@@ -321,3 +376,88 @@ def test_a_new_individual_address_is_no_longer_the_downloaded_one(
     assert _loaded(svc, pid, device)[0] is True
     svc.move_segment(pid, garden, ids["3.1"])
     assert _loaded(svc, pid, device)[0] is False
+
+
+def test_a_moved_rf_sub_segment_keeps_its_line_tp_in_plain_schemas(
+    tmp_path: Path,
+) -> None:
+    svc, pid, ids = _project(tmp_path)
+    rf = svc.add_segment(pid, ids["2.1"], medium_type=MEDIUM_RF, name="RF")
+    target = svc.create_line(pid, ids["3"], 2, "Target")
+    main = _main_segment(svc, pid, target)
+    svc.add_device(pid, main, "M-1_H-1_P-1", address=1)
+    svc.add_device(pid, rf, "M-1_H-1_P-1", address=2)
+    svc.move_segment(pid, rf, target)
+    rf_domain = _segment_domain(svc, pid, rf)
+    assert rf_domain is not None
+    assert _segment_domain(svc, pid, main) is None
+
+    stored = _store_line(_ets5_streams(svc, pid), pid, "Target")
+    assert stored.get("MediumTypeRefId") == MEDIUM_TP
+    assert [d.get("Address") for d in stored.findall("DI")] == ["1", "2"]
+
+    svc.close(pid)
+    for schema in ("14", "20"):
+        out = tmp_path / f"out-{schema}.knxproj"
+        export_knxproj(tmp_path / "p.xknx", out, schema=schema)
+        line = _exported_line(zero_xml(out), "Target")
+        assert line.get("MediumTypeRefId") == MEDIUM_TP
+        assert line.get("DomainAddress") is None
+        assert _device_addresses(line) == ["1", "2"]
+        if schema == "20":
+            assert _device_ids(line) == [f"{pid}-0_DI-1", f"{pid}-0_DI-2"]
+
+    out = tmp_path / "out-23.knxproj"
+    export_knxproj(tmp_path / "p.xknx", out, schema="23")
+    line = _exported_line(zero_xml(out), "Target")
+    segments = [child for child in line if local_name(child) == "Segment"]
+    assert [(s.get("Number"), s.get("MediumTypeRefId")) for s in segments] == [
+        ("0", MEDIUM_TP),
+        ("1", MEDIUM_RF),
+    ]
+    assert segments[0].get("DomainAddress") is None
+    assert segments[1].get("DomainAddress") == str(rf_domain)
+    assert [_device_addresses(segment) for segment in segments] == [["1"], ["2"]]
+
+
+def test_a_tp_line_with_an_rf_sub_segment_has_no_line_domain_in_plain_schemas(
+    tmp_path: Path,
+) -> None:
+    svc, pid, ids = _project(tmp_path)
+    rf = svc.add_segment(pid, ids["2.1"], medium_type=MEDIUM_RF, name="RF")
+    rf_domain = _segment_domain(svc, pid, rf)
+    assert rf_domain is not None
+    svc.close(pid)
+
+    for schema in ("14", "20"):
+        out = tmp_path / f"out-{schema}.knxproj"
+        export_knxproj(tmp_path / "p.xknx", out, schema=schema)
+        line = _exported_line(zero_xml(out), "L2")
+        assert line.get("MediumTypeRefId") == MEDIUM_TP
+        assert line.get("DomainAddress") is None
+
+    out = tmp_path / "out-23.knxproj"
+    export_knxproj(tmp_path / "p.xknx", out, schema="23")
+    line = _exported_line(zero_xml(out), "L2")
+    segments = [child for child in line if local_name(child) == "Segment"]
+    assert [(s.get("Number"), s.get("MediumTypeRefId")) for s in segments] == [
+        ("0", MEDIUM_TP),
+        ("1", MEDIUM_RF),
+    ]
+    assert segments[0].get("DomainAddress") is None
+    assert segments[1].get("DomainAddress") == str(rf_domain)
+
+
+def test_an_rf_line_keeps_its_domain_address_in_schema_20(tmp_path: Path) -> None:
+    svc, pid, ids = _project(tmp_path)
+    svc.set_line_medium(pid, ids["2.1"], MEDIUM_RF)
+    main = _main_segment(svc, pid, ids["2.1"])
+    rf_domain = _segment_domain(svc, pid, main)
+    assert rf_domain is not None
+    svc.close(pid)
+
+    out = tmp_path / "out-20.knxproj"
+    export_knxproj(tmp_path / "p.xknx", out, schema="20")
+    line = _exported_line(zero_xml(out), "L2")
+    assert line.get("MediumTypeRefId") == MEDIUM_RF
+    assert line.get("DomainAddress") == str(rf_domain)

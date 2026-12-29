@@ -7,6 +7,7 @@ from typing import Any
 
 from imgui_bundle import imgui
 
+from editor_gui.plugins.monitor.address_menu import ProjectPlaces
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.ui import MonitorPanel
 from editor_gui.widgets.menu_action import MenuAction
@@ -20,7 +21,6 @@ from xknxeditor.app.plugins.monitor.formatting import (
     build_index,
     master_formats,
 )
-from xknxeditor.app.plugins.monitor.frames import individual_address_text
 from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
 from xknxeditor.app.regional import regional_format
 from xknxeditor.app.settings_model import Setting
@@ -49,8 +49,9 @@ class MonitorPlugin:
             get_index=lambda: self._project_index(late=True),
             get_current_index=self._project_index,
             notify=api.tell_refused,
-            on_select_device=self._select_device,
+            places=ProjectPlaces(api),
             saved_with_project=self._project_log.saved_with_project,
+            get_session=lambda: api.project.download_generation,
         )
 
     @property
@@ -96,14 +97,6 @@ class MonitorPlugin:
 
     def toggle_monitor_extended(self) -> None:
         self._panel.toggle_monitor_extended()
-
-    def _select_device(self, address: int) -> None:
-        """Select the project device with individual address ``address``, if there is one."""
-        device = self._api.project.find_device_by_address(
-            individual_address_text(address)
-        )
-        if device is not None:
-            self._api.project.selected_device = device
 
     def flush_current(self) -> None:
         self._project_log.flush_current()

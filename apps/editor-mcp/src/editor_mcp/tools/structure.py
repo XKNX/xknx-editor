@@ -25,6 +25,7 @@ from editor_mcp.tools.project import (
     com_object_hidden,
     require_device,
     require_group_address_id,
+    require_space,
     unsecured_ids,
 )
 from xknxeditor.app.device import com_object_display_name
@@ -66,9 +67,18 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from xknxeditor.app.plugins.project.function_search import FunctionSearch
-    from xknxeditor.app.plugins.project.service import ProjectService, RemovedLink
+    from xknxeditor.app.plugins.project.service import (
+        MissingLinks,
+        ParameterReset,
+        ProjectService,
+        RemovedLink,
+    )
     from xknxeditor.proj.core.function_preview import FunctionPreview
-    from xknxeditor.proj.core.service import FunctionCandidate, GroupRangeInfo
+    from xknxeditor.proj.core.service import (
+        FunctionCandidate,
+        FunctionInfo,
+        GroupRangeInfo,
+    )
 
 # The function types the Buildings view offers (KNX FunctionType codes): custom, switchable light,
 # dimmable light, sun protection, heating (switching), heating (continuous), socket.
@@ -198,6 +208,82 @@ def _functions(project: ProjectService) -> dict[int, Any]:
 
     walk(project.get_space_tree())
     return found
+
+
+def require_function(project: ProjectService, function_id: int) -> FunctionInfo:
+    function = project.find_function(function_id)
+    if function is None:
+        raise ToolError(
+            f"no function with id {function_id}; project_spaces lists the functions"
+        )
+    return function
+
+
+def check_new_functions(count: int) -> None:
+    """Raise a ToolError for a number of new functions one call does not add."""
+    if not 1 <= count <= _MAX_COPIES:
+        raise ToolError(f"count must be 1 to {_MAX_COPIES}")
+
+
+def create_function(
+    project: ProjectService, space_id: int, name: str, function_type: str, count: int
+) -> dict[str, Any]:
+    """project_create_function, also as an operation of project_batch."""
+    check_new_functions(count)
+    title = name.strip() or default_function_name(function_type)
+    require_space(project, space_id)
+    label = (
+        PROJECT_S.HISTORY_EV_ADDED_FUNCTIONS(count).format(
+            count=count,
+            target=project.paste_target_name(PasteTarget("space", space_id)),
+        )
+        if count > 1
+        else None
+    )
+    ids: list[int] = []
+    with project.one_undo_step(label, atomic=True):
+        for _ in range(count):
+            function_id = project.create_function(space_id, function_type, title)
+            if function_id is None:
+                raise ToolError("the function could not be created")
+            ids.append(function_id)
+    return {
+        "function_id": ids[0],
+        "function_ids": ids,
+        "space_id": space_id,
+        "name": title,
+        "function_type": function_type,
+    }
+
+
+def set_function_type(
+    project: ProjectService, function_id: int, function_type: str
+) -> dict[str, Any]:
+    """project_set_function_type, also as an operation of project_batch."""
+    if require_function(project, function_id).function_type != function_type:
+        project.set_function_type(function_id, function_type)
+    return {"function_id": function_id, "function_type": function_type}
+
+
+def add_function_group_address(
+    project: ProjectService,
+    function_id: int,
+    group_address_id: int | None,
+    group_address: str | None,
+    role: str,
+) -> dict[str, Any]:
+    """project_add_function_group_address, also as an operation of project_batch."""
+    _role_type(require_function(project, function_id).function_type, role)
+    ga_id = require_group_address_id(project, group_address_id, group_address)
+    link_id = project.add_function_group_address(function_id, ga_id, role)
+    if link_id is None:
+        raise ToolError("the group address could not be added")
+    return {
+        "link_id": link_id,
+        "function_id": function_id,
+        "group_address_id": ga_id,
+        "role": role,
+    }
 
 
 def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, Any]:
@@ -346,6 +432,15 @@ def new_ip_addresses(project: ProjectService, before: set[int]) -> list[dict[str
     ]
 
 
+def _parameter_reset(node_id: int, reset: ParameterReset) -> dict[str, Any]:
+    return {
+        "node_id": node_id,
+        "parameters": reset.parameters,
+        "texts": reset.texts,
+        "removed_links": [asdict(link) for link in reset.links],
+    }
+
+
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
     project = ctx.api.project
@@ -357,7 +452,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Delete (remove) a device from the project, with its group objects and their links, as
-        "Delete" in the device's menu does. Identify
+        "Delete" in the device's menu does, also one whose product data is missing. Identify
         it by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
         exactly one. Undoable with project_undo; the device on the bus is unchanged. Returns
         {status: "removed", node_id, devices_with_loaded_key}. devices_with_loaded_key is
@@ -372,7 +467,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
-            nid = require_device(project, node_id, device_address).node_id
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
             with project.noticing_outgrown() as outgrown:
                 keys = removed_loaded_keys(project, lambda: project.remove_device(nid))
             if nid in project.selected_node_ids:
@@ -413,7 +510,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``new_ip_addresses`` ({node_id, ip_address}): check that it is free in the network, which
         the editor does not know. KNX Secure keys and passwords are
         never copied. The copy is in no building part and no trade (project_paste_special copies
-        into one). The copies go on the first TP line, or beside the device when its hardware may not
+        into one). The copies go on the line project_add_device takes without a space or segment
+        (the first TP line below a main line), or beside the device when its hardware may not
         go there (e.g. an RF device), with the next free individual addresses. Refused, with
         nothing changed, when a KNX Secure table of a device would outgrow what its application
         allows (the error names the device). Undoable with project_undo (one step). Returns
@@ -477,7 +575,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         targets are one undo step; when one refuses it (e.g. a device being programmed, or a KNX
         Secure table of a device that would outgrow what its application allows), none is
         changed. Returns {items, count}; each item has {node_id, ok, parameters_changed,
-        links_mapped, flags_refused, not_copied, removed_links}, ok false for a
+        links_mapped, flags_refused, not_copied, removed_links, missing_links}, ok false for a
         target with another application; flags_refused names the group objects that do not take all their flags (e.g. because a
         plug-in decides on them), which does not keep the rest back; the plug-in data of the
         source replaces that of the target (entries only the target has are removed, unless the
@@ -486,7 +584,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         devices on its line, and so does an RCP panel without ``include_links``. removed_links
         names the group address links the target lost ({group_object, group_address}), e.g.
         because the parameters hide the group object; links replaced by those of the source are
-        not among them. With unsecured_group_address_ids when links put group addresses in the clear that were
+        not among them. missing_links names the group addresses that were deleted after the
+        configuration was copied and are not linked, per group object ({group_object,
+        group_addresses, kept, sends_on}): kept true when none was left and the object keeps its
+        links, sends_on the group address it sends on now when the one it was to send on is
+        missing (else ""). With unsecured_group_address_ids when links put group addresses in the clear that were
         secured automatically."""
         require_project(ctx)
         if not target_node_ids and not target_device_addresses:
@@ -515,11 +617,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             targets = list(dict.fromkeys(targets))
             with (
                 project.noticing_unsecured() as unsecured,
-                project.one_undo_step(PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True),
+                project.one_undo_step(
+                    PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True, structural=False
+                ),
             ):
                 for target in targets:
                     refused: list[str] = []
                     removed: list[RemovedLink] = []
+                    missing: list[MissingLinks] = []
                     lost, on_lost = _lost()
                     ok, params, links = project.paste_device_config(
                         target,
@@ -530,6 +635,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         refused=refused,
                         on_lost=on_lost,
                         removed=removed,
+                        missing=missing,
                     )
                     results.append(
                         {
@@ -540,6 +646,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             "flags_refused": refused,
                             "not_copied": lost,
                             "removed_links": [asdict(link) for link in removed],
+                            "missing_links": [asdict(entry) for entry in missing],
                         }
                     )
             return {
@@ -549,6 +656,69 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         return ctx.run_locked(_paste)
+
+    @tool("read")
+    def project_preview_reset_parameters(
+        node_id: int | None = None, device_address: str | None = None
+    ) -> dict[str, Any]:
+        """What project_reset_parameters would change on a device, changing nothing: read it
+        before, as the reset asks no question. Identify the device by ``node_id`` OR
+        ``device_address`` (an individual address like "1.0.30"); pass exactly one.
+
+        Returns {node_id, parameters, texts, removed_links}: ``parameters`` is how many parameters
+        get another value, hidden and calculated ones too, and those saved of modules that are
+        switched off; ``texts`` how many of these are texts a user can enter; ``removed_links``
+        the group address links that go with their group objects ({group_object,
+        group_address}). An error with the reason when the device cannot be reset, see
+        project_reset_parameters."""
+        require_project(ctx)
+
+        def _preview() -> dict[str, Any]:
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
+            reset = project.parameter_reset(nid)
+            if reset.refusal is not None:
+                raise ToolError(reset.refusal.text)
+            return _parameter_reset(nid, reset)
+
+        return ctx.run_locked(_preview)
+
+    @tool("destructive", edits_project=True)
+    def project_reset_parameters(
+        node_id: int | None = None, device_address: str | None = None
+    ) -> dict[str, Any]:
+        """Set all parameters of a device back to their defaults, like Reset All Parameters in
+        the device tree: each gets the value it has in a device added new from the same product,
+        also hidden and calculated ones and those of modules. The change is made at once, without
+        a question: read what it would change with project_preview_reset_parameters before.
+        Identify the device by ``node_id`` OR ``device_address`` (an individual address like
+        "1.0.30"); pass exactly one.
+
+        Group objects that are still there keep their links, flags, texts and datapoint types;
+        the links of those the defaults do not have are removed. Address, name, room, serial
+        number, keys and IP settings stay. One undo step (project_undo brings back the links
+        too). Program the device afterwards to apply it on the bus.
+
+        Refused with the reason, with nothing changed, when all parameters have their defaults
+        already, while the device is being programmed, without its product data, and for a device
+        that is set up in pages of its own or with a manufacturer's tool (such as DALI gateways,
+        SMARTtouch, MDT symbols) or has saved data of one, which a reset would not change.
+
+        Returns {node_id, parameters, texts, removed_links}, as project_preview_reset_parameters
+        does."""
+        require_project(ctx)
+
+        def _reset() -> dict[str, Any]:
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
+            reset = project.reset_parameters(nid)
+            if reset is None:
+                raise ToolError(f"the parameters of device {nid} cannot be reset now")
+            return _parameter_reset(nid, reset)
+
+        return ctx.run_locked(_reset)
 
     @tool("write", edits_project=True)
     def project_paste_special(
@@ -580,7 +750,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         parts into a "space" (``target_id`` none: the top, for buildings); trades into a
         "trade" (none: the top); functions into a "space"; group addresses into a
         "group_range" that holds them; middle groups into a main "group_range", main groups to
-        the top ("group_range", none); lines into an "area"; segments onto a "line".
+        the top ("group_range", none); lines into an "area"; segments onto a "line". Where no
+        top is named, a missing ``target_id`` is refused, with nothing changed.
 
         A copy keeps its source's name and texts. Device copies keep their device number in
         the target's line when it is free there, else get the lowest free one; the devices of a
@@ -600,7 +771,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``new_group_range_id``). ``allocation`` places new group addresses, and copied group
         addresses and groups, in their group: "fill_up" the lowest free, "append" after the
         highest used, "start_with" the first free from ``start_with`` on, "offset" at the
-        source's own place plus ``offset``.
+        source's own place plus ``offset``. A group whose first group address would become 0/0/0
+        does not get the number 0; when no other is free, the paste is refused.
 
         Device copies have the data of configuration plug-ins (Plugin Config, DALI) too, with
         the group addresses the copy links, and the IP settings (with a new address for a fixed
@@ -689,48 +861,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Undoable with project_undo. Returns {function_id, function_ids, space_id, name,
         function_type}: function_id is the first one; the functions show in project_spaces."""
         require_project(ctx)
-        if not 1 <= count <= _MAX_COPIES:
-            raise ToolError(f"count must be 1 to {_MAX_COPIES}")
-        title = name.strip() or default_function_name(function_type)
-
-        def _create() -> dict[str, Any]:
-            space = project.find_space(space_id)
-            if space is None:
-                raise ToolError(f"no space with id {space_id}")
-            label = (
-                PROJECT_S.HISTORY_EV_ADDED_FUNCTIONS(count).format(
-                    count=count,
-                    target=project.paste_target_name(PasteTarget("space", space_id)),
-                )
-                if count > 1
-                else None
-            )
-            ids: list[int] = []
-            with project.one_undo_step(label, atomic=True):
-                for _ in range(count):
-                    function_id = project.create_function(
-                        space_id, function_type, title
-                    )
-                    if function_id is None:
-                        raise ToolError("the function could not be created")
-                    ids.append(function_id)
-            return {
-                "function_id": ids[0],
-                "function_ids": ids,
-                "space_id": space_id,
-                "name": title,
-                "function_type": function_type,
-            }
-
-        return ctx.run_locked(_create)
-
-    def _require_function(function_id: int) -> Any:
-        function = _functions(project).get(function_id)
-        if function is None:
-            raise ToolError(
-                f"no function with id {function_id}; project_spaces lists the functions"
-            )
-        return function
+        return ctx.run_locked(
+            lambda: create_function(project, space_id, name, function_type, count)
+        )
 
     @tool("destructive", edits_project=True)
     def project_remove_function(function_id: int) -> dict[str, Any]:
@@ -739,7 +872,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
-            _require_function(function_id)
+            require_function(project, function_id)
             project.remove_function(function_id)
             return {"status": "removed", "function_id": function_id}
 
@@ -753,7 +886,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _move() -> dict[str, Any]:
-            _require_function(function_id)
+            require_function(project, function_id)
             if project.find_space(space_id) is None:
                 raise ToolError(f"no space with id {space_id}")
             project.move_function(function_id, space_id)
@@ -770,12 +903,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         function_type}."""
         require_project(ctx)
 
-        def _set() -> dict[str, Any]:
-            if _require_function(function_id).function_type != function_type:
-                project.set_function_type(function_id, function_type)
-            return {"function_id": function_id, "function_type": function_type}
-
-        return ctx.run_locked(_set)
+        return ctx.run_locked(
+            lambda: set_function_type(project, function_id, function_type)
+        )
 
     @tool("write", edits_project=True)
     def project_add_function_group_address(
@@ -799,22 +929,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_remove_function_group_address."""
         require_project(ctx)
 
-        def _add() -> dict[str, Any]:
-            _role_type(_require_function(function_id).function_type, role)
-            ga_id = require_group_address_id(project, group_address_id, group_address)
-            if project.get_group_address(ga_id) is None:
-                raise ToolError(f"no group address with id {ga_id}")
-            link_id = project.add_function_group_address(function_id, ga_id, role)
-            if link_id is None:
-                raise ToolError("the group address could not be added")
-            return {
-                "link_id": link_id,
-                "function_id": function_id,
-                "group_address_id": ga_id,
-                "role": role,
-            }
-
-        return ctx.run_locked(_add)
+        return ctx.run_locked(
+            lambda: add_function_group_address(
+                project, function_id, group_address_id, group_address, role
+            )
+        )
 
     @tool("destructive", edits_project=True)
     def project_remove_function_group_address(link_id: int) -> dict[str, Any]:

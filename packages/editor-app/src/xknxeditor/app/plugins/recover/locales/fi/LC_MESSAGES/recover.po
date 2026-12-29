@@ -127,8 +127,8 @@ msgstr "Suurin"
 msgid "Search Again"
 msgstr "Hae Uudelleen"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Hakee valittujen keskeneräisten laitteiden asetukset uudelleen niistä luetusta, valitulla haun laajuudella. Ei tarvitse väylää. Projektiin jo lisätty laite korvataan (yksi kumoamisvaihe)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Hakee valittujen keskeneräisten laitteiden asetukset uudelleen niistä luetusta, valitulla haun laajuudella. Ei tarvitse väylää. Projektiin jo lisätty laite saa uudet parametrit, liput ja linkit (yksi kumoamisvaihe)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Haetaan uudelleen: %(address)s  (%(done)d/%(total)d)…"
@@ -284,6 +284,9 @@ msgstr "Ei korvattu projektissa: aiemmin lisätty laite on poistettu tai sen oso
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Ei korvattu projektissa: laite on ladattu suojatusti, ja sen KNX Secure -avain poistettaisiin sen mukana. Uusi tulos säilyy täällä."
 
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Ei korvattu projektissa: laitteen asetuksia (esim. parametreja, lippuja tai linkkejä) on muutettu lisäämisen jälkeen, ja muutokset menetettäisiin. Uusi tulos säilyy täällä. Jos haluat käyttää sitä, poista laite ja valitse ”Lisää avoimeen projektiin”."
+
 msgid "Adding the devices to the project…"
 msgstr "Lisätään laitteita projektiin…"
 
@@ -362,3 +365,34 @@ msgstr "Vain osa alueesta käytiin läpi. Muista osoitteista ei tiedetä mitää
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Yhteys liitäntään katkesi haun aikana. Osoitteita, jotka eivät vastanneet sen jälkeen, ei näytetä."
+
+msgid "Project"
+msgstr "Projekti"
+
+msgid "Not in the project"
+msgstr "Ei projektissa"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Toinen versio (projekti %(project)s, laite %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Toinen sovellus"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Sovellusta ei ilmoitettu"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Ei vertailtavaa"
+
+msgid "Hide devices with the same application and version"
+msgstr "Piilota laitteet, joilla on sama sovellus ja versio"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d laite piilotettu"
+msgstr[1] "%(count)d laitetta piilotettu"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "niistä %(count)d valittu"
+msgstr[1] "niistä %(count)d valittu"

@@ -80,7 +80,7 @@ def test_link_all_keeps_device_cache_and_is_undone_in_one_step(
     sync_product_data = Mock()
     monkeypatch.setattr(proj, "_sync_product_data", sync_product_data)
 
-    count, errors = _plugin(proj)._ml_link_ga_co(  # pyright: ignore[reportPrivateUsage]
+    count, errors = _plugin(proj).mass_link_group_addresses(
         [(co, ga) for co, ga in zip(objects, gas, strict=True)]
     )
     assert (count, errors) == (2, [])
@@ -118,7 +118,7 @@ def test_link_all_creates_the_previewed_pairs_in_one_undo_step(
         lambda: proj.devices,
         proj.get_group_range_tree,
         lambda: True,
-        plugin._ml_link_ga_co,  # pyright: ignore[reportPrivateUsage]
+        plugin.mass_link_group_addresses,
         plugin.mass_link_objects,
         lambda: None,
         lambda: GroupAddressStyle.THREE_LEVEL,
@@ -1353,7 +1353,7 @@ def test_pasted_group_objects_are_undone_in_one_step(
 
     before, history = state(), len(proj.history())
     table._selected = {co.id for co in copied}
-    table._copy_checked(source.get_visible_com_objects(), _links_of(proj))
+    table._copy_checked(source, source.get_visible_com_objects(), _links_of(proj))
     target = proj.find_device_by_node_id(target_id)
     assert target is not None
     devices = proj.devices

@@ -13,8 +13,7 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp
-from editor_gui.tests.app_patch import patch_app_global
+from editor_gui.classic import KnxGuiApp
 from xknxeditor.app import master_data, settings
 from xknxeditor.app.plugins.catalog import service as catalog_service
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -55,7 +54,8 @@ class _App(KnxGuiApp):
         self._product_widths = ((0, 0.0), [])
         self._vd_password_requested = False
         self._vd_password = ""
-        self._vd_password_retry = None
+        self._vd_password_retry = self._vd_password_given_up = None
+        self._vd_password_files = ""
 
     def _refresh(self, *, rebuild: bool) -> None:
         self.refreshed += 1
@@ -124,7 +124,6 @@ def surroundings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     config.mkdir()
     monkeypatch.setattr(settings, "config_dir", lambda: config)
     monkeypatch.setattr(master_data, "master_xml_bytes", lambda: MASTER)
-    patch_app_global(monkeypatch, "master_xml_bytes", lambda: MASTER)
     monkeypatch.setattr(archive, "configured_passwords", lambda: ())
     monkeypatch.setattr(catalog_service, "_entered_vd_passwords", [])
     return config

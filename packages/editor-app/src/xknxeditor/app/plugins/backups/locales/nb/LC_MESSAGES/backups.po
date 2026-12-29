@@ -305,3 +305,36 @@ msgstr "Uten nøkkelen sin kan en enhet bare brukes igjen etter en manuell tilba
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Den skadede filen viser ikke pålitelig hva som er lastet inn i enhetene siden denne sikkerhetskopien ble laget. Flere enheter enn prosjektet viser, må kanskje programmeres."
+
+msgid "Before going back in the history"
+msgstr "Før tilbakegang i historikken"
+
+msgid "Restore Step"
+msgstr "Gjenopprett trinn"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Den neste endringen sletter de senere trinnene fra historikken. De er bevart i sikkerhetskopien fra {created} (Fil > Sikkerhetskopier)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "De senere trinnene kan ikke lagres som sikkerhetskopi: {error}\n\nGjenopprette det valgte trinnet likevel? Den neste endringen sletter da de senere trinnene for godt."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Prosjektet ble endret mens sikkerhetskopien ble opprettet, så trinnet ble ikke gjenopprettet. Prøv igjen."
+
+msgid "Before import"
+msgstr "Før import"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Prosjektet som var i {name} før importen, ble tatt vare på som sikkerhetskopi, se {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Det var ikke noe intakt prosjekt i {name}, så det ble ikke laget noen sikkerhetskopi av det. Filen ble beholdt som {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} ble ikke erstattet, fordi det ikke kunne lages en sikkerhetskopi av den i sikkerhetskopimappen {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} er ikke en fullstendig bane. Mappen for sikkerhetskopier er fortsatt {current}.\nSkriv inn den fullstendige banen til mappen. ~ står for hjemmemappen din."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Mappen for sikkerhetskopier ble lagret uten den fullstendige banen: {folder}\nSikkerhetskopier ligger nå i {path}. Tidligere kan ligge i {earlier} eller i en mappe {folder} på stedet editoren den gangen ble startet fra. Velg mappen for sikkerhetskopier på nytt med den fullstendige banen."

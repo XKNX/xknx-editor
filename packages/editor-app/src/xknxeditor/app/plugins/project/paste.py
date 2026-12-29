@@ -22,7 +22,11 @@ from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.space_text import space_error_text
 from xknxeditor.proj import ProjectService as CoreService
-from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
+from xknxeditor.proj.core.addressing import (
+    GroupAddressStyle,
+    format_ga,
+    numbered_start,
+)
 from xknxeditor.proj.core.coupler_rules import PlacementRules
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.medium import MAX_LINES, MediumError
@@ -43,6 +47,7 @@ from xknxeditor.proj.models import (
     ComObject,
     Device,
     Function,
+    FunctionGroupAddress,
     GroupAddress,
     GroupRange,
     Installation,
@@ -162,6 +167,16 @@ _TARGET_MODELS: dict[TargetKind, type[Base]] = {
     "line": Line,
     "area": Area,
     "group_range": GroupRange,
+}
+_ALLOWED_TARGETS: dict[PasteKind, tuple[TargetKind, ...]] = {
+    "device": ("segment", "space", "trade"),
+    "space": ("space",),
+    "trade": ("trade",),
+    "function": ("space",),
+    "group_address": ("group_range",),
+    "group_range": ("group_range",),
+    "line": ("area",),
+    "segment": ("line",),
 }
 
 
@@ -477,11 +492,32 @@ class Paster:
     def _check_target(
         self, kind: PasteKind, ids: Sequence[int], target: PasteTarget
     ) -> None:
-        """Raise ``PasteError`` when the elements ``ids`` may not go into ``target``: a building
-        part, a trade or a group into itself or one below it (its copy would be copied again
-        without end), a building part where its type may not go, or a group on a level that is
-        not its own, or without a target where one is needed."""
+        """Raise ``PasteError`` when the elements ``ids`` may not go into ``target``: a target
+        kind that does not fit what is pasted, a building part, a trade or a group into itself
+        or one below it (its copy would be copied again without end), a building part where its
+        type may not go, or a group on a level that is not its own, or without a target where
+        one is needed."""
+        allowed = _ALLOWED_TARGETS[kind]
+        if target.kind not in allowed:
+            what = f"a {kind.replace('_', ' ')}"
+            where_label = target.kind.replace("_", " ")
+            where = f"{'an' if where_label[0] in 'aeiou' else 'a'} {where_label}"
+            choices = (
+                f"{', '.join(allowed[:-1])} or {allowed[-1]}"
+                if len(allowed) > 1
+                else ", ".join(allowed)
+            )
+            hint = (
+                " (use its main segment)"
+                if kind == "device" and target.kind == "line"
+                else ""
+            )
+            raise PasteError(
+                "target",
+                text=f"{what} cannot go into {where}{hint}: pass target_kind {choices}",
+            )
         if target.element_id is None and kind in (
+            "device",
             "function",
             "group_address",
             "line",
@@ -593,6 +629,12 @@ class Paster:
     def line_numbers_in_use(self, line_id: int) -> set[int]:
         """The device numbers the line uses."""
         return self._core.line_numbers_in_use(self._pid, line_id)
+
+    def group_addresses_of_devices(
+        self, device_ids: Iterable[int]
+    ) -> dict[int, set[int]]:
+        """The ids of the group addresses each of the devices links (only those with links)."""
+        return self._core.group_addresses_of_devices(self._pid, device_ids)
 
     def installation(self) -> Installation:
         """The installation copies are made in."""
@@ -832,14 +874,7 @@ class Paster:
                 ga_id = ref[1] if ref[0] == "existing" else ga_ids.get(ref[1])
                 if ga_id is None:
                     continue
-                link_id = self._core.add_function_group_address(
-                    self._pid, new_id, ga_id, reference.role
-                )
-                self._set(
-                    "function_group_address",
-                    link_id,
-                    {"name": name, "context": reference.context},
-                )
+                self._add_function_link(new_id, ga_id, reference, name)
 
     def _kept_number(self, source: Device, segment_id: int) -> int | None:
         """The source's device number in the segment's line when it is free there, else the
@@ -1050,10 +1085,26 @@ class Paster:
         for reference in source.group_addresses:
             ga_id = links.target(reference.group_address_id)
             if ga_id is not None:
-                self._core.add_function_group_address(
-                    self._pid, new_id, ga_id, reference.role
-                )
+                self._add_function_link(new_id, ga_id, reference, reference.name)
         return new_id
+
+    def _add_function_link(
+        self,
+        function_id: int,
+        group_address_id: int,
+        reference: FunctionGroupAddress,
+        name: str,
+    ) -> None:
+        """Link the group address to the function as ``reference`` does, named ``name``
+        and with the reference's context."""
+        link_id = self._core.add_function_group_address(
+            self._pid, function_id, group_address_id, reference.role
+        )
+        self._set(
+            "function_group_address",
+            link_id,
+            {"name": name, "context": reference.context},
+        )
 
     # -- trades ---------------------------------------------------------------------------------
 
@@ -1130,7 +1181,8 @@ class Paster:
     ) -> list[int]:
         """Copies of middle groups below the main group ``parent_id``, or of main groups
         (``parent_id`` None); their group addresses keep their place in the group, the middle
-        groups of a main group their number. Free style ranges see
+        groups of a main group their number. A group whose first group address would become
+        0/0/0 does not get the number 0, as when it is moved. Free style ranges see
         :meth:`_paste_free_ranges`."""
         sources = [self.row(GroupRange, ident) for ident in ids]
         if self._style is GroupAddressStyle.FREE:
@@ -1141,8 +1193,10 @@ class Paster:
                 for r in self._core.root_group_ranges(self._pid, self._installation)
             }
             numbers = range(32)
+            zero_reserved = True
         else:
             parent = self.row(GroupRange, parent_id)
+            zero_reserved = numbered_start(parent.range_start) == 0
             used = {(r.range_start >> 8) & 0x7 for r in parent.children}
             numbers = range(8)
         pool = AddressPool(
@@ -1155,8 +1209,24 @@ class Paster:
             base=0,
             skip_zero=False,
         )
+        # The first group address of each group that cannot have the number 0, by its id.
+        firsts = {
+            source.id: first
+            for source in sources
+            if zero_reserved and (first := self._first_address(source)) is not None
+        }
+        others = len(firsts) * count  # copies still to come that cannot have it
         if pool.room() < len(sources) * count:
             raise PasteError("group_ranges")
+        if pool.room(zero=False) < others:
+            first = next(iter(firsts.values()))
+            raise PasteError(
+                "group_ranges",
+                text=S.GROUP_NUMBER_RESERVED.format(
+                    address=format_ga(first, self._style),
+                    reserved=format_ga(0, self._style),
+                ),
+            )
         addresses = self._core.used_group_addresses(self._pid, self._installation)
         created: list[int] = []
         for _ in range(count):
@@ -1166,13 +1236,23 @@ class Paster:
                     if parent_id is None
                     else (source.range_start >> 8) & 0x7
                 )
-                number = pool.take(own)
+                if source.id in firsts:
+                    others -= 1
+                number = pool.take(own, zero=source.id not in firsts, others=others)
                 if number is None:
                     continue
                 new_id = self._range_copy(source, parent_id, number, addresses)
                 if new_id is not None:
                     created.append(new_id)
         return created
+
+    def _first_address(self, source: GroupRange) -> int | None:
+        """The address the group ``source`` starts with (x/0/0 of a main group, x/y/0 of a middle
+        group), when it or a middle group in it has that group address."""
+        first = group_base(source.range_start, self._style)
+        groups = (source, *source.children)
+        held = any(ga.address == first for g in groups for ga in g.group_addresses)
+        return first if held else None
 
     def _paste_free_ranges(
         self,
@@ -1312,6 +1392,12 @@ class Paster:
                 except MediumError as exc:
                     raise PasteError("medium", exc) from exc
                 self._set("line", line_id, _values(source, _LINE_FIELDS))
+                main = segments[0]
+                self._set(
+                    "segment",
+                    copies[0],
+                    {"name": main.name, **_values(main, _SEGMENT_FIELDS)},
+                )
                 created.append(line_id)
                 for segment, segment_id in zip(segments, copies, strict=True):
                     self._copy_segment_devices(segment, segment_id, links)

@@ -16,7 +16,7 @@ from starlette.testclient import TestClient
 
 import xknxeditor.app.master_data
 from editor_gui import file_dialogs, web
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.tests.web_support import _event, _is_event, _receive_until, _ws
@@ -240,7 +240,7 @@ def test_store_export_merges_same_manufacturer_heals_xml_matches_modules_and_zip
         app.run_store_export(store)
         app._log.error.assert_not_called()
         app._show_export_failure.assert_not_called()
-        app._show_ets_result.assert_not_called()
+        app._show_ets_result.assert_called_once()
 
         hub.go_to("done")
         downloads: dict[str, bytes] = {}
@@ -396,7 +396,8 @@ def test_store_export_fails_loudly_when_product_data_is_missing(
     app._log.error.assert_called_once()
     app._show_export_failure.assert_called_once()
     args, kwargs = app._show_export_failure.call_args
-    assert kwargs.get("heading") == S.EXPORT_FAILED_NOT_IMPORTABLE
+    assert "heading" not in kwargs
+    assert args[1].startswith(S.PROJECTSTORE_MISSING.split("{references}")[0])
     assert gira_prod.hardware2program_ref_id in args[1]
 
 
@@ -433,9 +434,10 @@ def test_store_export_warns_when_project_has_no_lines_and_devices_are_unassigned
     assert project.pid is not None
     assert (store / project.pid / f"{project.pid}.store").is_file()
     app._show_export_failure.assert_not_called()
-    app._show_ets_result.assert_called_once_with(
-        S.PROJECTSTORE_UNASSIGNED_OMITTED(1).format(count=1)
-    )
+    app._show_ets_result.assert_called_once()
+    message = app._show_ets_result.call_args.args[0]
+    assert S.PROJECTSTORE_UNASSIGNED_OMITTED(1).format(count=1) in message
+    assert S.MYKNX_DONGLE_COPY.format(folder=project.pid) in message
 
 
 def test_store_export_warns_when_some_devices_are_on_line_and_some_on_none(
@@ -493,6 +495,7 @@ def test_store_export_warns_when_some_devices_are_on_line_and_some_on_none(
     dis = ET.fromstring(area2.decode("utf-8-sig")).findall(".//DI")
     assert [d.get("Name") for d in dis] == ["On Line"]
     app._show_export_failure.assert_not_called()
-    app._show_ets_result.assert_called_once_with(
-        S.PROJECTSTORE_UNASSIGNED_OMITTED(2).format(count=2)
-    )
+    app._show_ets_result.assert_called_once()
+    message = app._show_ets_result.call_args.args[0]
+    assert S.PROJECTSTORE_UNASSIGNED_OMITTED(2).format(count=2) in message
+    assert S.MYKNX_DONGLE_COPY.format(folder=project.pid) in message

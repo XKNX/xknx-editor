@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "（画像）"
 
+msgid "Copy All"
+msgstr "すべてコピー"
+
 msgid "Search…"
 msgstr "検索…"
 
@@ -31,8 +34,18 @@ msgstr "リンクをコピー（{count}）"
 msgid "Paste Links ({count})"
 msgstr "リンクを貼り付け（{count}）"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "コピーしたリンクとフラグを、チェックしたオブジェクトに順番に割り当て（1番目を1番目に、2番目を2番目に、…）、各対象の現在のリンクを置き換えます。"
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "コピーしたリンクを、チェックしたオブジェクトに順番に割り当て（1番目を1番目に、2番目を2番目に、…）、各対象の現在のリンクを置き換えます。"
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "両方のオブジェクトの製品でのフラグが同じ場合は、フラグも引き継がれます。"
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "コピーしたグループオブジェクトの数が対象の数と異なります。コピー：{copied}、対象：{targets}、貼り付け：{pasted}。"
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "コピー元とサイズが異なるため、{count}件のグループオブジェクトを除外しました："
 
 msgid "Merge"
 msgstr "マージする"
@@ -136,6 +149,15 @@ msgstr "アドレス"
 msgid "Name"
 msgstr "名前"
 
+msgid "The main group is a number from 0 to 31."
+msgstr "メイン・グループは 0 から 31 までの数値です。"
+
+msgid "The middle group is a number from 0 to 7."
+msgstr "ミドル・グループは 0 から 7 までの数値です。"
+
+msgid "The subgroup is a number from 0 to 255."
+msgstr "サブ・グループは 0 から 255 までの数値です。"
+
 msgid "Create & Link"
 msgstr "作成＆リンク"
 
@@ -193,6 +215,15 @@ msgstr "この値はこのデータ・タイプでは送信できません。"
 msgid "No value can be entered for this data type."
 msgstr "このデータ・タイプには値を入力できません。"
 
+msgid "Choose a data type to write a value."
+msgstr "値を書き込むには、データ・タイプを選択してください。"
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "選択できるデータ・タイプがありません。KNX マスターデータが読み込まれていません。"
+
+msgid "Filter data types…"
+msgstr "データ・タイプをフィルター…"
+
 msgid "Edit…"
 msgstr "編集…"
 
@@ -247,6 +278,9 @@ msgstr "16進数を大文字で表示"
 msgid "Show ASCII"
 msgstr "ASCIIを表示"
 
+msgid "Show in Log"
+msgstr "ログに表示"
+
 msgid "Copy"
 msgstr "コピー"
 
@@ -293,6 +327,21 @@ msgstr[0] "{count}文字以内で入力してください。"
 msgid "The text may take at most {count} byte."
 msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "テキストは最大{count}バイトまでです。"
+
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "別の処理がプロジェクトを使用しているため、何も貼り付けられませんでした。しばらくしてからもう一度お試しください。"
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "コピーしたグループアドレス{count}件は削除されているため、リンクされません："
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count}件のグループオブジェクトは、送信先のグループアドレスが削除されているため、現在は別のアドレスに送信します："
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "{count}件のグループオブジェクトには、コピーしたグループアドレスが1つも残っていないため、現在のリンクを保持します："
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
@@ -395,3 +444,9 @@ msgstr "現在、デバイスのパラメータによりこのグループオブ
 
 msgid "“{task}” failed: {error}"
 msgstr "「{task}」でエラーが発生しました：{error}"
+
+msgid "Controlled by Parameters"
+msgstr "制御するパラメータ"
+
+msgid "No visible parameter controls this group object"
+msgstr "このグループオブジェクトを制御する表示中のパラメータはありません"

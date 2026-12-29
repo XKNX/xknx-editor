@@ -59,6 +59,103 @@ async def test_the_tool_chooses_the_sending_address(tmp_path: Path) -> None:
         assert await _senders(client, target) == [one]
 
 
+async def test_relinking_the_tool_keeps_the_sending_address(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        target = await _linked(client, tmp_path)
+        one, two = (ga.id for ga in project.group_addresses)
+        cursor = project.cursor
+        result = await _data(
+            client,
+            "project_link_com_object",
+            group_address="0/0/2",
+            is_sending=True,
+            **target,
+        )
+        assert result["already_linked"] is True
+        assert result["group_address_id"] == two
+        assert result["is_sending"] is False
+        assert "replaced_sending_group_address_ids" not in result
+        assert project.cursor == cursor
+        assert await _senders(client, target) == [one]
+
+
+async def test_relinking_in_a_batch_keeps_the_sending_address(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        target = await _linked(client, tmp_path)
+        one, two = (ga.id for ga in project.group_addresses)
+        cursor = project.cursor
+        result = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {
+                    "op": "link_com_object",
+                    "params": {
+                        **target,
+                        "group_address": "0/0/2",
+                        "is_sending": True,
+                    },
+                }
+            ],
+        )
+        assert result["applied"] and result["ok"] == 1
+        answer = result["results"][0]["result"]
+        assert answer["already_linked"] is True
+        assert answer["group_address_id"] == two
+        assert answer["is_sending"] is False
+        assert "replaced_sending_group_address_ids" not in answer
+        assert project.cursor == cursor
+        assert await _senders(client, target) == [one]
+
+
+async def test_relinking_still_tells_a_type_that_differs(tmp_path: Path) -> None:
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        target = await _linked(client, tmp_path)
+        await _data(
+            client, "project_set_group_address_dpt", group_address="0/0/2", dpt="5.001"
+        )
+        result = await _data(
+            client,
+            "project_link_com_object",
+            group_address="0/0/2",
+            is_sending=True,
+            **target,
+        )
+        assert result["already_linked"] is True
+        assert result["is_sending"] is False
+        assert "replaced_sending_group_address_ids" not in result
+        assert result["dpt_mismatch"] == {
+            "com_object": "1.001",
+            "group_address": "5.001",
+        }
+
+
+async def test_a_new_third_link_takes_over_sending(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        target = await _linked(client, tmp_path)
+        one, _two = (ga.id for ga in project.group_addresses)
+        three = (await _data(client, "project_create_group_address", address="0/0/3"))[
+            "group_address_id"
+        ]
+        cursor = project.cursor
+        result = await _data(
+            client,
+            "project_link_com_object",
+            group_address="0/0/3",
+            is_sending=True,
+            **target,
+        )
+        assert result["already_linked"] is False
+        assert result["is_sending"] is True
+        assert result["replaced_sending_group_address_ids"] == [one]
+        assert project.cursor == cursor + 1
+        assert await _senders(client, target) == [three]
+
+
 async def test_the_tool_tells_a_type_that_differs(tmp_path: Path) -> None:
     mcp, _project = _build(tmp_path)
     async with Client(mcp) as client:

@@ -9,8 +9,9 @@ import tempfile
 import threading
 import time
 from bisect import bisect_left, bisect_right
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
+from dataclasses import dataclass, replace
 from datetime import datetime
 from operator import attrgetter
 from pathlib import Path
@@ -21,6 +22,11 @@ from imgui_bundle.imgui import internal
 
 from editor_gui import file_dialogs
 from editor_gui.os_open import open_path
+from editor_gui.plugins.monitor.address_menu import (
+    Address,
+    ProjectPlaces,
+    ShowEntries,
+)
 from editor_gui.plugins.monitor.missing_note import missing_tooltip
 from editor_gui.plugins.monitor.pdf import table_pdf
 from editor_gui.plugins.monitor.strings import S
@@ -59,11 +65,12 @@ from xknxeditor.app.plugins.monitor.formatting import (
     PRINT_WEIGHTS,
     Column,
     ProjectIndex,
-    format_cells,
     record_cells,
     sample_text,
+    shared_cells,
 )
 from xknxeditor.app.plugins.monitor.frames import individual_address_text
+from xknxeditor.app.plugins.monitor.keys import key_removed, record_without_key
 from xknxeditor.app.plugins.monitor.messages import S as M
 from xknxeditor.app.plugins.monitor.records import LogState, MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind
@@ -101,6 +108,7 @@ _FLAGGED_COLOR = imgui.ImVec4(0.95, 0.6, 0.15, 1.0)
 # What separates columns and rows in copied text, so a space inside a cell.
 _SEPARATORS = str.maketrans("\t\n\r", "   ")
 _by_number = attrgetter("number")
+_LEFT, _RIGHT = imgui.MouseButton_.left, imgui.MouseButton_.right
 _FILE_NAMES = {
     MonitorKind.GROUP: "GroupMonitor",
     MonitorKind.BUS: "BusMonitor",
@@ -165,6 +173,35 @@ class _Question:
     opened: bool = False
 
 
+@dataclass(frozen=True)
+class _Place:
+    """Where the table is: a telegram, and how many rows below the top edge it is."""
+
+    number: int
+    height: float
+    # The end is in view, and stays so when telegrams arrive.
+    at_end: bool = False
+
+
+@dataclass(frozen=True)
+class _Press:
+    """A mouse button pressed on a telegram."""
+
+    record: MonitorRecord
+    # It was marked before, so imgui waits with the click until the button is let go.
+    marked: bool
+
+
+@contextmanager
+def _out_of_reach(blocked: bool) -> Generator[None]:
+    """What is drawn here takes no click of this frame while ``blocked``, and looks the same."""
+    imgui.push_item_flag(imgui.ItemFlags_.disabled, blocked)
+    try:
+        yield
+    finally:
+        imgui.pop_item_flag()
+
+
 class TelegramView:
     def __init__(
         self,
@@ -172,7 +209,7 @@ class TelegramView:
         service: MonitorService,
         connection: ConnectionService,
         notify: Callable[[str], None] | None = None,
-        on_select_device: Callable[[int], None] | None = None,
+        places: ProjectPlaces | None = None,
         saved_with_project: Callable[[], bool] | None = None,
         get_current_index: Callable[[], ProjectIndex] | None = None,
     ) -> None:
@@ -183,7 +220,7 @@ class TelegramView:
         self._service = service
         self._connection = connection
         self._notify = notify
-        self._on_select_device = on_select_device
+        self._places = places
         self._saved_with_project = saved_with_project
         self._channel = service.channel(kind)
         self.filter = ""
@@ -199,12 +236,23 @@ class TelegramView:
         self._view_addresses = AddressFilters()
         self._view_key: object = None
         self._last_rows = 0
-        # The place in the table as of the last frame: the number of the topmost row, how far (in
-        # rows) it is scrolled out, and whether the end was in view.
-        self._place: tuple[int, float, bool] | None = None
+        # The place in the table as of the last frame, by its topmost row.
+        self._place: _Place | None = None
         self._row_height = 0.0
-        # Rows were exchanged since: the table goes to that place again.
-        self._restore_place = False
+        self._rows_in_view = 0.0
+        # Rows were exchanged: the table goes to this place, as soon as the rows for it are found.
+        self._target: _Place | None = None
+        # The place every other filter goes back to, so that it outlasts those typed on the way,
+        # until the user scrolls or clicks a telegram.
+        self._anchor: _Place | None = None
+        # The telegram clicked last, also to set a filter with its context menu, and how many
+        # rows below the top edge it was in the last frame (None: not in view).
+        self._clicked: MonitorRecord | None = None
+        self._clicked_height: float | None = None
+        # Where the last frame left the table; it is elsewhere once the user has scrolled.
+        self._scroll = 0.0
+        # The same in rows.
+        self._top = 0.0
         # Selected rows by record number, and the row clicked last.
         self.selected: set[int] = set()
         self.focused: MonitorRecord | None = None
@@ -212,9 +260,17 @@ class TelegramView:
         # again then: the row a range (Shift) starts from is none of the new rows.
         self._log_count = 0
         self._forget_range_start = False
+        # The telegram each mouse button was pressed on. The rest of the click belongs to it (the
+        # button let go, a second click), also when the table or its rows have moved since.
+        self._pressed: dict[int, _Press] = {}
+        # The buttons that go on with such a click in this frame.
+        self._going_on: set[int] = set()
+        self._last_frame = -1
+        self._table_hovered = False
         # The telegram the context menu is of.
         self._menu_record: MonitorRecord | None = None
         self._open_menu = False
+        self._show_entries: ShowEntries | None = None
         self._question: _Question | None = None
         self._scope_action: str | None = None
         self._scope_choice = 0
@@ -297,11 +353,19 @@ class TelegramView:
             if not same_log:
                 self._log_count += 1
                 self._forget_range_start = True
+                self._pressed.clear()
             self._pos = 0
             if other_filter or not same_log:
+                if same_log:
+                    self._anchor = self._anchor or self._place_to_keep()
+                    self._target = self._anchor
+                else:
+                    # Its newest telegrams are shown, as after the start of the editor.
+                    self._place = self._anchor = self._clicked = None
+                    self._clicked_height = None
+                    self._target = _Place(0, 0.0, at_end=True)
                 self._view = []
                 self._next = None
-                self._place = None
             else:
                 self._next = []
                 if trimmed:
@@ -339,7 +403,52 @@ class TelegramView:
     def _show(self, rows: list[MonitorRecord]) -> None:
         """Exchange the rows shown for others of the same log, staying at the same place."""
         self._view = rows
-        self._restore_place = True
+        self._target = self._target or self._place
+
+    def _place_to_keep(self) -> _Place | None:
+        """The place another filter leaves the table at: that of the telegram clicked last while
+        it is in view or still marked, else that of the topmost row; the end only as long as
+        telegrams arrive there."""
+        clicked = self._clicked
+        if clicked is not None:
+            if self._clicked_height is not None:
+                return _Place(clicked.number, self._clicked_height)
+            if clicked.number in self.selected:
+                return _Place(clicked.number, self._middle)
+        place = self._place
+        if place is not None and place.at_end and not self._recording:
+            return replace(place, at_end=False)
+        return place
+
+    @property
+    def _middle(self) -> float:
+        return max((self._rows_in_view - 1.0) / 2, 0.0)
+
+    @property
+    def _recording(self) -> bool:
+        if self.kind is MonitorKind.BUS:
+            return self._connection.busmonitor_state is BusmonitorState.RUNNING
+        return self._channel.session
+
+    def _keep_clicked(self, record: MonitorRecord) -> None:
+        """Stay at the telegram whose context menu sets a filter."""
+        source = self._source
+        i = bisect_left(source, record.number, key=_by_number)
+        # Not when another log was loaded while the menu was open; one dropped since counts.
+        if i == len(source) or (source[i] is not record and i > 0):
+            return
+        self._clicked = record
+        self._clicked_height = self._height_in_view(record)
+        height = self._clicked_height
+        self._anchor = _Place(record.number, self._middle if height is None else height)
+
+    def _height_in_view(self, record: MonitorRecord) -> float | None:
+        """How many rows ``record`` is below the top edge; None when it is not in view."""
+        i = bisect_left(self._view, record.number, key=_by_number)
+        if i == len(self._view) or self._view[i] is not record or not self._row_height:
+            return None
+        height = i - self._top
+        return height if -1.0 < height < self._rows_in_view else None
 
     @staticmethod
     def _matches(
@@ -368,18 +477,100 @@ class TelegramView:
     ) -> None:
         self._last_index = index
         self.update_view(index)
+        self._follow_clicks()
         self._render_toolbar()
         self._render_status()
-        if command_bar is not None:
-            command_bar()
-        self._render_filter_row()
-        self._render_address_filters(index)
-        self._render_table(index)
+        # A higher bar can put any of this under the mouse between the two clicks of a double click.
+        with _out_of_reach(bool(self._going_on)):
+            if command_bar is not None:
+                command_bar()
+            self._render_filter_row()
+            self._render_address_filters(index)
+            self._render_table(index)
+        self._finish_clicks()
         self._render_menu(index)
         self._handle_copy_shortcut()
         self._render_question()
         self._render_scope()
         self._poll_dialogs()
+
+    def _follow_clicks(self) -> None:
+        """Tell the clicks that go on in this frame from the new ones."""
+        frame = imgui.get_frame_count()
+        if frame != self._last_frame + 1:
+            self._pressed.clear()  # not shown meanwhile, so clicks may have been missed
+        self._last_frame = frame
+        self._going_on = set()
+        for button in (_LEFT, _RIGHT):
+            if imgui.get_mouse_clicked_count(button) == 1:
+                self._pressed.pop(button, None)
+            elif button in self._pressed and (
+                imgui.is_mouse_clicked(button)
+                or (button == _RIGHT and imgui.is_mouse_released(button))
+            ):
+                self._going_on.add(button)
+
+    def _note_press(self, record: MonitorRecord, marked: bool) -> None:
+        """Remember the button pressed on the row just drawn."""
+        for button in (_LEFT, _RIGHT):
+            if (
+                imgui.is_mouse_clicked(button)
+                # As imgui's own context menus: also with a menu open.
+                and imgui.is_item_hovered(
+                    imgui.HoveredFlags_.allow_when_blocked_by_popup
+                )
+            ):
+                self._pressed[button] = _Press(record, marked)
+                if button == _RIGHT:
+                    # Also one of several marked rows, which imgui leaves as they are.
+                    self._focus(record)
+
+    def _focus(self, record: MonitorRecord) -> None:
+        self.focused = self._clicked = record
+        self._anchor = self._target = None
+
+    def _finish_clicks(self) -> None:
+        """What the button let go or a second click does, for the telegram pressed first."""
+        press = self._pressed.get(_LEFT)
+        if press is not None:
+            io = imgui.get_io()
+            number = press.record.number
+            if _LEFT in self._going_on:
+                if not (io.key_ctrl or io.key_shift):
+                    self.selected = {number}
+                    self._focus(press.record)
+                if imgui.is_mouse_double_clicked(_LEFT):
+                    self._show_sender(press.record)
+            elif (
+                # imgui takes this click only while the row is still under the mouse.
+                press.marked
+                and not io.key_shift
+                and imgui.is_mouse_released(_LEFT)
+                and not internal.is_mouse_drag_past_threshold(_LEFT)
+            ):
+                self.selected = self.selected - {number} if io.key_ctrl else {number}
+                self._focus(press.record)
+        press = self._pressed.get(_RIGHT)
+        if (
+            press is not None
+            and imgui.is_mouse_released(_RIGHT)
+            and self._offered_filters(press.record)
+            and (
+                self._table_hovered or not internal.is_mouse_drag_past_threshold(_RIGHT)
+            )
+        ):
+            self._menu_record = press.record
+            self._open_menu = True
+
+    def _show_sender(self, record: MonitorRecord) -> None:
+        frame = record.frame if record.is_telegram else None
+        if (
+            self._places is not None
+            and frame is not None
+            and frame.is_data
+            and frame.source is not None
+        ):
+            self._places.show(Address(AddressKind.DEVICE, frame.source))
 
     def _render_filter_row(self) -> None:
         """The filter box, with the Compact/Extend toggle to the right of it."""
@@ -454,9 +645,16 @@ class TelegramView:
         if self._open_menu:
             self._open_menu = False
             imgui.open_popup(popup)
+            if self._places is not None and self._menu_record is not None:
+                self._show_entries = ShowEntries(
+                    self._places, self._addresses(self._menu_record)
+                )
         if self._menu_record is None or not imgui.begin_popup(popup):
-            self._menu_record = None
+            self._menu_record = self._show_entries = None
             return
+        if self._show_entries is not None:
+            self._show_entries.render(index)
+            imgui.separator()
         for entry in self._offered_filters(self._menu_record):
             text = {
                 (AddressKind.GROUP_ADDRESS, False): S.FILTER_ONLY_GROUP_ADDRESS,
@@ -473,7 +671,22 @@ class TelegramView:
                 not is_set,
             )[0]:
                 self.address_filters = self.address_filters.adding(entry)
+                self._keep_clicked(self._menu_record)
         imgui.end_popup()
+
+    @staticmethod
+    def _addresses(record: MonitorRecord) -> list[Address]:
+        """What the menu can show in the project: the group address of ``record``, its sender, and
+        the device it was sent to."""
+        frame = record.frame if record.is_telegram else None
+        addresses = [
+            Address(kind, raw)
+            for kind in AddressKind
+            if (raw := frame_address(frame, kind)) is not None
+        ]
+        if frame is not None and not frame.group and frame.destination is not None:
+            addresses.append(Address(AddressKind.DEVICE, frame.destination))
+        return addresses
 
     @staticmethod
     def _offered_filters(record: MonitorRecord) -> list[AddressFilter]:
@@ -704,17 +917,33 @@ class TelegramView:
             width = max(width, imgui.calc_text_size(sample).x + padding)
         return width
 
-    def _place_to_restore(self) -> float | None:
-        """Where to scroll after rows were exchanged, so that the same ones are in view; None
-        when they were not."""
-        if not self._restore_place:
-            return None
-        self._restore_place = False
-        if self._place is None:
-            return None
-        number, offset, _ = self._place
-        top = bisect_left(self._view, number, key=_by_number)
-        return (top + offset) * self._row_height
+    def _index_near(self, number: int) -> int:
+        """The shown row of the telegram ``number``, else of the nearest one."""
+        rows = self._view
+        i = bisect_left(rows, number, key=_by_number)
+        if i == len(rows) or (
+            i > 0 and number - rows[i - 1].number < rows[i].number - number
+        ):
+            i -= 1
+        return max(i, 0)
+
+    def _target_scroll(self, target: _Place) -> float:
+        """Where to scroll for ``target``, with the rows found so far."""
+        rows = self._view
+        last = max(len(rows) - self._rows_in_view, 0.0)
+        if target.at_end:
+            return last * self._row_height
+        if self._growing and (not rows or rows[-1].number < target.number):
+            return 0.0  # its row, or the nearest one, is still to come
+        # Fewer rows may fit than before, as the filters set are shown above the table.
+        height = min(target.height, max(self._rows_in_view - 1.0, 0.0))
+        top = max(self._index_near(target.number) - height, 0.0)
+        return min(top, last) * self._row_height
+
+    @property
+    def _growing(self) -> bool:
+        """The rows found by another filter are still being added to those shown."""
+        return self._next is None and self.filtering
 
     def _render_table(self, index: ProjectIndex) -> None:
         if internal.get_current_window().skip_items:
@@ -751,9 +980,12 @@ class TelegramView:
                 ]
             )
         )
-        place = self._place_to_restore()
-        if place is not None:
-            imgui.set_next_window_scroll(imgui.ImVec2(-1.0, place))
+        if self._target is not None:
+            scroll = self._target_scroll(self._target)
+            # Only when it is elsewhere, as this would undo what the user scrolls meanwhile.
+            if abs(scroll - self._scroll) > 1.0:
+                imgui.set_next_window_scroll(imgui.ImVec2(-1.0, scroll))
+                self._scroll = scroll
         if not begin_data_table(table_id, len(COLUMNS), flags, needed_width=needed):
             return
         imgui.table_setup_scroll_freeze(0, 1)
@@ -786,12 +1018,16 @@ class TelegramView:
             key=lambda column: internal.table_get_cell_bg_rect(current, column).min.x,
         )
         scroll = imgui.get_scroll_y()
-        at_bottom = scroll >= imgui.get_scroll_max_y() - 2.0
-        if place is not None and self._place is not None:
-            at_bottom = self._place[2]
-            if scroll < place - 1.0:
-                # As far as the rows of the last frame went; the rest once imgui knows the new.
-                imgui.set_scroll_y(place)
+        scroll_max = imgui.get_scroll_max_y()
+        # imgui goes only as far as the rows of the last frame went.
+        scrolled = abs(scroll - min(self._scroll, scroll_max)) > 2.0
+        # A table that was at its end is so still when it got lower, as with a higher bar above it.
+        place = self._place
+        was_at_end = place is not None and place.at_end and self._target is None
+        at_bottom = scroll >= scroll_max - 2.0 or (was_at_end and not scrolled)
+        if scrolled:
+            self._anchor = self._target = None  # the user scrolled
+        self._scroll = scroll
         key = (index.revision, get_locale())
         rows = self._view
         ms_flags = (
@@ -814,17 +1050,49 @@ class TelegramView:
                 self._render_row(rows[i], record_cells(rows[i], index, key))
         ms_io = imgui.end_multi_select()
         self._apply_requests(ms_io)
-        if at_bottom and (place is not None or len(rows) > self._last_rows):
-            imgui.set_scroll_here_y(1.0)
-        if place is None:
-            self._row_height = max(clipper.items_height, 0.0)
-            self._place = None
-            if rows and self._row_height:
-                top, offset = divmod(scroll / self._row_height, 1.0)
-                first = rows[min(int(top), len(rows) - 1)]
-                self._place = (first.number, offset, at_bottom)
+        if clipper.items_height > 0.0:
+            self._row_height = clipper.items_height
+            # The rows begin below the header, which stays when they are scrolled.
+            top_edge = clipper.start_pos_y + scroll
+            bottom_edge = internal.get_current_window().inner_rect.max.y
+            self._rows_in_view = max(bottom_edge - top_edge, 0.0) / self._row_height
+        self._top = scroll / self._row_height if self._row_height else 0.0
+        target = self._target
+        if target is None:
+            self._note_place(at_bottom)
+            if at_bottom and (len(rows) > self._last_rows or scroll < scroll_max - 2.0):
+                self._scroll_to_end()
+        elif target.at_end:
+            self._target = None
+            self._scroll_to_end()
+        else:
+            goal = self._target_scroll(target)
+            at_limit = len(rows) == self._last_rows and scroll >= scroll_max - 1.0
+            if abs(goal - scroll) > 1.0 and not (at_limit and goal > scroll):
+                # As far as the rows of the last frame went; the rest once imgui knows the new.
+                imgui.set_scroll_y(goal)
+                self._scroll = goal
+            elif not self._growing:
+                self._target = None
+                self._note_place(at_bottom)
         self._last_rows = len(rows)
+        self._table_hovered = imgui.is_window_hovered(
+            imgui.HoveredFlags_.allow_when_blocked_by_popup
+        )
         imgui.end_table()
+
+    def _scroll_to_end(self) -> None:
+        imgui.set_scroll_here_y(1.0)
+        self._scroll = float("inf")  # as far as it goes
+
+    def _note_place(self, at_bottom: bool) -> None:
+        rows = self._view
+        self._place = None
+        if rows and self._row_height:
+            first = min(int(self._top), len(rows) - 1)
+            self._place = _Place(rows[first].number, first - self._top, at_bottom)
+        clicked = self._clicked
+        self._clicked_height = clicked and self._height_in_view(clicked)
 
     def _render_row(self, record: MonitorRecord, cells: tuple[str, ...]) -> None:
         imgui.table_next_row()
@@ -835,29 +1103,18 @@ class TelegramView:
         # Not its index, which changes when old telegrams drop out or the filter changes.
         imgui.set_next_item_selection_user_data(record.number)
         selected = record.number in self.selected
-        if row_selectable(
-            f"##row{self._log_count}_{record.number}",
-            selected,
-            imgui.SelectableFlags_.span_all_columns
-            | imgui.SelectableFlags_.allow_overlap,
-        )[0]:
-            self.focused = record
-        # As imgui's own context menus: when the button is let go, also with a menu open.
-        if (
-            imgui.is_mouse_released(imgui.MouseButton_.right)
-            and imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_blocked_by_popup)
-            and self._offered_filters(record)
-        ):
-            self._menu_record = record
-            self._open_menu = True
-        if (
-            self._on_select_device is not None
-            and imgui.is_item_hovered()
-            and imgui.is_mouse_double_clicked(imgui.MouseButton_.left)
-        ):
-            frame = record.frame if record.is_telegram else None
-            if frame is not None and frame.is_data and frame.source is not None:
-                self._on_select_device(frame.source)
+        # A click that goes on reaches no other row than the one it began on.
+        others = any(self._pressed[b].record is not record for b in self._going_on)
+        with _out_of_reach(others):
+            clicked = row_selectable(
+                f"##row{self._log_count}_{record.number}",
+                selected,
+                imgui.SelectableFlags_.span_all_columns
+                | imgui.SelectableFlags_.allow_overlap,
+            )[0]
+        if clicked:
+            self._focus(record)
+        self._note_press(record, selected)
         color: imgui.ImVec4 | None = None
         if not record.is_telegram:
             color = _EVENT_COLOR
@@ -936,7 +1193,11 @@ class TelegramView:
         key = (index.revision, get_locale())
         lines = ["\t".join(COLUMNS[column].label for column in columns)]
         for record in records:
-            cells = record_cells(record, index, key)
+            cells = (
+                record_cells(record, index, key)
+                if record_without_key(record) is record
+                else shared_cells(record, index)
+            )
             lines.append(
                 "\t".join(
                     cells[column].replace("\r\n", " ").translate(_SEPARATORS)
@@ -1043,7 +1304,7 @@ class TelegramView:
             try:
                 rows = [
                     [cells[i] for i in PRINT_COLUMNS]
-                    for cells in (format_cells(record, index) for record in records)
+                    for cells in (shared_cells(record, index) for record in records)
                 ]
                 data = table_pdf(
                     headers,
@@ -1206,7 +1467,10 @@ class TelegramView:
             # Telegrams that arrived while the dialog was open are not in the file.
             self._channel.log.mark_saved(self._pending_state)
         count = sum(1 for record in records if record.kind is RecordKind.TELEGRAM)
-        self._message = (S.EXPORTED(count).format(count=count, path=path), False)
+        text = S.EXPORTED(count).format(count=count, path=path)
+        if any(key_removed(record_without_key(record).raw) for record in records):
+            text += ". " + S.EXPORTED_WITHOUT_KEYS
+        self._message = (text, False)
         self._pending_export = []
 
     def _read_import(self, path: str) -> None:

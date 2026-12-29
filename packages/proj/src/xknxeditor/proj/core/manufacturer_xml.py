@@ -191,7 +191,16 @@ def _merge_into(members: PackedMembers, name: str, extra: bytes) -> None:
 
 def defined_programs(members: Mapping[str, bytes]) -> set[str]:
     """Every ``Hardware2Program`` id the members' ``Hardware.xml`` files declare."""
-    programs: set[str] = set()
+    return _defined(members, "Hardware2Program")
+
+
+def defined_products(members: Mapping[str, bytes]) -> set[str]:
+    """Every ``Product`` id the members' ``Hardware.xml`` files declare."""
+    return _defined(members, "Product")
+
+
+def _defined(members: Mapping[str, bytes], tag: str) -> set[str]:
+    ids: set[str] = set()
     for name in members:
         if not name.endswith("/Hardware.xml"):
             continue
@@ -199,12 +208,71 @@ def defined_programs(members: Mapping[str, bytes]) -> set[str]:
             root = ET.fromstring(members[name])
         except ET.ParseError:
             continue
-        programs |= {
-            el.get("Id", "")
-            for el in root.iter()
-            if _localname(el.tag) == "Hardware2Program"
+        ids |= {el.get("Id", "") for el in root.iter() if _localname(el.tag) == tag}
+    return ids
+
+
+def product_entry(
+    members: Mapping[str, bytes], product: str, program: str
+) -> PackedMembers:
+    """Only the ``product`` of ``members`` (one manufacturer's files) with its catalog item for
+    the hardware ``program`` and the baggages both refer to: what a variant (e.g. a color) adds
+    to the data of another one with the same program. Not the program itself, nor its application:
+    another file with the same ids can have other ones. Empty when ``members`` lack the product."""
+    entry = PackedMembers()
+    if product not in defined_products(members):
+        return entry
+    files = {
+        name: members[name]
+        for name in members
+        if name.endswith(("/Hardware.xml", "/Catalog.xml")) and name.count("/") == 1
+    }
+    subset, _ = prune_product_members(files, {product}, {program}, ())
+    refs: set[str] = set()
+    for name in subset:
+        root = ET.fromstring(subset[name])
+        if name.endswith("/Hardware.xml"):
+            _remove_programs(root)
+        refs |= {
+            ref
+            for element in root.iter()
+            if _localname(element.tag) == "Baggage" and (ref := element.get("RefId"))
         }
-    return programs
+        entry[name] = _serialize(root)
+    listing = next((n for n in members if n.endswith("/Baggages.xml")), None)
+    if refs and listing is not None and listing.count("/") == 1:
+        root = ET.fromstring(members[listing])
+        for parent in list(root.iter()):
+            for baggage in list(parent):
+                if _localname(baggage.tag) != "Baggage":
+                    continue
+                if baggage.get("Id") not in refs:
+                    parent.remove(baggage)
+                    continue
+                folder = baggage.get("TargetPath", "").replace("\\", "/").strip("/")
+                parts = (listing[:-4], folder, baggage.get("Name", ""))
+                path = "/".join(part for part in parts if part)
+                if path in members:
+                    entry[path] = members[path]
+        entry[listing] = _serialize(root)
+    return entry
+
+
+def _remove_programs(root: ET.Element) -> None:
+    """Take the hardware programs out of a ``Hardware.xml``, with their translations."""
+    programs = {
+        element.get("Id")
+        for element in root.iter()
+        if _localname(element.tag) == "Hardware2Program"
+    }
+    for parent in list(root.iter()):
+        for child in list(parent):
+            tag = _localname(child.tag)
+            if tag == "Hardware2Programs" or (
+                tag in ("TranslationUnit", "TranslationElement")
+                and child.get("RefId") in programs
+            ):
+                parent.remove(child)
 
 
 def manufacturer_id(ref: str) -> str:

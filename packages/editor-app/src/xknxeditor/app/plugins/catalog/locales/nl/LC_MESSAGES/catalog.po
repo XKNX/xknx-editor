@@ -193,8 +193,8 @@ msgstr "Automatisch"
 msgid "Add to"
 msgstr "Toevoegen aan"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automatisch: het apparaat komt op de huidige lijn van de gekozen ruimte, anders op de eerste TP-lijn."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automatisch: het apparaat komt op de huidige lijn van de gekozen ruimte, anders op de eerste TP-lijn onder een hoofdlijn. Alleen als die er niet is, komt het op een hoofdlijn of de backbone."
 
 msgid "Download to Local Catalog"
 msgstr "Downloaden naar Lokale Catalogus"
@@ -363,3 +363,24 @@ msgstr "De lijn heeft geen vrij individueel adres meer."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Het certificaat van elk apparaat wordt gevraagd bij de download ervan."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} product verborgen door het marktfilter"
+msgstr[1] "{count} producten verborgen door het marktfilter"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} product verborgen door het taalfilter"
+msgstr[1] "{count} producten verborgen door het taalfilter"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} product verborgen door het markt- en taalfilter"
+msgstr[1] "{count} producten verborgen door het markt- en taalfilter"
+
+msgid "Show Hidden Products"
+msgstr "Verborgen producten tonen"
+
+msgid "Nothing found for this search"
+msgstr "Niets gevonden voor deze zoekopdracht"

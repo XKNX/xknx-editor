@@ -196,8 +196,8 @@ msgstr "Sjálfvirkt"
 msgid "Add to"
 msgstr "Bæta við í"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Sjálfvirkt: tækið fer á núverandi línu valins herbergis, en ef hún er engin á fyrstu TP-línuna."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Sjálfvirkt: tækið fer á núverandi línu valins herbergis, en ef hún er engin á fyrstu TP-línuna undir aðallínu. Aðeins ef engin slík er til fer það á aðallínu eða grunnlínuna."
 
 msgid "Download to Local Catalog"
 msgstr "Sækja í staðbundinn vörulista"
@@ -366,3 +366,24 @@ msgstr "Línan hefur ekkert laust einstaklingsvistfang lengur."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Beðið er um vottorð hvers tækis þegar því er hlaðið niður."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} vara falin af markaðssíunni"
+msgstr[1] "{count} vörur faldar af markaðssíunni"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} vara falin af tungumálasíunni"
+msgstr[1] "{count} vörur faldar af tungumálasíunni"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} vara falin af markaðs- og tungumálasíunum"
+msgstr[1] "{count} vörur faldar af markaðs- og tungumálasíunum"
+
+msgid "Show Hidden Products"
+msgstr "Sýna faldar vörur"
+
+msgid "Nothing found for this search"
+msgstr "Ekkert fannst fyrir þessa leit"

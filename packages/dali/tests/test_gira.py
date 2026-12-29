@@ -289,14 +289,37 @@ class _WritableFakeProgrammer(_ChunkedFakeProgrammer):
         ("M-0004_A-C030-22-EE1A-O000A", 2, True),  # Jung
         ("M-0009_A-E80A-22-7594-O000A", 2, True),  # Hager
         ("M-008E_A-C030-22-0932-O000A", 2, True),  # Steinel
+        ("M-001E_A-C030-22-BDB1-O000A", 2, True),  # Feller 2-fold v2.2
+        ("M-001E_A-C030-21-C85B-O000A", 2, False),  # Feller 2-fold v2.1
+        ("M-00C9_A-10CB-11-3754-O000A", 2, True),  # Elsner L2 v1.1
+        ("M-00C9_A-10CB-10-CAAB-O000A", 2, False),  # Elsner L2 v1.0
         ("M-0004_A-C031-22-FA35-O000A", 1, True),
         ("M-0009_A-E809-22-A083-O000A", 1, True),
         ("M-008E_A-C031-22-853A-O000A", 1, True),
-        # Their product data was not compared.
-        ("M-0004_A-C030-21-3B95-O000A", 0, False),
-        ("M-0009_A-E80A-21-6BD2-O000A", 0, False),
-        ("M-0009_A-E809-21-C2A6-O000A", 0, False),
-        ("M-008E_A-C030-21-BA4B-O000A", 0, False),
+        ("M-001E_A-C031-22-BA41-O000A", 1, True),  # Feller 1-fold v2.2
+        ("M-001E_A-C031-21-7C13-O000A", 1, False),  # Feller 1-fold v2.1
+        ("M-00C9_A-10CA-11-7410-O000A", 1, True),  # Elsner L1 v1.1
+        ("M-00C9_A-10CA-10-E73A-O000A", 1, False),  # Elsner L1 v1.0
+        ("M-0004_A-C030-21-3B95-O000A", 2, False),  # Jung 2-fold v2.1
+        ("M-0004_A-C031-21-B116-O000A", 1, False),
+        ("M-0009_A-E80A-21-6BD2-O000A", 2, False),  # Hager 2-fold v2.1
+        ("M-0009_A-E809-21-C2A6-O000A", 1, False),
+        ("M-008E_A-C030-21-BA4B-O000A", 2, False),  # Steinel 2-fold v2.1
+        ("M-008E_A-C031-21-636E-O000A", 1, False),
+        ("M-000A_A-C030-2A-3E2B", 2, True),  # Insta itself, no original manufacturer
+        ("M-000A_A-C031-2A-6B1C", 1, True),
+        ("M-021B_A-C030-2A-3F26-O000A", 2, True),  # Stiliger
+        ("M-021B_A-C031-2A-3F10-O000A", 1, True),
+        ("M-00A0_A-C030-22-EB00-O000A", 2, True),  # Blumotix
+        ("M-0346_A-C030-22-DD40-O000A", 2, True),  # Casambi
+        ("M-0346_A-C031-22-F207-O000A", 1, True),
+        # Their product data was not compared, or they are other gateways.
+        ("M-000A_A-C030-22-0000", 0, False),
+        ("M-000A_A-C02F-22-BB9A", 0, False),  # Insta DALI actuator
+        ("M-00A0_A-B120-06-0DA0", 0, False),  # Blumotix's own gateway
+        ("M-001E_A-C030-20-0000-O000A", 0, False),
+        ("M-00C9_A-10CB-12-0000-O000A", 0, False),
+        ("M-00C9_A-1089-0A-3CE0", 0, False),  # Elsner L4 bc: another kind of gateway
         ("M-006C_A-C030-40-CD03-O00EF", 0, False),  # Eelectron: another kind of gateway
         ("M-006C_A-C030-22-0000-O00EF", 0, False),
         ("M-0001_A-9A1C-30-B1F5", 0, False),

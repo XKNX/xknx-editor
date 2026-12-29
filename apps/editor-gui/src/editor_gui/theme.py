@@ -14,10 +14,11 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui.strings import S
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.choice import ChoiceColors, set_choice_colors
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import begin_tool_window
 from editor_gui.widgets.dpi import label_column_width
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.hint_colors import BoxColors, HintColors, set_hint_colors
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import text_clipped_tooltip
@@ -747,7 +748,7 @@ class FontScaleSlider:
         )
         if changed:
             self._dragged = percent
-        if imgui.is_item_deactivated_after_edit():
+        if finished_edit(str(shown), str(percent)):
             self.set(percent)
         if not imgui.is_item_active():
             self._dragged = None
@@ -794,7 +795,7 @@ class ThemeWindow:
         _label(S.SETTING_THEME, column)
         if begin_combo("##theme", theme_name(tweaked.theme)):
             for theme in themes():
-                if imgui.selectable(theme_name(theme), theme == tweaked.theme)[0]:
+                if combo_entry(theme_name(theme), theme == tweaked.theme):
                     tweaked.theme = theme
                     apply_theme(tweaked)
             end_combo()
@@ -854,10 +855,17 @@ class ThemeWindow:
             *(s.label() for s in _RENDERING),
         )
         for setting in _RENDERING:
+            before = style.font_scale_main
             _slider(style, setting, column)
-            # Saved once the slider is released, not with every step of dragging it.
-            if setting is _FONT_SCALE and imgui.is_item_deactivated_after_edit():
+            if setting is not _FONT_SCALE:
+                continue
+            if finished_edit(
+                setting.format % before, setting.format % style.font_scale_main
+            ):
                 set_font_scale(style.font_scale_main)
+            elif imgui.is_item_deactivated_after_edit():
+                # Escape restored the starting scale in the live style.
+                style.font_scale_main = saved_font_scale()
         _label(S.THEME_ANTI_ALIASED_LINES, column)
         style.anti_aliased_lines = checkbox(
             "##anti_aliased_lines", style.anti_aliased_lines

@@ -305,3 +305,36 @@ msgstr "Anahtarı olmadan bir cihaz ancak elle sıfırlandıktan sonra yeniden k
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Hasarlı dosya, bu yedek oluşturulduktan sonra cihazlara ne yüklendiğini güvenilir biçimde göstermiyor. Projenin gösterdiğinden daha fazla cihazın programlanması gerekebilir."
+
+msgid "Before going back in the history"
+msgstr "Tarihçede geri gitmeden önce"
+
+msgid "Restore Step"
+msgstr "Adımı geri yükle"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Bir sonraki değişiklik, sonraki adımları tarihçeden siler. Bu adımlar {created} tarihli yedekte saklanır (Dosya > Yedekler)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Sonraki adımlar yedek olarak kaydedilemiyor: {error}\n\nSeçilen adım yine de geri yüklensin mi? Bu durumda bir sonraki değişiklik, sonraki adımları kalıcı olarak siler."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Yedek oluşturulurken proje değişti, bu yüzden adım geri yüklenmedi. Yeniden deneyin."
+
+msgid "Before import"
+msgstr "İçe aktarmadan önce"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "İçe aktarmadan önce {name} içinde bulunan proje yedek olarak saklandı, bkz. {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "{name} içinde sağlam bir proje yoktu, bu yüzden yedeği oluşturulmadı. Dosya şu adla saklandı: {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} değiştirilmedi, çünkü {folder} yedek klasöründe yedeği oluşturulamadı: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} tam bir yol değil. Yedek klasörü hâlâ {current}.\nKlasörün tam yolunu girin. ~ ana klasörünüzü gösterir."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Yedek klasörü tam yolu olmadan kaydedilmiş: {folder}\nYedekler artık {path} konumunda. Öncekiler {earlier} konumunda veya düzenleyicinin o zaman başlatıldığı yerdeki bir {folder} klasöründe olabilir. Yedek klasörünü tam yoluyla yeniden seçin."

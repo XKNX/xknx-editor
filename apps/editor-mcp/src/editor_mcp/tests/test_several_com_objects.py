@@ -134,3 +134,218 @@ async def test_what_cannot_be_done_is_told_and_changes_nothing(tmp_path: Path) -
             priority="High",
         )
         assert project.history() == history
+
+
+async def test_locked_flag_is_refused(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node = await _device(client)
+        device = project.find_device_by_node_id(node)
+        assert device is not None
+        co = next(c for c in device.com_objects if c.db_id is not None)
+        ref = co.id
+        present_read = co.flags.read
+        present_write = co.flags.write
+        co.flags.read_locked = True
+        steps = len(project.history())
+
+        await _error(
+            client,
+            "project_set_com_object_flag",
+            f"flag 'read' of com-object {ref!r} is locked by the product",
+            node_id=node,
+            com_object_ref_id=ref,
+            flag="read",
+            value=not present_read,
+        )
+        device = project.find_device_by_node_id(node)
+        assert device is not None
+        live_co = device.find_com_object(ref)
+        assert live_co is not None and live_co.flags.read is present_read
+        assert len(project.history()) == steps
+
+        same = await _data(
+            client,
+            "project_set_com_object_flag",
+            node_id=node,
+            com_object_ref_id=ref,
+            flag="read",
+            value=present_read,
+        )
+        assert same["flags"]["read"] is present_read
+
+        steps = len(project.history())
+        changed = await _data(
+            client,
+            "project_set_com_object_flag",
+            node_id=node,
+            com_object_ref_id=ref,
+            flag="write",
+            value=not present_write,
+        )
+        assert changed["flags"]["write"] is (not present_write)
+        assert len(project.history()) == steps + 1
+
+        device = project.find_device_by_node_id(node)
+        assert device is not None
+        live_co = device.find_com_object(ref)
+        assert live_co is not None
+        live_co.flags.read_locked = True
+        steps = len(project.history())
+
+        batch_err = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {
+                    "op": "set_com_object_flag",
+                    "params": {
+                        "node_id": node,
+                        "com_object_ref_id": ref,
+                        "flag": "read",
+                        "value": not present_read,
+                    },
+                }
+            ],
+        )
+        assert batch_err["results"][0]["status"] == "error"
+        assert (
+            f"flag 'read' of com-object {ref!r} is locked by the product"
+            in batch_err["results"][0]["error"]
+        )
+        device = project.find_device_by_node_id(node)
+        assert device is not None
+        live_co = device.find_com_object(ref)
+        assert live_co is not None and live_co.flags.read is present_read
+        assert len(project.history()) == steps
+
+        batch_same = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {
+                    "op": "set_com_object_flag",
+                    "params": {
+                        "node_id": node,
+                        "com_object_ref_id": ref,
+                        "flag": "read",
+                        "value": present_read,
+                    },
+                }
+            ],
+        )
+        assert batch_same["results"][0]["status"] == "ok"
+
+        batch_other = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {
+                    "op": "set_com_object_flag",
+                    "params": {
+                        "node_id": node,
+                        "com_object_ref_id": ref,
+                        "flag": "write",
+                        "value": present_write,
+                    },
+                }
+            ],
+        )
+        assert batch_other["results"][0]["status"] == "ok"
+        device = project.find_device_by_node_id(node)
+        assert device is not None
+        live_co = device.find_com_object(ref)
+        assert live_co is not None and live_co.flags.write is present_write
+        assert len(project.history()) == steps + 1
+
+
+_ALL_FLAGS = ("communication", "read", "write", "transmit", "update", "read_on_init")
+
+
+def _lock(project: Any, node: int, ref: str, *flags: str) -> None:
+    """Lock ``flags`` of the group object, as its product can."""
+    device = project.find_device_by_node_id(node)
+    co = device.find_com_object(ref)
+    for flag in flags:
+        assert getattr(co.flags, f"{flag}_locked") is False
+        setattr(co.flags, f"{flag}_locked", True)
+
+
+async def test_locked_flags_are_named_wherever_flags_are_returned(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node = await _device(client)
+        first, second = (await _objects(client, node))[:2]
+        assert first["locked_flags"] == second["locked_flags"] == []
+        await _data(client, "project_create_group_address", address="1/1/1")
+        for co in (first, second):
+            await _data(
+                client,
+                "project_link_com_object",
+                node_id=node,
+                com_object_ref_id=co["ref_id"],
+                group_address="1/1/1",
+            )
+        ref = first["ref_id"]
+        _lock(project, node, ref, "read", "transmit")
+        locked = ["read", "transmit"]
+        this = {"node_id": node, "com_object_ref_id": ref}
+
+        listed = {co["ref_id"]: co for co in await _objects(client, node)}
+        assert listed[ref]["locked_flags"] == locked
+        assert listed[second["ref_id"]]["locked_flags"] == []
+        # The flags keep their form.
+        assert listed[ref]["flags"] == first["flags"]
+        assert set(first["flags"]) == set(_ALL_FLAGS)
+        read = await _data(client, "project_get_com_object", **this)
+        assert (read["flags"], read["locked_flags"]) == (first["flags"], locked)
+
+        for tool, args in (
+            ("project_get_ga_assignments", {"group_address": "1/1/1"}),
+            ("project_list_links", {"node_id": node}),
+        ):
+            rows = (await _data(client, tool, **args))["items"]
+            assert {r["com_object_ref_id"]: r["locked_flags"] for r in rows} == {
+                ref: locked,
+                second["ref_id"]: [],
+            }, tool
+
+        described = await _data(
+            client, "project_set_com_object_properties", description="Hall", **this
+        )
+        assert described["locked_flags"] == locked
+        changed = await _data(
+            client,
+            "project_set_com_object_flag",
+            flag="write",
+            value=not first["flags"]["write"],
+            **this,
+        )
+        assert changed["locked_flags"] == locked
+
+
+@pytest.mark.parametrize("locked", [(), ("write",), _ALL_FLAGS[1:]])
+async def test_the_locked_flags_are_those_whose_change_is_refused(
+    tmp_path: Path, locked: tuple[str, ...]
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node = await _device(client)
+        co = (await _objects(client, node))[0]
+        this = {"node_id": node, "com_object_ref_id": co["ref_id"]}
+        _lock(project, node, co["ref_id"], *locked)
+        named = (await _data(client, "project_get_com_object", **this))["locked_flags"]
+        refused: list[str] = []
+        for flag in _ALL_FLAGS:
+            args = {"flag": flag, "value": not co["flags"][flag], **this}
+            try:
+                await client.call_tool("project_set_com_object_flag", args)
+            except Exception as error:
+                assert "is locked by the product" in str(error)
+                refused.append(flag)
+        assert named == refused == list(locked)

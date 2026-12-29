@@ -262,6 +262,22 @@ msgstr "用项目中另一台设备（模板）的副本替换设备。它会沿
 msgid "Not taken over:"
 msgstr "未沿用："
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "已链接到含义可能不同的组对象："
+
+msgid "Different data type"
+msgstr "数据类型不同"
+
+msgid "Different direction"
+msgstr "方向不同"
+
+msgid "Different channel"
+msgstr "通道不同"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} 个对象的含义可能不同。并非所有差异都能被发现，因此也请检查其他行。"
+
 msgid "{object}: no matching group object"
 msgstr "{object}：没有匹配的组对象"
 
@@ -514,6 +530,22 @@ msgstr "间距 X/Y (mm)"
 
 msgid "Export HTML…"
 msgstr "导出 HTML…"
+
+msgid "Filter devices (name, address, place)…"
+msgstr "过滤设备（名称、地址、位置）…"
+
+msgid "Heading"
+msgstr "标题"
+
+msgid "KNX Legend"
+msgstr "KNX 图例"
+
+msgid "KNX Labels"
+msgstr "KNX 标签"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "文本已缩短的标签：{count}"
 
 msgid "Select at least one field."
 msgstr "请至少选择一个字段。"
@@ -1064,9 +1096,6 @@ msgstr "组对象设置（{count}）"
 msgid "Names of Channels ({count})"
 msgstr "通道名称（{count}）"
 
-msgid "Updating the application program failed"
-msgstr "更新应用程序失败"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "此更新移除了下列内容。“撤消”可将其恢复。"
 
@@ -1264,8 +1293,8 @@ msgstr "没有设备。请打开或导入项目（“{menu}”菜单），或在
 msgid "Filter group addresses (address, name)…"
 msgstr "过滤组地址（地址、名称）…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "按地址、名称或说明过滤组地址…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "按地址、名称、说明或数据类型过滤组地址…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "过滤房间、设备、功能、说明…"
@@ -1687,8 +1716,17 @@ msgstr "此设备还需使用厂家的单独软件进行配置。"
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "此设备包含 XKNX Editor 无法运行的厂家配置应用（“{name}”）。仍可对设备的标准参数进行编程，但无法使用该应用提供的附加功能。"
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "此设备包含无法在 XKNX Editor 中直接运行的厂家配置应用（“{name}”），但该应用已被移植，因此其最重要的功能可在此使用（参见 DALI 选项卡）。"
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor 无法运行厂家插件，但其部分功能可在此处的“{tab}”选项卡中使用。"
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor 无法运行厂家插件。数据在此处仅供查看，见“{tab}”选项卡。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "此设备包含无法在 XKNX Editor 中直接运行的厂家配置应用（“{name}”），但其部分功能可在此处的“{tab}”选项卡中使用。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "此设备包含 XKNX Editor 无法运行的厂家配置应用（“{name}”）。数据在此处仅供查看，见“{tab}”选项卡。仍可对设备的标准参数进行编程。"
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "厂家仅允许使用其插件对此设备编程，但此处没有该插件。不使用插件编程可能导致设备配置错误或处于错误状态。"
@@ -1812,9 +1850,6 @@ msgstr "数据类型"
 
 msgid "Value"
 msgstr "值"
-
-msgid "Set the data type of the group address to write a value."
-msgstr "请设置组地址的数据类型以写入值。"
 
 msgid "Write"
 msgstr "写入"
@@ -1966,6 +2001,9 @@ msgid ""
 "configuration."
 msgstr "XKNX Editor 目前只能读取此网关。请使用 ETS 更改其 DALI 配置。"
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "项目中还没有此通道的 DALI 数据；在此处进行首次更改时会保存。网关中已有的内容不会显示，之后编程此规划时将被替换。"
+
 msgid "Read Time Control"
 msgstr "读取定时控制"
 
@@ -2061,6 +2099,21 @@ msgstr "这些更改与找到的灯具不再匹配，已被丢弃：{changes}"
 
 msgid "Program Assignment…"
 msgstr "编程分配…"
+
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "将项目中保存的场景写入网关的此 DALI 通道？网关中的这些场景将与项目中的群组、镇流器和设置完全一致。所有其他场景保持不变。此操作无法在项目中撤销。"
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "将在网关中替换：{scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "同时删除网关中的以下场景（在项目中为空）：{scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "编程已保存的场景…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "项目中没有可编程到此 DALI 通道的场景。"
 
 msgid "Program Time Control…"
 msgstr "编程定时控制…"
@@ -3572,6 +3625,10 @@ msgid "Created {count} copy"
 msgid_plural "Created {count} copies"
 msgstr[0] "已创建 {count} 个副本"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "副本使用源的 {count} 个组地址：{addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "将更改 {count} 个地址"
@@ -3650,6 +3707,10 @@ msgstr[0] "已添加 {count} 个组地址"
 msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "已更新 {count} 个"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} 个组的说明已更改。"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -3960,14 +4021,20 @@ msgstr "此符号固定，无法更改。"
 msgid "No symbol preview is available in this project."
 msgstr "此项目中没有可用的符号预览。"
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "导入：恰好 64 x 64 像素的 PNG/BMP，或 MDT .data。"
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "导入：任意尺寸的 PNG/BMP，或 MDT .data。"
 
 msgid "Format Details"
 msgstr "格式详情"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "图像不会缩放。请使用带有不透明白色背景的黑白图像。透明度会被忽略。"
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "图像会缩放以适应 64 x 64 像素，并在白色背景上居中。透明部分会变为白色，因此请使用深色符号。"
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "导入的图像中没有足够深的部分可显示为黑色，因此符号全为白色。请使用带有深色符号的图像。"
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "图像过大。其像素总数最多与 4096 x 4096 的图像相同。"
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "颜色转换为红、绿、蓝的平均值。低于 128 的值在设备上显示为黑色；128 及以上显示为白色。"
@@ -5684,8 +5751,8 @@ msgstr "未创建"
 msgid "Existing group used"
 msgstr "已使用现有组"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "每个副本都关联：{addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "副本使用源的组地址。要为副本分配新的组地址，请在“{associations}”中选择“{create}”。"
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "由于未能创建所有新组地址，部分关联将丢失。"
@@ -6238,9 +6305,6 @@ msgstr "此 DALI 线路上的设备将需要超过 190 mA。请先移除一个�
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "此 DALI 线路上的传感器将需要超过 64 个地址。请先移除一个。"
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} 不是有效的组地址。已改用接下来的空闲地址。"
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "无法从产品文件中读取 {device} 的帮助和图片。请重新导入该产品。"
 
@@ -6274,8 +6338,8 @@ msgstr "序列号为 {serial} 的设备未确认地址 {address}。请检查它�
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "设备的序列号为 {found}，而项目中为 {stored}。请确认它是正确的设备，或更正项目中的序列号。"
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "处于编程模式的设备未提供其序列号，因此它可能不是序列号为 {stored} 的设备。请确认它是正确的设备，然后重新开始操作。"
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "处于编程模式的设备未提供其序列号，因此它可能不是序列号为 {stored} 的设备。请确认它是正确的设备，然后重新开始操作。如果它用于替换项目中的设备，请先将其设备证书添加到项目中。"
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "另一个设备已在使用地址 {address}。请为其中一个设备分配其他地址，然后重新开始操作。"
@@ -6375,6 +6439,12 @@ msgstr "仅显示无关联的"
 
 msgid "Every group address is linked with a group object."
 msgstr "每个组地址都已与组对象关联。"
+
+msgid "Only without a data type"
+msgstr "仅显示无数据类型的"
+
+msgid "Every group address has a data type."
+msgstr "每个组地址都有数据类型。"
 
 msgid "Used elsewhere"
 msgstr "在别处使用"
@@ -6638,6 +6708,27 @@ msgstr "未选择用于停止的组对象。"
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX 的此类功能没有对应的角色：会创建其组地址和链接，但它们不属于该功能。"
 
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "“{field}”允许的范围：{low} 到 {high}。"
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "从 {start} 开始没有足够的空间容纳全部。"
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "没有起始地址时，使用最小的空闲地址。"
+
+msgid "Find Free Range"
+msgstr "查找空闲范围"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "{start} 所在的组没有足够大的空档。下一个空档从 {found} 开始。"
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "从 {start} 开始没有足够大的空档。"
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "一个组容纳不下这么多行：{count}（最多：{limit}）"
+
 msgid "Wind Alarm"
 msgstr "风力警报"
 
@@ -6661,3 +6752,225 @@ msgstr "暖通空调模式"
 
 msgid "Window Contact"
 msgstr "窗户触点"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "更新 {count} 个设备"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "使用此版本的全部 {count} 个设备"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "已更新 {count} 个设备。现在每个设备都需要完整下载。"
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} 个设备没有更新的版本，保持不变。"
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} 个已更新的设备可以再次更新到更新的版本。"
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} 个设备无法更新："
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "更新 {count} 个设备的应用程序"
+
+msgid "Update Results"
+msgstr "更新结果"
+
+msgid "Update Results…"
+msgstr "更新结果…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "自打开项目以来未更新任何应用程序"
+
+msgid "{time} (undone)"
+msgstr "{time}（已撤消）"
+
+msgid "Removed by the update:"
+msgstr "此更新移除的内容："
+
+msgid "Updated, with nothing removed:"
+msgstr "已更新，未移除任何内容："
+
+msgid "Update canceled, nothing was changed"
+msgstr "更新已取消，未作任何更改"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "目录中没有替换此版本的更新版本"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "无法从目录中读取更新的版本"
+
+msgid "The update failed: {error}"
+msgstr "更新失败：{error}"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "编辑 Siemens DALI-2 通道分配"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "在 Siemens N 141/32 项目确认第 2 条线路的通道编号方式之前，第 2 条线路的通道分配为只读。"
+
+msgid "Channel Assignments"
+msgstr "通道分配"
+
+msgid "No channel assignments saved on this line."
+msgstr "此线路上未保存任何通道分配。"
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "设备参数中未启用此类型的通道。"
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "请在设备参数中将此 DALI 线路设为正常总线运行模式以分配通道。"
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "请读取或扫描 DALI 线路以分配新发现的设备。"
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "此应用程序版本不支持按钮分配。"
+
+msgid "Resolution"
+msgstr "分辨率"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "“{name}”不能放在所选位置。请选择以下类型作为目标：{places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "请输入要由副本名称替换的文本。"
+
+msgid "Enter a name for each copy."
+msgstr "请为每个副本输入一个名称。"
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "每个副本需要一个名称。已提供：{names}，{copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "此名称会过长：{name}"
+
+msgid "Names of the Copies"
+msgstr "副本名称"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "每个副本一行一个名称，例如厨房、浴室和走廊。它会替换其副本所有名称中要查找的文本。下方各页的重命名在此之后进行。"
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "此处没有要查找的文本，因此每个副本都保留名称：{names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} 个名称"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} 个副本"
+
+msgid "Reset all parameters of {target}"
+msgstr "复位 {target} 的所有参数"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "此设备在其专用页面中设置，复位参数不会涉及这些页面。"
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "此设备含有制造商工具保存的数据，复位参数不会更改这些数据。"
+
+msgid "All parameters already have their default values."
+msgstr "所有参数均已为默认值。"
+
+msgid "Reset All Parameters…"
+msgstr "复位所有参数…"
+
+msgid "Reset All Parameters"
+msgstr "复位所有参数"
+
+msgid "Resetting the parameters…"
+msgstr "正在复位参数…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "'{name}' 的 {count} 个参数将恢复为产品的默认值。此操作可以撤消。"
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "其中有 {count} 个文本，例如您输入的名称。"
+
+msgid "Not linked with a group object"
+msgstr "未与组对象链接"
+
+msgid "Show in Group Addresses"
+msgstr "在组地址中显示"
+
+msgid "Sends"
+msgstr "发送"
+
+msgid "Receives"
+msgstr "接收"
+
+msgid "Sends and receives"
+msgstr "发送和接收"
+
+msgid "Neither sends nor receives"
+msgstr "既不发送也不接收"
+
+msgid "The product data of the device is missing"
+msgstr "缺少设备的产品数据"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "组地址中还有 {count} 个组对象"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "在分配通道之前，必须将第 1 线路设置为正常总线运行（DaliLine.0.LineConfig = 1）。"
+
+msgid "No free mapping slot is available on line 1."
+msgstr "第 1 线路上没有可用的空闲映射位置。"
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "第 1 线路上未启用 ECG 通道（请先增加 DaliLine.0.ChannelCount）。"
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "分配新发现的 ECG 需要随机地址。"
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "随机地址 {address} 已分配给 ECG {short_address}；请先取消分配。"
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} 未分配到第 {line} 线路。"
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "分辨率仅适用于亮度传感器。"
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "此应用程序版本不支持该通道类型：{kind}。"
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "第 1 线路上未启用此类型的通道（请先增加 {parameter}）。"
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "输入设备 {short_address} 的实例 {instance_number} 已分配为 {kind}；请先取消分配。"
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "输入设备 {short_address} 已映射到随机地址 {address}。"
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "随机地址 {address} 已分配给输入设备 {short_address}；请先取消分配。"
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "分配不在已缓存清单中的输入设备需要随机地址。"
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "输入设备 {short_address} 的实例 {instance_number} 的 DALI 类型为 {actual}，但此通道类型需要类型 {expected}。"
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} 已分配给输入设备 {short_address} 的实例 {instance_number}；请先取消分配。"
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "亮度传感器需要 0 到 254 之间的分辨率。"
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "输入设备 {short_address} 的实例 {instance_number} 未分配到第 {line} 线路。"

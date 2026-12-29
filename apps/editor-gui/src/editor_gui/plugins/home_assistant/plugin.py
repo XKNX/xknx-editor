@@ -2,17 +2,18 @@
 
 Only inside Home Assistant (``host.home_assistant()``): a Home Assistant menu, a part of the status
 bar, and the question whether to use a project that Home Assistant does not hold yet. The work is
-done by :class:`~xknxeditor.app.integrations.home_assistant.service.HomeAssistantService`.
+done by :class:`~xknxeditor.home_assistant.service.HomeAssistantService`.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 from typing import TYPE_CHECKING, Any, cast
 
 from imgui_bundle import imgui
 
-from editor_gui import host
+from editor_gui.integration_plugin import IntegrationPlugin
 from editor_gui.plugins.home_assistant.strings import S
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
@@ -27,25 +28,32 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
-from xknxeditor.app.integrations.home_assistant.areas import AreaRow, AreaState
-from xknxeditor.app.integrations.home_assistant.service import (
+from xknxeditor.app.integrations import find_integration
+from xknxeditor.app.local_time import date_text, iso_date_text, parse_stamp, stamp_text
+from xknxeditor.app.plugins.base import PanelDefinition, PluginAPI
+from xknxeditor.app.plugins.connection.controller import parse_connection_type
+from xknxeditor.app.settings_model import Setting, SettingsPage
+from xknxeditor.home_assistant.areas import AreaRow, AreaState
+from xknxeditor.home_assistant.entities import (
+    AddressUse,
+    FunctionWithoutEntity,
+)
+from xknxeditor.home_assistant.service import (
     HISTORY_HOURS,
     EntityRow,
     HomeAssistantService,
     LinkState,
 )
-from xknxeditor.app.local_time import date_text, iso_date_text, parse_stamp, stamp_text
-from xknxeditor.app.plugins.base import PanelDefinition, PluginAPI
-from xknxeditor.app.runtime.wiring import build_home_assistant
-from xknxeditor.app.settings_model import Setting
 from xknxeditor.proj.core.addressing import format_ga
 
 if TYPE_CHECKING:
-    from xknxeditor.app.integrations.home_assistant.host_link import HostLink
+    from xknxeditor.app.plugins.connection.session import ConnectionSession
     from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
         SuggestedGroupAddresses,
     )
+    from xknxeditor.app.runtime import Runtime
+    from xknxeditor.home_assistant.host_link import HostLink
 
 # The Home Assistant page of the Settings window.
 SETTINGS_PAGE = "home_assistant"
@@ -66,18 +74,33 @@ def _question_title() -> str:
 # unclear about it: a choice made before that became unclear (Home Assistant reported it later,
 # say) does not count for it.
 type _Choice = tuple[str, str | None]
+# The same for an entity, with what its group addresses are used for where that is a guess.
+type _EntityChoice = tuple[str, str | None, tuple[AddressUse, ...]]
 
 
-class HomeAssistantPlugin:
+def connect_like(session: ConnectionSession, transport: str, address: str) -> None:
+    """Connect the editor over the interface or router Home Assistant's KNX integration
+    uses (``address``: the gateway, or the multicast group for routing)."""
+    routing = transport == "routing"
+    session.configure(
+        "" if routing else address,
+        address if routing else "",
+        routing,
+        connection_type=parse_connection_type(transport),
+    )
+    session.connect()
+
+
+class HomeAssistantPlugin(IntegrationPlugin):
     name = "home_assistant"
 
     def __init__(
         self,
         api: PluginAPI,
-        service: HomeAssistantService | None = None,
+        service: HomeAssistantService,
     ) -> None:
         self._api = api
-        self._service = service or build_home_assistant(api, active_host_link)
+        self._service = service
         # Connects the editor's own connection like Home Assistant's: (transport, address).
         # Set by the app.
         self.connect_like: Callable[[str, str], None] | None = None
@@ -101,7 +124,7 @@ class HomeAssistantPlugin:
         self._service.on_areas_applied = self._areas_applied
         # The entities dialog: asked for, and what the user chose themselves.
         self._entities_requested = False
-        self._entities_choice: dict[_Choice, bool] = {}
+        self._entities_choice: dict[_EntityChoice, bool] = {}
         # The entities of removed functions chosen to be removed (never by default).
         self._orphans_chosen: set[str] = set()
         self._service.on_entities_created = self._entities_created
@@ -114,8 +137,15 @@ class HomeAssistantPlugin:
         self._keys_sent = False
         self._keys_taken = False
         self._project = api.project
-        # Opens a page of the Settings window (set by the app).
-        self.open_settings: Callable[[str], None] | None = None
+
+    @classmethod
+    def attach(cls, runtime: Runtime) -> HomeAssistantPlugin:
+        service = find_integration(runtime.integrations, HomeAssistantService)
+        if service is None:
+            raise RuntimeError("Home Assistant is not enabled")
+        plugin = cls(runtime.api, service)
+        plugin.connect_like = partial(connect_like, runtime.connection_session)
+        return plugin
 
     def _tell(self, text: str) -> None:
         if self._api.notify is not None:
@@ -140,15 +170,11 @@ class HomeAssistantPlugin:
         """The live service (shared with the embedded MCP server)."""
         return self._service
 
-    @property
-    def active(self) -> bool:
-        return host.home_assistant()
-
     def addresses_for_tunnel(
         self, interface: BusInterfaceInfo
     ) -> SuggestedGroupAddresses | None:
-        """What the Device panel suggests for a tunnel; None outside Home Assistant."""
-        return self._service.addresses_for_tunnel(interface) if self.active else None
+        """What the Device panel suggests for a tunnel."""
+        return self._service.addresses_for_tunnel(interface)
 
     @property
     def panels(self) -> list[PanelDefinition]:
@@ -164,8 +190,6 @@ class HomeAssistantPlugin:
 
     @property
     def menu_label(self) -> str:
-        """The label of the Home Assistant menu, which the app draws in the menu bar while the
-        editor runs inside Home Assistant (``active``)."""
         return S.MENU
 
     def render_menu(self) -> None:
@@ -248,23 +272,24 @@ class HomeAssistantPlugin:
             ),
         ]
 
-    def settings(self) -> list[Setting]:
-        """The settings of the Home Assistant page of the Settings window (and MCP)."""
-        return [
-            Setting(
-                "home_assistant_auto_update",
-                lambda: S.MENU_AUTO_UPDATE,
-                "bool",
-                get=lambda: self._service.auto_update,
-                set=lambda value: self._service.set_auto_update(bool(value)),
-                hint=lambda: S.AUTO_UPDATE_HINT,
-            )
-        ]
+    def settings_page(self) -> SettingsPage:
+        return SettingsPage(
+            SETTINGS_PAGE,
+            lambda: S.MENU,
+            [
+                Setting(
+                    "home_assistant_auto_update",
+                    lambda: S.MENU_AUTO_UPDATE,
+                    "bool",
+                    get=lambda: self._service.auto_update,
+                    set=lambda value: self._service.set_auto_update(bool(value)),
+                    hint=lambda: S.AUTO_UPDATE_HINT,
+                )
+            ],
+        )
 
     def render_group_address(self, raw: int) -> None:
         """Below a group address's details: what Home Assistant does with it."""
-        if not self.active:
-            return
         imgui.spacing()
         imgui.separator_text(S.MENU)
         service = self._service
@@ -303,8 +328,6 @@ class HomeAssistantPlugin:
 
     def render_status(self, part: Callable[..., Any]) -> None:
         """The status bar's part: ``part(text, color, tooltip=...)`` of the app's status bar."""
-        if not self.active:
-            return
         state = self._service.state
         if state is LinkState.NO_PROJECT:
             return
@@ -315,8 +338,6 @@ class HomeAssistantPlugin:
         """The question whether to use the open project in Home Assistant, or whether an older
         copy replaces the newer version there: asked once per opened project (and version there),
         after the other dialogs (e.g. the progress of opening it) have closed."""
-        if not self.active:
-            return
         asked = (self._project.generation, self._service.question)
         if self._asked != asked and self._service.wants_question():
             self._asked = asked
@@ -407,7 +428,7 @@ class HomeAssistantPlugin:
             imgui.text(labels[kind])
             imgui.same_line(width + px(16.0))
             imgui.set_next_item_width(-1)
-            changed, index = combo(f"##time_{kind}", index, names, 16)
+            changed, index = combo(f"##time_{kind}", index, names)
             if changed:
                 self._time_chosen[kind] = addresses[index]
         self._render_connection_lost()
@@ -468,10 +489,10 @@ class HomeAssistantPlugin:
         otherwise."""
         if not _actionable(row):
             return False
-        default = row.unclear is None and (
+        default = not row.is_unclear and (
             row.changed or (row.check == "" and not row.existing)
         )
-        return self._entities_choice.get((row.candidate.key, row.unclear), default)
+        return self._entities_choice.get(_entity_choice(row), default)
 
     def _area_chosen(self, row: AreaRow) -> bool:
         """Chosen by default: whatever is not in Home Assistant as it is here, unless something
@@ -487,12 +508,13 @@ class HomeAssistantPlugin:
         service = self._service
         rows = service.entity_rows()
         service.check_entities(rows)
+        without = service.functions_without_entity(rows)
         imgui.text_wrapped(S.ENTITIES_INTRO)
         imgui.spacing()
         area_names = _area_names(service.home_assistant_areas)
-        if not rows:
+        if not rows and not without:
             imgui.text_disabled(S.ENTITIES_NONE)
-        elif begin_data_table(
+        elif rows and begin_data_table(
             "##home_assistant_entities",
             6,
             imgui.TableFlags_.borders_inner_h | imgui.TableFlags_.scroll_y,
@@ -524,13 +546,14 @@ class HomeAssistantPlugin:
                 changed, chosen = checkbox("##chosen", self._entity_chosen(row))
                 imgui.end_disabled()
                 if changed:
-                    self._entities_choice[candidate.key, row.unclear] = chosen
+                    self._entities_choice[_entity_choice(row)] = chosen
                 imgui.table_next_column()
                 imgui.text_wrapped(candidate.path)
                 imgui.table_next_column()
                 imgui.text(candidate.platform)
                 imgui.table_next_column()
-                imgui.text_wrapped(", ".join(candidate.group_addresses))
+                for use in candidate.uses:
+                    imgui.text_wrapped(_address_use_text(use))
                 imgui.table_next_column()
                 if row.area_id is not None:
                     imgui.text(area_names.get(row.area_id, row.area_id))
@@ -543,6 +566,9 @@ class HomeAssistantPlugin:
             imgui.end_table()
         if any(row.unclear for row in rows):
             imgui.text_wrapped(S.UNCLEAR_HINT)
+        if any(row.candidate.unclear_roles for row in rows):
+            imgui.text_wrapped(S.ENTITIES_UNCLEAR_ROLES_HINT)
+        self._render_functions_without_entity(without)
         orphans = service.orphans()
         if orphans:
             imgui.spacing()
@@ -591,11 +617,47 @@ class HomeAssistantPlugin:
                 service.remove_entities(removed)
             # What the user left out stays left out.
             for row in chosen:
-                self._entities_choice.pop((row.candidate.key, row.unclear), None)
+                self._entities_choice.pop(_entity_choice(row), None)
             self._orphans_chosen.clear()
         elif clicked == 1:
             imgui.close_current_popup()
         end_dialog()
+
+    def _render_functions_without_entity(
+        self, functions: list[FunctionWithoutEntity]
+    ) -> None:
+        """In the entities dialog: the functions that give no entity, and why."""
+        if not functions:
+            return
+        imgui.spacing()
+        imgui.separator_text(S.ENTITIES_WITHOUT)
+        if not begin_data_table(
+            "##home_assistant_without_entity",
+            3,
+            imgui.TableFlags_.borders_inner_h | imgui.TableFlags_.scroll_y,
+            imgui.ImVec2(0, px(130.0)),
+        ):
+            return
+        stretch = imgui.TableColumnFlags_.width_stretch
+        imgui.table_setup_column(S.ENTITIES_COLUMN_FUNCTION, stretch, 1.7)
+        imgui.table_setup_column(S.ENTITIES_COLUMN_ADDRESSES, stretch, 1.4)
+        imgui.table_setup_column(S.ENTITIES_COLUMN_REASON, stretch, 2.2)
+        data_table_headers()
+        for function in functions:
+            imgui.push_id(function.key)
+            imgui.table_next_row()
+            imgui.table_next_column()
+            imgui.text_wrapped(function.path)
+            imgui.table_next_column()
+            for use in function.uses:
+                imgui.text_wrapped(_address_use_text(use))
+            imgui.table_next_column()
+            imgui.text_wrapped(_no_entity_text(function))
+            entity = self._service.entity_links.get(function.key)
+            if entity is not None:
+                imgui.text_wrapped(S.ENTITIES_CREATED.format(entity=entity))
+            imgui.pop_id()
+        imgui.end_table()
 
     def _render_areas(self) -> None:
         if not begin_dialog(_areas_title(), width=640.0, undoable=True):
@@ -716,7 +778,7 @@ class HomeAssistantPlugin:
             self._building_index = min(self._building_index, len(buildings) - 1)
             imgui.set_next_item_width(px(220.0))
             changed, index = combo(
-                "##building", self._building_index, [b.name for b in buildings], 12
+                "##building", self._building_index, [b.name for b in buildings]
             )
             if changed:
                 self._building_index = index
@@ -963,8 +1025,41 @@ def _actionable(row: EntityRow) -> bool:
     return row.check == ""
 
 
+def _entity_choice(row: EntityRow) -> _EntityChoice:
+    candidate = row.candidate
+    guessed = candidate.uses if candidate.unclear_roles else ()
+    return candidate.key, row.unclear, guessed
+
+
+def _role_text(role: str) -> str:
+    """What a group address is used for; what the KNX integration calls it where it has no role
+    of KNX."""
+    return S.ENTITIES_ROLES.get(role, role) if role else S.ENTITIES_ADDRESS_NOT_USED
+
+
+def _address_use_text(use: AddressUse) -> str:
+    text = S.ENTITIES_ADDRESS_USE if use.certain else S.ENTITIES_ADDRESS_USE_UNCLEAR
+    return text.format(address=use.address, use=_role_text(use.role))
+
+
+def _no_entity_text(function: FunctionWithoutEntity) -> str:
+    """Why ``function`` gives no entity."""
+    if not function.missing:
+        return S.ENTITIES_WITHOUT_TYPE
+    return S.ENTITIES_WITHOUT_ADDRESS.format(
+        uses=", ".join(map(_role_text, function.missing))
+    )
+
+
 def _entity_state_texts(row: EntityRow) -> list[str]:
     """What Home Assistant has of ``row``, and what is unclear about it."""
+    texts = _entity_link_texts(row)
+    if row.candidate.unclear_roles:
+        texts.append(S.ENTITIES_UNCLEAR_ROLES)
+    return texts
+
+
+def _entity_link_texts(row: EntityRow) -> list[str]:
     if row.unclear == "link":
         text = S.ENTITIES_UNCLEAR.format(entity=row.created)
         return [text] if row.downloaded else [text, S.ENTITIES_CHANGED_WAIT]

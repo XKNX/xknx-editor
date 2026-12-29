@@ -158,7 +158,18 @@ def test_connect_request_uses_busmonitor_layer() -> None:
     assert _busmonitor_cri().to_knx() == bytes((0x04, 0x04, 0x80, 0x00))
 
 
-def test_rejection_reasons() -> None:
-    assert rejection_reason(ErrorCode.E_TUNNELLING_LAYER) == "unsupported"
-    assert rejection_reason(ErrorCode.E_NO_MORE_CONNECTIONS) == "busy"
+@pytest.mark.parametrize("code", ErrorCode, ids=lambda code: code.name)
+def test_rejection_reasons(code: ErrorCode) -> None:
+    expected = {
+        ErrorCode.E_TUNNELLING_LAYER: "unsupported",
+        ErrorCode.E_CONNECTION_OPTION: "unsupported",
+        ErrorCode.E_CONNECTION_TYPE: "unsupported",
+        ErrorCode.E_NO_MORE_CONNECTIONS: "busy",
+        ErrorCode.E_NO_MORE_UNIQUE_CONNECTIONS: "busy",
+        ErrorCode.E_CONNECTION_IN_USE: "busy",
+    }
+    assert rejection_reason(code) == expected.get(code, "")
+
+
+def test_no_rejection_reason_without_an_error_code() -> None:
     assert rejection_reason(None) == ""

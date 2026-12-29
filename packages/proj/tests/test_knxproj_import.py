@@ -474,6 +474,37 @@ def test_parse_failure_without_password_is_unexpected_content(
         import_knxproj("x.knxproj", tmp_path / "o.xknx")
 
 
+def test_an_archive_without_a_project_is_told_apart_from_a_damaged_one(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "x.knxproj"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("readme.txt", "no project")
+    with pytest.raises(knxproj_import.NoProjectInFile):
+        import_knxproj(source, tmp_path / "o.xknx")
+
+
+@pytest.mark.parametrize(
+    "refused", [PermissionError(13, "not allowed"), OSError(5, "drive gone")]
+)
+def test_a_file_the_system_does_not_read_is_told_apart_from_a_failed_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, refused: OSError
+) -> None:
+    def _boom(*_a: object, **_k: object) -> SimpleNamespace:
+        raise refused
+
+    monkeypatch.setattr(knxproj_import, "_parse", _boom)
+    with pytest.raises(knxproj_import.SourceUnreadable) as told:
+        import_knxproj("x.knxproj", tmp_path / "o.xknx")
+    assert str(told.value) == str(refused)
+
+
+def test_a_missing_file_is_still_a_file_not_found(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="is missing") as told:
+        import_knxproj(tmp_path / "x.knxproj", tmp_path / "o.xknx")
+    assert isinstance(told.value, knxproj_import.SourceUnreadable)
+
+
 def test_missing_password_propagates(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -992,7 +1023,7 @@ def test_parse_falls_back_without_them_when_they_fail(
                 raise ValueError("application of the unaddressed device")
 
     monkeypatch.setattr(knxproj_import, "_ProjectParser", _Parser)
-    _parser, read = knxproj_import._parse_project(object(), None)
+    _parser, read, _broken = knxproj_import._parse_project(object(), None)
     assert attempts == [0, 1]
     assert read.found == set()
 

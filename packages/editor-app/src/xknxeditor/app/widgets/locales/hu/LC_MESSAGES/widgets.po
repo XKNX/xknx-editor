@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(kép)"
 
+msgid "Copy All"
+msgstr "Összes másolása"
+
 msgid "Search…"
 msgstr "Keresés…"
 
@@ -31,8 +34,19 @@ msgstr "Összekapcsolások másolása ({count})"
 msgid "Paste Links ({count})"
 msgstr "Összekapcsolások beillesztése ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "A másolt összekapcsolásokat és flageket sorrendben hozzárendeli a bejelölt objektumokhoz (1. az 1.-höz, 2. a 2.-hoz, …), lecserélve a célok jelenlegi összekapcsolásait."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "A másolt összekapcsolásokat sorrendben hozzárendeli a bejelölt objektumokhoz (1. az 1.-höz, 2. a 2.-hoz, …), lecserélve a célok jelenlegi összekapcsolásait."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "A flagek is átkerülnek, ha mindkét objektum flagjei azonosak a termékükben."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "A másolt csoportobjektumok száma eltér a célokétól. Másolva: {copied}, célok: {targets}, beillesztve: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} csoportobjektum kimaradt, mert a másolt mérete eltérő:"
+msgstr[1] "{count} csoportobjektum kimaradt, mert a másoltak mérete eltérő:"
 
 msgid "Merge"
 msgstr "Egyesítés"
@@ -105,6 +119,15 @@ msgstr "Cím"
 
 msgid "Name"
 msgstr "Név"
+
+msgid "The main group is a number from 0 to 31."
+msgstr "A főcsoport egy 0 és 31 közötti szám."
+
+msgid "The middle group is a number from 0 to 7."
+msgstr "A középcsoport egy 0 és 7 közötti szám."
+
+msgid "The subgroup is a number from 0 to 255."
+msgstr "Az alcsoport egy 0 és 255 közötti szám."
 
 msgid "Create & Link"
 msgstr "Létrehozás és összekapcsolás"
@@ -187,6 +210,15 @@ msgstr "Ez az érték nem küldhető ezzel az adattípussal."
 msgid "No value can be entered for this data type."
 msgstr "Ehhez az adattípushoz nem adható meg érték."
 
+msgid "Choose a data type to write a value."
+msgstr "Érték írásához válasszon adattípust."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Nincs választható adattípus: a KNX törzsadatok nincsenek betöltve."
+
+msgid "Filter data types…"
+msgstr "Adattípusok szűrése…"
+
 msgid "Edit…"
 msgstr "Szerkesztés…"
 
@@ -253,6 +285,9 @@ msgstr "Nagybetűs hex"
 msgid "Show ASCII"
 msgstr "ASCII megjelenítése"
 
+msgid "Show in Log"
+msgstr "Megjelenítés a naplóban"
+
 msgid "Copy"
 msgstr "Másolás"
 
@@ -304,6 +339,24 @@ msgid "The text may take at most {count} byte."
 msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "A szöveg legfeljebb {count} bájt lehet."
 msgstr[1] "A szöveg legfeljebb {count} bájt lehet."
+
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Semmi sem lett beillesztve, mert a projektet egy másik feladat használja. Próbálja újra egy pillanat múlva."
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} másolt csoportcímet töröltek, ezért nem lesz összekapcsolva:"
+msgstr[1] "{count} másolt csoportcímet töröltek, ezért nem lesznek összekapcsolva:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} csoportobjektum egy törölt csoportcímre küldött volna, és most egy másikra küld:"
+msgstr[1] "{count} csoportobjektum egy törölt csoportcímre küldött volna, és most egy másikra küldenek:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "A másolt csoportcímek közül egy sem maradt {count} csoportobjektumhoz, amely megtartja az összekapcsolásait:"
+msgstr[1] "A másolt csoportcímek közül egy sem maradt {count} csoportobjektumhoz, amelyek megtartják az összekapcsolásaikat:"
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
@@ -409,3 +462,9 @@ msgstr "Az eszköz paraméterei jelenleg elrejtik ezt a kommunikációs objektum
 
 msgid "“{task}” failed: {error}"
 msgstr "Hiba a következő művelet közben: „{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Vezérlő paraméterek"
+
+msgid "No visible parameter controls this group object"
+msgstr "Ezt a kommunikációs objektumot egyetlen látható paraméter sem vezérli"

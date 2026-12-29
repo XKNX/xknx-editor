@@ -16,7 +16,7 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.app import background
 from editor_gui.app.instances import _tasks_to_ask_about
 from editor_gui.plugins.project import ProjectPlugin
@@ -470,7 +470,8 @@ def test_a_device_is_duplicated_on_the_worker_in_one_step(editor: _Editor) -> No
 
 def test_the_reason_a_paste_is_refused_is_told(editor: _Editor) -> None:
     paste = editor.plugin._paste_dialog("test")._on_paste
-    assert paste("device", [999], PasteTarget("space", None), PasteOptions()) is None
+    building = PasteTarget("space", editor.project.get_space_tree()[0].id)
+    assert paste("device", [999], building, PasteOptions()) is None
     assert editor.told == []
     assert editor.work() == S.PASTING
     assert editor.told == [M.ELEMENT_DELETED]

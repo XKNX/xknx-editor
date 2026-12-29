@@ -66,8 +66,11 @@ msgstr "Ryhmäosoite:"
 msgid "e.g. 1/2/3"
 msgstr "esim. 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Anna projektin ryhmäosoite, johon lähetetään."
+msgid "Data Type:"
+msgstr "Tietotyyppi:"
+
+msgid "Enter a group address to send to it."
+msgstr "Anna ryhmäosoite, johon lähetetään."
 
 msgid "Not a valid group address"
 msgstr "Virheellinen ryhmäosoite"
@@ -237,6 +240,9 @@ msgstr "Sähketallenteet"
 msgid "All files"
 msgstr "Kaikki tiedostot"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Sähkeiden avaimet korvattiin nollilla"
+
 msgid "Export failed: {error}"
 msgstr "Vienti epäonnistui: {error}"
 
@@ -275,6 +281,9 @@ msgstr "Tallennus pysäytettiin"
 
 msgid "Connection was established"
 msgstr "Yhteys muodostettiin"
+
+msgid "Key removed: {data}"
+msgstr "Avain poistettu: {data}"
 
 msgid "Connection was lost"
 msgstr "Yhteys katkesi"
@@ -521,6 +530,24 @@ msgstr "Piilota ryhmäosoite {address}"
 
 msgid "Hide Device {address}"
 msgstr "Piilota laite {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Näytä ryhmäosoite {address}"
+
+msgid "Show Device {address}"
+msgstr "Näytä laite {address}"
+
+msgid "This group address is not in the project"
+msgstr "Tämä ryhmäosoite ei ole projektissa"
+
+msgid "No device in the project has this address"
+msgstr "Millään projektin laitteella ei ole tätä osoitetta"
+
+msgid "Several devices in the project have this address"
+msgstr "Usealla projektin laitteella on tämä osoite"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Toinen tehtävä käyttää projektia. Yritä hetken kuluttua uudelleen."
 
 msgid "Only: {address}"
 msgstr "Vain: {address}"

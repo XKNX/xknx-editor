@@ -144,10 +144,9 @@ class LinkInfo:
 # device info readout, a parameter script, a restart, a master reset, a DALI run): the user sees
 # its failure there, so it raises no toast (``widgets.toasts.log_toast``).
 SHOWN_IN_OPERATIONS = "operations"
-# Log records the user sees elsewhere, which raise no toast either: with a message of its own
-# (``ConnectionService.tell_user``), by the caller of the operation (``refusals_shown``), in the
-# status bar, or in the window it belongs to.
-TOLD = "message"
+# Log records the user sees elsewhere, which raise no toast either: by the caller of the operation
+# (``refusals_shown``), in the status bar, or in the window it belongs to. One with a message of
+# its own is logged with that text as ``told`` (see ``LogService``).
 SHOWN_BY_CALLER = "caller"
 SHOWN_IN_STATUS_BAR = "status bar"
 SHOWN_IN_WINDOW = "window"
@@ -403,6 +402,11 @@ def _needs_master(device: Device, scope: DownloadScope) -> bool:
     )
 
 
+def _public(text: str) -> str:
+    """``text`` without keys and passwords, as the user is told it."""
+    return without_credentials(without_keys(text))
+
+
 class ConnectionService(ConnectionStateMonitor):
     def __init__(self, *, wake: Callable[[], None] | None = None) -> None:
         super().__init__()
@@ -412,6 +416,7 @@ class ConnectionService(ConnectionStateMonitor):
         self._raw_cemi_listeners: list[Callable[[bytes, TelegramSource], None]] = []
         self._connected_listeners: list[Callable[[], None]] = []
         self._disconnected_listeners: list[Callable[[], None]] = []
+        self._disconnect_requested_listeners: list[Callable[[], None]] = []
         self._sent_cemi_listeners: list[Callable[[bytes], None]] = []
         self._link_state_listeners: list[Callable[[bool], None]] = []
         # When the link of the open connection (or the bus monitor's) was lost, None while it is up.
@@ -855,16 +860,18 @@ class ConnectionService(ConnectionStateMonitor):
         """Show the user ``text``, from any thread; False without a UI to show it in."""
         if self.tell is None:
             return False
-        self.tell(without_credentials(without_keys(text)))
+        self.tell(_public(text))
         return True
 
-    def _tell(
+    def log_and_tell(
         self, log: Callable[..., None], event: str, text: str, **fields: Any
     ) -> None:
-        """Log ``event`` and tell the user ``text`` instead of the technical entry."""
-        if self.tell_user(text):
-            fields["shown"] = TOLD
+        """Log ``event`` and tell the user ``text`` instead of the technical entry, which has a
+        toast of its own without a UI to show the text in."""
+        if self.tell is not None:
+            fields["told"] = _public(text)
         log(event, **fields)
+        self.tell_user(text)
 
     def refuse(self, op: str, reason: str, *, event: str | None = None) -> None:
         """Tell the user why ``op`` does not start, unless its caller does (``refusals_shown``),
@@ -883,7 +890,7 @@ class ConnectionService(ConnectionStateMonitor):
         if _refusals_shown.get():
             log(event, **fields, shown=SHOWN_BY_CALLER)
         else:
-            self._tell(log, event, reason, **fields)
+            self.log_and_tell(log, event, reason, **fields)
         self._keep_refusal(reason, common=common)
 
     def _keep_refusal(self, reason: str, *, common: bool) -> None:
@@ -1045,6 +1052,14 @@ class ConnectionService(ConnectionStateMonitor):
 
     def add_connected_listener(self, callback: Callable[[], None]) -> None:
         self._connected_listeners.append(callback)
+
+    def add_disconnect_requested_listener(self, callback: Callable[[], None]) -> None:
+        """Called before a confirmed disconnect, excluding automatic closes after operations."""
+        self._disconnect_requested_listeners.append(callback)
+
+    def dispatch_disconnect_requested(self) -> None:
+        for callback in self._disconnect_requested_listeners:
+            callback()
 
     def add_disconnected_listener(self, callback: Callable[[], None]) -> None:
         """Called when the connection is closed on purpose (not when it is lost)."""
@@ -1268,7 +1283,7 @@ class ConnectionService(ConnectionStateMonitor):
             cemi = CEMIFrame.from_knx(raw_cemi)
         except Exception as e:
             # Unparseable frame cannot be re-serialized by xknx; drop rather than crash.
-            self._tell(
+            self.log_and_tell(
                 self._log.error,
                 "send_cemi: could not parse CEMI, not delivered",
                 S.SEND_DAMAGED,
@@ -1347,15 +1362,26 @@ class ConnectionService(ConnectionStateMonitor):
     ) -> Future[Any] | None:
         """Have the device that suits best (``project_secure_sender``) send a group read or
         write secured, with Group Object Diagnostics: it holds the key and a Sequence Number
-        its receivers know. Nothing is sent when no device suits."""
+        its receivers know. Nothing is sent when no device suits, or to a protected group
+        address. That is checked here, as the frame that asks the device names only the device."""
         from xknx.telegram import IndividualAddress
 
+        from xknxeditor.app.plugins.connection.write_guard import protected_reason
         from xknxeditor.download.group_object_diagnostics import (
             read_command,
             send_command,
             write_command,
         )
 
+        if reason := protected_reason(address):
+            self._refused(
+                self._log.error,
+                "Secured group telegram not sent",
+                S.SEND_PROTECTED,
+                address=address,
+                error=reason,
+            )
+            return None
         write = isinstance(payload, GroupValueWrite)
         raw = GroupAddress(address).raw
         device = self._secure_sender(address, write)
@@ -1398,7 +1424,7 @@ class ConnectionService(ConnectionStateMonitor):
             return
         exc = future.exception()
         if exc is not None:
-            self._tell(
+            self.log_and_tell(
                 self._log.error,
                 "Secured group telegram not sent",
                 S.SECURE_SEND_FAILED.format(
@@ -1420,7 +1446,7 @@ class ConnectionService(ConnectionStateMonitor):
             return
         exc = future.exception()
         if exc is not None:
-            self._tell(
+            self.log_and_tell(
                 self._log.error,
                 "send_cemi failed",
                 send_failure_text(exc),
@@ -1988,7 +2014,7 @@ class ConnectionService(ConnectionStateMonitor):
             and self.keyring.is_loaded()
             and (self.project_keys is None or self.project_keys(device) is None)
         ):
-            self._tell(
+            self.log_and_tell(
                 self._log.warning,
                 "programming in the clear: loaded keyring has no tool key for this device; "
                 "if it was commissioned secure, load the matching keyring first",
@@ -2137,7 +2163,8 @@ class ConnectionService(ConnectionStateMonitor):
         device securely; ``disable_security`` switches it to plain communication with the key it
         holds. For an unload of everything, ``in_programming_mode`` has the user put the device
         into programming mode first (``waiting`` is called while none is). A device in programming
-        mode gets the address before the one with ``serial_number``; ``confirm_serial_number``
+        mode gets the address before the one with ``serial_number``, unless it is a new one that
+        is not the project's secured device; ``confirm_serial_number``
         (found, stored) is asked when the secured device in programming mode has another serial
         number, ``confirm_other_device`` when a full download finds a device at the address with
         another one than ``project_serial_number``.
@@ -2374,6 +2401,16 @@ class ConnectionService(ConnectionStateMonitor):
             if current_address
             else None
         )
+        domain_address = self._rf_domain_address(device)
+        ip_domain_address, ip_system_broadcast = self._ip_domain_address(device)
+        if (
+            security is None
+            and serial_number is not None
+            and current_address is None
+            and domain_address is None
+            and ip_domain_address is None
+        ):
+            security = self._factory_security(device)
         self._log.info(
             "Downloading individual address",
             device=device.name,
@@ -2382,8 +2419,6 @@ class ConnectionService(ConnectionStateMonitor):
             serial=serial_number.hex().upper() if serial_number else None,
             secure=(current_security or security) is not None,
         )
-        domain_address = self._rf_domain_address(device)
-        ip_domain_address, ip_system_broadcast = self._ip_domain_address(device)
         app = getattr(device, "app", None)
         doubts: list[RestartDoubt] = []
 
@@ -2426,6 +2461,15 @@ class ConnectionService(ConnectionStateMonitor):
         else:
             self._clear_busy()
         return future
+
+    def _factory_security(self, device: Device) -> DeviceSecurity | None:
+        """The security of a device the project secures that was never downloaded securely: its
+        factory key, else ``None``. New devices are told apart by it (see
+        :func:`xknxeditor.download.commissioning.download_individual_address`)."""
+        keys = self.project_keys(device) if self.project_keys is not None else None
+        if keys is None or keys.tool_key is None or keys.fdsk is None:
+            return None
+        return self._download_security(device, keys.tool_key)
 
     def _write_local_device_address(
         self, address: str, name: str
@@ -3294,7 +3338,7 @@ class ConnectionService(ConnectionStateMonitor):
             self._log.error(f"{what} failed", address=address, error=str(e))
             return
         if result is False:
-            self._tell(
+            self.log_and_tell(
                 self._log.error,
                 f"{what} failed",
                 S.DALI_NOT_VERIFIED.format(address=address),

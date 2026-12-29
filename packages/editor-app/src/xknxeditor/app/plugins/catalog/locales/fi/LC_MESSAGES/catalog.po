@@ -193,8 +193,8 @@ msgstr "Automaattinen"
 msgid "Add to"
 msgstr "Lisää"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automaattinen: laite menee valitun huoneen nykyiselle linjalle, muuten ensimmäiselle TP-linjalle."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automaattinen: laite menee valitun huoneen nykyiselle linjalle, muuten ensimmäiselle päälinjan alla olevalle TP-linjalle. Vain jos sellaista ei ole, se menee päälinjalle tai runkolinjalle."
 
 msgid "Download to Local Catalog"
 msgstr "Lataa paikalliseen luetteloon"
@@ -363,3 +363,24 @@ msgstr "Linjalla ei ole enää vapaata yksilöllistä osoitetta."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Kunkin laitteen sertifikaatti pyydetään, kun laite ladataan."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} tuote piilotettu markkinasuodattimella"
+msgstr[1] "{count} tuotetta piilotettu markkinasuodattimella"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} tuote piilotettu kielisuodattimella"
+msgstr[1] "{count} tuotetta piilotettu kielisuodattimella"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} tuote piilotettu markkina- ja kielisuodattimilla"
+msgstr[1] "{count} tuotetta piilotettu markkina- ja kielisuodattimilla"
+
+msgid "Show Hidden Products"
+msgstr "Näytä piilotetut tuotteet"
+
+msgid "Nothing found for this search"
+msgstr "Tällä haulla ei löytynyt mitään"

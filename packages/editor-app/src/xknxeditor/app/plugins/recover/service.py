@@ -10,10 +10,12 @@ that holds it (see :meth:`RecoverService._run_shortly`), everything else on the 
 from __future__ import annotations
 
 import asyncio
-import re
+import dataclasses
 import threading
 from concurrent.futures import Future
+from contextlib import aclosing, suppress
 from dataclasses import dataclass, field, replace
+from itertools import batched
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
@@ -24,12 +26,20 @@ from xknxeditor.app.plugins.connection.service import (
     SHOWN_IN_OPERATIONS,
     refusals_shown,
 )
+from xknxeditor.app.plugins.recover.in_project import (
+    ProjectDevices,
+    ProjectMatches,
+    app_id_of,
+    devices_by_address,
+    project_matches,
+)
 from xknxeditor.app.plugins.recover.matching import (
     CatalogCandidate,
     OnlineVersion,
     catalog_candidates,
 )
 from xknxeditor.app.plugins.recover.unanswered import (
+    LinkWatch,
     ScanLists,
     ScanReport,
     scan_lists,
@@ -52,10 +62,12 @@ from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.models import HistoryOrigin
 from xknxeditor.recover import (
     AppId,
+    ProbeOutcome,
     RecoveryEffort,
     devices_from_snapshot,
     iter_addresses,
     probe_and_identify,
+    probe_overlapping,
     recover_device_at,
     search_again,
     snapshots_json,
@@ -66,22 +78,28 @@ from xknxeditor.recover.parameters import with_calculated_values
 from xknxeditor.recover.recover import com_object_ref_by_number, seed_dynamic_ui
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
+    from collections.abc import AsyncGenerator, Awaitable, Callable
 
+    from xknx import XKNX
     from xknx.telegram import IndividualAddress
 
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.base import Logger, PluginAPI
     from xknxeditor.app.plugins.project.service import DeviceProduct
+    from xknxeditor.app.plugins.project.service_mixins.carry_over import DevicePlace
     from xknxeditor.download.factory_image import FactoryImage
     from xknxeditor.download.preflight import PreflightReport
     from xknxeditor.prod import Application
+    from xknxeditor.proj.core.service import DeviceSettings
     from xknxeditor.recover import LinkWarning, RecoveredDevice
     from xknxeditor.recover.parameters import ParameterDecoder
     from xknxeditor.recover.recover import KnownValues
 
 # Pause between devices so the KNXnet/IP tunnel settles before the next connect.
 _SETTLE_SECONDS = 0.15
+# How many addresses a scan asks at a time whether a device is there. A silent one takes 12 s
+# where the interface does not tell that nobody took the telegram.
+_SEARCH_PARALLEL = 12
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,8 +160,11 @@ class RecoverEntry:
     # its details.
     kept_reason: str | None = None
     # The device this recovery added to the project, which a search again replaces (unless it
-    # holds a loaded KNX Secure key).
+    # holds a loaded KNX Secure key, or its settings were changed since).
     device_id: int | None = None
+    # Each device it was added as in that project (an undo can bring an earlier one back) with
+    # what was set on it then, to tell whether it was changed since.
+    added: tuple[tuple[int, DeviceSettings | None], ...] = ()
     # The project session ``applied`` and ``device_id`` belong to: in another project, that id
     # is another device's.
     session: int | None = None
@@ -165,7 +186,7 @@ class RecoverEntry:
             if self.application is not None
             else ""
         )
-        layout = _app_id(layout_id)
+        layout = app_id_of(layout_id)
         return (
             layout is not None
             and layout.application_version != self.app_id.application_version
@@ -193,18 +214,6 @@ def _unknown_parts(unrecoverable: int, not_found: int) -> list[str]:
     if not_found:
         parts.append(S.PARAMETERS_NOT_FOUND(not_found) % {"count": not_found})
     return parts
-
-
-def _app_id(application_id: str) -> AppId | None:
-    """The manufacturer, application number and version of an application id, as a device
-    tells them (the rest of the id, a hash or the suffix of a converted product, is the
-    catalog's)."""
-    match = re.match(r"(M-[0-9A-F]{4})_A-([0-9A-F]+)-([0-9A-F]+)", application_id, re.I)
-    if match is None:
-        return None
-    return AppId(
-        match.group(1).upper(), int(match.group(2), 16), int(match.group(3), 16)
-    )
 
 
 def _incomplete(entry: RecoverEntry) -> bool:
@@ -355,6 +364,13 @@ class RecoverService:
         self._report: ScanReport | None = None
         self._lists: ScanLists | None = None
         self._lists_key: tuple[ScanReport | None, int, int] = (None, 0, 0)
+        # The devices of the open project, in the state of it the key names, and the devices
+        # found compared with them.
+        self._project_devices: ProjectDevices | None = None
+        self._project_devices_key = (0, 0, 0)
+        self._matches: (
+            tuple[list[RecoverEntry], ProjectDevices, ProjectMatches] | None
+        ) = None
         self.recover_done = 0
         self.recover_total = 0
         self.recover_current = ""
@@ -364,13 +380,16 @@ class RecoverService:
         self.fetch_error = ""
         self._catalog_changed = False
         self._fetch_thread: threading.Thread | None = None
+        # The state of the catalog (its ``generation``) the devices are matched against.
+        self._matched_generation = 0
         # Outcome of the last add-to-project action, shown in the window.
         self.apply_status = ""
         # The devices the last add-to-project action could not add, shown in the window.
         self.apply_error = ""
         # How many devices the last add-to-project action tried and could not add.
         self.apply_failed = 0
-        # Whether an add or a snapshot import runs on a worker thread, or is about to.
+        # Whether an add, a snapshot import or matching against a changed catalog runs on a
+        # worker thread, or is about to.
         self.working = False
         # Cooperative cancel flag for a running scan/recover/verify.
         self._cancel = False
@@ -501,44 +520,100 @@ class RecoverService:
         # the same device would identify differently between runs.
         found: list[RecoverEntry] = []
         with watch_link(xknx) as link:
-            for done, address in enumerate(addresses, start=1):
-                if self._cancel:
-                    break
-                self.scan_current = str(address)
-                self.scan_done = done
-                losses = link.losses
-                probe = await probe_and_identify(xknx, address)
-                report.note(
-                    str(address),
-                    probe.outcome,
-                    stopped=self._cancel,
-                    lost=link.losses > 0,
-                    lost_meanwhile=link.losses > losses,
-                    own=address == xknx.current_address,
-                )
-                device = probe.device
-                if device is None:
-                    continue
-                entry = RecoverEntry(
-                    address=device.address, mask_version=device.mask_version
-                )
-                entry.app_id = probe.app_id
-                self._identify_catalog(entry)
-                found.append(entry)
-                # Publish a fresh list by reassignment (never append to the list the UI
-                # is iterating) so the window shows devices as they are found without a
-                # "list changed size during iteration" race on the UI thread.
-                self.entries = list(found)
-                await asyncio.sleep(_SETTLE_SECONDS)
-                if self._log is not None:
-                    self._log.info(
-                        "device found",
-                        address=entry.address,
-                        mask=f"{entry.mask_version:#06x}",
-                        state=entry.state,
+            async with aclosing(
+                self._to_read(xknx, addresses, report, link)
+            ) as to_read:
+                async for address, answered in to_read:
+                    if self._cancel:
+                        break
+                    self.scan_current = str(address)
+                    self.scan_done += 1
+                    losses = link.losses
+                    probe = await probe_and_identify(xknx, address)
+                    outcome = probe.outcome
+                    if answered and outcome is ProbeOutcome.SILENT:
+                        # It was there a moment ago.
+                        outcome = ProbeOutcome.UNREADABLE
+                    report.note(
+                        str(address),
+                        outcome,
+                        stopped=self._cancel,
+                        lost=link.losses > 0,
+                        lost_meanwhile=link.losses > losses,
+                        own=address == xknx.current_address,
                     )
+                    device = probe.device
+                    if device is None:
+                        continue
+                    entry = RecoverEntry(
+                        address=device.address, mask_version=device.mask_version
+                    )
+                    entry.app_id = probe.app_id
+                    self._identify_catalog(entry)
+                    found.append(entry)
+                    # Publish a fresh list by reassignment (never append to the list the UI
+                    # is iterating) so the window shows devices as they are found without a
+                    # "list changed size during iteration" race on the UI thread.
+                    self.entries = list(found)
+                    await asyncio.sleep(_SETTLE_SECONDS)
+                    if self._log is not None:
+                        self._log.info(
+                            "device found",
+                            address=entry.address,
+                            mask=f"{entry.mask_version:#06x}",
+                            state=entry.state,
+                        )
         self.scan_current = ""
         return list(found)
+
+    async def _to_read(
+        self,
+        xknx: XKNX,
+        addresses: list[IndividualAddress],
+        report: ScanReport,
+        link: LinkWatch,
+    ) -> AsyncGenerator[tuple[IndividualAddress, bool]]:
+        """The addresses to read a device at, in their order, and whether one answered there.
+        A few at a time are asked for that first, and the silent ones noted in ``report``, so
+        that the scan does not wait for each of them in turn. Nobody is asked while a device is
+        read."""
+        for block in batched(addresses, _SEARCH_PARALLEL, strict=False):
+            if self._cancel:
+                return
+            if len(block) == 1:
+                yield block[0], False
+                continue
+            there: set[IndividualAddress] = set()
+
+            def asking(address: IndividualAddress) -> bool:
+                if not self._cancel:
+                    self.scan_current = str(address)
+                return not self._cancel
+
+            def done(
+                address: IndividualAddress,
+                outcome: ProbeOutcome,
+                there: set[IndividualAddress] = there,
+            ) -> None:
+                if outcome in (ProbeOutcome.ANSWERED, ProbeOutcome.UNREADABLE):
+                    there.add(address)
+                    return
+                self.scan_done += 1
+                report.note(
+                    str(address),
+                    outcome,
+                    stopped=self._cancel,
+                    lost=link.losses > 0,
+                    lost_meanwhile=False,
+                    own=address == xknx.current_address,
+                )
+
+            await probe_overlapping(xknx, block, asking=asking, done=done)
+            if there:
+                await asyncio.sleep(_SETTLE_SECONDS)
+            for address in block:
+                if address in there:
+                    yield address, True
 
     def scan_report(self) -> ScanReport | None:
         """What the last scan tells of the range as a whole, None before one has ended."""
@@ -565,6 +640,37 @@ class RecoverService:
             if self._lists is None or self._lists_key != key:
                 self._lists, self._lists_key = scan_lists(report, project), key
             return self._lists
+
+    def project_matches(self) -> ProjectMatches | None:
+        """The devices the project open now has at the address of each device found, and whether
+        each runs the application the project has for it; None without an open project."""
+        project = self._api.project
+        if not project.is_open and self._project_devices is None:
+            return None
+        # While a background task holds the project it reads as empty: what was known of it
+        # stays, and nothing is said about another project.
+        with project.reading() as held:
+            if held and not project.is_open:
+                self._project_devices = self._matches = None
+                return None
+            session = project.download_generation
+            if held:
+                key = (session, project.revision, id(project.devices))
+                if self._project_devices is None or self._project_devices_key != key:
+                    self._project_devices = devices_by_address(project)
+                    self._project_devices_key = key
+            elif (
+                self._project_devices is None or self._project_devices_key[0] != session
+            ):
+                return {}
+        entries, devices = self.entries, self._project_devices
+        if (
+            self._matches is None
+            or self._matches[0] is not entries
+            or self._matches[1] is not devices
+        ):
+            self._matches = (entries, devices, project_matches(entries, devices))
+        return self._matches[2]
 
     def _identify_catalog(
         self, entry: RecoverEntry, *, application_id: str | None = None
@@ -773,6 +879,10 @@ class RecoverService:
                     cancel=self._cancelled,
                     master=self._api.connection.master,
                     factory_image=self._factory_image(entry.hardware2program_ref_id),
+                    ip_device=entry.hardware2program_ref_id is not None
+                    and self._api.catalog.hardware_is_ip_enabled(
+                        entry.hardware2program_ref_id
+                    ),
                 )
                 _take_result(
                     entry, replace(recovered, observed_app_id=entry.app_id), origin
@@ -899,6 +1009,8 @@ class RecoverService:
             }
             if parameters.limited:
                 detail += f", {S.DETAIL_MORE_EFFORT}"
+        if name := recovered.dossier.friendly_name:
+            detail += f" | {name}"
         order = recovered.dossier.order_info
         if order:
             detail += f" | {order}"
@@ -919,7 +1031,7 @@ class RecoverService:
 
         if not entry.version_mismatch or entry.app_id is None:
             return ""
-        layout = _app_id(
+        layout = app_id_of(
             entry.recovered.application_id
             if entry.recovered is not None
             else entry.application.id
@@ -940,6 +1052,9 @@ class RecoverService:
         devices (when ``auto_apply``)."""
         self.advance()
         self._finish_search()
+        # The devices are being matched again: what is noted at them now would be lost.
+        if self.working:
+            return
         # While a background task holds the project it reads as empty: a later frame writes. The
         # lock is kept for the whole write, so none can take the project in the middle of it.
         lock = self._api.project.io_lock
@@ -1104,8 +1219,9 @@ class RecoverService:
 
     def _replace_searched(self) -> None:
         """Replace the devices this recovery added to the project open now by their new results
-        (one undo step each). One that was removed or changed since, or that holds a loaded KNX
-        Secure key, is left alone."""
+        (one undo step each), which keep what no search can find (see :meth:`_take_over`). One
+        that was removed or whose settings were changed since, or that holds a loaded KNX Secure
+        key, is left alone."""
         from xknxeditor.app.plugins.recover.messages import S
 
         entries, self._searched = self._searched, []
@@ -1116,11 +1232,11 @@ class RecoverService:
                 or not self.is_applied(entry)
             ):
                 continue
-            if not self._is_added_device(entry, entry.device_id):
-                entry.device_id = None
+            entry.device_id = self._added_device(entry)
+            if entry.device_id is None:
                 entry.error = S.NOT_REPLACED
-            elif self._holds_loaded_key(entry.device_id):
-                entry.error = S.NOT_REPLACED_LOADED_KEY
+            elif reason := self._why_kept(entry, entry.device_id):
+                entry.error = reason
             else:
                 with history_from(entry.origin):
                     self._add_recovered(entry, replace=entry.device_id)
@@ -1132,25 +1248,61 @@ class RecoverService:
             if self._log is not None:
                 self._log.warning("device not replaced", address=entry.address)
 
+    def _why_kept(self, entry: RecoverEntry, device_id: int) -> str | None:
+        """Why the device ``device_id``, which ``entry`` was added as, must not be replaced; None
+        when it can be."""
+        from xknxeditor.app.plugins.recover.messages import S
+
+        if self._holds_loaded_key(device_id):
+            return S.NOT_REPLACED_LOADED_KEY
+        settings = self._api.project.device_settings(device_id)
+        if (device_id, settings) not in entry.added:
+            return S.NOT_REPLACED_CHANGED
+        return None
+
+    def _take_over(
+        self, device_id: int, name: str, serial: str, place: DevicePlace
+    ) -> None:
+        """Give the device ``device_id`` what no search can find of the one it replaces: its
+        name and serial number, and what :meth:`ProjectService.device_place` tells (texts,
+        status, room, trades, additional addresses, IP settings). Raises when a part of it cannot
+        be taken over, so that nothing is lost."""
+        from xknxeditor.app.plugins.project.messages import S
+
+        project = self._api.project
+        lost = project.take_over_place(device_id, place)
+        # Secure commissioning goes with its key, which no device holds yet.
+        if lost := [what for what in lost if what != S.CONFIGURE_SECURE_COMMISSIONING]:
+            raise RuntimeError(", ".join(lost))
+        project.set_device_text(device_id, name=name)
+        if serial:
+            project.set_device_commissioning(device_id, serial_number=serial)
+
     def _holds_loaded_key(self, device_id: int) -> bool:
         """Whether the device ``device_id`` was downloaded securely: the key it holds, the only
         one it can be reached with, is deleted with it."""
         return device_id in self._api.project.loaded_key_ids()
 
-    def _is_added_device(self, entry: RecoverEntry, device_id: int) -> bool:
-        """Whether the device ``device_id`` is still the one ``entry`` was added as. The database
-        gives the id of a removed device to the next one, so the address and the product have
-        to be the same too."""
+    def _added_device(self, entry: RecoverEntry) -> int | None:
+        """The device in the open project that ``entry`` was added as, None when it is not there
+        any more. The database gives the id of a removed device to the next one, so the address
+        and the product have to be the same too."""
         project = self._api.project
-        device = project.find_device_by_node_id(device_id)
-        info = project.get_device_info(device_id)
-        return (
-            device is not None
-            and info is not None
-            and device.individual_address == entry.address
-            and info.product_ref_id == entry.product_ref_id
-            and info.hardware2program_ref_id == entry.hardware2program_ref_id
-        )
+        device = project.find_device_by_address(entry.address)
+        if (
+            device is None
+            or entry.session != project.download_generation
+            or all(device.node_id != device_id for device_id, _settings in entry.added)
+        ):
+            return None
+        info = project.get_device_info(device.node_id)
+        if (
+            info is None
+            or info.product_ref_id != entry.product_ref_id
+            or info.hardware2program_ref_id != entry.hardware2program_ref_id
+        ):
+            return None
+        return device.node_id
 
     # --- read-only round-trip verification --------------------------------
 
@@ -1233,6 +1385,32 @@ class RecoverService:
         except FactoryImageError:
             return None
 
+    def _device_name(self, entry: RecoverEntry, recovered: RecoveredDevice) -> str:
+        """The name of the device read back: the one it holds (an IP device), unless that is
+        only the text of its product, which a device nobody gave a name holds; else the matched
+        product's name, else its address."""
+        from xknxeditor.download.ip_config import stored_names
+        from xknxeditor.prod.errors import ArchiveError
+
+        fallback = entry.product_name or entry.address
+        name = recovered.dossier.friendly_name
+        if name is None:
+            return fallback
+        texts = [entry.product_name]
+        if entry.hardware2program_ref_id and entry.product_ref_id:
+            # The product file is only asked for its text: a damaged one leaves it out.
+            with suppress(ArchiveError, KeyError, OSError):
+                texts.append(
+                    self._api.catalog.product_text(
+                        entry.hardware2program_ref_id, entry.product_ref_id
+                    )
+                )
+        return (
+            fallback
+            if any(name in stored_names(text) for text in texts if text)
+            else name
+        )
+
     def _native_reader(
         self, entry: RecoverEntry
     ) -> Callable[[Any], Awaitable[object]] | None:
@@ -1272,41 +1450,19 @@ class RecoverService:
             self.apply_error = S.SNAPSHOT_UNREADABLE % {"file": name, "error": exc}
             return 0
         entries = {entry.address: entry for entry in self.entries}
+        if entries.keys() <= {device.address for device in devices}:
+            # All are matched with the present catalog here, so not once more afterwards.
+            self._matched_generation = self._api.catalog.generation
         for device in devices:
             entry = RecoverEntry(
                 address=device.address,
                 mask_version=device.mask_version,
-                app_id=device.observed_app_id or _app_id(device.application_id),
+                app_id=device.observed_app_id or app_id_of(device.application_id),
                 recovered=device,
                 origin=history_origin.get(),
             )
+            self._identify_snapshot(entry, device)
             entries[device.address] = entry
-            self._identify_catalog(entry, application_id=device.application_id)
-            if entry.application is not None:
-                application = entry.application
-                # A snapshot of an older version can lack what the calculations compute:
-                # computed before the group objects are resolved from the values.
-                try:
-                    values = with_calculated_values(
-                        application, device.parameters.values
-                    )
-                    refs = com_object_ref_by_number(
-                        application, seed_dynamic_ui(application, values)
-                    )
-                except AllocatorOverflow as exc:
-                    entry.recovered = None
-                    entry.state = S.STATE_ERROR
-                    entry.error = _error_text(exc)
-                    continue
-                device = replace(
-                    device,
-                    parameters=replace(device.parameters, values=values),
-                    com_object_refs=refs,
-                    # A search again compares the properties with the factory contents too.
-                    factory_image=self._factory_image(entry.hardware2program_ref_id),
-                )
-                entry.recovered = device
-                entry.state = _recovered_state(device)
         self.entries = list(entries.values())
         self.phase = "recovered"
         self.apply_status = S.SNAPSHOT_IMPORTED(len(devices)) % {
@@ -1314,6 +1470,123 @@ class RecoverService:
             "file": name,
         }
         return len(devices)
+
+    def _identify_snapshot(self, entry: RecoverEntry, device: RecoveredDevice) -> None:
+        """Match ``entry`` of a snapshot, with what was read off its ``device``."""
+        from xknxeditor.app.plugins.recover.messages import S
+
+        self._identify_catalog(entry, application_id=device.application_id)
+        application = entry.application
+        if application is None:
+            return
+        # A snapshot of an older version can lack what the calculations compute: computed before
+        # the group objects are resolved from the values.
+        try:
+            values = with_calculated_values(application, device.parameters.values)
+            refs = com_object_ref_by_number(
+                application, seed_dynamic_ui(application, values)
+            )
+        except AllocatorOverflow as exc:
+            entry.recovered = None
+            entry.state = S.STATE_ERROR
+            entry.error = _error_text(exc)
+            return
+        entry.recovered = replace(
+            device,
+            parameters=replace(device.parameters, values=values),
+            com_object_refs=refs,
+            # A search again compares the properties with the factory contents too.
+            factory_image=self._factory_image(entry.hardware2program_ref_id),
+        )
+        entry.state = _recovered_state(entry.recovered)
+
+    # --- products that came into the catalog since --------------------------
+
+    def match_changed_catalog(self) -> None:
+        """Match the devices in the background against products that came into the catalog since
+        (an import, another project), without reading them again. Every frame, main thread."""
+        catalog = self._api.catalog
+        generation = catalog.generation
+        if not self.entries:
+            self._matched_generation = generation
+        if (
+            generation == self._matched_generation
+            or self.busy
+            or self._search is not None
+            or self._searched
+        ):
+            return
+        # An import still at work: once it is done.
+        if not catalog.io_lock.acquire(blocking=False):
+            return
+        catalog.io_lock.release()
+        self._matched_generation = generation
+        self.working = True
+        threading.Thread(
+            target=self._match_again, name="recover-match", daemon=True
+        ).start()
+
+    def _match_again(self) -> None:
+        entries = self.entries
+        try:
+            matched = [self._matched_again(entry) for entry in entries]
+            # What MCP adds or imports meanwhile holds the lock.
+            with self._api.catalog.io_lock:
+                if self.entries is entries:
+                    self.entries = [
+                        before if self.is_applied(before) else after
+                        for before, after in zip(entries, matched, strict=True)
+                    ]
+                else:
+                    self._matched_generation = -1  # other devices: once more
+        except Exception as exc:
+            self._catalog_error("catalog", exc)
+        finally:
+            self.working = False
+
+    def _matched_again(self, entry: RecoverEntry) -> RecoverEntry:
+        """``entry`` with the products the catalog has now: itself when they are the same. The
+        product it has stays its product, as long as none fits the device better."""
+        from xknxeditor.app.plugins.recover.messages import S
+
+        app_id, device = entry.app_id, entry.recovered
+        if app_id is None or self.is_applied(entry):
+            return entry
+        with self._api.catalog.io_lock:
+            found = catalog_candidates(
+                self._api.catalog,
+                app_id,
+                f"MV-{entry.mask_version:04X}",
+                self._api.connection.master,
+                application_id=None if device is None else device.application_id,
+            )
+            if not found or (
+                entry.application is not None
+                and found
+                == [c for c in entry.catalog_candidates if self.can_choose(entry, c)]
+            ):
+                return entry
+            fresh = replace(entry)
+            application = entry.application
+            if application is not None and any(
+                (c.product_ref_id, c.hardware2program_ref_id, c.application_id)
+                == (entry.product_ref_id, entry.hardware2program_ref_id, application.id)
+                for c in found
+            ):
+                fresh.catalog_candidates = found
+                fresh.candidates = len(found)
+                if device is None and len(found) > 1:
+                    fresh.ambiguous = True
+                    if fresh.state == S.STATE_FOUND:
+                        fresh.state = S.STATE_AMBIGUOUS
+            elif device is None:
+                self._identify_catalog(fresh)
+            elif application is None:
+                self._identify_snapshot(fresh, device)
+            else:
+                # Read with a product the catalog does not have any more: it stays.
+                return entry
+        return fresh
 
     # --- online-catalog auto-fetch ---------------------------------------
 
@@ -1826,7 +2099,8 @@ class RecoverService:
         self, entry: RecoverEntry, *, replace: int | None = None
     ) -> bool:
         """Add a recovered device to the project; with ``replace`` instead of the device of
-        that node id (in the same undo step). Returns whether it was added."""
+        that node id (in the same undo step), of which it keeps what no search can find.
+        Returns whether it was added."""
         from xknxeditor.app.plugins.recover.messages import S
 
         project = self._api.project
@@ -1840,17 +2114,17 @@ class RecoverService:
         existing = (
             project.find_device_by_address(entry.address) if replace is None else None
         )
-        if (
-            existing is not None
-            and existing.node_id == entry.device_id
-            and entry.session == project.download_generation
-            and self._holds_loaded_key(existing.node_id)
-        ):
-            # The device this recovery added and a search again did not replace: say why again.
-            entry.error = S.NOT_REPLACED_LOADED_KEY
-            return False
+        if existing is not None and self._added_device(entry) == existing.node_id:
+            # The device this recovery added and a search again did not replace: say why again,
+            # or replace it now that nothing speaks against it any more.
+            if reason := self._why_kept(entry, existing.node_id):
+                entry.error = reason
+                return False
+            replace, existing = existing.node_id, None
         if existing is not None:
             entry.applied = True
+            if entry.session != project.download_generation:
+                entry.added = ()
             entry.session = project.download_generation
             # Not the device an earlier add may have made, in another project.
             entry.device_id = None
@@ -1867,25 +2141,36 @@ class RecoverService:
         try:
             # The device with its settings, flags, group addresses and links: one undo step.
             with project.one_undo_step():
+                place = name = None
+                serial = ""
                 if replace is not None:
+                    place = project.device_place(replace)
+                    info = project.get_device_info(replace)
+                    if place is None or info is None:
+                        raise RuntimeError(f"{entry.address} is not in the project")
+                    # What it names as lost was there when the device was added: it is what
+                    # was read, and the new result has it again.
+                    place = dataclasses.replace(place, lost=())
+                    name, serial = info.name, info.serial_number
                     project.remove_device(replace)
                 # Place the device on the segment for its own area/line (creating them
                 # if needed) and set the address at creation, so no fragile post-hoc
                 # "move".
                 # Always the line of its address, on a segment of a medium its hardware
                 # supports (an empty line of another medium is changed to one).
-                segment_id = project.find_or_create_segment_for_address(
-                    entry.address, entry.hardware2program_ref_id
+                segment_id = (
+                    place.segment_id
+                    if place is not None
+                    else project.find_or_create_segment_for_address(
+                        entry.address, entry.hardware2program_ref_id
+                    )
                 )
                 try:
                     device_octet = int(entry.address.split(".")[-1])
                 except ValueError:
                     device_octet = None
-                # The device carries no human-readable name on the bus (only IA, app id and the
-                # configured image), so default to the matched catalog product name; fall back to
-                # the individual address when no product matched. The ETS clear name is project
-                # metadata and stays unrecoverable.
-                device_name = entry.product_name or entry.address
+                # Only an IP device holds a name of its own.
+                device_name = self._device_name(entry, recovered)
                 device_id = project.add_device(
                     entry.product_ref_id,
                     entry.hardware2program_ref_id,
@@ -1904,9 +2189,8 @@ class RecoverService:
                 )
                 device = None
                 if device_id is not None:
-                    # The bus carries no clear name or description, so stamp the
-                    # individual address as the description to record where the device
-                    # came from.
+                    # No device holds a description: the individual address records where
+                    # the device came from.
                     note = self.version_warning(entry)
                     project.set_device_description(
                         device_id,
@@ -1951,7 +2235,9 @@ class RecoverService:
                     profile := dali_profile(application.id)
                 ) is not None or dali.has_capture(recovered):
                     if (
-                        profile is None or not recovered.addin_data
+                        profile is None
+                        or not profile.supports_recovery
+                        or not recovered.addin_data
                     ) and self._log is not None:
                         self._log.warning(
                             "recovery snapshot contains no DALI configuration that can be used"
@@ -2014,6 +2300,8 @@ class RecoverService:
                 )
                 if smarttouch.supports(application):
                     smarttouch.apply_recovered(project, device_id, recovered)
+                if place is not None and name is not None:
+                    self._take_over(device_id, name, serial, place)
                 entry.device_id = device_id
                 added = True
         except Exception as exc:  # never crash the render loop / batch on one device
@@ -2038,7 +2326,12 @@ class RecoverService:
                     )
             return False
         entry.applied = True
+        if entry.session != project.download_generation:
+            entry.added = ()
         entry.session = project.download_generation
+        assert entry.device_id is not None
+        added_as = (entry.device_id, project.device_settings(entry.device_id))
+        entry.added = (*entry.added, added_as)
         # Not "skipped" or "failed" any more, as an earlier attempt may have left it.
         entry.state = _recovered_state(recovered)
         entry.error = None

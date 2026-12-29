@@ -317,7 +317,8 @@ class CatalogStrings:
 
     @property
     def CATALOG_ADD_LINE_AUTO(self) -> str:
-        # The line a new device goes on: the room's Current Line, else the first TP line.
+        # The line a new device goes on: the room's Current Line, else the first TP line
+        # below a main line.
         return _("Automatic")
 
     @property
@@ -325,7 +326,8 @@ class CatalogStrings:
         # The tooltip of the "Line" drop-down.
         return _(
             "Automatic: the device goes on the Current Line of the room chosen, without one on "
-            "the first TP line."
+            "the first TP line below a main line. Only if there is none, it goes on a main line or "
+            "the backbone."
         )
 
     @property
@@ -423,6 +425,35 @@ class CatalogStrings:
     @property
     def ONLINE_FILTERED_COUNT(self) -> str:
         return _("{shown} of {total} shown")
+
+    def ONLINE_HIDDEN_BY_MARKET(self, count: int) -> str:
+        return _.plural(
+            "{count} product hidden by the market filter",
+            "{count} products hidden by the market filter",
+            count,
+        )
+
+    def ONLINE_HIDDEN_BY_LANGUAGE(self, count: int) -> str:
+        return _.plural(
+            "{count} product hidden by the language filter",
+            "{count} products hidden by the language filter",
+            count,
+        )
+
+    def ONLINE_HIDDEN_BY_BOTH(self, count: int) -> str:
+        return _.plural(
+            "{count} product hidden by the market and language filters",
+            "{count} products hidden by the market and language filters",
+            count,
+        )
+
+    @property
+    def ONLINE_SHOW_HIDDEN(self) -> str:
+        return _("Show Hidden Products")
+
+    @property
+    def ONLINE_NOTHING_FOUND(self) -> str:
+        return _("Nothing found for this search")
 
 
 S = CatalogStrings()

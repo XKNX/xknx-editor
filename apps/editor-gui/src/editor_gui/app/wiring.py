@@ -1,8 +1,9 @@
 import collections
 import os
+import sys
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -11,8 +12,10 @@ from editor_mcp import McpServerPlugin
 from editor_mcp.settings import McpSettings
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import file_dialogs, host, web
+from editor_gui import cli, file_dialogs, host, web
 from editor_gui.app._declared import Declared
+from editor_gui.app.export_ways import stored_way
+from editor_gui.app.integrations import INTEGRATIONS
 from editor_gui.app.layout import (
     _DOCK_LABELS,  # pyright: ignore[reportPrivateUsage]
     _DOCK_TAB_ORDER,  # pyright: ignore[reportPrivateUsage]
@@ -30,10 +33,6 @@ from editor_gui.plugins.cockpit.plugin import CockpitPlugin
 from editor_gui.plugins.connection.configured_ui import connection_label
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.health import HealthPlugin
-from editor_gui.plugins.home_assistant.plugin import (
-    HomeAssistantPlugin,
-    active_host_link,
-)
 from editor_gui.plugins.keyring import KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin
 from editor_gui.plugins.monitor import MonitorPlugin
@@ -61,10 +60,12 @@ from xknxeditor.app import signing_key as signing_key_store
 from xknxeditor.app import trace_key as trace_key_store
 from xknxeditor.app.cache import repeat_index_dir
 from xknxeditor.app.exit_notes import ExitNote
+from xknxeditor.app.export_outcome import ExportTarget, stored_for_editor
 from xknxeditor.app.instances import (
     Instance,
     Registry,
 )
+from xknxeditor.app.log_file import session_log
 from xknxeditor.app.master_data import MasterDataInfo
 from xknxeditor.app.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
@@ -84,7 +85,6 @@ from xknxeditor.prod.parse_cache import set_tree_code
 from xknxeditor.proj import (
     CompactResult,
     EtsDetection,
-    EtsInstall,
     ExportResult,
     MyKnxSession,
 )
@@ -94,7 +94,12 @@ from xknxeditor.proj.core.import_notes import ImportLoss
 from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 
 if TYPE_CHECKING:
-    from editor_gui.main import KnxGuiApp
+    from editor_gui.classic import KnxGuiApp
+    from editor_gui.integration_plugin import IntegrationPlugin
+    from xknxeditor.app.plugins.project.service import (
+        BusInterfaceInfo,
+        SuggestedGroupAddresses,
+    )
 
 
 __all__ = [
@@ -190,6 +195,8 @@ class WiringMixin(Declared):
         self._ga_export_empty_requested = False
         # Clear Cache…: the confirmation, with the size the cache had when it was asked for.
         self._clear_cache_requested = False
+        # The AI app whose setup the settings show ("": the first one).
+        self._ai_app = ""
         self._clear_cache_size = 0
         # Whether the cache holds files, and when that was looked up (at most once a second, for
         # the Clear Cache button, which is off while it is empty).
@@ -241,7 +248,7 @@ class WiringMixin(Declared):
         # Overwrite guard: the portable file dialog does not confirm replacing an existing file on
         # macOS (it wraps AppleScript's "choose file name"), so we ask here. Requests queue as
         # (target, action) pairs so a second dialog resolving mid-confirmation cannot drop the first.
-        self._overwrite_queue: list[tuple[str, Callable[[], None]]] = []
+        self._overwrite_queue: list[tuple[str, Callable[[], None], str]] = []
         self._myknx_thread: threading.Thread | None = None
         # MyKnx sign-on-export prompt: after the save dialog, ask whether to also request a
         # project certificate. Credentials are prefilled from the environment for convenience.
@@ -273,12 +280,10 @@ class WiringMixin(Declared):
         # ETS 5 (dongle-only cert), whether the build backend is present, the full probe report (for
         # the message + log), and whether the user accepted an untested version.
         self._ets_install_checked = False
-        self._ets_install: EtsInstall | None = None
         self._ets_is5 = False
-        self._ets_backend_ok = False
         self._ets_detection: EtsDetection | None = None
         self._ets_accept_untested = False
-        # Width of the Sign Export fields' titles column (set each frame the dialog shows).
+        # Width of the login fields' titles column in the Export Project window (set each frame).
         self._sign_title_w = 0.0
         # OAuth client credentials (client id/secret) for the device-code flow: entered by hand or
         # extracted from the user's Knx.Ets.MyKnx.dll, cached per-user.
@@ -311,6 +316,8 @@ class WiringMixin(Declared):
         self._vd_password_requested = False
         self._vd_password = ""
         self._vd_password_retry: Callable[[], None] | None = None
+        self._vd_password_given_up: Callable[[], None] | None = None
+        self._vd_password_files = ""
         # The password a project with KNX Secure data needs: set it (``_action``) or give up.
         self._new_password_requested = False
         self._new_password_action: Callable[[str], None] | None = None
@@ -374,7 +381,9 @@ class WiringMixin(Declared):
         # start.
         self._mcp_error: str | None = None
         # Transient toasts, auto-raised from warning/error log records (visible failure feedback).
-        self._toasts = Toasts()
+        self._toasts = Toasts(
+            show_record=lambda record: self._logger_plugin.show_record(record),
+        )
         # That the project file cannot be reached was last told, or would have been: the text and
         # imgui's time.
         self._unreachable_told: tuple[str, float] | None = None
@@ -397,10 +406,16 @@ class WiringMixin(Declared):
         # signature on import). Acknowledged once per session; the deferred export is re-run then.
         self._signing_warning_acknowledged = False
         self._signing_warning_pending: (
-            tuple[str, int, Callable[[str, bytes, str], bytes | None] | None] | None
+            tuple[
+                str,
+                int,
+                Callable[[str, bytes, str], bytes | None] | None,
+                Sequence[str],
+            ]
+            | None
         ) = None
         # The certificate signer used for the export, kept so the export-complete window can
-        # re-export after removing a device whose product data is too new for the chosen ETS.
+        # export again without the devices whose product data is too new for the chosen ETS.
         self._export_summary_signer: (
             Callable[[str, bytes, str], bytes | None] | None
         ) = None
@@ -408,6 +423,10 @@ class WiringMixin(Declared):
         # and the project session they were exported in: their ids are only valid there.
         self._export_summary_incompat_rows: list[tuple[int, str]] = []
         self._export_summary_session = 0
+        self._export_summary_target = ExportTarget.ETS6
+        # The devices missing in the file, and the manufacturers to leave out of the next one.
+        self._export_summary_left_out: list[tuple[int, str]] = []
+        self._export_summary_leave_out: list[str] = []
         # Set by the .knxprod load worker; the render loop opens a modal message box with it so a
         # catalog import gives explicit, click-to-dismiss feedback (not just a log line). _msg holds
         # the text while the modal is open (worker->render handoff via _result, latched into _msg).
@@ -478,11 +497,17 @@ class WiringMixin(Declared):
         # Target schema for .knxproj export. ETS 6 (project/23) is the default; ETS 5 is project/20.
         # Persisted so a chosen ETS version sticks across sessions.
         self._export_schema = export_schema()
-        # The export way (sign-dialog tab) to preselect: the last one used, or an explicit General
-        # choice; empty = pick by availability. Applied once when the sign dialog opens.
-        _method = str(load_settings("app").get("export_method") or "")
-        self._export_method = _method if _method in ("ets", "myknx", "dongle") else ""
-        self._export_preselect = False
+        self._export_for_editor = stored_for_editor()
+        # The way to export the window starts with, for each ETS version: the last one used, or an
+        # explicit General choice; empty = pick by availability.
+        app_settings = load_settings("app")
+        method = app_settings.get("export_method")
+        self._export_method = stored_way(method, ExportTarget.ETS6)
+        # Until there was one for each version, the installed ETS was remembered for both.
+        fallback = "ets" if method == "ets" and self._export_schema == "20" else ""
+        self._export_method_ets5 = stored_way(
+            app_settings.get("export_method_ets5", fallback), ExportTarget.ETS5
+        )
         # Command palette (Ctrl+P): fuzzy jump to devices / run actions.
         self._palette_open = False
         self._palette_query = ""
@@ -497,7 +522,6 @@ class WiringMixin(Declared):
 
         settings = SettingsModel(self._settings_pages)
         hooks = RuntimeHooks(
-            host_link=active_host_link,
             wake=wake_frame,
             wake_for_request=wake_for_request,
             master_reloaded=self._set_master,
@@ -505,6 +529,7 @@ class WiringMixin(Declared):
             warn=self._warn_toast,
             not_saved=self._show_not_saved,
             run_background=self._run_bg,
+            run_counted=self._run_counted,
             run_short=self._run_short,
             after_background=self._after_bg,
             after_open_edit=partial(self._after_open_edit, resumable=True),
@@ -515,11 +540,12 @@ class WiringMixin(Declared):
             request_vd_password=self._ask_vd_password,
         )
         options = host.current()
+        chosen = [i for i in INTEGRATIONS if i.enabled()]
         rt = build_runtime(
             catalog_path,
             hooks,
             options=RuntimeOptions(
-                home_assistant=options.home_assistant,
+                integrations=tuple(i.build for i in chosen),
                 connect_unasked=options.home_assistant,
             ),
         )
@@ -532,6 +558,7 @@ class WiringMixin(Declared):
         rt.connection.add_raw_cemi_listener(telegram_wake)
         rt.connection.add_busmonitor_listener(telegram_wake)
         self._log_service = rt.log
+        self._toasts.log = rt.log
         self._log = Logger(rt.log, "app")
         self._ui_executor = rt.executor
         self._plugin_api = rt.api
@@ -546,6 +573,7 @@ class WiringMixin(Declared):
         self._mcp = McpServerPlugin.attach(
             rt,
             self._mcp_config,
+            integration_tools=tuple(i.register_tools for i in chosen),
             settings=settings,
             browser_files=lambda: web.active_hub,
         )
@@ -570,8 +598,8 @@ class WiringMixin(Declared):
         self._keyring_plugin = KeyringPlugin(self._plugin_api, rt.keyring)
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api, rt.recover)
-        self._home_assistant_plugin = HomeAssistantPlugin(
-            self._plugin_api, rt.home_assistant
+        self._integrations: tuple[IntegrationPlugin, ...] = tuple(
+            i.attach(rt) for i in chosen
         )
         self._health_plugin = HealthPlugin(self._plugin_api, rt.health)
         self._cockpit_plugin = CockpitPlugin(self._plugin_api)
@@ -653,13 +681,9 @@ class WiringMixin(Declared):
             compare=self._project_plugin.open_project_diff,
         )
         self._project_plugin.set_show_backups(self._backups_plugin.show_window)
-        self._project_plugin.group_address_extras = (
-            self._home_assistant_plugin.render_group_address
-        )
-        self._project_plugin.suggest_tunnel_group_addresses = (
-            self._home_assistant_plugin.addresses_for_tunnel
-        )
-        self._home_assistant_plugin.connect_like = self._connect_like_home_assistant
+        self._project_plugin.restore_step = self._backups_plugin.restore_step
+        self._project_plugin.group_address_extras = self._render_group_address_extras
+        self._project_plugin.suggest_tunnel_group_addresses = self._addresses_for_tunnel
         # The Settings window, its pages built once (their settings read the live state).
         self._settings_page_list: list[SettingsPage] | None = None
         self._settings_window = SettingsWindow(
@@ -670,7 +694,8 @@ class WiringMixin(Declared):
         self._language_question: str | None = None
         self._backups_plugin.open_settings = self._settings_window.open
         self._connection_plugin.open_settings = self._settings_window.open
-        self._home_assistant_plugin.open_settings = self._settings_window.open
+        for integration in self._integrations:
+            integration.open_settings = self._settings_window.open
 
         self._plugins: list[Any] = [
             self._catalog_plugin,
@@ -687,6 +712,19 @@ class WiringMixin(Declared):
             self._health_plugin,
             self._logger_plugin,
         ]
+
+    def _render_group_address_extras(self, raw: int) -> None:
+        for integration in self._integrations:
+            integration.render_group_address(raw)
+
+    def _addresses_for_tunnel(
+        self, interface: "BusInterfaceInfo"
+    ) -> "SuggestedGroupAddresses | None":
+        for integration in self._integrations:
+            suggestion = integration.addresses_for_tunnel(interface)
+            if suggestion is not None:
+                return suggestion
+        return None
 
     def setup(self) -> None:
         self._log.info("editor started", installation=self._update_scope or "none")
@@ -719,6 +757,8 @@ class WiringMixin(Declared):
                 path,
                 [self._project_service.path, self._project_service.working_path],
             )
+            web.active_hub.project_file = lambda: self._project_service.path
+            web.active_hub.copy_project = self._project_service.copy_to
         # Apply a previously extracted/saved signing key so exports are signed with it.
         if signing_key_store.apply_cached_key():
             self._log.info("signing key loaded")
@@ -736,6 +776,14 @@ class WiringMixin(Declared):
     def block_bus_writes_this_start(self) -> None:
         """``--no-bus-writes``: nothing is written to the bus until the editor ends."""
         self._connection_session.block_bus_writes_this_start()
+
+    def tell_start_options(self, messages: list[str]) -> None:
+        """Tell in the terminal and in the log what of the command line was not understood."""
+        for message in messages:
+            self._log.warning(message)
+        # The log writes to the terminal too, but the packaged Windows app has none of its own.
+        if messages and sys.stdout is session_log():
+            cli.write_parent_console("\n".join(messages))
 
     def log_frames(self) -> None:
         """``--log-frames``: every frame exchanged with the KNX interface goes into the log."""

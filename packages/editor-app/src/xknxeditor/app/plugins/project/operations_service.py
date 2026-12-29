@@ -696,18 +696,15 @@ class OperationsService:
 
     def _programming_led_unconfirmed(self, led: "Led") -> None:
         """Tell the user, and the log at once: the editor may be about to end."""
+        text = S.PROGRAMMING_LED_UNCONFIRMED.format(device=led.label)
         self._api.log.warning(
             "the programming LED could not be switched off, it may still be on",
             plugin="project",
             address=led.address,
             device=led.name,
-            shown="message",
+            told=text,
         )
-        self._on_main_thread(
-            lambda: self._api.tell_refused(
-                S.PROGRAMMING_LED_UNCONFIRMED.format(device=led.label)
-            )
-        )
+        self._on_main_thread(lambda: self._api.tell_refused(text))
 
     def _programming_led_due(self) -> None:
         """The programming LED was on for its time, or its device can be reached again: switch it
@@ -783,7 +780,10 @@ class OperationsService:
 
         info = self._api.project.get_device_info(device.node_id)
         order = getattr(info, "order_number", "") if info is not None else ""
-        return dali_channel_count(order if isinstance(order, str) else "")
+        return dali_channel_count(
+            order if isinstance(order, str) else "",
+            app_id=device.app.id if device.app is not None else None,
+        )
 
     def _generic_memory_request(self, device: "Device") -> MemoryReadRequest:
         from xknxeditor.app.plugin_providers.siemens_generic import blob, sources
@@ -946,9 +946,15 @@ class OperationsService:
         )
 
     def queue_device_info(
-        self, node_id: int, group_communication: bool, *, origin: str | None = None
+        self,
+        node_id: int,
+        group_communication: bool,
+        *,
+        origin: str | None = None,
+        stores_serial_number: bool = True,
     ) -> QueueItem | None:
         """Queue a device info readout, with ``group_communication`` also of its tables;
+        ``stores_serial_number``: the one read may be stored in the project;
         ``origin`` names who started it when not the editor's own UI (an MCP client). Returns the
         item, whose ``ended`` future resolves once it has ended (its ``details`` hold the
         readout), or None for a device not in the project."""
@@ -963,6 +969,7 @@ class OperationsService:
             name=device.name,
             scope=None,
             device_info=group_communication,
+            stores_serial_number=stores_serial_number,
             download_target=DownloadTarget.capture(self._api.project, device),
             origin=origin,
             ended=Future(),
@@ -1275,7 +1282,8 @@ class OperationsService:
         serial_note = ""
         if device is not None:
             before = self.project_serial(device.node_id)
-            self._store_read_serial(device, result)
+            if item.stores_serial_number:
+                self._store_read_serial(device, result)
             serial_note = self._serial_note(device, before, result.serial_number)
         app = device.app if device is not None else None
         project_application = application_of_id(app.id) if app is not None else None
@@ -1578,6 +1586,7 @@ class OperationsService:
                     tool_key_sent=error.tool_key_sent,
                 )
             if f.cancelled() or error is not None:
+                self._drop_running_download(item)
                 self._api.log.debug(
                     "program: finished without commissioning record",
                     plugin="project",
@@ -1607,8 +1616,14 @@ class OperationsService:
                 # The one written: links may have changed during the download.
                 filter_table=communication.filter_table if communication else None,
             )
+            # Last: when the end could not be recorded, the project learns on its next opening
+            # that what the device holds is not known.
+            self._drop_running_download(item)
 
         item.finish_download = _on_done
+        self._api.project.note_running_download(
+            node_id, scope_value, medium_config=parts.medium_config
+        )
         return future
 
     def _resume_queue(self) -> None:
@@ -1697,6 +1712,15 @@ class OperationsService:
             tool_key_loaded=tool_key_loaded,
             tool_key_sent=tool_key_sent,
         )
+
+    def _drop_running_download(self, item: QueueItem) -> None:
+        """The project no longer has to know that the download ``item`` runs; not when another
+        project is open by now."""
+        target = item.download_target
+        if target is not None and target.generation == (
+            self._api.project.download_generation
+        ):
+            self._api.project.drop_running_download(item.node_id)
 
     def _on_project_closing(self) -> None:
         """The project closes while a download to one of its devices runs (the editor ends, or

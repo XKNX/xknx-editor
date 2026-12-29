@@ -5,7 +5,8 @@ has them, with a preview of what is created and a Yes/No question before a copy 
 create everything. The copy itself runs on a worker, which tells its result when it is over.
 
 The options are loaded per kind of source for the open project's group address style when it
-first shows and remembered (through ``save_options``) whenever a copy is made."""
+first shows and remembered (through ``save_options``) whenever a copy is made; the names of the
+copies are for one copy only."""
 
 from __future__ import annotations
 
@@ -156,7 +157,8 @@ class ExtendedCopyTab:
     ``is_current()``, when there, tells whether the project is still as it was then.
     ``get_sources(kind)`` lists what can be copied as a kind other than devices,
     ``get_targets(kind, ids)`` where it can go, ``get_level(kind, ids)`` the level of group
-    ranges."""
+    ranges, ``keeps_group_addresses(ids, options)`` whether the copies share group addresses with
+    the source because Associations is "Keep" (asked in every frame)."""
 
     def __init__(
         self,
@@ -173,6 +175,9 @@ class ExtendedCopyTab:
         get_sources: Callable[[SourceKind], Choices] = lambda _k: [],
         get_targets: Callable[[SourceKind, list[int]], Choices] = lambda _k, _i: [],
         get_level: Callable[[SourceKind, list[int]], str | None] = lambda _k, _i: None,
+        keeps_group_addresses: Callable[
+            [list[int], ExtendedCopyOptions], bool
+        ] = lambda _i, _o: False,
     ) -> None:
         self._get_style = get_style
         self._get_segments = get_segments
@@ -184,6 +189,9 @@ class ExtendedCopyTab:
         self.get_sources = get_sources
         self._get_targets = get_targets
         self._get_level = get_level
+        self._keeps_group_addresses = keeps_group_addresses
+        # Another number, another field: one that is being typed in would write its text back.
+        self._names_field = 0
         self.reset()
 
     def reset(self) -> None:
@@ -192,6 +200,11 @@ class ExtendedCopyTab:
         self._copying = False
         self.selected: set[int] = set()
         self.options = ExtendedCopyOptions()
+        # The names of the copies as typed, and the number of copies chosen before there were
+        # any (None: there are none).
+        self._names_text = ""
+        self._names_field += 1
+        self._own_count: int | None = None
         self._loaded: tuple[GroupAddressStyle, SourceKind] | None = None
         self.preview: Preview | None = None
         self._preview_key: tuple[Any, ...] | None = None
@@ -221,6 +234,8 @@ class ExtendedCopyTab:
             source=self.kind,
             count=self.options.count,
             target_id=self.options.target_id,
+            copy_names_find=self.options.copy_names_find,
+            copy_names=self.options.copy_names,
         )
 
     def set_kind(self, kind: SourceKind) -> None:
@@ -271,6 +286,7 @@ class ExtendedCopyTab:
             self._refused = None
         level = self._get_level(self.kind, ids)
         self._render_count_and_target(ids, level)
+        self._render_names()
         effective = self.options.effective()
         for page in pages(
             self.kind,
@@ -288,6 +304,15 @@ class ExtendedCopyTab:
         if self.error:
             imgui.push_text_wrap_pos(0.0)
             imgui.text_colored(status_color("error"), self.error)
+            imgui.pop_text_wrap_pos()
+        elif self._keeps_group_addresses(ids, self.options):
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_colored(
+                status_color("warning"),
+                S.COPY_SHARES_HINT.format(
+                    create=S.COPY_CREATE, associations=S.COPY_ASSOCIATIONS
+                ),
+            )
             imgui.pop_text_wrap_pos()
         imgui.spacing()
         imgui.begin_disabled(not ids or bool(invalid))
@@ -341,10 +366,48 @@ class ExtendedCopyTab:
             return S.COPY_TARGET_GROUP_RANGE, S.COPY_TARGET_TOP, targets
         return "", "", []
 
+    def _render_names(self) -> None:
+        """The text to replace and the names of the copies, a line for each. As long as there
+        are names, there are as many copies."""
+        imgui.text_disabled(S.COPY_NAMES)
+        imgui.push_text_wrap_pos(0.0)
+        imgui.text_disabled(S.COPY_NAMES_HINT)
+        imgui.pop_text_wrap_pos()
+        imgui.push_id(self._names_field)
+        imgui.set_next_item_width(-1)
+        _, find = imgui.input_text_with_hint(
+            "##copy_names_find", S.COPY_FIND, self.options.copy_names_find
+        )
+        height = (
+            imgui.get_text_line_height() * 4 + imgui.get_style().frame_padding.y * 2
+        )
+        _, self._names_text = imgui.input_text_multiline(
+            "##copy_names", self._names_text, imgui.ImVec2(-1, height)
+        )
+        imgui.pop_id()
+        self._use_names(find)
+
+    def _use_names(self, find: str) -> None:
+        lines = (line.strip() for line in self._names_text.splitlines())
+        names = tuple(line for line in lines if line)
+        count = self.options.count
+        if names:
+            if self._own_count is None:
+                self._own_count = count
+            count = min(len(names), MAX_COPIES)
+        elif self._own_count is not None:
+            count = self._own_count
+            self._own_count = None
+        self.options = replace(
+            self.options, count=count, copy_names_find=find, copy_names=names
+        )
+
     def _render_count_and_target(self, ids: list[int], level: str | None) -> None:
         imgui.text_disabled(S.TOOLS_COPY_COUNT)
         imgui.set_next_item_width(px(160.0))
+        imgui.begin_disabled(bool(self.options.copy_names))
         _, count = imgui.input_int("##copy_count", self.options.count)
+        imgui.end_disabled()
         count = max(1, min(count, MAX_COPIES))
         label, none_text, targets = self._targets(ids, level)
         target = self.options.target_id
@@ -691,6 +754,10 @@ class ExtendedCopyTab:
             count, errors = result
             if count:
                 self._save_options(options)
+                if options.copy_names == self.options.copy_names:
+                    self._names_text = ""
+                    self._names_field += 1
+                    self._use_names("")
                 self.preview = None
                 self._preview_key = None
             done = M.TOOLS_COPY_DONE(count).format(count=count)
@@ -730,7 +797,15 @@ class ExtendedCopyTab:
         kept = preview["kept_group_addresses"]
         if kept:
             imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(S.COPY_KEPT.format(addresses=", ".join(kept)))
+            imgui.text_disabled(M.COPY_SHARED(kept))
+            imgui.pop_text_wrap_pos()
+        without = preview.get("building_parts_without_text")
+        if without:
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_colored(
+                status_color("warning"),
+                S.COPY_WITHOUT_TEXT.format(names=", ".join(without)),
+            )
             imgui.pop_text_wrap_pos()
         numbered = [S.COPY_COL_COPY, S.COPY_ADDRESS, S.COPY_COL_NAME, S.COPY_COL_STATUS]
         named = [S.COPY_COL_COPY, S.COPY_COL_SOURCE, S.COPY_COL_NAME]

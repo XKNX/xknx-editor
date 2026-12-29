@@ -7,7 +7,9 @@ import json
 import threading
 import time
 from collections.abc import Callable, Iterator, MutableMapping
+from http.cookies import SimpleCookie
 from pathlib import Path
+from socket import create_connection
 from typing import Any, cast
 
 import pytest
@@ -28,7 +30,7 @@ from editor_gui.plugins.home_assistant.tests.integration import (
 from editor_gui.web import server as server_module
 from editor_gui.web.server import WebHub
 from xknxeditor.app import __version__
-from xknxeditor.app.integrations.home_assistant.host_link import PROTOCOL, HostLink
+from xknxeditor.home_assistant.host_link import PROTOCOL, HostLink
 
 _PASSWORD = "integration-password"
 
@@ -451,6 +453,81 @@ def test_a_refused_connection_is_told_nothing_and_changes_nothing(
     assert server.link.generation == generation
     assert integration.waiting() == []
     integration.close()
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"origin": "null"},
+        {"origin": ""},
+        {"origin": "https://other.example"},
+        {"host": "other.example"},
+    ],
+    ids=["null-origin", "empty-origin", "foreign-origin", "foreign-host"],
+)
+def test_a_refused_header_leaves_the_integration_connected(
+    hub: WebHub, extra: dict[str, str]
+) -> None:
+    with TestClient(hub.app(), base_url="http://127.0.0.1") as client:
+        headers = _sign_in(client)
+        with client.websocket_connect("/host", headers=headers) as peer:
+            peer.receive_json()
+            generation = hub.host_link.generation
+            with (
+                pytest.raises(WebSocketDisconnect) as closed,
+                client.websocket_connect("/host", headers=headers | extra),
+            ):
+                pass
+            assert closed.value.code == 4403
+            assert hub.host_link.generation == generation
+            peer.send_json({"type": "knx"})
+            assert _wait_for(hub.host_link) == [{"type": "knx"}]
+
+
+def test_only_the_proxy_can_connect_even_with_a_forwarded_address(
+    tmp_path: Path,
+) -> None:
+    proxy = "192.0.2.1"
+    server = Server(tmp_path / "web", local_only=False, proxy_ips=frozenset({proxy}))
+    with TestClient(server.hub.app(), client=(proxy, 40000)) as client:
+        headers = _sign_in(client)
+        with client.websocket_connect("/host", headers=headers) as peer:
+            assert peer.receive_json()["type"] == "hello"
+            generation = server.link.generation
+            # Go through the real server, which sees 127.0.0.1 as the peer.
+            _refused(server, client.cookies[COOKIE], **{"X-Forwarded-For": proxy})
+            assert server.link.generation == generation
+            peer.send_json({"type": "knx"})
+            assert _wait_for(server.link) == [{"type": "knx"}]
+
+
+def test_a_peer_that_does_not_answer_pings_is_dropped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server_module, "_PING_SECONDS", 0.5)
+    server = Server(tmp_path / "web")
+    session = server.sign_in()
+    assert session is not None
+    with create_connection(("127.0.0.1", server.port), timeout=5) as sock:
+        sock.sendall(
+            b"GET /host HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\n"
+            b"Connection: Upgrade\r\nSec-WebSocket-Version: 13\r\n"
+            b"Sec-WebSocket-Key: AAAAAAAAAAAAAAAAAAAAAA==\r\n"
+            + f"Cookie: {COOKIE}={session}\r\n\r\n".encode()
+        )
+        wait_until(lambda: server.link.connected, "the host connection")
+        wait_until(lambda: not server.link.connected, "the ping timeout")
+
+
+def test_the_https_session_cookie_is_secure_for_thirty_days(hub: WebHub) -> None:
+    with TestClient(hub.app(), base_url="https://127.0.0.1") as client:
+        response = client.post(
+            "/login", data={"password": _PASSWORD}, follow_redirects=False
+        )
+        assert response.status_code == 303
+        cookie = SimpleCookie(response.headers["set-cookie"])[COOKIE]
+        assert cookie["secure"]
+        assert cookie["max-age"] == str(30 * 24 * 3600)
 
 
 def test_only_the_proxy_in_front_is_let_in(tmp_path: Path) -> None:

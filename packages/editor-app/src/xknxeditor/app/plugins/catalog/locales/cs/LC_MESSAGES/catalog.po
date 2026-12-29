@@ -193,8 +193,8 @@ msgstr "Automaticky"
 msgid "Add to"
 msgstr "Přidat do"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automaticky: zařízení přijde na aktuální linii zvolené místnosti, jinak na první linii TP."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automaticky: zařízení přijde na aktuální linii zvolené místnosti, jinak na první linii TP pod hlavní linií. Jen pokud žádná není, přijde na hlavní linii nebo páteř."
 
 msgid "Download to Local Catalog"
 msgstr "Stáhnout do místního katalogu"
@@ -375,3 +375,27 @@ msgstr "Linie už nemá žádnou volnou individuální adresu."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Certifikát každého zařízení bude vyžádán při jeho nahrávání."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} produkt skrytý filtrem trhu"
+msgstr[1] "{count} produkty skryté filtrem trhu"
+msgstr[2] "{count} produktů skrytých filtrem trhu"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} produkt skrytý filtrem jazyka"
+msgstr[1] "{count} produkty skryté filtrem jazyka"
+msgstr[2] "{count} produktů skrytých filtrem jazyka"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} produkt skrytý filtry trhu a jazyka"
+msgstr[1] "{count} produkty skryté filtry trhu a jazyka"
+msgstr[2] "{count} produktů skrytých filtry trhu a jazyka"
+
+msgid "Show Hidden Products"
+msgstr "Zobrazit skryté produkty"
+
+msgid "Nothing found for this search"
+msgstr "Pro toto hledání nebylo nic nalezeno"

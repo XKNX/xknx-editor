@@ -127,8 +127,8 @@ msgstr "Maksimal"
 msgid "Search Again"
 msgstr "Søk Igjen"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Søker på nytt etter innstillingene til de valgte ufullstendige enhetene i det som ble lest fra dem, med valgt søkeinnsats. Trenger ingen buss. En enhet som allerede er lagt til i prosjektet, erstattes (ett angretrinn)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Søker på nytt etter innstillingene til de valgte ufullstendige enhetene i det som ble lest fra dem, med valgt søkeinnsats. Trenger ingen buss. En enhet som allerede er lagt til i prosjektet, får de nye parameterne, flaggene og koblingene (ett angretrinn)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Søker på nytt i %(address)s  (%(done)d/%(total)d)…"
@@ -284,6 +284,9 @@ msgstr "Ikke erstattet i prosjektet: Enheten som ble lagt til tidligere, er fjer
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Ikke erstattet i prosjektet: Enheten er lastet ned sikkert, og KNX Secure-nøkkelen ville blitt slettet sammen med den. Det nye resultatet beholdes her."
 
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Ikke erstattet i prosjektet: Innstillinger for enheten (f.eks. parametere, flagg eller koblinger) er endret siden den ble lagt til, og endringene ville gått tapt. Det nye resultatet beholdes her. Hvis du vil bruke det, sletter du enheten og velger «Legg til i åpent prosjekt»."
+
 msgid "Adding the devices to the project…"
 msgstr "Legger til enhetene i prosjektet…"
 
@@ -362,3 +365,34 @@ msgstr "Bare en del av området ble skannet. Ingenting er kjent om de andre adre
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Forbindelsen til grensesnittet ble brutt under skanningen. Adresser som ikke svarte fra da av, vises ikke."
+
+msgid "Project"
+msgstr "Prosjekt"
+
+msgid "Not in the project"
+msgstr "Ikke i prosjektet"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Annen versjon (prosjekt %(project)s, enhet %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Annen applikasjon"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Ingen applikasjon oppgitt"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Ingenting å sammenligne"
+
+msgid "Hide devices with the same application and version"
+msgstr "Skjul enheter med samme applikasjon og versjon"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d enhet skjult"
+msgstr[1] "%(count)d enheter skjult"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "av disse %(count)d valgt"
+msgstr[1] "av disse %(count)d valgt"

@@ -27,6 +27,7 @@ from xknxeditor.proj.core.ga_security import (
     portions,
     secure_commissioned,
 )
+from xknxeditor.proj.core.group_range_search import GroupRangeSearch, innermost_search
 from xknxeditor.proj.core.history_targets import (
     address_on,
     device_text,
@@ -1636,6 +1637,102 @@ class SetParameter(Event):
         return cls(**data)
 
 
+@_register
+@dataclass
+class ResetDeviceParameters(Event):
+    """Take away every stored parameter value of a device, so that it has those of a new device of
+    its application: also the values of module instances it does not have now, which would come
+    back with them. ``values`` (``[ref_id, value]`` each) are stored in their place: what the
+    application calculates in a new device. A parameter in ``values`` keeps the label and the
+    release for the customer it had."""
+
+    event_type: ClassVar[str] = "ResetDeviceParameters"
+
+    device_id: int
+    values: list[list[str]] = field(default_factory=list[list[str]])
+    # The device, for the history.
+    target: str = ""
+    # The id of each row in ``values``, and the rows that were stored before.
+    added_ids: list[int] = field(default_factory=list[int])
+    removed: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
+    # As in SetParameter.
+    parameters_were_loaded: bool = False
+    loaded_revision: int | None = None
+
+    @staticmethod
+    def _delete_all(session: Session, device: Device) -> None:
+        for row in list(device.parameters):
+            session.delete(row)
+        session.flush()
+        session.expire(device, ["parameters"])
+
+    def apply(self, session: Session) -> None:
+        device = session.get(Device, self.device_id)
+        if device is None:
+            return
+        self.parameters_were_loaded = device.parameters_loaded
+        self.loaded_revision = device.loaded_revision
+        device.parameters_loaded = False
+        self.removed = [
+            row
+            for parameter in device.parameters
+            for row in _snapshot_subtree(parameter)
+        ]
+        self._delete_all(session, device)
+        before = {unpadded_id(row["ref_id"]): row for row in self.removed}
+        added: list[Parameter] = []
+        for i, (ref_id, value) in enumerate(self.values):
+            old = before.get(unpadded_id(ref_id), {})
+            parameter = Parameter(
+                device_id=self.device_id,
+                ref_id=ref_id,
+                value=value,
+                customized_text=old.get("customized_text"),
+                grant_use_by_customer=old.get("grant_use_by_customer"),
+            )
+            # On redo, a value calculated since the undo, stored as no step, may have the id.
+            if (
+                i < len(self.added_ids)
+                and session.get(Parameter, self.added_ids[i]) is None
+            ):
+                parameter.id = self.added_ids[i]
+            session.add(parameter)
+            added.append(parameter)
+        session.flush()
+        session.expire(device, ["parameters"])
+        self.added_ids = [parameter.id for parameter in added]
+
+    def revert(self, session: Session) -> None:
+        device = session.get(Device, self.device_id)
+        if device is None:
+            return
+        # Also the values calculated since, which are no step: the device gets back exactly
+        # those it had.
+        self._delete_all(session, device)
+        _restore_rows(session, self.removed)
+        session.expire(device, ["parameters"])
+        restore_loaded(
+            session,
+            {str(self.device_id): [self.parameters_were_loaded, self.loaded_revision]},
+            "parameters_loaded",
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "device_id": self.device_id,
+            "values": self.values,
+            "added_ids": self.added_ids,
+            "removed": self.removed,
+            "parameters_were_loaded": self.parameters_were_loaded,
+            "loaded_revision": self.loaded_revision,
+            **_texts(self.target),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> ResetDeviceParameters:
+        return cls(**data)
+
+
 def _reread(session: Session) -> None:
     """Between two events of a step: write what the one did, and let the next read the rows anew,
     as after the commit between two steps. An event moves, adds and deletes rows by their key, so
@@ -1722,7 +1819,8 @@ class CreateGroupAddress(Event):
     ``levels`` is the ``[range_start, range_end, name]`` chain (top → leaf) for the project style —
     see :func:`xknxeditor.proj.core.addressing.ranges_for`. ``range_ids`` and ``created``, filled
     on apply, hold each level's id and whether this event made it, so revert drops only what it added
-    and redo rebuilds with identical ids."""
+    and redo rebuilds with identical ids; when ``range_ids`` is already given (for an existing
+    chain or on replay), a matching row with that id is preferred over searching by start."""
 
     event_type: ClassVar[str] = "CreateGroupAddress"
 
@@ -1739,15 +1837,26 @@ class CreateGroupAddress(Event):
         range_ids: list[int] = []
         created: list[bool] = []
         for i, (start, end, range_name) in enumerate(self.levels):
-            existing = (
-                session.query(GroupRange)
-                .filter_by(
-                    installation_id=self.installation_id,
-                    parent_id=parent_id,
-                    range_start=start,
+            existing = None
+            if i < len(self.range_ids):
+                candidate = session.get(GroupRange, self.range_ids[i])
+                if (
+                    candidate is not None
+                    and candidate.installation_id == self.installation_id
+                    and candidate.parent_id == parent_id
+                    and candidate.range_start == start
+                ):
+                    existing = candidate
+            if existing is None:
+                existing = (
+                    session.query(GroupRange)
+                    .filter_by(
+                        installation_id=self.installation_id,
+                        parent_id=parent_id,
+                        range_start=start,
+                    )
+                    .first()
                 )
-                .first()
-            )
             if existing is None:
                 group_range = GroupRange(
                     installation_id=self.installation_id,
@@ -5667,7 +5776,8 @@ class ImportGroupAddresses(Event):
     middle group 0, and are redone that way, as the steps after them were made on the result.
     ``addresses`` are dicts with ``address`` and the fields of :data:`_IMPORT_FIELDS` that the
     import sets (missing or ``None`` = keep). A new address goes into the smallest folder that
-    contains it; an existing one keeps its folder and gets the given fields.
+    contains it, of several of the same size into the deepest one if it has ``innermost`` (steps of
+    earlier versions do not); an existing one keeps its folder and gets the given fields.
 
     Filled on apply so revert/redo restore exactly: ``range_ids`` (id per entry of ``ranges``,
     ``created_ranges`` marks the new ones), ``renamed`` (``[range_id, old_name]``),
@@ -5691,6 +5801,9 @@ class ImportGroupAddresses(Event):
     label: str | None = None
     resecured: list[list[Any]] = field(default_factory=list[list[Any]])
     cleared: dict[str, Any] = field(default_factory=dict[str, Any])
+    # How many groups that were in the project got another description. Not stored, only told
+    # to who imports (see ImportWithDescriptions).
+    described: int = 0
 
     def apply(self, session: Session) -> None:
         modes = effective_modes(session)
@@ -5770,6 +5883,7 @@ class ImportGroupAddresses(Event):
             .join(GroupRange)
             .filter(GroupRange.installation_id == self.installation_id)
         }
+        search: GroupRangeSearch | None = None
         for index, item in enumerate(self.addresses):
             values = {k: item[k] for k in _IMPORT_FIELDS if item.get(k) is not None}
             ga = existing_gas.get(item["address"])
@@ -5783,7 +5897,19 @@ class ImportGroupAddresses(Event):
                 self.created_gas.append(False)
                 self.old_values.append(old)
                 continue
-            container = _smallest_range(all_ranges, item["address"])
+            if item.get("innermost"):
+                if search is None:
+                    positions = {gr.id: i for i, gr in enumerate(all_ranges)}
+                    search = innermost_search(
+                        all_ranges,
+                        [
+                            None if gr.parent_id is None else positions[gr.parent_id]
+                            for gr in all_ranges
+                        ],
+                    )
+                container = search.find(item["address"])
+            else:
+                container = _smallest_range(all_ranges, item["address"])
             if container is None:
                 self.ga_ids.append(0)
                 self.created_gas.append(False)
@@ -5894,6 +6020,38 @@ class ImportGroupAddresses(Event):
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ImportGroupAddresses:
         return cls(**data)
+
+
+@dataclass
+class ImportWithDescriptions(CompositeEvent):
+    """An :class:`ImportGroupAddresses`, the only one of ``events``, that also sets the
+    ``descriptions`` of its groups, by position in its ``ranges``. The ids of new groups are known
+    only once it is applied, so the :class:`SetFields` for the texts is made then.
+
+    Stored, and read again, as a composite of these two: a field of its own in
+    :class:`ImportGroupAddresses` would keep an earlier version from undoing the step."""
+
+    descriptions: dict[int, str] = field(default_factory=dict[int, str])
+
+    def apply(self, session: Session) -> None:
+        super().apply(session)
+        (event,) = self.events
+        assert isinstance(event, ImportGroupAddresses)
+        # By id: a group can be in ``ranges`` more than once.
+        texts = {event.range_ids[i]: text for i, text in self.descriptions.items()}
+        created = {
+            range_id
+            for range_id, new in zip(event.range_ids, event.created_ranges, strict=True)
+            if new
+        }
+        event.described = len(texts.keys() - created)
+        described = SetFields(
+            rows=[
+                ["group_range", i, {"description": text}] for i, text in texts.items()
+            ]
+        )
+        described.apply(session)
+        self.events.append(described)
 
 
 def _devices_resecured(session: Session, before: dict[int, str | None]) -> set[int]:

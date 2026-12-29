@@ -305,3 +305,36 @@ msgstr "Án lykilsins er aðeins hægt að nota tæki aftur eftir handvirka endu
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Skemmda skráin sýnir ekki með vissu hverju var hlaðið í tækin eftir að þetta öryggisafrit var gert. Hugsanlega þarf að forrita fleiri tæki en verkefnið sýnir."
+
+msgid "Before going back in the history"
+msgstr "Áður en farið er til baka í sögunni"
+
+msgid "Restore Step"
+msgstr "Endurheimta skref"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Næsta breyting eyðir síðari skrefum úr sögunni. Þau eru geymd í öryggisafritinu frá {created} (Skrá > Öryggisafrit)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Ekki er hægt að vista síðari skref sem öryggisafrit: {error}\n\nEndurheimta valið skref samt? Næsta breyting eyðir þá síðari skrefum endanlega."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Verkefnið breyttist á meðan öryggisafritið var búið til og því var skrefið ekki endurheimt. Reyndu aftur."
+
+msgid "Before import"
+msgstr "Fyrir innflutning"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Verkefnið sem var í {name} fyrir innflutninginn var geymt sem öryggisafrit, sjá {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Ekkert heilt verkefni var í {name}, svo ekkert öryggisafrit var gert af því. Skráin var geymd sem {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} var ekki skipt út, þar sem ekki tókst að gera öryggisafrit af henni í öryggisafritamöppunni {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} er ekki full slóð. Mappa öryggisafrita er áfram {current}.\nSláðu inn fulla slóð möppunnar. ~ stendur fyrir heimamöppuna þína."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Mappa öryggisafrita var vistuð án fullrar slóðar: {folder}\nÖryggisafrit eru nú í {path}. Eldri afrit geta verið í {earlier} eða í möppu {folder} á þeim stað sem ritillinn var þá ræstur frá. Veldu möppu öryggisafrita aftur með fullri slóð."

@@ -179,13 +179,13 @@ class RichDocument:
 
     def insert(self, text: str) -> None:
         """Type or paste ``text`` (lines separated by "\\n") in the typing format, replacing the
-        selection."""
+        selection in the format of its first character."""
         if not text:
             return
         typing = len(text) == 1 and text != "\n"
         if not (typing and self._typing and not self.has_selection()):
             self._remember()
-        fmt = self.typing_format
+        fmt = self._selection_format() if self.has_selection() else self.typing_format
         self._delete_selection()
         line, col = self.caret
         head, tail = self.lines[line][:col], self.lines[line][col:]
@@ -249,6 +249,15 @@ class RichDocument:
         self._delete_selection()
         self.typing_format = self._format_at_caret()
         self._typing = False
+
+    def _selection_format(self) -> int:
+        start, end = self.selection()
+        for line in range(start[0], end[0] + 1):
+            a = start[1] if line == start[0] else 0
+            b = end[1] if line == end[0] else len(self.lines[line])
+            if a < b:
+                return self.formats[line][a]
+        return self.typing_format
 
     def _delete_selection(self) -> None:
         if not self.has_selection():

@@ -305,3 +305,36 @@ msgstr "Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn pa
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Vioittuneesta tiedostosta ei selviä luotettavasti, mitä laitteisiin on ladattu tämän varmuuskopion luomisen jälkeen. Ohjelmoitavia laitteita voi olla enemmän kuin projekti näyttää."
+
+msgid "Before going back in the history"
+msgstr "Ennen historiassa taaksepäin siirtymistä"
+
+msgid "Restore Step"
+msgstr "Palauta vaihe"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Seuraava muutos poistaa myöhemmät vaiheet historiasta. Ne säilyvät varmuuskopiossa {created} (Tiedosto > Varmuuskopiot)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Myöhempiä vaiheita ei voi tallentaa varmuuskopioksi: {error}\n\nPalautetaanko valittu vaihe silti? Seuraava muutos poistaa silloin myöhemmät vaiheet lopullisesti."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Projekti muuttui varmuuskopion luonnin aikana, joten vaihetta ei palautettu. Yritä uudelleen."
+
+msgid "Before import"
+msgstr "Ennen tuontia"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekti, joka oli tiedostossa {name} ennen tuontia, säilytettiin varmuuskopiona, katso {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Tiedostossa {name} ei ollut ehjää projektia, joten siitä ei tehty varmuuskopiota. Tiedosto säilytettiin nimellä {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "Tiedostoa {name} ei korvattu, koska siitä ei voitu tehdä varmuuskopiota varmuuskopiokansioon {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} ei ole täydellinen polku. Varmuuskopiokansio on edelleen {current}.\nAnna kansion täydellinen polku. ~ tarkoittaa kotikansiotasi."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Varmuuskopiokansio tallennettiin ilman täydellistä polkua: {folder}\nVarmuuskopiot ovat nyt kansiossa {path}. Aiemmat voivat olla kansiossa {earlier} tai kansiossa {folder} siinä paikassa, josta editori silloin käynnistettiin. Valitse varmuuskopiokansio uudelleen täydellisellä polulla."

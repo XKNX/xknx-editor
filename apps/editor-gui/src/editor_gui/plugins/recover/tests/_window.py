@@ -134,6 +134,7 @@ class Window:
         self._render = definition.render
         self.connect()
         patch.setattr(recover_service, "probe_and_identify", self.bus.probe)
+        patch.setattr(recover_service, "_SEARCH_PARALLEL", 1)
         patch.setattr(recover_service, "recover_device_at", self.bus.recover)
         patch.setattr(recover_service, "_SETTLE_SECONDS", 0)
         # The online catalogs have their own tests; nothing here may reach the internet.
@@ -145,7 +146,7 @@ class Window:
         self._answers: dict[str, str | list[str]] = {}
         self.asked: list[str] = []
 
-        def ask(title: str, *_args: Any) -> _Chosen:
+        def ask(title: str, *_args: Any, **_kwargs: Any) -> _Chosen:
             self.asked.append(title)
             return _Chosen(self._answers.pop(title))
 

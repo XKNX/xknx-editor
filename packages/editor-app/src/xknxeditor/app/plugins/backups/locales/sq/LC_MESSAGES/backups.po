@@ -305,3 +305,36 @@ msgstr "Pa çelësin e saj, një pajisje mund të përdoret sërish vetëm pas n
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Skedari i dëmtuar nuk tregon me siguri se çfarë është ngarkuar në pajisje që kur u krijua kjo kopje rezervë. Mund të duhet të programohen më shumë pajisje sesa tregon projekti."
+
+msgid "Before going back in the history"
+msgstr "Para kthimit prapa në historik"
+
+msgid "Restore Step"
+msgstr "Rikthe hapin"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Ndryshimi i ardhshëm fshin hapat e mëvonshëm nga historiku. Ata ruhen në kopjen rezervë të {created} (Skedari > Kopjet rezervë)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Hapat e mëvonshëm nuk mund të ruhen si kopje rezervë: {error}\n\nTë rikthehet gjithsesi hapi i zgjedhur? Ndryshimi i ardhshëm i fshin atëherë përfundimisht hapat e mëvonshëm."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Projekti ndryshoi ndërsa po bëhej kopja rezervë, ndaj hapi nuk u rikthye. Provoni përsëri."
+
+msgid "Before import"
+msgstr "Para importit"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekti që ishte në {name} para importit u ruajt si kopje rezervë, shihni {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Nuk kishte projekt të padëmtuar në {name}, prandaj nuk u krijua kopje rezervë e tij. Skedari u ruajt si {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} nuk u zëvendësua, sepse nuk mund të krijohej një kopje rezervë e tij në dosjen e kopjeve rezervë {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} nuk është shteg i plotë. Dosja e kopjeve rezervë është ende {current}.\nShkruani shtegun e plotë të dosjes. ~ tregon dosjen tuaj personale."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Dosja e kopjeve rezervë u ruajt pa shtegun e plotë: {folder}\nKopjet rezervë tani janë në {path}. Të mëparshmet mund të jenë në {earlier} ose në një dosje {folder} në vendin nga u nis atëherë redaktuesi. Zgjidhni përsëri dosjen e kopjeve rezervë me shtegun e plotë."

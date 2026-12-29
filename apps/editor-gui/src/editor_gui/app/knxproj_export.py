@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from editor_gui import file_dialogs, web
 from editor_gui.app._declared import Declared
-from editor_gui.plugins.project.loaded_key_text import loaded_key_text
+from editor_gui.app.export_ways import outcome_color, stored_way
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.strings import S
 from editor_gui.theme import status_color
@@ -32,6 +32,12 @@ from editor_gui.widgets.fonts import heading
 from editor_gui.widgets.text_util import human_size
 from xknxeditor.app import running_tasks
 from xknxeditor.app.cache import helper_build_dir
+from xknxeditor.app.export_outcome import (
+    ExportTarget,
+    export_target,
+    result_outcome,
+    through_ets,
+)
 from xknxeditor.app.export_snapshot import OtherProjectOpen, capture_export
 from xknxeditor.app.file_names import file_name
 from xknxeditor.app.import_note_texts import notes_intro
@@ -55,11 +61,13 @@ from xknxeditor.proj import (
 )
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.compact import device_products
-from xknxeditor.proj.core.knxproj_export import heal_extra_files
+from xknxeditor.proj.core.control_characters import CleanedText, UnwritableText
+from xknxeditor.proj.core.knxproj_export import ExportResult, heal_extra_files
 from xknxeditor.proj.core.manufacturer_xml import (
     combine_product_members,
     merge_members,
 )
+from xknxeditor.proj.core.missing_products import MissingProduct
 from xknxeditor.proj.core.packed_members import PackedMembers
 from xknxeditor.proj.core.product_data import stored_members
 from xknxeditor.proj.core.project_secrets import ProjectCipher
@@ -87,6 +95,50 @@ def _bullet_list(list_id: str, labels: Sequence[str]) -> None:
             imgui.bullet_text(label)
     imgui.end_child()
     imgui.pop_style_color()
+
+
+# How many of the texts with control characters a message names, and the window after an export
+# (the log has them all).
+_TEXTS_NAMED = 5
+_TEXTS_LISTED = 200
+
+
+def cleaned_notice(cleaned: Sequence[CleanedText]) -> str:
+    """What an export changed in the texts of the project, for a message without a list."""
+    texts = [f'"{text}"' for text in cleaned[:_TEXTS_NAMED]]
+    if len(cleaned) > _TEXTS_NAMED:
+        texts.append("…")
+    return f"{S.EXPORT_CLEANED_TEXTS} {', '.join(texts)}"
+
+
+def missing_products_notice(missing: Sequence[MissingProduct]) -> str:
+    """The devices whose product the exported file lacks, for a message."""
+    devices = "\n".join(f"- {product}" for product in missing)
+    return f"{S.EXPORT_SUMMARY_NO_PRODUCT(len(missing))}\n{devices}"
+
+
+def _missing_reason(result: ExportResult) -> str:
+    """Why a file that refers to missing product data is not usable, with the devices."""
+    reason = S.EXPORT_FAILED_MISSING.format(
+        references=", ".join(result.missing_references)
+    )
+    if result.missing_products:
+        reason += f"\n\n{missing_products_notice(result.missing_products)}"
+    return reason
+
+
+def _failure_reason(error: Exception) -> str:
+    if isinstance(error, UnwritableText) and error.values:
+        values = "\n".join(str(value) for value in error.values[:_TEXTS_NAMED])
+        more = "\n…" if len(error.values) > _TEXTS_NAMED else ""
+        return f"{S.EXPORT_FAILED_CONTROL_CHARACTERS}\n\n{values}{more}"
+    return str(error) or type(error).__name__
+
+
+def _projectstore_dir(store_format: project_store.StoreFormat) -> Path:
+    """Default project store for ``store_format``: %ProgramData%\\KNX\\ETS{5,6}\\ProjectStore."""
+    base = os.environ.get("PROGRAMDATA") or r"C:\ProgramData"
+    return Path(base) / "KNX" / store_format.app_dir / "ProjectStore"
 
 
 class KnxprojExportMixin(Declared):
@@ -121,19 +173,24 @@ class KnxprojExportMixin(Declared):
     def _refuse_export(self, dest: str) -> None:
         """Say that nothing was exported to ``dest``: the project it was chosen for is not open
         any more."""
+        text = S.EXPORT_OTHER_PROJECT.format(path=dest)
         self._log.warning(
-            "export refused: another project is open", path=dest, shown=True
+            "export refused: another project is open", path=dest, told=text
         )
-        self._warn_toast(S.EXPORT_OTHER_PROJECT.format(path=dest))
+        self._warn_toast(text)
 
     def _do_export_knxproj(
         self,
         dest: str,
         session: int,
         signer: Callable[[str, bytes, str], bytes | None] | None = None,
+        leave_out: Sequence[str] = (),
     ) -> None:
         """Export the project of ``session`` to ``dest`` on a worker thread, not one opened since
         the file was asked for.
+
+        The devices of the manufacturers ``leave_out`` (``M-XXXX``) are missing in the file; the
+        open project keeps them.
 
         When ``signer`` is given (the MyKnx certificate signer), the export also requests a project
         certificate and embeds it. Runs off the UI thread because signing does blocking network I/O.
@@ -142,8 +199,14 @@ class KnxprojExportMixin(Declared):
             return
         # Warn once per session before signing with a placeholder key: the folder signature would
         # be invalid and ETS rejects the import. Defer this export until the warning is confirmed.
-        if signing_key_is_placeholder() and not self._signing_warning_acknowledged:
-            self._signing_warning_pending = (dest, session, signer)
+        # A file that is not for ETS needs no key.
+        target = export_target(self._export_schema, self._export_for_editor)
+        if (
+            target is not ExportTarget.EDITOR
+            and signing_key_is_placeholder()
+            and not self._signing_warning_acknowledged
+        ):
+            self._signing_warning_pending = (dest, session, signer, leave_out)
             return
         try:
             prepared = capture_export(
@@ -154,7 +217,7 @@ class KnxprojExportMixin(Declared):
             return
         except Exception as e:
             self._log.error("export preparation failed", path=dest, error=str(e))
-            self._show_export_failure(dest, str(e) or type(e).__name__)
+            self._show_export_failure(dest, _failure_reason(e))
             return
         remove_unused = self._export_remove_unused
         schema = self._export_schema
@@ -194,8 +257,10 @@ class KnxprojExportMixin(Declared):
                 schema=schema,
                 signed=signer is not None,
                 remove_unused_products=remove_unused,
+                left_out=", ".join(leave_out),
             )
             try:
+                left_out = prepared.leave_out(leave_out) if leave_out else []
                 inputs = prepared.evaluate(cancel_requested, self.set_progress)
                 stage(S.EXPORT_STAGE_BUNDLE)
                 result = export_knxproj(
@@ -230,7 +295,10 @@ class KnxprojExportMixin(Declared):
                     if incompatible
                     else []
                 )
+                self._export_summary_left_out = left_out
+                self._export_summary_leave_out = [*leave_out, *incompatible]
                 self._export_summary_session = session
+                self._export_summary_target = target
                 # Report the schema actually written (it follows the device product data, so it may
                 # differ from the selection -- e.g. project/20 when the catalog is schema-20-era).
                 labels = {
@@ -295,19 +363,17 @@ class KnxprojExportMixin(Declared):
                     )
                     self._show_export_failure(
                         dest,
-                        S.EXPORT_FAILED_MISSING.format(
-                            references=", ".join(result.missing_references)
-                        ),
+                        _missing_reason(result),
                         heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
                     )
                 if result.schema_incompatible_products:
                     # A product is only available at a newer schema than the chosen ETS version
                     # (e.g. an ETS6 product in an ETS5 export). The target ETS rejects the whole
                     # archive as "created with a newer version". Logged here; the export-complete
-                    # window shows the warning and offers to remove the device(s) and re-export.
+                    # window shows the warning and offers to export without the device(s).
                     self._log.error(
                         "export: products have no data for the chosen ETS version; that ETS will "
-                        "reject the import (remove the device, or export for the newer ETS)",
+                        "reject the import (export without these devices, or for the newer ETS)",
                         products=", ".join(result.schema_incompatible_products),
                         path=dest,
                     )
@@ -345,7 +411,7 @@ class KnxprojExportMixin(Declared):
                     error=f"{type(e).__name__}: {e}",
                     shown="dialog",
                 )
-                self._show_export_failure(dest, str(e) or type(e).__name__)
+                self._show_export_failure(dest, _failure_reason(e))
 
         try:
             self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name))
@@ -359,7 +425,7 @@ class KnxprojExportMixin(Declared):
             self._progress_running = False
             prepared.cleanup()
             self._log.error("export start failed", path=dest, error=str(e))
-            self._show_export_failure(dest, str(e) or type(e).__name__)
+            self._show_export_failure(dest, _failure_reason(e))
 
     def _show_export_failure(
         self,
@@ -384,25 +450,35 @@ class KnxprojExportMixin(Declared):
 
     def _set_export_schema(self, code: str) -> None:
         """Set and persist the .knxproj export schema (ETS version format), so it sticks."""
-        self._export_schema = code
+        self._set_export_target(export_target(code, False))
+
+    def _set_export_target(self, target: ExportTarget) -> None:
+        """Set and persist what an export is for. A file for the editor has the ETS 6 format."""
+        self._export_schema = "20" if target is ExportTarget.ETS5 else "23"
+        self._export_for_editor = target is ExportTarget.EDITOR
         data = load_settings("app")
-        data["export_schema"] = code
+        data["export_schema"] = self._export_schema
+        data["export_for_editor"] = self._export_for_editor
         save_settings("app", data)
 
-    def _set_export_method(self, method: str) -> None:
-        """Set and persist the preferred export way (sign-dialog tab); empty = by availability."""
-        method = method if method in ("ets", "myknx", "dongle") else ""
-        if method == self._export_method:
+    def _set_export_method(
+        self, method: str, target: ExportTarget = ExportTarget.ETS6
+    ) -> None:
+        """Set and persist the preferred way to export for ``target``; empty = by availability."""
+        method = stored_way(method, target)
+        ets5 = target is ExportTarget.ETS5
+        if method == (self._export_method_ets5 if ets5 else self._export_method):
             return
-        self._export_method = method
+        if ets5:
+            self._export_method_ets5 = method
+        else:
+            self._export_method = method
         data = load_settings("app")
-        data["export_method"] = method
+        data["export_method_ets5" if ets5 else "export_method"] = method
         save_settings("app", data)
 
     def _ets_projectstore_dir(self, store_format: project_store.StoreFormat) -> Path:
-        """Default project store for ``store_format``: %ProgramData%\\KNX\\ETS{5,6}\\ProjectStore."""
-        base = os.environ.get("PROGRAMDATA") or r"C:\ProgramData"
-        return Path(base) / "KNX" / store_format.app_dir / "ProjectStore"
+        return _projectstore_dir(store_format)
 
     def _begin_projectstore_export(
         self, store_format: project_store.StoreFormat, session: int
@@ -504,7 +580,7 @@ class KnxprojExportMixin(Declared):
             self._log.error(
                 "ProjectStore export preparation failed", error=str(e), shown="dialog"
             )
-            self._show_export_failure(str(store), str(e) or type(e).__name__)
+            self._show_export_failure(str(store), _failure_reason(e))
             return
         store_format = self._projectstore_format
         cancel_requested = threading.Event()
@@ -632,6 +708,7 @@ class KnxprojExportMixin(Declared):
                     pid=built.pid,
                 )
                 file_dialogs.saved(store)
+                messages: list[str] = []
                 if built.omitted_unassigned_devices:
                     count = built.omitted_unassigned_devices
                     self._log.warning(
@@ -640,9 +717,22 @@ class KnxprojExportMixin(Declared):
                         path=str(store / built.pid),
                         shown="dialog",
                     )
-                    self._show_ets_result(
+                    messages.append(
                         S.PROJECTSTORE_UNASSIGNED_OMITTED(count).format(count=count)
                     )
+                if store_format is project_store.StoreFormat.ETS6:
+                    # Into a folder of the user's own, or as a download, it still has to be
+                    # copied to the ETS.
+                    done = (
+                        S.MYKNX_DONGLE_DONE
+                        if store == _projectstore_dir(store_format)
+                        else S.MYKNX_DONGLE_COPY.format(folder=built.pid)
+                    )
+                    messages.append(f"{through_ets(ExportTarget.ETS6).text}\n\n{done}")
+                if messages:
+                    self._show_ets_result("\n\n".join(messages))
+                if built.cleaned_texts:
+                    self._warn_toast(cleaned_notice(built.cleaned_texts))
             except ExportCancelled:
                 self._log.info("export cancelled", path=str(store))
                 self._flash_toast(S.EXPORT_CANCELLED)
@@ -656,8 +746,7 @@ class KnxprojExportMixin(Declared):
                 )
                 self._show_export_failure(
                     str(store),
-                    S.EXPORT_FAILED_MISSING.format(references=", ".join(e.references)),
-                    heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
+                    S.PROJECTSTORE_MISSING.format(references=", ".join(e.references)),
                 )
             except Exception as e:
                 self._log.error(
@@ -665,7 +754,7 @@ class KnxprojExportMixin(Declared):
                     error=f"{type(e).__name__}: {e}",
                     shown="dialog",
                 )
-                self._show_export_failure(str(store), str(e) or type(e).__name__)
+                self._show_export_failure(str(store), _failure_reason(e))
             finally:
                 if window:
                     self._progress_running = False
@@ -687,11 +776,11 @@ class KnxprojExportMixin(Declared):
             self._log.error(
                 "ProjectStore export start failed", error=str(e), shown="dialog"
             )
-            self._show_export_failure(str(store), str(e) or type(e).__name__)
+            self._show_export_failure(str(store), _failure_reason(e))
 
     def _render_export_summary_modal(self) -> None:
-        """A success window shown after a completed .knxproj export, listing the archive's details:
-        file size, device/building/group-address counts, bundled manufacturer folders, and whether
+        """A window shown after a completed .knxproj export: first whether ETS will open the file, in
+        the words of the window before the export, then the archive's details: file size, device/building/group-address counts, bundled manufacturer folders, and whether
         it carries a folder signature and a MyKnx certificate."""
         if self._export_summary_requested:
             imgui.open_popup(S.EXPORT_SUMMARY_TITLE)
@@ -702,6 +791,11 @@ class KnxprojExportMixin(Declared):
         if summary is None:
             end_dialog()
             return
+        outcome = result_outcome(self._export_summary_target, summary)
+        imgui.push_style_color(imgui.Col_.text, outcome_color(outcome))
+        imgui.text_wrapped(outcome.text)
+        imgui.pop_style_color()
+        imgui.spacing()
         imgui.text_wrapped(
             S.EXPORT_SUMMARY_INTRO.format(name=Path(self._export_summary_path).name)
         )
@@ -741,7 +835,7 @@ class KnxprojExportMixin(Declared):
                 imgui.table_next_column()
                 imgui.text(value)
             imgui.end_table()
-        if summary.placeholder_key:
+        if summary.placeholder_key and outcome.target is not ExportTarget.EDITOR:
             imgui.spacing()
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
             imgui.text_wrapped(
@@ -758,42 +852,68 @@ class KnxprojExportMixin(Declared):
             imgui.text_wrapped(text)
             imgui.pop_style_color()
             _bullet_list("##export_unsigned_files", summary.unverifiable_files)
+        if left_out := self._export_summary_left_out:
+            imgui.spacing()
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            imgui.text_wrapped(S.EXPORT_SUMMARY_LEFT_OUT(len(left_out)))
+            imgui.pop_style_color()
+            _bullet_list("##export_left_out", [label for _nid, label in left_out])
+        if summary.missing_products:
+            imgui.spacing()
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            imgui.text_wrapped(
+                S.EXPORT_SUMMARY_NO_PRODUCT(len(summary.missing_products))
+            )
+            imgui.pop_style_color()
+            _bullet_list(
+                "##export_missing_products", list(map(str, summary.missing_products))
+            )
+        if summary.cleaned_texts:
+            imgui.spacing()
+            imgui.text_wrapped(S.EXPORT_CLEANED_TEXTS)
+            names = [str(text) for text in summary.cleaned_texts[:_TEXTS_LISTED]]
+            if len(summary.cleaned_texts) > _TEXTS_LISTED:
+                names.append("…")
+            _bullet_list("##export_cleaned_texts", names)
         incompatible = bool(summary.schema_incompatible_products)
         # Only offered while the exported project is open.
-        removable = incompatible and (
-            self._export_summary_session == self._project_service.download_generation
+        count = len(self._export_summary_incompat_rows)
+        can_leave_out = (
+            incompatible
+            and count > 0
+            and self._export_summary_session
+            == self._project_service.download_generation
         )
         if incompatible:
             # The chosen ETS version cannot read some device's product data; this file will not
-            # import. Flag it in red and list the affected devices, with a remove-and-re-export
-            # action below.
+            # import. Flag it in red and list the affected devices, with an export without them
+            # below.
             imgui.spacing()
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
             text = S.EXPORT_SUMMARY_INCOMPAT
-            if removable:
-                count = len(self._export_summary_incompat_rows)
-                text += f" {S.EXPORT_SUMMARY_INCOMPAT_REMOVE(count)}"
+            if can_leave_out:
+                text += f" {S.EXPORT_SUMMARY_INCOMPAT_LEAVE_OUT(count)}"
             imgui.text_wrapped(text)
             imgui.pop_style_color()
             _bullet_list(
                 "##export_incompat_devices",
                 [label for _nid, label in self._export_summary_incompat_rows],
             )
-        if removable:
-            if text := loaded_key_text(
-                [nid for nid, _label in self._export_summary_incompat_rows],
-                self._project_service.loaded_key_ids(),
-            ):
-                imgui.text_wrapped(text)
+        if can_leave_out:
             labels = [
-                S.EXPORT_INCOMPAT_REMOVE(len(self._export_summary_incompat_rows)),
+                S.EXPORT_INCOMPAT_LEAVE_OUT(count),
                 S.BTN_OPEN_FOLDER,
                 S.EXPORT_SUMMARY_CLOSE,
             ]
             clicked = dialog_buttons(*labels)
             if clicked == 0:
                 imgui.close_current_popup()
-                self._remove_incompat_devices_and_export()
+                self._do_export_knxproj(
+                    self._export_summary_path,
+                    self._export_summary_session,
+                    self._export_summary_signer,
+                    self._export_summary_leave_out,
+                )
             elif clicked == 1:
                 self._open_folder(Path(self._export_summary_path).parent)
             elif clicked == 2:
@@ -805,24 +925,6 @@ class KnxprojExportMixin(Declared):
             elif clicked == 1:
                 imgui.close_current_popup()
         end_dialog()
-
-    def _remove_incompat_devices_and_export(self) -> None:
-        """Remove the devices the export summary names from the project exported, not from one
-        opened since then, and export it again."""
-        removed = self._export_summary_incompat_rows
-        dest, session = self._export_summary_path, self._export_summary_session
-        if not removed:
-            return
-        with self._catalog_service.io_lock:
-            if self._project_service.download_generation != session:
-                self._refuse_export(dest)
-                return
-            for nid, _label in removed:
-                self._project_service.remove_device(nid)
-        self._flash_toast(
-            S.EXPORT_INCOMPAT_REMOVED(len(removed)).format(count=len(removed))
-        )
-        self._do_export_knxproj(dest, session, self._export_summary_signer)
 
     def _render_export_failure_modal(self) -> None:
         """The Export Failed window: which file, why, and for a certificate that could not be
@@ -963,11 +1065,12 @@ class KnxprojExportMixin(Declared):
             return
         except Exception as e:
             self._log.error("export preparation failed", path=dest, error=str(e))
-            self._show_export_failure(dest, str(e) or type(e).__name__)
+            self._show_export_failure(dest, _failure_reason(e))
             return
         remove_unused = self._export_remove_unused
         # ETS 5 reads only project/20; stage at 20 for it regardless of the chosen export format.
         schema = "20" if self._ets_is5 else self._export_schema
+        target = ExportTarget.ETS5 if self._ets_is5 else ExportTarget.ETS6
         # Pick the matching helper for the detected version (captured on the UI thread).
         sign_local = ets5_local_sign if self._ets_is5 else ets_local_sign
         cancel_requested = threading.Event()
@@ -1024,9 +1127,7 @@ class KnxprojExportMixin(Declared):
                     )
                     self._show_export_failure(
                         dest,
-                        S.EXPORT_FAILED_MISSING.format(
-                            references=", ".join(result.missing_references)
-                        ),
+                        _missing_reason(result),
                         heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
                     )
                     return
@@ -1054,9 +1155,15 @@ class KnxprojExportMixin(Declared):
                     devices=sign.licensed_devices,
                     notes="; ".join(sign.notes),
                 )
-                self._show_ets_result(
-                    S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)
+                message = (
+                    f"{through_ets(target).text}\n\n"
+                    f"{S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)}"
                 )
+                if result.missing_products:
+                    message += f"\n\n{missing_products_notice(result.missing_products)}"
+                if result.cleaned_texts:
+                    message += f"\n\n{cleaned_notice(result.cleaned_texts)}"
+                self._show_ets_result(message)
             except ExportCancelled:
                 self._log.info("export cancelled", path=dest)
                 self._flash_toast(S.EXPORT_CANCELLED)
@@ -1082,7 +1189,7 @@ class KnxprojExportMixin(Declared):
                     error=f"{type(e).__name__}: {e}",
                     shown="dialog",
                 )
-                self._show_export_failure(dest, str(e) or type(e).__name__)
+                self._show_export_failure(dest, _failure_reason(e))
             finally:
                 if work is not None:
                     shutil.rmtree(work, ignore_errors=True)
@@ -1099,4 +1206,4 @@ class KnxprojExportMixin(Declared):
             self._progress_running = False
             prepared.cleanup()
             self._log.error("export start failed", path=dest, error=str(e))
-            self._show_export_failure(dest, str(e) or type(e).__name__)
+            self._show_export_failure(dest, _failure_reason(e))

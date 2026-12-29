@@ -193,8 +193,8 @@ msgstr "Otomatik"
 msgid "Add to"
 msgstr "Şuraya Ekle"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Otomatik: cihaz seçilen odanın geçerli linyesine, yoksa ilk TP linyesine eklenir."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Otomatik: cihaz seçilen odanın geçerli linyesine, yoksa bir ana linyenin altındaki ilk TP linyesine eklenir. Yalnızca böyle bir linye yoksa ana linyeye veya omurgaya eklenir."
 
 msgid "Download to Local Catalog"
 msgstr "Yerel Kataloğa İndir"
@@ -363,3 +363,24 @@ msgstr "Linyede boş bireysel adres kalmadı."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Her cihazın sertifikası, cihaz yüklenirken istenir."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "Pazar filtresi {count} ürünü gizliyor"
+msgstr[1] "Pazar filtresi {count} ürünü gizliyor"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "Dil filtresi {count} ürünü gizliyor"
+msgstr[1] "Dil filtresi {count} ürünü gizliyor"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "Pazar ve dil filtreleri {count} ürünü gizliyor"
+msgstr[1] "Pazar ve dil filtreleri {count} ürünü gizliyor"
+
+msgid "Show Hidden Products"
+msgstr "Gizli Ürünleri Göster"
+
+msgid "Nothing found for this search"
+msgstr "Bu arama için hiçbir şey bulunamadı"

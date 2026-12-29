@@ -35,6 +35,8 @@ from editor_gui.tests.web_support import (
     _event,
     _is_event,
     _Network,
+    _parse_frame,
+    _playwright,
     _receive_until,
     _serve,
     _wait_until,
@@ -94,43 +96,6 @@ def _render(mirror: frames.TextureMirror, text: str = "Hallo ä ö ü") -> list[
     imgui.end()
     imgui.render()
     return mirror.process(imgui.get_platform_io().textures)
-
-
-def _parse_frame(body: bytes) -> dict[str, Any]:
-    """The frame layout the browser reads (see frames.py)."""
-    cursor, index_size, _, x, y, w, h, count = struct.unpack_from("<BBHffffI", body)
-    off = 24
-    lists: list[dict[str, Any]] = []
-    for _ in range(count):
-        kind, digest = struct.unpack_from("<B8s", body, off)
-        off += 9
-        if kind == frames.LIST_KEPT:
-            lists.append({"kept": True, "hash": digest})
-            continue
-        vertices, indices, commands = struct.unpack_from("<III", body, off)
-        off += 12 + vertices * 20
-        index_bytes = indices * index_size
-        off += index_bytes + (4 - index_bytes % 4) % 4
-        cmds = [
-            struct.unpack_from("<ffffIIII", body, off + 32 * i) for i in range(commands)
-        ]
-        off += 32 * commands
-        lists.append(
-            {
-                "kept": False,
-                "hash": digest,
-                "vertices": vertices,
-                "indices": indices,
-                "commands": cmds,
-            }
-        )
-    assert off == len(body)
-    return {
-        "cursor": cursor - 1,
-        "index_size": index_size,
-        "display": (x, y, w, h),
-        "lists": lists,
-    }
 
 
 # --- frames and textures ----------------------------------------------------------------------
@@ -358,6 +323,67 @@ def test_a_password_file_option_without_a_file_ends_the_start(
     assert "--web-password-file=FILE" in box
 
 
+@pytest.mark.parametrize(
+    ("given", "form"),
+    [
+        *(
+            ([f"--web={address}"], "--web[=[host:]port]")
+            for address in (
+                "abc",
+                "host:abc",
+                "0.0.0.0:abc",
+                "localhost",
+                "99999",
+                "0.0.0.0:65536",
+                "-1",
+                "80.5",
+                "8_080",
+                "²",
+            )
+        ),
+        *(
+            (["--web", f"--web-idle={minutes}"], "--web-idle=MINUTES")
+            for minutes in ("abc", "10min", "2,5", "nan")
+        ),
+    ],
+)
+def test_a_port_or_an_idle_time_that_is_none_ends_the_start(
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+    boxes: list[str],
+    given: list[str],
+    form: str,
+) -> None:
+    with pytest.raises(SystemExit) as ended:
+        web.web_options(["app", *given])
+    assert ended.value.code == 2
+    (line,) = capsys.readouterr().err.splitlines()
+    assert form in line and "does not start" in line
+    assert form in caplog.text
+    (box,) = boxes
+    assert form in box
+
+
+def test_a_service_with_a_wrong_port_ends_without_a_message_box(
+    boxes: list[str],
+) -> None:
+    # Also with the option for a service after the wrong one.
+    with pytest.raises(SystemExit):
+        web.web_options(["app", "--web=abc", "--web-no-browser"])
+    assert boxes == []
+
+
+def test_the_ends_of_the_port_range_are_taken() -> None:
+    for port in (0, 1, 65535):
+        options = web.web_options(["app", f"--web=0.0.0.0:{port}"])
+        assert options == web.WebOptions("0.0.0.0", port, port_given=True)
+    # Left empty, both are the default.
+    for given in (["--web="], ["--web=127.0.0.1:"], ["--web", "--web-idle="]):
+        assert web.web_options(["app", *given]) == web.WebOptions()
+    # Without --web nothing is served, so nothing is refused.
+    assert web.web_options(["app", "--web-idle=abc"]) is None
+
+
 def test_a_service_ends_without_a_message_box(boxes: list[str]) -> None:
     options = web.WebOptions(password_file="", open_browser=False)
     with pytest.raises(SystemExit) as ended:
@@ -446,8 +472,71 @@ def test_the_server_serves_on_its_socket(hub: WebHub) -> None:
             time.sleep(0.1)
 
 
+@pytest.mark.playwright
+def test_a_mouse_press_after_a_tap_keeps_keyboard_focus(hub: WebHub) -> None:
+    with _chromium() as browser:
+        page = browser.new_page(has_touch=True)
+        page.goto(_serve(hub))
+        _wait_until(lambda: hub.size is not None)
+        hub.take_input()
+        page.touchscreen.tap(100, 100)
+        # Safari follows the touch with mouse events without another pointer press.
+        page.evaluate("""() => {
+          for (const type of ["pointerdown", "pointerup"]) {
+            window.addEventListener(type, e => e.stopPropagation(), {capture: true, once: true});
+          }
+        }""")
+        page.mouse.click(100, 100)
+        assert page.evaluate("document.activeElement.id") == "keys"
+        page.keyboard.insert_text("a")
+        events: list[dict[str, Any]] = []
+
+        def typed() -> bool:
+            events.extend(hub.take_input())
+            return {"t": "text", "s": "a"} in events
+
+        _wait_until(typed)
+        assert [e["p"] for e in events if e["t"] == "touch"] == ["down", "up"]
+        assert {"t": "focus", "f": False} not in events
+
+
+@pytest.mark.playwright
+@pytest.mark.parametrize(
+    ("platform", "touch_points", "patterns", "generic"),
+    [
+        ("iPhone", 5, "*.knxproj", True),
+        ("MacIntel", 5, "*.xknx *.knxproj *.xml *.csv", True),
+        ("MacIntel", 5, "*.xknx", True),
+        ("MacIntel", 5, "*.xml *.csv", False),
+        ("MacIntel", 0, "*.knxproj", False),
+        ("Linux", 5, "*.knxproj", False),
+    ],
+)
+def test_ios_file_picker_accepts_knx_files(
+    hub: WebHub, platform: str, touch_points: int, patterns: str, generic: bool
+) -> None:
+    with _chromium() as browser:
+        page = browser.new_page(user_agent=platform)
+        page.add_init_script(f"""Object.defineProperties(navigator, {{
+          platform: {{value: "{platform}"}}, maxTouchPoints: {{value: {touch_points}}},
+          userActivation: {{value: {{isActive: false}}}}
+        }});""")
+        page.goto(_serve(hub))
+        _wait_until(lambda: hub.size is not None)
+        dialog = WebOpenFile(hub, "Open", "", ["Files", patterns])
+        hub.open_dialog(dialog)
+        hub.request_pick(dialog)
+        with page.expect_file_chooser() as chooser:
+            page.locator("#chooser .choose").click()
+        expected = patterns.replace("*", "").split()
+        if generic:
+            expected.append("application/octet-stream")
+        assert chooser.value.element.get_attribute("accept") == ",".join(expected)
+
+
+@pytest.mark.playwright
 def test_fractional_iframe_uses_its_device_pixel_size(hub: WebHub) -> None:
-    playwright = pytest.importorskip("playwright.sync_api")
+    playwright = _playwright()
     with _chromium("--force-device-scale-factor=1.25") as browser:
         url = _serve(hub)
         page = browser.new_page(no_viewport=True)
@@ -510,7 +599,9 @@ def _framed_page(
             'width:100%;height:100%;border:0"></iframe>',
         ),
     )
-    page.goto(f"{url}/panel")
+    # Wait for Playwright to emit the initial socket before callers attach page.on("websocket").
+    with page.expect_websocket():
+        page.goto(f"{url}/panel")
     _wait_until(lambda: hub.size is not None)
     return page, page.frame(name="editor")
 
@@ -537,6 +628,7 @@ _MIDDLE_PIXEL = """() => {
 }"""
 
 
+@pytest.mark.playwright
 def test_page_comes_back_after_losing_its_drawing_context(
     context: imgui.IO, hub: WebHub
 ) -> None:
@@ -556,6 +648,7 @@ def test_page_comes_back_after_losing_its_drawing_context(
         assert not frame.locator("#lost").is_visible()
 
 
+@pytest.mark.playwright
 def test_no_input_passes_while_nothing_is_drawn(hub: WebHub) -> None:
     with _chromium() as browser:
         page, frame = _framed_page(hub, browser)
@@ -592,6 +685,7 @@ def test_no_input_passes_while_nothing_is_drawn(hub: WebHub) -> None:
         assert frame.evaluate("localStorage.getItem('xknx-zoom')") is None
 
 
+@pytest.mark.playwright
 def test_a_context_lost_again_and_again_ends_the_reloads(hub: WebHub) -> None:
     with _chromium() as browser:
         _, frame = _framed_page(hub, browser)
@@ -617,6 +711,7 @@ def test_a_context_lost_again_and_again_ends_the_reloads(hub: WebHub) -> None:
         assert not frame.locator("#lost").is_visible()
 
 
+@pytest.mark.playwright
 def test_the_page_reloads_only_once_the_server_answers(hub: WebHub) -> None:
     with _chromium() as browser:
         page, frame = _framed_page(hub, browser)
@@ -632,6 +727,7 @@ def test_the_page_reloads_only_once_the_server_answers(hub: WebHub) -> None:
         frame.wait_for_function("() => !window.before && window.xknxWebStats?.events")
 
 
+@pytest.mark.playwright
 def test_a_reload_waits_for_a_file_being_sent(hub: WebHub, tmp_path: Path) -> None:
     chosen = tmp_path / "Haus.xknx"
     chosen.write_bytes(b"project")
@@ -639,6 +735,10 @@ def test_a_reload_waits_for_a_file_being_sent(hub: WebHub, tmp_path: Path) -> No
         page, frame = _framed_page(hub, browser)
         dialog = WebOpenFile(hub, "Open", "", ["All", "*"])
         hub.open_dialog(dialog)
+        # Playwright's own calls count as a user action, after which the page opens the picker itself.
+        frame.evaluate(
+            "Object.defineProperty(navigator, 'userActivation', { value: { isActive: false } })"
+        )
         hub.request_pick(dialog)
         frame.locator("#chooser .choose").wait_for(state="visible")
         with page.expect_file_chooser() as chooser:
@@ -681,6 +781,7 @@ def _clicked(page: Any, hub: WebHub) -> bool:
     return any(event["t"] == "button" for event in hub.take_input())
 
 
+@pytest.mark.playwright
 def test_a_silent_network_is_told_and_its_clicks_are_dropped(
     context: imgui.IO, hub: WebHub
 ) -> None:
@@ -728,6 +829,7 @@ def test_a_silent_network_is_told_and_its_clicks_are_dropped(
         _wait_until(lambda: _clicked(page, hub))
 
 
+@pytest.mark.playwright
 @pytest.mark.parametrize("old_browser", [False, True])
 def test_a_lost_connection_is_replaced(hub: WebHub, old_browser: bool) -> None:
     network = _Network(_serve(hub))
@@ -749,6 +851,7 @@ def test_a_lost_connection_is_replaced(hub: WebHub, old_browser: bool) -> None:
         _wait_until(lambda: _clicked(page, hub))
 
 
+@pytest.mark.playwright
 def test_a_long_step_of_the_editor_is_no_silence(hub: WebHub) -> None:
     # One step in C, such as a garbage collection, stops the server's thread too.
     with _chromium() as browser:
@@ -774,6 +877,7 @@ def test_a_long_step_of_the_editor_is_no_silence(hub: WebHub) -> None:
         assert _clicked(page, hub)
 
 
+@pytest.mark.playwright
 def test_a_page_that_stood_still_takes_nothing_for_silence(hub: WebHub) -> None:
     network = _Network(_serve(hub))
     with _chromium() as browser:
@@ -797,6 +901,7 @@ def test_a_page_that_stood_still_takes_nothing_for_silence(hub: WebHub) -> None:
         assert opened == []
 
 
+@pytest.mark.playwright
 def test_an_app_that_draws_nothing_is_not_taken_for_lost(hub: WebHub) -> None:
     # Nothing takes the input or publishes a frame here, as while the app is busy.
     with _chromium() as browser:
@@ -808,6 +913,7 @@ def test_an_app_that_draws_nothing_is_not_taken_for_lost(hub: WebHub) -> None:
         assert opened == []
 
 
+@pytest.mark.playwright
 @pytest.mark.parametrize("reason", ["first load", "upload"])
 def test_a_slow_connection_gets_more_time(
     hub: WebHub, tmp_path: Path, reason: str
@@ -1083,9 +1189,9 @@ def test_password_sign_in(tmp_path: Path) -> None:
         assert 'name="password"' in form.text
         with (
             pytest.raises(WebSocketDisconnect) as closed,
-            _ws(client),
+            _ws(client) as socket,
         ):
-            pass
+            socket.receive_bytes()  # accepted, but nothing comes before the end
         assert closed.value.code == 4403
         wrong = client.post("/login", data={"password": "nope"})
         assert wrong.status_code == 401
@@ -1812,8 +1918,12 @@ def test_input_put_back_comes_first(hub: WebHub) -> None:
 def test_frames_send_only_new_draw_lists(hub: WebHub) -> None:
     header = struct.pack("<BBHffffI", 1, 2, 0, 0, 0, 100, 100, 2)
     a, b, c = (frames._LIST_HEADER.pack(0, 0, 0) for _ in range(3))
-    first = frames.Frame(header, ((b"A" * 8, a), (b"B" * 8, b)))
-    second = frames.Frame(header, ((b"A" * 8, a), (b"C" * 8, c)))
+    first = frames.Frame(
+        header, (frames.DrawList(b"A" * 8, a), frames.DrawList(b"B" * 8, b))
+    )
+    second = frames.Frame(
+        header, (frames.DrawList(b"A" * 8, a), frames.DrawList(b"C" * 8, c))
+    )
     with (
         TestClient(hub.app(), base_url="http://localhost") as client,
         _ws(client) as socket,

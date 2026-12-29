@@ -1,6 +1,6 @@
 import threading
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -30,6 +30,7 @@ from editor_gui.plugins.project.ui.tunnel_group_addresses import (
 from editor_gui.widgets.combo import end_combo
 from editor_gui.widgets.dpi import label_column_width, px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.fonts import heading, italic
 from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_width
@@ -61,6 +62,12 @@ from xknxeditor.app.plugins.health.service import datapoint_type_size
 from xknxeditor.app.plugins.project.abb_ibus.strings import S as IBUS
 from xknxeditor.app.plugins.project.carel.strings import S as CAREL
 from xknxeditor.app.plugins.project.griesser.strings import S as GRIESSER
+from xknxeditor.app.plugins.project.manufacturer_tool import (
+    Coverage,
+    ManufacturerTool,
+    ToolTab,
+    manufacturer_tool,
+)
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.operation_text import reset_presets
 from xknxeditor.app.plugins.project.service_mixins.carel import is_carel
@@ -70,7 +77,6 @@ from xknxeditor.app.programming_abb_ibus import ibus_device
 from xknxeditor.dali.gira_model import line_count as gira_dali_line_count
 from xknxeditor.dali.profiles import (
     is_dali_dca_app,
-    is_read_only,
     siemens_dali2_line_count,
 )
 from xknxeditor.download.scope import DownloadScope
@@ -110,7 +116,7 @@ from editor_gui.widgets.backgrounds import (
     side_background,
 )
 from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.combo import begin_combo, combo
+from editor_gui.widgets.combo import begin_combo, combo, combo_entry
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -122,7 +128,11 @@ from editor_gui.widgets.group_objects_widgets import (
     CheckedEdits,
     GroupAddressCatalog,
     GroupLinkResolver,
+    PasteLinks,
+    PasteWhole,
+    ProductFlags,
     RowDrop,
+    paste_untold,
 )
 from editor_gui.widgets.icons import Icon, Picture
 from editor_gui.widgets.markdown import render_markdown
@@ -132,6 +142,7 @@ from editor_gui.widgets.module_table import (
     render_module_tables,
 )
 from editor_gui.widgets.object_jump import ObjectJump
+from editor_gui.widgets.parameter_jump import ParameterJump
 from editor_gui.widgets.project_session import (
     GetSession,
     SessionWatch,
@@ -148,6 +159,22 @@ from xknxeditor.app.plugin_providers import PluginCapabilities, provider_for
 from xknxeditor.app.settings import load_settings, number, save_settings
 
 _log = structlog.get_logger("configure")
+
+
+def _tool_tab_label(tab: ToolTab) -> str:
+    match tab:
+        case ToolTab.PLUGIN_CONFIG:
+            return S.EDITOR_TAB_PLUGIN_PARAMS
+        case ToolTab.DALI:
+            return M.EDITOR_TAB_DALI
+        case ToolTab.GIRA_DALI:
+            return M.EDITOR_TAB_GIRA_DALI
+        case ToolTab.SIEMENS_DALI:
+            return M.EDITOR_TAB_SIEMENS_DALI
+        case ToolTab.CAREL:
+            return CAREL.TAB
+        case ToolTab.GRIESSER:
+            return GRIESSER.TAB
 
 
 def _move_cursor_up(distance: float) -> None:
@@ -390,7 +417,11 @@ class ConfigurePanel:
         set_dpt: Callable[[Device, str, str | None], None] | None = None,
         set_priority: Callable[[Device, str, str | None], None] | None = None,
         set_description: Callable[[Device, str, str | None], None] | None = None,
-        on_update_application: Callable[[Device], None] | None = None,
+        on_update_applications: Callable[[list[int]], None] | None = None,
+        on_show_update_results: Callable[[], None] | None = None,
+        has_update_results: Callable[[], bool] = lambda: False,
+        get_devices_with_update: Callable[[Collection[int]], list[int]] | None = None,
+        get_devices_of_same_version: Callable[[Device], list[int]] | None = None,
         get_update_version: Callable[[Device], int | None] | None = None,
         get_change_targets: "Callable[[Device], list[ProgramSummary]] | None" = None,
         on_change_application: "Callable[[Device, ProgramSummary], None] | None" = None,
@@ -428,10 +459,11 @@ class ConfigurePanel:
         has_plugin_params: Callable[[Device], bool] | None = None,
         plugin_capabilities: Callable[[Device], PluginCapabilities | None]
         | None = None,
+        get_manufacturer_tool: Callable[[Device], ManufacturerTool] | None = None,
         on_navigate_ga: Callable[[int], None] | None = None,
-        on_paste_links: Callable[[int, list[tuple[int, bool]], bool], None]
-        | None = None,
-        paste_whole: Callable[[Callable[[], None]], None] = lambda paste: paste(),
+        on_paste_links: PasteLinks | None = None,
+        paste_whole: PasteWhole = paste_untold,
+        product_flags: ProductFlags = lambda _device, _ids: {},
         ga_menu: Callable[[int, ComObject], None] | None = None,
         buttons: ButtonActions | None = None,
         get_help: Callable[[Device, str], str | None] | None = None,
@@ -520,9 +552,10 @@ class ConfigurePanel:
         self._diff_refs: frozenset[str] = frozenset()
         self._diff_devices: list[Device] = []
         self._multi_targets: list[int] = []
-        # The device shown last, and whether it is still shown although another one is
-        # selected (see _current_device).
+        # The device shown last with the selection it was shown for, and whether it is still shown
+        # for that one although the selection has changed (see _current_device).
         self._shown_device: Device | None = None
+        self._shown_selection: set[int] = set()
         self._holding = False
         # The imgui windows the panel's sections were drawn in last, by section.
         self._window_ids: dict[str, int] = {}
@@ -539,7 +572,13 @@ class ConfigurePanel:
         self._notify = notify
         # Why an edit was refused (a toast that stands out); ``notify`` when not given.
         self._warn = warn or notify
-        self._on_update_application = on_update_application
+        self._on_update_applications = on_update_applications
+        self._on_show_update_results = on_show_update_results
+        self._has_update_results = has_update_results
+        self._get_devices_with_update = get_devices_with_update
+        self._get_devices_of_same_version = get_devices_of_same_version
+        # The device and its application "Update" was chosen for all devices with, None: only one.
+        self._update_all_same: tuple[int, str] | None = None
         self._get_update_version = get_update_version
         self._get_change_targets = get_change_targets
         self._on_change_application = on_change_application
@@ -565,6 +604,7 @@ class ConfigurePanel:
         self._ui_derived_nodes: list[UiNode] | None = None
         self._ui_derived: tuple[int, list[ModuleTable]] | None = None
         self._manual_busy: bool = False  # a manual lookup thread is running
+        self._parameter_jump = ParameterJump()
         self._group_objects_table = GroupObjectsTable(
             set_flag,
             on_link_com_object,
@@ -580,6 +620,7 @@ class ConfigurePanel:
             on_navigate_ga=on_navigate_ga,
             on_paste_links=on_paste_links,
             paste_whole=paste_whole,
+            product_flags=product_flags,
             get_session=get_session,
             tell=warn or notify,
             on_set_dpt=set_dpt,
@@ -592,6 +633,9 @@ class ConfigurePanel:
             row_drop=object_drop,
             checked_edits=checked_object_edits,
             jump=object_jump,
+            on_show_parameter=lambda device, ref_id: self._parameter_jump.show(
+                device.node_id, ref_id
+            ),
             get_keep_link_window=get_keep_link_window,
             set_keep_link_window=set_keep_link_window,
         )
@@ -687,6 +731,7 @@ class ConfigurePanel:
         self._render_plugin_params = render_plugin_params
         self._has_plugin_params = has_plugin_params
         self._plugin_capabilities = plugin_capabilities
+        self._get_manufacturer_tool = get_manufacturer_tool
         # The tab open in the editor ("" for another than these two), and the device that is
         # loading with the time it began.
         self._tab = _PARAMETERS_TAB
@@ -705,6 +750,7 @@ class ConfigurePanel:
         if not self._session.switched():
             return
         drop_active_edit()
+        self._parameter_jump.forget()
         self._confirm_program_open = False
         self._open_change_confirm = False
         self._change_request = None
@@ -716,6 +762,7 @@ class ConfigurePanel:
         self._ui_derived = None
         self._help = None
         self._shown_device = None
+        self._shown_selection = set()
         self._buffer_device_id = None
         self._ip_secure_device = None
         self._additional_device = None
@@ -727,9 +774,10 @@ class ConfigurePanel:
         """The selected device, defaulting to the first one.
 
         A field stores its edit when it loses the focus, which is reported to the field a frame
-        later. When that happens by selecting another device, the device shown so far stays
-        shown until then, so the edit is stored for it and not dropped or given to the other.
-        A field that kept the focus (an MCP client selects another device) loses it here."""
+        later. When that happens by changing the selection, the device shown so far stays shown
+        until then, with those edited together with it (see _joint_devices), so the edit is
+        stored for them and not dropped or given to others. A field that kept the focus (an MCP
+        client changes the selection) loses it here."""
         devices = self._get_devices()
         if not devices:
             return None
@@ -738,8 +786,15 @@ class ConfigurePanel:
             device = devices[0]
             self._set_selected_device(device)
         shown = self._shown_device
+        selection = (
+            self._get_selected_node_ids()
+            if self._get_selected_node_ids is not None
+            else set[int]()
+        )
         self._holding = False
-        if shown is not None and shown.node_id != device.node_id:
+        if shown is not None and (
+            shown.node_id != device.node_id or self._selected_others(devices, selection)
+        ):
             # The current object of that device: storing the edit may have rebuilt it.
             current = next((d for d in devices if d.node_id == shown.node_id), None)
             if self._field_in_use():
@@ -752,7 +807,14 @@ class ConfigurePanel:
                 self._shown_device = current
                 return current
         self._shown_device = device
+        self._shown_selection = selection
         return device
+
+    def _selected_others(self, devices: list[Device], selection: set[int]) -> bool:
+        """Whether other devices are selected than when the panel was drawn last. Those deleted
+        since do not count."""
+        changed = selection ^ self._shown_selection
+        return bool(changed) and any(d.node_id in changed for d in devices)
 
     def _field_in_use(self) -> bool:
         """Whether a field of the panel's windows has the focus. The same field of another device
@@ -968,7 +1030,8 @@ class ConfigurePanel:
             self._render_program_confirm(device)
 
     def _render_plugin_notices(self, device: Device) -> None:
-        """Notes on the manufacturer plugins the product data asks for, which are not available."""
+        """Notes on the manufacturer's plugins the product data asks for and its configuration app in
+        the project, which cannot be run: what of them the editor covers, and in which tab."""
         plugins = device_plugins(device)
         overwrites = plugin_confirmation(device) is PluginConfirmation.CONFIGURATION
         # A provider that supports the device shows the plugin's configuration and keeps its
@@ -979,6 +1042,12 @@ class ConfigurePanel:
             capabilities = None
         native = capabilities is not None and capabilities.supported
         programs = capabilities is not None and capabilities.programming_error is None
+        tool = (
+            self._get_manufacturer_tool(device)
+            if self._get_manufacturer_tool is not None
+            else manufacturer_tool(device, capabilities)
+        )
+        covered = tool.coverage is not Coverage.NONE
         # What the one unavailable plugin does: one sentence for a single point, else one note
         # listing them all.
         plugin_points = [
@@ -990,7 +1059,7 @@ class ConfigurePanel:
                     S.PLUGIN_ITEM_DOWNLOAD_REQUIRED,
                 ),
                 (
-                    plugins.user_interface and not native,
+                    plugins.user_interface and not covered,
                     S.PLUGIN_USER_INTERFACE,
                     S.PLUGIN_ITEM_USER_INTERFACE,
                 ),
@@ -1000,7 +1069,9 @@ class ConfigurePanel:
                     S.PLUGIN_ITEM_DOWNLOAD,
                 ),
                 (
-                    plugins.data_handler and not native,
+                    plugins.data_handler
+                    and not native
+                    and tool.coverage is not Coverage.FULL,
                     S.PLUGIN_DATA_HANDLER,
                     S.PLUGIN_ITEM_DATA_HANDLER,
                 ),
@@ -1010,8 +1081,9 @@ class ConfigurePanel:
         notices: list[str] = []
         if len(plugin_points) == 1:
             notices.append(plugin_points[0][0])
+        tab = _tool_tab_label(tool.tab) if tool.tab is not None else ""
         if (
-            native
+            covered
             and plugins.configuration_app is None
             and (
                 plugins.download_required
@@ -1020,38 +1092,22 @@ class ConfigurePanel:
                 or plugins.data_handler
             )
         ):
-            notices.append(
-                S.PLUGIN_NATIVE_PLUGIN_CONFIG.format(tab=S.EDITOR_TAB_PLUGIN_PARAMS)
-            )
+            template = {
+                Coverage.FULL: S.PLUGIN_NATIVE_FULL,
+                Coverage.PARTIAL: S.PLUGIN_NATIVE_PARTIAL,
+                Coverage.READ_ONLY: S.PLUGIN_NATIVE_READ_ONLY,
+            }[tool.coverage]
+            notices.append(template.format(tab=tab))
         if plugins.external_software:
             notices.append(S.PLUGIN_EXTERNAL_SOFTWARE)
         if plugins.configuration_app is not None:
-            # When the app's functionality is ported (supported DALI gateway) say so;
-            # otherwise state that only the standard parameters are programmable.
-            app_id = device.app.id if device.app is not None else None
-            ported = bool(
-                app_id
-                and (
-                    (is_dali_dca_app(app_id) and not is_read_only(app_id))
-                    or gira_dali_line_count(app_id)
-                    or native_pages(app_id) is not None
-                    or siemens_classic_line_count(app_id)
-                    or siemens_dali2_line_count(app_id)
-                )
-            )
-            if native or is_smarttouch(device):
-                notices.append(
-                    S.PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG.format(
-                        name=plugins.configuration_app, tab=S.EDITOR_TAB_PLUGIN_PARAMS
-                    )
-                )
-            else:
-                template = (
-                    S.PLUGIN_CONFIGURATION_APP_PORTED
-                    if ported
-                    else S.PLUGIN_CONFIGURATION_APP
-                )
-                notices.append(template.format(name=plugins.configuration_app))
+            template = {
+                Coverage.FULL: S.PLUGIN_CONFIGURATION_APP_FULL,
+                Coverage.PARTIAL: S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+                Coverage.READ_ONLY: S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+                Coverage.NONE: S.PLUGIN_CONFIGURATION_APP,
+            }[tool.coverage]
+            notices.append(template.format(name=plugins.configuration_app, tab=tab))
         if not notices and len(plugin_points) < 2:
             return
         imgui.push_style_color(imgui.Col_.text, status_color("warning"))
@@ -1195,6 +1251,7 @@ class ConfigurePanel:
             if name != self._original_name and self._name_buffer != self._original_name:
                 self._on_name_change(device, self._original_name, name)
             self._name_prefilled = False
+        name_focus.give_keyboard_back()
         if not imgui.is_item_active() and self._name_buffer != device.name:
             self._name_buffer = device.name
 
@@ -1224,13 +1281,14 @@ class ConfigurePanel:
     def _address_input(self, device: Device) -> None:
         imgui.set_next_item_width(-1)
         # A device on a line without a device number shows its line ("1.5.-").
+        before = self._address_buffer
         _, self._address_buffer = imgui.input_text_with_hint(
             "##individual_address",
             self._get_parked_address(device.node_id),
             self._address_buffer,
         )
         if (
-            imgui.is_item_deactivated_after_edit()
+            finished_edit(before, self._address_buffer)
             and self._address_buffer != device.individual_address
         ):
             self._on_individual_address_change(device, self._address_buffer)
@@ -1247,10 +1305,11 @@ class ConfigurePanel:
     def _serial_input(self, device: Device) -> None:
         stored = serial_text(self._project_serial(device)) or ""
         imgui.set_next_item_width(-1)
+        before = self._serial_buffer
         _, self._serial_buffer = imgui.input_text_with_hint(
             "##serial_number", "0000:00000000", self._serial_buffer
         )
-        if imgui.is_item_deactivated_after_edit() and self._serial_buffer != stored:
+        if finished_edit(before, self._serial_buffer) and self._serial_buffer != stored:
             text = self._serial_buffer.strip()
             serial = parse_serial_text(text) if text else None
             if text and serial is None:
@@ -1291,7 +1350,7 @@ class ConfigurePanel:
                 (False, S.SECURE_COMMISSIONING_OFF),
             ):
                 if (
-                    imgui.selectable(text, value == activated)[0]
+                    combo_entry(text, value == activated)
                     and value != activated
                     and self._on_secure_commissioning_change is not None
                 ):
@@ -1317,7 +1376,7 @@ class ConfigurePanel:
         if begin_combo("##routing_blocking", label):
             for mode, text in choices:
                 if (
-                    imgui.selectable(text, mode == current)[0]
+                    combo_entry(text, mode == current)
                     and mode != current
                     and self._on_routing_blocking is not None
                 ):
@@ -1362,6 +1421,8 @@ class ConfigurePanel:
         """Change the application program, or update it to the version that replaces it."""
         if device.app is None:
             imgui.text_disabled(S.CONFIGURE_NO_APPLICATION)
+            if self._selected_with(device):
+                self._render_application_update(device)
             return
         # The change targets and update-version lookups parse the application; defer them until it
         # is loaded so selecting a snapshot device does not parse synchronously on the render thread.
@@ -1385,34 +1446,89 @@ class ConfigurePanel:
             imgui.set_next_item_width(-1)
             imgui.begin_disabled(not targets)
             if begin_combo("##change_application", label):
-                imgui.selectable(f"{label}##current_application", True)
+                combo_entry(f"{label}##current_application", True)
                 for program in targets:
                     assert program.application_version is not None
                     text = application_program_label(
                         program.application_name or program.id,
                         program.application_version,
                     )
-                    if imgui.selectable(f"{text}##{program.id}", False)[0]:
+                    if combo_entry(f"{text}##{program.id}", False):
                         self._request_application_change(device, program)
                 end_combo()
             imgui.end_disabled()
-        if self._on_update_application is not None:
-            imgui.text_disabled(S.UPDATE_APPLICATION_VERSION)
-            version = (
-                self._get_update_version(device)
-                if self._get_update_version is not None
-                else None
+        self._render_application_update(device)
+
+    def _selected_with(self, device: Device) -> set[int]:
+        """The devices selected together with the shown one, itself included, whatever their
+        application; empty when it is the only one."""
+        selected = self._shown_selection
+        return selected if len(selected) > 1 and device.node_id in selected else set()
+
+    def _with_update(self, node_ids: list[int]) -> list[int]:
+        """Those of the devices whose application program can be updated."""
+        find = self._get_devices_with_update
+        return find(node_ids) if find is not None else []
+
+    def _render_application_update(self, device: Device) -> None:
+        """ "Update Application Program Version": of all selected devices that have an update, or
+        with a single one of it or, to choose, of all with the same application and version."""
+        if self._on_update_applications is None:
+            return
+        imgui.text_disabled(S.UPDATE_APPLICATION_VERSION)
+        selected = self._selected_with(device)
+        # All selected ones go to the update, which tells how many had none.
+        targets = sorted(selected) or [device.node_id]
+        count = len(self._with_update(targets))
+        version = None
+        if not selected and count:
+            if self._get_update_version is not None:
+                version = self._get_update_version(device)
+            same = (
+                self._with_update(self._get_devices_of_same_version(device))
+                if self._get_devices_of_same_version is not None
+                else []
             )
-            imgui.begin_disabled(version is None)
-            if imgui.button(S.BTN_UPDATE):
-                self._on_update_application(device)
-            imgui.end_disabled()
-            if version is not None and imgui.is_item_hovered():
-                imgui.set_tooltip(
-                    S.CONFIGURE_UPDATE_BUTTON.format(
-                        version=application_version_text(version)
-                    )
+            if len(same) > 1 and device.app is not None:
+                key = (device.node_id, device.app.id)
+                _, chosen = checkbox(
+                    S.UPDATE_APP_ALL_SAME(len(same)).format(count=len(same))
+                    + "###update_all_same",
+                    self._update_all_same == key,
                 )
+                self._update_all_same = key if chosen else None
+                if chosen:
+                    targets, count = same, len(same)
+        label = (
+            S.BTN_UPDATE_DEVICES(count).format(count=count)
+            if count and len(targets) > 1
+            else S.BTN_UPDATE
+        )
+        imgui.begin_disabled(not count)
+        if imgui.button(f"{label}###update_application"):
+            self._on_update_applications(targets)
+        imgui.end_disabled()
+        if version is not None and imgui.is_item_hovered():
+            imgui.set_tooltip(
+                S.CONFIGURE_UPDATE_BUTTON.format(
+                    version=application_version_text(version)
+                )
+            )
+        self._render_update_results_button()
+
+    def _render_update_results_button(self) -> None:
+        """Beside "Update": what the updates since the project was opened did."""
+        if self._on_show_update_results is None:
+            return
+        label = S.BTN_UPDATE_APP_RESULTS
+        same_line_if_fits(button_width(label))
+        some = self._has_update_results()
+        imgui.begin_disabled(not some)
+        if imgui.button(f"{label}###update_results"):
+            self._on_show_update_results()
+        imgui.end_disabled()
+        if not some and imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
+            imgui.set_tooltip(S.UPDATE_APP_RESULTS_NONE)
 
     def _request_application_change(
         self, device: Device, program: "ProgramSummary"
@@ -1544,7 +1660,9 @@ class ConfigurePanel:
             # parameter edit changes a tab's count-bearing label; a bare label folds the count into
             # the ImGui id, so the tab would lose identity and the bar would jump on every change.
             if imgui.begin_tab_item(
-                f"{S.EDITOR_TAB_PARAMETERS.format(count=param_count)}{_PARAMETERS_TAB}"
+                f"{S.EDITOR_TAB_PARAMETERS.format(count=param_count)}{_PARAMETERS_TAB}",
+                None,
+                self._parameter_jump.tab_flags(device.node_id),
             )[0]:
                 self._tab = _PARAMETERS_TAB
                 self._render_smarttouch_hint(device)
@@ -1553,12 +1671,16 @@ class ConfigurePanel:
                     and device.node_id not in self._edit_plugin_params_override
                 ):
                     # The standard pages would let the plugin's settings be edited without it.
+                    self._parameter_jump.forget()
                     with heading():
                         imgui.text_wrapped(S.PLUGIN_PARAMETERS_TITLE)
                     imgui.text_wrapped(S.PLUGIN_PARAMETERS_TEXT)
                     if imgui.button(S.PLUGIN_PARAMETERS_EDIT_ANYWAY):
                         self._edit_plugin_params_override.add(device.node_id)
                 elif ui_nodes:
+                    if self._parameter_jump.wanted(device.node_id) is not None:
+                        # A search could hide the parameter.
+                        self._param_filter = ""
                     self._param_filter = filter_box(
                         "##param_filter",
                         S.CONFIGURE_PARAM_FILTER_HINT,
@@ -1581,6 +1703,7 @@ class ConfigurePanel:
                         else None,
                         footer_height=self._help_height() if help_text else 0.0,
                         channel_menu=self._channel_menu(device),
+                        jump=self._parameter_jump,
                     )
                     imgui.end_disabled()
                 elif not device.has_application:
@@ -1940,15 +2063,20 @@ class ConfigurePanel:
         """Selected devices (incl. the primary) that share the primary's application. The primary is
         first, because the history names a joint edit after the first device it changes. The others
         keep the order of ``get_devices``. Only these can be jointly edited (ref_ids are app-scoped).
-        Returns just ``[primary]`` when multi-select is not wired or the selection is a single row,
-        and while the device shown before the selection changed stays shown."""
+        Returns just ``[primary]`` when multi-select is not wired or the selection is a single row.
+        While the device shown before the selection changed stays shown, these are the devices that
+        were edited together with it, not those selected now."""
         if (
-            self._holding
-            or self._get_selected_node_ids is None
+            self._get_selected_node_ids is None
             or self._on_param_change_selected is None
         ):
             return [primary]
-        ids = self._get_selected_node_ids()
+        if self._holding:
+            ids = set(self._multi_targets)
+            if primary.node_id not in ids:
+                return [primary]
+        else:
+            ids = self._get_selected_node_ids()
         if len(ids) <= 1:
             return [primary]
         app_id = getattr(primary.app, "id", None)
@@ -1966,7 +2094,10 @@ class ConfigurePanel:
         """Cached set of ref_ids whose value diverges across ``joint``. Recomputed only when the
         selection changes (computing it builds every device's DynamicUI, far too costly per frame),
         when a device was built again (undo/redo, import, any _bump that recreates Device objects)
-        and after an edit of them (see _apply_param)."""
+        and after an edit of them (see _apply_param). Not for the moment they stay shown after
+        the selection changed."""
+        if self._holding:
+            return self._diff_refs
         kept = self._diff_devices
         if len(kept) != len(joint) or any(
             a is not b for a, b in zip(kept, joint, strict=True)
@@ -2265,15 +2396,15 @@ class ConfigurePanel:
         imgui.align_text_to_frame_padding()
         imgui.text_disabled(label)
         imgui.same_line(self._label_w)
-        buffer = self._ip_buffers.get(field, value)
+        before = self._ip_buffers.get(field, value)
         imgui.set_next_item_width(min(px(220), imgui.get_content_region_avail().x))
         _, buffer = imgui.input_text_with_hint(
             f"##ip_{field}",
             S.CONFIGURE_IP_UNKNOWN if field == "assigned" else "",
-            buffer,
+            before,
         )
         self._ip_buffers[field] = buffer
-        left = imgui.is_item_deactivated_after_edit()
+        left = finished_edit(before, buffer)
         if left and self._ip_error is not None and self._ip_error[0] == field:
             self._ip_error = None
         if left and buffer != value:
@@ -2398,15 +2529,15 @@ class ConfigurePanel:
     ) -> None:
         """One field of an additional address; an edit is stored when the field is left."""
         key = f"{field}:{index}"
-        buffer = self._additional_buffers.get(key, value)
+        before = self._additional_buffers.get(key, value)
         imgui.set_next_item_width(-1)
         if field == "name":
-            _, buffer = limited_input(f"##additional_{key}", buffer, MAX_NAME)
+            _, buffer = limited_input(f"##additional_{key}", before, MAX_NAME)
         else:
-            _, buffer = imgui.input_text(f"##additional_{key}", buffer)
+            _, buffer = imgui.input_text(f"##additional_{key}", before)
         self._additional_buffers[key] = buffer
         if (
-            imgui.is_item_deactivated_after_edit()
+            finished_edit(before, buffer)
             and buffer != value
             and self._on_additional_address_change is not None
         ):
@@ -2503,7 +2634,7 @@ class ConfigurePanel:
         """A KNX IP Secure password field (hidden unless shown) with a copy button; an edit is
         stored when the field is left."""
         button_w = icon_button_width(ICON_COPY) + imgui.get_style().item_spacing.x
-        buffer = self._ip_secure_buffers.get(key, value)
+        before = self._ip_secure_buffers.get(key, value)
         imgui.set_next_item_width(
             max(px(80), imgui.get_content_region_avail().x - button_w)
         )
@@ -2512,9 +2643,9 @@ class ConfigurePanel:
             if self._ip_secure_show
             else imgui.InputTextFlags_.password
         )
-        _, buffer = imgui.input_text(f"##ip_secure_{key}", buffer, flags)
+        _, buffer = imgui.input_text(f"##ip_secure_{key}", before, flags)
         self._ip_secure_buffers[key] = buffer
-        if imgui.is_item_deactivated_after_edit() and buffer != value:
+        if finished_edit(before, buffer) and buffer != value:
             self._ip_secure_edit(device, field, (ref, buffer) if ref else buffer)
         if not imgui.is_item_active() and buffer != value:
             self._ip_secure_buffers[key] = value

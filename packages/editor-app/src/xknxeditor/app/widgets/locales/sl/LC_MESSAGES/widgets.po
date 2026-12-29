@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(slika)"
 
+msgid "Copy All"
+msgstr "Kopiraj vse"
+
 msgid "Search…"
 msgstr "Iskanje…"
 
@@ -31,8 +34,21 @@ msgstr "Kopiraj povezave ({count})"
 msgid "Paste Links ({count})"
 msgstr "Prilepi povezave ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Kopirane povezave in zastavice po vrsti dodeli označenim objektom (1. k 1., 2. k 2., …) in pri tem nadomesti trenutne povezave vsakega cilja."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Kopirane povezave po vrsti dodeli označenim objektom (1. k 1., 2. k 2., …) in pri tem nadomesti trenutne povezave vsakega cilja."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Zastavice se prevzamejo tudi, kadar imata oba objekta v svojih izdelkih enake zastavice."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Število kopiranih skupinskih objektov se razlikuje od števila ciljev. Kopirano: {copied}, cilji: {targets}, prilepljeno: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} skupinski objekt je bil izpuščen, ker ima kopirani drugo velikost:"
+msgstr[1] "{count} skupinska objekta sta bila izpuščena, ker imata kopirana drugo velikost:"
+msgstr[2] "{count} skupinski objekti so bili izpuščeni, ker imajo kopirani drugo velikost:"
+msgstr[3] "{count} skupinskih objektov je bilo izpuščenih, ker imajo kopirani drugo velikost:"
 
 msgid "Merge"
 msgstr "Združi"
@@ -105,6 +121,15 @@ msgstr "Naslov"
 
 msgid "Name"
 msgstr "Ime"
+
+msgid "The main group is a number from 0 to 31."
+msgstr "Glavna skupina je število od 0 do 31."
+
+msgid "The middle group is a number from 0 to 7."
+msgstr "Srednja skupina je število od 0 do 7."
+
+msgid "The subgroup is a number from 0 to 255."
+msgstr "Podskupina je število od 0 do 255."
 
 msgid "Create & Link"
 msgstr "Ustvari in poveži"
@@ -187,6 +212,15 @@ msgstr "Te vrednosti s tem podatkovnim tipom ni mogoče poslati."
 msgid "No value can be entered for this data type."
 msgstr "Za ta podatkovni tip ni mogoče vnesti vrednosti."
 
+msgid "Choose a data type to write a value."
+msgstr "Če želite zapisati vrednost, izberite podatkovni tip."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Ni podatkovnih tipov za izbiro: matični podatki KNX niso naloženi."
+
+msgid "Filter data types…"
+msgstr "Filtriraj podatkovne tipe…"
+
 msgid "Edit…"
 msgstr "Uredi…"
 
@@ -253,6 +287,9 @@ msgstr "Šestnajstiško z velikimi črkami"
 msgid "Show ASCII"
 msgstr "Pokaži ASCII"
 
+msgid "Show in Log"
+msgstr "Pokaži v dnevniku"
+
 msgid "Copy"
 msgstr "Kopiraj"
 
@@ -308,6 +345,30 @@ msgstr[0] "Besedilo lahko obsega največ {count} bajt."
 msgstr[1] "Besedilo lahko obsega največ {count} bajta."
 msgstr[2] "Besedilo lahko obsega največ {count} bajte."
 msgstr[3] "Besedilo lahko obsega največ {count} bajtov."
+
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Nič ni bilo prilepljeno, ker projekt uporablja drugo opravilo. Poskusite znova čez trenutek."
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} kopiran skupinski naslov je bil izbrisan in ni povezan:"
+msgstr[1] "{count} kopirana skupinska naslova sta bila izbrisana in nista povezana:"
+msgstr[2] "{count} kopirani skupinski naslovi so bili izbrisani in niso povezani:"
+msgstr[3] "{count} kopiranih skupinskih naslovov je bilo izbrisanih in niso povezani:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} skupinski objekt bi moral pošiljati na izbrisan skupinski naslov in zdaj pošilja na drugega:"
+msgstr[1] "{count} skupinska objekta bi morala pošiljati na izbrisan skupinski naslov in zdaj pošiljata na drugega:"
+msgstr[2] "{count} skupinski objekti bi morali pošiljati na izbrisan skupinski naslov in zdaj pošiljajo na drugega:"
+msgstr[3] "{count} skupinskih objektov bi moralo pošiljati na izbrisan skupinski naslov in zdaj pošilja na drugega:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "Za {count} skupinski objekt ni ostal noben od kopiranih skupinskih naslovov, zato obdrži svoje povezave:"
+msgstr[1] "Za {count} skupinska objekta ni ostal noben od kopiranih skupinskih naslovov, zato obdržita svoje povezave:"
+msgstr[2] "Za {count} skupinske objekte ni ostal noben od kopiranih skupinskih naslovov, zato obdržijo svoje povezave:"
+msgstr[3] "Za {count} skupinskih objektov ni ostal noben od kopiranih skupinskih naslovov, zato obdržijo svoje povezave:"
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
@@ -419,3 +480,9 @@ msgstr "Parametri naprave trenutno skrivajo ta komunikacijski objekt."
 
 msgid "“{task}” failed: {error}"
 msgstr "Napaka pri dejanju »{task}«: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Krmiljeno s parametri"
+
+msgid "No visible parameter controls this group object"
+msgstr "Noben viden parameter ne krmili tega komunikacijskega objekta"

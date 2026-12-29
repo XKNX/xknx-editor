@@ -14,7 +14,7 @@ from editor_gui.strings import S
 from editor_gui.theme import theme_menu_groups
 from editor_gui.widgets.dialog import front_dialog, is_undoable
 from editor_gui.widgets.dpi import px
-from xknxeditor.app import feedback
+from xknxeditor.app import feedback, interfaces
 from xknxeditor.app.cache import cache_dir
 from xknxeditor.app.settings import config_dir
 
@@ -209,20 +209,14 @@ class MenusMixin(Declared):
         self._handle_shortcuts()
 
     def _menus(self) -> list[tuple[str, Callable[[], None]]]:
-        """The menus of the menu bar, in their order: their labels and contents (Home Assistant
-        only inside Home Assistant)."""
-        home_assistant = self._home_assistant_plugin
+        """The labels and contents in menu bar order."""
         return [
             (S.MENU_FILE, self._render_file_menu),
             (S.MENU_EDIT, self._render_edit_menu),
             (S.MENU_VIEW, self._render_view_menu),
             (self._connection_plugin.menu_label, self._connection_plugin.render_menu),
             (S.MENU_MCP, self._render_mcp_menu),
-            *(
-                [(home_assistant.menu_label, home_assistant.render_menu)]
-                if home_assistant.active
-                else []
-            ),
+            *((plugin.menu_label, plugin.render_menu) for plugin in self._integrations),
             (self._keyring_plugin.menu_label, self._keyring_plugin.render_menu),
             (S.MENU_HELP, self._render_help_menu),
         ]
@@ -406,6 +400,12 @@ class MenusMixin(Declared):
                 self._set_theme(theme.name)
         if imgui.menu_item(S.MENU_MORE_THEMES, "", False)[0]:
             self._settings_window.open("general")
+        if interfaces.installed() and imgui.begin_menu(S.USER_INTERFACE):
+            selected = interfaces.preference()
+            for name, label in interfaces.choices():
+                if imgui.menu_item(label, "", name == selected)[0]:
+                    interfaces.choose(name, self._flash_toast)
+            imgui.end_menu()
 
     def _render_mcp_menu(self) -> None:
         """The MCP menu's content (the app draws the menu itself): whether the embedded server

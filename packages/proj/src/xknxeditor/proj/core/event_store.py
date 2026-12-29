@@ -52,6 +52,7 @@ from xknxeditor.proj.core.events import (
     RemoveGroupRange,
     RemoveLine,
     RemoveSegment,
+    ResetDeviceParameters,
     SetBusInterfaceGroupAddresses,
     SetComObjectFlag,
     SetComObjectSending,
@@ -87,17 +88,23 @@ from xknxeditor.proj.core.puids import (
 )
 from xknxeditor.proj.core.security_steps import leaves_tables
 from xknxeditor.proj.models import (
+    Area,
     ComObject,
     ComObjectLink,
     Device,
     DeviceBinaryData,
     Function,
+    GroupAddress,
+    GroupRange,
     HistoryOrigin,
+    Line,
     ModuleInstance,
     Parameter,
     Project,
     ProjectTimes,
+    Segment,
     Space,
+    Trade,
 )
 from xknxeditor.proj.models import Event as EventModel
 
@@ -142,6 +149,7 @@ _CHANGES_SECURITY = (
 # nothing these write.
 _PARAMETER_EDIT = (
     RemoveDeviceBinaryData,
+    ResetDeviceParameters,
     SetParameter,
     SyncDeviceModuleInstances,
     UpsertDeviceBinaryData,
@@ -167,6 +175,18 @@ _KNOWN_OUTSIDE: dict[type[Space | Function], str] = {
     Space: "space_id",
     Function: "function_id",
 }
+
+
+# What SQLite numbers: the id of a removed one is given again when it was the newest.
+_REUSED: tuple[type[Any], ...] = (
+    Device,
+    GroupAddress,
+    GroupRange,
+    Area,
+    Line,
+    Segment,
+    Trade,
+)
 
 
 def _highest_number(data: Any) -> int:
@@ -360,6 +380,7 @@ class EventStore:
         # While a trial runs: the devices its steps affect (see trial).
         self._trial: set[int] | None = None
         self._history_steps = 0
+        self._history_base = object()
         self.on_history_change: Callable[[], None] | None = None
         # The security tables as the last step left them, and how many
         # ``keep_security_tables`` run.
@@ -378,6 +399,8 @@ class EventStore:
         # The same for each of _KNOWN_OUTSIDE.
         self._highest_outside = {m: self._last_id(m) for m in _KNOWN_OUTSIDE}
         self._outside_read = False
+        # The highest id of a group address removed since the project was opened (0: none was).
+        self.highest_removed_address = 0
         # The highest Puid given, read when the first one is given or a row with one goes.
         self._highest_puid: int | None = None
         # The Puids of the building parts and functions that went, by their ids: redoing the
@@ -391,6 +414,7 @@ class EventStore:
     def _number_rows(self, session: Session, *_args: object) -> None:
         """Give new rows of a device ids that no row had before and no step remembers."""
         self._number_known_outside(session)
+        self._number_group_addresses(session)
         for row in session.deleted:
             # Another program can have added it. The step remembers it now.
             if isinstance(row, _NUMBERED):
@@ -406,6 +430,37 @@ class EventStore:
         for row in new:
             self._highest_id += 1
             row.id = self._highest_id
+
+    def keep_ids_unique(self) -> None:
+        """From now on no row of _REUSED gets the id of one that was removed, as SQLite gives it
+        when that was the newest: for a copy that is compared with its earlier state by the ids.
+        The others never do (see :meth:`_number_rows`)."""
+        highest = {model: self._last_id(model) for model in _REUSED}
+
+        def number(session: Session, *_args: object) -> None:
+            for row in list(session.new):
+                model = cast("type[Any]", type(row))
+                if model in highest and cast("int | None", row.id) is None:
+                    highest[model] = max(highest[model], self._last_id(model)) + 1
+                    row.id = highest[model]
+
+        sa_event.listen(self._session, "before_flush", number)
+
+    def _number_group_addresses(self, session: Session) -> None:
+        """Give a new group address no id of one removed since the project was opened: what was
+        copied remembers group addresses by their ids (see ``DeviceConfigClipboard``)."""
+        for row in session.deleted:
+            if isinstance(row, GroupAddress):
+                self.highest_removed_address = max(self.highest_removed_address, row.id)
+        if not self.highest_removed_address:
+            return  # SQLite gives each one a higher id than any there is.
+        new = [row for row in session.new if isinstance(row, GroupAddress)]
+        new = [row for row in new if cast("int | None", row.id) is None]
+        if not new:
+            return
+        highest = max(self.highest_removed_address, self._last_id(GroupAddress))
+        for number, row in enumerate(new, highest + 1):
+            row.id = number
 
     def _number_known_outside(self, session: Session) -> None:
         """The same for new building parts and functions, each counted on its own."""
@@ -624,6 +679,7 @@ class EventStore:
             yield affected
         finally:
             self._trial = None
+            self._history_base = object()
             self._session.rollback()
             self._cursor, self._can_redo, self._left = cursor, can_redo, left
 
@@ -651,12 +707,27 @@ class EventStore:
         edits that are no undo step."""
         return self._history_steps
 
-    def commit_history(self) -> None:
+    def history_base(self) -> object:
+        """Stable while the only changes to this history are appends.
+
+        Like :class:`.address_writes.AddressWrites`, this only tracks the open
+        project's own writes. Writes by another program are not seen.
+        """
+        return self._history_base
+
+    def commit_history(self, *, appended: bool = False) -> None:
         """:meth:`commit` a change of the history or of the project's password, or an edit that
         is no undo step."""
         self._session.flush()
         left = self._history_state()
         self.commit()
+        # An edit after undo replaces the redo branch and can reuse its ids.
+        if (
+            not appended
+            or self._left.done != self._left.last
+            or self._trial is not None
+        ):
+            self._history_base = object()
         self._left = left
         if self._trial is None:
             self._history_steps += 1
@@ -959,7 +1030,7 @@ class EventStore:
         self._session.add(model)
         self._session.flush()
         event_id = model.id
-        self.commit_history()
+        self.commit_history(appended=True)
         self._cursor = event_id
         self._can_redo = False
 
@@ -979,6 +1050,7 @@ class EventStore:
         model.data = {**model.data, "label": label}
         try:
             self._session.commit()
+            self._history_base = object()
         except Exception:
             self._session.rollback()
             raise
@@ -1183,11 +1255,14 @@ class EventStore:
             while self._cursor < target_id and self.can_redo():
                 self.redo()
 
-    def history(self) -> list[HistoryEntry]:
-        """Every event newest-first as (id, command name, payload, reverted, time in UTC, origin);
-        labelling is left to the caller (a UI concern)."""
+    def history(self, *, after: int = 0) -> list[HistoryEntry]:
+        """Steps newer than ``after``, newest first. The caller supplies the labels."""
         models = (
-            self._session.execute(select(EventModel).order_by(EventModel.id.desc()))
+            self._session.execute(
+                select(EventModel)
+                .where(EventModel.id > after)
+                .order_by(EventModel.id.desc())
+            )
             .scalars()
             .all()
         )

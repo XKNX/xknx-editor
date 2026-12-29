@@ -21,6 +21,7 @@ from xknxeditor.app.plugins.health.service import (
     CHECK_DUPLICATE_GROUP_ADDRESS,
     CHECK_DUPLICATE_IP_ADDRESS,
     CHECK_GATEWAY_OUTSIDE,
+    CHECK_GROUP_TABLES_TOO_SMALL,
     CHECK_INCOMPLETE_IP_SETTINGS,
     CHECK_INVALID_ADDRESS,
     CHECK_INVALID_GROUP_ADDRESS,
@@ -54,6 +55,7 @@ from xknxeditor.app.plugins.project.service_mixins.downloads import (
 )
 from xknxeditor.app.plugins.project.service_mixins.group_links import (
     CouplerWithoutFilterTable,
+    OutgrownGroupTables,
 )
 from xknxeditor.app.plugins.project.service_mixins.security import OutgrownTables
 
@@ -105,6 +107,9 @@ def _every_kind() -> _Project:
         outgrown=[
             OutgrownTables(cast(Any, _Device(4, "Far", [], "1.1.300")), 1, 0, 2, 1)
         ],
+        outgrown_groups=[
+            OutgrownGroupTables(cast(Any, _Device(3, "Full", [], "1.1.3")), 5, 4, 9, 9)
+        ],
     )
 
 
@@ -125,6 +130,11 @@ def test_every_check_has_its_findings_and_a_name() -> None:
     assert by_check[CHECK_GATEWAY_OUTSIDE].device_node_id == 1
     assert by_check[CHECK_ROUTER_WITHOUT_SECURED_ROUTING].device_node_id == 2
     assert by_check[CHECK_SECURE_TABLES_TOO_SMALL].device_node_id == 4
+    # Only the table that is too small.
+    full = [f for f in findings if f.check == CHECK_GROUP_TABLES_TOO_SMALL]
+    assert [(f.device_node_id, f.message) for f in full] == [
+        (3, "1.1.3  Full: places for group addresses: 4, needed: 5")
+    ]
     assert by_check[CHECK_SIZE_MISMATCH].device_node_id == 1
     assert by_check[CHECK_DOWNLOAD_PENDING].category == "download-pending"
     # Each device, also several of one product, and one whose product data is damaged.
@@ -141,6 +151,60 @@ def test_every_check_has_its_findings_and_a_name() -> None:
     names = [check_name(check) for check in CHECKS]
     assert len(set(names)) == len(CHECKS)
     assert check_name(CHECK_DOWNLOAD_PENDING) == S.CHECK_DOWNLOAD_PENDING
+
+
+def test_group_address_findings_follow_the_address_numbers() -> None:
+    project = _Project(
+        group_addresses=[
+            _Ga(1, "1/2/1", "A"),
+            _Ga(2, "1/1/10", "B"),
+            _Ga(3, "1/1/9", "C"),
+            _Ga(4, "1/1/2", "D"),
+        ]
+    )
+    health = HealthService(cast(Any, project))
+    findings = health.findings()
+    (group,) = group_findings(findings)
+    assert [f.message for f in group.findings] == [
+        S.HEALTH_NO_DPT.format(address=address, name=name)
+        for address, name in (
+            ("1/1/2", "D"),
+            ("1/1/9", "C"),
+            ("1/1/10", "B"),
+            ("1/2/1", "A"),
+        )
+    ]
+    rows = list(
+        csv.reader(io.StringIO(health.export_csv(findings)), delimiter=separator())
+    )
+    assert [row[5] for row in rows[1:]] == [
+        "1/1/2 D",
+        "1/1/9 C",
+        "1/1/10 B",
+        "1/2/1 A",
+    ]
+
+
+def test_group_addresses_of_the_same_number_stay_together_in_id_order() -> None:
+    project = _Project(
+        group_addresses=[
+            _Ga(1, "1/1/1", "First"),
+            _Ga(2, "1/1/2", "Between"),
+            _Ga(3, "1/1/1", "Again"),
+        ]
+    )
+    health = HealthService(cast(Any, project))
+    findings = [f for f in health.findings() if f.check == CHECK_NO_DATAPOINT_TYPE]
+    (group,) = group_findings(findings)
+    assert [f.ga_id for f in group.findings] == [1, 3, 2]
+    rows = list(
+        csv.reader(io.StringIO(health.export_csv(findings)), delimiter=separator())
+    )
+    assert [row[5] for row in rows[1:]] == [
+        "1/1/1 First",
+        "1/1/1 Again",
+        "1/1/2 Between",
+    ]
 
 
 def test_groups_count_their_findings_most_severe_first_then_by_name() -> None:
@@ -310,7 +374,11 @@ def test_only_a_check_whose_name_does_not_tell_it_all_has_a_tooltip() -> None:
     )
 
     described = [c for c in CHECKS if check_description(c)]
-    assert described == [CHECK_SECURE_TABLES_TOO_SMALL, CHECK_NO_VALUE_SOURCE]
+    assert described == [
+        CHECK_SECURE_TABLES_TOO_SMALL,
+        CHECK_GROUP_TABLES_TOO_SMALL,
+        CHECK_NO_VALUE_SOURCE,
+    ]
     # Short lines: the tooltip wraps, and the text breaks where its thought does.
     for text in map(check_description, described):
         assert chr(10) in text and all(len(line) <= 120 for line in text.splitlines())

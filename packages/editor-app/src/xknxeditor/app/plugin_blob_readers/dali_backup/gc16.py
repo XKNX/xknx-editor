@@ -27,6 +27,7 @@ from xknxeditor.dali.backup_store import (
     BackupStore,
     backup_store_element,
 )
+from xknxeditor.dali.model import GROUP_SINGLE
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
@@ -101,6 +102,35 @@ def planned_modes(device: Device, channel: int) -> dict[int, int]:
     return modes
 
 
+def new_backup(device: Device, channel: int, project: str, version: str) -> bytes:
+    """The data the planning of ``channel`` starts with while the project has none: no scenes, no
+    time control and no lamps found, with the names, groups, types and template modes that the
+    parameters of ``device`` hold, and each scene on the KNX scene of its number. A template
+    without a parameter for its mode is enabled."""
+    store = BackupStore.defaults(
+        individual_address=device.individual_address, project=project, version=version
+    )
+    for scene in store.scenes:
+        scene.knx_scene = scene.index + 1
+    for template in store.templates:
+        template.mode = (
+            "Enabled"  # as the apps save an empty one, so what is added runs
+        )
+    root = backup_store_element(store)
+    for (container, index, attribute), ref in bindings(device, channel).items():
+        value = device.get_param_value(ref) or ""
+        if attribute == "mode":
+            value = _TEMPLATE_MODE_NAMES.get(value, "")
+        elif attribute == "groupindex" and not (
+            value.isascii() and value.isdecimal() and int(value) <= GROUP_SINGLE
+        ):
+            value = ""  # in no group, which a new row says already
+        row = root.find(f"{container}/*[@index='{index}']")
+        if row is not None and value:
+            row.set(attribute, value)
+    return ET.tostring(root, encoding="unicode").encode("utf-16-le")
+
+
 def _fields(root: ET.Element) -> dict[Field, str]:
     """Every copied field of a blob, as the value its parameter takes."""
     values: dict[Field, str] = {}
@@ -155,9 +185,12 @@ def sync_parameters(
 ) -> dict[str, bytes]:
     """The gc16 blobs of ``device`` after a change of its parameters to ``values``, by name;
     only those that change. Blobs supplied by the same edit already hold the intended values.
-    An assignment sets the group of an ECG and binds it to a device on the DALI line."""
+    An assignment sets the group of an ECG and binds it to a device on the DALI line.
+    Read-only gateways keep their saved blobs untouched."""
+    from xknxeditor.app.plugin_params import is_blob_read_only
+
     blobs: dict[str, bytes] = {}
-    if not values or device.dynamic_ui is None:
+    if not values or device.dynamic_ui is None or is_blob_read_only(device):
         return blobs
     for entry in device.binary_data:
         if entry.name in supplied:
@@ -200,6 +233,7 @@ def sync_parameters(
 __all__ = [
     "bindings",
     "channel_of",
+    "new_backup",
     "parameter_edits",
     "planned_modes",
     "sync_parameters",

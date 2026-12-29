@@ -8,6 +8,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 from concurrent.futures import Future
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -40,6 +41,7 @@ from editor_gui.plugins.project.ui import (
 from editor_gui.plugins.project.ui.mdt_dca import _LayoutState  # pyright: ignore[reportPrivateUsage]
 from editor_gui.plugins.project.ui.paste_special import ShortcutRow
 from editor_gui.plugins.project.ui.tree_drag import Dragged
+from editor_gui.widgets import type_choice
 from editor_gui.widgets.strings import S as WIDGETS_S
 from xknxeditor.app.plugins.bus_diagram.flow import Scope
 from xknxeditor.app.plugins.project.application_update import ApplicationChangeLoss
@@ -249,8 +251,9 @@ def test_the_configuration_dialog_offers_the_links_in_their_project_only(
 def _copy_object(editor: Editor) -> None:
     """Copy the first device's object, and check the second device's in the table."""
     com_object = _com_object(editor.project, _FIRST, _OBJECT)
-    table = editor.table
-    table._copy([table._capture(com_object, editor.plugin._links_for_com_object)])
+    device = editor.project.find_device_by_node_id(_FIRST)
+    assert device is not None
+    editor.table._copy(device, [com_object], editor.plugin._links_for_com_object)
 
 
 def _check_object(editor: Editor) -> None:
@@ -770,6 +773,7 @@ def test_no_value_is_written_for_another_project(
         connected=lambda: True,
         formats=dict,
         names=dict,
+        project_type=lambda _address: "DPST-1-1",
         write=lambda address, _payload: sent.append(address),
     )
     actions._value = SimpleNamespace(
@@ -789,6 +793,55 @@ def test_no_value_is_written_for_another_project(
     _frames(overlays)
     assert not _popup_open()
     assert sent == []
+
+
+@pytest.mark.parametrize("panel", ["group_objects", "group_addresses"])
+def test_the_write_value_dialog_goes_by_the_open_project(
+    editor: Editor, monkeypatch: pytest.MonkeyPatch, panel: str
+) -> None:
+    """The type the project gives counts at once, and the chosen one ends with the project."""
+    actions = (
+        editor.plugin._object_group_value
+        if panel == "group_objects"
+        else editor.group_addresses._group_value
+    )
+    actions._bus = replace(actions._bus, connected=lambda: True)
+    shown: list[str] = []
+    picks: list[str] = []
+
+    def combo(_id: str, token: str, *_args: Any) -> tuple[bool, str]:
+        shown.append(token)
+        return (True, picks.pop()) if picks else (False, token)
+
+    monkeypatch.setattr(type_choice, "dpt_combo", combo)
+    address = editor.addresses()[0][0]
+
+    def open_dialog() -> None:
+        clicks.items = {S.GA_WRITE_VALUE}
+        _frames(lambda: actions.render_menu_items(address, "", None), 1)
+        clicks.items = set()
+        shown.clear()
+        _frames(actions.render)
+
+    clicks = Clicks(monkeypatch, group_value)
+    open_dialog()
+    picks.append("DPST-5-1")
+    _frames(actions.render)
+    assert shown[-1] == "DPST-5-1"
+
+    editor.project.set_group_address_dpt(_FIRST, "DPST-1-1")
+    shown.clear()
+    _frames(actions.render)
+    assert _popup_open() and shown == []
+    editor.project.undo()
+    _frames(actions.render)
+    assert shown[-1] == "DPST-5-1"
+
+    editor.open("B")
+    _frames(actions.render)
+    assert not _popup_open()
+    open_dialog()
+    assert shown[-1] == ""
 
 
 def _running_button(editor: Editor) -> ButtonRun:

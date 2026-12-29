@@ -305,3 +305,36 @@ msgstr "A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás ut
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "A sérült fájlból nem derül ki megbízhatóan, mi került a készülékekbe a biztonsági mentés készítése óta. Lehet, hogy több készüléket kell programozni, mint amennyit a projekt mutat."
+
+msgid "Before going back in the history"
+msgstr "Az előzményekben való visszalépés előtt"
+
+msgid "Restore Step"
+msgstr "Lépés visszaállítása"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "A következő módosítás törli a későbbi lépéseket az előzményekből. Ezek megmaradnak a következő biztonsági mentésben: {created} (Fájl > Biztonsági mentések)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "A későbbi lépések nem menthetők biztonsági mentésként: {error}\n\nMindenképp visszaállítja a kiválasztott lépést? A következő módosítás ekkor véglegesen törli a későbbi lépéseket."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "A projekt a biztonsági mentés készítése közben megváltozott, ezért a lépés nem lett visszaállítva. Próbálja újra."
+
+msgid "Before import"
+msgstr "Importálás előtt"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Az importálás előtt a(z) {name} fájlban lévő projekt biztonsági mentésként megmaradt, lásd {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "A(z) {name} fájlban nem volt ép projekt, ezért nem készült róla biztonsági mentés. A fájl megmaradt a következő néven: {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "A(z) {name} fájl nem lett lecserélve, mert nem sikerült róla biztonsági mentést készíteni a(z) {folder} mappában: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "Ez nem teljes elérési út: {folder}. A biztonsági mentések mappája továbbra is {current}.\nAdja meg a mappa teljes elérési útját. A ~ a saját mappáját jelenti."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "A biztonsági mentések mappája a teljes elérési útja nélkül lett elmentve: {folder}\nA biztonsági mentések most itt vannak: {path}. A korábbiak itt lehetnek: {earlier}, vagy egy {folder} mappában azon a helyen, ahonnan a szerkesztőt akkor elindították. Válassza ki újra a biztonsági mentések mappáját a teljes elérési útjával."

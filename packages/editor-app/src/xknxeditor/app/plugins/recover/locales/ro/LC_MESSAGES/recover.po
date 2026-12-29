@@ -133,8 +133,8 @@ msgstr "Maxim"
 msgid "Search Again"
 msgstr "Caută din Nou"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Caută din nou setările dispozitivelor incomplete selectate în ce s-a citit din ele, cu efortul de căutare ales. Nu are nevoie de magistrală. Un dispozitiv deja adăugat în proiect este înlocuit (un pas de anulare)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Caută din nou setările dispozitivelor incomplete selectate în ce s-a citit din ele, cu efortul de căutare ales. Nu are nevoie de magistrală. Un dispozitiv deja adăugat în proiect primește noii parametri, noile indicatoare și legături (un pas de anulare)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Se caută din nou %(address)s  (%(done)d/%(total)d)…"
@@ -304,6 +304,9 @@ msgstr "Neînlocuit în proiect: dispozitivul adăugat anterior a fost eliminat 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Neînlocuit în proiect: dispozitivul a fost descărcat securizat, iar cheia lui KNX Secure ar fi ștearsă odată cu el. Noul rezultat se păstrează aici."
 
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Neînlocuit în proiect: setări ale dispozitivului (de ex. parametri, indicatoare sau legături) au fost modificate după adăugare, iar aceste modificări s-ar pierde. Noul rezultat se păstrează aici. Pentru a-l folosi, ștergeți dispozitivul și alegeți „Adăugare la proiectul deschis”."
+
 msgid "Adding the devices to the project…"
 msgstr "Se adaugă dispozitivele la proiect…"
 
@@ -384,3 +387,36 @@ msgstr "A fost scanată doar o parte a intervalului. Despre celelalte adrese nu 
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Conexiunea cu interfața a fost întreruptă în timpul scanării. Adresele care nu au răspuns de atunci încolo nu sunt afișate."
+
+msgid "Project"
+msgstr "Proiect"
+
+msgid "Not in the project"
+msgstr "Nu este în proiect"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Altă versiune (proiect %(project)s, dispozitiv %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Altă aplicație"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Nicio aplicație raportată"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Nimic de comparat"
+
+msgid "Hide devices with the same application and version"
+msgstr "Ascunde dispozitivele cu aceeași aplicație și versiune"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d dispozitiv ascuns"
+msgstr[1] "%(count)d dispozitive ascunse"
+msgstr[2] "%(count)d de dispozitive ascunse"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "dintre care %(count)d selectat"
+msgstr[1] "dintre care %(count)d selectate"
+msgstr[2] "dintre care %(count)d selectate"

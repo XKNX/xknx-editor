@@ -23,6 +23,7 @@ from editor_mcp.tools.project import (
     check_com_objects,
     check_datapoint_type,
     com_object_dict,
+    locked_flags,
     require_device,
     require_group_address_id,
 )
@@ -263,6 +264,42 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             result["central"] = details.central
         if details.datapoint_type is not None:
             result["datapoint_type"] = details.datapoint_type or None
+        if kind == "group_address":
+            result["functions"] = [
+                {
+                    "function_id": function.function_id,
+                    "name": function.name,
+                    "function_type": function.function_type,
+                    "role": function.role,
+                    "space_id": function.space_id,
+                    "places": list(function.places),
+                }
+                for function in project.functions_of_group_address(element_id)
+            ]
+        if kind == "function":
+            result["group_addresses"] = [
+                {
+                    "group_address_id": address.group_address_id,
+                    "group_address": address.address,
+                    "name": address.name,
+                    "role": address.role,
+                    "objects": [
+                        {
+                            "node_id": linked.node_id,
+                            "individual_address": linked.individual_address or None,
+                            "device_name": linked.device_name,
+                            "db_id": linked.com_object_id,
+                            "number": linked.number,
+                            "name": linked.name,
+                            "sends": linked.sends,
+                            "receives": linked.receives,
+                            "is_sending": linked.is_sending,
+                        }
+                        for linked in address.objects
+                    ],
+                }
+                for address in project.function_group_objects(element_id) or ()
+            ]
         if details.written_by_another_program is not None:
             marked = details.written_by_another_program_from
             result["written_by_another_program"] = details.written_by_another_program
@@ -340,9 +377,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         security (their own mode: Auto, On or Off) and security_forced_by (the group above that
         overrides it, {group_range_id, name, mode} or null), written_by_another_program (their
         own mark) and written_by_another_program_from (the group above that marks it so,
-        {group_range_id, name} or null); a group address also central and
+        {group_range_id, name} or null); a group address also central, functions (the building
+        functions it is in, [{function_id, name, function_type, role, space_id, places}], once per
+        role: role as in project_add_function_group_address, places the names of the building
+        parts from the top) and
         datapoint_type (its "Data Type" as a DPST token, null for none; see
-        project_set_group_address_dpt). An area (its main line), a line and a segment also have
+        project_set_group_address_dpt). A function has group_addresses: [{group_address_id,
+        group_address, name, role, objects}], once per role, objects being the group objects
+        linked with it, [{node_id, individual_address, device_name, db_id, number, name, sends,
+        receives, is_sending}] by device and number (number null and name "" when the product
+        data of the device is missing). sends and receives follow the object's flags, as in
+        project_link_graph; is_sending only tells that this is the object's sending address, which
+        an input that never sends has too. An area (its main line), a line and a segment also have
         device_count (a line counts the devices of all its segments) and bus_current (as shown:
         "40 mA", "-" for none; a line's is its main segment's; "(estimated)" follows when a
         device without bus current data added an estimated 10 mA)."""
@@ -667,7 +713,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         code ("5.001") or a DPST token ("DPST-5-1") of the KNX master data. All changes are one
         undo step (project_undo); when one is refused, none is made.
         Returns {ref_id, db_id, linkable, name, number, dpt, dpt_name, object_size, flags,
-        description, priority}."""
+        locked_flags (the flags the product locks, whose change is refused), description,
+        priority}."""
         require_project(ctx)
         if description is None and priority is None and datapoint_type is None:
             raise ToolError("pass description, priority, datapoint_type or several")
@@ -785,9 +832,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project's style). Read a long list in parts with offset and limit: total counts all links
         that match, count those returned. An edit between two parts can move entries.
         Returns {items, count, total}; each item has {node_id, com_object_ref_id,
-        com_object_number, group_address_id, is_sending, flags}, flags being the group object's effective communication, read, write,
-        transmit and update flags. com_object_ref_id and com_object_number are null for an object
-        the device's parameters hide."""
+        com_object_number, group_address_id, is_sending, flags, locked_flags}, flags being the group object's effective communication, read, write,
+        transmit and update flags, locked_flags the names of the flags the product locks, whose
+        change is refused (also read_on_init). com_object_ref_id, com_object_number and
+        locked_flags are null for an object the device's parameters hide."""
         require_project(ctx)
         check_part(offset, limit)
 
@@ -833,6 +881,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "transmit": link.transmit,
                         "update": link.update,
                     },
+                    "locked_flags": locked_flags(co) if co else None,
                 }
 
             return list_part(links, offset, limit, _entry)

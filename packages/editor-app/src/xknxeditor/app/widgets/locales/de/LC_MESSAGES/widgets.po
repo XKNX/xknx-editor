@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(Bild)"
 
+msgid "Copy All"
+msgstr "Alles kopieren"
+
 msgid "Search…"
 msgstr "Suche…"
 
@@ -31,12 +34,19 @@ msgstr "Verbindungen kopieren ({count})"
 msgid "Paste Links ({count})"
 msgstr "Verbindungen einfügen ({count})"
 
-msgid ""
-"Assigns the copied links and flags to the checked objects in order (1st to "
-"1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr ""
-"Weist die kopierten Verbindungen und Flags den angehakten Objekten der Reihe "
-"nach zu (1. zu 1., 2. zu 2., …) und ersetzt deren aktuelle Verbindungen."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Weist die kopierten Verbindungen den angehakten Objekten der Reihe nach zu (1. zu 1., 2. zu 2., …) und ersetzt deren aktuelle Verbindungen."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Die Flags werden mit übernommen, wenn beide Objekte in ihren Produkten dieselben Flags haben."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Es wurden nicht so viele Gruppenobjekte kopiert, wie es Ziele gibt. Kopiert: {copied}, Ziele: {targets}, eingefügt: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} Gruppenobjekt wurde ausgelassen, da das kopierte eine andere Größe hat:"
+msgstr[1] "{count} Gruppenobjekte wurden ausgelassen, da die kopierten eine andere Größe haben:"
 
 msgid "Merge"
 msgstr "Zusammenführen"
@@ -115,6 +125,15 @@ msgstr "Adresse"
 
 msgid "Name"
 msgstr "Name"
+
+msgid "The main group is a number from 0 to 31."
+msgstr "Die Hauptgruppe ist eine Zahl von 0 bis 31."
+
+msgid "The middle group is a number from 0 to 7."
+msgstr "Die Mittelgruppe ist eine Zahl von 0 bis 7."
+
+msgid "The subgroup is a number from 0 to 255."
+msgstr "Die Untergruppe ist eine Zahl von 0 bis 255."
 
 msgid "Create & Link"
 msgstr "Erstellen & verbinden"
@@ -197,6 +216,15 @@ msgstr "Dieser Wert kann mit diesem Datentyp nicht gesendet werden."
 msgid "No value can be entered for this data type."
 msgstr "Für diesen Datentyp kann kein Wert eingegeben werden."
 
+msgid "Choose a data type to write a value."
+msgstr "Wählen Sie einen Datentyp, um einen Wert zu schreiben."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Keine Datentypen zur Auswahl: Die KNX-Masterdaten sind nicht geladen."
+
+msgid "Filter data types…"
+msgstr "Datentypen filtern…"
+
 msgid "Edit…"
 msgstr "Bearbeiten…"
 
@@ -263,6 +291,9 @@ msgstr "Hex in Großbuchstaben"
 msgid "Show ASCII"
 msgstr "ASCII anzeigen"
 
+msgid "Show in Log"
+msgstr "Im Log anzeigen"
+
 msgid "Copy"
 msgstr "Kopieren"
 
@@ -314,6 +345,24 @@ msgid "The text may take at most {count} byte."
 msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "Der Text darf höchstens {count} Byte lang sein."
 msgstr[1] "Der Text darf höchstens {count} Byte lang sein."
+
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Es wurde nichts eingefügt, da das Projekt gerade von einer anderen Aufgabe verwendet wird. Bitte gleich erneut versuchen."
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} kopierte Gruppenadresse wurde gelöscht und wird nicht verbunden:"
+msgstr[1] "{count} kopierte Gruppenadressen wurden gelöscht und werden nicht verbunden:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} Gruppenobjekt sollte auf einer gelöschten Gruppenadresse senden und sendet jetzt auf einer anderen:"
+msgstr[1] "{count} Gruppenobjekte sollten auf einer gelöschten Gruppenadresse senden und senden jetzt auf einer anderen:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "Für {count} Gruppenobjekt ist keine der kopierten Gruppenadressen mehr da, es behält seine Verbindungen:"
+msgstr[1] "Für {count} Gruppenobjekte ist keine der kopierten Gruppenadressen mehr da, sie behalten ihre Verbindungen:"
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
@@ -419,3 +468,9 @@ msgstr "Die Parameter des Geräts blenden dieses Kommunikationsobjekt derzeit au
 
 msgid "“{task}” failed: {error}"
 msgstr "Fehler bei „{task}“: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Gesteuert durch Parameter"
+
+msgid "No visible parameter controls this group object"
+msgstr "Kein sichtbarer Parameter steuert dieses Kommunikationsobjekt"

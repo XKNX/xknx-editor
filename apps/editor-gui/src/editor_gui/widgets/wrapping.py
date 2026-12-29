@@ -46,12 +46,21 @@ def wrapped_text(
         imgui.StyleVar_.item_spacing, imgui.ImVec2(spacing.x, px(LINE_GAP))
     )
     imgui.begin_group()
-    for n, line in enumerate(wrap_lines(text, width)):
+    for n, (joiner, line) in enumerate(text_layout.wrap_with_joiners(text, width)):
         if selection is not None:
-            selection.line(line, " " if n else "\n", "" if n else prefix)
+            selection.line(line, "\n" if n == 0 else joiner, "" if n else prefix)
         text_layout.draw_text(line)
     imgui.end_group()
     imgui.pop_style_var()
+
+
+def dimmed_text(text: str) -> None:
+    """``text`` in the gray of ``imgui.text_disabled``, which does not wrap, but wrapped."""
+    imgui.push_style_color(
+        imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
+    )
+    imgui.text_wrapped(text)
+    imgui.pop_style_color()
 
 
 def vertical_space(height: float) -> None:

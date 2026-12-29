@@ -2,6 +2,7 @@ from collections.abc import (
     Callable,
     Mapping,
 )
+from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 
 from xknxeditor.app.concurrency import (
@@ -134,6 +135,7 @@ class ProjectInfoMixin(Declared):
         resolve_app: "Callable[[str | None, str | None], Application | None] | None" = None,
         progress: "DiffProgress | None" = None,
         canceled: Callable[[], bool] = lambda: False,
+        later_state: bool = False,
     ) -> "DiffResult":
         """How the project ``other_pid`` of ``other`` (another file) differs from ``mine_pid`` of
         ``mine`` (the open project's file on a connection of its own): its devices, with the
@@ -142,7 +144,8 @@ class ProjectInfoMixin(Declared):
 
         It reads nothing of the open project's session, so it runs on any thread: ``resolve_app``
         finds an application (default: here, on this thread), ``progress`` learns how many
-        devices are compared, and it stops with ``DiffCanceled`` once ``canceled()``."""
+        devices are compared, and it stops with ``DiffCanceled`` once ``canceled()``.
+        ``later_state``: the other one is this project after edits."""
         from xknxeditor.app.plugins.project.project_diff import (
             DiffCanceled,
             diff_projects,
@@ -153,7 +156,19 @@ class ProjectInfoMixin(Declared):
         resolve = resolve_app or self._resolve_app
         base = read_project(mine, mine_pid, "current")
         theirs = read_project(other, other_pid, name)
-        names = renumbered_addresses(base.snapshot, theirs.snapshot)
+        if later_state:
+            theirs = replace(
+                theirs, snapshot=replace(theirs.snapshot, later_state=True)
+            )
+        # Another project has a history of its own, and its ids do not count. A later state of
+        # this one has reused none (see keep_ids_unique).
+        reused = (
+            mine.reused_ids(mine_pid, other, other_pid)
+            if not later_state
+            and base.snapshot.project_id == theirs.snapshot.project_id
+            else {}
+        )
+        names = renumbered_addresses(base.snapshot, theirs.snapshot, reused)
 
         def details(a: "DeviceSnap", b: "DeviceSnap") -> "list[DetailRow] | None":
             if canceled():
@@ -168,7 +183,28 @@ class ProjectInfoMixin(Declared):
                 )
                 return []
 
-        return diff_projects(base.snapshot, theirs.snapshot, details, progress)
+        return diff_projects(base.snapshot, theirs.snapshot, details, progress, reused)
+
+    def keep_ids_unique(self) -> None:
+        """For a copy that is compared with its earlier state: nothing created from now on gets
+        the id of something removed, which it would be taken for."""
+        assert self._pid is not None
+        self._svc.keep_ids_unique(self._pid)
+
+    def changes_since(
+        self, before: _ProjectService, before_pid: str, canceled: Callable[[], bool]
+    ) -> "DiffResult":
+        """How this project differs from ``before_pid`` of ``before``, an earlier state of it."""
+        assert self._pid is not None
+        return self.compare_projects(
+            before,
+            before_pid,
+            self._svc,
+            self._pid,
+            "",
+            canceled=canceled,
+            later_state=True,
+        )
 
     def resolve_application(
         self, program_ref: str | None, application_ref: str | None = None
@@ -234,14 +270,24 @@ class ProjectInfoMixin(Declared):
         p = self._svc.project(self._pid)
         return loads(p.import_notes)
 
-    def next_free_group_address(self) -> str | None:
-        """The next unused group address, style-formatted (e.g. ``"0/0/2"``); None if no project."""
+    def next_free_group_address(
+        self, start_address: str | None = None, count: int = 1
+    ) -> str | None:
+        """The next unused group address, style-formatted (e.g. ``"0/0/2"``); None if no project.
+
+        It is looked for from ``start_address`` on, and with ``count`` it is the first of that many
+        free ones in a row within one group. Raises ``ValueError`` when there are none, for a
+        ``start_address`` that is no group address and for a ``count`` no group can hold."""
         if self._pid is None:
             return None
-        from xknxeditor.proj.core.addressing import format_ga
+        from xknxeditor.proj.core.addressing import format_ga, parse_ga
 
-        value = self._svc.next_free_group_address(self._pid, _INSTALLATION)
-        return format_ga(value, self.group_address_style)
+        style = self.group_address_style
+        start = 1 if start_address is None else parse_ga(start_address, style)
+        value = self._svc.next_free_group_address(
+            self._pid, _INSTALLATION, start=start, count=count
+        )
+        return format_ga(value, style)
 
     def manufacturer_help(
         self, device: Device, filenames: Mapping[str, str], language: str

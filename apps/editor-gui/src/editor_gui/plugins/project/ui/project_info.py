@@ -16,6 +16,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.password_form import NewPasswordForm
@@ -25,8 +26,14 @@ from editor_gui.widgets.project_session import (
     drop_active_edit,
     one_session,
 )
+from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
-from xknxeditor.app.import_note_texts import note_text, notes_intro, notes_title
+from xknxeditor.app.import_note_texts import (
+    note_text,
+    notes_as_text,
+    notes_intro,
+    notes_title,
+)
 from xknxeditor.app.local_time import stamp_text
 from xknxeditor.app.plugins.project.code_page import PROJECT_CODE_PAGES, code_page_text
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -179,10 +186,13 @@ class ProjectInfoPanel:
             return
         imgui.spacing()
         imgui.separator_text(notes_title(info.import_notes))
-        imgui.text_wrapped(notes_intro(info.import_notes, exported=False))
+        intro = notes_intro(info.import_notes, exported=False)
+        imgui.text_wrapped(intro)
         for note in info.import_notes:
             imgui.bullet()
             imgui.text_wrapped(note_text(note))
+        if imgui.button(f"{WIDGET_S.COPY_ALL}##import_notes"):
+            imgui.set_clipboard_text(notes_as_text(info.import_notes, intro))
 
     def _render_name(self, info: "ProjectInfo") -> None:
         imgui.table_next_row()
@@ -197,12 +207,13 @@ class ProjectInfoPanel:
         if not self._name_editing:
             self._name_buffer = info.name
         imgui.set_next_item_width(-1)
+        before = self._name_buffer
         _, self._name_buffer = limited_input(
             "##project_name", self._name_buffer, MAX_PROJECT_NAME
         )
         self._name_editing = imgui.is_item_active()
         # Renamed when the field is left; an empty name keeps the current one.
-        if imgui.is_item_deactivated_after_edit():
+        if finished_edit(before, self._name_buffer):
             self._on_rename(self._name_buffer)
 
     def _render_status(self) -> None:

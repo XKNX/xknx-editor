@@ -31,7 +31,7 @@ from typing import Any, NamedTuple, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import ColumnElement, String, func, inspect, or_, select, text
+from sqlalchemy import ColumnElement, String, delete, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import OperationalError
@@ -54,6 +54,7 @@ from xknxeditor.proj.core.addressing import (
     format_ga,
     format_group_range,
     format_ia,
+    free_block,
     is_group_address,
     numbered_start,
     parse_ia,
@@ -105,6 +106,7 @@ from xknxeditor.proj.core.events import (
     CreateTrade,
     Event,
     ImportGroupAddresses,
+    ImportWithDescriptions,
     LinkComObject,
     MoveDevice,
     MoveFunction,
@@ -133,6 +135,7 @@ from xknxeditor.proj.core.events import (
     RenameLine,
     RenameSegment,
     RenameSpace,
+    ResetDeviceParameters,
     SetBusInterfaceGroupAddresses,
     SetComment,
     SetComObjectDatapointType,
@@ -197,13 +200,15 @@ from xknxeditor.proj.core.function_detect import (
     may_be_load,
 )
 from xknxeditor.proj.core.function_preview import (
+    TOLD_TYPES,
     FunctionPreview,
     FunctionRequest,
     KnownAddress,
     is_command_of,
     preview_function,
+    told_roles,
 )
-from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
+from xknxeditor.proj.core.function_roles import FUNCTION_POINTS, link_roles
 from xknxeditor.proj.core.ga_export import (
     GaExport,
     GroupAddressStyleMismatch,
@@ -234,6 +239,7 @@ from xknxeditor.proj.core.ga_security import (
     takes_secured,
     unsecured_assignment,
 )
+from xknxeditor.proj.core.group_range_search import free_gap
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.import_folders import ImportFolders
 from xknxeditor.proj.core.import_notes import ImportLoss
@@ -253,6 +259,7 @@ from xknxeditor.proj.core.loaded_keys import (
 )
 from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
+    defined_products,
     defined_programs,
 )
 from xknxeditor.proj.core.medium import (
@@ -286,6 +293,7 @@ from xknxeditor.proj.core.product_data import (
     store_rows,
     stored_archive,
     stored_products,
+    undeclared_products,
 )
 from xknxeditor.proj.core.product_prune import ProductPruneReport, ProgressCallback
 from xknxeditor.proj.core.project_secrets import (
@@ -299,6 +307,7 @@ from xknxeditor.proj.core.project_secrets import (
     seal_left_in_the_clear,
 )
 from xknxeditor.proj.core.puids import raise_last_used
+from xknxeditor.proj.core.reused_ids import reused_ids
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import (
     CABINET,
@@ -335,6 +344,7 @@ from xknxeditor.proj.models import (
     Parameter,
     Project,
     ProjectTrace,
+    RunningDownload,
     Segment,
     Space,
     Trade,
@@ -342,6 +352,7 @@ from xknxeditor.proj.models import (
 )
 from xknxeditor.proj.models import Event as EventModel
 
+_RUNNING_DOWNLOADS = Base.metadata.tables[RunningDownload.__tablename__]
 # The key of free access (no access protection).
 _FREE_ACCESS_KEY = 0xFFFFFFFF
 # The network latency tolerance (ms) of an installation without one of its own.
@@ -706,6 +717,45 @@ class ModelSource:
     trades: list[Trade]
 
 
+# What can be set on a group object, besides its links.
+_OBJECT_SETTINGS = (
+    *COM_OBJECT_FLAGS,
+    *(f"{flag}_override" for flag in COM_OBJECT_FLAGS),
+    "text_override",
+    "function_text_override",
+    "description_override",
+    "priority",
+    "datapoint_type_override",
+    "acknowledges",
+)
+
+
+def _named_parts(subtrees: Mapping[str, str]) -> list[str]:
+    """What the user gave the channels, tunnels and fast acknowledge slots in a device's
+    ``extra_subtrees``: without which channels are active, which follows from the parameters,
+    and without the KNX Secure data."""
+    parts: list[str] = []
+    for name, tag in (
+        ("ChannelInstances", "ChannelInstance"),
+        ("BusInterfaces", "BusInterface"),
+    ):
+        if not (raw := subtrees.get(name)):
+            continue
+        try:
+            root = ET.fromstring(raw)
+        except ET.ParseError:
+            parts.append(raw)
+            continue
+        for element in root.iter(tag):
+            own = [element.get("Name", ""), element.get("Description", "")]
+            own += [ET.tostring(child, encoding="unicode") for child in element]
+            if any(own):
+                parts.append(" ".join([element.get("RefId", ""), *own]))
+    if slots := subtrees.get("RfFastAckSlots"):
+        parts.append(slots)
+    return sorted(parts)
+
+
 @dataclass(frozen=True)
 class DevicePlacement:
     """A device's segment and line (both None on no line), its device number (None for none)
@@ -715,6 +765,28 @@ class DevicePlacement:
     line_id: int | None
     address: int | None
     hardware2program_ref_id: str | None
+
+
+@dataclass(frozen=True)
+class DeviceSettings:
+    """What is set on a device and a removed and added one would lose: to compare with what was
+    set at another time. Not what says where and what it is (texts, status, room, trades,
+    additional addresses, IP settings), its KNX Secure data or what is loaded into it. Nothing in
+    here is a row id, so undoing and redoing gives the same again."""
+
+    # (reference, value, own text, whether the end customer may edit it) per parameter
+    parameters: tuple[tuple[str | None, ...], ...]
+    # (reference, reference of the instance, what is set on it, its links as (group address,
+    # sending)) per group object
+    com_objects: tuple[
+        tuple[str, str, tuple[Any, ...], tuple[tuple[int, bool], ...]], ...
+    ]
+    modules: tuple[tuple[str, str], ...]
+    # (name, digest) per attachment of a manufacturer's plug-in
+    plugin_data: tuple[tuple[str, str], ...]
+    # The names of its channels and tunnels, the group addresses of its tunnels, and its fast
+    # acknowledge slots
+    parts: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -901,6 +973,36 @@ def _linked_object(
         transmit=flag(row.transmit_flag, "transmit"),
         links=links,
     )
+
+
+def _links_of(row: ComObject) -> tuple[tuple[int, str | None, bool], ...]:
+    """The links of a group object as :class:`LinkedObject` has them."""
+    return tuple(
+        (link.group_address_id, link.group_address.datapoint_type, link.is_sending)
+        for link in sorted(row.links, key=lambda link: link.id)
+    )
+
+
+def _device_objects(
+    device: Device,
+    facts: Mapping[int, GroupObjectFacts],
+    read_channels: Callable[[int], Mapping[int, str]] | None,
+) -> dict[int, LinkedObject]:
+    """The group objects of ``device`` by their id, with their channels; ``read_channels`` is only
+    asked when the project does not know all of them."""
+    channels: dict[int, str | None] = {}
+    tree = group_object_channels(device.group_object_tree)
+    unknown = False
+    for row in device.com_objects:
+        instance = row.instance_ref_id or relidref(row.ref_id)
+        channels[row.id] = row.channel_id or tree.get(instance)
+        unknown |= not row.channel_id and instance not in tree
+    if unknown and read_channels is not None:
+        channels.update(read_channels(device.id))
+    return {
+        row.id: _linked_object(row, channels[row.id], _links_of(row), facts)
+        for row in device.com_objects
+    }
 
 
 def _forced_by(group_range: GroupRange | None) -> ForcedSecurity | None:
@@ -1196,6 +1298,15 @@ def _individual_address(device: Device) -> int | None:
     return (line.area.address << 12) | (line.address << 8) | device.address
 
 
+def _carry_last_puid(target: Session, current: Session) -> None:
+    """Take every ``Puid`` given in the project ``current`` as given in ``target`` too: what got one
+    since the backup keeps it for itself. The project's own number covers each one given here; the
+    rows with a ``Puid`` are not read, as a damaged table would fail this."""
+    given = current.scalar(select(Project.last_used_puid))
+    if given:
+        raise_last_used(target.connection(), given)
+
+
 def _cipher_of(
     session: Session, password: str | None, other: _Open
 ) -> ProjectCipher | None:
@@ -1355,19 +1466,17 @@ class ReservedGroupAddressError(ValueError):
         self.reserved = reserved
 
 
-def declared_programs_of(blob: bytes | None) -> set[str]:
-    """The hardware programs the ``Hardware.xml`` files of a stored product data ZIP declare (the
-    application programs stay packed)."""
+def _hardware_of(blob: bytes | None) -> dict[str, bytes]:
+    """The ``Hardware.xml`` files of a stored product data ZIP (the application programs stay
+    packed)."""
     if not blob:
-        return set()
+        return {}
     with zipfile.ZipFile(io.BytesIO(blob)) as zf:
-        return defined_programs(
-            {
-                name: zf.read(name)
-                for name in zf.namelist()
-                if name.endswith("/Hardware.xml")
-            }
-        )
+        return {
+            name: zf.read(name)
+            for name in zf.namelist()
+            if name.endswith("/Hardware.xml")
+        }
 
 
 def _with_master(blob: bytes, master: bytes) -> bytes:
@@ -1511,25 +1620,27 @@ class ProjectService:
         read."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current)
+            now.tell_apart(backup)
             carried = carry_loaded(target, current, backup, now)
             lost, protected = carry_keys(target, current, backup, now, *two)
-            # What was given a Puid since the backup keeps it for itself. The project covers each
-            # one given here; its rows are not read, as a damaged table would fail this.
-            given = current.scalar(select(Project.last_used_puid))
-            if given:
-                raise_last_used(target.connection(), given)
+            _carry_last_puid(target, current)
+            # A download that ran when the backup was made: the open project knows how it ended.
+            if inspect(target.connection()).has_table(_RUNNING_DOWNLOADS.name):
+                target.execute(delete(RunningDownload))
             target.commit()
         return replace(carried, lost_keys=tuple(lost), protected=protected)
 
     def carry_keys_only(
         self, project_id: str, restored: Path, password: str | None = None
     ) -> Carried:
-        """What :meth:`carry_loaded_state` does for the KNX Secure keys and serial numbers alone,
-        for an open project that is damaged: it reads less of it. What was loaded or unloaded since
-        the backup was made is not known in ``restored`` then."""
+        """What :meth:`carry_loaded_state` does for the KNX Secure keys and serial numbers and for
+        the last ``Puid`` given, for an open project that is damaged: it reads less of it. What was
+        loaded or unloaded since the backup was made is not known in ``restored`` then."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
+            now.tell_apart(backup)
             lost, protected = carry_keys(target, current, backup, now, *two)
+            _carry_last_puid(target, current)
             target.commit()
         return Carried({}, frozenset(), tuple(lost), protected)
 
@@ -1542,15 +1653,18 @@ class ProjectService:
         self._state(project_id).store.require_same_password()
         stored = Device.extra_subtrees.cast(String)
         with_key = or_(*(stored.contains(name) for name in KEY_NAMES))
-        if (
-            not self._state(project_id)
-            .session.query(Device.id)
-            .filter(with_key)
-            .first()
+        steps = EventModel.data.cast(String)
+        # Also of a device that was removed.
+        in_step = or_(*(steps.contains(name) for name in KEY_NAMES))
+        session = self._state(project_id).session
+        if not (
+            session.query(Device.id).filter(with_key).first()
+            or session.query(EventModel.id).filter(in_step).first()
         ):
             return ()
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
+            now.tell_apart(backup)
             return tuple(carry_keys(target, current, backup, now, *two)[0])
 
     def devices_intact(self, project_id: str) -> bool:
@@ -1595,6 +1709,17 @@ class ProjectService:
         and no other file is there instead."""
         state = self._state(project_id)
         return _file_id(self._path(state)) == state.file_id
+
+    def highest_removed_address(self, project_id: str) -> int:
+        """The highest id of a group address removed since the project was opened (0: none was):
+        no new one gets it."""
+        return self._state(project_id).store.highest_removed_address
+
+    def keep_removed_addresses(self, project_id: str, highest: int) -> None:
+        """Give no new group address an id up to ``highest`` either: what was copied before the
+        project was opened from its new file still remembers those."""
+        store = self._state(project_id).store
+        store.highest_removed_address = max(store.highest_removed_address, highest)
 
     def list(self) -> list[str]:
         return list(self._projects)
@@ -1892,6 +2017,70 @@ class ProjectService:
             line_id=device.segment.line_id if device.segment is not None else None,
             address=device.address,
             hardware2program_ref_id=device.hardware2program_ref_id,
+        )
+
+    def device_settings(self, project_id: str, device_id: int) -> DeviceSettings:
+        """What is set on a device now. Raises ``KeyError`` for an unknown device."""
+        session = self._state(project_id).session
+        device = session.get(Device, device_id)
+        if device is None:
+            raise KeyError(f"No device with id {device_id}")
+        links: dict[int, list[tuple[int, bool]]] = {}
+        for object_id, address, is_sending in session.execute(
+            select(
+                ComObjectLink.com_object_id,
+                GroupAddress.address,
+                ComObjectLink.is_sending,
+            )
+            .join(GroupAddress, GroupAddress.id == ComObjectLink.group_address_id)
+            .join(ComObject, ComObject.id == ComObjectLink.com_object_id)
+            .where(ComObject.device_id == device_id)
+        ):
+            links.setdefault(object_id, []).append((address, is_sending))
+        com_objects = [
+            (
+                com_object.ref_id,
+                com_object.instance_ref_id,
+                tuple(getattr(com_object, name) for name in _OBJECT_SETTINGS),
+                tuple(sorted(links.get(com_object.id, ()))),
+            )
+            for com_object in session.scalars(
+                select(ComObject).where(ComObject.device_id == device_id)
+            )
+        ]
+        plugin_data = [
+            *(
+                (f"{row.app_id} {row.suffix}", row.data + row.metadata_xml.encode())
+                for row in device.addin_data
+            ),
+            *((row.name, row.data + row.ref_id.encode()) for row in device.binary_data),
+        ]
+        return DeviceSettings(
+            parameters=tuple(
+                sorted(
+                    (
+                        (
+                            parameter.ref_id,
+                            parameter.value,
+                            parameter.customized_text,
+                            parameter.grant_use_by_customer,
+                        )
+                        for parameter in device.parameters
+                    ),
+                    key=repr,
+                )
+            ),
+            com_objects=tuple(sorted(com_objects, key=repr)),
+            modules=tuple(
+                sorted((row.instance_id, row.ref_id) for row in device.module_instances)
+            ),
+            plugin_data=tuple(
+                sorted(
+                    (name, hashlib.sha256(data).hexdigest())
+                    for name, data in plugin_data
+                )
+            ),
+            parts=tuple(_named_parts(device.extra_subtrees or {})),
         )
 
     def rename_segment(self, project_id: str, segment_id: int, name: str) -> None:
@@ -2199,19 +2388,70 @@ class ProjectService:
         state = self._state(project_id)
         installation_id = self._installation(state, installation).id
         self._require_unused_group_address(state, installation_id, address)
-        levels = ranges_for(address, self._style(state), self.range_names())
+        style = self._style(state)
+        if style is GroupAddressStyle.FREE:
+            range_id, span = self._free_range_for(state, installation_id, address)
+            if range_id is not None:
+                return self.create_group_address_in(project_id, range_id, address, name)
+            assert span is not None
+            levels: list[list[Any]] = [[span[0], span[1], self.range_names().free]]
+        else:
+            levels = self._stored_levels(
+                state,
+                installation_id,
+                ranges_for(address, style, self.range_names()),
+            )
         event = CreateGroupAddress(
             installation_id=installation_id,
             address=address,
             name=name,
-            levels=self._stored_levels(
-                state, self._installation(state, installation).id, levels
-            ),
+            levels=levels,
         )
         with state.used_addresses.adding(installation_id, address):
             state.store.append(event)
         assert event.ga_id is not None
         return event.ga_id
+
+    def _free_range_for(
+        self, state: _Open, installation_id: int, address: int
+    ) -> tuple[int | None, tuple[int, int] | None]:
+        """Find the smallest range holding ``address`` (innermost on ties), or the free
+        top-level gap around ``address`` when none holds it."""
+        rows = (
+            state.session.query(
+                GroupRange.id,
+                GroupRange.parent_id,
+                GroupRange.range_start,
+                GroupRange.range_end,
+            )
+            .filter(GroupRange.installation_id == installation_id)
+            .all()
+        )
+        parent_of: dict[int, int | None] = {}
+        matches: list[tuple[int, int]] = []
+        top_spans: list[tuple[int, int]] = []
+        for range_id, parent_id, start, end in rows:
+            parent_of[range_id] = parent_id
+            if start > end:
+                continue
+            if start <= address <= end:
+                matches.append((end - start, range_id))
+            elif parent_id is None:
+                top_spans.append((start, end))
+        if not matches:
+            return None, free_gap(address, top_spans)
+        if len(matches) == 1:
+            return matches[0][1], None
+
+        def depth(range_id: int) -> int:
+            d = 0
+            cur = parent_of[range_id]
+            while cur is not None:
+                d += 1
+                cur = parent_of.get(cur)
+            return d
+
+        return min(matches, key=lambda m: (m[0], -depth(m[1])))[1], None
 
     def _stored_levels(
         self,
@@ -2380,6 +2620,7 @@ class ProjectService:
             address=address,
             name=name,
             levels=[[r.range_start, r.range_end, r.name] for r in chain],
+            range_ids=[r.id for r in chain],
         )
         with state.used_addresses.adding(group_range.installation_id, address):
             state.store.append(event)
@@ -2441,9 +2682,11 @@ class ProjectService:
         return self._state(project_id).session.get(model, row_id)
 
     def rename_group_range(self, project_id: str, range_id: int, name: str) -> None:
-        self._state(project_id).store.append(
-            RenameGroupRange(range_id=range_id, name=name)
-        )
+        state = self._state(project_id)
+        group_range = state.session.get(GroupRange, range_id)
+        if group_range is not None and group_range.name == name:
+            return
+        state.store.append(RenameGroupRange(range_id=range_id, name=name))
 
     def remove_group_range(self, project_id: str, range_id: int) -> None:
         """Remove a main or middle group with everything below it, the links of its group
@@ -2508,6 +2751,8 @@ class ProjectService:
                 folders.add_missing(addr.address)
         ranges = folders.entries
 
+        # Only new steps say so: those of earlier versions are redone as they were done.
+        innermost = {"innermost": True} if style is GroupAddressStyle.FREE else {}
         event = ImportGroupAddresses(
             installation_id=inst.id,
             ranges=ranges,
@@ -2520,6 +2765,7 @@ class ProjectService:
                     "security_mode": addr.security,
                     "central": addr.central,
                     "unfiltered": addr.unfiltered,
+                    **innermost,
                 }
                 for addr in export.addresses
             ],
@@ -2527,7 +2773,12 @@ class ProjectService:
         )
         if export.has_security:
             self._check_import_security(state, event, requires_security)
-        state.store.append(event)
+        descriptions = folders.changed_descriptions()
+        state.store.append(
+            ImportWithDescriptions([event], label=label, descriptions=descriptions)
+            if descriptions
+            else event
+        )
         return event
 
     def _check_import_security(
@@ -3128,10 +3379,14 @@ class ProjectService:
     def create_function(
         self, project_id: str, space_id: int, function_type: str, name: str
     ) -> int:
-        """Create a building function in a space; returns the new function id."""
+        """Create a building function in a space, after its others; returns the new function
+        id."""
         state = self._state(project_id)
         event = CreateFunction(
-            space_id=space_id, function_type=function_type, name=name
+            space_id=space_id,
+            function_type=function_type,
+            name=name,
+            order=self._next_function_order(state, space_id),
         )
         state.store.append(event)
         assert event.function_id is not None
@@ -3151,15 +3406,29 @@ class ProjectService:
             raise KeyError(f"No function {function_id} or space {space_id}")
         if function.space_id == space_id:
             return
-        order = max((f.order for f in space.functions), default=-1) + 1
         state.store.append(
-            MoveFunction(function_id=function_id, space_id=space_id, new_order=order)
+            MoveFunction(
+                function_id=function_id,
+                space_id=space_id,
+                new_order=self._next_function_order(state, space_id),
+            )
         )
 
-    def rename_function(self, project_id: str, function_id: int, name: str) -> None:
-        self._state(project_id).store.append(
-            RenameFunction(function_id=function_id, name=name)
+    @staticmethod
+    def _next_function_order(state: _Open, space_id: int) -> int:
+        highest = (
+            state.session.query(func.max(Function.order))
+            .filter(Function.space_id == space_id)
+            .scalar()
         )
+        return highest + 1 if highest is not None else 0
+
+    def rename_function(self, project_id: str, function_id: int, name: str) -> None:
+        state = self._state(project_id)
+        function = state.session.get(Function, function_id)
+        if function is not None and function.name == name:
+            return
+        state.store.append(RenameFunction(function_id=function_id, name=name))
 
     def set_function_type(
         self, project_id: str, function_id: int, function_type: str
@@ -3394,6 +3663,7 @@ class ProjectService:
             name=name,
             group_address_ids=[ga_id for ga_id, _role in group_addresses],
             roles=[role for _ga_id, role in group_addresses],
+            order=self._next_function_order(state, space_id),
         )
         state.store.append(event)
         assert event.function_id is not None
@@ -3451,17 +3721,7 @@ class ProjectService:
 
         def linked_object(row: ComObject, channel_id: str | None) -> LinkedObject:
             return _linked_object(
-                row,
-                channel_id,
-                tuple(
-                    (
-                        link.group_address_id,
-                        link.group_address.datapoint_type,
-                        link.is_sending,
-                    )
-                    for link in sorted(row.links, key=lambda link: link.id)
-                ),
-                facts_of(row.device_id),
+                row, channel_id, _links_of(row), facts_of(row.device_id)
             )
 
         devices: dict[int, Device] = {}
@@ -3476,17 +3736,7 @@ class ProjectService:
             )
         objects: dict[int, LinkedObject] = {}
         for device in devices.values():
-            channels: dict[int, str | None] = {}
-            tree = group_object_channels(device.group_object_tree)
-            unknown = False
-            for row in device.com_objects:
-                instance = row.instance_ref_id or relidref(row.ref_id)
-                channels[row.id] = row.channel_id or tree.get(instance)
-                unknown |= not row.channel_id and instance not in tree
-            if unknown and read_channels is not None:
-                channels.update(read_channels(device.id))
-            for row in device.com_objects:
-                objects[row.id] = linked_object(row, channels[row.id])
+            objects.update(_device_objects(device, facts_of(device.id), read_channels))
 
         # The first one when a group address is in several.
         functions = {
@@ -3577,6 +3827,70 @@ class ProjectService:
             space_name=space.name,
         )
 
+    def told_function_roles(
+        self,
+        project_id: str,
+        installation: int,
+        *,
+        read_facts: Callable[[int], Mapping[int, GroupObjectFacts]] | None = None,
+        read_channels: Callable[[int], Mapping[int, str]] | None = None,
+    ) -> dict[int, dict[int, frozenset[str]]]:
+        """The roles the linked group objects tell of the group addresses of each function (by its
+        id, then by that of the group address, see :func:`.function_preview.told_roles`). Only for
+        functions with a role that is not certain without them (see
+        :func:`.function_roles.link_roles`). ``read_facts`` and ``read_channels`` as for
+        :meth:`preview_function`."""
+        state = self._state(project_id)
+        session = state.session
+        inst = self._installation(state, installation)
+        # By device: its objects, and their sizes.
+        read: dict[int, tuple[dict[int, LinkedObject], dict[int, str]]] = {}
+
+        def of_device(device: Device) -> tuple[dict[int, LinkedObject], dict[int, str]]:
+            if device.id not in read:
+                facts: Mapping[int, GroupObjectFacts] = (
+                    read_facts(device.id) if read_facts else {}
+                )
+                read[device.id] = (
+                    _device_objects(device, facts, read_channels),
+                    {number: known.object_size for number, known in facts.items()},
+                )
+            return read[device.id]
+
+        found: dict[int, dict[int, frozenset[str]]] = {}
+        for function in (
+            session.query(Function)
+            .join(Space, Function.space_id == Space.id)
+            .filter(
+                Space.installation_id == inst.id,
+                Function.function_type.in_(TOLD_TYPES),
+            )
+            .order_by(Function.id)
+        ):
+            links = sorted(function.group_addresses, key=lambda link: link.id)
+            roles = link_roles(
+                function.function_type,
+                [(link.role, link.group_address.datapoint_type) for link in links],
+            )
+            if all(role.certain for role in roles):
+                continue
+            objects: dict[int, LinkedObject] = {}
+            sizes: dict[int, str] = {}
+            for link in links:
+                for linked in link.group_address.links:
+                    own, own_sizes = of_device(linked.com_object.device)
+                    objects.update(own)
+                    sizes.update(own_sizes)
+            told = told_roles(
+                function.function_type,
+                {link.group_address_id for link in links},
+                objects,
+                sizes,
+            )
+            if told:
+                found[function.id] = told
+        return found
+
     # --- building spaces (location tree) ----------------------------------
 
     def create_space(
@@ -3625,7 +3939,11 @@ class ProjectService:
         self._state(project_id).store.give_missing_puids()
 
     def rename_space(self, project_id: str, space_id: int, name: str) -> None:
-        self._state(project_id).store.append(RenameSpace(space_id=space_id, name=name))
+        state = self._state(project_id)
+        space = state.session.get(Space, space_id)
+        if space is not None and space.name == name:
+            return
+        state.store.append(RenameSpace(space_id=space_id, name=name))
 
     def set_space_number(self, project_id: str, space_id: int, number: str) -> None:
         """Set the number of a space, a free text."""
@@ -3916,6 +4234,9 @@ class ProjectService:
                 raise KeyError(f"No space with id {space_id}")
             if not holds_devices(space.space_type):
                 raise SpaceRuleError("no_devices")
+        device = state.session.get(Device, device_id)
+        if device is not None and device.space_id == space_id:
+            return
         state.store.append(SetDeviceSpace(device_id=device_id, space_id=space_id))
 
     def set_device_commissioning(
@@ -4325,6 +4646,20 @@ class ProjectService:
             except InvalidFdskError:
                 continue
         return result
+
+    def device_serials(
+        self, project_id: str, serials: Iterable[bytes]
+    ) -> dict[int, bytes]:
+        """The devices with one of the given serial numbers, by device id."""
+        encoded = {base64.b64encode(sn).decode("ascii"): sn for sn in serials}
+        session = self._state(project_id).session
+        return {
+            node_id: encoded[serial]
+            for batch in itertools.batched(encoded, 10_000, strict=False)
+            for node_id, serial in session.query(
+                Device.id, Device.serial_number
+            ).filter(Device.serial_number.in_(batch))
+        }
 
     def remove_device_certificate(self, project_id: str, serial_number: bytes) -> None:
         """Remove the device certificate of ``serial_number`` (one undo step)."""
@@ -5929,6 +6264,12 @@ class ProjectService:
                 digests[ga_id] = hashlib.sha256(key).hexdigest()
         return digests
 
+    def backbone_key_digest(self, project_id: str) -> str:
+        """A digest of the backbone key (:meth:`ip_backbone_key`), "" without one: tells whether
+        two keys are the same without handing them out."""
+        key = self.ip_backbone_key(project_id)
+        return hashlib.sha256(key).hexdigest() if key is not None else ""
+
     def security_proxy_table(
         self,
         project_id: str,
@@ -6248,7 +6589,11 @@ class ProjectService:
     def rename_group_address(
         self, project_id: str, group_address_id: int, name: str
     ) -> None:
-        self._state(project_id).store.append(
+        state = self._state(project_id)
+        ga = state.session.get(GroupAddress, group_address_id)
+        if ga is not None and ga.name == name:
+            return
+        state.store.append(
             RenameGroupAddress(group_address_id=group_address_id, name=name)
         )
 
@@ -7076,6 +7421,48 @@ class ProjectService:
         else:
             store.append(CompositeEvent(events=events, label=label))
 
+    def reset_device_parameters(
+        self,
+        project_id: str,
+        device_id: int,
+        values: Sequence[tuple[str, str]],
+        *,
+        com_object_target: Sequence[str] | None = None,
+        app_program_id: str = "",
+        module_instances: Sequence[tuple[str, str]] = (),
+        removed_module_instances: Sequence[str] = (),
+        target: str = "",
+    ) -> None:
+        """Take away every stored parameter value of a device and store ``values``, what its
+        application calculates in a new device, as one undo step with the module instances and
+        the group objects this makes and ends (as for :meth:`set_parameters`; the refs of all
+        group objects the device then has, ``None``: they stay). ``target`` is the device as the
+        history names it."""
+        events: list[Event] = [
+            ResetDeviceParameters(
+                device_id=device_id, values=[list(row) for row in values], target=target
+            )
+        ]
+        if module_instances or removed_module_instances:
+            events.append(
+                SyncDeviceModuleInstances(
+                    device_id=device_id,
+                    instances=[list(row) for row in module_instances],
+                    remove=list(removed_module_instances),
+                )
+            )
+        if com_object_target is not None:
+            events.append(
+                SyncDeviceComObjects(
+                    device_id=device_id,
+                    target=[[ref_id, None] for ref_id in com_object_target],
+                    app_program_id=app_program_id,
+                )
+            )
+        self._state(project_id).store.append(
+            events[0] if len(events) == 1 else CompositeEvent(events=events)
+        )
+
     @staticmethod
     def _binary_data_events(
         device: Device, binary_data: Mapping[str, bytes] | None
@@ -7548,6 +7935,11 @@ class ProjectService:
         with self._state(project_id).store.check_steps(refusal):
             yield
 
+    def keep_ids_unique(self, project_id: str) -> None:
+        """From now on nothing new gets an id something had before (see
+        :meth:`.EventStore.keep_ids_unique`)."""
+        self._state(project_id).store.keep_ids_unique()
+
     @contextlib.contextmanager
     def grown_security_tables(self, project_id: str) -> Generator[set[int]]:
         """Collect the devices whose security tables can be larger after the edits made inside
@@ -7629,8 +8021,12 @@ class ProjectService:
     def jump_to(self, project_id: str, event_id: int) -> None:
         self._state(project_id).store.jump_to(event_id)
 
-    def history(self, project_id: str) -> list[HistoryEntry]:
-        return self._state(project_id).store.history()
+    def history_base(self, project_id: str) -> object:
+        """See :meth:`EventStore.history_base`."""
+        return self._state(project_id).store.history_base()
+
+    def history(self, project_id: str, *, after: int = 0) -> list[HistoryEntry]:
+        return self._state(project_id).store.history(after=after)
 
     # --- maintenance --------------------------------------------------------
 
@@ -7671,7 +8067,21 @@ class ProjectService:
 
     def imported_product_programs(self, project_id: str) -> set[str]:
         """The hardware programs the imported product data declares."""
-        return declared_programs_of(self.project(project_id).imported_product_members)
+        blob = self.project(project_id).imported_product_members
+        return defined_programs(_hardware_of(blob))
+
+    def imported_products(self, project_id: str) -> set[str]:
+        """The products the imported product data declares."""
+        blob = self.project(project_id).imported_product_members
+        return defined_products(_hardware_of(blob))
+
+    def undeclared_products(
+        self, project_id: str, programs: Collection[str]
+    ) -> set[tuple[str, str]]:
+        """The (hardware program, product) pairs :meth:`stored_products` names although their data
+        lacks the product. Reads the data of ``programs``, which holds their application programs:
+        ask only for those in doubt."""
+        return undeclared_products(self._state(project_id).session, programs)
 
     def device_products(self, project_id: str) -> list[DeviceProduct]:
         """The product data refs of each device of the project."""
@@ -7705,9 +8115,10 @@ class ProjectService:
         missing = missing_programs(
             self.device_products(project_id),
             self.imported_product_programs(project_id),
+            self.imported_products(project_id),
             self.stored_products(project_id),
         )
-        rows = product_rows(sources, missing)
+        rows = product_rows(sources, missing, self.product_data_programs(project_id))
         if rows:
             self.store_product_rows(project_id, rows)
         return bool(rows)
@@ -7793,6 +8204,15 @@ class ProjectService:
                 session.rollback()
                 raise
         return origin
+
+    def reused_ids(
+        self, project_id: str, other: ProjectService, other_id: str
+    ) -> dict[str, set[int]]:
+        """The ids that stand for different elements here and in ``other_id`` of ``other``, another
+        file of the same project (see :func:`.reused_ids.reused_ids`)."""
+        return reused_ids(
+            self._state(project_id).session, other._state(other_id).session
+        )
 
     def project_traces(self, project_id: str) -> list[tuple[str, str, str]]:
         """The project log entries as ``(date, user_name, comment)``, in document order: a project
@@ -7899,6 +8319,49 @@ class ProjectService:
         except Exception:
             session.rollback()
             raise
+
+    def note_running_download(
+        self, project_id: str, device_id: int, scope: str, *, medium_config: bool
+    ) -> None:
+        """Note that a download of ``scope`` (a DownloadScope value) writes the device from now
+        on, until :meth:`drop_running_download`. Not an undoable step."""
+        session = self._state(project_id).session
+        try:
+            _RUNNING_DOWNLOADS.create(session.connection(), checkfirst=True)
+            session.merge(
+                RunningDownload(
+                    device_id=device_id, scope=scope, medium_config=medium_config
+                )
+            )
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+
+    def drop_running_download(self, project_id: str, device_id: int) -> None:
+        """The download of the device has ended, and the project knows how."""
+        session = self._state(project_id).session
+        if not inspect(session.connection()).has_table(_RUNNING_DOWNLOADS.name):
+            return
+        try:
+            session.execute(
+                delete(RunningDownload).where(RunningDownload.device_id == device_id)
+            )
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+
+    def running_downloads(self, project_id: str) -> dict[int, tuple[str, bool]]:
+        """By device id, the scope of each noted download and whether it loads the medium
+        configuration too (see :meth:`note_running_download`)."""
+        session = self._state(project_id).session
+        if not inspect(session.connection()).has_table(_RUNNING_DOWNLOADS.name):
+            return {}
+        return {
+            row.device_id: (row.scope, row.medium_config)
+            for row in session.query(RunningDownload)
+        }
 
     def device_export_input_snapshots(
         self, project_id: str
@@ -8090,6 +8553,23 @@ class ProjectService:
             .all()
         )
 
+    def group_addresses_of_devices(
+        self, project_id: str, device_ids: Iterable[int]
+    ) -> dict[int, set[int]]:
+        """The ids of the group addresses the group objects of each of the devices link, by the
+        device's id (only those with links); a query for every few hundred devices."""
+        session = self._state(project_id).session
+        linked: dict[int, set[int]] = {}
+        for ids in itertools.batched(device_ids, 500, strict=False):
+            rows = (
+                session.query(ComObject.device_id, ComObjectLink.group_address_id)
+                .join(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
+                .filter(ComObject.device_id.in_(ids))
+            )
+            for device_id, ga_id in rows:
+                linked.setdefault(device_id, set()).add(ga_id)
+        return linked
+
     def device_links(self, project_id: str) -> list[DeviceLinkInfo]:
         """Every group-address link of the project with its device and flags, in one query; a
         flag the project leaves to the application is ``None``."""
@@ -8162,6 +8642,10 @@ class ProjectService:
         as far as the project data goes. The security context (:meth:`set_security_context`)
         counts for them as well."""
         return self._state(project_id).address_writes.count
+
+    def device_link_writes(self, project_id: str) -> int:
+        """Writes of the open project that can change the rows returned by device_links."""
+        return self._state(project_id).address_writes.links
 
     def data_secure_writes(self, project_id: str) -> int:
         """A count that rises with every write that can change what a connection to the bus has
@@ -8679,20 +9163,23 @@ class ProjectService:
         )
 
     def next_free_group_address(
-        self, project_id: str, installation: int, *, start: int = 1
+        self, project_id: str, installation: int, *, start: int = 1, count: int = 1
     ) -> int:
         """Lowest free group-address value (>= ``start``) in the installation. Since address 0 is
-        reserved, allocation starts at 1."""
+        reserved, allocation starts at 1. With ``count``, the first of that many free ones in a
+        row within one group (see :func:`free_block`)."""
         state = self._state(project_id)
         installation_id = self._installation(state, installation).id
         used = state.used_addresses.get(
             installation_id, lambda: self.used_group_addresses(project_id, installation)
         )
-        address = max(1, start)
-        while address in used:
-            address += 1
-        if address > 0xFFFF:
-            raise ValueError("no free group address available")
+        address = free_block(used, start, count, self._style(state))
+        if address is None:
+            raise ValueError(
+                "no free group address available"
+                if count == 1
+                else f"no {count} free group addresses in a row available"
+            )
         return address
 
     # --- individual-address helpers ---------------------------------------

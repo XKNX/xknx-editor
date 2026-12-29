@@ -1,5 +1,6 @@
 """Project service messages shared with the windows and MCP tools."""
 
+from collections.abc import Sequence
 from pathlib import Path
 
 from xknxeditor.app.i18n import create_translator
@@ -1107,6 +1108,32 @@ class ProjectMessages:
         return _("The copies cannot go to the chosen target.")
 
     @property
+    def COPY_BAD_TARGET_TYPE(self) -> str:
+        return _("“{name}” cannot be at the chosen place. Choose as target: {places}")
+
+    @property
+    def COPY_NAMES_FIND_MISSING(self) -> str:
+        return _("Enter the text that the names of the copies replace.")
+
+    @property
+    def COPY_NAMES_MISSING(self) -> str:
+        return _("Enter a name for each copy.")
+
+    @property
+    def COPY_NAMES_COUNT(self) -> str:
+        return _("Each copy needs one name. Given: {names}, {copies}")
+
+    def COPY_NAMES_GIVEN(self, count: int) -> str:
+        return _.plural("{count} name", "{count} names", count)
+
+    def COPY_COPIES_GIVEN(self, count: int) -> str:
+        return _.plural("{count} copy", "{count} copies", count)
+
+    @property
+    def COPY_NAME_TOO_LONG(self) -> str:
+        return _("This name would be too long: {name}")
+
+    @property
     def COPY_BAD_REGEX(self) -> str:
         return _("Invalid regular expression: {error}")
 
@@ -1116,6 +1143,17 @@ class ProjectMessages:
             "Created {count} copies",
             count,
         )
+
+    def COPY_SHARED(self, addresses: Sequence[str]) -> str:
+        """The group addresses the copies share with their source (the first of a long list)."""
+        shown = list(addresses[:10])
+        if (more := len(addresses) - len(shown)) > 0:
+            shown.append(self.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        return _.plural(
+            "The copies use {count} group address of the source: {addresses}",
+            "The copies use {count} group addresses of the source: {addresses}",
+            len(addresses),
+        ).format(count=len(addresses), addresses=", ".join(shown))
 
     def TOOLS_SHIFT_DONE(self, count: int) -> str:
         return _.plural(
@@ -1452,6 +1490,106 @@ class ProjectMessages:
     @property
     def SIEMENS_DALI2_OUTDATED(self) -> str:
         return _("The DALI devices may have other addresses now. Read them again.")
+
+    @property
+    def SIEMENS_DALI2_EDIT_LABEL(self) -> str:
+        return _("Edit Siemens DALI-2 channel assignment")
+
+    @property
+    def SIEMENS_DALI2_LINE2_READ_ONLY(self) -> str:
+        return _(
+            "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_LINE_CONFIG(self) -> str:
+        return _(
+            "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_NO_FREE_SLOT(self) -> str:
+        return _("No free mapping slot is available on line 1.")
+
+    @property
+    def SIEMENS_DALI2_ERR_NO_ECG_CHANNELS(self) -> str:
+        return _(
+            "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_ECG_RANDOM_REQUIRED(self) -> str:
+        return _("A random address is required to assign a newly discovered ECG.")
+
+    @property
+    def SIEMENS_DALI2_ERR_ECG_RANDOM_TAKEN(self) -> str:
+        return _(
+            "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_ECG_NOT_ASSIGNED(self) -> str:
+        return _("ECG {short_address} is not assigned on line {line}.")
+
+    @property
+    def SIEMENS_DALI2_ERR_RESOLUTION_BRIGHTNESS_ONLY(self) -> str:
+        return _("A resolution only applies to brightness sensors.")
+
+    @property
+    def SIEMENS_DALI2_ERR_KIND_UNSUPPORTED(self) -> str:
+        return _("Channel type not supported by this application version: {kind}.")
+
+    @property
+    def SIEMENS_DALI2_ERR_NO_CHANNELS_OF_TYPE(self) -> str:
+        return _(
+            "No channels of this type are enabled on line 1 (increase {parameter} first)."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_KIND_TAKEN(self) -> str:
+        return _(
+            "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_MAPPED(self) -> str:
+        return _(
+            "Input device {short_address} is already mapped with random address {address}."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_RANDOM_TAKEN(self) -> str:
+        return _(
+            "Random address {address} is already assigned to input device {short_address}; unassign it first."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_RANDOM_REQUIRED(self) -> str:
+        return _(
+            "A random address is required to assign an input device that is not in the cached inventory."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_TYPE(self) -> str:
+        return _(
+            "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_CHANNEL_TAKEN(self) -> str:
+        return _(
+            "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_RESOLUTION_REQUIRED(self) -> str:
+        return _("A resolution from 0 to 254 is required for brightness sensors.")
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_NOT_ASSIGNED(self) -> str:
+        return _(
+            "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+        )
 
     @property
     def GIRA_DALI_SYNC_LABEL(self) -> str:
@@ -2791,7 +2929,8 @@ class ProjectMessages:
         return _(
             "The device in programming mode did not tell its serial number, so it may not "
             "be the device with the serial number {stored}. Check that it is the right "
-            "device, then start the operation again."
+            "device, then start the operation again. If it replaces the project's device, "
+            "add its device certificate to the project first."
         )
 
     @property
@@ -3084,12 +3223,6 @@ class ProjectMessages:
         )
 
     @property
-    def GA_START_ADDRESS_INVALID(self) -> str:
-        return _(
-            "{address} is no valid group address. The next free addresses were used instead."
-        )
-
-    @property
     def PRODUCT_HELP_UNAVAILABLE(self) -> str:
         return _(
             "The help and pictures of {device} cannot be read from its product file. Import the product again."
@@ -3275,6 +3408,14 @@ class ProjectMessages:
         return _("Program Time Control…")
 
     @property
+    def DALI_PROGRAM_SAVED_SCENES(self) -> str:
+        return _("Program Saved Scenes…")
+
+    @property
+    def DALI_NO_SAVED_SCENES(self) -> str:
+        return _("The project has no scenes to program for this DALI channel.")
+
+    @property
     def DALI_NO_SAVED_TIME_CONTROL(self) -> str:
         return _("The project has no saved time control for this DALI channel.")
 
@@ -3395,6 +3536,30 @@ class ProjectMessages:
     @property
     def HISTORY_EV_SET_PARAMETER(self) -> str:
         return _("Set {ref} = {value}")
+
+    @property
+    def HISTORY_EV_RESET_PARAMETERS_OF(self) -> str:
+        return _("Reset all parameters of {target}")
+
+    @property
+    def RESET_PARAMETERS_NONE(self) -> str:
+        return _("This item has no parameters.")
+
+    @property
+    def RESET_PARAMETERS_OWN_PAGES(self) -> str:
+        return _(
+            "This device is set up in pages of its own, which a reset of its parameters would not cover."
+        )
+
+    @property
+    def RESET_PARAMETERS_PLUGIN_DATA(self) -> str:
+        return _(
+            "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+        )
+
+    @property
+    def RESET_PARAMETERS_UNCHANGED(self) -> str:
+        return _("All parameters already have their default values.")
 
     @property
     def HISTORY_EV_CHANGE(self) -> str:
@@ -3734,6 +3899,25 @@ class ProjectMessages:
     @property
     def HISTORY_EV_UPDATE_APP(self) -> str:
         return _("Update application program")
+
+    def HISTORY_UPDATE_APPS(self, count: int) -> str:
+        return _.plural(
+            "Update application program of {count} device",
+            "Update application program of {count} devices",
+            count,
+        )
+
+    @property
+    def UPDATE_APP_NO_NEWER_VERSION(self) -> str:
+        return _("The catalog has no newer version that replaces this one")
+
+    @property
+    def UPDATE_APP_NOT_READABLE(self) -> str:
+        return _("The newer version cannot be read from the catalog")
+
+    @property
+    def UPDATE_APP_ERROR(self) -> str:
+        return _("The update failed: {error}")
 
     @property
     def HISTORY_EV_CHANGE_APP(self) -> str:

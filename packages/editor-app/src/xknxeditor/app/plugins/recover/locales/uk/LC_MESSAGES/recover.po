@@ -127,8 +127,8 @@ msgstr "Максимальний"
 msgid "Search Again"
 msgstr "Шукати Знову"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Повторно шукає параметри вибраних неповних пристроїв у зчитаних із них даних з вибраним обсягом пошуку. Шина не потрібна. Пристрій, уже доданий до проєкту, замінюється (один крок скасування)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Повторно шукає параметри вибраних неповних пристроїв у зчитаних із них даних з вибраним обсягом пошуку. Шина не потрібна. Пристрій, уже доданий до проєкту, отримує нові параметри, прапорці та зв'язки (один крок скасування)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Повторний пошук для %(address)s  (%(done)d/%(total)d)…"
@@ -298,6 +298,9 @@ msgstr "Не замінено в проєкті: доданий раніше п�
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Не замінено в проєкті: пристрій завантажено захищено, і разом із ним було б видалено його ключ KNX Secure. Новий результат зберігається тут."
 
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Не замінено в проєкті: налаштування пристрою (наприклад, параметри, прапорці або зв'язки) змінено після його додавання, і ці зміни було б втрачено. Новий результат зберігається тут. Щоб використати його, видаліть пристрій і виберіть «Додати до відкритого проєкту»."
+
 msgid "Adding the devices to the project…"
 msgstr "Додавання пристроїв до проєкту…"
 
@@ -378,3 +381,36 @@ msgstr "Проскановано лише частину діапазону. П�
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Під час сканування з'єднання з інтерфейсом перервалося. Адреси, які відтоді не відповіли, не вказано."
+
+msgid "Project"
+msgstr "Проєкт"
+
+msgid "Not in the project"
+msgstr "Немає в проєкті"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Інша версія (проєкт %(project)s, пристрій %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Інша прикладна програма"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Прикладну програму не повідомлено"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Немає що порівнювати"
+
+msgid "Hide devices with the same application and version"
+msgstr "Приховати пристрої з тією самою прикладною програмою та версією"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d пристрій приховано"
+msgstr[1] "%(count)d пристрої приховано"
+msgstr[2] "%(count)d пристроїв приховано"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "з них вибрано: %(count)d"
+msgstr[1] "з них вибрано: %(count)d"
+msgstr[2] "з них вибрано: %(count)d"

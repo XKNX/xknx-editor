@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.main import menus_shown
+from editor_gui.classic import menus_shown
 from editor_gui.settings_window import SettingsWindow
 from editor_gui.strings import S, get_locale, in_english, set_locale
 from xknxeditor.app.settings_model import Setting, SettingsModel, SettingsPage, matches
@@ -218,6 +218,7 @@ def test_the_window_knows_it_is_shown_from_anywhere() -> None:
     assert not window.is_open()
 
 
+@pytest.mark.usefixtures("context")
 def test_a_text_applied_when_done_is_set_once_its_field_is_done(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -258,7 +259,9 @@ def test_a_text_applied_when_done_is_set_once_its_field_is_done(
         settings_window.imgui, "is_item_active", lambda: state["active"]
     )
     for _ in range(3):
+        imgui.new_frame()
         settings_window._render_text_applied_when_done(setting, values["gateway"], 0)  # pyright: ignore[reportPrivateUsage]
+        imgui.end_frame()
     # what is typed stays in the field, the setting is set once, when the field is done
     assert shown == ["192.168.0.221", "192.168.0.3", "192.168.0.30"]
     assert set_to == ["192.168.0.30"]

@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(obrázok)"
 
+msgid "Copy All"
+msgstr "Kopírovať všetko"
+
 msgid "Search…"
 msgstr "Hľadať…"
 
@@ -31,8 +34,20 @@ msgstr "Kopírovať prepojenia ({count})"
 msgid "Paste Links ({count})"
 msgstr "Prilepiť prepojenia ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Priradí skopírované prepojenia a príznaky označeným objektom v poradí (1. k 1., 2. k 2., …) a nahradí aktuálne prepojenia každého cieľa."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Priradí skopírované prepojenia označeným objektom v poradí (1. k 1., 2. k 2., …) a nahradí aktuálne prepojenia každého cieľa."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Príznaky sa prevezmú tiež, ak majú oba objekty vo svojich produktoch rovnaké príznaky."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Počet skopírovaných skupinových objektov sa líši od počtu cieľov. Skopírované: {copied}, ciele: {targets}, vložené: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} skupinový objekt bol vynechaný, pretože skopírovaný má inú veľkosť:"
+msgstr[1] "{count} skupinové objekty boli vynechané, pretože skopírované majú inú veľkosť:"
+msgstr[2] "{count} skupinových objektov bolo vynechaných, pretože skopírované majú inú veľkosť:"
 
 msgid "Merge"
 msgstr "Zlúčiť"
@@ -105,6 +120,15 @@ msgstr "Adresa"
 
 msgid "Name"
 msgstr "Názov"
+
+msgid "The main group is a number from 0 to 31."
+msgstr "Hlavná skupina je číslo od 0 do 31."
+
+msgid "The middle group is a number from 0 to 7."
+msgstr "Stredná skupina je číslo od 0 do 7."
+
+msgid "The subgroup is a number from 0 to 255."
+msgstr "Podskupina je číslo od 0 do 255."
 
 msgid "Create & Link"
 msgstr "Vytvoriť a prepojiť"
@@ -187,6 +211,15 @@ msgstr "Túto hodnotu nemožno s týmto dátovým typom odoslať."
 msgid "No value can be entered for this data type."
 msgstr "Pre tento dátový typ nemožno zadať žiadnu hodnotu."
 
+msgid "Choose a data type to write a value."
+msgstr "Na zápis hodnoty vyberte dátový typ."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Nie je možné vybrať žiadny dátový typ: kmeňové údaje KNX nie sú načítané."
+
+msgid "Filter data types…"
+msgstr "Filtrovať dátové typy…"
+
 msgid "Edit…"
 msgstr "Upraviť…"
 
@@ -253,6 +286,9 @@ msgstr "Hex veľkými písmenami"
 msgid "Show ASCII"
 msgstr "Zobraziť ASCII"
 
+msgid "Show in Log"
+msgstr "Zobraziť v denníku"
+
 msgid "Copy"
 msgstr "Kopírovať"
 
@@ -306,6 +342,27 @@ msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "Text môže mať najviac {count} bajt."
 msgstr[1] "Text môže mať najviac {count} bajty."
 msgstr[2] "Text môže mať najviac {count} bajtov."
+
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Nič nebolo vložené, pretože projekt práve používa iná úloha. Skúste to o chvíľu znova."
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} skopírovaná skupinová adresa bola odstránená a neprepojí sa:"
+msgstr[1] "{count} skopírované skupinové adresy boli odstránené a neprepoja sa:"
+msgstr[2] "{count} skopírovaných skupinových adries bolo odstránených a neprepojí sa:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} skupinový objekt mal vysielať na odstránenú skupinovú adresu a teraz vysiela na inú:"
+msgstr[1] "{count} skupinové objekty mali vysielať na odstránenú skupinovú adresu a teraz vysielajú na inú:"
+msgstr[2] "{count} skupinových objektov malo vysielať na odstránenú skupinovú adresu a teraz vysiela na inú:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "Pre {count} skupinový objekt nezostala žiadna zo skopírovaných skupinových adries, ponecháva si svoje prepojenia:"
+msgstr[1] "Pre {count} skupinové objekty nezostala žiadna zo skopírovaných skupinových adries, ponechávajú si svoje prepojenia:"
+msgstr[2] "Pre {count} skupinových objektov nezostala žiadna zo skopírovaných skupinových adries, ponechávajú si svoje prepojenia:"
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
@@ -414,3 +471,9 @@ msgstr "Parametre zariadenia momentálne skrývajú tento skupinový objekt."
 
 msgid "“{task}” failed: {error}"
 msgstr "Chyba pri akcii „{task}“: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Riadené parametrami"
+
+msgid "No visible parameter controls this group object"
+msgstr "Tento skupinový objekt neriadi žiadny viditeľný parameter"
