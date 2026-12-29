@@ -10,7 +10,7 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S, in_locale
 from editor_gui.widgets.tests._tree_input import input_context
 from editor_gui.widgets.toasts import log_toast

@@ -542,7 +542,9 @@ class HealthService:
                     ga.raw,
                     ga.has_another_program_sender,
                 )
-                for ga in self._project.group_addresses
+                for ga in sorted(
+                    self._project.group_addresses, key=lambda ga: (ga.raw, ga.id)
+                )
             ),
             tuple(links),
             MappingProxyType(active_objects),

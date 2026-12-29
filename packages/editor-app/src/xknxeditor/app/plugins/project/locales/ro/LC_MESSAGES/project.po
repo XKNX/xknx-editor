@@ -627,6 +627,24 @@ msgstr "Înlocuiește un dispozitiv cu o copie a altuia din proiect (șablonul).
 msgid "Not taken over:"
 msgstr "Nu s-au preluat:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Legat de un obiect de comunicare care poate avea altă semnificație:"
+
+msgid "Different data type"
+msgstr "Alt tip de date"
+
+msgid "Different direction"
+msgstr "Altă direcție"
+
+msgid "Different channel"
+msgstr "Alt canal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} obiect poate avea altă semnificație. Verificați și celelalte rânduri, deoarece nu sunt găsite toate diferențele."
+msgstr[1] "{count} obiecte pot avea altă semnificație. Verificați și celelalte rânduri, deoarece nu sunt găsite toate diferențele."
+msgstr[2] "{count} de obiecte pot avea altă semnificație. Verificați și celelalte rânduri, deoarece nu sunt găsite toate diferențele."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: niciun obiect de comunicare corespunzător"
 
@@ -1247,9 +1265,6 @@ msgstr "Setări ale obiectelor de comunicare ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Numele canalelor ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Actualizarea programului de aplicație a eșuat"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Actualizarea a eliminat elementele de mai jos. Anulare le restabilește."
@@ -3722,6 +3737,12 @@ msgstr[0] "{count} copie creată"
 msgstr[1] "{count} copii create"
 msgstr[2] "{count} de copii create"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Copiile folosesc {count} adresă de grup a sursei: {addresses}"
+msgstr[1] "Copiile folosesc {count} adrese de grup ale sursei: {addresses}"
+msgstr[2] "Copiile folosesc {count} de adrese de grup ale sursei: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresă se va modifica"
@@ -5898,8 +5919,8 @@ msgstr "Necreat"
 msgid "Existing group used"
 msgstr "S-a folosit grupa existentă"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Legată de fiecare copie: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Copiile folosesc adresele de grup ale sursei. Pentru a le da unele noi, alegeți „{create}” la „{associations}”."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Unele asocieri se pierd, deoarece nu toate adresele de grup noi au putut fi create."
@@ -6930,6 +6951,60 @@ msgstr "Mod HVAC"
 msgid "Window Contact"
 msgstr "Contact de fereastră"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Actualizare {count} dispozitiv"
+msgstr[1] "Actualizare {count} dispozitive"
+msgstr[2] "Actualizare {count} de dispozitive"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} dispozitiv cu această versiune"
+msgstr[1] "Toate cele {count} dispozitive cu această versiune"
+msgstr[2] "Toate cele {count} de dispozitive cu această versiune"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} dispozitiv actualizat. Acum are nevoie de o descărcare completă."
+msgstr[1] "{count} dispozitive actualizate. Fiecare are nevoie acum de o descărcare completă."
+msgstr[2] "{count} de dispozitive actualizate. Fiecare are nevoie acum de o descărcare completă."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} dispozitiv nu are o versiune mai nouă și a rămas neschimbat."
+msgstr[1] "{count} dispozitive nu au o versiune mai nouă și au rămas neschimbate."
+msgstr[2] "{count} de dispozitive nu au o versiune mai nouă și au rămas neschimbate."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} dispozitiv actualizat poate fi actualizat încă o dată, la o versiune și mai nouă."
+msgstr[1] "{count} dispozitive actualizate pot fi actualizate încă o dată, la o versiune și mai nouă."
+msgstr[2] "{count} de dispozitive actualizate pot fi actualizate încă o dată, la o versiune și mai nouă."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} dispozitiv nu a putut fi actualizat:"
+msgstr[1] "{count} dispozitive nu au putut fi actualizate:"
+msgstr[2] "{count} de dispozitive nu au putut fi actualizate:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Actualizare program de aplicație pentru {count} dispozitiv"
+msgstr[1] "Actualizare program de aplicație pentru {count} dispozitive"
+msgstr[2] "Actualizare program de aplicație pentru {count} de dispozitive"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Actualizare anulată, nu s-a modificat nimic"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Catalogul nu are o versiune mai nouă care să o înlocuiască pe aceasta"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Versiunea mai nouă nu poate fi citită din catalog"
+
+msgid "The update failed: {error}"
+msgstr "Actualizarea a eșuat: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "„{name}” nu poate fi în locul ales. Alegeți ca țintă: {places}"
 
@@ -6965,3 +7040,30 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} copie"
 msgstr[1] "{count} copii"
 msgstr[2] "{count} de copii"
+
+msgid "Not linked with a group object"
+msgstr "Nelegată de un obiect de comunicare"
+
+msgid "Show in Group Addresses"
+msgstr "Afișare în adresele de grup"
+
+msgid "Sends"
+msgstr "Transmite"
+
+msgid "Receives"
+msgstr "Recepționează"
+
+msgid "Sends and receives"
+msgstr "Transmite și recepționează"
+
+msgid "Neither sends nor receives"
+msgstr "Nici nu transmite, nici nu recepționează"
+
+msgid "The product data of the device is missing"
+msgstr "Lipsesc datele de produs ale dispozitivului"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Încă {count} obiect de comunicare în adresele de grup"
+msgstr[1] "Încă {count} obiecte de comunicare în adresele de grup"
+msgstr[2] "Încă {count} de obiecte de comunicare în adresele de grup"

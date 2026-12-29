@@ -164,7 +164,7 @@ def test_desktop_keeps_drawing_at_the_active_rate_while_requests_wait(
     from types import SimpleNamespace
     from typing import Any, cast
 
-    from editor_gui import main
+    from editor_gui import classic as main
 
     executor = MainThreadExecutor()
     app = SimpleNamespace(

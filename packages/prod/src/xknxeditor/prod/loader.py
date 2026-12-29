@@ -223,8 +223,8 @@ def load(
     ``require_catalog`` passes through to :class:`Archive`: set it ``False`` to ingest the product
     data embedded in a ``.knxproj`` (which omits ``Catalog.xml``); the catalog section/item index is
     then simply absent for manufacturers without a ``Catalog.xml``, hardware/applications still load.
-    ``cache_dir`` stores each application's parse in the parse cache (see :mod:`parse_cache`), so
-    loading the application later does not parse it again. With it, the applications are parsed in
+    ``cache_dir`` caches the parsed master data and applications (see :mod:`parse_cache`) for
+    reuse across loads. With it, the applications are parsed in
     parallel worker processes (see :func:`parse_cache.fill_cache`), and the registry's
     applications do not keep their parsed programs: each is read again from the cache when it is
     used, so a product with many large applications never holds more than one of them at a time.
@@ -239,7 +239,9 @@ def load(
     memory and errors of the disk still end it.
     """
     with Archive(source, require_catalog=require_catalog) as archive:
-        registry = Registry(master=parse_master_xml(archive.get_master_xml()))
+        registry = Registry(
+            master=parse_master_xml(archive.get_master_xml(), cache_dir)
+        )
         application_ids = {
             m: archive.application_ids(m) for m in archive.manufacturer_ids
         }

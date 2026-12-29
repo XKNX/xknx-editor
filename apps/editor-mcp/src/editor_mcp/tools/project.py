@@ -56,6 +56,14 @@ from xknxeditor.app.device import (
 from xknxeditor.app.device_info import device_app_version
 from xknxeditor.app.device_plugins import device_plugins, parameters_in_plugin
 from xknxeditor.app.dpt_formats import cached_master_names
+from xknxeditor.app.export_outcome import (
+    ExportOutcome,
+    ExportTarget,
+    export_target,
+    result_outcome,
+    stored_for_editor,
+    through_ets,
+)
 from xknxeditor.app.export_snapshot import (
     ExportSnapshot,
     OtherProjectOpen,
@@ -76,6 +84,10 @@ from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
 from xknxeditor.app.plugins.project.schema_products import devices_of_manufacturers
 from xknxeditor.app.plugins.project.service import DeviceProduct
+from xknxeditor.app.plugins.project.service_mixins.app_change import (
+    DeviceUpdate,
+    NotUpdated,
+)
 from xknxeditor.app.plugins.project.space_text import default_name, space_error_text
 from xknxeditor.app.plugins.project.space_usages import SPACE_USAGES
 from xknxeditor.app.runtime.projects import OpenFailed, ProjectFiles
@@ -102,6 +114,7 @@ from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.space_rules import SPACE_TYPES, SpaceRuleError
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.proj.core.whole_file import whole_file
+from xknxeditor.proj.core.xknxproject_formats import INSTALLED_VERSION, adapt
 from xknxeditor.vendor.mdt.display_text import display_text_fits
 
 # A device whose parameters only the manufacturer's plugin dialog sets.
@@ -115,6 +128,10 @@ if TYPE_CHECKING:
 
     from xknxeditor.app.device import ComObject, Device
     from xknxeditor.app.plugins.backups.service import StepRestore
+    from xknxeditor.app.plugins.project.project_model import (
+        BuiltProjectModel,
+        ProjectModelSnapshot,
+    )
     from xknxeditor.app.plugins.project.service import BusInterfaceInfo, ProjectService
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         GroupAddressUse,
@@ -1204,6 +1221,13 @@ def link_id_between(
     )
 
 
+def locked_flag_error(co: ComObject, flag: str, value: bool) -> str | None:
+    """Error message when ``flag`` of ``co`` is locked by the product and ``value`` would change it."""
+    if getattr(co.flags, flag) != value and getattr(co.flags, f"{flag}_locked", False):
+        return f"flag {flag!r} of com-object {co.id!r} is locked by the product"
+    return None
+
+
 def check_com_objects(device: Device, ref_ids: list[str]) -> None:
     """Raise a ToolError unless ``ref_ids`` are group objects of the device that can be edited."""
     if not ref_ids:
@@ -1697,6 +1721,15 @@ def require_group_address_id(
     return group_address_id
 
 
+def _ets_result(outcome: ExportOutcome) -> dict[str, Any]:
+    return {
+        "ets": outcome.target.ets_name,
+        "opens": outcome.opens.value,
+        "reasons": [reason.value for reason in outcome.reasons],
+        "text": outcome.text,
+    }
+
+
 @dataclass(frozen=True)
 class GroupAddressLink:
     com_object_ref_id: str
@@ -1912,11 +1945,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive", edits_project=True)
     def project_update_application(
-        node_id: int | None = None, device_address: str | None = None
+        node_id: int | None = None,
+        device_address: str | None = None,
+        node_ids: list[int] | None = None,
+        device_addresses: list[str] | None = None,
     ) -> dict[str, Any]:
         """Update a device to the local catalog version of the SAME application program that
         replaces the current one ("Update Application Program Version"). Identify the device by
         ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass exactly one.
+        Or update several devices as one undo step, by ``node_ids`` and/or ``device_addresses``
+        (see below).
         Parameter values carry over by ParameterRef number in the old application's order, each
         checked by the new parameter type and its validations and running its own calculations;
         a value the new version refuses is dropped (and logged); a value whose calculation fails
@@ -1936,25 +1974,77 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         take; texts parameters had of their own), links: [{group_object, group_address}],
         group_objects (those that are gone or have another size and had flags, priority, datapoint
         type or a description of their own), channels (names of channels), plugin_data (technical
-        names of a configuration plug-in's data)}."""
+        names of a configuration plug-in's data)}.
+
+        With ``node_ids`` / ``device_addresses`` each device gets the version that replaces its
+        own, and one that cannot be updated does not keep the others from it. Returns {updated,
+        without_update, not_updated, update_again, note}: updated has {node_id, new_version, kept,
+        dropped, removed} per device, without_update the node_ids that have no newer version,
+        not_updated {node_id, reason} for those that could not be updated (being programmed,
+        product data missing), update_again the node_ids of updated devices that a still newer
+        version replaces: call again for these."""
         require_project(ctx)
+        several = node_ids is not None or device_addresses is not None
+        if several and not (node_id is None and device_address is None):
+            raise ToolError(
+                "pass one device (node_id or device_address) or several (node_ids and/or "
+                "device_addresses), not both"
+            )
+
+        def _result(device: DeviceUpdate) -> dict[str, Any]:
+            assert device.result is not None
+            return {
+                "node_id": device.node_id,
+                "new_version": device.result.new_version,
+                "kept": device.result.kept,
+                "dropped": device.result.dropped,
+                "removed": asdict(device.result.lost),
+            }
+
+        def _do_several() -> dict[str, Any]:
+            devices = [
+                *(
+                    require_device(project, n, include_unloaded=True)
+                    for n in node_ids or ()
+                ),
+                *(
+                    require_device(project, None, a, include_unloaded=True)
+                    for a in device_addresses or ()
+                ),
+            ]
+            if not devices:
+                raise ToolError("pass at least one device")
+            made = project.update_applications(d.node_id for d in devices)
+            return {
+                "updated": [_result(d) for d in made.updated],
+                "without_update": [d.node_id for d in made.without_update],
+                "not_updated": [
+                    {"node_id": d.node_id, "reason": d.reason} for d in made.failed
+                ],
+                "update_again": list(made.again),
+                "note": "project updated; program each updated device "
+                "(connection_program_device, scope FULL) to apply the change on the bus"
+                if made.updated
+                else "nothing was changed",
+            }
 
         def _do() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
-            result = project.update_application(device)
-            if result is None:
+            (update,) = project.update_applications([device.node_id]).devices
+            if update.why is NotUpdated.NO_NEWER_VERSION:
                 raise ToolError(
                     f"no newer application version available for device {device.node_id}"
                 )
+            if update.result is None:
+                raise ToolError(update.reason)
             return {
-                "node_id": device.node_id,
-                "new_version": result.new_version,
-                "kept": result.kept,
-                "dropped": result.dropped,
-                "removed": asdict(result.lost),
+                **_result(update),
                 "note": "project updated; program the device (connection_program_device, "
                 "scope FULL) to apply the change on the bus",
             }
+
+        if several:
+            return ctx.run_locked(_do_several, timeout=_SLOW)
 
         return ctx.run_locked(_do, timeout=_SLOW)
 
@@ -2752,9 +2842,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Export the open project to a .knxproj archive at ``dest`` (the extension is added when it
         is missing; with manufacturer bundle), in the format of the ``export_format`` setting
-        (project/23 by default, or project/20). The current PowerTool plugin blob is included after consistency validation.
-        Returns {status, dest, signed} plus an optional
-        ``warning``. ``signed`` is false when ETS will reject the file because no signing key is
+        (project/23 by default, or project/20; "editor" writes project/23 for the editor or to pass
+        it on, not for ETS). The current PowerTool plugin blob is included after consistency validation.
+        Returns {status, dest, signed, ets_result} plus an optional
+        ``warning``. ``ets_result`` {ets, opens, reasons, text} tells whether ETS will open the file,
+        as the window after an export in the editor does: ``opens`` is "yes", "no", "unknown" or
+        "not_for_ets", ``reasons`` lists no_signing_key, missing_product_data, newer_product_data
+        (ETS rejects the file), file_names, long_names, no_certificate, project_size (ETS may reject
+        it), and ``text`` says it in the editor's language: tell the user. An export here has no
+        certificate, which ETS 6 asks for; project_export_via_ets gets one. ``signed`` is false when ETS will reject the file because no signing key is
         set (see keys_status; set one with signing_key_extract and export again) or may reject it
         because of the unsigned_files; the editor can still open it.
         ``status="incomplete"`` means
@@ -2801,6 +2897,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             _exported_copy() as prepared,
         ):
             schema = export_schema()
+            target = export_target(schema, stored_for_editor())
 
             def _write(target: Path) -> ExportResult:
                 inputs = _evaluated(prepared)
@@ -2880,6 +2977,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "status": "incomplete" if missing_refs else "exported",
             "dest": dest,
             "signed": result.signed and not result.placeholder_key,
+            "ets_result": _ets_result(result_outcome(target, result)),
         }
         if unsigned_files:
             out["unsigned_files"] = unsigned_files
@@ -2918,7 +3016,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         it returns an error. Set ``accept_untested=True`` to allow an ETS version that is not the
         known-good one. The project goes in the format of the ``export_format`` setting, or as
         project/20 for version 5. Returns {status, dest, certificate, validation, license,
-        devices} and, only when not empty, cleaned_texts as in project_export_knxproj."""
+        devices, ets_result as in project_export_knxproj} and, only when not empty, cleaned_texts as in project_export_knxproj."""
         require_project(ctx)
         import shutil
         import tempfile
@@ -2933,10 +3031,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
 
         if ets_local_available():
-            sign_local = ets_local_sign
+            sign_local, target = ets_local_sign, ExportTarget.ETS6
             schema = export_schema()
         elif ets5_local_available():
-            sign_local = ets5_local_sign
+            sign_local, target = ets5_local_sign, ExportTarget.ETS5
             schema = "20"
         else:
             raise ToolError(
@@ -3004,6 +3102,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "license": sign.license_name,
             "devices": sign.licensed_devices,
         }
+        if sign.certificate_written and sign.validation_ok:
+            result["ets_result"] = _ets_result(through_ets(target))
         if sign.notes:
             result["notes"] = list(sign.notes)
         if cleaned_texts:
@@ -5070,9 +5170,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. Pass ref_id from project_list_com_objects for that device as
         com_object_ref_id; the object must have linkable=true. Undoable with project_undo; program the device to apply
-        the change on the bus. A flag that lets the object send is refused when a KNX Secure
-        table of a listening device would outgrow what its application allows (the error names
-        that device).
+        the change on the bus. Changing a flag that the product locks is refused. A flag that lets
+        the object send is refused when a KNX Secure table of a listening device would outgrow
+        what its application allows (the error names that device).
 
         Returns {ref_id, db_id, linkable, name, number, dpt, dpt_name, object_size, flags,
         description, priority}, or only {ref_id} if the updated object cannot be found. flags
@@ -5090,6 +5190,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"com-object {com_object_ref_id!r} is not instantiated in the project "
                     "(not linkable/editable)"
                 )
+            if reason := locked_flag_error(co, flag, value):
+                raise ToolError(reason)
             project.set_flag(device, com_object_ref_id, flag, value)
             updated = _require_device(device.node_id).find_com_object(com_object_ref_id)
             return (
@@ -6649,8 +6751,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         The steps after that entry stay in the history as reverted ones, but the next change
         deletes them from the project: an edit, and also the record of a download or of a serial
         number read from a device. So the project is saved as a backup first (kind "history", see
-        backup_list), also when automatic backups are off, unless a backup has all its steps
-        already; backup_restore brings them back. When the backup cannot be written, the jump is
+        backup_list), also when automatic backups are off, unless a backup of this project file has
+        all its steps already; backup_restore brings them back. When the backup cannot be written, the jump is
         refused and nothing is changed: pass ``without_backup=true`` only after the user confirmed
         that the later steps are lost with the next change.
 
@@ -6702,3 +6804,64 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return ctx.run_project_edit(_jump)
         except StepsChanged as exc:
             raise ToolError(f"{exc}; see project_history and try again") from exc
+
+
+def register_project_model(mcp: FastMCP, ctx: McpContext) -> None:
+    """Keep the project model after the integration tools in the tool list."""
+    tool = make_tool(mcp, ctx)
+
+    @tool("read")
+    def home_assistant_project_model(section: str | None = None) -> dict[str, Any]:
+        """The open project in xknxproject format. Inside Home Assistant the editor uses the
+        version shown by home_assistant_status (xknxproject_format) if supported. Otherwise
+        it uses its own version. Without ``section``: {info, counts} with the number of
+        entries of each section. With ``section`` (one of communication_objects, devices,
+        topology, locations, trades (not before xknxproject 3.11), group_addresses,
+        group_ranges, functions, info): {section: its content}."""
+        require_project(ctx)
+
+        project = ctx.api.project
+
+        def revision() -> tuple[int, int, tuple[int, str]]:
+            return project.generation, project.revision, project.model_catalog_stamp
+
+        def capture() -> tuple[ProjectModelSnapshot, tuple[int, int, tuple[int, str]]]:
+            snapshot = project.capture_model_snapshot()
+            if snapshot is None:
+                raise ToolError("the project is still loading or has closed")
+            return snapshot, revision()
+
+        def accept(
+            built: BuiltProjectModel, key: tuple[int, int, tuple[int, str]]
+        ) -> tuple[str | None, str] | None:
+            if project.loading or revision() != key:
+                return None
+            project.store_model_export_cache(built.export_cache)
+            # An integration can reconnect with another version during the build.
+            for integration in ctx.integrations:
+                if destination := integration.project_format():
+                    return destination
+            return None, INSTALLED_VERSION
+
+        # An edit during the build makes its result stale: build once more from the project as
+        # it is then, so an ordinary edit does not fail the call.
+        for _attempt in range(2):
+            snapshot, key = ctx.run_locked(capture)
+            built = snapshot.build(threading.Event())
+            destination = ctx.run_locked(lambda: accept(built, key))  # noqa: B023
+            if destination is not None:
+                break
+        else:
+            raise ToolError("the project changed while its data was being built")
+        target, version = destination
+        model = adapt(built.data, target, version) if target is not None else built.data
+        if section is None:
+            return {
+                "info": model["info"],
+                "counts": {
+                    key: len(value) for key, value in model.items() if key != "info"
+                },
+            }
+        if section not in model:
+            raise ToolError(f"unknown section {section!r}; one of {', '.join(model)}")
+        return {section: model[section]}

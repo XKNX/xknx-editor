@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import json
+import shutil
 import threading
+import zipfile
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.backups.tests.service_support import Env
+from editor_gui.plugins.backups.tests.service_support import Env, _wait
 from editor_gui.plugins.backups.tests.service_support import env as env
 from xknxeditor.app.plugins.backups import service as service_mod
 from xknxeditor.app.plugins.backups.service import StepRestore, StepsChanged
@@ -19,6 +21,7 @@ from xknxeditor.app.plugins.backups.store import (
     Backup,
     BackupError,
     BackupInfo,
+    check_backup,
 )
 from xknxeditor.app.plugins.backups.tests.secure_device import add_device
 from xknxeditor.app.plugins.project.service import ProjectService
@@ -54,6 +57,18 @@ def _go(env: Env, event_id: int) -> StepRestore:
 
 def _kept(env: Env) -> list[Backup]:
     return [b for b in env.made() if b.info.kind == KIND_HISTORY]
+
+
+def _spoil(backup: Backup) -> None:
+    """Damage the backup as a ZIP holds it: its project file is no project, while the ZIP and
+    its backup information still read fine, so the backup is still listed."""
+    with zipfile.ZipFile(backup.path) as z:
+        members = [(i, z.read(i)) for i in z.infolist()]
+    with zipfile.ZipFile(backup.path, "w") as out:
+        for info, data in members:
+            if info.filename.lower().endswith(".xknx"):
+                data = b"not a project"
+            out.writestr(info.filename, data)
 
 
 def _names_in(env: Env, backup: Backup) -> list[str]:
@@ -121,7 +136,6 @@ def test_one_backup_for_the_same_later_steps(env: Env) -> None:
     # Back and forth, as long as the later steps are there.
     for step in (steps[1], steps[2], steps[0]):
         again = _go(env, step)
-        assert again.job is None
         assert again.kept == first.kept
     env.project.redo()
     _go(env, steps[0])
@@ -153,6 +167,82 @@ def test_no_backup_when_no_step_is_left_behind(env: Env) -> None:
     _go(env, steps[4])
     assert _name(env.project) == "Four"
     assert env.made() == []
+
+
+def test_nothing_changes_when_the_backup_is_gone_before_the_jump(env: Env) -> None:
+    """A backup that holds the later steps must still exist when the jump happens."""
+    steps = _steps(env)
+    step = env.backups.begin_step(steps[1])
+    env.backups.wait_idle(30)
+    assert step.job is not None
+    assert step.kept is not None and step.kept.path.is_file()
+    step.kept.path.rename(env.path.with_name("gone.zip"))
+    with pytest.raises(BackupError, match="no longer exists"):
+        env.backups.finish_step(step)
+    assert _name(env.project) == "Four"
+    assert env.project.cursor == steps[4]
+    # A retry without the confirmation does not get around it.
+    with pytest.raises(BackupError, match="no longer exists"):
+        env.backups.finish_step(step)
+    assert _name(env.project) == "Four"
+    # Once the user confirmed it.
+    assert env.backups.finish_step(step, without_backup=True)
+    assert _name(env.project) == "One"
+    assert step.kept is None
+
+
+def test_a_reused_backup_that_is_gone_stops_the_jump(env: Env) -> None:
+    """A kept backup reused without a job is checked again before the jump."""
+    steps = _steps(env)
+    _go(env, steps[3])
+    assert _name(env.project) == "Three"
+    again = env.backups.begin_step(steps[1])
+    # Checked in the background, then reused.
+    assert again.job is not None
+    again.job.future.result(timeout=30)
+    assert again.kept is not None and again.kept.path.is_file()
+    again.kept.path.rename(env.path.with_name("gone.zip"))
+    with pytest.raises(BackupError, match="no longer exists"):
+        env.backups.finish_step(again)
+    assert _name(env.project) == "Three"
+    # Once the user confirmed it.
+    assert env.backups.finish_step(again, without_backup=True)
+    assert _name(env.project) == "One"
+    assert again.kept is None
+
+
+def test_a_directory_at_the_kept_backup_path_is_not_reused(env: Env) -> None:
+    """A directory at the kept backup's path is not the kept backup: a new one is made."""
+    steps = _steps(env)
+    _go(env, steps[3])
+    (backup,) = _kept(env)
+    backup.path.rename(env.path.with_name("gone.zip"))
+    backup.path.mkdir()
+    again = env.backups.begin_step(steps[1])
+    assert again.job is not None
+    env.backups.wait_idle(30)
+    assert again.kept is not None and again.kept.path.is_file()
+    assert env.backups.finish_step(again)
+    assert _name(env.project) == "One"
+
+
+def test_a_directory_in_the_place_of_the_backup_stops_the_jump(env: Env) -> None:
+    """Not only a missing file: a directory at the backup's path is no backup either."""
+    steps = _steps(env)
+    step = env.backups.begin_step(steps[1])
+    env.backups.wait_idle(30)
+    assert step.kept is not None and step.kept.path.is_file()
+    zip_path = step.kept.path
+    zip_path.rename(zip_path.with_name("old.zip"))
+    zip_path.mkdir()
+    with pytest.raises(BackupError, match="no longer exists"):
+        env.backups.finish_step(step)
+    assert _name(env.project) == "Four"
+    assert env.project.cursor == steps[4]
+    # Once the user confirmed it.
+    assert env.backups.finish_step(step, without_backup=True)
+    assert _name(env.project) == "One"
+    assert step.kept is None
 
 
 def test_steps_undone_before_are_kept_too(env: Env) -> None:
@@ -283,3 +373,77 @@ def test_it_expires_like_the_others(env: Env) -> None:
     env.later(days=11)
     env.backups.create().future.result(timeout=30)
     assert _kept(env) == []
+
+
+def test_a_damaged_backup_is_not_reused_but_a_new_one_is_made(env: Env) -> None:
+    steps = _steps(env)
+    _go(env, steps[3])
+    (damaged,) = _kept(env)
+    _spoil(damaged)
+    again = env.backups.begin_step(steps[1])
+    assert again.job is not None  # the check runs in the background
+    assert env.backups.finish_step(again)
+    assert _name(env.project) == "One"
+    assert again.kept is not None and again.kept.path != damaged.path
+    assert check_backup(again.kept.path) is None
+    assert damaged.path.is_file()  # the damaged backup is left alone
+    assert _names_in(env, again.kept) == _NAMES
+
+
+def test_an_intact_backup_with_the_same_steps_is_used_instead_of_a_damaged_one(
+    env: Env,
+) -> None:
+    steps = _steps(env)
+    _go(env, steps[3])
+    (damaged,) = _kept(env)
+    alternative = damaged.path.with_name("alternative.zip")
+    shutil.copy(damaged.path, alternative)
+    _spoil(damaged)
+    again = env.backups.begin_step(steps[1])
+    assert again.job is not None
+    again.job.future.result(timeout=30)
+    assert again.kept is not None and again.kept.path == alternative
+    assert env.backups.finish_step(again)
+    assert _name(env.project) == "One"
+    assert len(_kept(env)) == 2
+    assert _names_in(env, again.kept) == _NAMES
+
+
+def test_no_jump_when_the_damaged_backup_is_not_replaced(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    steps = _steps(env)
+    _go(env, steps[3])
+    (damaged,) = _kept(env)
+    _spoil(damaged)
+    monkeypatch.setattr(service_mod, "check_project_file", lambda _path: "damaged")
+    again = env.backups.begin_step(steps[1])
+    env.backups.wait_idle(30)
+    assert again.kept is None
+    with pytest.raises(BackupError, match="damaged"):
+        env.backups.finish_step(again)
+    assert _name(env.project) == "Three"
+    assert env.project.cursor == steps[3]
+    assert [b.path for b in _kept(env)] == [damaged.path]
+    # Once the user confirmed it.
+    assert env.backups.finish_step(again, without_backup=True)
+    assert _name(env.project) == "One"
+    assert again.kept is None
+
+
+def test_an_older_intact_backup_at_the_kept_path_is_not_reused(env: Env) -> None:
+    """The backup kept last can be replaced at its path by an intact one with fewer steps. That one
+    lacks the later steps: it is not reused, a new backup with all of them is made."""
+    older = _wait(env.backups.create())
+    steps = _steps(env)
+    _go(env, steps[3])
+    (kept,) = _kept(env)
+    shutil.copyfile(older.path, kept.path)
+    again = env.backups.begin_step(steps[1])
+    assert again.job is not None
+    assert env.backups.finish_step(again)
+    assert _name(env.project) == "One"
+    assert again.kept is not None
+    assert check_backup(again.kept.path) is None
+    assert again.kept.info.steps != older.info.steps
+    assert _names_in(env, again.kept) == _NAMES

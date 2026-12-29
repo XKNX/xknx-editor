@@ -71,9 +71,12 @@ def _key(number: int) -> bytes:
 class _Device(_SecurityDevice):
     """Writes down what it gets as ``property[element] data``; refuses the write ``refused``."""
 
-    def __init__(self, refused: str | None = None) -> None:
+    def __init__(
+        self, refused: str | None = None, code: ReturnCode = ReturnCode.E_DATA_VOID
+    ) -> None:
         super().__init__()
         self.refused = refused
+        self.code = code
         self.telegrams: list[str] = []
 
     async def send_data(self, payload: APCI, wait_for_ack: bool = True) -> None:
@@ -98,7 +101,7 @@ class _Device(_SecurityDevice):
                         interface_object_type=payload.interface_object_type,
                         object_instance=payload.object_instance,
                         property_id=payload.property_id,
-                        return_code=ReturnCode.E_DATA_VOID,
+                        return_code=self.code,
                         nr_of_elem=payload.nr_of_elem,
                         start_index=payload.start_index,
                     )
@@ -289,3 +292,23 @@ async def test_refused_flags_end_the_download_before_the_restart(refused: str) -
     # the tables are complete already
     assert device.telegrams[-1].startswith(refused)
     assert device.load_states[_INDEX] is LoadState.LOADED
+
+
+async def test_missing_individual_address_table_with_no_senders() -> None:
+    device = _Device("54[0]", ReturnCode.E_ADDRESS_VOID)
+    await _runner(device, _tables(1)).run()
+    assert "53[1] 0001" + _key(1).hex() in device.telegrams
+    assert device.telegrams[-1] == "restart"
+
+
+@pytest.mark.parametrize(
+    ("senders", "code"),
+    [(1, ReturnCode.E_ADDRESS_VOID), (0, ReturnCode.E_ACCESS_DENIED)],
+)
+async def test_required_or_protected_individual_address_table(
+    senders: int, code: ReturnCode
+) -> None:
+    device = _Device("54[0]", code)
+    with pytest.raises(DownloadError):
+        await _runner(device, _tables(1, senders)).run()
+    assert device.telegrams[-1] == "54[0] 0000"

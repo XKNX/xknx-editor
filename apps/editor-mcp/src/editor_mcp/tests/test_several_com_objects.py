@@ -134,3 +134,127 @@ async def test_what_cannot_be_done_is_told_and_changes_nothing(tmp_path: Path) -
             priority="High",
         )
         assert project.history() == history
+
+
+async def test_locked_flag_is_refused(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node = await _device(client)
+        device = project.find_device_by_node_id(node)
+        assert device is not None
+        co = next(c for c in device.com_objects if c.db_id is not None)
+        ref = co.id
+        present_read = co.flags.read
+        present_write = co.flags.write
+        co.flags.read_locked = True
+        steps = len(project.history())
+
+        await _error(
+            client,
+            "project_set_com_object_flag",
+            f"flag 'read' of com-object {ref!r} is locked by the product",
+            node_id=node,
+            com_object_ref_id=ref,
+            flag="read",
+            value=not present_read,
+        )
+        device = project.find_device_by_node_id(node)
+        assert device is not None
+        live_co = device.find_com_object(ref)
+        assert live_co is not None and live_co.flags.read is present_read
+        assert len(project.history()) == steps
+
+        same = await _data(
+            client,
+            "project_set_com_object_flag",
+            node_id=node,
+            com_object_ref_id=ref,
+            flag="read",
+            value=present_read,
+        )
+        assert same["flags"]["read"] is present_read
+
+        steps = len(project.history())
+        changed = await _data(
+            client,
+            "project_set_com_object_flag",
+            node_id=node,
+            com_object_ref_id=ref,
+            flag="write",
+            value=not present_write,
+        )
+        assert changed["flags"]["write"] is (not present_write)
+        assert len(project.history()) == steps + 1
+
+        device = project.find_device_by_node_id(node)
+        assert device is not None
+        live_co = device.find_com_object(ref)
+        assert live_co is not None
+        live_co.flags.read_locked = True
+        steps = len(project.history())
+
+        batch_err = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {
+                    "op": "set_com_object_flag",
+                    "params": {
+                        "node_id": node,
+                        "com_object_ref_id": ref,
+                        "flag": "read",
+                        "value": not present_read,
+                    },
+                }
+            ],
+        )
+        assert batch_err["results"][0]["status"] == "error"
+        assert (
+            f"flag 'read' of com-object {ref!r} is locked by the product"
+            in batch_err["results"][0]["error"]
+        )
+        device = project.find_device_by_node_id(node)
+        assert device is not None
+        live_co = device.find_com_object(ref)
+        assert live_co is not None and live_co.flags.read is present_read
+        assert len(project.history()) == steps
+
+        batch_same = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {
+                    "op": "set_com_object_flag",
+                    "params": {
+                        "node_id": node,
+                        "com_object_ref_id": ref,
+                        "flag": "read",
+                        "value": present_read,
+                    },
+                }
+            ],
+        )
+        assert batch_same["results"][0]["status"] == "ok"
+
+        batch_other = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {
+                    "op": "set_com_object_flag",
+                    "params": {
+                        "node_id": node,
+                        "com_object_ref_id": ref,
+                        "flag": "write",
+                        "value": present_write,
+                    },
+                }
+            ],
+        )
+        assert batch_other["results"][0]["status"] == "ok"
+        device = project.find_device_by_node_id(node)
+        assert device is not None
+        live_co = device.find_com_object(ref)
+        assert live_co is not None and live_co.flags.write is present_write
+        assert len(project.history()) == steps + 1

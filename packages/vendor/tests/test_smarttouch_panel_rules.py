@@ -14,6 +14,8 @@ from packages.vendor.tests.smarttouch_memory_fixtures import (
 )
 from xknxeditor.vendor.smarttouch import ROOT, Control, SmartTouch, SmartTouchError
 
+pytestmark = pytest.mark.usefixtures("own_layouts")
+
 
 def _device(family: Family) -> Device:
     device = Device(panel(family))
