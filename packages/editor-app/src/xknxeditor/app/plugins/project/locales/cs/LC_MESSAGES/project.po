@@ -6573,6 +6573,38 @@ msgstr "Zpráva výrobce: „{text}“."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Může být také zabezpečené pomocí KNX Secure: pak odpovídá jen se svým klíčem. V tom případě přidejte jeho certifikát zařízení do projektu nebo načtěte svazek klíčů, který obsahuje jeho Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Propojit skupinové objekty…"
+
+msgid "Link Group Objects"
+msgstr "Propojit skupinové objekty"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Propojit {count} objekt"
+msgstr[1] "Propojit {count} objekty"
+msgstr[2] "Propojit {count} objektů"
+
+msgid "Already linked"
+msgstr "Již propojeno"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, skupinová adresa má {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projekt nemá žádné skupinové objekty."
+
+msgid "No group object matches the search."
+msgstr "Hledání neodpovídá žádný skupinový objekt."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Mezitím byl smazán nebo skryt."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Nic nebylo propojeno, protože projekt právě používá jiná úloha. Zkuste to za chvíli znovu."
+
 msgid "Show Group Object"
 msgstr "Zobrazit skupinový objekt"
 

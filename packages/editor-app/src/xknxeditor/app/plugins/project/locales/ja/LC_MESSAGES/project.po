@@ -6411,6 +6411,36 @@ msgstr "メーカーからのメッセージ: 「{text}」"
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure で保護されている可能性もあります。その場合、デバイスは自身のキーを使ったときにのみ応答します。デバイス証明書をプロジェクトに追加するか、その Tool Key を含むキーリングを読み込んでください。"
 
+msgid "Link Group Objects…"
+msgstr "グループオブジェクトをリンク…"
+
+msgid "Link Group Objects"
+msgstr "グループオブジェクトをリンク"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "{count} 個のオブジェクトをリンク"
+
+msgid "Already linked"
+msgstr "リンク済み"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}（グループ・アドレスは {address_size}）"
+
+msgid "The project has no group objects."
+msgstr "プロジェクトにグループオブジェクトがありません。"
+
+msgid "No group object matches the search."
+msgstr "検索に一致するグループオブジェクトはありません。"
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "その間に削除されたか、非表示になりました。"
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "別の処理がプロジェクトを使用しているため、何もリンクされませんでした。しばらくしてからもう一度お試しください。"
+
 msgid "Show Group Object"
 msgstr "グループオブジェクトを表示"
 

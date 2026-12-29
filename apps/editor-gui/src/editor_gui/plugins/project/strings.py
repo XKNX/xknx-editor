@@ -3613,6 +3613,49 @@ class ProjectStrings:
             "the others only receive it."
         )
 
+    # Opens the window below, which links group objects with a group address.
+    @property
+    def GA_LINK_OBJECTS(self) -> str:
+        return _("Link Group Objects…")
+
+    @property
+    def GA_LINK_OBJECTS_TITLE(self) -> str:
+        return _("Link Group Objects")
+
+    def GA_LINK_OBJECTS_LINK(self, count: int) -> str:
+        # The button that links the group objects ticked.
+        return _.plural("Link {count} Object", "Link {count} Objects", count)
+
+    # Below a group object that is linked with the group address.
+    @property
+    def GA_LINK_OBJECTS_LINKED(self) -> str:
+        return _("Already linked")
+
+    # Below a group object of another size, e.g. "1 Byte, the group address has 1 Bit".
+    @property
+    def GA_LINK_OBJECTS_OTHER_SIZE(self) -> str:
+        return _("{size}, the group address has {address_size}")
+
+    @property
+    def GA_LINK_OBJECTS_NONE(self) -> str:
+        return _("The project has no group objects.")
+
+    @property
+    def GA_LINK_OBJECTS_NONE_FOUND(self) -> str:
+        return _("No group object matches the search.")
+
+    # Why a group object that was ticked is not linked.
+    @property
+    def GA_LINK_OBJECTS_GONE(self) -> str:
+        return _("It was deleted or hidden in the meantime.")
+
+    @property
+    def GA_LINK_OBJECTS_BUSY(self) -> str:
+        return _(
+            "Nothing was linked, as the project is in use by another task. Try again in a "
+            "moment."
+        )
+
     @property
     def GA_LINK_SHOW_OBJECT(self) -> str:
         return _("Show Group Object")

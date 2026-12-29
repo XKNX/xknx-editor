@@ -6497,6 +6497,37 @@ msgstr "Mesazhi i prodhuesit: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Mund të jetë edhe e siguruar me KNX Secure: atëherë përgjigjet vetëm me çelësin e saj. Në këtë rast shtoni certifikatën e pajisjes në projekt ose ngarkoni keyring-un që përmban Tool Key të saj."
 
+msgid "Link Group Objects…"
+msgstr "Lidh objektet e grupit…"
+
+msgid "Link Group Objects"
+msgstr "Lidh objektet e grupit"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Lidh {count} objekt"
+msgstr[1] "Lidh {count} objekte"
+
+msgid "Already linked"
+msgstr "Tashmë i lidhur"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, adresa e grupit ka {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projekti nuk ka objekte grupi."
+
+msgid "No group object matches the search."
+msgstr "Asnjë objekt grupi nuk përputhet me kërkimin."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "U fshi ose u fsheh ndërkohë."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Nuk u lidh asgjë, sepse projekti po përdoret nga një detyrë tjetër. Provoni përsëri pas pak."
+
 msgid "Show Group Object"
 msgstr "Shfaq objektin e grupit"
 

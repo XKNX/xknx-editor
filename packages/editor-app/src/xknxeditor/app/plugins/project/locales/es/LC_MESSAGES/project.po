@@ -6578,6 +6578,38 @@ msgstr "Mensaje del fabricante: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "También puede estar protegido con KNX Secure: entonces solo responde con su clave. En ese caso, añada su certificado de dispositivo al proyecto o cargue el keyring que contiene su Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Enlazar objetos de grupo…"
+
+msgid "Link Group Objects"
+msgstr "Enlazar objetos de grupo"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Enlazar {count} objeto"
+msgstr[1] "Enlazar {count} de objetos"
+msgstr[2] "Enlazar {count} objetos"
+
+msgid "Already linked"
+msgstr "Ya enlazado"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, la dirección de grupo tiene {address_size}"
+
+msgid "The project has no group objects."
+msgstr "El proyecto no tiene objetos de grupo."
+
+msgid "No group object matches the search."
+msgstr "Ningún objeto de grupo coincide con la búsqueda."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Se ha eliminado u ocultado entretanto."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "No se ha enlazado nada porque otra tarea está usando el proyecto. Inténtelo de nuevo en un momento."
+
 msgid "Show Group Object"
 msgstr "Mostrar objeto de grupo"
 

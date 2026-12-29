@@ -6574,6 +6574,38 @@ msgstr "Повідомлення виробника: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Можливо також, що він захищений за допомогою KNX Secure: тоді він відповідає лише зі своїм ключем. У такому разі додайте сертифікат пристрою до проєкту або завантажте в'язку ключів, у якій є його Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Зв'язати групові об'єкти…"
+
+msgid "Link Group Objects"
+msgstr "Зв'язати групові об'єкти"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Зв'язати {count} об'єкт"
+msgstr[1] "Зв'язати {count} об'єкти"
+msgstr[2] "Зв'язати {count} об'єктів"
+
+msgid "Already linked"
+msgstr "Вже зв'язано"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, розмір групової адреси: {address_size}"
+
+msgid "The project has no group objects."
+msgstr "У проєкті немає групових об'єктів."
+
+msgid "No group object matches the search."
+msgstr "Немає групових об'єктів, що відповідають пошуку."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Тим часом його було видалено або приховано."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Нічого не зв'язано, оскільки проєкт використовує інше завдання. Спробуйте ще раз за мить."
+
 msgid "Show Group Object"
 msgstr "Показати груповий об'єкт"
 
