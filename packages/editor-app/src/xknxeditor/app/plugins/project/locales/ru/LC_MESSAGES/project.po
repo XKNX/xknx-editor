@@ -602,8 +602,8 @@ msgstr "(верхний уровень)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Удалить эту зону и всё её содержимое? Устройства только отвязываются, но не удаляются."
 
-msgid "Assign a Device to This Space"
-msgstr "Назначить устройство этой зоне"
+msgid "Assign Devices to This Space"
+msgstr "Назначить устройства этой зоне"
 
 msgid "No unassigned devices"
 msgstr "Нет неназначенных устройств"
@@ -2468,6 +2468,12 @@ msgstr "Переименовать функцию в {name}"
 
 msgid "Set function type"
 msgstr "Задать тип функции"
+
+msgid "Set use of group address {address}"
+msgstr "Задать назначение группового адреса {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (автоматически)"
 
 msgid "Add group address to function"
 msgstr "Добавить групповой адрес в функцию"
@@ -6625,6 +6631,38 @@ msgstr "Сообщение производителя: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Возможно также, что оно защищено с помощью KNX Secure: тогда оно отвечает только со своим ключом. В этом случае добавьте сертификат устройства в проект или загрузите связку ключей, в которой есть его Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Связать групповые объекты…"
+
+msgid "Link Group Objects"
+msgstr "Связать групповые объекты"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Связать {count} объект"
+msgstr[1] "Связать {count} объекта"
+msgstr[2] "Связать {count} объектов"
+
+msgid "Already linked"
+msgstr "Уже связан"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, размер группового адреса: {address_size}"
+
+msgid "The project has no group objects."
+msgstr "В проекте нет групповых объектов."
+
+msgid "No group object matches the search."
+msgstr "Нет групповых объектов, соответствующих поиску."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Тем временем он был удалён или скрыт."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Ничего не связано, так как проект используется другой задачей. Повторите попытку чуть позже."
+
 msgid "Show Group Object"
 msgstr "Показать групповой объект"
 
@@ -7233,3 +7271,21 @@ msgstr "Для датчиков яркости требуется разреше
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Устройство ввода {short_address}, экземпляр {instance_number}, не назначено на линии {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Добавить {count} устройство"
+msgstr[1] "Добавить {count} устройства"
+msgstr[2] "Добавить {count} устройств"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} устройство назначено '{target}'."
+msgstr[1] "{count} устройства назначены '{target}'."
+msgstr[2] "{count} устройств назначено '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} устройство пропущено: тем временем оно было перемещено или удалено."
+msgstr[1] "{count} устройства пропущены: тем временем они были перемещены или удалены."
+msgstr[2] "{count} устройств пропущено: тем временем они были перемещены или удалены."

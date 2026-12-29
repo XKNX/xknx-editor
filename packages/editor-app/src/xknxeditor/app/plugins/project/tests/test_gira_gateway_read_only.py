@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -18,7 +19,6 @@ from xknxeditor.app.programming_dali import run_gira_dali_operation
 from xknxeditor.dali.gira_gateway import GiraGateway, GiraGatewayBusState
 from xknxeditor.dali.profiles import (
     GIRA_TW,
-    HAGER_TW,
     GiraGatewayProfile,
 )
 
@@ -45,7 +45,11 @@ def _gateway(connection: _Connection, profile: GiraGatewayProfile) -> _Device:
     return device
 
 
-@pytest.mark.parametrize("profile", [GIRA_TW, HAGER_TW], ids=["gira", "hager"])
+@pytest.mark.parametrize(
+    "profile",
+    [GIRA_TW, replace(GIRA_TW, manufacturer=9)],
+    ids=["gira", "hager"],
+)
 async def test_reading_sends_only_reads_while_a_command_is_refused(
     profile: GiraGatewayProfile,
 ) -> None:

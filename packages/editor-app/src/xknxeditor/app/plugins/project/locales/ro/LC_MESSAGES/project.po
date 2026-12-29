@@ -855,8 +855,8 @@ msgstr "nicio eroare raportată"
 msgid "(Top Level)"
 msgstr "(nivel superior)"
 
-msgid "Assign a Device to This Space"
-msgstr "Alocare dispozitiv la acest spațiu"
+msgid "Assign Devices to This Space"
+msgstr "Alocare dispozitive la acest spațiu"
 
 msgid "Building"
 msgstr "Clădire"
@@ -2512,6 +2512,12 @@ msgstr "Redenumire funcție în {name}"
 
 msgid "Set function type"
 msgstr "Setare tip funcție"
+
+msgid "Set use of group address {address}"
+msgstr "Setare utilizare adresă de grup {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automat)"
 
 msgid "Add group address to function"
 msgstr "Adăugare adresă de grup la funcție"
@@ -6651,6 +6657,38 @@ msgstr "Mesajul producătorului: „{text}”."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Poate fi și securizat cu KNX Secure: atunci răspunde numai cu cheia sa. În acest caz, adăugați certificatul dispozitivului în proiect sau încărcați keyring-ul care conține Tool Key a acestuia."
 
+msgid "Link Group Objects…"
+msgstr "Legare obiecte de comunicare…"
+
+msgid "Link Group Objects"
+msgstr "Legare obiecte de comunicare"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Legare {count} obiect"
+msgstr[1] "Legare {count} obiecte"
+msgstr[2] "Legare {count} de obiecte"
+
+msgid "Already linked"
+msgstr "Deja legat"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, adresa de grup are {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Proiectul nu are obiecte de comunicare."
+
+msgid "No group object matches the search."
+msgstr "Niciun obiect de comunicare nu corespunde căutării."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "A fost șters sau ascuns între timp."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Nu s-a legat nimic, deoarece proiectul este folosit de altă operație. Încercați din nou peste câteva momente."
+
 msgid "Show Group Object"
 msgstr "Afișare obiect de comunicare"
 
@@ -7259,3 +7297,21 @@ msgstr "Senzorii de luminozitate necesită o rezoluție de la 0 la 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Dispozitivul de intrare {short_address}, instanța {instance_number}, nu este atribuit pe linia {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Adăugare {count} dispozitiv"
+msgstr[1] "Adăugare {count} dispozitive"
+msgstr[2] "Adăugare {count} de dispozitive"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} dispozitiv alocat la '{target}'."
+msgstr[1] "{count} dispozitive alocate la '{target}'."
+msgstr[2] "{count} de dispozitive alocate la '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} dispozitiv a fost omis: a fost mutat sau șters între timp."
+msgstr[1] "{count} dispozitive au fost omise: au fost mutate sau șterse între timp."
+msgstr[2] "{count} de dispozitive au fost omise: au fost mutate sau șterse între timp."

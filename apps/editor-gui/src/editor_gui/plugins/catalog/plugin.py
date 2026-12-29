@@ -156,10 +156,12 @@ class CatalogPlugin:
         space_id: int | None = None,
         segment_id: int | None = None,
         count: int = 1,
+        device_name: str = "",
     ) -> None:
         """Add ``product`` to the project (in the space ``space_id``), on the line (segment)
         ``segment_id``, else ("Automatic") on the space's Current Line or the first TP line
-        below a main line; ``count`` devices of it."""
+        below a main line; ``count`` devices of it, named ``device_name`` (several with a
+        running number)."""
         # "Add device" needs a project to add into; without one add_device is a silent no-op, so give
         # explicit feedback instead of the button appearing to do nothing.
         if not self._api.project.is_open:
@@ -174,7 +176,9 @@ class CatalogPlugin:
         # progress dialog, not in the user interface's frames.
         session = self._api.project.download_generation
         self._in_background(
-            lambda: self._load_and_add(product, space_id, segment_id, session, count),
+            lambda: self._load_and_add(
+                product, space_id, segment_id, session, count, device_name
+            ),
             count,
         )
 
@@ -184,8 +188,9 @@ class CatalogPlugin:
         segment_id: int | None,
         space_id: int | None,
         count: int,
+        device_name: str = "",
     ) -> None:
-        self._on_select(product, space_id, segment_id, count)
+        self._on_select(product, space_id, segment_id, count, device_name)
 
     def _in_background(self, work: Callable[[], None], count: int) -> None:
         """Run ``work``, which adds ``count`` devices, behind the progress dialog, or directly
@@ -214,6 +219,7 @@ class CatalogPlugin:
         segment_id: int | None,
         session: int,
         count: int = 1,
+        device_name: str = "",
     ) -> None:
         """Load the application program of ``product`` and add the device, or ``count`` of them
         (see _on_select), to the project of ``session``, not to one opened meanwhile."""
@@ -229,6 +235,7 @@ class CatalogPlugin:
                         segment_id,
                         secure_commissioning=secure,
                         count=count,
+                        device_name=device_name,
                     )
 
         if product.application_id is None:
@@ -291,8 +298,9 @@ class CatalogPlugin:
         *,
         secure_commissioning: bool | None = None,
         count: int = 1,
+        device_name: str = "",
     ) -> None:
-        # A new device has no name of its own; it shows its product's name until renamed. It
+        # Without a name of its own a device shows its product's name until renamed. It
         # goes on the line given, else (added to a space) on the space's Current Line; its hardware
         # must support the line's medium. A line or a space that is gone since it was chosen is
         # none, as in the pickers.
@@ -312,6 +320,7 @@ class CatalogPlugin:
                     hardware2program_ref_id=product.hardware2program_ref_id,
                     app=app,
                     product=DeviceProduct.of(product, product_name),
+                    name=device_name,
                     secure_commissioning=secure_commissioning,
                     space_id=space_id,
                     segment_id=segment_id,
@@ -321,7 +330,7 @@ class CatalogPlugin:
             device_id = self._api.project.add_device(
                 product_ref_id=product.product_ref_id,
                 hardware2program_ref_id=product.hardware2program_ref_id,
-                name="",
+                name=device_name,
                 app=app,
                 product=DeviceProduct.of(product, product_name),
                 secure_commissioning=secure_commissioning,

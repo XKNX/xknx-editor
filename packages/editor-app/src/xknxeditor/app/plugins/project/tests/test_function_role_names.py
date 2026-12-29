@@ -9,7 +9,11 @@ import pytest
 from xknxeditor.app.i18n import set_locale
 from xknxeditor.app.languages import TRANSLATED
 from xknxeditor.app.plugins.project.messages import S
-from xknxeditor.app.plugins.project.space_text import function_link_text
+from xknxeditor.app.plugins.project.space_text import (
+    function_link_text,
+    function_roles_of,
+    with_role_name,
+)
 from xknxeditor.proj.core.function_preview import NOT_IN_FUNCTION
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.service import FunctionGroupAddressInfo
@@ -51,3 +55,18 @@ def test_a_row_shows_the_name_of_the_role() -> None:
     # One the editor does not know, such as of another program, as it is; none without one.
     assert text("Special") == "2/0/8  Blind  (Special)"
     assert text("") == "2/0/8  Blind"
+
+
+def test_a_group_address_that_ends_with_its_role_gets_the_name_of_it() -> None:
+    assert with_role_name("1/1/1 (InfoOnOff)", "InfoOnOff") == "1/1/1 (State)"
+    assert with_role_name("1/1/1 (Special)", "Special") == "1/1/1 (Special)"
+    assert with_role_name("1/1/1", "") == "1/1/1"
+    assert with_role_name("", "") == ""
+
+
+def test_the_roles_of_a_type_have_their_names() -> None:
+    assert function_roles_of("FT-1") == [
+        ("SwitchOnOff", "Switching"),
+        ("InfoOnOff", "State"),
+    ]
+    assert function_roles_of("FT-0") == function_roles_of("FT-99") == []

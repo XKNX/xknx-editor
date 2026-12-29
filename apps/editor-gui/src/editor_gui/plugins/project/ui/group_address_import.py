@@ -20,6 +20,7 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
 )
+from xknxeditor.app.plugins.health.type_sizes import size_mismatch_text
 from xknxeditor.app.plugins.project.code_page import (
     ANSI_CODE_PAGES,
     ansi_code_page_text,
@@ -267,6 +268,8 @@ def _attempt(
         result.left_out_columns,
         result.unknown_types,
     )
+    if result.size_mismatches:
+        text += "\n" + size_mismatch_text(result.size_mismatches)
     return text, code_page_of(result.encoding), result.sample, True
 
 

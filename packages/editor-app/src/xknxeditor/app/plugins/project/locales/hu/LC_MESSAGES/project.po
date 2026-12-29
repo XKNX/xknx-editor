@@ -853,8 +853,8 @@ msgstr "nincs jelentett hiba"
 msgid "(Top Level)"
 msgstr "(legfelső szint)"
 
-msgid "Assign a Device to This Space"
-msgstr "Készülék hozzárendelése ehhez az épületrészhez"
+msgid "Assign Devices to This Space"
+msgstr "Készülékek hozzárendelése ehhez az épületrészhez"
 
 msgid "Building"
 msgstr "Épület"
@@ -2505,6 +2505,12 @@ msgstr "Funkció átnevezése: {name}"
 
 msgid "Set function type"
 msgstr "Funkciótípus beállítása"
+
+msgid "Set use of group address {address}"
+msgstr "A(z) {address} csoportcím felhasználásának beállítása"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatikus)"
 
 msgid "Add group address to function"
 msgstr "Csoportcím hozzáadása a funkcióhoz"
@@ -6573,6 +6579,37 @@ msgstr "A gyártó üzenete: „{text}”."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure védelemmel is el lehet látva: ilyenkor csak a kulcsával válaszol. Ebben az esetben adja hozzá az eszköztanúsítványát a projekthez, vagy töltse be azt a kulcskarikát, amelyik a Tool Key kulcsát tartalmazza."
 
+msgid "Link Group Objects…"
+msgstr "Kommunikációs objektumok összekapcsolása…"
+
+msgid "Link Group Objects"
+msgstr "Kommunikációs objektumok összekapcsolása"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "{count} objektum összekapcsolása"
+msgstr[1] "{count} objektum összekapcsolása"
+
+msgid "Already linked"
+msgstr "Már összekapcsolva"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, a csoportcím mérete {address_size}"
+
+msgid "The project has no group objects."
+msgstr "A projektben nincsenek kommunikációs objektumok."
+
+msgid "No group object matches the search."
+msgstr "Egyetlen kommunikációs objektum sem felel meg a keresésnek."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Időközben törölték vagy elrejtették."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Semmi sem lett összekapcsolva, mert a projektet egy másik feladat használja. Próbálja újra egy pillanat múlva."
+
 msgid "Show Group Object"
 msgstr "Kommunikációs objektum megjelenítése"
 
@@ -7159,3 +7196,18 @@ msgstr "A fényerő-érzékelőkhöz 0 és 254 közötti felbontás szükséges.
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "A(z) {short_address} bemeneti eszköz {instance_number}. példánya nincs hozzárendelve a(z) {line}. vonalon."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} készülék hozzáadása"
+msgstr[1] "{count} készülék hozzáadása"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} készülék hozzárendelve ehhez: „{target}”."
+msgstr[1] "{count} készülék hozzárendelve ehhez: „{target}”."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} készülék kimaradt: időközben áthelyezték vagy törölték."
+msgstr[1] "{count} készülék kimaradt: időközben áthelyezték vagy törölték őket."

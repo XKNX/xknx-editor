@@ -600,8 +600,8 @@ msgstr "(Ανώτατο Επίπεδο)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Να διαγραφεί αυτός ο χώρος και όλο το περιεχόμενό του; Οι συσκευές απλώς αποσυνδέονται από τον χώρο, δεν διαγράφονται."
 
-msgid "Assign a Device to This Space"
-msgstr "Ανάθεση Συσκευής σε Αυτόν τον Χώρο"
+msgid "Assign Devices to This Space"
+msgstr "Ανάθεση Συσκευών σε Αυτόν τον Χώρο"
 
 msgid "No unassigned devices"
 msgstr "Δεν υπάρχουν μη ανατεθειμένες συσκευές"
@@ -2461,6 +2461,12 @@ msgstr "Μετονομασία λειτουργίας σε {name}"
 
 msgid "Set function type"
 msgstr "Ορισμός τύπου λειτουργίας"
+
+msgid "Set use of group address {address}"
+msgstr "Ορισμός χρήσης διεύθυνσης ομάδας {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (αυτόματα)"
 
 msgid "Add group address to function"
 msgstr "Προσθήκη διεύθυνσης ομάδας σε λειτουργία"
@@ -6548,6 +6554,37 @@ msgstr "Μήνυμα του κατασκευαστή: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Μπορεί επίσης να είναι ασφαλισμένη με KNX Secure: τότε απαντά μόνο με το κλειδί της. Σε αυτή την περίπτωση προσθέστε το πιστοποιητικό συσκευής της στο έργο ή φορτώστε το keyring που έχει το Tool Key της."
 
+msgid "Link Group Objects…"
+msgstr "Σύνδεση αντικειμένων ομάδας…"
+
+msgid "Link Group Objects"
+msgstr "Σύνδεση αντικειμένων ομάδας"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Σύνδεση {count} αντικειμένου"
+msgstr[1] "Σύνδεση {count} αντικειμένων"
+
+msgid "Already linked"
+msgstr "Ήδη συνδεδεμένο"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, η διεύθυνση ομάδας έχει {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Το έργο δεν έχει αντικείμενα ομάδας."
+
+msgid "No group object matches the search."
+msgstr "Κανένα αντικείμενο ομάδας δεν ταιριάζει με την αναζήτηση."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Στο μεταξύ διαγράφηκε ή αποκρύφτηκε."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Δεν συνδέθηκε τίποτα, επειδή το έργο χρησιμοποιείται από άλλη εργασία. Δοκιμάστε ξανά σε λίγο."
+
 msgid "Show Group Object"
 msgstr "Εμφάνιση αντικειμένου ομάδας"
 
@@ -7134,3 +7171,18 @@ msgstr "Για τους αισθητήρες φωτεινότητας απαιτ
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Η συσκευή εισόδου {short_address}, παρουσία {instance_number}, δεν είναι αντιστοιχισμένη στη γραμμή {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Προσθήκη {count} συσκευής"
+msgstr[1] "Προσθήκη {count} συσκευών"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "Ανατέθηκε {count} συσκευή στο '{target}'."
+msgstr[1] "Ανατέθηκαν {count} συσκευές στο '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} συσκευή παραλείφθηκε: στο μεταξύ μετακινήθηκε ή διαγράφηκε."
+msgstr[1] "{count} συσκευές παραλείφθηκαν: στο μεταξύ μετακινήθηκαν ή διαγράφηκαν."

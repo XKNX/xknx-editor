@@ -42,6 +42,7 @@ from editor_mcp.context import (
 from editor_mcp.full_tables import outgrown_tables
 from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.parts import check_part, list_part, part_of
+from editor_mcp.type_sizes import listed_mismatches, size_mismatches
 from xknxeditor.app import running_tasks
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.controlling_parameters import controlling_parameters
@@ -74,10 +75,20 @@ from xknxeditor.app.file_names import with_ending
 from xknxeditor.app.import_note_texts import notes_data
 from xknxeditor.app.instances import others, with_project
 from xknxeditor.app.messages import S as APP_S
-from xknxeditor.app.parameter_search import is_changed, parameter_matches
+from xknxeditor.app.parameter_search import (
+    choice_text,
+    is_changed,
+    matching_option,
+    parameter_matches,
+)
 from xknxeditor.app.plugins.backups.store import BackupError
+from xknxeditor.app.plugins.catalog.messages import S as CATALOG_S
 from xknxeditor.app.plugins.project.bulk_edits import BulkEdits
 from xknxeditor.app.plugins.project.code_page import code_page_text
+from xknxeditor.app.plugins.project.device_names import (
+    NumberedNameTooLongError,
+    numbered_names,
+)
 from xknxeditor.app.plugins.project.element_status import usage_label, usage_options
 from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
@@ -98,6 +109,7 @@ from xknxeditor.app.word_search import (
     Words,
     has_words,
     missing_words,
+    search_text,
     search_words,
 )
 from xknxeditor.proj.core.addressing import format_ga, parse_ga
@@ -113,6 +125,7 @@ from xknxeditor.proj.core.medium import (
 )
 from xknxeditor.proj.core.missing_products import MissingProduct
 from xknxeditor.proj.core.paste import AddressPool, Allocation
+from xknxeditor.proj.core.service import ProductTexts
 from xknxeditor.proj.core.space_rules import SPACE_TYPES, SpaceRuleError
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.proj.core.whole_file import whole_file
@@ -130,6 +143,7 @@ if TYPE_CHECKING:
 
     from xknxeditor.app.device import ComObject, Device
     from xknxeditor.app.plugins.backups.service import StepRestore
+    from xknxeditor.app.plugins.catalog.service import CatalogService
     from xknxeditor.app.plugins.project.project_model import (
         BuiltProjectModel,
         ProjectModelSnapshot,
@@ -138,6 +152,8 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         GroupAddressUse,
     )
+    from xknxeditor.catalog import ProductSummary
+    from xknxeditor.prod import Application
     from xknxeditor.prod.parser_v2.activation import Goal, GoalsPlan, PlanStep
     from xknxeditor.prod.parser_v2.ui import UiParameter
     from xknxeditor.proj import CompactResult, ExportInputs
@@ -535,6 +551,7 @@ def _function_dict(f: Any) -> dict[str, Any]:
                     "text": g.text,
                     "name": g.name,
                     "role": g.role,
+                    "effective_role": g.effective_role,
                 }
                 for g in f.group_addresses
             ],
@@ -869,11 +886,32 @@ def _ui_node(
     return {"kind": type(node).__name__.removeprefix("Ui").lower()}
 
 
-def _search_node(node: Any, words: Words, path: str = "0") -> dict[str, Any] | None:
+def _search_parameter(
+    parameter: Any, words: Words, search_options: bool
+) -> dict[str, Any] | None:
+    """What a search for ``words`` adds to the entry of ``parameter``: nothing when they are in its
+    label or shown value, with ``search_options`` else the ``matched_option`` they are in.
+    ``None`` when it is not found."""
+    if parameter_matches(parameter, words):
+        return {}
+    if search_options and (choice := matching_option(parameter, words)) is not None:
+        return {
+            "matched_option": {
+                "value": str(choice.value),
+                "label": choice_text(choice),
+            }
+        }
+    return None
+
+
+def _search_node(
+    node: Any, words: Words, path: str = "0", *, search_options: bool = False
+) -> dict[str, Any] | None:
     """``node`` as :func:`_ui_node` returns it, pruned to what the parameter view's search filter
     shows for ``words``: a parameter that has each of them in its label or shown value, a button
     that has them in its text, and the tabs/blocks leading to them. The words in the heading of
     a tab or block count for everything in it; one that has them all comes with all its content.
+    ``search_options`` also finds parameters by an option, see :func:`_search_parameter`.
     ``None`` when nothing in ``node`` matches."""
     from xknxeditor.prod.parser_v2.ui import (
         UiButton,
@@ -883,7 +921,8 @@ def _search_node(node: Any, words: Words, path: str = "0") -> dict[str, Any] | N
     )
 
     if isinstance(node, UiParameter):
-        return _ui_node(node, False, path) if parameter_matches(node, words) else None
+        extra = _search_parameter(node, words, search_options)
+        return None if extra is None else {**_ui_node(node, False, path), **extra}
     if isinstance(node, UiButton):
         found = has_words(words, node.text.casefold())
         return _ui_node(node, False, path) if found else None
@@ -896,7 +935,8 @@ def _search_node(node: Any, words: Words, path: str = "0") -> dict[str, Any] | N
     children = [
         d
         for i, ch in enumerate(node.children)
-        if (d := _search_node(ch, left, f"{path}.{i}")) is not None
+        if (d := _search_node(ch, left, f"{path}.{i}", search_options=search_options))
+        is not None
     ]
     if not children:
         return None
@@ -1396,14 +1436,19 @@ def _activation_hint(device: Any, ref_id: str) -> str:
 
 
 def hidden_parameter_rows(
-    device: Any, compact: bool, *, modified_only: bool = False, words: Words = ()
+    device: Any,
+    compact: bool,
+    *,
+    modified_only: bool = False,
+    words: Words = (),
+    search_options: bool = False,
 ) -> list[dict[str, Any]]:
     """The parameters the device's configuration hides now, once each, with ``visible: false``
     and the ``section`` (tabs and blocks, outermost first) of the first place they appear in.
     Their value is the saved one, also in a module that is switched off, else their default.
     Parameters no user ever sees (Access None, or in a block that is never shown) are left out;
     ``modified_only`` keeps those whose value differs from their default, ``words`` those that
-    have each of them in their label or shown value."""
+    have each of them in their label or shown value, or with ``search_options`` in an option."""
     from xknxeditor.namespaces.intermediate.access_t import Access
 
     ui = device.dynamic_ui
@@ -1429,7 +1474,8 @@ def hidden_parameter_rows(
         )
         if modified_only and not is_changed(parameter):
             continue
-        if not parameter_matches(parameter, words):
+        extra = _search_parameter(parameter, words, search_options)
+        if extra is None:
             continue
         row = (
             _compact_parameter_dict(parameter)
@@ -1438,6 +1484,7 @@ def hidden_parameter_rows(
         )
         row["visible"] = False
         row["section"] = " > ".join(placement.sections)
+        row.update(extra)
         rows.append(row)
     return rows
 
@@ -1874,6 +1921,62 @@ def create_space(
         "space_type": space_type,
         "name": title,
     }
+
+
+def check_new_devices(count: int, name: str) -> None:
+    """Raise a ToolError for a number or a name of new devices no project can get."""
+    if not 1 <= count <= _MAX_ADD_COUNT:
+        raise ToolError(f"count must be 1 to {_MAX_ADD_COUNT}")
+    if count > 1:
+        try:
+            numbered_names(name, count)
+        except NumberedNameTooLongError as error:
+            raise ToolError(str(error)) from error
+
+
+def add_several_devices(
+    project: ProjectService,
+    catalog: CatalogService,
+    product: ProductSummary,
+    app: Application | None,
+    *,
+    count: int,
+    name: str,
+    space_id: int | None,
+    segment_id: int | None = None,
+) -> list[int]:
+    """Add ``count`` devices of ``product`` as the catalog does, but all of them or none. Gives
+    their node ids; raises a ToolError with the reason when they cannot all be added."""
+    shown = catalog.product_name(product)
+    title = shown or (app.name if app is not None else "")
+    # What one that is refused left behind is undone with the others.
+    with project.one_undo_step(
+        CATALOG_S.CATALOG_ADDED(count).format(count=count, name=title), atomic=True
+    ):
+        added = project.add_same_devices(
+            count,
+            lambda number: CATALOG_S.CATALOG_ADDED(number).format(
+                count=number, name=title
+            ),
+            product_ref_id=product.product_ref_id,
+            hardware2program_ref_id=product.hardware2program_ref_id,
+            app=app,
+            product=DeviceProduct.of(product, shown),
+            name=name,
+            space_id=space_id,
+            segment_id=segment_id,
+        )
+        if len(added.node_ids) < count:
+            reason = (
+                "the line has no free individual address left"
+                if added.line_full
+                else added.refused or "add_same_devices stopped"
+            )
+            raise ToolError(
+                f"nothing added: only {len(added.node_ids)} of {count} devices can be "
+                f"added: {reason}"
+            )
+    return added.node_ids
 
 
 def rename_space(project: ProjectService, space_id: int, name: str) -> dict[str, Any]:
@@ -2460,6 +2563,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         does not contain and were imported without them (``detail`` lists each function with its
         building part and these references). With "unknown_space_types" building parts of a type
         that does not exist became general ones (``detail`` lists them with that type).
+        With "missing_link_addresses" group objects are linked to group addresses that are not in the
+        project, and these links were left out (``count`` is the number of group objects, ``detail``
+        names the first ten with their device and these references). With "different_counts" the
+        project has another number of something than the archive for an unknown reason (``detail``:
+        "devices", "group_addresses", "links", "building_parts" or "functions", then the number in
+        the archive and the one in the project): check these parts against the original project.
         project_info returns the same list later, also once a product was imported. When the import
         fails, the open project and the file at ``dest`` stay as they were; ``dest`` cannot be the ``source`` file
         itself. While an import runs, also one started in the window, other calls fail with
@@ -2912,7 +3021,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         language is assumed, or of the editor's when that is only cp1252.
 
         Returns {added, updated, skipped, invalid, repeated, left_out_columns, unknown_types,
-        swallowed, groups_described, encoding, sample}: ``skipped`` addresses that could not be placed in a group;
+        swallowed, groups_described, size_mismatches, encoding, sample}: ``skipped`` addresses that could not be placed in a group;
         ``invalid`` the entries left out, as their address is not valid (the name of one without an
         address); ``repeated`` the addresses that are in the file more than once (later entries
         overwrite earlier ones);
@@ -2922,6 +3031,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         left out because a quotation mark in the CSV is missing or in the wrong place, which made
         them part of another cell; ``groups_described`` how many groups (main, middle) that were
         in the project got another description from the file (an empty one there keeps it);
+        ``size_mismatches`` the linked group objects that do not fit a data type the file changed,
+        as for project_set_group_address_dpt (always there);
         ``encoding`` the one the CSV was read with (null for an XML): "utf-8" (also for plain
         ASCII), "utf-16", or a code page, which was only assumed when you gave none.
         ``sample`` is then a name of the file with a character beyond ASCII (null without one), as
@@ -2930,10 +3041,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         and changes nothing when the file has other columns (the message names the expected ones)
         or uses another group address style than the project."""
         require_project(ctx)
-        return ctx.run_locked(
-            lambda: project.import_group_addresses(Path(source), encoding)._asdict(),
-            timeout=_SLOW,
-        )
+
+        def _import() -> dict[str, Any]:
+            result = project.import_group_addresses(Path(source), encoding)
+            return {
+                **result._asdict(),
+                "size_mismatches": listed_mismatches(result.size_mismatches),
+            }
+
+        return ctx.run_locked(_import, timeout=_SLOW)
 
     @tool("destructive")
     def project_new_from_group_addresses(
@@ -3410,14 +3526,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_list_devices(
-        name_contains: str | None = None, download_pending_only: bool = False
+        name_contains: str | None = None,
+        download_pending_only: bool = False,
+        search: str | None = None,
     ) -> dict[str, Any]:
-        """List project devices, including those whose product data is missing, optionally
-        filtering names by a case-insensitive substring.
+        """List project devices, including those whose product data is missing. ``search`` finds
+        them as the filter of the Topology window does: every word of it, in any order and ignoring
+        case, has to be in the name, description, individual address, product name, order number or
+        manufacturer ("mdt akd-0201"). ``name_contains`` looks for one text in the names only.
         Returns {items, count}; each item has {node_id, name, individual_address, description,
-        product_data_missing, pending_download_parts}. product_data_missing is true when the
-        application of the device could not be loaded, as its product is not in the catalog or
-        damaged. The parts are individual_address, application_program,
+        product_name, order_number, manufacturer_name, product_data_missing,
+        pending_download_parts}. The three product texts are what the project holds, also while the
+        product data is missing, and "" when it does not know them. product_data_missing is true
+        when the application of the device could not be loaded, as its product is not in the
+        catalog or damaged. The parts are individual_address, application_program,
         parameters, group_communication and medium_config; an empty list means nothing pending.
         A coupler has group_communication pending too while it holds an outdated filter table
         (see coupler_filter_table).
@@ -3431,17 +3553,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _read() -> list[dict[str, Any]]:
             needle = (name_contains or "").lower()
+            words = search_words(search or "")
             pending = project.pending_downloads()
+            products = project.product_texts()
             devices = [*project.devices, *project.unloaded_devices]
+            unknown = ProductTexts()
+
+            def found(d: Device | UnloadedDevice) -> bool:
+                texts = (d.name, d.description, d.individual_address)
+                product = products.get(d.node_id, unknown)
+                return has_words(
+                    words, search_text([t or "" for t in (*texts, *product)])
+                )
+
             return [
                 {
                     **_device_dict(d),
+                    **products.get(d.node_id, unknown)._asdict(),
                     "product_data_missing": isinstance(d, UnloadedDevice),
                     "pending_download_parts": list(pending.get(d.node_id, ())),
                 }
                 for d in devices
                 if (not needle or needle in d.name.lower())
                 and (not download_pending_only or d.node_id in pending)
+                and (not words or found(d))
             ]
 
         return _items(ctx.run_locked(_read))
@@ -3734,6 +3869,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_ids: list[int] | None = None,
         device_addresses: list[str] | None = None,
         parameter_ref_ids: list[str] | None = None,
+        search_options: bool = False,
     ) -> dict[str, Any]:
         """A device's visible application parameters with current value and default. Identify the
         device by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
@@ -3755,7 +3891,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         keeps only items that have each of its words, in any order, in their label or value, as
         the parameter view shows it (an enum's value_label; case-insensitive) — use it on a large
         device instead of pulling every parameter; project_parameter_tree(search=...) gives each match
-        with its tab/block, which tells repeated labels (one per channel) apart. ``modified_only`` keeps only the parameters whose value
+        with its tab/block, which tells repeated labels (one per channel) apart. With
+        ``search_options`` the search also finds a setting by an option it offers but that is not
+        chosen (e.g. "blinds" finds "Function" while it is set to "Switching"): after a device's
+        other matches come the parameters whose label and one such option have every word, each
+        with ``matched_option``, the first such option as {value, label}; pass its ``value`` to
+        project_set_parameter to choose it. Read-only parameters are not found this way.
+        ``modified_only`` keeps only the parameters whose value
         differs from their default (those the parameter view marks as changed). ``compact`` gives
         each item only ref_id, label and value (plus value_label for an enum, value_text for a
         time, and suffix).
@@ -3817,11 +3959,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if subtree_id is not None:
                 roots = [_scoped_subtree(device, roots, subtree_id, tree_token)]
             rows = [
-                _compact_parameter_dict(p)
-                if compact
-                else parameter_dict(p, include_choices=False)
+                {
+                    **(
+                        _compact_parameter_dict(p)
+                        if compact
+                        else parameter_dict(p, include_choices=False)
+                    ),
+                    **extra,
+                }
                 for p in _collect_ui_parameters(roots)
-                if (not modified_only or is_changed(p)) and parameter_matches(p, words)
+                if (not modified_only or is_changed(p))
+                and (extra := _search_parameter(p, words, search_options)) is not None
             ]
             displays = display_text_dicts(device, list(device.get_ui()))
             for row in rows:
@@ -3831,8 +3979,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for row in rows:
                     row["visible"] = True
                 rows += hidden_parameter_rows(
-                    device, compact, modified_only=modified_only, words=words
+                    device,
+                    compact,
+                    modified_only=modified_only,
+                    words=words,
+                    search_options=search_options,
                 )
+            if search_options:
+                rows.sort(key=lambda row: "matched_option" in row)
             if wanted is not None:
                 rows = [row for row in rows if row["ref_id"] in wanted]
             return rows
@@ -3899,6 +4053,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         subtree_id: str | None = None,
         tree_token: str | None = None,
         search: str | None = None,
+        search_options: bool = False,
     ) -> dict[str, Any]:
         """Read a device's nested parameter UI. Identify the device by ``node_id`` OR
         ``device_address`` (an individual address like "1.0.30"); pass exactly one. Group
@@ -3911,6 +4066,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         headings have every word with all its content. Every match so comes with its section (e.g.
         which channel's "Function" it is) and the section ids for a scoped read. Combine it with ``subtree_id`` to search one
         section; not with ``outline``. A search that matches nothing returns no items.
+        ``search_options`` also finds parameters by an option they offer but that is not chosen,
+        in their place in the tree, each with ``matched_option`` {value, label} (see
+        project_list_parameters).
         Returns {items, count, outline, tree_token}; count is the number of top-level nodes. Node
         fields depend on kind:
         - "tab"/"block": {kind, id, name, children, ref?}, with children using the same node shapes.
@@ -3967,7 +4125,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ]
             if words:
                 rows = [
-                    d for p, n in scoped if (d := _search_node(n, words, p)) is not None
+                    d
+                    for p, n in scoped
+                    if (d := _search_node(n, words, p, search_options=search_options))
+                    is not None
                 ]
                 return {
                     "items": rows,
@@ -4585,7 +4746,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Each space has {id, name, space_type, number, usage_text, description, devices, functions,
         children}; a device has {node_id, name, individual_address, description, product_name,
         manufacturer_name} (pass node_id to device tools). unassigned_devices lists devices placed in
-        no space, also those on no line. Pass a space's id as project_set_device_space's space_id."""
+        no space, also those on no line. Pass a space's id as project_set_device_space's space_id.
+        Each of a function's group_addresses has the chosen or imported ``role`` ("" for none) and
+        ``effective_role``, the one an export writes: the same, or one derived from the function's
+        type (project_set_function_group_address_role changes it)."""
 
         def _read() -> dict[str, Any]:
             spaces = [_space_dict(s) for s in project.get_space_tree()]
@@ -5030,8 +5194,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         hardware2program_ref_id: str | None = None,
         space_id: int | None = None,
         segment_id: int | None = None,
+        count: int = 1,
     ) -> dict[str, Any]:
-        """Add a device to the project using product_ref_id from catalog_list_products.
+        """Add a device, or ``count`` equal ones (1 to 100), to the project using
+        product_ref_id from catalog_list_products.
         Optional hardware2program_ref_id from the same catalog listing selects its application;
         omitting it selects the newest catalog version. With ``segment_id`` (a line's main
         segment or a sub-segment, from project_topology) the device goes on that segment with
@@ -5047,11 +5213,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         a name and an address only. A coupler is refused when a KNX Secure table of another
         device would outgrow what its application allows, because it sends as Security Proxy (the
         error names the full device).
+        Several devices get ``name`` with a running number: "Push Button" gives "Push Button 1",
+        "Push Button 2"; a name that ends with a number counts on from it and keeps its leading
+        zeros ("Lamp 08", "Lamp 09", "Lamp 10"). Without a ``name`` devices show the name of the
+        product. Several are one undo step, all on the same line, and refused with nothing added
+        when one of them is, a name would get longer than 255 characters with its number, or the
+        line has too few free addresses.
         Undoable with project_undo; commissioning hardware requires separate connection tools.
 
-        Returns {node_id, name, individual_address, description}, or only {node_id} if the created
+        With ``count`` above 1 returns {node_ids, items, count}, items as for one device. Else
+        returns {node_id, name, individual_address, description}, or only {node_id} if the created
         device cannot be loaded. Pass node_id to device tools."""
         require_project(ctx)
+        check_new_devices(count, name or "")
+
+        def _described(node_id: int) -> dict[str, Any]:
+            device = project.find_device_by_node_id(node_id)
+            return _device_dict(device) if device is not None else {"node_id": node_id}
 
         def _add() -> dict[str, Any]:
             if space_id is not None and project.find_space(space_id) is None:
@@ -5085,6 +5263,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "is not in the catalog"
                 )
             try:
+                if count > 1:
+                    ids = add_several_devices(
+                        project,
+                        ctx.api.catalog,
+                        product,
+                        app,
+                        count=count,
+                        name=name or "",
+                        space_id=space_id,
+                        segment_id=segment_id,
+                    )
+                    return {"node_ids": ids, **_items([_described(i) for i in ids])}
                 device_id = project.add_device(
                     product_ref_id=product.product_ref_id,
                     hardware2program_ref_id=product.hardware2program_ref_id,
@@ -5100,10 +5290,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(str(error)) from error
             if device_id is None:
                 raise ToolError("add_device did not return a device id")
-            device = project.find_device_by_node_id(device_id)
-            return (
-                _device_dict(device) if device is not None else {"node_id": device_id}
-            )
+            return _described(device_id)
 
         return ctx.run_locked(_add, timeout=_SLOW)
 
@@ -6287,14 +6474,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address like "10/1/2" in the project's style); pass exactly one. dpt accepts dotted codes
         such as "1.001" or DPST tokens such as "DPST-1-1" and is stored as a DPST token; one
         the KNX master data does not have is refused.
-        Returns {id, address, datapoint_type}. Undoable with project_undo; this updates project
+        Returns {id, address, datapoint_type}, and only when there are any size_mismatches: the
+        linked group objects of another size than the new type, as project_health finds them. The
+        type is set all the same; tell the user. Each is {group_address_id, group_address,
+        datapoint_type, datapoint_type_size, node_id, individual_address, com_object_ref_id,
+        com_object_number, com_object_name, object_size}.
+        Undoable with project_undo; this updates project
         metadata used for value encoding/decoding without programming hardware."""
 
         def _set() -> dict[str, Any]:
             ga_id = _require_group_address_id(group_address_id, group_address)
             try:
                 check_datapoint_type(ctx, dpt)
-                project.set_group_address_dpt(ga_id, dpt)
+                with project.noticing_size_mismatches() as mismatches:
+                    project.set_group_address_dpt(ga_id, dpt)
             except ValueError as e:
                 raise ToolError(str(e)) from e
             g = project.get_group_address(ga_id)
@@ -6304,6 +6497,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "id": g.id,
                 "address": g.address,
                 "datapoint_type": g.datapoint_type,
+                **size_mismatches(mismatches),
             }
 
         return ctx.run_locked(_set)
@@ -6583,7 +6777,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Either all get it or none. dpt as for project_set_group_address_dpt. Pass
         ``group_address_ids`` (ids from project_list_group_addresses) and/or ``group_addresses``
         (printed addresses like "10/1/2"). Undoable with project_undo. Returns
-        {updated_group_address_ids, datapoint_type} with the stored token."""
+        {updated_group_address_ids, datapoint_type} with the stored token, and size_mismatches as
+        project_set_group_address_dpt, of those whose type changed."""
 
         def _set() -> dict[str, Any]:
             ids = _group_address_ids_of(group_address_ids, group_addresses)
@@ -6591,12 +6786,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 check_datapoint_type(ctx, dpt)
             except ValueError as e:
                 raise ToolError(str(e)) from e
-            reason = project.set_group_addresses_dpt(ids, dpt)
+            with project.noticing_size_mismatches() as mismatches:
+                reason = project.set_group_addresses_dpt(ids, dpt)
             if reason:
                 raise ToolError(reason)
             return {
                 "updated_group_address_ids": ids,
                 "datapoint_type": normalize_datapoint_type(dpt),
+                **size_mismatches(mismatches),
             }
 
         return ctx.run_locked(_set)

@@ -359,6 +359,11 @@ class ProjectService(
         # sizes from before (see noticing_outgrown), and whether the running edit looks for them.
         self._outgrown_before: dict[int, tuple[int, int]] = {}
         self._noticing_outgrown = False
+        # The group addresses edits gave another data point type, not told yet when it does not fit
+        # their group objects, and those of the running edit that asks for them (see
+        # noticing_size_mismatches), each with that type.
+        self._types_set: dict[int, str] = {}
+        self._types_set_inside: dict[int, str] | None = None
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
@@ -1089,6 +1094,7 @@ class ProjectService(
         self._object_index = None
         self._unsecured.clear()
         self._outgrown_before.clear()
+        self._types_set.clear()
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None

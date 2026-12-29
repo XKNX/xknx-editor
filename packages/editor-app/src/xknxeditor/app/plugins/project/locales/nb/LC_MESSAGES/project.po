@@ -600,8 +600,8 @@ msgstr "(øverste nivå)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Slette dette området og alt innholdet? Enheter blir bare fjernet herfra, ikke slettet."
 
-msgid "Assign a Device to This Space"
-msgstr "Tilordne en enhet til dette området"
+msgid "Assign Devices to This Space"
+msgstr "Tilordne enheter til dette området"
 
 msgid "No unassigned devices"
 msgstr "Ingen enheter uten tilordning"
@@ -2461,6 +2461,12 @@ msgstr "Gi funksjonen nytt navn: {name}"
 
 msgid "Set function type"
 msgstr "Angi funksjonstype"
+
+msgid "Set use of group address {address}"
+msgstr "Angi bruk av gruppeadresse {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatisk)"
 
 msgid "Add group address to function"
 msgstr "Legg til gruppeadresse i funksjon"
@@ -6545,6 +6551,37 @@ msgstr "Melding fra produsenten: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Den kan også være sikret med KNX Secure: Da svarer den bare med nøkkelen sin. Legg i så fall til enhetssertifikatet i prosjektet, eller last inn nøkkelringen som har Tool Key for enheten."
 
+msgid "Link Group Objects…"
+msgstr "Koble gruppeobjekter…"
+
+msgid "Link Group Objects"
+msgstr "Koble gruppeobjekter"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Koble {count} objekt"
+msgstr[1] "Koble {count} objekter"
+
+msgid "Already linked"
+msgstr "Allerede koblet"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, gruppeadressen har {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Prosjektet har ingen gruppeobjekter."
+
+msgid "No group object matches the search."
+msgstr "Ingen gruppeobjekter samsvarer med søket."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Det ble slettet eller skjult i mellomtiden."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Ingenting ble koblet, fordi prosjektet er i bruk av en annen oppgave. Prøv igjen om et øyeblikk."
+
 msgid "Show Group Object"
 msgstr "Vis gruppeobjekt"
 
@@ -7131,3 +7168,18 @@ msgstr "Lysssensorer krever en oppløsning fra 0 til 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Inngangsenheten {short_address}, instans {instance_number}, er ikke tilordnet på linje {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Legg til {count} enhet"
+msgstr[1] "Legg til {count} enheter"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} enhet tilordnet til '{target}'."
+msgstr[1] "{count} enheter tilordnet til '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} enhet ble utelatt: den er flyttet eller slettet i mellomtiden."
+msgstr[1] "{count} enheter ble utelatt: de er flyttet eller slettet i mellomtiden."

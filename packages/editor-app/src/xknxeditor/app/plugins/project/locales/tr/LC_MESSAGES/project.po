@@ -600,8 +600,8 @@ msgstr "(En Üst Seviye)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Bu mekan ve içindeki her şey silinsin mi? Cihazlar yalnızca atamadan çıkarılır, silinmez."
 
-msgid "Assign a Device to This Space"
-msgstr "Bu Mekana Bir Cihaz Ata"
+msgid "Assign Devices to This Space"
+msgstr "Bu Mekana Cihaz Ata"
 
 msgid "No unassigned devices"
 msgstr "Atanmamış cihaz yok"
@@ -2461,6 +2461,12 @@ msgstr "Fonksiyonu yeniden adlandır: {name}"
 
 msgid "Set function type"
 msgstr "Fonksiyon tipini belirle"
+
+msgid "Set use of group address {address}"
+msgstr "{address} grup adresinin kullanım amacını belirle"
+
+msgid "{role} (automatic)"
+msgstr "{role} (otomatik)"
 
 msgid "Add group address to function"
 msgstr "Fonksiyona grup adresi ekle"
@@ -6545,6 +6551,37 @@ msgstr "Üreticinin mesajı: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure ile güvenli hale getirilmiş de olabilir: bu durumda yalnızca anahtarıyla yanıt verir. Öyleyse cihaz sertifikasını projeye ekleyin veya Tool Key anahtarını içeren anahtarlığı yükleyin."
 
+msgid "Link Group Objects…"
+msgstr "Grup nesnelerini bağla…"
+
+msgid "Link Group Objects"
+msgstr "Grup nesnelerini bağla"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "{count} nesneyi bağla"
+msgstr[1] "{count} nesneyi bağla"
+
+msgid "Already linked"
+msgstr "Zaten bağlı"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, grup adresinin boyutu {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projede grup nesnesi yok."
+
+msgid "No group object matches the search."
+msgstr "Aramayla eşleşen grup nesnesi yok."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Bu arada silindi veya gizlendi."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Proje başka bir görev tarafından kullanıldığı için hiçbir şey bağlanmadı. Biraz sonra yeniden deneyin."
+
 msgid "Show Group Object"
 msgstr "Grup nesnesini göster"
 
@@ -7131,3 +7168,18 @@ msgstr "Parlaklık sensörleri için 0 ila 254 arasında bir çözünürlük ger
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "{short_address} giriş cihazının {instance_number} örneği {line}. hatta atanmamış."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} Cihaz Ekle"
+msgstr[1] "{count} Cihaz Ekle"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} cihaz '{target}' konumuna atandı."
+msgstr[1] "{count} cihaz '{target}' konumuna atandı."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} cihaz dışarıda bırakıldı: bu arada taşındı veya silindi."
+msgstr[1] "{count} cihaz dışarıda bırakıldı: bu arada taşındı veya silindi."

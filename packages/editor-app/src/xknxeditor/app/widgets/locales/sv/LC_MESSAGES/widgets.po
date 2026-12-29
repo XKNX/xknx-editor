@@ -198,6 +198,12 @@ msgstr "Må Ti On To Fr Lö Sö"
 msgid "General"
 msgstr "Allmänt"
 
+msgid "Found by an Option ({count})"
+msgstr "Hittade via ett alternativ ({count})"
+
+msgid "Option: {option}"
+msgstr "Alternativ: {option}"
+
 msgid "Enter a number."
 msgstr "Ange ett tal."
 

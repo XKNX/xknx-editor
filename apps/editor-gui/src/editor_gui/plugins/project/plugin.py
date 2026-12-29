@@ -42,6 +42,7 @@ from editor_gui.plugins.project.ui.group_address_import import (
 )
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
+from editor_gui.plugins.project.ui.link_objects_dialog import ChosenObject, ObjectKey
 from editor_gui.plugins.project.ui.linked_object_rows import LinkedObjectRows
 from editor_gui.plugins.project.ui.linked_objects import LinkActions
 from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
@@ -179,6 +180,12 @@ _TRITON_LCD_BLOB = "TritonLcd-Config"
 # How many refused group objects (or links) the notice of Create Group Addresses, or of group
 # addresses dropped on group objects, lists.
 _REFUSED_OBJECTS_SHOWN = 5
+
+# Links pairs of a group object and a group address (by id), as one undo step. The function gets
+# the index of each pair refused and the reason.
+LinkPairs = Callable[
+    [list[tuple[ComObject, int]], Callable[[int, str], None]], LinkResult
+]
 # How many entries each list of a message about pasted links names.
 _MISSING_LINKS_SHOWN = 10
 
@@ -294,6 +301,7 @@ class ProjectPlugin(ParamEdits):
             get_selected_topology=lambda: api.project.selected_topology,
             get_device_segments=api.project.device_segments,
             get_device_product=api.project.device_product,
+            get_product_texts=api.project.product_texts,
             on_add_segment=self._on_add_segment,
             on_remove_segment=self._on_remove_segment,
             on_move_device_to_segment=self._on_move_device_to_segment,
@@ -579,6 +587,7 @@ class ProjectPlugin(ParamEdits):
             get_without_link=api.project.group_addresses_without_link,
             get_uses=api.project.group_address_uses,
             integration_label=api.project.integration_label,
+            on_link_objects=self._link_chosen,
         )
 
         api.project.subscribe("closing", self._group_addresses_panel.cancel_reads)
@@ -668,6 +677,7 @@ class ProjectPlugin(ParamEdits):
             on_set_function_type=api.project.set_function_type,
             on_add_function_ga=api.project.add_function_group_address,
             on_remove_function_ga=api.project.remove_function_group_address,
+            on_set_function_ga_role=api.project.set_function_group_address_role,
             get_ga_range_tree=api.project.get_group_range_tree,
             on_create_space=api.project.create_space,
             get_selected_space_id=lambda: api.project.selected_space_id,
@@ -675,6 +685,7 @@ class ProjectPlugin(ParamEdits):
             on_move_space=api.project.move_space,
             on_remove_space=api.project.remove_space,
             on_set_device_space=api.project.set_device_space,
+            on_assign_devices=api.project.assign_devices_to_space,
             on_copy_config=self._on_copy_config,
             get_parameter_reset=api.project.parameter_reset,
             on_reset_parameters=self._parameter_reset_dialog.ask,
@@ -2132,10 +2143,77 @@ class ProjectPlugin(ParamEdits):
                     self._link_com_object(co.db_id, ga_id)
                 return
             pairs += [(co, ga_id) for ga_id in new]
-        refused: list[tuple[int, str]] = []
         link = (
             self.mass_link_group_addresses if len(ga_ids) == 1 else self._link_addresses
         )
+        refused, errors = self._links_refused(link, pairs)
+        if not refused:
+            # An error without a refused link is about all of them: none was made.
+            self._api.tell_refused("\n".join(errors))
+            return
+        told: list[tuple[str, str]] = []
+        for index, why in refused:
+            co, ga_id = pairs[index]
+            if len(ga_ids) == 1:
+                what = f"#{co.number} {com_object_display_name(co)}"
+            else:
+                ga = self._api.project.get_group_address(ga_id)
+                what = f"{ga.address} {ga.name}".strip() if ga else str(ga_id)
+            told.append((what, why))
+        self._tell_not_linked(told)
+
+    def _link_chosen(self, ga_id: int, chosen: Sequence[ChosenObject]) -> bool:
+        """Link the group objects chosen in "Link Group Objects…" with the group address, as one
+        undo step. Those that cannot be are named with the reason, and the others are linked.
+        Whether it could be tried: not while another thread has the project."""
+        project = self._api.project
+        with project.reading() as held:
+            if not held:
+                self._api.tell_refused(S.GA_LINK_OBJECTS_BUSY)
+                return False
+            now = {
+                ObjectKey(node, co.id, co.db_id): co
+                for node in {each.key.node_id for each in chosen}
+                if (device := project.find_device_by_node_id(node)) is not None
+                for co in device.get_visible_com_objects()
+                if co.db_id is not None
+            }
+            linked = {
+                link.com_object_id for link in project.get_assignments_for_ga(ga_id)
+            }
+            there = [
+                each
+                for each in chosen
+                if each.key in now and each.key.db_id not in linked
+            ]
+            refused, errors = self._links_refused(
+                self.mass_link_group_addresses,
+                [(now[each.key], ga_id) for each in there],
+            )
+        if errors and not refused:
+            # About all of them: none was linked.
+            self._api.tell_refused("\n".join(errors))
+            return True
+        gone = [
+            (each, S.GA_LINK_OBJECTS_GONE) for each in chosen if each.key not in now
+        ]
+        self._tell_not_linked(
+            [
+                (f"{each.device}  {each.text}", why)
+                for each, why in [*((there[i], why) for i, why in refused), *gone]
+            ]
+        )
+        return True
+
+    @staticmethod
+    def _links_refused(
+        link: LinkPairs, pairs: list[tuple[ComObject, int]]
+    ) -> tuple[list[tuple[int, str]], list[str]]:
+        """Make the links ``pairs`` with ``link``: the index of each one refused with the reason,
+        and all errors."""
+        refused: list[tuple[int, str]] = []
+        if not pairs:
+            return refused, []
         # A device being programmed refuses a link with an exception, so that its reason is
         # told with the others.
         token = raise_on_refusal.set(True)
@@ -2143,20 +2221,15 @@ class ProjectPlugin(ParamEdits):
             _, errors = link(pairs, lambda index, why: refused.append((index, why)))
         finally:
             raise_on_refusal.reset(token)
-        if not refused:
-            # An error without a refused link is about all of them: none was made.
-            self._api.tell_refused("\n".join(errors))
-            return
+        return refused, errors
+
+    def _tell_not_linked(self, refused: Sequence[tuple[str, str]]) -> None:
+        """Name the links that were not made (what, and why), the first of a long list."""
         count = len(refused)
+        if not count:
+            return
         lines = [S.GA_DROP_NOT_LINKED(count).format(count=count)]
-        for index, why in refused[:_REFUSED_OBJECTS_SHOWN]:
-            co, ga_id = pairs[index]
-            if len(ga_ids) == 1:
-                what = f"#{co.number} {com_object_display_name(co)}"
-            else:
-                ga = self._api.project.get_group_address(ga_id)
-                what = f"{ga.address} {ga.name}".strip() if ga else str(ga_id)
-            lines.append(f"{what}: {why}")
+        lines += [f"{what}: {why}" for what, why in refused[:_REFUSED_OBJECTS_SHOWN]]
         if (more := count - _REFUSED_OBJECTS_SHOWN) > 0:
             lines.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
         self._api.tell_refused("\n".join(lines))

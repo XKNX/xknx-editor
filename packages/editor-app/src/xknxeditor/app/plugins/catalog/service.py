@@ -763,11 +763,19 @@ class CatalogService:
         return self._online_client.refresh_index(progress_cb, should_cancel, renew=True)
 
     def search_online_products(
-        self, query: str, limit: int = 300, show_hidden: bool = False
+        self,
+        query: str,
+        limit: int | None = 300,
+        show_hidden: bool = False,
+        *,
+        manufacturer_id: int | None = None,
     ) -> OnlineHits:
         """Flat cross-manufacturer product search over the cached index, of the products the
-        market and language filters show, with how many they hide; with ``show_hidden`` of all."""
+        market and language filters show, with how many they hide; with ``show_hidden`` of all.
+        With ``manufacturer_id`` only among that manufacturer's; ``limit`` None gives every hit."""
         index = self._online_client.cached_index()
+        if index and manufacturer_id is not None:
+            index = {manufacturer_id: index.get(manufacturer_id, [])}
         if not index:
             return OnlineHits([], 0)
         return self.online_filters.search(index, query, limit, show_hidden=show_hidden)

@@ -65,6 +65,7 @@ async def test_import_into_the_open_project(
             "updated": 1,
             "skipped": 0,
             "groups_described": 0,
+            "size_mismatches": [],
             "encoding": "utf-8",
             "sample": None,
             **_LEFT_OUT,
@@ -113,9 +114,9 @@ async def test_a_new_project_from_a_file(
         "open": True,
         "path": str(dest),
         "notices": [],
+        "replaced_backups": [],
         "encoding": "utf-8",
         "sample": None,
-        "replaced_backups": [],
         "added": 2,
         **_LEFT_OUT,
     }

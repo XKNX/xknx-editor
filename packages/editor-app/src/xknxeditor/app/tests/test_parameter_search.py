@@ -1,9 +1,15 @@
 """The search of the parameter views: a parameter is found by its label and its shown value."""
 
+from dataclasses import replace
+
 import pytest
 
 from xknxeditor.app import parameter_search
-from xknxeditor.app.parameter_search import parameter_matches
+from xknxeditor.app.parameter_search import (
+    choice_text,
+    matching_option,
+    parameter_matches,
+)
 from xknxeditor.app.regional import RegionalFormat
 from xknxeditor.app.word_search import search_words
 from xknxeditor.namespaces.intermediate import (
@@ -102,3 +108,48 @@ def test_a_read_only_value_shown_as_text_is_found(widget: Widget) -> None:
         ref_id="P-1", label="Label", value="0A1B", widget=widget, access=Access.READ
     )
     assert parameter_matches(parameter, search_words("0a1b"))
+
+
+@pytest.mark.parametrize(
+    ("text", "option"),
+    [
+        ("straße", "Straße"),
+        # The label counts, in any order.
+        ("strasse FUNCTION", "Straße"),
+        ("color_red", "color_red"),
+        # The chosen option, the label alone, or words of two options do not count.
+        ("switching", None),
+        ("function", None),
+        ("straße color_red", None),
+        ("straße switching", None),
+        ("20", None),
+        ("", None),
+    ],
+)
+def test_an_option_that_is_not_chosen_is_found(text: str, option: str | None) -> None:
+    parameter = UiParameter(ref_id="P-1", label="Function", value="10", widget=_ENUM)
+    choice = matching_option(parameter, search_words(text))
+    assert (choice and choice_text(choice)) == option
+
+
+def test_the_first_option_with_the_words_is_named() -> None:
+    choices = tuple(
+        EnumChoice(value=n, label=f"Blinds {n}", id=str(n)) for n in range(3)
+    )
+    parameter = UiParameter(
+        ref_id="P-1",
+        label="Function",
+        value="0",
+        widget=replace(_ENUM, choices=choices),
+    )
+    assert matching_option(parameter, search_words("blinds")) == choices[1]
+    assert matching_option(parameter, search_words("blinds 2")) == choices[2]
+
+
+def test_only_what_the_user_can_choose_is_found_by_an_option() -> None:
+    parameter = UiParameter(ref_id="P-1", label="Function", value="10", widget=_ENUM)
+    words = search_words("straße")
+    for access in (Access.READ, Access.NONE):
+        assert matching_option(replace(parameter, access=access), words) is None
+    for widget in (TextWidget(), CheckBoxWidget(), None):
+        assert matching_option(replace(parameter, widget=widget), words) is None
