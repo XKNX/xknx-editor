@@ -23,6 +23,7 @@ from urllib.parse import quote_plus, urlparse
 from fastmcp.exceptions import ToolError
 
 from editor_mcp.context import HostPath, McpContext, make_tool
+from editor_mcp.parts import check_part, list_part
 from editor_mcp.product_import import (
     import_product_files,
     import_products,
@@ -46,10 +47,14 @@ from xknxeditor.proj.core.whole_file import write_whole
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
+    from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogItem
     from xknxeditor.catalog import ProductSummary
     from xknxeditor.prod.vd import LeftOut
 
 _SLOW = 300.0
+# Hits of a search in the online catalog when the client names no limit: a common word finds
+# thousands, more than many clients take in one answer.
+_ONLINE_SEARCH_LIMIT = 100
 _MAX_DOC_BYTES = (
     40 * 1024 * 1024
 )  # refuse to pull absurdly large files into the process
@@ -863,12 +868,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def catalog_online_index_status() -> dict[str, Any]:
         """Tell how old and how complete the editor's product index of the online catalog is,
-        which the search in the Online tab uses. Never uses the network. Returns {manufacturers,
-        products, fetched_at, remaining, fetching}: fetched_at is when its oldest part was
-        fetched (ISO 8601, UTC; null when unknown or never fetched), remaining how many
-        manufacturers catalog_refresh_online_index goes on with after an unfinished fetch (0 when
-        it was finished), fetching is {done, total} in manufacturers while a fetch runs, started
-        here or in the window (0 of 0 while it starts), else null."""
+        which the search in the Online tab and the search of catalog_online_items use. Never uses
+        the network. Returns {manufacturers, products, fetched_at, remaining, fetching}:
+        fetched_at is when its oldest part was fetched (ISO 8601, UTC; null when unknown or never
+        fetched), remaining how many manufacturers catalog_refresh_online_index goes on with after
+        an unfinished fetch (0 when it was finished), fetching is {done, total} in manufacturers
+        while a fetch runs, started here or in the window (0 of 0 while it starts), else null."""
         return online_index_status()
 
     @tool("write", open_world=True)
@@ -891,31 +896,112 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         finished = not result["remaining"] and result["fetching"] is None
         return {**result, "finished": finished, "failed": failed}
 
+    def online_item(item: OnlineCatalogItem) -> dict[str, Any]:
+        return {
+            "id": item.id,
+            "name": item.name,
+            "order_number": item.order_number,
+            "downloadable": item.downloadable,
+            "download_block_reason": item.download_block_reason,
+            "application_manufacturer_id": item.application_manufacturer_id,
+            "application_number": item.application_number,
+            "application_version": item.application_version,
+        }
+
+    def online_hit(item: OnlineCatalogItem) -> dict[str, Any]:
+        return {
+            **online_item(item),
+            "manufacturer_id": item.manufacturer_id,
+            "manufacturer_name": item.manufacturer_name,
+        }
+
+    def missing_in_index(manufacturer_id: int | None) -> str | None:
+        """Why a search can lack products the online catalog has, and what to do about it."""
+        status = catalog.online_index_status()
+        if not status.products:
+            return (
+                "nothing was searched: the product index of the online catalog was not fetched "
+                "yet; fetch it with catalog_refresh_online_index and search again"
+            )
+        if manufacturer_id is not None and manufacturer_id not in (
+            catalog.online_index() or {}
+        ):
+            return (
+                f"the product index does not have manufacturer {manufacturer_id}; check the id "
+                "with catalog_refresh_online_manufacturers, or fetch the index with "
+                "catalog_refresh_online_index"
+            )
+        if status.remaining:
+            return (
+                "the product index is unfinished, so products can be missing or out of date "
+                f"(manufacturers still to be fetched: {status.remaining}); go on with "
+                "catalog_refresh_online_index"
+            )
+        return None
+
     @tool("read", open_world=True)
-    def catalog_online_items(manufacturer_id: int) -> dict[str, Any]:
-        """List a manufacturer's online catalog products over the network. Pass id from
-        catalog_refresh_online_manufacturers as manufacturer_id. Returns {items, count}; each item
-        has {id, name, order_number, downloadable, download_block_reason,
-        application_manufacturer_id, application_number, application_version}.
-        download_block_reason is why an item is not downloadable ("requires external software",
-        "not offered in any market"), else "". Application fields are integers, or null when
-        unknown; version is the raw byte (0x10 = 1.0). Collect id values from downloadable items
-        into catalog_item_ids for catalog_download_online_products. The products of every market
-        and language are listed: the filters of the editor's Online tab do not apply."""
-        items = [
-            {
-                "id": item.id,
-                "name": item.name,
-                "order_number": item.order_number,
-                "downloadable": item.downloadable,
-                "download_block_reason": item.download_block_reason,
-                "application_manufacturer_id": item.application_manufacturer_id,
-                "application_number": item.application_number,
-                "application_version": item.application_version,
-            }
-            for item in catalog.online_catalog_items(manufacturer_id)
-        ]
-        return {"items": items, "count": len(items)}
+    def catalog_online_items(
+        manufacturer_id: int | None = None,
+        search: str | None = None,
+        include_hidden: bool = False,
+        offset: int = 0,
+        limit: int | None = None,
+    ) -> dict[str, Any]:
+        """Find products in the online catalog: search over all manufacturers, or list those of
+        one. Pass search, manufacturer_id (an id from catalog_refresh_online_manufacturers), or
+        both to search only among that manufacturer's products.
+
+        With search the network is never used: it looks in the product index saved by
+        catalog_refresh_online_index, as the search of the editor's Online tab does. Each word, in
+        any order, has to be in the order number, name (translated ones too), application program
+        name or manufacturer name, whatever the case and spaces; "mdt akd" finds MDT's AKD
+        devices. The best hits come first. Without search, the manufacturer's current list is
+        fetched over the network on every call, also for each part of it.
+
+        Returns {items, count, total}; total counts all products found, count those returned.
+        Read a long list in parts with offset and limit; without a limit a search returns at most
+        100 products and the list of a manufacturer all of them. Each item has {id, name,
+        order_number, downloadable, download_block_reason, application_manufacturer_id,
+        application_number, application_version}, with search also manufacturer_id and
+        manufacturer_name. download_block_reason is why an item is not downloadable ("requires
+        external software", "not offered in any market"), else "". Application fields are
+        integers, or null when unknown; version is the raw byte (0x10 = 1.0). Collect id values
+        from downloadable items into catalog_item_ids for catalog_download_online_products.
+
+        A search leaves out what the market and language filters of the Online tab hide, and also
+        returns hidden: {market, language, both}, how many more hits only the market filter, only
+        the language filter, or each of them hides. include_hidden=true returns those hits too and
+        leaves the filters as they are. The list of a manufacturer without search always has the
+        products of every market and language. note is only there when a search can lack products
+        because the index is missing or unfinished, and says what to do."""
+        check_part(offset, limit)
+        if search is None or not search.strip():
+            if manufacturer_id is None:
+                raise ToolError(
+                    "pass search (words to find in all manufacturers' products), "
+                    "manufacturer_id, or both"
+                )
+            return list_part(
+                catalog.online_catalog_items(manufacturer_id),
+                offset,
+                limit,
+                online_item,
+            )
+        # Before the search: a fetch that ends meanwhile would leave the reason out.
+        note = missing_in_index(manufacturer_id)
+        hits = catalog.search_online_products(
+            search, None, include_hidden, manufacturer_id=manufacturer_id
+        )
+        result = {
+            **list_part(
+                hits.items,
+                offset,
+                _ONLINE_SEARCH_LIMIT if limit is None else limit,
+                online_hit,
+            ),
+            "hidden": asdict(hits.hidden),
+        }
+        return result if note is None else {**result, "note": note}
 
     @tool("write", open_world=True)
     def catalog_download_online_products(

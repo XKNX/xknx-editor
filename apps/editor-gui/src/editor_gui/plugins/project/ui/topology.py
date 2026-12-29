@@ -103,6 +103,7 @@ if TYPE_CHECKING:
         CouplerFilterTable,
         ParameterReset,
     )
+    from xknxeditor.proj.core.service import ProductTexts
 
 TreeDevice = Device | UnloadedDevice
 
@@ -273,6 +274,7 @@ class TopologyPanel:
             "",
             "",
         ),
+        get_product_texts: "Callable[[], Mapping[int, ProductTexts]]" = dict,
         on_add_segment: Callable[[Line, str, str], str | None] = (
             lambda _l, _n, _m: None
         ),
@@ -338,6 +340,9 @@ class TopologyPanel:
         # own devices (``get_device_segments``: node id -> segment id).
         self._get_device_segments = get_device_segments
         self._get_device_product = get_device_product
+        self._get_product_texts = get_product_texts
+        # Those the filter searches, read once per frame while something is typed.
+        self._product_texts: Mapping[int, ProductTexts] = {}
         self._on_add_segment = on_add_segment
         self._on_remove_segment = on_remove_segment
         self._on_move_device_to_segment = on_move_device_to_segment
@@ -441,6 +446,7 @@ class TopologyPanel:
             "##device_filter", S.TOPOLOGY_FILTER_HINT, self._filter_text
         )
         words = search_words(self._filter_text)
+        self._product_texts = self._get_product_texts() if words else {}
         begin_tree_area("##topology_tree", real=real)
         self._shortcut_row = None
         self._rows.begin()
@@ -1246,8 +1252,8 @@ class TopologyPanel:
         return _LineRows(row.line, segments, main, bool(not left or segments or main))
 
     def _device_matches(self, device: TreeDevice, words: Words) -> bool:
-        """Whether every one of ``words`` is in the device's name, product, address, description
-        or application."""
+        """Whether every one of ``words`` is in the device's name, product, order number,
+        manufacturer, address, description or application."""
         app = None if isinstance(device, UnloadedDevice) else device.app
         texts = (
             device.name or "",
@@ -1255,6 +1261,7 @@ class TopologyPanel:
             device.individual_address or "",
             device.description or "",
             getattr(app, "name", None) or "",
+            *self._product_texts.get(device.node_id, ()),
         )
         return has_words(words, search_text(texts))
 

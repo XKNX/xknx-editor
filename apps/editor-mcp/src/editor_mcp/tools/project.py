@@ -103,6 +103,7 @@ from xknxeditor.app.word_search import (
     Words,
     has_words,
     missing_words,
+    search_text,
     search_words,
 )
 from xknxeditor.proj.core.addressing import format_ga, parse_ga
@@ -118,6 +119,7 @@ from xknxeditor.proj.core.medium import (
 )
 from xknxeditor.proj.core.missing_products import MissingProduct
 from xknxeditor.proj.core.paste import AddressPool, Allocation
+from xknxeditor.proj.core.service import ProductTexts
 from xknxeditor.proj.core.space_rules import SPACE_TYPES, SpaceRuleError
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.proj.core.whole_file import whole_file
@@ -3429,14 +3431,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_list_devices(
-        name_contains: str | None = None, download_pending_only: bool = False
+        name_contains: str | None = None,
+        download_pending_only: bool = False,
+        search: str | None = None,
     ) -> dict[str, Any]:
-        """List project devices, including those whose product data is missing, optionally
-        filtering names by a case-insensitive substring.
+        """List project devices, including those whose product data is missing. ``search`` finds
+        them as the filter of the Topology window does: every word of it, in any order and ignoring
+        case, has to be in the name, description, individual address, product name, order number or
+        manufacturer ("mdt akd-0201"). ``name_contains`` looks for one text in the names only.
         Returns {items, count}; each item has {node_id, name, individual_address, description,
-        product_data_missing, pending_download_parts}. product_data_missing is true when the
-        application of the device could not be loaded, as its product is not in the catalog or
-        damaged. The parts are individual_address, application_program,
+        product_name, order_number, manufacturer_name, product_data_missing,
+        pending_download_parts}. The three product texts are what the project holds, also while the
+        product data is missing, and "" when it does not know them. product_data_missing is true
+        when the application of the device could not be loaded, as its product is not in the
+        catalog or damaged. The parts are individual_address, application_program,
         parameters, group_communication and medium_config; an empty list means nothing pending.
         A coupler has group_communication pending too while it holds an outdated filter table
         (see coupler_filter_table).
@@ -3450,17 +3458,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _read() -> list[dict[str, Any]]:
             needle = (name_contains or "").lower()
+            words = search_words(search or "")
             pending = project.pending_downloads()
+            products = project.product_texts()
             devices = [*project.devices, *project.unloaded_devices]
+            unknown = ProductTexts()
+
+            def found(d: Device | UnloadedDevice) -> bool:
+                texts = (d.name, d.description, d.individual_address)
+                product = products.get(d.node_id, unknown)
+                return has_words(
+                    words, search_text([t or "" for t in (*texts, *product)])
+                )
+
             return [
                 {
                     **_device_dict(d),
+                    **products.get(d.node_id, unknown)._asdict(),
                     "product_data_missing": isinstance(d, UnloadedDevice),
                     "pending_download_parts": list(pending.get(d.node_id, ())),
                 }
                 for d in devices
                 if (not needle or needle in d.name.lower())
                 and (not download_pending_only or d.node_id in pending)
+                and (not words or found(d))
             ]
 
         return _items(ctx.run_locked(_read))

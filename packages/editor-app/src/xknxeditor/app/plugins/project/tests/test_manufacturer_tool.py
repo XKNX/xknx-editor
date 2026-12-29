@@ -49,9 +49,12 @@ def _device(app_id: str | None, *, ui_plugin: str | None = None) -> Any:
         ("M-006C_A-C030-10-0000", Coverage.PARTIAL, ToolTab.DALI),
         ("M-0064_A-7313-40-94C6-O00EF", Coverage.PARTIAL, ToolTab.DALI),
         ("M-0064_A-7313-11-A4B6-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
-        # Only their saved DALI data is shown: the Pro64 1.0 and the Merten gateway.
+        # Only their saved DALI data is shown: the Merten gateway, and version 1.0 of the Pro64,
+        # Theben P64 and IPAS e64 Pro.
         ("M-0083_A-0153-10-297A-O00EF", Coverage.READ_ONLY, ToolTab.PLUGIN_CONFIG),
         ("M-000C_A-7309-10-0000", Coverage.READ_ONLY, ToolTab.PLUGIN_CONFIG),
+        ("M-0048_A-DA11-10-B6C0-O00EF", Coverage.READ_ONLY, ToolTab.PLUGIN_CONFIG),
+        ("M-00EF_A-DA11-10-9E77", Coverage.READ_ONLY, ToolTab.PLUGIN_CONFIG),
         # Gira DALI Gateway Colour; Gira and Hager gateways with parameter pages.
         ("M-0008_A-C030-22-8D1A-O000A", Coverage.PARTIAL, ToolTab.GIRA_DALI),
         ("M-0008_A-C031-21-1234", Coverage.PARTIAL, ToolTab.GIRA_DALI),
