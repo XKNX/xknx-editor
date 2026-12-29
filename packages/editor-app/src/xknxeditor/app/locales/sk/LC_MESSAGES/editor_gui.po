@@ -1918,6 +1918,18 @@ msgstr[0] "{count} skupina"
 msgstr[1] "{count} skupiny"
 msgstr[2] "{count} skupín"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} funkcia odkazuje na skupinové adresy, ktoré v pôvodnom súbore chýbajú. Bola importovaná bez nich: {functions}"
+msgstr[1] "{count} funkcie odkazujú na skupinové adresy, ktoré v pôvodnom súbore chýbajú. Boli importované bez nich: {functions}"
+msgstr[2] "{count} funkcií odkazuje na skupinové adresy, ktoré v pôvodnom súbore chýbajú. Boli importované bez nich: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} časť budovy má typ, ktorý tento editor nepozná. Bola importovaná ako všeobecná časť budovy: {parts}"
+msgstr[1] "{count} časti budovy majú typ, ktorý tento editor nepozná. Boli importované ako všeobecné časti budovy: {parts}"
+msgstr[2] "{count} častí budovy má typ, ktorý tento editor nepozná. Boli importované ako všeobecné časti budovy: {parts}"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Pôvodný súbor obsahoval {count} inštaláciu. Bola zlúčená do jednej."

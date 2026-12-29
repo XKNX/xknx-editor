@@ -381,3 +381,36 @@ msgstr "Byla prohledána jen část rozsahu. O ostatních adresách není nic zn
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Spojení s rozhraním bylo během prohledávání přerušeno. Adresy, které od té chvíle neodpověděly, nejsou uvedeny."
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Not in the project"
+msgstr "Není v projektu"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Jiná verze (projekt %(project)s, zařízení %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Jiná aplikace"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Aplikace nebyla sdělena"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Není co porovnat"
+
+msgid "Hide devices with the same application and version"
+msgstr "Skrýt zařízení se stejnou aplikací a verzí"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d zařízení skryto"
+msgstr[1] "%(count)d zařízení skryto"
+msgstr[2] "%(count)d zařízení skryto"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "z toho %(count)d vybráno"
+msgstr[1] "z toho %(count)d vybrána"
+msgstr[2] "z toho %(count)d vybráno"

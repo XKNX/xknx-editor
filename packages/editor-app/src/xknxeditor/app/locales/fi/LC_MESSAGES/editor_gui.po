@@ -1836,6 +1836,16 @@ msgid_plural "{count} groups"
 msgstr[0] "{count} ryhmä"
 msgstr[1] "{count} ryhmää"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} toiminto viittaa ryhmäosoitteisiin, jotka puuttuvat alkuperäisestä tiedostosta. Se tuotiin ilman niitä: {functions}"
+msgstr[1] "{count} toimintoa viittaa ryhmäosoitteisiin, jotka puuttuvat alkuperäisestä tiedostosta. Ne tuotiin ilman niitä: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} rakennuksen osalla on tyyppi, jota tämä editori ei tunne. Se tuotiin yleisenä rakennuksen osana: {parts}"
+msgstr[1] "{count} rakennuksen osalla on tyyppi, jota tämä editori ei tunne. Ne tuotiin yleisinä rakennuksen osina: {parts}"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Alkuperäisessä tiedostossa oli {count} asennus. Se yhdistettiin yhdeksi."

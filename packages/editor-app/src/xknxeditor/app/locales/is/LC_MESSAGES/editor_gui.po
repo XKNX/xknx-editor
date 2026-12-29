@@ -1905,6 +1905,16 @@ msgid_plural "{count} groups"
 msgstr[0] "{count} hópur"
 msgstr[1] "{count} hópar"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} aðgerð vísar í hópvistföng sem vantar í upprunalegu skrána. Hún var flutt inn án þeirra: {functions}"
+msgstr[1] "{count} aðgerðir vísa í hópvistföng sem vantar í upprunalegu skrána. Þær voru fluttar inn án þeirra: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} byggingarhluti er af gerð sem þessi ritill þekkir ekki. Hann var fluttur inn sem almennur byggingarhluti: {parts}"
+msgstr[1] "{count} byggingarhlutar eru af gerð sem þessi ritill þekkir ekki. Þeir voru fluttir inn sem almennir byggingarhlutar: {parts}"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Upprunalega skráin hafði {count} uppsetningu. Hún var sameinuð í eina."

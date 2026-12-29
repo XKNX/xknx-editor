@@ -522,6 +522,24 @@ msgstr "Skjul gruppeadresse {address}"
 msgid "Hide Device {address}"
 msgstr "Skjul enhet {address}"
 
+msgid "Show Group Address {address}"
+msgstr "Vis gruppeadresse {address}"
+
+msgid "Show Device {address}"
+msgstr "Vis enhet {address}"
+
+msgid "This group address is not in the project"
+msgstr "Denne gruppeadressen er ikke i prosjektet"
+
+msgid "No device in the project has this address"
+msgstr "Ingen enhet i prosjektet har denne adressen"
+
+msgid "Several devices in the project have this address"
+msgstr "Flere enheter i prosjektet har denne adressen"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Prosjektet brukes av en annen oppgave. Prøv igjen om et øyeblikk."
+
 msgid "Only: {address}"
 msgstr "Bare: {address}"
 

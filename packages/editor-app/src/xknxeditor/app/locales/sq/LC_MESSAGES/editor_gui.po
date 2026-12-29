@@ -1836,6 +1836,16 @@ msgid_plural "{count} groups"
 msgstr[0] "{count} grup"
 msgstr[1] "{count} grupe"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} funksion u referohet adresave të grupit që mungojnë në skedarin origjinal. U importua pa to: {functions}"
+msgstr[1] "{count} funksione u referohen adresave të grupit që mungojnë në skedarin origjinal. U importuan pa to: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} pjesë ndërtese ka një lloj që ky redaktues nuk e njeh. U importua si pjesë e përgjithshme ndërtese: {parts}"
+msgstr[1] "{count} pjesë ndërtese kanë një lloj që ky redaktues nuk e njeh. U importuan si pjesë të përgjithshme ndërtese: {parts}"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Skedari origjinal kishte {count} instalim. Ai u bashkua në një."
