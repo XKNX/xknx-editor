@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import os
+import re
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
@@ -68,30 +69,35 @@ def test_the_file_gets_no_colour_codes() -> None:
     assert sink.getvalue() == "14:56:26 [debug    ] started\n"
 
 
-def _line(level: str, text: str) -> str:
-    return f"\x1b[2m14:56:26\x1b[0m [\x1b[32m{level:<9}\x1b[0m] {text}\n"
+_TIME = "2026-12-29T14:56:26"
 
 
+def _line(level: str, text: str, time: str = _TIME) -> str:
+    return f"\x1b[2m{time}\x1b[0m [\x1b[32m{level:<9}\x1b[0m] {text}\n"
+
+
+@pytest.mark.parametrize("time", [_TIME, "14:56:26"], ids=["now", "older version"])
 def test_a_log_of_the_largest_size_takes_only_errors(
-    folder: Path, monkeypatch: pytest.MonkeyPatch
+    folder: Path, monkeypatch: pytest.MonkeyPatch, time: str
 ) -> None:
     monkeypatch.setattr(log_file, "_max_size", 1000)
     log = session_log()
     file, other = PlainTextFile(log), PlainTextFile(log)
     for _ in range(100):
-        file.write(_line("warning", "again"))
-        other.write(_line("info", "again"))
+        file.write(_line("warning", "again", time))
+        other.write(_line("info", "again", time))
     (path,) = folder.glob("xknx-editor_*.log")
     size = path.stat().st_size
     assert size < 1200
-    file.write(_line("debug", "again"))
+    file.write(_line("debug", "again", time))
     assert path.stat().st_size == size
-    file.write(_line("error", "failed"))
+    file.write(_line("error", "failed", time))
     file.write("Traceback (most recent call last):\n")
     lines = path.read_text(encoding="utf-8").splitlines()
-    assert sum("largest size" in line for line in lines) == 1
+    (told,) = [line for line in lines if "largest size" in line]
+    assert re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d \[warning  \] ", told)
     assert lines[-2:] == [
-        "14:56:26 [error    ] failed",
+        f"{time} [error    ] failed",
         "Traceback (most recent call last):",
     ]
 

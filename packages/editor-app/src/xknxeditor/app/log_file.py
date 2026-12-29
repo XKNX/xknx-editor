@@ -32,8 +32,12 @@ _ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _MAX_SIZE = 50 << 20
 _MAX_SIZE_FRAMES = 1 << 30
 _max_size = _MAX_SIZE
-# A line of the log below an error, as the log service writes it.
-_NO_ERROR = re.compile(r"\d\d:\d\d:\d\d \[(?:debug|info|warning)\b")
+# The local date and time each line of the log begins with (ISO 8601).
+TIME_FORMAT = "%Y-%m-%dT%H:%M:%S"
+# A line of the log below an error, as the log service writes it. Older versions wrote no date.
+_NO_ERROR = re.compile(
+    r"(?:\d{4}-\d\d-\d\dT)?\d\d:\d\d:\d\d \[(?:debug|info|warning)\b"
+)
 _FULL = (
     "the log file has reached its largest size, only errors are written from here on"
 )
@@ -119,7 +123,7 @@ def _tell_full(file: IO[str]) -> None:
         if _full is file:
             return
         _full = file
-    file.write(f"{time.strftime('%H:%M:%S')} [warning  ] {_FULL}\n")
+    file.write(f"{time.strftime(TIME_FORMAT)} [warning  ] {_FULL}\n")
 
 
 class PlainTextFile:

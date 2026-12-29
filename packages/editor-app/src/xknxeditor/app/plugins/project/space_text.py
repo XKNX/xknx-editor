@@ -4,7 +4,7 @@ cannot go somewhere."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING
 
 from xknxeditor.app.plugins.project.messages import S
@@ -53,6 +53,17 @@ def space_label(space: SpaceInfo) -> str:
     if space.number:
         label = f"{label} ({space.number})"
     return label
+
+
+def device_place(spaces: Iterable[SpaceInfo], node_id: int) -> str:
+    """The way to the space a device is in ("House / Ground Floor / Kitchen"); "" when it is in
+    none."""
+    for space in spaces:
+        if any(device.id == node_id for device in space.devices):
+            return space_label(space)
+        if below := device_place(space.children, node_id):
+            return f"{space_label(space)} / {below}"
+    return ""
 
 
 def trade_label(trade: TradeInfo) -> str:

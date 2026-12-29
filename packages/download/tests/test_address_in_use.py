@@ -264,8 +264,8 @@ async def test_a_secured_replacement_in_programming_mode_is_asked_about_first(
         asked.append(numbers)  # type: ignore[arg-type]
         return answer
 
-    async def tell(*_: object, **__: object) -> set[bytes]:
-        return {found}
+    async def tell(*_: object, **__: object) -> dict[bytes, IndividualAddress]:
+        return {found: _NEW}
 
     monkeypatch.setattr(commissioning, "serial_numbers_in_programming_mode", tell)
     with pytest.raises(SerialNumberTakenOver if answer else SerialNumberDeclined):
