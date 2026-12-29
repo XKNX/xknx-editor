@@ -9,11 +9,13 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from imgui_bundle import imgui
 from xknx import XKNX
 from xknx.dpt import DPTBinary
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
-from editor_gui.plugins.monitor.tests.telegram_view_support import telegram
+from editor_gui.plugins.monitor.strings import S
+from editor_gui.plugins.monitor.tests.telegram_view_support import Monitor, telegram
 from editor_gui.strings import get_locale, set_locale
 from editor_gui.widgets.toasts import log_toast
 from xknxeditor.app.plugins.base import Logger
@@ -21,11 +23,13 @@ from xknxeditor.app.plugins.connection.messages import S as M
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.connection.write_guard import set_protected
 from xknxeditor.app.plugins.logger.service import LogRecord, LogService
-from xknxeditor.app.plugins.monitor.service import MonitorService
+from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
+from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
 
 # pyright: reportPrivateUsage=false
 
 _WRITE = GroupValueWrite(DPTBinary(1))
+_SECURE = bytes.fromhex("2900BCE0110108010A03F1100000000000")
 
 
 class _Editor:
@@ -147,6 +151,36 @@ def test_a_replay_through_local_device_access(editor: _Editor) -> None:
     shown, records = editor.take()
     assert shown == [M.LOCAL_DEVICE_NO_GROUP_TELEGRAMS.format(local="1.0.2")]
     assert plan.refused == shown[0] and len(records) == 1
+
+
+def test_secured_telegrams_left_out_of_a_replay_are_told_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Replay in the window, with a recording that has a secured telegram: the toast of the
+    window alone, and one entry in the log."""
+    context = imgui.create_context()
+    imgui.get_io().set_ini_filename("")
+    imgui.get_io().display_size = imgui.ImVec2(1280, 800)
+    imgui.get_io().backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    try:
+        monitor = Monitor(monkeypatch, MonitorKind.GROUP)
+        log = LogService()
+        monitor.service.set_logger(Logger(log, "monitor"))
+        monitor.record(
+            MonitorRecord(kind=RecordKind.TELEGRAM, ticks=0, raw=_SECURE),
+            telegram("1/2/3"),
+        )
+        log.take_new()
+        monitor.replay()
+        monitor.replay_ended()
+    finally:
+        imgui.destroy_context(context)
+    assert monitor.sent_to == ["1/2/3"]
+    assert monitor.notices == [S.REPLAY_SECURE_SKIPPED(1).format(count=1)]
+    (record,) = (r for r in log.take_new() if r.level in ("warning", "error"))
+    assert record.event == "Data Secure telegrams are not replayed"
+    assert record.payload["count"] == "1"
+    assert log_toast(record.level, record.plugin, record.event, record.payload) is None
 
 
 def _raw(address: str) -> bytes:

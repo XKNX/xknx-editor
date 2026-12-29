@@ -781,8 +781,11 @@ class MonitorService:
         Data Secure telegrams are skipped."""
         plan = build_plan(records)
         if plan.skipped_secure:
+            # The window tells how many, in the user's language.
             self._warn(
-                "Data Secure telegrams are not replayed", count=plan.skipped_secure
+                "Data Secure telegrams are not replayed",
+                count=plan.skipped_secure,
+                shown=SHOWN_BY_CALLER,
             )
         if not plan.items or self._replayer is not None:
             return plan
