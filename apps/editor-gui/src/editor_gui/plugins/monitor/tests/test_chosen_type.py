@@ -30,6 +30,7 @@ from editor_gui.plugins.monitor.tests.panel_support import (
 from editor_gui.widgets import dpt_select, dpt_value, type_choice
 from editor_gui.widgets.flow import right_edge
 from editor_gui.widgets.strings import S as WIDGET_S
+from editor_gui.widgets.tests.typing_support import Typist
 from xknxeditor.app.plugins.connection.write_guard import set_protected
 from xknxeditor.app.plugins.monitor.formatting import GroupAddressEntry
 from xknxeditor.app.plugins.monitor.service import MonitorKind
@@ -185,6 +186,84 @@ def test_the_type_of_the_project_counts(bar: Bar) -> None:
     bar.frame()
     assert bar.can_write and isinstance(bar.value._editor, dpt_value._Number)
     assert bar.panel.sent == []
+
+
+# From the type a value is typed for to the one that counts next, both "chosen" or "project".
+_CHANGES = {
+    "chosen_to_project": (("DPST-5-1", None), ("DPST-5-1", "DPST-9-1")),
+    "project_to_chosen": (("DPST-5-1", "DPST-9-1"), ("DPST-5-1", None)),
+    "project_to_project": (("", "DPST-9-1"), ("", "DPST-5-1")),
+}
+
+
+@pytest.mark.parametrize("at_once", [True, False], ids=["same_frame", "later"])
+@pytest.mark.parametrize("change", _CHANGES.values(), ids=_CHANGES)
+def test_a_value_typed_for_one_type_is_not_sent_as_another(
+    bar: Bar, change: Any, at_once: bool
+) -> None:
+    (chosen, before), (_, after) = change
+    bar.go_to(_UNTYPED)
+    if chosen:
+        bar.choose(chosen)
+    bar.set_type(_UNTYPED, before)
+    typist = Typist(bar.monkeypatch, bar.frame, bar.value.widget_id)
+    typist.type("50")
+    # As over MCP or by an undo, while the cursor is in the field.
+    bar.set_type(_UNTYPED, after)
+    if not at_once:
+        typist.frame()
+    typist.enter()
+    assert bar.panel.sent == []
+    assert isinstance(bar.value._editor, dpt_value._Number)
+    assert bar.value._editor.text == ""
+    # What is typed now is sent as the type shown.
+    typist.type("21")
+    typist.enter()
+    payload = {"DPST-9-1": (0x0C, 0x1A), "DPST-5-1": (0x36,)}[after or chosen]
+    assert bar.panel.sent == [(_UNTYPED, GroupValueWrite(DPTArray(payload)))]
+
+
+def test_a_value_typed_is_sent_while_the_type_stays(bar: Bar) -> None:
+    bar.go_to(_UNTYPED)
+    bar.choose("DPST-9-1")
+    typist = Typist(bar.monkeypatch, bar.frame, bar.value.widget_id)
+    typist.type("21")
+    typist.frame()
+    typist.enter()
+    assert bar.panel.sent == [(_UNTYPED, GroupValueWrite(DPTArray((0x0C, 0x1A))))]
+
+
+@pytest.mark.parametrize("before", ["DPST-9-1", "DPST-5-1"])
+def test_a_click_is_for_the_type_shown_before(bar: Bar, before: str) -> None:
+    """Also where the type that counts next has a value from the start."""
+    bar.go_to(_UNTYPED)
+    bar.choose("DPST-1-1")
+    bar.set_type(_UNTYPED, before)
+    bar.frame()
+    bar.set_type(_UNTYPED, None)
+    bar.panel.screen._press = bar.write
+    bar.frame()
+    assert bar.shown == "DPST-1-1" and not bar.can_write
+    bar.panel.screen._press = None
+    bar.frame()
+    assert bar.can_write and bar.panel.sent == []
+
+
+def test_a_type_change_leaves_what_is_typed_elsewhere(
+    commands: Bar,
+) -> None:
+    """The address being typed is not lost when the type of the address shown changes."""
+    commands.go_to(_UNTYPED)
+    commands.choose("DPST-1-1")
+    typist = Typist(commands.monkeypatch, commands.frame, "mon_cmd_address")
+    typist.click()
+    imgui.get_io().add_key_event(imgui.Key.end, True)
+    typist.frame()
+    commands.set_type(_UNTYPED, "DPST-9-1")
+    typist.frame()
+    imgui.get_io().add_input_characters_utf8("4")
+    typist.frame()
+    assert commands.panel.panel._cmd_address == _UNTYPED + "4"
 
 
 def test_the_type_is_kept_for_its_address_only(bar: Bar) -> None:

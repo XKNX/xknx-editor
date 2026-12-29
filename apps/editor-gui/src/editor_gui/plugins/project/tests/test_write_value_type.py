@@ -16,6 +16,7 @@ from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.widgets import dpt_value, type_choice
 from editor_gui.widgets.dpt_value import GroupValueBus
 from editor_gui.widgets.strings import S as WIDGET_S
+from editor_gui.widgets.tests.typing_support import Typist
 from xknxeditor.app.dpt_formats import DptFormat
 
 # pyright: reportPrivateUsage=false
@@ -175,6 +176,46 @@ def test_the_type_of_the_project_counts(dialog: Dialog) -> None:
     editor.text = "21"
     dialog.press_write()
     assert dialog.written == [("1/1/1", DPTArray((0x0C, 0x1A)))]
+
+
+@pytest.mark.parametrize("before", [None, "DPST-9-1"], ids=["chosen", "project"])
+def test_a_press_in_the_frame_of_another_type_writes_nothing(
+    dialog: Dialog, before: str | None
+) -> None:
+    """Also where that type has a value from the start."""
+    dialog.open("1/1/1")
+    dialog.choose("DPST-1-1" if before else "DPST-9-1")
+    dialog.types["1/1/1"] = before
+    dialog.frame()
+    dialog.types["1/1/1"] = None if before else "DPST-1-1"
+    dialog.press_write()
+    assert dialog.written == [] and dialog.write is True
+    dialog.press_write()
+    assert dialog.written == [("1/1/1", DPTBinary(0))]
+
+
+@pytest.mark.parametrize("at_once", [True, False], ids=["same_frame", "later"])
+@pytest.mark.parametrize("undone", [False, True], ids=["given", "undone"])
+def test_a_value_typed_for_one_type_is_not_written_as_another(
+    dialog: Dialog, monkeypatch: pytest.MonkeyPatch, undone: bool, at_once: bool
+) -> None:
+    before, after = ("DPST-9-1", None) if undone else (None, "DPST-9-1")
+    dialog.open("1/1/1")
+    dialog.choose("DPST-5-1")
+    dialog.types["1/1/1"] = before
+    typist = Typist(monkeypatch, dialog.frame, "value")
+    typist.type("50")
+    # As over MCP or by an undo, while the cursor is in the field.
+    dialog.types["1/1/1"] = after
+    if not at_once:
+        typist.frame()
+    typist.enter()
+    assert dialog.written == [] and dialog.write is not None
+    # What is typed now is written as the type shown.
+    typist.type("21")
+    typist.enter()
+    payload = (0x36,) if undone else (0x0C, 0x1A)
+    assert dialog.written == [("1/1/1", DPTArray(payload))]
 
 
 def test_another_project_closes_the_dialog_and_drops_the_type(dialog: Dialog) -> None:

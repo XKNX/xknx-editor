@@ -349,7 +349,7 @@ def test_a_value_is_not_sent_with_the_chosen_type_once_the_project_has_one(
     monkeypatch.setattr(service, "send_payload", lambda *args: sent.append(args))
     ga = project.create_group_address("1/1/2", "Untyped")
     assert ga is not None
-    revision, undoable = project.revision, project.can_undo
+    revision, undoable = project.revision, project.can_undo()
     panel._cmd_address = "1/1/2"
     for _ in range(5):
         window.frame()
@@ -367,7 +367,7 @@ def test_a_value_is_not_sent_with_the_chosen_type_once_the_project_has_one(
     window.frame()
     assert sent == [("1/1/2", DPTBinary(0))]
     # Nothing to undo, and no type.
-    assert (project.revision, project.can_undo) == (revision, undoable)
+    assert (project.revision, project.can_undo()) == (revision, undoable)
     entry = project.get_group_address(ga)
     assert entry is not None and not entry.datapoint_type
 
@@ -380,3 +380,26 @@ def test_a_value_is_not_sent_with_the_chosen_type_once_the_project_has_one(
     assert panel._cmd_type.of(0x0902) == "DPST-1-1"
     assert isinstance(panel._cmd_value._editor, dpt_value._Number)
     assert len(sent) == 1
+
+
+def test_another_project_drops_the_type_chosen_in_the_monitor(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project, panel = window.project, window.monitor._panel
+    assert project.create_group_address("1/1/2", "Untyped") is not None
+    panel._cmd_address = "1/1/2"
+    for _ in range(5):
+        window.frame()
+    picked = ["DPST-1-1"]
+    monkeypatch.setattr(
+        type_choice,
+        "dpt_combo",
+        lambda _id, token, *_: (True, picked.pop()) if picked else (False, token),
+    )
+    window.frame()
+    window.frame()
+    assert panel._cmd_type.of(0x0902) == "DPST-1-1"
+    # The same file again counts as another project: it may have been changed meanwhile.
+    project.open(window.folder / "p.xknx")
+    window.frame()
+    assert panel._cmd_type.of(0x0902) is None

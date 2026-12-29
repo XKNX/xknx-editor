@@ -798,6 +798,9 @@ class DptValueInput:
     widget_id: str
     _key: tuple[str | None, int] | None = None
     _editor: _Editor | None = None
+    # Counts the editors: imgui keeps the text being typed by the field's id, so the field of a
+    # new editor has another id. Otherwise text typed for one type would be sent as the next.
+    _made: int = 0
     error: str = ""
 
     def _sync(self, token: str | None, formats: Mapping[str, DptFormat]) -> None:
@@ -805,6 +808,7 @@ class DptValueInput:
         if key != self._key:
             self._key = key
             self._editor = _editor_for(token, formats)
+            self._made += 1
             self.error = ""
 
     def reset(self) -> None:
@@ -842,9 +846,13 @@ class DptValueInput:
         if self._editor is None:
             imgui.text_disabled(S.DPT_VALUE_UNSUPPORTED)
             return False
+        imgui.push_id(self._made)
         if column is not None and isinstance(self._editor, (_Fields, _Master)):
-            return self._editor.render(self.widget_id, inline=False, column=column)
-        return self._editor.render(self.widget_id, inline=inline)
+            submitted = self._editor.render(self.widget_id, inline=False, column=column)
+        else:
+            submitted = self._editor.render(self.widget_id, inline=inline)
+        imgui.pop_id()
+        return submitted
 
     def payload(self) -> Payload | None:
         """The entered value encoded, or ``None`` with :attr:`error` set."""

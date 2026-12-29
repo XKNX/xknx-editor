@@ -19,14 +19,14 @@ class TypeChoice:
         self._widget_id = widget_id
         self._address: Hashable = None
         self._token = ""
-        self._in_use = False
+        self._counts: str | None = None
         self.replaced = False
-        """Whether the project gave the address a type since the last frame, which showed the
-        chosen one: what was entered for that one is not sent."""
+        """Whether another type counts than in the frame before, for the same address: what was
+        entered for that one is not sent."""
 
     def clear(self) -> None:
-        self._address, self._token = None, ""
-        self._in_use = self.replaced = False
+        """Drop the choice."""
+        self._token = ""
 
     def of(self, address: Hashable) -> str | None:
         """The type chosen for ``address``, None without one."""
@@ -35,12 +35,14 @@ class TypeChoice:
     def follow(self, address: Hashable, given: str | None) -> str | None:
         """The type to send to ``address`` as, None while there is none: ``given``, the project's
         type, else the chosen one. Another address than before drops the choice."""
-        if address != self._address:
+        same = address == self._address
+        if not same:
             self.clear()
             self._address = address
-        self.replaced = self._in_use and bool(given)
-        self._in_use = not given and bool(self._token)
-        return given or self._token or None
+        counts = given or self._token or None
+        self.replaced = same and self._counts is not None and counts != self._counts
+        self._counts = counts
+        return counts
 
     def render(self, names: Mapping[str, str], width: float) -> bool:
         """The drop-down of all types for the address followed last; ``True`` when another one
@@ -63,5 +65,5 @@ class TypeChoice:
         if not changed or token == self._token:
             return False
         self._token = token
-        self._in_use = bool(token)
+        self._counts = token or None
         return True
