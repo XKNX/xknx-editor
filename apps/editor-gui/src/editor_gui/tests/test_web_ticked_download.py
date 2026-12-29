@@ -37,7 +37,9 @@ from editor_gui.web import dialogs
 from editor_gui.web.dialogs import DownloadNotice, WebDialog
 from editor_gui.web.files import held_open
 from editor_gui.web.server import WebHub
+from xknxeditor.app.i18n import in_locale
 from xknxeditor.app.plugins.project import code_page
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.service_mixins import project_file
 from xknxeditor.app.plugins.recover.service import RecoverService
 
@@ -230,6 +232,29 @@ def test_a_project_from_a_table_is_downloaded_with_the_encoding_chosen(
     result.accept()
     (project,) = browser.downloads().values()
     assert _addresses(project, folder) == ["Свет"]
+
+
+def test_a_project_from_a_table_is_downloaded_after_a_wrong_encoding_was_chosen(
+    app: _App, folder: Path, browser: _Browser, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The headings are not known with the second encoding: the project made first stays, and is
+    downloaded once."""
+    monkeypatch.setattr(code_page, "system_code_page", lambda: "cp1251")
+    result = GroupAddressImportDialog()
+    app._project_plugin.group_address_import = result  # pyright: ignore[reportAttributeAccessIssue]
+    with in_locale("ru"):
+        heading = f"N;{M.GA_ADDRESS};{M.GA_CSV_NAME}\n"
+    source = folder.parent / "addresses.csv"
+    source.write_bytes(f"{heading}1;1/0/1;Свет\n".encode("cp1251"))
+    app._prompt_ga_export_dest(str(source))
+    browser.answer(app._import_ga_export_save_dialog, "mine", _ALL_FILES)
+    app._poll_dialogs()
+    result.choose_code_page("cp1252")
+    assert browser.downloads() == {}
+    result.accept()
+    found = browser.downloads()
+    assert list(found) == ["mine.xknx"]
+    assert _addresses(found["mine.xknx"], folder) == ["Свет"]
 
 
 @pytest.mark.parametrize("file_format", ["csv", "xml"])

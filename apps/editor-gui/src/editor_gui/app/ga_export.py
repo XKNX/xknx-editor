@@ -242,9 +242,15 @@ class GaExportMixin(Declared):
         )
 
     def _start_ga_export_import(
-        self, source: str, dest: str, encoding: str | None = None
+        self,
+        source: str,
+        dest: str,
+        encoding: str | None = None,
+        *,
+        again: bool = False,
     ) -> None:
-        """Make the project ``dest`` from the group address file ``source`` in the background."""
+        """Make the project ``dest`` from the group address file ``source`` in the background,
+        or make it ``again``: then the one made before stays when this fails."""
         cancel = threading.Event()
         result = self._project_plugin.group_address_import
 
@@ -293,7 +299,11 @@ class GaExportMixin(Declared):
                     error=str(e),
                     **({"shown": True} if readable else {}),
                 )
-                if isinstance(e, GroupAddressFileError) and readable:
+                if not (isinstance(e, GroupAddressFileError) and readable):
+                    return
+                if again:
+                    result.show_new_project_kept(e)
+                else:
                     # With another encoding the headings may be known.
                     result.show_new_project_failed(
                         e,
@@ -313,4 +323,4 @@ class GaExportMixin(Declared):
         if project.path != path or project.can_undo():
             self._warn_toast(M.GA_IMPORT_CHANGED_SINCE)
             return
-        self._start_ga_export_import(source, dest, encoding)
+        self._start_ga_export_import(source, dest, encoding, again=True)

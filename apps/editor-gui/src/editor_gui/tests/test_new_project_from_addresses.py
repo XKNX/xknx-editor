@@ -229,3 +229,35 @@ def test_a_new_project_from_headings_in_another_encoding(
     app.frames()
     assert _names(app) == [_RUSSIAN]
     assert app._project_service.path == dest
+
+
+def test_a_new_project_stays_when_another_encoding_fails(
+    app: _AddressApp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The reason is told below what the project gave, only the last one, and another encoding
+    can still be chosen."""
+    monkeypatch.setattr(code_page, "system_code_page", lambda: "cp1251")
+    with in_locale("ru"):
+        heading = f"N;{M.GA_ADDRESS};{M.GA_CSV_NAME}\n"
+    source = app.folder / "in.csv"
+    source.write_bytes(f"{heading}1;1/0/1;{_RUSSIAN}\n".encode("cp1251"))
+    dest = app.folder / "new.xknx"
+    app._do_import_ga_export(str(source), str(dest))
+    app.frames()
+    first = app.result.message
+    assert first.startswith("1 group address added.")
+    for wrong in ("cp1252", "cp1253"):
+        app.result.choose_code_page(wrong)
+        app.frames()
+        assert app.shows_result
+        kept, reason = app.result.message.split("\n\n")
+        assert kept == first
+        assert reason.startswith("The file could not be imported")
+        assert app.result.code_page == "cp1251"
+        assert app.result.sample == _RUSSIAN
+        assert _names(app) == [_RUSSIAN]
+        assert app._project_service.path == dest
+    app.result.choose_code_page("cp1251")
+    app.frames()
+    assert app.result.message == first
+    assert _names(app) == [_RUSSIAN]

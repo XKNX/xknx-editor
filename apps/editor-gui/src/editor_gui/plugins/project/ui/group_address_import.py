@@ -125,26 +125,30 @@ class GroupAddressImportDialog:
         """Import ``path`` with ``encoding``, in place of the import made before (``imported``),
         which stays when this one fails."""
         assert self._on_import is not None and self._on_import_again is not None
-        before = self._message, self._code_page
         text, code_page, sample, succeeded = _attempt(
             functools.partial(
                 self._on_import_again if imported else self._on_import, path, encoding
             )
         )
         if imported and not succeeded:
-            # A failure told before is replaced by this one.
-            self._show(
-                f"{before[0].split('\n\n')[0]}\n\n{text}",
-                before[1],
-                self._read_again,
-                sample=self._sample,
-            )
+            self._show_kept(text)
             return
         self._show(
             text,
             code_page,
             functools.partial(self._import_again, path, imported or succeeded),
             sample=sample,
+        )
+
+    def _show_kept(self, reason: str) -> None:
+        """Keep the result shown, as reading the file again failed, and tell the ``reason`` below
+        it, in place of one told before."""
+        self._show(
+            f"{self._message.split('\n\n')[0]}\n\n{reason}",
+            self._code_page,
+            self._read_again,
+            self._on_accepted,
+            sample=self._sample,
         )
 
     def show_new_project(
@@ -176,6 +180,10 @@ class GroupAddressImportDialog:
     ) -> None:
         """Tell why no new project was made from a file, and offer to read it again."""
         self._show(S.GA_IMPORT_FAILED.format(error=error), error.code_page, read_again)
+
+    def show_new_project_kept(self, error: GroupAddressFileError) -> None:
+        """Tell why the new project shown was not made again: it stays as it is."""
+        self._show_kept(S.GA_IMPORT_FAILED.format(error=error))
 
     def _show(
         self,
