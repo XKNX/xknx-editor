@@ -7,7 +7,7 @@ import functools
 import threading
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from imgui_bundle import imgui
 
@@ -40,6 +40,14 @@ from xknxeditor.app.programming_siemens_dali2 import (
     inventory_number,
     prepare_operation,
     with_lamp_numbers,
+)
+from xknxeditor.app.siemens_dali2_assignments import (
+    AssignmentAction,
+    SensorAssignment,
+    SensorKind,
+    SiemensDali2LineAssignments,
+    channel_label,
+    sensor_kind_for_instance_type,
 )
 from xknxeditor.dali.siemens_dali2 import (
     ColorTemperatureState,
@@ -98,6 +106,21 @@ class _State:
     outdated: set[tuple[int, bool]] = field(default_factory=set[tuple[int, bool]])
     # What the user is asked about before it is sent.
     question: Operation | None = None
+    assign_error: str = ""
+    assign_channel: int = 1
+    assign_instance: tuple[int, int] | None = None
+    assignments_cache: tuple[int, int, int, int, SiemensDali2LineAssignments] | None = (
+        None
+    )
+
+
+@dataclass(frozen=True)
+class _SensorCandidate:
+    short_address: int
+    instance_number: int
+    kind: SensorKind
+    random_address: int
+    resolution: int | None
 
 
 @dataclass
@@ -360,9 +383,19 @@ class SiemensDali2Panel:
                     for key, row in state.colors.items()
                     if key[0] != operation.line
                 }
-            if operation.action == "address" and state.address == operation.address:
-                # Follow the device, unless another one was selected meanwhile.
-                state.address = operation.new_address
+            if operation.action == "address":
+                if state.address == operation.address:
+                    # Follow the device, unless another one was selected meanwhile.
+                    state.address = operation.new_address
+                if (
+                    operation.sensors
+                    and state.assign_instance is not None
+                    and state.assign_instance[0] == operation.address
+                ):
+                    state.assign_instance = (
+                        operation.new_address,
+                        state.assign_instance[1],
+                    )
         elif isinstance(result, GearState):
             state.gear_states[(operation.line, operation.address)] = result
         elif isinstance(result, (ColorTemperatureState, RgbwState)):
@@ -395,6 +428,7 @@ class SiemensDali2Panel:
             state.sensors = bool(kind)
             if (state.line, state.sensors) != shown:
                 state.error = error = ""
+                state.assign_error = ""
             imgui.begin_disabled(not connected)
             if imgui.button(M.E64_BUS_ACTIONS["read"]):
                 self._start(device, "read", M.E64_BUS_ACTIONS["read"])
@@ -417,10 +451,12 @@ class SiemensDali2Panel:
                 imgui.push_style_color(imgui.Col_.text, status_color("warning"))
                 imgui.text_wrapped(M.SIEMENS_DALI2_OUTDATED)
                 imgui.pop_style_color()
+            assignments = self._assignments(device, state)
             if scan is None:
                 imgui.text_disabled(S.SIEMENS_DALI2_NO_SCAN)
+                self._render_assignments(device, state, assignments, None)
                 return
-            self._table(state, scan)
+            self._table(state, scan, assignments)
             imgui.begin_disabled(busy or not connected or not scan.devices)
             state.address = number_field(
                 S.E64_ADDRESS, state.address, 0, 63, state.typed_numbers, "address"
@@ -484,6 +520,7 @@ class SiemensDali2Panel:
                 if supports_color_commands(device.app.id if device.app else None):
                     self._colors(device, state)
             imgui.end_disabled()
+            self._render_assignments(device, state, assignments, scan)
         finally:
             imgui.pop_id()
 
@@ -523,8 +560,498 @@ class SiemensDali2Panel:
             finally:
                 imgui.pop_id()
 
+    def _assignments(
+        self, device: Device, state: _State
+    ) -> SiemensDali2LineAssignments | None:
+        project = self._project
+        if project is None or getattr(device, "dynamic_ui", None) is None:
+            return None
+        key = (project.generation, project.revision, device.node_id, state.line)
+        cached = state.assignments_cache
+        if cached is not None and cached[:4] == key:
+            return cached[4]
+        try:
+            result = project.siemens_dali2_assignments(device, state.line)
+        except ValueError:
+            return None
+        state.assignments_cache = (*key, result)
+        return result
+
+    def _edit_assignment(
+        self,
+        device: Device,
+        state: _State,
+        action: AssignmentAction,
+        *,
+        short_address: int,
+        channel: int | None = None,
+        random_address: int | None = None,
+        kind: SensorKind | None = None,
+        instance_number: int | None = None,
+        resolution: int | None = None,
+    ) -> None:
+        project = self._project
+        if project is None:
+            return
+        try:
+            updated = project.edit_siemens_dali2_assignment(
+                device,
+                action,
+                line=state.line,
+                short_address=short_address,
+                channel=channel,
+                random_address=random_address,
+                kind=kind,
+                instance_number=instance_number,
+                resolution=resolution,
+            )
+        except ValueError as exc:
+            state.assign_error = str(exc)
+            return
+        state.assign_error = ""
+        state.assignments_cache = (
+            project.generation,
+            project.revision,
+            device.node_id,
+            state.line,
+            updated,
+        )
+
     @staticmethod
-    def _table(state: _State, scan: Scan) -> None:
+    def _sensor_kind_label(kind: SensorKind) -> str:
+        types = M.GIRA_DALI_INSTANCE_TYPES
+        if kind == "brightness":
+            return types[4]
+        if kind == "presence":
+            return types[3]
+        return types[1]
+
+    @staticmethod
+    def _format_channel(
+        assignments: SiemensDali2LineAssignments,
+        kind: SensorKind | Literal["ecg"],
+        channel: int | None,
+        channel_idx: int,
+    ) -> str:
+        if channel is None:
+            return f"#{channel_idx}"
+        for info in assignments.channels.get(kind, ()):
+            if info.channel == channel:
+                return info.display()
+        return channel_label(assignments.line, kind, channel)
+
+    def _render_assignments(
+        self,
+        device: Device,
+        state: _State,
+        assignments: SiemensDali2LineAssignments | None,
+        scan: Scan | None,
+    ) -> None:
+        if assignments is None:
+            return
+        imgui.separator_text(S.SIEMENS_DALI2_ASSIGNMENTS)
+        if not assignments.writable:
+            if assignments.writable_reason:
+                imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+                imgui.text_wrapped(assignments.writable_reason)
+                imgui.pop_style_color()
+            if state.sensors:
+                self._sensor_assignments_table(state, assignments, selectable=False)
+            else:
+                self._ecg_assignments_table(state, assignments, selectable=False)
+            return
+        if state.assign_error:
+            imgui.push_style_color(imgui.Col_.text, status_color("error"))
+            imgui.text_wrapped(state.assign_error)
+            imgui.pop_style_color()
+        if state.sensors:
+            self._render_sensor_assignments(device, state, assignments, scan)
+        else:
+            self._render_ecg_assignments(device, state, assignments, scan)
+
+    def _ecg_assignments_table(
+        self,
+        state: _State,
+        assignments: SiemensDali2LineAssignments,
+        *,
+        selectable: bool,
+    ) -> None:
+        if not assignments.ecgs:
+            imgui.text_disabled(S.SIEMENS_DALI2_NO_ASSIGNMENTS)
+            return
+        flags = (
+            imgui.TableFlags_.borders
+            | imgui.TableFlags_.row_bg
+            | imgui.TableFlags_.resizable
+            | imgui.TableFlags_.scroll_y
+        )
+        height = min(
+            imgui.get_text_line_height_with_spacing() * (len(assignments.ecgs) + 2),
+            imgui.get_text_line_height_with_spacing() * 8,
+        )
+        if not begin_data_table(
+            "siemens_dali2_ecg_assign", 3, flags, imgui.ImVec2(0, height)
+        ):
+            return
+        for label in (
+            M.DALI_CHANNEL,
+            S.SIEMENS_DALI_COL_SHORT_ADDRESS,
+            S.SIEMENS_DALI_COL_RANDOM,
+        ):
+            imgui.table_setup_column(label)
+        data_table_headers()
+        for item in assignments.ecgs:
+            imgui.table_next_row()
+            imgui.table_next_column()
+            ch_text = self._format_channel(
+                assignments, "ecg", item.channel, item.channel_idx
+            )
+            if selectable:
+                selected = state.address == item.short_address
+                if imgui.selectable(f"{ch_text}##ecg_{item.slot}", selected)[0]:
+                    state.address = item.short_address
+                    if item.channel is not None:
+                        state.assign_channel = item.channel
+                    state.assign_error = ""
+            else:
+                imgui.text_unformatted(ch_text)
+            imgui.table_next_column()
+            imgui.text_unformatted(str(item.short_address))
+            imgui.table_next_column()
+            imgui.text_unformatted(f"{item.random_address:06X}")
+        imgui.end_table()
+
+    def _render_ecg_assignments(
+        self,
+        device: Device,
+        state: _State,
+        assignments: SiemensDali2LineAssignments,
+        scan: Scan | None,
+    ) -> None:
+        self._ecg_assignments_table(state, assignments, selectable=True)
+        assigned_by_sa = {item.short_address: item for item in assignments.ecgs}
+        candidates: dict[int, int] = {}
+        if scan is not None:
+            for found in scan.devices:
+                if 0 < found.random_address < 0xFFFFFF:
+                    candidates[found.short_address] = found.random_address
+        for item in assignments.ecgs:
+            candidates.setdefault(item.short_address, item.random_address)
+        ordered = sorted(candidates.items())
+        if not ordered:
+            imgui.text_disabled(S.SIEMENS_DALI2_SCAN_TO_ASSIGN)
+            return
+        index = next(
+            (idx for idx, (sa, _) in enumerate(ordered) if sa == state.address), -1
+        )
+        labels = [
+            (
+                f"{sa} ({rnd:06X}) -> {self._format_channel(assignments, 'ecg', assigned_by_sa[sa].channel, assigned_by_sa[sa].channel_idx)}"
+                if sa in assigned_by_sa
+                else f"{sa} ({rnd:06X})"
+            )
+            for sa, rnd in ordered
+        ]
+        changed, index = combo(f"{M.E64_ECG}##siemens_dali2_ecg_pick", index, labels)
+        if not 0 <= index < len(ordered):
+            return
+        chosen_sa, chosen_rnd = ordered[index]
+        if changed:
+            state.address = chosen_sa
+            if chosen_sa in assigned_by_sa and assigned_by_sa[chosen_sa].channel:
+                state.assign_channel = assigned_by_sa[chosen_sa].channel or 1
+            state.assign_error = ""
+        is_assigned = chosen_sa in assigned_by_sa
+        channels = assignments.channels["ecg"]
+        can_assign = assignments.line_config in (None, 1) and len(channels) > 0
+        if assignments.line_config not in (None, 1):
+            imgui.text_disabled(S.SIEMENS_DALI2_LINE_NOT_BUS)
+        elif not channels:
+            imgui.text_disabled(S.SIEMENS_DALI2_NO_ACTIVE_CHANNELS)
+        else:
+            ch_index = next(
+                (
+                    idx
+                    for idx, ch in enumerate(channels)
+                    if ch.channel == state.assign_channel
+                ),
+                0,
+            )
+            _, ch_index = combo(
+                f"{M.DALI_CHANNEL}##siemens_dali2_ecg_ch",
+                ch_index,
+                [ch.display() for ch in channels],
+            )
+            state.assign_channel = channels[ch_index].channel
+            if imgui.button(f"{S.GIRA_DALI_ASSIGN}##siemens_dali2_ecg_assign"):
+                self._edit_assignment(
+                    device,
+                    state,
+                    "assign_ecg",
+                    short_address=chosen_sa,
+                    channel=state.assign_channel,
+                    random_address=chosen_rnd,
+                )
+        if is_assigned:
+            if can_assign:
+                same_line_if_fits(button_width(S.GIRA_DALI_UNASSIGN))
+            if imgui.button(f"{S.GIRA_DALI_UNASSIGN}##siemens_dali2_ecg_unassign"):
+                self._edit_assignment(
+                    device,
+                    state,
+                    "unassign_ecg",
+                    short_address=chosen_sa,
+                )
+
+    def _sensor_assignments_table(
+        self,
+        state: _State,
+        assignments: SiemensDali2LineAssignments,
+        *,
+        selectable: bool,
+    ) -> None:
+        rows: list[SensorAssignment] = [
+            *assignments.brightness,
+            *assignments.presence,
+            *assignments.keys,
+        ]
+        if not rows:
+            imgui.text_disabled(S.SIEMENS_DALI2_NO_ASSIGNMENTS)
+            return
+        flags = (
+            imgui.TableFlags_.borders
+            | imgui.TableFlags_.row_bg
+            | imgui.TableFlags_.resizable
+            | imgui.TableFlags_.scroll_y
+        )
+        height = min(
+            imgui.get_text_line_height_with_spacing() * (len(rows) + 2),
+            imgui.get_text_line_height_with_spacing() * 8,
+        )
+        if not begin_data_table(
+            "siemens_dali2_sensor_assign", 6, flags, imgui.ImVec2(0, height)
+        ):
+            return
+        for label in (
+            S.SIEMENS_DALI_COL_TYPE,
+            M.DALI_CHANNEL,
+            S.SIEMENS_DALI_COL_SHORT_ADDRESS,
+            S.E64_INSTANCE,
+            S.SIEMENS_DALI_COL_RANDOM,
+            S.SIEMENS_DALI2_COL_RESOLUTION,
+        ):
+            imgui.table_setup_column(label)
+        data_table_headers()
+        for item in rows:
+            imgui.table_next_row()
+            imgui.table_next_column()
+            kind_text = self._sensor_kind_label(item.kind)
+            if selectable:
+                selected = state.assign_instance == (
+                    item.short_address,
+                    item.instance_number,
+                )
+                if imgui.selectable(
+                    f"{kind_text}##sensor_{item.kind}_{item.slot}", selected
+                )[0]:
+                    state.address = item.short_address
+                    state.assign_instance = (item.short_address, item.instance_number)
+                    if item.channel is not None:
+                        state.assign_channel = item.channel
+                    state.assign_error = ""
+            else:
+                imgui.text_unformatted(kind_text)
+            imgui.table_next_column()
+            imgui.text_unformatted(
+                self._format_channel(
+                    assignments, item.kind, item.channel, item.channel_idx
+                )
+            )
+            imgui.table_next_column()
+            imgui.text_unformatted(str(item.short_address))
+            imgui.table_next_column()
+            imgui.text_unformatted(str(item.instance_number))
+            imgui.table_next_column()
+            imgui.text_unformatted(f"{item.random_address:06X}")
+            imgui.table_next_column()
+            imgui.text_unformatted(
+                "" if item.resolution is None else str(item.resolution)
+            )
+        imgui.end_table()
+
+    def _render_sensor_assignments(
+        self,
+        device: Device,
+        state: _State,
+        assignments: SiemensDali2LineAssignments,
+        scan: Scan | None,
+    ) -> None:
+        self._sensor_assignments_table(state, assignments, selectable=True)
+        assigned_map: dict[tuple[int, int], SensorAssignment] = {
+            (item.short_address, item.instance_number): item
+            for item in (
+                *assignments.brightness,
+                *assignments.presence,
+                *assignments.keys,
+            )
+        }
+        candidates: dict[tuple[int, int], _SensorCandidate] = {}
+        if scan is not None:
+            for found in scan.devices:
+                if not 0 < found.random_address < 0xFFFFFF:
+                    continue
+                for inst in found.instances:
+                    kind = sensor_kind_for_instance_type(inst.type)
+                    if kind is None:
+                        continue
+                    candidates[(found.short_address, inst.number)] = _SensorCandidate(
+                        short_address=found.short_address,
+                        instance_number=inst.number,
+                        kind=kind,
+                        random_address=found.random_address,
+                        resolution=inst.resolution if kind == "brightness" else None,
+                    )
+        # Prefer saved parameter assignments over cached Dali2DcaBinaryData so a
+        # stale discovery cache never overwrites an updated random address.
+        for item in assigned_map.values():
+            candidates.setdefault(
+                (item.short_address, item.instance_number),
+                _SensorCandidate(
+                    short_address=item.short_address,
+                    instance_number=item.instance_number,
+                    kind=item.kind,
+                    random_address=item.random_address,
+                    resolution=item.resolution,
+                ),
+            )
+        # Use cached Dali2DcaBinaryData only offline before a live scan is loaded,
+        # so stale cached instances never reappear once the bus has been read.
+        if scan is None:
+            for cached in assignments.cached_sensors:
+                if not 0 < cached.random_address < 0xFFFFFF:
+                    continue
+                for inst in cached.instances:
+                    kind = sensor_kind_for_instance_type(inst.type)
+                    if kind is None:
+                        continue
+                    candidates.setdefault(
+                        (cached.short_address, inst.number),
+                        _SensorCandidate(
+                            short_address=cached.short_address,
+                            instance_number=inst.number,
+                            kind=kind,
+                            random_address=cached.random_address,
+                            resolution=inst.resolution
+                            if kind == "brightness"
+                            else None,
+                        ),
+                    )
+        ordered = [candidates[key] for key in sorted(candidates)]
+        if not ordered:
+            imgui.text_disabled(S.SIEMENS_DALI2_SCAN_TO_ASSIGN)
+            return
+        if state.assign_instance is not None:
+            index = next(
+                (
+                    idx
+                    for idx, cand in enumerate(ordered)
+                    if (cand.short_address, cand.instance_number)
+                    == state.assign_instance
+                ),
+                -1,
+            )
+        else:
+            index = next(
+                (
+                    idx
+                    for idx, cand in enumerate(ordered)
+                    if cand.short_address == state.address
+                ),
+                -1,
+            )
+        labels: list[str] = []
+        for cand in ordered:
+            base = (
+                f"{cand.short_address} / {cand.instance_number} "
+                f"({self._sensor_kind_label(cand.kind)})"
+            )
+            existing = assigned_map.get((cand.short_address, cand.instance_number))
+            if existing is not None:
+                base += " -> " + self._format_channel(
+                    assignments, existing.kind, existing.channel, existing.channel_idx
+                )
+            labels.append(base)
+        changed, index = combo(
+            f"{S.E64_INSTANCE}##siemens_dali2_sensor_pick", index, labels
+        )
+        if not 0 <= index < len(ordered):
+            return
+        selected = ordered[index]
+        state.assign_instance = (selected.short_address, selected.instance_number)
+        existing = assigned_map.get(state.assign_instance)
+        if changed:
+            state.address = selected.short_address
+            if existing is not None and existing.channel is not None:
+                state.assign_channel = existing.channel
+            state.assign_error = ""
+        channels = assignments.channels[selected.kind]
+        can_assign = (
+            assignments.capacities[selected.kind] > 0
+            and assignments.line_config in (None, 1)
+            and len(channels) > 0
+        )
+        if assignments.capacities[selected.kind] == 0:
+            imgui.text_disabled(S.SIEMENS_DALI2_KEY_UNSUPPORTED)
+        elif assignments.line_config not in (None, 1):
+            imgui.text_disabled(S.SIEMENS_DALI2_LINE_NOT_BUS)
+        elif not channels:
+            imgui.text_disabled(S.SIEMENS_DALI2_NO_ACTIVE_CHANNELS)
+        else:
+            ch_index = next(
+                (
+                    idx
+                    for idx, ch in enumerate(channels)
+                    if ch.channel == state.assign_channel
+                ),
+                0,
+            )
+            _, ch_index = combo(
+                f"{M.DALI_CHANNEL}##siemens_dali2_sensor_ch",
+                ch_index,
+                [ch.display() for ch in channels],
+            )
+            state.assign_channel = channels[ch_index].channel
+            if imgui.button(f"{S.GIRA_DALI_ASSIGN}##siemens_dali2_sensor_assign"):
+                self._edit_assignment(
+                    device,
+                    state,
+                    "assign_sensor",
+                    short_address=selected.short_address,
+                    instance_number=selected.instance_number,
+                    kind=selected.kind,
+                    channel=state.assign_channel,
+                    random_address=selected.random_address,
+                    resolution=selected.resolution,
+                )
+        if existing is not None:
+            if can_assign:
+                same_line_if_fits(button_width(S.GIRA_DALI_UNASSIGN))
+            if imgui.button(f"{S.GIRA_DALI_UNASSIGN}##siemens_dali2_sensor_unassign"):
+                self._edit_assignment(
+                    device,
+                    state,
+                    "unassign_sensor",
+                    short_address=selected.short_address,
+                    instance_number=selected.instance_number,
+                    kind=existing.kind,
+                )
+
+    @staticmethod
+    def _table(
+        state: _State,
+        scan: Scan,
+        assignments: SiemensDali2LineAssignments | None = None,
+    ) -> None:
         flags = (
             imgui.TableFlags_.borders
             | imgui.TableFlags_.row_bg
@@ -538,9 +1065,10 @@ class SiemensDali2Panel:
                 imgui.get_content_region_avail().y * 0.55,
             ),
         )
-        if not begin_data_table("inventory", 7, flags, imgui.ImVec2(0, height)):
+        columns = 8 if assignments is not None else 7
+        if not begin_data_table("inventory", columns, flags, imgui.ImVec2(0, height)):
             return
-        for label in (
+        headers = [
             S.E64_ADDRESS,
             S.SIEMENS_DALI_COL_RANDOM,
             S.E64_FLAG,
@@ -548,9 +1076,30 @@ class SiemensDali2Panel:
             S.SIEMENS_DALI_COL_TYPE,
             S.SIEMENS_DALI_COL_MIN_DIM,
             S.E64_INSTANCE,
-        ):
+        ]
+        if assignments is not None:
+            headers.append(M.DALI_CHANNEL)
+        for label in headers:
             imgui.table_setup_column(label)
         data_table_headers()
+        ecg_channels: dict[int, str] = {}
+        sensor_channels: dict[int, list[str]] = {}
+        if assignments is not None:
+            for ecg in assignments.ecgs:
+                ecg_channels[ecg.short_address] = SiemensDali2Panel._format_channel(
+                    assignments, "ecg", ecg.channel, ecg.channel_idx
+                )
+            for sensor in (
+                *assignments.brightness,
+                *assignments.presence,
+                *assignments.keys,
+            ):
+                sensor_channels.setdefault(sensor.short_address, []).append(
+                    f"{sensor.instance_number}: "
+                    + SiemensDali2Panel._format_channel(
+                        assignments, sensor.kind, sensor.channel, sensor.channel_idx
+                    )
+                )
         for device in scan.devices:
             imgui.table_next_row()
             imgui.table_next_column()
@@ -558,7 +1107,17 @@ class SiemensDali2Panel:
                 str(device.short_address), state.address == device.short_address
             )[0]:
                 state.address = device.short_address
-            values = (
+                if state.sensors:
+                    first = next(
+                        (
+                            i.number
+                            for i in device.instances
+                            if sensor_kind_for_instance_type(i.type) is not None
+                        ),
+                        -1,
+                    )
+                    state.assign_instance = (device.short_address, first)
+            values = [
                 f"{device.random_address:06X}",
                 str(device.flags),
                 str(device.version),
@@ -567,7 +1126,14 @@ class SiemensDali2Panel:
                 ", ".join(
                     f"{i.number}: {i.type} ({i.resolution})" for i in device.instances
                 ),
-            )
+            ]
+            if assignments is not None:
+                if state.sensors:
+                    values.append(
+                        ", ".join(sensor_channels.get(device.short_address, ()))
+                    )
+                else:
+                    values.append(ecg_channels.get(device.short_address, ""))
             for value in values:
                 imgui.table_next_column()
                 imgui.text_unformatted(value)

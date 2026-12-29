@@ -538,6 +538,24 @@ msgstr "Skrýt skupinovou adresu {address}"
 msgid "Hide Device {address}"
 msgstr "Skrýt zařízení {address}"
 
+msgid "Show Group Address {address}"
+msgstr "Zobrazit skupinovou adresu {address}"
+
+msgid "Show Device {address}"
+msgstr "Zobrazit zařízení {address}"
+
+msgid "This group address is not in the project"
+msgstr "Tato skupinová adresa není v projektu"
+
+msgid "No device in the project has this address"
+msgstr "Tuto adresu nemá v projektu žádné zařízení"
+
+msgid "Several devices in the project have this address"
+msgstr "Tuto adresu má v projektu více zařízení"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt právě používá jiná úloha. Zkuste to za chvíli znovu."
+
 msgid "Only: {address}"
 msgstr "Jen: {address}"
 

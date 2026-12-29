@@ -365,3 +365,34 @@ msgstr "Bara en del av området avsöktes. Inget är känt om de övriga adresse
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Anslutningen till gränssnittet bröts under avsökningen. Adresser som inte svarade från och med då visas inte."
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Not in the project"
+msgstr "Inte i projektet"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Annan version (projekt %(project)s, enhet %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Annan applikation"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Ingen applikation rapporterad"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Inget att jämföra"
+
+msgid "Hide devices with the same application and version"
+msgstr "Dölj enheter med samma applikation och version"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d enhet dold"
+msgstr[1] "%(count)d enheter dolda"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "varav %(count)d vald"
+msgstr[1] "varav %(count)d valda"

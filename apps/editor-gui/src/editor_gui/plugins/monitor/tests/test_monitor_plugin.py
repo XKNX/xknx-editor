@@ -139,18 +139,6 @@ def test_the_filtered_rows_stay_while_the_project_changes(
     assert view.view == [r for r in editor.log.snapshot() if r.raw == other]
 
 
-def test_a_source_selects_its_device(monkeypatch: pytest.MonkeyPatch) -> None:
-    editor = Editor(monkeypatch, persist=False)
-    project = _project(editor)
-    device = _device("1.1.1", "Switch")
-    project.selected_device = None
-    project.find_device_by_address = {"1.1.1": device}.get
-    editor.plugin._select_device(0x1102)
-    assert project.selected_device is None
-    editor.plugin._select_device(0x1101)
-    assert project.selected_device is device
-
-
 def test_the_telegrams_go_to_the_file_of_their_project(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

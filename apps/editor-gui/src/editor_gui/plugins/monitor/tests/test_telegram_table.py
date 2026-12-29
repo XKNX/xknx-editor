@@ -18,11 +18,13 @@ from xknx.telegram.apci import AuthorizeRequest
 from xknx.telegram.tpci import TDataConnected
 
 from editor_gui.plugins.monitor import table
+from editor_gui.plugins.monitor.address_menu import Address
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.telegram_table_support import CTRL, SHIFT, Table
-from editor_gui.plugins.monitor.tests.telegram_view_support import telegram
+from editor_gui.plugins.monitor.tests.telegram_view_support import NotedPlaces, telegram
 from xknxeditor.app.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
 from xknxeditor.app.plugins.connection.service import BusmonitorState, ConnectionState
+from xknxeditor.app.plugins.monitor.address_filter import AddressKind
 from xknxeditor.app.plugins.monitor.formatting import (
     COLUMN_INDEX,
     COLUMNS,
@@ -207,15 +209,15 @@ def test_a_mark_does_not_move_when_saved_telegrams_come_before(
 
 @pytest.mark.parametrize("extended", [False, True])
 def test_a_double_click_selects_the_sender(monitor: Table, extended: bool) -> None:
-    chosen: list[int] = []
-    monitor.view._on_select_device = chosen.append  # pyright: ignore[reportPrivateUsage]
+    places = NotedPlaces()
+    monitor.view._places = places  # pyright: ignore[reportPrivateUsage]
     monitor.view.extended = extended
     rows = recorded(monitor)
     monitor.click(rows[2])
     assert monitor.marked == [rows[2]]
-    assert chosen == []
+    assert places.shown == []
     monitor.click(rows[2])
-    assert chosen == [IndividualAddress("1.1.5").raw]
+    assert places.shown == [Address(AddressKind.DEVICE, IndividualAddress("1.1.5").raw)]
 
 
 # --- copy -----------------------------------------------------------------

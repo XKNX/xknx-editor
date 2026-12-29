@@ -134,7 +134,7 @@ def test_choose_records_gate_chain_for_tracked_param() -> None:
     cap = EvalCapture("P")  # only record emissions gated by P
     node.eval(_Ctx({"P": "1"}, cap))  # type: ignore[arg-type]
     assert cap.controlled_ref_ids() == {"co-b"}
-    assert cap.chains["co-b"] == [frozenset({"P"})]
+    assert cap.chains["co-b"] == [("P",)]
 
     other = EvalCapture("Q")  # tracking a different param records nothing
     node.eval(_Ctx({"P": "1"}, other))  # type: ignore[arg-type]
@@ -153,7 +153,7 @@ def test_chain_and_activeness_excludes_inactive_outer_gate() -> None:
     cap = EvalCapture(None)
     tree.eval(_Ctx({"OUTER": "1", "INNER": "0"}, cap))  # type: ignore[arg-type]
     # co-gated chain = {OUTER, INNER}; co-ungated-under-active chain = {OUTER}
-    assert cap.chains["co-gated"] == [frozenset({"OUTER", "INNER"})]
+    assert cap.chains["co-gated"] == [("OUTER", "INNER")]
     # OUTER inactive: nothing qualifies.
     assert cap.active_ref_ids(frozenset({"INNER"})) == set()
     # OUTER active but INNER inactive: only the object whose whole chain is active.
@@ -174,7 +174,7 @@ def test_non_widget_gate_does_not_disqualify_object() -> None:
     )
     cap = EvalCapture(None)
     struct.eval(_Ctx({"STRUCT": "1"}, cap))  # type: ignore[arg-type]
-    assert cap.chains["co-a"] == [frozenset()]  # gate not pushed -> empty chain
+    assert cap.chains["co-a"] == [()]  # gate not pushed -> empty chain
     assert cap.active_ref_ids(frozenset()) == {
         "co-a"
     }  # active despite no active params
@@ -184,7 +184,7 @@ def test_non_widget_gate_does_not_disqualify_object() -> None:
     )
     cap2 = EvalCapture(None)
     widget.eval(_Ctx({"WIDGET": "1"}, cap2))  # type: ignore[arg-type]
-    assert cap2.chains["co-b"] == [frozenset({"WIDGET"})]
+    assert cap2.chains["co-b"] == [("WIDGET",)]
     assert cap2.active_ref_ids(frozenset()) == set()  # needs WIDGET active
     assert cap2.active_ref_ids(frozenset({"WIDGET"})) == {"co-b"}
 
@@ -192,7 +192,7 @@ def test_non_widget_gate_does_not_disqualify_object() -> None:
 def test_ungated_object_always_active() -> None:
     cap = EvalCapture(None)
     _CoLeaf("co-global").eval(_Ctx({}, cap))  # type: ignore[arg-type]
-    assert cap.chains["co-global"] == [frozenset()]
+    assert cap.chains["co-global"] == [()]
     assert cap.active_ref_ids(frozenset()) == {"co-global"}  # empty chain ⊆ anything
 
 
@@ -207,7 +207,7 @@ def test_repeat_records_gate_chain_for_count_param() -> None:
     cap = EvalCapture("N")
     node.eval(_Ctx({"N": "2"}, cap))  # type: ignore[arg-type]
     assert cap.controlled_ref_ids() == {"co-r"}
-    assert cap.chains["co-r"] == [frozenset({"N"}), frozenset({"N"})]  # two iterations
+    assert cap.chains["co-r"] == [("N",), ("N",)]  # two iterations
 
 
 def test_com_object_number_strips_only_terminal_ref() -> None:
@@ -245,6 +245,6 @@ def test_choose_pushes_qualified_gate_for_module_scope() -> None:
     cap = EvalCapture(None)
     node.eval(_QualCtx({"P": "1"}, cap))  # type: ignore[arg-type]
     # gate recorded qualified, so the chain-AND matches only the qualified active set
-    assert cap.chains["co"] == [frozenset({"MOD_P"})]
+    assert cap.chains["co"] == [("MOD_P",)]
     assert cap.active_ref_ids(frozenset({"MOD_P"})) == {"co"}
     assert cap.active_ref_ids(frozenset({"P"})) == set()  # unqualified would NOT match

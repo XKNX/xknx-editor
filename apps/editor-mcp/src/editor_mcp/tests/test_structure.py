@@ -19,6 +19,9 @@ from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.app.plugins.project.tests.extended_copy_preview_support import (
     add_supply,
 )
+from xknxeditor.app.plugins.project.tests.several_devices_support import (
+    count_full_reads,
+)
 from xknxeditor.dali import DaliBusState
 from xknxeditor.dali.model import (
     GROUP_SINGLE,
@@ -104,8 +107,12 @@ async def test_copy_and_remove_devices(tmp_path: Path) -> None:
 
         arguments = {"source_node_id": node_id, "target_node_ids": copies}
         steps = len(project.history())
-        await _data(client, "project_copy_device_configuration", **arguments)
-        assert values() == ["1", "1"]
+        assert len(project.devices) == 3
+        with pytest.MonkeyPatch.context() as patched:
+            reads = count_full_reads(project, patched)
+            await _data(client, "project_copy_device_configuration", **arguments)
+            assert values() == ["1", "1"]
+            assert reads == []
         assert len(project.history()) == steps + 1
         await _data(client, "project_undo")
         assert values() == [old, old]
@@ -1563,3 +1570,65 @@ async def test_a_paste_names_missing_copies_and_those_without_an_address(
             "Device without product data"
         ]
         assert len(project.history()) == steps
+
+
+# The function of the first button of the fixture; "5" shows a group object the defaults do not have.
+_FUNCTION = "_MD-1_M-100_MI-1_P-149_R-142"
+
+
+@_needs_fixture
+async def test_reset_all_parameters(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        address = project.devices[0].individual_address
+        for tool in ("project_preview_reset_parameters", "project_reset_parameters"):
+            await _error(client, tool, "already have their default", node_id=node_id)
+
+        # Another function brings a group object the defaults do not have.
+        before = {co.id for co in project.devices[0].get_visible_com_objects()}
+        app_id = project.devices[0].app.id
+        project.set_param(project.devices[0], f"{app_id}{_FUNCTION}", "5")
+        co = next(
+            co
+            for co in project.devices[0].get_visible_com_objects()
+            if co.id not in before
+        )
+        group_address = project.create_group_address("1/2/3", "Lamp")
+        project.link_com_object_to_ga(co.db_id, group_address)
+        cursor = project.cursor
+
+        preview = await _data(
+            client, "project_preview_reset_parameters", device_address=address
+        )
+        assert project.cursor == cursor
+        assert preview["node_id"] == node_id and preview["texts"] == 0
+        assert preview["parameters"] > 0
+        assert [link["group_address"] for link in preview["removed_links"]] == [
+            "1/2/3 Lamp"
+        ]
+        done = await _data(client, "project_reset_parameters", node_id=node_id)
+        assert done == preview
+        assert project.cursor == cursor + 1
+        assert {co.id for co in project.devices[0].get_visible_com_objects()} == before
+        await _data(client, "project_undo")
+        again = await _data(client, "project_preview_reset_parameters", node_id=node_id)
+        assert again == preview
+
+        project.set_programming_guard(lambda _node: "being programmed", None)
+        await _error(
+            client, "project_reset_parameters", "being programmed", node_id=node_id
+        )
+
+
+@_needs_fixture
+async def test_a_device_that_cannot_be_reset(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        project._svc.upsert_device_binary_data(project.pid, node_id, "Tool", b"data")
+        project._bump()
+        for tool in ("project_preview_reset_parameters", "project_reset_parameters"):
+            await _error(client, tool, "saved data of a manufacturer", node_id=node_id)

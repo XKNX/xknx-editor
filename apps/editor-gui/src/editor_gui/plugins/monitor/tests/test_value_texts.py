@@ -540,7 +540,13 @@ def test_the_group_objects_tab(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     group_addresses = [
-        SimpleNamespace(id=number, address=address, name="Name", datapoint_type=token)
+        SimpleNamespace(
+            id=number,
+            address=address,
+            raw=GroupAddress(address).raw,
+            name="Name",
+            datapoint_type=token,
+        )
         for number, (address, token, _payload, _text) in enumerate(_VALUES)
     ]
     ctx = imgui.create_context()

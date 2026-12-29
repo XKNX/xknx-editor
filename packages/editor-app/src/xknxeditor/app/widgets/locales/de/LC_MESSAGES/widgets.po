@@ -279,6 +279,9 @@ msgstr "Hex in Großbuchstaben"
 msgid "Show ASCII"
 msgstr "ASCII anzeigen"
 
+msgid "Show in Log"
+msgstr "Im Log anzeigen"
+
 msgid "Copy"
 msgstr "Kopieren"
 
@@ -453,3 +456,9 @@ msgstr "Die Parameter des Geräts blenden dieses Kommunikationsobjekt derzeit au
 
 msgid "“{task}” failed: {error}"
 msgstr "Fehler bei „{task}“: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Gesteuert durch Parameter"
+
+msgid "No visible parameter controls this group object"
+msgstr "Kein sichtbarer Parameter steuert dieses Kommunikationsobjekt"

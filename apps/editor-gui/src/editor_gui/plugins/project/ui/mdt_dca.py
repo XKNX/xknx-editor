@@ -30,7 +30,11 @@ from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.mdt.layout import TILE_SIZES, TRANSPARENCY, Tile
-from xknxeditor.vendor.mdt.symbols import export_symbol_image, import_symbol_image
+from xknxeditor.vendor.mdt.symbols import (
+    SymbolImageTooLarge,
+    export_symbol_image,
+    import_symbol_image,
+)
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
@@ -45,6 +49,8 @@ class _SymbolState:
     drawing: bool = False
     ink: bool = True
     error: str = ""
+    # The slot and pixels of an imported picture without anything black.
+    all_white: tuple[int, bytes] | None = None
     pending_revision: int | None = None
     include_defaults: bool = True
     invert_library: bool = False
@@ -494,6 +500,8 @@ class MdtDcaPanel:
             imgui.push_id(f"{project.generation}_{device.node_id}")
             self._canvas(state, editable=slot["editable"])
             imgui.pop_id()
+        if state.all_white == (state.slot, bytes(state.pixels)):
+            imgui.text_wrapped(S.MDT_SYMBOL_ALL_WHITE)
         self._symbol_format_help()
         imgui.begin_disabled(not slot["editable"])
         if imgui.button(S.MDT_IMPORT_SYMBOL):
@@ -982,9 +990,14 @@ class MdtDcaPanel:
                     elif self._import_kind == "visucontrol":
                         project.import_mdt_visucontrol(node_id, data)
                     else:
-                        pixels = import_symbol_image(data)
-                        project.set_mdt_symbol(node_id, slot, pixels.hex())
+                        symbol = import_symbol_image(data)
+                        project.set_mdt_symbol(node_id, slot, symbol.grayscale.hex())
+                        state.all_white = (
+                            (slot, symbol.grayscale) if symbol.all_white else None
+                        )
                     state.error = ""
+                except SymbolImageTooLarge:
+                    state.error = S.MDT_SYMBOL_IMAGE_TOO_LARGE
                 except (OSError, ValueError) as exc:
                     state.error = str(exc)
         if self._save is not None and self._save.ready():
