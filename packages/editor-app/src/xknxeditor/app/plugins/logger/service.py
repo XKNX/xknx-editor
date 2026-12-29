@@ -15,7 +15,7 @@ from typing import Any
 
 import structlog
 
-from xknxeditor.app.cemi_diagnostics import cemi_error_details
+from xknxeditor.app.cemi_diagnostics import cemi_error_details, without_frame_keys
 from xknxeditor.app.error_text import without_credentials
 from xknxeditor.app.local_time import time_text
 from xknxeditor.app.log_file import PlainTextFile, keep_more, session_log
@@ -182,7 +182,12 @@ def one_line(text: str) -> str:
 
 def _clean(text: str) -> str:
     """``text`` as the log keeps it: without keys, and without what cannot be shown."""
-    return _NOT_SHOWN.sub("", without_keys(text))
+    return _NOT_SHOWN.sub("", _without_keys(text))
+
+
+def _without_keys(text: str) -> str:
+    """``text`` without the keys of telegrams, as xknx describes them or as raw frames."""
+    return without_frame_keys(without_keys(text))
 
 
 def log_text(records: Iterable[LogRecord]) -> str:
@@ -236,7 +241,7 @@ class LogService:
         self, logger: Any, method: str, event_dict: MutableMapping[str, Any]
     ) -> str:
         """The line for the console and the log file, without keys as the log."""
-        return without_keys(str(self._renderer(logger, method, event_dict)))
+        return _without_keys(str(self._renderer(logger, method, event_dict)))
 
     def _wrap_payload(
         self, logger: Any, method: str, event_dict: MutableMapping[str, Any]
