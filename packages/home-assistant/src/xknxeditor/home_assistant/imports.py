@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence, Set
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
 
-from xknxeditor.app.integrations.home_assistant.areas import PlannedSpace, by_id
+from xknxeditor.home_assistant.areas import PlannedSpace, by_id
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service import GroupAddressInfo

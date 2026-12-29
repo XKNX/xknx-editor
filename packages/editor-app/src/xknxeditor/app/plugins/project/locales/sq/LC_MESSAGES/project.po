@@ -1859,9 +1859,6 @@ msgstr "Lloji i të dhënave"
 msgid "Value"
 msgstr "Vlera"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Caktoni llojin e të dhënave të adresës së grupit për të shkruar një vlerë."
-
 msgid "Write"
 msgstr "Shkruaj"
 

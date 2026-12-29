@@ -5391,10 +5391,6 @@ class ProjectStrings:
         return _("Value")
 
     @property
-    def GA_WRITE_NO_DPT(self) -> str:
-        return _("Set the data type of the group address to write a value.")
-
-    @property
     def GA_WRITE_BUTTON(self) -> str:
         return _("Write")
 

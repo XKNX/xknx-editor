@@ -12,7 +12,6 @@ dependencies = [
     "pyobjc-framework-cocoa>=13.1; sys_platform == 'darwin'",
     "pypdf>=7.4.2",
     "sqlalchemy>=2.1.9",
-    "starlette>=1.11.2",
     "structlog>=26.1.0",
     "xknx>=4.1.1,<5",
     "xknxeditor-catalog",

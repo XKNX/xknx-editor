@@ -211,6 +211,15 @@ msgstr "Túto hodnotu nemožno s týmto dátovým typom odoslať."
 msgid "No value can be entered for this data type."
 msgstr "Pre tento dátový typ nemožno zadať žiadnu hodnotu."
 
+msgid "Choose a data type to write a value."
+msgstr "Na zápis hodnoty vyberte dátový typ."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Nie je možné vybrať žiadny dátový typ: kmeňové údaje KNX nie sú načítané."
+
+msgid "Filter data types…"
+msgstr "Filtrovať dátové typy…"
+
 msgid "Edit…"
 msgstr "Upraviť…"
 

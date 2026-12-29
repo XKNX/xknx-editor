@@ -264,6 +264,7 @@ from xknxeditor.proj.core.loaded_keys import (
 )
 from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
+    defined_products,
     defined_programs,
 )
 from xknxeditor.proj.core.medium import (
@@ -297,6 +298,7 @@ from xknxeditor.proj.core.product_data import (
     store_rows,
     stored_archive,
     stored_products,
+    undeclared_products,
 )
 from xknxeditor.proj.core.product_prune import ProductPruneReport, ProgressCallback
 from xknxeditor.proj.core.project_secrets import (
@@ -1484,19 +1486,17 @@ class ReservedGroupAddressError(ValueError):
         self.reserved = reserved
 
 
-def declared_programs_of(blob: bytes | None) -> set[str]:
-    """The hardware programs the ``Hardware.xml`` files of a stored product data ZIP declare (the
-    application programs stay packed)."""
+def _hardware_of(blob: bytes | None) -> dict[str, bytes]:
+    """The ``Hardware.xml`` files of a stored product data ZIP (the application programs stay
+    packed)."""
     if not blob:
-        return set()
+        return {}
     with zipfile.ZipFile(io.BytesIO(blob)) as zf:
-        return defined_programs(
-            {
-                name: zf.read(name)
-                for name in zf.namelist()
-                if name.endswith("/Hardware.xml")
-            }
-        )
+        return {
+            name: zf.read(name)
+            for name in zf.namelist()
+            if name.endswith("/Hardware.xml")
+        }
 
 
 def _with_master(blob: bytes, master: bytes) -> bytes:
@@ -1640,6 +1640,7 @@ class ProjectService:
         read."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current)
+            now.tell_apart(backup)
             carried = carry_loaded(target, current, backup, now)
             lost, protected = carry_keys(target, current, backup, now, *two)
             _carry_last_puid(target, current)
@@ -1657,6 +1658,7 @@ class ProjectService:
         loaded or unloaded since the backup was made is not known in ``restored`` then."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
+            now.tell_apart(backup)
             lost, protected = carry_keys(target, current, backup, now, *two)
             _carry_last_puid(target, current)
             target.commit()
@@ -1671,15 +1673,18 @@ class ProjectService:
         self._state(project_id).store.require_same_password()
         stored = Device.extra_subtrees.cast(String)
         with_key = or_(*(stored.contains(name) for name in KEY_NAMES))
-        if (
-            not self._state(project_id)
-            .session.query(Device.id)
-            .filter(with_key)
-            .first()
+        steps = EventModel.data.cast(String)
+        # Also of a device that was removed.
+        in_step = or_(*(steps.contains(name) for name in KEY_NAMES))
+        session = self._state(project_id).session
+        if not (
+            session.query(Device.id).filter(with_key).first()
+            or session.query(EventModel.id).filter(in_step).first()
         ):
             return ()
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
+            now.tell_apart(backup)
             return tuple(carry_keys(target, current, backup, now, *two)[0])
 
     def devices_intact(self, project_id: str) -> bool:
@@ -8096,7 +8101,21 @@ class ProjectService:
 
     def imported_product_programs(self, project_id: str) -> set[str]:
         """The hardware programs the imported product data declares."""
-        return declared_programs_of(self.project(project_id).imported_product_members)
+        blob = self.project(project_id).imported_product_members
+        return defined_programs(_hardware_of(blob))
+
+    def imported_products(self, project_id: str) -> set[str]:
+        """The products the imported product data declares."""
+        blob = self.project(project_id).imported_product_members
+        return defined_products(_hardware_of(blob))
+
+    def undeclared_products(
+        self, project_id: str, programs: Collection[str]
+    ) -> set[tuple[str, str]]:
+        """The (hardware program, product) pairs :meth:`stored_products` names although their data
+        lacks the product. Reads the data of ``programs``, which holds their application programs:
+        ask only for those in doubt."""
+        return undeclared_products(self._state(project_id).session, programs)
 
     def device_products(self, project_id: str) -> list[DeviceProduct]:
         """The product data refs of each device of the project."""
@@ -8130,9 +8149,10 @@ class ProjectService:
         missing = missing_programs(
             self.device_products(project_id),
             self.imported_product_programs(project_id),
+            self.imported_products(project_id),
             self.stored_products(project_id),
         )
-        rows = product_rows(sources, missing)
+        rows = product_rows(sources, missing, self.product_data_programs(project_id))
         if rows:
             self.store_product_rows(project_id, rows)
         return bool(rows)

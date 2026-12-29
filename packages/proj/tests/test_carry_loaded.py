@@ -23,7 +23,14 @@ from xknxeditor.proj.core.events import (
     RemoveDevice,
 )
 from xknxeditor.proj.core.modified import project_timestamp
-from xknxeditor.proj.models import ComObject, Device, GroupAddress, Installation
+from xknxeditor.proj.models import (
+    ComObject,
+    Device,
+    DeviceLoad,
+    Event,
+    GroupAddress,
+    Installation,
+)
 
 IA = "individual_address_loaded"
 APP = "application_program_loaded"
@@ -1380,3 +1387,113 @@ def test_a_backup_that_cannot_be_written_stays_as_it_was(
         site.svc.carry_loaded_state(site.pid, backup)
     assert backup.read_bytes() == before
     assert not list(site.folder.glob("*-journal"))
+
+
+# -- another project, imported over the one of the backup -------------------------------------------
+
+
+@pytest.fixture
+def imported(tmp_path: Path) -> Iterator[Site]:
+    """The project that was imported over the one of the backup. Its device has the same id."""
+    folder = tmp_path / "imported"
+    folder.mkdir()
+    site = Site(folder)
+    yield site
+    for pid in site.svc.list():
+        site.svc.close(pid)
+
+
+def _as_imported(site: Site, source_id: str) -> None:
+    """No step added the device, as after the import of a .knxproj."""
+    site.row().source_id = source_id
+    site.session().query(Event).delete()
+    site.session().commit()
+    path = site.backup()
+    site.svc.close(site.pid)
+    site.pid = site.svc.open(path)
+
+
+_THIS, _OTHER = "P-0C01-0_DI-7", "P-0C09-0_DI-7"
+_EARLY, _LATE = "2026-03-01T10:00:00Z", "2026-04-01T10:00:00Z"
+
+
+@pytest.mark.parametrize("source_id", [_THIS, _OTHER])
+def test_the_device_of_another_import_is_another_one(
+    site: Site, imported: Site, source_id: str
+) -> None:
+    """At the same address and with the same content: only the id in the file tells them apart."""
+    site.load(at=_EARLY)
+    _as_imported(site, _THIS)
+    backup = site.backup()
+    imported.load(at=_LATE)
+    _as_imported(imported, source_id)
+    imported.restore(backup)
+    if source_id == _THIS:
+        assert imported.loaded() == ALL
+        assert imported.row().last_download == _LATE
+    else:
+        # Another device was loaded at the address since, and its download is not this one's.
+        assert imported.loaded() == set()
+        assert imported.row().last_download is None
+
+
+def test_another_import_at_another_address_takes_nothing(
+    site: Site, imported: Site
+) -> None:
+    site.load(at=_EARLY)
+    _as_imported(site, _THIS)
+    backup = site.backup()
+    imported.move(9)
+    imported.load(at=_LATE)
+    _as_imported(imported, _OTHER)
+    imported.restore(backup)
+    assert imported.row().last_download != _LATE
+
+
+@pytest.mark.parametrize("time", [None, _EARLY], ids=["no time", "the same time"])
+def test_the_same_load_of_another_import_is_not_the_same(
+    site: Site, imported: Site, time: str | None
+) -> None:
+    for each, source_id in ((site, _THIS), (imported, _OTHER)):
+        each.load(at=_EARLY)
+        each.row().last_download, each.row().loaded_revision = time, 0
+        _as_imported(each, source_id)
+    backup = site.backup()
+    imported.restore(backup)
+    assert not imported.loaded() & {APP, PAR, GRP}
+
+
+def test_a_moved_device_of_an_import_is_still_the_same(site: Site) -> None:
+    """The step that moved it does not tell its id in the file."""
+    site.load(at=_EARLY)
+    _as_imported(site, _THIS)
+    backup = site.backup()
+    site.move(9)
+    site.undo()
+    assert site.loaded() == ALL
+    site.restore(backup)
+    assert site.loaded() == ALL
+    site.move(9)
+    site.load(IA, at=_LATE)
+    site.move(5)
+    site.load(IA)
+    site.restore(backup)
+    assert site.loaded() == ALL
+
+
+def test_the_notes_of_another_import_are_not_shared(site: Site, imported: Site) -> None:
+    """A restore in the imported project noted a load of its device, which has the same id."""
+    _as_imported(imported, _OTHER)
+    older = imported.backup()
+    imported.load(at=_LATE)
+    imported.restore(older)
+    assert [n.shared for n in imported.session().query(DeviceLoad) if not n.raised] == [
+        True
+    ]
+    site.load(at=_EARLY)
+    _as_imported(site, _THIS)
+    backup = site.backup()
+    imported.restore(backup)
+    assert not imported.loaded() & {APP, PAR, GRP}
+    notes = imported.session().query(DeviceLoad).filter_by(last_download=_LATE)
+    assert {note.shared for note in notes} == {False}

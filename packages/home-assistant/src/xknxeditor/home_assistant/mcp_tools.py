@@ -10,22 +10,22 @@ import time
 from collections.abc import Callable, Generator, Iterable
 from typing import TYPE_CHECKING, Any, Literal
 
-from fastmcp.exceptions import ToolError
-
 from editor_mcp.context import (
     McpContext,
     ProjectBusyError,
     make_tool,
     require_project,
 )
+from fastmcp.exceptions import ToolError
+
 from xknxeditor.app.integrations import find_integration
-from xknxeditor.app.integrations.home_assistant.areas import AreaRow, AreaState
-from xknxeditor.app.integrations.home_assistant.entities import AddressUse
-from xknxeditor.app.integrations.home_assistant.imports import (
+from xknxeditor.home_assistant.areas import AreaRow, AreaState
+from xknxeditor.home_assistant.entities import AddressUse
+from xknxeditor.home_assistant.imports import (
     HomeAssistantAddress,
     HomeAssistantSpace,
 )
-from xknxeditor.app.integrations.home_assistant.service import (
+from xknxeditor.home_assistant.service import (
     EntityRow,
     HomeAssistantService,
     OrphanEntity,

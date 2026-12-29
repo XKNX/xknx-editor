@@ -3,6 +3,7 @@
     "apps/editor-gui/src",
     "apps/editor-mcp/src",
     "packages/editor-app/src",
+    "packages/home-assistant/src",
     "apps/editor-gui/scripts",
     "packages/catalog/src",
     "packages/dali/src",

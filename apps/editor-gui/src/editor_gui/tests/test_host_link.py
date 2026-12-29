@@ -30,7 +30,7 @@ from editor_gui.plugins.home_assistant.tests.integration import (
 from editor_gui.web import server as server_module
 from editor_gui.web.server import WebHub
 from xknxeditor.app import __version__
-from xknxeditor.app.integrations.home_assistant.host_link import PROTOCOL, HostLink
+from xknxeditor.home_assistant.host_link import PROTOCOL, HostLink
 
 _PASSWORD = "integration-password"
 

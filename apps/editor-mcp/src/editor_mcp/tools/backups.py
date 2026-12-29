@@ -19,7 +19,11 @@ from editor_mcp.context import (
 )
 from xknxeditor.app.file_names import with_ending
 from xknxeditor.app.plugins.backups.settings import BackupSettings, default_folder
-from xknxeditor.app.plugins.backups.store import Backup, BackupError, list_backups
+from xknxeditor.app.plugins.backups.store import (
+    Backup,
+    BackupError,
+    backups_of_project,
+)
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -140,21 +144,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def backup_list() -> dict[str, Any]:
         """The backups of the open project, the newest first: {folder, backups: [{path,
         created (ISO time, UTC), kind (manual, close, interval, restore: the project as it
-        was before a restore, or history: the project with all its steps before it went back in
-        its history, see project_jump_to), comment, user, machine, source (the project file it was made
+        was before a restore, history: the project with all its steps before it went back in
+        its history, see project_jump_to, or import: the project file as it was before an import
+        replaced it), comment, user, machine, source (the project file it was made
         from, "" when not known), of_open_file (whether that is the file of the open project; null
         when not known), size (bytes), pinned}]}. The backups of every file of the same project
-        are listed, e.g. of a copy someone goes on working with: with ``of_open_file`` false, the
+        are listed, e.g. of a copy someone goes on working with, and those of another project that
+        was in the open file before an import replaced it. With ``of_open_file`` false, the
         backup can hold the state of such a copy, or the project was only renamed, moved or
         backed up on another computer. ``folder_notice`` as in backup_settings, only when there
         is one. A backup's path also works as the other project of
         project_compare_projects."""
         require_project(ctx)
-        guid = ctx.run_locked(lambda: service().project_guid())
-        if not guid:
+        project = ctx.api.project
+        guid, source = ctx.run_locked(lambda: (service().project_guid(), project.path))
+        if not guid or source is None:
             raise ToolError("the project is busy; retry shortly")
-        found = list_backups(service().root, guid)
-        folder = found[0].path.parent if found else service().root
+        found = backups_of_project(service().root, guid, source)
+        folder = service().folder_of(found, guid)
         notice = service().settings.folder_notice
         return {
             "folder": str(folder),
