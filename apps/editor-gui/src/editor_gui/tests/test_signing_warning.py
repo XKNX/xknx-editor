@@ -14,6 +14,7 @@ from editor_gui.tests.app_patch import NoDevices, patch_app_global
 def _app(*, acknowledged: bool) -> SimpleNamespace:
     service = SimpleNamespace(
         program_refs=Mock(return_value={}),
+        product_refs=set,
         capture_model_snapshot=NoDevices,
         unloaded_devices=[],
         couplers_needing_download=frozenset,

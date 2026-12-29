@@ -321,6 +321,18 @@ msgstr "De senere trinnene kan ikke lagres som sikkerhetskopi: {error}\n\nGjenop
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Prosjektet ble endret mens sikkerhetskopien ble opprettet, så trinnet ble ikke gjenopprettet. Prøv igjen."
 
+msgid "Before import"
+msgstr "Før import"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Prosjektet som var i {name} før importen, ble tatt vare på som sikkerhetskopi, se {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Det var ikke noe intakt prosjekt i {name}, så det ble ikke laget noen sikkerhetskopi av det. Filen ble beholdt som {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} ble ikke erstattet, fordi det ikke kunne lages en sikkerhetskopi av den i sikkerhetskopimappen {folder}: {error}"
+
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} er ikke en fullstendig bane. Mappen for sikkerhetskopier er fortsatt {current}.\nSkriv inn den fullstendige banen til mappen. ~ står for hjemmemappen din."
 

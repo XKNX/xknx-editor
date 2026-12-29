@@ -12,6 +12,7 @@ from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogRecord, LogService
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 _INVALID = ["32/0/1", "0/0/0"]
 
@@ -152,3 +153,20 @@ def test_a_wrong_file_is_refused_with_a_message(
     assert project.path == tmp_path / "p.xknx"
     assert project.group_addresses == []
     assert not list(tmp_path.glob("new.xknx*"))
+
+
+@pytest.mark.parametrize("kind", ["csv", "xml"])
+def test_free_addresses_make_no_groups_that_overlap(
+    project: ProjectService, tmp_path: Path, kind: str
+) -> None:
+    project.new(tmp_path / "free.xknx", group_address_style=GroupAddressStyle.FREE)
+    project.create_free_group_range(None, "Light", 1, 100)
+    project.create_free_group_range(None, "Heating", 101, 200)
+
+    message = _import(project, _file(tmp_path, kind, ["50", "150", "300"]))
+
+    assert message == "3 group addresses added, 0 updated."
+    assert [
+        (g.range_start, g.range_end, [ga.address for ga in g.group_addresses])
+        for g in project.get_group_range_tree()
+    ] == [(1, 100, [50]), (101, 200, [150]), (201, 65535, [300])]

@@ -7,6 +7,7 @@ requires-python = ">=3.13"
 dependencies = [
     "xknx-editor-app",
     "xknx-editor-mcp",
+    "xknxeditor-home-assistant",
     "certifi",
     "darkdetect>=0.8.0",
     "dbus-fast>=5.2.0; sys_platform == 'linux'",
@@ -68,6 +69,7 @@ packages = ["src/editor_gui"]
 [tool.uv.sources]
 xknx-editor-app = { workspace = true }
 xknx-editor-mcp = { workspace = true }
+xknxeditor-home-assistant = { workspace = true }
 xknxeditor-catalog = { workspace = true }
 xknxeditor-dali = { workspace = true }
 xknxeditor-download = { workspace = true }
