@@ -6500,6 +6500,37 @@ msgstr "Valmistajan viesti: ”{text}”."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Se voi olla myös suojattu KNX Securella: silloin se vastaa vain avaimellaan. Lisää siinä tapauksessa laitteen varmenne projektiin tai lataa avainnippu, jossa on sen Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Linkitä ryhmäobjekteja…"
+
+msgid "Link Group Objects"
+msgstr "Linkitä ryhmäobjekteja"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Linkitä {count} objekti"
+msgstr[1] "Linkitä {count} objektia"
+
+msgid "Already linked"
+msgstr "Jo linkitetty"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, ryhmäosoitteen koko on {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projektissa ei ole ryhmäobjekteja."
+
+msgid "No group object matches the search."
+msgstr "Mikään ryhmäobjekti ei vastaa hakua."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Se on sillä välin poistettu tai piilotettu."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Mitään ei linkitetty, koska toinen tehtävä käyttää projektia. Yritä hetken kuluttua uudelleen."
+
 msgid "Show Group Object"
 msgstr "Näytä ryhmäobjekti"
 

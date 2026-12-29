@@ -40,6 +40,10 @@ from editor_gui.plugins.project.ui.group_address_selection import (
     shown_addresses,
 )
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.plugins.project.ui.link_objects_dialog import (
+    LinkObjects,
+    LinkObjectsDialog,
+)
 from editor_gui.plugins.project.ui.linked_objects import (
     LinkActions,
     LinkedObjectsList,
@@ -447,6 +451,7 @@ class GroupAddressesPanel:
         get_without_link: Callable[[], frozenset[int]] = frozenset[int],
         get_uses: "Callable[[], Mapping[int, tuple[GroupAddressUse, ...]]]" = dict,
         integration_label: Callable[[str], str] = str,
+        on_link_objects: LinkObjects | None = None,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -465,7 +470,8 @@ class GroupAddressesPanel:
         changes none of them then. ``count_links`` is how many links several have.
         ``link_actions``: the menu of the linked objects listed below the tree.
         ``get_without_link`` gives the ids of the group addresses no group object is linked
-        with, and ``get_uses`` what else uses one."""
+        with, and ``get_uses`` what else uses one. ``on_link_objects`` links the group objects
+        chosen in "Link Group Objects…", which is not offered without it."""
         self._session = SessionWatch(get_session)
         self._reading = reading
         self._is_open = is_open
@@ -582,6 +588,13 @@ class GroupAddressesPanel:
             lambda ga_ids: self._report(on_remove_gas(ga_ids)),
             lambda ga_ids: len(get_uses().keys() & set(ga_ids)),
         )
+        self._link_objects_dialog = (
+            LinkObjectsDialog(
+                get_devices, get_assignments_for_ga, get_revision, on_link_objects
+            )
+            if on_link_objects is not None
+            else None
+        )
         self._data_type_question = (
             DataTypeQuestion(
                 dpt_names, lambda ga_ids, dpt: self._report(on_set_dpt(ga_ids, dpt))
@@ -601,6 +614,8 @@ class GroupAddressesPanel:
         self._delete_question.cancel()
         if self._data_type_question is not None:
             self._data_type_question.cancel()
+        if self._link_objects_dialog is not None:
+            self._link_objects_dialog.cancel()
         self._selected_range_id = None
         self._selection = GroupAddressSelection()
         self._linked_objects.forget_project()
@@ -693,6 +708,8 @@ class GroupAddressesPanel:
         self._linked_objects.render_question()
         if self._data_type_question is not None:
             self._data_type_question.render(tree, real=real)
+        if self._link_objects_dialog is not None:
+            self._link_objects_dialog.render(tree, real=real)
         if self._paste_dialog is not None:
             self._paste_dialog.render()
 
@@ -1447,6 +1464,12 @@ class GroupAddressesPanel:
             and imgui.menu_item(S.GA_SET_DATA_TYPE, "", False)[0]
         ):
             self._data_type_question.open(self._get_range_tree(), taken)
+        if (
+            self._link_objects_dialog is not None
+            and not several
+            and imgui.menu_item(S.GA_LINK_OBJECTS, "", False)[0]
+        ):
+            self._link_objects_dialog.open(self._get_range_tree(), taken)
         if self._group_value is not None and not several:
             imgui.separator()
             self._group_value.render_menu_items(ga.text, ga.name, ga.datapoint_type)
@@ -2111,7 +2134,14 @@ class GroupAddressesPanel:
                 if ga.id == lead:
                     self._name_selected(ga)
         # The description shows in the tree (behind its icon when long) and in the details.
+        if self._link_objects_dialog is not None:
+            imgui.align_text_to_frame_padding()
         imgui.text_disabled(self._selected_ga_text)
+        if self._link_objects_dialog is not None:
+            # Beside it where there is room: on a phone the list has little.
+            same_line_if_fits(button_width(S.GA_LINK_OBJECTS))
+            if imgui.button(f"{S.GA_LINK_OBJECTS}{TOOLBAR_ID}"):
+                self._link_objects_dialog.open(self._get_range_tree(), (lead,))
         if self._selected_ga_comment:
             imgui.text_wrapped(f"{S.GA_COMMENT}: {self._selected_ga_comment}")
 

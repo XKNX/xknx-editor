@@ -6534,6 +6534,37 @@ msgstr "Melding van de fabrikant: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Het kan ook met KNX Secure zijn beveiligd: dan antwoordt het alleen met zijn sleutel. Voeg in dat geval het apparaatcertificaat toe aan het project of laad de keyring die de Tool Key bevat."
 
+msgid "Link Group Objects…"
+msgstr "Groepsobjecten koppelen…"
+
+msgid "Link Group Objects"
+msgstr "Groepsobjecten koppelen"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "{count} object koppelen"
+msgstr[1] "{count} objecten koppelen"
+
+msgid "Already linked"
+msgstr "Al gekoppeld"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, het groepsadres heeft {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Het project heeft geen groepsobjecten."
+
+msgid "No group object matches the search."
+msgstr "Geen groepsobject komt overeen met de zoekopdracht."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Het is intussen verwijderd of verborgen."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Er is niets gekoppeld, omdat het project door een andere taak wordt gebruikt. Probeer het zo meteen opnieuw."
+
 msgid "Show Group Object"
 msgstr "Groepsobject tonen"
 

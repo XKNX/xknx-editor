@@ -6500,6 +6500,37 @@ msgstr "Üreticinin mesajı: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure ile güvenli hale getirilmiş de olabilir: bu durumda yalnızca anahtarıyla yanıt verir. Öyleyse cihaz sertifikasını projeye ekleyin veya Tool Key anahtarını içeren anahtarlığı yükleyin."
 
+msgid "Link Group Objects…"
+msgstr "Grup nesnelerini bağla…"
+
+msgid "Link Group Objects"
+msgstr "Grup nesnelerini bağla"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "{count} nesneyi bağla"
+msgstr[1] "{count} nesneyi bağla"
+
+msgid "Already linked"
+msgstr "Zaten bağlı"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, grup adresinin boyutu {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projede grup nesnesi yok."
+
+msgid "No group object matches the search."
+msgstr "Aramayla eşleşen grup nesnesi yok."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Bu arada silindi veya gizlendi."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Proje başka bir görev tarafından kullanıldığı için hiçbir şey bağlanmadı. Biraz sonra yeniden deneyin."
+
 msgid "Show Group Object"
 msgstr "Grup nesnesini göster"
 

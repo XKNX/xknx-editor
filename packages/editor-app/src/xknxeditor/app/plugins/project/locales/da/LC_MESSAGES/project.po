@@ -6500,6 +6500,37 @@ msgstr "Meddelelse fra producenten: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Den kan også være sikret med KNX Secure: så svarer den kun med sin nøgle. Føj i så fald dens enhedscertifikat til projektet, eller indlæs den nøglering, der har dens Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Sammenkæd gruppeobjekter…"
+
+msgid "Link Group Objects"
+msgstr "Sammenkæd gruppeobjekter"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Sammenkæd {count} objekt"
+msgstr[1] "Sammenkæd {count} objekter"
+
+msgid "Already linked"
+msgstr "Allerede sammenkædet"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, gruppeadressen har {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projektet har ingen gruppeobjekter."
+
+msgid "No group object matches the search."
+msgstr "Intet gruppeobjekt passer til søgningen."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Det blev slettet eller skjult i mellemtiden."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Der blev ikke sammenkædet noget, da projektet bruges af en anden opgave. Prøv igen om et øjeblik."
+
 msgid "Show Group Object"
 msgstr "Vis gruppeobjekt"
 
