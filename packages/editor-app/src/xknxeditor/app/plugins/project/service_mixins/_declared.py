@@ -43,6 +43,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.local_copy import (
         WriteBack,
     )
+    from xknxeditor.app.plugins.project.manufacturer_tool import ManufacturerTool
     from xknxeditor.app.plugins.project.paste import Shortfall
     from xknxeditor.app.plugins.project.project_diff import DetailRow, DeviceSnap
     from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
@@ -392,6 +393,13 @@ class Declared:
             self, name: str, node_id: int, read: Callable[[], T]
         ) -> T: ...
         def _device_row(self, node_id: int) -> DeviceRow | None: ...
+        def _links_of_objects(
+            self, device: Device, objects: Sequence[ComObjectRow]
+        ) -> list[RemovedLink]: ...
+        def manufacturer_tool(self, device: Device) -> ManufacturerTool: ...
+        def _report_removed_links(
+            self, device: Device, removed: list[RemovedLink]
+        ) -> None: ...
         def object_settings(self, device: Device) -> list[ObjectSettings]: ...
         def apply_object_settings(
             self, node_id: int, settings: Sequence[ObjectSettings], *, reset: bool

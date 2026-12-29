@@ -6847,6 +6847,35 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} 個のコピー"
 
+msgid "Reset all parameters of {target}"
+msgstr "{target} のすべてのパラメータをリセット"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "このデバイスは専用のページで設定されており、パラメータのリセットの対象になりません。"
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "このデバイスにはメーカーツールの保存データがあり、パラメータをリセットしても変更されません。"
+
+msgid "All parameters already have their default values."
+msgstr "すべてのパラメータはすでにデフォルト値です。"
+
+msgid "Reset All Parameters…"
+msgstr "すべてのパラメータをリセット…"
+
+msgid "Reset All Parameters"
+msgstr "すべてのパラメータをリセット"
+
+msgid "Resetting the parameters…"
+msgstr "パラメータをリセット中…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "'{name}' の {count} 個のパラメータが製品のデフォルト値に戻ります。この操作は元に戻せます。"
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "そのうち {count} 個は、入力した名前などのテキストです。"
+
 msgid "Not linked with a group object"
 msgstr "グループ・オブジェクトにリンクされていません"
 

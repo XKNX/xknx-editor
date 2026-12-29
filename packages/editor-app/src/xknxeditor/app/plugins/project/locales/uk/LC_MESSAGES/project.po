@@ -7048,6 +7048,39 @@ msgstr[0] "{count} копія"
 msgstr[1] "{count} копії"
 msgstr[2] "{count} копій"
 
+msgid "Reset all parameters of {target}"
+msgstr "Скинути всі параметри: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Цей пристрій налаштовується на власних сторінках, яких скидання параметрів не торкнулося б."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Цей пристрій має збережені дані інструмента виробника, яких скидання параметрів не змінило б."
+
+msgid "All parameters already have their default values."
+msgstr "Усі параметри вже мають значення за замовчуванням."
+
+msgid "Reset All Parameters…"
+msgstr "Скинути всі параметри…"
+
+msgid "Reset All Parameters"
+msgstr "Скинути всі параметри"
+
+msgid "Resetting the parameters…"
+msgstr "Скидання параметрів…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} параметр пристрою '{name}' отримає значення за замовчуванням із продукту. Це можна відмінити."
+msgstr[1] "{count} параметри пристрою '{name}' отримають значення за замовчуванням із продукту. Це можна відмінити."
+msgstr[2] "{count} параметрів пристрою '{name}' отримають значення за замовчуванням із продукту. Це можна відмінити."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Серед них {count} текст, наприклад введене ім’я."
+msgstr[1] "Серед них {count} тексти, наприклад введені імена."
+msgstr[2] "Серед них {count} текстів, наприклад введені імена."
+
 msgid "Not linked with a group object"
 msgstr "Не зв'язано з груповим об'єктом"
 

@@ -7053,6 +7053,39 @@ msgstr[0] "{count} cópia"
 msgstr[1] "{count} de cópias"
 msgstr[2] "{count} cópias"
 
+msgid "Reset all parameters of {target}"
+msgstr "Repor todos os parâmetros de {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Este dispositivo é configurado em páginas próprias, que uma reposição dos parâmetros não abrangeria."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Este dispositivo tem dados guardados de uma ferramenta do fabricante, que uma reposição dos parâmetros não alteraria."
+
+msgid "All parameters already have their default values."
+msgstr "Todos os parâmetros já têm os valores predefinidos."
+
+msgid "Reset All Parameters…"
+msgstr "Repor Todos os Parâmetros…"
+
+msgid "Reset All Parameters"
+msgstr "Repor Todos os Parâmetros"
+
+msgid "Resetting the parameters…"
+msgstr "A repor os parâmetros…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parâmetro de '{name}' volta a ter o valor predefinido do produto. Isto pode ser anulado."
+msgstr[1] "{count} de parâmetros de '{name}' voltam a ter os valores predefinidos do produto. Isto pode ser anulado."
+msgstr[2] "{count} parâmetros de '{name}' voltam a ter os valores predefinidos do produto. Isto pode ser anulado."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Entre eles está {count} texto, como um nome introduzido."
+msgstr[1] "Entre eles estão {count} de textos, como nomes introduzidos."
+msgstr[2] "Entre eles estão {count} textos, como nomes introduzidos."
+
 msgid "Not linked with a group object"
 msgstr "Não vinculado a um objeto de grupo"
 

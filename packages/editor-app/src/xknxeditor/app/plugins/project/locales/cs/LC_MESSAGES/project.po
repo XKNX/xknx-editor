@@ -7047,6 +7047,39 @@ msgstr[0] "{count} kopie"
 msgstr[1] "{count} kopie"
 msgstr[2] "{count} kopií"
 
+msgid "Reset all parameters of {target}"
+msgstr "Resetovat všechny parametry: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Toto zařízení se nastavuje na vlastních stránkách, kterých by se reset parametrů netýkal."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Toto zařízení má uložená data nástroje výrobce, která by reset parametrů nezměnil."
+
+msgid "All parameters already have their default values."
+msgstr "Všechny parametry již mají své výchozí hodnoty."
+
+msgid "Reset All Parameters…"
+msgstr "Resetovat všechny parametry…"
+
+msgid "Reset All Parameters"
+msgstr "Resetovat všechny parametry"
+
+msgid "Resetting the parameters…"
+msgstr "Resetování parametrů…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parametr zařízení '{name}' získá zpět výchozí hodnotu produktu. Lze to vrátit zpět."
+msgstr[1] "{count} parametry zařízení '{name}' získají zpět výchozí hodnoty produktu. Lze to vrátit zpět."
+msgstr[2] "{count} parametrů zařízení '{name}' získá zpět výchozí hodnoty produktu. Lze to vrátit zpět."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Je mezi nimi {count} text, například zadaný název."
+msgstr[1] "Jsou mezi nimi {count} texty, například zadané názvy."
+msgstr[2] "Je mezi nimi {count} textů, například zadané názvy."
+
 msgid "Not linked with a group object"
 msgstr "Nepropojeno se skupinovým objektem"
 

@@ -4521,6 +4521,37 @@ class ProjectStrings:
         return _("Copy Configuration")
 
     @property
+    def CONTEXT_RESET_PARAMETERS(self) -> str:
+        return _("Reset All Parameters…")
+
+    @property
+    def RESET_PARAMETERS_TITLE(self) -> str:
+        return _("Reset All Parameters")
+
+    @property
+    def RESET_PARAMETERS_BUTTON(self) -> str:
+        return _("Reset Parameters")
+
+    @property
+    def RESETTING_PARAMETERS(self) -> str:
+        return _("Resetting the parameters…")
+
+    def RESET_PARAMETERS_CONFIRM(self, count: int, name: str) -> str:
+        return _.plural(
+            "{count} parameter of '{name}' gets back the default value of the product. This can be undone.",
+            "{count} parameters of '{name}' get back the default values of the product. This can be undone.",
+            count,
+        ).format(count=count, name=name)
+
+    def RESET_PARAMETERS_TEXTS(self, count: int) -> str:
+        # Below RESET_PARAMETERS_CONFIRM: how many of the parameters it counts are texts.
+        return _.plural(
+            "{count} text is among them, such as a name you entered.",
+            "{count} texts are among them, such as names you entered.",
+            count,
+        ).format(count=count)
+
+    @property
     def CONTEXT_COMPARE_DEVICE(self) -> str:
         return _("Compare with…")
 

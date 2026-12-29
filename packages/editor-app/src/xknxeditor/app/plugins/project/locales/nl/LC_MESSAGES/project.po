@@ -6983,6 +6983,37 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} kopie"
 msgstr[1] "{count} kopieën"
 
+msgid "Reset all parameters of {target}"
+msgstr "Alle parameters van {target} terugzetten"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Dit apparaat wordt op eigen pagina's ingesteld, die bij het terugzetten van de parameters niet worden meegenomen."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Dit apparaat heeft opgeslagen gegevens van een fabrikanttool, die het terugzetten van de parameters niet zou wijzigen."
+
+msgid "All parameters already have their default values."
+msgstr "Alle parameters hebben al hun standaardwaarden."
+
+msgid "Reset All Parameters…"
+msgstr "Alle parameters terugzetten…"
+
+msgid "Reset All Parameters"
+msgstr "Alle parameters terugzetten"
+
+msgid "Resetting the parameters…"
+msgstr "Parameters worden teruggezet…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parameter van '{name}' krijgt de standaardwaarde van het product terug. Dit kan ongedaan worden gemaakt."
+msgstr[1] "{count} parameters van '{name}' krijgen de standaardwaarden van het product terug. Dit kan ongedaan worden gemaakt."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Daaronder is {count} tekst, zoals een ingevoerde naam."
+msgstr[1] "Daaronder zijn {count} teksten, zoals ingevoerde namen."
+
 msgid "Not linked with a group object"
 msgstr "Niet gekoppeld aan een groepsobject"
 

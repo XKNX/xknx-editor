@@ -6846,6 +6846,35 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} 个副本"
 
+msgid "Reset all parameters of {target}"
+msgstr "复位 {target} 的所有参数"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "此设备在其专用页面中设置，复位参数不会涉及这些页面。"
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "此设备含有制造商工具保存的数据，复位参数不会更改这些数据。"
+
+msgid "All parameters already have their default values."
+msgstr "所有参数均已为默认值。"
+
+msgid "Reset All Parameters…"
+msgstr "复位所有参数…"
+
+msgid "Reset All Parameters"
+msgstr "复位所有参数"
+
+msgid "Resetting the parameters…"
+msgstr "正在复位参数…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "'{name}' 的 {count} 个参数将恢复为产品的默认值。此操作可以撤消。"
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "其中有 {count} 个文本，例如您输入的名称。"
+
 msgid "Not linked with a group object"
 msgstr "未与组对象链接"
 

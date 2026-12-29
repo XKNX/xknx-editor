@@ -6975,6 +6975,37 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} afrit"
 msgstr[1] "{count} afrit"
 
+msgid "Reset all parameters of {target}"
+msgstr "Endurstilla allar færibreytur: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Þetta tæki er sett upp á eigin síðum sem endurstilling á færibreytum næði ekki til."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Þetta tæki er með vistuð gögn úr verkfæri framleiðanda sem endurstilling á færibreytum myndi ekki breyta."
+
+msgid "All parameters already have their default values."
+msgstr "Allar færibreytur eru nú þegar með sjálfgefin gildi."
+
+msgid "Reset All Parameters…"
+msgstr "Endurstilla allar færibreytur…"
+
+msgid "Reset All Parameters"
+msgstr "Endurstilla allar færibreytur"
+
+msgid "Resetting the parameters…"
+msgstr "Endurstilli færibreytur…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} færibreyta í '{name}' fær aftur sjálfgefið gildi vörunnar. Hægt er að afturkalla þetta."
+msgstr[1] "{count} færibreytur í '{name}' fá aftur sjálfgefin gildi vörunnar. Hægt er að afturkalla þetta."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Þar á meðal er {count} texti, til dæmis nafn sem þú slóst inn."
+msgstr[1] "Þar á meðal eru {count} textar, til dæmis nöfn sem þú slóst inn."
+
 msgid "Not linked with a group object"
 msgstr "Ekki tengt við samskiptahlut"
 

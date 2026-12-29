@@ -6949,6 +6949,37 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} kopi"
 msgstr[1] "{count} kopier"
 
+msgid "Reset all parameters of {target}"
+msgstr "Nulstil alle parametre for {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Denne enhed indstilles på sine egne sider, som en nulstilling af parametrene ikke ville omfatte."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Denne enhed har gemte data fra et producentværktøj, som en nulstilling af parametrene ikke ville ændre."
+
+msgid "All parameters already have their default values."
+msgstr "Alle parametre har allerede deres standardværdier."
+
+msgid "Reset All Parameters…"
+msgstr "Nulstil alle parametre…"
+
+msgid "Reset All Parameters"
+msgstr "Nulstil alle parametre"
+
+msgid "Resetting the parameters…"
+msgstr "Nulstiller parametrene…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parameter for '{name}' får produktets standardværdi igen. Dette kan fortrydes."
+msgstr[1] "{count} parametre for '{name}' får produktets standardværdier igen. Dette kan fortrydes."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "{count} tekst er iblandt dem, f.eks. et navn, du har indtastet."
+msgstr[1] "{count} tekster er iblandt dem, f.eks. navne, du har indtastet."
+
 msgid "Not linked with a group object"
 msgstr "Ikke forbundet med et gruppeobjekt"
 

@@ -7054,6 +7054,39 @@ msgstr[0] "{count} copie"
 msgstr[1] "{count} de copies"
 msgstr[2] "{count} copies"
 
+msgid "Reset all parameters of {target}"
+msgstr "Réinitialiser tous les paramètres de {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Ce participant se configure dans ses propres pages, qu'une réinitialisation des paramètres ne couvrirait pas."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Ce participant contient des données enregistrées d'un outil du fabricant, qu'une réinitialisation des paramètres ne modifierait pas."
+
+msgid "All parameters already have their default values."
+msgstr "Tous les paramètres ont déjà leurs valeurs par défaut."
+
+msgid "Reset All Parameters…"
+msgstr "Réinitialiser tous les paramètres…"
+
+msgid "Reset All Parameters"
+msgstr "Réinitialiser tous les paramètres"
+
+msgid "Resetting the parameters…"
+msgstr "Réinitialisation des paramètres…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} paramètre de '{name}' reprend la valeur par défaut du produit. Cette action peut être annulée."
+msgstr[1] "{count} de paramètres de '{name}' reprennent les valeurs par défaut du produit. Cette action peut être annulée."
+msgstr[2] "{count} paramètres de '{name}' reprennent les valeurs par défaut du produit. Cette action peut être annulée."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Parmi eux figure {count} texte, par exemple un nom saisi."
+msgstr[1] "Parmi eux figurent {count} de textes, par exemple des noms saisis."
+msgstr[2] "Parmi eux figurent {count} textes, par exemple des noms saisis."
+
 msgid "Not linked with a group object"
 msgstr "Liée à aucun objet de groupe"
 

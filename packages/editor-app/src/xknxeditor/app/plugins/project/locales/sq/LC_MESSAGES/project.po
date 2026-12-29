@@ -6952,6 +6952,37 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} kopje"
 msgstr[1] "{count} kopje"
 
+msgid "Reset all parameters of {target}"
+msgstr "Rivendos të gjithë parametrat e {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Kjo pajisje konfigurohet në faqe të vetat, të cilat rivendosja e parametrave nuk do t'i përfshinte."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Kjo pajisje ka të dhëna të ruajtura të një mjeti të prodhuesit, të cilat rivendosja e parametrave nuk do t'i ndryshonte."
+
+msgid "All parameters already have their default values."
+msgstr "Të gjithë parametrat i kanë tashmë vlerat e parazgjedhura."
+
+msgid "Reset All Parameters…"
+msgstr "Rivendos të gjithë parametrat…"
+
+msgid "Reset All Parameters"
+msgstr "Rivendos të gjithë parametrat"
+
+msgid "Resetting the parameters…"
+msgstr "Po rivendosen parametrat…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parametër i '{name}' merr përsëri vlerën e parazgjedhur të produktit. Kjo mund të zhbëhet."
+msgstr[1] "{count} parametra të '{name}' marrin përsëri vlerat e parazgjedhura të produktit. Kjo mund të zhbëhet."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Mes tyre është {count} tekst, si p.sh. një emër i futur."
+msgstr[1] "Mes tyre janë {count} tekste, si p.sh. emra të futur."
+
 msgid "Not linked with a group object"
 msgstr "Nuk është lidhur me një objekt grupi"
 
