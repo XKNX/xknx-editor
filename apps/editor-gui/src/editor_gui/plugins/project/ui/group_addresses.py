@@ -107,6 +107,9 @@ from xknxeditor.app.device import com_object_display_name
 from xknxeditor.app.plugins.project.group_address_files import GroupAddressImport
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    linked_device_text,
+)
 from xknxeditor.app.word_search import (
     Words,
     has_words,
@@ -2060,11 +2063,7 @@ class GroupAddressesPanel:
             return self._com_names_cache
         names: dict[int, ObjectNames] = {}
         for index, device in enumerate(devices):
-            # Imported devices are often unnamed; fall back to the product name (as the
-            # Topology tree does), and prefix the individual address for context.
-            primary = device.display_name or "?"
-            ia = device.individual_address
-            label = f"{ia}  {primary}" if ia else primary
+            label = linked_device_text(device)
             for co in device.com_objects:
                 if co.db_id is not None:
                     names[co.db_id] = ObjectNames(

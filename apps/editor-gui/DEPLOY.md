@@ -95,7 +95,7 @@ and update with `winget install XKNX.Editor` and `winget upgrade XKNX.Editor`.
 ## Icons
 
 - **Window icon** (Windows/Linux, and the in-app icon): `src/editor_gui/assets/app_settings/icon.png`
-  (512×512), loaded via `hello_imgui.set_assets_folder(...)` in `main.py`.
+  (512×512), loaded via `hello_imgui.set_assets_folder(...)` in `classic.py`.
 - **Executable / dock icon**: PyInstaller needs a platform icon — `icon.icns` on macOS, `icon.ico`
   on Windows, both set in `xknx-editor.spec`.
 - **Tray icon** of the browser UI: `src/editor_gui/web/tray/icon.png`. The Unraid template shows

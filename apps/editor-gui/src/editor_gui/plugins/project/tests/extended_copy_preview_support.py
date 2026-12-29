@@ -125,6 +125,7 @@ def _check(site: _Site, ids: list[int], options: ExtendedCopyOptions) -> dict[st
     assert preview is not None, errors
     # The preview changes nothing.
     assert _everything(proj) == before
+    told_before = proj.extended_copy_keeps_group_addresses(ids, options)
     steps = proj._svc.cursor(proj._pid)  # pyright: ignore[reportPrivateUsage]
 
     copied, errors = plugin.tools_extended_copy(ids, options, accept_losses=True)
@@ -154,12 +155,40 @@ def _check(site: _Site, ids: list[int], options: ExtendedCopyOptions) -> dict[st
         # What was there is as it was.
         assert {i: after[kind][i] for i in before[kind]} == before[kind], kind
     _check_links(before, after, preview, options)
+    _check_shared(before, after, preview)
+    assert list(plugin.extended_copy_shared) == (
+        preview["kept_group_addresses"] if copied else []
+    )
+    # The window tells it before the copy exactly when "Keep" is why.
+    if options.associations is not General.KEEP:
+        assert not told_before
+    elif preview["devices"]:
+        assert told_before == bool(preview["kept_group_addresses"])
 
     if copied:
         assert proj.undo()
     assert _everything(proj) == before
     assert proj._svc.cursor(proj._pid) == steps  # pyright: ignore[reportPrivateUsage]
     return preview
+
+
+def _check_shared(before: _Rows, after: _Rows, preview: dict[str, Any]) -> None:
+    """The group addresses shown as shared are those of the project the copied devices and
+    functions really link."""
+    linked = {
+        ga
+        for device in _made(before, after, "devices")
+        for links in device["links"].values()
+        for ga, _sending in links
+    } | {
+        ga
+        for function in _made(before, after, "functions")
+        for _role, ga in function["links"]
+    }
+    shared = sorted(linked & before["group_addresses"].keys())
+    texts = {before["group_addresses"][ga]["address"] for ga in shared}
+    assert set(preview["kept_group_addresses"]) == texts
+    assert len(preview["kept_group_addresses"]) == len(texts)
 
 
 def _check_links(

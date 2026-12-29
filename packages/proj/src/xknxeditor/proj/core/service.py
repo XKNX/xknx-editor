@@ -1702,6 +1702,17 @@ class ProjectService:
         state = self._state(project_id)
         return _file_id(self._path(state)) == state.file_id
 
+    def highest_removed_address(self, project_id: str) -> int:
+        """The highest id of a group address removed since the project was opened (0: none was):
+        no new one gets it."""
+        return self._state(project_id).store.highest_removed_address
+
+    def keep_removed_addresses(self, project_id: str, highest: int) -> None:
+        """Give no new group address an id up to ``highest`` either: what was copied before the
+        project was opened from its new file still remembers those."""
+        store = self._state(project_id).store
+        store.highest_removed_address = max(store.highest_removed_address, highest)
+
     def list(self) -> list[str]:
         return list(self._projects)
 
@@ -8471,6 +8482,23 @@ class ProjectService:
             .order_by(ComObjectLink.id)
             .all()
         )
+
+    def group_addresses_of_devices(
+        self, project_id: str, device_ids: Iterable[int]
+    ) -> dict[int, set[int]]:
+        """The ids of the group addresses the group objects of each of the devices link, by the
+        device's id (only those with links); a query for every few hundred devices."""
+        session = self._state(project_id).session
+        linked: dict[int, set[int]] = {}
+        for ids in itertools.batched(device_ids, 500, strict=False):
+            rows = (
+                session.query(ComObject.device_id, ComObjectLink.group_address_id)
+                .join(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
+                .filter(ComObject.device_id.in_(ids))
+            )
+            for device_id, ga_id in rows:
+                linked.setdefault(device_id, set()).add(ga_id)
+        return linked
 
     def device_links(self, project_id: str) -> list[DeviceLinkInfo]:
         """Every group-address link of the project with its device and flags, in one query; a
