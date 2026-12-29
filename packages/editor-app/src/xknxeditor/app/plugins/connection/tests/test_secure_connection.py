@@ -20,8 +20,10 @@ from xknx.telegram.apci import GroupValueRead, GroupValueWrite, SecureAPDU
 from xknx.telegram.tpci import TDataGroup
 
 from xknxeditor.app.plugins.connection.group_security import ConnectionDataSecure
+from xknxeditor.app.plugins.connection.messages import S
 from xknxeditor.app.plugins.connection.service import ConnectionService, SecureTunnel
 from xknxeditor.app.plugins.connection.session import ConnectionSession
+from xknxeditor.app.plugins.connection.write_guard import set_protected
 from xknxeditor.app.plugins.keyring.service import KeyringIpSecrets
 
 _TUNNELS = [
@@ -183,7 +185,9 @@ def _plugin(gateway: Any, *, routing: bool = False, **connection: Any) -> Any:
     plugin._multicast_group = "224.0.23.12"
     plugin._api = SimpleNamespace(
         connection=SimpleNamespace(
-            busmonitor_active=False, tell_user=lambda _text: False, **connection
+            busmonitor_active=False,
+            log_and_tell=lambda log, event, _text, **fields: log(event, **fields),
+            **connection,
         ),
         project=SimpleNamespace(is_open=False),
     )
@@ -549,6 +553,32 @@ def test_a_secured_group_telegram_is_sent_by_a_device(
     # One the connection sends in the clear goes out itself.
     service.send_group_telegram("1/0/2", GroupValueRead())
     assert len(sent) == 1
+
+
+@pytest.mark.parametrize("entry", ["1/0/1", "1/0/", "1/"])
+@pytest.mark.parametrize("with_sender", [True, False])
+def test_no_device_sends_to_a_protected_group_address(
+    monkeypatch: pytest.MonkeyPatch, entry: str, with_sender: bool
+) -> None:
+    """The frame goes to the device then, so the interface cannot tell the group address."""
+    sender = SimpleNamespace(individual_address="1.1.5", name="Actuator")
+    service, futures, asked, sent = _routed_service(
+        sender if with_sender else None, monkeypatch
+    )
+    told: list[str] = []
+    monkeypatch.setattr(service, "tell", told.append)
+    set_protected([entry])
+    try:
+        # As Write Value and Read Value in the group addresses and group objects.
+        write, read = GroupValueWrite(DPTBinary(1)), GroupValueRead()
+        assert service.send_group_value("1/0/1", write) is None
+        assert service.send_group_value("1/0/1", read) is None
+        assert futures.started == [] and sent == [] and asked == []
+        assert told == [S.SEND_PROTECTED] * 2
+    finally:
+        set_protected([])
+    if with_sender:
+        assert service.send_group_value("1/0/1", write) is not None
 
 
 def test_nothing_is_sent_without_a_device_to_send_it(

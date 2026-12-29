@@ -7,7 +7,10 @@ from xknxeditor.app.plugins.project.device_diff import (
     DeviceSnapshot,
     ParamCell,
     diff_devices,
+    walk_parameters,
 )
+from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter, UiParameterBlock, UiTab
+from xknxeditor.prod.parser_v2.ui.parameter import TextWidget
 
 
 def _snap(
@@ -110,3 +113,90 @@ def test_header_difference_is_counted() -> None:
     assert kinds["Name"] == "changed"
     assert kinds["Application"] == "same"
     assert result.difference_count == 1
+
+
+def _level(ref_id: str = "P-1_R-1") -> UiParameter:
+    return UiParameter(ref_id=ref_id, label="Level", value="", widget=TextWidget())
+
+
+def _channel(module: str, text: str = "Channel") -> UiTab:
+    """A channel of the module instance ``module`` with one page, named as the channel is."""
+    page = UiParameterBlock(id=f"{module}_PB-1", text=text, children=(_level(),))
+    return UiTab(id=f"{module}_CH-1", text=text, children=(page,))
+
+
+def _sections(*nodes: UiNode, once: bool = False) -> list[str]:
+    return [" > ".join(path) for _, path in walk_parameters(nodes, [], once=once)]
+
+
+def test_the_instances_of_a_module_are_named_as_on_the_parameter_page() -> None:
+    channels = [_channel(f"A_MD-1_M-1_MI-{n}") for n in (1, 2, 16)]
+    assert _sections(*channels) == [
+        "Channel 1 > Channel",
+        "Channel 2 > Channel",
+        "Channel 16 > Channel",
+    ]
+
+
+def test_separate_modules_of_one_name_are_told_apart() -> None:
+    """Each module counts its instances from 1."""
+    channels = [_channel(f"A_MD-1_M-{n}_MI-1") for n in (1, 4)]
+    assert _sections(*channels, _channel("A_MD-1_M-4_MI-2")) == [
+        "Channel 1 (1) > Channel",
+        "Channel 1 (2) > Channel",
+        "Channel 2 > Channel",
+    ]
+
+
+def test_the_submodules_of_one_module_instance_are_told_apart() -> None:
+    inner = [_channel(f"A_MD-1_M-1_MI-3_SM-1_M-1_MI-3-{n}") for n in (1, 2)]
+    assert _sections(*inner) == [
+        "Channel 3 (1) > Channel",
+        "Channel 3 (2) > Channel",
+    ]
+
+
+def test_the_blocks_of_one_module_instance_have_one_name() -> None:
+    blocks = [
+        UiParameterBlock(
+            id=f"A_MD-1_M-{module}_MI-1_PB-{n}", text="Page", children=(_level(),)
+        )
+        for module in (1, 2)
+        for n in (1, 2)
+    ]
+    assert _sections(*blocks) == [
+        "Page 1 (1)",
+        "Page 1 (1)",
+        "Page 1 (2)",
+        "Page 1 (2)",
+    ]
+
+
+def test_names_that_do_not_repeat_stay() -> None:
+    nodes = (
+        _channel("A_MD-1_M-1_MI-1", " Channel A "),
+        _channel("A_MD-1_M-2_MI-1", "Channel B"),
+        # Without a name, and blocks of the application itself that share one.
+        UiParameterBlock(id="A_PB-7", children=(_level(),)),
+        UiParameterBlock(id="A_PB-8", text="Times", children=(_level(),)),
+        UiParameterBlock(id="A_PB-9", name="Times", children=(_level(),)),
+    )
+    assert _sections(*nodes) == [
+        "Channel A > Channel A",
+        "Channel B > Channel B",
+        "",
+        "Times",
+        "Times",
+    ]
+
+
+def test_a_page_named_as_its_channel_can_be_told_once() -> None:
+    channels = [_channel(f"A_MD-1_M-1_MI-{n}") for n in (1, 2)]
+    assert _sections(*channels, once=True) == ["Channel 1", "Channel 2"]
+    assert _sections(_channel("A", "Channel A"), once=True) == ["Channel A"]
+    # A number that only the inner block has stays.
+    outer = UiTab(id="A_CH-1", text="Channel", children=tuple(channels))
+    assert _sections(outer, once=True) == [
+        "Channel > Channel 1",
+        "Channel > Channel 2",
+    ]

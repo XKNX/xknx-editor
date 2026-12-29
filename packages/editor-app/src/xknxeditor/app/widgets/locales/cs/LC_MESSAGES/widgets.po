@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(obrázek)"
 
+msgid "Copy All"
+msgstr "Kopírovat vše"
+
 msgid "Search…"
 msgstr "Hledat…"
 
@@ -267,6 +270,9 @@ msgstr "Hex velkými písmeny"
 
 msgid "Show ASCII"
 msgstr "Zobrazit ASCII"
+
+msgid "Show in Log"
+msgstr "Zobrazit v protokolu"
 
 msgid "Copy"
 msgstr "Kopírovat"

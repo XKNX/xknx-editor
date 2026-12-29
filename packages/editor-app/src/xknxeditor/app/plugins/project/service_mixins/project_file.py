@@ -29,6 +29,7 @@ from xknxeditor.app.device_info import serial_from_project, serial_text
 from xknxeditor.app.file_names import with_ending
 from xknxeditor.app.instances import others, with_project
 from xknxeditor.app.messages import S as APP_S
+from xknxeditor.app.plugins.backups.messages import S as BACKUP_S
 from xknxeditor.app.plugins.backups.store import (
     damaged_name,
     move_aside,
@@ -104,6 +105,8 @@ __all__ = [
 ]
 
 
+# The log entry about characters a CSV list could not keep.
+LOSSY_GA_CSV = "ga csv: characters outside Windows-1252 became question marks"
 # The file of a project not saved under a name yet (see ProjectService.new_untitled).
 _UNTITLED_NAME = re.compile(r"untitled-\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.xknx")
 
@@ -488,28 +491,30 @@ class ProjectFileMixin(Declared):
         """Tell where the version of the project not opened is ``kept``. ``damaged_of``: it is the
         damaged local copy of that file."""
         if kept is not None and damaged_of is not None:
+            text = S.LOCAL_COPY_DAMAGED.format(home=damaged_of, path=kept)
             self._log.warning(
                 "the local copy is damaged: opened the file on the network drive",
                 home=str(damaged_of),
                 kept=str(kept),
-                shown=True,
+                told=text,
             )
-            self._notices.append(
-                ("warning", S.LOCAL_COPY_DAMAGED.format(home=damaged_of, path=kept))
-            )
+            self._notices.append(("warning", text))
         elif kept is not None:
-            self._log.info("kept the other version of the project", path=str(kept))
-            self._notices.append(("warning", S.LOCAL_COPY_KEPT.format(path=kept)))
+            text = S.LOCAL_COPY_KEPT.format(path=kept)
+            self._log.info(
+                "kept the other version of the project", path=str(kept), told=text
+            )
+            self._notices.append(("warning", text))
 
     @property
     def notices(self) -> list[tuple[str, str]]:
-        """The messages about local copies not shown yet, as (level, text)."""
+        """The messages about local copies and replaced files not shown yet, as (level, text)."""
         return list(self._notices)
 
     def take_notices(self) -> list[tuple[str, str]]:
-        """The messages since the last call, as (level, text): about local copies, about group
-        addresses edits put in the clear, and about devices whose security tables are too small
-        after an edit."""
+        """The messages since the last call, as (level, text): about local copies, about what an
+        import replaced, about group addresses edits put in the clear, and about devices whose
+        security tables are too small after an edit."""
         taken = self.notices
         del self._notices[: len(taken)]
         for text in (self._unsecured_notice(), self._outgrown_notice()):
@@ -524,27 +529,27 @@ class ProjectFileMixin(Declared):
             result = self._local_copy(home, working).write_back()
         except OSError as e:
             error = f"{type(e).__name__}: {e}"
+            text = S.LOCAL_COPY_NOT_WRITTEN.format(home=home, error=e)
             self._log.error(
                 "could not write the project back to its network location; your changes are "
                 "kept in the local copy",
                 home=str(home),
                 working=str(working),
                 error=error,
-                shown=True,
+                told=text,
             )
-            self._notices.append(
-                ("error", S.LOCAL_COPY_NOT_WRITTEN.format(home=home, error=e))
-            )
+            self._notices.append(("error", text))
             self.last_write_back_error = str(e)
             return "failed"
         if result == "conflict":
+            text = S.LOCAL_COPY_CONFLICT.format(home=home)
             self._log.error(
                 "the project was not written back: the file changed meanwhile",
                 home=str(home),
                 working=str(working),
-                shown=True,
+                told=text,
             )
-            self._notices.append(("error", S.LOCAL_COPY_CONFLICT.format(home=home)))
+            self._notices.append(("error", text))
         else:
             self._log.info("local copy of the project", home=str(home), result=result)
             exit_notes.settled(home, backup=False)
@@ -773,6 +778,7 @@ class ProjectFileMixin(Declared):
             # Save As continues the session: the same project with the same IDs.
             session = self._download_generation
             navigation = self._navigation
+            update_results = self._update_results
             selection = (
                 self._selected_node_id,
                 self._selected_node_ids,
@@ -792,6 +798,7 @@ class ProjectFileMixin(Declared):
                 self._svc.keep_removed_addresses(self._pid, removed_address)
                 self._download_generation = session
                 self._navigation = navigation
+                self._update_results = update_results
                 (
                     self._selected_node_id,
                     self._selected_node_ids,
@@ -1138,7 +1145,12 @@ class ProjectFileMixin(Declared):
                     committing()
                 # The new project is protected with the archive's password, else the one given for it.
                 self._place_import(
-                    tmp, working, dest, project_password or password, report
+                    tmp,
+                    working,
+                    dest,
+                    project_password or password,
+                    report,
+                    back_up=True,
                 )
                 self._note_unreadable_products(unreadable)
             finally:
@@ -1155,11 +1167,15 @@ class ProjectFileMixin(Declared):
         dest: Path,
         password: str | None,
         report: ImportReport | None = None,
+        *,
+        back_up: bool = False,
     ) -> None:
         """Put the finished import (or new project) ``tmp`` in the place of ``working``, the file
         (or local copy) of ``dest``, and open it. When that fails, the file there before is put
-        back and the project open before is opened again."""
+        back and the project open before is opened again. ``back_up``: the project in ``dest`` is
+        saved as a backup first (see :meth:`_keep_replaced`); without one, nothing is replaced."""
         before, before_password = self._path, self.project_password
+        update_results = self._update_results
         journal = Path(f"{working}-journal")
         kept = tmp.with_suffix(".old")
         number = 1
@@ -1178,10 +1194,29 @@ class ProjectFileMixin(Declared):
         )
         placed = False
         generation = self._generation
+        # The open project, when its file is not in its place any more: nothing else has it then.
+        unplaced = tmp.with_suffix(".open")
+        backups: list[Path] = []
+        # Where files without an intact project are kept.
+        damaged: list[Path] = []
+        self.replaced_backups = ()
         try:
             if replaces_open:
-                self._teardown_current()
+                if back_up and self.back_up_replaced and not self.file_in_place:
+                    self._store_open_edits()
+                    self._remove_project_file(unplaced)
+                    self.copy_to(unplaced)
+                    self._keep_replaced(unplaced, dest, backups, damaged)
+                self.being_replaced = back_up and self.back_up_replaced is not None
+                try:
+                    self._teardown_current()
+                finally:
+                    self.being_replaced = False
             generation = self._generation
+            if back_up:
+                self._keep_replaced(
+                    dest, dest, backups, damaged, network=working != dest
+                )
             self._make_room(dest)
             if working.is_file():
                 _keep_file(working, kept)
@@ -1200,12 +1235,68 @@ class ProjectFileMixin(Declared):
                 )
             else:
                 kept.unlink(missing_ok=True)
+            for path in damaged:
+                self._remove_project_file(path)
             if before is not None and not self.is_open:
                 self._reopen(before, before_password, report=report)
+                self._update_results = update_results
+                if not self.is_open:
+                    # Its file was gone, so only the backup still has it.
+                    self._tell_replaced(dest, backups, [])
             raise
+        finally:
+            self._remove_project_file(unplaced)
         if report is not None:
             report.installed = True
         self._remove_project_file(kept)
+        self.replaced_backups = tuple(backups)
+        self._tell_replaced(dest, backups, damaged)
+
+    def _keep_replaced(
+        self,
+        file: Path,
+        dest: Path,
+        backups: list[Path],
+        damaged: list[Path],
+        *,
+        network: bool = False,
+    ) -> None:
+        """Before an import replaces the project file ``dest``: save the project in ``file``, what
+        is in it, as a backup, added to ``backups``. Without an intact project ``file`` gets a second
+        name beside ``dest`` instead, added to ``damaged``. ``network``: ``file`` is on a drive
+        SQLite cannot use."""
+        if self.back_up_replaced is None or not file.is_file():
+            return
+        if file.stat().st_size == 0:
+            return  # Nothing is lost.
+        backup = self.back_up_replaced(file, dest, network)
+        if backup is not None:
+            backups.append(backup)
+            return
+        aside = damaged_name(dest, datetime.datetime.now(datetime.UTC))
+        damaged.append(aside)
+        _keep_file(file, aside)
+        journal = Path(f"{file}-journal")
+        if journal.is_file():
+            shutil.copy2(journal, f"{aside}-journal")
+
+    def _tell_replaced(
+        self, dest: Path, backups: list[Path], damaged: list[Path]
+    ) -> None:
+        """Tell where the project an import replaced can be found."""
+        menu = f'"{APP_S.MENU_FILE} > {BACKUP_S.MENU}"'
+        for backup in backups:
+            text = BACKUP_S.REPLACED_KEPT.format(name=dest.name, menu=menu, path=backup)
+            self._notices.append(("success", text))
+        for kept in damaged:
+            self._log.warning(
+                "the import replaced a file without an intact project",
+                path=str(dest),
+                kept=str(kept),
+                shown=True,
+            )
+            text = BACKUP_S.REPLACED_MOVED.format(name=dest.name, path=kept)
+            self._notices.append(("warning", text))
 
     def _undo_import(
         self, working: Path, kept: Path, report: ImportReport | None, *, opened: bool
@@ -1305,7 +1396,7 @@ class ProjectFileMixin(Declared):
                 check_cancelled(cancel)
                 if committing is not None:
                     committing()
-                self._place_import(tmp, working, dest, None)
+                self._place_import(tmp, working, dest, None, back_up=True)
             finally:
                 Path(tmp).unlink(missing_ok=True)
             self._remove_leftovers(working)
@@ -1381,7 +1472,7 @@ class ProjectFileMixin(Declared):
         if written.lossy_addresses or written.lossy_groups:
             # The caller tells the user.
             self._log.warning(
-                "ga csv: characters outside Windows-1252 became question marks",
+                LOSSY_GA_CSV,
                 path=str(dest),
                 addresses=written.lossy_addresses,
                 groups=written.lossy_groups,
@@ -1431,7 +1522,7 @@ class ProjectFileMixin(Declared):
         devices = {d.node_id: d for d in (*self.devices, *self.unloaded_devices)}
         found: list[DeviceWithKey] = []
         for key in lost:
-            device = devices.get(key.device_id)
+            device = None if key.id_reused else devices.get(key.device_id)
             address = (device.individual_address if device else None) or ""
             name = (device.name or device.product_name if device else None) or key.name
             found.append(DeviceWithKey(key.device_id, address, name, _serial(key)))
@@ -1542,6 +1633,7 @@ class ProjectFileMixin(Declared):
         check_project_password(source, password)
         home, working = self._path, self._working_path
         password_before = self.project_password
+        update_results = self._update_results
         pid = self._pid
         carried: list[Carried] = []
         failed: list[Exception] = []
@@ -1610,6 +1702,7 @@ class ProjectFileMixin(Declared):
                     self._reopen(home, password_before, placed=True)
                 else:
                     self.open(home, password_before, placed=True)
+                self._update_results = update_results
                 self._select_same_device(selected, identity)
                 if lost:
                     # Named with the devices as they are now.

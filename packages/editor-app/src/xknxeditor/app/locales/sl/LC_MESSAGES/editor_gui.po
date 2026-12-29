@@ -2160,6 +2160,9 @@ msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če zd
 msgid "Problems at the Last Exit"
 msgstr "Težave ob zadnjem izhodu"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Datoteka je v {dir}. Projekt v njej se pred zamenjavo ohrani kot varnostna kopija. Nato ga lahko obnovite tukaj: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} lahko odpre datoteko."
 

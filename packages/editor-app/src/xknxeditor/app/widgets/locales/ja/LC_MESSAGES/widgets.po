@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "（画像）"
 
+msgid "Copy All"
+msgstr "すべてコピー"
+
 msgid "Search…"
 msgstr "検索…"
 
@@ -265,6 +268,9 @@ msgstr "16進数を大文字で表示"
 
 msgid "Show ASCII"
 msgstr "ASCIIを表示"
+
+msgid "Show in Log"
+msgstr "ログに表示"
 
 msgid "Copy"
 msgstr "コピー"

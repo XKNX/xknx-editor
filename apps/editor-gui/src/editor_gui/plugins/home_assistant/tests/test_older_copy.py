@@ -19,19 +19,19 @@ from editor_gui.plugins.home_assistant import plugin as plugin_module
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
 from editor_gui.plugins.home_assistant.strings import S
 from editor_gui.plugins.home_assistant.tests.screen import Screen
-from xknxeditor.app.integrations.home_assistant.service import (
-    DEBOUNCE_SECONDS,
-    HomeAssistantService,
-    LinkState,
-)
-from xknxeditor.app.integrations.home_assistant.tests.service_support import (
-    _Clock,
-    _Link,
-)
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.home_assistant.service import (
+    DEBOUNCE_SECONDS,
+    HomeAssistantService,
+    LinkState,
+)
+from xknxeditor.home_assistant.tests.service_support import (
+    _Clock,
+    _Link,
+)
 from xknxeditor.proj.core import modified
 
 # What the integration reports of the project the KNX integration holds.

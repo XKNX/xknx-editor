@@ -20,10 +20,16 @@ from editor_gui.widgets.dialog import (
     keep_dialog_open,
 )
 from editor_gui.widgets.fonts import heading
+from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.app import running_tasks
 from xknxeditor.app.error_text import error_text
 from xknxeditor.app.file_names import with_ending
-from xknxeditor.app.import_note_texts import note_text, notes_intro, notes_title
+from xknxeditor.app.import_note_texts import (
+    note_text,
+    notes_as_text,
+    notes_intro,
+    notes_title,
+)
 from xknxeditor.app.plugins.project.import_failure import (
     ImportProblem,
     ImportReport,
@@ -354,6 +360,11 @@ class ProjectImportMixin(Declared):
         for note in self._import_notes:
             imgui.bullet()
             imgui.text_wrapped(note_text(note))
-        if dialog_buttons(S.IMPORT_NOTES_CLOSE) == 0:
+        clicked = dialog_buttons(WIDGET_S.COPY_ALL, S.IMPORT_NOTES_CLOSE)
+        if clicked == 0:
+            imgui.set_clipboard_text(
+                notes_as_text(self._import_notes, self._import_notes_intro)
+            )
+        elif clicked == 1:
             imgui.close_current_popup()
         end_dialog()

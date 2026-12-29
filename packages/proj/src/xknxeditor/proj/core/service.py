@@ -239,6 +239,7 @@ from xknxeditor.proj.core.ga_security import (
     takes_secured,
     unsecured_assignment,
 )
+from xknxeditor.proj.core.group_range_search import free_gap
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.import_folders import ImportFolders
 from xknxeditor.proj.core.import_notes import ImportLoss
@@ -1619,6 +1620,7 @@ class ProjectService:
         read."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current)
+            now.tell_apart(backup)
             carried = carry_loaded(target, current, backup, now)
             lost, protected = carry_keys(target, current, backup, now, *two)
             _carry_last_puid(target, current)
@@ -1636,6 +1638,7 @@ class ProjectService:
         loaded or unloaded since the backup was made is not known in ``restored`` then."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
+            now.tell_apart(backup)
             lost, protected = carry_keys(target, current, backup, now, *two)
             _carry_last_puid(target, current)
             target.commit()
@@ -1650,15 +1653,18 @@ class ProjectService:
         self._state(project_id).store.require_same_password()
         stored = Device.extra_subtrees.cast(String)
         with_key = or_(*(stored.contains(name) for name in KEY_NAMES))
-        if (
-            not self._state(project_id)
-            .session.query(Device.id)
-            .filter(with_key)
-            .first()
+        steps = EventModel.data.cast(String)
+        # Also of a device that was removed.
+        in_step = or_(*(steps.contains(name) for name in KEY_NAMES))
+        session = self._state(project_id).session
+        if not (
+            session.query(Device.id).filter(with_key).first()
+            or session.query(EventModel.id).filter(in_step).first()
         ):
             return ()
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
+            now.tell_apart(backup)
             return tuple(carry_keys(target, current, backup, now, *two)[0])
 
     def devices_intact(self, project_id: str) -> bool:
@@ -2423,8 +2429,7 @@ class ProjectService:
         )
         parent_of: dict[int, int | None] = {}
         matches: list[tuple[int, int]] = []
-        gap_start = 1
-        gap_end = 0xFFFF
+        top_spans: list[tuple[int, int]] = []
         for range_id, parent_id, start, end in rows:
             parent_of[range_id] = parent_id
             if start > end:
@@ -2432,12 +2437,9 @@ class ProjectService:
             if start <= address <= end:
                 matches.append((end - start, range_id))
             elif parent_id is None:
-                if end < address and end + 1 > gap_start:
-                    gap_start = end + 1
-                elif start > address and start - 1 < gap_end:
-                    gap_end = start - 1
+                top_spans.append((start, end))
         if not matches:
-            return None, (gap_start, gap_end)
+            return None, free_gap(address, top_spans)
         if len(matches) == 1:
             return matches[0][1], None
 
@@ -2749,6 +2751,8 @@ class ProjectService:
                 folders.add_missing(addr.address)
         ranges = folders.entries
 
+        # Only new steps say so: those of earlier versions are redone as they were done.
+        innermost = {"innermost": True} if style is GroupAddressStyle.FREE else {}
         event = ImportGroupAddresses(
             installation_id=inst.id,
             ranges=ranges,
@@ -2761,6 +2765,7 @@ class ProjectService:
                     "security_mode": addr.security,
                     "central": addr.central,
                     "unfiltered": addr.unfiltered,
+                    **innermost,
                 }
                 for addr in export.addresses
             ],
@@ -6258,6 +6263,12 @@ class ProjectService:
             if key is not None:
                 digests[ga_id] = hashlib.sha256(key).hexdigest()
         return digests
+
+    def backbone_key_digest(self, project_id: str) -> str:
+        """A digest of the backbone key (:meth:`ip_backbone_key`), "" without one: tells whether
+        two keys are the same without handing them out."""
+        key = self.ip_backbone_key(project_id)
+        return hashlib.sha256(key).hexdigest() if key is not None else ""
 
     def security_proxy_table(
         self,

@@ -2131,6 +2131,9 @@ msgstr "{device} nepotvrdilo, že je jeho programovacia LED vypnutá. Ak teraz p
 msgid "Problems at the Last Exit"
 msgstr "Problémy pri poslednom ukončení"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Nachádza sa v {dir}. Projekt v ňom sa pred nahradením uchová ako záloha. Potom ho môžete obnoviť tu: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} môže súbor otvoriť."
 

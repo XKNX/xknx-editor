@@ -2033,6 +2033,9 @@ msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED
 msgid "Problems at the Last Exit"
 msgstr "Προβλήματα κατά τον Τελευταίο Τερματισμό"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Βρίσκεται στο {dir}. Το έργο που περιέχει διατηρείται ως αντίγραφο ασφαλείας πριν αντικατασταθεί. Έπειτα μπορείτε να το επαναφέρετε εδώ: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "Το {ets} μπορεί να ανοίξει το αρχείο."
 

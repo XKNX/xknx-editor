@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(image)"
 
+msgid "Copy All"
+msgstr "Tout copier"
+
 msgid "Search…"
 msgstr "Chercher…"
 
@@ -267,6 +270,9 @@ msgstr "Hex en majuscules"
 
 msgid "Show ASCII"
 msgstr "Afficher l'ASCII"
+
+msgid "Show in Log"
+msgstr "Afficher dans le journal"
 
 msgid "Copy"
 msgstr "Copier"

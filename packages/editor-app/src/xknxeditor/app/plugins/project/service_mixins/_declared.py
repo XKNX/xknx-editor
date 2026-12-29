@@ -49,6 +49,9 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
     from xknxeditor.app.plugins.project.project_snapshot import ProjectRead
     from xknxeditor.app.plugins.project.service_mixins import ParamMode
+    from xknxeditor.app.plugins.project.service_mixins.app_change import (
+        ApplicationUpdateResult,
+    )
     from xknxeditor.app.plugins.project.service_mixins.carry_over import (
         CopiedData,
         ObjectSettings,
@@ -186,6 +189,9 @@ class Declared:
         _navigation: _NavigationState
         _new_snapshots: dict[int, tuple[str, str]]
         _notices: list[tuple[str, str]]
+        back_up_replaced: Callable[[Path, Path, bool], Path | None] | None
+        replaced_backups: tuple[Path, ...]
+        being_replaced: bool
         _noticing_outgrown: bool
         _noticing_unsecured: bool
         _object_index: dict[int, tuple[Device, ComObject]] | None
@@ -211,6 +217,7 @@ class Declared:
         _revision_cache: dict[str, tuple[int, object]]
         _labelled_history: tuple[object, list[HistoryEntry]] | None
         _saved_session: int | None
+        _update_results: tuple[ApplicationUpdateResult, ...]
         _secured_before_step: set[int] | None
         _security_products: tuple[int, int] | None
         _selected_element: tuple[str, int] | None
@@ -325,6 +332,7 @@ class Declared:
             structural: bool = True,
         ) -> Generator[None]: ...
         def _read_history(self) -> _History: ...
+        def history(self) -> list[HistoryEntry]: ...
         @staticmethod
         def is_carel(device: Device | None) -> bool: ...
         def carel_values(self, device: Device) -> dict[str, str]: ...

@@ -118,6 +118,9 @@ msgstr "Uitgebreide informatie tonen"
 msgid "Hide Extended Information"
 msgstr "Uitgebreide informatie verbergen"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Sleutels in de telegrammen zijn vervangen door nullen"
+
 msgid "Export failed: {error}"
 msgstr "Exporteren mislukt: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Laden mislukt: {error}"
 
 msgid "Connection was established"
 msgstr "Verbinding is tot stand gebracht"
+
+msgid "Key removed: {data}"
+msgstr "Sleutel verwijderd: {data}"
 
 msgid "Connection was lost"
 msgstr "Verbinding is verbroken"

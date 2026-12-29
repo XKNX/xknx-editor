@@ -23,7 +23,7 @@ from editor_gui.plugins.bus_diagram.canvas import (
 )
 from editor_gui.plugins.bus_diagram.strings import S
 from editor_gui.widgets.bidi import visual_order
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.project_session import Reading, never_busy
@@ -172,23 +172,23 @@ class LinkView:
         room = imgui.get_content_region_avail().x - buttons
         imgui.set_next_item_width(max(px(100.0), min(px(320.0), room)))
         if begin_combo("##topo_scope", self._scope_label(scope, hubs)):
-            if imgui.selectable(S.BUS_DIAGRAM_SCOPE_ALL, scope == Scope("all"))[0]:
+            if combo_entry(S.BUS_DIAGRAM_SCOPE_ALL, scope == Scope("all")):
                 self.show(Scope("all"))
             rooms = self._room_order()
             if rooms:
                 imgui.separator_text(S.BUS_DIAGRAM_SCOPE_ROOMS)
                 for key, label, _ids in rooms:
                     candidate = Scope("room", key)
-                    if imgui.selectable(f"{label}##{key}", scope == candidate)[0]:
+                    if combo_entry(f"{label}##{key}", scope == candidate):
                         self.show(candidate)
             mains = sorted({main_of(h.address) for h in hubs if len(h.members) > 1})
             if mains:
                 imgui.separator_text(S.BUS_DIAGRAM_SCOPE_MAINS)
                 for main in mains:
                     candidate = Scope("main", main)
-                    if imgui.selectable(
+                    if combo_entry(
                         self._scope_label(candidate, hubs), scope == candidate
-                    )[0]:
+                    ):
                         self.show(candidate)
             device = chosen_device(scope)
             channels = self._linked_channels(device, hubs) if device is not None else []
@@ -196,7 +196,7 @@ class LinkView:
                 imgui.separator_text(S.BUS_DIAGRAM_SCOPE_CHANNELS)
                 for channel, label in channels:
                     candidate = Scope("channel", device, channel)
-                    if imgui.selectable(f"{label}##{channel}", scope == candidate)[0]:
+                    if combo_entry(f"{label}##{channel}", scope == candidate):
                         self.show(candidate)
             end_combo()
         imgui.same_line()
