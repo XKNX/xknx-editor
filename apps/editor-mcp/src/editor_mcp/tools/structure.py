@@ -692,7 +692,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``new_group_range_id``). ``allocation`` places new group addresses, and copied group
         addresses and groups, in their group: "fill_up" the lowest free, "append" after the
         highest used, "start_with" the first free from ``start_with`` on, "offset" at the
-        source's own place plus ``offset``.
+        source's own place plus ``offset``. A group whose first group address would become 0/0/0
+        does not get the number 0; when no other is free, the paste is refused.
 
         Device copies have the data of configuration plug-ins (Plugin Config, DALI) too, with
         the group addresses the copy links, and the IP settings (with a new address for a fixed
