@@ -2056,6 +2056,9 @@ msgstr "{device} не підтвердив, що його світлодіод �
 msgid "Problems at the Last Exit"
 msgstr "Проблеми під час останнього виходу"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Він знаходиться в {dir}. Перед заміною проєкт у ньому зберігається як резервна копія. Потім його можна відновити тут: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} може відкрити файл."
 

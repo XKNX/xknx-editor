@@ -2082,6 +2082,9 @@ msgstr "{device} heeft niet bevestigd dat de programmeer-LED uit is. Als u nu af
 msgid "Problems at the Last Exit"
 msgstr "Problemen bij het laatste afsluiten"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Het staat in {dir}. Het project erin wordt als back-up bewaard voordat het wordt vervangen. Daarna kunt u het hier herstellen: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} kan het bestand openen."
 

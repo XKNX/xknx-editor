@@ -187,6 +187,9 @@ class Declared:
         _navigation: _NavigationState
         _new_snapshots: dict[int, tuple[str, str]]
         _notices: list[tuple[str, str]]
+        back_up_replaced: Callable[[Path, Path, bool], Path | None] | None
+        replaced_backups: tuple[Path, ...]
+        being_replaced: bool
         _noticing_outgrown: bool
         _noticing_unsecured: bool
         _object_index: dict[int, tuple[Device, ComObject]] | None

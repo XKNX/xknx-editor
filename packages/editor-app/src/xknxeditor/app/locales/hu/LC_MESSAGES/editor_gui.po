@@ -2097,6 +2097,9 @@ msgstr "A készülék nem erősítette meg, hogy a programozó LED-je kialudt: {
 msgid "Problems at the Last Exit"
 msgstr "Problémák a legutóbbi kilépéskor"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Helye: {dir}. A benne lévő projektet a csere előtt biztonsági mentésként megőrizzük. Utána itt állíthatja vissza: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "Az {ets} meg tudja nyitni a fájlt."
 

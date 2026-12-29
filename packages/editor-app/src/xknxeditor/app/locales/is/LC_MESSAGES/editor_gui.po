@@ -2097,6 +2097,9 @@ msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu. Ef þ�
 msgid "Problems at the Last Exit"
 msgstr "Vandamál við síðustu lokun"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Hún er í {dir}. Verkefnið í henni er geymt sem öryggisafrit áður en henni er skipt út. Eftir það geturðu endurheimt það hér: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} getur opnað skrána."
 

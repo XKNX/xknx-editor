@@ -2028,6 +2028,9 @@ msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut. Jos lope
 msgid "Problems at the Last Exit"
 msgstr "Ongelmia edellisessä lopetuksessa"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Se on kansiossa {dir}. Siinä oleva projekti säilytetään varmuuskopiona ennen korvaamista. Sen jälkeen voit palauttaa sen täältä: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} voi avata tiedoston."
 

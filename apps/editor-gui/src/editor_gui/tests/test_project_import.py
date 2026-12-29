@@ -490,7 +490,7 @@ def test_the_window_about_a_failure_waits_for_another_one(
     app: _ImportApp, tmp_path: Path
 ) -> None:
     app.start(_cut(tmp_path), tmp_path / "new.xknx")
-    app._overwrite_queue.append((str(app.file("B")), lambda: None))
+    app._overwrite_queue.append((str(app.file("B")), lambda: None, "Replace?"))
     app.wait()
     app.frames(20)
     assert imgui.is_popup_open("", imgui.PopupFlags_.any_popup)

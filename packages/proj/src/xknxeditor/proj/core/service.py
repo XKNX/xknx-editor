@@ -1620,6 +1620,7 @@ class ProjectService:
         read."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current)
+            now.tell_apart(backup)
             carried = carry_loaded(target, current, backup, now)
             lost, protected = carry_keys(target, current, backup, now, *two)
             _carry_last_puid(target, current)
@@ -1637,6 +1638,7 @@ class ProjectService:
         loaded or unloaded since the backup was made is not known in ``restored`` then."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
+            now.tell_apart(backup)
             lost, protected = carry_keys(target, current, backup, now, *two)
             _carry_last_puid(target, current)
             target.commit()
@@ -1651,15 +1653,18 @@ class ProjectService:
         self._state(project_id).store.require_same_password()
         stored = Device.extra_subtrees.cast(String)
         with_key = or_(*(stored.contains(name) for name in KEY_NAMES))
-        if (
-            not self._state(project_id)
-            .session.query(Device.id)
-            .filter(with_key)
-            .first()
+        steps = EventModel.data.cast(String)
+        # Also of a device that was removed.
+        in_step = or_(*(steps.contains(name) for name in KEY_NAMES))
+        session = self._state(project_id).session
+        if not (
+            session.query(Device.id).filter(with_key).first()
+            or session.query(EventModel.id).filter(in_step).first()
         ):
             return ()
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
+            now.tell_apart(backup)
             return tuple(carry_keys(target, current, backup, now, *two)[0])
 
     def devices_intact(self, project_id: str) -> bool:
