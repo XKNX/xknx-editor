@@ -402,3 +402,9 @@ msgstr "Afișează produsele ascunse"
 
 msgid "Nothing found for this search"
 msgstr "Nu s-a găsit nimic pentru această căutare"
+
+msgid "(name of the product)"
+msgstr "(numele produsului)"
+
+msgid "The name is too long with its number."
+msgstr "Numele este prea lung împreună cu numărul."

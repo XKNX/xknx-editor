@@ -600,8 +600,8 @@ msgstr "(Niveli më i lartë)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Të fshihet kjo hapësirë dhe gjithçka që ka brenda? Pajisjet vetëm hiqen nga caktimi, nuk fshihen."
 
-msgid "Assign a Device to This Space"
-msgstr "Cakto një pajisje në këtë hapësirë"
+msgid "Assign Devices to This Space"
+msgstr "Cakto pajisje në këtë hapësirë"
 
 msgid "No unassigned devices"
 msgstr "Nuk ka pajisje të pacaktuara"
@@ -7089,3 +7089,18 @@ msgstr "Sensorët e ndriçimit kërkojnë një rezolucion nga 0 deri në 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Pajisja hyrëse {short_address}, instanca {instance_number}, nuk është caktuar në linjën {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Shto {count} pajisje"
+msgstr[1] "Shto {count} pajisje"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "U caktua {count} pajisje në '{target}'."
+msgstr[1] "U caktuan {count} pajisje në '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} pajisje u la jashtë: ndërkohë u zhvendos ose u fshi."
+msgstr[1] "{count} pajisje u lanë jashtë: ndërkohë u zhvendosën ose u fshinë."

@@ -598,8 +598,8 @@ msgstr "（最上位）"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "このスペースとその中のすべてを削除しますか？デバイスは割り当てが解除されるだけで、削除はされません。"
 
-msgid "Assign a Device to This Space"
-msgstr "このスペースにデバイスを割り当て"
+msgid "Assign Devices to This Space"
+msgstr "このスペースに複数のデバイスを割り当て"
 
 msgid "No unassigned devices"
 msgstr "未割り当てのデバイスはありません"
@@ -6981,3 +6981,15 @@ msgstr "明るさセンサーには 0 から 254 までの分解能が必要で�
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "入力機器 {short_address} のインスタンス {instance_number} はライン {line} に割り当てられていません。"
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} 台のデバイスを追加"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} 台のデバイスを '{target}' に割り当てました。"
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} 台のデバイスを除外しました。その間に移動または削除されています。"

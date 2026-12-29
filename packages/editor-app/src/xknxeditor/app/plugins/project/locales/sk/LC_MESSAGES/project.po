@@ -855,8 +855,8 @@ msgstr "nehlásená žiadna chyba"
 msgid "(Top Level)"
 msgstr "(najvyššia úroveň)"
 
-msgid "Assign a Device to This Space"
-msgstr "Priradiť zariadenie k tomuto priestoru"
+msgid "Assign Devices to This Space"
+msgstr "Priradiť zariadenia k tomuto priestoru"
 
 msgid "Building"
 msgstr "Budova"
@@ -7214,3 +7214,21 @@ msgstr "Senzory jasu vyžadujú rozlíšenie od 0 do 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Vstupné zariadenie {short_address}, inštancia {instance_number}, nie je na linke {line} priradené."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Pridať {count} zariadenie"
+msgstr[1] "Pridať {count} zariadenia"
+msgstr[2] "Pridať {count} zariadení"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} zariadenie priradené k '{target}'."
+msgstr[1] "{count} zariadenia priradené k '{target}'."
+msgstr[2] "{count} zariadení priradených k '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} zariadenie bolo vynechané: medzitým bolo presunuté alebo odstránené."
+msgstr[1] "{count} zariadenia boli vynechané: medzitým boli presunuté alebo odstránené."
+msgstr[2] "{count} zariadení bolo vynechaných: medzitým boli presunuté alebo odstránené."

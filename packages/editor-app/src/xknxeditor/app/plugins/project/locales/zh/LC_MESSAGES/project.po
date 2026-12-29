@@ -598,8 +598,8 @@ msgstr "（顶层）"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "删除此空间及其中的所有内容？设备只会被取消分配，不会被删除。"
 
-msgid "Assign a Device to This Space"
-msgstr "将设备分配到此空间"
+msgid "Assign Devices to This Space"
+msgstr "将多个设备分配到此空间"
 
 msgid "No unassigned devices"
 msgstr "没有未分配的设备"
@@ -6980,3 +6980,15 @@ msgstr "亮度传感器需要 0 到 254 之间的分辨率。"
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "输入设备 {short_address} 的实例 {instance_number} 未分配到第 {line} 线路。"
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "添加 {count} 个设备"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "已将 {count} 个设备分配到“{target}”。"
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "已跳过 {count} 个设备：在此期间已被移动或删除。"

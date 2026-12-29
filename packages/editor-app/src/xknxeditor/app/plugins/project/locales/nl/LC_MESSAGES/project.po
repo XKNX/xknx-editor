@@ -494,8 +494,8 @@ msgstr "{ready} gereed · {amb} dubbelzinnig · {bad} incompatibel · {none} gee
 msgid "(Top Level)"
 msgstr "(bovenste niveau)"
 
-msgid "Assign a Device to This Space"
-msgstr "Een apparaat aan deze ruimte toewijzen"
+msgid "Assign Devices to This Space"
+msgstr "Apparaten aan deze ruimte toewijzen"
 
 msgid "Building"
 msgstr "Gebouw"
@@ -7120,3 +7120,18 @@ msgstr "Helderheidssensoren vereisen een resolutie van 0 tot 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Ingangsapparaat {short_address}, instantie {instance_number}, is op lijn {line} niet toegewezen."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} apparaat toevoegen"
+msgstr[1] "{count} apparaten toevoegen"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} apparaat toegewezen aan '{target}'."
+msgstr[1] "{count} apparaten toegewezen aan '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} apparaat is overgeslagen: het is intussen verplaatst of verwijderd."
+msgstr[1] "{count} apparaten zijn overgeslagen: ze zijn intussen verplaatst of verwijderd."
