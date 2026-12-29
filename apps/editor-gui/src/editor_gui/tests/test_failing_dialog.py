@@ -15,9 +15,10 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import draw_guard, main
+from editor_gui import classic as main
+from editor_gui import draw_guard
 from editor_gui.app import instances
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.keyring.ui import KeyringPanel
 from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel

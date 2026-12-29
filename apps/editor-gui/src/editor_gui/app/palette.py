@@ -23,7 +23,7 @@ from editor_gui.theme import theme_menu_groups
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.text_util import fit_text
-from xknxeditor.app import feedback
+from xknxeditor.app import feedback, interfaces
 from xknxeditor.app.cache import cache_dir
 from xknxeditor.app.languages import product_language
 from xknxeditor.app.settings import config_dir
@@ -65,6 +65,7 @@ class PaletteMixin(Declared):
         file, edit, view = S.MENU_FILE, S.MENU_EDIT, S.MENU_VIEW
         mcp, helps = S.MENU_MCP, S.MENU_HELP
         panels = f"{view}{PATH_SEPARATOR}{S.MENU_PANELS}"
+        selected = interfaces.preference() if interfaces.installed() else None
         commands: list[tuple[bool, str, str, str, Callable[[], None]]] = [
             (True, file, S.MENU_NEW_PROJECT, SHORTCUT.NEW, self._new_project),
             (True, file, S.MENU_OPEN_PROJECT, SHORTCUT.OPEN, self._open_project),
@@ -167,6 +168,16 @@ class PaletteMixin(Declared):
             *(
                 (t != theme, view, label, "", lambda n=t.name: self._set_theme(n))
                 for label, t in theme_menu_groups()[0]
+            ),
+            *(
+                (
+                    name != selected,
+                    f"{view}{PATH_SEPARATOR}{S.USER_INTERFACE}",
+                    label,
+                    "",
+                    lambda n=name: interfaces.choose(n, self._flash_toast),
+                )
+                for name, label in interfaces.choices()
             ),
             (
                 not managed and not running,

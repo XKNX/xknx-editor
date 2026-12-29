@@ -18,7 +18,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 
 
 def _stub(project_path: Path | None, *, in_place: bool = True) -> SimpleNamespace:

@@ -262,6 +262,22 @@ msgstr "デバイスをプロジェクト内の別のデバイス (テンプレ�
 msgid "Not taken over:"
 msgstr "引き継がれなかったもの:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "意味が異なる可能性のあるグループ・オブジェクトにリンクされました:"
+
+msgid "Different data type"
+msgstr "データ・タイプが異なります"
+
+msgid "Different direction"
+msgstr "方向が異なります"
+
+msgid "Different channel"
+msgstr "チャンネルが異なります"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} 個のオブジェクトは意味が異なる可能性があります。すべての相違が検出されるわけではないため、他の行も確認してください。"
+
 msgid "{object}: no matching group object"
 msgstr "{object}: 対応するグループ・オブジェクトがありません"
 
@@ -1079,9 +1095,6 @@ msgstr "グループ・オブジェクトの設定（{count}）"
 
 msgid "Names of Channels ({count})"
 msgstr "チャンネルの名前（{count}）"
-
-msgid "Updating the application program failed"
-msgstr "アプリケーションプログラムの更新に失敗しました"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "更新により以下の項目が削除されました。「取り消し」で元に戻せます。"
@@ -2087,6 +2100,21 @@ msgstr "これらの変更は見つかった照明に合わなくなったため
 
 msgid "Program Assignment…"
 msgstr "割り当てをプログラム…"
+
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "プロジェクトに保存されているシーンを、ゲートウェイのこの DALI チャンネルに書き込みますか？ゲートウェイ内のシーンは、プロジェクトのグループ、安定器、設定とまったく同じになります。その他のシーンはそのまま保持されます。プロジェクトでは元に戻せません。"
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "ゲートウェイで置き換えられるシーン: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "プロジェクトで空の次のシーンもゲートウェイから削除する: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "保存済みシーンをプログラム…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "この DALI チャンネルにプログラムするシーンはプロジェクトにありません。"
 
 msgid "Program Time Control…"
 msgstr "時間制御をプログラム…"
@@ -3597,6 +3625,10 @@ msgstr[0] "{count} 件の差異"
 msgid "Created {count} copy"
 msgid_plural "Created {count} copies"
 msgstr[0] "{count} 個のコピーを作成しました"
+
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "コピーはコピー元のグループ・アドレス {count} 件を使用します：{addresses}"
 
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
@@ -5714,8 +5746,8 @@ msgstr "作成されません"
 msgid "Existing group used"
 msgstr "既存のグループを使用"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "すべてのコピーがリンク: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "コピーはコピー元のグループ・アドレスを使用します。新しいアドレスを割り当てるには、「{associations}」で「{create}」を選択してください。"
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "新しいグループ・アドレスをすべて作成できなかったため、一部の割り当てが失われます。"
@@ -6698,6 +6730,46 @@ msgstr "HVACモード"
 msgid "Window Contact"
 msgstr "窓接点"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "{count} 台のデバイスを更新"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "このバージョンの全 {count} 台のデバイス"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} 台のデバイスを更新しました。それぞれに完全なダウンロードが必要です。"
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} 台のデバイスには新しいバージョンがないため、変更していません。"
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "更新した {count} 台のデバイスは、さらに新しいバージョンにもう一度更新できます。"
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} 台のデバイスを更新できませんでした:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "{count} 台のデバイスのアプリケーションプログラムを更新"
+
+msgid "Update canceled, nothing was changed"
+msgstr "更新をキャンセルしました。何も変更されていません"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "カタログには、このバージョンを置き換える新しいバージョンがありません"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "新しいバージョンをカタログから読み取れません"
+
+msgid "The update failed: {error}"
+msgstr "更新に失敗しました: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "「{name}」は選択した場所に置けません。コピー先として選択してください: {places}"
 
@@ -6729,3 +6801,28 @@ msgstr[0] "{count} 個の名前"
 msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} 個のコピー"
+
+msgid "Not linked with a group object"
+msgstr "グループ・オブジェクトにリンクされていません"
+
+msgid "Show in Group Addresses"
+msgstr "グループ・アドレスに表示"
+
+msgid "Sends"
+msgstr "送信"
+
+msgid "Receives"
+msgstr "受信"
+
+msgid "Sends and receives"
+msgstr "送信と受信"
+
+msgid "Neither sends nor receives"
+msgstr "送信も受信もしません"
+
+msgid "The product data of the device is missing"
+msgstr "デバイスの製品データがありません"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "グループ・アドレスにあと{count}件のグループ・オブジェクト"

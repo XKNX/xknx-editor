@@ -1,5 +1,6 @@
 """Project service messages shared with the windows and MCP tools."""
 
+from collections.abc import Sequence
 from pathlib import Path
 
 from xknxeditor.app.i18n import create_translator
@@ -1142,6 +1143,17 @@ class ProjectMessages:
             "Created {count} copies",
             count,
         )
+
+    def COPY_SHARED(self, addresses: Sequence[str]) -> str:
+        """The group addresses the copies share with their source (the first of a long list)."""
+        shown = list(addresses[:10])
+        if (more := len(addresses) - len(shown)) > 0:
+            shown.append(self.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        return _.plural(
+            "The copies use {count} group address of the source: {addresses}",
+            "The copies use {count} group addresses of the source: {addresses}",
+            len(addresses),
+        ).format(count=len(addresses), addresses=", ".join(shown))
 
     def TOOLS_SHIFT_DONE(self, count: int) -> str:
         return _.plural(
@@ -3296,6 +3308,14 @@ class ProjectMessages:
         return _("Program Time Control…")
 
     @property
+    def DALI_PROGRAM_SAVED_SCENES(self) -> str:
+        return _("Program Saved Scenes…")
+
+    @property
+    def DALI_NO_SAVED_SCENES(self) -> str:
+        return _("The project has no scenes to program for this DALI channel.")
+
+    @property
     def DALI_NO_SAVED_TIME_CONTROL(self) -> str:
         return _("The project has no saved time control for this DALI channel.")
 
@@ -3755,6 +3775,25 @@ class ProjectMessages:
     @property
     def HISTORY_EV_UPDATE_APP(self) -> str:
         return _("Update application program")
+
+    def HISTORY_UPDATE_APPS(self, count: int) -> str:
+        return _.plural(
+            "Update application program of {count} device",
+            "Update application program of {count} devices",
+            count,
+        )
+
+    @property
+    def UPDATE_APP_NO_NEWER_VERSION(self) -> str:
+        return _("The catalog has no newer version that replaces this one")
+
+    @property
+    def UPDATE_APP_NOT_READABLE(self) -> str:
+        return _("The newer version cannot be read from the catalog")
+
+    @property
+    def UPDATE_APP_ERROR(self) -> str:
+        return _("The update failed: {error}")
 
     @property
     def HISTORY_EV_CHANGE_APP(self) -> str:

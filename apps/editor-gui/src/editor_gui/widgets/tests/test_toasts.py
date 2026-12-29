@@ -16,6 +16,7 @@ from imgui_bundle import imgui
 from xknx.exceptions import ManagementConnectionTimeout
 from xknx.telegram import IndividualAddress
 
+from editor_gui.classic import KnxGuiApp
 from editor_gui.widgets import toasts as toasts_module
 from editor_gui.widgets.toasts import Toasts, log_toast
 from xknxeditor.app.plugins.base import Logger
@@ -28,6 +29,20 @@ from xknxeditor.download.errors import (
     ProgrammingModeLeftOn,
     RestartNotTaken,
 )
+
+
+def test_what_an_edit_tells_comes_after_its_warnings_in_the_log() -> None:
+    """Of many toasts only the newest show: pasted links that were left out must be among them."""
+    log = LogService()
+    app: Any = SimpleNamespace(_log_service=log, _toasts=Toasts())
+    for number in range(6):
+        log.warning(f"other datapoint type {number}", plugin="project")
+    KnxGuiApp._warn_toast(app, "2 group objects were left out")
+    # The frame shows none of them again.
+    app._toasts.add_records(log.take_new())
+    texts = [toast.text for toast in app._toasts.items]
+    assert len(texts) == 7
+    assert texts[-1] == "2 group objects were left out"
 
 
 def test_warnings_and_errors_of_the_log_get_a_toast() -> None:

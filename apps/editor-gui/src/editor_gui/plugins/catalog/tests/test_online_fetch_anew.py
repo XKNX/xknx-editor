@@ -49,6 +49,9 @@ def _list(*mids: int) -> bytes:
 def server(monkeypatch: pytest.MonkeyPatch) -> Iterator[BadServer]:
     monkeypatch.setenv("no_proxy", "*")
     monkeypatch.setattr(master_data, "master_xml_bytes", lambda: MASTER)
+    # One after the other: these tests stop in between and look at what was asked for in which
+    # order. test_index_parallel.py tests several at the same time.
+    monkeypatch.setattr(oc, "_INDEX_PARALLEL", 1)
     with bad_server() as server:
         server.answers[LIST] = _list(7, 8, 9)
         for mid in (7, 8, 9):
@@ -337,6 +340,8 @@ def test_the_button_finds_a_new_product(
 def test_the_window_draws_and_tells_while_it_fetches(
     context: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # One after the other, so that each step can be seen.
+    monkeypatch.setattr(oc, "_INDEX_PARALLEL", 1)
     window = CatalogWindow(monkeypatch, tmp_path)
     window.click(S.TAB_ONLINE)
     window.click(S.BTN_ONLINE_CATALOG)

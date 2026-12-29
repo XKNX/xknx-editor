@@ -90,6 +90,48 @@ def test_a_switched_light() -> None:
     ]
 
 
+@pytest.mark.parametrize("state", [STATE, SWITCH])
+@pytest.mark.parametrize("event_ga", [None, 3], ids=["not linked", "linked"])
+def test_a_switched_light_with_a_meter_that_reports_a_limit(
+    event_ga: int | None, state: str
+) -> None:
+    """The meter of a relay's channel sends start/stop when a limit is reached."""
+    assert _found(
+        _object(1, SWITCH, COMMAND),
+        _object(2, state, TELLS, order=1),
+        _object(event_ga, START_STOP, BUTTON, order=2),
+    ) == [(FT_SWITCH, {1: "SwitchOnOff", 2: "InfoOnOff"})]
+
+
+@pytest.mark.parametrize(
+    "others",
+    [
+        pytest.param([], id="no state"),
+        pytest.param([_object(2, STATE, BUTTON, order=1)], id="state cannot be read"),
+        pytest.param([_object(None, STATE, "CRWT", order=1)], id="state listens"),
+        pytest.param([_object(2, STATE, TELLS, order=3)], id="state comes after it"),
+    ],
+)
+def test_a_detector_that_starts_a_staircase_light_is_not_one(
+    others: list[LinkedObject],
+) -> None:
+    """Its output is start/stop, after an object that switches the light by hand."""
+    by_hand = _object(1, SWITCH, COMMAND)
+    output = _object(3, START_STOP, BUTTON, order=2)
+    assert _found(by_hand, output, *others) == []
+
+
+@pytest.mark.parametrize("write", [True, None], ids=["listens", "not known"])
+def test_a_start_stop_that_may_listen_is_not_the_report_of_a_meter(
+    write: bool | None,
+) -> None:
+    event = replace(_object(3, START_STOP, BUTTON, order=2), write=write)
+    assert (
+        _found(_object(1, SWITCH, COMMAND), _object(2, STATE, TELLS, order=1), event)
+        == []
+    )
+
+
 def test_a_dimmed_light() -> None:
     assert _found(
         _object(1, SWITCH, COMMAND),

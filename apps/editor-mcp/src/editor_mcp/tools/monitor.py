@@ -274,15 +274,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def monitor_max_records() -> dict[str, int]:
         """The most telegrams each monitor keeps (the Max field in its toolbar): {group, bus,
-        activity}; the oldest tenth is dropped when one is exceeded."""
+        activity}; the oldest tenth is dropped when one is exceeded. 0 means unlimited."""
         return {kind.value: monitor.max_records(kind) for kind in MonitorKind}
 
     @tool("write")
     def monitor_set_max_records(name: str, value: int) -> dict[str, int]:
-        """Set the most telegrams the monitor ``name`` (group, bus or activity) keeps, at
-        least 10; it is trimmed down to it at once. Not part of the project's undo history.
-        Returns the caps of all monitors (see monitor_max_records)."""
-        monitor.set_max_records(_kind(name), max(value, 10))
+        """Set the most telegrams the monitor ``name`` (group, bus or activity) keeps;
+        0 means unlimited, otherwise at least 10. It is trimmed down to it at once. Not
+        part of the project's undo history. Returns the caps of all monitors (see
+        monitor_max_records)."""
+        monitor.set_max_records(_kind(name), value)
         return {kind.value: monitor.max_records(kind) for kind in MonitorKind}
 
     @tool("destructive")
@@ -330,12 +331,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         _refuse_broadcast(address)
         resolved = dpt
         if resolved is None:
+            raw = _raw(address)
             resolved = ctx.run_locked(
                 lambda: next(
                     (
                         g.datapoint_type
                         for g in ctx.api.project.group_addresses
-                        if g.address == address
+                        if raw is not None and g.raw == raw
                     ),
                     None,
                 )

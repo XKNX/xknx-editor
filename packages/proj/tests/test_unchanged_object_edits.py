@@ -3,11 +3,20 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from xknxeditor.proj import ProjectService
-from xknxeditor.proj.models import ComObject
+from xknxeditor.proj.core.service import SpaceRuleError
+from xknxeditor.proj.models import (
+    ComObject,
+    Device,
+    Function,
+    GroupAddress,
+    GroupRange,
+    Space,
+)
 
 
 def _project(tmp_path: Path) -> tuple[ProjectService, str, int]:
@@ -126,5 +135,132 @@ def test_unchanged_values_preserve_redo(tmp_path: Path, field: str) -> None:
         assert svc.can_redo(pid)
         svc.redo(pid)
         assert not setter(pid, target, *args, value)
+    finally:
+        svc.close(pid)
+
+
+@pytest.mark.parametrize(
+    "kind",
+    ["group_address", "group_range", "function", "space"],
+)
+def test_renaming_to_the_same_name_is_no_edit_and_preserves_redo(
+    tmp_path: Path, kind: str
+) -> None:
+    svc, pid, _ = _project(tmp_path)
+    try:
+        building = svc.create_space(pid, 0, "Building", "House")
+        room = svc.create_space(pid, 0, "Room", "Lamp", parent_id=building)
+        if kind == "group_address":
+            target = svc.create_group_address(pid, 0, 0x0A03, "Lamp")
+            model: type[Any] = GroupAddress
+            rename = svc.rename_group_address
+        elif kind == "group_range":
+            target = svc.create_group_range(pid, 0, None, "Lamp")
+            assert target is not None
+            model = GroupRange
+            rename = svc.rename_group_range
+        elif kind == "function":
+            target = svc.create_function(pid, room, "FT-1", "Lamp")
+            model = Function
+            rename = svc.rename_function
+        else:
+            target = room
+            model = Space
+            rename = svc.rename_space
+
+        def current_name() -> str:
+            row = svc.row(pid, model, target)
+            assert row is not None
+            return str(row.name)
+
+        before, cursor = svc.history(pid), svc.cursor(pid)
+        rename(pid, target, "Lamp")
+        assert (svc.history(pid), svc.cursor(pid)) == (before, cursor)
+
+        # Exact comparison: trailing space and different case are changes.
+        rename(pid, target, "Lamp ")
+        assert current_name() == "Lamp "
+        assert len(svc.history(pid)) == len(before) + 1
+        rename(pid, target, "lamp")
+        assert current_name() == "lamp"
+        assert len(svc.history(pid)) == len(before) + 2
+
+        assert svc.undo(pid)
+        assert current_name() == "Lamp "
+        assert svc.can_redo(pid)
+        undone_history, undone_cursor = svc.history(pid), svc.cursor(pid)
+        rename(pid, target, "Lamp ")
+        assert (svc.history(pid), svc.cursor(pid)) == (undone_history, undone_cursor)
+        assert svc.can_redo(pid)
+        assert svc.redo(pid)
+        assert current_name() == "lamp"
+
+        # An unknown id behaves as before: does not raise and records a step.
+        steps_before = len(svc.history(pid))
+        rename(pid, target + 1000, "Ghost")
+        assert len(svc.history(pid)) == steps_before + 1
+    finally:
+        svc.close(pid)
+
+
+def test_setting_the_same_device_space_is_no_edit_and_preserves_redo(
+    tmp_path: Path,
+) -> None:
+    svc, pid, _ = _project(tmp_path)
+    try:
+        device = svc._state(pid).session.query(Device).one().id
+        building = svc.create_space(pid, 0, "Building", "House")
+        room = svc.create_space(pid, 0, "Room", "Kitchen", parent_id=building)
+
+        def current_space() -> int | None:
+            row = svc.row(pid, Device, device)
+            assert row is not None
+            return row.space_id
+
+        # Already unassigned (None).
+        before, cursor = svc.history(pid), svc.cursor(pid)
+        svc.set_device_space(pid, device, None)
+        assert (svc.history(pid), svc.cursor(pid)) == (before, cursor)
+
+        # Assign to a room.
+        svc.set_device_space(pid, device, room)
+        assert current_space() == room
+        assert len(svc.history(pid)) == len(before) + 1
+
+        # Same room again makes no step.
+        room_history, room_cursor = svc.history(pid), svc.cursor(pid)
+        svc.set_device_space(pid, device, room)
+        assert (svc.history(pid), svc.cursor(pid)) == (room_history, room_cursor)
+
+        # Undo, set None again (no-op), then redo.
+        assert svc.undo(pid)
+        assert current_space() is None
+        assert svc.can_redo(pid)
+        undone_history, undone_cursor = svc.history(pid), svc.cursor(pid)
+        svc.set_device_space(pid, device, None)
+        assert (svc.history(pid), svc.cursor(pid)) == (undone_history, undone_cursor)
+        assert svc.can_redo(pid)
+        assert svc.redo(pid)
+        assert current_space() == room
+
+        # Unassigning records one step and undo restores the room.
+        svc.set_device_space(pid, device, None)
+        assert current_space() is None
+        assert len(svc.history(pid)) == len(room_history) + 1
+        assert svc.undo(pid)
+        assert current_space() == room
+        assert svc.redo(pid)
+        assert current_space() is None
+
+        # Space checks still come first.
+        with pytest.raises(SpaceRuleError):
+            svc.set_device_space(pid, device, building)
+        with pytest.raises(KeyError):
+            svc.set_device_space(pid, device, 999_999)
+
+        # Unknown device id behaves as before: does not raise and records a step.
+        steps_before = len(svc.history(pid))
+        svc.set_device_space(pid, device + 1000, room)
+        assert len(svc.history(pid)) == steps_before + 1
     finally:
         svc.close(pid)

@@ -14,8 +14,9 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import main, web
-from editor_gui.main import KnxGuiApp, create_docking_splits
+from editor_gui import classic as main
+from editor_gui import web
+from editor_gui.classic import KnxGuiApp, create_docking_splits
 from editor_gui.stored_layout import drop_damaged_layout
 from xknxeditor.app.settings import load_settings, save_settings
 
