@@ -2872,10 +2872,27 @@ class ProjectMessages:
 
     @property
     def SEVERAL_IN_PROGRAMMING_MODE(self) -> str:
+        # {devices}: a list of addresses with names, and of the three texts below
         return _(
-            "More than one device is in programming mode. End the programming mode of the "
-            "others, then start the operation again."
+            "More than one device is in programming mode: {devices}. End the programming "
+            "mode of the others, then start the operation again."
         )
+
+    @property
+    def ONE_NEW_DEVICE(self) -> str:
+        # Part of a list. {address}: the individual address new devices share
+        return _("a new device ({address})")
+
+    @property
+    def SEVERAL_NEW_DEVICES(self) -> str:
+        # Part of a list. {address}: the individual address new devices share
+        return _("several new devices ({address})")
+
+    @property
+    def SEVERAL_DEVICES_AT_ADDRESS(self) -> str:
+        # Part of a list. {address}: their individual address, with the name and room of the
+        # project's device
+        return _("several devices with the address {address}")
 
     @property
     def OTHER_IN_PROGRAMMING_MODE(self) -> str:

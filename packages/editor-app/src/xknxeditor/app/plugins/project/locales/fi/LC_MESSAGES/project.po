@@ -6401,8 +6401,17 @@ msgstr "Laitetta ei siirretty, koska linjassa ei ole vapaata yksilöllistä osoi
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Mikään laite ei ole ohjelmointitilassa. Paina laitteen ohjelmointipainiketta ja käynnistä toiminto uudelleen."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Useampi kuin yksi laite on ohjelmointitilassa. Lopeta muiden ohjelmointitila ja käynnistä toiminto uudelleen."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Useampi kuin yksi laite on ohjelmointitilassa: {devices}. Lopeta muiden ohjelmointitila ja käynnistä toiminto uudelleen."
+
+msgid "a new device ({address})"
+msgstr "uusi laite ({address})"
+
+msgid "several new devices ({address})"
+msgstr "useita uusia laitteita ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "useita laitteita, joiden osoite on {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Ohjelmointitilassa olevan laitteen osoite on {found}, ei {expected}. Lopeta sen ohjelmointitila ja käynnistä toiminto uudelleen."

@@ -6427,8 +6427,17 @@ msgstr "Tækið var ekki fært því línan hefur ekkert laust einstaklingsvistf
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Ekkert tæki er í forritunarham. Ýttu á forritunarhnapp tækisins og byrjaðu aðgerðina aftur."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Fleiri en eitt tæki eru í forritunarham. Taktu hin úr forritunarham og byrjaðu aðgerðina aftur."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Fleiri en eitt tæki eru í forritunarham: {devices}. Taktu hin úr forritunarham og byrjaðu aðgerðina aftur."
+
+msgid "a new device ({address})"
+msgstr "nýtt tæki ({address})"
+
+msgid "several new devices ({address})"
+msgstr "nokkur ný tæki ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "nokkur tæki með vistfangið {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Tækið í forritunarham hefur vistfangið {found}, ekki {expected}. Taktu það úr forritunarham og byrjaðu aðgerðina aftur."

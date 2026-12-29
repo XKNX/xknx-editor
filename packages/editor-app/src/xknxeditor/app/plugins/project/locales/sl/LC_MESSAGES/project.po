@@ -6586,8 +6586,17 @@ msgstr "Naprava ni bila premaknjena, ker linija nima prostega fizičnega naslova
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Nobena naprava ni v programirnem načinu. Pritisnite programirno tipko naprave in nato znova zaženite postopek."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "V programirnem načinu je več kot ena naprava. Končajte programirni način drugih in nato znova zaženite postopek."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "V programirnem načinu je več kot ena naprava: {devices}. Končajte programirni način drugih in nato znova zaženite postopek."
+
+msgid "a new device ({address})"
+msgstr "nova naprava ({address})"
+
+msgid "several new devices ({address})"
+msgstr "več novih naprav ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "več naprav z naslovom {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Naprava v programirnem načinu ima naslov {found}, ne {expected}. Končajte njen programirni način in nato znova zaženite postopek."

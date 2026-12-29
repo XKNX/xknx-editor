@@ -6507,8 +6507,17 @@ msgstr "Dispozitivul nu a fost mutat, deoarece linia nu are nicio adresă fizic�
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Niciun dispozitiv nu este în modul de programare. Apăsați butonul de programare al dispozitivului, apoi porniți din nou operația."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Mai multe dispozitive sunt în modul de programare. Încheiați modul de programare al celorlalte, apoi porniți din nou operația."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Mai multe dispozitive sunt în modul de programare: {devices}. Încheiați modul de programare al celorlalte, apoi porniți din nou operația."
+
+msgid "a new device ({address})"
+msgstr "un dispozitiv nou ({address})"
+
+msgid "several new devices ({address})"
+msgstr "mai multe dispozitive noi ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "mai multe dispozitive cu adresa {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Dispozitivul în modul de programare are adresa {found}, nu {expected}. Încheiați modul său de programare, apoi porniți din nou operația."

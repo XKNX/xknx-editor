@@ -6532,8 +6532,17 @@ msgstr "Das Gerät wurde nicht verschoben, weil die Linie keine freie physikalis
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Kein Gerät ist im Programmiermodus. Drücken Sie die Programmiertaste des Geräts und starten Sie den Vorgang dann erneut."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Mehr als ein Gerät ist im Programmiermodus. Beenden Sie den Programmiermodus der anderen und starten Sie den Vorgang dann erneut."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Mehr als ein Gerät ist im Programmiermodus: {devices}. Beenden Sie den Programmiermodus der anderen und starten Sie den Vorgang dann erneut."
+
+msgid "a new device ({address})"
+msgstr "ein neues Gerät ({address})"
+
+msgid "several new devices ({address})"
+msgstr "mehrere neue Geräte ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "mehrere Geräte mit der Adresse {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Das Gerät im Programmiermodus hat die Adresse {found}, nicht {expected}. Beenden Sie seinen Programmiermodus und starten Sie den Vorgang dann erneut."
