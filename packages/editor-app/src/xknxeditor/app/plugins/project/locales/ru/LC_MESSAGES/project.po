@@ -1864,9 +1864,6 @@ msgstr "Тип данных"
 msgid "Value"
 msgstr "Значение"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Задайте тип данных группового адреса, чтобы записать значение."
-
 msgid "Write"
 msgstr "Записать"
 
@@ -2018,6 +2015,9 @@ msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
 "configuration."
 msgstr "Пока XKNX Editor только считывает данные этого шлюза. Изменить его конфигурацию DALI можно в ETS."
+
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "В проекте ещё нет данных DALI этого канала; первое изменение здесь сохранит их. То, что уже есть в шлюзе, не показано и будет заменено при последующем программировании этого плана."
 
 msgid "Read Time Control"
 msgstr "Считать управление по времени"
@@ -6987,6 +6987,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "Обновить прикладную программу {count} устройства"
 msgstr[1] "Обновить прикладную программу {count} устройств"
 msgstr[2] "Обновить прикладную программу {count} устройств"
+
+msgid "Update Results"
+msgstr "Результаты обновления"
+
+msgid "Update Results…"
+msgstr "Результаты обновления…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "С момента открытия проекта прикладные программы не обновлялись"
+
+msgid "{time} (undone)"
+msgstr "{time} (отменено)"
+
+msgid "Removed by the update:"
+msgstr "Удалено при обновлении:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Обновлено, ничего не удалено:"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Обновление отменено, ничего не изменено"

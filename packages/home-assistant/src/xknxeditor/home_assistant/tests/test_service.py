@@ -11,24 +11,24 @@ from typing import Any, cast
 
 import pytest
 
-from xknxeditor.app.integrations.home_assistant.service import (
-    DEBOUNCE_SECONDS,
-    HomeAssistantService,
-    LinkState,
-    ModelWork,
-)
-from xknxeditor.app.integrations.home_assistant.tests.service_support import (
-    _Clock,
-    _Link,
-    _Meta,
-    _ours,
-    _Project,
-)
 from xknxeditor.app.plugins.project.project_model import BuiltProjectModel
 from xknxeditor.app.plugins.project.service import (
     BusInterfaceInfo,
     GroupAddressInfo,
     SuggestedGroupAddresses,
+)
+from xknxeditor.home_assistant.service import (
+    DEBOUNCE_SECONDS,
+    HomeAssistantService,
+    LinkState,
+    ModelWork,
+)
+from xknxeditor.home_assistant.tests.service_support import (
+    _Clock,
+    _Link,
+    _Meta,
+    _ours,
+    _Project,
 )
 from xknxeditor.proj.core.service import (
     FunctionGroupAddressInfo,

@@ -1864,9 +1864,6 @@ msgstr "Type de Données"
 msgid "Value"
 msgstr "Valeur"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Définissez le type de données de l'adresse de groupe pour écrire une valeur."
-
 msgid "Write"
 msgstr "Écrire"
 
@@ -2018,6 +2015,9 @@ msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
 "configuration."
 msgstr "Pour l’instant, XKNX Editor ne fait que lire cette passerelle. Utilisez ETS pour modifier sa configuration DALI."
+
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Le projet ne contient pas encore de données DALI pour ce canal ; la première modification effectuée ici les enregistre. Ce que la passerelle contient déjà n’est pas affiché et sera remplacé lors de la programmation ultérieure de cette planification."
 
 msgid "Read Time Control"
 msgstr "Lire la programmation horaire"
@@ -6993,6 +6993,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "Mettre à jour le programme d'application de {count} participant"
 msgstr[1] "Mettre à jour le programme d'application de {count} de participants"
 msgstr[2] "Mettre à jour le programme d'application de {count} participants"
+
+msgid "Update Results"
+msgstr "Résultats des Mises à Jour"
+
+msgid "Update Results…"
+msgstr "Résultats des Mises à Jour…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Aucun programme d'application n'a été mis à jour depuis l'ouverture du projet"
+
+msgid "{time} (undone)"
+msgstr "{time} (annulée)"
+
+msgid "Removed by the update:"
+msgstr "Supprimé par la mise à jour :"
+
+msgid "Updated, with nothing removed:"
+msgstr "Mis à jour, rien n'a été supprimé :"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Mise à jour annulée, rien n'a été modifié"

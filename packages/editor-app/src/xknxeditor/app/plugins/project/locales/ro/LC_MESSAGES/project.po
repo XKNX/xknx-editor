@@ -1320,9 +1320,6 @@ msgstr "Tip de date"
 msgid "Value"
 msgstr "Valoare"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Setați tipul de date al adresei de grup pentru a scrie o valoare."
-
 msgid "Write"
 msgstr "Scriere"
 
@@ -1957,6 +1954,9 @@ msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
 "configuration."
 msgstr "Deocamdată, XKNX Editor doar citește acest gateway. Folosiți ETS pentru a-i modifica configurația DALI."
+
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Proiectul nu are încă date DALI ale acestui canal; prima modificare făcută aici le salvează. Ceea ce conține deja gateway-ul nu este afișat și va fi înlocuit când această planificare va fi programată ulterior."
 
 msgid "Read Time Control"
 msgstr "Citește controlul orar"
@@ -7013,6 +7013,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "Actualizare program de aplicație pentru {count} dispozitiv"
 msgstr[1] "Actualizare program de aplicație pentru {count} dispozitive"
 msgstr[2] "Actualizare program de aplicație pentru {count} de dispozitive"
+
+msgid "Update Results"
+msgstr "Rezultate actualizare"
+
+msgid "Update Results…"
+msgstr "Rezultate actualizare…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Niciun program de aplicație nu a fost actualizat de la deschiderea proiectului"
+
+msgid "{time} (undone)"
+msgstr "{time} (anulată)"
+
+msgid "Removed by the update:"
+msgstr "Eliminate de actualizare:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Actualizate, nu s-a eliminat nimic:"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Actualizare anulată, nu s-a modificat nimic"

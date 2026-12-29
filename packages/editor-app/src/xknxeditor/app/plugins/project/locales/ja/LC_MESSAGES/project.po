@@ -1852,9 +1852,6 @@ msgstr "データ・タイプ"
 msgid "Value"
 msgstr "値"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "値を書き込むには、グループ・アドレスのデータ・タイプを設定してください。"
-
 msgid "Write"
 msgstr "書き込み"
 
@@ -2004,6 +2001,9 @@ msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
 "configuration."
 msgstr "XKNX Editorは現在、このゲートウェイの読み取りのみに対応しています。DALI設定の変更にはETSを使用してください。"
+
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "このチャンネルの DALI データはまだプロジェクトにありません。ここで最初に変更すると保存されます。ゲートウェイにすでにある内容は表示されず、後でこの計画をプログラムすると置き換えられます。"
 
 msgid "Read Time Control"
 msgstr "時間制御を読み取る"
@@ -6790,6 +6790,24 @@ msgstr[0] "{count} 台のデバイスを更新できませんでした:"
 msgid "Update application program of {count} device"
 msgid_plural "Update application program of {count} devices"
 msgstr[0] "{count} 台のデバイスのアプリケーションプログラムを更新"
+
+msgid "Update Results"
+msgstr "更新結果"
+
+msgid "Update Results…"
+msgstr "更新結果…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "プロジェクトを開いてから更新されたアプリケーションプログラムはありません"
+
+msgid "{time} (undone)"
+msgstr "{time}（取り消し済み）"
+
+msgid "Removed by the update:"
+msgstr "更新により削除された項目："
+
+msgid "Updated, with nothing removed:"
+msgstr "更新済み、削除された項目なし："
 
 msgid "Update canceled, nothing was changed"
 msgstr "更新をキャンセルしました。何も変更されていません"

@@ -11,10 +11,16 @@ from typing import Any
 
 from fastmcp import Client
 
+from editor_mcp.server import INSTRUCTIONS
 from editor_mcp.tests.server_support import _build
 
 _SKILL = "skill://knx-editing/SKILL.md"
 _CALL = re.compile(r"^\s*(\w+)\(", re.MULTILINE)
+#: The name of a tool in a text, by the groups with several tools the texts speak of.
+#: Not a group of them such as ``project_get_*``.
+_TOOL = re.compile(
+    r"\b(?:backup|catalog|connection|monitor|project)_[a-z0-9_]*[a-z0-9]\b"
+)
 _OP = re.compile(r'"op":\s*"(\w+)"')
 
 
@@ -95,3 +101,21 @@ async def test_the_skill_calls_the_tools_as_they_are(tmp_path: Path) -> None:
         assert not missing, f"{name} misses {sorted(missing)}"
         for op in _OP.findall(argument_text):
             assert f"- {op}:" in (tools["project_batch"].description or ""), op
+
+
+async def test_the_texts_name_tools_as_they_are(tmp_path: Path) -> None:
+    """Also outside the examples: the instructions, the prose of the skill and the batch tool."""
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        tools = {t.name: t for t in await client.list_tools()}
+        skill = (await client.read_resource(_SKILL))[0].text  # type: ignore[union-attr]
+    batch = tools["project_batch"]
+    for text in (INSTRUCTIONS, skill, batch.description or ""):
+        assert "backup_create" in text and "dry_run" in text
+    for text in (INSTRUCTIONS, skill):
+        named = set(_TOOL.findall(text))
+        assert len(named) > 20
+        assert not named - set(tools)
+    assert "dry_run" in batch.input_schema["properties"]
+    # It is offered: no argument has to be asked for first.
+    assert not tools["backup_create"].input_schema.get("required")
