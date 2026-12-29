@@ -6911,6 +6911,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "Uppfæra verkforrit {count} tækis"
 msgstr[1] "Uppfæra verkforrit {count} tækja"
 
+msgid "Update Results"
+msgstr "Niðurstöður uppfærslna"
+
+msgid "Update Results…"
+msgstr "Niðurstöður uppfærslna…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Ekkert verkforrit hefur verið uppfært síðan verkefnið var opnað"
+
+msgid "{time} (undone)"
+msgstr "{time} (afturkallað)"
+
+msgid "Removed by the update:"
+msgstr "Fjarlægt við uppfærsluna:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Uppfært, ekkert var fjarlægt:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Hætt við uppfærslu, engu var breytt"
 

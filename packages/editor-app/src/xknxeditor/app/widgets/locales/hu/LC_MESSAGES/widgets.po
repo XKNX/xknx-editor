@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(kép)"
 
+msgid "Copy All"
+msgstr "Összes másolása"
+
 msgid "Search…"
 msgstr "Keresés…"
 
@@ -272,6 +275,9 @@ msgstr "Nagybetűs hex"
 
 msgid "Show ASCII"
 msgstr "ASCII megjelenítése"
+
+msgid "Show in Log"
+msgstr "Megjelenítés a naplóban"
 
 msgid "Copy"
 msgstr "Másolás"

@@ -237,6 +237,9 @@ msgstr "Telegram kayıtları"
 msgid "All files"
 msgstr "Tüm Dosyalar"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Telegramlardaki anahtarlar sıfırlarla değiştirildi"
+
 msgid "Export failed: {error}"
 msgstr "Dışa aktarma başarısız: {error}"
 
@@ -275,6 +278,9 @@ msgstr "Kayıt durduruldu"
 
 msgid "Connection was established"
 msgstr "Bağlantı kuruldu"
+
+msgid "Key removed: {data}"
+msgstr "Anahtar kaldırıldı: {data}"
 
 msgid "Connection was lost"
 msgstr "Bağlantı kesildi"

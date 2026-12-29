@@ -6988,6 +6988,24 @@ msgstr[0] "Mettre à jour le programme d'application de {count} participant"
 msgstr[1] "Mettre à jour le programme d'application de {count} de participants"
 msgstr[2] "Mettre à jour le programme d'application de {count} participants"
 
+msgid "Update Results"
+msgstr "Résultats des Mises à Jour"
+
+msgid "Update Results…"
+msgstr "Résultats des Mises à Jour…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Aucun programme d'application n'a été mis à jour depuis l'ouverture du projet"
+
+msgid "{time} (undone)"
+msgstr "{time} (annulée)"
+
+msgid "Removed by the update:"
+msgstr "Supprimé par la mise à jour :"
+
+msgid "Updated, with nothing removed:"
+msgstr "Mis à jour, rien n'a été supprimé :"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Mise à jour annulée, rien n'a été modifié"
 

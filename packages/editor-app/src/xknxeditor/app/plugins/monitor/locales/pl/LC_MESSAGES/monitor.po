@@ -238,6 +238,9 @@ msgstr "Zapisy telegramów"
 msgid "All files"
 msgstr "Wszystkie pliki"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Klucze w telegramach zostały zastąpione zerami"
+
 msgid "Export failed: {error}"
 msgstr "Eksport nie powiódł się: {error}"
 
@@ -276,6 +279,9 @@ msgstr "Zatrzymano rejestrowanie"
 
 msgid "Connection was established"
 msgstr "Nawiązano połączenie"
+
+msgid "Key removed: {data}"
+msgstr "Klucz usunięty: {data}"
 
 msgid "Connection was lost"
 msgstr "Utracono połączenie"

@@ -244,5 +244,5 @@ class GenericPluginViews:
 
     def _tell(self, event: str, reason: str, **fields: Any) -> None:
         """Log ``event`` and tell the user ``reason`` instead of the technical entry."""
-        self._api.log.warning(event, plugin="project", **fields, shown=True)
+        self._api.log.warning(event, plugin="project", **fields, told=reason)
         self._api.tell_refused(reason)

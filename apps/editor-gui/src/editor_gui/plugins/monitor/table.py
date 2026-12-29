@@ -65,11 +65,12 @@ from xknxeditor.app.plugins.monitor.formatting import (
     PRINT_WEIGHTS,
     Column,
     ProjectIndex,
-    format_cells,
     record_cells,
     sample_text,
+    shared_cells,
 )
 from xknxeditor.app.plugins.monitor.frames import individual_address_text
+from xknxeditor.app.plugins.monitor.keys import key_removed, record_without_key
 from xknxeditor.app.plugins.monitor.messages import S as M
 from xknxeditor.app.plugins.monitor.records import LogState, MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind
@@ -1192,7 +1193,11 @@ class TelegramView:
         key = (index.revision, get_locale())
         lines = ["\t".join(COLUMNS[column].label for column in columns)]
         for record in records:
-            cells = record_cells(record, index, key)
+            cells = (
+                record_cells(record, index, key)
+                if record_without_key(record) is record
+                else shared_cells(record, index)
+            )
             lines.append(
                 "\t".join(
                     cells[column].replace("\r\n", " ").translate(_SEPARATORS)
@@ -1299,7 +1304,7 @@ class TelegramView:
             try:
                 rows = [
                     [cells[i] for i in PRINT_COLUMNS]
-                    for cells in (format_cells(record, index) for record in records)
+                    for cells in (shared_cells(record, index) for record in records)
                 ]
                 data = table_pdf(
                     headers,
@@ -1462,7 +1467,10 @@ class TelegramView:
             # Telegrams that arrived while the dialog was open are not in the file.
             self._channel.log.mark_saved(self._pending_state)
         count = sum(1 for record in records if record.kind is RecordKind.TELEGRAM)
-        self._message = (S.EXPORTED(count).format(count=count, path=path), False)
+        text = S.EXPORTED(count).format(count=count, path=path)
+        if any(key_removed(record_without_key(record).raw) for record in records):
+            text += ". " + S.EXPORTED_WITHOUT_KEYS
+        self._message = (text, False)
         self._pending_export = []
 
     def _read_import(self, path: str) -> None:

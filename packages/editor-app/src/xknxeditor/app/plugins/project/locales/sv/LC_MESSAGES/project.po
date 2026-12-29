@@ -6885,6 +6885,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "Uppdatera applikationsprogram för {count} enhet"
 msgstr[1] "Uppdatera applikationsprogram för {count} enheter"
 
+msgid "Update Results"
+msgstr "Uppdateringsresultat"
+
+msgid "Update Results…"
+msgstr "Uppdateringsresultat…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Inget applikationsprogram har uppdaterats sedan projektet öppnades"
+
+msgid "{time} (undone)"
+msgstr "{time} (ångrad)"
+
+msgid "Removed by the update:"
+msgstr "Borttaget av uppdateringen:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Uppdaterat, inget togs bort:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Uppdateringen avbröts, inget ändrades"
 

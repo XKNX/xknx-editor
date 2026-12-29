@@ -6785,6 +6785,24 @@ msgid "Update application program of {count} device"
 msgid_plural "Update application program of {count} devices"
 msgstr[0] "{count} 台のデバイスのアプリケーションプログラムを更新"
 
+msgid "Update Results"
+msgstr "更新結果"
+
+msgid "Update Results…"
+msgstr "更新結果…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "プロジェクトを開いてから更新されたアプリケーションプログラムはありません"
+
+msgid "{time} (undone)"
+msgstr "{time}（取り消し済み）"
+
+msgid "Removed by the update:"
+msgstr "更新により削除された項目："
+
+msgid "Updated, with nothing removed:"
+msgstr "更新済み、削除された項目なし："
+
 msgid "Update canceled, nothing was changed"
 msgstr "更新をキャンセルしました。何も変更されていません"
 

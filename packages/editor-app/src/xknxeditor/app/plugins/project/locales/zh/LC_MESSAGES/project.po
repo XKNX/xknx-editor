@@ -6784,6 +6784,24 @@ msgid "Update application program of {count} device"
 msgid_plural "Update application program of {count} devices"
 msgstr[0] "更新 {count} 个设备的应用程序"
 
+msgid "Update Results"
+msgstr "更新结果"
+
+msgid "Update Results…"
+msgstr "更新结果…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "自打开项目以来未更新任何应用程序"
+
+msgid "{time} (undone)"
+msgstr "{time}（已撤消）"
+
+msgid "Removed by the update:"
+msgstr "此更新移除的内容："
+
+msgid "Updated, with nothing removed:"
+msgstr "已更新，未移除任何内容："
+
 msgid "Update canceled, nothing was changed"
 msgstr "更新已取消，未作任何更改"
 

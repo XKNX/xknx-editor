@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(kuva)"
 
+msgid "Copy All"
+msgstr "Kopioi kaikki"
+
 msgid "Search…"
 msgstr "Etsi…"
 
@@ -266,6 +269,9 @@ msgstr "Heksa isoilla kirjaimilla"
 
 msgid "Show ASCII"
 msgstr "Näytä ASCII"
+
+msgid "Show in Log"
+msgstr "Näytä lokissa"
 
 msgid "Copy"
 msgstr "Kopioi"

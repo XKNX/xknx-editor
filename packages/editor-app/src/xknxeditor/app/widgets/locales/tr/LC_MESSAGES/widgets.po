@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(görüntü)"
 
+msgid "Copy All"
+msgstr "Tümünü Kopyala"
+
 msgid "Search…"
 msgstr "Ara…"
 
@@ -266,6 +269,9 @@ msgstr "Büyük Harf Hex"
 
 msgid "Show ASCII"
 msgstr "ASCII Göster"
+
+msgid "Show in Log"
+msgstr "Günlükte Göster"
 
 msgid "Copy"
 msgstr "Kopyala"
