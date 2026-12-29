@@ -367,7 +367,7 @@ class MonitorPanel:
                 imgui.table_set_column_index(3)
                 text_clipped_tooltip(latest[0] if latest else "")
                 imgui.table_set_column_index(4)
-                imgui.text_disabled(latest[1] if latest else "")
+                text_clipped_tooltip(latest[1] if latest else "", disabled=True)
 
         imgui.end_table()
 

@@ -3,6 +3,7 @@ address, and what they refuse. Nothing reaches a bus."""
 
 from __future__ import annotations
 
+import datetime
 from collections.abc import Iterator
 from types import SimpleNamespace
 from typing import Any, cast
@@ -18,6 +19,7 @@ from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.screen import Screen
 from editor_gui.plugins.monitor.ui import MonitorPanel
+from xknxeditor.app import local_time
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.connection.write_guard import set_protected
 from xknxeditor.app.plugins.monitor.formatting import GroupAddressEntry, ProjectIndex
@@ -144,6 +146,40 @@ def test_the_group_objects_tab_shows_and_reads_values(panel: Panel) -> None:
     assert latest is not None and panel.screen.shows(latest.time_str)
     panel.screen.click(S.MONITOR_READ)
     assert panel.sent == [("1/2/4", GroupValueRead())]
+
+
+@pytest.mark.parametrize("width", [600, 2000], ids=["narrow", "wide"])
+def test_a_time_that_is_cut_off_is_whole_in_its_tooltip(
+    panel: Panel, monkeypatch: pytest.MonkeyPatch, width: int
+) -> None:
+    """A value of an earlier day, whose text has the date too."""
+    tooltips: list[str] = []
+    monkeypatch.setattr(imgui, "set_tooltip", tooltips.append)
+    panel.objects = True
+    imgui.get_io().display_size = imgui.ImVec2(width + 200, 800)
+    panel.screen.size = (width, 700)
+    panel.service.on_raw_cemi(_RAW)
+    latest = panel.service.latest("3/0/32")
+    assert latest is not None
+    latest.timestamp = datetime.datetime(2026, 1, 20, 9, 22, 3)
+    time = latest.time_str
+    assert time == local_time.date_time_text(latest.timestamp, seconds=True)
+    starts: list[imgui.ImVec2] = []
+    draw = imgui.text_disabled
+
+    def text_disabled(text: str) -> None:
+        if text == time:
+            starts.append(imgui.get_cursor_screen_pos())
+        draw(text)
+
+    monkeypatch.setattr(imgui, "text_disabled", text_disabled)
+    panel.screen.frame()
+    panel.screen.frame()
+    imgui.get_io().add_mouse_pos_event(starts[-1].x + 2, starts[-1].y + 2)
+    panel.screen.frame()
+    tooltips.clear()
+    panel.screen.frame()
+    assert tooltips == ([time] if width == 600 else [])
 
 
 def test_extended_shows_in_every_monitor(panel: Panel) -> None:
