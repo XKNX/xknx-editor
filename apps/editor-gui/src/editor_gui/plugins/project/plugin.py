@@ -1170,12 +1170,7 @@ class ProjectPlugin(ParamEdits):
 
     def _delete_device(self, node_id: int) -> None:
         """Delete a device from the project (undoable); it is no longer selected."""
-        was_selected = self._selected_node_id() == node_id or (
-            node_id in self._api.project.selected_node_ids
-        )
         self._api.project.remove_device(node_id)
-        if was_selected:
-            self._api.project.set_multi_selection(None, [])
 
     def _on_create_area(self, area_number: int, name: str, medium: str) -> str | None:
         """Add an area with its main line of ``medium``; the reason it cannot be added, or

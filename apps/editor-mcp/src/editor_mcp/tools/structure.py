@@ -499,8 +499,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ).node_id
             with project.noticing_outgrown() as outgrown:
                 keys = removed_loaded_keys(project, lambda: project.remove_device(nid))
-            if nid in project.selected_node_ids:
-                project.set_multi_selection(None, [])
             return {
                 "status": "removed",
                 "node_id": nid,
