@@ -1203,6 +1203,13 @@ def link_id_between(
     )
 
 
+def locked_flag_error(co: ComObject, flag: str, value: bool) -> str | None:
+    """Error message when ``flag`` of ``co`` is locked by the product and ``value`` would change it."""
+    if getattr(co.flags, flag) != value and getattr(co.flags, f"{flag}_locked", False):
+        return f"flag {flag!r} of com-object {co.id!r} is locked by the product"
+    return None
+
+
 def check_com_objects(device: Device, ref_ids: list[str]) -> None:
     """Raise a ToolError unless ``ref_ids`` are group objects of the device that can be edited."""
     if not ref_ids:
@@ -5043,9 +5050,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. Pass ref_id from project_list_com_objects for that device as
         com_object_ref_id; the object must have linkable=true. Undoable with project_undo; program the device to apply
-        the change on the bus. A flag that lets the object send is refused when a KNX Secure
-        table of a listening device would outgrow what its application allows (the error names
-        that device).
+        the change on the bus. Changing a flag that the product locks is refused. A flag that lets
+        the object send is refused when a KNX Secure table of a listening device would outgrow
+        what its application allows (the error names that device).
 
         Returns {ref_id, db_id, linkable, name, number, dpt, dpt_name, object_size, flags,
         description, priority}, or only {ref_id} if the updated object cannot be found. flags
@@ -5063,6 +5070,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"com-object {com_object_ref_id!r} is not instantiated in the project "
                     "(not linkable/editable)"
                 )
+            if reason := locked_flag_error(co, flag, value):
+                raise ToolError(reason)
             project.set_flag(device, com_object_ref_id, flag, value)
             updated = _require_device(device.node_id).find_com_object(com_object_ref_id)
             return (

@@ -3,11 +3,11 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, NamedTuple
+from typing import NamedTuple
 
 from xknxeditor.app.cache import product_cache_dir
 from xknxeditor.app.concurrency import MainThreadExecutor
-from xknxeditor.app.integrations.home_assistant.service import HomeAssistantService
+from xknxeditor.app.integrations import BuildIntegration, Integration
 from xknxeditor.app.master_data import MasterDataInfo, MasterDataLoader, load_master
 from xknxeditor.app.plugins.backups.service import BackupService
 from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
@@ -23,7 +23,6 @@ from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.recover.service import RecoverService
 from xknxeditor.app.runtime.wiring import (
-    build_home_assistant,
     build_monitor,
     use_health_senders,
     use_project_lookups,
@@ -32,23 +31,19 @@ from xknxeditor.app.settings import config_dir
 from xknxeditor.prod import MasterData
 from xknxeditor.proj import ProjectWriteError
 
-if TYPE_CHECKING:
-    from xknxeditor.app.integrations.home_assistant.host_link import HostLink
-
 
 @dataclass(frozen=True)
 class RuntimeOptions:
     """Launcher settings that affect the editor services."""
 
-    home_assistant: bool = False
     connect_unasked: bool = False
+    integrations: tuple[BuildIntegration, ...] = ()
 
 
 @dataclass
 class RuntimeHooks:
     """Without a UI, feedback goes to the log and no dialogs or background tasks run."""
 
-    host_link: Callable[[], "HostLink | None"] = lambda: None
     wake: Callable[[], None] = lambda: None
     # Called for work queued for the main thread (``wake`` without it), not for progress.
     wake_for_request: Callable[[], None] | None = None
@@ -75,7 +70,7 @@ class FrameWork(NamedTuple):
     begin: Callable[[], None]
     requests: Callable[[], None]
     master: Callable[[], None]
-    home_assistant: Callable[[], None]
+    integrations: Callable[[], None]
     project: Callable[[], None]
     connection: Callable[[], None]
     monitor: Callable[[], None]
@@ -87,7 +82,6 @@ class FrameWork(NamedTuple):
 class Runtime:
     """Editor services and their shared plugin API, independent of the panels."""
 
-    options: RuntimeOptions
     api: PluginAPI
     executor: MainThreadExecutor
     operations: OperationsService
@@ -100,7 +94,7 @@ class Runtime:
     recover: RecoverService
     monitor: MonitorService
     monitor_log: ProjectLog
-    home_assistant: HomeAssistantService
+    integrations: tuple[Integration, ...]
     backups: BackupService
     stop_clients: Callable[[], None] = lambda: None
     master_info: MasterDataInfo | None = None
@@ -117,7 +111,7 @@ class Runtime:
             self.project.release_unused_dynamic_ui,
             self.executor.drain,
             self._poll_master,
-            self._poll_home_assistant,
+            self._poll_integrations,
             self._apply_project_results,
             self.connection_session.tick,
             self.monitor_log.autosave_tick,
@@ -129,9 +123,9 @@ class Runtime:
         if self.master_loader is not None:
             self.master_loader.poll()
 
-    def _poll_home_assistant(self) -> None:
-        if self.options.home_assistant:
-            self.home_assistant.poll()
+    def _poll_integrations(self) -> None:
+        for integration in self.integrations:
+            integration.poll()
 
     def _apply_project_results(self) -> None:
         self.project.take_rechecked_devices()
@@ -209,15 +203,13 @@ def build_runtime(
     recover.set_logger(Logger(log, "recover"))
     backups = BackupService(project, catalog.io_lock, Logger(log, "backups"))
     monitor, monitor_log = build_monitor(api)
-    home_assistant = build_home_assistant(
-        api, hooks.host_link, monitor, enabled=options.home_assistant
-    )
+    integrations = tuple(build(api, monitor) for build in options.integrations)
+    project.integrations = integrations
     health = HealthService(project)
-    use_health_senders(health, monitor, project.integrations)
+    use_health_senders(health, monitor, integrations)
     session = ConnectionSession(api, connect_unasked=options.connect_unasked)
     session.bind_service()
     runtime = Runtime(
-        options=options,
         api=api,
         executor=executor,
         operations=api.operations,
@@ -231,7 +223,7 @@ def build_runtime(
         backups=backups,
         monitor=monitor,
         monitor_log=monitor_log,
-        home_assistant=home_assistant,
+        integrations=integrations,
     )
     if master is not None:
         connection.master = master

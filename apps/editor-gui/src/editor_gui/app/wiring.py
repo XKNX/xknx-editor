@@ -14,6 +14,7 @@ from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import cli, file_dialogs, host, web
 from editor_gui.app._declared import Declared
+from editor_gui.app.integrations import INTEGRATIONS
 from editor_gui.app.layout import (
     _DOCK_LABELS,  # pyright: ignore[reportPrivateUsage]
     _DOCK_TAB_ORDER,  # pyright: ignore[reportPrivateUsage]
@@ -31,10 +32,6 @@ from editor_gui.plugins.cockpit.plugin import CockpitPlugin
 from editor_gui.plugins.connection.configured_ui import connection_label
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.health import HealthPlugin
-from editor_gui.plugins.home_assistant.plugin import (
-    HomeAssistantPlugin,
-    active_host_link,
-)
 from editor_gui.plugins.keyring import KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin
 from editor_gui.plugins.monitor import MonitorPlugin
@@ -517,7 +514,6 @@ class WiringMixin(Declared):
 
         settings = SettingsModel(self._settings_pages)
         hooks = RuntimeHooks(
-            host_link=active_host_link,
             wake=wake_frame,
             wake_for_request=wake_for_request,
             master_reloaded=self._set_master,
@@ -535,11 +531,12 @@ class WiringMixin(Declared):
             request_vd_password=self._ask_vd_password,
         )
         options = host.current()
+        chosen = [i for i in INTEGRATIONS if i.enabled()]
         rt = build_runtime(
             catalog_path,
             hooks,
             options=RuntimeOptions(
-                home_assistant=options.home_assistant,
+                integrations=tuple(i.build for i in chosen),
                 connect_unasked=options.home_assistant,
             ),
         )
@@ -590,8 +587,8 @@ class WiringMixin(Declared):
         self._keyring_plugin = KeyringPlugin(self._plugin_api, rt.keyring)
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api, rt.recover)
-        self._integrations: tuple[IntegrationPlugin, ...] = (
-            (HomeAssistantPlugin.attach(rt),) if options.home_assistant else ()
+        self._integrations: tuple[IntegrationPlugin, ...] = tuple(
+            i.attach(rt) for i in chosen
         )
         self._health_plugin = HealthPlugin(self._plugin_api, rt.health)
         self._cockpit_plugin = CockpitPlugin(self._plugin_api)
