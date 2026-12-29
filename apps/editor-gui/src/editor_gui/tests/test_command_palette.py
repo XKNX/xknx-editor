@@ -18,7 +18,7 @@ from imgui_bundle import imgui
 from editor_gui.app import palette, palette_search
 from editor_gui.app.palette_places import recent_items
 from editor_gui.app.palette_search import PaletteItem, PaletteSearch
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.keyring.strings import S as KEYRING_S
 from editor_gui.plugins.project.tests.device_config_copy_paste_support import (
     _add,

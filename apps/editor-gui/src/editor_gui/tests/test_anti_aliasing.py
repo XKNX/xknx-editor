@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from imgui_bundle import hello_imgui
 
-from editor_gui.main import set_anti_aliasing
+from editor_gui.classic import set_anti_aliasing
 
 
 def _samples() -> int | None:

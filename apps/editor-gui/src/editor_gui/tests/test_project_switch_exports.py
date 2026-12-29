@@ -14,9 +14,10 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import file_dialogs, main
+from editor_gui import classic as main
+from editor_gui import file_dialogs
 from editor_gui.app import knxproj_export
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.tests.project_switch_dialogs_support import _FileDialog

@@ -18,7 +18,7 @@ import pytest
 
 import xknxeditor.app.master_data
 from editor_gui.app import knxproj_export
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
 from packages.proj.tests.project_model_fixture import knxproj_fixture, knxproj_variant
 from xknxeditor.app import settings

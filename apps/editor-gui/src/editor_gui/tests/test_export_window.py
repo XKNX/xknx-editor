@@ -13,7 +13,8 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main, web
+from editor_gui import classic as main
+from editor_gui import web
 from editor_gui.app import export_signing
 from editor_gui.app.export_ways import WAYS, ExportWay, chosen_way, way_outcome
 from editor_gui.strings import S

@@ -10,6 +10,18 @@ _ = create_translator("editor_gui", _locale_dir)
 
 class EditorMessages:
     @property
+    def USER_INTERFACE(self) -> str:
+        return _("User Interface")
+
+    @property
+    def INTERFACE_CLASSIC(self) -> str:
+        return _("Classic")
+
+    @property
+    def INTERFACE_NEXT_START(self) -> str:
+        return _("The user interface will change the next time you start the editor.")
+
+    @property
     def PARAM_OFF(self) -> str:
         return _("Off")
 

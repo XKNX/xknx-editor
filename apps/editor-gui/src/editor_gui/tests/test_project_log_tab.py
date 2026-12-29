@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app.plugins.project.service import ProjectService, ProjectTrace
 
@@ -50,7 +50,9 @@ def tab(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     )
     # No imgui window is shown here, so no section has a selected tab.
     patch_app_global(monkeypatch, "_selected_tab_window", lambda _names: None)
-    monkeypatch.setattr("editor_gui.main.hello_imgui.get_runner_params", lambda: params)
+    monkeypatch.setattr(
+        "editor_gui.classic.hello_imgui.get_runner_params", lambda: params
+    )
     return window
 
 
@@ -105,7 +107,7 @@ def test_its_section_keeps_showing_its_tab_when_it_comes_back(
         return "Monitor###monitor"
 
     patch_app_global(monkeypatch, "_selected_tab_window", selected)
-    monkeypatch.setattr("editor_gui.main.imgui.get_frame_count", lambda: 5)
+    monkeypatch.setattr("editor_gui.classic.imgui.get_frame_count", lambda: 5)
     tab.is_visible = False
     app = _app(has_log=True, hidden=True)
     _sync(app)

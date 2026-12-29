@@ -147,7 +147,7 @@ def test_technical_texts_are_still_used() -> None:
 
 def test_every_panel_title_follows_the_language() -> None:
     """A language switch renames the panel tabs; each panel needs its translated title for that."""
-    from editor_gui.main import _DOCK_LABELS, _DOCK_TAB_ORDER
+    from editor_gui.classic import _DOCK_LABELS, _DOCK_TAB_ORDER
 
     assert set(_DOCK_TAB_ORDER) <= set(_DOCK_LABELS), set(_DOCK_TAB_ORDER) - set(
         _DOCK_LABELS
@@ -155,7 +155,7 @@ def test_every_panel_title_follows_the_language() -> None:
 
 
 def test_the_language_menu_is_alphabetical_as_it_reads() -> None:
-    from editor_gui.main import _language_items
+    from editor_gui.classic import _language_items
     from editor_gui.strings import get_locale, set_locale
 
     previous = get_locale()

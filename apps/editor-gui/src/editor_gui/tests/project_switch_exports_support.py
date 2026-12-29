@@ -14,7 +14,8 @@ import pytest
 from imgui_bundle import imgui
 from sqlalchemy.orm import Session
 
-from editor_gui import file_dialogs, main
+from editor_gui import classic as main
+from editor_gui import file_dialogs
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.tests.project_switch_dialogs_support import _App, _FileDialog

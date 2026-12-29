@@ -106,6 +106,7 @@ XKNX-Editor.exe --password-file=C:\Users\Me\xknx-password.txt C:\Projekte\Haus.x
 | `--no-bus-writes` | Read from the bus only: Settings > Connection > Block Bus Writes stays on until the editor ends (downloads, address changes, restarts and group writes are refused, also for MCP clients) |
 | `--no-connect` | Connect to no KNX interface at start, whatever Settings > Connection > Connect at Startup says |
 | `--log-frames` | Log every frame sent to and received from the KNX interface, raw (for error reports). The log can then contain keys and passwords, so do not post it publicly |
+| `--interface=NAME` | Use an installed user interface for this start only, overriding Settings > General (default `classic`) |
 | `--profile` | Print where the time went when the editor ends (for developers) |
 | `-h`, `--help` | List all options and end |
 

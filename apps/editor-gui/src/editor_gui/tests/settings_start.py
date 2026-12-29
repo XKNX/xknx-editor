@@ -13,7 +13,8 @@ from unittest.mock import patch
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import main, theme
+from editor_gui import classic as main
+from editor_gui import theme
 from xknxeditor.app import settings, signing_key, trace_key
 from xknxeditor.app.plugins.catalog.alternative import AlternativeSettings
 from xknxeditor.app.settings import load_settings, save_settings, take_problems

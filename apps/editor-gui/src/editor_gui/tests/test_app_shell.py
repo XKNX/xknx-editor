@@ -12,7 +12,7 @@ from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import host, web
 from editor_gui.app import settings_pages
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from xknxeditor.app import settings
 from xknxeditor.app.settings_model import SettingsModel
