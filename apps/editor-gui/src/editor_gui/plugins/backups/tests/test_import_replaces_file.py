@@ -317,6 +317,7 @@ def test_the_question_does_not_name_the_device_that_has_the_id_now(env: Env) -> 
     [lost] = asked.value.devices
     assert (lost.name, lost.individual_address) == ("", "")
     assert lost.serial_number
+    assert lost.id_reused
 
 
 @pytest.mark.parametrize("older", [False, True], ids=["no number", "older version"])

@@ -396,7 +396,8 @@ class Knowledge:
            that changed places on the wall have the number of each other.
         3. The serial number of one is that of a device with another id in the other project: another
            device.
-        4. Neither the address nor a name of its own in common: another device.
+        4. Neither the address nor a name of its own in common: another device. So for a device
+           without a name a new address is enough to count as another one.
         5. Otherwise the same device: a replaced one has a new number, which no other one has.
 
         What is left: a new device with the id of a removed one that also has its address, or its
@@ -482,11 +483,12 @@ class Knowledge:
         return found
 
     def _places(self, loads: Iterable[Load]) -> set[str]:
-        """The individual addresses the loads of a device name, whether it was loaded there or not."""
+        """The individual address a device has, or had when it was removed, whether it was loaded
+        there or not. Not one it was moved away from: another device can have that by now."""
         places = {
             self.place(load.values)
             for load in loads
-            if load.values.get("address") is not None
+            if not load.past and load.values.get("address") is not None
         }
         return places - {""}
 

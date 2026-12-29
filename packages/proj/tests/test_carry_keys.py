@@ -1323,6 +1323,28 @@ def test_a_replaced_device_with_another_name_or_address(
     assert new.carried.lost_keys == ()
 
 
+def test_the_address_a_device_was_moved_away_from_does_not_tell(house: _House) -> None:
+    """A new device has the address the one with its id was loaded with, and moved away from."""
+    source = house.site
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    moved = _by_address(old)[7]
+    segment = old.svc.topology(old.pid, 0).areas[0].lines[0].segments[0].id
+    old.svc.move_device(old.pid, moved, segment, 9)
+    backup = old.backup()
+    source.svc.remove_device(source.pid, house.devices[7])
+    added = source.add(7)
+    source.svc.set_device_name(source.pid, added, "New")
+    new = house.imported("new")
+    device = _by_address(new)[7]
+    assert device == moved
+    assert new.row(device).source_id == old.row(moved).source_id
+    new.load(_K4, _S4, device=device)
+    new.restore(backup)
+    assert (new.held(moved), new.serial(moved)) == ((_K3,), _S3)
+    assert new.carried.lost_keys == (LostKey(device, "New"),)
+
+
 def test_two_devices_exchanged_after_a_newer_export(house: _House) -> None:
     """On the wall: name and address tell the place in the project, whatever hangs there."""
     old = house.imported("old")

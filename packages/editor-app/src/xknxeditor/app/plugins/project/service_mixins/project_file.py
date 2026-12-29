@@ -113,12 +113,14 @@ _UNTITLED_NAME = re.compile(r"untitled-\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.xknx")
 class DeviceWithKey:
     """A device with a KNX Secure key, as a question about the key names it. ``serial_number``
     ("" for the device's own key) is that of the device it was before or after a replacement.
-    ``node_id`` None: not a key a device holds, but the scanned certificate for the device with this serial number."""
+    ``id_reused``: it was removed, and ``node_id`` is that of another device by now. ``node_id`` None:
+    not a key a device holds, but the scanned certificate for the device with this serial number."""
 
     node_id: int | None
     individual_address: str
     name: str
     serial_number: str = ""
+    id_reused: bool = False
 
     @property
     def is_certificate(self) -> bool:
@@ -1525,7 +1527,9 @@ class ProjectFileMixin(Declared):
             device = devices.get(node_id) if node_id is not None else None
             address = (device.individual_address if device else None) or ""
             name = (device.name or device.product_name if device else None) or key.name
-            found.append(DeviceWithKey(key.device_id, address, name, _serial(key)))
+            found.append(
+                DeviceWithKey(key.device_id, address, name, _serial(key), key.id_reused)
+            )
         return sorted(
             found, key=lambda d: (d.is_certificate, address_order(d.individual_address))
         )

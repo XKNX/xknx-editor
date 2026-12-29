@@ -253,7 +253,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         kept: list[Path] = []
 
         def name(device: DeviceWithKey) -> str:
-            return f"{device.label} (node_id {device.node_id})"
+            # Another device has the node_id of a removed one by now.
+            node = "removed" if device.id_reused else f"node_id {device.node_id}"
+            return f"{device.label} ({node})"
 
         def missing(lost: list[DeviceWithKey]) -> str:
             """What the backup does not have, and what that means."""

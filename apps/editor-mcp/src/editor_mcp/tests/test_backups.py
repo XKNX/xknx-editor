@@ -36,6 +36,7 @@ from xknxeditor.app.plugins.backups.tests.secure_device import (
     scan_certificates,
     scan_in_another_project,
 )
+from xknxeditor.app.plugins.project.service_mixins.project_file import DeviceWithKey
 from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support import (
     _lose_product,
     _two_lines,
@@ -147,6 +148,27 @@ async def test_restore_tells_the_certificates_it_leaves_out(
         if not damaged:
             newest = (await _data(client, "backup_list"))["backups"][0]
             assert (newest["kind"], newest["pinned"]) == ("restore", True)
+
+
+async def test_restore_does_not_name_the_node_id_another_device_has(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, ctx = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(tmp_path / "home.xknx"))
+        made = await _data(client, "backup_create")
+        lost = [
+            DeviceWithKey(41, "", "Old", "00FA00000001", id_reused=True),
+            DeviceWithKey(42, "1.1.6", "Sensor"),
+        ]
+        monkeypatch.setattr(ctx.api.project, "keys_lost_by", lambda *_: lost)
+        with pytest.raises(Exception, match="without_keys=true") as error:
+            await client.call_tool("backup_restore", {"path": made["path"]})
+        assert "Old (00FA00000001) (removed), 1.1.6 Sensor (node_id 42)" in str(
+            error.value
+        )
+        assert "41" not in str(error.value).replace(made["path"], "")
 
 
 @pytest.mark.parametrize("table", ["function_group_addresses", "project_origins"])
