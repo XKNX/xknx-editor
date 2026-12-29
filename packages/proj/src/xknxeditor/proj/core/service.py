@@ -2369,19 +2369,74 @@ class ProjectService:
         state = self._state(project_id)
         installation_id = self._installation(state, installation).id
         self._require_unused_group_address(state, installation_id, address)
-        levels = ranges_for(address, self._style(state), self.range_names())
+        style = self._style(state)
+        if style is GroupAddressStyle.FREE:
+            range_id, span = self._free_range_for(state, installation_id, address)
+            if range_id is not None:
+                return self.create_group_address_in(project_id, range_id, address, name)
+            assert span is not None
+            levels: list[list[Any]] = [[span[0], span[1], self.range_names().free]]
+        else:
+            levels = self._stored_levels(
+                state,
+                installation_id,
+                ranges_for(address, style, self.range_names()),
+            )
         event = CreateGroupAddress(
             installation_id=installation_id,
             address=address,
             name=name,
-            levels=self._stored_levels(
-                state, self._installation(state, installation).id, levels
-            ),
+            levels=levels,
         )
         with state.used_addresses.adding(installation_id, address):
             state.store.append(event)
         assert event.ga_id is not None
         return event.ga_id
+
+    def _free_range_for(
+        self, state: _Open, installation_id: int, address: int
+    ) -> tuple[int | None, tuple[int, int] | None]:
+        """Find the smallest range holding ``address`` (innermost on ties), or the free
+        top-level gap around ``address`` when none holds it."""
+        rows = (
+            state.session.query(
+                GroupRange.id,
+                GroupRange.parent_id,
+                GroupRange.range_start,
+                GroupRange.range_end,
+            )
+            .filter(GroupRange.installation_id == installation_id)
+            .all()
+        )
+        parent_of: dict[int, int | None] = {}
+        matches: list[tuple[int, int]] = []
+        gap_start = 1
+        gap_end = 0xFFFF
+        for range_id, parent_id, start, end in rows:
+            parent_of[range_id] = parent_id
+            if start > end:
+                continue
+            if start <= address <= end:
+                matches.append((end - start, range_id))
+            elif parent_id is None:
+                if end < address and end + 1 > gap_start:
+                    gap_start = end + 1
+                elif start > address and start - 1 < gap_end:
+                    gap_end = start - 1
+        if not matches:
+            return None, (gap_start, gap_end)
+        if len(matches) == 1:
+            return matches[0][1], None
+
+        def depth(range_id: int) -> int:
+            d = 0
+            cur = parent_of[range_id]
+            while cur is not None:
+                d += 1
+                cur = parent_of.get(cur)
+            return d
+
+        return min(matches, key=lambda m: (m[0], -depth(m[1])))[1], None
 
     def _stored_levels(
         self,
@@ -2550,6 +2605,7 @@ class ProjectService:
             address=address,
             name=name,
             levels=[[r.range_start, r.range_end, r.name] for r in chain],
+            range_ids=[r.id for r in chain],
         )
         with state.used_addresses.adding(group_range.installation_id, address):
             state.store.append(event)
