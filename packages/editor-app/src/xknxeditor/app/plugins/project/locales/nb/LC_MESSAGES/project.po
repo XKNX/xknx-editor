@@ -1448,6 +1448,22 @@ msgstr "Slett mappe"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Slette denne mappen og alle gruppeadressene i den? Dette kan angres."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Denne mappen er tom. Slette den? Dette kan angres."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} gruppe i den slettes også."
+msgstr[1] "{count} grupper i den slettes også."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} gruppeadresse slettes."
+msgstr[1] "{count} gruppeadresser slettes."
+
+msgid "There is no group address in it."
+msgstr "Det er ingen gruppeadresser i den."
+
 msgid "Invalid address or already in use."
 msgstr "Ugyldig adresse eller allerede i bruk."
 

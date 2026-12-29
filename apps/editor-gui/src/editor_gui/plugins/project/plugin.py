@@ -557,6 +557,7 @@ class ProjectPlugin(ParamEdits):
             on_create_free_range=api.project.create_free_group_range,
             on_create_ga_in=api.project.create_group_address_in,
             on_remove_range=api.project.remove_group_range,
+            get_range_contents=api.project.group_range_contents,
             group_style=lambda: api.project.group_address_style,
             on_select_device_id=self._select_device_by_id,
             bus=group_bus,

@@ -32,6 +32,7 @@ from editor_gui.plugins.project.ui.add_dialog import (
 from editor_gui.plugins.project.ui.group_address_dialogs import (
     DataTypeQuestion,
     DeleteQuestion,
+    range_contents,
 )
 from editor_gui.plugins.project.ui.group_address_selection import (
     GroupAddressSelection,
@@ -126,6 +127,9 @@ from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.project.service import Assignment
+    from xknxeditor.app.plugins.project.service_mixins.group_addresses import (
+        GroupRangeContents,
+    )
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         GroupAddressUse,
     )
@@ -444,6 +448,9 @@ class GroupAddressesPanel:
         get_uses: "Callable[[], Mapping[int, tuple[GroupAddressUse, ...]]]" = dict,
         integration_label: Callable[[str], str] = str,
         on_link_objects: LinkObjects | None = None,
+        get_range_contents: "Callable[[int], GroupRangeContents | None]" = lambda _r: (
+            None
+        ),
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -463,7 +470,8 @@ class GroupAddressesPanel:
         ``link_actions``: the menu of the linked objects listed below the tree.
         ``get_without_link`` gives the ids of the group addresses no group object is linked
         with, and ``get_uses`` what else uses one. ``on_link_objects`` links the group objects
-        chosen in "Link Group Objects…", which is not offered without it."""
+        chosen in "Link Group Objects…", which is not offered without it.
+        ``get_range_contents`` tells what goes with a group that is deleted (None: not known)."""
         self._session = SessionWatch(get_session)
         self._reading = reading
         self._is_open = is_open
@@ -569,6 +577,10 @@ class GroupAddressesPanel:
         self._next_read_at = 0.0
         # Group-range (folder) modal state.
         self._popup_range_id: int = 0
+        self._get_range_contents = get_range_contents
+        # What the group asked about holds, at this revision of the project: counting goes through
+        # all links.
+        self._range_contents: tuple[int, GroupRangeContents] | None = None
         self._open_delete_range = False
         self._on_move_gas = on_move_gas
         self._dpt_names = dpt_names
@@ -1419,6 +1431,7 @@ class GroupAddressesPanel:
     def _ask_delete_range(self, range_id: int) -> None:
         """Ask before the group ``range_id`` is deleted with everything in it."""
         self._popup_range_id = range_id
+        self._range_contents = None
         self._open_delete_range = True
 
     def _render_move_ga_menu(self, ga_ids: tuple[int, ...]) -> None:
@@ -2001,6 +2014,16 @@ class GroupAddressesPanel:
         with self._reading() as real:
             return real and self._find_range(range_id) is None
 
+    def _contents_to_delete(self) -> "GroupRangeContents | None":
+        """What the group asked about holds, counted again only after a change of the project. The
+        last count while another thread holds the project."""
+        revision = self._get_revision()
+        if self._range_contents is None or self._range_contents[0] != revision:
+            contents = self._get_range_contents(self._popup_range_id)
+            if contents is not None:
+                self._range_contents = (revision, contents)
+        return self._range_contents[1] if self._range_contents is not None else None
+
     def _render_delete_range_popup(self) -> None:
         if self._on_remove_range is None:
             return
@@ -2011,7 +2034,7 @@ class GroupAddressesPanel:
             imgui.close_current_popup()
             end_dialog()
             return
-        imgui.text_wrapped(S.GA_FOLDER_DELETE_CONFIRM)
+        range_contents(self._contents_to_delete())
         clicked = dialog_buttons(S.CONTEXT_DELETE, S.BTN_CANCEL)
         if clicked == 0:
             self._on_remove_range(self._popup_range_id)

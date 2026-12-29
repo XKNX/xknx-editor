@@ -896,6 +896,26 @@ msgstr "Izbriši mapo"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Želite izbrisati to mapo in vse skupinske naslove v njej? To je mogoče razveljaviti."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Ta mapa je prazna. Jo želite izbrisati? To je mogoče razveljaviti."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Izbriše se tudi {count} skupina v njej."
+msgstr[1] "Izbrišeta se tudi {count} skupini v njej."
+msgstr[2] "Izbrišejo se tudi {count} skupine v njej."
+msgstr[3] "Izbriše se tudi {count} skupin v njej."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Izbriše se {count} skupinski naslov."
+msgstr[1] "Izbrišeta se {count} skupinska naslova."
+msgstr[2] "Izbrišejo se {count} skupinski naslovi."
+msgstr[3] "Izbriše se {count} skupinskih naslovov."
+
+msgid "There is no group address in it."
+msgstr "V njej ni nobenega skupinskega naslova."
+
 msgid "Apply changes to all channels"
 msgstr "Uporabi spremembe za vse kanale"
 

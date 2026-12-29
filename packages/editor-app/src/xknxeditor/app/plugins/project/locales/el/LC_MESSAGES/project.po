@@ -1448,6 +1448,22 @@ msgstr "Διαγραφή Φακέλου"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Να διαγραφεί αυτός ο φάκελος και κάθε διεύθυνση ομάδας που περιέχει; Η ενέργεια μπορεί να αναιρεθεί."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Αυτός ο φάκελος είναι κενός. Να διαγραφεί; Η ενέργεια μπορεί να αναιρεθεί."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Διαγράφεται επίσης {count} ομάδα που περιέχει."
+msgstr[1] "Διαγράφονται επίσης {count} ομάδες που περιέχει."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Διαγράφεται {count} διεύθυνση ομάδας."
+msgstr[1] "Διαγράφονται {count} διευθύνσεις ομάδας."
+
+msgid "There is no group address in it."
+msgstr "Δεν περιέχει καμία διεύθυνση ομάδας."
+
 msgid "Invalid address or already in use."
 msgstr "Μη έγκυρη διεύθυνση ή χρησιμοποιείται ήδη."
 

@@ -1453,6 +1453,24 @@ msgstr "Supprimer le répertoire"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Supprimer ce répertoire et toutes les adresses de groupe qu'il contient ? Cette action peut être annulée."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Ce répertoire est vide. Le supprimer ? Cette action peut être annulée."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} groupe qu'il contient est aussi supprimé."
+msgstr[1] "{count} de groupes qu'il contient sont aussi supprimés."
+msgstr[2] "{count} groupes qu'il contient sont aussi supprimés."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} adresse de groupe est supprimée."
+msgstr[1] "{count} d'adresses de groupe sont supprimées."
+msgstr[2] "{count} adresses de groupe sont supprimées."
+
+msgid "There is no group address in it."
+msgstr "Il ne contient aucune adresse de groupe."
+
 msgid "Invalid address or already in use."
 msgstr "Adresse invalide ou déjà utilisée."
 

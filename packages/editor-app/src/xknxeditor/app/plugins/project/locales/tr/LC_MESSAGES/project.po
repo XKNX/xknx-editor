@@ -1448,6 +1448,22 @@ msgstr "Klasörü Sil"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Bu klasör ve içindeki tüm grup adresleri silinsin mi? Bu işlem geri alınabilir."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Bu klasör boş. Silinsin mi? Bu işlem geri alınabilir."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "İçindeki {count} grup da silinir."
+msgstr[1] "İçindeki {count} grup da silinir."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} grup adresi silinir."
+msgstr[1] "{count} grup adresi silinir."
+
+msgid "There is no group address in it."
+msgstr "İçinde grup adresi yok."
+
 msgid "Invalid address or already in use."
 msgstr "Geçersiz adres veya zaten kullanılıyor."
 

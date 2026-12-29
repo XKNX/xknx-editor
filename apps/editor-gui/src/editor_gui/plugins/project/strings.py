@@ -4974,6 +4974,28 @@ class ProjectStrings:
             "Delete this folder and every group address in it? This can be undone."
         )
 
+    @property
+    def GA_FOLDER_DELETE_EMPTY(self) -> str:
+        return _("This folder is empty. Delete it? This can be undone.")
+
+    def GA_FOLDER_DELETE_GROUPS(self, count: int) -> str:
+        return _.plural(
+            "{count} group in it is deleted too.",
+            "{count} groups in it are deleted too.",
+            count,
+        )
+
+    def GA_FOLDER_DELETE_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "{count} group address is deleted.",
+            "{count} group addresses are deleted.",
+            count,
+        )
+
+    @property
+    def GA_FOLDER_DELETE_NO_ADDRESSES(self) -> str:
+        return _("There is no group address in it.")
+
     def GA_DROP_NOT_LINKED(self, count: int) -> str:
         return _.plural(
             "{count} link was not made:", "{count} links were not made:", count

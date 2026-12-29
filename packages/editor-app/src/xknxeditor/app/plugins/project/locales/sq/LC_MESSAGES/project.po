@@ -1448,6 +1448,22 @@ msgstr "Fshi dosjen"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Të fshihet kjo dosje dhe çdo adresë grupi brenda saj? Ky veprim mund të zhbëhet."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Kjo dosje është bosh. Të fshihet? Ky veprim mund të zhbëhet."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Fshihet edhe {count} grup brenda saj."
+msgstr[1] "Fshihen edhe {count} grupe brenda saj."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Fshihet {count} adresë grupi."
+msgstr[1] "Fshihen {count} adresa grupi."
+
+msgid "There is no group address in it."
+msgstr "Nuk ka asnjë adresë grupi brenda saj."
+
 msgid "Invalid address or already in use."
 msgstr "Adresë e pavlefshme ose tashmë në përdorim."
 

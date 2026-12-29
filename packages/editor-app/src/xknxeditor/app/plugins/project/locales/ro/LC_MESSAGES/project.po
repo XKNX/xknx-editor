@@ -894,6 +894,24 @@ msgstr "Ștergere folder"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Ștergeți acest folder și toate adresele de grup din el? Operația poate fi anulată."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Acest folder este gol. Îl ștergeți? Operația poate fi anulată."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Se șterge și {count} grup din el."
+msgstr[1] "Se șterg și {count} grupuri din el."
+msgstr[2] "Se șterg și {count} de grupuri din el."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Se șterge {count} adresă de grup."
+msgstr[1] "Se șterg {count} adrese de grup."
+msgstr[2] "Se șterg {count} de adrese de grup."
+
+msgid "There is no group address in it."
+msgstr "Nu conține nicio adresă de grup."
+
 msgid "Apply changes to all channels"
 msgstr "Aplicare modificări la toate canalele"
 

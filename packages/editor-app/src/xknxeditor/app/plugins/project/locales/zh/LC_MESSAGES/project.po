@@ -1440,6 +1440,20 @@ msgstr "删除文件夹"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "删除此文件夹及其中的所有组地址？此操作可以撤消。"
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "此文件夹为空。要删除它吗？此操作可以撤消。"
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "还将删除其中的 {count} 个组。"
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "将删除 {count} 个组地址。"
+
+msgid "There is no group address in it."
+msgstr "其中没有组地址。"
+
 msgid "Invalid address or already in use."
 msgstr "地址无效或已被使用。"
 

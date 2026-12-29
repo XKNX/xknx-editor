@@ -1454,6 +1454,24 @@ msgstr "Elimina cartella"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Eliminare questa cartella e tutti gli indirizzi di gruppo che contiene? L'operazione può essere annullata."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Questa cartella è vuota. Eliminarla? L'operazione può essere annullata."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Viene eliminato anche {count} gruppo che contiene."
+msgstr[1] "Vengono eliminati anche {count} di gruppi che contiene."
+msgstr[2] "Vengono eliminati anche {count} gruppi che contiene."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Viene eliminato {count} indirizzo di gruppo."
+msgstr[1] "Vengono eliminati {count} di indirizzi di gruppo."
+msgstr[2] "Vengono eliminati {count} indirizzi di gruppo."
+
+msgid "There is no group address in it."
+msgstr "Non contiene alcun indirizzo di gruppo."
+
 msgid "Invalid address or already in use."
 msgstr "Indirizzo non valido o già in uso."
 

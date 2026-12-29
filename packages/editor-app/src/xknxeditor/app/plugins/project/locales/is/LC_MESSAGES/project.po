@@ -891,6 +891,22 @@ msgstr "Eyða möppu"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Eyða þessari möppu og öllum hópvistföngum í henni? Hægt er að afturkalla þetta."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Þessi mappa er tóm. Eyða henni? Hægt er að afturkalla þetta."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} hópi í henni er einnig eytt."
+msgstr[1] "{count} hópum í henni er einnig eytt."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} hópvistfangi er eytt."
+msgstr[1] "{count} hópvistföngum er eytt."
+
+msgid "There is no group address in it."
+msgstr "Ekkert hópvistfang er í henni."
+
 msgid "Apply changes to all channels"
 msgstr "Nota breytingar á allar rásir"
 
