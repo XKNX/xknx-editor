@@ -992,6 +992,7 @@ class DeviceViewsMixin(Declared):
                                     or "",
                                     program_ref=row.hardware2program_ref_id,
                                     description=row.description or "",
+                                    application_ref=row.application_program_ref_id,
                                 )
                             )
                         else:
