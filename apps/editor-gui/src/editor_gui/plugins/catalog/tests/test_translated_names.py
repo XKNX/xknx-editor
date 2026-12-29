@@ -12,7 +12,7 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.catalog.ui import panel as panel_module
 from editor_gui.plugins.catalog.ui.panel import CatalogPanel
 from xknxeditor.app.languages import set_product_language

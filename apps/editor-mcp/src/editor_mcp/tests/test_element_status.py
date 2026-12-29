@@ -219,4 +219,5 @@ async def test_a_function_has_details(tmp_path: Path) -> None:
             "name": "Light",
             "description": "Ceiling",
             "status": "Undefined",
+            "group_addresses": [],
         }

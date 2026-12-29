@@ -14,8 +14,10 @@ import dataclasses
 import re
 import threading
 from concurrent.futures import Future
+from contextlib import aclosing
 from dataclasses import dataclass, field, replace
 from functools import partial
+from itertools import batched
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
@@ -33,6 +35,7 @@ from xknxeditor.app.plugins.recover.matching import (
     catalog_candidates,
 )
 from xknxeditor.app.plugins.recover.unanswered import (
+    LinkWatch,
     ScanLists,
     ScanReport,
     scan_lists,
@@ -56,10 +59,12 @@ from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.models import HistoryOrigin
 from xknxeditor.recover import (
     AppId,
+    ProbeOutcome,
     RecoveryEffort,
     devices_from_snapshot,
     iter_addresses,
     probe_and_identify,
+    probe_overlapping,
     recover_device_at,
     search_again,
     snapshots_json,
@@ -70,7 +75,9 @@ from xknxeditor.recover.parameters import with_calculated_values
 from xknxeditor.recover.recover import com_object_ref_by_number, seed_dynamic_ui
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
+    from collections.abc import AsyncGenerator, Awaitable, Callable
+
+    from xknx import XKNX
 
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.base import Logger, PluginAPI
@@ -86,6 +93,9 @@ if TYPE_CHECKING:
 
 # Pause between devices so the KNXnet/IP tunnel settles before the next connect.
 _SETTLE_SECONDS = 0.15
+# How many addresses a scan asks at a time whether a device is there. A silent one takes 12 s
+# where the interface does not tell that nobody took the telegram.
+_SEARCH_PARALLEL = 12
 
 
 @dataclass(frozen=True, slots=True)
@@ -511,44 +521,100 @@ class RecoverService:
         # the same device would identify differently between runs.
         found: list[RecoverEntry] = []
         with watch_link(xknx) as link:
-            for done, address in enumerate(addresses, start=1):
-                if self._cancel:
-                    break
-                self.scan_current = str(address)
-                self.scan_done = done
-                losses = link.losses
-                probe = await probe_and_identify(xknx, address)
-                report.note(
-                    str(address),
-                    probe.outcome,
-                    stopped=self._cancel,
-                    lost=link.losses > 0,
-                    lost_meanwhile=link.losses > losses,
-                    own=address == xknx.current_address,
-                )
-                device = probe.device
-                if device is None:
-                    continue
-                entry = RecoverEntry(
-                    address=device.address, mask_version=device.mask_version
-                )
-                entry.app_id = probe.app_id
-                self._identify_catalog(entry)
-                found.append(entry)
-                # Publish a fresh list by reassignment (never append to the list the UI
-                # is iterating) so the window shows devices as they are found without a
-                # "list changed size during iteration" race on the UI thread.
-                self.entries = list(found)
-                await asyncio.sleep(_SETTLE_SECONDS)
-                if self._log is not None:
-                    self._log.info(
-                        "device found",
-                        address=entry.address,
-                        mask=f"{entry.mask_version:#06x}",
-                        state=entry.state,
+            async with aclosing(
+                self._to_read(xknx, addresses, report, link)
+            ) as to_read:
+                async for address, answered in to_read:
+                    if self._cancel:
+                        break
+                    self.scan_current = str(address)
+                    self.scan_done += 1
+                    losses = link.losses
+                    probe = await probe_and_identify(xknx, address)
+                    outcome = probe.outcome
+                    if answered and outcome is ProbeOutcome.SILENT:
+                        # It was there a moment ago.
+                        outcome = ProbeOutcome.UNREADABLE
+                    report.note(
+                        str(address),
+                        outcome,
+                        stopped=self._cancel,
+                        lost=link.losses > 0,
+                        lost_meanwhile=link.losses > losses,
+                        own=address == xknx.current_address,
                     )
+                    device = probe.device
+                    if device is None:
+                        continue
+                    entry = RecoverEntry(
+                        address=device.address, mask_version=device.mask_version
+                    )
+                    entry.app_id = probe.app_id
+                    self._identify_catalog(entry)
+                    found.append(entry)
+                    # Publish a fresh list by reassignment (never append to the list the UI
+                    # is iterating) so the window shows devices as they are found without a
+                    # "list changed size during iteration" race on the UI thread.
+                    self.entries = list(found)
+                    await asyncio.sleep(_SETTLE_SECONDS)
+                    if self._log is not None:
+                        self._log.info(
+                            "device found",
+                            address=entry.address,
+                            mask=f"{entry.mask_version:#06x}",
+                            state=entry.state,
+                        )
         self.scan_current = ""
         return list(found)
+
+    async def _to_read(
+        self,
+        xknx: XKNX,
+        addresses: list[IndividualAddress],
+        report: ScanReport,
+        link: LinkWatch,
+    ) -> AsyncGenerator[tuple[IndividualAddress, bool]]:
+        """The addresses to read a device at, in their order, and whether one answered there.
+        A few at a time are asked for that first, and the silent ones noted in ``report``, so
+        that the scan does not wait for each of them in turn. Nobody is asked while a device is
+        read."""
+        for block in batched(addresses, _SEARCH_PARALLEL, strict=False):
+            if self._cancel:
+                return
+            if len(block) == 1:
+                yield block[0], False
+                continue
+            there: set[IndividualAddress] = set()
+
+            def asking(address: IndividualAddress) -> bool:
+                if not self._cancel:
+                    self.scan_current = str(address)
+                return not self._cancel
+
+            def done(
+                address: IndividualAddress,
+                outcome: ProbeOutcome,
+                there: set[IndividualAddress] = there,
+            ) -> None:
+                if outcome in (ProbeOutcome.ANSWERED, ProbeOutcome.UNREADABLE):
+                    there.add(address)
+                    return
+                self.scan_done += 1
+                report.note(
+                    str(address),
+                    outcome,
+                    stopped=self._cancel,
+                    lost=link.losses > 0,
+                    lost_meanwhile=False,
+                    own=address == xknx.current_address,
+                )
+
+            await probe_overlapping(xknx, block, asking=asking, done=done)
+            if there:
+                await asyncio.sleep(_SETTLE_SECONDS)
+            for address in block:
+                if address in there:
+                    yield address, True
 
     def scan_report(self) -> ScanReport | None:
         """What the last scan tells of the range as a whole, None before one has ended."""

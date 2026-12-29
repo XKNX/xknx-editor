@@ -11,7 +11,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app import settings as app_settings

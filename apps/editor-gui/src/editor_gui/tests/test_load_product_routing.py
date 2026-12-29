@@ -20,7 +20,7 @@ from typing import Any, cast
 
 import pytest
 
-from editor_gui.main import KnxGuiApp, _import_summary
+from editor_gui.classic import KnxGuiApp, _import_summary
 from editor_gui.strings import S
 from editor_gui.tests.product_import_support import _App, _write
 from editor_gui.tests.product_import_support import app as app
