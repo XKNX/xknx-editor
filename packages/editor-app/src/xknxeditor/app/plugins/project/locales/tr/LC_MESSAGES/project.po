@@ -1287,8 +1287,8 @@ msgstr "Cihaz yok. Bir proje açın veya içe aktarın ({menu} menüsü) ya da a
 msgid "Filter group addresses (address, name)…"
 msgstr "Grup adreslerini filtrele (adres, ad)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Grup adreslerini adrese, ada veya tanıma göre filtrele…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Grup adreslerini adrese, ada, tanıma veya veri tipine göre filtrele…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Odaları, cihazları, fonksiyonları, tanımları filtrele…"
@@ -6501,6 +6501,12 @@ msgstr "Yalnızca bağlantısız"
 
 msgid "Every group address is linked with a group object."
 msgstr "Her grup adresi bir grup nesnesine bağlı."
+
+msgid "Only without a data type"
+msgstr "Yalnızca veri tipi olmayanlar"
+
+msgid "Every group address has a data type."
+msgstr "Her grup adresinin bir veri tipi var."
 
 msgid "Used elsewhere"
 msgstr "Başka yerde kullanılıyor"

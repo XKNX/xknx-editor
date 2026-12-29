@@ -1291,8 +1291,8 @@ msgstr "Žádná zařízení. Otevřete nebo importujte projekt (nabídka {menu}
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrovat skupinové adresy (adresa, název)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Filtrovat skupinové adresy podle adresy, názvu nebo popisu…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Filtrovat skupinové adresy podle adresy, názvu, popisu nebo datového typu…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Filtrovat místnosti, zařízení, funkce, popisy…"
@@ -6581,6 +6581,12 @@ msgstr "Pouze bez propojení"
 
 msgid "Every group address is linked with a group object."
 msgstr "Každá skupinová adresa je propojena se skupinovým objektem."
+
+msgid "Only without a data type"
+msgstr "Pouze bez datového typu"
+
+msgid "Every group address has a data type."
+msgstr "Každá skupinová adresa má datový typ."
 
 msgid "Used elsewhere"
 msgstr "Použito jinde"

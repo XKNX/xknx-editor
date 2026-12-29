@@ -335,8 +335,8 @@ msgstr "Engin tæki. Opnaðu eða fluttu inn verkefni (valmyndin {menu}), eða h
 msgid "Filter group addresses (address, name)…"
 msgstr "Sía hópvistföng (vistfang, heiti)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Sía hópvistföng eftir vistfangi, heiti eða lýsingu…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Sía hópvistföng eftir vistfangi, heiti, lýsingu eða gagnagerð…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Sía herbergi, tæki, aðgerðir, lýsingar…"
@@ -6527,6 +6527,12 @@ msgstr "Aðeins án tengingar"
 
 msgid "Every group address is linked with a group object."
 msgstr "Hvert hópvistfang er tengt við samskiptahlut."
+
+msgid "Only without a data type"
+msgstr "Aðeins án gagnagerðar"
+
+msgid "Every group address has a data type."
+msgstr "Hvert hópvistfang hefur gagnagerð."
 
 msgid "Used elsewhere"
 msgstr "Notað annars staðar"

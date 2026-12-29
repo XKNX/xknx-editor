@@ -1287,8 +1287,8 @@ msgstr "Inga apparater. Öppna eller importera ett projekt (menyn {menu}) eller 
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrera gruppadresser (adress, namn)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Filtrera gruppadresser efter adress, namn eller beskrivning…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Filtrera gruppadresser efter adress, namn, beskrivning eller datatyp…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Filtrera rum, apparater, funktioner, beskrivningar…"
@@ -6501,6 +6501,12 @@ msgstr "Endast utan koppling"
 
 msgid "Every group address is linked with a group object."
 msgstr "Varje gruppadress är kopplad till ett gruppobjekt."
+
+msgid "Only without a data type"
+msgstr "Endast utan datatyp"
+
+msgid "Every group address has a data type."
+msgstr "Varje gruppadress har en datatyp."
 
 msgid "Used elsewhere"
 msgstr "Används på annat håll"

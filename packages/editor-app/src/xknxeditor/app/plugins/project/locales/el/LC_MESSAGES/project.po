@@ -1287,8 +1287,8 @@ msgstr "Δεν υπάρχουν συσκευές. Ανοίξτε ή εισαγά
 msgid "Filter group addresses (address, name)…"
 msgstr "Φιλτράρισμα διευθύνσεων ομάδων (διεύθυνση, όνομα)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Φιλτράρισμα διευθύνσεων ομάδων κατά διεύθυνση, όνομα ή περιγραφή…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Φιλτράρισμα διευθύνσεων ομάδων κατά διεύθυνση, όνομα, περιγραφή ή τύπο δεδομένων…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Φιλτράρισμα δωματίων, συσκευών, λειτουργιών, περιγραφών…"
@@ -6504,6 +6504,12 @@ msgstr "Μόνο χωρίς σύνδεση"
 
 msgid "Every group address is linked with a group object."
 msgstr "Κάθε διεύθυνση ομάδας είναι συνδεδεμένη με αντικείμενο ομάδας."
+
+msgid "Only without a data type"
+msgstr "Μόνο χωρίς τύπο δεδομένων"
+
+msgid "Every group address has a data type."
+msgstr "Κάθε διεύθυνση ομάδας έχει τύπο δεδομένων."
 
 msgid "Used elsewhere"
 msgstr "Χρησιμοποιείται αλλού"

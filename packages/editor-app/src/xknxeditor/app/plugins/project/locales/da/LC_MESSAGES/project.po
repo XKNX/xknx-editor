@@ -1287,8 +1287,8 @@ msgstr "Ingen enheder. Åbn eller importer et projekt (menuen {menu}), eller hø
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrer gruppeadresser (adresse, navn)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Filtrer gruppeadresser efter adresse, navn eller beskrivelse…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Filtrer gruppeadresser efter adresse, navn, beskrivelse eller datatype…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Filtrer rum, enheder, funktioner, beskrivelser…"
@@ -6501,6 +6501,12 @@ msgstr "Kun uden forbindelse"
 
 msgid "Every group address is linked with a group object."
 msgstr "Hver gruppeadresse er forbundet med et gruppeobjekt."
+
+msgid "Only without a data type"
+msgstr "Kun uden datatype"
+
+msgid "Every group address has a data type."
+msgstr "Hver gruppeadresse har en datatype."
 
 msgid "Used elsewhere"
 msgstr "Bruges andetsteds"

@@ -1287,8 +1287,8 @@ msgstr "Ei laitteita. Avaa tai tuo projekti ({menu}-valikko) tai lisää alue na
 msgid "Filter group addresses (address, name)…"
 msgstr "Suodata ryhmäosoitteita (osoite, nimi)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Suodata ryhmäosoitteita osoitteen, nimen tai kuvauksen mukaan…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Suodata ryhmäosoitteita osoitteen, nimen, kuvauksen tai tietotyypin mukaan…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Suodata huoneita, laitteita, toimintoja, kuvauksia…"
@@ -6501,6 +6501,12 @@ msgstr "Vain ilman linkkiä"
 
 msgid "Every group address is linked with a group object."
 msgstr "Jokainen ryhmäosoite on linkitetty ryhmäobjektiin."
+
+msgid "Only without a data type"
+msgstr "Vain ilman tietotyyppiä"
+
+msgid "Every group address has a data type."
+msgstr "Jokaisella ryhmäosoitteella on tietotyyppi."
 
 msgid "Used elsewhere"
 msgstr "Käytössä muualla"
