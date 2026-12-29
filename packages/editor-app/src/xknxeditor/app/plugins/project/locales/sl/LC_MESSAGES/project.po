@@ -2673,8 +2673,14 @@ msgstr "Za to napravo še ni na voljo preslikave vtičnika. Parametri vtičnika 
 msgid "The application has no static parameters."
 msgstr "Aplikacija nima statičnih parametrov."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Pogled samo za branje. Hierarhija je po najboljših močeh rekonstruirana iz predpon imen parametrov; imena in skupine so lahko približni. Zapisovanje vrednosti še ni na voljo."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Nastavitve se shranijo samo v projekt, programiranje jih ne pošlje. Za prenos na zaslon uporabite {button} in program proizvajalca."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Spremembe se shranijo v projekt. Shranjene podatke DALI pošljite prehodu z {button}: običajno programiranje pošlje samo parametre naprave."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Spremembe se shranijo v projekt. Shranjene podatke DALI pošljite prehodu z gumbi za programiranje na zavihku {tab}: običajno programiranje pošlje samo parametre naprave."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"

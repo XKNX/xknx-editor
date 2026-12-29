@@ -214,10 +214,12 @@ Still maturing — verify against your own installation.
 **ABB i-bus Tool devices**: for the ABB and Busch-Jaeger devices of ABB's i-bus Tool, the **ABB i-bus** tab and MCP read their state from the bus and run the tool's functions: DALI gateways and light controllers (DG/S, DGN/S, DLR, LR/S), switch, shutter and blind actuators (SA/S, SAH/S, JRA/S), dimmers (UD/S), analog inputs and outputs (AE/S, AA/A, AA/S), the weather station and time switch (WS/S, WZ/S), fan coil, heating and valve controllers (FCA/S, FCC/S, HCC/S, VC/S, BCI/S), energy meters (SE/S, EM/S), power supplies (SV/S), line couplers (LK/S) and gateways (EG/A, SUG/U). No i-bus Tool installation is needed; SA/S, SAH/S and the newer JRA/S x.x.x.2 read their device descriptions once from the i-bus Tool's installer (`.msi`) or DLLs. Not yet tested on real devices.
 
 **Displays without parameters** — some devices, such as the Busch-Jaeger Triton, keep their
-configuration in a blob instead of classic parameters. Configure them in the **Plugin Parameters**
-panel, choose the display type, and load or export the display's LVS project (`.prj`).
+configuration in a blob instead of classic parameters. Configure them in the **Plugin Config**
+tab, choose the display type, and load or export the display's LVS project (`.prj`). The settings are
+saved in the project only and a download does not send them: use **Export LVS Project (.prj)…** and the
+manufacturer's program.
 
-**PowerTool**: configure supported Busch-Jaeger devices in **Plugin Parameters**, with
+**PowerTool**: configure supported Busch-Jaeger devices in **Plugin Config**, with
 import/export, undo/redo, preflight and full application programming through GUI and MCP.
 No PowerTool installation is needed; edits update the stored PowerTool configuration, and
 **Recover from the bus** reads it back from the device.
