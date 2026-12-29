@@ -672,6 +672,27 @@ async def test_setting_what_is_set_already_is_no_undo_step(tmp_path: Path) -> No
             ("project_set_status", {"kind": "project", "status": "Tested"}),
             ("project_set_name", {"name": "House"}),
             ("project_set_backbone", {"latency_ms": 1000}),
+            (
+                "project_rename_group_address",
+                {"group_address_id": ids["group_address"], "name": "Hall"},
+            ),
+            (
+                "project_rename_group_range",
+                {"group_range_id": ids["group_range"], "name": "Spots"},
+            ),
+            (
+                "project_rename_function",
+                {"function_id": ids["function"], "name": "Spot"},
+            ),
+            ("project_rename_space", {"space_id": ids["space"], "name": "Hall"}),
+            (
+                "project_set_device_space",
+                {"node_id": ids["device"], "space_id": ids["space"]},
+            ),
+            (
+                "project_set_device_space",
+                {"node_id": ids["device"], "space_id": None},
+            ),
         ]
         # Stored without formatting, as older files have it.
         house.project.set_comment("area", ids["area"], "Old")
