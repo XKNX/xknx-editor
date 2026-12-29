@@ -183,7 +183,9 @@ def _plugin(gateway: Any, *, routing: bool = False, **connection: Any) -> Any:
     plugin._multicast_group = "224.0.23.12"
     plugin._api = SimpleNamespace(
         connection=SimpleNamespace(
-            busmonitor_active=False, tell_user=lambda _text: False, **connection
+            busmonitor_active=False,
+            log_and_tell=lambda log, event, _text, **fields: log(event, **fields),
+            **connection,
         ),
         project=SimpleNamespace(is_open=False),
     )

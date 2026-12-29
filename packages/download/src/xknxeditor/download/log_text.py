@@ -4,6 +4,7 @@ copy the log into public reports."""
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Final
 
 from .ip_secure import (
@@ -36,13 +37,39 @@ _KEY_PROPERTIES: Final = frozenset(
 # Other objects use the same numbers for something else (56 is the maximum APDU length of the
 # Device Object); an object index does not tell the object's type, but only a key is this long.
 _KEY_LENGTH: Final = 16
+# The key tables: the octets of an element, whose key follows two octets (an address or an index).
+_KEY_TABLE_WIDTHS: Final = {
+    PID_P2P_KEY_TABLE: 20,
+    PID_GRP_KEY_TABLE: 18,
+    PID_SECURITY_PROXY_GRP_KEY_TABLE: 19,
+}
 # The key of a device without one of its own (KNX 3/5/2 DM_Authorize).
-_FREE_ACCESS_KEY: Final = 0xFFFFFFFF
+FREE_ACCESS_KEY: Final = 0xFFFFFFFF
+
+
+def holds_key(property_id: int, length: int) -> bool:
+    """Whether ``length`` octets of a property hold a key."""
+    return property_id in _KEY_PROPERTIES and length >= _KEY_LENGTH
+
+
+def key_octets(property_id: int, length: int) -> Sequence[int]:
+    """Which of the ``length`` octets of a property belong to a key; all of them where the key's
+    place among them is not known."""
+    if not holds_key(property_id, length):
+        return ()
+    width = _KEY_TABLE_WIDTHS.get(property_id)
+    if width is None or length % width:
+        return range(length)
+    return [
+        element + octet
+        for element in range(0, length, width)
+        for octet in range(2, 2 + _KEY_LENGTH)
+    ]
 
 
 def data_text(property_id: int, data: bytes) -> str:
     """``data`` of a property as hex, or only its length when it holds a key."""
-    if property_id in _KEY_PROPERTIES and len(data) >= _KEY_LENGTH:
+    if holds_key(property_id, len(data)):
         return f"<{len(data)} octets>"
     return data.hex()
 
@@ -75,7 +102,7 @@ def without_keys(text: str) -> str:
         text = _ACCESS_KEY.sub(
             lambda match: (
                 match[0]
-                if int(match[2], 0) == _FREE_ACCESS_KEY
+                if int(match[2], 0) == FREE_ACCESS_KEY
                 else f"{match[1]}<redacted>"
             ),
             text,

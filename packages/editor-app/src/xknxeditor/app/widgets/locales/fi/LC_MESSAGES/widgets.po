@@ -270,6 +270,9 @@ msgstr "Heksa isoilla kirjaimilla"
 msgid "Show ASCII"
 msgstr "Näytä ASCII"
 
+msgid "Show in Log"
+msgstr "Näytä lokissa"
+
 msgid "Copy"
 msgstr "Kopioi"
 
@@ -441,3 +444,9 @@ msgstr "Laitteen parametrit piilottavat tämän ryhmäobjektin tällä hetkellä
 
 msgid "“{task}” failed: {error}"
 msgstr "Virhe toiminnossa ”{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Ohjaavat parametrit"
+
+msgid "No visible parameter controls this group object"
+msgstr "Mikään näkyvä parametri ei ohjaa tätä ryhmäobjektia"

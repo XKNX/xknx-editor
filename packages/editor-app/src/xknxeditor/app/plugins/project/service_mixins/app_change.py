@@ -37,7 +37,7 @@ from xknxeditor.prod import Application
 from xknxeditor.proj import ProjectWriteError
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Sequence
+    from collections.abc import Collection, Iterable, Sequence
 
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
@@ -618,32 +618,48 @@ class AppChangeMixin(Declared):
                 parameters.append(LostParameter(place, value))
             if stored.customized_text:
                 parameters.append(LostParameter(place, stored.customized_text))
-        shown = {co.db_id: co for co in device.com_objects}
-        links: list[RemovedLink] = []
-        settings: list[str] = []
-        for lost in lost_objects:
-            co = shown.get(lost.id)
-            if co is not None:
-                name = object_history_target(device, co)
-            else:  # in a module not shown now, whose instances share the ref id
-                name = lost.instance_ref_id or lost.ref_id
-            for link in lost.links:
-                group = self.get_group_address(link.group_address_id)
-                address = f"{group.address} {group.name}".strip() if group else "?"
-                links.append(RemovedLink(name, address))
-            if has_carried_settings(lost):
-                settings.append(name)
+        names = self._object_names(device, lost_objects)
+        settings = [
+            names[lost.id] for lost in lost_objects if has_carried_settings(lost)
+        ]
         data = [r.name for r in row.binary_data if r.name not in kept_data]
         data += [r.app_id for r in row.addin_data]
         return ApplicationUpdateLoss(
             parameters=tuple(parameters),
-            links=tuple(links),
+            links=tuple(self._links_of_objects(device, lost_objects)),
             group_objects=tuple(settings),
             channels=tuple(
                 channel_names((row.extra_subtrees or {}).get("ChannelInstances"))
             ),
             plugin_data=tuple(dict.fromkeys(data)),
         )
+
+    @staticmethod
+    def _object_names(
+        device: Device, objects: "Iterable[ComObjectRow]"
+    ) -> dict[int, str]:
+        """The stored group objects ``objects`` of ``device`` as the history names them, by id."""
+        shown = {co.db_id: co for co in device.com_objects}
+        return {
+            row.id: object_history_target(device, co)
+            if (co := shown.get(row.id)) is not None
+            # In a module not shown now, whose instances share the ref id.
+            else row.instance_ref_id or row.ref_id
+            for row in objects
+        }
+
+    def _links_of_objects(
+        self, device: Device, objects: "Sequence[ComObjectRow]"
+    ) -> list[RemovedLink]:
+        """The group address links of the stored group objects ``objects`` of ``device``."""
+        names = self._object_names(device, objects)
+        links: list[RemovedLink] = []
+        for row in objects:
+            for link in row.links:
+                group = self.get_group_address(link.group_address_id)
+                address = f"{group.address} {group.name}".strip() if group else "?"
+                links.append(RemovedLink(names[row.id], address))
+        return links
 
     def _changed_bus_interfaces(
         self, device: Device, new_app: Application

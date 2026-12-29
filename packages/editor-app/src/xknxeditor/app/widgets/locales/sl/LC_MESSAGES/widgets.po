@@ -278,6 +278,9 @@ msgstr "Šestnajstiško z velikimi črkami"
 msgid "Show ASCII"
 msgstr "Pokaži ASCII"
 
+msgid "Show in Log"
+msgstr "Pokaži v dnevniku"
+
 msgid "Copy"
 msgstr "Kopiraj"
 
@@ -468,3 +471,9 @@ msgstr "Parametri naprave trenutno skrivajo ta komunikacijski objekt."
 
 msgid "“{task}” failed: {error}"
 msgstr "Napaka pri dejanju »{task}«: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Krmiljeno s parametri"
+
+msgid "No visible parameter controls this group object"
+msgstr "Noben viden parameter ne krmili tega komunikacijskega objekta"

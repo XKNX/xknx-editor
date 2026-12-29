@@ -271,6 +271,9 @@ msgstr "Hex wielkimi literami"
 msgid "Show ASCII"
 msgstr "Pokaż ASCII"
 
+msgid "Show in Log"
+msgstr "Pokaż w logach"
+
 msgid "Copy"
 msgstr "Kopiuj"
 
@@ -450,3 +453,9 @@ msgstr "Parametry urządzenia ukrywają obecnie ten obiekt grupowy."
 
 msgid "“{task}” failed: {error}"
 msgstr "Błąd podczas operacji „{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Sterowane parametrami"
+
+msgid "No visible parameter controls this group object"
+msgstr "Żaden widoczny parametr nie steruje tym obiektem grupowym"

@@ -30,6 +30,7 @@ from xknxeditor.app.plugins.monitor.frames import (
     ack_name,
     individual_address_text,
 )
+from xknxeditor.app.plugins.monitor.keys import key_removed, record_without_key
 from xknxeditor.app.plugins.monitor.messages import S
 from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
@@ -898,7 +899,10 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
     if frame.value_payload is not None:
         cells[idx["dpt"]] = dpt_text(dpt, index.type_names)
         cells[idx["raw_value"]] = raw_value_text(frame.value_payload)
-    cells[idx["info"]] = info_text(frame, dpt, index)
+    info = info_text(frame, dpt, index)
+    cells[idx["info"]] = (
+        S.INFO_KEY_REMOVED.format(data=info) if key_removed(record.raw) else info
+    )
     if frame.repeated:
         cells[idx["repeated"]] = S.YES
     if frame.data_secure:
@@ -934,6 +938,12 @@ def record_cells(
         record.cells_key = key
         record.haystack = search_text((*cells, _english_type(record, cells, index)))
     return cells
+
+
+def shared_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
+    """The cells of ``record`` for a copy or a printout: without a key its telegram holds, which
+    the window shows."""
+    return format_cells(record_without_key(record), index)
 
 
 def _option(options: str, name: str) -> str:

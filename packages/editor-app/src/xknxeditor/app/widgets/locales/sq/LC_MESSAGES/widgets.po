@@ -270,6 +270,9 @@ msgstr "Hex me shkronja të mëdha"
 msgid "Show ASCII"
 msgstr "Shfaq ASCII"
 
+msgid "Show in Log"
+msgstr "Shfaq në regjistër"
+
 msgid "Copy"
 msgstr "Kopjo"
 
@@ -441,3 +444,9 @@ msgstr "Parametrat e pajisjes e fshehin aktualisht këtë objekt grupi."
 
 msgid "“{task}” failed: {error}"
 msgstr "Gabim te “{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Kontrollohet nga parametrat"
+
+msgid "No visible parameter controls this group object"
+msgstr "Asnjë parametër i dukshëm nuk e kontrollon këtë objekt grupi"

@@ -371,3 +371,34 @@ msgstr "A tartománynak csak egy része lett átvizsgálva. A többi címről se
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Az interfésszel való kapcsolat a keresés közben megszakadt. Az ettől kezdve nem válaszoló címek nem szerepelnek a listában."
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Not in the project"
+msgstr "Nincs a projektben"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Más verzió (projekt %(project)s, eszköz %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Más alkalmazás"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Nincs jelentett alkalmazás"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Nincs mit összehasonlítani"
+
+msgid "Hide devices with the same application and version"
+msgstr "Az azonos alkalmazású és verziójú eszközök elrejtése"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d eszköz elrejtve"
+msgstr[1] "%(count)d eszköz elrejtve"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "ebből %(count)d kijelölve"
+msgstr[1] "ebből %(count)d kijelölve"
