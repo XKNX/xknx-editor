@@ -1307,17 +1307,25 @@ class RecoverService:
     async def _verify(self, targets: list[RecoverEntry]) -> list[RecoverEntry]:
         xknx = self._api.connection.xknx
         assert xknx is not None
+        routes = ReadingRoutes(xknx, self._cancelled)
         for entry in targets:
             if self._cancel:
                 break
             if entry.recovered is None or entry.application is None:
                 continue
             try:
+                max_apdu_length, _ = await routes.to(
+                    IndividualAddress(entry.address),
+                    self._api.connection.interface_max_apdu_length,
+                )
+                if self._cancel:
+                    break
                 report = await verify_recovered(
                     xknx,
                     entry.recovered,
                     entry.application,
                     master=self._api.connection.master,
+                    interface_max_apdu_length=max_apdu_length,
                 )
                 entry.verification = Verification.of(report)
                 entry.verify_error = None
