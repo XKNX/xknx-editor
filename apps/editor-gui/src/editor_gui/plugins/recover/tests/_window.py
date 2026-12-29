@@ -19,6 +19,7 @@ import pytest
 from imgui_bundle import imgui
 from xknx import XKNX
 from xknx.core.connection_state import XknxConnectionState
+from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.project.tests.device_config_copy_paste_support import _APP_ID
 from editor_gui.plugins.recover import ui
@@ -192,6 +193,8 @@ class Window:
 
     def connect(self) -> None:
         xknx = XKNX()
+        # On the line of the devices: no coupler is asked what it passes.
+        xknx.current_address = IndividualAddress("1.1.250")
         xknx.connection_manager.connection_state_changed(XknxConnectionState.CONNECTED)
         self.connection.set_connection(xknx, self.loop)
 

@@ -26,7 +26,10 @@ from xknxeditor.download.errors import (
 )
 from xknxeditor.download.programmer import DeviceProgrammer, negotiated_apdu_length
 from xknxeditor.download.route import (
+    CouplerAnswer,
+    RouteLimits,
     _read_routing_resource,  # pyright: ignore[reportPrivateUsage]
+    ask_coupler,
     read_max_routing_apdu_length,
     route_couplers,
     route_max_apdu_length,
@@ -360,6 +363,53 @@ async def test_a_coupler_that_tells_its_objects_is_not_asked_by_type() -> None:
     ):
         assert (await _route_limit({"1.3.0": coupler}))[0] == 55
         assert not [p for p in coupler.sent if isinstance(p, PropertyExtValueRead)]
+
+
+@pytest.mark.parametrize(
+    ("manager", "answer"),
+    [
+        (_Manager(_coupler(55)), CouplerAnswer(55, reached=True)),
+        # It passes standard frames, as it says by having no length ...
+        (_Manager(_coupler(None)), CouplerAnswer(15, reached=True)),
+        # ... which is not the same as leaving the question unanswered.
+        (_Manager(_Silent(object_types={0: 0})), CouplerAnswer(None, reached=True)),
+        (_Manager(None), CouplerAnswer(None, reached=False)),
+        (
+            _Manager(_Unreachable(object_types={0: 0})),
+            CouplerAnswer(None, reached=False),
+        ),
+    ],
+    ids=["tells", "standard frames", "silent", "nobody", "no descriptor"],
+)
+async def test_what_a_coupler_told_is_kept_apart_from_a_failed_question(
+    manager: _Manager, answer: CouplerAnswer
+) -> None:
+    (address,) = _addresses("1.3.0")
+    assert await ask_coupler(address, lambda _: manager) == answer
+    assert manager.closed
+
+
+async def test_the_limits_of_a_run_ask_each_coupler_once() -> None:
+    lengths = {"1.0.0": 128, "1.2.0": None, "1.3.0": 55, "1.4.0": 15, "1.5.0": 254}
+    asked: list[str] = []
+
+    async def ask(coupler: IndividualAddress) -> CouplerAnswer:
+        asked.append(str(coupler))
+        return CouplerAnswer(lengths[str(coupler)], reached=True)
+
+    limits = RouteLimits(ask)
+    assert await limits.limit([]) is None
+    # One that does not tell sets no limit, and is not asked again either.
+    assert await limits.limit(_addresses("1.2.0")) is None
+    assert await limits.limit(_addresses("1.2.0", "1.0.0")) == 128
+    assert await limits.limit(_addresses("1.2.0", "1.0.0", "1.3.0")) == 55
+    assert await limits.limit(_addresses("1.3.0", "1.0.0")) == 55
+    assert asked == ["1.2.0", "1.0.0", "1.3.0"]
+    # Nothing after one that passes standard frames only is asked.
+    assert await limits.limit(_addresses("1.4.0", "1.5.0")) == 15
+    assert asked[3:] == ["1.4.0"]
+    # That did not count as an answer of the one left out.
+    assert await limits.limit(_addresses("1.5.0")) == 254
 
 
 async def test_couplers_after_a_standard_frame_one_are_not_asked() -> None:

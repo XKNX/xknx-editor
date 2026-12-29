@@ -139,6 +139,49 @@ async def test_interface_limit_caps_the_first_attempt(
     assert _device_reports_55 == [15, 15]
 
 
+@pytest.mark.parametrize(
+    ("device", "over_couplers", "attempts", "lengths"),
+    [
+        # A coupler on the way may pass 55 octets without telling so.
+        (254, True, 3, [239, 55, 15]),
+        (254, True, 4, [239, 55, 15, 15]),
+        # The last attempt takes what gets through everywhere.
+        (254, True, 2, [239, 15]),
+        # Nothing in between when the lost frames were no longer than that.
+        (55, True, 3, [55, 15, 15]),
+        (254, False, 3, [239, 15, 15]),
+    ],
+)
+async def test_the_length_of_each_attempt(
+    monkeypatch: pytest.MonkeyPatch,
+    device: int,
+    over_couplers: bool,
+    attempts: int,
+    lengths: list[int],
+) -> None:
+    async def reported(_self: DeviceProgrammer) -> int:
+        return device
+
+    used: list[int] = []
+
+    async def lost(programmer: DeviceProgrammer, *_args: Any, **_kwargs: Any) -> None:
+        used.append(programmer.max_apdu_length)
+        raise MemoryReadNotAnswered("no response to a long read")
+
+    monkeypatch.setattr(DeviceProgrammer, "read_max_apdu_length", reported)
+    monkeypatch.setattr(recover_mod, "recover_device", lost)
+    with pytest.raises(MemoryReadNotAnswered):
+        await recover_device_at(
+            _OkXknx(),  # type: ignore[arg-type]
+            "1.1.9",
+            object(),  # type: ignore[arg-type]
+            over_couplers=over_couplers,
+            attempts=attempts,
+            retry_delay=0.0,
+        )
+    assert used == lengths
+
+
 async def test_the_connection_is_closed_before_the_decoding(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

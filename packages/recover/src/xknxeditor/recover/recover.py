@@ -25,6 +25,10 @@ from xknxeditor.download import (
     negotiated_apdu_length,
 )
 from xknxeditor.download.errors import MemoryReadNotAnswered
+from xknxeditor.download.programmer import (
+    MEMORY_SERVICE_FALLBACKS,
+    fallback_apdu_length,
+)
 from xknxeditor.download.session import connect
 
 from .dossier import DeviceDossier, read_dossier
@@ -60,6 +64,9 @@ if TYPE_CHECKING:
 # Recovery stages reported through the progress callback (see recover_device).
 STAGE_GROUP_COMMUNICATION = "group_communication"
 STAGE_PARAMETERS = "parameters"
+
+# The length tried between the negotiated one and the shortest: what many TP couplers pass.
+_LENGTH_IN_BETWEEN = fallback_apdu_length(MEMORY_SERVICE_FALLBACKS[0])
 
 # Reads what a device keeps of a configuration of its own (a manufacturer's plug-in's,
 # which its parameters do not hold) off it; what it returns, its caller decodes.
@@ -509,6 +516,7 @@ async def recover_device_at(
     *,
     negotiate_apdu: bool = True,
     interface_max_apdu_length: int | None = None,
+    over_couplers: bool = False,
     progress: Callable[[str], None] | None = None,
     attempts: int = 3,
     retry_delay: float = 1.5,
@@ -540,14 +548,17 @@ async def recover_device_at(
     connection under sustained load - a ``DisconnectRequest``, a missing ACK, or a
     timeout that a table read did not tolerate) reconnects and retries the whole
     device up to ``attempts`` times, so one bus hiccup does not fail a device on a
-    large scan. Every retry falls back to the mandatory 15-octet APDU, which every
+    large scan. A retry falls back to the mandatory 15-octet APDU, which every
     device and interface can carry: a device whose longer frames the interface drops
-    then still recovers, just more slowly. The last error is raised if every attempt
-    fails.
+    then still recovers, just more slowly. With ``over_couplers`` (there are couplers on
+    the way, and one may pass less than it told) the first retry after longer frames than
+    55 octets takes 55, unless it is the last one. The last error is raised if every
+    attempt fails.
     """
     target = IndividualAddress(address)
     last_exc: Exception | None = None
     connected = False
+    negotiated: int | None = None
 
     async def disconnect() -> None:
         nonlocal connected
@@ -573,6 +584,15 @@ async def recover_device_at(
                         programmer.apdu_restricted_by = apdu_restriction(
                             device_max, interface_max_apdu_length
                         )
+                        negotiated = programmer.max_apdu_length
+                elif (
+                    over_couplers
+                    and attempt == 1
+                    and attempts > 2
+                    and negotiated is not None
+                    and negotiated > _LENGTH_IN_BETWEEN
+                ):
+                    programmer.max_apdu_length = _LENGTH_IN_BETWEEN
                 else:
                     # An earlier attempt failed: drop to the mandatory 15 octets in case a
                     # longer frame the interface could not deliver was the cause.

@@ -6,6 +6,7 @@ import json
 from types import SimpleNamespace
 
 import pytest
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.recover import siemens_dali2 as dali
@@ -259,7 +260,9 @@ async def test_service_uses_dali2_reader_and_rolls_back_malformed_replacement(
     api = SimpleNamespace(
         project=project,
         connection=SimpleNamespace(
-            xknx=object(), interface_max_apdu_length=None, master=None
+            xknx=SimpleNamespace(current_address=IndividualAddress("1.1.250")),
+            interface_max_apdu_length=None,
+            master=None,
         ),
     )
     service = RecoverService(api)

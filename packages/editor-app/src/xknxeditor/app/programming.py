@@ -50,7 +50,7 @@ if TYPE_CHECKING:
         PropertyDiff,
         SegmentDiff,
     )
-    from xknxeditor.download.programmer import DeviceProgrammer
+    from xknxeditor.download.programmer import ConnectionManager, DeviceProgrammer
     from xknxeditor.prod import Application, MasterData
     from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
@@ -621,18 +621,41 @@ async def _route_limited(
 ) -> int | None:
     """The interface's maximum APDU length, lowered to what the couplers pass (#245). A coupler
     commissioned securely is asked with its key: it may not answer in the clear."""
-    from xknxeditor.download.communication_path import coupler_security
-    from xknxeditor.download.programmer import DEFAULT_MAX_APDU_LENGTH
-    from xknxeditor.download.session import management_session
+    if not couplers or _standard_frames_only(interface_max_apdu_length):
+        return interface_max_apdu_length
+    limit = await route.route_max_apdu_length(couplers, *_coupler_sessions(xknx))
+    return _lower(interface_max_apdu_length, limit)
 
-    if not couplers or (
+
+def _standard_frames_only(interface_max_apdu_length: int | None) -> bool:
+    """Whether the interface takes no longer frames than the standard ones. No coupler is asked
+    then: these pass every one, and a secured question does not fit in them."""
+    from xknxeditor.download.programmer import DEFAULT_MAX_APDU_LENGTH
+
+    return (
         interface_max_apdu_length is not None
         and interface_max_apdu_length <= DEFAULT_MAX_APDU_LENGTH
-    ):
-        # Standard frames pass every coupler, and a secured question does not fit in them.
-        return interface_max_apdu_length
-    limit = await route.route_max_apdu_length(
-        couplers,
+    )
+
+
+def _lower(first: int | None, second: int | None) -> int | None:
+    """The lower one of two limits, ``None`` for no limit."""
+    known = [value for value in (first, second) if value is not None]
+    return min(known, default=None)
+
+
+def _coupler_sessions(
+    xknx: XKNX,
+) -> tuple[
+    Callable[[IndividualAddress], ConnectionManager],
+    Callable[[IndividualAddress], ConnectionManager | None],
+]:
+    """How a coupler is asked: with its key when it has one, and in the clear when it has one
+    and does not take it (see :func:`xknxeditor.download.route.ask_coupler`)."""
+    from xknxeditor.download.communication_path import coupler_security
+    from xknxeditor.download.session import management_session
+
+    return (
         lambda address: management_session(
             xknx, address, coupler_security(xknx, address)
         ),
@@ -642,8 +665,32 @@ async def _route_limited(
             else None
         ),
     )
-    known = [value for value in (interface_max_apdu_length, limit) if value is not None]
-    return min(known, default=None)
+
+
+class ReadingRoutes:
+    """The ways from the interface to the devices one run reads. The couplers on them are asked
+    what they pass, each once per run. They follow from the addresses alone, as a device is
+    often read without a project: a coupler asked may not exist."""
+
+    def __init__(self, xknx: XKNX) -> None:
+        self._xknx = xknx
+        connect, connect_plain = _coupler_sessions(xknx)
+        self._limits = route.RouteLimits(
+            lambda coupler: route.ask_coupler(coupler, connect, connect_plain)
+        )
+
+    async def to(
+        self, device: IndividualAddress, interface_max_apdu_length: int | None
+    ) -> tuple[int | None, bool]:
+        """The interface's maximum APDU length lowered to what the couplers on the way to
+        ``device`` told they pass, and whether there are couplers on it that have to be
+        reckoned with: one may not have told. Asks nobody for a device on the interface's own
+        line, or when the interface takes standard frames only."""
+        if _standard_frames_only(interface_max_apdu_length):
+            return interface_max_apdu_length, False
+        couplers = route.route_couplers(self._xknx.current_address, device)
+        limit = await self._limits.limit(couplers)
+        return _lower(interface_max_apdu_length, limit), bool(couplers)
 
 
 async def with_device_tables(

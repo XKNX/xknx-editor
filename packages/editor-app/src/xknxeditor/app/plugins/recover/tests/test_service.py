@@ -17,6 +17,7 @@ from xknx.exceptions import (
     ManagementConnectionRefused,
     ManagementConnectionTimeout,
 )
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.connection.lost_connection import InterfaceConnectionLost
@@ -319,7 +320,9 @@ async def test_a_device_that_cannot_be_read_or_verified_says_why(
     monkeypatch.setattr(service_module, "_SETTLE_SECONDS", 0)
     api = _FakeAPI(_FakeProject(refs=[]))
     api.connection = SimpleNamespace(
-        master=None, xknx=object(), interface_max_apdu_length=None
+        master=None,
+        xknx=SimpleNamespace(current_address=IndividualAddress("1.1.250")),
+        interface_max_apdu_length=None,
     )
     api.catalog = SimpleNamespace(factory_image=lambda _ref: None)  # type: ignore[attr-defined]
     service = RecoverService(api)  # type: ignore[arg-type]
@@ -683,7 +686,9 @@ async def test_a_device_is_read_with_its_products_factory_image(
     images = {"HP-rf": FactoryData(_loaded_image()), "HP-bad": FactoryData(b"none")}
     api = _FakeAPI(_FakeProject(refs=[]))
     api.connection = SimpleNamespace(
-        master=None, xknx=object(), interface_max_apdu_length=None
+        master=None,
+        xknx=SimpleNamespace(current_address=IndividualAddress("1.1.250")),
+        interface_max_apdu_length=None,
     )
     api.catalog = SimpleNamespace(factory_image=images.get)  # type: ignore[attr-defined]
     service = RecoverService(api)  # type: ignore[arg-type]

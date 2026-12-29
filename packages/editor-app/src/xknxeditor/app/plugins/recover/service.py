@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Any, TypedDict, cast
 
 from sqlalchemy.exc import SQLAlchemyError
 from xknx.exceptions import CouldNotParseAddress
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.plugins.connection.service import (
     SHOWN_IN_OPERATIONS,
@@ -44,6 +45,7 @@ from xknxeditor.app.programming import (
     VERDICT_NOT_LOADED,
     VERDICT_NOTHING_COMPARED,
     PreflightClassification,
+    ReadingRoutes,
     classify_preflight,
     preflight_verdict,
 )
@@ -68,8 +70,6 @@ from xknxeditor.recover.recover import com_object_ref_by_number, seed_dynamic_ui
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
-
-    from xknx.telegram import IndividualAddress
 
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.base import Logger, PluginAPI
@@ -753,6 +753,7 @@ class RecoverService:
 
         xknx = self._api.connection.xknx
         assert xknx is not None
+        routes = ReadingRoutes(xknx)
         for done, entry in enumerate(targets, start=1):
             if self._cancel:
                 break
@@ -764,6 +765,12 @@ class RecoverService:
                 from xknxeditor.app.plugins.recover import dali, smarttouch
                 from xknxeditor.app.plugins.recover.mdt import addin_reader
 
+                max_apdu_length, over_couplers = await routes.to(
+                    IndividualAddress(entry.address),
+                    self._api.connection.interface_max_apdu_length,
+                )
+                if self._cancel:
+                    break
                 # A device configured through a manufacturer's plug-in keeps that
                 # configuration of its own: it is read as well.
                 recovered = await recover_device_at(
@@ -775,7 +782,8 @@ class RecoverService:
                     or addin_reader(entry.application.id),
                     segment_read=smarttouch.segment_reader(entry.application),
                     **_search_hooks(entry.application),
-                    interface_max_apdu_length=self._api.connection.interface_max_apdu_length,
+                    interface_max_apdu_length=max_apdu_length,
+                    over_couplers=over_couplers,
                     progress=self._on_recover_stage,
                     project_code_page=self._api.project.project_code_page(),
                     effort=self.effort,

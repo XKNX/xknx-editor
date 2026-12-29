@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 
 import pytest
 from xknx.exceptions import ManagementConnectionTimeout
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
@@ -307,7 +308,9 @@ async def test_recovery_service_selects_dali_reader_before_connection_closes(
     api = SimpleNamespace(
         project=project,
         connection=SimpleNamespace(
-            xknx=object(), interface_max_apdu_length=None, master=None
+            xknx=SimpleNamespace(current_address=IndividualAddress("1.1.250")),
+            interface_max_apdu_length=None,
+            master=None,
         ),
     )
     service = RecoverService(api)
