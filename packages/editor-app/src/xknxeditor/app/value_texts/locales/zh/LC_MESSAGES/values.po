@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "关"
+
+#. 1.001
+msgid "On"
+msgstr "开"
+
+msgid "False"
+msgstr "假"
+
+msgid "True"
+msgstr "真"
+
+msgid "Disable"
+msgstr "禁用"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "No ramp"
+msgstr "无斜坡"
+
+msgid "Ramp"
+msgstr "斜坡"
+
+msgid "No alarm"
+msgstr "无警报"
+
+msgid "Alarm"
+msgstr "警报"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "低"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "高"
+
+msgid "Decrease"
+msgstr "减少"
+
+msgid "Increase"
+msgstr "增加"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "向上"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "向下"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "打开"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "关闭"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Start"
+msgstr "启动"
+
+msgid "Inactive"
+msgstr "未激活"
+
+msgid "Active"
+msgstr "激活"
+
+msgid "Not inverted"
+msgstr "未反转"
+
+msgid "Inverted"
+msgstr "已反转"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "启动/停止"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "循环"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "固定"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "计算"
+
+msgid "no action (dummy)"
+msgstr "无操作"
+
+msgid "reset command (trigger)"
+msgstr "复位命令"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "确认命令"
+
+msgid "trigger (0)"
+msgstr "触发 (0)"
+
+msgid "trigger (1)"
+msgstr "触发 (1)"
+
+msgid "not occupied"
+msgstr "无人"
+
+msgid "occupied"
+msgstr "有人"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "已关闭"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "已打开"
+
+msgid "logical function OR"
+msgstr "逻辑功能 OR"
+
+msgid "logical function AND"
+msgstr "逻辑功能 AND"
+
+msgid "scene A"
+msgstr "场景 A"
+
+msgid "scene B"
+msgstr "场景 B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "仅上/下移动 (卷帘)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "上/下移动 + 步进/停止 (百叶帘)"
+
+msgid "Day"
+msgstr "白天"
+
+msgid "Night"
+msgstr "夜间"
+
+msgid "cooling"
+msgstr "制冷"
+
+msgid "heating"
+msgstr "制热"
+
+msgid "Auto"
+msgstr "自动"
+
+msgid "Comfort"
+msgstr "舒适"
+
+msgid "Standby"
+msgstr "待机"
+
+msgid "Economy"
+msgstr "经济"
+
+msgid "Building Protection"
+msgstr "建筑保护"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "强制"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "值"

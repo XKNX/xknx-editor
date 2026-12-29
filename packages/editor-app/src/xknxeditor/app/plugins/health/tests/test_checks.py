@@ -377,6 +377,7 @@ def test_only_a_check_whose_name_does_not_tell_it_all_has_a_tooltip() -> None:
     assert described == [
         CHECK_SECURE_TABLES_TOO_SMALL,
         CHECK_GROUP_TABLES_TOO_SMALL,
+        CHECK_UNLINKED_OBJECTS,
         CHECK_NO_VALUE_SOURCE,
     ]
     # Short lines: the tooltip wraps, and the text breaks where its thought does.
