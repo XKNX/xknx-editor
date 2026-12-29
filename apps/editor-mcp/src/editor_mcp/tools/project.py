@@ -74,7 +74,12 @@ from xknxeditor.app.file_names import with_ending
 from xknxeditor.app.import_note_texts import notes_data
 from xknxeditor.app.instances import others, with_project
 from xknxeditor.app.messages import S as APP_S
-from xknxeditor.app.parameter_search import is_changed, parameter_matches
+from xknxeditor.app.parameter_search import (
+    choice_text,
+    is_changed,
+    matching_option,
+    parameter_matches,
+)
 from xknxeditor.app.plugins.backups.store import BackupError
 from xknxeditor.app.plugins.project.bulk_edits import BulkEdits
 from xknxeditor.app.plugins.project.code_page import code_page_text
@@ -861,11 +866,32 @@ def _ui_node(
     return {"kind": type(node).__name__.removeprefix("Ui").lower()}
 
 
-def _search_node(node: Any, words: Words, path: str = "0") -> dict[str, Any] | None:
+def _search_parameter(
+    parameter: Any, words: Words, search_options: bool
+) -> dict[str, Any] | None:
+    """What a search for ``words`` adds to the entry of ``parameter``: nothing when they are in its
+    label or shown value, with ``search_options`` else the ``matched_option`` they are in.
+    ``None`` when it is not found."""
+    if parameter_matches(parameter, words):
+        return {}
+    if search_options and (choice := matching_option(parameter, words)) is not None:
+        return {
+            "matched_option": {
+                "value": str(choice.value),
+                "label": choice_text(choice),
+            }
+        }
+    return None
+
+
+def _search_node(
+    node: Any, words: Words, path: str = "0", *, search_options: bool = False
+) -> dict[str, Any] | None:
     """``node`` as :func:`_ui_node` returns it, pruned to what the parameter view's search filter
     shows for ``words``: a parameter that has each of them in its label or shown value, a button
     that has them in its text, and the tabs/blocks leading to them. The words in the heading of
     a tab or block count for everything in it; one that has them all comes with all its content.
+    ``search_options`` also finds parameters by an option, see :func:`_search_parameter`.
     ``None`` when nothing in ``node`` matches."""
     from xknxeditor.prod.parser_v2.ui import (
         UiButton,
@@ -875,7 +901,8 @@ def _search_node(node: Any, words: Words, path: str = "0") -> dict[str, Any] | N
     )
 
     if isinstance(node, UiParameter):
-        return _ui_node(node, False, path) if parameter_matches(node, words) else None
+        extra = _search_parameter(node, words, search_options)
+        return None if extra is None else {**_ui_node(node, False, path), **extra}
     if isinstance(node, UiButton):
         found = has_words(words, node.text.casefold())
         return _ui_node(node, False, path) if found else None
@@ -888,7 +915,8 @@ def _search_node(node: Any, words: Words, path: str = "0") -> dict[str, Any] | N
     children = [
         d
         for i, ch in enumerate(node.children)
-        if (d := _search_node(ch, left, f"{path}.{i}")) is not None
+        if (d := _search_node(ch, left, f"{path}.{i}", search_options=search_options))
+        is not None
     ]
     if not children:
         return None
@@ -1388,13 +1416,18 @@ def _activation_hint(device: Any, ref_id: str) -> str:
 
 
 def hidden_parameter_rows(
-    device: Any, compact: bool, *, modified_only: bool = False, words: Words = ()
+    device: Any,
+    compact: bool,
+    *,
+    modified_only: bool = False,
+    words: Words = (),
+    search_options: bool = False,
 ) -> list[dict[str, Any]]:
     """The parameters the device's configuration hides now, once each, with ``visible: false``
     and the ``section`` (tabs and blocks, outermost first) of the first place they appear in.
     Parameters no user ever sees (Access None, or in a block that is never shown) are left out;
     ``modified_only`` keeps those whose value differs from their default, ``words`` those that
-    have each of them in their label or shown value."""
+    have each of them in their label or shown value, or with ``search_options`` in an option."""
     from dataclasses import replace
 
     from xknxeditor.namespaces.intermediate.access_t import Access
@@ -1422,7 +1455,8 @@ def hidden_parameter_rows(
         )
         if modified_only and not is_changed(parameter):
             continue
-        if not parameter_matches(parameter, words):
+        extra = _search_parameter(parameter, words, search_options)
+        if extra is None:
             continue
         row = (
             _compact_parameter_dict(parameter)
@@ -1431,6 +1465,7 @@ def hidden_parameter_rows(
         )
         row["visible"] = False
         row["section"] = " > ".join(placement.sections)
+        row.update(extra)
         rows.append(row)
     return rows
 
@@ -3515,6 +3550,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_ids: list[int] | None = None,
         device_addresses: list[str] | None = None,
         parameter_ref_ids: list[str] | None = None,
+        search_options: bool = False,
     ) -> dict[str, Any]:
         """A device's visible application parameters with current value and default. Identify the
         device by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
@@ -3536,7 +3572,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         keeps only items that have each of its words, in any order, in their label or value, as
         the parameter view shows it (an enum's value_label; case-insensitive) — use it on a large
         device instead of pulling every parameter; project_parameter_tree(search=...) gives each match
-        with its tab/block, which tells repeated labels (one per channel) apart. ``modified_only`` keeps only the parameters whose value
+        with its tab/block, which tells repeated labels (one per channel) apart. With
+        ``search_options`` the search also finds a setting by an option it offers but that is not
+        chosen (e.g. "blinds" finds "Function" while it is set to "Switching"): after a device's
+        other matches come the parameters whose label and one such option have every word, each
+        with ``matched_option``, the first such option as {value, label}; pass its ``value`` to
+        project_set_parameter to choose it. Read-only parameters are not found this way.
+        ``modified_only`` keeps only the parameters whose value
         differs from their default (those the parameter view marks as changed). ``compact`` gives
         each item only ref_id, label and value (plus value_label for an enum, value_text for a
         time, and suffix).
@@ -3598,11 +3640,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if subtree_id is not None:
                 roots = [_scoped_subtree(device, roots, subtree_id, tree_token)]
             rows = [
-                _compact_parameter_dict(p)
-                if compact
-                else parameter_dict(p, include_choices=False)
+                {
+                    **(
+                        _compact_parameter_dict(p)
+                        if compact
+                        else parameter_dict(p, include_choices=False)
+                    ),
+                    **extra,
+                }
                 for p in _collect_ui_parameters(roots)
-                if (not modified_only or is_changed(p)) and parameter_matches(p, words)
+                if (not modified_only or is_changed(p))
+                and (extra := _search_parameter(p, words, search_options)) is not None
             ]
             displays = display_text_dicts(device, list(device.get_ui()))
             for row in rows:
@@ -3612,8 +3660,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for row in rows:
                     row["visible"] = True
                 rows += hidden_parameter_rows(
-                    device, compact, modified_only=modified_only, words=words
+                    device,
+                    compact,
+                    modified_only=modified_only,
+                    words=words,
+                    search_options=search_options,
                 )
+            if search_options:
+                rows.sort(key=lambda row: "matched_option" in row)
             if wanted is not None:
                 rows = [row for row in rows if row["ref_id"] in wanted]
             return rows
@@ -3680,6 +3734,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         subtree_id: str | None = None,
         tree_token: str | None = None,
         search: str | None = None,
+        search_options: bool = False,
     ) -> dict[str, Any]:
         """Read a device's nested parameter UI. Identify the device by ``node_id`` OR
         ``device_address`` (an individual address like "1.0.30"); pass exactly one. Group
@@ -3692,6 +3747,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         headings have every word with all its content. Every match so comes with its section (e.g.
         which channel's "Function" it is) and the section ids for a scoped read. Combine it with ``subtree_id`` to search one
         section; not with ``outline``. A search that matches nothing returns no items.
+        ``search_options`` also finds parameters by an option they offer but that is not chosen,
+        in their place in the tree, each with ``matched_option`` {value, label} (see
+        project_list_parameters).
         Returns {items, count, outline, tree_token}; count is the number of top-level nodes. Node
         fields depend on kind:
         - "tab"/"block": {kind, id, name, children, ref?}, with children using the same node shapes.
@@ -3748,7 +3806,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ]
             if words:
                 rows = [
-                    d for p, n in scoped if (d := _search_node(n, words, p)) is not None
+                    d
+                    for p, n in scoped
+                    if (d := _search_node(n, words, p, search_options=search_options))
+                    is not None
                 ]
                 return {
                     "items": rows,

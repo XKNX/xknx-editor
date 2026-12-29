@@ -196,6 +196,12 @@ msgstr "Lu Ma Mi Ju Vi Sá Do"
 msgid "General"
 msgstr "General"
 
+msgid "Found by an Option ({count})"
+msgstr "Encontrados por una opción ({count})"
+
+msgid "Option: {option}"
+msgstr "Opción: {option}"
+
 msgid "Enter a number."
 msgstr "Introduzca un número."
 

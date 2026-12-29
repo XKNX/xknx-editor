@@ -195,6 +195,12 @@ msgstr "Hë Ma Më En Pr Sh Di"
 msgid "General"
 msgstr "Të përgjithshme"
 
+msgid "Found by an Option ({count})"
+msgstr "Gjetur sipas një opsioni ({count})"
+
+msgid "Option: {option}"
+msgstr "Opsioni: {option}"
+
 msgid "Enter a number."
 msgstr "Vendosni një numër."
 

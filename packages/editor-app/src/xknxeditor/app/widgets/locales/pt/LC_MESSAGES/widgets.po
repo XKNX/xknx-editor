@@ -196,6 +196,12 @@ msgstr "Seg Ter Qua Qui Sex Sáb Dom"
 msgid "General"
 msgstr "Geral"
 
+msgid "Found by an Option ({count})"
+msgstr "Encontrados por uma opção ({count})"
+
+msgid "Option: {option}"
+msgstr "Opção: {option}"
+
 msgid "Enter a number."
 msgstr "Introduza um número."
 

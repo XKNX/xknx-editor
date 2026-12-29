@@ -179,6 +179,12 @@ msgstr "Po To Sr Če Pe So Ne"
 msgid "General"
 msgstr "Splošno"
 
+msgid "Found by an Option ({count})"
+msgstr "Najdeno po možnosti ({count})"
+
+msgid "Option: {option}"
+msgstr "Možnost: {option}"
+
 msgid "Default (Inherit)"
 msgstr "Privzeto (podedovano)"
 

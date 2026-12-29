@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import itertools
 import math
-from collections.abc import Callable, Generator
+from collections.abc import Callable, Generator, Iterator, Mapping
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, replace
 from functools import lru_cache
@@ -1277,6 +1278,15 @@ def _node_matches(node: UiNode, words: Words) -> bool:
 
 
 @dataclass(frozen=True, slots=True)
+class OptionHit:
+    """A parameter found only by an option that is not chosen."""
+
+    param: UiParameter
+    option: str  # the option's text
+    headings: tuple[str, ...]  # of the blocks it is in on its page, outermost first
+
+
+@dataclass(frozen=True, slots=True)
 class ParameterPage:
     """A channel or parameter page in the page tree."""
 
@@ -1289,6 +1299,8 @@ class ParameterPage:
     selectable: bool = True
     # A channel's page: the channel's id, as :func:`com_object_channels` names it.
     channel: str | None = None
+    # A page of parameters found only by an option they offer: these, instead of its content.
+    option_hits: tuple[OptionHit, ...] = ()
 
 
 def _is_page(node: UiNode) -> bool:
@@ -1416,6 +1428,67 @@ def filter_pages(
     return tuple(result)
 
 
+# The end of the key of a page in the line of those found by an option, after the page's own key.
+_BY_OPTION = "@option"
+# The end of the key of that line itself.
+_OPTION_LINE = "@options"
+
+
+def _block_heading(block: UiParameterBlock, repeated: frozenset[str]) -> str:
+    return "" if block.inline else _instance_label(block, repeated).strip()
+
+
+def _option_hits(
+    nodes: tuple[UiNode, ...], words: Words, headings: tuple[str, ...] = ()
+) -> Iterator[OptionHit]:
+    """The parameters below ``nodes`` that only have every one of ``words`` with an option that is
+    not chosen."""
+    repeated = _repeated_labels(nodes)
+    for node in nodes:
+        if isinstance(node, UiParameter):
+            if (option := _hits.option(node, words)) is not None:
+                yield OptionHit(node, option, headings)
+        elif (
+            isinstance(node, UiParameterBlock)
+            and not node.hidden
+            # With all words in the heading, everything in the block is found as it is.
+            and (left := _missing_in_heading(node, words))
+        ):
+            heading = _block_heading(node, repeated)
+            yield from _option_hits(
+                node.children, left, (*headings, heading) if heading else headings
+            )
+
+
+def option_pages(
+    pages: tuple[ParameterPage, ...], words: Words
+) -> tuple[ParameterPage, ...]:
+    """Pages with the parameters that :func:`filter_pages` does not find, but that offer an option
+    with which it would, and the pages leading to them."""
+    result: list[ParameterPage] = []
+    for page in pages:
+        left = missing_words(words, page.label.casefold())
+        if not left:
+            continue  # shown whole, with all below it
+        hits = tuple(_option_hits(page.content, left))
+        children = option_pages(page.children, left)
+        if hits or children:
+            result.append(
+                replace(
+                    page,
+                    key=page.key + _BY_OPTION,
+                    children=children,
+                    selectable=bool(hits),
+                    option_hits=hits,
+                )
+            )
+    return tuple(result)
+
+
+def _count_option_hits(pages: tuple[ParameterPage, ...]) -> int:
+    return sum(len(p.option_hits) + _count_option_hits(p.children) for p in pages)
+
+
 def _contains(nodes: tuple[UiNode, ...], ref_id: str) -> bool:
     """Whether ``nodes`` show the parameter ``ref_id``."""
     return any(
@@ -1472,6 +1545,8 @@ _SELECTED_INSET = 6.0
 _tree_scrolls: list[bool] = []
 # What the search of the parameter pages shows.
 _hits = SearchHits()
+# Whether the line of the pages found by an option is open; ``None`` until the search is drawn.
+_options_open: list[bool | None] = [None]
 # Device node id -> (UI nodes, filter, pages) of the last page tree built.
 _page_cache: dict[int, tuple[list[UiNode], Words, tuple[ParameterPage, ...]]] = {}
 # Device node id -> (UI nodes, the nodes with display widths, their marks by ref id) of the
@@ -1519,9 +1594,40 @@ def _device_pages(
         return cached[2]
     pages = build_pages(nodes, str(device.node_id))
     if words:
-        pages = filter_pages(pages, words)
+        found = filter_pages(pages, words)
+        by_option = option_pages(pages, words)
+        if _options_open[0] is None:
+            # They stand behind their line, unless they are all there is.
+            _options_open[0] = not found
+        pages = found
+        if by_option:
+            count = _count_option_hits(by_option)
+            line = ParameterPage(
+                key=f"{device.node_id}{_OPTION_LINE}",
+                label=S.PAGES_BY_OPTION.format(count=count),
+                icon=None,
+                content=(),
+                children=by_option,
+                selectable=False,
+            )
+            pages = (*found, line)
     _page_cache[device.node_id] = (nodes, words, pages)
     return pages
+
+
+def _is_option_line(page: ParameterPage) -> bool:
+    """Whether ``page`` is the line in front of the pages found by an option."""
+    return page.key.endswith(_OPTION_LINE)
+
+
+def _option_line_open(page: ParameterPage, label: str, flags: int) -> bool:
+    """Draw the line of the pages found by an option as a tree node; whether it is open, which
+    the drop-down of a narrow window and the page tree share."""
+    imgui.set_next_item_open(bool(_options_open[0]), imgui.Cond_.always)
+    is_open = imgui.tree_node_ex(f"{label}###{page.key}", flags)
+    if imgui.is_item_toggled_open():
+        _options_open[0] = is_open
+    return is_open
 
 
 def _render_page_choice(
@@ -1537,6 +1643,12 @@ def _render_page_choice(
 
     def rows(items: tuple[ParameterPage, ...], depth: int) -> None:
         for page in items:
+            if _is_option_line(page):
+                if _option_line_open(
+                    page, page.label, imgui.TreeNodeFlags_.no_tree_push_on_open
+                ):
+                    rows(page.children, depth + 1)
+                continue
             indent = depth * px(_CHOICE_INDENT)
             if indent:
                 imgui.indent(indent)
@@ -1601,6 +1713,7 @@ def render_ui_tree(
     words = search_words(filter_text)
     if _hits.start(device.node_id, words):
         _page_cache.pop(device.node_id, None)
+        _options_open[0] = None
     on_change = _hits.keep_edited(on_change)
     pages = _device_pages(device, nodes, words)
     if jump is not None and (wanted := jump.wanted(device.node_id)) is not None:
@@ -1611,7 +1724,16 @@ def render_ui_tree(
         else:
             jump.forget()  # An edit has hidden it since.
     jumping = jump is not None and jump.scrolls_to(device.node_id) is not None
-    path = _page_path(pages, _selected_pages.get(device.node_id, ""))
+    chosen_page = _selected_pages.get(device.node_id, "")
+    path = _page_path(pages, chosen_page)
+    if path is None and chosen_page.endswith(_BY_OPTION):
+        # Chosen in an earlier search, where it was found by an option: the page itself.
+        path = _page_path(pages, chosen_page.removesuffix(_BY_OPTION))
+        if path is not None and not words:
+            _selected_pages[device.node_id] = path[-1].key
+    elif path is None and pages and _is_option_line(pages[0]):
+        # Nothing is found otherwise: the page stays when an option on it is.
+        path = _page_path(pages, chosen_page + _BY_OPTION)
     if path is None or not path[-1].selectable:
         first = _first_selectable(pages)
         path = _page_path(pages, first.key) if first is not None else None
@@ -1994,7 +2116,11 @@ def _render_page_tree(
             imgui.StyleVar_.frame_padding,
             imgui.ImVec2(frame.x, frame.y + px(_PAGE_ROW_EXTRA)),
         )
-        is_open = imgui.tree_node_ex(f"{pad}{page.label}###{page.key}", flags)
+        is_open = (
+            _option_line_open(page, page.label, flags)
+            if _is_option_line(page)
+            else imgui.tree_node_ex(f"{pad}{page.label}###{page.key}", flags)
+        )
         imgui.pop_style_var()
         if emphasis:
             imgui.pop_font()
@@ -2113,6 +2239,15 @@ def _render_page(
     """``words``: what a parameter has to have to be shown while searching."""
     block = page.block
     _drawn_last[0] = _TOP
+    if page.option_hits:
+        return _render_option_hits(
+            device,
+            page.option_hits,
+            on_change,
+            deferred_enum,
+            page.key,
+            differing_refs,
+        )
     if block is not None and block.layout != ParameterBlockLayout.LIST:
         _closer_to_last(grid=True)
         req = _render_grid_block(
@@ -2130,6 +2265,39 @@ def _render_page(
             buttons,
         )
     return req
+
+
+def _render_option_hits(
+    device: Device,
+    hits: tuple[OptionHit, ...],
+    on_change: Callable[[Device, str, str], None],
+    deferred_enum: bool,
+    prefix: str,
+    differing_refs: frozenset[str],
+) -> EnumPopupRequest | None:
+    """The parameters of a page found by an option, each with it, below the headings they have on
+    the page. A grid is not drawn as one: its other cells have nothing to do with the search."""
+    popup_request: EnumPopupRequest | None = None
+    for index, (headings, group) in enumerate(
+        itertools.groupby(hits, lambda hit: hit.headings)
+    ):
+        if headings:
+            _render_separator(UiSeparator(id="", text=" > ".join(headings)))
+        shown = list(group)
+        request = _render_param_table(
+            device,
+            [hit.param for hit in shown],
+            on_change,
+            deferred_enum,
+            f"{prefix}_{index}",
+            differing_refs,
+            notes={
+                hit.param.ref_id: S.PARAM_FOUND_BY_OPTION.format(option=hit.option)
+                for hit in shown
+            },
+        )
+        popup_request = request or popup_request
+    return popup_request
 
 
 # What a page drew last, for the room the next item keeps to it: nothing yet (its top), a
@@ -2852,7 +3020,9 @@ def _render_param_table(
     prefix: str,
     differing_refs: frozenset[str] = frozenset(),
     buttons: ButtonActions | None = None,
+    notes: Mapping[str, str] | None = None,
 ) -> EnumPopupRequest | None:
+    """``notes``: a text shown below the fields of the parameters with these ref ids."""
     if not params:
         return None
     popup_request: EnumPopupRequest | None = None
@@ -3009,6 +3179,15 @@ def _render_param_table(
                 )
             if req is not None:
                 popup_request = EnumPopupRequest(device=device, param=req.param)
+            if notes and (note := notes.get(param.ref_id)):
+                imgui.table_next_row()
+                imgui.table_set_column_index(value_column)
+                imgui.push_style_color(
+                    imgui.Col_.text,
+                    imgui.get_style_color_vec4(imgui.Col_.text_disabled),
+                )
+                wrapped_text(note, imgui.get_content_region_avail().x)
+                imgui.pop_style_color()
         imgui.end_table()
     return popup_request
 

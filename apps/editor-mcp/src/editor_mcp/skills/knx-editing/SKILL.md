@@ -50,6 +50,9 @@ instructions.
    project_batch(operations=[...the plan's operations...], one_undo_step=True)
    ```
 
+   A setting whose name you do not know is found by an option it offers with
+   `search_options=True` (`search="blinds"` finds "Function"); `matched_option` has the value to set.
+
    Plan several parameters of a device together, shown or hidden ones: the switches on their way
    then get values that suit them all.
 

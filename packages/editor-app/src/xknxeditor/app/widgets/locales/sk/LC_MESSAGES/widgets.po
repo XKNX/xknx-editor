@@ -178,6 +178,12 @@ msgstr "Po Ut St Št Pi So Ne"
 msgid "General"
 msgstr "Všeobecné"
 
+msgid "Found by an Option ({count})"
+msgstr "Nájdené podľa možnosti ({count})"
+
+msgid "Option: {option}"
+msgstr "Možnosť: {option}"
+
 msgid "Default (Inherit)"
 msgstr "Predvolené (zdedené)"
 

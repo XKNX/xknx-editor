@@ -177,6 +177,12 @@ msgstr "Má Þr Mi Fi Fö La Su"
 msgid "General"
 msgstr "Almennt"
 
+msgid "Found by an Option ({count})"
+msgstr "Fundið eftir valkosti ({count})"
+
+msgid "Option: {option}"
+msgstr "Valkostur: {option}"
+
 msgid "Default (Inherit)"
 msgstr "Sjálfgefið (erft)"
 
