@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.main import menus_shown
+from editor_gui.classic import menus_shown
 from editor_gui.settings_window import SettingsWindow
 from editor_gui.strings import S, get_locale, in_english, set_locale
 from xknxeditor.app.settings_model import Setting, SettingsModel, SettingsPage, matches

@@ -412,7 +412,7 @@ def test_the_editor_has_recorded_the_telegram_when_it_wakes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The frame drawn then has to show it already."""
-    from editor_gui.main import KnxGuiApp
+    from editor_gui.classic import KnxGuiApp
 
     with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
         app: Any = KnxGuiApp(tmp_path / "c.xknxcatalog")

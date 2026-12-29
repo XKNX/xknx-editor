@@ -348,6 +348,10 @@ class PropertyAccessRejected(VerificationError):
         self.error_code = error_code
 
 
+class PropertyAddressVoid(PropertyAccessRejected):
+    """An extended property write addressed a missing object, property or element."""
+
+
 class UnsupportedProcedureError(DownloadError):
     """The Load Procedure contains a step that is not supported."""
 

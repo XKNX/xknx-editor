@@ -626,6 +626,12 @@ class Paster:
         """The device numbers the line uses."""
         return self._core.line_numbers_in_use(self._pid, line_id)
 
+    def group_addresses_of_devices(
+        self, device_ids: Iterable[int]
+    ) -> dict[int, set[int]]:
+        """The ids of the group addresses each of the devices links (only those with links)."""
+        return self._core.group_addresses_of_devices(self._pid, device_ids)
+
     def installation(self) -> Installation:
         """The installation copies are made in."""
         return self._core.topology(self._pid, self._installation)

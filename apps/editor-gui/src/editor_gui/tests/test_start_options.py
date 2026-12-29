@@ -10,15 +10,17 @@ from typing import Any
 
 import pytest
 
-from editor_gui import cli, main, start_options
+from editor_gui import classic as main
+from editor_gui import cli, start_options
+from editor_gui import main as launcher
 from editor_gui.app import wiring
+from editor_gui.classic import KnxGuiApp, no_bus_writes, no_connect, startup_file
 from editor_gui.host import host_options
-from editor_gui.main import KnxGuiApp, no_bus_writes, no_connect, startup_file
-from editor_gui.start_options import StartArguments
 from editor_gui.web import web_options
+from xknxeditor.app.interfaces import Start
 
 
-def check(*arguments: str) -> StartArguments:
+def check(*arguments: str) -> Start:
     return start_options.check(["XKNX-Editor", *arguments], exists=lambda _path: False)
 
 
@@ -203,7 +205,7 @@ def test_a_file_named_like_an_option_opens(tmp_path: Path) -> None:
     assert start_options.check(argv).argv == argv
     assert start_options.check(
         ["XKNX-Editor", "no-connect"], exists=lambda _path: True
-    ) == StartArguments(["XKNX-Editor", "no-connect"], [], [])
+    ) == Start(["XKNX-Editor", "no-connect"], [], [])
 
 
 def test_a_project_after_an_unknown_option_opens() -> None:
@@ -284,13 +286,13 @@ def test_a_start_uses_what_was_understood(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setattr(main, "KnxGuiApp", App)
     monkeypatch.setattr(main, "others", others)
     # The start sets the language of the system for the whole process, also for the tests after.
-    monkeypatch.setattr(main, "_detect_locale", lambda: "en")
-    monkeypatch.setattr(main, "set_locale", lambda _language: None)
+    monkeypatch.setattr(launcher, "_detect_locale", lambda: "en")
+    monkeypatch.setattr(launcher, "set_locale", lambda _language: None)
     monkeypatch.setattr(
         sys, "argv", ["editor", "--no-conect", "--no-bus-write", "--foo", "secret"]
     )
     with pytest.raises(Started):
-        main._main()  # pyright: ignore[reportPrivateUsage]
+        launcher._main()  # pyright: ignore[reportPrivateUsage]
     app, messages, blocked = calls
     assert app.no_connect and blocked == "blocked"
     assert app.startup_file is None

@@ -1,5 +1,6 @@
 """Offline workspace for IPAS DaliControl e64 Pro, Theben P64 V2 and MDT Pro64, and for the scenes
-of the gateways with a gc16 backup (MDT SCN-DA641.04 and SCN-DA642.04 and those built like them)."""
+and the time control of the gateways with a gc16 backup (MDT SCN-DA641.04 and SCN-DA642.04 and
+those built like them)."""
 
 from __future__ import annotations
 
@@ -143,7 +144,7 @@ def colour_buttons_width(
             mode = dca.TEMPLATE_COLOURS.get(entry.get("func", ""), "")
             if not mode:
                 continue
-            value = entry.get("value", "")
+            value = shown_colour(entry.get("value", ""), fmt)
             if mode == "2":
                 value = value.removesuffix(dca.LEGACY_KELVIN_SUFFIX)
         else:
@@ -581,7 +582,10 @@ class Workspace:
             "descriptions": S.E64_DESCRIPTIONS,
         }
         if not fmt.complete:
-            views = {"scenes": S.E64_SCENES}
+            views = {
+                "scenes": S.E64_SCENES,
+                "templates": S.E64_TIME_CONTROL,
+            }
         if report is not None:
             views["report"] = S.E64_REPORT
         if service is not None:
@@ -977,14 +981,7 @@ class Workspace:
         names: dict[str, str],
         submit: Callable[..., None],
     ) -> None:
-        # No known gc16 file shows a single ECG in a scene, so only groups are offered there.
-        offered = (
-            {}
-            if self.read_only
-            else names
-            if self.fmt.complete
-            else {k: v for k, v in names.items() if k.startswith("groups:")}
-        )
+        offered = {} if self.read_only else self._offered(root, section, item, names)
         if (
             offered
             and imgui.get_content_region_avail().x >= px(1120)
@@ -1021,6 +1018,28 @@ class Workspace:
             self.editor(root, section, item, names, submit)
             imgui.end_disabled()
         self._colour_popup(section, submit)
+
+    def _offered(
+        self,
+        root: ET.Element,
+        section: str,
+        item: ET.Element,
+        names: dict[str, str],
+    ) -> dict[str, str]:
+        """The groups and ECGs that can be added to a slot, or taken out of a template."""
+        if self.fmt.complete:
+            return names
+        # No known gc16 file shows a single ECG in a scene. A template can have one that is in no
+        # group; another one that is there already can be taken out.
+        ecgs: set[str] = set()
+        if section == "templates":
+            ecgs = {target_key(e, self.fmt) for e in item.findall("Members/TplItem")}
+            ecgs |= {
+                f"ecgs:{index}"
+                for index, ecg in objects(root, "ecgs").items()
+                if not dca.is_grouped(ecg)
+            }
+        return {k: v for k, v in names.items() if k.startswith("groups:") or k in ecgs}
 
     def _target_picker(
         self,
@@ -1271,6 +1290,8 @@ class Workspace:
                 ("isOverwritable", S.E64_MANUAL_OVERRIDE),
                 ("resetOnMidnight", S.E64_MIDNIGHT_RESET),
             ):
+                if attr == "resetOnMidnight" and not self.fmt.complete:
+                    continue  # these gateways do not have it
                 raw = item.get(attr, "True" if attr == "resetOnMidnight" else "False")
                 if width >= px(620):
                     imgui.same_line()
@@ -1283,7 +1304,7 @@ class Workspace:
                 else:
                     imgui.text_unformatted(label + ": " + raw)
             members = dict.fromkeys(
-                target_key(e) for e in item.findall("Members/TplItem")
+                target_key(e, self.fmt) for e in item.findall("Members/TplItem")
             )
             if members:
                 imgui.text_wrapped(", ".join(names.get(key, key) for key in members))
@@ -1313,8 +1334,10 @@ class Workspace:
                     if func != "ColourTemp"
                 },
             }
+            offered = dca.template_functions(root, item, self.fmt, self.colour_types)
         else:
             functions = {}
+            offered = ()
             columns = [
                 S.E64_TARGET,
                 S.E64_VALUE + " (%)",
@@ -1373,17 +1396,23 @@ class Workspace:
                             "func",
                             "##func",
                             n,
-                            functions,
+                            {
+                                func: label
+                                for func, label in functions.items()
+                                if func in offered or func == e.get("func")
+                            },
                         )
                         imgui.table_next_column()
                         function = e.get("func", "")
                         mode = dca.TEMPLATE_COLOURS.get(function)
                         if mode is not None:
-                            raw = e.get("value", "")
+                            raw = shown_colour(e.get("value", ""), self.fmt)
                             if mode == "2":
                                 raw = raw.removesuffix(dca.LEGACY_KELVIN_SUFFIX)
                             self._colour_cell(section, n, mode, raw, (mode,))
-                        elif function in dca.CALL_FUNCTIONS:
+                        elif function in dca.CALL_FUNCTIONS and (
+                            self.fmt.complete or function != "CallEffect"
+                        ):
                             target_section = dca.CALL_FUNCTIONS[function]
                             choices = {
                                 entry.get(
@@ -1405,7 +1434,10 @@ class Workspace:
                                         "ScaleNoneEffectStart": S.E64_START,
                                     },
                                 )
-                        elif function in dca.COMMAND_DEFAULTS:
+                        elif (
+                            function in dca.COMMAND_DEFAULTS
+                            and function not in dca.CALL_FUNCTIONS
+                        ):
                             edit(e, "value", "##value", n)
                         else:
                             imgui.text_unformatted(e.get("value", "—"))

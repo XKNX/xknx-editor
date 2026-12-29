@@ -201,7 +201,11 @@ def test_an_index_nothing_was_added_to_keeps_its_date(
     assert later.index_status().fetched_at == cache["fetched_at"]
 
 
-def test_canceling_keeps_what_was_fetched(server: BadServer, tmp_path: Path) -> None:
+def test_canceling_keeps_what_was_fetched(
+    server: BadServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Stops after the first manufacturer, with the second one not asked for yet.
+    monkeypatch.setattr(oc, "_INDEX_PARALLEL", 1)
     client = _client(server, tmp_path)
     done: list[int] = []
     client.refresh_index(lambda n, _of: done.append(n), lambda: bool(done))

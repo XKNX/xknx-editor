@@ -1353,7 +1353,7 @@ def test_pasted_group_objects_are_undone_in_one_step(
 
     before, history = state(), len(proj.history())
     table._selected = {co.id for co in copied}
-    table._copy_checked(source.get_visible_com_objects(), _links_of(proj))
+    table._copy_checked(source, source.get_visible_com_objects(), _links_of(proj))
     target = proj.find_device_by_node_id(target_id)
     assert target is not None
     devices = proj.devices

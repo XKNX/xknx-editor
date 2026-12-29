@@ -3,7 +3,12 @@
 from collections.abc import Callable
 from typing import Any
 
-from xknxeditor.app.settings import load_settings, save_changed_settings, save_settings
+from xknxeditor.app.settings import (
+    load_settings,
+    save_changed_settings,
+    save_settings,
+    settings_lost,
+)
 
 _DEFAULTS = {"host": "127.0.0.1", "port": "8765", "token": "", "running": False}
 _DISCOVERY = ("all", "search", "catalog")
@@ -34,9 +39,14 @@ class McpSettings:
             self.host = str(stored.get("host") or "127.0.0.1")
             self.port = str(stored.get("port") or "8765")
             self.token = str(stored.get("token") or "")
-        # Tool discovery remains editable even when a launcher manages the endpoint.
-        discovery = load_settings("mcp_tools").get("discovery")
+        # These remain editable even when a launcher manages the endpoint.
+        tools = load_settings("mcp_tools")
+        discovery = tools.get("discovery")
         self.discovery = discovery if discovery in _DISCOVERY else "all"
+        # Whether clients may only read, also when it is not known because the file is damaged.
+        self.read_only = settings_lost("mcp_tools") or (
+            tools.get("read_only", False) is not False
+        )
 
     def save(self, running: bool | None = None) -> None:
         """Host, port, token and whether the server runs (None: as it is stored), restored on the
@@ -71,4 +81,15 @@ class McpSettings:
         if value not in _DISCOVERY:
             raise ValueError(f"not a tool discovery: {value!r}")
         self.discovery = str(value)
-        save_settings("mcp_tools", {"discovery": self.discovery})
+        self._save_for_tools("discovery", self.discovery)
+
+    def set_read_only(self, value: object) -> None:
+        self.read_only = bool(value)
+        self._save_for_tools("read_only", self.read_only)
+
+    def _save_for_tools(self, key: str, value: object) -> None:
+        """Save only this one: another editor may have changed the other meanwhile."""
+        stored = load_settings("mcp_tools")
+        if settings_lost("mcp_tools"):
+            stored["read_only"] = self.read_only
+        save_settings("mcp_tools", {**stored, key: value})

@@ -48,6 +48,17 @@ def focus_tree() -> None:
     )
 
 
+def cancel_arrow_key() -> None:
+    """The arrow key just pressed moves the keyboard nowhere. While no row has it (see
+    :func:`focus_tree`), imgui answers the key with a request for the first row of the window,
+    which :func:`imgui.internal.nav_move_request_cancel` leaves open."""
+    context = imgui.get_current_context()
+    context.nav_init_request = False
+    context.nav_init_request_from_move = False
+    context.nav_init_result.clear()
+    internal.nav_move_request_cancel()
+
+
 def _take_keyboard(item: int) -> None:
     """The item drawn last has the keyboard, as if an arrow key had moved it there."""
     window = internal.get_current_window()
