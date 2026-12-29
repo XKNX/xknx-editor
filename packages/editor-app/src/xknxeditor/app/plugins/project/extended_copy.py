@@ -1022,7 +1022,8 @@ class ExtendedCopyPlan:
         default_factory=dict[tuple[int, int], GroupRef | None]
     )
     function_mode: Literal["plan", "keep", "own", "lose"] = "lose"
-    # Group addresses the copies link as they are (kept central ones), by id.
+    # The group addresses the copied devices and functions share with their sources, by id, in
+    # the order of their addresses.
     kept: list[int] = field(default_factory=list[int])
     # The elements copied (not those inside them), by id.
     source_ids: set[int] = field(default_factory=set[int])
@@ -1328,7 +1329,51 @@ class _Planner:
             self._plan_function_links()
             self._name_containers()
             _check_new_lines(self._paster, self._plan)
+            self._plan.kept = self._shared_group_addresses()
         return self._plan
+
+    def _shared_group_addresses(self) -> list[int]:
+        """What the copies made link as their sources do. A group address that one copy shares
+        with its source all of them share, so one copy of each source tells it."""
+        plan = self._plan
+        copies = {d.source_id: d.copy for d in plan.devices if not d.lost}
+        shared = {
+            ident
+            for device, linked in self._paster.group_addresses_of_devices(
+                copies
+            ).items()
+            for ident in linked
+            if plan.link(copies[device], ident) == ("existing", ident)
+        }
+        shared |= {
+            ident
+            for ident in self._function_group_addresses()
+            if plan.function_link(1, ident) == ("existing", ident)
+        }
+        return sorted(
+            shared, key=lambda ident: self._paster.row(GroupAddress, ident).address
+        )
+
+    def keeps_links(self) -> bool:
+        """Whether the first copy shares a group address with its source because of
+        Associations "Keep": told from what is copied and its place, without the numbers, names
+        and links of a plan."""
+        if self._options.associations is not General.KEEP or self._kind in (
+            SourceKind.GROUP_RANGES,
+            SourceKind.GROUP_ADDRESSES,
+        ):
+            return False
+        self._plan_containers()
+        if self._function_mode() == "keep" and self._function_group_addresses():
+            return True
+        linked = self._paster.group_addresses_of_devices(d.id for d in self._devices)
+        return any(
+            device.id in linked
+            and self._paster.has_product_data(device)
+            # Without its area, line or segment the device is not created.
+            and (device.segment is None or self._device_segment(1, device) is not None)
+            for device in self._devices
+        )
 
     def _named(self, copy: int, name: str) -> str:
         """``name`` with the name of copy ``copy`` in place of the text to find."""
@@ -1938,9 +1983,7 @@ class _Planner:
                 involved.setdefault(ident, ga)
         created: list[GroupAddress] = []
         for ga in sorted(involved.values(), key=lambda ga: ga.address):
-            if ga.central and options.keep_central:
-                self._plan.kept.append(ga.id)
-            else:
+            if not (ga.central and options.keep_central):
                 created.append(ga)
         three = style is GroupAddressStyle.THREE_LEVEL
         levels = style is not GroupAddressStyle.FREE
@@ -2034,23 +2077,28 @@ class _Planner:
             reuse=page.reuse,
         )
 
-    def _plan_function_links(self) -> None:
+    def _function_mode(self) -> Literal["plan", "keep", "own", "lose"]:
         """What the copied functions link: the new group addresses of their copy (Associations
         Create), the source's (Associations Keep with devices copied), or new ones of their
         own in the source's group, central ones kept as the function page says."""
+        if not self._copied_functions():
+            return "lose"
+        if self._options.associations is General.CREATE:
+            return "plan"
+        if self._options.associations is General.KEEP and self._devices:
+            return "keep"
+        return "own"
+
+    def _plan_function_links(self) -> None:
+        """The links of the copied functions (see :meth:`_function_mode`) and their names."""
         options = self._options
         plan = self._plan
-        if not self._copied_functions():
-            plan.function_mode = "lose"
+        plan.function_mode = self._function_mode()
+        if plan.function_mode == "lose":
             return
         page = options.function_group_addresses
-        if options.associations is General.CREATE:
-            plan.function_mode = "plan"
-        elif options.associations is General.KEEP and self._devices:
-            plan.function_mode = "keep"
-        else:
+        if plan.function_mode == "own":
             # New ones per copy, like those of devices: never one shared by all copies.
-            plan.function_mode = "own"
             sources = sorted(
                 self._function_group_addresses().values(), key=lambda ga: ga.address
             )
@@ -2058,8 +2106,6 @@ class _Planner:
                 for ga in sources:
                     if ga.central and options.function_keep_central:
                         plan.function_links[(copy, ga.id)] = ("existing", ga.id)
-                        if ga.id not in plan.kept:
-                            plan.kept.append(ga.id)
                         continue
                     self._plan_group_address(
                         copy,
@@ -2557,6 +2603,43 @@ def plan_extended_copy(
     return _Planner(paster, ids, options.validated().effective()).plan()
 
 
+def sharing_options(options: ExtendedCopyOptions) -> ExtendedCopyOptions:
+    """What of ``options`` :func:`keeps_group_addresses` depends on: not the number and names of
+    the copies, for example."""
+    options = options.effective()
+
+    def place(page: PageOptions) -> PageOptions:
+        return replace(page, rename=RenameOptions())
+
+    return ExtendedCopyOptions(
+        source=options.source,
+        target_id=options.target_id,
+        areas=place(options.areas),
+        lines=place(options.lines),
+        segments=place(options.segments),
+        associations=options.associations,
+        functions=PageOptions(options.functions.general),
+        function_group_addresses=PageOptions(options.function_group_addresses.general),
+    )
+
+
+def keeps_group_addresses(
+    paster: Paster, ids: Sequence[int], options: ExtendedCopyOptions
+) -> bool:
+    """Whether copies of the elements ``ids`` share group addresses with them because of
+    Associations "Keep", told much faster than by :func:`plan_extended_copy`, whose errors it
+    raises for an unknown element or a target that cannot be used."""
+    return _Planner(paster, ids, sharing_options(options)).keeps_links()
+
+
+def shared_addresses(plan: ExtendedCopyPlan, paster: Paster) -> list[str]:
+    """The group addresses the copies of ``plan`` share with their sources, as printed."""
+    return [
+        format_ga(paster.row(GroupAddress, ident).address, plan.style)
+        for ident in plan.kept
+    ]
+
+
 def empty_summary() -> dict[str, Any]:
     """:func:`plan_summary` of a plan that creates nothing."""
     return {
@@ -2581,9 +2664,9 @@ def plan_summary(plan: ExtendedCopyPlan, paster: Paster) -> dict[str, Any]:
     ``building_parts``, ``trades``, ``functions``, ``devices``, ``group_ranges`` and
     ``group_addresses`` to be created, each with its copy number, source, new address and
     name, ``fallback`` (the address asked for was not free) and ``created`` (False: dropped,
-    no address left); ``kept_group_addresses`` the copies link as they are. Only when there are
-    any: ``building_parts_without_text``, the names of the building parts chosen that lack the
-    text the names of the copies replace."""
+    no address left); ``kept_group_addresses``, those the copied devices and functions share
+    with their sources. Only when there are any: ``building_parts_without_text``, the names of
+    the building parts chosen that lack the text the names of the copies replace."""
     style = plan.style
 
     def ga_text(address: int) -> str:
@@ -2685,9 +2768,7 @@ def plan_summary(plan: ExtendedCopyPlan, paster: Paster) -> dict[str, Any]:
             }
             for ga in plan.group_addresses
         ],
-        "kept_group_addresses": [
-            ga_text(paster.row(GroupAddress, ident).address) for ident in plan.kept
-        ],
+        "kept_group_addresses": shared_addresses(plan, paster),
     }
     if plan.without_text:
         summary["building_parts_without_text"] = [

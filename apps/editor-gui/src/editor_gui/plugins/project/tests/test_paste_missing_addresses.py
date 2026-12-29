@@ -56,6 +56,7 @@ class _Editor:
         table._get_session = lambda: self.project.download_generation
         table._paste_whole = self.plugin._paste_whole
         table._on_paste_links = self.plugin._paste_com_object_links
+        table._product_flags = self.project.product_flags
         table._set_flag = lambda *_args: None
         table._paste_merge = False
         self.table = table
@@ -98,7 +99,9 @@ class _Editor:
         # The device shown, which is not read anew for the paste.
         self.shown = self.device(1)
         self.table._selected = {co.id for co in objects[:2]}
-        self.table._copy_checked(objects, self.plugin._links_for_com_object)
+        self.table._copy_checked(
+            self.device(0), objects, self.plugin._links_for_com_object
+        )
         self.plugin._device_config_clipboard = self.project.copy_device_config(
             self.nodes[0]
         )
@@ -180,6 +183,21 @@ def test_a_new_address_is_not_linked_in_place_of_a_deleted_one(
     editor.copy()
     editor.project.remove_group_address(editor.garage)
     editor.create("6/0/1", "Front door bell")
+    paste(editor)
+    assert editor.links(1, 0) == [("1/1/1", True)]
+    assert editor.links(1, 1) == []
+    assert len(editor.told) == 1 and "5/0/1 Garage door" in editor.told[0]
+    assert "Front door bell" not in editor.told[0]
+
+
+def test_nor_after_save_as(editor: _Editor, paste: Paste, tmp_path: Path) -> None:
+    """Save As continues the session: what was copied can still be pasted."""
+    editor.copy()
+    editor.project.remove_group_address(editor.garage)
+    for name in ("one", "two"):
+        editor.project.save_as(tmp_path / f"{name}.xknx")
+    assert editor.create("6/0/1", "Front door bell") != editor.garage
+    editor.shown = editor.device(1)
     paste(editor)
     assert editor.links(1, 0) == [("1/1/1", True)]
     assert editor.links(1, 1) == []
@@ -310,3 +328,18 @@ def test_a_long_list_is_cut(editor: _Editor) -> None:
     assert lines[0] == S.PASTE_ADDRESSES_GONE(13).format(count=13)
     assert lines[1:11] == [f"1/0/{n} L" for n in range(1, 11)]
     assert lines[11] == "+ 3 more" and len(lines) == 12
+
+
+def test_a_paste_while_the_project_is_in_use_counts_nothing_as_pasted(
+    editor: _Editor,
+) -> None:
+    """Two objects copied, one target: the numbers are told once it was pasted."""
+    editor.copy()
+    editor.table._selected = {editor.shown.get_visible_com_objects()[0].id}
+    with _hold_io_lock(editor.project):
+        editor.paste_links()
+    assert editor.told == [S.PASTE_PROJECT_IN_USE]
+    editor.paste_links()
+    assert editor.told[1:] == [
+        S.PASTE_NUMBERS_DIFFER.format(copied=2, targets=1, pasted=1)
+    ]

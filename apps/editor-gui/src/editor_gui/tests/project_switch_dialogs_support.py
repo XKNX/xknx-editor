@@ -8,7 +8,7 @@ from unittest.mock import MagicMock
 
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.toasts import Toasts, log_toast
@@ -82,6 +82,7 @@ class _App(KnxGuiApp):
         self._export_summary_requested = False
         self._export_remove_unused = False
         self._export_schema = "20"
+        self._export_for_editor = False
         self._ui_executor = MagicMock(submit=lambda work: work())
         # These write the settings of the user.
         self._add_recent = MagicMock()
