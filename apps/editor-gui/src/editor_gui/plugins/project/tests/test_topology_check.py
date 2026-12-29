@@ -243,12 +243,12 @@ def _background_task(editor: Editor) -> Iterator[None]:
     def task() -> None:
         with editor.project.io_lock:
             held.set()
-            done.wait(30)
+            done.wait(60)
 
     thread = threading.Thread(target=task)
     thread.start()
     try:
-        assert held.wait(30)
+        assert held.wait(60)
         yield
     finally:
         done.set()

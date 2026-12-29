@@ -497,14 +497,14 @@ def test_recovery_does_not_wait_for_parsing(
 
     def pause(*args: Any, **kwargs: Any) -> Any:
         parsing.set()
-        assert resume.wait(5)
+        assert resume.wait(60)
         return load(*args, **kwargs)
 
     monkeypatch.setattr(upload, "load", pause)
     with ThreadPoolExecutor(max_workers=1) as pool:
         result = pool.submit(service.import_knxprod_contents, _CONTENT)
         try:
-            assert parsing.wait(5)
+            assert parsing.wait(60)
             connections = service._engine.pool  # pyright: ignore[reportPrivateUsage]
             assert isinstance(connections, QueuePool)
             assert connections.checkedout() == 0

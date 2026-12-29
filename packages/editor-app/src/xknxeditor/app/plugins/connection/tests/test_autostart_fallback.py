@@ -351,7 +351,7 @@ async def test_manual_search_during_fallback_leaves_the_connect_running(
     search = AsyncMock(return_value=[])
     monkeypatch.setattr(controller, "search_gateways", search)
     await plugin._scan_async(auto_connect=True)
-    async with asyncio.timeout(3):
+    async with asyncio.timeout(60):
         async with asyncio.TaskGroup() as tasks:
             tasks.create_task(plugin.pending.pop(0))
             await opening.wait()

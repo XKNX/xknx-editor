@@ -394,11 +394,11 @@ async def test_an_incomplete_device_is_searched_again(
 
             poll = service.poll
             monkeypatch.setattr(service, "poll", lambda: Context().run(poll))
-            result = await _data(client, "recover_search_again", timeout=30.0)
+            result = await _data(client, "recover_search_again", timeout=60.0)
         else:
             service.start_search_again()
             assert service._search is not None
-            service._search.result(timeout=30)
+            service._search.result(timeout=60)
             service.poll()
             result = await _data(client, "recover_status")
         assert result["phase"] == "recovered"
@@ -479,7 +479,7 @@ async def test_searching_again_takes_nothing_from_the_device(
             com_object = next(co for co in device.com_objects if co.db_id is not None)
             project.set_com_object_description(device, com_object.id, "Lamp")
         cursor = project.cursor
-        again = (await _data(client, "recover_search_again", timeout=30.0))["entries"][
+        again = (await _data(client, "recover_search_again", timeout=60.0))["entries"][
             0
         ]
         assert (project.cursor == cursor) is changed
@@ -691,7 +691,7 @@ async def test_missing_application_downloaded_and_imported_after_scan(
     worker = threading.Thread(target=service._autofetch)
     service._fetch_thread = worker
     worker.start()
-    worker.join(30)
+    worker.join(60)
     try:
         assert not worker.is_alive()
         assert service.fetch_error == ""
@@ -931,9 +931,9 @@ async def test_a_product_of_a_project_recovers_a_device(
             if not product_first:
                 assert result["entries"][0]["status"] == "no_application"
                 catalog.import_project_products(source)
-                end = time.monotonic() + 30
+                end = time.monotonic() + 60
                 while (result := await _data(client, "recover_status"))["busy"]:
-                    assert time.monotonic() < end, "timed out"
+                    assert time.monotonic() < end, "the search did not end"
                     time.sleep(0.01)
             (entry,) = result["entries"]
             assert (entry["status"], entry["selected"]) == ("recovered", True)

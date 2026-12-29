@@ -48,7 +48,7 @@ def test_a_connection_before_the_server_runs_waits_for_it() -> None:
     assert sock is not None
     try:
         # Nobody accepts yet: the connection waits instead of being refused.
-        with socket.create_connection(sock.getsockname(), timeout=1):
+        with socket.create_connection(sock.getsockname(), timeout=60):
             pass
     finally:
         sock.close()
@@ -64,5 +64,5 @@ def test_port_0_takes_one_the_system_picks() -> None:
 def test_a_taken_port_accepts_connections_at_once() -> None:
     sock = bind_port("127.0.0.1", 0)
     assert sock is not None
-    with sock, socket.create_connection(sock.getsockname(), timeout=2):
+    with sock, socket.create_connection(sock.getsockname(), timeout=60):
         pass

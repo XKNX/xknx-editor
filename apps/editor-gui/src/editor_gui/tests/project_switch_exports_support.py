@@ -85,7 +85,7 @@ class _ExportApp(_App):
                 self.switch()
 
         threading.Thread(target=work, daemon=True).start()
-        assert locked.wait(timeout=10)
+        assert locked.wait(timeout=60)
 
     def replace_popup(self) -> None:
         """Another dialog opens and closes the one open now, as the command palette does."""

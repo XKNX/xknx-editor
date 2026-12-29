@@ -4,7 +4,6 @@ identical to evaluating them; a device whose data changed is evaluated again."""
 from __future__ import annotations
 
 import shutil
-import time
 import zipfile
 from collections.abc import Iterator, Sequence
 from pathlib import Path
@@ -20,6 +19,7 @@ from xknxeditor.app.plugins.project.tests.device_snapshots_support import (
     _service,
     _state,
 )
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter, UiParameterBlock, UiTab
 from xknxeditor.proj import export_knxproj
 
@@ -171,7 +171,7 @@ def test_application_loads_in_the_background(
     proj.open(path)
     device = next(d for d in proj.devices if d.node_id == a)
     assert not proj.application_ready(device)
-    _wait(lambda: proj.application_ready(device))
+    wait_until(lambda: proj.application_ready(device))
     assert device.app is not None and device.app.loaded
     proj.close()
 
@@ -190,7 +190,7 @@ def test_application_that_fails_to_load_leaves_its_devices_unloaded(
     proj.open(path)
     device = next(d for d in proj.devices if d.node_id == ids[0])
     assert not proj.application_ready(device)
-    _wait(lambda: device.app is not None and device.app.id in proj._failed_loads)
+    wait_until(lambda: device.app is not None and device.app.id in proj._failed_loads)
     assert not proj.application_ready(device)
     assert proj.devices == []
     assert sorted(d.node_id for d in proj.unloaded_devices) == sorted(ids)
@@ -218,12 +218,12 @@ def test_an_application_that_failed_to_load_once_is_shown_later(
         return device is not None and proj.application_ready(device)
 
     for node_id in ids:
-        _wait(lambda n=node_id: ready(n))
+        wait_until(lambda n=node_id: ready(n))
         device = proj.find_device_by_node_id(node_id)
         assert device is not None
         # Evaluated anew the next time it is shown.
         device.release_dynamic_ui()
-        _wait(lambda n=node_id: ready(n))
+        wait_until(lambda n=node_id: ready(n))
     assert failures == []
     proj.close()
 
@@ -318,13 +318,6 @@ def test_export_is_identical_whether_devices_came_from_snapshots_or_full_eval(
     export_knxproj(snap_src, snap_out)
     export_knxproj(full_src, full_out)
     assert _exported_device_xml(snap_out) == _exported_device_xml(full_out)
-
-
-def _wait(condition: Any, timeout: float = 30.0) -> None:
-    end = time.monotonic() + timeout
-    while not condition():
-        assert time.monotonic() < end, "timed out"
-        time.sleep(0.02)
 
 
 def _walk(nodes: Sequence[UiNode]) -> Iterator[UiNode]:

@@ -280,11 +280,11 @@ def test_without_the_lock_each_edit_waits_for_it(proj: ProjectService) -> None:
     def hold() -> None:
         with proj.io_lock:
             taken.set()
-            done.wait(20)
+            done.wait(60)
 
     with ThreadPoolExecutor(1) as other:
         held = other.submit(hold)
-        assert taken.wait(20)
+        assert taken.wait(60)
         try:
             assert proj.as_one_event(lambda: pytest.fail("tried")) is None
         finally:

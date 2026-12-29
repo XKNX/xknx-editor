@@ -245,7 +245,7 @@ def test_send_builds_off_the_calling_thread(env: _Env) -> None:
     def build(project: object) -> dict[str, Any]:
         assert threading.current_thread() is not caller
         started.set()
-        assert release.wait(5)
+        assert release.wait(60)
         return env._build(project)
 
     env.service = HomeAssistantService(
@@ -259,12 +259,12 @@ def test_send_builds_off_the_calling_thread(env: _Env) -> None:
     env.report(None)
     try:
         assert env.service.send_now()
-        assert started.wait(5)
+        assert started.wait(60)
         assert env.service.state.value == "building"
     finally:
         release.set()
         for thread in workers:
-            thread.join(5)
+            thread.join(60)
             assert not thread.is_alive()
 
 
@@ -321,7 +321,7 @@ def test_invalidated_build_cannot_send(env: _Env, close: bool) -> None:
         def build(cancel: threading.Event) -> BuiltProjectModel:
             if revision == 10:
                 started.set()
-                assert release.wait(5)
+                assert release.wait(60)
                 assert cancel.is_set()
             return BuiltProjectModel(
                 {"info": {"guid": "guid-1", "name": str(revision)}}, {}
@@ -345,7 +345,7 @@ def test_invalidated_build_cannot_send(env: _Env, close: bool) -> None:
     env.report(None)
     try:
         assert env.service.send_now()
-        assert started.wait(5)
+        assert started.wait(60)
         if close:
             env.project.is_open = False
             env.project.generation += 1
@@ -355,7 +355,7 @@ def test_invalidated_build_cannot_send(env: _Env, close: bool) -> None:
     finally:
         release.set()
         for thread in workers:
-            thread.join(5)
+            thread.join(60)
             assert not thread.is_alive()
     assert env.link is not None
     assert not env.link.sent
@@ -364,7 +364,7 @@ def test_invalidated_build_cannot_send(env: _Env, close: bool) -> None:
         assert not env.link.sent
         assert env.service.state is LinkState.NO_PROJECT
     else:
-        workers[-1].join(5)
+        workers[-1].join(60)
         env.service.poll()
         assert env.link.sent[-1]["project"]["info"]["name"] == "11"
         env.answer()

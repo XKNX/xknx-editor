@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-import time
 from typing import Any
 
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.tests.waiting import wait_until
 
 
 def _from_other_code(proj: ProjectService, change: Any = None) -> None:
@@ -24,17 +24,16 @@ def _from_other_code(proj: ProjectService, change: Any = None) -> None:
     )
 
 
-def _rechecked(proj: ProjectService, timeout: float = 30.0) -> None:
+def _rechecked(proj: ProjectService) -> None:
     """Wait for the background evaluation and take its results over, as the frame loop does."""
-    end = time.monotonic() + timeout
-    while True:
+
+    def ended() -> bool:
         proj.take_rechecked_devices()
         with proj._recheck_lock:
-            if (
+            return (
                 not proj._recheck_queue
                 and not proj._rechecked
                 and proj._recheck_generation == -1
-            ):
-                return
-        assert time.monotonic() < end, "timed out"
-        time.sleep(0.02)
+            )
+
+    wait_until(ended, "the end of the background evaluation")

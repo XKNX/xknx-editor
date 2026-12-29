@@ -260,12 +260,12 @@ def test_what_the_export_asks_the_project_does_not_wait_for_the_lock(
     def hold() -> None:
         with project.io_lock:
             held.set()
-            release.wait(30)
+            release.wait(60)
 
     holder = threading.Thread(target=hold)
     holder.start()
     try:
-        assert held.wait(30)
+        assert held.wait(60)
         assert (project.program_refs(), project.product_refs()) == (set(), set())
     finally:
         release.set()

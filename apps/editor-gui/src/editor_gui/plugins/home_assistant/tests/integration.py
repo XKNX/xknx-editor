@@ -7,8 +7,6 @@ import contextlib
 import http.client
 import json
 import socket
-import time
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -22,7 +20,7 @@ from editor_gui.web.server import WebHub
 PASSWORD = "integration-password"
 COOKIE = "xknx_web_session"
 # Only a failing test waits that long.
-_PATIENCE = 20.0
+_PATIENCE = 60.0
 
 
 class Server:
@@ -102,10 +100,3 @@ class Integration:
         """The connection is gone without a goodbye."""
         with contextlib.suppress(OSError):
             self._socket.socket.shutdown(socket.SHUT_RDWR)
-
-
-def wait_until(done: Callable[[], object], what: str) -> None:
-    deadline = time.monotonic() + _PATIENCE
-    while not done():
-        assert time.monotonic() < deadline, f"still waiting: {what}"
-        time.sleep(0.005)

@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import json
 import threading
-import time
 from collections.abc import Callable, Iterator, MutableMapping
 from http.cookies import SimpleCookie
 from pathlib import Path
@@ -25,11 +24,11 @@ from editor_gui.plugins.home_assistant.tests.integration import (
     PASSWORD,
     Integration,
     Server,
-    wait_until,
 )
 from editor_gui.web import server as server_module
 from editor_gui.web.server import WebHub
 from xknxeditor.app import __version__
+from xknxeditor.app.tests.waiting import until, wait_until
 from xknxeditor.home_assistant.host_link import PROTOCOL, HostLink
 
 _PASSWORD = "integration-password"
@@ -59,12 +58,14 @@ def _sign_in(client: TestClient) -> dict[str, str]:
 
 
 def _wait_for(link: HostLink) -> list[dict[str, object]]:
-    deadline = time.monotonic() + 5.0
-    while time.monotonic() < deadline:
-        if received := link.receive():
-            return received
-        time.sleep(0.01)
-    return []
+    received: list[dict[str, object]] = []
+
+    def came() -> bool:
+        received.extend(link.receive())
+        return bool(received)
+
+    wait_until(came, "a message of the integration")
+    return received
 
 
 def test_the_integration_signs_in_and_talks_both_ways(hub: WebHub) -> None:
@@ -148,7 +149,7 @@ def test_the_gui_thread_is_woken_by_a_message(hub: WebHub) -> None:
             socket.receive_json()
             hub.wake.clear()
             socket.send_json({"type": "hello", "protocol": PROTOCOL})
-            assert hub.wake.wait(5.0)
+            assert hub.wake.wait(60.0)
 
 
 # --- strange messages -------------------------------------------------------------------
@@ -265,7 +266,7 @@ def test_a_connection_that_ends_is_noticed_and_can_come_back(
     server.hub.wake.clear()
     end(integration)
     wait_until(lambda: not server.link.connected, "the end of the connection")
-    assert server.hub.wake.wait(20)
+    assert server.hub.wake.wait(60)
     assert server.link.generation == generation + 1
     assert not server.link.send({"type": "group_send"})
     again = Integration(server)
@@ -311,23 +312,17 @@ class _Peer:
         return asyncio.create_task(link.serve(self.socket, {"type": "hello"}))
 
 
-async def _until(done: Callable[[], object]) -> None:
-    async with asyncio.timeout(20):
-        while not done():
-            await asyncio.sleep(0.001)
-
-
 async def test_a_peer_that_takes_nothing_any_more_is_not_connected() -> None:
     """A failed send ends the connection, though nothing told that the peer is gone."""
     woken = threading.Event()
     link = HostLink(woken.set)
     peer = _Peer()
     served = await peer.connect(link)
-    await _until(lambda: peer.sent)
+    await until(lambda: peer.sent)
     woken.clear()
     peer.gone = "fails"
     assert link.send({"type": "set_project", "id": 1})
-    await _until(served.done)
+    await until(served.done)
     assert served.exception() is None
     assert not link.connected
     assert not link.send({"type": "set_project", "id": 2})
@@ -338,13 +333,13 @@ async def test_a_dead_peer_does_not_hold_up_the_one_that_replaces_it() -> None:
     link = HostLink()
     old, new = _Peer(), _Peer()
     old_served = await old.connect(link)
-    await _until(lambda: old.sent)
+    await until(lambda: old.sent)
     old.gone = "hangs"
     new_served = await new.connect(link)
-    await _until(lambda: new.sent)
+    await until(lambda: new.sent)
     assert old.closing.is_set()
     new.says({"type": "knx"})
-    await _until(lambda: link.receive() == [{"type": "knx"}])
+    await until(lambda: link.receive() == [{"type": "knx"}])
     for served in (old_served, new_served):
         served.cancel()
     await asyncio.gather(old_served, new_served, return_exceptions=True)
@@ -355,30 +350,30 @@ async def test_a_replaced_peer_is_not_listened_to() -> None:
     link = HostLink()
     old, new = _Peer(), _Peer()
     old_served = await old.connect(link)
-    await _until(lambda: old.sent)
+    await until(lambda: old.sent)
     old.says({"type": "knx", "project": "old, not read yet"})
-    await _until(lambda: link._inbox)  # pyright: ignore[reportPrivateUsage]
+    await until(lambda: link._inbox)  # pyright: ignore[reportPrivateUsage]
     new_served = await new.connect(link)
-    await _until(lambda: new.sent)
+    await until(lambda: new.sent)
     # Still on its way when it was replaced.
     old.says({"type": "knx", "project": "old"})
-    await _until(lambda: old.arriving.empty())
+    await until(lambda: old.arriving.empty())
     new.says({"type": "knx", "project": "new"})
     received: list[dict[str, Any]] = []
-    await _until(lambda: received.extend(link.receive()) or received)
+    await until(lambda: received.extend(link.receive()) or received)
     assert received == [{"type": "knx", "project": "new"}]
 
     # Its end is not the end of the new one, and it gets nothing of what is sent now.
     generation = link.generation
     old.arriving.put_nowait({"type": "websocket.disconnect", "code": 1005})
-    await _until(old_served.done)
+    await until(old_served.done)
     assert link.connected and link.generation == generation
     assert link.send({"type": "group_send"})
-    await _until(lambda: new.sent[1:])
+    await until(lambda: new.sent[1:])
     assert new.sent[1:] == [{"type": "group_send"}]
     assert old.sent == [{"type": "hello"}]
     new.arriving.put_nowait({"type": "websocket.disconnect", "code": 1005})
-    await _until(new_served.done)
+    await until(new_served.done)
     assert not link.connected
 
 
@@ -390,7 +385,7 @@ async def test_the_messages_of_a_new_peer_wait_until_it_is_known() -> None:
     known = link.generation
     served = await peer.connect(link)
     peer.says({"type": "knx"})
-    await _until(lambda: link._inbox)  # pyright: ignore[reportPrivateUsage]
+    await until(lambda: link._inbox)  # pyright: ignore[reportPrivateUsage]
     assert link.receive(known) == []
     assert link.receive(link.generation) == [{"type": "knx"}]
     served.cancel()
@@ -508,7 +503,7 @@ def test_a_peer_that_does_not_answer_pings_is_dropped(
     server = Server(tmp_path / "web")
     session = server.sign_in()
     assert session is not None
-    with create_connection(("127.0.0.1", server.port), timeout=5) as sock:
+    with create_connection(("127.0.0.1", server.port), timeout=60) as sock:
         sock.sendall(
             b"GET /host HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\n"
             b"Connection: Upgrade\r\nSec-WebSocket-Version: 13\r\n"

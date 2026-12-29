@@ -15,6 +15,7 @@ from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.program_queue import OperationState
+from xknxeditor.app.tests.waiting import until
 from xknxeditor.dali.gira_gateway_model import (
     COMMISSIONING_COMPLETE,
     GiraGatewayEcg,
@@ -346,12 +347,6 @@ async def test_a_learned_scene_is_stored_in_one_step(window: GatewayWindow) -> N
 # --- the test session --------------------------------------------------------------------------
 
 
-async def _until(condition: Any) -> None:
-    async with asyncio.timeout(10):
-        while not condition():
-            await asyncio.sleep(0.01)
-
-
 async def test_a_session_takes_tests_and_stops(window: GatewayWindow) -> None:
     # Without a session an effect is not started: nothing would stop it.
     window.do(EFFECT_START)
@@ -363,7 +358,7 @@ async def test_a_session_takes_tests_and_stops(window: GatewayWindow) -> None:
     session = ui.selection_test(window.project, window.device)
     assert session is not None
     running = asyncio.create_task(window.execute())
-    await _until(lambda: window.gateway.sent)
+    await until(lambda: window.gateway.sent)
     assert window.gateway.sent == [("selected", (2, 3))]
     window.inputs = {}
     # A programming has to wait for the end of the session.
@@ -371,7 +366,7 @@ async def test_a_session_takes_tests_and_stops(window: GatewayWindow) -> None:
     assert not window.clicked
     window.do(EFFECT_START)
     assert not window.queued
-    await _until(lambda: ("effect", 1) in window.gateway.sent)
+    await until(lambda: ("effect", 1) in window.gateway.sent)
     window.frame()
     window.do(M.DALI_STOP)
     assert await running
