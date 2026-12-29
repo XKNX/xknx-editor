@@ -7004,3 +7004,30 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} copie"
 msgstr[1] "{count} copii"
 msgstr[2] "{count} de copii"
+
+msgid "Not linked with a group object"
+msgstr "Nelegată de un obiect de comunicare"
+
+msgid "Show in Group Addresses"
+msgstr "Afișare în adresele de grup"
+
+msgid "Sends"
+msgstr "Transmite"
+
+msgid "Receives"
+msgstr "Recepționează"
+
+msgid "Sends and receives"
+msgstr "Transmite și recepționează"
+
+msgid "Neither sends nor receives"
+msgstr "Nici nu transmite, nici nu recepționează"
+
+msgid "The product data of the device is missing"
+msgstr "Lipsesc datele de produs ale dispozitivului"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Încă {count} obiect de comunicare în adresele de grup"
+msgstr[1] "Încă {count} obiecte de comunicare în adresele de grup"
+msgstr[2] "Încă {count} de obiecte de comunicare în adresele de grup"

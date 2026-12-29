@@ -1,7 +1,8 @@
 """The details of the backbone, an area, a line or a segment selected in the Topology tree, of a
 group range or group address in the Group Addresses tree, or of a function in the Buildings tree,
 shown in place of the device's: its name, address, medium, description and status, each saved
-when its field is left or its choice is made."""
+when its field is left or its choice is made. Below those of a function or of its group addresses
+are the group objects linked with them."""
 
 from __future__ import annotations
 
@@ -38,6 +39,7 @@ from xknxeditor.proj.core.medium import has_domain_address
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
+    from editor_gui.plugins.project.ui.linked_object_rows import LinkedObjectRows
     from xknxeditor.app.plugins.project.service import (
         ElementDetails,
         FunctionOfGroupAddress,
@@ -136,6 +138,7 @@ class ElementDetailsPanel:
             lambda _i: ()
         ),
         on_show_function: Callable[[int], None] = lambda _i: None,
+        linked_objects: LinkedObjectRows | None = None,
     ) -> None:
         """``dpt_names`` are the names of the data point types by token, from the master data
         ({} without it: the type is then entered as its token). ``on_set_domain_address`` sets
@@ -143,7 +146,9 @@ class ElementDetailsPanel:
         a trade's number. ``get_bus_load`` gives the number of devices and the bus current of a
         line or a segment (None for other elements). ``get_session`` is the project
         session the element ids belong to. ``get_functions`` gives the building functions a
-        group address is in, and ``on_show_function`` shows one in the Buildings view."""
+        group address is in, and ``on_show_function`` shows one in the Buildings view.
+        ``linked_objects`` draws the group objects linked with a function or a group address."""
+        self._linked_objects = linked_objects
         self._get_session = get_session
         self._get_bus_load = get_bus_load
         self._get_functions = get_functions
@@ -203,6 +208,8 @@ class ElementDetailsPanel:
         # the field of the element shown next.
         imgui.push_id(str(key))
         self._fields(details)
+        if self._linked_objects is not None:
+            self._linked_objects.render(details.kind, details.element_id)
         imgui.pop_id()
 
     def _fields(self, details: ElementDetails) -> None:

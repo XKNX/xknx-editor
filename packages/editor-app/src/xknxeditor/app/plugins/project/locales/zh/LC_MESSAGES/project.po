@@ -6780,3 +6780,28 @@ msgstr[0] "{count} 个名称"
 msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} 个副本"
+
+msgid "Not linked with a group object"
+msgstr "未与组对象链接"
+
+msgid "Show in Group Addresses"
+msgstr "在组地址中显示"
+
+msgid "Sends"
+msgstr "发送"
+
+msgid "Receives"
+msgstr "接收"
+
+msgid "Sends and receives"
+msgstr "发送和接收"
+
+msgid "Neither sends nor receives"
+msgstr "既不发送也不接收"
+
+msgid "The product data of the device is missing"
+msgstr "缺少设备的产品数据"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "组地址中还有 {count} 个组对象"

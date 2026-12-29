@@ -6984,3 +6984,30 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} copie"
 msgstr[1] "{count} de copies"
 msgstr[2] "{count} copies"
+
+msgid "Not linked with a group object"
+msgstr "Liée à aucun objet de groupe"
+
+msgid "Show in Group Addresses"
+msgstr "Afficher dans les adresses de groupe"
+
+msgid "Sends"
+msgstr "Envoie"
+
+msgid "Receives"
+msgstr "Reçoit"
+
+msgid "Sends and receives"
+msgstr "Envoie et reçoit"
+
+msgid "Neither sends nor receives"
+msgstr "N'envoie ni ne reçoit"
+
+msgid "The product data of the device is missing"
+msgstr "Les données produit du participant sont manquantes"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} autre objet de groupe dans les adresses de groupe"
+msgstr[1] "{count} d'autres objets de groupe dans les adresses de groupe"
+msgstr[2] "{count} autres objets de groupe dans les adresses de groupe"

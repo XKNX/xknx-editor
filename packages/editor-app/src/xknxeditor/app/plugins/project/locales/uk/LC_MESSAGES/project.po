@@ -6978,3 +6978,30 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} копія"
 msgstr[1] "{count} копії"
 msgstr[2] "{count} копій"
+
+msgid "Not linked with a group object"
+msgstr "Не зв'язано з груповим об'єктом"
+
+msgid "Show in Group Addresses"
+msgstr "Показати в групових адресах"
+
+msgid "Sends"
+msgstr "Надсилає"
+
+msgid "Receives"
+msgstr "Приймає"
+
+msgid "Sends and receives"
+msgstr "Надсилає та приймає"
+
+msgid "Neither sends nor receives"
+msgstr "Не надсилає й не приймає"
+
+msgid "The product data of the device is missing"
+msgstr "Відсутні дані продукту пристрою"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Ще {count} груповий об'єкт у групових адресах"
+msgstr[1] "Ще {count} групові об'єкти в групових адресах"
+msgstr[2] "Ще {count} групових об'єктів у групових адресах"

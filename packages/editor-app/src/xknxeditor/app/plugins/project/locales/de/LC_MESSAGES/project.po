@@ -7012,3 +7012,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} Kopie"
 msgstr[1] "{count} Kopien"
+
+msgid "Not linked with a group object"
+msgstr "Mit keinem Kommunikationsobjekt verbunden"
+
+msgid "Show in Group Addresses"
+msgstr "In Gruppenadressen anzeigen"
+
+msgid "Sends"
+msgstr "Sendet"
+
+msgid "Receives"
+msgstr "Empfängt"
+
+msgid "Sends and receives"
+msgstr "Sendet und empfängt"
+
+msgid "Neither sends nor receives"
+msgstr "Sendet nicht und empfängt nicht"
+
+msgid "The product data of the device is missing"
+msgstr "Die Produktdaten des Geräts fehlen"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} weiteres Kommunikationsobjekt in den Gruppenadressen"
+msgstr[1] "{count} weitere Kommunikationsobjekte in den Gruppenadressen"
