@@ -1,0 +1,374 @@
+"""A Gira / Insta DALI gateway that has lamps or sensors keeps them on each of its DALI lines when a
+configuration is pasted: with their groups and names, and the lamp each single device controls."""
+
+# pyright: reportPrivateUsage=false
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from xknxeditor.app.device import Device
+from xknxeditor.app.gira_dali import (
+    GiraDaliProjectLine,
+    assign_single_device_sa,
+    lines_with_device_data,
+    lines_with_devices,
+    read_ecg_names,
+    read_line_config,
+    read_project_line,
+    read_sensor_names,
+)
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.dali.gira import encode_ibn_b64
+
+from .insta_gateway_support import (
+    device_types,
+    group_members,
+    insta_gateway_app,
+    long_addresses,
+)
+
+# (short address: ECG names, sensor names, short addresses of the single devices, tables)
+_State = tuple[Any, ...]
+
+
+@pytest.fixture(name="project_with", params=[1, 2], ids=["one line", "two lines"])
+def _project_with(
+    request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[tuple[ProjectService, int]]:
+    yield from _project(tmp_path, monkeypatch, request.param)
+
+
+@pytest.fixture(name="project")
+def _two_lines(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
+    for project, _lines in _project(tmp_path, monkeypatch, 2):
+        yield project
+
+
+def _project(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lines: int
+) -> Iterator[tuple[ProjectService, int]]:
+    service = ProjectService(CatalogService(tmp_path / "catalog.db"))
+    service.set_logger(Logger(LogService(), "project"))
+    service.new(tmp_path / "gira.xknx")
+    app = insta_gateway_app(lines)
+    monkeypatch.setattr(service, "_resolve_app", lambda *_args: app)
+    monkeypatch.setattr(service, "_application_source", lambda *_args: None)
+    try:
+        yield service, lines
+    finally:
+        service.close()
+
+
+def _device(project: ProjectService, node_id: int) -> Device:
+    device = project.find_device_by_node_id(node_id)
+    assert device is not None
+    return device
+
+
+def _ref(project: ProjectService, node_id: int, number: int) -> str:
+    app = _device(project, node_id).app
+    assert app is not None
+    return f"{app.id}_P-{number}_R-{number}"
+
+
+def _set(project: ProjectService, node_id: int, values: dict[int, str]) -> None:
+    edits = [(_ref(project, node_id, n), value) for n, value in values.items()]
+    project.edit_params(_device(project, node_id), edits, mode="transfer")
+
+
+def _gateway(project: ProjectService, name: str, values: dict[int, str]) -> int:
+    node_id = project.add_device("P-1", "HP-1", name, project._resolve_app("", ""))
+    assert node_id is not None
+    _set(project, node_id, values)
+    return node_id
+
+
+def _lamps(line: int, first: int, groups: dict[int, tuple[int, ...]]) -> dict[int, str]:
+    """A line with lamps at the short addresses 1 and 2 and a sensor at 1, named, in groups."""
+    base = 1000 * (line + 1)
+    return {
+        base + 1: encode_ibn_b64(bytes([first % 256, 1, 2, 3, 4, 5])),
+        base + 2: long_addresses({1: first, 2: first + 1}),
+        base + 3: group_members(groups),
+        base + 4: device_types({1: [6], 2: [8]}),
+        base + 5: device_types({2: [2]}),
+        base + 6: long_addresses({1: first + 2}),
+        base + 22: f"Lamp {first}",
+        base + 32: f"Sensor {first}",
+    }
+
+
+def _all_lamps(
+    lines: int, first: int, groups: dict[int, tuple[int, ...]]
+) -> dict[int, str]:
+    return {
+        number: value
+        for line in range(lines)
+        for number, value in _lamps(line, first + 100 * line, groups).items()
+    }
+
+
+def _line(project: ProjectService, node_id: int, line: int) -> GiraDaliProjectLine:
+    found = read_project_line(_device(project, node_id), line)
+    assert found is not None
+    return found
+
+
+def _loaded(project: ProjectService, node_id: int, line: int) -> list[str | None]:
+    """The stored short address of every single device, also of those switched off."""
+    device = _device(project, node_id)
+    return [
+        device.get_param_value(_ref(project, node_id, 1000 * (line + 1) + 40 + n))
+        for n in (1, 2, 3)
+    ]
+
+
+def _state(project: ProjectService, node_id: int, line: int) -> _State:
+    """All that tells which lamps are on the line and what controls them."""
+    device = _device(project, node_id)
+    return (
+        _line(project, node_id, line),
+        read_ecg_names(device, line),
+        read_sensor_names(device, line),
+        _loaded(project, node_id, line),
+    )
+
+
+def _pages(project: ProjectService, node_id: int, line: int) -> list[str | None]:
+    """The short addresses on the pages of the single devices that are switched on."""
+    device = _device(project, node_id)
+    assert device.app is not None
+    md = f"{device.app.id}_MD-{line + 1}"
+    return [
+        device.get_param_value(f"{md}_M-{single.device_no}_MI-1_P-3_R-3")
+        for single in read_line_config(device, line).single_devices
+    ]
+
+
+def _check_pages(project: ProjectService, node_id: int, line: int) -> None:
+    pages = _pages(project, node_id, line)
+    assert pages == _loaded(project, node_id, line)[: len(pages)]
+
+
+def _paste(
+    project: ProjectService, source: int, target: int, **options: Any
+) -> list[tuple[str, str]]:
+    clip = project.copy_device_config(source)
+    assert clip is not None
+    lost: list[tuple[str, str]] = []
+    done, _params, _links = project.paste_device_config(
+        target,
+        clip,
+        on_lost=lambda device, what: lost.append((device, what)),
+        **options,
+    )
+    assert done
+    return lost
+
+
+def _told(project: ProjectService, source: int) -> list[tuple[str, str]]:
+    address = _device(project, source).individual_address
+    return [(f"{address} Source", S.COPY_LOST_DALI_DEVICES)]
+
+
+def test_the_target_keeps_its_lamps_and_gets_the_rest(
+    project_with: tuple[ProjectService, int],
+) -> None:
+    project, lines = project_with
+    source = _gateway(project, "Source", _all_lamps(lines, 0x111100, {1: (1,)}))
+    target = _gateway(project, "Target", _all_lamps(lines, 0x222200, {2: (1, 2)}))
+    for line in range(lines):
+        base = 1000 * (line + 1)
+        # Another lamp for a single device in both, and one the target has at its default.
+        _set(project, source, {base + 41: "31", base + 43: "33", base + 9: "1"})
+        _set(project, source, {base + 11: "3", base + 12: "3"})
+        _set(project, target, {base + 42: "42"})
+    source_before = [_state(project, source, line) for line in range(lines)]
+    before = [_state(project, target, line) for line in range(lines)]
+
+    assert _paste(project, source, target) == _told(project, source)
+
+    assert [_state(project, target, line) for line in range(lines)] == before
+    assert [_state(project, source, line) for line in range(lines)] == source_before
+    for line in range(lines):
+        assert _loaded(project, target, line) == ["1", "42", "3"]
+        assert _pages(project, target, line) == ["1", "42", "3"]
+        config = read_line_config(_device(project, target), line)
+        assert config.allow_multiple_groups
+        assert [group.group_no for group in config.groups] == [1, 2, 3]
+
+    assert project.undo()
+    for line in range(lines):
+        assert _state(project, target, line) == before[line]
+        _check_pages(project, target, line)
+        config = read_line_config(_device(project, target), line)
+        assert not config.allow_multiple_groups
+        assert len(config.groups) == len(config.single_devices) == 2
+    assert project.redo()
+    assert [_state(project, target, line) for line in range(lines)] == before
+    for line in range(lines):
+        _check_pages(project, target, line)
+
+
+def test_a_target_without_lamps_gets_all_of_the_source(
+    project_with: tuple[ProjectService, int],
+) -> None:
+    project, lines = project_with
+    source = _gateway(project, "Source", _all_lamps(lines, 0x111100, {1: (1,)}))
+    target = _gateway(project, "Target", {})
+    for line in range(lines):
+        base = 1000 * (line + 1)
+        _set(project, source, {base + 42: "42"})
+        # At its default in the source, so not transferred, and the page shows what is loaded.
+        _set(project, target, {base + 41: "21"})
+
+    assert _paste(project, source, target) == []
+
+    for line in range(lines):
+        assert _state(project, target, line)[:3] == _state(project, source, line)[:3]
+        assert _loaded(project, target, line) == ["21", "42", "3"]
+        assert _pages(project, target, line) == ["21", "42"]
+
+
+@pytest.mark.parametrize("own", [0, 1])
+def test_each_line_is_decided_on_its_own(project: ProjectService, own: int) -> None:
+    source = _gateway(project, "Source", _all_lamps(2, 0x111100, {1: (1,)}))
+    target = _gateway(project, "Target", _lamps(own, 0x222200, {2: (1, 2)}))
+    before = _state(project, target, own)
+    assert _paste(project, source, target) == _told(project, source)
+    assert _state(project, target, own) == before
+    assert _state(project, target, 1 - own) == _state(project, source, 1 - own)
+
+
+@pytest.mark.parametrize(
+    "table",
+    [{1002: long_addresses({5: 0x4711})}, {1006: long_addresses({5: 0x4711})}],
+    ids=["lamp", "sensor"],
+)
+def test_one_lamp_or_sensor_keeps_the_whole_line(
+    project: ProjectService, table: dict[int, str]
+) -> None:
+    source = _gateway(project, "Source", _lamps(0, 0x111100, {1: (1,)}))
+    target = _gateway(project, "Target", table)
+    before = _state(project, target, 0)
+    assert _paste(project, source, target) == _told(project, source)
+    assert _state(project, target, 0) == before
+
+
+def test_groups_without_lamps_are_no_lamps_of_the_target(
+    project: ProjectService,
+) -> None:
+    source = _gateway(project, "Source", _lamps(0, 0x111100, {1: (1,)}))
+    target = _gateway(project, "Target", {1003: group_members({2: (4,)})})
+    assert _paste(project, source, target) == []
+    assert _state(project, target, 0) == _state(project, source, 0)
+
+
+def test_a_table_that_cannot_be_read_is_kept(project: ProjectService) -> None:
+    """It may name lamps."""
+    source = _gateway(project, "Source", _lamps(0, 0x111100, {1: (1,)}))
+    target = _gateway(project, "Target", {1002: encode_ibn_b64(b"short")})
+    assert lines_with_devices(_device(project, target)) == {0}
+    assert _paste(project, source, target) == _told(project, source)
+    ref = _ref(project, target, 1002)
+    assert _device(project, target).get_param_value(ref) == encode_ibn_b64(b"short")
+
+
+def test_fewer_groups_in_the_source_leave_the_groups_of_the_lamps(
+    project: ProjectService,
+) -> None:
+    source = _gateway(project, "Source", {1012: "1"})
+    target = _gateway(project, "Target", _lamps(0, 0x222200, {2: (1, 2)}))
+    assert _paste(project, source, target) == []
+    assert _line(project, target, 0).groups[2] == (1, 2)
+    config = read_line_config(_device(project, target), 0)
+    assert [group.group_no for group in config.groups] == [1]
+
+
+@pytest.mark.parametrize(
+    ("values", "told"),
+    [
+        ({1012: "3", 1009: "1"}, False),
+        ({1001: encode_ibn_b64(bytes(range(6)))}, False),
+        ({1022: "Lamp"}, True),
+        ({1032: "Sensor"}, True),
+        ({1003: group_members({1: (1,)})}, True),
+        ({1043: "40"}, True),
+        ({1002: encode_ibn_b64(b"short")}, True),
+        # Only on the line whose target has no lamps.
+        ({2002: long_addresses({5: 0x4711})}, False),
+    ],
+    ids=[
+        "settings",
+        "project ID",
+        "lamp name",
+        "sensor name",
+        "group",
+        "single device",
+        "unreadable",
+        "other line",
+    ],
+)
+def test_it_is_told_when_the_source_had_such_data(
+    project: ProjectService, values: dict[int, str], told: bool
+) -> None:
+    source = _gateway(project, "Source", values)
+    target = _gateway(project, "Target", _lamps(0, 0x222200, {}))
+    expected = _told(project, source) if told else []
+    assert _paste(project, source, target) == expected
+
+
+def test_it_is_told_as_the_source_was_when_copied(project: ProjectService) -> None:
+    source = _gateway(project, "Source", _lamps(0, 0x111100, {}))
+    target = _gateway(project, "Target", _lamps(0, 0x222200, {}))
+    clip = project.copy_device_config(source)
+    assert clip is not None
+    _set(project, source, {1002: long_addresses(), 1006: long_addresses()})
+    lost: list[str] = []
+    project.paste_device_config(
+        target, clip, on_lost=lambda _device, what: lost.append(what)
+    )
+    assert lost == [S.COPY_LOST_DALI_DEVICES]
+
+
+def test_without_parameters_nothing_is_told(project: ProjectService) -> None:
+    source = _gateway(project, "Source", _lamps(0, 0x111100, {}))
+    target = _gateway(project, "Target", _lamps(0, 0x222200, {}))
+    before = _state(project, target, 0)
+    assert _paste(project, source, target, include_params=False) == []
+    assert _state(project, target, 0) == before
+
+
+def test_lamps_changed_places_in_the_source_stay_there(project: ProjectService) -> None:
+    """As the dialog of the gateway assigns them: two single devices change places."""
+    source = _gateway(project, "Source", _lamps(0, 0x111100, {}))
+    assign_single_device_sa(project, _device(project, source), 0, 1, 1, label="Assign")
+    assert _pages(project, source, 0) == ["2", "1"]
+    target = _gateway(project, "Target", _lamps(0, 0x222200, {}))
+    assert _paste(project, source, target) == _told(project, source)
+    assert _loaded(project, target, 0) == ["1", "2", "3"]
+    assert _pages(project, target, 0) == ["1", "2"]
+
+
+def test_a_duplicate_has_the_lamps_as_before(project: ProjectService) -> None:
+    source = _gateway(project, "Source", _lamps(0, 0x111100, {1: (1,)}))
+    lost: list[str] = []
+    (copy,) = project.clone_device(
+        source, on_lost=lambda _device, what: lost.append(what)
+    )
+    assert lost == []
+    assert _state(project, copy, 0) == _state(project, source, 0)
+
+
+def test_a_new_gateway_has_no_lamps(project: ProjectService) -> None:
+    device = _device(project, _gateway(project, "New", {}))
+    assert lines_with_devices(device) == lines_with_device_data(device) == set()

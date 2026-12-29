@@ -12,7 +12,8 @@ An entry is copied as it is stored, like ETS does, except for what belongs to on
 An entry its plug-in marked with ``DoNotCopy`` is not copied either. What is not copied is told.
 
 The lamps and sensors assigned in a Siemens DALI-2 gateway are parameters, and left out of those a
-copy gets (:meth:`PluginCopyMixin.parameters_to_copy`)."""
+copy gets (:meth:`PluginCopyMixin.parameters_to_copy`). Those of a Gira / Insta gateway are too: a
+copy has them, but a pasted configuration leaves them on a DALI line that has its own."""
 
 import contextlib
 from collections import Counter
