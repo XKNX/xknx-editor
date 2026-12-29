@@ -35,6 +35,7 @@ from xknxeditor.app.plugins.backups.store import (
     KIND_INTERVAL,
     KIND_MANUAL,
     KIND_RESTORE,
+    NOT_RESTORED,
     Backup,
     BackupError,
     BackupInfo,
@@ -1007,12 +1008,12 @@ class BackupService:
         except Exception as e:
             reason = _reason(e)
             self._log.error(
-                "project not restored",
+                NOT_RESTORED,
                 backup=str(backup.path),
                 error=f"{type(e).__name__}: {reason}",
                 shown=True,
             )
-            raise BackupError(reason) from e
+            raise BackupError(reason, logged=True) from e
 
     def restore_file(self, backup: Backup, path: Path) -> Path | None:
         """Write the project of ``backup`` to ``path`` (a project file that is damaged or gone);

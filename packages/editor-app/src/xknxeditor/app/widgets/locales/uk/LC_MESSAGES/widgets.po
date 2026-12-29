@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(зображення)"
 
+msgid "Copy All"
+msgstr "Копіювати все"
+
 msgid "Search…"
 msgstr "Пошук…"
 
@@ -267,6 +270,9 @@ msgstr "Hex великими літерами"
 
 msgid "Show ASCII"
 msgstr "Показати ASCII"
+
+msgid "Show in Log"
+msgstr "Показати в журналі"
 
 msgid "Copy"
 msgstr "Копіювати"

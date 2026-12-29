@@ -2013,6 +2013,9 @@ msgid ""
 "configuration."
 msgstr "XKNX Editor şimdilik bu ağ geçidini yalnızca okuyor. DALI yapılandırmasını değiştirmek için ETS kullanın."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Projede bu kanalın DALI verileri henüz yok; burada yapılan ilk değişiklik onları kaydeder. Ağ geçidinde zaten bulunanlar gösterilmez ve bu plan daha sonra programlandığında değiştirilir."
+
 msgid "Read Time Control"
 msgstr "Zaman kontrolünü oku"
 
@@ -6881,6 +6884,24 @@ msgid "Update application program of {count} device"
 msgid_plural "Update application program of {count} devices"
 msgstr[0] "{count} cihazın uygulama programını güncelle"
 msgstr[1] "{count} cihazın uygulama programını güncelle"
+
+msgid "Update Results"
+msgstr "Güncelleme Sonuçları"
+
+msgid "Update Results…"
+msgstr "Güncelleme Sonuçları…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Proje açıldığından beri hiçbir uygulama programı güncellenmedi"
+
+msgid "{time} (undone)"
+msgstr "{time} (geri alındı)"
+
+msgid "Removed by the update:"
+msgstr "Güncellemenin kaldırdıkları:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Güncellendi, hiçbir şey kaldırılmadı:"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Güncelleme iptal edildi, hiçbir şey değiştirilmedi"

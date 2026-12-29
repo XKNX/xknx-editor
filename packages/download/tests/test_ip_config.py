@@ -9,6 +9,7 @@ from xknxeditor.download.ip_config import (
     applies,
     device_additional_addresses,
     ip_config_controls,
+    stored_names,
     with_ip_config_controls,
 )
 from xknxeditor.download.procedure import LoadProcedureRunner
@@ -146,6 +147,16 @@ def test_friendly_name_changes_only_characters_outside_latin1() -> None:
     assert name("Ku\u0308che") == "Küche".ljust(30, "\x00")
     assert name("½ \u2013 ² ª") == "½  ² ª".ljust(30, "\x00")
     assert name("Straße 5 \u2013 Router " + "x" * 30) == "Straße 5  Router " + "x" * 13
+
+
+def test_a_name_is_held_as_stored_now_or_earlier() -> None:
+    # Earlier the whole name became ASCII, before it was cut to 30.
+    assert stored_names("KNX® IP Router „Secure“ Version 1") == {
+        "KNX® IP Router Secure Version",
+        "KNX IP Router Secure Version 1",
+    }
+    assert stored_names("Küche") == {"Küche", "Kuche"}
+    assert stored_names("\u2013") == set()
 
 
 def test_custom_ip_configuration_is_not_managed() -> None:

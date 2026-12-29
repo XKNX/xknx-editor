@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(изображение)"
 
+msgid "Copy All"
+msgstr "Копировать всё"
+
 msgid "Search…"
 msgstr "Поиск…"
 
@@ -267,6 +270,9 @@ msgstr "Hex прописными буквами"
 
 msgid "Show ASCII"
 msgstr "Показать ASCII"
+
+msgid "Show in Log"
+msgstr "Показать в журнале"
 
 msgid "Copy"
 msgstr "Копировать"

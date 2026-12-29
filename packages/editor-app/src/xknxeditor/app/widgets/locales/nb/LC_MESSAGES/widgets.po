@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(bilde)"
 
+msgid "Copy All"
+msgstr "Kopier alt"
+
 msgid "Search…"
 msgstr "Søk…"
 
@@ -266,6 +269,9 @@ msgstr "Hex med store bokstaver"
 
 msgid "Show ASCII"
 msgstr "Vis ASCII"
+
+msgid "Show in Log"
+msgstr "Vis i loggen"
 
 msgid "Copy"
 msgstr "Kopier"

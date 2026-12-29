@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(slika)"
 
+msgid "Copy All"
+msgstr "Kopiraj vse"
+
 msgid "Search…"
 msgstr "Iskanje…"
 
@@ -274,6 +277,9 @@ msgstr "Šestnajstiško z velikimi črkami"
 
 msgid "Show ASCII"
 msgstr "Pokaži ASCII"
+
+msgid "Show in Log"
+msgstr "Pokaži v dnevniku"
 
 msgid "Copy"
 msgstr "Kopiraj"

@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(imagine)"
 
+msgid "Copy All"
+msgstr "Copiere totală"
+
 msgid "Search…"
 msgstr "Căutare…"
 
@@ -273,6 +276,9 @@ msgstr "Hex cu majuscule"
 
 msgid "Show ASCII"
 msgstr "Afișare ASCII"
+
+msgid "Show in Log"
+msgstr "Afișare în jurnal"
 
 msgid "Copy"
 msgstr "Copiere"

@@ -237,6 +237,9 @@ msgstr "Sähketallenteet"
 msgid "All files"
 msgstr "Kaikki tiedostot"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Sähkeiden avaimet korvattiin nollilla"
+
 msgid "Export failed: {error}"
 msgstr "Vienti epäonnistui: {error}"
 
@@ -275,6 +278,9 @@ msgstr "Tallennus pysäytettiin"
 
 msgid "Connection was established"
 msgstr "Yhteys muodostettiin"
+
+msgid "Key removed: {data}"
+msgstr "Avain poistettu: {data}"
 
 msgid "Connection was lost"
 msgstr "Yhteys katkesi"

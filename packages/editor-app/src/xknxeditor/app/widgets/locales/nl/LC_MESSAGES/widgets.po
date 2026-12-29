@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(afbeelding)"
 
+msgid "Copy All"
+msgstr "Alles kopiëren"
+
 msgid "Search…"
 msgstr "Zoeken…"
 
@@ -280,6 +283,9 @@ msgstr "Hex in hoofdletters"
 
 msgid "Show ASCII"
 msgstr "ASCII tonen"
+
+msgid "Show in Log"
+msgstr "Tonen in logboek"
 
 msgid "Copy"
 msgstr "Kopiëren"

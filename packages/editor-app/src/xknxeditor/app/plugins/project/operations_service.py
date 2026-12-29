@@ -696,18 +696,15 @@ class OperationsService:
 
     def _programming_led_unconfirmed(self, led: "Led") -> None:
         """Tell the user, and the log at once: the editor may be about to end."""
+        text = S.PROGRAMMING_LED_UNCONFIRMED.format(device=led.label)
         self._api.log.warning(
             "the programming LED could not be switched off, it may still be on",
             plugin="project",
             address=led.address,
             device=led.name,
-            shown="message",
+            told=text,
         )
-        self._on_main_thread(
-            lambda: self._api.tell_refused(
-                S.PROGRAMMING_LED_UNCONFIRMED.format(device=led.label)
-            )
-        )
+        self._on_main_thread(lambda: self._api.tell_refused(text))
 
     def _programming_led_due(self) -> None:
         """The programming LED was on for its time, or its device can be reached again: switch it

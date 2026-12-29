@@ -1951,6 +1951,9 @@ msgid ""
 "configuration."
 msgstr "XKNX Editor les aðeins þessa gátt enn sem komið er. Notaðu ETS til að breyta DALI-stillingum hennar."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Verkefnið á engin DALI-gögn fyrir þessa rás enn; fyrsta breytingin hér vistar þau. Það sem gáttin geymir nú þegar er ekki sýnt og verður skipt út þegar þessi áætlun er forrituð síðar."
+
 msgid "Read Time Control"
 msgstr "Lesa tímastýringu"
 
@@ -6907,6 +6910,24 @@ msgid "Update application program of {count} device"
 msgid_plural "Update application program of {count} devices"
 msgstr[0] "Uppfæra verkforrit {count} tækis"
 msgstr[1] "Uppfæra verkforrit {count} tækja"
+
+msgid "Update Results"
+msgstr "Niðurstöður uppfærslna"
+
+msgid "Update Results…"
+msgstr "Niðurstöður uppfærslna…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Ekkert verkforrit hefur verið uppfært síðan verkefnið var opnað"
+
+msgid "{time} (undone)"
+msgstr "{time} (afturkallað)"
+
+msgid "Removed by the update:"
+msgstr "Fjarlægt við uppfærsluna:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Uppfært, ekkert var fjarlægt:"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Hætt við uppfærslu, engu var breytt"

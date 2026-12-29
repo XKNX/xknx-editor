@@ -997,8 +997,8 @@ class CatalogPanel:
 
     def _render_line_picker(self) -> bool:
         """The line a new device goes on, "Automatic" first (the room's Current Line, else the
-        first TP line; told when hovered). Hidden when no line getter is wired or the project
-        has no lines. Whether it was shown."""
+        first TP line below a main line; told when hovered). Hidden when no line getter is wired
+        or the project has no lines. Whether it was shown."""
         if self._get_lines is None:
             return False
         # There seem to be no lines while another thread holds the project: the one chosen is kept.
@@ -1519,7 +1519,7 @@ class CatalogPanel:
             imgui.text_unformatted(S.ONLINE_MARKET)
             imgui.same_line()
             imgui.set_next_item_width(px(180.0))
-            changed, chosen = combo("##online_market", current, names, 16)
+            changed, chosen = combo("##online_market", current, names)
             if changed:
                 filters.set_market(ids[chosen])
             label = S.ONLINE_ONLY_PRODUCT_LANGUAGE.format(

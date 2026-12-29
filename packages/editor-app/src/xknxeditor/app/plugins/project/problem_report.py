@@ -8,7 +8,6 @@ The link holds neither the project's name nor the device's own name; the log is 
 from __future__ import annotations
 
 import re
-import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -54,23 +53,11 @@ def without_names(text: str, names: Iterable[str]) -> str:
     return re.sub(rf"(?<!{_WORD})(?:{words})(?!{_WORD})", NAME_REMOVED, text)
 
 
-def _old_friendly_name(name: str) -> str:
-    """The ASCII spelling an earlier version stored: the whole name became ASCII when a
-    character did not fit into ISO 8859-1."""
-    return (
-        unicodedata.normalize("NFKD", name)
-        .encode("ascii", "ignore")
-        .decode("ascii")
-        .strip()[:30]
-        .strip()
-    )
-
-
 def _connection(item: QueueItem, names: Iterable[str]) -> str:
     """The connection of ``item`` (its address and the interface's name) without a name the user
     gave: a full download writes the device's name, cut to what fits, into an IP interface. The
     address the user typed, shown for an interface without a name, is left out."""
-    from xknxeditor.download.ip_config import friendly_name
+    from xknxeditor.download.ip_config import stored_names
 
     names = tuple(names)
     label = item.connection or ""
@@ -79,15 +66,7 @@ def _connection(item: QueueItem, names: Iterable[str]) -> str:
     interface = label[len(address) :]
     if interface == item.typed_address:
         return address.strip()
-    stored = {
-        spelling
-        for name in names
-        for spelling in (
-            friendly_name(name).rstrip(b"\0").decode("latin-1").strip(),
-            _old_friendly_name(name),
-        )
-        if spelling
-    }
+    stored = {spelling for name in names for spelling in stored_names(name)}
     # A longer name with a private one in it is one the user gave too, e.g. before renaming it.
     if interface and (
         interface.strip() in stored or without_names(interface, names) != interface
