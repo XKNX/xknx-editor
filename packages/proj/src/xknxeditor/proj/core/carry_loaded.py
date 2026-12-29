@@ -34,7 +34,7 @@ from __future__ import annotations
 import datetime
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from collections.abc import Collection, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, cast
@@ -105,11 +105,13 @@ class Carried:
 class LostKey:
     """A device of the open project that holds a KNX Secure key the restored one does not have.
     ``serial_number`` (as the project stores it) is set when the key is that of another device,
-    which it was before or after a replacement."""
+    which it was before or after a replacement. ``id_reused``: the device was removed, and another
+    one has its id by now."""
 
     device_id: int
     name: str
     serial_number: str = ""
+    id_reused: bool = False
 
 
 class Load:
@@ -144,7 +146,8 @@ class Load:
         # one its id in the file it came from. The id alone is not enough: SQLite gives that of a
         # removed device to the next, and the devices of every project count from 1. Two houses made
         # from the same .knxproj cannot be told apart, nor can an export that gives the id to a new
-        # device, as long as no Puid or serial number shows it (see :meth:`Knowledge.tell_apart`).
+        # device with the address or the name of the one before, as long as no Puid or serial number
+        # shows it (see :meth:`Knowledge.tell_apart`).
         self.added = added
         self.origin: _Origin = added or self.source_id
         self.puid: int | None = values.get("puid")
@@ -383,11 +386,22 @@ class Knowledge:
         that have the id of another one there, and give them an origin of their own.
 
         An export of the editor counts the devices made in it anew each time, so after one was added
-        or removed, the next ones have the ids their neighbors had in the export before. It is another
-        device when the two have different Puids, or when the serial number of one is that of a device
-        with another id in the other project. A replaced device has a new number, which no other one
-        has. With the same number it is the same device, also when an earlier version did not keep its
-        id in the file.
+        or removed, the next ones have the ids their neighbors had in the export before. With the same
+        serial number it is the same device, also when an earlier version did not keep its id in the
+        file. Without one in common, the first of these that fits tells:
+
+        1. The Puids differ: another device.
+        2. The same address and the same name of its own (see :meth:`_names`): the same device. Two
+           that changed places on the wall have the number of each other.
+        3. The serial number of one is that of a device with another id in the other project: another
+           device.
+        4. Neither the address nor a name of its own in common: another device.
+        5. Otherwise the same device: a replaced one has a new number, which no other one has.
+
+        What is left: a new device with the id of a removed one that also has its address, or its
+        name, counts as the same one when the Puids do not tell and no other device has its number.
+        The other way round, a device given a new number, a new address and a new name counts as
+        another one, so its key is asked about.
 
         In a project that was not imported again an id stays with its device, so there the numbers of
         two devices can have been exchanged."""
@@ -396,6 +410,7 @@ class Knowledge:
             return
         mine, theirs = self._imported(), backup._imported()
         my_numbers, their_numbers = self._numbers(), backup._numbers()
+        my_names, their_names = self._names(), backup._names()
         origins: dict[tuple[int, _Origin], _Origin] = {}
         for (device_id, origin), loads in mine.items():
             numbers = {load.serial_number for load in loads} - {""}
@@ -405,12 +420,21 @@ class Knowledge:
                 known = {load.serial_number for load in others} - {""}
                 if numbers & known:
                     origins[device_id, origin] = before
-                elif before == origin and (
-                    _other_puid(loads, others)
-                    or any(their_numbers[n] - {device_id} for n in numbers)
-                    or any(my_numbers[n] - {device_id} for n in known)
-                ):
-                    origins[device_id, origin] = (_UNLIKE, device_id)
+                    continue
+                if before != origin:
+                    continue
+                device = device_id, origin
+                same_name = bool(my_names[device] & their_names[device])
+                same_address = bool(self._places(loads) & backup._places(others))
+                if not _other_puid(loads, others):
+                    if same_name and same_address:
+                        continue
+                    if (same_name or same_address) and not (
+                        any(their_numbers[n] - {device_id} for n in numbers)
+                        or any(my_numbers[n] - {device_id} for n in known)
+                    ):
+                        continue
+                origins[device] = (_UNLIKE, device_id)
         if not origins:
             return
         for load in {id(x): x for x in self._own_loads()}.values():
@@ -442,6 +466,28 @@ class Knowledge:
             if load.serial_number:
                 found[load.serial_number].add(load.device_id)
         return found
+
+    def _names(self) -> dict[tuple[int, _Origin], set[str]]:
+        """The names of their own the devices have, or had when removed: not empty, and of no other device. One
+        added from the catalog has no name, and a name given twice does not tell which it is."""
+        devices: dict[str, set[tuple[int, _Origin]]] = defaultdict(set)
+        for load in self._own_loads():
+            if name := (load.values.get("name") or "").strip():
+                devices[name].add((load.device_id, load.origin))
+        found: dict[tuple[int, _Origin], set[str]] = defaultdict(set)
+        for name, those in devices.items():
+            if len(those) == 1:
+                found[next(iter(those))].add(name)
+        return found
+
+    def _places(self, loads: Iterable[Load]) -> set[str]:
+        """The individual addresses the loads of a device name, whether it was loaded there or not."""
+        places = {
+            self.place(load.values)
+            for load in loads
+            if load.values.get("address") is not None
+        }
+        return places - {""}
 
     def load(
         self,

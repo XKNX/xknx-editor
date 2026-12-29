@@ -1511,7 +1511,7 @@ class ProjectFileMixin(Declared):
         devices = {d.node_id: d for d in (*self.devices, *self.unloaded_devices)}
         found: list[DeviceWithKey] = []
         for key in lost:
-            device = devices.get(key.device_id)
+            device = None if key.id_reused else devices.get(key.device_id)
             address = (device.individual_address if device else None) or ""
             name = (device.name or device.product_name if device else None) or key.name
             found.append(DeviceWithKey(key.device_id, address, name, _serial(key)))

@@ -271,6 +271,29 @@ def test_the_key_of_a_device_removed_since_the_import_is_asked_about(env: Env) -
     assert before.pinned
 
 
+def test_the_question_does_not_name_the_device_that_has_the_id_now(env: Env) -> None:
+    env.project.close()
+    env.path.unlink()
+    _knxproj(env, env.path)
+    other = _other_knxproj(env.path.with_name("other.knxproj"), "P-01D2", "P-01D3")
+    env.project.import_knxproj(other, env.path)
+    env.project.set_project_password("other")
+    device = _load(env.project, "APqHZUMh", b"\x22" * 16)
+    [node] = env.project.devices
+    env.project.set_device_name(device, node.name, "")
+    env.project.remove_device(device)
+    env.project.add_device("P-1", None, "Newcomer", None)
+    # Without product data.
+    assert [d.node_id for d in env.project.unloaded_devices] == [device]
+
+    [backup] = _replaced(env)
+    with pytest.raises(KeysLost) as asked:
+        env.backups.restore(backup)
+    [lost] = asked.value.devices
+    assert (lost.name, lost.individual_address) == ("", "")
+    assert lost.serial_number
+
+
 @pytest.mark.parametrize("older", [False, True], ids=["no number", "older version"])
 def test_a_project_without_a_number_is_kept(
     env: Env, do_import: Import, older: bool

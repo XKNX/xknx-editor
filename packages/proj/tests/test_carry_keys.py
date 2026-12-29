@@ -1114,7 +1114,7 @@ def test_a_removed_device_whose_id_another_one_has(house: _House) -> None:
     new.segment = segment
     assert new.add(8) == device
     # Its serial number tells that it is not the one that has the id now.
-    assert new.lost(backup, None) == [LostKey(device, "Device 7", _S3)]
+    assert new.lost(backup, None) == [LostKey(device, "Device 7", _S3, True)]
 
 
 def test_a_device_added_and_removed_since_is_not_asked_about(site: Site) -> None:
@@ -1164,3 +1164,84 @@ def test_a_project_of_a_version_that_did_not_keep_the_id_in_the_file(
     _as_imported(imported, "P-0C02-0_DI-1")
     imported.restore(backup)
     assert imported.row().application_program_loaded is (serial == _S1)
+
+
+@pytest.mark.parametrize("named", [True, False], ids=["names", "no names"])
+def test_a_new_device_with_the_id_of_a_deleted_one(house: _House, named: bool) -> None:
+    """Its serial number is no other device's, so only the name and the address tell."""
+    source = house.site
+    if not named:
+        for device in house.devices.values():
+            source.svc.set_device_name(source.pid, device, "")
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    backup = old.backup()
+    source.svc.remove_device(source.pid, house.devices[7])
+    added = source.add(4)
+    if not named:
+        source.svc.set_device_name(source.pid, added, "")
+    new = house.imported("new")
+    house.load(new)
+    device = _by_address(new)[4]
+    assert device == _by_address(old)[7]
+    assert new.row(device).source_id == old.row(device).source_id
+    new.restore(backup)
+    _assert_own(new, (5, 6, 7))
+    assert new.carried.lost_keys == (LostKey(device, "Device 4" if named else ""),)
+
+
+def test_a_name_given_twice_does_not_tell_a_device(house: _House) -> None:
+    source = house.site
+    for device in house.devices.values():
+        source.svc.set_device_name(source.pid, device, "Actuator")
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    backup = old.backup()
+    source.svc.remove_device(source.pid, house.devices[7])
+    source.svc.set_device_name(source.pid, source.add(4), "Actuator")
+    new = house.imported("new")
+    house.load(new)
+    device = _by_address(new)[4]
+    assert device == _by_address(old)[7]
+    new.restore(backup)
+    _assert_own(new, (5, 6, 7))
+    assert new.carried.lost_keys == (LostKey(device, "Actuator"),)
+
+
+@pytest.mark.parametrize("change", ["address", "name"])
+def test_a_replaced_device_with_another_name_or_address(
+    house: _House, change: str
+) -> None:
+    """One of the two is enough while its serial number is no other device's."""
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    backup = old.backup()
+    source = house.site
+    if change == "name":
+        source.svc.set_device_name(source.pid, house.devices[7], "Other")
+    else:
+        source.svc.move_device(source.pid, house.devices[7], source.segment, 4)
+    new = house.imported("new")
+    device = _by_address(new)[7 if change == "name" else 4]
+    assert device == _by_address(old)[7]
+    new.load(_K4, _S4, device=device)
+    new.restore(backup)
+    assert (new.held(device), new.serial(device)) == ((_K4,), _S4)
+    assert new.carried.lost_keys == ()
+
+
+def test_two_devices_exchanged_after_a_newer_export(house: _House) -> None:
+    """On the wall: name and address tell the place in the project, whatever hangs there."""
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    backup = old.backup()
+    house.site.svc.set_device_name(house.site.pid, house.devices[7], "Other")
+    new = house.imported("new")
+    devices = _by_address(new)
+    one, two = devices[5], devices[6]
+    new.load(_K2, _S2, device=one)
+    new.load(_K1, _S1, device=two)
+    new.restore(backup)
+    assert (new.held(one)[0], new.serial(one)) == (_K2, _S2)
+    assert (new.held(two)[0], new.serial(two)) == (_K1, _S1)
+    assert new.carried.lost_keys == ()

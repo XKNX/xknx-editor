@@ -294,7 +294,8 @@ class _Carry:
             for holder, held in known.keys.items():
                 if not there.issuperset(held.tool_keys):
                     own = holder == known.owner and not other
-                    lost[LostKey(device_id, name, "" if own else holder)] = None
+                    serial = "" if own else holder
+                    lost[LostKey(device_id, name, serial, other)] = None
         return list(lost)
 
 
