@@ -137,3 +137,42 @@ async def test_a_project_opened_meanwhile_names_no_device(
         ended.set_exception(editor.error)
         assert item.message is not None
         assert ": 1.1.5, 1.1.6. " in item.message
+
+
+async def test_a_project_that_cannot_be_read_does_not_hold_the_queue(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The names are left out then; the operation ends, and the next one starts."""
+    editor = _Editor(tmp_path, monkeypatch)
+    queue = editor.plugin.program_queue
+    async with Client(build_server(editor.ctx)) as client:
+        first, second = await _devices(client, tmp_path, "1.1.5", "1.1.6")
+        await _data(client, "project_rename_device", node_id=first, name="Dimmer")
+
+        def locked() -> None:
+            raise OSError("locked")
+
+        monkeypatch.setattr(editor.project, "get_space_tree", locked)
+        running: list[Future[Any]] = []
+
+        def start(_item: QueueItem) -> Future[Any]:
+            running.append(Future())
+            return running[-1]
+
+        monkeypatch.setattr(queue, "_start", start)
+        items = [
+            QueueItem(node_id=node_id, address=address, name=address, scope=None)
+            for node_id, address in ((first, "1.1.5"), (second, "1.1.6"))
+        ]
+        for item in items:
+            item.generation = editor.project.download_generation
+            queue.enqueue(item)
+        editor.answered("1.1.5", "1.1.6")
+        running[0].set_exception(editor.error)
+
+        assert queue.history == [items[0]]
+        assert items[0].message == (
+            f"More than one device is in programming mode: 1.1.5, 1.1.6. {_WHAT_TO_DO}"
+        )
+        assert queue.current is items[1]
+        assert len(running) == 2

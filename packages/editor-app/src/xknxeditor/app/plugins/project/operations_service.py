@@ -287,7 +287,9 @@ class OperationsService:
             return read()
         except Exception as exc:
             self._api.log.debug(
-                "problem report: project not read", plugin="project", error=str(exc)
+                "report of an operation: project not read",
+                plugin="project",
+                error=str(exc),
             )
             return unknown
 
@@ -1143,7 +1145,13 @@ class OperationsService:
         return [*project.devices, *project.unloaded_devices]
 
     def _error_text(self, error: BaseException) -> str | None:
-        return self.program_error_text(error, self._device_text)
+        # A project that cannot be read must not keep the queue from ending the operation.
+        return self.program_error_text(
+            error,
+            lambda address: self._read_for_report(
+                lambda: self._device_text(address), None
+            ),
+        )
 
     def _device_text(self, address: "IndividualAddress") -> str | None:
         """The device the project has at ``address``, with its name and the way to its room, for
