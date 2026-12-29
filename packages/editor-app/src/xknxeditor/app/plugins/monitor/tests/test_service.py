@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, cast
 
 from xknx.cemi import CEMIFrame, CEMILData, CEMIMessageCode
 from xknx.dpt import DPTBinary
@@ -21,7 +22,12 @@ from xknxeditor.app.plugins.connection.busmonitor import (
     build_busmon_ind,
     encode_tp1,
 )
-from xknxeditor.app.plugins.connection.service import BusmonitorState, LinkInfo
+from xknxeditor.app.plugins.connection.messages import S as CONNECTION_S
+from xknxeditor.app.plugins.connection.service import (
+    SECURED_OPERATION_RUNS,
+    BusmonitorState,
+    LinkInfo,
+)
 from xknxeditor.app.plugins.monitor.records import Mode, MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import (
     LINK_LAYER_KINDS,
@@ -413,6 +419,27 @@ def test_without_a_connection_group_telegrams_go_over_another_programs() -> None
     assert len(sent) == 2
 
 
+def test_a_telegram_recorded_in_the_clear_is_not_replayed_to_a_secured_address() -> (
+    None
+):
+    service, connection = _connected()
+    connection.secured = frozenset({"1/2/3"})
+    records = [
+        MonitorRecord(
+            kind=RecordKind.TELEGRAM,
+            ticks=0,
+            raw=_raw(address, GroupValueWrite(DPTBinary(1))),
+        )
+        for address in ("1/2/3", "1/2/4")
+    ]
+    plan = service.start_replay(records)
+    assert plan.skipped_secure == 1
+    assert [
+        str(CEMIFrame.from_knx(item.raw).data.dst_addr)  # type: ignore[union-attr]
+        for item in plan.items
+    ] == ["1/2/4"]
+
+
 def test_nothing_is_sent_or_replayed_through_local_device_access() -> None:
     """While the connection reaches only a USB interface's own device, no group telegram is
     sent, and a replay does not start."""
@@ -492,6 +519,18 @@ def test_nothing_is_sent_without_a_device_to_send_it_secured() -> None:
     )
     assert not service.send_payload("1/2/3", DPTBinary(1))
     service.send_read("1/2/3")
+    assert connection.sent == []
+    # The user is told what is in the way.
+    told: list[str] = []
+    connection.log_and_tell = lambda log, event, text, **fields: told.append(text)  # type: ignore[method-assign]
+    service.set_logger(cast(Any, SimpleNamespace(warning=None)))
+    for reason in (connection.secure_reason, SECURED_OPERATION_RUNS):
+        connection.secure_reason = reason
+        assert not service.send_payload("1/2/3", DPTBinary(1))
+    assert told == [
+        CONNECTION_S.NO_SECURE_SENDER_WRITE.format(address="1/2/3"),
+        CONNECTION_S.REFUSED_BUSY,
+    ]
     assert connection.sent == []
     connection.secure_reason = ""
     assert service.send_payload("1/2/3", DPTBinary(1))
