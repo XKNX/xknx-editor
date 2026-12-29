@@ -246,9 +246,6 @@ msgstr "Ef upptaka er hlaðin kemur hún í stað skeytanna, einnig þeirra sem 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Ekki tókst að lesa vistuð skeyti hópvöktunarinnar. Skráin þeirra var geymd sem {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Ekki sent: kveikt er á „Loka á skrif á bus“ (Stillingar > Tenging)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Ef upptaka er hlaðin kemur hún í stað skeytanna og upptakan stöðvast. Halda áfram?"
 
@@ -515,9 +512,6 @@ msgstr "Hversu mörg skeyti brautarvöktun geymir áður en þeim elstu er hent.
 
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Hversu mörg skeyti virkni á tengibraut geymir áður en þeim elstu er hent. 0 = ótakmarkað."
-
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Ekki sent: varið hópvistfang er þar á meðal (Stillingar > Tenging)"
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Varið hópvistfang: ekkert er sent á það (Stillingar > Tenging)"

@@ -367,7 +367,7 @@ def test_replay_sends_nothing_while_bus_writes_are_blocked(monitor: Monitor) -> 
     monitor.replay()
     monitor.replay_ended()
     assert monitor.sent == []
-    assert monitor.screen.shows(S.REPLAY_BLOCKED)
+    assert not monitor.screen.shows(S.REPLAY_NOTHING)
     assert not any(
         S.REPLAY_FINISHED(count).format(count=count) in monitor.screen.texts
         for count in range(3)
@@ -435,7 +435,7 @@ def test_replay_sends_nothing_to_a_protected_group_address(
     monitor.replay()
     monitor.replay_ended()
     assert monitor.sent == []
-    assert monitor.screen.shows(S.REPLAY_PROTECTED)
+    assert not monitor.screen.shows(S.REPLAY_NOTHING)
 
 
 def test_a_selection_does_not_go_over_to_other_telegrams(monitor: Monitor) -> None:

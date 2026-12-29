@@ -36,10 +36,11 @@ def _stored_kind(kind: str) -> str:
 
 @dataclass(frozen=True, eq=False)
 class ObjectRequest:
-    """The group object (its database id) of a device to show in the Group Objects tab."""
+    """The group object (its database id) of a device to show in the Group Objects tab; None: all
+    of the device without a link."""
 
     node_id: int
-    com_object_id: int
+    com_object_id: int | None
 
 
 @dataclass
@@ -178,6 +179,17 @@ class NavigationMixin(Declared):
         device, _ = entry
         self.selected_device = device
         self._navigation.requested_object = ObjectRequest(device.node_id, com_object_id)
+        self.focus_editor()
+        return True
+
+    def request_objects_without_link(self, node_id: int) -> bool:
+        """Select a device and ask the editor to show its group objects without a link in the Group
+        Objects tab. Whether there is such a device, with its product data."""
+        device = self.find_device_by_node_id(node_id)
+        if device is None:
+            return False
+        self.selected_device = device
+        self._navigation.requested_object = ObjectRequest(node_id, None)
         self.focus_editor()
         return True
 

@@ -6,6 +6,7 @@ import time
 from bisect import bisect_right
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from enum import IntEnum
 from functools import lru_cache
 from typing import Any, NamedTuple, Protocol
 
@@ -17,7 +18,7 @@ from editor_gui import theme
 from editor_gui.color import sending_green, themed
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
+from editor_gui.widgets.combo import begin_combo, combo, combo_entry, end_combo
 from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
@@ -29,7 +30,12 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import dpt_label
 from editor_gui.widgets.filter_box import filter_box
-from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
+from editor_gui.widgets.flow import (
+    button_width,
+    checkbox_width,
+    same_line_if_fits,
+    text_width,
+)
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
@@ -94,6 +100,24 @@ PasteLinks = Callable[[int, list[tuple[int, bool]], bool, dict[int, str]], bool]
 ProductFlags = Callable[[Device, Sequence[str]], Mapping[str, Mapping[str, bool]]]
 # The size of a main datapoint type, spelled as a group object's size; None when unknown.
 TypeSize = Callable[[int], str | None]
+
+
+# The columns before those of the flags: "#", name, type, length, priority and group addresses.
+_FIRST_FLAG_COLUMN = 6
+
+
+def _flag_text(attr: str, locked: bool = False) -> str:
+    """The flag's name, with a note when the product locks it, and below it what the flag does."""
+    name = flag_name(attr)
+    does = {
+        "communication": S.FLAG_HELP_COMMUNICATION,
+        "read": S.FLAG_HELP_READ,
+        "write": S.FLAG_HELP_WRITE,
+        "transmit": S.FLAG_HELP_TRANSMIT,
+        "update": S.FLAG_HELP_UPDATE,
+        "read_on_init": S.FLAG_HELP_READ_ON_INIT,
+    }[attr]
+    return f"{S.TOOLTIP_LOCKED.format(name=name) if locked else name}\n{does}"
 
 
 class RowDrop(Protocol):
@@ -407,6 +431,8 @@ def _dim(color: imgui.ImVec4) -> imgui.ImVec4:
 # The share of a row in the link picker its datapoint type gets at least, when the name is too long
 # for both.
 _PICKER_TYPE_SHARE = 0.4
+# The least width of the search field with the choice by links beside it.
+_SEARCH_WIDTH = 160.0
 # Width of the group-address link picker: wide enough for "address + full name" without clipping.
 _PICKER_WIDTH = 460.0
 # The rows its list shows at least, however low the window is.
@@ -452,6 +478,18 @@ def _object_matches(
         return not left
     links = get_links(db_id)
     return has_words(left, search_text(text for _aid, _ga, text, _sending in links))
+
+
+def _has_link(com_object: ComObject, get_links: GroupLinkResolver) -> bool:
+    return com_object.db_id is not None and bool(get_links(com_object.db_id))
+
+
+class LinkFilter(IntEnum):
+    """Which group objects the table shows by their links, in the order of the drop-down."""
+
+    ALL = 0
+    LINKED = 1
+    WITHOUT_LINK = 2
 
 
 class _RowSize(NamedTuple):
@@ -599,6 +637,10 @@ class GroupObjectsTable:
         self._module_search = ""
         # The search above the table: only the objects with this text in a column show.
         self._object_search = ""
+        # The choice beside the search, and the objects it has shown since it was made: one that is
+        # linked (or unlinked) meanwhile stays, so that more can be done with it.
+        self._link_filter = LinkFilter.ALL
+        self._link_shown: set[str] = set()
         self._filter_node: int | None = None
         self._selected: set[str] = set()
         # The size of each row (by its object's id) with what it was drawn from, for the rows out
@@ -676,12 +718,15 @@ class GroupObjectsTable:
             self._module_ids = None
             self._module_search = ""
             self._object_search = ""
+            self._choose_links(LinkFilter.ALL)
             self._selected.clear()
             self._row_sizes.clear()
             self._focused_row = self._open_row = None
             self._batch_open = self._remove_links_open = False
         self._show_requested(device, get_links)
         self._render_module_filter(device)
+        total = len(com_objects)
+        com_objects = self._filter_by_link(com_objects, get_links)
         if self._module_ids is not None and device.modules_known:
             visible = {
                 co.id for co in device.get_filtered_com_objects(list(self._module_ids))
@@ -745,9 +790,8 @@ class GroupObjectsTable:
             if self._checked_edits is not None:
                 self._render_remove_links(self._checked_edits, get_links)
             self._render_batch_popup(device, selected)
-        self._object_search = filter_box(
-            "##object_search", S.SEARCH_HINT, self._object_search
-        )
+        self._render_search(len(com_objects), total)
+        self._render_not_in_health(com_objects, get_links)
         if self._checked_edits is not None and self._on_auto_create_gas is not None:
             self._render_checked_hint()
 
@@ -760,7 +804,7 @@ class GroupObjectsTable:
             # Fills the rest of the tab and scrolls under its header row.
             | imgui.TableFlags_.scroll_y
         )
-        n_cols = 6 + len(FLAG_LABELS)
+        n_cols = _FIRST_FLAG_COLUMN + len(FLAG_LABELS)
         # One letter per flag in most languages; some use a short abbreviation, which the column
         # widens for.
         padding = 2 * imgui.get_style().cell_padding.x
@@ -943,6 +987,79 @@ class GroupObjectsTable:
         right = internal.get_current_window().dc.cursor_max_pos.x
         self._cell_widths.append(right - cell.min.x)
 
+    def _choose_links(self, choice: LinkFilter) -> None:
+        self._link_filter = choice
+        self._link_shown.clear()
+
+    def _filter_by_link(
+        self, com_objects: list[ComObject], get_links: GroupLinkResolver
+    ) -> list[ComObject]:
+        """The objects with or without a link, as chosen, and those that were it since then."""
+        if self._link_filter is LinkFilter.ALL:
+            return com_objects
+        linked = self._link_filter is LinkFilter.LINKED
+        self._link_shown.update(
+            co.id for co in com_objects if _has_link(co, get_links) == linked
+        )
+        return [co for co in com_objects if co.id in self._link_shown]
+
+    def _render_search(self, shown: int, total: int) -> None:
+        """The search field, beside it the choice by links and how many of all objects are shown;
+        these two in a line of their own where the panel is narrow."""
+        labels = [
+            S.GROUP_OBJECTS_SELECT_ALL,
+            S.GROUP_OBJECTS_LINKED,
+            S.GROUP_OBJECTS_WITHOUT_LINK,
+        ]
+        style = imgui.get_style()
+        # The text, and the arrow beside it.
+        width = (
+            max(map(text_width, labels))
+            + 2 * style.frame_padding.x
+            + imgui.get_frame_height()
+        )
+        counts = S.GROUP_OBJECTS_SHOWN
+        # As wide as it gets, so that the search field keeps its width.
+        widest = text_width(counts.format(shown=total, total=total))
+        both = width + widest + 2 * style.item_spacing.x
+        beside = imgui.get_content_region_avail().x - both >= px(_SEARCH_WIDTH)
+        self._object_search = filter_box(
+            "##object_search",
+            S.SEARCH_HINT,
+            self._object_search,
+            reserve=both if beside else 0.0,
+        )
+        if beside:
+            imgui.same_line()
+        imgui.set_next_item_width(width)
+        changed, choice = combo("##link_filter", self._link_filter, labels)
+        if changed:
+            self._choose_links(LinkFilter(choice))
+        same_line_if_fits(widest)
+        imgui.align_text_to_frame_padding()
+        imgui.text_disabled(counts.format(shown=shown, total=total))
+
+    def _render_not_in_health(
+        self, com_objects: list[ComObject], get_links: GroupLinkResolver
+    ) -> None:
+        """With "Without link": how many of the objects shown Health does not count, as they do
+        not communicate, so that its number can be understood."""
+        if self._link_filter is not LinkFilter.WITHOUT_LINK:
+            return
+        count = sum(
+            not co.flags.communication and not _has_link(co, get_links)
+            for co in com_objects
+        )
+        if count:
+            text = S.GROUP_OBJECTS_NOT_IN_HEALTH(count)
+            imgui.push_style_color(
+                imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
+            )
+            imgui.text_wrapped(
+                text.format(count=count, flag=flag_name("communication"))
+            )
+            imgui.pop_style_color()
+
     def _render_checked_hint(self) -> None:
         """Say before the click that a flag or priority goes to all checked objects, and to how
         many. The line is always there, so that the rows stay in place while checking them."""
@@ -1033,11 +1150,21 @@ class GroupObjectsTable:
         drop.row(area, item_id, targets)
 
     def _show_requested(self, device: Device, get_links: GroupLinkResolver) -> None:
-        """Clear the filters that hide the object the table is to scroll to."""
-        wanted = self._jump.arrived(device) if self._jump is not None else None
+        """Show the objects without a link when that is asked for; clear the filters that hide the
+        object the table is to scroll to."""
+        if self._jump is None:
+            return
+        if self._jump.without_link(device):
+            self._module_ids = None
+            self._object_search = ""
+            self._choose_links(LinkFilter.WITHOUT_LINK)
+            return
+        wanted = self._jump.arrived(device)
         if wanted is None:
             return
         com_object = next(c for c in device.com_objects if c.db_id == wanted)
+        if not self._filter_by_link([com_object], get_links):
+            self._choose_links(LinkFilter.ALL)
         if self._module_ids is not None and all(
             c.db_id != wanted
             for c in device.get_filtered_com_objects(list(self._module_ids))
@@ -1065,6 +1192,9 @@ class GroupObjectsTable:
                     self._selected = {co.id for co in com_objects} if every else set()
                 imgui.same_line()
             table_header(imgui.table_get_column_name(column) or "")
+            flag = column - _FIRST_FLAG_COLUMN
+            if flag >= 0 and imgui.is_item_hovered():
+                wrapped_tooltip(_flag_text(FLAG_LABELS[flag][0]))
         table_header_menu()
 
     def _render_module_filter(self, device: Device) -> None:
@@ -1463,8 +1593,9 @@ class GroupObjectsTable:
             _end_link_buttons()
         self._end_cell()
 
-        for col, (attr, _letter, _name) in enumerate(FLAG_LABELS, start=6):
-            full_name = flag_name(attr)
+        for col, (attr, _letter, _name) in enumerate(
+            FLAG_LABELS, start=_FIRST_FLAG_COLUMN
+        ):
             imgui.table_set_column_index(col)
             current = getattr(com_object.flags, attr)
             is_locked = (
@@ -1484,9 +1615,7 @@ class GroupObjectsTable:
             if is_locked:
                 imgui.end_disabled()
             if imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
-                imgui.set_tooltip(
-                    S.TOOLTIP_LOCKED.format(name=full_name) if is_locked else full_name
-                )
+                wrapped_tooltip(_flag_text(attr, is_locked))
 
     def _render_dpt_combo(self, device: Device, com_object: ComObject) -> None:
         """Dropdown to pin the group object's per-instance DatapointType: the object's supported
