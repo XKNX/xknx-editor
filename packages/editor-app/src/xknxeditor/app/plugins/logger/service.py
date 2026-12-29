@@ -17,8 +17,8 @@ import structlog
 
 from xknxeditor.app.cemi_diagnostics import cemi_error_details, without_frame_keys
 from xknxeditor.app.error_text import without_credentials
-from xknxeditor.app.local_time import time_text
-from xknxeditor.app.log_file import PlainTextFile, keep_more, session_log
+from xknxeditor.app.local_time import RecentText
+from xknxeditor.app.log_file import TIME_FORMAT, PlainTextFile, keep_more, session_log
 from xknxeditor.download.log_text import without_keys
 
 _MAX_RECORDS = 10_000
@@ -141,10 +141,14 @@ class LogRecord:
     traceback: str = ""
 
     @cached_property
+    def _time(self) -> RecentText:
+        return RecentText(datetime.fromtimestamp(self.timestamp))
+
+    @property
     def timestamp_str(self) -> str:
-        """The local time of the record in the regional time format; made once (the log renders
-        every frame)."""
-        return time_text(datetime.fromtimestamp(self.timestamp))
+        """The local time of the record in the regional format, with the date when it is not from
+        today; made once a day (the log renders every frame)."""
+        return self._time.text
 
     @cached_property
     def full_text(self) -> str:
@@ -295,7 +299,7 @@ class LogService:
             processors=[
                 self._wrap_payload,
                 structlog.processors.add_log_level,
-                structlog.processors.TimeStamper(fmt="%H:%M:%S", utc=False),
+                structlog.processors.TimeStamper(fmt=TIME_FORMAT, utc=False),
                 self._capture,
                 self._render_line,
             ],
@@ -420,7 +424,7 @@ class LogService:
         line: dict[str, Any] = {
             "event": event,
             "level": level,
-            "timestamp": time.strftime("%H:%M:%S", time.localtime(record.created)),
+            "timestamp": time.strftime(TIME_FORMAT, time.localtime(record.created)),
             "plugin": plugin,
         }
         if payload:

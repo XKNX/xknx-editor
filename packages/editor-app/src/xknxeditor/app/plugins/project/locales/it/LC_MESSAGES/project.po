@@ -6557,8 +6557,17 @@ msgstr "Il dispositivo non è stato spostato, perché la linea non ha indirizzi 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Nessun dispositivo è in modalità di programmazione. Premere il pulsante di programmazione del dispositivo, poi avviare di nuovo l'operazione."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Più di un dispositivo è in modalità di programmazione. Terminare la modalità di programmazione degli altri, poi avviare di nuovo l'operazione."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Più di un dispositivo è in modalità di programmazione: {devices}. Terminare la modalità di programmazione degli altri, poi avviare di nuovo l'operazione."
+
+msgid "a new device ({address})"
+msgstr "un nuovo dispositivo ({address})"
+
+msgid "several new devices ({address})"
+msgstr "più dispositivi nuovi ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "più dispositivi con l'indirizzo {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Il dispositivo in modalità di programmazione ha l'indirizzo {found}, non {expected}. Terminare la sua modalità di programmazione, poi avviare di nuovo l'operazione."

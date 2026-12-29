@@ -6382,8 +6382,17 @@ msgstr "设备未移动，因为该线路没有空闲的物理地址。"
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "没有设备处于编程模式。请按下设备的编程按钮，然后重新开始操作。"
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "有多个设备处于编程模式。请结束其他设备的编程模式，然后重新开始操作。"
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "有多个设备处于编程模式：{devices}。请结束其他设备的编程模式，然后重新开始操作。"
+
+msgid "a new device ({address})"
+msgstr "一个新设备（{address}）"
+
+msgid "several new devices ({address})"
+msgstr "多个新设备（{address}）"
+
+msgid "several devices with the address {address}"
+msgstr "地址为 {address} 的多个设备"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "处于编程模式的设备的地址为 {found}，而不是 {expected}。请结束它的编程模式，然后重新开始操作。"

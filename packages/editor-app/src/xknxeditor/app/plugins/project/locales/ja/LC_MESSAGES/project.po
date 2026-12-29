@@ -6383,8 +6383,17 @@ msgstr "ラインに空きの個別アドレスがないため、デバイスは
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "プログラミングモードのデバイスがありません。デバイスのプログラミングボタンを押してから、操作をもう一度開始してください。"
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "複数のデバイスがプログラミングモードになっています。他のデバイスのプログラミングモードを終了してから、操作をもう一度開始してください。"
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "複数のデバイスがプログラミングモードになっています：{devices}。他のデバイスのプログラミングモードを終了してから、操作をもう一度開始してください。"
+
+msgid "a new device ({address})"
+msgstr "新しいデバイス（{address}）"
+
+msgid "several new devices ({address})"
+msgstr "複数の新しいデバイス（{address}）"
+
+msgid "several devices with the address {address}"
+msgstr "アドレス {address} の複数のデバイス"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "プログラミングモードのデバイスのアドレスは {found} で、{expected} ではありません。そのプログラミングモードを終了してから、操作をもう一度開始してください。"

@@ -3,6 +3,7 @@ long and very many entries."""
 
 from __future__ import annotations
 
+import datetime
 import logging
 from collections.abc import Iterator
 from typing import Any
@@ -15,6 +16,7 @@ from editor_gui.plugins.logger.plugin import LoggerPlugin
 from editor_gui.plugins.logger.strings import S
 from editor_gui.plugins.logger.ui import LogPanel
 from editor_gui.widgets.icon_button import ICON_CLEAR, ICON_COPY
+from xknxeditor.app.local_time import date_time_text
 from xknxeditor.app.plugins.logger.service import LogService
 
 # pyright: reportPrivateUsage=false
@@ -249,6 +251,24 @@ def test_the_tooltip_has_an_entry_the_row_shows_shortened(
     window.panel._render_toolbar = lambda: None
     window.draw(1)
     assert window.tooltips == tooltip
+
+
+def test_an_entry_of_an_earlier_day_shows_its_date_whole_in_the_tooltip(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The column is as wide as a time alone."""
+    old = datetime.datetime(2026, 1, 20, 9, 22, 3)
+    window.log._store(ui.LogRecord(old.timestamp(), "info", "app", "old"))
+    window.log.info("new", "app")
+    window.draw()
+    tooltips: list[str] = []
+    monkeypatch.setattr(imgui, "set_tooltip", tooltips.append)
+    monkeypatch.setattr(
+        imgui, "is_item_hovered", lambda *_: imgui.table_get_column_index() == 1
+    )
+    window.panel._render_toolbar = lambda: None
+    window.draw(1)
+    assert tooltips == [date_time_text(old, seconds=True)]
 
 
 def test_only_the_rows_in_view_are_drawn_and_the_newest_is_in_view(

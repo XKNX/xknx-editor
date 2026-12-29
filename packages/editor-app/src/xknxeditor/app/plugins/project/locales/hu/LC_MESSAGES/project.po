@@ -6496,8 +6496,17 @@ msgstr "Az eszköz nem lett áthelyezve, mert a vonalon nincs szabad fizikai cí
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Egyetlen eszköz sincs programozási módban. Nyomja meg az eszköz programozógombját, majd indítsa újra a műveletet."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Egynél több eszköz van programozási módban. Szüntesse meg a többi programozási módját, majd indítsa újra a műveletet."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Egynél több eszköz van programozási módban: {devices}. Szüntesse meg a többi programozási módját, majd indítsa újra a műveletet."
+
+msgid "a new device ({address})"
+msgstr "egy új eszköz ({address})"
+
+msgid "several new devices ({address})"
+msgstr "több új eszköz ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "több eszköz ezzel a címmel: {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "A programozási módban lévő eszköz címe {found}, nem {expected}. Szüntesse meg a programozási módját, majd indítsa újra a műveletet."

@@ -6471,8 +6471,17 @@ msgstr "Η συσκευή δεν μετακινήθηκε, επειδή η γρ�
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Καμία συσκευή δεν είναι σε κατάσταση προγραμματισμού. Πατήστε το κουμπί προγραμματισμού της συσκευής και ξεκινήστε ξανά τη λειτουργία."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Περισσότερες από μία συσκευές είναι σε κατάσταση προγραμματισμού. Τερματίστε την κατάσταση προγραμματισμού των άλλων και ξεκινήστε ξανά τη λειτουργία."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Περισσότερες από μία συσκευές είναι σε κατάσταση προγραμματισμού: {devices}. Τερματίστε την κατάσταση προγραμματισμού των άλλων και ξεκινήστε ξανά τη λειτουργία."
+
+msgid "a new device ({address})"
+msgstr "μια νέα συσκευή ({address})"
+
+msgid "several new devices ({address})"
+msgstr "πολλές νέες συσκευές ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "πολλές συσκευές με τη διεύθυνση {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Η συσκευή σε κατάσταση προγραμματισμού έχει τη διεύθυνση {found}, όχι την {expected}. Τερματίστε την κατάσταση προγραμματισμού της και ξεκινήστε ξανά τη λειτουργία."
