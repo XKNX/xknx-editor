@@ -32,6 +32,7 @@ from editor_gui.plugins.project.ui.group_addresses import (
 )
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.move_menu import render_move_menu
+from editor_gui.plugins.project.ui.parameter_reset import render_reset_item
 from editor_gui.plugins.project.ui.paste_special import (
     MenuGroups,
     PasteSpecialDialog,
@@ -103,7 +104,7 @@ from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.space_rules import ROOM, child_types, holds_devices
 
 if TYPE_CHECKING:
-    from xknxeditor.app.plugins.project.service import BuildingsView
+    from xknxeditor.app.plugins.project.service import BuildingsView, ParameterReset
     from xknxeditor.proj.core.service import (
         FunctionGroupAddressInfo,
         FunctionInfo,
@@ -202,6 +203,8 @@ class SpacesPanel:
         on_remove_space: Callable[[int], None] | None = None,
         on_set_device_space: Callable[[int, int | None], str | None] | None = None,
         on_copy_config: Callable[[int], None] | None = None,
+        get_parameter_reset: "Callable[[int], ParameterReset] | None" = None,
+        on_reset_parameters: Callable[[int], None] = lambda _n: None,
         on_paste_config: Callable[[int, bool, bool, bool], None] | None = None,
         on_duplicate_config: Callable[[int, bool, bool, bool], None] | None = None,
         can_paste_config: Callable[[int], bool] | None = None,
@@ -320,6 +323,8 @@ class SpacesPanel:
         self._on_remove_space = on_remove_space
         self._on_set_device_space = on_set_device_space
         self._on_copy_config = on_copy_config
+        self._get_parameter_reset = get_parameter_reset
+        self._on_reset_parameters = on_reset_parameters
         self._can_paste_config_cb = can_paste_config
         self._on_device_info = on_device_info
         self._on_compare = on_compare
@@ -1219,6 +1224,10 @@ class SpacesPanel:
                     else False,
                 )[0]:
                     self._config_dialog.open(device.id, config_label, "paste")
+            if self._get_parameter_reset is not None and groups.show():
+                render_reset_item(
+                    device.id, self._get_parameter_reset, self._on_reset_parameters
+                )
             groups.next()
             self._render_move_device_menu(device.id, space_id, trade_id, groups.show)
             render_copy_device_address_item(device.individual_address, groups.show)
