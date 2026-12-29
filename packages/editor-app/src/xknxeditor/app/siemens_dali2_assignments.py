@@ -683,6 +683,17 @@ def read_assignments(
     )
 
 
+def has_assignments(device: Device) -> bool:
+    """Whether a lamp or sensor is assigned on any DALI line of the gateway."""
+    app_id = device.app.id if device.app is not None else None
+    return any(
+        state.ecgs or state.brightness or state.presence or state.keys
+        for state in (
+            read_assignments(device, line) for line in range(line_count(app_id))
+        )
+    )
+
+
 def _diff_edits(ui: DynamicUI, target: dict[str, str]) -> list[tuple[str, str]]:
     return [
         (ref_id, value)
