@@ -12,6 +12,7 @@ from imgui_bundle import imgui
 from xknx.telegram import GroupAddress, IndividualAddress
 
 from editor_gui.plugins.monitor import table
+from editor_gui.plugins.monitor.address_menu import Address
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.telegram_table_support import (
     SHIFT,
@@ -20,6 +21,7 @@ from editor_gui.plugins.monitor.tests.telegram_table_support import (
     group,
     sent,
 )
+from editor_gui.plugins.monitor.tests.telegram_view_support import NotedPlaces
 from xknxeditor.app.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
 from xknxeditor.app.plugins.monitor import address_filter
 from xknxeditor.app.plugins.monitor.address_filter import (
@@ -350,8 +352,8 @@ def test_each_monitor_has_filters_of_its_own(
 
 
 def test_selecting_copying_and_double_clicks_with_a_filter(monitor: Filtered) -> None:
-    chosen: list[int] = []
-    monitor.view._on_select_device = chosen.append  # pyright: ignore[reportPrivateUsage]
+    places = NotedPlaces()
+    monitor.view._places = places  # pyright: ignore[reportPrivateUsage]
     records = [sent("1.1.1", f"1/1/{1 + n % 2}", n) for n in range(8)]
     monitor.record(*records)
     monitor.click(records[1])
@@ -362,10 +364,10 @@ def test_selecting_copying_and_double_clicks_with_a_filter(monitor: Filtered) ->
     monitor.click(lamps[2], SHIFT)
     assert monitor.marked == lamps[:3]
     assert len(monitor.copied()) == 3
-    assert chosen == []
+    assert places.shown == []
     monitor.click(lamps[3])
     monitor.click(lamps[3])
-    assert chosen == [IndividualAddress("1.1.1").raw]
+    assert places.shown == [Address(DEVICE, IndividualAddress("1.1.1").raw)]
     monitor.shown()
     assert monitor.marked == [lamps[3]]
 
