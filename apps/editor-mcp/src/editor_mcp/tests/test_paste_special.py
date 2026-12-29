@@ -248,3 +248,39 @@ async def test_pasting_function_or_line_into_a_line_is_refused(
             (a.id, [ln.id for ln in project.get_lines(a.id)])
             for a in project.get_areas()
         ] == lines_before
+
+
+@_needs_fixture
+@pytest.mark.parametrize("target_kind", ["segment", "space", "trade"])
+async def test_a_device_without_a_target_is_refused_and_changes_nothing(
+    tmp_path: Path, target_kind: str
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        product = (await _data(client, "catalog_list_products"))["items"][0]
+        node_id = (
+            await _data(
+                client,
+                "project_add_device",
+                product_ref_id=product["product_ref_id"],
+                name="Switch",
+            )
+        )["node_id"]
+        history = project.history()
+        ranges = project.get_group_range_tree()
+
+        for links in ({}, {"links": "create_new", "new_group": "9/1"}):
+            await _error(
+                client,
+                f"no {target_kind} to paste into: pass its id",
+                kind="device",
+                ids=[node_id],
+                target_kind=target_kind,
+                **links,
+            )
+
+        assert project.history() == history
+        assert [d.node_id for d in project.devices] == [node_id]
+        assert project.get_group_range_tree() == ranges
