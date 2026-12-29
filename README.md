@@ -295,7 +295,8 @@ connection). Start it from **Tools → MCP Server**, or with the editor through 
 [Started by another program](#started-by-another-program)). **Settings → AI/MCP** shows how to add it
 to ChatGPT, Cursor, VS Code, Claude Code and Codex, and example questions to try it out. For AI
 models with a small context, **Tool Discovery: Search** lists only a search for its tools; **Tool catalog** adds a compact
-inventory of every tool. Clients with `subscriptions/listen` can subscribe to
+inventory of every available tool. The `home_assistant_*` tools appear only inside Home Assistant,
+except for `home_assistant_project_model`, which works everywhere. Clients with `subscriptions/listen` can subscribe to
 `xknx://editor/operations` for queue and progress updates and `xknx://editor/project`
 for edits, undo, redo and project switches. The server can edit the
 project and program hardware, so only expose it to clients you trust.
