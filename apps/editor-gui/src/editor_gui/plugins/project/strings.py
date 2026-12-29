@@ -1182,6 +1182,26 @@ class ProjectStrings:
         return _("Without a start address, the lowest free one is used.")
 
     @property
+    def ML_FIND_RANGE(self) -> str:
+        return _("Find Free Range")
+
+    @property
+    def ML_RANGE_ELSEWHERE(self) -> str:
+        # The group of the start address typed has too few free addresses in a row.
+        return _(
+            "The group of {start} has no gap that is large enough. The next one starts at {found}."
+        )
+
+    @property
+    def ML_RANGE_NONE(self) -> str:
+        return _("There is no gap that is large enough from {start} on.")
+
+    @property
+    def ML_RANGE_TOO_MANY(self) -> str:
+        # More rows need an address than a middle group (or main group) has addresses.
+        return _("Too many rows for one group: {count} (maximum: {limit})")
+
+    @property
     def ML_FILTER_HINT(self) -> str:
         return _("Filter…")
 

@@ -54,6 +54,7 @@ from xknxeditor.proj.core.addressing import (
     format_ga,
     format_group_range,
     format_ia,
+    free_block,
     is_group_address,
     numbered_start,
     parse_ia,
@@ -8977,20 +8978,23 @@ class ProjectService:
         )
 
     def next_free_group_address(
-        self, project_id: str, installation: int, *, start: int = 1
+        self, project_id: str, installation: int, *, start: int = 1, count: int = 1
     ) -> int:
         """Lowest free group-address value (>= ``start``) in the installation. Since address 0 is
-        reserved, allocation starts at 1."""
+        reserved, allocation starts at 1. With ``count``, the first of that many free ones in a
+        row within one group (see :func:`free_block`)."""
         state = self._state(project_id)
         installation_id = self._installation(state, installation).id
         used = state.used_addresses.get(
             installation_id, lambda: self.used_group_addresses(project_id, installation)
         )
-        address = max(1, start)
-        while address in used:
-            address += 1
-        if address > 0xFFFF:
-            raise ValueError("no free group address available")
+        address = free_block(used, start, count, self._style(state))
+        if address is None:
+            raise ValueError(
+                "no free group address available"
+                if count == 1
+                else f"no {count} free group addresses in a row available"
+            )
         return address
 
     # --- individual-address helpers ---------------------------------------

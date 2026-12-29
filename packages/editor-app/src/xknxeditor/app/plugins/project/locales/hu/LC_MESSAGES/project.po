@@ -6808,6 +6808,18 @@ msgstr "Nincs elég hely mindegyiknek innen kezdve: {start}."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Kezdőcím nélkül a legalacsonyabb szabad cím lesz használva."
 
+msgid "Find Free Range"
+msgstr "Szabad tartomány keresése"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "A(z) {start} csoportjában nincs elég nagy hézag. A következő itt kezdődik: {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Nincs elég nagy hézag innen kezdve: {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Túl sok sor egy csoporthoz: {count} (legfeljebb: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Szélriasztás"
 

@@ -6868,6 +6868,18 @@ msgstr "Начиная с {start} недостаточно места для в�
 msgid "Without a start address, the lowest free one is used."
 msgstr "Без начального адреса используется наименьший свободный."
 
+msgid "Find Free Range"
+msgstr "Найти свободный диапазон"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "В группе адреса {start} нет достаточно большого промежутка. Следующий начинается с {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Начиная с {start} нет достаточно большого промежутка."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Слишком много строк для одной группы: {count} (максимум: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Тревога по ветру"
 

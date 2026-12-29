@@ -6894,6 +6894,18 @@ msgstr "Nu este loc suficient pentru toate începând cu {start}."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Fără adresă de început se folosește cea mai mică liberă."
 
+msgid "Find Free Range"
+msgstr "Caută interval liber"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Grupa adresei {start} nu are niciun gol suficient de mare. Următorul începe la {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Nu există niciun gol suficient de mare începând cu {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Prea multe rânduri pentru o singură grupă: {count} (maximum: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Alarmă de vânt"
 

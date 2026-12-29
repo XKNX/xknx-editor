@@ -6867,6 +6867,18 @@ msgstr "Od {start} nie ma dość miejsca na wszystkie."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Bez adresu początkowego używany jest najniższy wolny."
 
+msgid "Find Free Range"
+msgstr "Znajdź wolny zakres"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Grupa adresu {start} nie ma wystarczająco dużej luki. Następna zaczyna się od {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Od {start} nie ma wystarczająco dużej luki."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Za dużo wierszy na jedną grupę: {count} (maksimum: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Alarm wiatrowy"
 
