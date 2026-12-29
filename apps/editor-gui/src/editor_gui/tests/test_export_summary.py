@@ -10,9 +10,10 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.export_outcome import ExportTarget
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.proj.core.control_characters import CleanedText
 from xknxeditor.proj.core.knxproj_export import ExportResult
@@ -34,6 +35,7 @@ def _app() -> Any:
         _export_summary_path="/files/Haus.knxproj",
         _export_summary_schema="project/23",
         _export_summary_at="07.12.2026 12:51",
+        _export_summary_target=ExportTarget.ETS6,
         _export_summary_signer=None,
         _export_summary_requested=True,
         _export_summary_incompat_rows=[],

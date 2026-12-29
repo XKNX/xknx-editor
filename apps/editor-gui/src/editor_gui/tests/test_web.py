@@ -709,6 +709,10 @@ def test_a_reload_waits_for_a_file_being_sent(hub: WebHub, tmp_path: Path) -> No
         page, frame = _framed_page(hub, browser)
         dialog = WebOpenFile(hub, "Open", "", ["All", "*"])
         hub.open_dialog(dialog)
+        # Playwright's own calls count as a user action, after which the page opens the picker itself.
+        frame.evaluate(
+            "Object.defineProperty(navigator, 'userActivation', { value: { isActive: false } })"
+        )
         hub.request_pick(dialog)
         frame.locator("#chooser .choose").wait_for(state="visible")
         with page.expect_file_chooser() as chooser:

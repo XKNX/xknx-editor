@@ -96,7 +96,8 @@ def _server(
         start_worker=lambda run: run(),
         persist=False,
     )
-    ctx.home_assistant = service
+    ctx.integrations = (service,)
+    ctx.integration_tools = (tools.register,)
     # The GUI thread polls the service each frame; here while a tool waits.
     monkeypatch.setattr(
         tools.time, "sleep", lambda _seconds: ctx.run_locked(service.poll)
@@ -245,11 +246,13 @@ async def test_home_assistants_xknxproject_and_the_formats_written(
     assert len(link.projects) == 1
 
 
-async def test_outside_home_assistant_the_tools_refuse(tmp_path: Path) -> None:
-    mcp = build_server(_build_ctx(tmp_path))
-    async with Client(mcp) as client:
-        with pytest.raises(Exception, match="does not run inside Home Assistant"):
-            await client.call_tool("home_assistant_status", {})
+async def test_project_model_outside_home_assistant(tmp_path: Path) -> None:
+    from xknxeditor.proj.core.xknxproject_formats import INSTALLED_VERSION
+
+    async with Client(build_server(_build_ctx(tmp_path))) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        model = await _data(client, "home_assistant_project_model")
+        assert model["info"]["xknxproject_version"] == INSTALLED_VERSION
 
 
 async def test_what_home_assistant_does_with_a_group_address(
@@ -1154,12 +1157,6 @@ async def test_the_group_addresses_a_tunnel_lacks(
         with pytest.raises(Exception, match="not connected"):
             await client.call_tool(tool, tunnel)
     project.close()
-    ctx = _build_ctx(tmp_path)
-    ctx.api.project.open(lines.path)
-    async with Client(build_server(ctx)) as client:
-        with pytest.raises(Exception, match="not run inside Home Assistant"):
-            await client.call_tool(tool, tunnel)
-    ctx.api.project.close()
 
 
 def _reconnects(link: _Link, kind: str) -> Callable[[dict[str, Any]], bool]:

@@ -9,7 +9,7 @@
 import os
 import sys
 
-from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_entry_point, collect_submodules
 
 # Per-OS executable icon: macOS wants .icns (committed), Windows wants .ico (optional — build
 # succeeds without it), Linux embeds none. Keeps the cross-platform release build from failing.
@@ -20,9 +20,8 @@ elif sys.platform == "win32":
 else:
     _icon = None
 
-_datas = []
+_datas, _hiddenimports = collect_entry_point("xknx_editor.interfaces")
 _binaries = []
-_hiddenimports = []
 
 # Third-party packages that ship native libraries and/or data (fonts, schemas, templates) or do
 # dynamic imports PyInstaller's static analysis misses. `mcp` and `uvicorn` are collected in full
