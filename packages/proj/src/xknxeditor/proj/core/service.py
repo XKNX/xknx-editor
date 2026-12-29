@@ -237,6 +237,7 @@ from xknxeditor.proj.core.ga_security import (
     takes_secured,
     unsecured_assignment,
 )
+from xknxeditor.proj.core.group_range_search import free_gap
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.import_folders import ImportFolders
 from xknxeditor.proj.core.import_notes import ImportLoss
@@ -2410,8 +2411,7 @@ class ProjectService:
         )
         parent_of: dict[int, int | None] = {}
         matches: list[tuple[int, int]] = []
-        gap_start = 1
-        gap_end = 0xFFFF
+        top_spans: list[tuple[int, int]] = []
         for range_id, parent_id, start, end in rows:
             parent_of[range_id] = parent_id
             if start > end:
@@ -2419,12 +2419,9 @@ class ProjectService:
             if start <= address <= end:
                 matches.append((end - start, range_id))
             elif parent_id is None:
-                if end < address and end + 1 > gap_start:
-                    gap_start = end + 1
-                elif start > address and start - 1 < gap_end:
-                    gap_end = start - 1
+                top_spans.append((start, end))
         if not matches:
-            return None, (gap_start, gap_end)
+            return None, free_gap(address, top_spans)
         if len(matches) == 1:
             return matches[0][1], None
 
@@ -2734,6 +2731,8 @@ class ProjectService:
                 folders.add_missing(addr.address)
         ranges = folders.entries
 
+        # Only new steps say so: those of earlier versions are redone as they were done.
+        innermost = {"innermost": True} if style is GroupAddressStyle.FREE else {}
         event = ImportGroupAddresses(
             installation_id=inst.id,
             ranges=ranges,
@@ -2746,6 +2745,7 @@ class ProjectService:
                     "security_mode": addr.security,
                     "central": addr.central,
                     "unfiltered": addr.unfiltered,
+                    **innermost,
                 }
                 for addr in export.addresses
             ],

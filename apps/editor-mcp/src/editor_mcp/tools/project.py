@@ -2642,6 +2642,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project, as one undo step (project_undo): an XML or CSV export of ETS or of
         project_export_group_addresses, or a CSV table made in a spreadsheet. An address the
         project has already is updated with what the file has for it, the others are added.
+        One outside every group gets a new group, in the Free style over the free space between the
+        top-level groups around it.
 
         A CSV in one of the column layouts of project_export_group_addresses is read by the
         position of its columns. When its first line clearly names a column with the addresses
