@@ -276,7 +276,7 @@ async def test_empty_bus_name_replaces_parameter_description():
         ("M-0083_A-0154-40-0000", ["1PROP-TEMPLATE_MODE"]),  # MDT
         # Eelectron
         ("M-006C_A-C030-40-0000", ["1PROP-TEMPLATE_MODE", "2PROP-TEMPLATE_MODE"]),
-        ("M-0048_A-DA11-40-0000", ["PROP-TEMPLATE_MODE"]),  # Theben
+        ("M-0048_A-DA11-21-0000", ["PROP-TEMPLATE_MODE"]),  # Theben
     ],
 )
 async def test_the_mode_of_a_template_without_actions_comes_from_its_parameter(
@@ -334,7 +334,8 @@ async def test_recovery_service_selects_dali_reader_before_connection_closes(
         await service._recover([entry])
         assert entry.error is None
         assert entry.recovered.addin_data == captured[0]
-        assert {obj for obj, _, _, _ in programmer.reads} == {0, 7}
+        # Object 4 tells the application it runs.
+        assert {obj for obj, _, _, _ in programmer.reads} == {0, 4, 7}
     finally:
         project.close()
 
@@ -545,6 +546,8 @@ async def test_only_version_2_of_the_mdt_pro64_is_read_in_its_layout(application
 
 def test_version_1_of_the_mdt_pro64_is_recovered_without_its_dali_configuration():
     assert dali.addin_reader(_application("M-0083_A-0153-10-297A-O00EF")) is None
+    assert dali.addin_reader(_application("M-0048_A-DA11-10-B6C0-O00EF")) is None
+    assert dali.addin_reader(_application("M-00EF_A-DA11-10-9E77")) is None
 
 
 async def test_a_connection_lost_while_the_application_is_read_ends_the_recovery():

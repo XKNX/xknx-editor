@@ -12,7 +12,7 @@ from editor_gui.widgets import group_objects_widgets as widgets
 from editor_gui.widgets.strings import S
 from xknxeditor.app.device import ComObject, ComObjectFlags, Device
 from xknxeditor.app.dpt import DPT_UNKNOWN
-from xknxeditor.app.plugins.health.service import datapoint_type_size
+from xknxeditor.app.plugins.health.type_sizes import datapoint_type_size
 
 _WIDTH = 500
 _HEIGHT = 500

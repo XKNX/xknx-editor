@@ -602,8 +602,8 @@ msgstr "(najwyższy poziom)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Usunąć tę przestrzeń wraz z całą zawartością? Urządzenia zostaną tylko odłączone od przestrzeni, a nie usunięte."
 
-msgid "Assign a Device to This Space"
-msgstr "Przypisz urządzenie do tej przestrzeni"
+msgid "Assign Devices to This Space"
+msgstr "Przypisz urządzenia do tej przestrzeni"
 
 msgid "No unassigned devices"
 msgstr "Brak nieprzypisanych urządzeń"
@@ -2469,6 +2469,12 @@ msgstr "Zmień nazwę funkcji na {name}"
 msgid "Set function type"
 msgstr "Ustaw typ funkcji"
 
+msgid "Set use of group address {address}"
+msgstr "Ustaw zastosowanie adresu grupowego {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatycznie)"
+
 msgid "Add group address to function"
 msgstr "Dodaj adres grupowy do funkcji"
 
@@ -3436,6 +3442,57 @@ msgstr "Bałtyckie (ISO 8859-13)"
 
 msgid "Western European (ISO 8859-15)"
 msgstr "Europa Zachodnia (ISO 8859-15)"
+
+msgid "Central European (Windows-1250)"
+msgstr "Środkowoeuropejski (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Cyrylica (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Europa Zachodnia (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Grecki (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Turecki (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Hebrajski (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arabski (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Bałtyckie (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Wietnamski (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Tajski (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japoński (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Chiński uproszczony (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Koreański (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Chiński tradycyjny (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Plik nie podaje, jakie kodowanie ma jego tekst. Odczytano go z tym kodowaniem; jeśli nazwy wyglądają nieprawidłowo, wybierz inne:"
+
+msgid "Example from the file: {name}"
+msgstr "Przykład z pliku: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Projekt został zmieniony po imporcie, dlatego plik nie zostanie odczytany ponownie."
 
 msgid "Set codepage to {code_page}"
 msgstr "Ustaw stronę kodową na {code_page}"
@@ -6573,6 +6630,38 @@ msgstr "Komunikat producenta: „{text}”."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Może też być zabezpieczone za pomocą KNX Secure: wtedy odpowiada tylko ze swoim kluczem. W takim przypadku dodaj jego certyfikat urządzenia do projektu lub załaduj plik kluczy, który zawiera jego Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Połącz obiekty grupowe…"
+
+msgid "Link Group Objects"
+msgstr "Połącz obiekty grupowe"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Połącz {count} obiekt"
+msgstr[1] "Połącz {count} obiekty"
+msgstr[2] "Połącz {count} obiektów"
+
+msgid "Already linked"
+msgstr "Już połączony"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, adres grupowy ma {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projekt nie ma obiektów grupowych."
+
+msgid "No group object matches the search."
+msgstr "Żaden obiekt grupowy nie pasuje do wyszukiwania."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "W międzyczasie został usunięty lub ukryty."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Nic nie połączono, ponieważ projekt jest używany przez inne zadanie. Spróbuj ponownie za chwilę."
+
 msgid "Show Group Object"
 msgstr "Pokaż obiekt grupowy"
 
@@ -7181,3 +7270,21 @@ msgstr "Czujniki jasności wymagają rozdzielczości od 0 do 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Urządzenie wejściowe {short_address}, instancja {instance_number}, nie jest przypisane na linii {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Dodaj {count} urządzenie"
+msgstr[1] "Dodaj {count} urządzenia"
+msgstr[2] "Dodaj {count} urządzeń"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "Przypisano {count} urządzenie do '{target}'."
+msgstr[1] "Przypisano {count} urządzenia do '{target}'."
+msgstr[2] "Przypisano {count} urządzeń do '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "Pominięto {count} urządzenie: w międzyczasie zostało przesunięte lub usunięte."
+msgstr[1] "Pominięto {count} urządzenia: w międzyczasie zostały przesunięte lub usunięte."
+msgstr[2] "Pominięto {count} urządzeń: w międzyczasie zostały przesunięte lub usunięte."

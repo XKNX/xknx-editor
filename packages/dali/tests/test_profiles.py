@@ -86,6 +86,8 @@ def test_shared_load_procedures_preserve_vendor_protocol(
         None,
         "M-0083_A-9999-21-1234",
         "M-0083_A-0153-10-297A-O00EF",  # MDT Pro64 version 1: layout unknown
+        "M-0048_A-DA11-10-B6C0-O00EF",  # Theben P64 version 1: layout unknown
+        "M-00EF_A-DA11-10-9E77",  # IPAS e64 Pro version 1: layout unknown
         "M-0048_A-DA20-10-C573-O00EF",  # Theben S64 v1: older non-modular layout
         "M-0048_A-DA21-10-AEB3-O00EF",  # Theben S128 v1: older non-modular layout
         "M-0048_A-DA23-10-0000-O00EF",  # Theben S128 V2 v1.0: unverified
@@ -154,6 +156,8 @@ def test_a_new_gc16_blob_takes_the_vendor_app_version(app_id, version):
 
 def test_only_gateways_with_another_layout_in_an_older_version_are_asked_for_it():
     assert [p.key for p in PROFILES if p.check_application] == [
+        "theben",
+        "ipas",
         "schneider",
         "mdt-pro64",
         "theben-s",

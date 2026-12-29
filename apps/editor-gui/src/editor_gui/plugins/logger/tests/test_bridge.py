@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import io
 import logging
+import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -270,6 +272,28 @@ def test_package_logs_reach_the_log_file() -> None:
     text = disk.getvalue()
     assert "add product to workset failed: HTTP 422" in text
     assert "plugin=project" in text
+
+
+def test_every_line_of_the_log_file_has_its_local_date_and_time() -> None:
+    disk = io.StringIO()
+    previous = session_log()
+    set_session_log(disk)
+    before = datetime.now().replace(microsecond=0)
+    try:
+        service = LogService()
+        service.info("opened", "app")
+        logging.getLogger("xknxeditor.download").warning("repeated")
+    finally:
+        set_session_log(previous)
+    after = datetime.now()
+
+    lines = disk.getvalue().splitlines()
+    assert len(lines) == 2
+    for line in lines:
+        time, _, rest = line.partition(" ")
+        assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d", time)
+        assert before <= datetime.fromisoformat(time) <= after
+        assert rest.startswith("[")
 
 
 def test_editor_warnings_reach_stderr_but_not_the_panel(

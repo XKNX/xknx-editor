@@ -235,7 +235,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         Also reads the saved data of gateways that keep one backup per DALI channel (MDT
         SCN-DA641.04 / SCN-DA642.04, Eelectron, Schneider MTN6725-0003 / -0004, Theben S64/S128,
-        IPAS 4101-145, Ekinex, Johnson Controls). channel (from 0) chooses it; as_export is not available. Further results for them:
+        IPAS 4101-145, Ekinex, Johnson Controls). channel (from 0) chooses it; as_export is not
+        available. Further results for them:
         channels: the channels that can be read here. saved: false while the project has no data
         of the channel yet. xml is then what planning starts with (no scenes, no time control),
         and the first project_e64pro_edit with its revision saves it with the change. What the

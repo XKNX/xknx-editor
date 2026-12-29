@@ -384,3 +384,9 @@ msgstr "Shfaq produktet e fshehura"
 
 msgid "Nothing found for this search"
 msgstr "Nuk u gjet asgjë për këtë kërkim"
+
+msgid "(name of the product)"
+msgstr "(emri i produktit)"
+
+msgid "The name is too long with its number."
+msgstr "Emri është shumë i gjatë bashkë me numrin."

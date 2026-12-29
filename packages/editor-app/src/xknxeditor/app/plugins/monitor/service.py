@@ -26,7 +26,7 @@ from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import GroupAddress as XGroupAddress
 from xknx.telegram.apci import GroupValueRead, GroupValueResponse, GroupValueWrite
 
-from xknxeditor.app.local_time import time_text
+from xknxeditor.app.local_time import RecentText
 from xknxeditor.app.plugins.connection.busmonitor import TP1Acknowledgement
 from xknxeditor.app.plugins.connection.service import BusmonitorState
 from xknxeditor.app.plugins.connection.write_guard import (
@@ -69,10 +69,16 @@ class LiveValue:
     service: str  # "Write" | "Response"
 
     @cached_property
-    def time_str(self) -> str:
+    def _time(self) -> RecentText:
         # Cached: the conversion to local time does a tzset (getenv/notify) on macOS and the
-        # monitor re-renders every frame; format the fixed timestamp once, not per frame.
-        return time_text(self.timestamp)
+        # monitor re-renders every frame.
+        return RecentText(self.timestamp)
+
+    @property
+    def time_str(self) -> str:
+        """When the value arrived, in the regional format: the time, with the date when it was not
+        today."""
+        return self._time.text
 
 
 @dataclass
@@ -529,8 +535,9 @@ class MonitorService:
         self, address: str, dpt: str | None
     ) -> tuple[str, str, float] | None:
         """The last value seen on ``address`` as the Group Monitor shows it in ``dpt`` (with its
-        unit), the time it arrived, and that time as a sortable epoch (to tell which of several
-        addresses is the most recent); None when nothing has been seen there yet."""
+        unit), when it arrived (with the date when not today), and that time as a sortable epoch
+        (to tell which of several addresses is the most recent); None when nothing has been seen
+        there yet."""
         from xknxeditor.app.dpt_formats import cached_master_formats
         from xknxeditor.app.plugins.monitor.formatting import group_value_text
         from xknxeditor.app.regional import regional_format
