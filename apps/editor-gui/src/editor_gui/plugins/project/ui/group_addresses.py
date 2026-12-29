@@ -1083,8 +1083,7 @@ class GroupAddressesPanel:
             self._get_uses() if self._only_without_link else {}
         )
         rows = self._matches[node.id] if self._filtering else node.group_addresses
-        wanted = self._rows.wanted("group_address")
-        needed = {*always, *marked, wanted} - {None}
+        needed = {*always, *marked, *self._rows.needed("group_address")} - {None}
         if (
             rows
             and not (needed and any(ga.id in needed for ga in rows))
