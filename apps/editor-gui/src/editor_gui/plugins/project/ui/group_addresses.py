@@ -409,6 +409,7 @@ class GroupAddressesPanel:
         on_create_ga_in: Callable[[int, int, str], int | None],
         on_remove_ga: Callable[[int], None],
         take_requested_ga: Callable[[], int | None] | None = None,
+        take_requested_range: Callable[[], int | None] = lambda: None,
         on_create_range: Callable[[int | None, str, int | None], int | None]
         | None = None,
         on_remove_range: Callable[[int], None] | None = None,
@@ -509,6 +510,8 @@ class GroupAddressesPanel:
         self._get_latest_value = get_latest_value
         # External "select this GA" requests (e.g. clicking a Health finding).
         self._take_requested_ga = take_requested_ga
+        # Gives, once, the group (by id) another view asked to show here.
+        self._take_requested_range = take_requested_range
         self._filter_text: str = ""
         self._filtered_tree: list[GroupRangeInfo] | None = None
         self._filtered_words: Words = ()
@@ -648,6 +651,14 @@ class GroupAddressesPanel:
                 self._selected_range_id = None
                 self._reveal_ga_id = requested
                 self._on_select_element("group_address", requested)
+
+        requested_range = self._take_requested_range() if real else None
+        if requested_range is not None:
+            shown = ("group_range", requested_range)
+            if shown in _paths_to(tree, {shown}):
+                self._select_range(requested_range)
+                # Shown like one just added.
+                self._added = [shown]
 
         self._show_added(tree, real)
 
@@ -934,10 +945,7 @@ class GroupAddressesPanel:
         if self._scroll_to == ("group_range", node.id):
             _scroll_into_view()
         if row_chosen():
-            self._selected_range_id = node.id
-            if self._selection.lead is not None:
-                self._selection.choose(self._selection.lead)
-            self._on_select_element("group_range", node.id)
+            self._select_range(node.id)
         self._render_range_context_menu(node, is_root)
         self._drag_and_drop_range(node, is_root, shown)
         if _forced_on(node):
@@ -956,6 +964,12 @@ class GroupAddressesPanel:
         with leaf_rows():
             self._render_group_addresses(node)
         imgui.tree_pop()
+
+    def _select_range(self, range_id: int) -> None:
+        self._selected_range_id = range_id
+        if self._selection.lead is not None:
+            self._selection.choose(self._selection.lead)
+        self._on_select_element("group_range", range_id)
 
     def _drag_and_drop_range(
         self, node: "GroupRangeInfo", is_root: bool, shown: str

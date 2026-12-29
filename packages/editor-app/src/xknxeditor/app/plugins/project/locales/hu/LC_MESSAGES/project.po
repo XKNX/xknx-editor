@@ -1606,6 +1606,21 @@ msgstr "Összehasonlítva ezzel: {name}"
 msgid "Different"
 msgstr "Eltérő"
 
+msgid "All differences"
+msgstr "Minden eltérés"
+
+msgid "Filter differences…"
+msgstr "Eltérések szűrése…"
+
+msgid "No difference fits the filter."
+msgstr "Egyetlen eltérés sem felel meg a szűrőnek."
+
+msgid "This element was deleted since the comparison."
+msgstr "Ezt az elemet az összehasonlítás óta törölték."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "A projektet egy másik feladat használja. Próbálja újra egy pillanat múlva."
+
 msgid "Save…"
 msgstr "Mentés…"
 

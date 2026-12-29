@@ -2518,6 +2518,21 @@ msgstr "Jen v: {name}"
 msgid "Different"
 msgstr "Rozdílné"
 
+msgid "All differences"
+msgstr "Všechny rozdíly"
+
+msgid "Filter differences…"
+msgstr "Filtrovat rozdíly…"
+
+msgid "No difference fits the filter."
+msgstr "Filtru neodpovídá žádný rozdíl."
+
+msgid "This element was deleted since the comparison."
+msgstr "Tento prvek byl od porovnání odstraněn."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt právě používá jiná úloha. Zkuste to za chvíli znovu."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' v otevřeném projektu, '{other}' v: {name}"

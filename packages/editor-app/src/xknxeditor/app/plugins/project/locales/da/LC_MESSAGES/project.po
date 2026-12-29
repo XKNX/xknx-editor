@@ -2511,6 +2511,21 @@ msgstr "Kun i {name}"
 msgid "Different"
 msgstr "Forskellig"
 
+msgid "All differences"
+msgstr "Alle forskelle"
+
+msgid "Filter differences…"
+msgstr "Filtrer forskelle…"
+
+msgid "No difference fits the filter."
+msgstr "Ingen forskel passer til filteret."
+
+msgid "This element was deleted since the comparison."
+msgstr "Dette element er blevet slettet siden sammenligningen."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projektet bruges af en anden opgave. Prøv igen om et øjeblik."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' i det åbne projekt, '{other}' i {name}"

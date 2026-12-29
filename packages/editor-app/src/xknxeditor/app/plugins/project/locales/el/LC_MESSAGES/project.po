@@ -2511,6 +2511,21 @@ msgstr "Μόνο σε: {name}"
 msgid "Different"
 msgstr "Διαφορετικό"
 
+msgid "All differences"
+msgstr "Όλες οι διαφορές"
+
+msgid "Filter differences…"
+msgstr "Φιλτράρισμα διαφορών…"
+
+msgid "No difference fits the filter."
+msgstr "Καμία διαφορά δεν ταιριάζει με το φίλτρο."
+
+msgid "This element was deleted since the comparison."
+msgstr "Αυτό το στοιχείο διαγράφηκε μετά τη σύγκριση."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Το έργο χρησιμοποιείται από άλλη εργασία. Δοκιμάστε ξανά σε λίγο."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' στο ανοιχτό έργο, '{other}' σε: {name}"

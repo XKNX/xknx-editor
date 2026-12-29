@@ -2502,6 +2502,21 @@ msgstr "{name} のみ"
 msgid "Different"
 msgstr "相違あり"
 
+msgid "All differences"
+msgstr "すべての差異"
+
+msgid "Filter differences…"
+msgstr "差異をフィルター…"
+
+msgid "No difference fits the filter."
+msgstr "フィルターに一致する差異はありません。"
+
+msgid "This element was deleted since the comparison."
+msgstr "この要素は比較後に削除されました。"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "別の処理がプロジェクトを使用しています。しばらくしてからもう一度お試しください。"
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}：開いているプロジェクトでは '{current}'、{name} では '{other}'"

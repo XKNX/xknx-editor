@@ -312,7 +312,12 @@ from xknxeditor.proj.core.project_secrets import (
     seal_left_in_the_clear,
 )
 from xknxeditor.proj.core.puids import raise_last_used
-from xknxeditor.proj.core.reused_ids import reused_ids
+from xknxeditor.proj.core.reused_ids import (
+    HistoryMark,
+    history_mark,
+    is_same_element,
+    reused_ids,
+)
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import (
     CABINET,
@@ -8258,6 +8263,17 @@ class ProjectService:
         return reused_ids(
             self._state(project_id).session, other._state(other_id).session
         )
+
+    def history_mark(self, project_id: str) -> HistoryMark:
+        """The history as it is now, for :meth:`is_same_element` later."""
+        return history_mark(self._state(project_id).session)
+
+    def is_same_element(
+        self, project_id: str, mark: HistoryMark, model: str, element_id: int
+    ) -> bool:
+        """Whether the element that had ``element_id`` at ``mark`` is still in the project, and
+        the id not that of another one (see :func:`.reused_ids.is_same_element`)."""
+        return is_same_element(self._state(project_id).session, mark, model, element_id)
 
     def project_traces(self, project_id: str) -> list[tuple[str, str, str]]:
         """The project log entries as ``(date, user_name, comment)``, in document order: a project

@@ -2518,6 +2518,21 @@ msgstr "Tylko w: {name}"
 msgid "Different"
 msgstr "Różne"
 
+msgid "All differences"
+msgstr "Wszystkie różnice"
+
+msgid "Filter differences…"
+msgstr "Filtruj różnice…"
+
+msgid "No difference fits the filter."
+msgstr "Żadna różnica nie pasuje do filtra."
+
+msgid "This element was deleted since the comparison."
+msgstr "Ten element został usunięty po porównaniu."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt jest używany przez inne zadanie. Spróbuj ponownie za chwilę."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' w otwartym projekcie, '{other}' w: {name}"

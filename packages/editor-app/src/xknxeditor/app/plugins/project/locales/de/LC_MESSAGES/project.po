@@ -1698,6 +1698,21 @@ msgstr "Verglichen mit {name}:"
 msgid "Different"
 msgstr "Unterschiedlich"
 
+msgid "All differences"
+msgstr "Alle Unterschiede"
+
+msgid "Filter differences…"
+msgstr "Unterschiede filtern…"
+
+msgid "No difference fits the filter."
+msgstr "Kein Unterschied passt zum Filter."
+
+msgid "This element was deleted since the comparison."
+msgstr "Dieses Element wurde seit dem Vergleich gelöscht."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Das Projekt wird gerade von einer anderen Aufgabe verwendet. Bitte gleich erneut versuchen."
+
 msgid "Save…"
 msgstr "Speichern…"
 

@@ -2511,6 +2511,21 @@ msgstr "Bara i {name}"
 msgid "Different"
 msgstr "Olika"
 
+msgid "All differences"
+msgstr "Alla skillnader"
+
+msgid "Filter differences…"
+msgstr "Filtrera skillnader…"
+
+msgid "No difference fits the filter."
+msgstr "Ingen skillnad matchar filtret."
+
+msgid "This element was deleted since the comparison."
+msgstr "Det här elementet har tagits bort sedan jämförelsen."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projektet används av en annan uppgift. Försök igen om en stund."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' i det öppna projektet, '{other}' i {name}"

@@ -1594,6 +1594,21 @@ msgstr "De download roept deze functie van het apparaat aan. De test roept haar 
 msgid "Different"
 msgstr "Verschillend"
 
+msgid "All differences"
+msgstr "Alle verschillen"
+
+msgid "Filter differences…"
+msgstr "Verschillen filteren…"
+
+msgid "No difference fits the filter."
+msgstr "Geen enkel verschil past bij het filter."
+
+msgid "This element was deleted since the comparison."
+msgstr "Dit element is sinds de vergelijking verwijderd."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Het project wordt door een andere taak gebruikt. Probeer het zo meteen opnieuw."
+
 msgid "Sets default"
 msgstr "Zet standaardwaarde"
 

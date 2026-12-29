@@ -2511,6 +2511,21 @@ msgstr "Vain kohteessa {name}"
 msgid "Different"
 msgstr "Erilainen"
 
+msgid "All differences"
+msgstr "Kaikki erot"
+
+msgid "Filter differences…"
+msgstr "Suodata eroja…"
+
+msgid "No difference fits the filter."
+msgstr "Mikään ero ei vastaa suodatinta."
+
+msgid "This element was deleted since the comparison."
+msgstr "Tämä elementti on poistettu vertailun jälkeen."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Toinen tehtävä käyttää projektia. Yritä hetken kuluttua uudelleen."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' avoimessa projektissa, '{other}' kohteessa {name}"
