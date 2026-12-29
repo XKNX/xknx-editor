@@ -57,6 +57,7 @@ def _plugin() -> Any:
                 "connection" if xknx is not None else "no connection"
             ),
             dispatch_connected=lambda: events.append("connected"),
+            dispatch_disconnect_requested=lambda: events.append("disconnect requested"),
             dispatch_disconnected=lambda: events.append("disconnected"),
             dispatch_link_state=lambda up: events.append(f"link {up}"),
             interface_max_apdu_length=None,
