@@ -936,6 +936,15 @@ class SecurityMixin(Declared):
             self._sender_changes,
         )
 
+    def stored_group_keys(self) -> dict[int, bytes]:
+        """The keys the open project has stored (raw group address -> key), {} without a project.
+        Unlike :meth:`data_secure_tables` it makes none and changes nothing: for showing
+        telegrams, not for sending them."""
+        if self._pid is None:
+            return {}
+        with self._io_lock:
+            return self._svc.stored_group_keys(self._pid)
+
     def data_secure_tables(
         self, local_address: int | None = None, rf_domain_address: int | None = None
     ) -> tuple[dict[int, bytes], dict[int, int], set[int]] | None:

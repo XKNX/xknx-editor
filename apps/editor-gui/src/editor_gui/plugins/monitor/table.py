@@ -52,6 +52,7 @@ from editor_gui.widgets.tables import (
 )
 from editor_gui.widgets.text_util import fit_text
 from xknxeditor.app.plugins.connection.service import BusmonitorState
+from xknxeditor.app.plugins.monitor import frames
 from xknxeditor.app.plugins.monitor.address_filter import (
     AddressFilter,
     AddressFilters,
@@ -181,6 +182,11 @@ class _Place:
     height: float
     # The end is in view, and stays so when telegrams arrive.
     at_end: bool = False
+
+
+def _cells_key(index: ProjectIndex) -> object:
+    """What the cells of a telegram depend on besides the telegram."""
+    return index.revision, get_locale(), frames.group_keys_version()
 
 
 @dataclass(frozen=True)
@@ -326,7 +332,7 @@ class TelegramView:
     def update_view(self, index: ProjectIndex) -> None:
         """Bring the shown rows up to date with the log, filtering in small steps."""
         log = self._channel.log
-        key = (index.revision, get_locale())
+        key = _cells_key(index)
         words = search_words(self.filter)
         addresses = self.address_filters
         other_filter: bool = (
@@ -1028,7 +1034,7 @@ class TelegramView:
         if scrolled:
             self._anchor = self._target = None  # the user scrolled
         self._scroll = scroll
-        key = (index.revision, get_locale())
+        key = _cells_key(index)
         rows = self._view
         ms_flags = (
             imgui.MultiSelectFlags_.clear_on_escape
@@ -1190,7 +1196,7 @@ class TelegramView:
         records = [r for r in self._view if r.number in self.selected] or self._view
         columns = self._enabled_columns
         index = self._get_current_index()
-        key = (index.revision, get_locale())
+        key = _cells_key(index)
         lines = ["\t".join(COLUMNS[column].label for column in columns)]
         for record in records:
             cells = (

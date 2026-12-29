@@ -6236,18 +6236,19 @@ class ProjectService:
         """The key of every group address that has one (raw address -> 16 octets), a secured
         one without a key yet getting one (see :meth:`secured_group_keys`)."""
         keys = self.secured_group_keys(project_id)
+        return {**self.stored_group_keys(project_id), **keys}
+
+    def stored_group_keys(self, project_id: str) -> dict[int, bytes]:
+        """The key of every group address that has one stored (raw address -> 16 octets). Only
+        reads the project, unlike :meth:`group_keys`, which makes the keys that are missing."""
         state = self._state(project_id)
-        for ga in state.session.query(GroupAddress).filter(
-            GroupAddress.security_key.is_not(None)
-        ):
-            if ga.address in keys:
-                continue
-            value = ga.security_key
-            if state.cipher is not None:
-                value = state.cipher.value(value)
-            key = _key(value)
+        keys: dict[int, bytes] = {}
+        for address, stored in state.session.query(
+            GroupAddress.address, GroupAddress.security_key
+        ).filter(GroupAddress.security_key.is_not(None)):
+            key = _key(state.cipher.value(stored) if state.cipher else stored)
             if key is not None:
-                keys[ga.address] = key
+                keys[address] = key
         return keys
 
     def group_key_digests(self, project_id: str) -> dict[int, str]:

@@ -10,6 +10,7 @@ from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
 from xknxeditor.proj import ProjectService
+from xknxeditor.proj.models import GroupAddress
 
 _PASSWORD = "Projekt-Passwort-9"
 
@@ -49,6 +50,29 @@ def test_group_key_digests(tmp_path: Path) -> None:
     svc.close(pid)
     assert path.read_bytes() == before
     assert third not in digests
+
+
+def test_stored_group_keys(tmp_path: Path) -> None:
+    path = tmp_path / "p.xknx"
+    svc, pid, (first, second, _) = _project(path)
+    svc.set_group_address_security(pid, first, "On")
+    svc.set_group_address_security(pid, second, "On")
+    keys = svc.group_keys(pid)
+    # One in use without a key, one whose key is not in use.
+    session = svc._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    session.get_one(GroupAddress, first).security_key = None
+    session.commit()
+    svc.set_group_address_security(pid, second, "Off")
+    svc.close(pid)
+    before = path.read_bytes()
+    pid = svc.open(path, _PASSWORD)
+    assert svc.stored_group_keys(pid) == {0x0802: keys[0x0802]}
+    svc.close(pid)
+    # Only group_keys makes the missing one.
+    assert path.read_bytes() == before
+    pid = svc.open(path, _PASSWORD)
+    assert set(svc.group_keys(pid)) == {0x0801, 0x0802}
+    svc.close(pid)
 
 
 def test_backbone_key_digest(tmp_path: Path) -> None:
