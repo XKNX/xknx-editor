@@ -173,6 +173,8 @@ def check_name(check: str) -> str:
 def check_description(check: str) -> str:
     """What a check counts, as the tooltip of its group says it, for a check whose name does not
     tell it all ("" for the others)."""
+    if check == CHECK_UNLINKED_OBJECTS:
+        return S.CHECK_UNLINKED_OBJECTS_HINT
     if check == CHECK_NO_VALUE_SOURCE:
         return S.CHECK_NO_VALUE_SOURCE_HINT
     if check == CHECK_SECURE_TABLES_TOO_SMALL:

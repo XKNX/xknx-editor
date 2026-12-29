@@ -70,6 +70,29 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     def GROUP_OBJECTS_SELECT_NONE(self) -> str:
         return _("None")
 
+    # The choice beside the search field above the group objects, after "All".
+    @property
+    def GROUP_OBJECTS_LINKED(self) -> str:
+        return _("Linked")
+
+    @property
+    def GROUP_OBJECTS_WITHOUT_LINK(self) -> str:
+        return _("Without link")
+
+    # Beside it: how many of all group objects of the device the table shows.
+    @property
+    def GROUP_OBJECTS_SHOWN(self) -> str:
+        return _("Shown: {shown}/{total}")
+
+    def GROUP_OBJECTS_NOT_IN_HEALTH(self, count: int) -> str:
+        # Below it with "Without link". {flag}: the name of the flag, "Communication". Health is
+        # the panel with the checks of the project.
+        return _.plural(
+            "{count} of them has the flag “{flag}” off, so Health does not count it.",
+            "{count} of them have the flag “{flag}” off, so Health does not count them.",
+            count,
+        )
+
     @property
     def GROUP_OBJECTS_COPY_LINKS(self) -> str:
         return _("Copy Links ({count})")

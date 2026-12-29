@@ -468,3 +468,18 @@ msgstr "Sterowane parametrami"
 
 msgid "No visible parameter controls this group object"
 msgstr "Żaden widoczny parametr nie steruje tym obiektem grupowym"
+
+msgid "Linked"
+msgstr "Powiązane"
+
+msgid "Without link"
+msgstr "Bez powiązania"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Pokazano: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} z nich ma wyłączoną flagę „{flag}”, dlatego Kontrola stanu go nie liczy."
+msgstr[1] "{count} z nich mają wyłączoną flagę „{flag}”, dlatego Kontrola stanu ich nie liczy."
+msgstr[2] "{count} z nich ma wyłączoną flagę „{flag}”, dlatego Kontrola stanu ich nie liczy."

@@ -468,3 +468,17 @@ msgstr "Stýrt af færibreytum"
 
 msgid "No visible parameter controls this group object"
 msgstr "Engin sýnileg færibreyta stýrir þessum samskiptahlut"
+
+msgid "Linked"
+msgstr "Tengdir"
+
+msgid "Without link"
+msgstr "Án tengingar"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Sýnt: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "Slökkt er á flagginu „{flag}“ hjá {count} þeirra, svo Heilbrigðisathugun telur hann ekki með."
+msgstr[1] "Slökkt er á flagginu „{flag}“ hjá {count} þeirra, svo Heilbrigðisathugun telur þá ekki með."

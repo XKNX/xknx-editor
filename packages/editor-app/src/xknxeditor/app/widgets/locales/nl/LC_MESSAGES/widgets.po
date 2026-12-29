@@ -476,3 +476,17 @@ msgstr "Bestuurd door parameters"
 
 msgid "No visible parameter controls this group object"
 msgstr "Geen zichtbare parameter bestuurt dit groepsobject"
+
+msgid "Linked"
+msgstr "Gekoppeld"
+
+msgid "Without link"
+msgstr "Zonder koppeling"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Getoond: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "Bij {count} daarvan staat de vlag “{flag}” uit, daarom telt Statuscontrole het niet mee."
+msgstr[1] "Bij {count} daarvan staat de vlag “{flag}” uit, daarom telt Statuscontrole ze niet mee."

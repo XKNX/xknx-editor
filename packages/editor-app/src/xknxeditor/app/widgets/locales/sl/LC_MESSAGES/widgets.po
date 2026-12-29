@@ -486,3 +486,19 @@ msgstr "Krmiljeno s parametri"
 
 msgid "No visible parameter controls this group object"
 msgstr "Noben viden parameter ne krmili tega komunikacijskega objekta"
+
+msgid "Linked"
+msgstr "Povezani"
+
+msgid "Without link"
+msgstr "Brez povezave"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Prikazano: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} od njih ima zastavico „{flag}“ izklopljeno, zato ga Stanje ne šteje."
+msgstr[1] "{count} od njih imata zastavico „{flag}“ izklopljeno, zato ju Stanje ne šteje."
+msgstr[2] "{count} od njih imajo zastavico „{flag}“ izklopljeno, zato jih Stanje ne šteje."
+msgstr[3] "{count} od njih ima zastavico „{flag}“ izklopljeno, zato jih Stanje ne šteje."

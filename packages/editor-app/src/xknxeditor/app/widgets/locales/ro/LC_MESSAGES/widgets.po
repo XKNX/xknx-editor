@@ -477,3 +477,18 @@ msgstr "Controlat de parametri"
 
 msgid "No visible parameter controls this group object"
 msgstr "Niciun parametru vizibil nu controlează acest obiect de comunicare"
+
+msgid "Linked"
+msgstr "Cu legătură"
+
+msgid "Without link"
+msgstr "Fără legătură"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Afișate: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} dintre ele are indicatorul „{flag}” dezactivat, de aceea Verificare stare nu îl numără."
+msgstr[1] "{count} dintre ele au indicatorul „{flag}” dezactivat, de aceea Verificare stare nu le numără."
+msgstr[2] "{count} dintre ele au indicatorul „{flag}” dezactivat, de aceea Verificare stare nu le numără."

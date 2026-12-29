@@ -468,3 +468,18 @@ msgstr "Управляющие параметры"
 
 msgid "No visible parameter controls this group object"
 msgstr "Ни один видимый параметр не управляет этим групповым объектом"
+
+msgid "Linked"
+msgstr "Со связью"
+
+msgid "Without link"
+msgstr "Без связи"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Показано: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "У {count} из них выключен флаг «{flag}», поэтому Проверка состояния его не учитывает."
+msgstr[1] "У {count} из них выключен флаг «{flag}», поэтому Проверка состояния их не учитывает."
+msgstr[2] "У {count} из них выключен флаг «{flag}», поэтому Проверка состояния их не учитывает."

@@ -468,3 +468,18 @@ msgstr "Controlado por Parâmetros"
 
 msgid "No visible parameter controls this group object"
 msgstr "Nenhum parâmetro visível controla este objeto de grupo"
+
+msgid "Linked"
+msgstr "Com ligação"
+
+msgid "Without link"
+msgstr "Sem ligação"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Mostrados: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} deles tem o sinalizador “{flag}” desativado, por isso a Verificação não o conta."
+msgstr[1] "{count} deles têm o sinalizador “{flag}” desativado, por isso a Verificação não os conta."
+msgstr[2] "{count} deles têm o sinalizador “{flag}” desativado, por isso a Verificação não os conta."
