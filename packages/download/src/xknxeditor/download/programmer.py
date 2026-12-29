@@ -1399,6 +1399,7 @@ class DeviceProgrammer:
         count: int = 1,
         start_index: int = 1,
         verify: bool = True,
+        resend: bool = True,
     ) -> bytes:
         """Write a property value and return the resulting value.
 
@@ -1414,6 +1415,10 @@ class DeviceProgrammer:
         Ordinary unverified writes may accept a zero-element confirmation. Load
         control (PID 5) always requires a nonempty state response, independent of
         ``verify``.
+
+        A write whose answer got lost is sent again, unless ``resend`` is False: for a property
+        that starts something each time it is written. The caller then finds out itself whether
+        the device took it.
 
         An object past the one-octet index (see :func:`extended_object_index`) is written
         with A_PropertyExtValue_WriteCon (WriteUnCon without ``verify``), see
@@ -1459,6 +1464,7 @@ class DeviceProgrammer:
                 frame_count,
                 start_index + element,
                 require_nonzero=verify,
+                resend=resend,
             )
             element += frame_count
         return result
@@ -1501,6 +1507,7 @@ class DeviceProgrammer:
         start_index: int,
         *,
         require_nonzero: bool = True,
+        resend: bool = True,
     ) -> bytes:
         """Send a single A_PropertyValue_Write and return the resulting value."""
         logger.debug(
@@ -1520,7 +1527,7 @@ class DeviceProgrammer:
             data=data,
         )
         try:
-            if _resend_is_safe(property_id, data):
+            if resend and _resend_is_safe(property_id, data):
                 telegram = await self._retry_transient(
                     lambda: self.connection.request(request, PropertyValueResponse)
                 )

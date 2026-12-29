@@ -853,8 +853,8 @@ msgstr "nincs jelentett hiba"
 msgid "(Top Level)"
 msgstr "(legfelső szint)"
 
-msgid "Assign a Device to This Space"
-msgstr "Készülék hozzárendelése ehhez az épületrészhez"
+msgid "Assign Devices to This Space"
+msgstr "Készülékek hozzárendelése ehhez az épületrészhez"
 
 msgid "Building"
 msgstr "Épület"
@@ -2506,6 +2506,12 @@ msgstr "Funkció átnevezése: {name}"
 msgid "Set function type"
 msgstr "Funkciótípus beállítása"
 
+msgid "Set use of group address {address}"
+msgstr "A(z) {address} csoportcím felhasználásának beállítása"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatikus)"
+
 msgid "Add group address to function"
 msgstr "Csoportcím hozzáadása a funkcióhoz"
 
@@ -3454,6 +3460,57 @@ msgstr "Balti (ISO 8859-13)"
 
 msgid "Western European (ISO 8859-15)"
 msgstr "Nyugat-európai (ISO 8859-15)"
+
+msgid "Central European (Windows-1250)"
+msgstr "Közép-európai (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Cirill (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Nyugat-európai (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Görög (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Török (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Héber (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arab (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Balti (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Vietnami (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Thai (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japán (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Egyszerűsített kínai (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Koreai (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Hagyományos kínai (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "A fájl nem adja meg, milyen kódolású a szövege. Ezzel lett beolvasva; ha a nevek hibásnak tűnnek, válasszon másikat:"
+
+msgid "Example from the file: {name}"
+msgstr "Példa a fájlból: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "A projekt az importálás után megváltozott, ezért a fájl nem lesz újra beolvasva."
 
 msgid "Set codepage to {code_page}"
 msgstr "Kódlap beállítása: {code_page}"
@@ -6531,6 +6588,37 @@ msgstr "A gyártó üzenete: „{text}”."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure védelemmel is el lehet látva: ilyenkor csak a kulcsával válaszol. Ebben az esetben adja hozzá az eszköztanúsítványát a projekthez, vagy töltse be azt a kulcskarikát, amelyik a Tool Key kulcsát tartalmazza."
 
+msgid "Link Group Objects…"
+msgstr "Kommunikációs objektumok összekapcsolása…"
+
+msgid "Link Group Objects"
+msgstr "Kommunikációs objektumok összekapcsolása"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "{count} objektum összekapcsolása"
+msgstr[1] "{count} objektum összekapcsolása"
+
+msgid "Already linked"
+msgstr "Már összekapcsolva"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, a csoportcím mérete {address_size}"
+
+msgid "The project has no group objects."
+msgstr "A projektben nincsenek kommunikációs objektumok."
+
+msgid "No group object matches the search."
+msgstr "Egyetlen kommunikációs objektum sem felel meg a keresésnek."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Időközben törölték vagy elrejtették."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Semmi sem lett összekapcsolva, mert a projektet egy másik feladat használja. Próbálja újra egy pillanat múlva."
+
 msgid "Show Group Object"
 msgstr "Kommunikációs objektum megjelenítése"
 
@@ -7117,3 +7205,18 @@ msgstr "A fényerő-érzékelőkhöz 0 és 254 közötti felbontás szükséges.
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "A(z) {short_address} bemeneti eszköz {instance_number}. példánya nincs hozzárendelve a(z) {line}. vonalon."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} készülék hozzáadása"
+msgstr[1] "{count} készülék hozzáadása"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} készülék hozzárendelve ehhez: „{target}”."
+msgstr[1] "{count} készülék hozzárendelve ehhez: „{target}”."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} készülék kimaradt: időközben áthelyezték vagy törölték."
+msgstr[1] "{count} készülék kimaradt: időközben áthelyezték vagy törölték őket."

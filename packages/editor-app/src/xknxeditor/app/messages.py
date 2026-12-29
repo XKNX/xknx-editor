@@ -175,6 +175,36 @@ class EditorMessages:
             count,
         )
 
+    def IMPORT_NOTE_MISSING_LINK_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "{count} group object is linked to group addresses that are not in the "
+            "project. These links were left out: {objects}",
+            "{count} group objects are linked to group addresses that are not in the "
+            "project. These links were left out: {objects}",
+            count,
+        )
+
+    def IMPORT_NOTE_AND_MORE(self, count: int) -> str:
+        return _.plural("{items} and {count} more", "{items} and {count} more", count)
+
+    @property
+    def IMPORT_NOTE_DIFFERENT_COUNTS(self) -> str:
+        return _(
+            "The numbers in the original file and in the project differ for an unknown "
+            "reason. {kind}: {in_file} in the file, {stored} in the project. Keep the "
+            "original file."
+        )
+
+    @property
+    def IMPORT_NOTE_COUNTED_KINDS(self) -> dict[str, str]:
+        return {
+            "devices": _("Devices"),
+            "group_addresses": _("Group Addresses"),
+            "links": _("Links"),
+            "building_parts": _("Building Parts"),
+            "functions": _("Functions"),
+        }
+
     def IMPORT_NOTE_MULTIPLE_INSTALLATIONS(self, count: int) -> str:
         return _.plural(
             "The original file had {count} installation. It was combined into one.",

@@ -341,6 +341,16 @@ class CatalogStrings:
         return _("Quantity")
 
     @property
+    def CATALOG_ADD_NAME_HINT(self) -> str:
+        # Shown in the empty field for the name of new devices: they show their product's name.
+        return _("(name of the product)")
+
+    @property
+    def CATALOG_ADD_NAME_TOO_LONG(self) -> str:
+        # Several devices get the name with a running number: "Push Button 1", "Push Button 2".
+        return _("The name is too long with its number.")
+
+    @property
     def TAB_LOCAL(self) -> str:
         return _("Local")
 

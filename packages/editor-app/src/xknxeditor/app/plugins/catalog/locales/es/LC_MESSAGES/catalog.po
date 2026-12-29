@@ -399,3 +399,9 @@ msgstr "Mostrar productos ocultos"
 
 msgid "Nothing found for this search"
 msgstr "No se ha encontrado nada para esta búsqueda"
+
+msgid "(name of the product)"
+msgstr "(nombre del producto)"
+
+msgid "The name is too long with its number."
+msgstr "El nombre es demasiado largo con su número."

@@ -8,6 +8,7 @@ from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING
 
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.space_rules import (
     BUILDING,
     BUILDING_PART,
@@ -80,6 +81,23 @@ def function_text(function: FunctionInfo) -> str:
     return (
         f"ƒ {function_label(function)}  [{function_type_label(function.function_type)}]"
     )
+
+
+def with_role_name(text: str, role: str) -> str:
+    """A group address of a function that ends with its ``role`` as the project stores it
+    ("1/1/1 (InfoOnOff)"), with the name of the role instead."""
+    stored = f" ({role})"
+    if not role or not text.endswith(stored):
+        return text
+    return f"{text.removesuffix(stored)} ({S.FUNCTION_ROLE(role)})"
+
+
+def function_roles_of(function_type: str) -> list[tuple[str, str]]:
+    """The roles a group address can have in a function of this type, each with its name."""
+    return [
+        (role, S.FUNCTION_ROLE(role))
+        for role, _dpt in FUNCTION_POINTS.get(function_type, ())
+    ]
 
 
 def function_link_text(ref: FunctionGroupAddressInfo) -> str:

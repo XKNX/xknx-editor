@@ -181,6 +181,12 @@ msgstr "Lu Ma Mi Jo Vi Sâ Du"
 msgid "General"
 msgstr "General"
 
+msgid "Found by an Option ({count})"
+msgstr "Găsite după o opțiune ({count})"
+
+msgid "Option: {option}"
+msgstr "Opțiune: {option}"
+
 msgid "Default (Inherit)"
 msgstr "Implicit (moștenit)"
 

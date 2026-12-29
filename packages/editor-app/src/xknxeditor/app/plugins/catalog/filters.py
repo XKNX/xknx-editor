@@ -71,12 +71,13 @@ def _split(
 def search_products(
     index: dict[int, list[OnlineCatalogItem]],
     query: str,
-    limit: int,
+    limit: int | None,
     market: str | None,
     language: str | None,
 ) -> OnlineHits:
     """What :func:`~xknxeditor.app.plugins.catalog.online_catalog.search_index` finds that is
-    offered in ``market`` and has texts in ``language`` (None for all), and what is hidden."""
+    offered in ``market`` and has texts in ``language`` (None for all), and what is hidden; at
+    most ``limit`` products, or all of them without one."""
     shown, hidden = _split(matching_items(index, query), market, language)
     return OnlineHits(most_relevant_first(shown, query)[:limit], len(shown), hidden)
 
@@ -137,7 +138,7 @@ class OnlineFilters:
         self,
         index: dict[int, list[OnlineCatalogItem]],
         query: str,
-        limit: int,
+        limit: int | None,
         *,
         show_hidden: bool = False,
     ) -> OnlineHits:
