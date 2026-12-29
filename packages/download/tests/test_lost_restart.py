@@ -575,6 +575,41 @@ async def test_an_interface_that_confirms_nothing_any_more_leaves_it_open(
     assert line.restarts == 1
 
 
+@pytest.mark.parametrize("missing", [2, 3])
+async def test_a_question_the_interface_does_not_confirm_is_asked_again(
+    line: _Line, missing: int
+) -> None:
+    """As a real KNXnet/IP interface: it confirmed the restart and every frame after the question,
+    but not the question itself (the first or the second one)."""
+    line.interface_silent = lambda: len(line.sent) == missing
+    confirmed, seconds = await line.restart()
+    assert confirmed
+    assert line.restarts == 1
+    # Two questions the interface confirmed, as without the missing confirmation.
+    assert line.sent[1:] == [("Restart", 1), *[("DeviceDescriptorRead", 1)] * 3]
+    assert seconds < 4
+
+
+async def test_a_lost_restart_is_noticed_behind_a_question_that_was_not_confirmed(
+    line: _Line,
+) -> None:
+    line.interface_silent = lambda: len(line.sent) == 2
+    line.lost_restarts = line.lost_questions = 1
+    confirmed, _ = await line.restart()
+    assert confirmed
+    assert line.restarts == 1
+    assert [name for name, _ in line.sent].count("Restart") == 2
+
+
+async def test_two_questions_the_interface_does_not_confirm_leave_it_open(
+    line: _Line,
+) -> None:
+    line.interface_silent = lambda: len(line.sent) in (2, 3)
+    confirmed, _ = await line.restart()
+    assert not confirmed
+    assert line.restarts == 1
+
+
 async def test_a_device_heard_without_the_confirmation_of_the_interface(
     line: _Line,
 ) -> None:

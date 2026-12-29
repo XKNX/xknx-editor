@@ -9,6 +9,11 @@ from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 if TYPE_CHECKING:
     from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import Edit as E64Edit
     from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import Format
+    from xknxeditor.app.siemens_dali2_assignments import (
+        AssignmentAction,
+        SensorKind,
+        SiemensDali2LineAssignments,
+    )
     from xknxeditor.dali.report import DiagnosticReport
 
 
@@ -398,3 +403,151 @@ class DaliMixin(Declared):
             )
         self._refresh_device(device.node_id)
         self._bump(structural=False)
+
+    def siemens_dali2_assignments(
+        self, device: Device, line: int = 0
+    ) -> "SiemensDali2LineAssignments":
+        """Read saved Siemens DALI-2 channel assignments and cached discovery data."""
+        from xknxeditor.app.siemens_dali2_assignments import (
+            BLOB_NAME,
+            read_assignments,
+        )
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id) or device
+            blob = self.device_binary_data(current, BLOB_NAME)
+            return read_assignments(current, line, blob=blob)
+
+    def edit_siemens_dali2_assignment(
+        self,
+        device: Device,
+        action: "AssignmentAction",
+        *,
+        line: int = 0,
+        short_address: int,
+        channel: int | None = None,
+        random_address: int | None = None,
+        kind: "SensorKind | None" = None,
+        instance_number: int | None = None,
+        resolution: int | None = None,
+    ) -> "SiemensDali2LineAssignments":
+        """Assign or unassign a Siemens DALI-2 ECG or input instance in one undo step."""
+        from xknxeditor.app.siemens_dali2_assignments import (
+            BLOB_NAME,
+            plan_assign_ecg,
+            plan_assign_sensor,
+            plan_unassign_ecg,
+            plan_unassign_sensor,
+            read_assignments,
+        )
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id)
+            if self._pid is None or current is None:
+                raise ValueError("Device not found in open project")
+            if self._edit_blocked(current.node_id):
+                return read_assignments(
+                    current, line, blob=self.device_binary_data(current, BLOB_NAME)
+                )
+            blob = self.device_binary_data(current, BLOB_NAME)
+            if action == "assign_ecg":
+                if channel is None:
+                    raise ValueError("channel is required for assign_ecg")
+                if (
+                    kind is not None
+                    or instance_number is not None
+                    or resolution is not None
+                ):
+                    raise ValueError(
+                        "kind, instance_number and resolution only apply to sensors"
+                    )
+                plan = plan_assign_ecg(
+                    current,
+                    line=line,
+                    short_address=short_address,
+                    channel=channel,
+                    random_address=random_address,
+                    blob=blob,
+                )
+            elif action == "unassign_ecg":
+                if any(
+                    v is not None
+                    for v in (
+                        channel,
+                        random_address,
+                        kind,
+                        instance_number,
+                        resolution,
+                    )
+                ):
+                    raise ValueError("unassign_ecg only takes line and short_address")
+                plan = plan_unassign_ecg(
+                    current, line=line, short_address=short_address, blob=blob
+                )
+            elif action == "assign_sensor":
+                if kind is None:
+                    raise ValueError("kind is required for assign_sensor")
+                if instance_number is None:
+                    raise ValueError("instance_number is required for assign_sensor")
+                if channel is None:
+                    raise ValueError("channel is required for assign_sensor")
+                plan = plan_assign_sensor(
+                    current,
+                    line=line,
+                    kind=kind,
+                    short_address=short_address,
+                    instance_number=instance_number,
+                    channel=channel,
+                    random_address=random_address,
+                    resolution=resolution,
+                    blob=blob,
+                )
+            elif action == "unassign_sensor":
+                if instance_number is None:
+                    raise ValueError("instance_number is required for unassign_sensor")
+                if any(v is not None for v in (channel, random_address, resolution)):
+                    raise ValueError(
+                        "unassign_sensor only takes line, short_address, instance_number and optional kind"
+                    )
+                plan = plan_unassign_sensor(
+                    current,
+                    line=line,
+                    short_address=short_address,
+                    instance_number=instance_number,
+                    kind=kind,
+                    blob=blob,
+                )
+            else:
+                raise ValueError(
+                    "action must be 'assign_ecg', 'unassign_ecg', 'assign_sensor' or 'unassign_sensor'"
+                )
+            if plan.edits or plan.binary_data is not None:
+                old_active = self.parameter_driven_com_objects(current)
+                changes: dict[str, tuple[str | None, str | None]] = {}
+                try:
+                    if plan.edits:
+                        changes = current.change_param_values(
+                            plan.edits, validate=False
+                        )
+                    self._persist_param_changes(
+                        current,
+                        changes,
+                        old_active,
+                        label=S.SIEMENS_DALI2_EDIT_LABEL,
+                        binary_data=(
+                            {BLOB_NAME: plan.binary_data}
+                            if plan.binary_data is not None
+                            else None
+                        ),
+                    )
+                except Exception:
+                    if changes:
+                        current.apply_param_values(
+                            {ref: old for ref, (old, _) in changes.items()}
+                        )
+                    self._refresh_device(current.node_id)
+                    raise
+            refreshed = self.find_device_by_node_id(current.node_id) or current
+            return read_assignments(
+                refreshed, line, blob=self.device_binary_data(refreshed, BLOB_NAME)
+            )

@@ -69,6 +69,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.function_search import FunctionSearch
     from xknxeditor.app.plugins.project.service import (
         MissingLinks,
+        ParameterReset,
         ProjectService,
         RemovedLink,
     )
@@ -431,6 +432,15 @@ def new_ip_addresses(project: ProjectService, before: set[int]) -> list[dict[str
     ]
 
 
+def _parameter_reset(node_id: int, reset: ParameterReset) -> dict[str, Any]:
+    return {
+        "node_id": node_id,
+        "parameters": reset.parameters,
+        "texts": reset.texts,
+        "removed_links": [asdict(link) for link in reset.links],
+    }
+
+
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
     project = ctx.api.project
@@ -604,7 +614,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             targets = list(dict.fromkeys(targets))
             with (
                 project.noticing_unsecured() as unsecured,
-                project.one_undo_step(PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True),
+                project.one_undo_step(
+                    PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True, structural=False
+                ),
             ):
                 for target in targets:
                     refused: list[str] = []
@@ -641,6 +653,69 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         return ctx.run_locked(_paste)
+
+    @tool("read")
+    def project_preview_reset_parameters(
+        node_id: int | None = None, device_address: str | None = None
+    ) -> dict[str, Any]:
+        """What project_reset_parameters would change on a device, changing nothing: read it
+        before, as the reset asks no question. Identify the device by ``node_id`` OR
+        ``device_address`` (an individual address like "1.0.30"); pass exactly one.
+
+        Returns {node_id, parameters, texts, removed_links}: ``parameters`` is how many parameters
+        get another value, hidden and calculated ones too, and those saved of modules that are
+        switched off; ``texts`` how many of these are texts a user can enter; ``removed_links``
+        the group address links that go with their group objects ({group_object,
+        group_address}). An error with the reason when the device cannot be reset, see
+        project_reset_parameters."""
+        require_project(ctx)
+
+        def _preview() -> dict[str, Any]:
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
+            reset = project.parameter_reset(nid)
+            if reset.refusal is not None:
+                raise ToolError(reset.refusal.text)
+            return _parameter_reset(nid, reset)
+
+        return ctx.run_locked(_preview)
+
+    @tool("destructive", edits_project=True)
+    def project_reset_parameters(
+        node_id: int | None = None, device_address: str | None = None
+    ) -> dict[str, Any]:
+        """Set all parameters of a device back to their defaults, like Reset All Parameters in
+        the device tree: each gets the value it has in a device added new from the same product,
+        also hidden and calculated ones and those of modules. The change is made at once, without
+        a question: read what it would change with project_preview_reset_parameters before.
+        Identify the device by ``node_id`` OR ``device_address`` (an individual address like
+        "1.0.30"); pass exactly one.
+
+        Group objects that are still there keep their links, flags, texts and datapoint types;
+        the links of those the defaults do not have are removed. Address, name, room, serial
+        number, keys and IP settings stay. One undo step (project_undo brings back the links
+        too). Program the device afterwards to apply it on the bus.
+
+        Refused with the reason, with nothing changed, when all parameters have their defaults
+        already, while the device is being programmed, without its product data, and for a device
+        that is set up in pages of its own or with a manufacturer's tool (such as DALI gateways,
+        SMARTtouch, MDT symbols) or has saved data of one, which a reset would not change.
+
+        Returns {node_id, parameters, texts, removed_links}, as project_preview_reset_parameters
+        does."""
+        require_project(ctx)
+
+        def _reset() -> dict[str, Any]:
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
+            reset = project.reset_parameters(nid)
+            if reset is None:
+                raise ToolError(f"the parameters of device {nid} cannot be reset now")
+            return _parameter_reset(nid, reset)
+
+        return ctx.run_locked(_reset)
 
     @tool("write", edits_project=True)
     def project_paste_special(

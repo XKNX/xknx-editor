@@ -129,3 +129,26 @@ def test_a_module_parameter_takes_the_value_of_its_argument() -> None:
     assert ui.carry_value(_KIND, "0") == {}
     assert ui.explicit_values()[_KIND] == "0"
     assert ui.get_value(_KIND) == "0"
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "same"),
+    [
+        ("3", "3", True),
+        ("03", "3", True),
+        ("3", "4", False),
+        ("x", "3", False),
+        ("3", "x", False),
+        ("x", "x", True),
+        (None, None, True),
+        (None, "3", False),
+        ("3", None, False),
+    ],
+)
+def test_values_are_compared_as_their_type_reads_them(
+    first: str | None, second: str | None, same: bool
+) -> None:
+    ui = _ui()
+    for ref_id in (_TARGET, _DELAY):
+        assert ui.same_value(ref_id, first, second) is same
+    assert ui.same_value(f"{_APP}_P-9_R-9", "1", "2") is False

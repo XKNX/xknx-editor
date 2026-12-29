@@ -1301,8 +1301,8 @@ msgstr "Δεν υπάρχουν συσκευές. Ανοίξτε ή εισαγά
 msgid "Filter group addresses (address, name)…"
 msgstr "Φιλτράρισμα διευθύνσεων ομάδων (διεύθυνση, όνομα)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Φιλτράρισμα διευθύνσεων ομάδων κατά διεύθυνση, όνομα ή περιγραφή…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Φιλτράρισμα διευθύνσεων ομάδων κατά διεύθυνση, όνομα, περιγραφή ή τύπο δεδομένων…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Φιλτράρισμα δωματίων, συσκευών, λειτουργιών, περιγραφών…"
@@ -4095,14 +4095,20 @@ msgstr "Αυτό το σύμβολο είναι σταθερό και δεν μ�
 msgid "No symbol preview is available in this project."
 msgstr "Δεν υπάρχει προεπισκόπηση συμβόλου σε αυτό το έργο."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Εισαγωγή: PNG/BMP, ακριβώς 64 x 64 pixel, ή MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Εισαγωγή: PNG/BMP οποιουδήποτε μεγέθους ή MDT .data."
 
 msgid "Format Details"
 msgstr "Λεπτομέρειες μορφής"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Οι εικόνες δεν αλλάζουν μέγεθος. Χρησιμοποιήστε ασπρόμαυρη εικόνα με αδιαφανές λευκό φόντο. Η διαφάνεια αγνοείται."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Οι εικόνες προσαρμόζονται σε 64 x 64 pixel και κεντράρονται σε λευκό φόντο. Η διαφάνεια γίνεται λευκή, γι' αυτό χρησιμοποιήστε σκούρο σύμβολο."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Η εικόνα που εισαγάγατε δεν έχει τίποτα αρκετά σκούρο ώστε να εμφανιστεί μαύρο, οπότε το σύμβολο είναι εντελώς λευκό. Χρησιμοποιήστε εικόνα με σκούρο σύμβολο."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Η εικόνα είναι πολύ μεγάλη. Μπορεί να έχει το πολύ όσα pixel έχει μια εικόνα 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Τα χρώματα μετατρέπονται στον μέσο όρο κόκκινου, πράσινου και μπλε. Τιμές κάτω από 128 εμφανίζονται μαύρες στη συσκευή, από 128 και πάνω λευκές."
@@ -6527,6 +6533,12 @@ msgstr "Μόνο χωρίς σύνδεση"
 msgid "Every group address is linked with a group object."
 msgstr "Κάθε διεύθυνση ομάδας είναι συνδεδεμένη με αντικείμενο ομάδας."
 
+msgid "Only without a data type"
+msgstr "Μόνο χωρίς τύπο δεδομένων"
+
+msgid "Every group address has a data type."
+msgstr "Κάθε διεύθυνση ομάδας έχει τύπο δεδομένων."
+
 msgid "Used elsewhere"
 msgstr "Χρησιμοποιείται αλλού"
 
@@ -6805,6 +6817,18 @@ msgstr "Δεν υπάρχει αρκετός χώρος για όλα από τ�
 msgid "Without a start address, the lowest free one is used."
 msgstr "Χωρίς διεύθυνση έναρξης χρησιμοποιείται η χαμηλότερη ελεύθερη."
 
+msgid "Find Free Range"
+msgstr "Εύρεση Ελεύθερου Εύρους"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Η ομάδα του {start} δεν έχει αρκετά μεγάλο κενό. Το επόμενο αρχίζει στο {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Δεν υπάρχει αρκετά μεγάλο κενό από το {start} και μετά."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Πάρα πολλές γραμμές για μία ομάδα: {count} (μέγιστο: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Συναγερμός ανέμου"
 
@@ -6876,6 +6900,33 @@ msgstr "Η νεότερη έκδοση δεν μπορεί να διαβαστε
 msgid "The update failed: {error}"
 msgstr "Η ενημέρωση απέτυχε: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Επεξεργασία αντιστοίχισης καναλιού Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Οι αντιστοιχίσεις καναλιών στη γραμμή 2 είναι μόνο για ανάγνωση μέχρι ένα έργο Siemens N 141/32 να επιβεβαιώσει την αρίθμηση καναλιών στη γραμμή 2."
+
+msgid "Channel Assignments"
+msgstr "Αντιστοιχίσεις καναλιών"
+
+msgid "No channel assignments saved on this line."
+msgstr "Δεν υπάρχουν αποθηκευμένες αντιστοιχίσεις καναλιών σε αυτή τη γραμμή."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Δεν υπάρχουν ενεργοποιημένα κανάλια αυτού του τύπου στις παραμέτρους συσκευής."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Ορίστε αυτή τη γραμμή DALI σε κανονική λειτουργία διαύλου στις παραμέτρους συσκευής για να αντιστοιχίσετε κανάλια."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Διαβάστε ή σαρώστε τη γραμμή DALI για να αντιστοιχίσετε νέες συσκευές."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Οι αντιστοιχίσεις μπουτόν δεν υποστηρίζονται από αυτή την έκδοση εφαρμογής."
+
+msgid "Resolution"
+msgstr "Ανάλυση"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "Το «{name}» δεν μπορεί να βρίσκεται στην επιλεγμένη θέση. Επιλέξτε ως προορισμό: {places}"
 
@@ -6910,6 +6961,37 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} αντίγραφο"
 msgstr[1] "{count} αντίγραφα"
 
+msgid "Reset all parameters of {target}"
+msgstr "Επαναφορά όλων των παραμέτρων: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Αυτή η συσκευή ρυθμίζεται σε δικές της σελίδες, τις οποίες δεν θα κάλυπτε η επαναφορά των παραμέτρων."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Αυτή η συσκευή έχει αποθηκευμένα δεδομένα εργαλείου κατασκευαστή, τα οποία δεν θα άλλαζε η επαναφορά των παραμέτρων."
+
+msgid "All parameters already have their default values."
+msgstr "Όλες οι παράμετροι έχουν ήδη τις προεπιλεγμένες τιμές τους."
+
+msgid "Reset All Parameters…"
+msgstr "Επαναφορά Όλων των Παραμέτρων…"
+
+msgid "Reset All Parameters"
+msgstr "Επαναφορά Όλων των Παραμέτρων"
+
+msgid "Resetting the parameters…"
+msgstr "Επαναφορά των παραμέτρων…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} παράμετρος της συσκευής '{name}' παίρνει ξανά την προεπιλεγμένη τιμή του προϊόντος. Αυτό μπορεί να αναιρεθεί."
+msgstr[1] "{count} παράμετροι της συσκευής '{name}' παίρνουν ξανά τις προεπιλεγμένες τιμές του προϊόντος. Αυτό μπορεί να αναιρεθεί."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Ανάμεσά τους είναι {count} κείμενο, όπως ένα όνομα που εισαγάγατε."
+msgstr[1] "Ανάμεσά τους είναι {count} κείμενα, όπως ονόματα που εισαγάγατε."
+
 msgid "Not linked with a group object"
 msgstr "Δεν συνδέεται με αντικείμενο επικοινωνίας"
 
@@ -6935,3 +7017,54 @@ msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} ακόμη αντικείμενο επικοινωνίας στις διευθύνσεις ομάδων"
 msgstr[1] "{count} ακόμη αντικείμενα επικοινωνίας στις διευθύνσεις ομάδων"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Η γραμμή 1 πρέπει να είναι ρυθμισμένη σε κανονική λειτουργία διαύλου (DaliLine.0.LineConfig = 1) πριν από την αντιστοίχιση καναλιών."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Δεν υπάρχει ελεύθερη θέση αντιστοίχισης στη γραμμή 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Δεν είναι ενεργοποιημένα κανάλια ECG στη γραμμή 1 (αυξήστε πρώτα το DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Για την αντιστοίχιση ενός νέου ανιχνευμένου ECG απαιτείται τυχαία διεύθυνση."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Η τυχαία διεύθυνση {address} έχει ήδη αντιστοιχιστεί στο ECG {short_address}· πρώτα καταργήστε την αντιστοίχιση."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "Το ECG {short_address} δεν είναι αντιστοιχισμένο στη γραμμή {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Η ανάλυση ισχύει μόνο για αισθητήρες φωτεινότητας."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Ο τύπος καναλιού δεν υποστηρίζεται από αυτή την έκδοση της εφαρμογής: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Δεν είναι ενεργοποιημένα κανάλια αυτού του τύπου στη γραμμή 1 (αυξήστε πρώτα το {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Η συσκευή εισόδου {short_address}, παρουσία {instance_number}, έχει ήδη αντιστοιχιστεί ως {kind}· πρώτα καταργήστε την αντιστοίχιση."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Η συσκευή εισόδου {short_address} έχει ήδη αντιστοιχιστεί με τυχαία διεύθυνση {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Η τυχαία διεύθυνση {address} έχει ήδη αντιστοιχιστεί στη συσκευή εισόδου {short_address}· πρώτα καταργήστε την αντιστοίχιση."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Για την αντιστοίχιση μιας συσκευής εισόδου που δεν υπάρχει στην αποθηκευμένη απογραφή απαιτείται τυχαία διεύθυνση."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Η συσκευή εισόδου {short_address}, παρουσία {instance_number}, έχει τύπο DALI {actual}, ενώ αυτός ο τύπος καναλιού απαιτεί τύπο {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "Το {channel} έχει ήδη αντιστοιχιστεί στη συσκευή εισόδου {short_address}, παρουσία {instance_number}· πρώτα καταργήστε την αντιστοίχιση."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Για τους αισθητήρες φωτεινότητας απαιτείται ανάλυση από 0 έως 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Η συσκευή εισόδου {short_address}, παρουσία {instance_number}, δεν είναι αντιστοιχισμένη στη γραμμή {line}."

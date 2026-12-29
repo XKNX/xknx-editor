@@ -135,7 +135,8 @@ address chooses the one an object sends on. Several selected group addresses are
 deleted or given a data type together, and linked by dragging them from the tree onto a row of the
 Group Objects tab. The list below the tree shows, unlinks and opens the objects of a group address,
 and a switch leaves only the group addresses without a link. In the Group Objects tab, flags,
-priority and links of all checked objects are changed together, and the searchable
+priority and links of all checked objects are changed together, the menu of an object lists the
+parameters that control it, and the searchable
 Modules dropdown shows the product's channel and group-object folder hierarchy and can show
 several groups together. Selecting a parent includes its subgroups. Select All modules to clear
 the filter, or Without module for ungrouped objects. The search field above the table looks through
@@ -203,7 +204,7 @@ gateway's DALI configuration — control gear, groups, scenes, time control and 
 view, and, over the bus, scan, address and commission the connected control gear from a **DALI
 (Bus)** tab, including automatic ECG replacement with updated project inventory. The tab also assigns the lamps found to the ECGs planned in the project. The scenes and the time control of some MDT, Eelectron and Schneider gateways are planned without the bus, with a color picker, also when the project has no DALI data yet. **Read Time Control** reads the gateway's templates and compares them with the project, **Program Time Control…** sends the saved ones. **Program Saved Scenes…** sends the scenes saved in the project. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 is supported with application version 4.0 (of the writing, only the time control was tried on a real device). Other versions can only be read. Some Theben and Schneider gateways can only be read and recovered (not yet tested on a real device). IPAS e64 Pro, Theben P64 V2 and the MDT DALI Control Pro64 (SCN-DA641P.04S, application version 2.1, not yet tested on a real device) also support offline input assignments, bulk
 descriptions, individual scene/effect/template XML exchange and read-only diagnostic reports.
-Siemens N141/03 and N141/21 support DCA recovery and parameter downloads; supported N141/14 and N141/32 applications provide cached inventory, discovery, identification, physical address changes, live ECG status and brightness tests. Versions 02/03/30 also support color-temperature and RGBW tests.
+Siemens N141/03 and N141/21 support DCA recovery and parameter downloads; supported N141/14 and N141/32 applications provide cached inventory, discovery, identification, physical address changes, live ECG status, brightness tests, and line 1 channel assignments for ECGs and DALI-2 sensors (untested on a real device; line 2 stays read-only until its channel numbering is confirmed from a project). Versions 02/03/30 also support color-temperature and RGBW tests.
 Gira / Insta DALI gateways (C030/C031 v2.1/v2.2) and their siblings Jung 30064 and 30128 1S DA2 R, Hager TYFS671D and TYFS672D, Steinel DALI64 and DALI128 KNX-S (v2.2), Feller 36163-01-A.REG and 36163-02-A.REG (v2.1/v2.2), and Elsner KNX DALI L1 (70584) and L2 (70583, v1.0/v1.1) add a **DALI (Gira)** tab and MCP tools for live bus scan and sync, test/identify (brightness, color temperature, RGBW, scenes), offline `IBN.*` editing, and commissioning. The siblings are not yet tested on a real device.
 Gira 1060 00 (C00C-13, C00C-14), 2180 00 DALI Gateway Plus (C00D-11 to C00D-1A), 2108 00 Tunable White Plus (C020-11 to C020-1A) and the Hager TYA670W (C020-11 to C020-13, not yet tested on a real device) add parameter pages, group/ECG and scene editing (plus effects on the Plus models), manufacturer XML exchange, printable reports, bus test sessions and recovery of stored configuration, with unavailable values reported as losses.
 ABB and Busch-Jaeger DALI gateways (DG/S, DGN/S, DLR) are in the **ABB i-bus** tab (below).
@@ -257,8 +258,8 @@ false missing-source finding.
 ![Cockpit and health checks](docs/images/cockpit.png)
 
 **Bus monitors and logs** — record and inspect bus traffic in the Group Monitor, Bus Monitor and Bus
-Activity alongside a filterable application log; a right click on a telegram shows only its group
-address or device, or hides it;
+Activity alongside a filterable application log; a right click on a telegram leads to its group
+address or device in the project, shows only that one, or hides it;
 with a project open, values are shown with the group address' name and decoded type, KNX Data Secure
 telegrams are decrypted, and a value written to or read from a secured group address is sent by a
 securely commissioned device that sends on it.
@@ -280,7 +281,8 @@ arrow of a device lists its group objects under their channels.
 
 **Recover from the bus** — reconstruct an installation without a project file by scanning an address
 range and reading each device back read-only, then adding it to the project.
-With a project open, the scan also names its devices that did not answer.
+With a project open, the scan also names its devices that did not answer, and shows which of the
+devices found are in the project and run the same application.
 Missing applications are also searched for in the alternative catalog. Uncertain values are
 marked, and a read-only verify diffs the result against the device. Settings
 a device keeps no copy of are searched for; a device whose result still differs from what was read

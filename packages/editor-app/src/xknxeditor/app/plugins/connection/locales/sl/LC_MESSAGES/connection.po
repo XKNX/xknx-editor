@@ -205,6 +205,18 @@ msgstr "Vmesnik ni dosegljiv ali ne odgovarja."
 msgid "All tunnels of the interface are in use."
 msgstr "Vsi tuneli vmesnika so zasedeni."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Vmesnik nima prostega tunela z enoličnim fizičnim naslovom. Preverite naslove tunelov vmesnika."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Zahtevani tunel vmesnika je že zaseden."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Uporabljena gesla ne omogočajo dostopa do zahtevanega tunela. Preverite, ali se projekt ali zbirka ključev ujema z vmesnikom."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "Zahtevani naslov ni naslov tunela vmesnika. Preverite, ali se projekt ali zbirka ključev ujema z vmesnikom."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Vmesnik je zavrnil povezavo ({code})."
 

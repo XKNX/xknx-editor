@@ -336,8 +336,8 @@ msgstr "Nincsenek készülékek. Nyisson meg vagy importáljon egy projektet ({m
 msgid "Filter group addresses (address, name)…"
 msgstr "Csoportcímek szűrése (cím, név)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Csoportcímek szűrése cím, név vagy leírás szerint…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Csoportcímek szűrése cím, név, leírás vagy adattípus szerint…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Helyiségek, készülékek, funkciók, leírások szűrése…"
@@ -4122,14 +4122,20 @@ msgstr "Ez a szimbólum rögzített, és nem módosítható."
 msgid "No symbol preview is available in this project."
 msgstr "Ebben a projektben nincs szimbólum-előnézet."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Importálás: pontosan 64 x 64 képpontos PNG/BMP vagy MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Importálás: bármilyen méretű PNG/BMP vagy MDT .data."
 
 msgid "Format Details"
 msgstr "Formátum részletei"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "A képek mérete nem változik. Használj fekete-fehér képet átlátszatlan fehér háttérrel. Az átlátszóságot figyelmen kívül hagyjuk."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "A képek 64 x 64 képpontba illeszkedő méretet kapnak, fehér háttéren középre igazítva. Az átlátszó részek fehérek lesznek, ezért használj sötét szimbólumot."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Az importált képen semmi sem elég sötét ahhoz, hogy feketén jelenjen meg, ezért a szimbólum teljesen fehér. Használj sötét szimbólumot tartalmazó képet."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "A kép túl nagy. Legfeljebb annyi képpontja lehet, mint egy 4096 x 4096 méretű képnek."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "A színek a vörös, zöld és kék átlagára alakulnak. A 128 alatti értékek feketén, a 128 vagy nagyobb értékek fehéren jelennek meg az eszközön."
@@ -6552,6 +6558,12 @@ msgstr "Csak összekapcsolás nélkül"
 msgid "Every group address is linked with a group object."
 msgstr "Minden csoportcím össze van kapcsolva kommunikációs objektummal."
 
+msgid "Only without a data type"
+msgstr "Csak adattípus nélkül"
+
+msgid "Every group address has a data type."
+msgstr "Minden csoportcímnek van adattípusa."
+
 msgid "Used elsewhere"
 msgstr "Máshol használatban"
 
@@ -6830,6 +6842,18 @@ msgstr "Nincs elég hely mindegyiknek innen kezdve: {start}."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Kezdőcím nélkül a legalacsonyabb szabad cím lesz használva."
 
+msgid "Find Free Range"
+msgstr "Szabad tartomány keresése"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "A(z) {start} csoportjában nincs elég nagy hézag. A következő itt kezdődik: {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Nincs elég nagy hézag innen kezdve: {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Túl sok sor egy csoporthoz: {count} (legfeljebb: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Szélriasztás"
 
@@ -6901,6 +6925,33 @@ msgstr "Az újabb verzió nem olvasható be a katalógusból"
 msgid "The update failed: {error}"
 msgstr "A frissítés nem sikerült: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Siemens DALI-2 csatorna-hozzárendelés szerkesztése"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "A 2. vonal csatorna-hozzárendelései írásvédettek, amíg egy Siemens N 141/32 projekt meg nem erősíti a 2. vonal csatornáinak számozását."
+
+msgid "Channel Assignments"
+msgstr "Csatorna-hozzárendelések"
+
+msgid "No channel assignments saved on this line."
+msgstr "Ezen a vonalon nincs mentett csatorna-hozzárendelés."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Az eszköz paramétereiben nincs engedélyezve ilyen típusú csatorna."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "A csatornák hozzárendeléséhez állítsa ezt a DALI-vonalat normál buszüzemmódra az eszköz paramétereiben."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Olvassa ki vagy keresse meg a DALI-vonalat az újonnan talált eszközök hozzárendeléséhez."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Ez az alkalmazásverzió nem támogatja a nyomógomb-hozzárendeléseket."
+
+msgid "Resolution"
+msgstr "Felbontás"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "„{name}” nem lehet a kiválasztott helyen. Válassza célként: {places}"
 
@@ -6935,6 +6986,37 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} másolat"
 msgstr[1] "{count} másolat"
 
+msgid "Reset all parameters of {target}"
+msgstr "Összes paraméter alaphelyzetbe állítása: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Ez a készülék saját oldalakon állítható be, amelyekre a paraméterek alaphelyzetbe állítása nem terjedne ki."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Ez a készülék egy gyártói eszköz mentett adatait tartalmazza, amelyeket a paraméterek alaphelyzetbe állítása nem módosítana."
+
+msgid "All parameters already have their default values."
+msgstr "Már minden paraméter az alapértelmezett értékén áll."
+
+msgid "Reset All Parameters…"
+msgstr "Összes paraméter alaphelyzetbe állítása…"
+
+msgid "Reset All Parameters"
+msgstr "Összes paraméter alaphelyzetbe állítása"
+
+msgid "Resetting the parameters…"
+msgstr "Paraméterek alaphelyzetbe állítása…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "A(z) '{name}' {count} paramétere visszakapja a termék alapértelmezett értékét. Ez visszavonható."
+msgstr[1] "A(z) '{name}' {count} paramétere visszakapja a termék alapértelmezett értékeit. Ez visszavonható."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Ezek között {count} szöveg van, például egy megadott név."
+msgstr[1] "Ezek között {count} szöveg van, például megadott nevek."
+
 msgid "Not linked with a group object"
 msgstr "Nincs kommunikációs objektummal összekapcsolva"
 
@@ -6960,3 +7042,54 @@ msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "További {count} kommunikációs objektum a csoportcímeknél"
 msgstr[1] "További {count} kommunikációs objektum a csoportcímeknél"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Az 1. vonalat normál buszüzemre kell állítani (DaliLine.0.LineConfig = 1), mielőtt csatornákat rendelne hozzá."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Az 1. vonalon nincs szabad hozzárendelési hely."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Az 1. vonalon nincs engedélyezett ECG-csatorna (először növelje a DaliLine.0.ChannelCount értékét)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Újonnan felismert ECG hozzárendeléséhez véletlen címre van szükség."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "A(z) {address} véletlen cím már hozzá van rendelve a(z) {short_address} ECG-hez; előbb szüntesse meg a hozzárendelést."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "Az ECG {short_address} nincs hozzárendelve a(z) {line}. vonalon."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "A felbontás csak a fényerő-érzékelőkre vonatkozik."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Ez az alkalmazásverzió nem támogatja a csatornatípust: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Az 1. vonalon nincs engedélyezett csatorna ebből a típusból (először növelje a(z) {parameter} értékét)."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "A(z) {short_address} bemeneti eszköz {instance_number}. példánya már hozzá van rendelve ehhez: {kind}; előbb szüntesse meg a hozzárendelést."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "A(z) {short_address} bemeneti eszköz már hozzá van rendelve a(z) {address} véletlen címhez."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "A {address} véletlen cím már hozzá van rendelve a(z) {short_address} bemeneti eszközhöz; előbb szüntesse meg a hozzárendelést."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "A mentett leltárban nem szereplő bemeneti eszköz hozzárendeléséhez véletlen címre van szükség."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "A(z) {short_address} bemeneti eszköz {instance_number}. példányának DALI-típusa {actual}, de ez a csatornatípus a(z) {expected} típust igényli."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "A(z) {channel} már hozzá van rendelve a(z) {short_address} bemeneti eszköz {instance_number}. példányához; előbb szüntesse meg a hozzárendelést."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "A fényerő-érzékelőkhöz 0 és 254 közötti felbontás szükséges."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "A(z) {short_address} bemeneti eszköz {instance_number}. példánya nincs hozzárendelve a(z) {line}. vonalon."
