@@ -238,6 +238,9 @@ msgstr "Enregistrements de télégrammes"
 msgid "All files"
 msgstr "Tous les fichiers"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Les clés contenues dans les télégrammes ont été remplacées par des zéros"
+
 msgid "Export failed: {error}"
 msgstr "Échec de l'exportation : {error}"
 
@@ -276,6 +279,9 @@ msgstr "L'enregistrement a été arrêté"
 
 msgid "Connection was established"
 msgstr "Connexion établie"
+
+msgid "Key removed: {data}"
+msgstr "Clé supprimée : {data}"
 
 msgid "Connection was lost"
 msgstr "Connexion perdue"

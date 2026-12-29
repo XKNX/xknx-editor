@@ -238,6 +238,9 @@ msgstr "Záznamy telegramů"
 msgid "All files"
 msgstr "Všechny soubory"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Klíče v telegramech byly nahrazeny nulami"
+
 msgid "Export failed: {error}"
 msgstr "Export selhal: {error}"
 
@@ -276,6 +279,9 @@ msgstr "Záznam byl zastaven"
 
 msgid "Connection was established"
 msgstr "Spojení bylo navázáno"
+
+msgid "Key removed: {data}"
+msgstr "Klíč odstraněn: {data}"
 
 msgid "Connection was lost"
 msgstr "Spojení bylo přerušeno"
