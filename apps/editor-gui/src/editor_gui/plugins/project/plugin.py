@@ -285,6 +285,7 @@ class ProjectPlugin(ParamEdits):
             get_selected_topology=lambda: api.project.selected_topology,
             get_device_segments=api.project.device_segments,
             get_device_product=api.project.device_product,
+            get_product_texts=api.project.product_texts,
             on_add_segment=self._on_add_segment,
             on_remove_segment=self._on_remove_segment,
             on_move_device_to_segment=self._on_move_device_to_segment,

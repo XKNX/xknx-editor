@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 from xknxeditor.app.concurrency import (
     io_guarded,
+    revision_cached,
 )
 from xknxeditor.app.device import (
     Device,
@@ -75,6 +76,9 @@ if TYPE_CHECKING:
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
     from xknxeditor.proj.core.service import (
         GroupAddressInfo as CoreGroupAddressInfo,
+    )
+    from xknxeditor.proj.core.service import (
+        ProductTexts,
     )
 
 __all__ = ["_RECHECK_IDLE_POLL", "_RECHECK_REST", "DeviceViewsMixin"]
@@ -1104,6 +1108,13 @@ class DeviceViewsMixin(Declared):
         if device is None:
             return ("", "", "")
         return (device.manufacturer_name, device.product_name, device.hardware_name)
+
+    @io_guarded(dict)
+    @revision_cached
+    def product_texts(self) -> "dict[int, ProductTexts]":
+        """Product name, order number and manufacturer of every device by its ``node_id``, also of
+        those without product data: read once per state of the project."""
+        return self._svc.product_texts(self._pid) if self._pid is not None else {}
 
     def find_device_by_address(self, address: str) -> Device | None:
         return next((d for d in self.devices if d.individual_address == address), None)

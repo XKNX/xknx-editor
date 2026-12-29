@@ -513,12 +513,24 @@ class DevicesMixin(Declared):
                 self._svc.set_device_name(self._pid, node_id, name)
                 if dev is not None:
                     dev.name = name
+                else:
+                    self._note_unloaded_text(node_id, name=name)
                 self._bump(structural=False)
             if description is not None:
                 self._svc.set_device_description(self._pid, node_id, description)
                 if dev is not None:
                     dev.description = description
+                else:
+                    self._note_unloaded_text(node_id, description=description)
                 self._bump(structural=False)
+
+    def _note_unloaded_text(self, node_id: int, **texts: str) -> None:
+        """Show the new ``texts`` of a device without product data: the devices are not built again
+        for them."""
+        self._unloaded_devices = [
+            replace(device, **texts) if device.node_id == node_id else device
+            for device in self._unloaded_devices
+        ]
 
     def remove_device(self, node_id: int) -> None:
         """Delete a device (and its com-objects/links) from the project."""

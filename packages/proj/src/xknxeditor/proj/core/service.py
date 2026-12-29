@@ -528,6 +528,15 @@ class SpaceDeviceInfo:
     product_name: str
     hardware_name: str
     manufacturer_name: str
+    order_number: str = ""
+
+
+class ProductTexts(NamedTuple):
+    """What the project knows of a device's product, "" for what it does not."""
+
+    product_name: str = ""
+    order_number: str = ""
+    manufacturer_name: str = ""
 
 
 @dataclass(frozen=True)
@@ -8257,6 +8266,20 @@ class ProjectService:
             )
         return query.all()
 
+    def product_texts(self, project_id: str) -> dict[int, ProductTexts]:
+        """What the project knows of the product of each device, by device id: in one query."""
+        return {
+            device_id: ProductTexts(product_name, order_number, manufacturer_name)
+            for device_id, product_name, order_number, manufacturer_name in self._state(
+                project_id
+            ).session.query(
+                Device.id,
+                Device.product_name,
+                Device.order_number,
+                Device.manufacturer_name,
+            )
+        }
+
     def device_row(self, project_id: str, device_id: int) -> Device | None:
         """One of :meth:`devices`, without reading the others."""
         return self._state(project_id).session.get(Device, device_id)
@@ -8898,6 +8921,7 @@ class ProjectService:
             product_name,
             hardware_name,
             manufacturer_name,
+            order_number,
         ) in (
             state.session.query(
                 Device.id,
@@ -8910,6 +8934,7 @@ class ProjectService:
                 Device.product_name,
                 Device.hardware_name,
                 Device.manufacturer_name,
+                Device.order_number,
             )
             .outerjoin(Segment, Device.segment_id == Segment.id)
             .outerjoin(Line, Segment.line_id == Line.id)
@@ -8934,6 +8959,7 @@ class ProjectService:
                         product_name=product_name,
                         hardware_name=hardware_name,
                         manufacturer_name=manufacturer_name,
+                        order_number=order_number,
                     ),
                 )
             )
