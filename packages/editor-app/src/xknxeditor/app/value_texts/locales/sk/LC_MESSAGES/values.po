@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: sk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Vyp."
+
+#. 1.001
+msgid "On"
+msgstr "Zap."
+
+msgid "False"
+msgstr "Nepravda"
+
+msgid "True"
+msgstr "Pravda"
+
+msgid "Disable"
+msgstr "Zakázať"
+
+msgid "Enable"
+msgstr "Povoliť"
+
+msgid "No ramp"
+msgstr "Bez rampy"
+
+msgid "Ramp"
+msgstr "Rampa"
+
+msgid "No alarm"
+msgstr "Bez alarmu"
+
+msgid "Alarm"
+msgstr "Alarm"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "Nízka"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "Vysoká"
+
+msgid "Decrease"
+msgstr "Znížiť"
+
+msgid "Increase"
+msgstr "Zvýšiť"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "Nahor"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "Nadol"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Otvoriť"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Zavrieť"
+
+msgid "Stop"
+msgstr "Zastaviť"
+
+msgid "Start"
+msgstr "Spustiť"
+
+msgid "Inactive"
+msgstr "Neaktívne"
+
+msgid "Active"
+msgstr "Aktívne"
+
+msgid "Not inverted"
+msgstr "Neinvertované"
+
+msgid "Inverted"
+msgstr "Invertované"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Štart/stop"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Cyklicky"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Pevný"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "Vypočítaný"
+
+msgid "no action (dummy)"
+msgstr "Žiadna akcia"
+
+msgid "reset command (trigger)"
+msgstr "Príkaz na reset"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Príkaz na potvrdenie"
+
+msgid "trigger (0)"
+msgstr "Spúšťač (0)"
+
+msgid "trigger (1)"
+msgstr "Spúšťač (1)"
+
+msgid "not occupied"
+msgstr "Neobsadené"
+
+msgid "occupied"
+msgstr "Obsadené"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Zatvorené"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Otvorené"
+
+msgid "logical function OR"
+msgstr "Logická funkcia OR"
+
+msgid "logical function AND"
+msgstr "Logická funkcia AND"
+
+msgid "scene A"
+msgstr "Scéna A"
+
+msgid "scene B"
+msgstr "Scéna B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Iba pohyb nahor/nadol (roleta)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Pohyb nahor/nadol + krok/stop (žalúzia)"
+
+msgid "Day"
+msgstr "Deň"
+
+msgid "Night"
+msgstr "Noc"
+
+msgid "cooling"
+msgstr "Chladenie"
+
+msgid "heating"
+msgstr "Vykurovanie"
+
+msgid "Auto"
+msgstr "Automaticky"
+
+msgid "Comfort"
+msgstr "Komfort"
+
+msgid "Standby"
+msgstr "Pohotovosť"
+
+msgid "Economy"
+msgstr "Úsporný"
+
+msgid "Building Protection"
+msgstr "Ochrana budovy"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "Vynútené"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Hodnota"

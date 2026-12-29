@@ -20,6 +20,11 @@ def get_locale() -> str:
     return _current_locale
 
 
+def shown_locale() -> str:
+    """The language this thread shows its texts in now: the current one, but for in_locale."""
+    return getattr(_thread, "locale", None) or _current_locale
+
+
 @contextmanager
 def in_english() -> Generator[None]:
     """The texts read inside in English (their msgids), in this thread only: e.g. to search
@@ -55,7 +60,7 @@ class Translator:
         self._cache: dict[str, gettext.NullTranslations] = {}
 
     def _translation(self) -> gettext.NullTranslations:
-        locale = getattr(_thread, "locale", None) or _current_locale
+        locale = shown_locale()
         trans = self._cache.get(locale)
         if trans is None:
             trans = gettext.translation(
