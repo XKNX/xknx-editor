@@ -2496,8 +2496,24 @@ def _build_spaces(
     installation: Installation, parser: XMLParser, state: _ImportState
 ) -> None:
     space_by_identifier: dict[str, Space] = {}
+    # Devices parsed by xknxproject carry space_id (which may be None when unassigned);
+    # keep the IA lookup only for legacy/fake objects without that attribute.
+    by_id: set[int] = set()
+    for xdevice in parser.devices:
+        if hasattr(xdevice, "space_id"):
+            device = state.device_by_identifier.get(xdevice.identifier)
+            if device is not None:
+                by_id.add(id(device))
     for order, xspace in enumerate(parser.spaces):
-        _build_space(installation, xspace, None, order, state, space_by_identifier)
+        _build_space(
+            installation, xspace, None, order, state, space_by_identifier, by_id
+        )
+    for xdevice in parser.devices:
+        if not hasattr(xdevice, "space_id"):
+            continue
+        device = state.device_by_identifier.get(xdevice.identifier)
+        if device is not None and xdevice.space_id is not None:
+            device.space = space_by_identifier.get(xdevice.space_id)
 
     for order, func in enumerate(parser.functions):
         space = space_by_identifier.get(func.space_id)
@@ -2544,6 +2560,7 @@ def _build_space(
     order: int,
     state: _ImportState,
     space_by_identifier: dict[str, Space],
+    by_id: set[int],
 ) -> None:
     space = Space(
         source_id=xspace.identifier,
@@ -2567,11 +2584,11 @@ def _build_space(
     space_by_identifier[xspace.identifier] = space
     for ia in xspace.devices:
         device = state.device_by_ia.get(ia)
-        if device is not None:
+        if device is not None and id(device) not in by_id:
             device.space = space
     for child_order, child in enumerate(xspace.spaces):
         _build_space(
-            installation, child, space, child_order, state, space_by_identifier
+            installation, child, space, child_order, state, space_by_identifier, by_id
         )
 
 
