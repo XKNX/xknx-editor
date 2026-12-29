@@ -682,6 +682,7 @@ def test_a_paste_that_fails_halfway_changes_nothing(
 
     proj, cat = setup
     node = _add(proj, cat, "Button")
+    trade = proj.create_trade(None, "Lighting")
     _redo_branch(proj)
     before, devices = _state(proj), [d.node_id for d in proj.devices]
     copy, made = Paster._device_copy, 0  # pyright: ignore[reportPrivateUsage]
@@ -698,7 +699,7 @@ def test_a_paste_that_fails_halfway_changes_nothing(
         count=2, group_addresses=GroupAddressCopy.CREATE_NEW, target_range="9/1"
     )
     with pytest.raises(OSError, match="disk full"):
-        proj.paste("device", [node], PasteTarget("trade", None), options)
+        proj.paste("device", [node], PasteTarget("trade", trade), options)
     assert made == 2
     assert _state(proj) == before
     assert [d.node_id for d in proj.devices] == devices

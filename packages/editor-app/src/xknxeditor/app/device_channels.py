@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
 from xknxeditor.prod.parser_v2.context import ObjectTreeNode
@@ -89,27 +89,37 @@ def instance_label(node: UiTab | UiParameterBlock, repeated: frozenset[str]) -> 
     return label
 
 
-def find_parameter(
-    nodes: Iterable[UiNode], ref_id: str, pages: tuple[str, ...] = ()
-) -> tuple[UiParameter, tuple[str, ...]] | None:
-    """The parameter ``ref_id`` in a device's parameter tree, with the labels of the channel and
-    the pages it is on, as the page tree shows them."""
+def placed_parameters(
+    nodes: Iterable[UiNode], pages: tuple[str, ...] = (), *, hidden: bool = True
+) -> Iterator[tuple[UiParameter, tuple[str, ...]]]:
+    """Every parameter in a device's parameter tree, with the labels of the channel and the pages
+    it is on, as the page tree shows them. Without ``hidden`` only those a page shows: none in a
+    block that is never drawn."""
     nodes = tuple(nodes)
     repeated = repeated_labels(nodes)
     for node in nodes:
         if isinstance(node, UiParameter):
-            if node.ref_id == ref_id:
-                return node, pages
+            yield node, pages
         elif isinstance(node, UiTab | UiParameterBlock):
+            if not hidden and isinstance(node, UiParameterBlock) and node.hidden:
+                continue
             unlisted = (
                 node.independent
                 if isinstance(node, UiTab)
                 else node.inline or node.hidden
             )
             inner = pages if unlisted else (*pages, instance_label(node, repeated))
-            if found := find_parameter(node.children, ref_id, inner):
-                return found
-    return None
+            yield from placed_parameters(node.children, inner, hidden=hidden)
+
+
+def find_parameter(
+    nodes: Iterable[UiNode], ref_id: str
+) -> tuple[UiParameter, tuple[str, ...]] | None:
+    """The parameter ``ref_id`` in a device's parameter tree with its channel and pages, see
+    :func:`placed_parameters`."""
+    return next(
+        (found for found in placed_parameters(nodes) if found[0].ref_id == ref_id), None
+    )
 
 
 def com_object_channels(

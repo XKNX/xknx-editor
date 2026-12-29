@@ -17,6 +17,7 @@ import re
 import time
 from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping, Sequence
+from contextlib import nullcontext
 from dataclasses import dataclass
 from itertools import islice
 from typing import TYPE_CHECKING
@@ -720,10 +721,15 @@ class _Search:
                     edits += self._show(goal, wanted, kept, budget)
                     continue
                 if goal.value is not None:
-                    rejected = _apply(ui, [(ref_id, goal.value)], budget.clock)
+                    edit = [(ref_id, goal.value)]
+                    needed = not _has_value(ui, ref_id, goal.value)
+                    # One that is there may still be a value a user cannot set, so it is tried.
+                    with nullcontext() if needed else ui.simulation():
+                        rejected = _apply(ui, edit, budget.clock)
                     if rejected is not None:
                         raise _Unreached(goal, rejected)
-                    edits.append((ref_id, goal.value))
+                    if needed:
+                        edits += edit
                 done[goal] = None
 
     def _reached(self, goal: Goal, shown: Mapping[str, UiParameter]) -> bool:
@@ -818,7 +824,8 @@ def plan_goals(
     ui: DynamicUI, goals: Sequence[Goal], *, limit: float | None = None
 ) -> GoalsPlan:
     """The edits that show the parameters of all ``goals`` on ``ui``'s device together, each with
-    its value when it has one. The order of the goals does not matter.
+    its value when it has one. The order of the goals does not matter. A parameter that is shown
+    and has its value gets no edit, unless another edit takes that back.
 
     Raises :class:`ActivationError` when no plan does, naming every goal that cannot be reached
     (the parameter is unknown, never shown to users, behind a parameter the application sets

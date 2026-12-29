@@ -675,22 +675,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Import a 64 by 64 PNG/BMP or 514-byte .data into a zero-based MDT symbol slot.
-        Images must be exactly 64 by 64 pixels; no resizing. Black and white with a solid
-        white background is recommended. RGB channels are averaged; below 128 becomes
-        black on the device, otherwise white. Alpha/transparency is ignored. MDT .data
-        must contain one packed symbol with a valid checksum. Replaces the selected
-        symbol in the project; use project_program_mdt_symbols to transfer to the device.
+        """Import a PNG/BMP picture or 514-byte .data into a zero-based MDT symbol slot.
+        A picture of any size is scaled to fit into 64 by 64 pixels with its proportions
+        kept, centered on white; above 4096 x 4096 pixels in total it is refused.
+        Transparency becomes white, so a dark symbol is needed. RGB channels are averaged;
+        below 128 becomes black on the device, otherwise white. MDT .data must contain one
+        packed symbol with a valid checksum. Replaces the selected symbol in the project;
+        use project_program_mdt_symbols to transfer to the device.
         Path is local to the running editor. Address by node_id OR device_address.
-        One undo step, no bus access; returns the current library."""
+        One undo step, no bus access; returns the current library, with a "note" when the
+        picture shows something but nothing of it is black in the symbol."""
         from xknxeditor.vendor.mdt.symbols import import_symbol_image
 
-        return project_set_mdt_symbol(
-            slot,
-            import_symbol_image(Path(path).read_bytes()).hex(),
-            node_id,
-            device_address,
+        symbol = import_symbol_image(Path(path).read_bytes())
+        result = project_set_mdt_symbol(
+            slot, symbol.grayscale.hex(), node_id, device_address
         )
+        if symbol.all_white:
+            # A new dict, as the service keeps the one it returned.
+            result = {
+                **result,
+                "note": "The symbol is all white: nothing in the picture is dark enough to "
+                "appear black. Use a picture with a dark symbol.",
+            }
+        return result
 
     @tool("destructive")
     def project_export_mdt_symbol(
@@ -1240,7 +1248,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         differ as {label, kind, only_in, current, other}, a value being "1/1/1 (role)". topology:
         type "area", "line" or "segment" (key "1", "1.1" or "1.1 (name)") with address, name,
         description, comment and status, a segment also medium and domain address; the segments of
-        an added or removed line are not listed. trades (key: "trade > sub-trade") with name,
+        an added or removed line are not listed. An entry of type "backbone" (key "0") has the IP
+        routing of the backbone: multicast address, network latency in ms and security (Auto, On or
+        Off), a value that is not set counting as its default, and "security key differs" for
+        another backbone key or one only one project has. trades (key: "trade > sub-trade") with name,
         number, description, comment and status; a changed one also has ``devices`` that differ. One
         that was moved names its location.
 

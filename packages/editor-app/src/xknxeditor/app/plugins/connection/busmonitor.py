@@ -550,7 +550,7 @@ def rf_crc(octets: bytes) -> int:
     return crc ^ 0xFFFF
 
 
-def _rf_blocks(length: int) -> list[int]:
+def rf_block_sizes(length: int) -> list[int]:
     """The data octets of each block of an RF frame whose Length field is ``length``."""
     remaining = length + 1
     sizes = [min(_RF_FIRST_BLOCK, remaining)]
@@ -566,7 +566,7 @@ def is_rf_frame(raw: bytes) -> bool:
     octets as its Length field gives with a CRC after each block. A TP1 frame never has both."""
     if len(raw) < 3 or raw[1] != RF_C_FIELD or raw[2] != RF_ESC_FIELD:
         return False
-    sizes = _rf_blocks(raw[0])
+    sizes = rf_block_sizes(raw[0])
     return len(raw) == sum(sizes) + 2 * len(sizes)
 
 
@@ -634,7 +634,7 @@ def parse_rf_frame(raw: bytes) -> RFDataFrame:
     data = b""
     valid = True
     position = 0
-    for size in _rf_blocks(raw[0]):
+    for size in rf_block_sizes(raw[0]):
         block = raw[position : position + size]
         crc = int.from_bytes(raw[position + size : position + size + 2], "big")
         valid = valid and rf_crc(block) == crc
@@ -697,7 +697,7 @@ def encode_rf(
     )
     frame = b""
     position = 0
-    for size in _rf_blocks(length):
+    for size in rf_block_sizes(length):
         block = data[position : position + size]
         frame += block + rf_crc(block).to_bytes(2, "big")
         position += size

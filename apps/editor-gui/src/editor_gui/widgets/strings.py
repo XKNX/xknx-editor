@@ -219,6 +219,14 @@ class WidgetStrings(BaseStrings, WidgetMessages):
         return _("Copy Addresses as Text")
 
     @property
+    def GROUP_OBJECTS_CTX_CONTROLLED_BY(self) -> str:
+        return _("Controlled by Parameters")
+
+    @property
+    def GROUP_OBJECTS_NOT_CONTROLLED(self) -> str:
+        return _("No visible parameter controls this group object")
+
+    @property
     def GROUP_OBJECTS_BATCH_TITLE(self) -> str:
         return _("Create Group Addresses")
 
@@ -528,6 +536,10 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def COPY(self) -> str:
         return _("Copy")
+
+    @property
+    def TOAST_SHOW_IN_LOG(self) -> str:
+        return _("Show in Log")
 
     @property
     def HEX_COPY_BYTES(self) -> str:

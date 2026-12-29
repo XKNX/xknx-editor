@@ -32,6 +32,7 @@ from editor_gui.plugins.health.ui import SEVERITY_KIND, row_keys
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
+from editor_gui.plugins.project.ui.element_details import latency_options
 from editor_gui.plugins.project.ui.extended_copy import ExtendedCopyTab, OnCopy, Preview
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, checkbox_row_height, radio_button
@@ -118,6 +119,7 @@ def _change_text(change: FieldChange, other_name: str) -> str:
         "status": status_label,
         "type": _type_text,
         "usage": lambda usage: usage_label(usage) if usage else "",
+        "latency": lambda ms: dict(latency_options()).get(int(ms), f"{ms} ms"),
     }
 
     def value(raw: str | bool | None) -> str:

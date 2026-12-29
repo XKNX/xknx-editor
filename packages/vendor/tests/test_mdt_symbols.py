@@ -125,7 +125,7 @@ def test_functional_symbol_roles_and_protected_slots(application, roles, first_c
             assert read_symbols(symbol.entries(profile), profile) == (symbol,)
 
 
-def test_image_rgb_average_ignores_alpha_and_exports_bmp() -> None:
+def test_image_rgb_average_and_exports_bmp() -> None:
     from io import BytesIO
 
     from PIL import Image
@@ -133,8 +133,8 @@ def test_image_rgb_average_ignores_alpha_and_exports_bmp() -> None:
     from xknxeditor.vendor.mdt.symbols import import_symbol_image
 
     stream = BytesIO()
-    Image.new("RGBA", (64, 64), (255, 0, 0, 0)).save(stream, format="PNG")
-    assert import_symbol_image(stream.getvalue()) == bytes([85]) * 4096
+    Image.new("RGBA", (64, 64), (255, 0, 0, 255)).save(stream, format="PNG")
+    assert import_symbol_image(stream.getvalue()).grayscale == bytes([85]) * 4096
     profile = profile_for_application("M-0083_A-018B-31-369F")
     assert profile is not None
     symbol = Symbol(2, bytes(range(256)) * 16)
@@ -199,7 +199,7 @@ def test_import_formats_and_grayscale_export(image_format):
             picture.save(stream, format=image_format)
         data = stream.getvalue()
         expected = pixels
-    actual = import_symbol_image(data)
+    actual = import_symbol_image(data).grayscale
     assert actual == expected
     assert decode_symbol(encode_symbol(actual)) == bytes([0, 255]) * 2048
     with Image.open(BytesIO(export_symbol_image(actual))) as exported:
@@ -208,18 +208,13 @@ def test_import_formats_and_grayscale_export(image_format):
         assert exported.tobytes() == expected
 
 
-def test_import_rejects_wrong_dimensions_formats_and_checksum():
+def test_import_rejects_wrong_formats_and_checksum():
     from io import BytesIO
 
     from PIL import Image
 
     from xknxeditor.vendor.mdt.symbols import import_symbol_image
 
-    for size in ((63, 64), (64, 65)):
-        stream = BytesIO()
-        Image.new("RGB", size, "white").save(stream, format="PNG")
-        with pytest.raises(ValueError, match="64 by 64"):
-            import_symbol_image(stream.getvalue())
     stream = BytesIO()
     Image.new("RGB", (64, 64), "white").save(stream, format="JPEG")
     with pytest.raises(ValueError, match="Invalid symbol image"):

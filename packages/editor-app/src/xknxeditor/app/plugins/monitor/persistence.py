@@ -385,7 +385,7 @@ class ProjectLog:
             "saved telegrams of the group monitor not readable",
             path=str(kept),
             error=error,
-            shown=True,
+            told=S.SAVED_UNREADABLE.format(path=kept),
         )
         self._kept_files.append(kept)
 

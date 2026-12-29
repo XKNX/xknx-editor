@@ -142,7 +142,10 @@ class CompactMixin(Declared):
                 self._flash_toast(S.COMPACT_CANCELLED)
                 return
             except CompactChanged as changed:
-                self._log.info("not compacted: the project was changed meanwhile")
+                self._log.info(
+                    "not compacted: the project was changed meanwhile",
+                    told=S.COMPACT_CHANGED,
+                )
                 self._warn_toast(S.COMPACT_CHANGED)
                 self._compact_analysis = changed.analysis
                 self._compact_confirm_requested = True

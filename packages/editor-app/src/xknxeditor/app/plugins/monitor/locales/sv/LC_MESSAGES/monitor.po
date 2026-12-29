@@ -237,6 +237,9 @@ msgstr "Telegraminspelningar"
 msgid "All files"
 msgstr "Alla filer"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Nycklar i telegrammen har ersatts med nollor"
+
 msgid "Export failed: {error}"
 msgstr "Exporten misslyckades: {error}"
 
@@ -275,6 +278,9 @@ msgstr "Inspelningen stoppades"
 
 msgid "Connection was established"
 msgstr "Anslutningen upprättades"
+
+msgid "Key removed: {data}"
+msgstr "Nyckel borttagen: {data}"
 
 msgid "Connection was lost"
 msgstr "Anslutningen bröts"
@@ -521,6 +527,24 @@ msgstr "Dölj gruppadress {address}"
 
 msgid "Hide Device {address}"
 msgstr "Dölj apparat {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Visa gruppadress {address}"
+
+msgid "Show Device {address}"
+msgstr "Visa apparat {address}"
+
+msgid "This group address is not in the project"
+msgstr "Den här gruppadressen finns inte i projektet"
+
+msgid "No device in the project has this address"
+msgstr "Ingen apparat i projektet har den här adressen"
+
+msgid "Several devices in the project have this address"
+msgstr "Flera apparater i projektet har den här adressen"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projektet används av en annan uppgift. Försök igen om en stund."
 
 msgid "Only: {address}"
 msgstr "Endast: {address}"
