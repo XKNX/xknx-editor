@@ -16,9 +16,9 @@ from editor_gui.plugins.home_assistant.tests.window_support import (
     window_env,
 )
 from editor_gui.strings import S as app_strings
-from xknxeditor.app.integrations.home_assistant.areas import AreaState
-from xknxeditor.app.integrations.home_assistant.imports import HomeAssistantSpace
-from xknxeditor.app.integrations.home_assistant.tests.service_support import _Areas  # pyright: ignore[reportPrivateUsage]
+from xknxeditor.home_assistant.areas import AreaState
+from xknxeditor.home_assistant.imports import HomeAssistantSpace
+from xknxeditor.home_assistant.tests.service_support import _Areas  # pyright: ignore[reportPrivateUsage]
 from xknxeditor.proj.core.knxproj_export import export_knxproj
 
 

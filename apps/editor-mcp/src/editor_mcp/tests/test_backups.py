@@ -20,6 +20,7 @@ from fastmcp import Client
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
+from packages.proj.tests.project_model_fixture import knxproj_fixture
 from xknxeditor.app import exit_notes
 from xknxeditor.app import settings as app_settings
 from xknxeditor.app.plugins.backups import service as service_mod
@@ -728,3 +729,40 @@ async def test_a_batch_rolled_back_leaves_no_backup(tmp_path: Path) -> None:
         assert applied["rolled_back"]
         assert ctx.api.project.can_redo()
         assert (await _data(client, "backup_list"))["backups"] == []
+
+
+@pytest.mark.parametrize("opened", [True, False])
+@pytest.mark.parametrize(
+    "tool", ["project_import_knxproj", "project_new_from_group_addresses"]
+)
+async def test_an_import_names_the_backup_of_the_project_it_replaces(
+    tmp_path: Path, tool: str, opened: bool
+) -> None:
+    mcp, ctx = _server(tmp_path)
+    table = tmp_path / "table.csv"
+    table.write_text("Name;Address\nLamp;1/0/1\n", encoding="utf-8")
+    source = knxproj_fixture() if tool == "project_import_knxproj" else table
+    files = {"source": str(source), "dest": str(tmp_path / "home.xknx")}
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        assert (await _data(client, tool, **files))["replaced_backups"] == []
+        ctx.api.project.create_group_address("9/1/1", "mine")
+        if not opened:
+            await _data(client, "project_close")
+
+        result = await _data(client, tool, **files)
+        [path] = result["replaced_backups"]
+        assert any(path in notice for notice in result["notices"])
+        [backup] = (await _data(client, "backup_list"))["backups"]
+        assert (backup["path"], backup["kind"]) == (path, "import")
+        assert backup["of_open_file"] is True
+        await _data(client, "backup_restore", path=path)
+        assert "mine" in [ga.name for ga in ctx.api.project.group_addresses]
+
+        # Without a backup nothing is replaced, and the reason is told.
+        blocked = tmp_path / "blocked"
+        blocked.write_text("a file", encoding="utf-8")
+        await _data(client, "backup_set_settings", folder=str(blocked))
+        await _error(client, tool, "was not replaced", **files)
+        assert "mine" in [ga.name for ga in ctx.api.project.group_addresses]
+    ctx.api.project.close()

@@ -1859,9 +1859,6 @@ msgstr "Veri Tipi"
 msgid "Value"
 msgstr "Değer"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Değer yazmak için grup adresinin veri tipini belirleyin."
-
 msgid "Write"
 msgstr "Yaz"
 

@@ -1320,9 +1320,6 @@ msgstr "Tip de date"
 msgid "Value"
 msgstr "Valoare"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Setați tipul de date al adresei de grup pentru a scrie o valoare."
-
 msgid "Write"
 msgstr "Scriere"
 

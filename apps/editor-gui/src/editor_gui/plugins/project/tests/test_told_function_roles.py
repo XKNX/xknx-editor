@@ -10,7 +10,7 @@ from typing import Any, cast
 import pytest
 
 from editor_gui.plugins.project.tests._light import STATE, SWITCHING, LightProject
-from xknxeditor.app.integrations.home_assistant.service import HomeAssistantService
+from xknxeditor.home_assistant.service import HomeAssistantService
 
 
 @pytest.mark.parametrize("state_first", [False, True])

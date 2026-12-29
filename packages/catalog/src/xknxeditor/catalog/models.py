@@ -188,6 +188,24 @@ class UncatalogedProduct(Base):
     name: Mapped[str | None] = mapped_column(Text)
 
 
+class ProductFile(Base):
+    """The product file that has a product with its catalog item for a hardware program. The
+    variants of a hardware (e.g. its colors) share the program but can come in a file each, while
+    ``HardwareProgram.knxprod_path`` names only the one its application is read from.
+
+    Without foreign keys, as :class:`UncatalogedProduct`. An older editor does not write it: a
+    product without a row, or whose file is gone, is looked for in the file of its program."""
+
+    __tablename__ = "product_files"
+
+    product_ref_id: Mapped[str] = mapped_column(String, primary_key=True)
+    hardware_program_id: Mapped[str] = mapped_column(
+        String, primary_key=True, index=True
+    )
+    # Read it through core.stored_files, as HardwareProgram.knxprod_path.
+    knxprod_path: Mapped[str] = mapped_column(Text, nullable=False)
+
+
 class TranslatedName(Base):
     """The names of a product (``Product/@Text``) or of a catalog item (``CatalogItem/@Name``) in
     other languages than its own, by language identifier in lower case, in the order of the file.

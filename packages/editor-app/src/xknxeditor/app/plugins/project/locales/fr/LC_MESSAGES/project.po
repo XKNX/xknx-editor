@@ -1864,9 +1864,6 @@ msgstr "Type de Données"
 msgid "Value"
 msgstr "Valeur"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Définissez le type de données de l'adresse de groupe pour écrire une valeur."
-
 msgid "Write"
 msgstr "Écrire"
 

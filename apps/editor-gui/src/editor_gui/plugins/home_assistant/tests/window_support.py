@@ -15,16 +15,16 @@ from editor_gui.host import HostOptions
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
 from editor_gui.plugins.home_assistant.tests.screen import Screen
 from xknxeditor.app import settings as app_settings
-from xknxeditor.app.integrations.home_assistant.service import (
-    CREATED_BY,
-    HomeAssistantService,
-)
-from xknxeditor.app.integrations.home_assistant.tests.service_support import _Link  # pyright: ignore[reportPrivateUsage]
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.project_model import BuiltProjectModel
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.home_assistant.service import (
+    CREATED_BY,
+    HomeAssistantService,
+)
+from xknxeditor.home_assistant.tests.service_support import _Link  # pyright: ignore[reportPrivateUsage]
 from xknxeditor.proj.core.service import SpaceInfo
 
 _OTHER = {"name": "Old House", "guid": "other", "tool_version": "Other Tool 6.3"}

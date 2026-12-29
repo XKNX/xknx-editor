@@ -51,6 +51,7 @@ class MonitorPlugin:
             notify=api.tell_refused,
             places=ProjectPlaces(api),
             saved_with_project=self._project_log.saved_with_project,
+            get_session=lambda: api.project.download_generation,
         )
 
     @property

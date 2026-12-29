@@ -1883,6 +1883,11 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Tämä laite puuttuu tiedostosta, koska valittu ETS-versio ei pysty lukemaan sen tuotetietoja. Projektissa se on edelleen:"
 msgstr[1] "Nämä laitteet puuttuvat tiedostosta, koska valittu ETS-versio ei pysty lukemaan niiden tuotetietoja. Projektissa ne ovat edelleen:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Tuo puuttuva tuote luetteloon ja vie uudelleen. Tiedostosta puuttuu tämän laitteen tuote:"
+msgstr[1] "Tuo puuttuvat tuotteet luetteloon ja vie uudelleen. Tiedostosta puuttuvat näiden laitteiden tuotteet:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Tämän viennin allekirjoitus voi olla virheellinen, joten ETS saattaa hylätä tuonnin: alla olevissa tiedostonimissä on erikoismerkkejä, joiden lajittelujärjestystä ei tunneta (esim. kyrillisiä tai japanilaisia). Nimeä nämä tiedostot uudelleen alkuperäisessä projektissa ja tuo se uudelleen."
 
@@ -2028,6 +2033,9 @@ msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut. Jos lope
 msgid "Problems at the Last Exit"
 msgstr "Ongelmia edellisessä lopetuksessa"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Se on kansiossa {dir}. Siinä oleva projekti säilytetään varmuuskopiona ennen korvaamista. Sen jälkeen voit palauttaa sen täältä: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} voi avata tiedoston."
 
@@ -2051,6 +2059,9 @@ msgstr "Joidenkin laitteiden tuotetiedot ovat olemassa vain uudemmalle ETS:lle."
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Allekirjoitus saattaa olla virheellinen, koska joissakin tiedostonimissä on erikoismerkkejä."
+
+msgid "The product of a device is missing in the file."
+msgstr "Tiedostosta puuttuu laitteen tuote."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Jotkin nimet ovat pidempiä kuin KNX-projekti sallii."

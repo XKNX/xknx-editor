@@ -18,7 +18,7 @@ from xknx.dpt.payload import DPTArray, DPTBinary
 
 from editor_gui.plugins.project.strings import S as S_PROJECT
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
-from editor_gui.widgets import dpt_value
+from editor_gui.widgets import dpt_select, dpt_value
 from editor_gui.widgets.dpt_value import DptValueInput, GroupValueBus
 from editor_gui.widgets.strings import S
 from xknxeditor.app.dpt_formats import (
@@ -762,7 +762,14 @@ def test_a_switch_that_is_always_valid_stays_a_checkbox(token: str) -> None:
 class _Screen:
     """The Write Value dialog on a screen of this size."""
 
-    def __init__(self, field: Field, width: int, height: int) -> None:
+    def __init__(
+        self,
+        field: Field,
+        width: int,
+        height: int,
+        token: str | None = "DPST-27-1",
+        names: dict[str, str] | None = None,
+    ) -> None:
         self.field = field
         self.size = (width, height)
         self.written: list[tuple[str, Payload]] = []
@@ -774,11 +781,12 @@ class _Screen:
                 read=lambda _: None,
                 write=lambda address, value: self.written.append((address, value)),
                 formats=lambda: _NO_FORMATS,
+                names=lambda: names or {},
             ),
             "value",
         )
         self.actions._address, self.actions._name = "1/2/3", "Outputs"
-        self.actions._dpt, self.actions._open = "DPST-27-1", True
+        self.actions._dpt, self.actions._open = token, True
         io = imgui.get_io()
         io.display_size = imgui.ImVec2(width, height)
         self.frames(12)
@@ -850,6 +858,27 @@ def test_the_outputs_are_set_on_a_small_screen(
     assert field.previews == ["On", "Off"] * 8
     screen.click("Write")
     assert screen.written == [("1/2/3", DPTArray((0xFF, 0xFF, 0x55, 0x55)))]
+
+
+@pytest.mark.parametrize("size", [(360, 640), (640, 360)], ids=["upright", "across"])
+def test_a_type_is_chosen_on_a_small_screen(
+    field: Field, monkeypatch: pytest.MonkeyPatch, size: tuple[int, int]
+) -> None:
+    """For a group address without one: the drop-down, then the field of the chosen type."""
+    field._record(monkeypatch, dpt_select, "begin_combo")
+    names = {"DPT-5": "8-bit unsigned value", "DPST-5-1": "percentage (0..100%)"}
+    screen = _Screen(field, *size, token=None, names=names)
+    assert screen.scroll[0] == 0
+    screen.click("Write")
+    assert screen.written == []
+    screen.click("value_type")
+    screen.click("5.001 percentage (0..100%)", listed=True)
+    assert field.previews == ["5.001 percentage (0..100%)"]
+    screen.click("value")
+    imgui.get_io().add_input_characters_utf8("50")
+    screen.frames(4)
+    screen.click("Write")
+    assert screen.written == [("1/2/3", DPTArray((0x80,)))]
 
 
 # --- Decimal comma and point -----------------------------------------------------------------
