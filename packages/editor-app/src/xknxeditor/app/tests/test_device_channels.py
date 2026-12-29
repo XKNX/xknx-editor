@@ -1,6 +1,6 @@
 """Where a parameter is found in a device's parameter tree."""
 
-from xknxeditor.app.device_channels import find_parameter
+from xknxeditor.app.device_channels import find_parameter, placed_parameters
 from xknxeditor.prod.parser_v2.ui import UiParameter, UiParameterBlock, UiTab
 from xknxeditor.prod.parser_v2.ui.parameter import TextWidget
 
@@ -67,3 +67,9 @@ def test_a_parameter_is_found_with_the_pages_the_page_tree_shows() -> None:
 
 def test_a_parameter_that_is_not_in_the_tree_is_not_found() -> None:
     assert find_parameter(_TREE, "z") is None
+
+
+def test_a_parameter_in_a_hidden_block_is_not_shown() -> None:
+    everything = [p.ref_id for p, _pages in placed_parameters(_TREE)]
+    shown = [p.ref_id for p, _pages in placed_parameters(_TREE, hidden=False)]
+    assert (everything, shown) == (list("abcde"), list("acde"))

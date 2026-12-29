@@ -532,6 +532,24 @@ msgstr "Nascondi indirizzo di gruppo {address}"
 msgid "Hide Device {address}"
 msgstr "Nascondi dispositivo {address}"
 
+msgid "Show Group Address {address}"
+msgstr "Mostra indirizzo di gruppo {address}"
+
+msgid "Show Device {address}"
+msgstr "Mostra dispositivo {address}"
+
+msgid "This group address is not in the project"
+msgstr "Questo indirizzo di gruppo non è nel progetto"
+
+msgid "No device in the project has this address"
+msgstr "Nessun dispositivo del progetto ha questo indirizzo"
+
+msgid "Several devices in the project have this address"
+msgstr "Più dispositivi del progetto hanno questo indirizzo"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Il progetto è in uso da un'altra attività. Riprovare tra un momento."
+
 msgid "Only: {address}"
 msgstr "Solo: {address}"
 

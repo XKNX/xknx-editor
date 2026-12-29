@@ -73,10 +73,10 @@ _OWN_SETTINGS = (*_OWN_CARRIED, "text_override", "function_text_override")
 def has_other_value(row: ParameterRow, indexer: ApplicationIndexer) -> bool:
     """Whether a stored parameter has another value than the default of ``indexer``'s
     application."""
-    return row.value != indexer.default_value(_application_ref(row.ref_id, indexer))
+    return row.value != indexer.default_value(application_ref(row.ref_id, indexer))
 
 
-def _application_ref(ref_id: str, indexer: ApplicationIndexer) -> str:
+def application_ref(ref_id: str, indexer: ApplicationIndexer) -> str:
     """The id a stored parameter ref has in ``indexer``'s application."""
     local = _INSTANCE.sub("", ref_id)
     # An application may write its ids with leading zeros, the project stores them without.
@@ -86,7 +86,7 @@ def _application_ref(ref_id: str, indexer: ApplicationIndexer) -> str:
 def is_decimal_ref(ref_id: str, indexer: ApplicationIndexer) -> bool:
     """Whether the values of the stored parameter ref ``ref_id`` are decimal numbers."""
     return isinstance(
-        indexer.type_of(_application_ref(ref_id, indexer)), ParameterTypeTypeFloat
+        indexer.type_of(application_ref(ref_id, indexer)), ParameterTypeTypeFloat
     )
 
 

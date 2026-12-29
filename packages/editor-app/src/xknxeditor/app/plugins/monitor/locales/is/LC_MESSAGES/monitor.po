@@ -525,6 +525,24 @@ msgstr "Fela hópvistfang {address}"
 msgid "Hide Device {address}"
 msgstr "Fela tæki {address}"
 
+msgid "Show Group Address {address}"
+msgstr "Sýna hópvistfang {address}"
+
+msgid "Show Device {address}"
+msgstr "Sýna tæki {address}"
+
+msgid "This group address is not in the project"
+msgstr "Þetta hópvistfang er ekki í verkefninu"
+
+msgid "No device in the project has this address"
+msgstr "Ekkert tæki í verkefninu hefur þetta vistfang"
+
+msgid "Several devices in the project have this address"
+msgstr "Fleiri en eitt tæki í verkefninu hafa þetta vistfang"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Annað verk er að nota verkefnið. Reyndu aftur eftir augnablik."
+
 msgid "Only: {address}"
 msgstr "Aðeins: {address}"
 

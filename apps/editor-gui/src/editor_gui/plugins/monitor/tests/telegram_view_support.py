@@ -13,6 +13,7 @@ from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from editor_gui.plugins.monitor import table
+from editor_gui.plugins.monitor.address_menu import Address, ProjectPlaces
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.table import TelegramView
 from editor_gui.plugins.monitor.tests.screen import Screen
@@ -42,6 +43,20 @@ def telegram(address: str, value: int | None = 1, seconds: float = 0) -> Monitor
     return MonitorRecord(
         kind=RecordKind.TELEGRAM, ticks=int(seconds * TICKS_PER_SECOND), raw=raw
     )
+
+
+class NotedPlaces(ProjectPlaces):
+    """Notes what is shown, of a project that has all but the addresses in ``missing``."""
+
+    def __init__(self) -> None:
+        self.shown: list[Address] = []
+        self.missing: dict[Address, str] = {}
+
+    def why_not(self, address: Address) -> str:
+        return self.missing.get(address, "")
+
+    def show(self, address: Address) -> None:
+        self.shown.append(address)
 
 
 class Monitor:

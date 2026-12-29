@@ -205,6 +205,18 @@ msgstr "Interfejs jest nieosiągalny lub nie odpowiada."
 msgid "All tunnels of the interface are in use."
 msgstr "Wszystkie tunele interfejsu są zajęte."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Interfejs nie ma wolnego tunelu z unikatowym adresem indywidualnym. Sprawdź adresy tuneli interfejsu."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Żądany tunel interfejsu jest już zajęty."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Użyte hasła nie dają dostępu do żądanego tunelu. Sprawdź, czy projekt lub plik kluczy pasuje do interfejsu."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "Żądany adres nie jest adresem tunelu interfejsu. Sprawdź, czy projekt lub plik kluczy pasuje do interfejsu."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Interfejs odrzucił połączenie ({code})."
 

@@ -37,6 +37,7 @@ _LISTED = frozenset(
         "RebindDeviceComObjects",
         "RemoveGroupAddress",
         "RemoveGroupRange",
+        "ResetDeviceParameters",
         "SetBusInterfaceGroupAddresses",
         "SetComObjectFlag",
         "SetComObjectPriority",

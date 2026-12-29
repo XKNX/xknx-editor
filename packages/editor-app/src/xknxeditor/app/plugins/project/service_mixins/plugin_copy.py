@@ -405,6 +405,7 @@ class PluginCopyMixin(Declared):
                 self._set_object_fields(
                     rows[co.db_id], {"text_override": text or default.text or None}
                 )
+        self._bump_device(node_id)
 
     def copy_plugin_data(
         self,
@@ -485,7 +486,7 @@ class PluginCopyMixin(Declared):
             objects=data.objects if configured else None,
             keep_links=not data.holds_links,
         )
-        self._bump()
+        self._bump_device(node_id)
         return configured
 
     def _data_for(
@@ -602,4 +603,4 @@ class PluginCopyMixin(Declared):
             self._svc.copy_device_binary_data(
                 self._pid, node_id, [replace(entry, data=payload)]
             )
-        self._bump()
+        self._bump_device(node_id)
