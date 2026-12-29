@@ -12,11 +12,7 @@ import pytest
 from fastmcp import Client
 
 from editor_mcp.tests.project_tools_support import _device, _server
-from editor_mcp.tests.server_support import _data
-from xknxeditor.app.integrations.home_assistant.service import (
-    GroupAddressUsage,
-    HomeAssistantService,
-)
+from editor_mcp.tests.server_support import SendingIntegration, _data
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service import ProjectService
 
@@ -70,13 +66,11 @@ async def test_the_addresses_without_a_link_and_what_uses_them(made: _Project) -
     assert light is not None
     made.project.add_function_group_address(light, made.ids["1/1/2"])
     raw = {ga.address: ga.raw for ga in made.project.group_addresses}
-    ha = HomeAssistantService(made.project, lambda: None, persist=False)
-    ha.usage = {raw["1/1/2"]: GroupAddressUsage(sends=True)}
-    made.project.integrations = (ha,)
+    made.project.integrations = (SendingIntegration(raw["1/1/2"]),)
     found = await made.items("project_list_group_addresses", without_link=True)
     assert [g["address"] for g in found] == ["1/1/2", "1/1/3"]
     kinds = [use["kind"] for use in found[0]["used_by"]]
-    assert kinds == ["home_assistant", "function"]
+    assert kinds == ["example", "function"]
     assert found[0]["used_by"][0]["name"] == ""
     assert found[0]["used_by"][1]["name"].endswith("Light")
     assert found[1]["used_by"] == []

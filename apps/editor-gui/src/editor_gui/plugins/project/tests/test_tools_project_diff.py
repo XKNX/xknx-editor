@@ -317,7 +317,16 @@ def test_every_section_is_shown_with_what_differs_in_it(
                 "FT-1",
             )
         ],
-        topology=[DiffEntry("1.1", "changed", "", changes=(status,), type="line")],
+        topology=[
+            DiffEntry(
+                "0",
+                "changed",
+                "",
+                changes=(FieldChange("latency", "400", "2000"),),
+                type="backbone",
+            ),
+            DiffEntry("1.1", "changed", "", changes=(status,), type="line"),
+        ],
         trades=[DiffEntry("Electrics", "changed", "", (member,))],
     )
     panel = _job_panel(DiffJob())
@@ -336,14 +345,14 @@ def test_every_section_is_shown_with_what_differs_in_it(
     imgui.end_frame()
     # Nothing differs in the devices and group addresses: they are not shown.
     assert titles[1:] == [
-        f"{title} (1)"
-        for title in (
-            S.TOOLS_DIFF_PROJECT,
-            S.TOOLS_DIFF_GROUPS,
-            S.TOOLS_DIFF_SPACES,
-            S.TOOLS_DIFF_FUNCTIONS,
-            S.TOOLS_DIFF_TOPOLOGY,
-            S.TOOLS_DIFF_TRADES,
+        f"{title} ({count})"
+        for title, count in (
+            (S.TOOLS_DIFF_PROJECT, 1),
+            (S.TOOLS_DIFF_GROUPS, 1),
+            (S.TOOLS_DIFF_SPACES, 1),
+            (S.TOOLS_DIFF_FUNCTIONS, 1),
+            (S.TOOLS_DIFF_TOPOLOGY, 2),
+            (S.TOOLS_DIFF_TRADES, 1),
         )
     ]
     fields = S.TOOLS_DIFF_FIELD
@@ -358,6 +367,8 @@ def test_every_section_is_shown_with_what_differs_in_it(
         "Light",
         "-",
         "1/1/1 (SwitchOnOff)",
+        f"{S.PANEL_BACKBONE} 0  "
+        f"{_values(fields['latency'], S.LATENCY_LAN, S.LATENCY_WAN)}",
         f"{S.TOOLS_DIFF_TOPOLOGY_TYPE['line']} 1.1  "
         f"{_values(fields['status'], M.STATUS_UNDEFINED, M.STATUS_LOCKED)}",
         "Electrics",
@@ -365,6 +376,31 @@ def test_every_section_is_shown_with_what_differs_in_it(
         "1.1.1",
         "-",
     ]
+
+
+def test_the_ip_routing_of_the_backbone_is_shown_as_its_fields_show_it() -> None:
+    fields = S.TOOLS_DIFF_FIELD
+    for change, text in (
+        (
+            FieldChange("multicast_address", "239.0.0.9", "224.0.23.12"),
+            _values(fields["multicast_address"], "239.0.0.9", "224.0.23.12"),
+        ),
+        (
+            FieldChange("latency", "400", "2000"),
+            _values(fields["latency"], S.LATENCY_LAN, S.LATENCY_WAN),
+        ),
+        # Not one of the choices, but a project file can have it.
+        (
+            FieldChange("latency", "1500", "2000"),
+            _values(fields["latency"], "1500 ms", S.LATENCY_WAN),
+        ),
+        (
+            FieldChange("security", "On", "Auto"),
+            _values(fields["security"], S.SECURITY_FORCED_ON, S.GA_SECURITY_AUTO),
+        ),
+        (FieldChange("key"), S.TOOLS_DIFF_DIFFERS["key"]),
+    ):
+        assert tools._change_text(change, "old.xknx") == text  # pyright: ignore[reportPrivateUsage]
 
 
 @pytest.mark.usefixtures("context")

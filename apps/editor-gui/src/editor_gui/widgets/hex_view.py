@@ -320,7 +320,7 @@ class HexView:
         imgui.same_line()
         imgui.set_next_item_width(-1.0)
         preview = self._goto_param_buf or S.HEX_PARAMETER_SEARCH
-        if begin_combo("##hx_goto_param", preview):
+        if begin_combo("##hx_goto_param", preview, imgui.ComboFlags_.height_regular):
             if imgui.is_window_appearing():
                 imgui.set_keyboard_focus_here()
             _, self._goto_param_buf = imgui.input_text(

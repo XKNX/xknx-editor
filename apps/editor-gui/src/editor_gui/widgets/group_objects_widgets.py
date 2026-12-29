@@ -17,7 +17,7 @@ from editor_gui import theme
 from editor_gui.color import sending_green, themed
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
@@ -1503,10 +1503,7 @@ class GroupObjectsTable:
         if not begin_combo(f"##dpt_{com_object.id}", preview):
             return
         inherited = com_object.datapoint_type_override is None
-        if (
-            imgui.selectable(S.GROUP_OBJECTS_DPT_DEFAULT, inherited)[0]
-            and not inherited
-        ):
+        if combo_entry(S.GROUP_OBJECTS_DPT_DEFAULT, inherited) and not inherited:
             self._on_set_dpt(device, com_object.id, None)
         for dpt in com_object.supported_dpts:
             token = dpt.token
@@ -1514,7 +1511,7 @@ class GroupObjectsTable:
                 continue
             selected = token == com_object.datapoint_type_override
             if (
-                imgui.selectable(f"{dpt.code}  {type_name(dpt, names)}", selected)[0]
+                combo_entry(f"{dpt.code}  {type_name(dpt, names)}", selected)
                 and not selected
             ):
                 self._on_set_dpt(device, com_object.id, token)
@@ -1549,11 +1546,11 @@ class GroupObjectsTable:
             ),
             None,
         )
-        if imgui.selectable(S.GROUP_OBJECTS_DPT_DEFAULT, override is None)[0]:
+        if combo_entry(S.GROUP_OBJECTS_DPT_DEFAULT, override is None):
             choose(None, override is None)
         for priority in _PRIORITIES:
             selected = priority == override
-            if imgui.selectable(f"{priority_text(priority)}##{priority}", selected)[0]:
+            if combo_entry(f"{priority_text(priority)}##{priority}", selected):
                 choose(priority, selected)
         end_combo()
 

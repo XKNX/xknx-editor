@@ -27,7 +27,7 @@ from xknxeditor.download import (
 from xknxeditor.download.errors import MemoryReadNotAnswered
 from xknxeditor.download.session import connect
 
-from .dossier import DeviceDossier, read_dossier
+from .dossier import DeviceDossier, read_dossier, read_friendly_name
 from .identify import AppId, is_bcu1_mask, read_application_id
 from .native import NativeReadResult, ParameterReadResult
 from .parameters import (
@@ -264,6 +264,7 @@ async def recover_device(
     segment_read: SegmentReader | None = None,
     known_values: KnownValues | None = None,
     parameter_decoder: ParameterDecoder | None = None,
+    ip_device: bool = False,
 ) -> RecoveredDevice:
     """Read and decode one device's configuration over an open connection.
 
@@ -286,7 +287,9 @@ async def recover_device(
     ``segment_read`` reads the code segments in a way of the application's own (see
     :func:`~xknxeditor.recover.read_config.read_parameter_memory`); ``known_values`` gives the
     values they tell beyond the field of each setting, which the search starts from and keeps
-    (see :func:`~xknxeditor.recover.parameters.recover_parameters`).
+    (see :func:`~xknxeditor.recover.parameters.recover_parameters`). The friendly name of an
+    ``ip_device`` (hardware with KNXnet/IP) is read into the dossier, last: a device that fails
+    it keeps everything read before.
     """
     mask_version = await programmer.read_device_descriptor()
     # A BCU 1 has no Device Object: waiting for its missing answers outlasts the
@@ -313,6 +316,10 @@ async def recover_device(
         native_data = native_image.snapshot
         native_image = native_image.image
         addin_data = await addin_read(programmer) if addin_read is not None else {}
+        if ip_device:
+            dossier = replace(
+                dossier, friendly_name=await read_friendly_name(programmer)
+            )
         if reads_done is not None:
             await reads_done()
     else:
@@ -338,6 +345,10 @@ async def recover_device(
         addin_data = await addin_read(programmer) if addin_read is not None else {}
         absent = await absent_properties(programmer, refused)
         unread = [name for name in unread if name not in absent]
+        if ip_device:
+            dossier = replace(
+                dossier, friendly_name=await read_friendly_name(programmer)
+            )
         if reads_done is not None:
             await reads_done()
         # Decoding takes seconds for a large application: off the event loop, which keeps the
@@ -524,6 +535,7 @@ async def recover_device_at(
     segment_read: SegmentReader | None = None,
     known_values: KnownValues | None = None,
     parameter_decoder: ParameterDecoder | None = None,
+    ip_device: bool = False,
 ) -> RecoveredDevice:
     """Open a connection to ``address``, recover the device, and close it again.
 
@@ -534,7 +546,8 @@ async def recover_device_at(
     and those frames are dropped. ``progress`` reports the current read stage.
     ``project_code_page``, ``effort``, ``cancel``, ``master`` and ``factory_image`` as for
     :func:`~xknxeditor.recover.parameters.recover_parameters`, ``native_read``,
-    ``segment_read`` and ``known_values`` as for :func:`recover_device`. Read-only.
+    ``segment_read``, ``known_values`` and ``ip_device`` as for :func:`recover_device`.
+    Read-only.
 
     A transient transport failure (the KNXnet/IP tunnel dropping the point-to-point
     connection under sustained load - a ``DisconnectRequest``, a missing ACK, or a
@@ -597,6 +610,7 @@ async def recover_device_at(
                 segment_read=segment_read,
                 known_values=known_values,
                 parameter_decoder=parameter_decoder,
+                ip_device=ip_device,
             )
         except (ManagementConnectionError, XKNXException, MemoryReadNotAnswered) as exc:
             # Transport hiccup, or a long read the interface dropped (raised as

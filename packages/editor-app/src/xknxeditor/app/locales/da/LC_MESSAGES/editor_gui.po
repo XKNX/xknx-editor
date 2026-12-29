@@ -1883,6 +1883,11 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Denne enhed mangler i filen, da den valgte ETS-version ikke kan læse dens produktdata. Projektet har den stadig:"
 msgstr[1] "Disse enheder mangler i filen, da den valgte ETS-version ikke kan læse deres produktdata. Projektet har dem stadig:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importer det manglende produkt til kataloget, og eksporter igen. Filen har ikke produktet til denne enhed:"
+msgstr[1] "Importer de manglende produkter til kataloget, og eksporter igen. Filen har ikke produkterne til disse enheder:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Signaturen for denne eksport kan være ugyldig, så ETS afviser muligvis importen: filnavnene nedenfor indeholder specialtegn, hvis sorteringsrækkefølge er ukendt (f.eks. kyrilliske eller japanske). Omdøb disse filer i det oprindelige projekt, og importér det igen."
 
@@ -2028,6 +2033,9 @@ msgstr "{device} bekræftede ikke, at dens programmerings-LED er slukket. Hvis d
 msgid "Problems at the Last Exit"
 msgstr "Problemer ved sidste afslutning"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Den ligger i {dir}. Projektet i den gemmes som sikkerhedskopi, før den erstattes. Bagefter kan du gendanne det her: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} kan åbne filen."
 
@@ -2051,6 +2059,9 @@ msgstr "Produktdata for nogle enheder findes kun til en nyere ETS."
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Signaturen er måske ugyldig, da nogle filnavne indeholder specialtegn."
+
+msgid "The product of a device is missing in the file."
+msgstr "Produktet til en enhed mangler i filen."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Nogle navne er længere, end et KNX-projekt tillader."

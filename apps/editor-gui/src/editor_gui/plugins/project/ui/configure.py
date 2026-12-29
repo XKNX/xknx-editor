@@ -116,7 +116,7 @@ from editor_gui.widgets.backgrounds import (
     side_background,
 )
 from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.combo import begin_combo, combo
+from editor_gui.widgets.combo import begin_combo, combo, combo_entry
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -418,6 +418,8 @@ class ConfigurePanel:
         set_priority: Callable[[Device, str, str | None], None] | None = None,
         set_description: Callable[[Device, str, str | None], None] | None = None,
         on_update_applications: Callable[[list[int]], None] | None = None,
+        on_show_update_results: Callable[[], None] | None = None,
+        has_update_results: Callable[[], bool] = lambda: False,
         get_devices_with_update: Callable[[Collection[int]], list[int]] | None = None,
         get_devices_of_same_version: Callable[[Device], list[int]] | None = None,
         get_update_version: Callable[[Device], int | None] | None = None,
@@ -571,6 +573,8 @@ class ConfigurePanel:
         # Why an edit was refused (a toast that stands out); ``notify`` when not given.
         self._warn = warn or notify
         self._on_update_applications = on_update_applications
+        self._on_show_update_results = on_show_update_results
+        self._has_update_results = has_update_results
         self._get_devices_with_update = get_devices_with_update
         self._get_devices_of_same_version = get_devices_of_same_version
         # The device and its application "Update" was chosen for all devices with, None: only one.
@@ -1346,7 +1350,7 @@ class ConfigurePanel:
                 (False, S.SECURE_COMMISSIONING_OFF),
             ):
                 if (
-                    imgui.selectable(text, value == activated)[0]
+                    combo_entry(text, value == activated)
                     and value != activated
                     and self._on_secure_commissioning_change is not None
                 ):
@@ -1372,7 +1376,7 @@ class ConfigurePanel:
         if begin_combo("##routing_blocking", label):
             for mode, text in choices:
                 if (
-                    imgui.selectable(text, mode == current)[0]
+                    combo_entry(text, mode == current)
                     and mode != current
                     and self._on_routing_blocking is not None
                 ):
@@ -1442,14 +1446,14 @@ class ConfigurePanel:
             imgui.set_next_item_width(-1)
             imgui.begin_disabled(not targets)
             if begin_combo("##change_application", label):
-                imgui.selectable(f"{label}##current_application", True)
+                combo_entry(f"{label}##current_application", True)
                 for program in targets:
                     assert program.application_version is not None
                     text = application_program_label(
                         program.application_name or program.id,
                         program.application_version,
                     )
-                    if imgui.selectable(f"{text}##{program.id}", False)[0]:
+                    if combo_entry(f"{text}##{program.id}", False):
                         self._request_application_change(device, program)
                 end_combo()
             imgui.end_disabled()
@@ -1510,6 +1514,21 @@ class ConfigurePanel:
                     version=application_version_text(version)
                 )
             )
+        self._render_update_results_button()
+
+    def _render_update_results_button(self) -> None:
+        """Beside "Update": what the updates since the project was opened did."""
+        if self._on_show_update_results is None:
+            return
+        label = S.BTN_UPDATE_APP_RESULTS
+        same_line_if_fits(button_width(label))
+        some = self._has_update_results()
+        imgui.begin_disabled(not some)
+        if imgui.button(f"{label}###update_results"):
+            self._on_show_update_results()
+        imgui.end_disabled()
+        if not some and imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
+            imgui.set_tooltip(S.UPDATE_APP_RESULTS_NONE)
 
     def _request_application_change(
         self, device: Device, program: "ProgramSummary"
