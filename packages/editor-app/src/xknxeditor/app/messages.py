@@ -218,6 +218,59 @@ class EditorMessages:
         return _("Exporting {name} — this can take a while for large projects.")
 
     @property
+    def EXPORT_OPENS(self) -> str:
+        # {ets} is "ETS 5" or "ETS 6". The reasons below follow the answer in the same line.
+        return _("{ets} can open the file.")
+
+    @property
+    def EXPORT_REJECTED(self) -> str:
+        return _("{ets} will reject the file.")
+
+    @property
+    def EXPORT_OPENS_UNKNOWN(self) -> str:
+        return _("It is not known whether {ets} can open the file.")
+
+    @property
+    def EXPORT_NOT_FOR_ETS(self) -> str:
+        return _("This file is not made for ETS: ETS may reject it.")
+
+    @property
+    def EXPORT_REASON_NO_KEY(self) -> str:
+        return _("No signing key is set.")
+
+    @property
+    def EXPORT_REASON_MISSING_DATA(self) -> str:
+        return _("It lacks product data the project refers to.")
+
+    @property
+    def EXPORT_REASON_NEWER_DATA(self) -> str:
+        return _("The product data of some devices only exists for a newer ETS.")
+
+    @property
+    def EXPORT_REASON_FILE_NAMES(self) -> str:
+        return _(
+            "The signature may be invalid, as some file names contain special characters."
+        )
+
+    @property
+    def EXPORT_REASON_LONG_NAMES(self) -> str:
+        return _("Some names are longer than a KNX project allows.")
+
+    @property
+    def EXPORT_REASON_NO_CERTIFICATE(self) -> str:
+        return _(
+            "ETS 6 asks for a certificate, and the editor does not know whether that holds "
+            "for small projects too."
+        )
+
+    @property
+    def EXPORT_REASON_PROJECT_SIZE(self) -> str:
+        return _(
+            "The editor does not know whether ETS 5 opens projects of any size without a "
+            "dongle."
+        )
+
+    @property
     def PROGRESS_DEVICES(self) -> str:
         return _("{done}/{total} devices")
 

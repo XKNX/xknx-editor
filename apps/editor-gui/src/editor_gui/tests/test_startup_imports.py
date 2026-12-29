@@ -114,7 +114,8 @@ from editor_gui.classic import KnxGuiApp
 with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
     app = KnxGuiApp(Path("catalog.xknxcatalog"))
 assert app._integrations == app._runtime.integrations == ()
-assert app._mcp._context_args["home_assistant"] is None
+assert app._mcp._context_args["integrations"] == ()
+assert "fastmcp" not in sys.modules and "editor_mcp.tools" not in sys.modules
 assert app._monitor_plugin.service is app._runtime.monitor
 assert app._connection_plugin.session is app._runtime.connection_session
 assert app._mcp._context_args["settings"] is app._settings_window.model

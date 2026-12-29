@@ -92,13 +92,13 @@ def test_import_of_several_applications(tmp_path: Path) -> None:
         for program_id in programs
     ]
 
-    # One parse cache entry per application XML: the parse of it.
+    # One cache entry per application XML and one for the shared master data.
     entries = {
         entry.name: parse_cache._read_entry(io.BytesIO(entry.read_bytes()))
         for entry in cache.glob("ir_*.pkl")
     }
     expected: dict[str, object] = {}
-    for xml in _xmls():
+    for xml in [*_xmls(), _MASTER.encode()]:
         version = detect_version(xml)
         path = parse_cache._cache_path(xml, version, cache)  # pyright: ignore[reportPrivateUsage]
         expected[path.name] = to_ir(xml, version)

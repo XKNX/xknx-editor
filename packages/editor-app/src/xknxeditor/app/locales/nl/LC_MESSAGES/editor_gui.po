@@ -681,9 +681,6 @@ msgstr[1] "{count} apparaten kunnen niet worden bewerkt, omdat de gegevens van h
 msgid "For example: {examples}"
 msgstr "Bijvoorbeeld: {examples}"
 
-msgid "Sign Export"
-msgstr "Export ondertekenen"
-
 msgid "ETS 6 needs a signed and licensed .knxproj: log in to license it and set a signing key - or use the 'License with a Dongle' way below.\nETS 5: just use 'Export without Certificate'."
 msgstr "ETS 6 heeft een ondertekend en gelicentieerd .knxproj nodig: log in om het te licentiëren en stel een ondertekeningssleutel in - of gebruik hieronder de manier 'Licentiëren met een dongle'.\nETS 5: gebruik gewoon 'Zonder certificaat exporteren'."
 
@@ -742,7 +739,7 @@ msgid "expired"
 msgstr "verlopen"
 
 msgid "None of these licenses can sign online. Only ETS6 (or a cloud-enabled ETS app) licenses produce a certificate; ETS5/older licenses cannot. Use 'License with a dongle' instead."
-msgstr "Geen van deze licenties kan online ondertekenen. Alleen ETS6-licenties (of licenties van een cloudgeschikte ETS-app) leveren een certificaat; ETS5-/oudere licenties niet. Gebruik in plaats daarvan 'Licentiëren met een dongle'."
+msgstr "Geen van deze licenties kan online ondertekenen. Alleen ETS6-licenties (of licenties van een cloudgeschikte ETS-app) leveren een certificaat; ETS5-/oudere licenties niet. Gebruik in plaats daarvan 'Licentie met een dongle'."
 
 msgid "Login failed: {error}"
 msgstr "Inloggen mislukt: {error}"
@@ -764,9 +761,6 @@ msgstr "Ondertekeningssleutel…"
 
 msgid "Signing Key"
 msgstr "Ondertekeningssleutel"
-
-msgid "Folder signature uses a placeholder key. Enter a valid signature under 'Signing Key…' or use the 'License with a Dongle' way."
-msgstr "De mapondertekening gebruikt een placeholdersleutel. Voer onder 'Ondertekeningssleutel…' een geldige ondertekening in of gebruik de manier 'Licentiëren met een dongle'."
 
 msgid "Export to ETS 5 ProjectStore"
 msgstr "Exporteren naar ETS 5-ProjectStore"
@@ -803,15 +797,6 @@ msgstr "Kopie toevoegen"
 
 msgid "XKNX Export"
 msgstr "XKNX Export"
-
-msgid "Re-license the project through your own licensed ETS via its local project store, which re-signs the copy with your dongle license:\n\n   1. Click 'Export to ETS 5 ProjectStore' or 'Export to ETS 6 ProjectStore'. It writes the project's 'P-XXXX' folder straight into that ETS version's project store. The two formats are not interchangeable. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n   2. The export needs the 'installer.guid' of that ETS version, from C:\\ProgramData\\KNX\\ETS5\\Installer or ...\\ETS6\\Installer. ETS 5 and ETS 6 do not share one. If it cannot be found automatically, you are asked to select it.\n   3. Restart ETS - the project appears in the project overview.\n   4. Make a copy of it there (ETS 6: Copy in the overview; ETS 5: right-click > Copy > As Clone). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Licentieer het project opnieuw via je eigen gelicentieerde ETS en de lokale ProjectStore daarvan, die de kopie opnieuw ondertekent met je donglelicentie:\n\n   1. Klik op 'Exporteren naar ETS 5-ProjectStore' of 'Exporteren naar ETS 6-ProjectStore'. De map 'P-XXXX' van het project wordt direct in de ProjectStore van die ETS-versie geschreven. De twee formaten zijn niet uitwisselbaar. Als ETS niet op deze computer is geïnstalleerd, wordt je gevraagd naar de store-map (of een willekeurige map die je daarna handmatig overzet).\n   2. De export heeft de 'installer.guid' van die ETS-versie nodig, uit C:\\ProgramData\\KNX\\ETS5\\Installer of ...\\ETS6\\Installer. ETS 5 en ETS 6 delen er geen. Als het niet automatisch kan worden gevonden, wordt je gevraagd het te selecteren.\n   3. Start ETS opnieuw - het project verschijnt in het projectoverzicht.\n   4. Maak daar een kopie ervan (ETS 6: Kopiëren in het overzicht; ETS 5: rechtsklik > Kopiëren > Als kloon). De kopie wordt opnieuw ondertekend met je licentie - open de kopie en gebruik of exporteer die daarna zoals gewoonlijk.\n\nDit wordt begrensd door het maximale aantal apparaten per project van je licentie."
-
-msgid "Sign & Export"
-msgstr "Ondertekenen & exporteren"
-
-msgid "Export Without Certificate"
-msgstr "Zonder certificaat exporteren"
 
 msgid "Export ETS Project"
 msgstr "ETS-project exporteren"
@@ -1149,9 +1134,6 @@ msgstr "Kleuren filteren"
 msgid "ETS 6 needs a signed and licensed .knxproj: log in to license it and set a signing key - or use the 'License with a Dongle' way below.\nETS 5: just use 'Export without Certificate' with Signing Keys."
 msgstr "ETS 6 heeft een ondertekend en gelicentieerd .knxproj nodig: meld je aan om het te licentiëren en stel een ondertekeningssleutel in - of gebruik hieronder de manier 'Licentie met een dongle'.\nETS 5: gebruik gewoon 'Exporteren zonder certificaat' met ondertekeningssleutels."
 
-msgid "Format Version"
-msgstr "Formaatversie"
-
 msgid "Hide Tab Bar"
 msgstr "Tabbladen verbergen"
 
@@ -1328,13 +1310,10 @@ msgstr "Voer het wachtwoord in voor toegang tot de editor."
 msgid "Wrong password."
 msgstr "Onjuist wachtwoord."
 
-msgid "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\nETS 5: just use 'Export Without Certificate'."
-msgstr "ETS 6: heeft een gelicentieerd .knxproj nodig via een MyKNX-login of een dongle.\nETS 5: gebruik gewoon 'Zonder certificaat exporteren'."
-
-msgid "Sign with MyKNX Login"
+msgid "Sign with MyKNX login"
 msgstr "Ondertekenen met MyKNX-login"
 
-msgid "License with a Dongle"
+msgid "License with a dongle"
 msgstr "Licentie met een dongle"
 
 msgid "ETS must not be running on any computer with this MyKNX account while you log in and export here."
@@ -1346,14 +1325,8 @@ msgstr "Inloggen"
 msgid "(only in the export, the project stays unchanged)"
 msgstr "(alleen in de export, het project blijft ongewijzigd)"
 
-msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
-msgstr "Kies in het venster „Export ondertekenen” „Zonder certificaat exporteren” of het tabblad „Licentie met een dongle” om zonder certificaat te exporteren."
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Licentieer het project opnieuw via je eigen gelicentieerde ETS, dat de kopie opnieuw ondertekent met je donglelicentie:\n\nETS 6 - gebruik de lokale projectstore:\n1. Klik op 'Exporteren naar ProjectStore'. Dit schrijft de map 'P-XXXX' van het project rechtstreeks naar je ETS 6-projectstore. Als ETS niet op deze computer is geïnstalleerd, wordt om de storemap gevraagd (of een willekeurige map die je daarna handmatig overkopieert). Het projectwachtwoord beveiligt deze map niet: de sleutels van beveiligde groepsadressen zijn erin leesbaar.\n2. De export heeft je 'installer.guid' uit C:\\ProgramData\\KNX\\ETS6\\Installer nodig. Als die niet automatisch wordt gevonden, wordt gevraagd die te selecteren.\n3. Herstart ETS 6 - het project verschijnt in het projectoverzicht.\n4. Maak daar een kopie ervan (Kopiëren in het overzicht). De kopie wordt opnieuw ondertekend met je licentie - open die en gebruik of exporteer die daarna normaal.\n\nETS 5 - geen projectstore nodig:\nKies 'Zonder certificaat exporteren' (met ETS 5 als versie) met een actieve ondertekeningssleutel om een .knxproj op te slaan, en importeer dat bestand vervolgens in ETS 5.\n\nDit wordt begrensd door de limiet aan apparaten per project van je licentie."
-
-msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
-msgstr "Alleen nodig voor accounts met tweestapsverificatie. Het 2FA-inloggen opent automatisch in je browser wanneer een normale login wordt geweigerd. Voer de OAuth-client-id/-secret in, of haal ze uit je geïnstalleerde ETS: kies 'Knx.Ets.MyKnx.dll' in de ETS-programmamap (bijv. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAls je een gelicentieerde ETS geïnstalleerd hebt, kun je het online ondertekenen ook helemaal overslaan en in plaats daarvan de lokale ProjectStore gebruiken - zie het tabblad 'Licentie met een dongle'."
+msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
+msgstr "Alleen nodig voor accounts met tweestapsverificatie. Het 2FA-inloggen opent automatisch in je browser wanneer een normale login wordt geweigerd. Voer de OAuth-client-id/-secret in, of haal ze uit je geïnstalleerde ETS: kies 'Knx.Ets.MyKnx.dll' in de ETS-programmamap (bijv. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAls je een gelicentieerde ETS geïnstalleerd hebt, kun je het online ondertekenen ook helemaal overslaan en in plaats daarvan de lokale ProjectStore gebruiken - zie 'Licentie met een dongle'."
 
 msgid "Checking for updates…"
 msgstr "Zoeken naar updates…"
@@ -1703,11 +1676,8 @@ msgstr "Functie voorstellen"
 msgid "Show All Issues"
 msgstr "Alle meldingen tonen"
 
-msgid "License Through Installed ETS"
+msgid "License through installed ETS"
 msgstr "Licentiëren via geïnstalleerde ETS"
-
-msgid "Export Through ETS"
-msgstr "Exporteren via ETS"
 
 msgid "Found ETS {version}."
 msgstr "ETS {version} gevonden."
@@ -1718,8 +1688,8 @@ msgstr "(onbekende versie)"
 msgid "No installed ETS was found."
 msgstr "Geen geïnstalleerde ETS gevonden."
 
-msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "Exporteren via ETS werkt met een dongle met licentie of een MyKNX-cloudlicentie (ETS 6.4). Houd ETS gesloten totdat de export is voltooid. Meld u voor een cloudlicentie eerst één keer aan bij MyKNX in ETS. ETS 5 vereist een fysieke dongle."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first."
+msgstr "Exporteren via ETS werkt met een dongle met licentie of een MyKNX-cloudlicentie (ETS 6.4). Houd ETS gesloten totdat de export is voltooid. Meld u voor een cloudlicentie eerst één keer aan bij MyKNX in ETS."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Deze niet-geteste ETS-versie toch gebruiken"
@@ -1733,26 +1703,11 @@ msgstr "Geen geïnstalleerde ETS gevonden, of dit is geen Windows."
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Werkt alleen op Windows met een geïnstalleerde ETS; dit systeem is geen Windows."
 
-msgid "No installed ETS was found in the usual locations."
-msgstr "Geen geïnstalleerde ETS gevonden op de gebruikelijke locaties."
-
 msgid "ETS was found, but the .NET SDK (or a prebuilt helper) is needed to run the export."
 msgstr "ETS gevonden, maar om de export uit te voeren is de .NET-SDK (of een vooraf gebouwde helper) nodig."
 
-msgid "Two ETS versions are installed — choose which one signs the export:"
-msgstr "Er zijn twee ETS-versies geïnstalleerd — kies welke de export ondertekent:"
-
-msgid "ETS 6 ({version})"
-msgstr "ETS 6 ({version})"
-
-msgid "ETS 5 ({version})"
-msgstr "ETS 5 ({version})"
-
-msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects. The \"{tab}\" tab is the faster way."
-msgstr "Exporteren via ETS 5 is traag: ongeveer 3 minuten voor 80 apparaten en 800 groepsadressen, en langer voor grotere projecten. Het tabblad \"{tab}\" is de snellere manier."
-
-msgid "No signing key is needed for \"{action}\"; it only signs \"{skip}\"."
-msgstr "Voor \"{action}\" is geen ondertekeningssleutel nodig; die ondertekent alleen \"{skip}\"."
+msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects."
+msgstr "Exporteren via ETS 5 is traag: ongeveer 3 minuten voor 80 apparaten en 800 groepsadressen, en langer voor grotere projecten."
 
 msgid "Product Database Password"
 msgstr "Wachtwoord productdatabase"
@@ -1883,17 +1838,11 @@ msgstr ".knxproj-ondertekeningssleutel"
 msgid ".knxproj Signing Key…"
 msgstr ".knxproj-ondertekeningssleutel…"
 
-msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "De mapondertekening gebruikt een plaatshoudersleutel. Voer onder '.knxproj-ondertekeningssleutel…' een geldige ondertekening in of gebruik de methode 'Licentie met een dongle'."
-
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
 
 msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
-
-msgid "Export Method"
-msgstr "Exportmethode"
 
 msgid "Automatic"
 msgstr "Automatisch"
@@ -2033,6 +1982,12 @@ msgstr "ETS weigert dit bestand: het moet met een ondertekeningssleutel ondertek
 msgid "Export Anyway"
 msgstr "Toch exporteren"
 
+msgid "Read Only"
+msgstr "Alleen-lezen"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "AI-tools kunnen het project bekijken, een voorbeeld van wijzigingen tonen en van de bus lezen, maar niets wijzigen: ze kunnen niet bewerken, geen bestanden schrijven, geen verbinding maken en geen apparaten programmeren. Alleen u kunt dit weer uitschakelen. Een AI-tool ziet een wijziging zodra het opnieuw verbinding maakt."
+
 msgid "Tool Discovery"
 msgstr "Hulpmiddelen vinden"
 
@@ -2108,8 +2063,6 @@ msgstr "Het project kon niet worden aangemaakt als {path}: {error}"
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Niet opgeslagen als {path}: het project is intussen gesloten of er is een ander geopend."
 
-
-
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Niet geëxporteerd naar {path}: het project is intussen gesloten of er is een ander geopend."
 
@@ -2118,6 +2071,117 @@ msgstr "{device} heeft niet bevestigd dat de programmeer-LED uit is. Als u nu af
 
 msgid "Problems at the Last Exit"
 msgstr "Problemen bij het laatste afsluiten"
+
+msgid "{ets} can open the file."
+msgstr "{ets} kan het bestand openen."
+
+msgid "{ets} will reject the file."
+msgstr "{ets} zal het bestand weigeren."
+
+msgid "It is not known whether {ets} can open the file."
+msgstr "Het is niet bekend of {ets} het bestand kan openen."
+
+msgid "This file is not made for ETS: ETS may reject it."
+msgstr "Dit bestand is niet voor ETS gemaakt: ETS kan het weigeren."
+
+msgid "No signing key is set."
+msgstr "Er is geen ondertekeningssleutel ingesteld."
+
+msgid "It lacks product data the project refers to."
+msgstr "Er ontbreken productgegevens waarnaar het project verwijst."
+
+msgid "The product data of some devices only exists for a newer ETS."
+msgstr "De productgegevens van sommige apparaten bestaan alleen voor een nieuwere ETS."
+
+msgid "The signature may be invalid, as some file names contain special characters."
+msgstr "De handtekening is mogelijk ongeldig, omdat sommige bestandsnamen speciale tekens bevatten."
+
+msgid "Some names are longer than a KNX project allows."
+msgstr "Sommige namen zijn langer dan een KNX-project toestaat."
+
+msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
+msgstr "ETS 6 vraagt om een certificaat, en de editor weet niet of dat ook voor kleine projecten geldt."
+
+msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
+msgstr "De editor weet niet of ETS 5 projecten van elke grootte opent zonder dongle."
+
+msgid "Export Project"
+msgstr "Project exporteren"
+
+msgid "What is the file for?"
+msgstr "Waar is het bestand voor?"
+
+msgid "For the editor, or to pass it on"
+msgstr "Voor de editor of om door te geven"
+
+msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
+msgstr "ETS 6 opent een project met een certificaat voor je licentie. Kies hoe je dat krijgt:"
+
+msgid "ETS 5 opens a project only if it is signed with the key from your own ETS."
+msgstr "ETS 5 opent een project alleen als het is ondertekend met de sleutel van je eigen ETS."
+
+msgid "No login and no key are needed. The editor can open the file."
+msgstr "Er is geen login en geen sleutel nodig. De editor kan het bestand openen."
+
+msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
+msgstr "ETS 6 op deze computer schrijft het bestand. Daarvoor zijn Windows en je licentie nodig, maar geen ondertekeningssleutel."
+
+msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no signing key. Keep ETS closed until the export finishes."
+msgstr "ETS 5 op deze computer schrijft het bestand. Daarvoor zijn Windows en een dongle nodig, maar geen ondertekeningssleutel. Houd ETS gesloten tot de export klaar is."
+
+msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
+msgstr "De editor zet het project in de ProjectStore van ETS 6 en jij kopieert het daar. Daarvoor is een dongle nodig, maar geen ondertekeningssleutel."
+
+msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
+msgstr "MyKNX geeft het certificaat online af. Daarvoor zijn een cloudlicentie en de ondertekeningssleutel nodig."
+
+msgid "Without a certificate"
+msgstr "Zonder certificaat"
+
+msgid "The editor only signs the file. It needs the signing key."
+msgstr "De editor ondertekent alleen het bestand. Daarvoor is de ondertekeningssleutel nodig."
+
+msgid "Sign with the signing key"
+msgstr "Ondertekenen met de ondertekeningssleutel"
+
+msgid "The editor signs the file. It needs the signing key and nothing else."
+msgstr "De editor ondertekent het bestand. Daarvoor is alleen de ondertekeningssleutel nodig."
+
+msgid "Other Ways"
+msgstr "Andere manieren"
+
+msgid "This considers only the signature and the certificate. Whether the product data and the names fit is known after the export."
+msgstr "Hier tellen alleen de handtekening en het certificaat. Of de productgegevens en de namen kloppen, is pas na de export bekend."
+
+msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
+msgstr "Met de ondertekeningssleutel controleert ETS projectbestanden. De editor kan hem uit je eigen ETS-installatie lezen."
+
+msgid "Set Signing Key…"
+msgstr "Ondertekeningssleutel instellen…"
+
+msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
+msgstr "Dit werkt niet in de browser, omdat de editor de ETS op je computer niet kan bereiken."
+
+msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
+msgstr "Het project staat in de ProjectStore. Start ETS 6 opnieuw en maak daar een kopie van het project."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Kopieer de map {folder} naar de ProjectStore van ETS 6. Start ETS 6 daarna opnieuw en maak daar een kopie van het project."
+
+msgid "{ets} was not found on this computer."
+msgstr "{ets} is niet gevonden op deze computer."
+
+msgid "Export Method for ETS 6"
+msgstr "Exportmethode voor ETS 6"
+
+msgid "Export Method for ETS 5"
+msgstr "Exportmethode voor ETS 5"
+
+msgid "The ways to export without it are in the Export Project window."
+msgstr "De manieren om zonder certificaat te exporteren staan in het venster 'Project exporteren'."
+
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Licentieer het project opnieuw via je eigen gelicentieerde ETS, dat de kopie opnieuw ondertekent met je donglelicentie:\n\nETS 6 - gebruik de lokale projectstore:\n1. Klik op 'Exporteren naar ProjectStore'. Dit schrijft de map 'P-XXXX' van het project rechtstreeks naar je ETS 6-projectstore. Als ETS niet op deze computer is geïnstalleerd, wordt om de storemap gevraagd (of een willekeurige map die je daarna handmatig overkopieert). Het projectwachtwoord beveiligt deze map niet: de sleutels van beveiligde groepsadressen zijn erin leesbaar.\n2. De export heeft je 'installer.guid' uit C:\\ProgramData\\KNX\\ETS6\\Installer nodig. Als die niet automatisch wordt gevonden, wordt gevraagd die te selecteren.\n3. Herstart ETS 6 - het project verschijnt in het projectoverzicht.\n4. Maak daar een kopie ervan (Kopiëren in het overzicht). De kopie wordt opnieuw ondertekend met je licentie - open die en gebruik of exporteer die daarna normaal.\n\nDit wordt begrensd door de limiet aan apparaten per project van je licentie."
 
 msgid "Import Failed"
 msgstr "Importeren mislukt"

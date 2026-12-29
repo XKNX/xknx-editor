@@ -26,6 +26,8 @@ def _app(*, acknowledged: bool) -> SimpleNamespace:
         _log=Mock(),
         _show_export_failure=Mock(),
         _myknx_thread=None,
+        _export_schema="23",
+        _export_for_editor=False,
         _signing_warning_acknowledged=acknowledged,
         _signing_warning_pending=None,
     )

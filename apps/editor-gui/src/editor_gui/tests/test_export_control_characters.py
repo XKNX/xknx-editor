@@ -63,6 +63,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
         _ui_executor=MainThreadExecutor(),
         _export_remove_unused=False,
         _export_schema="23",
+        _export_for_editor=False,
         _ets_is5=False,
         _signing_warning_acknowledged=True,
         _export_summary=None,

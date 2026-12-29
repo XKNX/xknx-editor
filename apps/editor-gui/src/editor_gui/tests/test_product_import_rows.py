@@ -46,6 +46,46 @@ def test_new_versions_come_first_and_are_marked() -> None:
     ]
 
 
+def _version_row(
+    application_id: str | None, application_version: int | None
+) -> _ProductRow:
+    app = cast(
+        "Any",
+        SimpleNamespace(
+            _catalog_service=SimpleNamespace(product_facts=lambda _ref: None)
+        ),
+    )
+    product = ProductSummary(
+        product_ref_id="P-1",
+        hardware2program_ref_id="P-1_HP",
+        name="Actuator",
+        order_number=None,
+        application_id=application_id,
+        manufacturer_id="M-0001",
+        manufacturer_name="Maker",
+        application_version=application_version,
+    )
+    (row,) = KnxGuiApp._product_import_rows(app, [product], frozenset())
+    return row
+
+
+@pytest.mark.parametrize(
+    ("application_id", "application_version", "expected"),
+    [
+        ("M-0001_A-0001-21-0001", None, "2.1"),
+        ("M-0001_A-0001-2A-0001", None, "2.10"),
+        ("M-0001", 0x2A, "2.10"),
+        ("M-0001_A-0001-00-0001", None, "0.0"),
+        ("M-0001", 0, "0.0"),
+        (None, None, ""),
+    ],
+)
+def test_version_is_shown_as_major_minor(
+    application_id: str | None, application_version: int | None, expected: str
+) -> None:
+    assert _version_row(application_id, application_version).version == expected
+
+
 @pytest.fixture
 def context() -> Iterator[None]:
     ctx = imgui.create_context()

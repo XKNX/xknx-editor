@@ -198,6 +198,23 @@ def test_selecting_a_room_then_a_device_respects_closed_manufacturer(
     assert tab.is_visible is not closed
 
 
+def test_a_link_to_a_group_address_brings_a_closed_tab_back(
+    runner: hello_imgui.RunnerParams,
+) -> None:
+    app = _start()
+    window = hello_imgui.DockableWindow()
+    window.label = "Group Addresses###group_addresses"
+    window.dock_space_name = "LeftSpace"
+    window.is_visible = False
+    runner.docking_params.dockable_windows = [*_windows(), window]
+    _draw(app)
+    assert not _panel("group_addresses").is_visible
+    app._project_service.take_focus_group_addresses.return_value = True
+    _draw(app)
+    tab = _panel("group_addresses")
+    assert tab.is_visible and tab.focus_window_at_next_frame
+
+
 def _resize(app: Any, clock: MagicMock, width: int, height: int) -> None:
     imgui.get_io().display_size = imgui.ImVec2(width, height)
     _draw(app)

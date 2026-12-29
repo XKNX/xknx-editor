@@ -1660,8 +1660,9 @@ def test_the_user_is_told_once_where_the_later_steps_are(env: Env) -> None:
     (backup,) = env.plugin.service.list_now()
     told = S.STEPS_KEPT.format(created=when(backup.info.created))
     assert env.notes == [told]
-    # The same later steps: at once, and nothing more to tell.
+    # The same later steps: reused once checked in the background, and nothing more to tell.
     env.plugin.restore_step(steps[1])
+    _steps_saved(env)
     assert env.name() == "One"
     assert env.notes == [told]
     # Nothing is left behind.
@@ -1733,6 +1734,20 @@ def test_a_change_meanwhile_is_told(env: Env) -> None:
     env.frames(3)
     assert env.name() == "Other"
     assert env.warnings == [S.STEPS_CHANGED]
+
+
+def test_a_missing_backup_while_going_back_is_told(env: Env) -> None:
+    """The backup ZIP is gone before the jump: the plugin warns instead of reporting success."""
+    steps = _named_steps(env)
+    env.plugin.restore_step(steps[1])
+    assert env.plugin.service.wait_idle(30)
+    (backup,) = env.plugin.service.list_now()
+    backup.path.rename(env.path.with_name("gone.zip"))
+    env.frames(3)
+    assert env.name() == "Three"
+    assert env.warnings == [
+        S.FAILED.format(error="the backup that holds the later steps no longer exists")
+    ]
 
 
 def test_without_a_project_it_is_told(env: Env) -> None:

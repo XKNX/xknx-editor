@@ -165,12 +165,14 @@ def test_mcp_menu_starts_and_stops_server(
 
 def test_general_settings_persist_together(app: Any) -> None:
     general = {s.key: s for s in SettingsModel(app._settings_pages).pages()[0].settings}
-    app._export_method = ""
+    app._export_method = app._export_method_ets5 = ""
     for key, value in (
         ("open_last_project", True),
         ("export_format", "20"),
         ("export_method", "ets"),
         ("export_method", "auto"),
+        ("export_method_ets5", "myknx"),
+        ("export_format", "editor"),
     ):
         setting = general[key]
         assert setting.set and setting.get
@@ -178,8 +180,10 @@ def test_general_settings_persist_together(app: Any) -> None:
         assert setting.get() == value
     saved = settings.load_settings("app")
     assert saved["open_last_project"] is True
-    assert saved["export_schema"] == "20"
+    assert saved["export_schema"] == "23"
+    assert saved["export_for_editor"] is True
     assert saved["export_method"] == ""
+    assert saved["export_method_ets5"] == "myknx"
 
 
 @pytest.mark.parametrize("managed", [False, True])

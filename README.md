@@ -201,7 +201,7 @@ written. **Programming Mode** lights the programming LED of the selected device,
 **DALI** — for DALI gateways (MDT, Eelectron, and the shared MDT/Theben/IPAS platform), read and edit the
 gateway's DALI configuration — control gear, groups, scenes, time control and effects — in a table
 view, and, over the bus, scan, address and commission the connected control gear from a **DALI
-(Bus)** tab, including automatic ECG replacement with updated project inventory. The tab also assigns the lamps found to the ECGs planned in the project. The scenes of some MDT, Eelectron and Schneider gateways are planned without the bus, with a color picker. **Read Time Control** reads the gateway's templates and compares them with the project, **Program Time Control…** sends the saved ones. **Program Saved Scenes…** sends the scenes saved in the project. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 is supported with application version 4.0 (of the writing, only the time control was tried on a real device). Other versions can only be read. Some Theben and Schneider gateways can only be read and recovered (not yet tested on a real device). IPAS e64 Pro, Theben P64 V2 and the MDT DALI Control Pro64 (SCN-DA641P.04S, application version 2.1, not yet tested on a real device) also support offline input assignments, bulk
+(Bus)** tab, including automatic ECG replacement with updated project inventory. The tab also assigns the lamps found to the ECGs planned in the project. The scenes and the time control of some MDT, Eelectron and Schneider gateways are planned without the bus, with a color picker. **Read Time Control** reads the gateway's templates and compares them with the project, **Program Time Control…** sends the saved ones. **Program Saved Scenes…** sends the scenes saved in the project. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 is supported with application version 4.0 (of the writing, only the time control was tried on a real device). Other versions can only be read. Some Theben and Schneider gateways can only be read and recovered (not yet tested on a real device). IPAS e64 Pro, Theben P64 V2 and the MDT DALI Control Pro64 (SCN-DA641P.04S, application version 2.1, not yet tested on a real device) also support offline input assignments, bulk
 descriptions, individual scene/effect/template XML exchange and read-only diagnostic reports.
 Siemens N141/03 and N141/21 support DCA recovery and parameter downloads; supported N141/14 and N141/32 applications provide cached inventory, discovery, identification, physical address changes, live ECG status and brightness tests. Versions 02/03/30 also support color-temperature and RGBW tests.
 Gira / Insta DALI gateways (C030/C031 v2.1/v2.2) and their siblings Jung 30064 and 30128 1S DA2 R, Hager TYFS671D and TYFS672D, Steinel DALI64 and DALI128 KNX-S (v2.2), Feller 36163-01-A.REG and 36163-02-A.REG (v2.1/v2.2), and Elsner KNX DALI L1 (70584) and L2 (70583, v1.0/v1.1) add a **DALI (Gira)** tab and MCP tools for live bus scan and sync, test/identify (brightness, color temperature, RGBW, scenes), offline `IBN.*` editing, and commissioning. The siblings are not yet tested on a real device.
@@ -294,9 +294,11 @@ review a recovered project before relying on it.
 server lets an LLM drive the editor in the same live session as the GUI (shared project, catalog, and
 connection). Start it from **Tools → MCP Server**, or with the editor through `--mcp` (see
 [Started by another program](#started-by-another-program)). **Settings → AI/MCP** shows how to add it
-to ChatGPT, Cursor, VS Code, Claude Code and Codex, and example questions to try it out. For AI
+to ChatGPT, Cursor, VS Code, Claude Code and Codex, and example questions to try it out. With
+**Read Only**, AI tools can look at everything but change nothing. For AI
 models with a small context, **Tool Discovery: Search** lists only a search for its tools; **Tool catalog** adds a compact
-inventory of every tool. Clients with `subscriptions/listen` can subscribe to
+inventory of every available tool. The `home_assistant_*` tools appear only inside Home Assistant,
+except for `home_assistant_project_model`, which works everywhere. Clients with `subscriptions/listen` can subscribe to
 `xknx://editor/operations` for queue and progress updates and `xknx://editor/project`
 for edits, undo, redo and project switches. The server can edit the
 project and program hardware, so only expose it to clients you trust.

@@ -52,6 +52,7 @@ class _App(KnxGuiApp):
         self._show_ets_result = MagicMock()
         self._export_remove_unused = False
         self._export_schema = schema
+        self._export_for_editor = False
         self._ets_is5 = False
         self._projectstore_format = StoreFormat.ETS6
         self._progress_running = False

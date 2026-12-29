@@ -82,6 +82,7 @@ class _App(KnxGuiApp):
         self._export_summary_requested = False
         self._export_remove_unused = False
         self._export_schema = "20"
+        self._export_for_editor = False
         self._ui_executor = MagicMock(submit=lambda work: work())
         # These write the settings of the user.
         self._add_recent = MagicMock()
