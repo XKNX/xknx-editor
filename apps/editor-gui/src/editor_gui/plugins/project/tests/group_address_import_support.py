@@ -1,20 +1,17 @@
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Any
 
-from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
+from editor_gui.plugins.project.ui.group_address_import import GroupAddressImportDialog
 from xknxeditor.app.plugins.project.service import ProjectService
+
+
+def import_dialog(project: ProjectService) -> GroupAddressImportDialog:
+    return GroupAddressImportDialog(
+        project.import_group_addresses, project.import_group_addresses_again
+    )
 
 
 def _import(project: ProjectService, path: Path) -> str:
     """The text of the result dialog after ``path`` was chosen."""
-    dialog = SimpleNamespace(ready=lambda: True, result=lambda: [str(path)])
-    panel: Any = SimpleNamespace(
-        _import_dialog=dialog,
-        _on_import=project.import_group_addresses,
-        _import_message="",
-        _open_import_result=False,
-    )
-    GroupAddressesPanel._poll_import(panel)  # pyright: ignore[reportPrivateUsage]
-    assert panel._open_import_result
-    return panel._import_message
+    dialog = import_dialog(project)
+    dialog.import_file(path)
+    return dialog.message

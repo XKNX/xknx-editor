@@ -3454,6 +3454,57 @@ msgstr "Eystrasalt (ISO 8859-13)"
 msgid "Western European (ISO 8859-15)"
 msgstr "Vestur-evrópskt (ISO 8859-15)"
 
+msgid "Central European (Windows-1250)"
+msgstr "Mið-evrópskt (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Kýrillískt (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Vestur-evrópskt (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Grískt (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Tyrkneskt (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Hebreskt (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arabískt (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Eystrasalt (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Víetnamska (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Taílenska (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japanska (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Einfölduð kínverska (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Kóreska (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Hefðbundin kínverska (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Skráin segir ekki til um stafakóðun textans. Hún var lesin með þessari; ef nöfn líta rangt út skaltu velja aðra:"
+
+msgid "Example from the file: {name}"
+msgstr "Dæmi úr skránni: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Verkefninu var breytt eftir innflutninginn og því er skráin ekki lesin aftur."
+
 msgid "Set codepage to {code_page}"
 msgstr "Setja kóðasíðu: {code_page}"
 

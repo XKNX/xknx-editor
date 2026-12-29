@@ -8,13 +8,11 @@ Secure shield. Address, data type and security are changed in the details."""
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import Future
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui import file_dialogs
 from editor_gui.color import themed
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
@@ -76,7 +74,6 @@ from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
     close_dialogs_here,
-    closed_by_error,
     dialog_buttons,
     end_dialog,
 )
@@ -106,7 +103,6 @@ from editor_gui.widgets.tree import (
 from xknxeditor.app.device import com_object_display_name
 from xknxeditor.app.dpt import dpt_from_token
 from xknxeditor.app.dpt_formats import translated_name
-from xknxeditor.app.plugins.project.group_address_files import GroupAddressImport
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
@@ -129,7 +125,6 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         GroupAddressUse,
     )
-    from xknxeditor.proj.core.ga_export import NewGaProject
     from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 
 
@@ -141,8 +136,6 @@ _MAIN_GROUPS = 32
 _MIDDLE_GROUPS = 8
 # How many addresses a new Free style range at the top spans.
 _FREE_RANGE_CAPACITY = 1024
-# How many addresses, columns or data types a line of the import's result lists.
-_IMPORT_LIST_LIMIT = 10
 
 # Accent colour for the last value a group address was seen carrying on the bus, as (on dark
 # themes, on light themes).
@@ -419,7 +412,7 @@ class GroupAddressesPanel:
         on_select_device_id: Callable[[int], None] | None = None,
         on_select_element: Callable[[str, int], None] = lambda _k, _i: None,
         bus: GroupValueBus | None = None,
-        on_import: Callable[[Path], GroupAddressImport] | None = None,
+        on_import: Callable[[], None] | None = None,
         on_export: Callable[[], None] | None = None,
         get_latest_value: Callable[[str, str | None], tuple[str, str, float] | None]
         | None = None,
@@ -508,9 +501,6 @@ class GroupAddressesPanel:
         self._on_import = on_import
         self._on_export = on_export
         self._get_latest_value = get_latest_value
-        self._import_dialog: file_dialogs.OpenFileDialog | None = None
-        self._import_message = ""
-        self._open_import_result = False
         # External "select this GA" requests (e.g. clicking a Health finding).
         self._take_requested_ga = take_requested_ga
         self._filter_text: str = ""
@@ -679,7 +669,7 @@ class GroupAddressesPanel:
         if self._on_import is not None:
             same_line_if_fits(button_width(S.GA_IMPORT_BUTTON))
             if imgui.button(S.GA_IMPORT_BUTTON):
-                self.start_import()
+                self._on_import()
 
         if self._open_delete_range:
             imgui.open_popup(S.GA_FOLDER_DELETE)
@@ -881,91 +871,7 @@ class GroupAddressesPanel:
             self._on_import is not None
             and imgui.menu_item(S.GA_IMPORT_MENU, "", False)[0]
         ):
-            self.start_import()
-
-    def start_import(self) -> None:
-        """Ask for a group address file and import it into the open project."""
-        if self._import_dialog is None:
-            self._import_dialog = file_dialogs.open_file(
-                S.GA_IMPORT_TITLE,
-                "",
-                [S.GA_IMPORT_FILTER, "*.xml *.csv", S.GA_IMPORT_ALL_FILES, "*"],
-            )
-
-    def render_import(self) -> None:
-        """The import's file dialog and result; drawn every frame, also while the panel is hidden."""
-        self._poll_import()
-        # Another dialog, such as the progress window of a new project's import, stays, and one
-        # opened in place of the result only delays it: it is shown until it is closed with OK.
-        if closed_by_error(S.GA_IMPORT_TITLE):
-            self._open_import_result = False
-        if self._open_import_result and not imgui.is_popup_open(
-            "", imgui.PopupFlags_.any_popup
-        ):
-            imgui.open_popup(S.GA_IMPORT_TITLE)
-        self._render_import_result()
-
-    def _poll_import(self) -> None:
-        dialog = self._import_dialog
-        if dialog is None or not dialog.ready() or self._on_import is None:
-            return
-        self._import_dialog = None
-        paths = dialog.result()
-        if not paths:
-            return
-        from xknxeditor.proj.core.ga_export import GroupAddressStyleMismatch
-
-        try:
-            result = self._on_import(Path(paths[0]))
-        except GroupAddressStyleMismatch as exc:
-            self._import_message = S.GA_IMPORT_STYLE_MISMATCH.format(
-                file=_style_text(exc.file_style),
-                project=_style_text(exc.project_style),
-            )
-        except ValueError as exc:
-            self._import_message = S.GA_IMPORT_FAILED.format(error=exc)
-        else:
-            added, updated, skipped = result.added, result.updated, result.skipped
-            added_text = S.GA_IMPORT_ADDED(added).format(count=added)
-            updated_text = S.GA_IMPORT_UPDATED(updated).format(count=updated)
-            self._import_message = f"{added_text}, {updated_text}."
-            if described := result.groups_described:
-                self._import_message += "\n" + S.GA_IMPORT_GROUPS_DESCRIBED(
-                    described
-                ).format(count=described)
-            if skipped:
-                self._import_message += "\n" + S.GA_IMPORT_SKIPPED(skipped).format(
-                    count=skipped
-                )
-            self._import_message += _left_out_text(
-                result.invalid,
-                result.swallowed,
-                result.repeated,
-                result.left_out_columns,
-                result.unknown_types,
-            )
-        self._open_import_result = True
-
-    def show_new_project_result(self, made: "NewGaProject") -> None:
-        """Tell what a group address file opened as a new project gave."""
-        added_text = S.GA_IMPORT_ADDED(made.added).format(count=made.added)
-        self._import_message = f"{added_text}." + _left_out_text(
-            made.invalid,
-            made.swallowed,
-            made.repeated,
-            made.left_out,
-            made.unknown_types,
-        )
-        self._open_import_result = True
-
-    def _render_import_result(self) -> None:
-        if not begin_dialog(S.GA_IMPORT_TITLE, width=QUESTION_WIDTH):
-            return
-        imgui.text_wrapped(self._import_message)
-        if dialog_buttons(S.BTN_OK) == 0:
-            self._open_import_result = False
-            imgui.close_current_popup()
-        end_dialog()
+            self._on_import()
 
     def _render_range(self, node: "GroupRangeInfo", is_root: bool = False) -> None:
         if self._filtering and node.id not in self._matches:
@@ -2186,49 +2092,3 @@ def _forced_on(node: "GroupRangeInfo") -> bool:
     """Whether a group's Security is on: its own, or that of a group above it that forces one."""
     forced = node.forced_by
     return (forced.mode if forced is not None else node.security_mode) == "On"
-
-
-def _style_text(style: "GroupAddressStyle") -> str:
-    from xknxeditor.proj.core.addressing import GroupAddressStyle
-
-    return {
-        GroupAddressStyle.THREE_LEVEL: S.GA_STYLE_THREE_LEVEL,
-        GroupAddressStyle.TWO_LEVEL: S.GA_STYLE_TWO_LEVEL,
-        GroupAddressStyle.FREE: S.GA_STYLE_FREE,
-    }[style]
-
-
-def _left_out_text(
-    invalid: Sequence[str],
-    swallowed: Sequence[str],
-    repeated: Sequence[str],
-    columns: Sequence[str],
-    unknown_types: Sequence[str],
-) -> str:
-    """The lines of an import's result on the addresses that are not valid, lost to a stray
-    quotation mark or repeated, and on the columns and data types that were not taken over."""
-    text = ""
-    if invalid:
-        text += "\n" + S.GA_IMPORT_INVALID(len(invalid)).format(
-            count=len(invalid), addresses=_first_of(invalid)
-        )
-    if swallowed:
-        text += "\n" + S.GA_IMPORT_SWALLOWED(len(swallowed)).format(
-            count=len(swallowed), addresses=_first_of(swallowed)
-        )
-    if repeated:
-        text += "\n" + S.GA_IMPORT_REPEATED.format(addresses=_first_of(repeated))
-    if columns:
-        text += "\n" + S.GA_IMPORT_LEFT_OUT_COLUMNS.format(columns=_first_of(columns))
-    if unknown_types:
-        text += "\n" + S.GA_IMPORT_UNKNOWN_TYPES.format(
-            data_types=_first_of(unknown_types)
-        )
-    return text
-
-
-def _first_of(entries: Sequence[str]) -> str:
-    """The first of ``entries`` and how many more there are."""
-    text = ", ".join(entries[:_IMPORT_LIST_LIMIT])
-    more = len(entries) - _IMPORT_LIST_LIMIT
-    return f"{text} {S.GA_IMPORT_MORE.format(count=more)}" if more > 0 else text

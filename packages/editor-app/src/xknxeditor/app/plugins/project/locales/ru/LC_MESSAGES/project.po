@@ -3437,6 +3437,57 @@ msgstr "Балтийский (ISO 8859-13)"
 msgid "Western European (ISO 8859-15)"
 msgstr "Западно-Европейский (ISO 8859-15)"
 
+msgid "Central European (Windows-1250)"
+msgstr "Центрально-Европейский (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Кириллица (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Западно-Европейский (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Греческий (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Турецкий (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Иврит (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Арабский (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Балтийский (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Вьетнамский (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Тайский (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Японский (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Китайский (упрощённый) (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Корейский (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Китайский (традиционный) (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "В файле не указано, в какой кодировке его текст. Он прочитан в этой кодировке; если названия выглядят неправильно, выберите другую:"
+
+msgid "Example from the file: {name}"
+msgstr "Пример из файла: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Проект был изменён после импорта, поэтому файл не читается повторно."
+
 msgid "Set codepage to {code_page}"
 msgstr "Установить кодировку {code_page}"
 

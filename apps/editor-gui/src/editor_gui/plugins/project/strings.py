@@ -5432,6 +5432,19 @@ class ProjectStrings:
     def GA_IMPORT_FAILED(self) -> str:
         return _("The file could not be imported: {error}")
 
+    # Above the drop-down with the encoding a table was read with.
+    @property
+    def GA_IMPORT_ENCODING(self) -> str:
+        return _(
+            "The file does not say which encoding its text has. It was read with this one; "
+            "if names look wrong, choose another:"
+        )
+
+    # A name from the file, which shows whether the encoding is the right one.
+    @property
+    def GA_IMPORT_SAMPLE(self) -> str:
+        return _("Example from the file: {name}")
+
     @property
     def GA_IMPORT_STYLE_MISMATCH(self) -> str:
         return _(
