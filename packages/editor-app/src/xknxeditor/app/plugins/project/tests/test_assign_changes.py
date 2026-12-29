@@ -362,6 +362,30 @@ def test_a_changed_application_gets_nothing_calculated_for_the_old_one(
     assert _row_values(proj, node_id) == {**before, MODE: "2"}
 
 
+def _newer_version(
+    proj: ProjectService, app: Application, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A newer version of ``app`` in the catalog, which the device can be updated to."""
+    newer_id = APP.replace("A-0007-01", "A-0007-02")
+    xml = (
+        _fixture()
+        .read_text(encoding="utf-8")
+        .replace("A-0007-01", "A-0007-02")
+        .replace('ApplicationVersion="1"', 'ApplicationVersion="2"')
+    )
+    newer = parse_application_xml(xml.encode(), "M-00FA")[0]
+    target = ProgramSummary("HP-2", "H-1", newer_id, "Fan Coil", 7, 2, "Registered")
+    monkeypatch.setattr(proj, "local_update_target", lambda _device: target)
+    monkeypatch.setattr(
+        proj._catalog,
+        "get_application",
+        lambda app_id: newer if app_id == newer_id else None,
+    )
+    proj._resolve_app = lambda program_ref, application_ref=None: (  # type: ignore[method-assign]
+        newer if program_ref == "HP-2" else app
+    )
+
+
 @pytest.mark.parametrize("evaluated", [False, True])
 def test_an_updated_application_gets_nothing_calculated_for_the_old_one(
     proj: ProjectService,
@@ -372,15 +396,6 @@ def test_an_updated_application_gets_nothing_calculated_for_the_old_one(
 ) -> None:
     node_id = _mode_set_directly(proj, app)
     proj = _reopened(proj, app, tmp_path / "p.xknx")
-    newer_id = APP.replace("A-0007-01", "A-0007-02")
-    xml = (
-        _fixture()
-        .read_text(encoding="utf-8")
-        .replace("A-0007-01", "A-0007-02")
-        .replace('ApplicationVersion="1"', 'ApplicationVersion="2"')
-    )
-    newer = parse_application_xml(xml.encode(), "M-00FA")[0]
-    target = ProgramSummary("HP-2", "H-1", newer_id, "Fan Coil", 7, 2, "Registered")
     device = proj.find_device_by_node_id(node_id)
     assert device is not None
     if evaluated:
@@ -388,15 +403,7 @@ def test_an_updated_application_gets_nothing_calculated_for_the_old_one(
     assert device.evaluated == evaluated
     before = _row_values(proj, node_id)
 
-    monkeypatch.setattr(proj, "local_update_target", lambda _device: target)
-    monkeypatch.setattr(
-        proj._catalog,
-        "get_application",
-        lambda app_id: newer if app_id == newer_id else None,
-    )
-    proj._resolve_app = lambda program_ref, application_ref=None: (  # type: ignore[method-assign]
-        newer if program_ref == "HP-2" else app
-    )
+    _newer_version(proj, app, monkeypatch)
     assert proj.update_application(device) is not None
     assert proj._pid is not None
     row = next(r for r in proj._svc.devices(proj._pid) if r.id == node_id)
@@ -421,6 +428,40 @@ def test_an_updated_application_gets_nothing_calculated_for_the_old_one(
     _set(proj, node_id, MODE, "1")
     assert _row_values(proj, node_id)[MODE] == "1"
     assert _value(proj, node_id, MODE) == "1"
+
+
+def test_a_refused_update_stores_what_was_calculated_as_the_next_frame_does(
+    proj: ProjectService,
+    app: Application,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    node_id = _mode_set_directly(proj, app)
+    proj = _reopened(proj, app, tmp_path / "p.xknx")
+    _newer_version(proj, app, monkeypatch)
+    proj.set_project_name("Before")
+    proj.set_project_name("After")
+    before = _row_values(proj, node_id)
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None and not device.evaluated
+    # The device can be edited, but a device it shares keys with is being programmed.
+    monkeypatch.setattr(proj, "_step_conflict", lambda _step: "is programmed")
+    refused: list[str] = []
+    monkeypatch.setattr(proj, "_refused", refused.append)
+
+    assert proj.update_application(device) is None
+    assert refused == ["is programmed"]
+    assert device.app is not None and device.app.id == APP
+    stored = _row_values(proj, node_id)
+    assert stored == {**before, MODE: "2"} != before
+    # Nothing is left to store, and it is no undo step.
+    proj.take_calculated_values()
+    assert _row_values(proj, node_id) == stored
+    monkeypatch.undo()
+    assert proj.undo()
+    info = proj.get_project_metadata()
+    assert info is not None and info.name == "Before"
+    assert _row_values(proj, node_id) == stored
 
 
 def test_a_link_is_redone_after_the_calculation_showed_its_group_object(
