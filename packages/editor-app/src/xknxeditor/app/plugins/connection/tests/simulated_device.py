@@ -13,6 +13,8 @@ from xknx.secure.data_secure_asdu import SecureData
 from xknx.telegram import IndividualAddress, Telegram, tpci
 from xknx.telegram.apci import (
     APCI,
+    PropertyValueRead,
+    PropertyValueResponse,
     Restart,
     RestartMasterReset,
     RestartMasterResetResponse,
@@ -47,6 +49,7 @@ class SimulatedDevice:
         process_time: int = 0,
         present: bool = True,
         tool_key: bytes | None = None,
+        serial: bytes | None = None,
     ) -> None:
         self.xknx = xknx
         self.address = IndividualAddress(address)
@@ -55,6 +58,9 @@ class SimulatedDevice:
         self.process_time = process_time
         self.present = present
         self.tool_key = tool_key
+        # Its serial number; a read gets no answer without one.
+        self.serial = serial
+        self.serial_reads = 0
         # Every frame sent to the device, the erase code of each reset it got, and how many
         # restarts.
         self.frames: list[CEMILData] = []
@@ -95,6 +101,13 @@ class SimulatedDevice:
                 self._answer_sync(frame, payload)
                 return
             payload = APCI.from_knx(self._decrypted(frame, payload))
+        if isinstance(payload, PropertyValueRead):
+            assert (payload.object_index, payload.property_id) == (0, 11)
+            self.serial_reads += 1
+            if self.serial is not None:
+                self._send(tpci.TAck(frame.tpci.sequence_number))
+                self._answer(PropertyValueResponse(0, 11, 1, 1, self.serial))
+            return
         if isinstance(payload, Restart):
             self.restarts += 1
             return

@@ -16,7 +16,7 @@ import itertools
 import logging
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple, NoReturn
 
 from xknx.exceptions import (
     ManagementConnectionError,
@@ -91,7 +91,7 @@ from .secure_config import (
     table_controls,
     with_security_proxy,
 )
-from .serial_numbers import suspicious_serial_number
+from .serial_check import PID_SERIAL_NUMBER, SerialNumberCheck, other_device
 from .session import apdu_overhead, management_session
 
 logger = logging.getLogger(__name__)
@@ -191,7 +191,6 @@ _IP_CONFIG_SCOPES = frozenset(
 _MAC_ADDRESS_LENGTH = 6
 # The device object's management descriptor: the configuration of a System 300 device.
 _PID_MANAGEMENT_DESCRIPTOR = 72
-_PID_SERIAL_NUMBER = 11
 
 
 # A memory write that got no answer, long or short, or a long standard memory read.
@@ -881,7 +880,7 @@ async def _device_serial_number(
     manager = _connection_manager(xknx, address, security)
     try:
         programmer = DeviceProgrammer(await manager.open())
-        serial = await programmer.read_property(0, _PID_SERIAL_NUMBER) or None
+        serial = await programmer.read_property(0, PID_SERIAL_NUMBER) or None
         key = getattr(manager, "active_key", None) if security is not None else None
         return serial, key
     except (ManagementConnectionError, DownloadError) as exc:
@@ -905,24 +904,29 @@ async def _check_serial_number(
     raises :class:`SerialNumberTakenOver` (the download starts again with it; ``key`` see
     there), no :class:`SerialNumberDeclined`; without ``confirm``
     :class:`SerialNumberMismatchError`."""
-    if found is None or stored is None or found == stored:
-        return
-    if suspicious_serial_number(found) or suspicious_serial_number(stored):
-        return
-    numbers = f"{found.hex().upper()}, the project has {stored.hex().upper()} for it"
+    error = other_device(address, found, stored)
+    if error is not None:
+        await _ask_about_other_device(address, error, confirm, key=key)
+
+
+async def _ask_about_other_device(
+    address: IndividualAddress,
+    error: SerialNumberDiffers,
+    confirm: Callable[[bytes, bytes], Awaitable[bool]] | None,
+    *,
+    key: bytes | None = None,
+) -> NoReturn:
+    """Ask ``confirm`` whether to take over the serial number of the other device, see
+    :func:`_check_serial_number`. With no connection open, as the answer may take long."""
     if confirm is None:
-        raise SerialNumberDiffers(
-            f"The device at {address} has the serial number {numbers}. Nothing was written.",
-            found,
-            stored,
-        )
-    logger.info("download: the device at %s has the serial number %s", address, numbers)
-    if not await confirm(found, stored):
+        raise error
+    logger.info("download: %s", error)
+    if not await confirm(error.found, error.stored):
         raise SerialNumberDeclined(
-            f"The serial number {found.hex().upper()} of the device at {address} was not "
-            "taken over."
-        )
-    raise SerialNumberTakenOver(found, has_address=True, key=key)
+            f"The serial number {error.found.hex().upper()} of the device at {address} was "
+            "not taken over."
+        ) from error
+    raise SerialNumberTakenOver(error.found, has_address=True, key=key) from error
 
 
 async def _learn_device_mask(
@@ -1062,11 +1066,14 @@ async def download(
     A device that got the address through programming mode, or is in that mode when it has the
     address already or gets it by serial number, is restarted and waited for before its application is loaded, as ETS does; not a
     KNX RF device.
-    When a device answers at the address with another serial number than
-    ``project_serial_number``, ``confirm_other_device`` is asked with both before anything is
-    written (see :func:`_check_serial_number`).
     Without it, the device must already carry ``individual_address`` (a partial
     download always requires that). ``xknx`` has to be started.
+
+    When a device answers at the address with another serial number than
+    ``project_serial_number``, ``confirm_other_device`` is asked with both before anything is
+    written (see :func:`_check_serial_number`); an unload asks nobody and fails with
+    :class:`~.errors.SerialNumberDiffers`. A partial download asks only about a device that runs
+    the application.
 
     A :data:`~.scope.DownloadScope.UNLOAD_ALL` download runs the Unload procedure
     over the device address and then resets the individual address to the default
@@ -1183,6 +1190,13 @@ async def download(
     )
     object_types = _object_types(application, master)
     authorize_levels = _authorize_levels(application, master, security)
+    commissioning = commission and scope is DownloadScope.FULL
+    # Commissioning compares the serial number before it assigns the address.
+    serial_check = SerialNumberCheck(
+        address,
+        None if commissioning else project_serial_number,
+        property_services=_property_services(application, master, security),
+    )
 
     def new_runner(
         image: DownloadImage,
@@ -1201,6 +1215,7 @@ async def download(
             scope=scope,
             expected_descriptor=expected_descriptor,
             mask_check=mask_check,
+            serial_check=serial_check,
             negotiate_apdu=negotiate_apdu,
             apdu_overhead=_apdu_overhead(security),
             authorize_levels=authorize_levels,
@@ -1225,7 +1240,7 @@ async def download(
     commissioned_serial: bytes | None = None
     found = (
         await _device_descriptor(xknx, address, security, other_key)
-        if commission and scope is DownloadScope.FULL
+        if commissioning
         else None
     )
     answering_serial: bytes | None = None
@@ -1245,7 +1260,7 @@ async def download(
 
             # Not a KNX RF device: that one is left running, as with a new address.
             await restart_in_programming_mode(xknx, address, security)
-    elif commission and scope is DownloadScope.FULL:
+    elif commissioning:
         from .commissioning import distinct_serial_number, program_individual_address
 
         # A procedure that cannot run is found before the device gets the address.
@@ -1360,6 +1375,8 @@ async def download(
     key_loaded = False
     key_sent = False
     canceled = False
+    different: SerialNumberDiffers | None = None
+    different_key: bytes | None = None
     try:
         memory_cap = memory_service_count
         for attempt in itertools.count():
@@ -1375,6 +1392,13 @@ async def download(
             except IncompatibleMaskVersion:
                 # Found on the first connection, before anything was written.
                 raise
+            except SerialNumberDiffers as exc:
+                # So was this one. Asked about below, once the connection is closed.
+                runner.state_mutated = False
+                different = exc
+                if security is not None:
+                    different_key = getattr(manager, "active_key", None)
+                break
             except Exception as exc:
                 # Four attempts at most when none of them can be shorter.
                 again = _next_memory_cap(
@@ -1436,6 +1460,14 @@ async def download(
         logger.warning("%s: canceled after the reset was sent", address)
         canceled = True
 
+    if different is not None:
+        await _ask_about_other_device(
+            address,
+            different,
+            None if scope in _UNLOAD_SCOPES else confirm_other_device,
+            key=different_key,
+        )
+
     # The loop only reaches here via a successful run, or an unload canceled after its reset.
     assert runner is not None and manager is not None
 
@@ -1454,6 +1486,12 @@ async def download(
     if scope in _UNLOAD_SCOPES and not master_reset:
         try:
             if not canceled:
+                if serial_check.pending:
+                    # The procedure had nothing to do on the device.
+                    serial, _ = await _device_serial_number(xknx, address, security)
+                    await _check_serial_number(
+                        address, serial, project_serial_number, None
+                    )
                 await _after_unload_procedure(
                     xknx,
                     address,

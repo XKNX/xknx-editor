@@ -757,7 +757,11 @@ class OperationsService:
         reset with its address (erase code 2) also gives a secure device its FDSK back."""
         self._api.project.require_unchanged()
         generation = self._api.project.generation
-        future = self._api.connection.master_reset_device(device, erase_code)
+        future = self._api.connection.master_reset_device(
+            device,
+            erase_code,
+            project_serial_number=self.project_serial(device.node_id),
+        )
         if future is None:
             return None
 

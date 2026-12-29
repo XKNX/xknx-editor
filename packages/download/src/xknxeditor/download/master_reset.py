@@ -26,6 +26,7 @@ if TYPE_CHECKING:
 
     from .data_secure import DeviceSecurity
     from .programmer import BusConnection
+    from .serial_check import SerialNumberCheck
 
 logger = logging.getLogger(__name__)
 
@@ -93,17 +94,29 @@ async def master_reset(
     address: IndividualAddress,
     erase_code: int,
     security: DeviceSecurity | None = None,
+    serial_check: SerialNumberCheck | None = None,
 ) -> MasterResetResult:
     """Reset the device at ``address`` over a connection of its own, secured with its Tool Key
     when ``security`` is set (3/5/1 section 6.3.10: a secured device rejects a plain one); see
     :func:`request_master_reset`. Canceling it while it waits for the answer ends the wait: the
     reset is on its way then, so the result is not confirmed. The next connection to the device
     waits until it has restarted: for the Process Time it reported, else
-    :data:`UNCONFIRMED_MASTER_RESET_COOLDOWN`."""
+    :data:`UNCONFIRMED_MASTER_RESET_COOLDOWN`. With ``serial_check``, another device than the
+    project's is not reset (:class:`~.errors.SerialNumberDiffers`); one whose serial number cannot
+    be read is."""
+    from .programmer import DeviceProgrammer
+
     manager = management_session(xknx, address, security)
     result: MasterResetResult | None = None
     try:
         connection = await manager.open()
+        if (
+            serial_check is not None
+            and serial_check.pending
+            and not await serial_check.compare(DeviceProgrammer(connection))
+        ):
+            await manager.close()
+            connection = await manager.open()
         try:
             result = await request_master_reset(connection, erase_code)
         except asyncio.CancelledError:

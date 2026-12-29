@@ -270,7 +270,7 @@ async def test_restart_and_master_reset_go_to_the_connection(
         monkeypatch.setattr(
             service,
             "master_reset_device",
-            lambda device, code: calls.append(("reset", code)) or outcome[0],
+            lambda device, code, **_: calls.append(("reset", code)) or outcome[0],
         )
         outcome = [_done(MasterResetResult(confirmed=True, process_time=3))]
         recorded: list[int] = []

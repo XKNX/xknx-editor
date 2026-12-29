@@ -10,7 +10,7 @@ from unittest.mock import Mock
 import pytest
 from xknx.exceptions import ConfirmationError, ManagementConnectionTimeout
 
-from xknxeditor.app.device_info import serial_to_project
+from xknxeditor.app.device_info import serial_text, serial_to_project
 from xknxeditor.app.identifying import Identifying
 from xknxeditor.app.plugins.base import PluginAPI
 from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
@@ -21,6 +21,8 @@ from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import (
     DownloadError,
     PartialDownloadError,
+    SerialNumberDeclined,
+    SerialNumberDiffers,
     SerialNumberTakenOver,
 )
 from xknxeditor.download.scope import DownloadScope, PartialDownload
@@ -121,6 +123,89 @@ def test_takeover_retries_once_with_the_confirmed_serial() -> None:
     assert connection.program_device.call_args.kwargs["serial_number"] == b"654321"
     assert service.program_queue.history == [item]
     assert service.program_queue.current is not None
+
+
+@pytest.mark.parametrize(
+    "scope",
+    [
+        DownloadScope.APPLICATION,
+        DownloadScope.PARAMETERS,
+        DownloadScope.GROUP_COMMUNICATION,
+        DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION,
+    ],
+)
+def test_a_takeover_starts_the_same_partial_download_again(
+    scope: DownloadScope,
+) -> None:
+    service, project, connection = _setup()
+    project.download_parts.return_value = PartialDownload(scope)
+    first: Future[Any] = Future()
+    connection.program_device.side_effect = [first, Future[Any]()]
+    service.enqueue_program(7, scope, origin=ORIGIN_MCP)
+    first.set_exception(SerialNumberTakenOver(b"654321", has_address=True))
+    service.tick()
+    service.tick()
+    stored = project.set_device_commissioning.call_args.kwargs
+    assert stored["serial_number"] == serial_to_project(b"654321")
+    # It answered at its address, which stays loaded.
+    assert stored["individual_address_loaded"] is None
+    assert [call.args[1] for call in connection.program_device.call_args_list] == [
+        scope,
+        scope,
+    ]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        SerialNumberDeclined("not taken over"),
+        SerialNumberDiffers("another device", b"654321", b"123456"),
+    ],
+)
+def test_a_refused_device_does_not_stop_the_downloads_behind_it(
+    error: Exception,
+) -> None:
+    service, project, connection = _setup()
+    first: Future[Any] = Future()
+    second: Future[Any] = Future()
+    connection.program_device.side_effect = [first, second]
+    other = SimpleNamespace(
+        node_id=8, name="Dimmer 2", individual_address="1.1.8", app=None
+    )
+    (device,) = project.devices
+    project.devices.append(other)
+    project.find_device_by_node_id.side_effect = {7: device, 8: other}.get
+    refused = service.enqueue_program(7, DownloadScope.PARAMETERS, origin=ORIGIN_MCP)
+    loaded = service.enqueue_program(8, DownloadScope.PARAMETERS, origin=ORIGIN_MCP)
+    assert refused is not None and loaded is not None
+    first.set_exception(error)
+    service.tick()
+    assert connection.program_device.call_args.args[0] is other
+    second.set_result(None)
+    service.tick()
+    assert refused.state in (OperationState.FAILED, OperationState.CANCELED)
+    assert loaded.state is OperationState.FINISHED
+
+
+def test_a_master_reset_knows_the_serial_number_of_the_project() -> None:
+    service, project, connection = _setup()
+    future: Future[Any] = Future()
+    connection.master_reset_device.return_value = future
+    project.get_device_info.return_value = SimpleNamespace(
+        serial_number=serial_to_project(b"123456")
+    )
+    item = service.enqueue_action(7, "reset", erase_code=2)
+    assert item is not None
+    options = connection.master_reset_device.call_args.kwargs
+    assert options == {"project_serial_number": b"123456"}
+    # Another device was not reset: nothing counts as lost, and both numbers are named.
+    future.set_exception(SerialNumberDiffers("other", b"654321", b"123456"))
+    service.tick()
+    assert item.state is OperationState.FAILED
+    assert item.message == S.SERIAL_NUMBER_DIFFERS.format(
+        found=serial_text(b"654321"), stored=serial_text(b"123456")
+    )
+    project.record_master_reset.assert_not_called()
 
 
 def test_a_cancel_after_the_takeover_starts_no_download_again() -> None:

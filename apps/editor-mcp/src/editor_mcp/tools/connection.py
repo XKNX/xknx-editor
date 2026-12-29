@@ -1483,11 +1483,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         expected one. Check which device uses the address before retrying.
 
         A FULL download of a device that answers at its address reads its serial number, and the
-        project records it when it has none for the device. When the project has another one, the
-        download asks before it writes anything (awaiting_serial_number_answer in
-        connection_operations, answered with connection_answer_serial_number); without the editor's
-        operations queue it fails and names both numbers. A question nobody answers ends the call
-        after ``timeout``; the error then names it.
+        project records it when it has none for the device. When the project has another one, every
+        download of the application or a part of it asks before it writes anything
+        (awaiting_serial_number_answer in connection_operations, answered with
+        connection_answer_serial_number; after a yes the same scope starts again); without the
+        editor's operations queue it fails and names both numbers. A question nobody answers ends
+        the call after ``timeout``; the error then names it. An UNLOAD or UNLOAD_ALL does not ask:
+        it fails before it writes anything and names both numbers. Check then that it is the right
+        device, or correct the number with project_set_serial_number. A device that does not tell
+        its serial number is loaded and unloaded without the comparison.
 
         A FULL download gives the address to a new device only when no device answers there. It
         fails when the device at the address refuses the connection (busy with another one: retry
@@ -2091,7 +2095,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "not_confirmed" check the device, e.g. with connection_read_device_info; what it may have
         lost counts as not loaded then too. If a CONFIRMED_RESTART was not confirmed and the device
         did not restart, use connection_restart_device. A device that refuses the reset gives an error with the
-        reason; it was not reset, and nothing counts as lost."""
+        reason; it was not reset, and nothing counts as lost. Neither is a device with another serial
+        number than the project has for it: the error names both. Check then that it is the right
+        device, or correct the number with project_set_serial_number."""
+        from xknxeditor.app.device_info import serial_from_project
+
         _ensure_connected()
         device = _device(node_id, device_address)
         if not device.individual_address:
@@ -2108,7 +2116,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
             def start() -> Future[MasterResetResult] | None:
                 ctx.api.project.require_unchanged()
-                return service.master_reset_device(device, erase_code)
+                info = ctx.api.project.get_device_info(device.node_id)
+                return service.master_reset_device(
+                    device,
+                    erase_code,
+                    project_serial_number=serial_from_project(info.serial_number)
+                    if info
+                    else None,
+                )
 
             future = ctx.run_locked(start)
             if future is None:

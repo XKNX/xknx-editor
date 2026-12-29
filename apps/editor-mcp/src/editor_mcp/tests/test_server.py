@@ -2132,6 +2132,58 @@ async def test_project_compact(tmp_path: Path) -> None:
 
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+async def test_another_device_at_the_address_is_refused_without_the_queue(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from concurrent.futures import Future
+
+    from xknxeditor.download.errors import SerialNumberDiffers
+
+    ctx = _build_ctx(tmp_path)
+    found, stored = bytes.fromhex("00FA12345678"), bytes.fromhex("00FA0A0B0C0D")
+    options: list[dict[str, Any]] = []
+
+    def refuse(*_args: Any, **kwargs: Any) -> Future[Any]:
+        options.append(kwargs)
+        future: Future[Any] = Future()
+        future.set_exception(
+            SerialNumberDiffers("00FA12345678 instead of 00FA0A0B0C0D", found, stored)
+        )
+        return future
+
+    monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
+    for operation in ("program_device", "master_reset_device"):
+        monkeypatch.setattr(ctx.api.connection, operation, refuse)
+    recorded: list[object] = []
+    for record in ("record_download", "record_master_reset"):
+        monkeypatch.setattr(
+            ctx.api.project, record, lambda *args, **_: recorded.append(args)
+        )
+    async with Client(build_server(ctx)) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        product = (await _data(client, "catalog_list_products"))["items"][0]
+        added = await _data(
+            client, "project_add_device", product_ref_id=product["product_ref_id"]
+        )
+        node = {"node_id": added["node_id"]}
+        await _data(client, "project_set_individual_address", **node, address="1.1.5")
+        await _data(
+            client, "project_set_serial_number", **node, serial_number=stored.hex()
+        )
+        calls = [
+            ("connection_program_device", {"scope": "PARAMETERS"}),
+            ("connection_program_device", {"scope": "UNLOAD"}),
+            ("connection_master_reset_device", {"reset": "RESET_LINKS"}),
+        ]
+        for tool, arguments in calls:
+            with pytest.raises(Exception, match="00FA12345678 instead"):
+                await client.call_tool(tool, node | arguments)
+    assert [o["project_serial_number"] for o in options] == [stored] * 3
+    assert recorded == []
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 async def test_programming_tools_record_the_download(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -2161,7 +2213,7 @@ async def test_programming_tools_record_the_download(
     monkeypatch.setattr(
         connection,
         "master_reset_device",
-        lambda device, code: done(MasterResetResult(confirmed=False)),
+        lambda device, code, **_: done(MasterResetResult(confirmed=False)),
     )
     monkeypatch.setattr(
         ctx.api.project,

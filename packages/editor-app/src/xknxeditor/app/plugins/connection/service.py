@@ -1859,7 +1859,11 @@ class ConnectionService(ConnectionStateMonitor):
 
     @_connects("master_reset_device")
     def master_reset_device(
-        self, device: Device, erase_code: int
+        self,
+        device: Device,
+        erase_code: int,
+        *,
+        project_serial_number: bytes | None = None,
     ) -> Future[Any] | None:
         """DESTRUCTIVE: master-reset a device over the bus via A_Restart_Master_Reset. ``erase_code``
         follows the KNX spec (2=FactoryReset, 3=ResetIA, 4=ResetAP, 5=ResetParam, 6=ResetLinks,
@@ -1867,7 +1871,9 @@ class ConnectionService(ConnectionStateMonitor):
 
         The future's result is a :class:`~xknxeditor.download.master_reset.MasterResetResult`:
         confirmed by the device, or sent without a confirmation. It fails with
-        :class:`~xknxeditor.download.errors.MasterResetRefused` when the device refuses."""
+        :class:`~xknxeditor.download.errors.MasterResetRefused` when the device refuses, and with
+        :class:`~xknxeditor.download.errors.SerialNumberDiffers`, before anything is sent to reset
+        it, when the device has another serial number than ``project_serial_number``."""
         if self.writes_refused("master_reset_device") or self.not_connected(
             "master_reset_device"
         ):
@@ -1888,7 +1894,7 @@ class ConnectionService(ConnectionStateMonitor):
         )
         future = self.run_async(
             self._do_master_reset(
-                device.individual_address, erase_code, self._security_for(device)
+                device, erase_code, self._security_for(device), project_serial_number
             )
         )
         if future is not None:
@@ -1922,14 +1928,35 @@ class ConnectionService(ConnectionStateMonitor):
                 await manager.close()
 
     async def _do_master_reset(
-        self, address: str, erase_code: int, security: DeviceSecurity | None
+        self,
+        device: Device,
+        erase_code: int,
+        security: DeviceSecurity | None,
+        project_serial_number: bytes | None,
     ) -> MasterResetResult:
         from xknx.telegram.address import IndividualAddress
 
         from xknxeditor.download.master_reset import master_reset
+        from xknxeditor.download.merge import mask_has_property_services
+        from xknxeditor.download.serial_check import SerialNumberCheck
 
+        address = IndividualAddress(device.individual_address)
         return await master_reset(
-            self._connected_xknx, IndividualAddress(address), erase_code, security
+            self._connected_xknx,
+            address,
+            erase_code,
+            security,
+            SerialNumberCheck(
+                address,
+                project_serial_number,
+                # As a download: a secured device has properties whatever its mask says.
+                property_services=security is not None
+                or device.app is None
+                or mask_has_property_services(
+                    self.master.raw if self.master is not None else None,
+                    device.app.program.mask_version,
+                ),
+            ),
         )
 
     def _log_reset_result(
@@ -2149,8 +2176,8 @@ class ConnectionService(ConnectionStateMonitor):
         mode gets the address before the one with ``serial_number``, unless it is a new one that
         is not the project's secured device; ``confirm_serial_number``
         (found, stored) is asked when the secured device in programming mode has another serial
-        number, ``confirm_other_device`` when a full download finds a device at the address with
-        another one than ``project_serial_number``.
+        number, ``confirm_other_device`` when the device at the address has another one than
+        ``project_serial_number``; an unload then fails without a question.
         """
         if self.writes_refused("program_device") or self.not_connected(
             "program_device"
