@@ -66,8 +66,11 @@ msgstr "Ryhmäosoite:"
 msgid "e.g. 1/2/3"
 msgstr "esim. 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Anna projektin ryhmäosoite, johon lähetetään."
+msgid "Data Type:"
+msgstr "Tietotyyppi:"
+
+msgid "Enter a group address to send to it."
+msgstr "Anna ryhmäosoite, johon lähetetään."
 
 msgid "Not a valid group address"
 msgstr "Virheellinen ryhmäosoite"
@@ -195,9 +198,6 @@ msgstr "Tallenteen lataaminen korvaa sähkeet, myös tälle projektille tallenne
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Ryhmäseurannan tallennettuja sähkeitä ei voitu lukea. Niiden tiedosto säilytettiin nimellä {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Ei lähetetty: ”Estä kirjoitukset väylälle” on käytössä (Asetukset > Yhteys)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Tallenteen lataaminen korvaa sähkeet ja lopettaa tallennuksen. Jatketaanko?"
 
@@ -237,6 +237,9 @@ msgstr "Sähketallenteet"
 msgid "All files"
 msgstr "Kaikki tiedostot"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Sähkeiden avaimet korvattiin nollilla"
+
 msgid "Export failed: {error}"
 msgstr "Vienti epäonnistui: {error}"
 
@@ -275,6 +278,9 @@ msgstr "Tallennus pysäytettiin"
 
 msgid "Connection was established"
 msgstr "Yhteys muodostettiin"
+
+msgid "Key removed: {data}"
+msgstr "Avain poistettu: {data}"
 
 msgid "Connection was lost"
 msgstr "Yhteys katkesi"
@@ -504,9 +510,6 @@ msgstr "Montako telegrammia väylän seuranta säilyttää ennen vanhimpien pois
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Montako telegrammia väylän toiminta säilyttää ennen vanhimpien poistamista. 0 = rajoittamaton."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Ei lähetetty: joukossa on suojattu ryhmäosoite (Asetukset > Yhteys)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Suojattu ryhmäosoite: siihen ei lähetetä mitään (Asetukset > Yhteys)"
 
@@ -521,6 +524,24 @@ msgstr "Piilota ryhmäosoite {address}"
 
 msgid "Hide Device {address}"
 msgstr "Piilota laite {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Näytä ryhmäosoite {address}"
+
+msgid "Show Device {address}"
+msgstr "Näytä laite {address}"
+
+msgid "This group address is not in the project"
+msgstr "Tämä ryhmäosoite ei ole projektissa"
+
+msgid "No device in the project has this address"
+msgstr "Millään projektin laitteella ei ole tätä osoitetta"
+
+msgid "Several devices in the project have this address"
+msgstr "Usealla projektin laitteella on tämä osoite"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Toinen tehtävä käyttää projektia. Yritä hetken kuluttua uudelleen."
 
 msgid "Only: {address}"
 msgstr "Vain: {address}"

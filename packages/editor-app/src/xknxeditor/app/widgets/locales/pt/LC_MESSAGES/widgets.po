@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(imagem)"
 
+msgid "Copy All"
+msgstr "Copiar Tudo"
+
 msgid "Search…"
 msgstr "Pesquisar…"
 
-msgid "{name} (locked)"
-msgstr "{name} (bloqueado)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (bloqueado pelo produto)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Liga o objeto ao bus. Sem ele, os outros sinalizadores não têm efeito."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Responde aos pedidos de leitura de outros dispositivos com o valor do objeto."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Assume o valor quando outro dispositivo envia um."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Envia o valor para o bus quando o dispositivo o altera."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Assume o valor da resposta de outro dispositivo a um pedido de leitura."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Pede o valor no bus quando o dispositivo arranca."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Criar Endereços de Grupo ({count})"
@@ -31,8 +52,20 @@ msgstr "Copiar Vinculações ({count})"
 msgid "Paste Links ({count})"
 msgstr "Colar Vinculações ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Atribui as vinculações e os sinalizadores copiados aos objetos marcados por ordem (1.º ao 1.º, 2.º ao 2.º, …), substituindo as vinculações atuais de cada destino."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Atribui as vinculações copiadas aos objetos marcados por ordem (1.º ao 1.º, 2.º ao 2.º, …), substituindo as vinculações atuais de cada destino."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Os sinalizadores também são aplicados quando ambos os objetos têm os mesmos sinalizadores nos seus produtos."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "O número de objetos de grupo copiados é diferente do número de destinos. Copiados: {copied}, destinos: {targets}, colados: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} objeto de grupo foi omitido, pois o copiado tem outro tamanho:"
+msgstr[1] "{count} de objetos de grupo foram omitidos, pois os copiados têm outro tamanho:"
+msgstr[2] "{count} objetos de grupo foram omitidos, pois os copiados têm outro tamanho:"
 
 msgid "Merge"
 msgstr "Combinar"
@@ -184,6 +217,12 @@ msgstr "Seg Ter Qua Qui Sex Sáb Dom"
 msgid "General"
 msgstr "Geral"
 
+msgid "Found by an Option ({count})"
+msgstr "Encontrados por uma opção ({count})"
+
+msgid "Option: {option}"
+msgstr "Opção: {option}"
+
 msgid "Enter a number."
 msgstr "Introduza um número."
 
@@ -201,6 +240,15 @@ msgstr "Este valor não pode ser enviado com este tipo de dado."
 
 msgid "No value can be entered for this data type."
 msgstr "Não é possível introduzir nenhum valor para este tipo de dado."
+
+msgid "Choose a data type to write a value."
+msgstr "Escolha um tipo de dado para escrever um valor."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Não há tipos de dado para escolher: os dados mestre KNX não estão carregados."
+
+msgid "Filter data types…"
+msgstr "Filtrar tipos de dado…"
 
 msgid "Edit…"
 msgstr "Editar…"
@@ -255,6 +303,9 @@ msgstr "Hex em Maiúsculas"
 
 msgid "Show ASCII"
 msgstr "Mostrar ASCII"
+
+msgid "Show in Log"
+msgstr "Mostrar no registo"
 
 msgid "Copy"
 msgstr "Copiar"
@@ -435,3 +486,24 @@ msgstr "Os parâmetros do dispositivo ocultam este objeto de grupo neste momento
 
 msgid "“{task}” failed: {error}"
 msgstr "Erro em «{task}»: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Controlado por Parâmetros"
+
+msgid "No visible parameter controls this group object"
+msgstr "Nenhum parâmetro visível controla este objeto de grupo"
+
+msgid "Linked"
+msgstr "Com ligação"
+
+msgid "Without link"
+msgstr "Sem ligação"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Mostrados: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} deles tem o sinalizador “{flag}” desativado, por isso a Verificação não o conta."
+msgstr[1] "{count} deles têm o sinalizador “{flag}” desativado, por isso a Verificação não os conta."
+msgstr[2] "{count} deles têm o sinalizador “{flag}” desativado, por isso a Verificação não os conta."

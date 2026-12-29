@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "（画像）"
 
+msgid "Copy All"
+msgstr "すべてコピー"
+
 msgid "Search…"
 msgstr "検索…"
 
-msgid "{name} (locked)"
-msgstr "{name}（ロック済み）"
+msgid "{name} (locked by the product)"
+msgstr "{name}（製品によりロック済み）"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "オブジェクトをバスに接続します。オフの場合、他のフラグは機能しません。"
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "他のデバイスからの読み取り要求に、オブジェクトの値で応答します。"
+
+msgid "Takes over the value when another device sends one."
+msgstr "他のデバイスが送信した値を取り込みます。"
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "デバイスが値を変更したときに、その値をバスに送信します。"
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "読み取り要求に対する他のデバイスの応答から値を取り込みます。"
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "デバイスの起動時に、バスに値を問い合わせます。"
 
 msgid "Create Group Addresses ({count})"
 msgstr "グループ・アドレスを作成（{count}）"
@@ -31,8 +52,18 @@ msgstr "リンクをコピー（{count}）"
 msgid "Paste Links ({count})"
 msgstr "リンクを貼り付け（{count}）"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "コピーしたリンクとフラグを、チェックしたオブジェクトに順番に割り当て（1番目を1番目に、2番目を2番目に、…）、各対象の現在のリンクを置き換えます。"
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "コピーしたリンクを、チェックしたオブジェクトに順番に割り当て（1番目を1番目に、2番目を2番目に、…）、各対象の現在のリンクを置き換えます。"
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "両方のオブジェクトの製品でのフラグが同じ場合は、フラグも引き継がれます。"
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "コピーしたグループオブジェクトの数が対象の数と異なります。コピー：{copied}、対象：{targets}、貼り付け：{pasted}。"
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "コピー元とサイズが異なるため、{count}件のグループオブジェクトを除外しました："
 
 msgid "Merge"
 msgstr "マージする"
@@ -184,6 +215,12 @@ msgstr "月 火 水 木 金 土 日"
 msgid "General"
 msgstr "全般"
 
+msgid "Found by an Option ({count})"
+msgstr "選択肢で見つかった項目（{count}）"
+
+msgid "Option: {option}"
+msgstr "選択肢: {option}"
+
 msgid "Enter a number."
 msgstr "数値を入力してください。"
 
@@ -201,6 +238,15 @@ msgstr "この値はこのデータ・タイプでは送信できません。"
 
 msgid "No value can be entered for this data type."
 msgstr "このデータ・タイプには値を入力できません。"
+
+msgid "Choose a data type to write a value."
+msgstr "値を書き込むには、データ・タイプを選択してください。"
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "選択できるデータ・タイプがありません。KNX マスターデータが読み込まれていません。"
+
+msgid "Filter data types…"
+msgstr "データ・タイプをフィルター…"
 
 msgid "Edit…"
 msgstr "編集…"
@@ -255,6 +301,9 @@ msgstr "16進数を大文字で表示"
 
 msgid "Show ASCII"
 msgstr "ASCIIを表示"
+
+msgid "Show in Log"
+msgstr "ログに表示"
 
 msgid "Copy"
 msgstr "コピー"
@@ -419,3 +468,22 @@ msgstr "現在、デバイスのパラメータによりこのグループオブ
 
 msgid "“{task}” failed: {error}"
 msgstr "「{task}」でエラーが発生しました：{error}"
+
+msgid "Controlled by Parameters"
+msgstr "制御するパラメータ"
+
+msgid "No visible parameter controls this group object"
+msgstr "このグループオブジェクトを制御する表示中のパラメータはありません"
+
+msgid "Linked"
+msgstr "リンクあり"
+
+msgid "Without link"
+msgstr "リンクなし"
+
+msgid "Shown: {shown}/{total}"
+msgstr "表示：{shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "このうち {count} 個はフラグ「{flag}」がオフのため、ヘルスチェックでは数えられません。"

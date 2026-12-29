@@ -3,6 +3,7 @@ long and very many entries."""
 
 from __future__ import annotations
 
+import datetime
 import logging
 from collections.abc import Iterator
 from typing import Any
@@ -11,9 +12,11 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.logger import ui
+from editor_gui.plugins.logger.plugin import LoggerPlugin
 from editor_gui.plugins.logger.strings import S
 from editor_gui.plugins.logger.ui import LogPanel
 from editor_gui.widgets.icon_button import ICON_CLEAR, ICON_COPY
+from xknxeditor.app.local_time import date_time_text
 from xknxeditor.app.plugins.logger.service import LogService
 
 # pyright: reportPrivateUsage=false
@@ -250,6 +253,24 @@ def test_the_tooltip_has_an_entry_the_row_shows_shortened(
     assert window.tooltips == tooltip
 
 
+def test_an_entry_of_an_earlier_day_shows_its_date_whole_in_the_tooltip(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The column is as wide as a time alone."""
+    old = datetime.datetime(2026, 1, 20, 9, 22, 3)
+    window.log._store(ui.LogRecord(old.timestamp(), "info", "app", "old"))
+    window.log.info("new", "app")
+    window.draw()
+    tooltips: list[str] = []
+    monkeypatch.setattr(imgui, "set_tooltip", tooltips.append)
+    monkeypatch.setattr(
+        imgui, "is_item_hovered", lambda *_: imgui.table_get_column_index() == 1
+    )
+    window.panel._render_toolbar = lambda: None
+    window.draw(1)
+    assert tooltips == [date_time_text(old, seconds=True)]
+
+
 def test_only_the_rows_in_view_are_drawn_and_the_newest_is_in_view(
     window: _Window,
 ) -> None:
@@ -283,6 +304,77 @@ def test_scrolled_up_the_view_stays_while_entries_arrive(
     rows = window.draw(3)
     assert rows[1] == "entry 1"
     assert "new" not in rows
+
+
+@pytest.mark.parametrize("number", [0, 57, 199])
+def test_an_entry_jumped_to_is_in_view_and_highlighted(
+    window: _Window, monkeypatch: pytest.MonkeyPatch, number: int
+) -> None:
+    now = [100.0]
+    monkeypatch.setattr(ui.time, "monotonic", lambda: now[0])
+    marked: list[int] = []
+    monkeypatch.setattr(
+        imgui, "table_set_bg_color", lambda *_: marked.append(len(window.rows) - 1)
+    )
+    for entry in range(200):
+        window.log.info(f"entry {entry}", "app")
+    window.draw(4)
+    window.panel.show(window.log.get_records()[number])
+    window.draw(3)
+    marked.clear()
+    rows = window.draw(1)
+    row = rows.index(f"entry {number}")
+    assert 0 <= window.tops[row] < 400
+    assert marked == [row]
+    # The view stays there when entries arrive, and the highlight goes.
+    if number != 199:
+        window.log.info("new", "app")
+        assert "new" not in window.draw(3)
+    now[0] += 3.0
+    window.draw(1)
+    marked.clear()
+    assert f"entry {number}" in window.draw(1)
+    assert marked == []
+
+
+def test_a_jump_takes_back_the_filter_and_the_level_that_hide_the_entry(
+    window: _Window,
+) -> None:
+    window.log.warning("wanted", "app")
+    window.log.info("other", "app")
+    (wanted, _) = window.log.get_records()
+    # What shows it stays.
+    window.panel._filter_text = "want"
+    window.panel._min_level_idx = 2
+    window.panel.show(wanted)
+    assert window.draw() == ["wanted"]
+    window.panel._filter_text = "other"
+    window.panel.show(wanted)
+    assert window.panel._min_level_idx == 2
+    assert window.draw() == ["wanted"]
+    window.panel._min_level_idx = 3
+    window.panel.show(wanted)
+    assert window.draw() == ["wanted"]
+
+
+def test_a_jump_to_an_entry_that_is_gone_is_dropped(window: _Window) -> None:
+    window.log.warning("wanted", "app")
+    window.panel.show(window.log.get_records()[0])
+    window.log.clear()
+    window.log.info("new", "app")
+    assert window.draw() == ["new"]
+    assert window.panel._target is None
+
+
+def test_the_panel_is_asked_to_the_front_once() -> None:
+    log = LogService()
+    log.clear()
+    log.warning("wanted", "app")
+    plugin = LoggerPlugin(log)
+    assert not plugin.take_focus_request()
+    plugin.show_record(log.get_records()[0])
+    assert plugin.take_focus_request()
+    assert not plugin.take_focus_request()
 
 
 def test_the_count_tells_how_many_are_shown(

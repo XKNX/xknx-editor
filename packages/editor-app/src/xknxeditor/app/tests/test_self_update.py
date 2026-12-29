@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import io
+import os
 import re
 import sys
+import tempfile
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, ClassVar
@@ -271,3 +274,37 @@ def test_the_installer_is_started_on_windows_only(
         with pytest.raises(OSError):
             self_update.start_installer(setup, ["/SILENT"])
         assert runs == []
+
+
+def test_only_downloads_of_earlier_updates_are_removed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+
+    def folder(name: str, hours: float) -> Path:
+        made = tmp_path / name
+        made.mkdir()
+        (made / "installer.exe").write_bytes(_PAYLOAD)
+        then = time.time() - hours * 3600
+        os.utime(made, (then, then))
+        return made
+
+    earlier = folder("xknx-update-earlier", 25)
+    # Another editor may still download it, or its installer may still run.
+    current = folder("xknx-update-current", 23)
+    foreign = folder("another-program", 1000)
+    self_update.remove_old_downloads()
+    assert not earlier.exists()
+    assert (current / "installer.exe").exists()
+    assert (foreign / "installer.exe").exists()
+
+
+def test_a_download_is_put_where_old_ones_are_removed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    made = self_update.new_download_folder()
+    assert made.is_dir() and made.parent == tmp_path
+    os.utime(made, (0, 0))
+    self_update.remove_old_downloads()
+    assert not made.exists()

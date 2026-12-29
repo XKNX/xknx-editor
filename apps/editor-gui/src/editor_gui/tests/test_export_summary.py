@@ -10,12 +10,17 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.app.knxproj_export import (
+    _missing_reason,  # pyright: ignore[reportPrivateUsage]
+)
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.export_outcome import ExportTarget
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.proj.core.control_characters import CleanedText
 from xknxeditor.proj.core.knxproj_export import ExportResult
+from xknxeditor.proj.core.missing_products import MissingProduct
 
 
 @pytest.fixture
@@ -34,6 +39,7 @@ def _app() -> Any:
         _export_summary_path="/files/Haus.knxproj",
         _export_summary_schema="project/23",
         _export_summary_at="07.12.2026 12:51",
+        _export_summary_target=ExportTarget.ETS6,
         _export_summary_signer=None,
         _export_summary_requested=True,
         _export_summary_incompat_rows=[],
@@ -212,3 +218,39 @@ def test_the_summary_names_texts_with_control_characters(
     bullets.clear()
     _frame(app)
     assert (len(bullets), bullets[-1]) == (201, "…")
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("count", [0, 1, 2])
+def test_the_summary_names_the_devices_without_their_product(
+    monkeypatch: pytest.MonkeyPatch, count: int
+) -> None:
+    texts: list[str] = []
+    bullets: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", lambda text: texts.append(text))
+    monkeypatch.setattr(imgui, "bullet_text", lambda text: bullets.append(text))
+    app = _app()
+    missing = [
+        MissingProduct(n, f"1.1.{n} Button", f"M-0001_H-1_P-{n}", "Black", "5192 01")
+        for n in range(count)
+    ]
+    app._export_summary = ExportResult(schema="23", missing_products=missing)
+    for _ in range(4):
+        texts.clear()
+        bullets.clear()
+        _frame(app)
+    assert bullets == [f"1.1.{n} Button (Black 5192 01)" for n in range(count)]
+    assert (S.EXPORT_SUMMARY_NO_PRODUCT(count) in texts) is bool(count)
+
+
+def test_a_file_that_cannot_be_used_names_the_devices_too() -> None:
+    result = ExportResult(
+        schema="23",
+        missing_references=["hardware2program M-0001_H-1_HP-1"],
+        missing_products=[MissingProduct(7, "", "M-0001_H-1_P-1")],
+    )
+    reason = _missing_reason(result)
+    assert "hardware2program M-0001_H-1_HP-1" in reason
+    assert reason.endswith("- 7 (M-0001_H-1_P-1)")
+    result.missing_products = []
+    assert S.EXPORT_SUMMARY_NO_PRODUCT(1) not in _missing_reason(result)

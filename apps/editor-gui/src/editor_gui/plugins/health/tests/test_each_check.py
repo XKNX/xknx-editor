@@ -806,3 +806,34 @@ def test_findings_after_a_restart_are_the_same(editor: Editor) -> None:
         assert HealthService(reopened).findings() == before
     finally:
         reopened.close()
+
+
+def test_the_finding_of_unlinked_objects_shows_those_without_a_link(
+    editor: Editor,
+) -> None:
+    """With a click on it and with its menu; another finding only opens the device."""
+    device = editor.button()
+    editor.show_only(CHECK_UNLINKED_OBJECTS)
+    message = editor.found(CHECK_UNLINKED_OBJECTS)[0].message
+    editor.press(message)
+    editor.release()
+    request = editor.project.requested_group_object
+    assert request is not None
+    assert (request.node_id, request.com_object_id) == (device.node_id, None)
+    assert editor.led_to() == (device.node_id, None)
+    # Another device is shown now: nothing is asked for any more.
+    assert editor.project.requested_group_object is None
+    editor.frame()
+    assert _menu(editor, message, S.HEALTH_GO_TO_DEVICE, before=lambda: None)
+    assert editor.project.requested_group_object is not None
+    assert editor.led_to() == (device.node_id, None)
+    editor.plugin._navigate(device.node_id)
+    assert editor.project.requested_group_object is None
+
+
+def test_the_unlinked_objects_of_a_removed_device_open_nothing(editor: Editor) -> None:
+    node = editor.button().node_id
+    editor.project.remove_device(node)
+    editor.plugin._navigate_without_link(node)
+    assert editor.project.requested_group_object is None
+    assert editor.led_to() == (None, None)

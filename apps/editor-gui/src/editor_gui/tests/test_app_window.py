@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from imgui_bundle import hello_imgui
 
-from editor_gui.main import configure_app_window
+from editor_gui.classic import configure_app_window
 
 
 def test_starts_maximized_without_restoring_the_last_geometry() -> None:

@@ -1,6 +1,6 @@
 import threading
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -58,7 +58,7 @@ from xknxeditor.app.device_plugins import (
 from xknxeditor.app.hardware_text import bus_current_text, rail_text
 from xknxeditor.app.local_time import stamp_text
 from xknxeditor.app.native_pages import native_pages
-from xknxeditor.app.plugins.health.service import datapoint_type_size
+from xknxeditor.app.plugins.health.type_sizes import datapoint_type_size
 from xknxeditor.app.plugins.project.abb_ibus.strings import S as IBUS
 from xknxeditor.app.plugins.project.carel.strings import S as CAREL
 from xknxeditor.app.plugins.project.griesser.strings import S as GRIESSER
@@ -116,7 +116,7 @@ from editor_gui.widgets.backgrounds import (
     side_background,
 )
 from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.combo import begin_combo, combo
+from editor_gui.widgets.combo import begin_combo, combo, combo_entry
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -129,7 +129,10 @@ from editor_gui.widgets.group_objects_widgets import (
     GroupAddressCatalog,
     GroupLinkResolver,
     PasteLinks,
+    PasteWhole,
+    ProductFlags,
     RowDrop,
+    paste_untold,
 )
 from editor_gui.widgets.icons import Icon, Picture
 from editor_gui.widgets.markdown import render_markdown
@@ -139,6 +142,7 @@ from editor_gui.widgets.module_table import (
     render_module_tables,
 )
 from editor_gui.widgets.object_jump import ObjectJump
+from editor_gui.widgets.parameter_jump import ParameterJump
 from editor_gui.widgets.project_session import (
     GetSession,
     SessionWatch,
@@ -413,7 +417,11 @@ class ConfigurePanel:
         set_dpt: Callable[[Device, str, str | None], None] | None = None,
         set_priority: Callable[[Device, str, str | None], None] | None = None,
         set_description: Callable[[Device, str, str | None], None] | None = None,
-        on_update_application: Callable[[Device], None] | None = None,
+        on_update_applications: Callable[[list[int]], None] | None = None,
+        on_show_update_results: Callable[[], None] | None = None,
+        has_update_results: Callable[[], bool] = lambda: False,
+        get_devices_with_update: Callable[[Collection[int]], list[int]] | None = None,
+        get_devices_of_same_version: Callable[[Device], list[int]] | None = None,
         get_update_version: Callable[[Device], int | None] | None = None,
         get_change_targets: "Callable[[Device], list[ProgramSummary]] | None" = None,
         on_change_application: "Callable[[Device, ProgramSummary], None] | None" = None,
@@ -454,7 +462,8 @@ class ConfigurePanel:
         get_manufacturer_tool: Callable[[Device], ManufacturerTool] | None = None,
         on_navigate_ga: Callable[[int], None] | None = None,
         on_paste_links: PasteLinks | None = None,
-        paste_whole: Callable[[Callable[[], None]], None] = lambda paste: paste(),
+        paste_whole: PasteWhole = paste_untold,
+        product_flags: ProductFlags = lambda _device, _ids: {},
         ga_menu: Callable[[int, ComObject], None] | None = None,
         buttons: ButtonActions | None = None,
         get_help: Callable[[Device, str], str | None] | None = None,
@@ -563,7 +572,13 @@ class ConfigurePanel:
         self._notify = notify
         # Why an edit was refused (a toast that stands out); ``notify`` when not given.
         self._warn = warn or notify
-        self._on_update_application = on_update_application
+        self._on_update_applications = on_update_applications
+        self._on_show_update_results = on_show_update_results
+        self._has_update_results = has_update_results
+        self._get_devices_with_update = get_devices_with_update
+        self._get_devices_of_same_version = get_devices_of_same_version
+        # The device and its application "Update" was chosen for all devices with, None: only one.
+        self._update_all_same: tuple[int, str] | None = None
         self._get_update_version = get_update_version
         self._get_change_targets = get_change_targets
         self._on_change_application = on_change_application
@@ -589,6 +604,7 @@ class ConfigurePanel:
         self._ui_derived_nodes: list[UiNode] | None = None
         self._ui_derived: tuple[int, list[ModuleTable]] | None = None
         self._manual_busy: bool = False  # a manual lookup thread is running
+        self._parameter_jump = ParameterJump()
         self._group_objects_table = GroupObjectsTable(
             set_flag,
             on_link_com_object,
@@ -604,6 +620,7 @@ class ConfigurePanel:
             on_navigate_ga=on_navigate_ga,
             on_paste_links=on_paste_links,
             paste_whole=paste_whole,
+            product_flags=product_flags,
             get_session=get_session,
             tell=warn or notify,
             on_set_dpt=set_dpt,
@@ -616,6 +633,9 @@ class ConfigurePanel:
             row_drop=object_drop,
             checked_edits=checked_object_edits,
             jump=object_jump,
+            on_show_parameter=lambda device, ref_id: self._parameter_jump.show(
+                device.node_id, ref_id
+            ),
             get_keep_link_window=get_keep_link_window,
             set_keep_link_window=set_keep_link_window,
         )
@@ -730,6 +750,7 @@ class ConfigurePanel:
         if not self._session.switched():
             return
         drop_active_edit()
+        self._parameter_jump.forget()
         self._confirm_program_open = False
         self._open_change_confirm = False
         self._change_request = None
@@ -1329,7 +1350,7 @@ class ConfigurePanel:
                 (False, S.SECURE_COMMISSIONING_OFF),
             ):
                 if (
-                    imgui.selectable(text, value == activated)[0]
+                    combo_entry(text, value == activated)
                     and value != activated
                     and self._on_secure_commissioning_change is not None
                 ):
@@ -1355,7 +1376,7 @@ class ConfigurePanel:
         if begin_combo("##routing_blocking", label):
             for mode, text in choices:
                 if (
-                    imgui.selectable(text, mode == current)[0]
+                    combo_entry(text, mode == current)
                     and mode != current
                     and self._on_routing_blocking is not None
                 ):
@@ -1400,6 +1421,8 @@ class ConfigurePanel:
         """Change the application program, or update it to the version that replaces it."""
         if device.app is None:
             imgui.text_disabled(S.CONFIGURE_NO_APPLICATION)
+            if self._selected_with(device):
+                self._render_application_update(device)
             return
         # The change targets and update-version lookups parse the application; defer them until it
         # is loaded so selecting a snapshot device does not parse synchronously on the render thread.
@@ -1423,34 +1446,89 @@ class ConfigurePanel:
             imgui.set_next_item_width(-1)
             imgui.begin_disabled(not targets)
             if begin_combo("##change_application", label):
-                imgui.selectable(f"{label}##current_application", True)
+                combo_entry(f"{label}##current_application", True)
                 for program in targets:
                     assert program.application_version is not None
                     text = application_program_label(
                         program.application_name or program.id,
                         program.application_version,
                     )
-                    if imgui.selectable(f"{text}##{program.id}", False)[0]:
+                    if combo_entry(f"{text}##{program.id}", False):
                         self._request_application_change(device, program)
                 end_combo()
             imgui.end_disabled()
-        if self._on_update_application is not None:
-            imgui.text_disabled(S.UPDATE_APPLICATION_VERSION)
-            version = (
-                self._get_update_version(device)
-                if self._get_update_version is not None
-                else None
+        self._render_application_update(device)
+
+    def _selected_with(self, device: Device) -> set[int]:
+        """The devices selected together with the shown one, itself included, whatever their
+        application; empty when it is the only one."""
+        selected = self._shown_selection
+        return selected if len(selected) > 1 and device.node_id in selected else set()
+
+    def _with_update(self, node_ids: list[int]) -> list[int]:
+        """Those of the devices whose application program can be updated."""
+        find = self._get_devices_with_update
+        return find(node_ids) if find is not None else []
+
+    def _render_application_update(self, device: Device) -> None:
+        """ "Update Application Program Version": of all selected devices that have an update, or
+        with a single one of it or, to choose, of all with the same application and version."""
+        if self._on_update_applications is None:
+            return
+        imgui.text_disabled(S.UPDATE_APPLICATION_VERSION)
+        selected = self._selected_with(device)
+        # All selected ones go to the update, which tells how many had none.
+        targets = sorted(selected) or [device.node_id]
+        count = len(self._with_update(targets))
+        version = None
+        if not selected and count:
+            if self._get_update_version is not None:
+                version = self._get_update_version(device)
+            same = (
+                self._with_update(self._get_devices_of_same_version(device))
+                if self._get_devices_of_same_version is not None
+                else []
             )
-            imgui.begin_disabled(version is None)
-            if imgui.button(S.BTN_UPDATE):
-                self._on_update_application(device)
-            imgui.end_disabled()
-            if version is not None and imgui.is_item_hovered():
-                imgui.set_tooltip(
-                    S.CONFIGURE_UPDATE_BUTTON.format(
-                        version=application_version_text(version)
-                    )
+            if len(same) > 1 and device.app is not None:
+                key = (device.node_id, device.app.id)
+                _, chosen = checkbox(
+                    S.UPDATE_APP_ALL_SAME(len(same)).format(count=len(same))
+                    + "###update_all_same",
+                    self._update_all_same == key,
                 )
+                self._update_all_same = key if chosen else None
+                if chosen:
+                    targets, count = same, len(same)
+        label = (
+            S.BTN_UPDATE_DEVICES(count).format(count=count)
+            if count and len(targets) > 1
+            else S.BTN_UPDATE
+        )
+        imgui.begin_disabled(not count)
+        if imgui.button(f"{label}###update_application"):
+            self._on_update_applications(targets)
+        imgui.end_disabled()
+        if version is not None and imgui.is_item_hovered():
+            imgui.set_tooltip(
+                S.CONFIGURE_UPDATE_BUTTON.format(
+                    version=application_version_text(version)
+                )
+            )
+        self._render_update_results_button()
+
+    def _render_update_results_button(self) -> None:
+        """Beside "Update": what the updates since the project was opened did."""
+        if self._on_show_update_results is None:
+            return
+        label = S.BTN_UPDATE_APP_RESULTS
+        same_line_if_fits(button_width(label))
+        some = self._has_update_results()
+        imgui.begin_disabled(not some)
+        if imgui.button(f"{label}###update_results"):
+            self._on_show_update_results()
+        imgui.end_disabled()
+        if not some and imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
+            imgui.set_tooltip(S.UPDATE_APP_RESULTS_NONE)
 
     def _request_application_change(
         self, device: Device, program: "ProgramSummary"
@@ -1582,7 +1660,9 @@ class ConfigurePanel:
             # parameter edit changes a tab's count-bearing label; a bare label folds the count into
             # the ImGui id, so the tab would lose identity and the bar would jump on every change.
             if imgui.begin_tab_item(
-                f"{S.EDITOR_TAB_PARAMETERS.format(count=param_count)}{_PARAMETERS_TAB}"
+                f"{S.EDITOR_TAB_PARAMETERS.format(count=param_count)}{_PARAMETERS_TAB}",
+                None,
+                self._parameter_jump.tab_flags(device.node_id),
             )[0]:
                 self._tab = _PARAMETERS_TAB
                 self._render_smarttouch_hint(device)
@@ -1591,12 +1671,16 @@ class ConfigurePanel:
                     and device.node_id not in self._edit_plugin_params_override
                 ):
                     # The standard pages would let the plugin's settings be edited without it.
+                    self._parameter_jump.forget()
                     with heading():
                         imgui.text_wrapped(S.PLUGIN_PARAMETERS_TITLE)
                     imgui.text_wrapped(S.PLUGIN_PARAMETERS_TEXT)
                     if imgui.button(S.PLUGIN_PARAMETERS_EDIT_ANYWAY):
                         self._edit_plugin_params_override.add(device.node_id)
                 elif ui_nodes:
+                    if self._parameter_jump.wanted(device.node_id) is not None:
+                        # A search could hide the parameter.
+                        self._param_filter = ""
                     self._param_filter = filter_box(
                         "##param_filter",
                         S.CONFIGURE_PARAM_FILTER_HINT,
@@ -1619,6 +1703,7 @@ class ConfigurePanel:
                         else None,
                         footer_height=self._help_height() if help_text else 0.0,
                         channel_menu=self._channel_menu(device),
+                        jump=self._parameter_jump,
                     )
                     imgui.end_disabled()
                 elif not device.has_application:

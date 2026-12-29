@@ -40,6 +40,7 @@ from editor_gui.widgets.flow import (
     same_line_if_fits,
     text_width,
 )
+from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.project_session import GetSession, one_session
 from editor_gui.widgets.spinner import loading
 from editor_gui.widgets.strings import S as WIDGET_S
@@ -69,6 +70,11 @@ from xknxeditor.app.plugins.catalog.search_words import (
     having_words,
     product_search_text,
 )
+from xknxeditor.app.plugins.project.device_names import (
+    NumberedNameTooLongError,
+    numbered_names,
+)
+from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.catalog.filters import (
@@ -283,11 +289,12 @@ def _same(a: ProductSummary | None, b: ProductSummary) -> bool:
 
 
 def _picker_label_width() -> float:
-    """Where the line and room pickers and the number of devices start, after their labels, one
-    below the other."""
+    """Where the line and room pickers, the name and the number of devices start, after their
+    labels, one below the other."""
     return label_column_width(
         S.CATALOG_ADD_LINE_LABEL,
         S.CATALOG_ADD_SPACE_LABEL,
+        S.CATALOG_DETAIL_NAME,
         S.CATALOG_ADD_COUNT_LABEL,
         minimum=0.0,
     )
@@ -342,6 +349,8 @@ class _Add(NamedTuple):
     session: int
     # How many devices.
     number: int = 1
+    # Their name, "" for none.
+    name: str = ""
 
 
 class CatalogPanel:
@@ -374,7 +383,9 @@ class CatalogPanel:
         set_line: Callable[[int | None], None] = lambda _s: None,
         on_add_to_line: Callable[[ProductSummary, int | None, int | None], None]
         | None = None,
-        on_add_several: Callable[[ProductSummary, int | None, int | None, int], None]
+        on_add_several: Callable[
+            [ProductSummary, int | None, int | None, int, str], None
+        ]
         | None = None,
         tell_refused: Callable[[str], None] = lambda _text: None,
         get_space: Callable[[], int | None] | None = None,
@@ -388,7 +399,7 @@ class CatalogPanel:
         one; ``get_space`` and ``set_space`` the same of the room (None: no room; kept by the
         panel when not given). ``on_add_to_line`` adds a product on a line (segment id, None:
         automatic) into a room (space id or None) right away, ``on_add_several`` several devices
-        of it (their number last; without it there is no field for the number).
+        of it (their number and name last; without it there are no fields for the two).
         ``find_local_product`` gives
         the local product an online one (by item id) was imported as, None while it is not in
         the local catalog. A product still downloading is only added in the ``get_session`` it
@@ -400,6 +411,8 @@ class CatalogPanel:
         self._on_add_several = on_add_several
         # How many devices "Add Device" adds, in both tabs; 1 again after each click on it.
         self._count = 1
+        # The name "Add Device" gives the devices, as typed; empty again after each click too.
+        self._name = ""
         self._tell_refused = tell_refused
         self._get_line = get_line
         self._set_line = set_line
@@ -688,7 +701,8 @@ class CatalogPanel:
         line_shown = self._render_line_picker()
         pickers_shown = self._render_space_picker() or line_shown
         if self._on_add_several is not None:
-            self._render_count(pickers_shown)
+            self._render_name()
+            self._render_count()
             pickers_shown = True
         if pickers_shown:
             same_line_if_fits(button_width(S.CATALOG_DETAIL_ADD))
@@ -697,26 +711,49 @@ class CatalogPanel:
             if online
             else self._selected_product is not None
         )
-        imgui.begin_disabled(not ready)
+        names = self._names()
+        imgui.begin_disabled(not ready or names is None)
         clicked = imgui.button(S.CATALOG_DETAIL_ADD)
         imgui.end_disabled()
+        if names is None:
+            imgui.text_wrapped(S.CATALOG_ADD_NAME_TOO_LONG)
+        elif len(names) > 1 and names[0]:
+            imgui.text_wrapped(f"{names[0]} … {names[-1]}")
         if not clicked:
             return
         count, self._count = self._count, 1
+        name, self._name = self._name.strip(), ""
         if online and self._selected_online is not None:
-            self._add_online(self._selected_online, count=count)
+            self._add_online(self._selected_online, count=count, name=name)
         elif self._selected_product is not None:
-            self._request_add(self._selected_product, count)
+            self._request_add(self._selected_product, count, name)
 
-    def _render_count(self, beside: bool) -> None:
-        """How many devices "Add Device" adds, with its label: ``beside`` the pickers when it fits
-        there together with the button, else below them, in their column."""
+    def _names(self) -> list[str] | None:
+        """The names of the devices "Add Device" adds; None when one would be too long."""
+        try:
+            return numbered_names(self._name, self._count)
+        except NumberedNameTooLongError:
+            return None
+
+    def _render_name(self) -> None:
+        """The name of the devices "Add Device" adds, below the pickers, in their column."""
+        imgui.align_text_to_frame_padding()
+        imgui.text(S.CATALOG_DETAIL_NAME)
+        imgui.same_line(_picker_label_width())
+        imgui.set_next_item_width(min(px(240.0), imgui.get_content_region_avail().x))
+        _, self._name = limited_input(
+            "##catalog_add_name", self._name, MAX_NAME, S.CATALOG_ADD_NAME_HINT
+        )
+
+    def _render_count(self) -> None:
+        """How many devices "Add Device" adds, with its label: beside the name when it fits there
+        together with the button, else below it, in its column."""
         label, width = S.CATALOG_ADD_COUNT_LABEL, px(110.0)
         gap = imgui.get_style().item_spacing.x
         together = (
             text_width(label) + width + button_width(S.CATALOG_DETAIL_ADD) + 2 * gap
         )
-        in_row = beside and fits_beside(together)
+        in_row = fits_beside(together)
         if in_row:
             imgui.same_line()
         imgui.align_text_to_frame_padding()
@@ -771,11 +808,15 @@ class CatalogPanel:
             if imgui.is_mouse_double_clicked(0):
                 self._request_add(product)  # double click adds to the project
 
-    def _request_add(self, product: ProductSummary, count: int = 1) -> None:
-        """Add ``product`` to the project, ``count`` devices: on the line and into the room chosen
-        at the top."""
-        if count > 1 and self._on_add_several is not None:
-            self._on_add_several(product, self._get_line(), self._add_space_id, count)
+    def _request_add(
+        self, product: ProductSummary, count: int = 1, name: str = ""
+    ) -> None:
+        """Add ``product`` to the project, ``count`` devices named ``name``: on the line and into
+        the room chosen at the top."""
+        if (count > 1 or name) and self._on_add_several is not None:
+            self._on_add_several(
+                product, self._get_line(), self._add_space_id, count, name
+            )
         else:
             self._on_select(product, self._add_space_id)
 
@@ -997,8 +1038,8 @@ class CatalogPanel:
 
     def _render_line_picker(self) -> bool:
         """The line a new device goes on, "Automatic" first (the room's Current Line, else the
-        first TP line; told when hovered). Hidden when no line getter is wired or the project
-        has no lines. Whether it was shown."""
+        first TP line below a main line; told when hovered). Hidden when no line getter is wired
+        or the project has no lines. Whether it was shown."""
         if self._get_lines is None:
             return False
         # There seem to be no lines while another thread holds the project: the one chosen is kept.
@@ -1332,11 +1373,15 @@ class CatalogPanel:
             imgui.end_popup()
 
     def _add_online(
-        self, item_id: str, segment: int | None = None, count: int = 1
+        self,
+        item_id: str,
+        segment: int | None = None,
+        count: int = 1,
+        name: str = "",
     ) -> None:
         """Add the online product ``item_id`` to the project (on ``segment``, else ``count``
-        devices on the line chosen, into the room chosen): right away when it is in the local
-        catalog, else once it is downloaded."""
+        devices named ``name`` on the line chosen, into the room chosen): right away when it is
+        in the local catalog, else once it is downloaded."""
         local = (
             self._find_local_product(item_id)
             if self._find_local_product is not None
@@ -1347,10 +1392,17 @@ class CatalogPanel:
                 segment = self._get_line()
             self._start_download(
                 item_id,
-                _Add(item_id, segment, self._add_space_id, self._get_session(), count),
+                _Add(
+                    item_id,
+                    segment,
+                    self._add_space_id,
+                    self._get_session(),
+                    count,
+                    name,
+                ),
             )
         elif segment is None:
-            self._request_add(local, count)
+            self._request_add(local, count, name)
         else:
             self._add_to_line(local, segment)
 
@@ -1451,8 +1503,8 @@ class CatalogPanel:
         if local is None:
             self._tell_refused(M.CATALOG_ADD_NO_APP)
             return
-        if add.number > 1 and self._on_add_several is not None:
-            self._on_add_several(local, add.segment, add.space, add.number)
+        if (add.number > 1 or add.name) and self._on_add_several is not None:
+            self._on_add_several(local, add.segment, add.space, add.number, add.name)
         elif self._on_add_to_line is not None:
             self._on_add_to_line(local, add.segment, add.space)
         else:
@@ -1519,7 +1571,7 @@ class CatalogPanel:
             imgui.text_unformatted(S.ONLINE_MARKET)
             imgui.same_line()
             imgui.set_next_item_width(px(180.0))
-            changed, chosen = combo("##online_market", current, names, 16)
+            changed, chosen = combo("##online_market", current, names)
             if changed:
                 filters.set_market(ids[chosen])
             label = S.ONLINE_ONLY_PRODUCT_LANGUAGE.format(

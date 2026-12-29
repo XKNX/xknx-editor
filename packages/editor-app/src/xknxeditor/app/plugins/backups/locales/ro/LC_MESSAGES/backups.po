@@ -289,8 +289,17 @@ msgstr "Această copie de rezervă a fost creată din alt fișier de proiect:\n{
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Dispozitive cu o cheie KNX Secure care lipsește din această copie de rezervă:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Fără cheia lui, un dispozitiv poate fi folosit din nou numai după o resetare manuală.\n\nStarea actuală a proiectului, cu tot cu chei, se păstrează ca o copie de rezervă care nu este niciodată ștearsă automat. Restaurați acea copie de rezervă pentru a recupera cheile."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Fără cheia lui, un dispozitiv poate fi folosit din nou numai după o resetare manuală."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Numerele de serie ale certificatelor de dispozitiv scanate care lipsesc din această copie de rezervă:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Fără certificatul lui, un dispozitiv poate fi pus în funcțiune cu KNX Secure numai după ce eticheta lui este scanată din nou."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Starea actuală a proiectului se păstrează ca o copie de rezervă care nu este niciodată ștearsă automat. Restaurați acea copie de rezervă pentru a recupera datele lipsă."
 
 msgid "Restore Anyway"
 msgstr "Restaurare oricum"
@@ -301,8 +310,8 @@ msgstr "Fișierul de proiect deschis {name} este deteriorat, așa că starea act
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "Cheile KNX Secure din fișierul deteriorat nu pot fi citite complet. Chei mai noi decât cele din copia de rezervă se pot afla numai în acel fișier, iar un dispozitiv nu poate fi programat fără cheia lui."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Fără cheia lui, un dispozitiv poate fi folosit din nou numai după o resetare manuală. După restaurare, numai fișierul deteriorat mai conține aceste chei."
+msgid "After the restore, only the damaged file has this data."
+msgstr "După restaurare, numai fișierul deteriorat mai conține aceste date."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Fișierul deteriorat nu arată în mod fiabil ce s-a încărcat în dispozitive de la crearea acestei copii de rezervă. Este posibil să trebuiască programate mai multe dispozitive decât arată proiectul."
@@ -321,6 +330,18 @@ msgstr "Pașii ulteriori nu pot fi salvați ca o copie de rezervă: {error}\n\nR
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Proiectul s-a modificat în timpul creării copiei de rezervă, așa că pasul nu a fost restaurat. Încercați din nou."
+
+msgid "Before import"
+msgstr "Înainte de import"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Proiectul care era în {name} înainte de import a fost păstrat ca o copie de rezervă, consultați {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "În {name} nu era niciun proiect intact, așa că nu s-a creat o copie de rezervă. Fișierul a fost păstrat ca {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} nu a fost înlocuit, deoarece nu s-a putut crea o copie de rezervă a acestuia în dosarul copiilor de rezervă {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} nu este o cale completă. Folderul copiilor de rezervă este în continuare {current}.\nIntroduceți calea completă a folderului. ~ reprezintă folderul dvs. personal."

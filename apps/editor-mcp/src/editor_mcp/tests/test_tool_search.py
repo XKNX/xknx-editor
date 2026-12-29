@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from typing import Any
 
@@ -12,10 +11,8 @@ from fastmcp import Client, FastMCP
 from fastmcp.tools.base import Tool
 
 from editor_mcp.context import tool_annotations
-from editor_mcp.plugin import DISCOVERY_TOKENS
 from editor_mcp.server import (
     COMPLETE_RESULTS,
-    INSTRUCTIONS,
     PINNED_TOOLS,
     SEARCH_RESULTS,
     ToolSearch,
@@ -23,6 +20,7 @@ from editor_mcp.server import (
     build_server,
 )
 from editor_mcp.tests.server_support import _build_ctx
+from editor_mcp.tests.tool_checks import _found, _inventory_names
 
 
 def _server(tmp_path: Path, mode: list[str]) -> FastMCP:
@@ -31,35 +29,11 @@ def _server(tmp_path: Path, mode: list[str]) -> FastMCP:
     return build_server(ctx)
 
 
-async def _found(client: Client, query: str) -> list[str]:
-    result = await client.call_tool("search_tools", {"query": query})
-    payload = result.structured_content or json.loads(result.content[0].text)  # type: ignore[union-attr]
-    tools = payload.get("result", payload) if isinstance(payload, dict) else payload
-    return [tool["name"] for tool in tools]
-
-
 async def test_all_tools_by_default(tmp_path: Path) -> None:
     async with Client(build_server(_build_ctx(tmp_path))) as client:
         names = {tool.name for tool in await client.list_tools()}
     assert len(names) > 100
     assert not {"search_tools", "call_tool", "tools_catalog"} & names
-
-
-@pytest.mark.parametrize("mode", list(DISCOVERY_TOKENS))
-async def test_the_settings_name_the_size_of_each_mode(
-    tmp_path: Path, mode: str
-) -> None:
-    """The number shown beside the choice."""
-    async with Client(_server(tmp_path, [mode])) as client:
-        size = len(INSTRUCTIONS) + sum(
-            len(tool.name)
-            + len(tool.description or "")
-            + len(json.dumps(tool.input_schema))
-            for tool in await client.list_tools()
-        )
-    assert size / 4000 == pytest.approx(DISCOVERY_TOKENS[mode], rel=0.15, abs=0.7), (
-        "correct DISCOVERY_TOKENS in editor_mcp/plugin.py"
-    )
 
 
 async def test_search_lists_only_the_search(tmp_path: Path) -> None:
@@ -97,19 +71,6 @@ async def test_a_change_counts_without_a_restart(tmp_path: Path) -> None:
         names = {tool.name for tool in await client.list_tools()}
         assert "search_tools" not in names and "project_list_devices" in names
         assert "tools_catalog" not in names
-
-
-@pytest.mark.parametrize("mode", ["search", "catalog"])
-async def test_every_tool_is_found_by_its_exact_name(tmp_path: Path, mode: str) -> None:
-    """The hard bar for Tool Discovery: a search for a tool's exact name always returns it (BM25
-    alone splits the name on underscores and misses some). The pinned tools are not searched for."""
-    async with Client(build_server(_build_ctx(tmp_path))) as listing:
-        all_names = {tool.name for tool in await listing.list_tools()}
-    searchable = sorted(n for n in all_names if n not in PINNED_TOOLS)
-    assert len(searchable) > 100
-    async with Client(_server(tmp_path, [mode])) as client:
-        for name in searchable:
-            assert name in await _found(client, name), name
 
 
 @pytest.mark.parametrize("mode", ["search", "catalog"])
@@ -250,58 +211,6 @@ async def test_a_request_in_other_words_finds_the_tool(
         assert name in (await _found(client, query))[:COMPLETE_RESULTS]
 
 
-def _inventory_names(text: str) -> set[str]:
-    return set(re.findall(r"^(\w+) \[[RWD](?:,O)?\] - ", text, re.MULTILINE))
-
-
-async def test_catalog_lists_every_real_tool(tmp_path: Path) -> None:
-    async with Client(build_server(_build_ctx(tmp_path))) as listing:
-        all_tools = {tool.name: tool for tool in await listing.list_tools()}
-    assert len(all_tools) > 100
-    async with Client(_server(tmp_path, ["catalog"])) as client:
-        tools = {tool.name: tool for tool in await client.list_tools()}
-        assert sorted(tools) == sorted(
-            [*PINNED_TOOLS, "tools_catalog", "search_tools", "call_tool"]
-        )
-        catalog = tools["tools_catalog"]
-        assert catalog.annotations.read_only_hint is True
-        assert catalog.annotations.destructive_hint is False
-        assert catalog.annotations.open_world_hint is False
-        description = catalog.description
-        output = (await client.call_tool("tools_catalog")).data
-        assert isinstance(output, str)
-        assert description == output
-        assert _inventory_names(description) == set(all_tools)
-        assert "connection_program_device [D,O] - " in output
-        assert "project_get_device [R] - " in output
-        assert "project_set_parameter [W] - " in output
-        assert (
-            "connection_master_reset_device [D,O] - "
-            "reset the device over the bus with a Master Reset."
-        ) in output
-        assert "connection_dali_program_groups [D,O] - program the group" in output
-        assert "CHANGES THE DALI BUS:" not in output
-        assert "DESTRUCTIVE, not undoable:" not in output
-        assert "\nproject:\n" in output and "\nconnection:\n" in output
-
-        result = await client.call_tool("search_tools", {"query": "project_get_device"})
-        definitions = result.structured_content["result"]
-        assert definitions[0]["name"] == "project_get_device"
-        assert (
-            definitions[0]["description"] == all_tools["project_get_device"].description
-        )
-        assert (
-            definitions[0]["inputSchema"]
-            == all_tools["project_get_device"].input_schema
-        )
-        through = await client.call_tool(
-            "call_tool", {"name": "project_list_devices", "arguments": {}}
-        )
-        direct = await client.call_tool("project_list_devices")
-        assert not through.is_error and not direct.is_error
-        assert through.content == direct.content
-
-
 @pytest.mark.parametrize("domain", ["project", "catalog_", "unknown_domain"])
 async def test_catalog_filters_by_prefix(tmp_path: Path, domain: str) -> None:
     async with Client(_server(tmp_path, ["catalog"])) as client:
@@ -385,3 +294,24 @@ def test_catalog_shortens_only_long_first_sentences() -> None:
     assert purpose.startswith("Read the device configuration")
     assert purpose.endswith("...")
     assert "More details" not in purpose
+
+
+async def test_without_integrations_only_the_project_model_is_available(
+    tmp_path: Path,
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    mode = "all"
+    ctx.tool_discovery = lambda: mode
+    model = "home_assistant_project_model"
+    async with Client(build_server(ctx)) as client:
+        names = [tool.name for tool in await client.list_tools()]
+        assert [n for n in names if n.startswith("home_assistant_")] == [model]
+        for discovery in ("search", "catalog"):
+            mode = discovery
+            assert await _found(client, model) == [model]
+            assert "home_assistant_status" not in await _found(
+                client, "home_assistant_status"
+            )
+        assert _inventory_names((await client.call_tool("tools_catalog")).data) == set(
+            names
+        )

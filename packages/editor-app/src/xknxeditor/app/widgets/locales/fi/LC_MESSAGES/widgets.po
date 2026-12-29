@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(kuva)"
 
+msgid "Copy All"
+msgstr "Kopioi kaikki"
+
 msgid "Search…"
 msgstr "Etsi…"
 
-msgid "{name} (locked)"
-msgstr "{name} (lukittu)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (tuotteen lukitsema)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Yhdistää objektin väylään. Ilman sitä muilla merkeillä ei ole vaikutusta."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Vastaa muiden laitteiden lukupyyntöihin objektin arvolla."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Ottaa arvon käyttöön, kun toinen laite lähettää sen."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Lähettää arvon väylälle, kun laite muuttaa sitä."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Ottaa arvon käyttöön toisen laitteen vastauksesta lukupyyntöön."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Kysyy arvoa väylältä, kun laite käynnistyy."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Luo ryhmäosoitteet ({count})"
@@ -31,8 +52,19 @@ msgstr "Kopioi linkit ({count})"
 msgid "Paste Links ({count})"
 msgstr "Liitä linkit ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Kohdistaa kopioidut linkit ja merkit valituille objekteille järjestyksessä (1. 1:lle, 2. 2:lle, …) ja korvaa kunkin kohteen nykyiset linkit."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Kohdistaa kopioidut linkit valituille objekteille järjestyksessä (1. 1:lle, 2. 2:lle, …) ja korvaa kunkin kohteen nykyiset linkit."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Myös merkit otetaan mukaan, kun molemmilla objekteilla on tuotteissaan samat merkit."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Kopioitujen ryhmäobjektien määrä eroaa kohteiden määrästä. Kopioitu: {copied}, kohteita: {targets}, liitetty: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} ryhmäobjekti jätettiin pois, koska kopioidun koko on eri:"
+msgstr[1] "{count} ryhmäobjektia jätettiin pois, koska kopioitujen koko on eri:"
 
 msgid "Merge"
 msgstr "Yhdistä"
@@ -184,6 +216,12 @@ msgstr "Ma Ti Ke To Pe La Su"
 msgid "General"
 msgstr "Yleistä"
 
+msgid "Found by an Option ({count})"
+msgstr "Löytyi vaihtoehdon perusteella ({count})"
+
+msgid "Option: {option}"
+msgstr "Vaihtoehto: {option}"
+
 msgid "Enter a number."
 msgstr "Anna numero."
 
@@ -201,6 +239,15 @@ msgstr "Tätä arvoa ei voi lähettää tällä tietotyypillä."
 
 msgid "No value can be entered for this data type."
 msgstr "Tälle tietotyypille ei voi antaa arvoa."
+
+msgid "Choose a data type to write a value."
+msgstr "Valitse tietotyyppi, jotta voit kirjoittaa arvon."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Valittavia tietotyyppejä ei ole: KNX-perustietoja ei ole ladattu."
+
+msgid "Filter data types…"
+msgstr "Suodata tietotyyppejä…"
 
 msgid "Edit…"
 msgstr "Muokkaa…"
@@ -255,6 +302,9 @@ msgstr "Heksa isoilla kirjaimilla"
 
 msgid "Show ASCII"
 msgstr "Näytä ASCII"
+
+msgid "Show in Log"
+msgstr "Näytä lokissa"
 
 msgid "Copy"
 msgstr "Kopioi"
@@ -427,3 +477,23 @@ msgstr "Laitteen parametrit piilottavat tämän ryhmäobjektin tällä hetkellä
 
 msgid "“{task}” failed: {error}"
 msgstr "Virhe toiminnossa ”{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Ohjaavat parametrit"
+
+msgid "No visible parameter controls this group object"
+msgstr "Mikään näkyvä parametri ei ohjaa tätä ryhmäobjektia"
+
+msgid "Linked"
+msgstr "Linkitetyt"
+
+msgid "Without link"
+msgstr "Ilman linkkiä"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Näytetään: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} niistä on sellainen, jonka merkki ”{flag}” on pois päältä, joten Kuntotarkistus ei laske sitä."
+msgstr[1] "{count} niistä on sellaisia, joiden merkki ”{flag}” on pois päältä, joten Kuntotarkistus ei laske niitä."

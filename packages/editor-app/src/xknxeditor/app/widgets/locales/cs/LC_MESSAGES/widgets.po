@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(obrázek)"
 
+msgid "Copy All"
+msgstr "Kopírovat vše"
+
 msgid "Search…"
 msgstr "Hledat…"
 
-msgid "{name} (locked)"
-msgstr "{name} (uzamčeno)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (uzamčeno produktem)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Připojuje objekt ke sběrnici. Bez něj nemají ostatní příznaky žádný účinek."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Odpovídá na požadavky na čtení od jiných zařízení hodnotou objektu."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Převezme hodnotu, když ji pošle jiné zařízení."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Pošle hodnotu na sběrnici, když ji zařízení změní."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Převezme hodnotu z odpovědi jiného zařízení na požadavek na čtení."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Při spuštění zařízení si vyžádá hodnotu ze sběrnice."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Vytvořit skupinové adresy ({count})"
@@ -31,8 +52,20 @@ msgstr "Kopírovat propojení ({count})"
 msgid "Paste Links ({count})"
 msgstr "Vložit propojení ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Přiřadí zkopírovaná propojení a příznaky zaškrtnutým objektům v pořadí (1. k 1., 2. k 2., …) a nahradí aktuální propojení každého cíle."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Přiřadí zkopírovaná propojení zaškrtnutým objektům v pořadí (1. k 1., 2. k 2., …) a nahradí aktuální propojení každého cíle."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Příznaky se převezmou také, pokud mají oba objekty ve svých produktech stejné příznaky."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Počet zkopírovaných skupinových objektů se liší od počtu cílů. Zkopírováno: {copied}, cílů: {targets}, vloženo: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} skupinový objekt byl vynechán, protože zkopírovaný má jinou velikost:"
+msgstr[1] "{count} skupinové objekty byly vynechány, protože zkopírované mají jinou velikost:"
+msgstr[2] "{count} skupinových objektů bylo vynecháno, protože zkopírované mají jinou velikost:"
 
 msgid "Merge"
 msgstr "Sloučit"
@@ -184,6 +217,12 @@ msgstr "Po Út St Čt Pá So Ne"
 msgid "General"
 msgstr "Všeobecně"
 
+msgid "Found by an Option ({count})"
+msgstr "Nalezeno podle možnosti ({count})"
+
+msgid "Option: {option}"
+msgstr "Možnost: {option}"
+
 msgid "Enter a number."
 msgstr "Zadejte číslo."
 
@@ -201,6 +240,15 @@ msgstr "Tuto hodnotu nelze s tímto datovým typem odeslat."
 
 msgid "No value can be entered for this data type."
 msgstr "Pro tento datový typ nelze zadat žádnou hodnotu."
+
+msgid "Choose a data type to write a value."
+msgstr "Pro zápis hodnoty vyberte datový typ."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Nelze vybrat žádný datový typ: kmenová data KNX nejsou načtena."
+
+msgid "Filter data types…"
+msgstr "Filtrovat datové typy…"
 
 msgid "Edit…"
 msgstr "Upravit…"
@@ -255,6 +303,9 @@ msgstr "Hex velkými písmeny"
 
 msgid "Show ASCII"
 msgstr "Zobrazit ASCII"
+
+msgid "Show in Log"
+msgstr "Zobrazit v protokolu"
 
 msgid "Copy"
 msgstr "Kopírovat"
@@ -435,3 +486,24 @@ msgstr "Parametry zařízení tento skupinový objekt momentálně skrývají."
 
 msgid "“{task}” failed: {error}"
 msgstr "Chyba při akci „{task}“: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Řízeno parametry"
+
+msgid "No visible parameter controls this group object"
+msgstr "Tento skupinový objekt neřídí žádný viditelný parametr"
+
+msgid "Linked"
+msgstr "Propojené"
+
+msgid "Without link"
+msgstr "Bez propojení"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Zobrazeno: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} z nich má vypnutý příznak „{flag}“, proto jej Kontrola stavu nepočítá."
+msgstr[1] "{count} z nich mají vypnutý příznak „{flag}“, proto je Kontrola stavu nepočítá."
+msgstr[2] "{count} z nich má vypnutý příznak „{flag}“, proto je Kontrola stavu nepočítá."

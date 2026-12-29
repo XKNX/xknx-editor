@@ -300,7 +300,8 @@ class LifecycleMixin(Declared):
                     S.FILE_DIALOG_ETS5_FILTER: "20",
                 }
                 chosen = schemas.get(dialog.selected_filter)
-                if chosen is not None:
+                # The same format keeps "for the editor", which the list does not offer.
+                if chosen is not None and chosen != self._export_schema:
                     self._set_export_schema(chosen)
             if result and other:
                 # Not asked first whether to replace a file.
@@ -374,7 +375,7 @@ class LifecycleMixin(Declared):
             self._import_knxproj_source = None
             if result and source is not None:
                 result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_overwrite_then(
+                self._maybe_replace_by_import(
                     result,
                     lambda r=result, s=source: self._do_import_knxproj(s, r),
                 )
@@ -389,7 +390,7 @@ class LifecycleMixin(Declared):
             self._import_ga_export_source = None
             if result and source is not None:
                 result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_overwrite_then(
+                self._maybe_replace_by_import(
                     result,
                     lambda r=result, s=source: self._do_import_ga_export(s, r),
                 )

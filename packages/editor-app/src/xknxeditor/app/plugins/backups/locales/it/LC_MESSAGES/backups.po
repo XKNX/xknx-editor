@@ -289,8 +289,17 @@ msgstr "Questo backup è stato creato da un altro file di progetto:\n{backup_pat
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Dispositivi con una chiave KNX Secure che questo backup non contiene:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Senza la sua chiave, un dispositivo può essere riutilizzato solo dopo un ripristino manuale.\n\nIl progetto così com'è ora, con le chiavi, viene conservato come backup che non viene mai eliminato automaticamente. Ripristina quel backup per riavere le chiavi."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Senza la sua chiave, un dispositivo può essere riutilizzato solo dopo un ripristino manuale."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Numeri di serie dei certificati dispositivo scansionati che questo backup non contiene:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Senza il suo certificato, un dispositivo può essere messo in servizio con KNX Secure solo dopo aver scansionato di nuovo la sua etichetta."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Il progetto così com'è ora viene conservato come backup che non viene mai eliminato automaticamente. Ripristina quel backup per riavere i dati mancanti."
 
 msgid "Restore Anyway"
 msgstr "Ripristina comunque"
@@ -301,8 +310,8 @@ msgstr "Il file di progetto aperto {name} è danneggiato, quindi il progetto cos
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "Le chiavi KNX Secure nel file danneggiato non sono leggibili completamente. Chiavi più recenti di quelle del backup potrebbero trovarsi solo in quel file, e un dispositivo non può essere programmato senza la sua chiave."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Senza la sua chiave, un dispositivo può essere riutilizzato solo dopo un ripristino manuale. Dopo il ripristino del backup, solo il file danneggiato contiene queste chiavi."
+msgid "After the restore, only the damaged file has this data."
+msgstr "Dopo il ripristino del backup, solo il file danneggiato contiene questi dati."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Il file danneggiato non indica in modo affidabile che cosa è stato caricato nei dispositivi dopo la creazione di questo backup. Potrebbero essere da programmare più dispositivi di quanti ne mostri il progetto."
@@ -321,6 +330,18 @@ msgstr "I passaggi successivi non possono essere salvati come backup: {error}\n\
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Il progetto è cambiato durante la creazione del backup, quindi il passaggio non è stato ripristinato. Riprova."
+
+msgid "Before import"
+msgstr "Prima dell'importazione"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Il progetto che si trovava in {name} prima dell'importazione è stato conservato come backup, vedere {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "In {name} non c'era alcun progetto integro, quindi non ne è stato creato un backup. Il file è stato conservato come {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} non è stato sostituito, perché non è stato possibile crearne un backup nella cartella dei backup {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} non è un percorso completo. La cartella dei backup è ancora {current}.\nInserire il percorso completo della cartella. ~ indica la propria cartella home."

@@ -289,8 +289,17 @@ msgstr "Tato záloha byla vytvořena z jiného souboru projektu:\n{backup_path}\
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Zařízení s klíčem KNX Secure, který tato záloha neobsahuje:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Bez svého klíče lze zařízení znovu použít až po ručním resetu.\n\nSoučasný stav projektu i s klíči zůstane uložen jako záloha, která se nikdy neodstraní automaticky. Klíče získáte zpět obnovením zálohy současného stavu."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Bez svého klíče lze zařízení znovu použít až po ručním resetu."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Sériová čísla naskenovaných certifikátů zařízení, které tato záloha neobsahuje:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Bez svého certifikátu lze zařízení uvést do provozu s KNX Secure až po opětovném naskenování jeho štítku."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Současný stav projektu zůstane uložen jako záloha, která se nikdy neodstraní automaticky. Chybějící data získáte zpět obnovením této zálohy."
 
 msgid "Restore Anyway"
 msgstr "Přesto obnovit"
@@ -301,8 +310,8 @@ msgstr "Otevřený soubor projektu {name} je poškozený, takže současný stav
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "Klíče KNX Secure v poškozeném souboru nelze úplně přečíst. Novější klíče než v záloze mohou být jen v tomto souboru a bez svého klíče nelze zařízení naprogramovat."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Bez svého klíče lze zařízení znovu použít až po ručním resetu. Po obnovení bude mít tyto klíče jen poškozený soubor."
+msgid "After the restore, only the damaged file has this data."
+msgstr "Po obnovení bude mít tato data jen poškozený soubor."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Poškozený soubor spolehlivě neuvádí, co bylo do zařízení nahráno od vytvoření této zálohy. Naprogramovat může být třeba více zařízení, než projekt ukazuje."
@@ -321,6 +330,18 @@ msgstr "Pozdější kroky nelze uložit jako zálohu: {error}\n\nPřesto obnovit
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekt se během vytváření zálohy změnil, proto krok nebyl obnoven. Zkuste to znovu."
+
+msgid "Before import"
+msgstr "Před importem"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekt, který byl v {name} před importem, byl uložen jako záloha, viz {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "V {name} nebyl neporušený projekt, proto nebyla vytvořena jeho záloha. Soubor byl uchován jako {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} nebyl nahrazen, protože jeho zálohu nebylo možné vytvořit ve složce záloh {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} není úplná cesta. Složka záloh je nadále {current}.\nZadejte úplnou cestu ke složce. ~ znamená vaši domovskou složku."

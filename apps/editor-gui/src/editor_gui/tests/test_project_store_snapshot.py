@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 import pytest
 from sqlalchemy.orm import Session
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
 from xknxeditor.app import export_snapshot, running_tasks
 from xknxeditor.app.concurrency import MainThreadExecutor
@@ -100,6 +100,7 @@ def test_store_export_uses_snapshot_during_live_edit(
             copy_to=partial(shutil.copyfile, source),
             download_generation=1,
             program_refs=lambda: {},
+            product_refs=set,
             capture_model_snapshot=NoDevices,
             unloaded_devices=[],
             couplers_needing_download=frozenset,
@@ -107,6 +108,7 @@ def test_store_export_uses_snapshot_during_live_edit(
         ),
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
         _projectstore_format=store_format,
+        _show_ets_result=Mock(),
         _progress_running=False,
         _begin_progress=Mock(),
         set_progress=Mock(),
@@ -199,20 +201,23 @@ def _native_app(tmp_path, monkeypatch):
     return SimpleNamespace(
         _project_service=project,
         _catalog_service=SimpleNamespace(
-            io_lock=project._io_lock, get_program_source=lambda _ref: None
+            io_lock=project._io_lock,
+            get_program_source=lambda _ref: None,
+            get_product_source=lambda *_: None,
         ),
         _projectstore_format=StoreFormat.ETS6,
+        _show_ets_result=Mock(),
         _progress_running=False,
         _myknx_thread=None,
         _ui_executor=MainThreadExecutor(),
         _export_remove_unused=False,
         _export_schema="23",
+        _export_for_editor=False,
         _ets_is5=False,
         _signing_warning_acknowledged=True,
         _log=Mock(),
         _begin_progress=Mock(),
         set_progress=Mock(),
-        _show_ets_result=Mock(),
         _show_export_failure=Mock(),
     ), nid
 
@@ -360,6 +365,7 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
             return SimpleNamespace(
                 schema="23",
                 missing_references=[],
+                missing_products=[],
                 import_notes="",
                 product_prune=None,
                 unverifiable_folders=[],
@@ -503,6 +509,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
             copy_to=partial(shutil.copyfile, source),
             download_generation=1,
             program_refs=lambda: set(),
+            product_refs=set,
             capture_model_snapshot=NoDevices,
             unloaded_devices=[],
             couplers_needing_download=frozenset,
@@ -510,6 +517,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
         ),
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
         _projectstore_format=StoreFormat.ETS6,
+        _show_ets_result=Mock(),
         _progress_running=False,
         _begin_progress=Mock(),
         set_progress=Mock(),

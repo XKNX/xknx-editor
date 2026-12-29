@@ -25,12 +25,14 @@ import tempfile
 import unicodedata
 import zipfile
 import zlib
+from collections import Counter
 from collections.abc import Callable, Iterable
 from contextlib import closing
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Any, cast
+from uuid import uuid4
 
 from xknxeditor.app.plugins.backups.messages import S
 from xknxeditor.proj.core.whole_file import whole_file
@@ -51,7 +53,15 @@ KIND_INTERVAL = "interval"
 KIND_RESTORE = "restore"  # the project as it was before a restore
 # The project with all its steps, before it went back to an older step of its history.
 KIND_HISTORY = "history"
-KINDS = (KIND_MANUAL, KIND_CLOSE, KIND_INTERVAL, KIND_RESTORE, KIND_HISTORY)
+KIND_IMPORT = "import"  # the project file as it was before an import replaced it
+KINDS = (
+    KIND_MANUAL,
+    KIND_CLOSE,
+    KIND_INTERVAL,
+    KIND_RESTORE,
+    KIND_HISTORY,
+    KIND_IMPORT,
+)
 
 # Progress of a long step: (bytes or pages done, total).
 Progress = Callable[[int, int], None]
@@ -72,7 +82,8 @@ class BackupInfo:
     ``ProjectService.state_key``). ``undone`` is the key of the undone steps it holds (see
     ``ProjectService.undone_key``), empty without any and in a backup of an older version.
     ``steps`` is the key of all steps it holds, made and undone ones (see
-    ``ProjectService.steps_key``), empty in a backup of an older version."""
+    ``ProjectService.steps_key``), empty in a backup of an older version. All three are empty in a
+    backup of a file an import replaced: that project is not opened for it."""
 
     project_guid: str
     project_name: str
@@ -150,8 +161,17 @@ class Backup:
         return self.info.kind != KIND_MANUAL
 
 
+# The log entry of a restore that failed.
+NOT_RESTORED = "project not restored"
+
+
 class BackupError(Exception):
-    """A backup could not be made, read or restored; the message says why."""
+    """A backup could not be made, read or restored; the message says why. ``logged``: the log has
+    it already, as :data:`NOT_RESTORED`."""
+
+    def __init__(self, reason: str, *, logged: bool = False) -> None:
+        super().__init__(reason)
+        self.logged = logged
 
 
 def user_name() -> str:
@@ -386,7 +406,19 @@ def _comparable(path: PurePath) -> tuple[str, ...]:
 def same_path(a: str, b: str) -> bool:
     """Whether ``a`` and ``b`` name the same file, by their text alone: nothing is looked up, as a
     drive can be gone or the path be one of another computer."""
-    return _comparable(_source_path(a)) == _comparable(_source_path(b))
+    return _file_key(a) == _file_key(b)
+
+
+def _file_key(source: str) -> tuple[str, ...]:
+    """The same for every spelling of the project file ``source``; empty when it is not known."""
+    return _comparable(_source_path(source)) if source else ()
+
+
+def of_file(backups: Iterable[Backup], source: Path) -> list[Backup]:
+    """Those of ``backups`` that were made from the project file ``source``. Files saved from one
+    another, or imported from the same ``.knxproj``, share their project GUID and so the folder of
+    their backups."""
+    return [b for b in backups if same_path(b.info.source, str(source))]
 
 
 def short_names(sources: Iterable[str]) -> dict[str, str]:
@@ -421,9 +453,33 @@ def backups_of_file(root: Path, source: Path) -> list[Backup]:
         with contextlib.suppress(OSError):
             for entry in folder.glob("*.zip"):
                 backup = read_backup(entry)
-                if backup is not None and same_path(backup.info.source, str(source)):
-                    found.append(backup)
+                if backup is not None:
+                    found.extend(of_file([backup], source))
     return sorted(found, key=lambda b: b.info.created, reverse=True)
+
+
+def backups_of_project(root: Path, guid: str, source: Path) -> list[Backup]:
+    """The backups in ``root`` of the project ``guid`` in the file ``source``, the newest first:
+    also those of that file with another GUID, which it had before an import replaced it."""
+    found = {b.path: b for b in list_backups(root, guid)}
+    found.update((b.path, b) for b in backups_of_file(root, source))
+    return sorted(found.values(), key=lambda b: b.info.created, reverse=True)
+
+
+def project_identity(path: Path) -> tuple[str, str]:
+    """The GUID and the name of the project in the file ``path``, a copy nothing else uses. A
+    project without a GUID is given one there. Reads no more than that, so it needs no password and
+    works for a file of any version."""
+    with closing(sqlite3.connect(path)) as db:
+        names = {str(row[1]) for row in db.execute("PRAGMA table_info(projects)")}
+        columns = [c if c in names else "''" for c in ("guid", "name")]
+        guid, name = db.execute(f"SELECT {', '.join(columns)} FROM projects").fetchone()
+        if not guid:
+            guid = str(uuid4())
+            if "guid" in names:
+                db.execute("UPDATE projects SET guid = ?", (guid,))
+                db.commit()
+    return str(guid), str(name or "")
 
 
 def extract_project(backup: Path, dest: Path, progress: Progress | None = None) -> None:
@@ -488,16 +544,24 @@ def expired(
     backups: Iterable[Backup], *, days: int, keep_newest: int, now: datetime
 ) -> list[Backup]:
     """The automatic, unpinned backups older than ``days`` days, but never one of the newest
-    ``keep_newest`` automatic backups (a project left alone keeps those)."""
-    automatic = sorted(
-        (b for b in backups if b.automatic),
-        key=lambda b: b.info.created,
-        reverse=True,
-    )
+    ``keep_newest`` automatic backups of each project file: a file left alone keeps those, also when
+    it was renamed, moved or deleted since. Backups that do not say from which file they are count
+    as those of one file."""
     limit = now - timedelta(days=days)
-    return [
-        b for b in automatic[keep_newest:] if not b.pinned and b.info.created < limit
-    ]
+    newer: Counter[tuple[str, ...]] = Counter()
+    due: list[Backup] = []
+    for backup in sorted(backups, key=lambda b: b.info.created, reverse=True):
+        if not backup.automatic:
+            continue
+        file = _file_key(backup.info.source)
+        newer[file] += 1
+        if (
+            newer[file] > keep_newest
+            and not backup.pinned
+            and backup.info.created < limit
+        ):
+            due.append(backup)
+    return due
 
 
 def damaged_name(path: Path, now: datetime) -> Path:

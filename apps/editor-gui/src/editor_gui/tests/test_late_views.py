@@ -12,6 +12,7 @@ from typing import Any, cast
 
 import pytest
 from imgui_bundle import imgui
+from xknx.dpt import DPTBinary
 
 from editor_gui import file_dialogs
 from editor_gui.app.frame import FrameMixin
@@ -22,6 +23,7 @@ from editor_gui.plugins.health import HealthPlugin
 from editor_gui.plugins.monitor import MonitorPlugin
 from editor_gui.plugins.monitor import plugin as monitor_plugin
 from editor_gui.plugins.project.tests.application_change_support import _setup
+from editor_gui.widgets import dpt_value, type_choice
 from xknxeditor.app import settings
 from xknxeditor.app.plugins.base import API_VERSION, PluginAPI
 from xknxeditor.app.plugins.connection.service import ConnectionService
@@ -224,7 +226,7 @@ def test_what_is_done_with_the_list_of_health_rests_on_the_project_as_it_is(
     project.remove_group_address(window.ga)
     # The new one has the id of the old one, as another program with the project open can give it:
     # this one gives it to no other.
-    project._svc._state(project.pid).store._highest_removed_address = 0
+    project._svc._state(project.pid).store.highest_removed_address = 0
     assert project.create_group_address("1/1/2", "Other", "1.001") == window.ga
     window.frame()
     assert window.shown()[0]
@@ -333,3 +335,71 @@ def test_a_value_is_not_sent_with_the_type_of_before(
     window.project.set_group_address_dpt(window.ga, "DPST-9-1")
     window.frame()
     assert len(sent) == 1
+
+
+def test_a_value_is_not_sent_with_the_chosen_type_once_the_project_has_one(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Also in the frames in which the monitor does not show the type of the project yet. The
+    chosen type itself never reaches the project."""
+    project, panel = window.project, window.monitor._panel
+    service = window.monitor.service
+    sent: list[tuple[str, object]] = []
+    monkeypatch.setattr(service, "can_send", lambda: True)
+    monkeypatch.setattr(service, "send_payload", lambda *args: sent.append(args))
+    ga = project.create_group_address("1/1/2", "Untyped")
+    assert ga is not None
+    revision, undoable = project.revision, project.can_undo()
+    panel._cmd_address = "1/1/2"
+    for _ in range(5):
+        window.frame()
+    picked = ["DPST-1-1"]
+    monkeypatch.setattr(
+        type_choice,
+        "dpt_combo",
+        lambda _id, token, *_: (True, picked.pop()) if picked else (False, token),
+    )
+    window.frame()
+    real = imgui.button
+    monkeypatch.setattr(
+        imgui, "button", lambda text, *a: real(text, *a) or "mon_cmd_write" in text
+    )
+    window.frame()
+    assert sent == [("1/1/2", DPTBinary(0))]
+    # Nothing to undo, and no type.
+    assert (project.revision, project.can_undo()) == (revision, undoable)
+    entry = project.get_group_address(ga)
+    assert entry is not None and not entry.datapoint_type
+
+    project.set_group_address_dpt(ga, "DPST-9-1")
+    window.frame()
+    assert len(sent) == 1
+    # The type of the project is shown: its value has to be entered first.
+    for _ in range(5):
+        window.frame()
+    assert panel._cmd_type.of(0x0902) == "DPST-1-1"
+    assert isinstance(panel._cmd_value._editor, dpt_value._Number)
+    assert len(sent) == 1
+
+
+def test_another_project_drops_the_type_chosen_in_the_monitor(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project, panel = window.project, window.monitor._panel
+    assert project.create_group_address("1/1/2", "Untyped") is not None
+    panel._cmd_address = "1/1/2"
+    for _ in range(5):
+        window.frame()
+    picked = ["DPST-1-1"]
+    monkeypatch.setattr(
+        type_choice,
+        "dpt_combo",
+        lambda _id, token, *_: (True, picked.pop()) if picked else (False, token),
+    )
+    window.frame()
+    window.frame()
+    assert panel._cmd_type.of(0x0902) == "DPST-1-1"
+    # The same file again counts as another project: it may have been changed meanwhile.
+    project.open(window.folder / "p.xknx")
+    window.frame()
+    assert panel._cmd_type.of(0x0902) is None

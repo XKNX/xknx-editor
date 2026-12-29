@@ -4,18 +4,23 @@ A device commissioned securely only takes the Tool Key it holds, and its factory
 by its serial number. A backup from before a key was loaded has neither. :func:`carry_keys` gives
 them to the restored project, by these rules:
 
-1. A device is the one with the same id that the same step added. One the open project removed is
-   looked for by its serial number, too.
+1. A device is the one with the same id that the same step added, or that came from an imported file
+   with the same id there, as far as nothing shows that the id means another device there (see
+   ``Knowledge.tell_apart``). One the open project removed, or that belongs to another project
+   imported over the one of the backup, is looked for by its serial number, also among those the
+   open project removed.
 2. The device keeps the keys of both projects, first those of the one with the later download. A
    download tries one after the other and notes the one the device answered to: a key too many
    costs a moment, a lost one the way into the device.
 3. The serial number is that of the open project when something was loaded or unloaded since, or
    when the backup has none. The MAC address and the Sequence Number go with it.
 4. Keys of devices that were replaced stay with their serial numbers (see :mod:`.loaded_keys`).
-5. The certificate (FDSK) of a device's serial number is added when the backup has none, also in
-   the steps of the backup that replace the list of certificates.
+5. The certificates (FDSK) the backup does not have are added, also in the steps of the backup that
+   replace the list of certificates: all of them when the open project goes on from the state of the
+   backup, else only those of the serial numbers of its devices. The others can be of another house.
 
-The keys of a device the backup does not have cannot be kept: :class:`LostKey` tells which.
+The keys of a device the backup does not have cannot be kept, nor the certificates left out:
+:class:`LostKey` tells which.
 No key is ever part of what is told."""
 
 from __future__ import annotations
@@ -23,7 +28,7 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
 from itertools import groupby
@@ -116,15 +121,21 @@ class _Carry:
         self.serial_numbers: set[str] = set()
         present = [self._known(load) for load in now.rows.values()]
         self._present = {known.load.device_id: known for known in present}
-        # The last state of each device, by its id and the step that added it.
+        # The last state of each device, by its id and its origin.
         self._states = {
-            (known.load.device_id, known.load.added): known
+            (known.load.device_id, known.load.origin): known
             for known in (*map(self._known, now.kept.values()), *present)
         }
         self._by_serial: dict[str, list[_Known]] = defaultdict(list)
         for known in present:
             if known.owner:
                 self._by_serial[known.owner].append(known)
+        # Those the project removed, and those of its undone steps.
+        self._gone = [
+            known
+            for known in self._states.values()
+            if known is not self._present.get(known.load.device_id)
+        ]
 
     def _known(self, load: Load) -> _Known:
         subtrees = load.values.get("extra_subtrees")
@@ -142,11 +153,13 @@ class _Carry:
         was = _Known(
             load, *held_keys(load.serial_number, subtrees, self._keys.of_backup)
         )
-        own = self._states.get((load.device_id, load.added))
+        own = self._states.get((load.device_id, load.origin))
         now = own
         if own is None or own is not self._present.get(load.device_id):
             # It can have been added again.
             now = next(iter(self._by_serial.get(was.owner, ())), own)
+        if now is None:
+            now = next(self._gone_with(was.owner), None)
         self.serial_numbers.add(was.owner)
         if now is None:
             return {}
@@ -155,6 +168,7 @@ class _Carry:
         sources = [now, *(k for k in self._by_serial.get(owner, ()) if k is not now)]
         if own is not None and own is not now:
             sources.append(own)
+        sources += [k for k in self._gone_with(owner) if k not in sources]
         sources.insert(0 if was.later_than(now) else len(sources), was)
         keys: dict[str, HeldKeys] = {}
         for source in sources:
@@ -191,6 +205,10 @@ class _Carry:
             if config != (load.values.get("ip_config") or {}):
                 changed["ip_config"] = config or None
         return changed
+
+    def _gone_with(self, owner: str) -> Iterator[_Known]:
+        """The devices the open project does not have any more with this serial number."""
+        return (known for known in self._gone if owner and known.owner == owner)
 
     @staticmethod
     def _serial(was: _Known, now: _Known) -> tuple[str, str, bool]:
@@ -260,27 +278,27 @@ class _Carry:
                 step.data = data
 
     def lost(self) -> list[LostKey]:
-        """The devices of the open project with a key no device of the restored one has now."""
+        """The devices of the open project with a key no device of the restored one has now. When it
+        was imported over that of the backup, also those removed from it since."""
         there: set[str] = set()
         for device in self._backup.devices.values():
             _owner, keys = held_keys(
                 device.serial_number, device.extra_subtrees, self._keys.of_backup
             )
             there.update(key for held in keys.values() for key in held.tool_keys)
-        lost: list[LostKey] = []
-        for device_id, load in self._now.rows.items():
-            owner, keys = held_keys(
-                load.serial_number,
-                load.values.get("extra_subtrees"),
-                self._keys.of_current,
-            )
-            name = load.values.get("name") or ""
-            lost += [
-                LostKey(device_id, name, "" if holder == owner else holder)
-                for holder, held in keys.items()
-                if not there.issuperset(held.tool_keys)
-            ]
-        return lost
+        gone = [] if self._now.continues else self._gone
+        lost: dict[LostKey, None] = {}
+        for known in (*self._present.values(), *gone):
+            device_id = known.load.device_id
+            name = known.load.values.get("name") or ""
+            # The id can be that of another device by now.
+            other = self._present.get(device_id, known) is not known
+            for holder, held in known.keys.items():
+                if not there.issuperset(held.tool_keys):
+                    own = holder == known.owner and not other
+                    serial = "" if own else holder
+                    lost[LostKey(device_id, name, serial, other)] = None
+        return list(lost)
 
 
 def _moment(time: str | None) -> tuple[str, str] | None:
@@ -322,21 +340,31 @@ def _with_certificates(raw: str | None, more: Mapping[str, ET.Element]) -> str:
 
 
 def _add_certificates(
-    restored: Session, current: Session, serial_numbers: Collection[str], keys: _Keys
-) -> bool:
-    """Returns whether one was added."""
+    restored: Session,
+    current: Session,
+    serial_numbers: Collection[str] | None,
+    keys: _Keys,
+) -> tuple[bool, list[LostKey]]:
+    """Add the certificates of these serial numbers, or with None all of them. Returns whether one
+    was added, and those left out."""
     project, before = restored.query(Project).one(), current.query(Project).one()
     subtrees = project.info_subtrees or {}
     raw = subtrees.get(_CERTIFICATES)
     known = {entry.get("SerialNumber") for entry in _certificates(raw)}
     more: dict[str, ET.Element] = {}
+    left_out: dict[str, LostKey] = {}
     for entry in _certificates((before.info_subtrees or {}).get(_CERTIFICATES)):
         serial, code = entry.get("SerialNumber"), keys.of_current(entry.get("FDSK", ""))
-        if serial and code and serial in serial_numbers and serial not in known:
+        if not serial or not code or serial in known:
+            continue
+        if serial_numbers is None or serial in serial_numbers:
             entry.set("FDSK", code)
             more[serial] = entry
+        else:
+            left_out[serial] = LostKey(None, "", serial)
+    lost = list(left_out.values())
     if not more:
-        return False
+        return False, lost
     project.info_subtrees = {**subtrees, _CERTIFICATES: _with_certificates(raw, more)}
     # Each such step has the whole list, which an undo or a redo puts in place.
     name = SetDeviceCertificates.event_type
@@ -351,7 +379,7 @@ def _add_certificates(
                     stored = values["data"].get(field)
                     values["data"][field] = _with_certificates(stored, more)
         step.data = data
-    return True
+    return True, lost
 
 
 def carry_keys(
@@ -365,16 +393,18 @@ def carry_keys(
     """Take the way into the devices from the project ``current`` over into the ``restored`` one,
     which replaces it. ``backup`` and ``now`` are what the two know, read before anything is
     changed. A ``restored`` project without a password gets that of the open one when it is given
-    a key. Only ``restored`` is changed, the caller commits. Returns the devices whose key the
-    restored project does not have, and whether it was given the password."""
+    a key or a certificate. Only ``restored`` is changed, the caller commits. Returns the devices
+    whose key the restored project does not have and the certificates left out, and whether it was
+    given the password."""
     # Keys are sealed for the project they come to.
     keys = _Keys(restored_cipher or current_cipher, current_cipher)
     carry = _Carry(backup, now, keys)
     carry.devices()
     carry.history()
-    sealed = _add_certificates(restored, current, carry.serial_numbers, keys)
+    serial_numbers = None if now.continues else carry.serial_numbers
+    sealed, left_out = _add_certificates(restored, current, serial_numbers, keys)
     sealed |= carry.sealed
-    lost = carry.lost()
+    lost = [*carry.lost(), *left_out]
     if restored_cipher is not None or current_cipher is None or not sealed:
         return lost, False
     recrypt(restored, None, current_cipher)

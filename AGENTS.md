@@ -2,7 +2,7 @@
 
 This file provides guidance to AI coding agents when working with code in this repository. `CLAUDE.md` only refers to this file, so keep all instructions here.
 
-**Before you plan or change anything in `apps/editor-gui`, `packages/editor-app` or `apps/editor-mcp`, read `apps/editor-gui/AGENTS.md`, unless your instructions already include it at least up to its section "Feature inventory".** Not every agent loads it by itself. It holds the rules for all three: the GUI, the services (connection, project, backups, Home Assistant, …) and the MCP server.
+**Before you plan or change anything in `apps/editor-gui`, `packages/editor-app`, `apps/editor-mcp` or `packages/home-assistant`, read `apps/editor-gui/AGENTS.md`, unless your instructions already include it at least up to its section "Feature inventory".** Not every agent loads it by itself. It holds the rules for the GUI, the services (connection, project, backups, Home Assistant, …) and the MCP server.
 
 ## Commands
 
@@ -19,7 +19,7 @@ All Python commands must use `uv run` — do not activate the venv manually.
 
 ## Architecture
 
-UV monorepo: `packages/` holds nine core libraries and the editor's services; `apps/` holds the GUI and the MCP server.
+UV monorepo: `packages/` holds nine core libraries, the editor's services and the Home Assistant integration; `apps/` holds the GUI and the MCP server.
 
 **Package dependency order** (bottom to top):
 - `xknxeditor-namespaces` — foundation: KNX XML dataclass bindings for versions 10–14 and 20–23 (`files/`), one version-independent intermediate model (`intermediate/`) with `adapters` converting each version into it, plus `detect_version()`, `load_xml()`, `serialize_xml()`
@@ -31,8 +31,9 @@ UV monorepo: `packages/` holds nine core libraries and the editor's services; `a
 - `xknxeditor-dali` — commissioning of DALI gateways over KNX (MDT, Theben/IPAS, Siemens DALI-2; classic Siemens scan), depends on prod and download
 - `xknxeditor-vendor` — reproduces manufacturers' configuration tools (PowerTool, SmartTouch, ABB i-bus Tool, MDT, Carel, Griesser, …), which set up a device beyond its ETS parameters, depends on namespaces, prod and download
 - `xknxeditor-recover` — reconstructs devices by reading them back from the bus, depends on namespaces, prod, catalog and download
-- `xknx-editor-app` (`packages/editor-app`) — the editor's services without a user interface (project editing, connection, monitor, backups, recover, Home Assistant, …), used by both apps; depends on all packages above
+- `xknx-editor-app` (`packages/editor-app`) — the editor's services without a user interface (project editing, connection, monitor, backups, recover, integrations interface, …), used by both apps; depends on all packages above
 - `xknx-editor-mcp` (`apps/editor-mcp`) — the MCP server; depends on the services
+- `xknxeditor-home-assistant` (`packages/home-assistant`) — Home Assistant service, host link and MCP tools, depends on the services, MCP and proj
 - `apps/editor-gui` — project editor GUI app; consumes all packages; see `apps/editor-gui/AGENTS.md` (also for the browser UI, `--web`, which every GUI feature has to support)
 
 **Import paths** use the `xknxeditor` namespace package (src layout):
@@ -45,6 +46,7 @@ UV monorepo: `packages/` holds nine core libraries and the editor's services; `a
 - `from xknxeditor.dali import ...`
 - `from xknxeditor.vendor import ...`
 - `from xknxeditor.app import ...` (the services)
+- `from xknxeditor.home_assistant import ...`
 - `from xknxeditor.recover import ...`
 
 **Outside `packages/` and `apps/`:** `scripts/build_ets_helpers.py` builds the .NET export helpers into `proj/core/_prebuilt/` (CI, before PyInstaller); `scripts/check_ha_xknxproject.py` checks daily that the editor writes project data for the xknxproject Home Assistant pins; `tools/` holds Windows-only generators whose output is committed (`jscript_oracle`, `vbscript_oracle`: golden results for the script runtimes in `packages/prod/tests/script`; `dotnet_regex_oracle`: .NET's answers for the text patterns in `packages/prod/tests/text_pattern`; `xknx_sans`: the bundled font and line-break table) and `download_cases` (local test cases from ETS recordings of downloads, compared offline); `docker/` and `unraid/` the browser-UI container image and its Unraid template.
@@ -89,11 +91,11 @@ These rules apply to every English text the GUI shows (the msgids in each `strin
 ## MCP
 
 Every new UI feature gets MCP access in the same change:
-- **Read and write:** whatever the user can see in the GUI, an MCP client can read; whatever the user can change, it can change too. Add or extend the tools in `apps/editor-mcp/src/editor_mcp/tools`, plus a `project_batch` op where bulk edits are likely.
+- **Read and write:** whatever the user can see in the GUI, an MCP client can read; whatever the user can change, it can change too. Add or extend the tools in `apps/editor-mcp/src/editor_mcp/tools` or the integration’s own `mcp_tools.py`, plus a `project_batch` op where bulk edits are likely.
 - **Same behaviour as the GUI:** use the service methods the GUI uses, so every edit is one undo step with the same checks and messages.
-- **Documented and tested:** describe parameters and results in the tool's docstring (the client only sees that), and test the tools in `apps/editor-mcp/src/editor_mcp/tests`.
-- **Kind declared:** register each tool with `@tool("read")`, `@tool("write")` or `@tool("destructive")`, plus `open_world=True` when it reaches the bus, the network or the internet; the kinds are defined at `ToolKind` in `apps/editor-mcp/src/editor_mcp/context.py` and reach the client as MCP tool annotations.
-- **Addressing:** a tool on a device takes `node_id` OR `device_address`, a tool on a group address `group_address_id` OR `group_address` (its printed address); a list takes the ids and/or the addresses (`node_ids` / `device_addresses`), a second device a prefixed pair (`template_node_id` / `template_device_address`). `test_addressing.py` checks every tool.
+- **Documented and tested:** describe parameters and results in the tool's docstring (the client only sees that), and test the tools in `apps/editor-mcp/src/editor_mcp/tests` or the integration’s tests. Run `ToolChecks` from `editor_mcp.tests.tool_checks` with the integration registered.
+- **Kind declared:** register each tool with `@tool("read")`, `@tool("write")` or `@tool("destructive")`, plus `open_world=True` when it reaches the bus, the network or the internet; the kinds are defined at `ToolKind` in `apps/editor-mcp/src/editor_mcp/context.py` and reach the client as MCP tool annotations. The setting Read Only refuses every tool that is not `"read"`, except a call with `dry_run=true`, so neither may change anything.
+- **Addressing:** a tool on a device takes `node_id` OR `device_address`, a tool on a group address `group_address_id` OR `group_address` (its printed address); a list takes the ids and/or the addresses (`node_ids` / `device_addresses`), a second device a prefixed pair (`template_node_id` / `template_device_address`). `ToolChecks` checks every tool.
 
 ## Command-Line Options
 

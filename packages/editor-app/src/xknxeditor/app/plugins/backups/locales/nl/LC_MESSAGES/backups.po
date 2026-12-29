@@ -288,8 +288,17 @@ msgstr "Deze back-up is van een ander projectbestand gemaakt:\n{backup_path}\n\n
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Apparaten met een KNX Secure-sleutel die deze back-up niet bevat:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Zonder zijn sleutel is een apparaat pas na een handmatige reset weer te gebruiken.\n\nHet project zoals het nu is, met de sleutels, blijft bewaard als back-up die nooit automatisch wordt verwijderd. Herstel die back-up om de sleutels terug te krijgen."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Zonder zijn sleutel is een apparaat pas na een handmatige reset weer te gebruiken."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Serienummers van gescande apparaatcertificaten die deze back-up niet bevat:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Zonder zijn certificaat is een apparaat pas met KNX Secure in bedrijf te stellen nadat het etiket opnieuw is gescand."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Het project zoals het nu is, blijft bewaard als back-up die nooit automatisch wordt verwijderd. Herstel die back-up om de ontbrekende gegevens terug te krijgen."
 
 msgid "Restore Anyway"
 msgstr "Toch herstellen"
@@ -300,8 +309,8 @@ msgstr "Het geopende projectbestand {name} is beschadigd, dus het project zoals 
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "De KNX Secure-sleutels in het beschadigde bestand kunnen niet volledig worden gelezen. Nieuwere sleutels dan die in de back-up staan mogelijk alleen in dat bestand, en zonder zijn sleutel kan een apparaat niet worden geprogrammeerd."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Zonder zijn sleutel is een apparaat pas na een handmatige reset weer te gebruiken. Na het herstellen staan deze sleutels alleen nog in het beschadigde bestand."
+msgid "After the restore, only the damaged file has this data."
+msgstr "Na het herstellen staan deze gegevens alleen nog in het beschadigde bestand."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Uit het beschadigde bestand blijkt niet betrouwbaar wat er sinds deze back-up in de apparaten is geladen. Mogelijk moeten er meer apparaten worden geprogrammeerd dan het project toont."
@@ -320,6 +329,18 @@ msgstr "De latere stappen kunnen niet als back-up worden opgeslagen: {error}\n\n
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Het project is gewijzigd terwijl de back-up werd gemaakt, dus de stap is niet hersteld. Probeer het opnieuw."
+
+msgid "Before import"
+msgstr "Voor import"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Het project dat vóór de import in {name} stond, is als back-up bewaard, zie {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Er stond geen onbeschadigd project in {name}, dus er is geen back-up van gemaakt. Het bestand is bewaard als {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} is niet vervangen, omdat er geen back-up van kon worden gemaakt in de back-upmap {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} is geen volledig pad. De back-upmap is nog steeds {current}.\nVoer het volledige pad van de map in. ~ staat voor uw persoonlijke map."

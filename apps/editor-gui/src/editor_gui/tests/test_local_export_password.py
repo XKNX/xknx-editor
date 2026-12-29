@@ -11,7 +11,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
 from xknxeditor.app.concurrency import MainThreadExecutor
@@ -30,6 +30,7 @@ def test_local_export_forwards_password(
         download_generation=1,
         project_password=password,
         program_refs=lambda: {},
+        product_refs=set,
         capture_model_snapshot=NoDevices,
         unloaded_devices=[],
         couplers_needing_download=frozenset,
@@ -41,6 +42,7 @@ def test_local_export_forwards_password(
         _ui_executor=MainThreadExecutor(),
         _export_remove_unused=False,
         _export_schema="23",
+        _export_for_editor=False,
         _ets_is5=False,
         _log=Mock(),
         _begin_progress=Mock(),
@@ -50,7 +52,10 @@ def test_local_export_forwards_password(
     )
     stage = Mock(
         return_value=SimpleNamespace(
-            missing_references=[], unverifiable_files=[], cleaned_texts=[]
+            missing_references=[],
+            missing_products=[],
+            unverifiable_files=[],
+            cleaned_texts=[],
         )
     )
     signer = Mock(
@@ -102,6 +107,7 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
             download_generation=1,
             project_password=None,
             program_refs=lambda: {},
+            product_refs=set,
             capture_model_snapshot=NoDevices,
             unloaded_devices=[],
             couplers_needing_download=frozenset,
@@ -111,6 +117,7 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
         _ui_executor=MainThreadExecutor(),
         _export_remove_unused=False,
         _export_schema="23",
+        _export_for_editor=False,
         _ets_is5=False,
         _log=Mock(),
         _begin_progress=Mock(),
@@ -123,7 +130,9 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
         "export_knxproj",
         Mock(
             return_value=SimpleNamespace(
-                missing_references=[], unverifiable_files=["P-1/UserFiles/план.pdf"]
+                missing_references=[],
+                missing_products=[],
+                unverifiable_files=["P-1/UserFiles/план.pdf"],
             )
         ),
     )

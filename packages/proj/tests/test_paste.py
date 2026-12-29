@@ -5,6 +5,7 @@ group, groups with a given number, fields taken over)."""
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -109,6 +110,49 @@ def test_a_full_group_gives_nothing() -> None:
 def test_after_the_end_it_goes_on_from_the_start() -> None:
     pool = AddressPool(0x100, 0x103, {0x101}, Allocation.START_WITH, start_with=3)
     assert _take(pool, 3) == [0x103, 0x100, 0x102]
+
+
+def _groups(*free: int, **options: Any) -> AddressPool:
+    """The numbers of main groups, all but ``free`` taken."""
+    used = set(range(32)) - set(free)
+    return AddressPool(0, 31, used, base=0, skip_zero=False, **options)
+
+
+def test_a_group_that_cannot_have_0_leaves_it_to_the_next_one() -> None:
+    pool = _groups(0, 3, 4, 5)
+    assert (pool.room(), pool.room(zero=False)) == (4, 3)
+    assert pool.take(zero=False) == 3
+    assert pool.take(zero=False) == 4
+    assert _take(pool, 3) == [0, 5, None]
+
+
+def test_0_alone_is_nothing_for_a_group_that_cannot_have_it() -> None:
+    pool = _groups(0)
+    assert pool.room(zero=False) == 0
+    assert pool.take(zero=False) is None
+    # It was not taken.
+    assert pool.take() == 0
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"allocation": Allocation.START_WITH, "start_with": 4},
+        {"allocation": Allocation.OFFSET, "offset": 4},
+    ],
+)
+def test_0_is_taken_when_others_need_the_rest(options: dict[str, Any]) -> None:
+    assert _groups(0, 3, 4, **options).take(others=1) == 4
+    pool = _groups(0, 4, **options)
+    assert pool.take(others=1) == 0
+    assert pool.take(zero=False) == 4
+
+
+def test_the_number_0_an_offset_asks_for_is_skipped() -> None:
+    pool = _groups(0, 3, 9, allocation=Allocation.OFFSET, offset=0)
+    assert pool.take(0, zero=False) == 3
+    # The next one still gets its own place.
+    assert pool.take(9) == 9
 
 
 def _project(tmp_path: Path) -> tuple[ProjectService, str]:

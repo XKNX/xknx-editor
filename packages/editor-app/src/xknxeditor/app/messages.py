@@ -10,6 +10,18 @@ _ = create_translator("editor_gui", _locale_dir)
 
 class EditorMessages:
     @property
+    def USER_INTERFACE(self) -> str:
+        return _("User Interface")
+
+    @property
+    def INTERFACE_CLASSIC(self) -> str:
+        return _("Classic")
+
+    @property
+    def INTERFACE_NEXT_START(self) -> str:
+        return _("The user interface will change the next time you start the editor.")
+
+    @property
     def PARAM_OFF(self) -> str:
         return _("Off")
 
@@ -145,6 +157,54 @@ class EditorMessages:
             count,
         )
 
+    def IMPORT_NOTE_MISSING_FUNCTION_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "{count} function refers to group addresses that are missing in the original "
+            "file. It was imported without them: {functions}",
+            "{count} functions refer to group addresses that are missing in the original "
+            "file. They were imported without them: {functions}",
+            count,
+        )
+
+    def IMPORT_NOTE_UNKNOWN_SPACE_TYPES(self, count: int) -> str:
+        return _.plural(
+            "{count} building part has a type this editor does not know. It was imported as "
+            "a general building part: {parts}",
+            "{count} building parts have a type this editor does not know. They were "
+            "imported as general building parts: {parts}",
+            count,
+        )
+
+    def IMPORT_NOTE_MISSING_LINK_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "{count} group object is linked to group addresses that are not in the "
+            "project. These links were left out: {objects}",
+            "{count} group objects are linked to group addresses that are not in the "
+            "project. These links were left out: {objects}",
+            count,
+        )
+
+    def IMPORT_NOTE_AND_MORE(self, count: int) -> str:
+        return _.plural("{items} and {count} more", "{items} and {count} more", count)
+
+    @property
+    def IMPORT_NOTE_DIFFERENT_COUNTS(self) -> str:
+        return _(
+            "The numbers in the original file and in the project differ for an unknown "
+            "reason. {kind}: {in_file} in the file, {stored} in the project. Keep the "
+            "original file."
+        )
+
+    @property
+    def IMPORT_NOTE_COUNTED_KINDS(self) -> dict[str, str]:
+        return {
+            "devices": _("Devices"),
+            "group_addresses": _("Group Addresses"),
+            "links": _("Links"),
+            "building_parts": _("Building Parts"),
+            "functions": _("Functions"),
+        }
+
     def IMPORT_NOTE_MULTIPLE_INSTALLATIONS(self, count: int) -> str:
         return _.plural(
             "The original file had {count} installation. It was combined into one.",
@@ -204,6 +264,63 @@ class EditorMessages:
     @property
     def EXPORT_PROGRESS_TEXT(self) -> str:
         return _("Exporting {name} — this can take a while for large projects.")
+
+    @property
+    def EXPORT_OPENS(self) -> str:
+        # {ets} is "ETS 5" or "ETS 6". The reasons below follow the answer in the same line.
+        return _("{ets} can open the file.")
+
+    @property
+    def EXPORT_REJECTED(self) -> str:
+        return _("{ets} will reject the file.")
+
+    @property
+    def EXPORT_OPENS_UNKNOWN(self) -> str:
+        return _("It is not known whether {ets} can open the file.")
+
+    @property
+    def EXPORT_NOT_FOR_ETS(self) -> str:
+        return _("This file is not made for ETS: ETS may reject it.")
+
+    @property
+    def EXPORT_REASON_NO_KEY(self) -> str:
+        return _("No signing key is set.")
+
+    @property
+    def EXPORT_REASON_MISSING_DATA(self) -> str:
+        return _("It lacks product data the project refers to.")
+
+    @property
+    def EXPORT_REASON_NEWER_DATA(self) -> str:
+        return _("The product data of some devices only exists for a newer ETS.")
+
+    @property
+    def EXPORT_REASON_FILE_NAMES(self) -> str:
+        return _(
+            "The signature may be invalid, as some file names contain special characters."
+        )
+
+    @property
+    def EXPORT_REASON_MISSING_PRODUCT(self) -> str:
+        return _("The product of a device is missing in the file.")
+
+    @property
+    def EXPORT_REASON_LONG_NAMES(self) -> str:
+        return _("Some names are longer than a KNX project allows.")
+
+    @property
+    def EXPORT_REASON_NO_CERTIFICATE(self) -> str:
+        return _(
+            "ETS 6 asks for a certificate, and the editor does not know whether that holds "
+            "for small projects too."
+        )
+
+    @property
+    def EXPORT_REASON_PROJECT_SIZE(self) -> str:
+        return _(
+            "The editor does not know whether ETS 5 opens projects of any size without a "
+            "dongle."
+        )
 
     @property
     def PROGRESS_DEVICES(self) -> str:

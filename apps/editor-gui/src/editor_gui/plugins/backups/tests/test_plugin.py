@@ -49,8 +49,10 @@ from xknxeditor.app.plugins.backups.store import (
 from xknxeditor.app.plugins.backups.tests.damage import damage, halve_page
 from xknxeditor.app.plugins.backups.tests.secure_device import (
     PASSWORD,
+    SERIAL_NUMBERS,
     add_device,
     give_key,
+    scan_in_another_project,
 )
 from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -927,9 +929,10 @@ def test_the_keys_only_the_damaged_project_has(env: Env, screen: Screen) -> None
     (device,) = env.project.unloaded_devices
     shown = "\n".join(screen.texts)
     assert S.KEYS_MISSING_TEXT in screen.texts
-    assert S.KEYS_ONLY_IN_DAMAGED in screen.texts
+    assert S.KEYS_NEEDED in screen.texts
+    assert S.MISSING_ONLY_IN_DAMAGED in screen.texts
     # No backup is kept that could give them back.
-    assert S.KEYS_MISSING_HINT not in screen.texts
+    assert S.MISSING_KEPT not in screen.texts
     assert f"{device.individual_address} Sensor" in shown
     assert key not in shown
     screen.click(S.BTN_RESTORE_ANYWAY)
@@ -1051,7 +1054,10 @@ def test_a_restore_that_leaves_a_key_behind_names_the_devices(
     screen.click(S.BTN_RESTORE)
     screen.click(S.BTN_RESTORE_OK)
     assert S.KEYS_MISSING_TEXT in screen.texts
-    assert S.KEYS_MISSING_HINT in screen.texts
+    assert S.KEYS_NEEDED in screen.texts
+    assert S.MISSING_KEPT in screen.texts
+    assert S.CERTIFICATES_MISSING_TEXT not in screen.texts
+    assert S.CERTIFICATES_NEEDED not in screen.texts
     shown = "\n".join(screen.texts)
     names = [d.individual_address for d in env.project.unloaded_devices]
     assert len(names) == 2
@@ -1070,6 +1076,38 @@ def test_a_restore_that_leaves_a_key_behind_names_the_devices(
     env.plugin.service.wait_idle(30)
     kept = next(b for b in env.plugin.service.list_now() if b.info.kind == "restore")
     assert kept.pinned
+
+
+@pytest.mark.parametrize("damaged", [False, True])
+@pytest.mark.parametrize("with_key", [False, True])
+def test_a_restore_that_leaves_certificates_behind_names_them(
+    env: Env, screen: Screen, with_key: bool, damaged: bool
+) -> None:
+    """Of a project that was imported over the one of the backup."""
+    backup = env.backup()
+    scan_in_another_project(env.project, env.path)
+    if with_key:
+        give_key(env.project, env.path)
+    if damaged:
+        _damaged(env, PASSWORD)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    assert S.CERTIFICATES_MISSING_TEXT in screen.texts
+    assert S.CERTIFICATES_NEEDED in screen.texts
+    assert set(SERIAL_NUMBERS) <= set(screen.texts)
+    assert (S.KEYS_MISSING_TEXT in screen.texts) is with_key
+    assert (S.KEYS_NEEDED in screen.texts) is with_key
+    assert (S.MISSING_KEPT in screen.texts) is not damaged
+    assert (S.MISSING_ONLY_IN_DAMAGED in screen.texts) is damaged
+
+    screen.click(S.BTN_RESTORE_ANYWAY)
+    assert env.project.device_certificate_list() == []
+    assert env.project.project_password is None
+    if not damaged:
+        env.plugin.service.wait_idle(30)
+        backups = env.plugin.service.list_now()
+        assert next(b for b in backups if b.info.kind == "restore").pinned
 
 
 def test_the_whole_name_of_a_device_is_shown(
@@ -1764,7 +1802,7 @@ def test_the_history_panel_goes_through_the_backups() -> None:
 
 
 def test_the_app_connects_the_history_with_the_backups(tmp_path: Path) -> None:
-    from editor_gui.main import KnxGuiApp
+    from editor_gui.classic import KnxGuiApp
 
     with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
         app: Any = KnxGuiApp(tmp_path / "c.xknxcatalog")

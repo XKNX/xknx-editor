@@ -50,7 +50,7 @@ families:
 - **Topology**: `AddInstallation`, `CreateArea`, `CreateLine`, `CreateSegment`, `MoveLine`,
   `MoveSegment`, `SetSegmentMedium`/`DomainAddress`/`BusAccess`, `SetInstallationAttribute`,
   `SetTopologyDescription`/`Address`
-- **Devices**: `AddDevice`, `SetParameter`, `SetDeviceName`/`Description`/`Space`/`Commissioning`/
+- **Devices**: `AddDevice`, `SetParameter`, `ResetDeviceParameters`, `SetDeviceName`/`Description`/`Space`/`Commissioning`/
   `Certificates`/`IpConfig`/`AdditionalAddresses`/`SecureCommissioning`, `MoveDevice` (segment +
   address), `UpdateDeviceApplication`, `ChangeDeviceApplication`, `SyncDeviceComObjects`,
   `SyncDeviceModuleInstances`, `UpsertDeviceBinaryData`
@@ -60,7 +60,7 @@ families:
   `SetComObjectFlag`/`Sending`/`DatapointType`/`Priority`/`Description`
 - **Buildings, functions, trades**: `Create`/`Rename`/`Move`/`RemoveSpace`, `SetSpace*`,
   `CreateFunction`, `CreateFunctionWithGroupAddresses`, `Add`/`RemoveFunctionGroupAddress`,
-  `CreateTrade`, `AddTradeDevice`, ...
+  `SetFunctionGroupAddressRole`, `CreateTrade`, `AddTradeDevice`, ...
 - **Project metadata**: `SetProjectName`, `SetProjectCodePage`, `SetComment`,
   `SetCompletionStatus`, `SetFields`
 - **Reversible deletes** (snapshot-and-restore, see below): `RemoveDevice`, `RemoveArea`,

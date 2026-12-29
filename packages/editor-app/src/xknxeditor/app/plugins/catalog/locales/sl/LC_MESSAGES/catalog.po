@@ -196,8 +196,8 @@ msgstr "Samodejno"
 msgid "Add to"
 msgstr "Dodaj v"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Samodejno: naprava se doda na trenutno linijo izbranega prostora, če te ni, pa na prvo linijo TP."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Samodejno: naprava se doda na trenutno linijo izbranega prostora, če te ni, pa na prvo linijo TP pod glavno linijo. Samo če take ni, se doda na glavno ali hrbtenično linijo."
 
 msgid "Download to Local Catalog"
 msgstr "Prenesi v lokalni katalog"
@@ -417,3 +417,9 @@ msgstr "Pokaži skrite izdelke"
 
 msgid "Nothing found for this search"
 msgstr "Za to iskanje ni zadetkov"
+
+msgid "(name of the product)"
+msgstr "(ime izdelka)"
+
+msgid "The name is too long with its number."
+msgstr "Ime je skupaj s številko predolgo."

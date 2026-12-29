@@ -16,23 +16,23 @@ from unittest.mock import MagicMock
 import pytest
 
 from editor_gui.app import knxproj_export
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app import export_snapshot, settings
 from xknxeditor.app.concurrency import MainThreadExecutor
-from xknxeditor.app.integrations.home_assistant.tests.project_model_integration_support import (
-    _activate_tree_objects,
-    _import,
-    _reopen,
-    _with_allocator_application,
-    _with_tree_application,
-)
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.tests._replaced_file import (
     HOW,
     not_on_windows,
     take_file,
+)
+from xknxeditor.app.plugins.project.tests.project_model_integration_support import (
+    _activate_tree_objects,
+    _import,
+    _reopen,
+    _with_allocator_application,
+    _with_tree_application,
 )
 from xknxeditor.app.tests.export_evaluation_support import _content, _device
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
@@ -62,6 +62,7 @@ class _App(KnxGuiApp):
         self._add_recent = MagicMock()
         self._export_remove_unused = False
         self._export_schema = "23"
+        self._export_for_editor = False
         self._ets_is5 = False
         self._projectstore_format = StoreFormat.ETS6
         self._progress_running = False

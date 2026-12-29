@@ -12,9 +12,16 @@
     "M-001E_A-C031",
     "M-00C9_A-10CA",
     "M-00C9_A-10CB",
-    "M-000A_A-C02F"
+    "M-000A_A-C02F",
+    "M-000A_A-C030",
+    "M-000A_A-C031",
+    "M-021B_A-C030",
+    "M-021B_A-C031",
+    "M-00A0_A-C030",
+    "M-0346_A-C030",
+    "M-0346_A-C031"
   ],
-  "title": "Insta DALI plug-in platform (Gira, Jung, Hager, STEINEL, Feller, Elsner, Insta)",
+  "title": "Insta DALI plug-in platform (Gira, Jung, Hager, STEINEL, Feller, Elsner, Insta, Stiliger, Blumotix, Casambi)",
   "note": "Shared OEM namespace: _Allg_* general per line, _CTM_S<N>_<idx>_* colour-temperature machine, _HCL_S<N>_<idx>_* human-centric lighting, _IBN_* commissioning. S<N> = DALI line; the group index comes next.",
   "sections": [
     {

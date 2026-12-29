@@ -17,7 +17,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.plugins.project.ui.project_info import ProjectInfoPanel
 from editor_gui.strings import S, in_locale
@@ -490,7 +490,7 @@ def test_the_window_about_a_failure_waits_for_another_one(
     app: _ImportApp, tmp_path: Path
 ) -> None:
     app.start(_cut(tmp_path), tmp_path / "new.xknx")
-    app._overwrite_queue.append((str(app.file("B")), lambda: None))
+    app._overwrite_queue.append((str(app.file("B")), lambda: None, "Replace?"))
     app.wait()
     app.frames(20)
     assert imgui.is_popup_open("", imgui.PopupFlags_.any_popup)

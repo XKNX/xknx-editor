@@ -205,6 +205,18 @@ msgstr "Rozhranie nie je dostupné alebo neodpovedá."
 msgid "All tunnels of the interface are in use."
 msgstr "Všetky tunely rozhrania sú obsadené."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Rozhranie nemá voľný tunel s jedinečnou individuálnou adresou. Skontrolujte adresy tunelov rozhrania."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Požadovaný tunel rozhrania je už obsadený."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Použité heslá neumožňujú prístup k požadovanému tunelu. Skontrolujte, či projekt alebo zväzok kľúčov zodpovedá rozhraniu."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "Požadovaná adresa nie je adresou tunela rozhrania. Skontrolujte, či projekt alebo zväzok kľúčov zodpovedá rozhraniu."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Rozhranie odmietlo pripojenie ({code})."
 

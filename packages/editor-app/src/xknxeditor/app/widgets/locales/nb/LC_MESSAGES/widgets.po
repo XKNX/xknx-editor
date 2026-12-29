@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(bilde)"
 
+msgid "Copy All"
+msgstr "Kopier alt"
+
 msgid "Search…"
 msgstr "Søk…"
 
-msgid "{name} (locked)"
-msgstr "{name} (låst)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (låst av produktet)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Kobler objektet til bussen. Uten det har de andre flaggene ingen virkning."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Svarer på leseforespørsler fra andre enheter med objektets verdi."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Overtar verdien når en annen enhet sender en."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Sender verdien til bussen når enheten endrer den."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Overtar verdien fra en annen enhets svar på en leseforespørsel."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Spør etter verdien på bussen når enheten starter."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Opprett gruppeadresser ({count})"
@@ -31,8 +52,19 @@ msgstr "Kopier koblinger ({count})"
 msgid "Paste Links ({count})"
 msgstr "Lim inn koblinger ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Tilordner de kopierte koblingene og flaggene til de avkryssede objektene i rekkefølge (1. til 1., 2. til 2., …) og erstatter de nåværende koblingene til hvert mål."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Tilordner de kopierte koblingene til de avkryssede objektene i rekkefølge (1. til 1., 2. til 2., …) og erstatter de nåværende koblingene til hvert mål."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Flaggene overtas også når begge objektene har de samme flaggene i produktene sine."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Antallet kopierte gruppeobjekter er forskjellig fra antallet mål. Kopiert: {copied}, mål: {targets}, limt inn: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} gruppeobjekt ble utelatt, fordi det kopierte har en annen størrelse:"
+msgstr[1] "{count} gruppeobjekter ble utelatt, fordi de kopierte har en annen størrelse:"
 
 msgid "Merge"
 msgstr "Slå sammen"
@@ -184,6 +216,12 @@ msgstr "Ma Ti On To Fr Lø Sø"
 msgid "General"
 msgstr "Generelt"
 
+msgid "Found by an Option ({count})"
+msgstr "Funnet via et alternativ ({count})"
+
+msgid "Option: {option}"
+msgstr "Alternativ: {option}"
+
 msgid "Enter a number."
 msgstr "Skriv inn et tall."
 
@@ -201,6 +239,15 @@ msgstr "Denne verdien kan ikke sendes med denne datatypen."
 
 msgid "No value can be entered for this data type."
 msgstr "Ingen verdi kan angis for denne datatypen."
+
+msgid "Choose a data type to write a value."
+msgstr "Velg en datatype for å skrive en verdi."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Det er ingen datatyper å velge: KNX-masterdataene er ikke lastet inn."
+
+msgid "Filter data types…"
+msgstr "Filtrer datatyper…"
 
 msgid "Edit…"
 msgstr "Rediger…"
@@ -255,6 +302,9 @@ msgstr "Hex med store bokstaver"
 
 msgid "Show ASCII"
 msgstr "Vis ASCII"
+
+msgid "Show in Log"
+msgstr "Vis i loggen"
 
 msgid "Copy"
 msgstr "Kopier"
@@ -427,3 +477,23 @@ msgstr "Enhetens parametere skjuler dette gruppeobjektet for øyeblikket."
 
 msgid "“{task}” failed: {error}"
 msgstr "Feil under «{task}»: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Styres av parametere"
+
+msgid "No visible parameter controls this group object"
+msgstr "Ingen synlig parameter styrer dette gruppeobjektet"
+
+msgid "Linked"
+msgstr "Koblet"
+
+msgid "Without link"
+msgstr "Uten kobling"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Vist: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} av dem har flagget «{flag}» slått av, så Tilstandssjekk teller det ikke med."
+msgstr[1] "{count} av dem har flagget «{flag}» slått av, så Tilstandssjekk teller dem ikke med."

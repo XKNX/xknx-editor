@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(mynd)"
 
+msgid "Copy All"
+msgstr "Afrita allt"
+
 msgid "Search…"
 msgstr "Leita…"
 
-msgid "{name} (locked)"
-msgstr "{name} (læst)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (læst af vörunni)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Tengir hlutinn við bussinn. Án þess hafa hin flöggin engin áhrif."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Svarar lestrarbeiðnum annarra tækja með gildi hlutarins."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Tekur við gildinu þegar annað tæki sendir það."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Sendir gildið á bussinn þegar tækið breytir því."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Tekur við gildinu úr svari annars tækis við lestrarbeiðni."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Biður um gildið á bussinum þegar tækið ræsist."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Búa til hópvistföng ({count})"
@@ -31,8 +52,19 @@ msgstr "Afrita tengingar ({count})"
 msgid "Paste Links ({count})"
 msgstr "Líma tengingar ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Úthlutar afrituðum tengingum og flöggum á hakaða hluti í röð (1. á 1., 2. á 2., …) og kemur í stað núverandi tenginga hvers markhlutar."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Úthlutar afrituðum tengingum á hakaða hluti í röð (1. á 1., 2. á 2., …) og kemur í stað núverandi tenginga hvers markhlutar."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Flöggin fylgja líka þegar báðir hlutir hafa sömu flögg í vörum sínum."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Fjöldi afritaðra hóphluta er annar en fjöldi markhluta. Afritað: {copied}, markhlutir: {targets}, límt: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} hóphlut var sleppt, þar sem sá afritaði er af annarri stærð:"
+msgstr[1] "{count} hóphlutum var sleppt, þar sem þeir afrituðu eru af annarri stærð:"
 
 msgid "Merge"
 msgstr "Sameina"
@@ -166,6 +198,12 @@ msgstr "Má Þr Mi Fi Fö La Su"
 msgid "General"
 msgstr "Almennt"
 
+msgid "Found by an Option ({count})"
+msgstr "Fundið eftir valkosti ({count})"
+
+msgid "Option: {option}"
+msgstr "Valkostur: {option}"
+
 msgid "Default (Inherit)"
 msgstr "Sjálfgefið (erft)"
 
@@ -195,6 +233,15 @@ msgstr "Ekki er hægt að senda þetta gildi með þessari gagnagerð."
 
 msgid "No value can be entered for this data type."
 msgstr "Ekki er hægt að slá inn gildi fyrir þessa gagnagerð."
+
+msgid "Choose a data type to write a value."
+msgstr "Veldu gagnagerð til að skrifa gildi."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Engar gagnagerðir til að velja úr: KNX-grunngögnin eru ekki hlaðin."
+
+msgid "Filter data types…"
+msgstr "Sía gagnagerðir…"
 
 msgid "Edit…"
 msgstr "Breyta…"
@@ -261,6 +308,9 @@ msgstr "Hex í hástöfum"
 
 msgid "Show ASCII"
 msgstr "Sýna ASCII"
+
+msgid "Show in Log"
+msgstr "Sýna í annál"
 
 msgid "Copy"
 msgstr "Afrita"
@@ -436,3 +486,23 @@ msgstr "Færibreytur tækisins fela þennan samskiptahlut eins og er."
 
 msgid "“{task}” failed: {error}"
 msgstr "Villa í aðgerðinni „{task}“: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Stýrt af færibreytum"
+
+msgid "No visible parameter controls this group object"
+msgstr "Engin sýnileg færibreyta stýrir þessum samskiptahlut"
+
+msgid "Linked"
+msgstr "Tengdir"
+
+msgid "Without link"
+msgstr "Án tengingar"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Sýnt: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "Slökkt er á flagginu „{flag}“ hjá {count} þeirra, svo Heilbrigðisathugun telur hann ekki með."
+msgstr[1] "Slökkt er á flagginu „{flag}“ hjá {count} þeirra, svo Heilbrigðisathugun telur þá ekki með."

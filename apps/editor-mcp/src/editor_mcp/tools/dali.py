@@ -2,14 +2,15 @@
 # pyright: reportUnusedFunction=false
 """DALI tools (BUS): the commissioning of a DALI gateway's bus as its DALI tabs do it.
 
-MDT and Theben gateways: scan a DALI channel, identify an ECG or a group, run a new or a post
-installation, and program the ECG numbers, groups, scenes and time control; a programmed channel is saved into the device's
+MDT, Theben and related gateways: scan a DALI channel, identify an ECG or a group, run a new or a
+post installation, and program the ECG numbers, groups, scenes and time control; a programmed channel is saved into the device's
 backup data in the project, as the tab does. Siemens KNX/DALI Gateway plus N 141/03: a read-only
 scan and programming the DALI device data the project holds for it.
 
 The Schneider MTN6725-0004 is written with application version 4.0 only; with any other version,
-and on the Schneider MTN6725-0003 (application versions 1.1 and 4.0) and Theben S64/S128 KNX V2
-(application version 2.1), everything that writes is refused.
+and on the Schneider MTN6725-0003 (application versions 1.1 and 4.0), Theben S64/S128 KNX V2
+(application version 2.1), IPAS 4101-145-11/-21, Ekinex EK-BF1-TP-D1/-D2, Johnson Controls
+GRDALI-TW01/-TW02-KNX and Eelectron IC01D01DAL, everything that writes is refused.
 
 As in the tab, programming ECG numbers and groups needs a scan first. Only requested ECGs enter the plan;
 the commissioner reads the other assignments immediately before writing.
@@ -165,9 +166,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Export complete offline DALI parameters as .dgwd XML with a SHA256 revision.
         Select node_id OR device_address. Returns xml and revision for project_insta_dgwd_import.
         Includes hidden fields, defaults and module instances; no bus access.
-        Supported applications: Gira C030/C031 v21 and v22, Jung C030/C031 v22, Hager
-        E80A/E809 v22, Steinel C030/C031 v22, Feller C030/C031 v21 and v22, and Elsner
-        10CB/10CA v10 and v11.
+        Supported applications: Gira, Jung, Steinel and Feller C030/C031 v21 and v22, Hager
+        E80A/E809 v21 and v22, Elsner 10CB/10CA v10 and v11, Insta and Stiliger C030/C031 v2A,
+        Blumotix C030 v22, and Casambi C030/C031 v22.
         The exchange does not contain KNX group-address links.
         """
         import hashlib
@@ -229,12 +230,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Set as_export for the same standalone device XML as the DCA export button.
 
         Also reads the saved data of gateways that keep one backup per DALI channel (MDT
-        SCN-DA641.04 / SCN-DA642.04, Eelectron, Schneider MTN6725-0004). channel (from 0) chooses
-        it; as_export is not available. Further results for them:
-        channels: the channels with saved data. editable: false for a gateway that is only read.
+        SCN-DA641.04 / SCN-DA642.04, Eelectron, Schneider MTN6725-0003 / -0004, Theben S64/S128,
+        IPAS 4101-145, Ekinex, Johnson Controls). channel (from 0) chooses it; as_export is not
+        available. Further results for them:
+        channels: the channels that can be read here. editable: false for a gateway that is only
+        read. saved: false while the project has no data of the channel yet. xml is then what
+        planning starts with (no scenes, no time control), and the first project_e64pro_edit with
+        its revision saves it with the change. What the gateway already holds is not in it, and
+        programming the plan later replaces it.
         group_colours: per group index the colour spaces project_e64pro_edit takes for it in a
         scene, by the group's parameters (1 xyY, 2 Kelvin, 4 RGB, 8 RGBW, 16 HSV, 32 HSVW);
         an empty list: none.
+        template_functions: per template index the func values its commands can be given; a colour
+        that no member of the template can show by its parameters is left out (RGB, RGBW and HSV go
+        together). CallScene and ColourHSVW are never given anew, but stay where they are.
         """
         from xml.etree import ElementTree as ET
 
@@ -243,7 +252,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def read() -> dict[str, Any]:
             project = ctx.api.project
             device = require_device(project, node_id, device_address)
-            entry = e64pro.channel_backup(device, channel)
+            entry = project.dali_channel_data(device, channel)
             if entry is None:
                 raise ValueError(S.E64_INVALID_CONFIGURATION)
             if entry[2] is not e64pro.E64PRO:
@@ -254,12 +263,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 return {
                     "revision": e64pro.revision(entry[1]),
                     "xml": ET.tostring(root, encoding="unicode"),
-                    "channels": e64pro.saved_channels(device),
+                    "saved": entry[3],
+                    "channels": project.dali_channels(device),
                     "editable": not is_read_only(device.app.id if device.app else None),
                     "group_colours": {
                         index: list(e64pro.group_colours(root, index, entry[2], types))
                         for group in root.findall("groups/*")
                         if (index := group.get("index")) is not None
+                    },
+                    "template_functions": {
+                        index: list(
+                            e64pro.template_functions(root, template, entry[2], types)
+                        )
+                        for template in root.findall("templates/Tpl")
+                        if (index := template.get("index")) is not None
                     },
                 }
             return {
@@ -371,17 +388,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Entries omitted from an import remain unchanged. Invalid input is rejected atomically.
 
         For a gateway with one backup per DALI channel (see project_e64pro_read), channel (from 0)
-        chooses the one to change; the others stay as they are. Only its scenes can be changed
-        here: description (a new name has at most 20 characters), header (knxScene, fadeTime), add
-        (target groups only), remove, set (value, color) and colour, with a colour space of
-        group_colours. Decimals may have a point or a comma.
+        chooses the one to change; the others stay as they are. Only its scenes and
+        templates can be changed here. Both: description (a new name has at most 20 characters).
+        Scenes: header (knxScene, fadeTime), add (target groups only), remove, set (value, color)
+        and colour, with a colour space of group_colours. Templates: header (mode, isOverwritable),
+        member (ecgs only while the ECG is in no group), add, insert, copy, set (func out of
+        template_functions, value, fadeIn, time, weekdays), remove, sort_time, sort_function and
+        clear; there are no effects, resetOnMidnight and scaleMode. Decimals may have a point or a
+        comma.
         """
 
         from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
 
         def change() -> str:
             device = require_device(ctx.api.project, node_id, device_address)
-            entry = e64pro.channel_backup(device, channel)
+            entry = ctx.api.project.dali_channel_data(device, channel)
             if entry is None or e64pro.revision(entry[1]) != revision:
                 raise ValueError("DALI revision changed")
             data = ctx.api.project.edit_e64pro(
@@ -665,7 +686,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Program the saved DCA state: mapped ECGs, full colour scenes and schedules,
         plus effects and input assignments on IPAS/Theben/MDT Pro64 gateways. All tables are validated
-        before connecting. Pass the current backup revision from project_dali_replacement_state
+        before connecting. Replaces all scenes (with their KNX scene numbers and fade times) and
+        the whole time control of the channel: what is empty in the project is deleted in the
+        gateway. Compare first with connection_dali_read_scenes and connection_dali_read_templates.
+        Pass the current backup revision from project_dali_replacement_state
         or project_e64pro_read. This changes hardware; project undo cannot undo the bus writes. A failure can leave
         earlier tables applied. Returns the fresh scan and clears saved dirty flags after
         successful programming and project synchronization. If the project or backup changed
@@ -980,9 +1004,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         channel: int = 0,
     ) -> dict[str, Any]:
-        """Read the ECGs the project plans for a DALI channel of an MDT, Theben, IPAS, Eelectron
-        or Schneider gateway (by ``node_id`` OR ``device_address``; ``channel`` 0, or 1 on a 2x64
-        gateway), without bus access. Returns {node_id, channel, ecgs}: each of the 64 ECGs has
+        """Read the ECGs the project plans for a DALI channel of an MDT, Theben, IPAS, Eelectron,
+        Ekinex, Johnson Controls or Schneider gateway (by ``node_id`` OR ``device_address``;
+        ``channel`` 0, or 1 on a 2x64 gateway), without bus access. Returns {node_id, channel, ecgs}: each of the 64 ECGs has
         {ecg_number (0-63; the window shows it counted from 1), name, group (0-15, "single" or
         null without one)}. connection_dali_program_groups assigns a lamp found to such a
         number."""
@@ -1010,15 +1034,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
         timeout: float = 120.0,
     ) -> dict[str, Any]:
-        """Read the state of a DALI channel of an MDT, Theben, Eelectron or Schneider DALI gateway (by
-        ``node_id`` OR ``device_address``, its individual address like "1.0.30"; ``channel`` 0,
-        or 1 on a 2x64 gateway) over the bus; changes nothing. Returns {node_id, channel, firmware, ecgs,
+        """Read the state of a DALI channel of an MDT, Theben, IPAS, Eelectron, Ekinex, Johnson
+        Controls or Schneider DALI gateway (by ``node_id`` OR ``device_address``, its
+        individual address like "1.0.30"; ``channel`` 0, or 1 on a 2x64 gateway) over the bus; changes nothing. Returns {node_id, channel, firmware, ecgs,
         groups}: each present ECG has {slot (its DALI short address 0-63), ecg_number, group
         (0-15, "single", "unassigned" or null), type, sub_type, long_address, min_value, alarm};
         each group {index, ecg_count, lamp_failures, ecg_failures, run_hours}.
         The tools that change a gateway refuse a Schneider MTN6725-0004 unless it has application
-        version 4.0, as well as the read-only Schneider MTN6725-0003 (v1.1/v4.0) and Theben
-        S64/S128 KNX V2 (v2.1)."""
+        version 4.0, as well as the read-only Schneider MTN6725-0003 (v1.1/v4.0), Theben
+        S64/S128 KNX V2 (v2.1), IPAS 4101-145-11/-21, Ekinex EK-BF1-TP-D1/-D2, Johnson Controls
+        GRDALI-TW01/-TW02-KNX and Eelectron IC01D01DAL."""
         device = _gateway(node_id, device_address, channel)
 
         def op(c: Any) -> Any:
@@ -1042,8 +1067,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
         timeout: float = 120.0,
     ) -> dict[str, Any]:
-        """Read the scene tables of a DALI channel of an MDT, Theben, Eelectron or Schneider gateway (by
-        ``node_id`` OR ``device_address``; ``channel`` 0, or 1 on a 2x64 gateway) over the bus;
+        """Read the scene tables of a DALI channel of an MDT, Theben, IPAS, Eelectron, Ekinex,
+        Johnson Controls or Schneider gateway (by ``node_id`` OR ``device_address``;
+        ``channel`` 0, or 1 on a 2x64 gateway) over the bus;
         changes nothing. Returns {node_id, channel, knx_mapping, scenes}: ``knx_mapping`` is whether
         the gateway has a KNX scene map; each of the 16 scenes has {scene (0-15), knx_scene
         (1-64, 0 unmapped, null without a map), fade_time, values}, and each value {group
@@ -1097,9 +1123,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 120.0,
     ) -> dict[str, Any]:
         """Read the time control templates (timed brightness and colour, e.g. human centric
-        lighting) of a DALI channel of an MDT, Theben, IPAS, Eelectron or Schneider gateway (by
-        ``node_id`` OR ``device_address``; ``channel`` 0, or 1 on a 2x64 gateway) over the bus
-        and compare them with those its app saved in the project; changes nothing, in the gateway
+        lighting) of a DALI channel of an MDT, Theben, IPAS, Eelectron, Ekinex, Johnson
+        Controls or Schneider gateway (by ``node_id`` OR ``device_address``; ``channel`` 0, or 1
+        on a 2x64 gateway) over the bus and compare them with those its app saved in the project; changes nothing, in the gateway
         or the project. Returns {node_id, channel, compared, comparison_error, templates}.
         ``compared`` is false without saved data, or when it cannot be read
         (``comparison_error``). Each template used in the gateway or the project has {template

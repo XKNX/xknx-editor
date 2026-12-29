@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 from xknxeditor.app.concurrency import (
     io_guarded,
+    revision_cached,
 )
 from xknxeditor.app.device import (
     Device,
@@ -76,6 +77,9 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import (
         GroupAddressInfo as CoreGroupAddressInfo,
     )
+    from xknxeditor.proj.core.service import (
+        ProductTexts,
+    )
 
 __all__ = ["_RECHECK_IDLE_POLL", "_RECHECK_REST", "DeviceViewsMixin"]
 # How often the evaluation in the background looks whether the user paused (seconds).
@@ -99,23 +103,23 @@ class DeviceViewsMixin(Declared):
         if device is not None and device.calculate_anew:
             _ = device.dynamic_ui
 
-    def _refresh_device(self, node_id: int) -> None:
+    def _refresh_device(self, node_id: int) -> bool:
         """Rebuild a single device's cached view in place (its com-objects changed), instead of
         discarding the whole device cache. A full structural rebuild re-evaluates every device's
         DynamicUI (``_build_device`` warms it per device), which is very slow on large projects; a
         function/mode change only affects the one edited device, so refresh just that entry. Caller
-        bumps the revision."""
+        bumps the revision. Returns whether the device was rebuilt."""
         if self._pid is None or self._devices_cache is None:
-            return
+            return False
         # Built from the stored values: those a calculation anew changed are stored first.
         self._store_calculated(rebuilt=node_id)
         row = self._svc.device_row(self._pid, node_id)
         if row is None:
-            return
+            return False
         rebuilt = self._build_device(row)
         self._store_snapshots()
         if rebuilt is None:
-            return
+            return False
         for i, d in enumerate(self._devices_cache):
             if d.node_id == node_id:
                 self._keep_rejected_inputs(d, rebuilt)
@@ -126,7 +130,18 @@ class DeviceViewsMixin(Declared):
                 self._object_index = None
                 self._note_senders(d, rebuilt)
                 self._forget_replaced(d)
-                return
+                return True
+        return False
+
+    def _bump_device(self, node_id: int) -> None:
+        """:meth:`_bump` after an edit that changed what only this device is built from: the
+        others stay as they are. All are read again when they are out of date anyway (as with
+        a device just added), or when this one cannot be built."""
+        current = (
+            self._devices_cache is not None
+            and self._devices_cache_version == self._version
+        )
+        self._bump(structural=not (current and self._refresh_device(node_id)))
 
     def _shown_in_editor(self, node_id: int, app: Application | None) -> bool:
         """Whether the editor shows the device, or did last: the selected one and those edited
@@ -981,6 +996,7 @@ class DeviceViewsMixin(Declared):
                                     or "",
                                     program_ref=row.hardware2program_ref_id,
                                     description=row.description or "",
+                                    application_ref=row.application_program_ref_id,
                                 )
                             )
                         else:
@@ -1093,6 +1109,13 @@ class DeviceViewsMixin(Declared):
             return ("", "", "")
         return (device.manufacturer_name, device.product_name, device.hardware_name)
 
+    @io_guarded(dict)
+    @revision_cached
+    def product_texts(self) -> "dict[int, ProductTexts]":
+        """Product name, order number and manufacturer of every device by its ``node_id``, also of
+        those without product data: read once per state of the project."""
+        return self._svc.product_texts(self._pid) if self._pid is not None else {}
+
     def find_device_by_address(self, address: str) -> Device | None:
         return next((d for d in self.devices if d.individual_address == address), None)
 
@@ -1131,9 +1154,14 @@ class DeviceViewsMixin(Declared):
         """The parameters and group objects in which a device differs between two projects,
         each given as (project, device), as Compare Devices shows them; none when either device
         cannot be built from its application, and None when what is stored for them differs only
-        in how a decimal number is written. ``names`` is what a group address of the other
+        in how a decimal number is written, or in a value one device has stored that the other
+        has without storing it. ``names`` is what a group address of the other
         project is called in the open one where that differs: a link with it is the same."""
-        from xknxeditor.app.plugins.project.application_update import is_decimal_ref
+        from xknxeditor.app.float_format import same_number
+        from xknxeditor.app.plugins.project.application_update import (
+            is_decimal_ref,
+            value_when_not_stored,
+        )
         from xknxeditor.app.plugins.project.device_diff import (
             DeviceSnapshot,
             diff_devices,
@@ -1145,11 +1173,17 @@ class DeviceViewsMixin(Declared):
         # The parameters stored with another value, then those of them that are decimal numbers
         # in both applications.
         decimals = settings.differing_parameters(other_settings)
+        # The parameters stored on one side only that have the same value on the other.
+        same_unstored: set[str] = set()
 
         def snapshot(
-            read: "ProjectRead", snap: "DeviceSnap", names: Mapping[str, str]
+            read: "ProjectRead",
+            snap: "DeviceSnap",
+            names: Mapping[str, str],
+            not_stored: Mapping[str, str],
         ) -> tuple[DeviceSnapshot, DeviceSnapshot] | None:
-            """The device as it is shown, and with its group addresses called by ``names``."""
+            """The device as it is shown, and with its group addresses called by ``names``.
+            ``not_stored``: the parameters only the other device has stored, with their values."""
 
             def address(group_address_id: int) -> str:
                 text = read.address(group_address_id)
@@ -1171,18 +1205,26 @@ class DeviceViewsMixin(Declared):
             )
             try:
                 shown = snapshot_device(device, read.links_of, read.address)
-                if decimals and (ui := device.dynamic_ui) is not None:
+                if (ui := device.dynamic_ui) is not None:
                     decimals[:] = [
                         ref for ref in decimals if is_decimal_ref(ref, ui.indexer)
                     ]
+                    for ref, value in not_stored.items():
+                        own = value_when_not_stored(ref, ui)
+                        if own == value or (
+                            own is not None
+                            and is_decimal_ref(ref, ui.indexer)
+                            and same_number(own, value)
+                        ):
+                            same_unstored.add(ref)
                 if not names:
                     return shown, shown
                 return shown, snapshot_device(device, read.links_of, address)
             finally:
                 device.release_dynamic_ui()
 
-        a = snapshot(*mine, {})
-        b = snapshot(*theirs, names)
+        a = snapshot(*mine, {}, other_settings.parameters_only_here(settings))
+        b = snapshot(*theirs, names, settings.parameters_only_here(other_settings))
         if a is None or b is None:
             return []
         shown, compared = diff_devices(a[0], b[0]), diff_devices(a[0], b[1])
@@ -1195,7 +1237,11 @@ class DeviceViewsMixin(Declared):
             for r, same in zip(shown_rows, compared_rows, strict=True)
             if same.kind != "same"
         ]
-        if not rows and not settings.differs_as_numbers(other_settings, decimals):
+        if not rows and not settings.without_parameters(
+            same_unstored
+        ).differs_as_numbers(
+            other_settings.without_parameters(same_unstored), decimals
+        ):
             return None
         return rows
 

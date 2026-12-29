@@ -32,6 +32,7 @@ from xknxeditor.download.preflight import (
 )
 from xknxeditor.recover import (
     AppId,
+    DeviceDossier,
     RecoveredDevice,
     RecoveredParameters,
     RecoveryEffort,
@@ -271,6 +272,47 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
             overwrite=True,
         )
         assert replaced["added"] == 1 and replaced["path"].endswith("p.xknx")
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+async def test_the_name_an_ip_device_holds_names_it(tmp_path: Path) -> None:
+    mcp, service = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        product = (await _data(client, "catalog_list_products"))["items"][0]
+        application = service._api.catalog.get_application(product["application_id"])
+        assert application is not None
+        service.entries = [
+            RecoverEntry(
+                address="1.1.3",
+                mask_version=0x07B0,
+                product_ref_id=product["product_ref_id"],
+                hardware2program_ref_id=product["hardware2program_ref_id"],
+                product_name=product["name"],
+                application=application,
+                recovered=RecoveredDevice(
+                    address="1.1.3",
+                    application_id=application.id,
+                    device_address=0x1103,
+                    group_addresses=[],
+                    links=[],
+                    group_objects={},
+                    parameters=RecoveredParameters(values={}, unknown=[]),
+                    dossier=DeviceDossier(friendly_name="Router Keller"),
+                ),
+            )
+        ]
+        service.phase = "recovered"
+
+        entry = (await _data(client, "recover_status"))["entries"][0]
+        assert entry["recovered"]["friendly_name"] == "Router Keller"
+        assert "Router Keller" in entry["details"]
+
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        result = await _data(client, "recover_add_to_project")
+        assert (result["added"], result["failed"]) == (1, 0)
+        devices = (await _data(client, "project_list_devices"))["items"]
+        assert [d["name"] for d in devices] == ["Router Keller"]
 
 
 @pytest.mark.parametrize(

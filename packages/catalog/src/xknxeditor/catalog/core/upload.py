@@ -34,6 +34,7 @@ from xknxeditor.catalog.core.stored_files import (
     is_available,
     resolve_stored,
     stored_name,
+    stored_paths,
 )
 from xknxeditor.catalog.core.translated_names import (
     mark_names_read,
@@ -53,6 +54,7 @@ from xknxeditor.catalog.models import (
     HardwareProgramCouplerCapability,
     HardwareProgramMediumType,
     Manufacturer,
+    ProductFile,
     UncatalogedProduct,
 )
 from xknxeditor.prod import DeviceProgram, Registry, load
@@ -329,20 +331,55 @@ def _list_uncataloged(
     )
 
 
+def _keep_product_files(
+    session: Session, versions: Collection[tuple[str, str]], path: str, store: Path
+) -> None:
+    """Note ``path`` as the file of each of ``versions`` (product and hardware program) whose
+    program the catalog has. As a program (see :func:`_keeps_source`), a product stays with the
+    file it was first imported from while that is there."""
+    session.flush()
+    programs = _known_programs(session, {program for _, program in versions})
+    available: dict[str, bool] = {}
+    for product, program in sorted(versions):
+        if program not in programs:
+            continue
+        row = session.get(ProductFile, (product, program))
+        if row is None:
+            session.add(
+                ProductFile(
+                    product_ref_id=product,
+                    hardware_program_id=program,
+                    knxprod_path=path,
+                )
+            )
+            continue
+        known = row.knxprod_path
+        if known not in available:
+            available[known] = is_available(known, store)
+        if not available[known]:
+            row.knxprod_path = path
+
+
+def _known_programs(session: Session, ids: set[str]) -> set[str]:
+    return {
+        program
+        for chunk in _chunks(frozenset(ids))
+        for program in session.scalars(
+            select(HardwareProgram.id).where(HardwareProgram.id.in_(chunk))
+        )
+    }
+
+
 def _stored_path(dest_dir: Path, content: bytes) -> Path:
     """Where the store keeps ``content``: named by its content hash."""
     return dest_dir / f"{hashlib.sha3_256(content).hexdigest()}.knxprod"
 
 
 def _referenced(session: Session, path: Path) -> bool:
-    """Whether a hardware program reads its product data from ``path``."""
-    return (
-        session.scalar(
-            select(HardwareProgram.id)
-            .where(HardwareProgram.knxprod_path == str(path))
-            .limit(1)
-        )
-        is not None
+    """Whether a hardware program or a product has its product data in ``path``."""
+    return any(
+        session.scalar(select(exists().where(table.knxprod_path == str(path))))
+        for table in (HardwareProgram, ProductFile)
     )
 
 
@@ -364,7 +401,8 @@ def _in_catalog(
     """Whether ingesting an archive that provides ``provided`` would change nothing: the catalog
     has every catalog item of it, and every hardware program as :func:`_ingest_program` keeps it
     (one whose file is there, with an application; in project mode only when the archive holds
-    one). An archive without hardware programs is always ingested."""
+    one), and a file that is there for every product (see :func:`_keep_product_files`). An archive
+    without hardware programs is always ingested."""
     if not provided.programs:
         return False
     items = 0
@@ -392,7 +430,23 @@ def _in_catalog(
         for p in programs
     ):
         return False
-    return all(is_available(path, store) for path in {p.knxprod_path for p in programs})
+    files: dict[tuple[str, str], str] = {}
+    for chunk in _chunks(frozenset(product for product, _ in provided.versions)):
+        files.update(
+            ((product, program), path)
+            for product, program, path in session.execute(
+                select(
+                    ProductFile.product_ref_id,
+                    ProductFile.hardware_program_id,
+                    ProductFile.knxprod_path,
+                ).where(ProductFile.product_ref_id.in_(chunk))
+            )
+        )
+    if not files.keys() >= provided.versions:
+        return False
+    paths = {p.knxprod_path for p in programs}
+    paths |= {files[version] for version in provided.versions}
+    return all(is_available(path, store) for path in paths)
 
 
 def write_stored(path: Path, content: bytes) -> os.stat_result | None:
@@ -466,7 +520,7 @@ def upload_knxprod(
     unreadable: Callable[[str], None] | None = None,
 ) -> Path:
     """Ingest .knxprod bytes into the database behind ``engine``. Returns the path the content is
-        stored at, or would be: an archive no hardware program refers to is not stored.
+        stored at, or would be: an archive no hardware program or product refers to is not stored.
 
         Setting ``cancel`` stops the ingest with :class:`ImportCancelled` up to the moment it writes;
         nothing is stored then. ``progress`` hears the application programs parsed, out of how many,
@@ -481,7 +535,7 @@ def upload_knxprod(
         versions are in the catalog. So a re-import repopulates a catalog whose database was deleted
         while the file cache remained, and brings back a version deleted from the catalog while the
         others of the file kept its stored archive. The stored file is (re)written whenever a hardware
-        program refers to it and it is missing, since resolution reads it at runtime by path.
+        program or a product refers to it and it is missing, since resolution reads it at runtime by path.
 
         Only the product data is stored (see :func:`product_members`): a ``.knxproj`` is stored without
         its project, and the content hash is that of what is stored. If ``provided`` is supplied,
@@ -555,15 +609,16 @@ def upload_knxprod(
                     or _loads_application(session, version[1])
                 },
             )
+            _keep_product_files(session, provided.versions, str(path), dest_dir)
             store_names(session, provided.names)
             # The last moment to stop: the session is not committed yet, so nothing is stored.
             check_cancelled(cancel)
             # Write the file BEFORE committing so a committed row never references a missing
             # archive (resolution reads it by path). A stray file from a failed commit is
             # harmless: dedup is DB-driven, so the next import re-ingests it, and the store's
-            # tidying removes it once it is old (see tidy_store). Only the hardware programs read
-            # the file: when none refers to it (a project whose programs the catalog has already),
-            # it is not stored at all.
+            # tidying removes it once it is old (see tidy_store). When no hardware program or
+            # product refers to it (a project whose products the catalog has already), it is not
+            # stored at all.
             session.flush()
             if _referenced(session, path):
                 mark_names_read(session, path.name)
@@ -598,6 +653,7 @@ def upload_knxprod(
 
 STORE_REWRITTEN = "store-without-projects"
 UNCATALOGED_LISTED = "uncataloged-products-listed"
+PRODUCT_FILES_NOTED = "product-files-noted"
 # With the name of a stored file: a new catalog could not take its products over (see
 # finish_taking_in), so it stays although nothing refers to it.
 _KEPT_FILE = "kept-file:"
@@ -629,10 +685,11 @@ def tidy_store(
     start. Old temporary files from catalog replacement are cleaned up beside the catalog.
 
     Also once per catalog: the products an older version imported without a catalog item (from
-    projects) are added to the catalog's list, and once per stored file the names of its products in
+    projects) are added to the catalog's list, the stored file of each product is noted (an older
+    version kept only that of each hardware program), and once per stored file the names of its products in
     other languages, which an older version did not keep.
 
-    At every call: files in ``dest_dir`` no hardware program refers to, and leftover ``.tmp``
+    At every call: files in ``dest_dir`` no hardware program or product refers to, and leftover ``.tmp``
     files, are removed when they are older than an hour (``now``: the time to measure from, as
     :func:`time.time`). A younger one may be the import of another editor using this catalog that
     has written its file and not committed yet.
@@ -663,6 +720,10 @@ def tidy_store(
                 session, dest_dir
             ):
                 _mark(session, UNCATALOGED_LISTED)
+            if PRODUCT_FILES_NOTED not in markers and _note_product_files(
+                session, dest_dir
+            ):
+                _mark(session, PRODUCT_FILES_NOTED)
             read_stored_names(session, dest_dir)
             if STORE_NOT_TAKEN_IN in markers:
                 return StoreTidying(rewritten=rewritten, not_taken_in=True)
@@ -681,11 +742,8 @@ def tidy_store(
 
 
 def referenced_files(session: Session) -> set[str]:
-    """The names of the stored files the hardware programs refer to."""
-    return {
-        stored_name(path)
-        for path in session.scalars(select(HardwareProgram.knxprod_path).distinct())
-    }
+    """The names of the stored files the hardware programs and the products refer to."""
+    return {stored_name(path) for path in stored_paths(session)}
 
 
 def finish_taking_in(session: Session, not_taken: Collection[str]) -> None:
@@ -738,6 +796,41 @@ def _list_imported_before(session: Session, dest_dir: Path) -> bool:
     return complete
 
 
+def _note_product_files(session: Session, dest_dir: Path) -> bool:
+    """Note which stored file has each product of a catalog of an older version. A product goes
+    with the file of its hardware program when that has it. One that no stored file has stays
+    without. Whether every archive that is there could be read (else the next start tries
+    again)."""
+    complete = True
+    provided: dict[str, frozenset[tuple[str, str]]] = {}
+    for path in sorted(
+        session.scalars(select(HardwareProgram.knxprod_path).distinct())
+    ):
+        try:
+            provided[path] = archive_versions(
+                resolve_stored(path, dest_dir), require_catalog=False
+            ).versions
+        except PermissionError as exc:  # may work at the next start
+            logger.warning("stored archive not read: %s: %s", stored_name(path), exc)
+            complete = False
+        except Exception as exc:  # missing or broken: nothing to note
+            logger.warning(
+                "stored archive not readable: %s: %s", stored_name(path), exc
+            )
+    own: dict[str, str] = {}
+    for program, path in session.execute(
+        select(HardwareProgram.id, HardwareProgram.knxprod_path)
+    ):
+        own[program] = path
+    for path, versions in provided.items():
+        of_program = {v for v in versions if own.get(v[1]) == path}
+        _keep_product_files(session, of_program, path, dest_dir)
+    for path, versions in provided.items():
+        _keep_product_files(session, versions, path, dest_dir)
+    session.commit()
+    return complete
+
+
 def _rewrite_archives(session: Session, dest_dir: Path) -> tuple[int, bool]:
     """Rewrite the referenced archives that hold a project; how many, and whether the rewrite is
     complete (else the next start tries again). A missing or broken archive has nothing to rewrite
@@ -769,6 +862,11 @@ def _rewrite_archives(session: Session, dest_dir: Path) -> tuple[int, bool]:
             session.execute(
                 update(HardwareProgram)
                 .where(HardwareProgram.knxprod_path == old)
+                .values(knxprod_path=str(new_path))
+            )
+            session.execute(
+                update(ProductFile)
+                .where(ProductFile.knxprod_path == old)
                 .values(knxprod_path=str(new_path))
             )
             session.commit()

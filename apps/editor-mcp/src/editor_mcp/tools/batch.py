@@ -42,9 +42,11 @@ from editor_mcp.tools.project import (
     MEDIA,
     PLUGIN_PARAMETERS_ERROR,
     Name,
+    add_several_devices,
     apply_parameter,
     change_bus_interface,
     check_datapoint_type,
+    check_new_devices,
     check_new_space,
     com_object_hidden,
     create_space,
@@ -52,11 +54,14 @@ from editor_mcp.tools.project import (
     line_medium,
     link_id_between,
     locked_flag_error,
+    lost_with_group_addresses,
     move_space,
     no_com_object,
+    park_device,
     perform_link,
     perform_set_sending,
     perform_unlink,
+    product_data_error,
     rename_area,
     rename_line,
     rename_space,
@@ -64,14 +69,18 @@ from editor_mcp.tools.project import (
     resolve_parameter_id,
     set_device_space,
     shared_planning_limit,
+    unlink_device,
+    without_product_data,
 )
 from editor_mcp.tools.structure import (
     FunctionType,
     add_function_group_address,
     check_new_functions,
     create_function,
+    set_function_group_address_role,
     set_function_type,
 )
+from editor_mcp.type_sizes import size_mismatches
 from xknxeditor.app.device_plugins import parameters_in_plugin
 from xknxeditor.app.file_names import full_path
 from xknxeditor.app.gira_gateway import capture_session
@@ -91,6 +100,7 @@ from xknxeditor.proj.core.text_limits import MAX_NAME
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
+    from xknxeditor.app.device import Device, UnloadedDevice
     from xknxeditor.app.plugins.catalog.service import CatalogService
     from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
     from xknxeditor.app.plugins.project.service import ProjectService
@@ -112,6 +122,7 @@ _PREVIEWED = (
     "replaced_sending_group_address_ids",
     "unsecured_group_address_ids",
     "security_tables_too_small",
+    "size_mismatches",
     # Of an import into a Gira gateway.
     "rejected_associations",
     "message",
@@ -201,6 +212,22 @@ class _SetDeviceSpace(_ToolOp):
         )
 
 
+class _ParkDevice(_ToolOp):
+    node_id: int | None = None
+    device_address: str | None = None
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return park_device(project, self.node_id, self.device_address)
+
+
+class _UnlinkDevice(_ToolOp):
+    node_id: int | None = None
+    device_address: str | None = None
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return unlink_device(project, self.node_id, self.device_address)
+
+
 class _CreateFunction(_ToolOp):
     space_id: int
     name: Name = ""
@@ -240,6 +267,14 @@ class _AddFunctionGroupAddress(_ToolOp):
         )
 
 
+class _SetFunctionGroupAddressRole(_ToolOp):
+    link_id: int
+    role: Name = ""
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return set_function_group_address_role(project, self.link_id, self.role)
+
+
 class _RenameArea(_ToolOp):
     area_id: int
     name: Name
@@ -261,9 +296,12 @@ _TOOL_OPS: dict[str, type[_ToolOp]] = {
     "rename_space": _RenameSpace,
     "move_space": _MoveSpace,
     "set_device_space": _SetDeviceSpace,
+    "park_device": _ParkDevice,
+    "unlink_device": _UnlinkDevice,
     "create_function": _CreateFunction,
     "set_function_type": _SetFunctionType,
     "add_function_group_address": _AddFunctionGroupAddress,
+    "set_function_group_address_role": _SetFunctionGroupAddressRole,
     "rename_area": _RenameArea,
     "rename_line": _RenameLine,
 }
@@ -349,6 +387,14 @@ def _value_issue(op: str, params: dict[str, Any]) -> str | None:
             return "name must be a text"
         if name is not None and len(name) > MAX_NAME:
             return f"name must have at most {MAX_NAME} characters"
+    if op == "add_device":
+        count = params.get("count", 1)
+        if not isinstance(count, int) or isinstance(count, bool):
+            return "count must be a whole number"
+        try:
+            check_new_devices(count, params.get("name") or "")
+        except ToolError as exc:
+            return str(exc)
     if op in ("rename_device", "set_description"):
         description = params.get("description")
         if not isinstance(description, str) and (
@@ -388,7 +434,10 @@ def _try_operations(
         check_cancelled(cancel)
         if check["valid"]:
             try:
-                with copy.noticing_outgrown() as outgrown:
+                with (
+                    copy.noticing_outgrown() as outgrown,
+                    copy.noticing_size_mismatches() as mismatches,
+                ):
                     made = handlers[operation["op"]][1](operation.get("params") or {})
             except Exception as exc:
                 check_cancelled(cancel)
@@ -402,7 +451,11 @@ def _try_operations(
             else:
                 if operation["op"] == "create_group_address":
                     created[made["group_address_id"]] = index
-                made = {**made, **outgrown_tables(outgrown)}
+                made = {
+                    **made,
+                    **outgrown_tables(outgrown),
+                    **size_mismatches(mismatches),
+                }
                 check |= {key: made[key] for key in _PREVIEWED if made.get(key)}
         results.append(check)
     return results
@@ -418,10 +471,11 @@ def _operations(
 ) -> _Handlers:
     """The ops on ``project``, each with its required params."""
 
-    def _device(p: dict[str, Any]) -> Any:
+    def _device(p: dict[str, Any], *, include_unloaded: bool = False) -> Any:
         """Resolve the batch op's device by node_id OR device_address (e.g. '1.0.30'). Exactly one
         must be present in ``p``, so a caller can address a device by its individual address and
-        skip the project_list_devices round-trip."""
+        skip the project_list_devices round-trip. ``include_unloaded`` as for
+        :func:`require_device`."""
         node_id = p.get("node_id")
         device_address = p.get("device_address")
         if (node_id is None) == (device_address is None):
@@ -430,10 +484,15 @@ def _operations(
                 + _placeholder(p, "device")
             )
         if device_address is not None:
-            matches = [
-                d for d in project.devices if d.individual_address == device_address
-            ]
+            devices: list[Device | UnloadedDevice] = list(project.devices)
+            if include_unloaded:
+                devices.extend(project.unloaded_devices)
+            matches = [d for d in devices if d.individual_address == device_address]
             if not matches:
+                if missing := without_product_data(
+                    project, device_address=device_address
+                ):
+                    raise ValueError(product_data_error(missing))
                 raise ValueError(
                     f"no device with individual_address {device_address!r}"
                 )
@@ -445,6 +504,10 @@ def _operations(
             return matches[0]
         assert node_id is not None  # proven by the exactly-one check above
         device = project.find_device_by_node_id(node_id)
+        if device is None and (missing := without_product_data(project, node_id)):
+            if include_unloaded:
+                return missing
+            raise ValueError(product_data_error(missing))
         if device is None:
             raise ValueError(f"no device with node_id {node_id}")
         return device
@@ -473,7 +536,7 @@ def _operations(
     def _on_group_address(
         apply: Callable[[int, dict[str, Any]], object],
     ) -> Callable[[dict[str, Any]], dict[str, Any]]:
-        """An op on one group address: resolved once, before ``apply`` changes or removes it."""
+        """An op on one group address: resolved once, before ``apply`` changes it."""
 
         def run(p: dict[str, Any]) -> dict[str, Any]:
             ga_id = _group_address_id(p)
@@ -481,6 +544,12 @@ def _operations(
             return {"group_address_id": ga_id}
 
         return run
+
+    def _op_remove_group_address(p: dict[str, Any]) -> dict[str, Any]:
+        ga_id = _group_address_id(p)
+        lost = lost_with_group_addresses(project, [ga_id])
+        project.remove_group_address(ga_id)
+        return {"group_address_id": ga_id, **lost}
 
     def _parameters_device(p: dict[str, Any]) -> Any:
         device = _device(p)
@@ -510,6 +579,18 @@ def _operations(
         space_id = p.get("space_id")
         if space_id is not None and project.find_space(space_id) is None:
             raise ValueError(f"no space with id {space_id}")
+        count = p.get("count", 1)
+        if count > 1:
+            ids = add_several_devices(
+                project,
+                catalog,
+                product,
+                app,
+                count=count,
+                name=p.get("name") or "",
+                space_id=space_id,
+            )
+            return {"node_id": ids[0], "node_ids": ids}
         node_id = project.add_device(
             product_ref_id=product.product_ref_id,
             hardware2program_ref_id=product.hardware2program_ref_id,
@@ -638,12 +719,12 @@ def _operations(
         return {"node_id": device.node_id}
 
     def _op_move_device_to_segment(p: dict[str, Any]) -> dict[str, Any]:
-        device = _device(p)
+        device = _device(p, include_unloaded=True)
         project.move_device_to_segment(device.node_id, int(p["segment_id"]))
         return {"node_id": device.node_id}
 
     def _op_remove_device(p: dict[str, Any]) -> dict[str, Any]:
-        node_id = _device(p).node_id
+        node_id = _device(p, include_unloaded=True).node_id
         keys = removed_loaded_keys(project, lambda: project.remove_device(node_id))
         if node_id in project.selected_node_ids:
             project.set_multi_selection(None, [])
@@ -879,7 +960,7 @@ def _operations(
         channel = p.get("channel", 0)
         if type(channel) is not int:
             raise ValueError("channel must be a number")
-        entry = e64pro.channel_backup(device, channel)
+        entry = project.dali_channel_data(device, channel)
         if entry is None or e64pro.revision(entry[1]) != p["revision"]:
             raise ValueError("DALI revision changed")
         edits: list[e64pro.Edit] = []
@@ -967,6 +1048,45 @@ def _operations(
             update_project_id=update_project_id,
         )
 
+    def _op_edit_siemens_dali2(p: dict[str, Any]) -> dict[str, Any]:
+        from editor_mcp.tools.siemens_dali2 import apply_siemens_dali2_edit
+
+        node_id = p.get("node_id")
+        if node_id is not None and type(node_id) is not int:
+            raise ValueError("node_id must be an integer")
+        device_address = p.get("device_address")
+        if device_address is not None and not isinstance(device_address, str):
+            raise ValueError("device_address must be a string")
+        device = _device(p)
+        action = p["action"]
+        if not isinstance(action, str):
+            raise ValueError("action must be a string")
+        line = p.get("line", 0)
+        if type(line) is not int:
+            raise ValueError("line must be an integer")
+        short_address = p["short_address"]
+        if type(short_address) is not int:
+            raise ValueError("short_address must be an integer")
+        for key in ("channel", "random_address", "instance_number", "resolution"):
+            value = p.get(key)
+            if value is not None and type(value) is not int:
+                raise ValueError(f"{key} must be an integer")
+        kind = p.get("kind")
+        if kind is not None and not isinstance(kind, str):
+            raise ValueError("kind must be a string")
+        return apply_siemens_dali2_edit(
+            project,
+            device,
+            action=cast(Any, action),
+            line=line,
+            short_address=short_address,
+            channel=p.get("channel"),
+            random_address=p.get("random_address"),
+            kind=cast(Any, kind),
+            instance_number=p.get("instance_number"),
+            resolution=p.get("resolution"),
+        )
+
     return {
         "add_device": (("product_ref_id",), _op_add_device),
         "rename_device": ((), _op_rename_device),
@@ -1007,6 +1127,7 @@ def _operations(
         "import_insta_dgwd": (("revision", "xml"), _op_import_insta_dgwd),
         "edit_gira_dali": (("action",), _op_edit_gira_dali),
         "edit_gira_gateway": (("action",), _op_edit_gira_gateway),
+        "edit_siemens_dali2": (("action", "short_address"), _op_edit_siemens_dali2),
         "set_com_object_flag": (
             ("com_object_ref_id", "flag", "value"),
             _op_set_com_object_flag,
@@ -1048,10 +1169,7 @@ def _operations(
             ("group_range_id",),
             _on_group_address(_move_group_address),
         ),
-        "remove_group_address": (
-            (),
-            _on_group_address(lambda ga_id, _p: project.remove_group_address(ga_id)),
-        ),
+        "remove_group_address": ((), _op_remove_group_address),
         "link_com_object": (
             ("com_object_ref_id",),
             _op_link_com_object,
@@ -1177,8 +1295,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Apply project edits in order. Each operations entry is {"op": name, "params": {...}}.
         These are undoable project steps; applying changes to hardware requires connection tools.
         A batch may require multiple project_undo calls; with one_undo_step=true a single one
-        takes back all its edits. IDs must be known before the call; later
-        operations cannot reference earlier results — but a printed ``group_address`` is resolved
+        takes back all its edits. Before a batch that changes many devices or group addresses, show
+        the user its dry_run and offer a backup (backup_create). IDs must be known before the call;
+        later operations cannot reference earlier results — but a printed ``group_address`` is resolved
         when its op runs, so it can name a group address an earlier op of the batch created.
 
         If the project has changed since ``expected_project_revision``, the whole batch is
@@ -1191,11 +1310,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "10/1/2"). Pass exactly one of each pair. In the list below, "device" and "ga" are
         placeholders for these pairs, not param names: write e.g. {"device_address": "1.0.30"},
         never {"device": "1.0.30"}.
+        A device whose product data is missing (product_data_missing in project_list_devices) is
+        only taken by remove_device, move_device_to_segment, park_device, unlink_device and
+        set_device_space.
 
         Supported ops with required params (optional params in brackets) and success result fields:
-        - add_device: product_ref_id [name, space_id] -> {node_id}; uses the first matching
+        - add_device: product_ref_id [name, space_id, count] -> {node_id}; uses the first matching
           catalog product; with space_id it is added to that space, on its Current Line. Its
-          address is the one project_add_device gives it.
+          address is the one project_add_device gives it. With count (1 to 100) above 1 it adds
+          several, or none, and names them as project_add_device does -> {node_id, node_ids}.
         - rename_device: device, [name] [description] (at least one) -> {node_id}.
           For each field being written, pass [expected_name] or [expected_description] from
           project_get_device to reject both changes on a mismatch. Null skips that check.
@@ -1273,8 +1396,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           single-device Gira/Insta DALI parameters (actions: ``set_ecg_groups``,
           ``set_group_members``, ``move_or_swap_ecg``, ``remove_ecg``, ``assign_single_device``,
           ``rename_ecg``, ``rename_sensor``).
+        - edit_siemens_dali2: device, action, short_address [line=0, channel, random_address,
+          kind, instance_number, resolution] -> updated line data as project_siemens_dali2_edit.
+          Offline edit of Siemens DALI-2 line 1 channel assignments (actions: ``assign_ecg``,
+          ``unassign_ecg``, ``assign_sensor``, ``unassign_sensor``).
         - set_com_object_flag: device, com_object_ref_id, flag, value -> {node_id, com_object_ref_id}.
-          Changing a flag that the product locks is refused.
+          Changing a flag that the product locks (locked_flags of the object) is refused.
         - set_com_object_acknowledgement: device, com_object_ref_id, ga, enabled ->
           {node_id, group_address_id, acknowledges}. Powerline links only, one undo step.
         - create_group_address: [address, name, dpt] -> {group_address_id}; dpt as for
@@ -1287,12 +1414,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           then counts the group address as having a value source.
         - rename_group_range: group_range_id, name -> {group_range_id}.
         - rename_function: function_id, name -> {function_id}.
-        - set_group_address_dpt: ga [dpt; omitted/null clears] -> {group_address_id}.
+        - set_group_address_dpt: ga [dpt; omitted/null clears] -> {group_address_id}, and
+          size_mismatches as project_set_group_address_dpt.
         - move_group_address: ga, group_range_id -> {group_address_id}; as
           project_move_group_address. For the same change of several group addresses use
           project_move_group_addresses, project_remove_group_addresses and
           project_set_group_addresses_dpt.
-        - remove_group_address: ga -> {group_address_id}.
+        - remove_group_address: ga -> {group_address_id, lost_links?}; lost_links as for
+          project_remove_group_address.
         - link_com_object: device, com_object_ref_id, ga [is_sending] ->
           {link_id, node_id, com_object_ref_id, com_object_db_id, group_address_id, is_sending,
           already_linked, dpt_mismatch?, replaced_sending_group_address_ids?, hidden?} (same feedback
@@ -1311,15 +1440,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           made only with a medium (TP, PL, RF, IP or IoT), else medium is null.
         - create_line: area_id, line_number (0-15) [name, medium] -> {line_id, medium}; medium as
           for project_create_line, the result names the one the line got.
-        The next nine are the tools of the same name (project_create_space, ...), with their
+        The next twelve are the tools of the same name (project_create_space, ...), with their
         params, results and refusals; an unknown param is refused:
         - create_space: space_type [name, parent_id, usage, count] -> {space_id, space_ids, ...}
         - rename_space: space_id, name
         - move_space: space_id [new_parent_id; omitted/null: top level]
         - set_device_space: device [space_id; omitted/null: in no space]
+        - park_device: device
+        - unlink_device: device; takes it off its line, not its links
         - create_function: space_id [name, function_type, count] -> {function_id, function_ids, ...}
         - set_function_type: function_id, function_type
         - add_function_group_address: function_id, ga [role] -> {link_id, ...}
+        - set_function_group_address_role: link_id [role; omitted: derived] -> {link_id, ...}
         - rename_area: area_id, name
         - rename_line: line_id, name
         - set_comment: kind [element_id] [field="comment"], text | paragraphs -> {kind, element_id,
@@ -1349,7 +1481,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         do, when it does: lost_links, devices_with_loaded_key (as for project_remove_device: tell
         the user), dpt_mismatch, hidden, already_linked,
         replaced_sending_group_address_ids, unsecured_group_address_ids,
-        security_tables_too_small, and rejected_associations with message for an import into a
+        security_tables_too_small, size_mismatches, and rejected_associations with message for an import into a
         Gira gateway. index is zero-based. ``changes`` is what all valid operations
         change together, by devices, group_addresses, project, group_ranges, spaces, functions,
         topology and trades (only those with changes): lists of {key, kind, detail} as
@@ -1463,9 +1595,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     continue
                 handler = handlers[op["op"]][1]
                 try:
-                    with project.noticing_outgrown() as outgrown:
+                    with (
+                        project.noticing_outgrown() as outgrown,
+                        project.noticing_size_mismatches() as mismatches,
+                    ):
                         result = handler(op.get("params", {}) or {})
-                    result = {**result, **outgrown_tables(outgrown)}
+                    result = {
+                        **result,
+                        **outgrown_tables(outgrown),
+                        **size_mismatches(mismatches),
+                    }
                     results.append(
                         {"index": i, "op": op["op"], "status": "ok", "result": result}
                     )

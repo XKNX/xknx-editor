@@ -60,3 +60,6 @@ class FakeConnection:
 
     def stop_busmonitor(self) -> None:
         self.busmonitor_requests.append("stop")
+
+    def log_and_tell(self, log: Any, event: str, _text: str, **fields: Any) -> None:
+        log(event, **fields)

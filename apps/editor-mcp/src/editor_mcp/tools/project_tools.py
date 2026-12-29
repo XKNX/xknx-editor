@@ -675,22 +675,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Import a 64 by 64 PNG/BMP or 514-byte .data into a zero-based MDT symbol slot.
-        Images must be exactly 64 by 64 pixels; no resizing. Black and white with a solid
-        white background is recommended. RGB channels are averaged; below 128 becomes
-        black on the device, otherwise white. Alpha/transparency is ignored. MDT .data
-        must contain one packed symbol with a valid checksum. Replaces the selected
-        symbol in the project; use project_program_mdt_symbols to transfer to the device.
+        """Import a PNG/BMP picture or 514-byte .data into a zero-based MDT symbol slot.
+        A picture of any size is scaled to fit into 64 by 64 pixels with its proportions
+        kept, centered on white; above 4096 x 4096 pixels in total it is refused.
+        Transparency becomes white, so a dark symbol is needed. RGB channels are averaged;
+        below 128 becomes black on the device, otherwise white. MDT .data must contain one
+        packed symbol with a valid checksum. Replaces the selected symbol in the project;
+        use project_program_mdt_symbols to transfer to the device.
         Path is local to the running editor. Address by node_id OR device_address.
-        One undo step, no bus access; returns the current library."""
+        One undo step, no bus access; returns the current library, with a "note" when the
+        picture shows something but nothing of it is black in the symbol."""
         from xknxeditor.vendor.mdt.symbols import import_symbol_image
 
-        return project_set_mdt_symbol(
-            slot,
-            import_symbol_image(Path(path).read_bytes()).hex(),
-            node_id,
-            device_address,
+        symbol = import_symbol_image(Path(path).read_bytes())
+        result = project_set_mdt_symbol(
+            slot, symbol.grayscale.hex(), node_id, device_address
         )
+        if symbol.all_white:
+            # A new dict, as the service keeps the one it returned.
+            result = {
+                **result,
+                "note": "The symbol is all white: nothing in the picture is dark enough to "
+                "appear black. Use a picture with a dark symbol.",
+            }
+        return result
 
     @tool("destructive")
     def project_export_mdt_symbol(
@@ -895,7 +903,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         building_parts, trades, functions, devices, group_ranges, group_addresses,
         kept_group_addresses}} as the dialog's preview shows it: each entry with copy (from
         1), its source, new address (None: not created) and name, fallback (the address asked
-        for was not free) and created. Without ``accept_losses`` a copy that cannot give every
+        for was not free) and created. kept_group_addresses lists the group addresses (as printed)
+        the copied devices and functions share with the source, so that a telegram to one reaches
+        the source and every copy. With ``associations`` "keep" these are all the source links
+        (none for functions copied without any device, which get new ones); with "create" only
+        the central ones (``keep_central``); with "lose" only central ones of copied functions
+        (``function_keep_central``). Tell the user when it is not empty with "keep": "create"
+        gives each copy its own. Without ``accept_losses`` a copy that cannot give every
         new area, line, segment, device or group address a place is refused (errors says so);
         with it those are dropped (with what is in them) and the copies do not link them. So is a
         device whose product data is missing ("lost": "product_data"). A device that does not
@@ -904,8 +918,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         copy, also the preview.
         Nothing is copied when a KNX Secure table of a device would outgrow what its application
         allows (errors names the device).
-        Returns {copied, ids, node_ids, new_ip_addresses, errors}: ids of the copies of the
-        sources, node_ids of all new devices. Device copies have the data of configuration plug-ins, the IP settings
+        Returns {copied, ids, node_ids, kept_group_addresses, new_ip_addresses, errors}: ids of
+        the copies of the sources, node_ids of all new devices, kept_group_addresses as in the
+        preview. Device copies have the data of configuration plug-ins, the IP settings
         (with a new address for a fixed one), the channel names and the texts of additional
         addresses too, as project_copy_device tells; when they lack some of it, errors names it
         although the copies were made."""
@@ -1000,6 +1015,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "copied": copied,
                 "ids": new_ids,
                 "node_ids": new_devices,
+                "kept_group_addresses": list(edits.extended_copy_shared),
                 "new_ip_addresses": new_ip_addresses(project, before),
                 "errors": errors,
             }
@@ -1054,7 +1070,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         object, unless the new one has the same values. The serial
         number, the MAC address and what was downloaded are not taken over: the new device has to
         be programmed. Undoable with project_undo (one step). Returns {replaced, mapped, errors,
-        devices_with_loaded_key}:
+        differing_links, devices_with_loaded_key}:
         replaced is false when nothing was changed, e.g. because KNX Secure does not allow one
         of the links (errors then names the group object, the group address and the reason) or a
         KNX Secure table of a device would outgrow what its application allows (errors then names
@@ -1063,6 +1079,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         not taken over: linked or changed objects without a match, and e.g. channel names,
         additional addresses the new device does not have, or the plug-in data of the template
         that is not copied (e.g. the DALI devices found on the template's line).
+        differing_links is [{old_object, new_object, group_addresses, differences}]: the links that
+        were moved, but to an object that is something else in its product, so they may act on the
+        wrong function. differences has "datapoint_type", "direction" (one only sends, the other
+        only receives) and/or "channel" (other numbers in name and function). It is a hint: some
+        listed objects may be right, and an object not listed can mean something else too.
         devices_with_loaded_key is [{node_id, name, individual_address}] of the replaced device
         when it was downloaded with KNX Secure: its key was deleted with it, and without the key
         it can only be used again after a reset by hand (see project_remove_device)."""
@@ -1089,9 +1110,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
             keys = removed_loaded_keys(project, run)
             # Refused or taken back: the device is still there, as it was.
+            replaced = project.find_device_by_node_id(nid) is None
             return {
-                "replaced": project.find_device_by_node_id(nid) is None,
+                "replaced": replaced,
                 **result,
+                "differing_links": [
+                    {
+                        "old_object": moved.old_object,
+                        "new_object": moved.new_object,
+                        "group_addresses": list(moved.group_addresses),
+                        "differences": [str(found) for found in moved.differences],
+                    }
+                    for moved in (edits.replaced_differing if replaced else ())
+                ],
                 "devices_with_loaded_key": keys,
             }
 
@@ -1217,7 +1248,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         differ as {label, kind, only_in, current, other}, a value being "1/1/1 (role)". topology:
         type "area", "line" or "segment" (key "1", "1.1" or "1.1 (name)") with address, name,
         description, comment and status, a segment also medium and domain address; the segments of
-        an added or removed line are not listed. trades (key: "trade > sub-trade") with name,
+        an added or removed line are not listed. An entry of type "backbone" (key "0") has the IP
+        routing of the backbone: multicast address, network latency in ms and security (Auto, On or
+        Off), a value that is not set counting as its default, and "security key differs" for
+        another backbone key or one only one project has. trades (key: "trade > sub-trade") with name,
         number, description, comment and status; a changed one also has ``devices`` that differ. One
         that was moved names its location.
 

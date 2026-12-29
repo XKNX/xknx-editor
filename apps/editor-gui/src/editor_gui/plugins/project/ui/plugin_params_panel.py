@@ -222,7 +222,9 @@ class PluginParamsPanel:
         except ValueError as exc:
             imgui.text_colored(status_color("error"), str(exc))
             return
-        if not sections:
+        project = self._e64_project if mapping.blob_reader == "dali_backup" else None
+        channels = project.dali_channels(device) if project is not None else []
+        if not sections and not channels:
             if mapping.provider:
                 return
             if (
@@ -249,16 +251,14 @@ class PluginParamsPanel:
         if mapping.blob_reader == "triton_lcd":
             self._render_triton_actions(device)
         self._render_program_dca(device)
-        if self._e64_project is not None and mapping.blob_reader == "dali_backup":
-            channels = e64pro.saved_channels(device)
-            if channels:
-                self._render_gc16(
-                    device,
-                    channels,
-                    self._e64_project,
-                    lambda: self._render_sections(device, sections),
-                )
-                return
+        if project is not None and channels:
+            self._render_gc16(
+                device,
+                channels,
+                project,
+                lambda: self._render_sections(device, sections),
+            )
+            return
         self._render_sections(device, sections)
 
     def _render_program_dca(self, device: Device) -> None:
@@ -328,13 +328,15 @@ class PluginParamsPanel:
         project: ProjectService,
         details: Callable[[], None],
     ) -> None:
-        """The scenes of a gateway that keeps one gc16 backup per DALI channel, and ``details``."""
-        channel = self._gc16_channels.get(device.node_id, channels[0])
+        """The scenes and time control of a gateway that keeps one gc16 backup per DALI channel, and
+        ``details``."""
+        first = next(iter(e64pro.saved_channels(device)), channels[0])
+        channel = self._gc16_channels.get(device.node_id, first)
         if channel not in channels:
-            channel = channels[0]
-        backup = e64pro.channel_backup(device, channel)
+            channel = first
+        backup = project.dali_channel_data(device, channel)
         assert backup is not None
-        _, data, fmt = backup
+        _, data, fmt, saved = backup
         read_only = is_read_only(device.app.id if device.app is not None else None)
 
         def above() -> None:
@@ -351,6 +353,8 @@ class PluginParamsPanel:
                 )
                 if changed:
                     self._gc16_channels[device.node_id] = channels[index]
+            if not saved:
+                imgui.text_wrapped(S.DALI_NOTHING_SAVED)
 
         try:
             root = e64pro.document(data, fmt)

@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(imagine)"
 
+msgid "Copy All"
+msgstr "Copiere totală"
+
 msgid "Search…"
 msgstr "Căutare…"
 
-msgid "{name} (locked)"
-msgstr "{name} (blocat)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (blocat de produs)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Conectează obiectul la magistrală. Fără el, ceilalți indicatori nu au efect."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Răspunde la cererile de citire ale altor dispozitive cu valoarea obiectului."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Preia valoarea când un alt dispozitiv trimite una."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Trimite valoarea pe magistrală când dispozitivul o modifică."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Preia valoarea din răspunsul altui dispozitiv la o cerere de citire."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Solicită valoarea pe magistrală la pornirea dispozitivului."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Creare adrese de grup ({count})"
@@ -31,8 +52,20 @@ msgstr "Copiere legături ({count})"
 msgid "Paste Links ({count})"
 msgstr "Lipire legături ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Alocă legăturile și indicatorii copiați obiectelor bifate, în ordine (primul la primul, al doilea la al doilea, …), înlocuind legăturile actuale ale fiecărei ținte."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Alocă legăturile copiate obiectelor bifate, în ordine (primul la primul, al doilea la al doilea, …), înlocuind legăturile actuale ale fiecărei ținte."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Indicatorii sunt preluați și ei când ambele obiecte au aceiași indicatori în produsele lor."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Numărul obiectelor de grup copiate diferă de cel al țintelor. Copiate: {copied}, ținte: {targets}, lipite: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} obiect de grup a fost omis, deoarece cel copiat are altă dimensiune:"
+msgstr[1] "{count} obiecte de grup au fost omise, deoarece cele copiate au altă dimensiune:"
+msgstr[2] "{count} de obiecte de grup au fost omise, deoarece cele copiate au altă dimensiune:"
 
 msgid "Merge"
 msgstr "Combinare"
@@ -166,6 +199,12 @@ msgstr "Lu Ma Mi Jo Vi Sâ Du"
 msgid "General"
 msgstr "General"
 
+msgid "Found by an Option ({count})"
+msgstr "Găsite după o opțiune ({count})"
+
+msgid "Option: {option}"
+msgstr "Opțiune: {option}"
+
 msgid "Default (Inherit)"
 msgstr "Implicit (moștenit)"
 
@@ -195,6 +234,15 @@ msgstr "Această valoare nu poate fi transmisă cu acest tip de date."
 
 msgid "No value can be entered for this data type."
 msgstr "Pentru acest tip de date nu se poate introduce nicio valoare."
+
+msgid "Choose a data type to write a value."
+msgstr "Alegeți un tip de date pentru a scrie o valoare."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Nu există tipuri de date de ales: datele master KNX nu sunt încărcate."
+
+msgid "Filter data types…"
+msgstr "Filtrare tipuri de date…"
 
 msgid "Edit…"
 msgstr "Editare…"
@@ -261,6 +309,9 @@ msgstr "Hex cu majuscule"
 
 msgid "Show ASCII"
 msgstr "Afișare ASCII"
+
+msgid "Show in Log"
+msgstr "Afișare în jurnal"
 
 msgid "Copy"
 msgstr "Copiere"
@@ -444,3 +495,24 @@ msgstr "Parametrii dispozitivului ascund momentan acest obiect de comunicare."
 
 msgid "“{task}” failed: {error}"
 msgstr "Eroare la „{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Controlat de parametri"
+
+msgid "No visible parameter controls this group object"
+msgstr "Niciun parametru vizibil nu controlează acest obiect de comunicare"
+
+msgid "Linked"
+msgstr "Cu legătură"
+
+msgid "Without link"
+msgstr "Fără legătură"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Afișate: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} dintre ele are indicatorul „{flag}” dezactivat, de aceea Verificare stare nu îl numără."
+msgstr[1] "{count} dintre ele au indicatorul „{flag}” dezactivat, de aceea Verificare stare nu le numără."
+msgstr[2] "{count} dintre ele au indicatorul „{flag}” dezactivat, de aceea Verificare stare nu le numără."

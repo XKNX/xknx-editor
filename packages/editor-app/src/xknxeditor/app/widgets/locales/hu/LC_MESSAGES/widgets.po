@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(kép)"
 
+msgid "Copy All"
+msgstr "Összes másolása"
+
 msgid "Search…"
 msgstr "Keresés…"
 
-msgid "{name} (locked)"
-msgstr "{name} (zárolva)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (a termék zárolja)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Összeköti az objektumot a busszal. Nélküle a többi flag hatástalan."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Más készülékek olvasási kéréseire az objektum értékével válaszol."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Átveszi az értéket, amikor egy másik készülék küld egyet."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Elküldi az értéket a buszra, amikor a készülék megváltoztatja."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Átveszi az értéket egy másik készülék olvasási kérésre adott válaszából."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "A készülék indulásakor lekéri az értéket a buszról."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Csoportcímek létrehozása ({count})"
@@ -31,8 +52,19 @@ msgstr "Összekapcsolások másolása ({count})"
 msgid "Paste Links ({count})"
 msgstr "Összekapcsolások beillesztése ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "A másolt összekapcsolásokat és flageket sorrendben hozzárendeli a bejelölt objektumokhoz (1. az 1.-höz, 2. a 2.-hoz, …), lecserélve a célok jelenlegi összekapcsolásait."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "A másolt összekapcsolásokat sorrendben hozzárendeli a bejelölt objektumokhoz (1. az 1.-höz, 2. a 2.-hoz, …), lecserélve a célok jelenlegi összekapcsolásait."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "A flagek is átkerülnek, ha mindkét objektum flagjei azonosak a termékükben."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "A másolt csoportobjektumok száma eltér a célokétól. Másolva: {copied}, célok: {targets}, beillesztve: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} csoportobjektum kimaradt, mert a másolt mérete eltérő:"
+msgstr[1] "{count} csoportobjektum kimaradt, mert a másoltak mérete eltérő:"
 
 msgid "Merge"
 msgstr "Egyesítés"
@@ -166,6 +198,12 @@ msgstr "H K Sze Cs P Szo V"
 msgid "General"
 msgstr "Általános"
 
+msgid "Found by an Option ({count})"
+msgstr "Lehetőség alapján találva ({count})"
+
+msgid "Option: {option}"
+msgstr "Lehetőség: {option}"
+
 msgid "Default (Inherit)"
 msgstr "Alapértelmezett (örökölt)"
 
@@ -195,6 +233,15 @@ msgstr "Ez az érték nem küldhető ezzel az adattípussal."
 
 msgid "No value can be entered for this data type."
 msgstr "Ehhez az adattípushoz nem adható meg érték."
+
+msgid "Choose a data type to write a value."
+msgstr "Érték írásához válasszon adattípust."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Nincs választható adattípus: a KNX törzsadatok nincsenek betöltve."
+
+msgid "Filter data types…"
+msgstr "Adattípusok szűrése…"
 
 msgid "Edit…"
 msgstr "Szerkesztés…"
@@ -261,6 +308,9 @@ msgstr "Nagybetűs hex"
 
 msgid "Show ASCII"
 msgstr "ASCII megjelenítése"
+
+msgid "Show in Log"
+msgstr "Megjelenítés a naplóban"
 
 msgid "Copy"
 msgstr "Másolás"
@@ -436,3 +486,23 @@ msgstr "Az eszköz paraméterei jelenleg elrejtik ezt a kommunikációs objektum
 
 msgid "“{task}” failed: {error}"
 msgstr "Hiba a következő művelet közben: „{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Vezérlő paraméterek"
+
+msgid "No visible parameter controls this group object"
+msgstr "Ezt a kommunikációs objektumot egyetlen látható paraméter sem vezérli"
+
+msgid "Linked"
+msgstr "Összekapcsolt"
+
+msgid "Without link"
+msgstr "Összekapcsolás nélkül"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Látható: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "Közülük {count} objektumnál a(z) „{flag}” flag ki van kapcsolva, ezért az Állapot nem számolja."
+msgstr[1] "Közülük {count} objektumnál a(z) „{flag}” flag ki van kapcsolva, ezért az Állapot nem számolja."

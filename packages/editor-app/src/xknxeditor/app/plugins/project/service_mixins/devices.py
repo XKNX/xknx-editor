@@ -17,6 +17,7 @@ from xknxeditor.app.device import (
     device_label,
 )
 from xknxeditor.app.plugins.connection.messages import S as CONNECTION_S
+from xknxeditor.app.plugins.project.device_names import numbered_names
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.object_linking import sending_first
 from xknxeditor.app.plugins.project.paste import (
@@ -395,6 +396,7 @@ class DevicesMixin(Declared):
         hardware2program_ref_id: str | None,
         app: Application | None,
         product: DeviceProduct,
+        name: str = "",
         secure_commissioning: bool | None = None,
         space_id: int | None = None,
         segment_id: int | None = None,
@@ -402,7 +404,10 @@ class DevicesMixin(Declared):
         """Add ``count`` devices of one product as :meth:`add_device` adds one, all on the same
         line, in one undo step named ``label(number added)``. The first one that is refused, or
         that would get no individual address as the line is full, ends it; the ones before it
-        stay. Raises ``MediumError`` as :meth:`add_device`, nothing is added then."""
+        stay. They get ``name`` with a running number (see :func:`numbered_names`, which refuses
+        a name that gets too long before anything is added), or none.
+        Raises ``MediumError`` as :meth:`add_device`, nothing is added then."""
+        names = numbered_names(name, count)
         added: list[int] = []
         if self._pid is None:
             return AddedDevices(added)
@@ -411,14 +416,14 @@ class DevicesMixin(Declared):
         token = raise_on_refusal.set(True)
         try:
             with self.one_undo_step(lambda: label(len(added)), atomic=True):
-                for _ in range(count):
+                for device_name in names:
                     if self._line_full(segment_id, hardware2program_ref_id):
                         return AddedDevices(added, line_full=True)
                     try:
                         node_id = self.add_device(
                             product_ref_id,
                             hardware2program_ref_id=hardware2program_ref_id,
-                            name="",
+                            name=device_name,
                             app=app,
                             product=product,
                             secure_commissioning=secure_commissioning,
@@ -513,12 +518,24 @@ class DevicesMixin(Declared):
                 self._svc.set_device_name(self._pid, node_id, name)
                 if dev is not None:
                     dev.name = name
+                else:
+                    self._note_unloaded_text(node_id, name=name)
                 self._bump(structural=False)
             if description is not None:
                 self._svc.set_device_description(self._pid, node_id, description)
                 if dev is not None:
                     dev.description = description
+                else:
+                    self._note_unloaded_text(node_id, description=description)
                 self._bump(structural=False)
+
+    def _note_unloaded_text(self, node_id: int, **texts: str) -> None:
+        """Show the new ``texts`` of a device without product data: the devices are not built again
+        for them."""
+        self._unloaded_devices = [
+            replace(device, **texts) if device.node_id == node_id else device
+            for device in self._unloaded_devices
+        ]
 
     def remove_device(self, node_id: int) -> None:
         """Delete a device (and its com-objects/links) from the project."""
@@ -579,10 +596,20 @@ class DevicesMixin(Declared):
             self._log.warning("cannot clone: application not resolved", device=node_id)
             self._refuse_edit(S.DEVICE_PRODUCT_DATA_MISSING)
             return []
-        params = (
-            [(p.ref_id, p.value) for p in row.parameters] if include_params else None
-        )
         source = self.find_device_by_node_id(node_id)
+        if include_params:
+            from xknxeditor.app.siemens_dali2_assignments import (
+                mapping_parameter_ref_ids,
+            )
+
+            excluded: set[str] = (
+                mapping_parameter_ref_ids(source) if source is not None else set()
+            )
+            params: list[tuple[str, str]] | None = [
+                (p.ref_id, p.value) for p in row.parameters if p.ref_id not in excluded
+            ]
+        else:
+            params = None
         source_links = (
             self._capture_links(source) if include_links and source is not None else []
         )
@@ -739,8 +766,15 @@ class DevicesMixin(Declared):
         app_id = getattr(device.app, "id", None)
         if not app_id:
             return None
-        row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
-        params = {p.ref_id: p.value for p in row.parameters} if row else {}
+        from xknxeditor.app.siemens_dali2_assignments import mapping_parameter_ref_ids
+
+        row = self._svc.device_row(self._pid, node_id)
+        excluded = mapping_parameter_ref_ids(device)
+        params = (
+            {p.ref_id: p.value for p in row.parameters if p.ref_id not in excluded}
+            if row
+            else {}
+        )
         if self.is_carel(device):
             params |= self.carel_values(device)
         links = self._capture_links(device)
@@ -808,8 +842,12 @@ class DevicesMixin(Declared):
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
             atomic = self.programming_conflict(None) is not None
-            # Its flags can let objects send that are linked already.
-            with self.whole_copy(), self.one_undo_step(atomic=atomic):
+            # Its flags can let objects send that are linked already. Not structural: each edit
+            # builds the device again, and no other one changes.
+            with (
+                self.whole_copy(),
+                self.one_undo_step(atomic=atomic, structural=False),
+            ):
                 params_changed = (
                     self._apply_params(node_id, clip.params) if include_params else 0
                 )
@@ -852,7 +890,8 @@ class DevicesMixin(Declared):
                     if own is not None:
                         self.keep_own_object_settings(node_id, own)
                 if include_params:
-                    row = next(r for r in self._svc.devices(pid) if r.id == node_id)
+                    row = self._svc.device_row(pid, node_id)
+                    assert row is not None
                     apps = {r.app_id for r in row.addin_data} | {
                         a for a, _, _, _ in clip.addin_data
                     }
@@ -1123,13 +1162,16 @@ class DevicesMixin(Declared):
         not, and values the device rejects are skipped. A Carel gateway, which shows the
         parameters of at most one datapoint, gets them as they are. Returns the number of values
         changed."""
+        from xknxeditor.app.siemens_dali2_assignments import mapping_parameter_ref_ids
+
         device = self.find_device_by_node_id(node_id)
         if device is None:
             return 0
+        excluded = mapping_parameter_ref_ids(device)
         edits = [
             (ref, value)
             for ref, value in params
-            if device.get_param_value(ref) != value
+            if ref not in excluded and device.get_param_value(ref) != value
         ]
         changes = self.edit_params(
             device,
@@ -1171,14 +1213,15 @@ class DevicesMixin(Declared):
         try:
             step()
         except (KeyError, ValueError) as e:
-            # shown: the user gets the reason below instead of a toast of this record.
+            # told: the user gets the reason below instead of a toast of this record.
+            reason = self._address_refusal(new_address, e)
             self._log.warning(
                 "could not set individual address",
                 address=new_address,
                 error=str(e),
-                shown=True,
+                told=reason,
             )
-            self._refuse_edit(self._address_refusal(new_address, e))
+            self._refuse_edit(reason)
             return False
         self._bump()
         return True

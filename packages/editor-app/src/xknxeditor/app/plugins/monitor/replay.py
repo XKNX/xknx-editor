@@ -11,6 +11,7 @@ from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.cemi.const import CEMIMessageCode
 from xknx.telegram import GroupAddress, Telegram
 
+from xknxeditor.app.plugins.monitor.keys import key_removed
 from xknxeditor.app.plugins.monitor.records import TICKS_PER_SECOND, MonitorRecord
 
 
@@ -28,9 +29,10 @@ class ReplayPlan:
     # Data Secure telegrams, which are not sent.
     skipped_secure: int
     # Why the replay did not start ("" when it did or had nothing to send), e.g. a telegram to a
-    # protected group address among them.
+    # protected group address among them. The user was told.
     refused: str = ""
-    # It did not start because Block Bus Writes is on and a telegram among them writes.
+    # It did not start because Block Bus Writes is on and a telegram among them writes. The user
+    # was told.
     blocked: bool = False
 
 
@@ -45,6 +47,9 @@ def build_plan(records: Iterable[MonitorRecord]) -> ReplayPlan:
             continue
         if frame.data_secure:
             skipped += 1
+            continue
+        # It would set a wrong key, or none.
+        if key_removed(record.raw):
             continue
         if frame.apci is None or frame.destination is None:
             continue

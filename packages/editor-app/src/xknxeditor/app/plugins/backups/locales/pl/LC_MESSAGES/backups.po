@@ -289,8 +289,17 @@ msgstr "Tę kopię zapasową utworzono z innego pliku projektu:\n{backup_path}\n
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Urządzenia z kluczem KNX Secure, którego nie ma w tej kopii zapasowej:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Bez swojego klucza urządzenia można znów używać dopiero po ręcznym zresetowaniu.\n\nObecny stan projektu wraz z kluczami zostanie zachowany jako kopia zapasowa, która nigdy nie jest usuwana automatycznie. Aby odzyskać klucze, przywróć kopię obecnego stanu."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Bez swojego klucza urządzenia można znów używać dopiero po ręcznym zresetowaniu."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Numery seryjne zeskanowanych certyfikatów urządzeń, których nie ma w tej kopii zapasowej:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Bez swojego certyfikatu urządzenie można uruchomić z KNX Secure dopiero po ponownym zeskanowaniu jego etykiety."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Obecny stan projektu zostanie zachowany jako kopia zapasowa, która nigdy nie jest usuwana automatycznie. Aby odzyskać brakujące dane, przywróć tę kopię."
 
 msgid "Restore Anyway"
 msgstr "Przywróć mimo to"
@@ -301,8 +310,8 @@ msgstr "Otwarty plik projektu {name} jest uszkodzony, więc obecnego stanu proje
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "Nie można odczytać wszystkich kluczy KNX Secure z uszkodzonego pliku. Nowsze klucze niż w kopii zapasowej mogą być tylko w tym pliku, a bez swojego klucza urządzenia nie można zaprogramować."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Bez swojego klucza urządzenia można znów używać dopiero po ręcznym zresetowaniu. Po przywróceniu te klucze będą tylko w uszkodzonym pliku."
+msgid "After the restore, only the damaged file has this data."
+msgstr "Po przywróceniu te dane będą tylko w uszkodzonym pliku."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Uszkodzony plik nie pokazuje wiarygodnie, co wgrano do urządzeń od czasu utworzenia tej kopii zapasowej. Zaprogramowania może wymagać więcej urządzeń, niż pokazuje projekt."
@@ -321,6 +330,18 @@ msgstr "Późniejszych kroków nie można zapisać jako kopii zapasowej: {error}
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekt zmienił się podczas tworzenia kopii zapasowej, dlatego krok nie został przywrócony. Spróbuj ponownie."
+
+msgid "Before import"
+msgstr "Przed importem"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekt, który był w {name} przed importem, zachowano jako kopię zapasową, zobacz {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "W {name} nie było nieuszkodzonego projektu, więc nie utworzono jego kopii zapasowej. Plik zachowano jako {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "Plik {name} nie został zastąpiony, ponieważ nie można było utworzyć jego kopii zapasowej w folderze kopii zapasowych {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} nie jest pełną ścieżką. Folder kopii zapasowych to nadal {current}.\nPodaj pełną ścieżkę folderu. ~ oznacza Twój folder domowy."

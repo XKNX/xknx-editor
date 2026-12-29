@@ -180,6 +180,14 @@ def test_dali_guard_and_write_block_precede_connection(blocked, method):
         "M-0064_A-7312-11-E511-O00EF",
         "M-0048_A-DA22-21-9D41-O00EF",
         "M-0048_A-DA23-21-174E-O00EF",
+        "M-00EF_A-DA22-11-9CCD",
+        "M-00EF_A-DA23-11-6593",
+        "M-00B6_A-DA22-11-489B-O00EF",
+        "M-00B6_A-DA23-11-18C6-O00EF",
+        "M-019C_A-C030-11-DF04-O00EF",
+        "M-019C_A-C02F-40-462D-O00EF",
+        "M-019C_A-C030-40-B402-O00EF",
+        "M-006C_A-C02F-40-06FB-O00EF",
     ],
 )
 def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting(app_id):

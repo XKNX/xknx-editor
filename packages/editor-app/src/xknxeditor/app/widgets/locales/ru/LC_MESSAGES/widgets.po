@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(изображение)"
 
+msgid "Copy All"
+msgstr "Копировать всё"
+
 msgid "Search…"
 msgstr "Поиск…"
 
-msgid "{name} (locked)"
-msgstr "{name} (заблокировано)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (заблокировано продуктом)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Подключает объект к шине. Без него остальные флаги не действуют."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Отвечает значением объекта на запросы чтения от других устройств."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Принимает значение, когда его отправляет другое устройство."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Отправляет значение на шину, когда устройство его изменяет."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Принимает значение из ответа другого устройства на запрос чтения."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Запрашивает значение на шине при запуске устройства."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Создать групповые адреса ({count})"
@@ -31,8 +52,20 @@ msgstr "Копировать связи ({count})"
 msgid "Paste Links ({count})"
 msgstr "Вставить связи ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Назначает скопированные связи и флаги отмеченным объектам по порядку (1-й к 1-му, 2-й ко 2-му, …), заменяя текущие связи каждого целевого объекта."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Назначает скопированные связи отмеченным объектам по порядку (1-й к 1-му, 2-й ко 2-му, …), заменяя текущие связи каждого целевого объекта."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Флаги также переносятся, если у обоих объектов в их продуктах одинаковые флаги."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Количество скопированных групповых объектов отличается от количества целевых. Скопировано: {copied}, целевых: {targets}, вставлено: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} групповой объект пропущен, так как у скопированного другой размер:"
+msgstr[1] "{count} групповых объекта пропущено, так как у скопированных другой размер:"
+msgstr[2] "{count} групповых объектов пропущено, так как у скопированных другой размер:"
 
 msgid "Merge"
 msgstr "Объединить"
@@ -184,6 +217,12 @@ msgstr "Пн Вт Ср Чт Пт Сб Вс"
 msgid "General"
 msgstr "Общие"
 
+msgid "Found by an Option ({count})"
+msgstr "Найдено по варианту ({count})"
+
+msgid "Option: {option}"
+msgstr "Вариант: {option}"
+
 msgid "Enter a number."
 msgstr "Введите число."
 
@@ -201,6 +240,15 @@ msgstr "Это значение нельзя отправить с этим ти
 
 msgid "No value can be entered for this data type."
 msgstr "Для этого типа данных нельзя ввести значение."
+
+msgid "Choose a data type to write a value."
+msgstr "Выберите тип данных, чтобы записать значение."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Нет типов данных для выбора: основные данные KNX не загружены."
+
+msgid "Filter data types…"
+msgstr "Фильтр типов данных…"
 
 msgid "Edit…"
 msgstr "Редактировать…"
@@ -255,6 +303,9 @@ msgstr "Hex прописными буквами"
 
 msgid "Show ASCII"
 msgstr "Показать ASCII"
+
+msgid "Show in Log"
+msgstr "Показать в журнале"
 
 msgid "Copy"
 msgstr "Копировать"
@@ -435,3 +486,24 @@ msgstr "Параметры устройства сейчас скрывают э
 
 msgid "“{task}” failed: {error}"
 msgstr "Ошибка при выполнении «{task}»: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Управляющие параметры"
+
+msgid "No visible parameter controls this group object"
+msgstr "Ни один видимый параметр не управляет этим групповым объектом"
+
+msgid "Linked"
+msgstr "Со связью"
+
+msgid "Without link"
+msgstr "Без связи"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Показано: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "У {count} из них выключен флаг «{flag}», поэтому Проверка состояния его не учитывает."
+msgstr[1] "У {count} из них выключен флаг «{flag}», поэтому Проверка состояния их не учитывает."
+msgstr[2] "У {count} из них выключен флаг «{flag}», поэтому Проверка состояния их не учитывает."

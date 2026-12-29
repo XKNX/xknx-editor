@@ -118,6 +118,9 @@ msgstr "Pokaži razširjene informacije"
 msgid "Hide Extended Information"
 msgstr "Skrij razširjene informacije"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Ključi v telegramih so bili nadomeščeni z ničlami"
+
 msgid "Export failed: {error}"
 msgstr "Izvoz ni uspel: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Nalaganje ni uspelo: {error}"
 
 msgid "Connection was established"
 msgstr "Povezava je bila vzpostavljena"
+
+msgid "Key removed: {data}"
+msgstr "Ključ odstranjen: {data}"
 
 msgid "Connection was lost"
 msgstr "Povezava je bila prekinjena"
@@ -191,8 +197,11 @@ msgstr[1] "tel.: {count}"
 msgstr[2] "tel.: {count}"
 msgstr[3] "tel.: {count}"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Vnesite skupinski naslov projekta, da pošljete nanj."
+msgid "Data Type:"
+msgstr "Podatkovni tip:"
+
+msgid "Enter a group address to send to it."
+msgstr "Vnesite skupinski naslov, da pošljete nanj."
 
 msgid "Not a valid group address"
 msgstr "Neveljaven skupinski naslov"
@@ -238,9 +247,6 @@ msgstr "Nalaganje posnetka nadomesti telegrame, tudi tiste, shranjene za ta proj
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Shranjenih telegramov skupinskega monitorja ni bilo mogoče prebrati. Njihova datoteka je ohranjena kot {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Ni poslano: vklopljeno je »Blokiraj pisanje na vodilo« (Nastavitve > Povezava)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Nalaganje posnetka nadomesti telegrame in ustavi snemanje. Želite nadaljevati?"
@@ -527,9 +533,6 @@ msgstr "Koliko telegramov monitor vodila obdrži, preden zavrže najstarejše. 0
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Koliko telegramov dejavnost vodila obdrži, preden zavrže najstarejše. 0 = neomejeno."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Ni poslano: med njimi je zaščiten skupinski naslov (Nastavitve > Povezava)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Zaščiten skupinski naslov: nanj se nič ne pošlje (Nastavitve > Povezava)"
 
@@ -544,6 +547,24 @@ msgstr "Skrij skupinski naslov {address}"
 
 msgid "Hide Device {address}"
 msgstr "Skrij napravo {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Prikaži skupinski naslov {address}"
+
+msgid "Show Device {address}"
+msgstr "Prikaži napravo {address}"
+
+msgid "This group address is not in the project"
+msgstr "Tega skupinskega naslova ni v projektu"
+
+msgid "No device in the project has this address"
+msgstr "Nobena naprava v projektu nima tega naslova"
+
+msgid "Several devices in the project have this address"
+msgstr "Ta naslov ima v projektu več naprav"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt uporablja drugo opravilo. Poskusite znova čez trenutek."
 
 msgid "Only: {address}"
 msgstr "Samo: {address}"

@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     )
     from xknxeditor.app.plugins.base import Logger
     from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.health.type_sizes import SizeMismatch
     from xknxeditor.app.plugins.keyring.service import KeyringService
     from xknxeditor.app.plugins.project.applications_ahead import (
         ApplicationsAhead,
@@ -43,11 +44,15 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.local_copy import (
         WriteBack,
     )
+    from xknxeditor.app.plugins.project.manufacturer_tool import ManufacturerTool
     from xknxeditor.app.plugins.project.paste import Shortfall
     from xknxeditor.app.plugins.project.project_diff import DetailRow, DeviceSnap
     from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
     from xknxeditor.app.plugins.project.project_snapshot import ProjectRead
     from xknxeditor.app.plugins.project.service_mixins import ParamMode
+    from xknxeditor.app.plugins.project.service_mixins.app_change import (
+        ApplicationUpdateResult,
+    )
     from xknxeditor.app.plugins.project.service_mixins.carry_over import (
         CopiedData,
         ObjectSettings,
@@ -113,6 +118,7 @@ if TYPE_CHECKING:
         DeviceInfo,
         DeviceKeys,
         DeviceLinkInfo,
+        FunctionInfo,
         GroupAddressSecurityError,
         GroupRangeInfo,
         LinkAddress,
@@ -169,6 +175,8 @@ class Declared:
             tuple[tuple[int, int, int], list[tuple[int, CoreGroupAddressInfo]]] | None
         )
         _handled_failures: set[str]
+        _checked_programs: set[str]
+        _imported_products: frozenset[str]
         _imported_programs: frozenset[str] | None
         _io_lock: threading.RLock
         _ip_secure_cache: dict[int, tuple[tuple[int, int], IpSecureSettings | None]]
@@ -182,6 +190,9 @@ class Declared:
         _navigation: _NavigationState
         _new_snapshots: dict[int, tuple[str, str]]
         _notices: list[tuple[str, str]]
+        back_up_replaced: Callable[[Path, Path, bool], Path | None] | None
+        replaced_backups: tuple[Path, ...]
+        being_replaced: bool
         _noticing_outgrown: bool
         _noticing_unsecured: bool
         _object_index: dict[int, tuple[Device, ComObject]] | None
@@ -206,8 +217,13 @@ class Declared:
         _removed_links_seen: list[RemovedLink] | None
         _revision_cache: dict[str, tuple[int, object]]
         _labelled_history: tuple[object, list[HistoryEntry]] | None
+        # The group address file imported last, and where the history was right after it.
+        _address_import: tuple[Path, tuple[int, int, str]] | None
         _saved_session: int | None
+        _update_results: tuple[ApplicationUpdateResult, ...]
         _secured_before_step: set[int] | None
+        _types_set: dict[int, str]
+        _types_set_inside: dict[int, str] | None
         _security_products: tuple[int, int] | None
         _selected_element: tuple[str, int] | None
         _selected_node_id: int | None
@@ -224,7 +240,8 @@ class Declared:
         _told_unwritable: bool
         _topology_cache_version: int
         _unavailable_generation: int
-        _unavailable_products: set[str]
+        _unavailable_products: set[tuple[str, str]]
+        _undeclared_products: set[tuple[str, str]]
         _unloaded_devices: list[UnloadedDevice]
         _unsecured: set[int]
         _version: int
@@ -241,6 +258,10 @@ class Declared:
 
         def download_tool_key(self, device: Device) -> bytes | None: ...
         def programming_conflict(self, node_id: int | None) -> str | None: ...
+        def undo(self) -> bool: ...
+        def redo(self) -> bool: ...
+        @io_guarded(lambda: "")
+        def steps_key(self) -> str: ...
         def _edit_blocked(self, node_id: int) -> bool: ...
         def _step_conflict(self, step: Callable[[], object]) -> str | None: ...
         def _checked_steps[T](self, edits: Callable[[], T], refused: T) -> T: ...
@@ -299,11 +320,15 @@ class Declared:
         @contextlib.contextmanager
         def whole_copy(self, replaced: Device | None = None) -> Generator[None]: ...
         def _warn_of_edit(self, event: str, **fields: Any) -> None: ...
+        @contextlib.contextmanager
+        def rollback_on_error(
+            self, *, enabled: bool = True, group: bool = False
+        ) -> Generator[None]: ...
         def as_one_event[T](self, edits: Callable[[], T]) -> T | None: ...
         @contextlib.contextmanager
         def one_undo_step(
             self,
-            label: str | Callable[[], str] | None = None,
+            label: str | Callable[[], str | None] | None = None,
             *,
             atomic: bool = False,
             structural: bool = True,
@@ -311,11 +336,12 @@ class Declared:
         @contextlib.contextmanager
         def grouped_steps(
             self,
-            label: str | Callable[[], str] | None = None,
+            label: str | Callable[[], str | None] | None = None,
             *,
             structural: bool = True,
         ) -> Generator[None]: ...
         def _read_history(self) -> _History: ...
+        def history(self) -> list[HistoryEntry]: ...
         @staticmethod
         def is_carel(device: Device | None) -> bool: ...
         def carel_values(self, device: Device) -> dict[str, str]: ...
@@ -328,6 +354,9 @@ class Declared:
         def apply_carel_objects(
             self, node_id: int, settings: Sequence[ObjectSettings]
         ) -> None: ...
+        def _object_roles(
+            self, device: Device
+        ) -> dict[str, tuple[NativeObject, tuple[str, ...]]] | None: ...
         def carel_object_roles(
             self, device: Device
         ) -> dict[str, tuple[NativeObject, tuple[str, ...]]]: ...
@@ -384,6 +413,13 @@ class Declared:
             self, name: str, node_id: int, read: Callable[[], T]
         ) -> T: ...
         def _device_row(self, node_id: int) -> DeviceRow | None: ...
+        def _links_of_objects(
+            self, device: Device, objects: Sequence[ComObjectRow]
+        ) -> list[RemovedLink]: ...
+        def manufacturer_tool(self, device: Device) -> ManufacturerTool: ...
+        def _report_removed_links(
+            self, device: Device, removed: list[RemovedLink]
+        ) -> None: ...
         def object_settings(self, device: Device) -> list[ObjectSettings]: ...
         def apply_object_settings(
             self, node_id: int, settings: Sequence[ObjectSettings], *, reset: bool
@@ -494,6 +530,9 @@ class Declared:
         @contextlib.contextmanager
         def noticing_outgrown(self) -> Generator[list[OutgrownTables]]: ...
         def _outgrown_notice(self) -> str | None: ...
+        def _note_types_set(self, ga_ids: Iterable[int], dpt: str | None) -> None: ...
+        def size_mismatches(self, types: Mapping[int, str]) -> list[SizeMismatch]: ...
+        def _size_mismatch_notice(self) -> str | None: ...
         def _tables_full(self, step: Callable[[], object]) -> bool: ...
         def _place_full(self, step: Callable[[], object]) -> bool: ...
         def _group_place_full(self, step: Callable[[], object]) -> str | None: ...
@@ -766,6 +805,7 @@ class Declared:
             self, kind: str, element_id: int
         ) -> "_Area | _Line | None": ...
         def find_space(self, space_id: int) -> "SpaceInfo | None": ...
+        def find_function(self, function_id: int) -> "FunctionInfo | None": ...
         def move_space(
             self, space_id: int, new_parent_id: int | None
         ) -> str | None: ...
@@ -845,7 +885,8 @@ class Declared:
             self, device: Device, old_active: set[str], current: set[str] | None = None
         ) -> set[str] | None: ...
         def calculated_devices(self) -> frozenset[int]: ...
-        def _refresh_device(self, node_id: int) -> None: ...
+        def _refresh_device(self, node_id: int) -> bool: ...
+        def _bump_device(self, node_id: int) -> None: ...
         def _calculate_anew(
             self, node_ids: Collection[int], *, now: bool = False
         ) -> None: ...

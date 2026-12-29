@@ -108,13 +108,20 @@ def test_another_mappings_directory_is_listed_anew(
 
 def test_mapping_for_resolves_oem_sibling() -> None:
     _load_mapping.cache_clear()
-    # The Insta platform mapping covers the Gira, Jung, Hager, STEINEL, Feller, Elsner and Insta chassis under one JSON.
+    # The Insta platform mapping covers all gateways Insta makes, also for other brands, under one JSON.
     m_gira = mapping_for("M-0008_A-C030-21-AA50-O000A")
     m_hager = mapping_for("M-0009_A-E80A-22-7594-O000A")
     m_feller = mapping_for("M-001E_A-C030-22-BDB1-O000A")
     m_elsner = mapping_for("M-00C9_A-10CB-11-3754-O000A")
     assert m_gira is not None and m_hager is not None
     assert m_gira is m_hager is m_feller is m_elsner
+    for app_id in (
+        "M-000A_A-C030-2A-3E2B",
+        "M-021B_A-C031-2A-3F10-O000A",
+        "M-00A0_A-C030-22-EB00-O000A",
+        "M-0346_A-C031-22-F207-O000A",
+    ):
+        assert mapping_for(app_id) is m_gira
 
 
 @dataclass
@@ -438,6 +445,23 @@ def test_collection_ids_accept_named_bare_and_missing_labels() -> None:
         ("M-0048_A-DA11-21-9400-O00EF", True),  # Theben P64: shares the mapping
         ("M-0048_A-DA22-21-9D41-O00EF", False),  # Theben S64 V2: only read so far
         ("M-0048_A-DA23-21-174E-O00EF", False),  # Theben S128 V2: only read so far
+        ("M-00EF_A-DA22-11-9CCD", False),  # IPAS, one line: only read so far
+        ("M-00EF_A-DA23-11-6593", False),  # IPAS, two lines: only read so far
+        ("M-00B6_A-DA22-11-489B-O00EF", False),  # Ekinex, one line: only read so far
+        ("M-00B6_A-DA23-11-18C6-O00EF", False),  # Ekinex, two lines: only read so far
+        (
+            "M-019C_A-C030-11-DF04-O00EF",
+            False,
+        ),  # Johnson Controls, two lines, v1.1: only read so far
+        (
+            "M-019C_A-C02F-40-462D-O00EF",
+            False,
+        ),  # Johnson Controls, one line: only read so far
+        (
+            "M-019C_A-C030-40-B402-O00EF",
+            False,
+        ),  # Johnson Controls, two lines: only read so far
+        ("M-006C_A-C02F-40-06FB-O00EF", False),  # Eelectron, one line: only read so far
     ],
 )
 def test_saved_dali_data_of_an_unverified_gateway_is_shown_but_not_editable(

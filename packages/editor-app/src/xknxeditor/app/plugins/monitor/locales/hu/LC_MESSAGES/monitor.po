@@ -118,6 +118,9 @@ msgstr "Bővített információk megjelenítése"
 msgid "Hide Extended Information"
 msgstr "Bővített információk elrejtése"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "A táviratokban lévő kulcsok nullákra lettek cserélve"
+
 msgid "Export failed: {error}"
 msgstr "Az exportálás nem sikerült: {error}"
 
@@ -138,6 +141,9 @@ msgstr "A betöltés nem sikerült: {error}"
 
 msgid "Connection was established"
 msgstr "A kapcsolat létrejött"
+
+msgid "Key removed: {data}"
+msgstr "Kulcs eltávolítva: {data}"
 
 msgid "Connection was lost"
 msgstr "A kapcsolat megszakadt"
@@ -189,8 +195,11 @@ msgid_plural "{count} telg."
 msgstr[0] "{count} távirat"
 msgstr[1] "{count} távirat"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Adja meg a projekt egy csoportcímét, hogy küldhessen rá."
+msgid "Data Type:"
+msgstr "Adattípus:"
+
+msgid "Enter a group address to send to it."
+msgstr "Adjon meg egy csoportcímet, hogy küldhessen rá."
 
 msgid "Not a valid group address"
 msgstr "Érvénytelen csoportcím"
@@ -236,9 +245,6 @@ msgstr "Felvétel betöltésekor a táviratok, az ehhez a projekthez mentettek i
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "A csoportmonitor mentett táviratait nem sikerült beolvasni. A fájljuk megmaradt ezen a néven: {path}"
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Nincs elküldve: „Busz írásának tiltása” be van kapcsolva (Beállítások > Kapcsolat)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Felvétel betöltésekor a táviratok lecserélődnek, és a felvétel leáll. Folytatja?"
@@ -507,9 +513,6 @@ msgstr "Hány telegramot őriz meg a buszmonitor, mielőtt a legrégebbieket elv
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Hány telegramot őriz meg a buszaktivitás, mielőtt a legrégebbieket elveti. 0 = korlátlan."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Nincs elküldve: védett csoportcím van köztük (Beállítások > Kapcsolat)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Védett csoportcím: semmit nem küld rá (Beállítások > Kapcsolat)"
 
@@ -524,6 +527,24 @@ msgstr "A(z) {address} csoportcím elrejtése"
 
 msgid "Hide Device {address}"
 msgstr "A(z) {address} készülék elrejtése"
+
+msgid "Show Group Address {address}"
+msgstr "A(z) {address} csoportcím megjelenítése"
+
+msgid "Show Device {address}"
+msgstr "A(z) {address} készülék megjelenítése"
+
+msgid "This group address is not in the project"
+msgstr "Ez a csoportcím nincs a projektben"
+
+msgid "No device in the project has this address"
+msgstr "A projektben egyik készüléknek sincs ilyen címe"
+
+msgid "Several devices in the project have this address"
+msgstr "A projektben több készüléknek is ez a címe"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "A projektet egy másik feladat használja. Próbálja újra egy pillanat múlva."
 
 msgid "Only: {address}"
 msgstr "Csak: {address}"

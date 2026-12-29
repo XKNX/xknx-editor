@@ -205,6 +205,18 @@ msgstr "Gränssnittet kan inte nås eller svarar inte."
 msgid "All tunnels of the interface are in use."
 msgstr "Alla tunnlar i gränssnittet används."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Gränssnittet har ingen ledig tunnel med en unik individuell adress. Kontrollera gränssnittets tunneladresser."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Den begärda tunneln i gränssnittet används redan."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Lösenorden som användes ger inte åtkomst till den begärda tunneln. Kontrollera att projektet eller nyckelringen hör till gränssnittet."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "Den begärda adressen är inte en tunneladress i gränssnittet. Kontrollera att projektet eller nyckelringen hör till gränssnittet."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Gränssnittet nekade anslutningen ({code})."
 

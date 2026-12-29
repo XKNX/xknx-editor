@@ -193,8 +193,8 @@ msgstr "Αυτόματα"
 msgid "Add to"
 msgstr "Προσθήκη σε"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Αυτόματα: η συσκευή μπαίνει στην Τρέχουσα Γραμμή του επιλεγμένου χώρου, αλλιώς στην πρώτη γραμμή TP."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Αυτόματα: η συσκευή μπαίνει στην Τρέχουσα Γραμμή του επιλεγμένου χώρου, αλλιώς στην πρώτη γραμμή TP κάτω από κύρια γραμμή. Μόνο αν δεν υπάρχει καμία, μπαίνει σε κύρια γραμμή ή στην κεντρική γραμμή."
 
 msgid "Download to Local Catalog"
 msgstr "Λήψη στον Τοπικό Κατάλογο"
@@ -384,3 +384,9 @@ msgstr "Εμφάνιση κρυμμένων προϊόντων"
 
 msgid "Nothing found for this search"
 msgstr "Δεν βρέθηκε τίποτα για αυτήν την αναζήτηση"
+
+msgid "(name of the product)"
+msgstr "(όνομα του προϊόντος)"
+
+msgid "The name is too long with its number."
+msgstr "Το όνομα είναι πολύ μεγάλο μαζί με τον αριθμό του."

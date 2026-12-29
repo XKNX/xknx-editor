@@ -20,6 +20,7 @@ from editor_mcp.tests.export_schema_support import _export_offline
 from editor_mcp.tests.server_support import _build_ctx, _data
 from packages.proj.tests.project_model_fixture import knxproj_fixture
 from xknxeditor.app import running_tasks
+from xknxeditor.app.export_outcome import Reason
 from xknxeditor.app.plugins.project.tests.newer_product_support import (
     NEW,
     NEW_NAME,
@@ -40,8 +41,10 @@ async def test_export_uses_the_export_format(
         return_value=SimpleNamespace(
             signed=True,
             placeholder_key=placeholder,
+            certificate=False,
             unverifiable_folders=[],
             missing_references=[],
+            missing_products=[],
             schema_incompatible_products=[],
             import_notes=[],
             long_texts=[],
@@ -61,6 +64,24 @@ async def test_export_uses_the_export_format(
         assert export.call_args.args[1] == tmp_path / "out 2.0.knxproj"
         # A file signed with the placeholder key is none ETS takes as signed.
         assert result["signed"] is not placeholder
+        # The same as the window after an export says.
+        ets = "ETS 5" if chosen == "20" else "ETS 6"
+        assert result["ets_result"] == (
+            {
+                "ets": ets,
+                "opens": "no",
+                "reasons": ["no_signing_key"],
+                "text": f"{ets} will reject the file. No signing key is set.",
+            }
+            if placeholder
+            else {
+                "ets": ets,
+                "opens": "unknown",
+                "reasons": ["no_certificate"],
+                "text": f"It is not known whether {ets} can open the file. "
+                f"{Reason.NO_CERTIFICATE.text}",
+            }
+        )
         assert export.call_args.kwargs["schema"] == chosen
         # Couplers with an outdated filter table are exported as such, as from the menu.
         assert export.call_args.kwargs["outdated_couplers"] == {7}
@@ -90,7 +111,10 @@ async def test_local_export_uses_the_export_format(
     monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({7}))
     stage = Mock(
         return_value=SimpleNamespace(
-            missing_references=[], unverifiable_files=[], cleaned_texts=[]
+            missing_references=[],
+            missing_products=[],
+            unverifiable_files=[],
+            cleaned_texts=[],
         )
     )
     asked: list[str] = []
@@ -124,6 +148,9 @@ async def test_local_export_uses_the_export_format(
             )
         assert result["status"] == "exported"
         assert result["dest"] == str(tmp_path / "out 2.0.knxproj")
+        # Whatever the format was, the installed ETS writes the file.
+        assert result["ets_result"]["ets"] == ("ETS 6" if version_6 else "ETS 5")
+        assert result["ets_result"]["opens"] == "yes"
         signer.assert_called_once()
         assert stage.call_args.kwargs["schema"] == staged
         (label,) = asked
@@ -206,6 +233,11 @@ async def test_export_names_devices_whose_product_data_is_too_new(
 
     assert result["status"] == "exported"
     if readable:
+        ets_result = result.pop("ets_result")
+        assert (ets_result["opens"], ets_result["reasons"]) == (
+            "no",
+            ["no_signing_key"],
+        )
         assert result == {"status": "exported", "dest": str(dest), "signed": False}
         return
     (incompatible,) = result["incompatible_devices"]
@@ -230,6 +262,7 @@ async def test_a_failed_local_export_names_files_without_a_reliable_signature(
         Mock(
             return_value=SimpleNamespace(
                 missing_references=[],
+                missing_products=[],
                 unverifiable_files=["P-1/UserFiles/план.pdf"],
                 cleaned_texts=[],
             )

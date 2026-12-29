@@ -5,6 +5,7 @@ string and how deep the named ``GroupRange`` tree goes. The integer is canonical
 style-independent — format/parse/range are pure functions of (value, style).
 """
 
+from collections.abc import Container
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -38,6 +39,62 @@ def format_ga(address: int, style: GroupAddressStyle) -> str:
 def is_group_address(address: int) -> bool:
     """Whether the raw value ``address`` is one a group address can have (0 is reserved)."""
     return 1 <= address <= 0xFFFF
+
+
+def _group_span(style: GroupAddressStyle) -> int:
+    """How many numbers a middle group (three levels) or main group (two levels) spans, a power of
+    two; in the free style, which has no such groups, the whole address space."""
+    if style is GroupAddressStyle.FREE:
+        return 0x10000
+    return 0x800 if style is GroupAddressStyle.TWO_LEVEL else 0x100
+
+
+def group_capacity(style: GroupAddressStyle) -> int:
+    """The most group addresses that fit in a row (see :func:`free_block`): those of one middle or
+    main group, in the free style all there are."""
+    return min(_group_span(style), 0xFFFF)
+
+
+def in_same_group(first: int, second: int, style: GroupAddressStyle) -> bool:
+    """Whether both addresses are in the same middle group (three levels) or main group (two
+    levels). In the free style they always are."""
+    span = _group_span(style)
+    return first // span == second // span
+
+
+def free_block(
+    used: Container[int], start: int, count: int, style: GroupAddressStyle
+) -> int | None:
+    """The first address of the next ``count`` free ones in a row from ``start`` on, or ``None``
+    when there are none up to the last address.
+
+    They are all in one middle group (three levels) or main group (two levels); in the free style
+    they only follow each other. Address 0 is reserved and never among them. Raises ``ValueError``
+    for a ``count`` no group can hold."""
+    most = group_capacity(style)
+    if not 1 <= count <= most:
+        raise ValueError(
+            f"{count} group addresses in a row are not possible (1 to {most})"
+        )
+    span = _group_span(style)
+    address = max(start, 1)
+    while True:
+        while address in used:
+            address += 1
+        last = address + count - 1
+        if last > 0xFFFF:
+            return None
+        group_end = address | (span - 1)
+        if last > group_end:
+            address = group_end + 1
+            continue
+        # From the end, so that everything up to the last used address is skipped at once.
+        for value in range(last, address, -1):
+            if value in used:
+                address = value + 1
+                break
+        else:
+            return address
 
 
 def numbered_start(range_start: int) -> int:

@@ -4,10 +4,11 @@ cannot go somewhere."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING
 
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.space_rules import (
     BUILDING,
     BUILDING_PART,
@@ -54,6 +55,17 @@ def space_label(space: SpaceInfo) -> str:
     return label
 
 
+def device_place(spaces: Iterable[SpaceInfo], node_id: int) -> str:
+    """The way to the space a device is in ("House / Ground Floor / Kitchen"); "" when it is in
+    none."""
+    for space in spaces:
+        if any(device.id == node_id for device in space.devices):
+            return space_label(space)
+        if below := device_place(space.children, node_id):
+            return f"{space_label(space)} / {below}"
+    return ""
+
+
 def trade_label(trade: TradeInfo) -> str:
     """A trade as the tree lists it: its number, then its name."""
     return f"{trade.number} {trade.name}".strip() or S.TRADES_DEFAULT
@@ -69,6 +81,23 @@ def function_text(function: FunctionInfo) -> str:
     return (
         f"ƒ {function_label(function)}  [{function_type_label(function.function_type)}]"
     )
+
+
+def with_role_name(text: str, role: str) -> str:
+    """A group address of a function that ends with its ``role`` as the project stores it
+    ("1/1/1 (InfoOnOff)"), with the name of the role instead."""
+    stored = f" ({role})"
+    if not role or not text.endswith(stored):
+        return text
+    return f"{text.removesuffix(stored)} ({S.FUNCTION_ROLE(role)})"
+
+
+def function_roles_of(function_type: str) -> list[tuple[str, str]]:
+    """The roles a group address can have in a function of this type, each with its name."""
+    return [
+        (role, S.FUNCTION_ROLE(role))
+        for role, _dpt in FUNCTION_POINTS.get(function_type, ())
+    ]
 
 
 def function_link_text(ref: FunctionGroupAddressInfo) -> str:

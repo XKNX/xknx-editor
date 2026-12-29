@@ -231,6 +231,14 @@ def test_parameter_edits_reach_the_blob_of_their_channel(gateway):
         "M-0064_A-7312-11-E511-O00EF",
         "M-0064_A-7312-10-5233-O00EF",
         "M-0064_A-7313-11-A4B6-O00EF",
+        "M-00EF_A-DA22-11-9CCD",
+        "M-00EF_A-DA23-11-6593",
+        "M-00B6_A-DA22-11-489B-O00EF",
+        "M-00B6_A-DA23-11-18C6-O00EF",
+        "M-019C_A-C030-11-DF04-O00EF",
+        "M-019C_A-C02F-40-462D-O00EF",
+        "M-019C_A-C030-40-B402-O00EF",
+        "M-006C_A-C02F-40-06FB-O00EF",
     ],
 )
 def test_read_only_gateway_keeps_saved_blob_untouched_by_parameter_and_backup_edits(
@@ -398,3 +406,177 @@ async def test_a_replacement_without_a_blob_saves_what_can_be_programmed(new_gat
     saved = compile_configuration(data).templates
     assert [template.mode for template in saved[:3]] == [2, 1, 0]
     assert (saved[1].groups, saved[1].ecgs) == ((1,), (4,))
+
+
+def test_a_planned_mode_reaches_its_parameter_in_one_step(gateway):
+    from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import Edit
+
+    project, node = gateway
+
+    def modes():
+        device = project.find_device_by_node_id(node)
+        return [
+            device.get_param_value(
+                device.dynamic_ui.find_parameter_ref("name", f"{n}PROP-TEMPLATE_MODE.1")
+            )
+            for n in (1, 2)
+        ]
+
+    cursor, before = project.cursor, modes()
+    data = project.edit_e64pro(
+        project.find_device_by_node_id(node),
+        BLOB,
+        Edit("templates", "0", "header", field="mode", value="Controlled"),
+        1,
+    )
+    assert project.cursor == cursor + 1
+    assert modes() == [before[0], "2"]
+    device = project.find_device_by_node_id(node)
+    assert project.device_binary_data(device, NAME) == BLOB
+    assert project.device_binary_data(device, SECOND) == data
+    project.undo()
+    assert modes() == before
+
+
+def _planning(project, node, channel: int = 0):
+    entry = project.dali_channel_data(project.find_device_by_node_id(node), channel)
+    assert entry is not None
+    return entry
+
+
+def test_planning_starts_with_what_the_parameters_hold(new_gateway):
+    from xknxeditor.dali.configuration import compile_configuration
+
+    project, node = new_gateway
+    device, _ = _plan_mode(project, node, "2")
+    project.edit_params(
+        device,
+        [
+            (_ref(device, 1, 2, "DCA1-Description"), "Hall"),
+            (_ref(device, 2, 1, "DCE1-Description"), "Lamp"),
+            (_ref(device, 2, 1, "DCE1-GroupAssign"), "1"),
+        ],
+    )
+    name, data, _, saved = _planning(project, node)
+    assert (name, saved) == (NAME, False)
+    root = parse_device(data)
+    assert root is not None
+    assert root.get("version") == "4.0.0.0"
+    # What a new project of the DCA has where nothing is planned.
+    assert [dict(e.attrib) for e in root.findall("groups/Group")[:2]] == [
+        {"index": "0"},
+        {"index": "1", "description": "Hall"},
+    ]
+    assert [e.get("groupindex") for e in root.findall("ecgs/ECG")[:3]] == [
+        "1",
+        "255",  # the parameter's 32: in no group
+        "255",
+    ]
+    assert root.findall("ecgs/ECG")[0].get("description") == "Lamp"
+    assert root.findall("templates/Tpl")[0].get("mode") == "Controlled"
+    assert [e.get("knxScene") for e in root.findall("scenes/Scene")] == [
+        str(n) for n in range(1, 17)
+    ]
+    plan = compile_configuration(data)
+    assert not plan.assignments
+    assert not any(s.values for s in plan.scenes)
+    assert not any(t.commands or t.groups or t.ecgs for t in plan.templates)
+    # Looking at it saves nothing.
+    assert not project.find_device_by_node_id(node).binary_data
+
+
+@pytest.mark.parametrize(
+    ("value", "first"), [("0", "Disabled"), ("1", "Enabled"), ("2", "Controlled")]
+)
+def test_new_templates_run_unless_their_parameter_says_otherwise(
+    new_gateway, value, first
+):
+    """As in the files of the app; a planned action would wait for a change of the mode else."""
+    from xknxeditor.dali.configuration import compile_configuration
+
+    project, node = new_gateway
+    _plan_mode(project, node, value)
+    data = _planning(project, node)[1]
+    root = parse_device(data)
+    assert root is not None
+    # Only the first template has a parameter for its mode here.
+    modes = [e.get("mode") for e in root.findall("templates/Tpl")]
+    assert modes == [first] + ["Enabled"] * 15
+    assert [t.mode for t in compile_configuration(data).templates[:2]] == [
+        int(value),
+        1,
+    ]
+
+
+def test_the_first_edit_saves_the_data_and_its_parameter_in_one_step(new_gateway):
+    from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import Edit
+
+    project, node = new_gateway
+    device, ref = _plan_mode(project, node, "2")
+    others = {
+        r: device.get_param_value(r) for r in gc16.bindings(device, 0).values()
+    } | {ref: "0"}
+    data, cursor = _planning(project, node)[1], project.cursor
+    planned = project.edit_e64pro(
+        device,
+        data,
+        [
+            Edit("templates", "0", "header", field="mode", value="Disabled"),
+            Edit("templates", "0", "member", target="groups", index="1", value="True"),
+            Edit("templates", "0", "add"),
+        ],
+    )
+    assert project.cursor == cursor + 1
+    device = project.find_device_by_node_id(node)
+    assert project.device_binary_data(device, NAME) == planned
+    assert _planning(project, node)[1::2] == (planned, True)
+    # Only the mode that was changed reaches its parameter.
+    assert {r: device.get_param_value(r) for r in others} == others
+    project.undo()
+    device = project.find_device_by_node_id(node)
+    assert not device.binary_data
+    assert device.get_param_value(ref) == "2"
+    assert _planning(project, node)[1::2] == (data, False)
+
+
+def test_an_edit_that_changes_nothing_saves_nothing(new_gateway):
+    from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import Edit
+
+    project, node = new_gateway
+    cursor = project.cursor
+    data = _planning(project, node)[1]
+    same = Edit("scenes", "2", "header", field="knxScene", value="3")
+    assert project.edit_e64pro(project.find_device_by_node_id(node), data, same) == data
+    assert project.cursor == cursor
+    assert not project.find_device_by_node_id(node).binary_data
+
+
+def test_a_scan_keeps_what_was_planned_before_it(new_gateway):
+    """The lamps found are added to data that planning started, as to any saved data."""
+    from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import Edit
+
+    project, node = new_gateway
+    project.edit_e64pro(
+        project.find_device_by_node_id(node),
+        _planning(project, node)[1],
+        [
+            Edit("scenes", "0", "add", target="groups", index="0"),
+            Edit("templates", "3", "add"),
+        ],
+    )
+    assert persist_dali_backup(
+        project,
+        project.find_device_by_node_id(node),
+        DaliBusState(0, ecgs=[EcgState(3, True, 6, ets_ecg_index=1, group_index=0)]),
+        [EcgAssignment(3, 1, 0)],
+        [],
+        0,
+        label="Groups",
+    )
+    assert _row(project, node, NAME, "scenes/Scene[@index='0']/SceneItem") is not None
+    assert (
+        _row(project, node, NAME, "templates/Tpl[@index='3']/Commands/TplCmd")
+        is not None
+    )
+    lamp = _row(project, node, NAME, "ecgs/ECG[@index='1']")
+    assert (lamp.get("short-address"), lamp.get("groupindex")) == ("3", "0")

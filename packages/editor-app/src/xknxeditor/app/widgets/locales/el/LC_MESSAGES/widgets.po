@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(εικόνα)"
 
+msgid "Copy All"
+msgstr "Αντιγραφή Όλων"
+
 msgid "Search…"
 msgstr "Αναζήτηση…"
 
-msgid "{name} (locked)"
-msgstr "{name} (κλειδωμένο)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (κλειδωμένο από το προϊόν)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Συνδέει το αντικείμενο με το bus. Χωρίς αυτό, τα άλλα flag δεν έχουν αποτέλεσμα."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Απαντά σε αιτήματα ανάγνωσης άλλων συσκευών με την τιμή του αντικειμένου."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Υιοθετεί την τιμή όταν τη στέλνει άλλη συσκευή."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Στέλνει την τιμή στο bus όταν την αλλάζει η συσκευή."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Υιοθετεί την τιμή από την απάντηση άλλης συσκευής σε αίτημα ανάγνωσης."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Ζητά την τιμή από το bus κατά την εκκίνηση της συσκευής."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Δημιουργία Διευθύνσεων Ομάδων ({count})"
@@ -31,8 +52,19 @@ msgstr "Αντιγραφή Συνδέσεων ({count})"
 msgid "Paste Links ({count})"
 msgstr "Επικόλληση Συνδέσεων ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Αντιστοιχίζει τις αντιγραμμένες συνδέσεις και τα flags στα επιλεγμένα αντικείμενα με τη σειρά (1ο στο 1ο, 2ο στο 2ο, …), αντικαθιστώντας τις τρέχουσες συνδέσεις κάθε προορισμού."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Αντιστοιχίζει τις αντιγραμμένες συνδέσεις στα επιλεγμένα αντικείμενα με τη σειρά (1ο στο 1ο, 2ο στο 2ο, …), αντικαθιστώντας τις τρέχουσες συνδέσεις κάθε προορισμού."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Τα flags μεταφέρονται επίσης όταν και τα δύο αντικείμενα έχουν τα ίδια flags στα προϊόντα τους."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Ο αριθμός των αντιγραμμένων αντικειμένων ομάδας διαφέρει από αυτόν των προορισμών. Αντιγράφηκαν: {copied}, προορισμοί: {targets}, επικολλήθηκαν: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} αντικείμενο ομάδας παραλείφθηκε, επειδή το αντιγραμμένο έχει άλλο μέγεθος:"
+msgstr[1] "{count} αντικείμενα ομάδας παραλείφθηκαν, επειδή τα αντιγραμμένα έχουν άλλο μέγεθος:"
 
 msgid "Merge"
 msgstr "Συνένωση"
@@ -184,6 +216,12 @@ msgstr "Δε Τρ Τε Πε Πα Σα Κυ"
 msgid "General"
 msgstr "Γενικά"
 
+msgid "Found by an Option ({count})"
+msgstr "Βρέθηκαν από επιλογή ({count})"
+
+msgid "Option: {option}"
+msgstr "Επιλογή: {option}"
+
 msgid "Enter a number."
 msgstr "Εισαγάγετε έναν αριθμό."
 
@@ -201,6 +239,15 @@ msgstr "Αυτή η τιμή δεν μπορεί να σταλεί με αυτό
 
 msgid "No value can be entered for this data type."
 msgstr "Δεν μπορεί να εισαχθεί τιμή για αυτόν τον τύπο δεδομένων."
+
+msgid "Choose a data type to write a value."
+msgstr "Επιλέξτε έναν τύπο δεδομένων για να εγγράψετε μια τιμή."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Δεν υπάρχουν τύποι δεδομένων για επιλογή: τα βασικά δεδομένα KNX δεν έχουν φορτωθεί."
+
+msgid "Filter data types…"
+msgstr "Φιλτράρισμα τύπων δεδομένων…"
 
 msgid "Edit…"
 msgstr "Επεξεργασία…"
@@ -255,6 +302,9 @@ msgstr "Κεφαλαία Hex"
 
 msgid "Show ASCII"
 msgstr "Εμφάνιση ASCII"
+
+msgid "Show in Log"
+msgstr "Εμφάνιση στην καταγραφή"
 
 msgid "Copy"
 msgstr "Αντιγραφή"
@@ -427,3 +477,23 @@ msgstr "Οι παράμετροι της συσκευής αποκρύπτουν
 
 msgid "“{task}” failed: {error}"
 msgstr "Σφάλμα στην ενέργεια «{task}»: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Ελέγχεται από Παραμέτρους"
+
+msgid "No visible parameter controls this group object"
+msgstr "Καμία ορατή παράμετρος δεν ελέγχει αυτό το αντικείμενο ομάδας"
+
+msgid "Linked"
+msgstr "Συνδεδεμένα"
+
+msgid "Without link"
+msgstr "Χωρίς σύνδεση"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Εμφανίζονται: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} από αυτά έχει ανενεργό το flag «{flag}», γι' αυτό ο Έλεγχος Κατάστασης δεν το μετρά."
+msgstr[1] "{count} από αυτά έχουν ανενεργό το flag «{flag}», γι' αυτό ο Έλεγχος Κατάστασης δεν τα μετρά."

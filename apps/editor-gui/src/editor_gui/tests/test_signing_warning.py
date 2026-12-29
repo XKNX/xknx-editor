@@ -7,13 +7,14 @@ from unittest.mock import Mock
 
 import pytest
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
 
 
 def _app(*, acknowledged: bool) -> SimpleNamespace:
     service = SimpleNamespace(
         program_refs=Mock(return_value={}),
+        product_refs=set,
         capture_model_snapshot=NoDevices,
         unloaded_devices=[],
         couplers_needing_download=frozenset,
@@ -26,6 +27,8 @@ def _app(*, acknowledged: bool) -> SimpleNamespace:
         _log=Mock(),
         _show_export_failure=Mock(),
         _myknx_thread=None,
+        _export_schema="23",
+        _export_for_editor=False,
         _signing_warning_acknowledged=acknowledged,
         _signing_warning_pending=None,
     )

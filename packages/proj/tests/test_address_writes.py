@@ -276,6 +276,9 @@ def _steps(p: _Project) -> list[Callable[[], object]]:
         lambda: svc.set_parameters(
             pid, p.secure, [("M-1_A-1_P-1_R-1", "3"), ("M-1_A-1_P-2_R-2", "4")]
         ),
+        lambda: svc.reset_device_parameters(
+            pid, p.secure, [("M-1_A-1_P-1_R-1", "1")], target="Secure"
+        ),
         lambda: p.append(
             ev.SyncDeviceComObjects(p.plain, [["M-1_A-1_O-2_R-2", None]], "M-1_A-1")
         ),
@@ -360,6 +363,7 @@ def _steps(p: _Project) -> list[Callable[[], object]]:
             "role",
             lambda: svc.add_function_group_address(pid, new["function"], p.gas[0], ""),
         ),
+        lambda: svc.set_function_group_address_role(pid, new["role"], "InfoOnOff"),
         lambda: svc.move_function(pid, new["function"], new["floor"]),
         lambda: svc.remove_function_group_address(pid, new["role"]),
         lambda: p.append(

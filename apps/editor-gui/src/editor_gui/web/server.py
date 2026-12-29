@@ -88,7 +88,7 @@ from editor_gui.web.frames import (
 )
 from editor_gui.zoom import STEPS as ZOOM_STEPS
 from xknxeditor.app.browser_files import BrowserFile
-from xknxeditor.app.integrations.home_assistant.host_link import PROTOCOL, HostLink
+from xknxeditor.home_assistant.host_link import PROTOCOL, HostLink
 
 if TYPE_CHECKING:
     from editor_gui.web.dialogs import WebDialog
@@ -1090,7 +1090,7 @@ class WebHub:
             await asyncio.wait(tasks)
 
     async def _host_socket(self, socket: WebSocket) -> None:
-        """The integration that started the editor (see :mod:`xknxeditor.app.integrations.home_assistant.host_link`). It signs
+        """The integration that started the editor (see :mod:`xknxeditor.home_assistant.host_link`). It signs
         in like its proxy; other programs and browsers are not let in."""
         from editor_gui import host
         from xknxeditor.app import __version__

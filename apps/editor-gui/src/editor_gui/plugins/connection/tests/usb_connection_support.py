@@ -42,7 +42,7 @@ def _plugin() -> Any:
             use_serial_number=True,
             keyring=None,
             busmonitor_active=False,
-            tell_user=lambda _text: False,
+            log_and_tell=lambda log, event, _text, **fields: log(event, **fields),
             interrupted_for=None,
             busy_operation=None,
             block_bus_writes=False,

@@ -6,6 +6,7 @@ import time
 from bisect import bisect_right
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from enum import IntEnum
 from functools import lru_cache
 from typing import Any, NamedTuple, Protocol
 
@@ -17,7 +18,7 @@ from editor_gui import theme
 from editor_gui.color import sending_green, themed
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo, combo_entry, end_combo
 from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
@@ -29,7 +30,12 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import dpt_label
 from editor_gui.widgets.filter_box import filter_box
-from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
+from editor_gui.widgets.flow import (
+    button_width,
+    checkbox_width,
+    same_line_if_fits,
+    text_width,
+)
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
@@ -51,6 +57,11 @@ from editor_gui.widgets.tree import (
     tree_node,
 )
 from editor_gui.widgets.whole_number import whole_number
+from xknxeditor.app.controlling_parameters import (
+    ControllingParameter,
+    controlling_parameters,
+    label_and_value,
+)
 from xknxeditor.app.device import (
     FLAG_LABELS,
     ComObject,
@@ -71,6 +82,7 @@ from xknxeditor.app.word_search import (
     search_text,
     search_words,
 )
+from xknxeditor.prod.parser_v2.ui import UiNode
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
@@ -81,12 +93,31 @@ GroupLinkResolver = Callable[[int], list[GroupLink]]
 # All assignable group addresses: (group_address_id, text).
 GroupAddressCatalog = Callable[[], list[tuple[int, str]]]
 # Paste a com-object's copied links onto a target: (target_db_id, [(ga_id, is_sending)], replace,
-# the texts of the group addresses by their ids when they were copied).
-PasteLinks = Callable[[int, list[tuple[int, bool]], bool, dict[int, str]], None]
-# Run a paste made of many edits as one: all of them or none.
-PasteWhole = Callable[[Callable[[], None]], None]
+# the texts of the group addresses by their ids when they were copied). Whether it has them now.
+PasteLinks = Callable[[int, list[tuple[int, bool]], bool, dict[int, str]], bool]
+# The flags of group objects of a device (by their references) in the product, without what was
+# changed on the device; those not known are left out.
+ProductFlags = Callable[[Device, Sequence[str]], Mapping[str, Mapping[str, bool]]]
 # The size of a main datapoint type, spelled as a group object's size; None when unknown.
 TypeSize = Callable[[int], str | None]
+
+
+# The columns before those of the flags: "#", name, type, length, priority and group addresses.
+_FIRST_FLAG_COLUMN = 6
+
+
+def _flag_text(attr: str, locked: bool = False) -> str:
+    """The flag's name, with a note when the product locks it, and below it what the flag does."""
+    name = flag_name(attr)
+    does = {
+        "communication": S.FLAG_HELP_COMMUNICATION,
+        "read": S.FLAG_HELP_READ,
+        "write": S.FLAG_HELP_WRITE,
+        "transmit": S.FLAG_HELP_TRANSMIT,
+        "update": S.FLAG_HELP_UPDATE,
+        "read_on_init": S.FLAG_HELP_READ_ON_INIT,
+    }[attr]
+    return f"{S.TOOLTIP_LOCKED.format(name=name) if locked else name}\n{does}"
 
 
 class RowDrop(Protocol):
@@ -113,6 +144,36 @@ class CheckedEdits(NamedTuple):
     remove_links: Callable[[Sequence[int]], None]
 
 
+@dataclass(frozen=True)
+class PasteNotes:
+    """What to tell of a paste of copied group objects, besides its links."""
+
+    copied: int
+    targets: int
+    pasted: int
+    # The pairs left out as their sizes differ, e.g. "#1 Switch (1 Bit) → #2 Dim (4 Bit)".
+    wrong_size: tuple[str, ...] = ()
+
+
+# Run a paste made of many edits as one, all of them or none, and tell what it returns.
+PasteWhole = Callable[[Callable[[], PasteNotes]], None]
+
+
+def paste_untold(paste: Callable[[], PasteNotes]) -> None:
+    paste()
+
+
+def sizes_differ(first: str, second: str) -> bool:
+    """Whether two object sizes are known and not the same (a variable length is not known)."""
+    known = all(size.endswith(("Bit", "Byte", "Bytes")) for size in (first, second))
+    return known and first != second
+
+
+def _with_size(com_object: ComObject) -> str:
+    name = com_object_display_name(com_object)
+    return f"#{com_object.number} {name} ({object_size_text(com_object.object_size)})"
+
+
 @dataclass
 class _CopiedObject:
     """One source com-object's configuration on the clipboard: its links and flag values."""
@@ -122,6 +183,11 @@ class _CopiedObject:
     flags: dict[str, bool] = field(default_factory=dict[str, bool])
     # ga_id -> its address and name, to name one that is deleted before pasting
     addresses: dict[int, str] = field(default_factory=dict[int, str])
+    # The flags of its product, None when not known.
+    product_flags: Mapping[str, bool] | None = None
+    size: str = ""
+    # Its number, name and size, to name it when it is left out.
+    text: str = ""
 
 
 class _PickerAddress(NamedTuple):
@@ -365,12 +431,16 @@ def _dim(color: imgui.ImVec4) -> imgui.ImVec4:
 # The share of a row in the link picker its datapoint type gets at least, when the name is too long
 # for both.
 _PICKER_TYPE_SHARE = 0.4
+# The least width of the search field with the choice by links beside it.
+_SEARCH_WIDTH = 160.0
 # Width of the group-address link picker: wide enough for "address + full name" without clipping.
 _PICKER_WIDTH = 460.0
 # The rows its list shows at least, however low the window is.
 _PICKER_ROWS = 5
 # The highest number of each part of a group address with three levels.
 _HIGHEST_MAIN, _HIGHEST_MIDDLE, _HIGHEST_SUB = 31, 7, 255
+# The share of the screen's width a text in the menu of a group object takes at most.
+_MENU_SHARE = 0.8
 # Valid per-instance ComObjectInstanceRef @Priority values (ComObjectPriority_t).
 _PRIORITIES = ("Low", "High", "Alert")
 
@@ -408,6 +478,18 @@ def _object_matches(
         return not left
     links = get_links(db_id)
     return has_words(left, search_text(text for _aid, _ga, text, _sending in links))
+
+
+def _has_link(com_object: ComObject, get_links: GroupLinkResolver) -> bool:
+    return com_object.db_id is not None and bool(get_links(com_object.db_id))
+
+
+class LinkFilter(IntEnum):
+    """Which group objects the table shows by their links, in the order of the drop-down."""
+
+    ALL = 0
+    LINKED = 1
+    WITHOUT_LINK = 2
 
 
 class _RowSize(NamedTuple):
@@ -465,7 +547,8 @@ class GroupObjectsTable:
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
         on_navigate_ga: Callable[[int], None] | None = None,
         on_paste_links: PasteLinks | None = None,
-        paste_whole: PasteWhole = lambda paste: paste(),
+        paste_whole: PasteWhole = paste_untold,
+        product_flags: ProductFlags = lambda _device, _ids: {},
         on_set_dpt: Callable[[Device, str, str | None], None] | None = None,
         on_set_priority: Callable[[Device, str, str | None], None] | None = None,
         on_set_description: Callable[[Device, str, str | None], None] | None = None,
@@ -479,6 +562,7 @@ class GroupObjectsTable:
         row_drop: RowDrop | None = None,
         checked_edits: CheckedEdits | None = None,
         jump: ObjectJump | None = None,
+        on_show_parameter: Callable[[Device, str], None] | None = None,
         get_keep_link_window: Callable[[], bool] = lambda: False,
         set_keep_link_window: Callable[[bool], None] = lambda _keep: None,
     ) -> None:
@@ -519,7 +603,15 @@ class GroupObjectsTable:
         self._get_ga_range_tree = get_ga_range_tree
         self._on_navigate_ga = on_navigate_ga
         self._on_paste_links = on_paste_links
+        # Show a parameter (by its reference) that controls an object in the Parameters tab.
+        self._on_show_parameter = on_show_parameter
+        # What controls the object whose menu was open last: the device's parameter tree and the
+        # object it was worked out for, and the parameters.
+        self._controlling: (
+            tuple[list[UiNode], str, list[ControllingParameter]] | None
+        ) = None
         self._paste_whole = paste_whole
+        self._product_flags = product_flags
         # Edit the per-instance DatapointType ("Data Type") / Priority via a dropdown of the valid
         # values; ``None`` clears the override (inherit the application default).
         self._on_set_dpt = on_set_dpt
@@ -545,6 +637,10 @@ class GroupObjectsTable:
         self._module_search = ""
         # The search above the table: only the objects with this text in a column show.
         self._object_search = ""
+        # The choice beside the search, and the objects it has shown since it was made: one that is
+        # linked (or unlinked) meanwhile stays, so that more can be done with it.
+        self._link_filter = LinkFilter.ALL
+        self._link_shown: set[str] = set()
         self._filter_node: int | None = None
         self._selected: set[str] = set()
         # The size of each row (by its object's id) with what it was drawn from, for the rows out
@@ -622,12 +718,15 @@ class GroupObjectsTable:
             self._module_ids = None
             self._module_search = ""
             self._object_search = ""
+            self._choose_links(LinkFilter.ALL)
             self._selected.clear()
             self._row_sizes.clear()
             self._focused_row = self._open_row = None
             self._batch_open = self._remove_links_open = False
         self._show_requested(device, get_links)
         self._render_module_filter(device)
+        total = len(com_objects)
+        com_objects = self._filter_by_link(com_objects, get_links)
         if self._module_ids is not None and device.modules_known:
             visible = {
                 co.id for co in device.get_filtered_com_objects(list(self._module_ids))
@@ -658,7 +757,7 @@ class GroupObjectsTable:
                 same_line_if_fits(button_width(copy))
                 imgui.begin_disabled(not targets)
                 if imgui.button(copy):
-                    self._copy_checked(com_objects, get_links)
+                    self._copy_checked(device, com_objects, get_links)
                 imgui.end_disabled()
                 other_project = self._copied_in_other_project()
                 paste_n = (
@@ -675,19 +774,24 @@ class GroupObjectsTable:
                         imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_OTHER_PROJECT)
                 # A disabled button tells nothing.
                 elif imgui.is_item_hovered():
-                    imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_LINKS_HINT)
+                    wrapped_tooltip(
+                        f"{S.GROUP_OBJECTS_PASTE_LINKS_HINT}\n"
+                        f"{S.GROUP_OBJECTS_PASTE_FLAGS_HINT}"
+                    )
                 same_line_if_fits(checkbox_width(S.GROUP_OBJECTS_PASTE_MERGE))
                 _, self._paste_merge = checkbox(
                     S.GROUP_OBJECTS_PASTE_MERGE, self._paste_merge, centred=True
                 )
                 if imgui.is_item_hovered():
-                    imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_MERGE_HINT)
+                    wrapped_tooltip(
+                        f"{S.GROUP_OBJECTS_PASTE_MERGE_HINT}\n"
+                        f"{S.GROUP_OBJECTS_PASTE_FLAGS_HINT}"
+                    )
             if self._checked_edits is not None:
                 self._render_remove_links(self._checked_edits, get_links)
             self._render_batch_popup(device, selected)
-        self._object_search = filter_box(
-            "##object_search", S.SEARCH_HINT, self._object_search
-        )
+        self._render_search(len(com_objects), total)
+        self._render_not_in_health(com_objects, get_links)
         if self._checked_edits is not None and self._on_auto_create_gas is not None:
             self._render_checked_hint()
 
@@ -700,7 +804,7 @@ class GroupObjectsTable:
             # Fills the rest of the tab and scrolls under its header row.
             | imgui.TableFlags_.scroll_y
         )
-        n_cols = 6 + len(FLAG_LABELS)
+        n_cols = _FIRST_FLAG_COLUMN + len(FLAG_LABELS)
         # One letter per flag in most languages; some use a short abbreviation, which the column
         # widens for.
         padding = 2 * imgui.get_style().cell_padding.x
@@ -883,6 +987,79 @@ class GroupObjectsTable:
         right = internal.get_current_window().dc.cursor_max_pos.x
         self._cell_widths.append(right - cell.min.x)
 
+    def _choose_links(self, choice: LinkFilter) -> None:
+        self._link_filter = choice
+        self._link_shown.clear()
+
+    def _filter_by_link(
+        self, com_objects: list[ComObject], get_links: GroupLinkResolver
+    ) -> list[ComObject]:
+        """The objects with or without a link, as chosen, and those that were it since then."""
+        if self._link_filter is LinkFilter.ALL:
+            return com_objects
+        linked = self._link_filter is LinkFilter.LINKED
+        self._link_shown.update(
+            co.id for co in com_objects if _has_link(co, get_links) == linked
+        )
+        return [co for co in com_objects if co.id in self._link_shown]
+
+    def _render_search(self, shown: int, total: int) -> None:
+        """The search field, beside it the choice by links and how many of all objects are shown;
+        these two in a line of their own where the panel is narrow."""
+        labels = [
+            S.GROUP_OBJECTS_SELECT_ALL,
+            S.GROUP_OBJECTS_LINKED,
+            S.GROUP_OBJECTS_WITHOUT_LINK,
+        ]
+        style = imgui.get_style()
+        # The text, and the arrow beside it.
+        width = (
+            max(map(text_width, labels))
+            + 2 * style.frame_padding.x
+            + imgui.get_frame_height()
+        )
+        counts = S.GROUP_OBJECTS_SHOWN
+        # As wide as it gets, so that the search field keeps its width.
+        widest = text_width(counts.format(shown=total, total=total))
+        both = width + widest + 2 * style.item_spacing.x
+        beside = imgui.get_content_region_avail().x - both >= px(_SEARCH_WIDTH)
+        self._object_search = filter_box(
+            "##object_search",
+            S.SEARCH_HINT,
+            self._object_search,
+            reserve=both if beside else 0.0,
+        )
+        if beside:
+            imgui.same_line()
+        imgui.set_next_item_width(width)
+        changed, choice = combo("##link_filter", self._link_filter, labels)
+        if changed:
+            self._choose_links(LinkFilter(choice))
+        same_line_if_fits(widest)
+        imgui.align_text_to_frame_padding()
+        imgui.text_disabled(counts.format(shown=shown, total=total))
+
+    def _render_not_in_health(
+        self, com_objects: list[ComObject], get_links: GroupLinkResolver
+    ) -> None:
+        """With "Without link": how many of the objects shown Health does not count, as they do
+        not communicate, so that its number can be understood."""
+        if self._link_filter is not LinkFilter.WITHOUT_LINK:
+            return
+        count = sum(
+            not co.flags.communication and not _has_link(co, get_links)
+            for co in com_objects
+        )
+        if count:
+            text = S.GROUP_OBJECTS_NOT_IN_HEALTH(count)
+            imgui.push_style_color(
+                imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
+            )
+            imgui.text_wrapped(
+                text.format(count=count, flag=flag_name("communication"))
+            )
+            imgui.pop_style_color()
+
     def _render_checked_hint(self) -> None:
         """Say before the click that a flag or priority goes to all checked objects, and to how
         many. The line is always there, so that the rows stay in place while checking them."""
@@ -973,11 +1150,21 @@ class GroupObjectsTable:
         drop.row(area, item_id, targets)
 
     def _show_requested(self, device: Device, get_links: GroupLinkResolver) -> None:
-        """Clear the filters that hide the object the table is to scroll to."""
-        wanted = self._jump.arrived(device) if self._jump is not None else None
+        """Show the objects without a link when that is asked for; clear the filters that hide the
+        object the table is to scroll to."""
+        if self._jump is None:
+            return
+        if self._jump.without_link(device):
+            self._module_ids = None
+            self._object_search = ""
+            self._choose_links(LinkFilter.WITHOUT_LINK)
+            return
+        wanted = self._jump.arrived(device)
         if wanted is None:
             return
         com_object = next(c for c in device.com_objects if c.db_id == wanted)
+        if not self._filter_by_link([com_object], get_links):
+            self._choose_links(LinkFilter.ALL)
         if self._module_ids is not None and all(
             c.db_id != wanted
             for c in device.get_filtered_com_objects(list(self._module_ids))
@@ -1005,6 +1192,9 @@ class GroupObjectsTable:
                     self._selected = {co.id for co in com_objects} if every else set()
                 imgui.same_line()
             table_header(imgui.table_get_column_name(column) or "")
+            flag = column - _FIRST_FLAG_COLUMN
+            if flag >= 0 and imgui.is_item_hovered():
+                wrapped_tooltip(_flag_text(FLAG_LABELS[flag][0]))
         table_header_menu()
 
     def _render_module_filter(self, device: Device) -> None:
@@ -1103,7 +1293,10 @@ class GroupObjectsTable:
         ]
 
     def _capture(
-        self, com_object: ComObject, get_links: GroupLinkResolver
+        self,
+        com_object: ComObject,
+        get_links: GroupLinkResolver,
+        product_flags: Mapping[str, Mapping[str, bool]],
     ) -> _CopiedObject:
         """Snapshot one com-object's links and flag values onto the clipboard shape."""
         db_id = com_object.db_id
@@ -1118,31 +1311,48 @@ class GroupObjectsTable:
             addresses={
                 ga_id: text.replace("  ", " ", 1) for _aid, ga_id, text, _s in links
             },
+            product_flags=product_flags.get(com_object.id),
+            size=com_object.object_size,
+            text=_with_size(com_object),
         )
 
     def _copy_checked(
-        self, com_objects: list[ComObject], get_links: GroupLinkResolver
+        self, device: Device, com_objects: list[ComObject], get_links: GroupLinkResolver
     ) -> None:
-        self._copy(
-            [self._capture(c, get_links) for c in self._checked_targets(com_objects)]
-        )
+        self._copy(device, self._checked_targets(com_objects), get_links)
 
-    def _copy(self, copied: list[_CopiedObject]) -> None:
-        self._link_clipboard = copied
+    def _copy(
+        self, device: Device, sources: list[ComObject], get_links: GroupLinkResolver
+    ) -> None:
+        product_flags = self._product_flags(device, [co.id for co in sources])
+        self._link_clipboard = [
+            self._capture(co, get_links, product_flags) for co in sources
+        ]
         self._link_session = self._get_session()
 
     def _copied_in_other_project(self) -> bool:
         return bool(self._link_clipboard) and self._link_session != self._get_session()
 
-    def _apply(self, device: Device, target: ComObject, copied: _CopiedObject) -> None:
-        """Paste one clipboard entry onto a target object: its links (replace or merge) and its
-        unlocked flag values, so flags are carried along with a copied object."""
+    def _apply(
+        self,
+        device: Device,
+        target: ComObject,
+        copied: _CopiedObject,
+        product_flags: Mapping[str, bool] | None,
+    ) -> bool:
+        """Paste one clipboard entry onto a target object: its links (replace or merge) and,
+        when both have the same flags in their products (``product_flags``: the target's), its
+        unlocked flag values. Any other target keeps its flags: an actuator with those of a
+        push-button would not listen any more. Returns whether the links were pasted."""
         db_id = target.db_id
         if db_id is None or self._on_paste_links is None:
-            return
-        self._on_paste_links(
+            return False
+        if not self._on_paste_links(
             db_id, copied.links, not self._paste_merge, copied.addresses
-        )
+        ):
+            return False
+        if product_flags is None or copied.product_flags != product_flags:
+            return True
         for attr, _letter, _name in FLAG_LABELS:
             if attr not in copied.flags:
                 continue
@@ -1154,22 +1364,36 @@ class GroupObjectsTable:
             value = copied.flags[attr]
             if not is_locked and bool(getattr(target.flags, attr)) != value:
                 self._set_flag(device, target.id, attr, value)
+        return True
 
     def _paste_to_checked(self, device: Device, com_objects: list[ComObject]) -> None:
         """Map the clipboard onto the checked targets positionally (1st to 1st, 2nd to 2nd, …)."""
-        targets = self._checked_targets(com_objects)
-
-        def paste() -> None:
-            for target, copied in zip(targets, self._link_clipboard, strict=False):
-                self._apply(device, target, copied)
-
-        self._paste_whole(paste)
+        self._paste_to(device, self._checked_targets(com_objects))
 
     def _paste_to_object(self, device: Device, com_object: ComObject) -> None:
         """Paste the first copied object onto one object ("Paste" in its context menu)."""
-        self._paste_whole(
-            lambda: self._apply(device, com_object, self._link_clipboard[0])
-        )
+        self._paste_to(device, [com_object])
+
+    def _paste_to(self, device: Device, targets: list[ComObject]) -> None:
+        """Paste the copied objects onto ``targets`` in order, as far as there are both. A pair
+        of different sizes is left out."""
+
+        def paste() -> PasteNotes:
+            product_flags = self._product_flags(device, [co.id for co in targets])
+            wrong_size: list[str] = []
+            pasted = 0
+            for target, copied in zip(targets, self._link_clipboard, strict=False):
+                if sizes_differ(copied.size, target.object_size):
+                    wrong_size.append(f"{copied.text} → {_with_size(target)}")
+                    continue
+                pasted += self._apply(
+                    device, target, copied, product_flags.get(target.id)
+                )
+            return PasteNotes(
+                len(self._link_clipboard), len(targets), pasted, tuple(wrong_size)
+            )
+
+        self._paste_whole(paste)
 
     def _handle_copy_paste_shortcuts(
         self, device: Device, com_objects: list[ComObject], get_links: GroupLinkResolver
@@ -1183,7 +1407,7 @@ class GroupObjectsTable:
         if not (io.key_ctrl or io.key_super):
             return
         if imgui.is_key_pressed(imgui.Key.c) and self._checked_targets(com_objects):
-            self._copy_checked(com_objects, get_links)
+            self._copy_checked(device, com_objects, get_links)
         elif (
             imgui.is_key_pressed(imgui.Key.v)
             and self._link_clipboard
@@ -1286,7 +1510,11 @@ class GroupObjectsTable:
         # The per-instance @Description (free-text note) has no column of its own; show it on hover.
         if com_object.description and imgui.is_item_hovered():
             imgui.set_tooltip(com_object.description)
-        if self._on_paste_links is not None or self._on_set_description is not None:
+        if (
+            self._on_paste_links is not None
+            or self._on_set_description is not None
+            or self._on_show_parameter is not None
+        ):
             self._render_row_context_menu(device, com_object, get_links)
         self._end_cell()
 
@@ -1365,8 +1593,9 @@ class GroupObjectsTable:
             _end_link_buttons()
         self._end_cell()
 
-        for col, (attr, _letter, _name) in enumerate(FLAG_LABELS, start=6):
-            full_name = flag_name(attr)
+        for col, (attr, _letter, _name) in enumerate(
+            FLAG_LABELS, start=_FIRST_FLAG_COLUMN
+        ):
             imgui.table_set_column_index(col)
             current = getattr(com_object.flags, attr)
             is_locked = (
@@ -1386,9 +1615,7 @@ class GroupObjectsTable:
             if is_locked:
                 imgui.end_disabled()
             if imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
-                imgui.set_tooltip(
-                    S.TOOLTIP_LOCKED.format(name=full_name) if is_locked else full_name
-                )
+                wrapped_tooltip(_flag_text(attr, is_locked))
 
     def _render_dpt_combo(self, device: Device, com_object: ComObject) -> None:
         """Dropdown to pin the group object's per-instance DatapointType: the object's supported
@@ -1405,10 +1632,7 @@ class GroupObjectsTable:
         if not begin_combo(f"##dpt_{com_object.id}", preview):
             return
         inherited = com_object.datapoint_type_override is None
-        if (
-            imgui.selectable(S.GROUP_OBJECTS_DPT_DEFAULT, inherited)[0]
-            and not inherited
-        ):
+        if combo_entry(S.GROUP_OBJECTS_DPT_DEFAULT, inherited) and not inherited:
             self._on_set_dpt(device, com_object.id, None)
         for dpt in com_object.supported_dpts:
             token = dpt.token
@@ -1416,7 +1640,7 @@ class GroupObjectsTable:
                 continue
             selected = token == com_object.datapoint_type_override
             if (
-                imgui.selectable(f"{dpt.code}  {type_name(dpt, names)}", selected)[0]
+                combo_entry(f"{dpt.code}  {type_name(dpt, names)}", selected)
                 and not selected
             ):
                 self._on_set_dpt(device, com_object.id, token)
@@ -1451,11 +1675,11 @@ class GroupObjectsTable:
             ),
             None,
         )
-        if imgui.selectable(S.GROUP_OBJECTS_DPT_DEFAULT, override is None)[0]:
+        if combo_entry(S.GROUP_OBJECTS_DPT_DEFAULT, override is None):
             choose(None, override is None)
         for priority in _PRIORITIES:
             selected = priority == override
-            if imgui.selectable(f"{priority_text(priority)}##{priority}", selected)[0]:
+            if combo_entry(f"{priority_text(priority)}##{priority}", selected):
                 choose(priority, selected)
         end_combo()
 
@@ -1504,7 +1728,7 @@ class GroupObjectsTable:
                 self._open_desc_popup = True
             imgui.separator()
         if imgui.menu_item(S.GROUP_OBJECTS_CTX_COPY, "", False)[0]:
-            self._copy([self._capture(com_object, get_links)])
+            self._copy(device, [com_object], get_links)
         other_project = self._copied_in_other_project()
         if imgui.menu_item(
             S.GROUP_OBJECTS_CTX_PASTE,
@@ -1513,17 +1737,58 @@ class GroupObjectsTable:
             bool(self._link_clipboard) and not other_project,
         )[0]:
             self._paste_to_object(device, com_object)
-        if other_project and imgui.is_item_hovered(
-            imgui.HoveredFlags_.allow_when_disabled
-        ):
-            imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_OTHER_PROJECT)
+        if other_project:
+            if imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
+                imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_OTHER_PROJECT)
+        elif imgui.is_item_hovered():
+            wrapped_tooltip(S.GROUP_OBJECTS_PASTE_FLAGS_HINT)
         db_id = com_object.db_id
         addresses = [text for _aid, _ga, text, _s in get_links(db_id)] if db_id else []
         if imgui.menu_item(S.GROUP_OBJECTS_CTX_COPY_TEXT, "", False, bool(addresses))[
             0
         ]:
             imgui.set_clipboard_text("\n".join(addresses))
+        if self._on_show_parameter is not None:
+            imgui.separator()
+            # A script works with the device's evaluator on its own thread.
+            if imgui.begin_menu(
+                S.GROUP_OBJECTS_CTX_CONTROLLED_BY, not device.script_running
+            ):
+                self._render_controlled_by(device, com_object, self._on_show_parameter)
+                imgui.end_menu()
         imgui.end_popup()
+
+    def _controlled_by(
+        self, device: Device, com_object: ComObject
+    ) -> list[ControllingParameter]:
+        """The parameters that control the object, worked out again only for another object or
+        after an edit, not in every frame its menu is open."""
+        nodes = device.get_ui()  # another list after each edit
+        kept = self._controlling
+        if kept is None or kept[0] is not nodes or kept[1] != com_object.id:
+            found = controlling_parameters(device, com_object.id)
+            kept = self._controlling = (nodes, com_object.id, found)
+        return kept[2]
+
+    def _render_controlled_by(
+        self, device: Device, com_object: ComObject, show: Callable[[Device, str], None]
+    ) -> None:
+        """The parameters that control the object as menu items, below the page they are on; a
+        click shows the parameter."""
+        found = self._controlled_by(device, com_object)
+        if not found:
+            imgui.text_disabled(S.GROUP_OBJECTS_NOT_CONTROLLED)
+        # Long labels: the menu stays on the screen of a phone too.
+        width = imgui.get_main_viewport().work_size.x * _MENU_SHARE
+        page = None
+        for parameter, pages in found:
+            if pages != page:
+                page = pages
+                place = " > ".join(" ".join(p.split()) for p in pages) or S.PAGE_GENERAL
+                imgui.text_disabled(fit_text(place, width))
+            text = fit_text(label_and_value(device, parameter), width)
+            if imgui.menu_item(f"{text}###controls_{parameter.ref_id}", "", False)[0]:
+                show(device, parameter.ref_id)
 
     def _render_create_new(self, device: Device, com_object: ComObject) -> None:
         """Quick-create section at the bottom of the '+' window: a recommended new group address (next

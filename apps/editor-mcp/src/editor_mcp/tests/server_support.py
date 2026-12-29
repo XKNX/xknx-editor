@@ -14,6 +14,7 @@ from fastmcp import Client
 
 from editor_mcp.context import McpContext
 from editor_mcp.server import build_server
+from xknxeditor.app.integrations import Integration
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.runtime import RuntimeHooks, build_runtime
@@ -50,6 +51,20 @@ def _build_ctx(tmp_path: Path) -> McpContext:
         recover=rt.recover,
         log=Logger(rt.log, "mcp"),
     )
+
+
+class SendingIntegration(Integration):
+    name = "example"
+    label = "Example"
+
+    def __init__(self, address: int) -> None:
+        self.addresses = frozenset({address})
+
+    def uses(self) -> frozenset[int]:
+        return self.addresses
+
+    def senders(self) -> frozenset[int]:
+        return self.addresses
 
 
 def _build(tmp_path: Path) -> tuple[Any, ProjectService]:

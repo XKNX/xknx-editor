@@ -15,14 +15,6 @@ from editor_mcp.tests.server_support import _FIXTURE, _build_ctx, _data
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
-# The id argument and the address argument that may replace it.
-_ALTERNATIVES = (
-    ("node_ids", "device_addresses"),
-    ("node_id", "device_address"),
-    ("group_address_ids", "group_addresses"),
-    ("group_address_id", "group_address"),
-)
-
 
 def _server(tmp_path: Path) -> Any:
     ctx = _build_ctx(tmp_path)
@@ -57,22 +49,6 @@ async def _linkable(client: Client, address: str) -> str:
         "items"
     ]
     return next(co["ref_id"] for co in objects if co["linkable"])
-
-
-async def test_every_id_argument_has_its_address_form(tmp_path: Path) -> None:
-    async with Client(_server(tmp_path)) as client:
-        tools = await client.list_tools()
-    missing: list[str] = []
-    for t in tools:
-        properties = set(t.input_schema.get("properties", {}))
-        for name in properties:
-            for id_suffix, address_suffix in _ALTERNATIVES:
-                if name.endswith(id_suffix):
-                    wanted = name.removesuffix(id_suffix) + address_suffix
-                    if wanted not in properties:
-                        missing.append(f"{t.name}: {name} without {wanted}")
-                    break
-    assert missing == []
 
 
 async def test_device_tools_take_the_individual_address(tmp_path: Path) -> None:

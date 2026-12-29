@@ -2,6 +2,7 @@
 
 Of all that xknxproject reads from the programs, the import stores only the flags a device's group
 objects take over from them (texts, channels and data point types come from the project itself).
+Their numbers and texts are read too, to name them where the import tells of one.
 Reading a program completely for that takes most of the time of reading a project: here its group
 objects are found with a regular expression, and only those of the devices are looked at. A
 program that is not written in the simple way they all are is left to xknxproject, also a damaged
@@ -17,7 +18,8 @@ import zipfile
 import zlib
 from collections.abc import Collection, Generator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from html import unescape
 from typing import TYPE_CHECKING
 
 from xknxproject.loader import ApplicationProgramLoader
@@ -72,10 +74,16 @@ class ApplicationFlags:
     # By the id of the ComObjectRef: the id of its ComObject and its own flags.
     refs: dict[str, tuple[str, _Flags]]
     objects: dict[str, _Flags]
+    # By the id of the ComObjectRef: the number and the text of the group object, in the language
+    # the program is written in.
+    labels: dict[str, tuple[int | None, str]] = field(
+        default_factory=dict[str, tuple[int | None, str]]
+    )
 
     def fill(self, instance: ComObjectInstanceRef) -> None:
         """Give ``instance``, a group object of a device, the flags it does not have itself:
-        those of its ComObjectRef, else of the ComObject, whose missing ones are off."""
+        those of its ComObjectRef, else of the ComObject, whose missing ones are off. Also its
+        number and text."""
         ref = self.refs.get(instance.com_object_ref_id or "")
         if ref is None:
             logger.warning(
@@ -91,6 +99,9 @@ class ApplicationFlags:
                 if flag is None and inherited is not None:
                     flag = bool(inherited[i])
                 setattr(instance, name, flag)
+        number, text = self.labels.get(instance.com_object_ref_id or "", (None, ""))
+        instance.number = number
+        instance.text = instance.text or text or None
 
 
 def read_application_flags(
@@ -131,11 +142,17 @@ def read_application_flags(
         if _has_references(attributes):
             return None
         found.refs[key.decode()] = (object_id.decode(), _flags(attributes))
+        inherited = _attributes(objects.get(object_id, b""))
         if object_id in objects and object_id.decode() not in found.objects:
-            inherited = _attributes(objects[object_id])
             if _has_references(inherited):
                 return None
             found.objects[object_id.decode()] = _flags(inherited)
+        number = inherited.get(b"Number", b"")
+        text = attributes.get(b"Text") or inherited.get(b"Text", b"")
+        found.labels[key.decode()] = (
+            int(number) if number.isdigit() else None,
+            unescape(text.decode(errors="replace")),
+        )
     return found
 
 

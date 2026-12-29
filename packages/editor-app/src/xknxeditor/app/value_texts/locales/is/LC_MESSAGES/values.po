@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: is\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Slökkt"
+
+#. 1.001
+msgid "On"
+msgstr "Kveikt"
+
+msgid "False"
+msgstr "Ósatt"
+
+msgid "True"
+msgstr "Satt"
+
+msgid "Disable"
+msgstr "Óvirkja"
+
+msgid "Enable"
+msgstr "Virkja"
+
+msgid "No ramp"
+msgstr "Enginn rampur"
+
+msgid "Ramp"
+msgstr "Rampur"
+
+msgid "No alarm"
+msgstr "Engin viðvörun"
+
+msgid "Alarm"
+msgstr "Viðvörun"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "Lágt"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "Hátt"
+
+msgid "Decrease"
+msgstr "Minnka"
+
+msgid "Increase"
+msgstr "Auka"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "Upp"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "Niður"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Opna"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Loka"
+
+msgid "Stop"
+msgstr "Stöðva"
+
+msgid "Start"
+msgstr "Ræsa"
+
+msgid "Inactive"
+msgstr "Óvirkt"
+
+msgid "Active"
+msgstr "Virkt"
+
+msgid "Not inverted"
+msgstr "Ekki umsnúið"
+
+msgid "Inverted"
+msgstr "Umsnúið"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Ræsa/stöðva"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Reglubundið"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Fast"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "Reiknað"
+
+msgid "no action (dummy)"
+msgstr "Engin aðgerð"
+
+msgid "reset command (trigger)"
+msgstr "Endurstillingarskipun"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Staðfestingarskipun"
+
+msgid "trigger (0)"
+msgstr "Kveikja (0)"
+
+msgid "trigger (1)"
+msgstr "Kveikja (1)"
+
+msgid "not occupied"
+msgstr "Ekki í notkun"
+
+msgid "occupied"
+msgstr "Í notkun"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Lokað"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Opið"
+
+msgid "logical function OR"
+msgstr "Rökfall OR"
+
+msgid "logical function AND"
+msgstr "Rökfall AND"
+
+msgid "scene A"
+msgstr "Sena A"
+
+msgid "scene B"
+msgstr "Sena B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Aðeins hreyfing upp/niður (rúllugluggatjöld)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Hreyfing upp/niður + skref/stöðvun (rimlagluggatjöld)"
+
+msgid "Day"
+msgstr "Dagur"
+
+msgid "Night"
+msgstr "Nótt"
+
+msgid "cooling"
+msgstr "Kæling"
+
+msgid "heating"
+msgstr "Upphitun"
+
+msgid "Auto"
+msgstr "Sjálfvirkt"
+
+msgid "Comfort"
+msgstr "Þægindi"
+
+msgid "Standby"
+msgstr "Biðstaða"
+
+msgid "Economy"
+msgstr "Sparnaður"
+
+msgid "Building Protection"
+msgstr "Byggingarvernd"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "Þvingað"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Gildi"

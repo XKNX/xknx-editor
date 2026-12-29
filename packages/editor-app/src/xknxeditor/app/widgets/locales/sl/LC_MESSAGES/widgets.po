@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(slika)"
 
+msgid "Copy All"
+msgstr "Kopiraj vse"
+
 msgid "Search…"
 msgstr "Iskanje…"
 
-msgid "{name} (locked)"
-msgstr "{name} (zaklenjeno)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (zaklenil izdelek)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Poveže objekt z vodilom. Brez nje druge zastavice nimajo učinka."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Na zahteve za branje drugih naprav odgovori z vrednostjo objekta."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Prevzame vrednost, ko jo pošlje druga naprava."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Pošlje vrednost na vodilo, ko jo naprava spremeni."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Prevzame vrednost iz odgovora druge naprave na zahtevo za branje."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Ob zagonu naprave zahteva vrednost z vodila."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Ustvari skupinske naslove ({count})"
@@ -31,8 +52,21 @@ msgstr "Kopiraj povezave ({count})"
 msgid "Paste Links ({count})"
 msgstr "Prilepi povezave ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Kopirane povezave in zastavice po vrsti dodeli označenim objektom (1. k 1., 2. k 2., …) in pri tem nadomesti trenutne povezave vsakega cilja."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Kopirane povezave po vrsti dodeli označenim objektom (1. k 1., 2. k 2., …) in pri tem nadomesti trenutne povezave vsakega cilja."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Zastavice se prevzamejo tudi, kadar imata oba objekta v svojih izdelkih enake zastavice."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Število kopiranih skupinskih objektov se razlikuje od števila ciljev. Kopirano: {copied}, cilji: {targets}, prilepljeno: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} skupinski objekt je bil izpuščen, ker ima kopirani drugo velikost:"
+msgstr[1] "{count} skupinska objekta sta bila izpuščena, ker imata kopirana drugo velikost:"
+msgstr[2] "{count} skupinski objekti so bili izpuščeni, ker imajo kopirani drugo velikost:"
+msgstr[3] "{count} skupinskih objektov je bilo izpuščenih, ker imajo kopirani drugo velikost:"
 
 msgid "Merge"
 msgstr "Združi"
@@ -166,6 +200,12 @@ msgstr "Po To Sr Če Pe So Ne"
 msgid "General"
 msgstr "Splošno"
 
+msgid "Found by an Option ({count})"
+msgstr "Najdeno po možnosti ({count})"
+
+msgid "Option: {option}"
+msgstr "Možnost: {option}"
+
 msgid "Default (Inherit)"
 msgstr "Privzeto (podedovano)"
 
@@ -195,6 +235,15 @@ msgstr "Te vrednosti s tem podatkovnim tipom ni mogoče poslati."
 
 msgid "No value can be entered for this data type."
 msgstr "Za ta podatkovni tip ni mogoče vnesti vrednosti."
+
+msgid "Choose a data type to write a value."
+msgstr "Če želite zapisati vrednost, izberite podatkovni tip."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Ni podatkovnih tipov za izbiro: matični podatki KNX niso naloženi."
+
+msgid "Filter data types…"
+msgstr "Filtriraj podatkovne tipe…"
 
 msgid "Edit…"
 msgstr "Uredi…"
@@ -261,6 +310,9 @@ msgstr "Šestnajstiško z velikimi črkami"
 
 msgid "Show ASCII"
 msgstr "Pokaži ASCII"
+
+msgid "Show in Log"
+msgstr "Pokaži v dnevniku"
 
 msgid "Copy"
 msgstr "Kopiraj"
@@ -452,3 +504,25 @@ msgstr "Parametri naprave trenutno skrivajo ta komunikacijski objekt."
 
 msgid "“{task}” failed: {error}"
 msgstr "Napaka pri dejanju »{task}«: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Krmiljeno s parametri"
+
+msgid "No visible parameter controls this group object"
+msgstr "Noben viden parameter ne krmili tega komunikacijskega objekta"
+
+msgid "Linked"
+msgstr "Povezani"
+
+msgid "Without link"
+msgstr "Brez povezave"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Prikazano: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} od njih ima zastavico „{flag}“ izklopljeno, zato ga Stanje ne šteje."
+msgstr[1] "{count} od njih imata zastavico „{flag}“ izklopljeno, zato ju Stanje ne šteje."
+msgstr[2] "{count} od njih imajo zastavico „{flag}“ izklopljeno, zato jih Stanje ne šteje."
+msgstr[3] "{count} od njih ima zastavico „{flag}“ izklopljeno, zato jih Stanje ne šteje."

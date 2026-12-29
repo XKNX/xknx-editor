@@ -35,7 +35,10 @@ from xknxeditor.app.plugins.project.local_copy import (
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins import ParamMode as ParamMode
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
-from xknxeditor.app.plugins.project.service_mixins.app_change import AppChangeMixin
+from xknxeditor.app.plugins.project.service_mixins.app_change import (
+    AppChangeMixin,
+    ApplicationUpdateResult,
+)
 from xknxeditor.app.plugins.project.service_mixins.app_change import (
     UpdateApplicationResult as UpdateApplicationResult,
 )
@@ -84,10 +87,25 @@ from xknxeditor.app.plugins.project.service_mixins.history_labels import (
     _History,
     _uses_project_code_page,
 )
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    FunctionAddress as FunctionAddress,
+)
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    LinkedGroupObject as LinkedGroupObject,
+)
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    LinkedObjectsMixin,
+)
 from xknxeditor.app.plugins.project.service_mixins.mdt import MdtMixin
 from xknxeditor.app.plugins.project.service_mixins.navigation import (
     NavigationMixin,
     _NavigationState,
+)
+from xknxeditor.app.plugins.project.service_mixins.parameter_reset import (
+    ParameterReset as ParameterReset,
+)
+from xknxeditor.app.plugins.project.service_mixins.parameter_reset import (
+    ParameterResetMixin,
 )
 from xknxeditor.app.plugins.project.service_mixins.parameters import ParametersMixin
 from xknxeditor.app.plugins.project.service_mixins.parameters import (
@@ -255,12 +273,14 @@ class ProjectService(
     ProjectInfoMixin,
     GroupLinksMixin,
     FunctionsMixin,
+    LinkedObjectsMixin,
     TopologyMixin,
     NavigationMixin,
     GroupAddressesMixin,
     ComObjectsMixin,
     BuildingsMixin,
     DevicesMixin,
+    ParameterResetMixin,
     ParametersMixin,
     DeviceViewsMixin,
     ProjectFileMixin,
@@ -301,6 +321,8 @@ class ProjectService(
         # The session Save As is going on with: it closes and opens the project meanwhile, which
         # the window sees while Save As runs on a worker.
         self._saved_session: int | None = None
+        # What the application updates did since the project was opened, newest first.
+        self._update_results: tuple[ApplicationUpdateResult, ...] = ()
         self._dali_reports: dict[
             tuple[int, int], tuple[str, str, DiagnosticReport]
         ] = {}
@@ -321,6 +343,12 @@ class ProjectService(
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         # Messages about the local copy of a project on a network drive: (level, text).
         self._notices: list[tuple[str, str]] = []
+        # Saves the project in a file as a backup before an import replaces it (see
+        # BackupService.back_up_replaced, which sets it), and where the last import saved it.
+        self.back_up_replaced: Callable[[Path, Path, bool], Path | None] | None = None
+        self.replaced_backups: tuple[Path, ...] = ()
+        # Whether the open project is closing because an import replaces it.
+        self.being_replaced = False
         # The group addresses edits put in the clear, not told yet (see noticing_unsecured), and
         # whether the running edit looks for them.
         self._unsecured: set[int] = set()
@@ -331,6 +359,11 @@ class ProjectService(
         # sizes from before (see noticing_outgrown), and whether the running edit looks for them.
         self._outgrown_before: dict[int, tuple[int, int]] = {}
         self._noticing_outgrown = False
+        # The group addresses edits gave another data point type, not told yet when it does not fit
+        # their group objects, and those of the running edit that asks for them (see
+        # noticing_size_mismatches), each with that type.
+        self._types_set: dict[int, str] = {}
+        self._types_set_inside: dict[int, str] | None = None
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
@@ -389,7 +422,10 @@ class ProjectService(
         # generation). One background sync at a time; another round is due when the project changed
         # while it ran (see _sync_product_data).
         self._imported_programs: frozenset[str] | None = None
-        self._unavailable_products: set[str] = set()
+        self._imported_products: frozenset[str] = frozenset()
+        self._undeclared_products: set[tuple[str, str]] = set()
+        self._checked_programs: set[str] = set()
+        self._unavailable_products: set[tuple[str, str]] = set()
         self._unavailable_generation = -1
         self._product_lock = threading.Lock()
         self._product_running = False
@@ -449,6 +485,7 @@ class ProjectService(
         # next. Adding a new per-frame read is now just the decorator, no bespoke cache fields.
         self._revision_cache: dict[str, tuple[int, object]] = {}
         self._labelled_history = None
+        self._address_import = None
         # Reads per device that depend on the catalog too (see _device_read).
         self._device_reads: dict[tuple[str, int], tuple[tuple[int, int], object]] = {}
         self._plugin_reads: dict[tuple[str, int], tuple[Device, object]] = {}
@@ -847,6 +884,7 @@ class ProjectService(
                 "SyncDeviceComObjects",
                 "SyncDeviceModuleInstances",
                 "SetParameter",
+                "ResetDeviceParameters",
                 "SetDeviceIpConfig",
                 "SetDeviceCommissioning",
                 "UpsertDeviceBinaryData",
@@ -1051,10 +1089,12 @@ class ProjectService(
         if self._pid is not None:
             self._svc.set_history_listener(self._pid, self._history_changed)
         self._navigation = _NavigationState()
+        self._update_results = ()
         self._devices_cache = None
         self._object_index = None
         self._unsecured.clear()
         self._outgrown_before.clear()
+        self._types_set.clear()
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None

@@ -17,6 +17,7 @@ class HealthPlugin:
             service=self._service,
             on_navigate=self._navigate,
             on_navigate_ga=self._navigate_ga,
+            on_navigate_without_link=self._navigate_without_link,
             is_open=lambda: api.project.is_open,
             on_mark_written=self._mark_written,
             get_session=lambda: api.project.download_generation,
@@ -32,6 +33,11 @@ class HealthPlugin:
 
     def _navigate(self, node_id: int) -> None:
         self._api.open_device(node_id)
+
+    def _navigate_without_link(self, node_id: int) -> None:
+        """Show the device's group objects without a link."""
+        if not self._api.project.request_objects_without_link(node_id):
+            self._api.open_device(node_id)
 
     def _navigate_ga(self, ga_id: int) -> None:
         """Select the group address in the Group Addresses tab and bring that to the front: a tab

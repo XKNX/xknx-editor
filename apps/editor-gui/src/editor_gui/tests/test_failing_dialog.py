@@ -15,16 +15,19 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import draw_guard, main
+from editor_gui import classic as main
+from editor_gui import draw_guard
 from editor_gui.app import instances
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.keyring.ui import KeyringPanel
 from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
 from editor_gui.plugins.project.ui.button_progress import render_button_progress
 from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
-from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
+from editor_gui.plugins.project.ui.group_address_import import (
+    GroupAddressImportDialog,
+)
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
@@ -37,6 +40,7 @@ from xknxeditor.app.plugins.connection.session import ConnectionSession
 from xknxeditor.app.plugins.logger.service import LogRecord, LogService
 from xknxeditor.app.plugins.project.button_runner import ButtonRunner
 from xknxeditor.proj import ProjectWriteError, WriteProblem
+from xknxeditor.proj.core.ga_export import NewGaProject
 
 # pyright: reportPrivateUsage=false
 
@@ -207,7 +211,7 @@ def _language() -> Callable[[], None]:
 
 
 def _overwrite() -> Callable[[], None]:
-    app = _app(_overwrite_queue=[("a.xknx", lambda: None)])
+    app = _app(_overwrite_queue=[("a.xknx", lambda: None, "Replace?")])
     return lambda: KnxGuiApp._render_overwrite_modal(app)
 
 
@@ -336,11 +340,9 @@ def _siemens() -> Callable[[], None]:
 
 
 def _group_address_import() -> Callable[[], None]:
-    panel = MagicMock(_open_import_result=True, _import_message="2 added")
-    panel._render_import_result = lambda: GroupAddressesPanel._render_import_result(
-        panel
-    )
-    return lambda: GroupAddressesPanel.render_import(panel)
+    dialog = GroupAddressImportDialog()
+    dialog.show_new_project(NewGaProject("P-1", 2))
+    return dialog.render
 
 
 def _button_script() -> Callable[[], None]:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from typing import Any
 
@@ -573,3 +574,31 @@ def test_a_group_address_with_several_roles_in_a_function():
         ("GA 2", "removed", "1/1/2 (Dim)", ""),
         ("GA 3", "added", "", "1/1/3 (Dim)"),
     ]
+    assert [r.roles for r in entry.rows] == [
+        ("State", "Value"),
+        ("Dim", ""),
+        ("", "Dim"),
+    ]
+
+
+def test_the_parameters_only_one_side_has_stored() -> None:
+    def stored(*values: str | None) -> str:
+        return json.dumps(values)
+
+    here = StoredSettings(
+        {
+            "parameter P-1": stored("1", None, None),
+            "parameter P-2": stored("2", None, "false"),
+            "parameter P-3": stored("3", "Kitchen", None),
+            "parameter P-4": stored("4", None, "true"),
+            "parameter P-5": stored("5", None, None),
+            "group object O-1": "{}",
+        },
+        {"parameter P-6": stored("6", None, None)},
+    )
+    there = StoredSettings({"parameter P-5": stored("9", None, None)})
+    assert here.parameters_only_here(there) == {"P-1": "1", "P-2": "2"}
+    assert there.parameters_only_here(here) == {}
+    left = here.without_parameters(["P-1", "P-2"])
+    assert set(here.chosen) - set(left.chosen) == {"parameter P-1", "parameter P-2"}
+    assert left.derived == here.derived

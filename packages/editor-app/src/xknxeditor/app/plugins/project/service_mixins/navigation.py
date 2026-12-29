@@ -36,10 +36,11 @@ def _stored_kind(kind: str) -> str:
 
 @dataclass(frozen=True, eq=False)
 class ObjectRequest:
-    """The group object (its database id) of a device to show in the Group Objects tab."""
+    """The group object (its database id) of a device to show in the Group Objects tab; None: all
+    of the device without a link."""
 
     node_id: int
-    com_object_id: int
+    com_object_id: int | None
 
 
 @dataclass
@@ -181,6 +182,17 @@ class NavigationMixin(Declared):
         self.focus_editor()
         return True
 
+    def request_objects_without_link(self, node_id: int) -> bool:
+        """Select a device and ask the editor to show its group objects without a link in the Group
+        Objects tab. Whether there is such a device, with its product data."""
+        device = self.find_device_by_node_id(node_id)
+        if device is None:
+            return False
+        self.selected_device = device
+        self._navigation.requested_object = ObjectRequest(node_id, None)
+        self.focus_editor()
+        return True
+
     @property
     def requested_group_object(self) -> ObjectRequest | None:
         """The group object to show, until it is shown or another device is selected."""
@@ -255,7 +267,7 @@ class NavigationMixin(Declared):
     def add_devices_to(self, segment_id: int | None) -> None:
         """ "Add → Devices…" in the Topology tree: the catalog comes to the front and adds
         devices to the segment ``segment_id`` (a line's main segment or a sub-segment; None:
-        the space's Current Line or the first TP line), into no room."""
+        the space's Current Line or the first TP line below a main line), into no room."""
         self._navigation.device_target_segment = segment_id
         self._navigation.device_target_space = None
         self._navigation.focus_catalog_requested = True
@@ -308,7 +320,7 @@ class NavigationMixin(Declared):
     @property
     def device_target_segment(self) -> int | None:
         """The segment the catalog adds devices to; None (also when it is gone): the space's
-        Current Line or the first TP line."""
+        Current Line or the first TP line below a main line."""
         segment = self._navigation.device_target_segment
         if segment is None or all(s != segment for s, _text in self.segment_choices()):
             return None
@@ -344,19 +356,29 @@ class NavigationMixin(Declared):
         return self._svc.topology(self._pid, _INSTALLATION)
 
     def _default_device_segment_id(self) -> int | None:
-        """Segment a new device lands on when no line is chosen: the first TP line (end devices
-        belong on a TP line, not the IP backbone/main line). Falls back to the very first segment
-        if the project has no TP line (e.g. an IP-only setup); None if it has no line at all."""
+        """Segment a new device lands on when no line is chosen, the first in address order: a TP
+        segment of a line 1 to 15 in an area 1 to 15 (end devices belong there, not on the
+        backbone or a main line, also when those are TP), else one of a main line, else any TP
+        segment (the backbone). Falls back to the very first segment if the project has no TP
+        segment (e.g. an IP-only setup); None if it has no line at all."""
         segments = [
-            segment
-            for area in self._installation().areas
-            for line in area.lines
+            (area.address, line.address, segment)
+            for area in sorted(self._installation().areas, key=lambda a: a.address)
+            for line in sorted(area.lines, key=lambda ln: ln.address)
             for segment in line.segments
         ]
-        first_tp = next((s for s in segments if s.medium_type == MEDIUM_TP), None)
-        if first_tp is not None:
-            return first_tp.id
-        return segments[0].id if segments else None
+
+        def rank(place: tuple[int, int, Any]) -> int:
+            area, line, segment = place
+            if segment.medium_type != MEDIUM_TP:
+                return 3
+            if area == 0:
+                return 2
+            return 1 if line == 0 else 0
+
+        # The first one of the best rank.
+        best = min(segments, key=rank, default=None)
+        return best[2].id if best is not None else None
 
     @property
     def selected_space_id(self) -> int | None:

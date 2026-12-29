@@ -67,8 +67,11 @@ msgstr "Adres grupowy:"
 msgid "e.g. 1/2/3"
 msgstr "np. 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Aby wysłać telegram, należy wpisać adres grupowy z projektu."
+msgid "Data Type:"
+msgstr "Typ danych:"
+
+msgid "Enter a group address to send to it."
+msgstr "Aby wysłać telegram, należy wpisać adres grupowy."
 
 msgid "Not a valid group address"
 msgstr "Nieprawidłowy adres grupowy"
@@ -196,9 +199,6 @@ msgstr "Załadowanie zapisu zastąpi telegramy, także te zapisane dla tego proj
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Nie udało się odczytać zapisanych telegramów monitora grup. Ich plik zachowano jako {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Nie wysłano: włączono „Blokuj zapisy na magistralę” (Ustawienia > Połączenie)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Załadowanie zapisu zastąpi telegramy i zatrzyma rejestrowanie. Kontynuować?"
 
@@ -238,6 +238,9 @@ msgstr "Zapisy telegramów"
 msgid "All files"
 msgstr "Wszystkie pliki"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Klucze w telegramach zostały zastąpione zerami"
+
 msgid "Export failed: {error}"
 msgstr "Eksport nie powiódł się: {error}"
 
@@ -276,6 +279,9 @@ msgstr "Zatrzymano rejestrowanie"
 
 msgid "Connection was established"
 msgstr "Nawiązano połączenie"
+
+msgid "Key removed: {data}"
+msgstr "Klucz usunięty: {data}"
 
 msgid "Connection was lost"
 msgstr "Utracono połączenie"
@@ -514,9 +520,6 @@ msgstr "Ile telegramów przechowuje monitor magistrali, zanim usunie najstarsze.
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Ile telegramów przechowuje aktywność magistrali, zanim usunie najstarsze. 0 = bez limitu."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Nie wysłano: jest wśród nich chroniony adres grupowy (Ustawienia > Połączenie)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Chroniony adres grupowy: nic nie jest do niego wysyłane (Ustawienia > Połączenie)"
 
@@ -531,6 +534,24 @@ msgstr "Ukryj adres grupowy {address}"
 
 msgid "Hide Device {address}"
 msgstr "Ukryj urządzenie {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Pokaż adres grupowy {address}"
+
+msgid "Show Device {address}"
+msgstr "Pokaż urządzenie {address}"
+
+msgid "This group address is not in the project"
+msgstr "Tego adresu grupowego nie ma w projekcie"
+
+msgid "No device in the project has this address"
+msgstr "Żadne urządzenie w projekcie nie ma tego adresu"
+
+msgid "Several devices in the project have this address"
+msgstr "Kilka urządzeń w projekcie ma ten adres"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt jest używany przez inne zadanie. Spróbuj ponownie za chwilę."
 
 msgid "Only: {address}"
 msgstr "Tylko: {address}"

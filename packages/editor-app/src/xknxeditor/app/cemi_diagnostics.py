@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -133,6 +134,27 @@ class DiagnosticCEMIHandler(CEMIHandlerWithHooks):
             super().handle_raw_cemi(raw_cemi)
         finally:
             _received.frame = previous
+
+
+# How xknx and the editor's KNXnet/IP server write a request or a frame.
+_RAW_FRAME = re.compile(r"\b((?:cemi|raw)=\")((?:[0-9a-f]{2})+)\"")
+
+
+def without_frame_keys(text: str) -> str:
+    """``text`` for the log without the keys in the raw frames it shows: in a request, and in any
+    form while the frame is being received, as xknx writes it, or a part of it, into its warnings
+    and errors."""
+    received = _received.frame
+    if received is None and _RAW_FRAME.search(text) is None:
+        return text
+    # Imported here: the connection package, which the monitor needs, imports this module.
+    from xknxeditor.app.plugins.monitor.keys import text_without_key, without_key
+
+    if received is not None:
+        text = text_without_key(text, received[0])
+    return _RAW_FRAME.sub(
+        lambda match: f'{match[1]}{without_key(bytes.fromhex(match[2])).hex()}"', text
+    )
 
 
 def cemi_error_details() -> dict[str, str]:

@@ -118,6 +118,9 @@ msgstr "Zobraziť rozšírené informácie"
 msgid "Hide Extended Information"
 msgstr "Skryť rozšírené informácie"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Kľúče v telegramoch boli nahradené nulami"
+
 msgid "Export failed: {error}"
 msgstr "Export zlyhal: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Načítanie zlyhalo: {error}"
 
 msgid "Connection was established"
 msgstr "Spojenie bolo nadviazané"
+
+msgid "Key removed: {data}"
+msgstr "Kľúč odstránený: {data}"
 
 msgid "Connection was lost"
 msgstr "Spojenie bolo prerušené"
@@ -190,8 +196,11 @@ msgstr[0] "{count} telg."
 msgstr[1] "{count} telg."
 msgstr[2] "{count} telg."
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Zadajte skupinovú adresu projektu, na ktorú sa má odoslať."
+msgid "Data Type:"
+msgstr "Dátový typ:"
+
+msgid "Enter a group address to send to it."
+msgstr "Zadajte skupinovú adresu, na ktorú sa má odoslať."
 
 msgid "Not a valid group address"
 msgstr "Neplatná skupinová adresa"
@@ -237,9 +246,6 @@ msgstr "Načítanie záznamu nahradí telegramy, aj tie uložené pre tento proj
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Uložené telegramy skupinového monitora sa nepodarilo prečítať. Ich súbor bol zachovaný ako {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Neodoslané: je zapnuté „Blokovať zápisy na zbernicu“ (Nastavenia > Pripojenie)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Načítanie záznamu nahradí telegramy a zastaví záznam. Pokračovať?"
@@ -517,9 +523,6 @@ msgstr "Koľko telegramov monitor zbernice uchová, kým zahodí najstaršie. 0 
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Koľko telegramov aktivita zbernice uchová, kým zahodí najstaršie. 0 = neobmedzene."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Neodoslané: je medzi nimi chránená skupinová adresa (Nastavenia > Pripojenie)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Chránená skupinová adresa: nič sa na ňu neposiela (Nastavenia > Pripojenie)"
 
@@ -534,6 +537,24 @@ msgstr "Skryť skupinovú adresu {address}"
 
 msgid "Hide Device {address}"
 msgstr "Skryť zariadenie {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Zobraziť skupinovú adresu {address}"
+
+msgid "Show Device {address}"
+msgstr "Zobraziť zariadenie {address}"
+
+msgid "This group address is not in the project"
+msgstr "Táto skupinová adresa nie je v projekte"
+
+msgid "No device in the project has this address"
+msgstr "Túto adresu nemá v projekte žiadne zariadenie"
+
+msgid "Several devices in the project have this address"
+msgstr "Túto adresu má v projekte viac zariadení"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt práve používa iná úloha. Skúste to o chvíľu znova."
 
 msgid "Only: {address}"
 msgstr "Len: {address}"

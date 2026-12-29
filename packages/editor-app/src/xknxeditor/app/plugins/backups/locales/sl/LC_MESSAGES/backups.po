@@ -290,8 +290,17 @@ msgstr "Ta varnostna kopija je bila ustvarjena iz druge projektne datoteke:\n{ba
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Naprave s ključem KNX Secure, ki ga ta varnostna kopija nima:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Brez svojega ključa je napravo mogoče znova uporabiti šele po ročni ponastavitvi.\n\nTrenutno stanje projekta s ključi se ohrani kot varnostna kopija, ki se nikoli ne izbriše samodejno. Ključe dobite nazaj z obnovitvijo varnostne kopije trenutnega stanja."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Brez svojega ključa je napravo mogoče znova uporabiti šele po ročni ponastavitvi."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Serijske številke optično prebranih potrdil naprav, ki jih ta varnostna kopija nima:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Brez svojega potrdila je napravo mogoče zagnati s KNX Secure šele po ponovnem optičnem branju njene nalepke."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Trenutno stanje projekta se ohrani kot varnostna kopija, ki se nikoli ne izbriše samodejno. Manjkajoče podatke dobite nazaj z obnovitvijo te varnostne kopije."
 
 msgid "Restore Anyway"
 msgstr "Vseeno obnovi"
@@ -302,8 +311,8 @@ msgstr "Odprta projektna datoteka {name} je poškodovana, zato trenutnega stanja
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "Ključev KNX Secure v poškodovani datoteki ni mogoče v celoti prebrati. Novejši ključi od tistih v varnostni kopiji so morda samo v tej datoteki, naprave pa brez njenega ključa ni mogoče programirati."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Brez svojega ključa je napravo mogoče znova uporabiti šele po ročni ponastavitvi. Po obnovitvi so ti ključi samo še v poškodovani datoteki."
+msgid "After the restore, only the damaged file has this data."
+msgstr "Po obnovitvi so ti podatki samo še v poškodovani datoteki."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Poškodovana datoteka ne pove zanesljivo, kaj je bilo naloženo v naprave po nastanku te varnostne kopije. Morda je treba programirati več naprav, kot jih kaže projekt."
@@ -322,6 +331,18 @@ msgstr "Poznejših korakov ni mogoče shraniti kot varnostno kopijo: {error}\n\n
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekt se je med izdelavo varnostne kopije spremenil, zato korak ni bil obnovljen. Poskusite znova."
+
+msgid "Before import"
+msgstr "Pred uvozom"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekt, ki je bil pred uvozom v {name}, je bil ohranjen kot varnostna kopija, glejte {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "V {name} ni bilo nepoškodovanega projekta, zato njegova varnostna kopija ni bila ustvarjena. Datoteka je bila ohranjena kot {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "Datoteka {name} ni bila zamenjana, ker njene varnostne kopije ni bilo mogoče ustvariti v mapi varnostnih kopij {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} ni polna pot. Mapa varnostnih kopij je še vedno {current}.\nVnesite polno pot mape. ~ pomeni vašo domačo mapo."

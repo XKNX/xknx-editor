@@ -23,7 +23,7 @@ from fastmcp.skills.provider import SkillsDirectoryProvider
 from fastmcp.tools.base import Tool
 from fastmcp.utilities.versions import VersionSpec
 
-from editor_mcp.context import tool_annotations
+from editor_mcp.context import PREVIEW_ARGUMENT, tool_annotations
 from editor_mcp.tools import (
     abb_ibus,
     alternative_catalog,
@@ -40,7 +40,6 @@ from editor_mcp.tools import (
     gira_smartsensor,
     griesser,
     health,
-    home_assistant,
     keyring,
     keys,
     monitor,
@@ -87,6 +86,16 @@ INSTRUCTIONS = (
     "and input schema: search for the exact name of another one before you call it. When tools_catalog is listed (Tool catalog mode), read its description "
     "or call it to see every tool's name, purpose and effect; use search_tools for its full "
     "description and input schema, then call_tool to run it.\n"
+    "\n"
+    "READ ONLY: while status reports read_only, the user lets AI tools change nothing. Only the tools "
+    "that read are listed, and those that preview a change with dry_run=true. Say what you would "
+    "change instead of looking for another way; only the user can switch it off, in the editor's "
+    "settings.\n"
+    "\n"
+    "BACKUP: before you change many devices or group addresses, and before a project change that "
+    "project_undo cannot take back, offer the user a backup (backup_create), and show a project_batch "
+    "with dry_run=true first. Make the backup only when the user wants it, and do not offer one "
+    "before small changes.\n"
     "\n"
     "DOMAIN MODEL:\n"
     "- An individual address (e.g. 1.1.5) is a device's PHYSICAL address; a group address / GA (e.g. "
@@ -245,6 +254,14 @@ _CATALOG_DESCRIPTION = (
 )
 
 
+def _reads(tool: Tool) -> bool:
+    """Whether a tool is of use to a client that may only read: it changes nothing, or can tell
+    what it would change."""
+    return bool(tool.annotations and tool.annotations.read_only_hint) or (
+        PREVIEW_ARGUMENT in tool.parameters.get("properties", {})
+    )
+
+
 def _marker(tool: Tool) -> str:
     """What a tool does, as the catalog marks it (see :data:`_CATALOG_DESCRIPTION`)."""
     annotations = tool.annotations
@@ -338,14 +355,24 @@ class ToolSearch(BM25SearchTransform):
     before the BM25 ranking, so a query whose words are all in a tool's name, e.g. "delete devices"
     for ``project_remove_device``, always finds it. The first :data:`COMPLETE_RESULTS` come
     with their description and schema, the others with their purpose.
+
+    While clients may only read (``read_only``), the tools that only change something are neither
+    listed nor found. They stay callable by name, which tells why they do nothing.
     """
 
-    def __init__(self, mode: Callable[[], str]) -> None:
+    def __init__(
+        self, mode: Callable[[], str], read_only: Callable[[], bool] = lambda: False
+    ) -> None:
         super().__init__(max_results=SEARCH_RESULTS, always_visible=list(PINNED_TOOLS))
         self._mode = mode
+        self._read_only = read_only
+
+    def _offered(self, tools: Sequence[Tool]) -> Sequence[Tool]:
+        return [t for t in tools if _reads(t)] if self._read_only() else tools
 
     async def transform_tools(self, tools: Sequence[Tool]) -> Sequence[Tool]:
         mode = self._mode()
+        tools = self._offered(tools)
         if mode == "all":
             return tools
         discovered = await super().transform_tools(tools)
@@ -370,7 +397,8 @@ class ToolSearch(BM25SearchTransform):
                 str | None, "Filter by tool name prefix; omitted lists every tool"
             ] = None,
         ) -> str:
-            return _tool_inventory(await self.get_tool_catalog(ctx), domain)
+            tools = self._offered(await self.get_tool_catalog(ctx))
+            return _tool_inventory(tools, domain)
 
         return Tool.from_function(
             tools_catalog,
@@ -407,6 +435,7 @@ class ToolSearch(BM25SearchTransform):
     async def _search(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
         """Return only the tools the query names exactly; otherwise rank name matches before
         BM25, de-duplicated and capped at :data:`SEARCH_RESULTS`."""
+        tools = self._offered(tools)
         names = {tool.name: tool for tool in tools}
         asked = re.findall(r"\w+", query)
         if asked and all(name in names for name in asked):
@@ -436,7 +465,7 @@ class ToolSearch(BM25SearchTransform):
 
 
 def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
-    """Build the FastMCP server with every tool module registered.
+    """Build the FastMCP server with the general tools and the enabled integrations.
 
     ``auth`` is an optional FastMCP auth provider (e.g. a bearer-token verifier)."""
 
@@ -473,7 +502,7 @@ def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
     mcp: FastMCP = FastMCP(
         "xknx-editor", instructions=INSTRUCTIONS, auth=auth, lifespan=lifespan
     )
-    mcp.add_transform(ToolSearch(ctx.tool_discovery))
+    mcp.add_transform(ToolSearch(ctx.tool_discovery, ctx.read_only))
     for module in (
         status,
         project,
@@ -503,11 +532,13 @@ def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
         rcp,
         gira_smartsensor,
         recover,
-        home_assistant,
-        health,
-        web_files,
     ):
         module.register(mcp, ctx)
+    for register in ctx.integration_tools:
+        register(mcp, ctx)
+    project.register_project_model(mcp, ctx)
+    health.register(mcp, ctx)
+    web_files.register(mcp, ctx)
     if _SKILLS_DIR.is_dir():
         mcp.add_provider(SkillsDirectoryProvider([str(_SKILLS_DIR)]))
     return mcp

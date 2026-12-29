@@ -284,6 +284,8 @@ class UnloadedDevice:
     individual_address: str
     program_ref: str | None
     description: str = ""
+    # The application program the project names for it, None when it does not.
+    application_ref: str | None = None
 
     @property
     def display_name(self) -> str:
@@ -961,6 +963,30 @@ class Device:
         if dyn is None:
             return {}
         return dyn.get_module_instance_arguments()
+
+    def product_com_objects(self) -> dict[str, UiComObject]:
+        """The visible group objects by reference as the product gives them for the device's
+        parameters: without the texts, flags and priorities changed on them, and with the
+        product's own texts where a text parameter names them. Evaluates the parameters on
+        their own each time, so keep the result."""
+        from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
+            ParameterTypeTypeText,
+        )
+
+        if self.app is None or self.app.program.dynamic is None:
+            return {}
+        dyn = _new_dynamic_ui(
+            self.app, self.parameter_instance_refs, self.module_instances, []
+        )
+        type_of = dyn.indexer.type_of
+        typed = {
+            ref: None
+            for ref in dyn.explicit_values()
+            if isinstance(type_of(dyn.local_ref_id(ref)), ParameterTypeTypeText)
+        }
+        if typed:
+            dyn.apply_parameter_values(typed)
+        return {co.ref_id: co for co in _collect_ui_com_objects(dyn.ui())}
 
     def find_com_object(self, co_id: str) -> ComObject | None:
         for co in self.com_objects:

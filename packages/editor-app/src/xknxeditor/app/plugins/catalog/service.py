@@ -280,6 +280,7 @@ class CatalogService:
         self._replaces: dict[str, list[int]] = {}
         # Product files by hardware program id (the device page asks every frame for its help).
         self._sources: dict[str, tuple[str, str] | None] = {}
+        self._product_sources: dict[tuple[str, str], tuple[str, str] | None] = {}
         # What is known of hardware programs and their hardware, see _fact.
         self._facts: dict[tuple[str, str], Any] = {}
         # Counts the changes of the catalog's products, for caches of what is read from them.
@@ -762,11 +763,19 @@ class CatalogService:
         return self._online_client.refresh_index(progress_cb, should_cancel, renew=True)
 
     def search_online_products(
-        self, query: str, limit: int = 300, show_hidden: bool = False
+        self,
+        query: str,
+        limit: int | None = 300,
+        show_hidden: bool = False,
+        *,
+        manufacturer_id: int | None = None,
     ) -> OnlineHits:
         """Flat cross-manufacturer product search over the cached index, of the products the
-        market and language filters show, with how many they hide; with ``show_hidden`` of all."""
+        market and language filters show, with how many they hide; with ``show_hidden`` of all.
+        With ``manufacturer_id`` only among that manufacturer's; ``limit`` None gives every hit."""
         index = self._online_client.cached_index()
+        if index and manufacturer_id is not None:
+            index = {manufacturer_id: index.get(manufacturer_id, [])}
         if not index:
             return OnlineHits([], 0)
         return self.online_filters.search(index, query, limit, show_hidden=show_hidden)
@@ -1070,7 +1079,7 @@ class CatalogService:
         from xknxeditor.prod import parse_hardware_xml
         from xknxeditor.prod.archive import Archive
 
-        source = self.get_program_source(hardware2program_id)
+        source = self.get_product_source(product_ref_id, hardware2program_id)
         if source is None:
             return None
         path, manufacturer = source
@@ -1185,6 +1194,22 @@ class CatalogService:
             self._sources[program_id] = self._service.get_program_source(program_id)
         return self._sources[program_id]
 
+    @io_guarded(lambda: None)
+    def get_product_source(
+        self, product_id: str, program_id: str
+    ) -> tuple[str, str] | None:
+        """As :meth:`get_program_source`, but the file that has the product itself: a variant
+        (e.g. a color) can come in another file than its hardware program (cached)."""
+        key = (product_id, program_id)
+        if key not in self._product_sources:
+            self._product_sources[key] = self._service.get_product_source(*key)
+        return self._product_sources[key]
+
+    @io_guarded(lambda: False)
+    def has_product(self, product_id: str) -> bool:
+        """Whether the catalog has the product itself, not only its hardware program."""
+        return self._service.has_product(product_id)
+
     @io_guarded(lambda: False)
     def has_product_file(self, program_id: str) -> bool:
         """Whether the catalog has a hardware program and its product file is there."""
@@ -1210,6 +1235,7 @@ class CatalogService:
         self._programs = {}
         self._replaces = {}
         self._sources = {}
+        self._product_sources = {}
         self._rf_capabilities = {}
         self._facts = {}
         # Last: what is read for the new count is not from before.

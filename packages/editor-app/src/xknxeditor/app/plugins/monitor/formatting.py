@@ -24,12 +24,14 @@ from xknxeditor.app.dpt_formats import EnumFormat as EnumFormat
 from xknxeditor.app.dpt_formats import NumberFormat as NumberFormat
 from xknxeditor.app.dpt_formats import master_formats as master_formats
 from xknxeditor.app.float_format import general_float
+from xknxeditor.app.i18n import in_english, shown_locale
 from xknxeditor.app.plugins.monitor.frames import (
     MESSAGE_CODE_NAMES,
     FrameInfo,
     ack_name,
     individual_address_text,
 )
+from xknxeditor.app.plugins.monitor.keys import key_removed, record_without_key
 from xknxeditor.app.plugins.monitor.messages import S
 from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
@@ -38,6 +40,7 @@ from xknxeditor.app.plugins.monitor.records import (
 )
 from xknxeditor.app.regional import regional_format
 from xknxeditor.app.title_case import field_title, option_text
+from xknxeditor.app.value_texts import translated_forced_value, translated_value
 from xknxeditor.app.word_search import search_text
 
 if TYPE_CHECKING:
@@ -409,7 +412,7 @@ def decoded_value(
         return "", ""
     main, sub = numbers
     if sub is None:
-        sub = _compound_subtype(main, formats)
+        sub = _written_subtype(main, formats)
     fmt = formats.get(f"DPST-{main}-{sub}") if sub is not None else None
     if fmt is None and sub is not None:
         fmt = _SCALED.get((main, sub))
@@ -424,6 +427,13 @@ def decoded_value(
         octets = bytes(cast("tuple[int, ...]", raw))
         return (str(IPv6Address(octets)) if len(octets) == 16 else ""), ""
     raw_int = _payload_int(raw)
+    if (
+        main in (1, 20)
+        and raw_int is not None
+        and (fmt is not None or transcoder is not None)
+        and (text := translated_value(main, sub, raw_int)) is not None
+    ):
+        return text, ""
     if isinstance(fmt, BitFormat) and raw_int is not None:
         return (fmt.set if raw_int & 0x01 else fmt.cleared), ""
     if isinstance(fmt, EnumFormat) and raw_int is not None:
@@ -474,11 +484,14 @@ def decoded_value(
     return (value if isinstance(value, str) else ""), ""
 
 
-def _compound_subtype(main: int, formats: Mapping[str, DptFormat]) -> int | None:
+def _written_subtype(main: int, formats: Mapping[str, DptFormat]) -> int | None:
     """The subtype the values of a compound main type (``DPT-10``) are written in, None for a
-    simple type and one with several layouts."""
+    simple type and one with several layouts. Main type 1 too has the one its values are entered
+    in (On and Off), so that both have the same words."""
     fmt = formats.get(f"DPT-{main}")
     numbers = dpt_numbers(fmt.subtype) if isinstance(fmt, SubtypeFormat) else None
+    if main == 1:
+        return numbers[1] if numbers is not None else None
     sub = numbers[1] if numbers is not None else _MAIN_SUBTYPES.get(main)
     if sub is None:
         return None
@@ -636,7 +649,10 @@ def _forced_text(
     """A value with priority (2.x); without control its value bit means nothing."""
     if not data["control"]:
         return S.VALUE_NOT_FORCED
-    if isinstance(fmt, CompositeFormat) and len(fmt.fields) == 2:
+    translated = translated_forced_value(sub, on)
+    if translated is not None:
+        text = translated
+    elif isinstance(fmt, CompositeFormat) and len(fmt.fields) == 2:
         text = fmt.fields[1].set if on else fmt.fields[1].cleared
     elif sub in _BIT_TEXTS:
         # 2.001 to 2.012 are 1.001 to 1.012 with priority.
@@ -898,7 +914,10 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
     if frame.value_payload is not None:
         cells[idx["dpt"]] = dpt_text(dpt, index.type_names)
         cells[idx["raw_value"]] = raw_value_text(frame.value_payload)
-    cells[idx["info"]] = info_text(frame, dpt, index)
+    info = info_text(frame, dpt, index)
+    cells[idx["info"]] = (
+        S.INFO_KEY_REMOVED.format(data=info) if key_removed(record.raw) else info
+    )
     if frame.repeated:
         cells[idx["repeated"]] = S.YES
     if frame.data_secure:
@@ -923,6 +942,19 @@ def _english_type(
     return dpt_text(entry.dpt) if entry is not None else ""
 
 
+def _english_value(record: MonitorRecord, index: ProjectIndex) -> str:
+    """The value of a telegram in English when the window shows another language, so that a
+    search finds it by both words."""
+    frame = record.frame
+    if shown_locale() == "en" or frame is None or frame.value_payload is None:
+        return ""
+    entry = index.group_addresses.get(frame.destination or 0) if frame.group else None
+    if entry is None or not entry.dpt:
+        return ""
+    with in_english():
+        return info_text(frame, entry.dpt, index)
+
+
 def record_cells(
     record: MonitorRecord, index: ProjectIndex, key: object
 ) -> tuple[str, ...]:
@@ -932,8 +964,16 @@ def record_cells(
         cells = format_cells(record, index)
         record.cells = cells
         record.cells_key = key
-        record.haystack = search_text((*cells, _english_type(record, cells, index)))
+        record.haystack = search_text(
+            (*cells, _english_type(record, cells, index), _english_value(record, index))
+        )
     return cells
+
+
+def shared_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
+    """The cells of ``record`` for a copy or a printout: without a key its telegram holds, which
+    the window shows."""
+    return format_cells(record_without_key(record), index)
 
 
 def _option(options: str, name: str) -> str:

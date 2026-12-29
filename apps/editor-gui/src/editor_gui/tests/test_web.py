@@ -35,6 +35,7 @@ from editor_gui.tests.web_support import (
     _event,
     _is_event,
     _Network,
+    _parse_frame,
     _playwright,
     _receive_until,
     _serve,
@@ -95,43 +96,6 @@ def _render(mirror: frames.TextureMirror, text: str = "Hallo ä ö ü") -> list[
     imgui.end()
     imgui.render()
     return mirror.process(imgui.get_platform_io().textures)
-
-
-def _parse_frame(body: bytes) -> dict[str, Any]:
-    """The frame layout the browser reads (see frames.py)."""
-    cursor, index_size, _, x, y, w, h, count = struct.unpack_from("<BBHffffI", body)
-    off = 24
-    lists: list[dict[str, Any]] = []
-    for _ in range(count):
-        kind, digest = struct.unpack_from("<B8s", body, off)
-        off += 9
-        if kind == frames.LIST_KEPT:
-            lists.append({"kept": True, "hash": digest})
-            continue
-        vertices, indices, commands = struct.unpack_from("<III", body, off)
-        off += 12 + vertices * 20
-        index_bytes = indices * index_size
-        off += index_bytes + (4 - index_bytes % 4) % 4
-        cmds = [
-            struct.unpack_from("<ffffIIII", body, off + 32 * i) for i in range(commands)
-        ]
-        off += 32 * commands
-        lists.append(
-            {
-                "kept": False,
-                "hash": digest,
-                "vertices": vertices,
-                "indices": indices,
-                "commands": cmds,
-            }
-        )
-    assert off == len(body)
-    return {
-        "cursor": cursor - 1,
-        "index_size": index_size,
-        "display": (x, y, w, h),
-        "lists": lists,
-    }
 
 
 # --- frames and textures ----------------------------------------------------------------------
@@ -506,6 +470,68 @@ def test_the_server_serves_on_its_socket(hub: WebHub) -> None:
             if time.monotonic() > deadline:
                 raise
             time.sleep(0.1)
+
+
+@pytest.mark.playwright
+def test_a_mouse_press_after_a_tap_keeps_keyboard_focus(hub: WebHub) -> None:
+    with _chromium() as browser:
+        page = browser.new_page(has_touch=True)
+        page.goto(_serve(hub))
+        _wait_until(lambda: hub.size is not None)
+        hub.take_input()
+        page.touchscreen.tap(100, 100)
+        # Safari follows the touch with mouse events without another pointer press.
+        page.evaluate("""() => {
+          for (const type of ["pointerdown", "pointerup"]) {
+            window.addEventListener(type, e => e.stopPropagation(), {capture: true, once: true});
+          }
+        }""")
+        page.mouse.click(100, 100)
+        assert page.evaluate("document.activeElement.id") == "keys"
+        page.keyboard.insert_text("a")
+        events: list[dict[str, Any]] = []
+
+        def typed() -> bool:
+            events.extend(hub.take_input())
+            return {"t": "text", "s": "a"} in events
+
+        _wait_until(typed)
+        assert [e["p"] for e in events if e["t"] == "touch"] == ["down", "up"]
+        assert {"t": "focus", "f": False} not in events
+
+
+@pytest.mark.playwright
+@pytest.mark.parametrize(
+    ("platform", "touch_points", "patterns", "generic"),
+    [
+        ("iPhone", 5, "*.knxproj", True),
+        ("MacIntel", 5, "*.xknx *.knxproj *.xml *.csv", True),
+        ("MacIntel", 5, "*.xknx", True),
+        ("MacIntel", 5, "*.xml *.csv", False),
+        ("MacIntel", 0, "*.knxproj", False),
+        ("Linux", 5, "*.knxproj", False),
+    ],
+)
+def test_ios_file_picker_accepts_knx_files(
+    hub: WebHub, platform: str, touch_points: int, patterns: str, generic: bool
+) -> None:
+    with _chromium() as browser:
+        page = browser.new_page(user_agent=platform)
+        page.add_init_script(f"""Object.defineProperties(navigator, {{
+          platform: {{value: "{platform}"}}, maxTouchPoints: {{value: {touch_points}}},
+          userActivation: {{value: {{isActive: false}}}}
+        }});""")
+        page.goto(_serve(hub))
+        _wait_until(lambda: hub.size is not None)
+        dialog = WebOpenFile(hub, "Open", "", ["Files", patterns])
+        hub.open_dialog(dialog)
+        hub.request_pick(dialog)
+        with page.expect_file_chooser() as chooser:
+            page.locator("#chooser .choose").click()
+        expected = patterns.replace("*", "").split()
+        if generic:
+            expected.append("application/octet-stream")
+        assert chooser.value.element.get_attribute("accept") == ",".join(expected)
 
 
 @pytest.mark.playwright
@@ -1892,8 +1918,12 @@ def test_input_put_back_comes_first(hub: WebHub) -> None:
 def test_frames_send_only_new_draw_lists(hub: WebHub) -> None:
     header = struct.pack("<BBHffffI", 1, 2, 0, 0, 0, 100, 100, 2)
     a, b, c = (frames._LIST_HEADER.pack(0, 0, 0) for _ in range(3))
-    first = frames.Frame(header, ((b"A" * 8, a), (b"B" * 8, b)))
-    second = frames.Frame(header, ((b"A" * 8, a), (b"C" * 8, c)))
+    first = frames.Frame(
+        header, (frames.DrawList(b"A" * 8, a), frames.DrawList(b"B" * 8, b))
+    )
+    second = frames.Frame(
+        header, (frames.DrawList(b"A" * 8, a), frames.DrawList(b"C" * 8, c))
+    )
     with (
         TestClient(hub.app(), base_url="http://localhost") as client,
         _ws(client) as socket,

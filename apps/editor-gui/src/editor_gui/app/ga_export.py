@@ -20,6 +20,12 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
 )
+from xknxeditor.app.plugins.project.group_address_files import (
+    GroupAddressFileError,
+    code_page_of,
+)
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service_mixins.project_file import LOSSY_GA_CSV
 from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.prod.errors import ImportCancelled
 from xknxeditor.proj import ProjectStorageError
@@ -208,7 +214,9 @@ class GaExportMixin(Declared):
             if number
         ]
         if lossy:
-            self._warn_toast(S.GA_EXPORT_LOSSY.format(items=", ".join(lossy)))
+            text = S.GA_EXPORT_LOSSY.format(items=", ".join(lossy))
+            self._log.told_as(LOSSY_GA_CSV, text)
+            self._warn_toast(text)
         if cleaned:
             self._warn_toast(cleaned_notice(cleaned))
 
@@ -227,7 +235,27 @@ class GaExportMixin(Declared):
 
     def _do_import_ga_export(self, source: str, dest: str) -> None:
         # A network destination asks for consent (work on a local copy) before the import runs.
+        self._maybe_consent_then(
+            dest,
+            lambda: self._start_ga_export_import(source, dest),
+            lambda: self._prompt_ga_export_dest(source),
+        )
+
+    def _start_ga_export_import(
+        self,
+        source: str,
+        dest: str,
+        encoding: str | None = None,
+        *,
+        again: bool = False,
+    ) -> None:
+        """Make the project ``dest`` from the group address file ``source`` in the background,
+        or make it ``again``: then the one made before stays when this fails."""
         cancel = threading.Event()
+        result = self._project_plugin.group_address_import
+
+        def told_saved() -> None:
+            file_dialogs.saved(dest, copy=self._project_service.copy_to)
 
         def worker() -> None:
             self._log.info("importing ga export", source=source, dest=dest)
@@ -235,15 +263,27 @@ class GaExportMixin(Declared):
                 made = self._project_service.import_ga_export(
                     Path(source),
                     Path(dest),
+                    encoding=encoding,
                     cancel=cancel,
                     committing=self._cancel_no_longer_possible,
                 )
                 # Import opens the freshly built .xknx; record it in Open Recent like a normal open.
                 self._add_recent(dest)
-                file_dialogs.saved(dest, copy=self._project_service.copy_to)
                 if self._project_service.mirroring_active:
                     self._mirror_notice = str(self._project_service.mirror_home)
-                self._project_plugin.show_group_address_project_result(made)
+                path = self._project_service.path
+                if code_page_of(made.encoding) is None:
+                    told_saved()
+                    result.show_new_project(made)
+                else:
+                    # Downloaded once no other encoding is chosen, which makes it again.
+                    result.show_new_project(
+                        made,
+                        lambda chosen: self._make_ga_project_again(
+                            source, dest, path, chosen
+                        ),
+                        told_saved,
+                    )
             except ImportCancelled:
                 self._log.info("ga export import cancelled", source=source)
                 self._knxprod_result = S.IMPORT_CANCELLED
@@ -252,10 +292,35 @@ class GaExportMixin(Declared):
                     "Cannot save the project here", source=source, error=str(e)
                 )
             except (OSError, ValueError, SQLAlchemyError) as e:
-                self._log.error("ga export import failed", source=source, error=str(e))
+                readable = isinstance(e, GroupAddressFileError) and e.code_page
+                self._log.error(
+                    "ga export import failed",
+                    source=source,
+                    error=str(e),
+                    **({"shown": True} if readable else {}),
+                )
+                if not (isinstance(e, GroupAddressFileError) and readable):
+                    return
+                if again:
+                    result.show_new_project_kept(e)
+                else:
+                    # With another encoding the headings may be known.
+                    result.show_new_project_failed(
+                        e,
+                        lambda chosen: self._start_ga_export_import(
+                            source, dest, chosen
+                        ),
+                    )
 
-        self._maybe_consent_then(
-            dest,
-            lambda: self._run_bg(S.PROGRESS_IMPORT_GA_EXPORT, worker, cancel=cancel),
-            lambda: self._prompt_ga_export_dest(source),
-        )
+        self._run_bg(S.PROGRESS_IMPORT_GA_EXPORT, worker, cancel=cancel)
+
+    def _make_ga_project_again(
+        self, source: str, dest: str, path: Path | None, encoding: str
+    ) -> None:
+        """Make the project just made from ``source`` again with another encoding, while it is
+        still open at ``path`` without a change."""
+        project = self._project_service
+        if project.path != path or project.can_undo():
+            self._warn_toast(M.GA_IMPORT_CHANGED_SINCE)
+            return
+        self._start_ga_export_import(source, dest, encoding, again=True)

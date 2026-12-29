@@ -193,8 +193,8 @@ msgstr "Automatike"
 msgid "Add to"
 msgstr "Shto në"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automatike: pajisja vendoset në linjën aktuale të dhomës së zgjedhur; nëse dhoma nuk ka të tillë, në linjën e parë TP."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automatike: pajisja vendoset në linjën aktuale të dhomës së zgjedhur; nëse dhoma nuk ka të tillë, në linjën e parë TP nën një linjë kryesore. Vetëm nëse nuk ka asnjë, vendoset në një linjë kryesore ose në backbone."
 
 msgid "Download to Local Catalog"
 msgstr "Shkarko në katalogun lokal"
@@ -384,3 +384,9 @@ msgstr "Shfaq produktet e fshehura"
 
 msgid "Nothing found for this search"
 msgstr "Nuk u gjet asgjë për këtë kërkim"
+
+msgid "(name of the product)"
+msgstr "(emri i produktit)"
+
+msgid "The name is too long with its number."
+msgstr "Emri është shumë i gjatë bashkë me numrin."

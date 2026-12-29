@@ -366,6 +366,18 @@ class MenuStrings:
         )
 
     @property
+    def SETTING_MCP_READ_ONLY(self) -> str:
+        return _("Read Only")
+
+    @property
+    def SETTING_MCP_READ_ONLY_HINT(self) -> str:
+        return _(
+            "AI tools can look at the project, preview changes and read from the bus, but change "
+            "nothing: they cannot edit, write files, connect or program devices. Only you can "
+            "turn this off again. An AI tool sees a change once it reconnects."
+        )
+
+    @property
     def SETTINGS_MCP_RUNNING(self) -> str:
         return _("Server: Running")
 
@@ -523,8 +535,12 @@ class MenuStrings:
         return _("Export Format")
 
     @property
-    def SETTING_EXPORT_METHOD(self) -> str:
-        return _("Export Method")
+    def SETTING_EXPORT_METHOD_ETS6(self) -> str:
+        return _("Export Method for ETS 6")
+
+    @property
+    def SETTING_EXPORT_METHOD_ETS5(self) -> str:
+        return _("Export Method for ETS 5")
 
     @property
     def SETTING_EXPORT_METHOD_AUTO(self) -> str:
@@ -983,10 +999,7 @@ class MenuStrings:
 
     @property
     def EXPORT_FAILED_CERTIFICATE_HINT(self) -> str:
-        return _(
-            "To export without it, choose 'Export Without Certificate' or the 'License with a "
-            "Dongle' tab in the Sign Export window."
-        )
+        return _("The ways to export without it are in the Export Project window.")
 
     @property
     def EXPORT_FAILED_NOT_IMPORTABLE(self) -> str:
@@ -1001,30 +1014,133 @@ class MenuStrings:
 
     @property
     def MYKNX_SIGN_TITLE(self) -> str:
-        return _("Sign Export")
+        return _("Export Project")
 
     @property
-    def MYKNX_SIGN_PROMPT(self) -> str:
+    def EXPORT_FOR_QUESTION(self) -> str:
+        return _("What is the file for?")
+
+    @property
+    def EXPORT_FOR_EDITOR(self) -> str:
+        return _("For the editor, or to pass it on")
+
+    @property
+    def EXPORT_NEEDS_ETS6(self) -> str:
         return _(
-            "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\n"
-            "ETS 5: just use 'Export Without Certificate'."
+            "ETS 6 opens a project with a certificate for your license. Choose how to get "
+            "it:"
+        )
+
+    @property
+    def EXPORT_NEEDS_ETS5(self) -> str:
+        return _(
+            "ETS 5 opens a project only if it is signed with the key from your own ETS."
+        )
+
+    @property
+    def EXPORT_NEEDS_EDITOR(self) -> str:
+        return _("No login and no key are needed. The editor can open the file.")
+
+    @property
+    def EXPORT_WAY_ETS6_HELP(self) -> str:
+        return _(
+            "ETS 6 on this computer writes the file. It needs Windows and your license, but "
+            "no signing key."
+        )
+
+    @property
+    def EXPORT_WAY_ETS5_HELP(self) -> str:
+        return _(
+            "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no "
+            "signing key. Keep ETS closed until the export finishes."
+        )
+
+    @property
+    def EXPORT_WAY_DONGLE_HELP(self) -> str:
+        return _(
+            "The editor puts the project into the project store of ETS 6, and you copy it "
+            "there. It needs a dongle, but no signing key."
+        )
+
+    @property
+    def EXPORT_WAY_MYKNX_HELP(self) -> str:
+        return _(
+            "MyKNX issues the certificate online. It needs a cloud license and the signing "
+            "key."
+        )
+
+    @property
+    def EXPORT_WAY_NONE(self) -> str:
+        return _("Without a certificate")
+
+    @property
+    def EXPORT_WAY_NONE_HELP(self) -> str:
+        return _("The editor only signs the file. It needs the signing key.")
+
+    @property
+    def EXPORT_WAY_KEY(self) -> str:
+        return _("Sign with the signing key")
+
+    @property
+    def EXPORT_WAY_KEY_HELP(self) -> str:
+        return _(
+            "The editor signs the file. It needs the signing key and nothing else."
+        )
+
+    @property
+    def EXPORT_OTHER_WAYS(self) -> str:
+        return _("Other Ways")
+
+    @property
+    def EXPORT_BEFORE_NOTE(self) -> str:
+        return _(
+            "This considers only the signature and the certificate. Whether the product data "
+            "and the names fit is known after the export."
+        )
+
+    @property
+    def SIGNING_KEY_EXPLAINED(self) -> str:
+        return _(
+            "The signing key is the key ETS checks project files with. The editor can read "
+            "it from your own ETS installation."
+        )
+
+    @property
+    def SIGNING_KEY_SET(self) -> str:
+        return _("Set Signing Key…")
+
+    @property
+    def MYKNX_ETS_NOT_IN_BROWSER(self) -> str:
+        return _(
+            "This does not work in the browser UI, as the editor cannot reach the ETS on "
+            "your computer."
+        )
+
+    @property
+    def MYKNX_DONGLE_DONE(self) -> str:
+        return _(
+            "The project is in the project store. Restart ETS 6 and make a copy of the "
+            "project there."
+        )
+
+    @property
+    def MYKNX_DONGLE_COPY(self) -> str:
+        return _(
+            "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and "
+            "make a copy of the project there."
         )
 
     @property
     def MYKNX_SIGN_TAB(self) -> str:
-        return _("Sign with MyKNX Login")
+        return _("Sign with MyKNX login")
 
     @property
     def MYKNX_DONGLE_TAB(self) -> str:
-        return _("License with a Dongle")
+        return _("License with a dongle")
 
     @property
     def MYKNX_ETS_TAB(self) -> str:
-        return _("License Through Installed ETS")
-
-    @property
-    def MYKNX_ETS_CONFIRM(self) -> str:
-        return _("Export Through ETS")
+        return _("License through installed ETS")
 
     @property
     def MYKNX_ETS_FOUND(self) -> str:
@@ -1042,7 +1158,7 @@ class MenuStrings:
 
     @property
     def MYKNX_ETS_NONE_FOUND(self) -> str:
-        return _("No installed ETS was found in the usual locations.")
+        return _("{ets} was not found on this computer.")
 
     @property
     def MYKNX_ETS_NO_BACKEND(self) -> str:
@@ -1051,34 +1167,18 @@ class MenuStrings:
         )
 
     @property
-    def MYKNX_ETS_PICK(self) -> str:
-        return _("Two ETS versions are installed — choose which one signs the export:")
-
-    @property
-    def MYKNX_ETS_PICK_ETS6(self) -> str:
-        return _("ETS 6 ({version})")
-
-    @property
-    def MYKNX_ETS_PICK_ETS5(self) -> str:
-        return _("ETS 5 ({version})")
-
-    @property
     def MYKNX_ETS5_SLOW_HINT(self) -> str:
         return _(
             "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group "
-            'addresses, and longer for bigger projects. The "{tab}" tab is the faster way.'
+            "addresses, and longer for bigger projects."
         )
-
-    @property
-    def MYKNX_ETS_KEY_NOTE(self) -> str:
-        return _('No signing key is needed for "{action}"; it only signs "{skip}".')
 
     @property
     def MYKNX_ETS_HINT(self) -> str:
         return _(
             "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). "
             "Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once "
-            "in ETS first. ETS 5 requires a physical dongle."
+            "in ETS first."
         )
 
     @property
@@ -1140,7 +1240,7 @@ class MenuStrings:
             "ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n"
             "\n"
             "Alternatively, if you have any licensed ETS installed, skip online signing entirely "
-            "and use the local project store instead - see the 'License with a Dongle' tab."
+            "and use the local project store instead - see 'License with a dongle'."
         )
 
     @property
@@ -1199,10 +1299,6 @@ class MenuStrings:
     def MYKNX_SIGN_LOGIN_FAILED(self) -> str:
         return _("Login failed: {error}")
 
-    @property
-    def EXPORT_FORMAT(self) -> str:
-        return _("Format Version")
-
     def EXPORT_INCOMPAT_LEAVE_OUT(self, count: int) -> str:
         return _.plural(
             "Export Without This Device",
@@ -1216,6 +1312,16 @@ class MenuStrings:
             "product data. The project still has it:",
             "These devices are missing in the file, as the chosen ETS version cannot read their "
             "product data. The project still has them:",
+            count,
+        )
+
+    def EXPORT_SUMMARY_NO_PRODUCT(self, count: int) -> str:
+        # A list of the devices follows.
+        return _.plural(
+            "Import the missing product into the catalog and export again. The file does not have "
+            "the product of this device:",
+            "Import the missing products into the catalog and export again. The file does not have "
+            "the products of these devices:",
             count,
         )
 
@@ -1277,13 +1383,6 @@ class MenuStrings:
     @property
     def SIGNING_KEY_CLOSE(self) -> str:
         return _("Close")
-
-    @property
-    def SIGNING_KEY_PLACEHOLDER_HINT(self) -> str:
-        return _(
-            "Folder signature uses a placeholder key. Enter a valid signature under "
-            "'.knxproj Signing Key…' or use the 'License with a Dongle' way."
-        )
 
     @property
     def SIGNING_WARNING_TITLE(self) -> str:
@@ -1378,21 +1477,8 @@ class MenuStrings:
             "4. Make a copy of it there (Copy in the overview). The copy is re-signed with your "
             "license - open it, then use or export it normally.\n"
             "\n"
-            "ETS 5 - no project store is needed:\n"
-            "Choose 'Export Without Certificate' (with ETS 5 "
-            "as version) and an active signing key to save a .knxproj, then import that file into "
-            "ETS 5.\n"
-            "\n"
             "This is bounded by the device-per-project limit of your license."
         )
-
-    @property
-    def MYKNX_SIGN_CONFIRM(self) -> str:
-        return _("Sign & Export")
-
-    @property
-    def MYKNX_SIGN_SKIP(self) -> str:
-        return _("Export Without Certificate")
 
     @property
     def FILE_DIALOG_KNXPROJ_SAVE_TITLE(self) -> str:
@@ -1896,6 +1982,13 @@ class MenuStrings:
     def OVERWRITE_PROMPT(self) -> str:
         return _(
             "It is in {dir}. Replacing it overwrites its current content; this cannot be undone."
+        )
+
+    @property
+    def OVERWRITE_PROJECT_PROMPT(self) -> str:
+        """For an import. ``menu``: the menu command that shows the backups."""
+        return _(
+            "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
         )
 
     @property

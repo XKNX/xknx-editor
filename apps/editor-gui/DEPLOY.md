@@ -44,7 +44,8 @@ Software rendering (Mesa's `opengl32.dll` next to the exe plus `software_gl.mark
   downloads that release's installer for this architecture, checks it against the SHA-256 digest
   GitHub publishes for the asset, runs it silently (`/RELAUNCH=1`, `/OPEN=<project>`) and exits;
   the installer keeps the folder and the options and starts the app again with the open project
-  (`src/editor_gui/self_update.py`). Portable and source runs, and a release without that digest,
+  (`packages/editor-app/src/xknxeditor/app/self_update.py`). A start of the app more than a day later
+  removes the downloaded installer. Portable and source runs, and a release without that digest,
   open the release page;
 - removes a folder left by the former `install.bat` (`C:\Program Files\XKNX-Editor`);
 - follows the Windows language (English, German, Dutch).
@@ -95,7 +96,7 @@ and update with `winget install XKNX.Editor` and `winget upgrade XKNX.Editor`.
 ## Icons
 
 - **Window icon** (Windows/Linux, and the in-app icon): `src/editor_gui/assets/app_settings/icon.png`
-  (512×512), loaded via `hello_imgui.set_assets_folder(...)` in `main.py`.
+  (512×512), loaded via `hello_imgui.set_assets_folder(...)` in `classic.py`.
 - **Executable / dock icon**: PyInstaller needs a platform icon — `icon.icns` on macOS, `icon.ico`
   on Windows, both set in `xknx-editor.spec`.
 - **Tray icon** of the browser UI: `src/editor_gui/web/tray/icon.png`. The Unraid template shows

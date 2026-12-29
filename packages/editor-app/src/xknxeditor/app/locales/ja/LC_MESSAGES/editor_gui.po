@@ -500,25 +500,16 @@ msgstr "プロジェクトを{name}にエクスポートできませんでした
 msgid "MyKNX did not issue the certificate for the project:"
 msgstr "MyKNXはプロジェクトの証明書を発行しませんでした："
 
-msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
-msgstr "証明書なしでエクスポートするには、「エクスポートの署名」ウィンドウで「証明書なしでエクスポート」または「ドングルでライセンス」タブを選択してください。"
-
 msgid "{name} cannot be imported."
 msgstr "{name}はインポートできません。"
 
 msgid "The file was written, but it refers to product data that is not in the catalog: {references}. Add these products to the catalog and export again."
 msgstr "ファイルは書き込まれましたが、カタログにない製品データを参照しています：{references}。これらの製品をカタログに追加して、再度エクスポートしてください。"
 
-msgid "Sign Export"
-msgstr "エクスポートの署名"
-
-msgid "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\nETS 5: just use 'Export Without Certificate'."
-msgstr "ETS 6：MyKNXログインまたはドングルによるライセンス済みの.knxprojが必要です。\nETS 5：「証明書なしでエクスポート」を使用するだけです。"
-
-msgid "Sign with MyKNX Login"
+msgid "Sign with MyKNX login"
 msgstr "MyKNXログインで署名"
 
-msgid "License with a Dongle"
+msgid "License with a dongle"
 msgstr "ドングルでライセンス"
 
 msgid "ETS must not be running on any computer with this MyKNX account while you log in and export here."
@@ -548,8 +539,8 @@ msgstr "2FAサインインを開始"
 msgid "MyKNX OAuth Credentials (2FA)"
 msgstr "MyKNX OAuth認証情報（2FA）"
 
-msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
-msgstr "2要素認証を使用するアカウントでのみ必要です。通常のログインが拒否されると、2FAサインインがブラウザーで自動的に開きます。OAuthのクライアントID／シークレットを入力するか、インストール済みのETSから抽出してください：ETSのプログラム・フォルダーから「Knx.Ets.MyKnx.dll」を選択します（例：C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll）。\n\nまたは、ライセンス済みのETSがインストールされている場合は、オンライン署名を完全に省略し、代わりにローカルのプロジェクト・ストアを使用してください。「ドングルでライセンス」タブを参照してください。"
+msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
+msgstr "2要素認証を使用するアカウントでのみ必要です。通常のログインが拒否されると、2FAサインインがブラウザーで自動的に開きます。OAuthのクライアントID／シークレットを入力するか、インストール済みのETSから抽出してください：ETSのプログラム・フォルダーから「Knx.Ets.MyKnx.dll」を選択します（例：C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll）。\n\nまたは、ライセンス済みのETSがインストールされている場合は、オンライン署名を完全に省略し、代わりにローカルのプロジェクト・ストアを使用してください。「ドングルでライセンス」を参照してください。"
 
 msgid "Client ID"
 msgstr "クライアントID"
@@ -590,9 +581,6 @@ msgstr "これらのライセンスはいずれもオンラインで署名でき
 msgid "Login failed: {error}"
 msgstr "ログインに失敗しました：{error}"
 
-msgid "Format Version"
-msgstr "フォーマット・バージョン"
-
 msgid "ETS 6 (schema 23)"
 msgstr "ETS 6（スキーマ23）"
 
@@ -604,9 +592,6 @@ msgstr "署名キー…"
 
 msgid "Signing Key"
 msgstr "署名キー"
-
-msgid "Folder signature uses a placeholder key. Enter a valid signature under 'Signing Key…' or use the 'License with a Dongle' way."
-msgstr "フォルダーの署名にプレースホルダー・キーが使用されています。「署名キー…」で有効な署名を入力するか、「ドングルでライセンス」の方法を使用してください。"
 
 msgid "Export to ProjectStore"
 msgstr "ProjectStoreにエクスポート"
@@ -640,15 +625,6 @@ msgstr "コピーを追加"
 
 msgid "XKNX Export"
 msgstr "XKNXエクスポート"
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "ライセンス済みのご自身のETSでプロジェクトを再ライセンスします。ETSがドングル・ライセンスでコピーに再署名します：\n\nETS 6 - ローカルのプロジェクト・ストアを使用：\n1. 「ProjectStoreにエクスポート」をクリックします。プロジェクトの'P-XXXX'フォルダーがETS 6のプロジェクト・ストアに直接書き込まれます。このコンピューターにETSがインストールされていない場合は、ストア・フォルダー（または後で手動でコピーする任意のフォルダー）を尋ねられます。プロジェクトのパスワードはこのフォルダーを保護しません。セキュアなグループ・アドレスのキーはフォルダー内で読み取れます。\n2. エクスポートには、C:\\ProgramData\\KNX\\ETS6\\Installerにある'installer.guid'が必要です。自動的に見つからない場合は、選択するよう求められます。\n3. ETS 6を再起動します。プロジェクトがプロジェクト一覧に表示されます。\n4. そこでプロジェクトのコピーを作成します（一覧の「コピー」）。コピーはご自身のライセンスで再署名されます。コピーを開いて、通常どおり使用またはエクスポートしてください。\n\nETS 5 - プロジェクト・ストアは不要：\n「証明書なしでエクスポート」（バージョンはETS 5）を有効な署名キーと共に選択して.knxprojを保存し、そのファイルをETS 5にインポートします。\n\nこれはライセンスのプロジェクトあたりのデバイス数の上限に制限されます。"
-
-msgid "Sign & Export"
-msgstr "署名してエクスポート"
-
-msgid "Export Without Certificate"
-msgstr "証明書なしでエクスポート"
 
 msgid "Export ETS Project"
 msgstr "ETSプロジェクトのエクスポート"
@@ -1638,11 +1614,8 @@ msgstr "機能を提案"
 msgid "Show All Issues"
 msgstr "すべての Issue を表示"
 
-msgid "License Through Installed ETS"
+msgid "License through installed ETS"
 msgstr "インストール済み ETS でライセンス"
-
-msgid "Export Through ETS"
-msgstr "ETS 経由でエクスポート"
 
 msgid "Found ETS {version}."
 msgstr "ETS {version} が見つかりました。"
@@ -1653,8 +1626,8 @@ msgstr "(不明なバージョン)"
 msgid "No installed ETS was found."
 msgstr "インストール済みの ETS が見つかりませんでした。"
 
-msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "ETS経由のエクスポートには、ライセンス認証済みのドングルまたはMyKNXクラウドライセンス（ETS 6.4）を使用できます。エクスポートが完了するまでETSを閉じたままにしてください。クラウドライセンスを使用する場合は、事前にETSからMyKNXに一度サインインしてください。ETS 5には物理ドングルが必要です。"
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first."
+msgstr "ETS経由のエクスポートには、ライセンス認証済みのドングルまたはMyKNXクラウドライセンス（ETS 6.4）を使用できます。エクスポートが完了するまでETSを閉じたままにしてください。クラウドライセンスを使用する場合は、事前にETSからMyKNXに一度サインインしてください。"
 
 msgid "Use this untested ETS version anyway"
 msgstr "このテストされていない ETS バージョンをそのまま使用する"
@@ -1668,26 +1641,11 @@ msgstr "インストール済みの ETS が見つからないか、これは Win
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "ETS がインストールされた Windows でのみ動作します。このシステムは Windows ではありません。"
 
-msgid "No installed ETS was found in the usual locations."
-msgstr "通常の場所にインストール済みの ETS が見つかりませんでした。"
-
 msgid "ETS was found, but the .NET SDK (or a prebuilt helper) is needed to run the export."
 msgstr "ETS は見つかりましたが、エクスポートの実行には .NET SDK（またはビルド済みヘルパー）が必要です。"
 
-msgid "Two ETS versions are installed — choose which one signs the export:"
-msgstr "2 つの ETS バージョンがインストールされています。エクスポートに署名する方を選択してください:"
-
-msgid "ETS 6 ({version})"
-msgstr "ETS 6 ({version})"
-
-msgid "ETS 5 ({version})"
-msgstr "ETS 5 ({version})"
-
-msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects. The \"{tab}\" tab is the faster way."
-msgstr "ETS 5 経由のエクスポートは遅く、80 台のデバイスと 800 個のグループアドレスで約 3 分、大きなプロジェクトではさらに長くかかります。\"{tab}\" タブの方が速い方法です。"
-
-msgid "No signing key is needed for \"{action}\"; it only signs \"{skip}\"."
-msgstr "\"{action}\" に署名キーは不要です。署名キーは \"{skip}\" にのみ使用されます。"
+msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects."
+msgstr "ETS 5 経由のエクスポートは遅く、80 台のデバイスと 800 個のグループアドレスで約 3 分、大きなプロジェクトではさらに長くかかります。"
 
 msgid "Product Database Password"
 msgstr "製品データベースのパスワード"
@@ -1815,9 +1773,6 @@ msgstr ".knxproj署名キー"
 msgid ".knxproj Signing Key…"
 msgstr ".knxproj署名キー…"
 
-msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "フォルダーの署名にプレースホルダー・キーが使用されています。「.knxproj署名キー…」で有効な署名を入力するか、「ドングルでライセンス」の方法を使用してください。"
-
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
 
@@ -1826,9 +1781,6 @@ msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
 msgstr "エクスポート・フォーマット"
-
-msgid "Export Method"
-msgstr "エクスポート方法"
 
 msgid "Automatic"
 msgstr "自動"
@@ -1868,6 +1820,31 @@ msgid "{count} group"
 msgid_plural "{count} groups"
 msgstr[0] "グループ{count}件"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count}個の機能が、元のファイルにないグループ・アドレスを参照しています。それらのアドレスなしでインポートされました: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count}個の構造の一部は、このエディターが認識できないタイプです。一般的な構造の一部としてインポートされました: {parts}"
+
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count}個のグループ・オブジェクトが、プロジェクトにないグループ・アドレスにリンクされています。これらのリンクは省かれました: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items}、他{count}個"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "元のファイルとプロジェクトの数が、不明な理由で異なります。{kind}: ファイルでは{in_file}、プロジェクトでは{stored}。元のファイルを保管しておいてください。"
+
+msgid "Links"
+msgstr "リンク"
+
+msgid "Building Parts"
+msgstr "建物の部分"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "元のファイルには{count}個のインストレーションがありました。1つに統合されました。"
@@ -1899,6 +1876,10 @@ msgstr[0] "これらのデバイスを除いてエクスポート"
 msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
 msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
 msgstr[0] "選択したETSバージョンが製品データを読み取れないため、次のデバイスはファイルに含まれていません。プロジェクトには残っています："
+
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "不足している製品をカタログにインポートして、再度エクスポートしてください。次のデバイスの製品がファイルに含まれていません："
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "このエクスポートの署名は無効な可能性があり、ETS がインポートを拒否することがあります：以下のファイル名には、並び順が不明な特殊文字（例：キリル文字や日本語）が含まれています。元のプロジェクトでこれらのファイルの名前を変更し、もう一度インポートしてください。"
@@ -1949,6 +1930,12 @@ msgstr "ETS はこのファイルを拒否します。署名キーによる署�
 
 msgid "Export Anyway"
 msgstr "それでもエクスポート"
+
+msgid "Read Only"
+msgstr "読み取り専用"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "AI ツールはプロジェクトの閲覧、変更のプレビュー、バスからの読み取りができますが、何も変更できません。編集、ファイルの書き込み、接続、デバイスのプログラミングはできません。解除できるのはユーザーだけです。AI ツールは再接続すると変更を認識します。"
 
 msgid "Tool Discovery"
 msgstr "ツールの検出"
@@ -2025,8 +2012,6 @@ msgstr "プロジェクトを {path} として作成できませんでした: {e
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "{path} として保存しませんでした: その間にプロジェクトが閉じられたか、別のプロジェクトが開かれました。"
 
-
-
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "{path} にエクスポートしませんでした: その間にプロジェクトが閉じられたか、別のプロジェクトが開かれました。"
 
@@ -2035,6 +2020,123 @@ msgstr "{device} はプログラミング LED の消灯を確認しませんで�
 
 msgid "Problems at the Last Exit"
 msgstr "前回の終了時の問題"
+
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "ファイルは{dir}にあります。置換する前に、中のプロジェクトはバックアップとして保存されます。その後、次の場所から復元できます: {menu}"
+
+msgid "{ets} can open the file."
+msgstr "{ets}はこのファイルを開けます。"
+
+msgid "{ets} will reject the file."
+msgstr "{ets}はこのファイルを拒否します。"
+
+msgid "It is not known whether {ets} can open the file."
+msgstr "{ets}がこのファイルを開けるかどうかは不明です。"
+
+msgid "This file is not made for ETS: ETS may reject it."
+msgstr "このファイルはETS用ではありません。ETSに拒否される可能性があります。"
+
+msgid "No signing key is set."
+msgstr "署名キーが設定されていません。"
+
+msgid "It lacks product data the project refers to."
+msgstr "プロジェクトが参照する製品データが不足しています。"
+
+msgid "The product data of some devices only exists for a newer ETS."
+msgstr "一部のデバイスの製品データは、より新しいETS用しかありません。"
+
+msgid "The signature may be invalid, as some file names contain special characters."
+msgstr "一部のファイル名に特殊文字が含まれているため、署名が無効な可能性があります。"
+
+msgid "The product of a device is missing in the file."
+msgstr "ファイルにデバイスの製品が含まれていません。"
+
+msgid "Some names are longer than a KNX project allows."
+msgstr "一部の名前がKNXプロジェクトで許される長さを超えています。"
+
+msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
+msgstr "ETS 6は証明書を要求しますが、小規模なプロジェクトにも必要かどうかはエディターには分かりません。"
+
+msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
+msgstr "ETS 5がドングルなしであらゆる規模のプロジェクトを開けるかどうかは、エディターには分かりません。"
+
+msgid "Export Project"
+msgstr "プロジェクトのエクスポート"
+
+msgid "What is the file for?"
+msgstr "ファイルの用途は何ですか？"
+
+msgid "For the editor, or to pass it on"
+msgstr "エディター用、または他の人に渡す"
+
+msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
+msgstr "ETS 6は、ライセンスの証明書が付いたプロジェクトを開きます。取得方法を選択してください："
+
+msgid "ETS 5 opens a project only if it is signed with the key from your own ETS."
+msgstr "ETS 5は、ご自身のETSのキーで署名されたプロジェクトだけを開きます。"
+
+msgid "No login and no key are needed. The editor can open the file."
+msgstr "ログインもキーも不要です。エディターでこのファイルを開けます。"
+
+msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
+msgstr "このコンピューターのETS 6がファイルを書き込みます。Windowsとライセンスが必要ですが、署名キーは不要です。"
+
+msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no signing key. Keep ETS closed until the export finishes."
+msgstr "このコンピューターのETS 5がファイルを書き込みます。Windowsとドングルが必要ですが、署名キーは不要です。エクスポートが完了するまでETSを閉じたままにしてください。"
+
+msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
+msgstr "エディターがプロジェクトをETS 6のプロジェクト・ストアに入れ、そこでコピーを作成します。ドングルが必要ですが、署名キーは不要です。"
+
+msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
+msgstr "MyKNXがオンラインで証明書を発行します。クラウドライセンスと署名キーが必要です。"
+
+msgid "Without a certificate"
+msgstr "証明書なし"
+
+msgid "The editor only signs the file. It needs the signing key."
+msgstr "エディターがファイルに署名するだけです。署名キーが必要です。"
+
+msgid "Sign with the signing key"
+msgstr "署名キーで署名"
+
+msgid "The editor signs the file. It needs the signing key and nothing else."
+msgstr "エディターがファイルに署名します。必要なのは署名キーだけです。"
+
+msgid "Other Ways"
+msgstr "その他の方法"
+
+msgid "This considers only the signature and the certificate. Whether the product data and the names fit is known after the export."
+msgstr "ここでは署名と証明書だけを考慮しています。製品データと名前に問題がないかは、エクスポート後に分かります。"
+
+msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
+msgstr "署名キーは、ETSがプロジェクトファイルの検証に使うキーです。エディターはご自身のETSのインストールから読み取れます。"
+
+msgid "Set Signing Key…"
+msgstr "署名キーを設定…"
+
+msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
+msgstr "エディターはお使いのコンピューターのETSにアクセスできないため、ブラウザーでは使用できません。"
+
+msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
+msgstr "プロジェクトはプロジェクト・ストアにあります。ETS 6を再起動し、そこでプロジェクトのコピーを作成してください。"
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "フォルダー {folder} を ETS 6 のプロジェクト・ストアにコピーしてください。その後 ETS 6 を再起動し、そこでプロジェクトのコピーを作成してください。"
+
+msgid "{ets} was not found on this computer."
+msgstr "このコンピューターに{ets}が見つかりませんでした。"
+
+msgid "Export Method for ETS 6"
+msgstr "ETS 6のエクスポート方法"
+
+msgid "Export Method for ETS 5"
+msgstr "ETS 5のエクスポート方法"
+
+msgid "The ways to export without it are in the Export Project window."
+msgstr "証明書なしでエクスポートする方法は「プロジェクトのエクスポート」ウィンドウにあります。"
+
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "ライセンス済みのご自身のETSでプロジェクトを再ライセンスします。ETSがドングル・ライセンスでコピーに再署名します：\n\nETS 6 - ローカルのプロジェクト・ストアを使用：\n1. 「ProjectStoreにエクスポート」をクリックします。プロジェクトの'P-XXXX'フォルダーがETS 6のプロジェクト・ストアに直接書き込まれます。このコンピューターにETSがインストールされていない場合は、ストア・フォルダー（または後で手動でコピーする任意のフォルダー）を尋ねられます。プロジェクトのパスワードはこのフォルダーを保護しません。セキュアなグループ・アドレスのキーはフォルダー内で読み取れます。\n2. エクスポートには、C:\\ProgramData\\KNX\\ETS6\\Installerにある'installer.guid'が必要です。自動的に見つからない場合は、選択するよう求められます。\n3. ETS 6を再起動します。プロジェクトがプロジェクト一覧に表示されます。\n4. そこでプロジェクトのコピーを作成します（一覧の「コピー」）。コピーはご自身のライセンスで再署名されます。コピーを開いて、通常どおり使用またはエクスポートしてください。\n\nこれはライセンスのプロジェクトあたりのデバイス数の上限に制限されます。"
 
 msgid "Import Failed"
 msgstr "インポート失敗"
@@ -2101,3 +2203,12 @@ msgstr "大きすぎるため、ここでは展開できません。先にZIPを
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIPはパスワードで保護されています。先に展開してください。"
+
+msgid "User Interface"
+msgstr "ユーザーインターフェース"
+
+msgid "Classic"
+msgstr "クラシック"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "次回エディターを起動すると、ユーザーインターフェースが切り替わります。"

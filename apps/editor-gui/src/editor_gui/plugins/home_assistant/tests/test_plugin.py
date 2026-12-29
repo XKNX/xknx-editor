@@ -11,15 +11,15 @@ from unittest.mock import patch
 import pytest
 
 from editor_gui import host
+from editor_gui.classic import KnxGuiApp
 from editor_gui.host import HostOptions, host_options
-from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
 from xknxeditor.app import settings
-from xknxeditor.app.integrations.home_assistant import service as service_module
 from xknxeditor.app.plugins.project.service import (
     BusInterfaceInfo,
     SuggestedGroupAddresses,
 )
+from xknxeditor.home_assistant import service as service_module
 
 
 @pytest.fixture
@@ -69,13 +69,13 @@ def test_automatic_updates_are_a_setting(stored: dict[str, dict[str, Any]]) -> N
 
 
 @pytest.mark.parametrize("inside", [False, True])
-def test_home_assistant_in_the_app(
+async def test_home_assistant_in_the_app(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, inside: bool
 ) -> None:
     from imgui_bundle import imgui
 
     from editor_gui.plugins.home_assistant.strings import S
-    from xknxeditor.app.integrations.home_assistant.service import LinkState
+    from xknxeditor.home_assistant.service import LinkState
 
     host.set_current(
         host_options(["editor", "--home-assistant"] if inside else ["editor"])
@@ -84,6 +84,14 @@ def test_home_assistant_in_the_app(
     with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
         app: Any = KnxGuiApp(tmp_path / "catalog.xknxcatalog")
 
+    from editor_mcp.server import build_server
+
+    ctx = app._mcp._context()
+    assert ctx.integrations == app._runtime.integrations
+    server = build_server(ctx)
+    names = {tool.name for tool in await server.list_tools(run_middleware=False)}
+    assert "home_assistant_project_model" in names
+    assert ("home_assistant_status" in names) == inside
     assert len(app._integrations) == int(inside)
     assert [label for label, _ in app._menus()].count(S.MENU) == int(inside)
     pages = app._settings_pages()
@@ -93,7 +101,6 @@ def test_home_assistant_in_the_app(
         (plugin,) = app._integrations
         assert isinstance(plugin, HomeAssistantPlugin)
         assert app._runtime.integrations == (plugin.service,)
-        assert app._mcp._context_args["home_assistant"] is plugin.service
         monkeypatch.setattr(
             plugin.service, "addresses_for_tunnel", lambda _i: suggested
         )
@@ -130,7 +137,7 @@ def test_the_status_bar_shows_the_model_build(
     from imgui_bundle import imgui
 
     from editor_gui.plugins.home_assistant.strings import S
-    from xknxeditor.app.integrations.home_assistant.service import LinkState
+    from xknxeditor.home_assistant.service import LinkState
 
     host.set_current(HostOptions(home_assistant=True))
     plugin = _plugin()
@@ -156,8 +163,8 @@ def test_the_status_bar_tells_when_home_assistants_xknxproject_is_unsupported(
     from imgui_bundle import imgui
 
     from editor_gui.plugins.home_assistant.strings import S
-    from xknxeditor.app.integrations.home_assistant.messages import S as M
-    from xknxeditor.app.integrations.home_assistant.service import LinkState
+    from xknxeditor.home_assistant.messages import S as M
+    from xknxeditor.home_assistant.service import LinkState
 
     host.set_current(HostOptions(home_assistant=True))
     plugin = _plugin()

@@ -317,7 +317,8 @@ class CatalogStrings:
 
     @property
     def CATALOG_ADD_LINE_AUTO(self) -> str:
-        # The line a new device goes on: the room's Current Line, else the first TP line.
+        # The line a new device goes on: the room's Current Line, else the first TP line
+        # below a main line.
         return _("Automatic")
 
     @property
@@ -325,7 +326,8 @@ class CatalogStrings:
         # The tooltip of the "Line" drop-down.
         return _(
             "Automatic: the device goes on the Current Line of the room chosen, without one on "
-            "the first TP line."
+            "the first TP line below a main line. Only if there is none, it goes on a main line or "
+            "the backbone."
         )
 
     @property
@@ -337,6 +339,16 @@ class CatalogStrings:
     def CATALOG_ADD_COUNT_LABEL(self) -> str:
         # The number of devices "Add Device" adds; beside its field, below "Line" and "Room".
         return _("Quantity")
+
+    @property
+    def CATALOG_ADD_NAME_HINT(self) -> str:
+        # Shown in the empty field for the name of new devices: they show their product's name.
+        return _("(name of the product)")
+
+    @property
+    def CATALOG_ADD_NAME_TOO_LONG(self) -> str:
+        # Several devices get the name with a running number: "Push Button 1", "Push Button 2".
+        return _("The name is too long with its number.")
 
     @property
     def TAB_LOCAL(self) -> str:

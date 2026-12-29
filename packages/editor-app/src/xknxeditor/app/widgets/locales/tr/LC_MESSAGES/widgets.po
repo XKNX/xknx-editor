@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(görüntü)"
 
+msgid "Copy All"
+msgstr "Tümünü Kopyala"
+
 msgid "Search…"
 msgstr "Ara…"
 
-msgid "{name} (locked)"
-msgstr "{name} (kilitli)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (ürün tarafından kilitli)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Nesneyi bus'a bağlar. Bu olmadan diğer bayrakların etkisi yoktur."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Diğer cihazların okuma isteklerini nesnenin değeriyle yanıtlar."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Başka bir cihaz değer gönderdiğinde bu değeri alır."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Cihaz değeri değiştirdiğinde değeri bus'a gönderir."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Değeri, başka bir cihazın okuma isteğine verdiği yanıttan alır."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Cihaz başlarken değeri bus'tan ister."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Grup Adresleri Oluştur ({count})"
@@ -31,8 +52,19 @@ msgstr "Bağlantıları Kopyala ({count})"
 msgid "Paste Links ({count})"
 msgstr "Bağlantıları Yapıştır ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Kopyalanan bağlantıları ve bayrakları işaretli nesnelere sırayla (1. ile 1., 2. ile 2., …) atar ve her hedefin mevcut bağlantılarının yerini alır."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Kopyalanan bağlantıları işaretli nesnelere sırayla (1. ile 1., 2. ile 2., …) atar ve her hedefin mevcut bağlantılarının yerini alır."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Her iki nesnenin ürünlerindeki bayraklar aynıysa bayraklar da aktarılır."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Kopyalanan grup nesnelerinin sayısı hedeflerinkinden farklı. Kopyalanan: {copied}, hedef: {targets}, yapıştırılan: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} grup nesnesi atlandı, çünkü kopyalanan nesnenin boyutu farklı:"
+msgstr[1] "{count} grup nesnesi atlandı, çünkü kopyalanan nesnelerin boyutu farklı:"
 
 msgid "Merge"
 msgstr "Birleştir"
@@ -184,6 +216,12 @@ msgstr "Pt Sa Ça Pe Cu Ct Pz"
 msgid "General"
 msgstr "Genel"
 
+msgid "Found by an Option ({count})"
+msgstr "Bir seçeneğe göre bulunanlar ({count})"
+
+msgid "Option: {option}"
+msgstr "Seçenek: {option}"
+
 msgid "Enter a number."
 msgstr "Bir sayı girin."
 
@@ -201,6 +239,15 @@ msgstr "Bu değer bu veri tipiyle gönderilemez."
 
 msgid "No value can be entered for this data type."
 msgstr "Bu veri tipi için değer girilemez."
+
+msgid "Choose a data type to write a value."
+msgstr "Değer yazmak için bir veri tipi seçin."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Seçilecek veri tipi yok: KNX ana verileri yüklenmedi."
+
+msgid "Filter data types…"
+msgstr "Veri tiplerini filtrele…"
 
 msgid "Edit…"
 msgstr "Düzenle…"
@@ -255,6 +302,9 @@ msgstr "Büyük Harf Hex"
 
 msgid "Show ASCII"
 msgstr "ASCII Göster"
+
+msgid "Show in Log"
+msgstr "Günlükte Göster"
 
 msgid "Copy"
 msgstr "Kopyala"
@@ -427,3 +477,23 @@ msgstr "Cihazın parametreleri şu anda bu grup nesnesini gizliyor."
 
 msgid "“{task}” failed: {error}"
 msgstr "“{task}” sırasında hata: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Denetleyen Parametreler"
+
+msgid "No visible parameter controls this group object"
+msgstr "Bu grup nesnesini denetleyen görünür bir parametre yok"
+
+msgid "Linked"
+msgstr "Bağlantılı"
+
+msgid "Without link"
+msgstr "Bağlantısız"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Gösterilen: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "Bunlardan {count} tanesinin “{flag}” bayrağı kapalı, bu yüzden Durum Kontrolü saymaz."
+msgstr[1] "Bunlardan {count} tanesinin “{flag}” bayrağı kapalı, bu yüzden Durum Kontrolü saymaz."

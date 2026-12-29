@@ -90,10 +90,10 @@ data volume.
   or their passwords; it writes a keyring only when you export one.
 - **Product catalog:** the products you import, the KNX master data and the catalog indexes are
   kept in the data folder; manuals and other downloaded documents in the cache folder.
-- **Backups:** automatic backups are off by default. Backups are kept in the data folder (or a
-  folder you choose). Each records the user name and computer name it was made on. Automatic
-  backups older than 90 days are deleted, keeping the newest three; backups you made or pinned
-  yourself are kept until you delete them.
+- **Backups:** automatic backups are off by default, but for those made before a restore and before
+  an import replaces a project file. Backups are kept in the data folder (or a folder you choose). Each records the user name and computer name it was made on. Automatic
+  backups older than 90 days are deleted, keeping the newest three of each project file; backups
+  you made or pinned yourself are kept until you delete them.
 - **Logs:** each run writes one log file with what the editor did, including file paths and the
   addresses of KNX interfaces. Passwords and tokens are not logged. The ten newest log files are
   kept; older ones are deleted when the editor starts.

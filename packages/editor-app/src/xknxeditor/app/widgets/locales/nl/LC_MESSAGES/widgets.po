@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(afbeelding)"
 
+msgid "Copy All"
+msgstr "Alles kopiëren"
+
 msgid "Search…"
 msgstr "Zoeken…"
 
-msgid "{name} (locked)"
-msgstr "{name} (vergrendeld)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (vergrendeld door het product)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Verbindt het object met de bus. Zonder deze vlag hebben de andere geen effect."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Beantwoordt leesverzoeken van andere apparaten met de waarde van het object."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Neemt de waarde over wanneer een ander apparaat er een zendt."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Zendt de waarde naar de bus wanneer het apparaat die wijzigt."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Neemt de waarde over uit het antwoord van een ander apparaat op een leesverzoek."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Vraagt de waarde op de bus op wanneer het apparaat start."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Groepsadressen aanmaken ({count})"
@@ -31,13 +52,19 @@ msgstr "Koppelingen kopiëren ({count})"
 msgid "Paste Links ({count})"
 msgstr "Koppelingen plakken ({count})"
 
-msgid ""
-"Assigns the copied links and flags to the checked objects in order (1st to "
-"1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr ""
-"Wijst de gekopieerde koppelingen en flags in volgorde toe aan de aangevinkte "
-"objecten (1e aan 1e, 2e aan 2e, …) en vervangt de huidige koppelingen van elk "
-"doel."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Wijst de gekopieerde koppelingen in volgorde toe aan de aangevinkte objecten (1e aan 1e, 2e aan 2e, …) en vervangt de huidige koppelingen van elk doel."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "De flags worden ook overgenomen als beide objecten in hun producten dezelfde flags hebben."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Het aantal gekopieerde groepsobjecten verschilt van het aantal doelen. Gekopieerd: {copied}, doelen: {targets}, geplakt: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} groepsobject is weggelaten, omdat het gekopieerde een andere grootte heeft:"
+msgstr[1] "{count} groepsobjecten zijn weggelaten, omdat de gekopieerde een andere grootte hebben:"
 
 msgid "Merge"
 msgstr "Samenvoegen"
@@ -179,6 +206,12 @@ msgstr "ma di wo do vr za zo"
 msgid "General"
 msgstr "Algemeen"
 
+msgid "Found by an Option ({count})"
+msgstr "Gevonden via een optie ({count})"
+
+msgid "Option: {option}"
+msgstr "Optie: {option}"
+
 msgid "Default (Inherit)"
 msgstr "Standaard (overgeërfd)"
 
@@ -211,6 +244,15 @@ msgstr "Voer een geheel getal in."
 
 msgid "No value can be entered for this data type."
 msgstr "Voor dit datatype kan geen waarde worden ingevoerd."
+
+msgid "Choose a data type to write a value."
+msgstr "Kies een datatype om een waarde te schrijven."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Geen datatypes om uit te kiezen: de KNX-masterdata zijn niet geladen."
+
+msgid "Filter data types…"
+msgstr "Datatypes filteren…"
 
 msgid "This value cannot be sent with this data type."
 msgstr "Deze waarde kan niet met dit datatype worden verzonden."
@@ -274,6 +316,9 @@ msgstr "Hex in hoofdletters"
 
 msgid "Show ASCII"
 msgstr "ASCII tonen"
+
+msgid "Show in Log"
+msgstr "Tonen in logboek"
 
 msgid "Copy"
 msgstr "Kopiëren"
@@ -449,3 +494,23 @@ msgstr "De parameters van het apparaat verbergen dit groepsobject op dit moment.
 
 msgid "“{task}” failed: {error}"
 msgstr "Fout bij ‘{task}’: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Bestuurd door parameters"
+
+msgid "No visible parameter controls this group object"
+msgstr "Geen zichtbare parameter bestuurt dit groepsobject"
+
+msgid "Linked"
+msgstr "Gekoppeld"
+
+msgid "Without link"
+msgstr "Zonder koppeling"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Getoond: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "Bij {count} daarvan staat de vlag “{flag}” uit, daarom telt Statuscontrole het niet mee."
+msgstr[1] "Bij {count} daarvan staat de vlag “{flag}” uit, daarom telt Statuscontrole ze niet mee."
