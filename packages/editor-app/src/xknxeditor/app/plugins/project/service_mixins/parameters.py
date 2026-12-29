@@ -8,6 +8,7 @@ from collections.abc import (
 from typing import TYPE_CHECKING, Any
 
 from xknxeditor.app.concurrency import io_guarded
+from xknxeditor.app.controlling_parameters import parameter_label
 from xknxeditor.app.device import (
     Device,
     device_label,
@@ -58,9 +59,7 @@ def parameter_place(
     and the text of the option. A parameter without a text there has its name in the
     application."""
     param, pages = find_parameter(ui, ref_id) or (None, ())
-    name = param.label if param is not None else ""
-    if not name.strip() and (dyn := device.dynamic_ui) is not None:
-        name = dyn.indexer.parameter_name(dyn.local_ref_id(ref_id)) or ref_id
+    name = parameter_label(device, ref_id, param)
     shown = value if param is None else value_display(param, value)
     # On one line: a label can have line breaks.
     return " ".join(" > ".join((*pages, name)).split()), shown
@@ -806,7 +805,8 @@ class ParametersMixin(Declared):
         from xknxeditor.app.native_pages import NativeConfirmationRequired
 
         count = 0
-        with self.one_undo_step(atomic=True):
+        # Not structural: each edit builds its device again, and no other one changes.
+        with self.one_undo_step(atomic=True, structural=False):
             for nid in node_ids:
                 d = self.find_device_by_node_id(nid)
                 if d is None:

@@ -7,9 +7,12 @@ Every message is one binary WebSocket message: a kind byte, then a zlib-compress
   ``u16`` 0, ``f32`` display x, y, width, height, ``u32`` draw-list count; per draw list ``u8``
   ``LIST_FULL`` or ``LIST_KEPT`` and its 8-byte content hash. A kept list is the one with that
   hash from the browser's previous frame (an unchanged window), so only changed lists travel. A
-  full list follows with ``u32`` vertex, index and command counts, the vertices (``ImDrawVert``:
-  ``f32`` pos[2], ``f32`` uv[2], ``u32`` colour), the indices padded to 4 bytes, and per command
-  ``f32`` clip rectangle[4], ``u32`` texture, vertex offset, index offset and element count.
+  full list follows with ``u32`` vertex, index and command counts, six blocks of numbers and per
+  command ``f32`` clip rectangle[4], ``u32`` texture, vertex offset, index offset and element
+  count. The blocks are the x, y, u, v (``f32``) and colour (``u32``) of all vertices, then all
+  indices as ``u32``. They are sorted so that they compress well: each number is the difference
+  between its 32 bits and those of the one before, as whole numbers that wrap around, and a block
+  holds the lowest byte of all its numbers, then the second one of all, and so on.
 - **Texture** (``KIND_TEXTURE``): ``u32`` id, ``u8`` operation, 3 padding bytes, ``u32`` texture
   width, height, then the rectangle x, y, width, height and its pixels. ``TEX_CREATE`` and
   ``TEX_UPDATE`` carry RGBA pixels of the rectangle, ``TEX_DESTROY`` none, ``TEX_ENCODED`` an
@@ -32,7 +35,9 @@ import struct
 import threading
 import zlib
 from dataclasses import dataclass
+from functools import cached_property
 from typing import TYPE_CHECKING
+from weakref import WeakValueDictionary
 
 import numpy as np
 from imgui_bundle import imgui
@@ -40,7 +45,11 @@ from imgui_bundle import imgui
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-KIND_FRAME = 1
+    import numpy.typing as npt
+
+# Another number for every other layout of a frame (1 was the first one): a page still open from
+# before an update then leaves out the frames that come until it has loaded itself again.
+KIND_FRAME = 5
 KIND_TEXTURE = 2
 KIND_CLIPBOARD = 3
 KIND_EVENT = 4
@@ -82,35 +91,55 @@ def _index_size(draw_list: imgui.ImDrawList) -> int:
     return 2 if (first, second) == (buffer[0], buffer[1]) else 4
 
 
+@dataclass(frozen=True, eq=False)
+class DrawList:
+    """One draw list as ImGui has it: the counts, vertices, indices and commands."""
+
+    digest: bytes
+    data: bytes
+    index_size: int = 2
+
+    @cached_property
+    def packed(self) -> bytes:
+        """The bytes for the browser (see the module docstring). Only the server thread asks for
+        them, once a browser needs the list."""
+        return _pack_list(self.data, self.index_size)
+
+
+# The draw lists of the frames still in use, by their hash: a list that stays the same is one object
+# in all of them, so it is packed once, whichever browser gets it with which frame.
+_draw_lists: WeakValueDictionary[bytes, DrawList] = WeakValueDictionary()
+
+
 @dataclass(frozen=True)
 class Frame:
-    """One encoded frame: its header and every draw list as ``(hash, bytes)``."""
+    """One encoded frame: its header and every draw list."""
 
     header: bytes
-    lists: tuple[tuple[bytes, bytes], ...]
+    lists: tuple[DrawList, ...]
 
     def same_as(self, other: Frame | None) -> bool:
         """Whether ``other`` draws exactly the same."""
         return (
             other is not None
             and other.header == self.header
-            and [h for h, _ in other.lists] == [h for h, _ in self.lists]
+            and [i.digest for i in other.lists] == [i.digest for i in self.lists]
         )
 
     def body(self, known: frozenset[bytes] = frozenset()) -> bytes:
         """The uncompressed message body; lists whose hash is in ``known`` are referenced only."""
         parts = [self.header]
-        for digest, data in self.lists:
-            if digest in known:
-                parts.append(_LIST_REF.pack(LIST_KEPT, digest))
+        for item in self.lists:
+            if item.digest in known:
+                parts.append(_LIST_REF.pack(LIST_KEPT, item.digest))
             else:
-                parts.append(_LIST_REF.pack(LIST_FULL, digest))
-                parts.append(data)
+                parts.append(_LIST_REF.pack(LIST_FULL, item.digest))
+                parts.append(item.packed)
         return b"".join(parts)
 
     @property
     def hashes(self) -> frozenset[bytes]:
-        return frozenset(h for h, _ in self.lists)
+        return frozenset(item.digest for item in self.lists)
 
 
 def encode_frame(
@@ -132,10 +161,14 @@ def encode_frame(
         draw_data.display_size.y,
         len(lists),
     )
-    encoded: list[tuple[bytes, bytes]] = []
+    encoded: list[DrawList] = []
     for draw_list in lists:
         data = _encode_list(draw_list, index_size, scale)
-        encoded.append((hashlib.blake2b(data, digest_size=8).digest(), data))
+        digest = hashlib.blake2b(data, digest_size=8).digest()
+        item = _draw_lists.get(digest)
+        if item is None:
+            item = _draw_lists[digest] = DrawList(digest, data, index_size)
+        encoded.append(item)
     return Frame(header, tuple(encoded))
 
 
@@ -155,11 +188,8 @@ def _encode_list(
     parts = [
         _LIST_HEADER.pack(vertices.size(), indices.size(), commands.size()),
         vertex_bytes,
+        ctypes.string_at(indices.data_address(), indices.size() * index_size),
     ]
-    index_bytes = indices.size() * index_size
-    parts.append(ctypes.string_at(indices.data_address(), index_bytes))
-    if index_bytes % 4:
-        parts.append(b"\x00" * (4 - index_bytes % 4))
     for i in range(commands.size()):
         command = commands[i]
         clip = command.clip_rect
@@ -176,6 +206,31 @@ def _encode_list(
             )
         )
     return b"".join(parts)
+
+
+def _pack_list(data: bytes, index_size: int) -> bytes:
+    """A list of :func:`_encode_list` with its numbers sorted for the compression, without loss."""
+    vertex_count, index_count, _ = _LIST_HEADER.unpack_from(data)
+    index_start = _LIST_HEADER.size + vertex_count * _VERTEX_SIZE
+    command_start = index_start + index_count * index_size
+    vertices = np.frombuffer(data[_LIST_HEADER.size : index_start], dtype="<u4")
+    indices = np.frombuffer(data[index_start:command_start], dtype=f"<u{index_size}")
+    return b"".join(
+        (
+            data[: _LIST_HEADER.size],
+            _pack_numbers(vertices.reshape(vertex_count, _VERTEX_SIZE // 4).T),
+            _pack_numbers(indices.astype("<u4").reshape(1, index_count)),
+            data[command_start:],
+        )
+    )
+
+
+def _pack_numbers(blocks: npt.NDArray[np.uint32]) -> bytes:
+    """One block per row of 32-bit numbers: the differences, sorted by the place of their bytes."""
+    differences = np.array(blocks, dtype="<u4", order="C")
+    differences[:, 1:] -= blocks[:, :-1]
+    split = differences.view(np.uint8).reshape(*blocks.shape, 4)
+    return split.transpose(0, 2, 1).tobytes()
 
 
 def snap_to_pixels(vertex_bytes: bytes, scale: float) -> bytes:

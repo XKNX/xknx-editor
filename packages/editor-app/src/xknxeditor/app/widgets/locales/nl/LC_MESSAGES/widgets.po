@@ -458,3 +458,9 @@ msgstr "De parameters van het apparaat verbergen dit groepsobject op dit moment.
 
 msgid "“{task}” failed: {error}"
 msgstr "Fout bij ‘{task}’: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Bestuurd door parameters"
+
+msgid "No visible parameter controls this group object"
+msgstr "Geen zichtbare parameter bestuurt dit groepsobject"

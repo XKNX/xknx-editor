@@ -441,3 +441,9 @@ msgstr "Enhetens parametere skjuler dette gruppeobjektet for øyeblikket."
 
 msgid "“{task}” failed: {error}"
 msgstr "Feil under «{task}»: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Styres av parametere"
+
+msgid "No visible parameter controls this group object"
+msgstr "Ingen synlig parameter styrer dette gruppeobjektet"

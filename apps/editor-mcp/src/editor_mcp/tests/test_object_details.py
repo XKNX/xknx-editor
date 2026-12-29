@@ -189,3 +189,47 @@ async def test_a_hidden_parameter_can_be_read(tmp_path: Path) -> None:
                 device_address="1.1.1",
                 parameter_ref_id=f"{_PROGRAM}_P-99999_R-1",
             )
+
+
+async def test_an_object_names_the_parameters_that_control_it(tmp_path: Path) -> None:
+    async with _button(tmp_path) as client:
+
+        async def controlled_by(com_object: str) -> list[dict[str, Any]]:
+            found = await _data(
+                client,
+                "project_get_com_object",
+                device_address="1.1.1",
+                com_object_ref_id=com_object,
+            )
+            return found["controlled_by"]
+
+        page = ["Channel 1 (...)", "K 1 - General (...)"]
+        outer, function = await controlled_by(_OUTPUT)
+        assert (outer["label"], outer["pages"]) == ("Channel function", page)
+        assert function == {
+            "ref_id": _FUNCTION,
+            "label": "Function",
+            "value": "0",
+            "value_label": "Switching",
+            "pages": page,
+        }
+        # The status has one more, inside the others.
+        assert (await controlled_by(_STATUS))[:2] == [outer, function]
+        choices = (
+            await _data(
+                client,
+                "project_get_parameter",
+                device_address="1.1.1",
+                parameter_ref_id=_FUNCTION,
+            )
+        )["widget"]["choices"]
+        blind = next(c["value"] for c in choices if _BLIND in c["label"])
+        await _data(
+            client,
+            "project_set_parameter",
+            device_address="1.1.1",
+            parameter_ref_id=_FUNCTION,
+            value=str(blind),
+        )
+        other = next(ref for ref in await _objects(client) if _CHANNEL in ref)
+        assert _BLIND in (await controlled_by(other))[1]["value_label"]

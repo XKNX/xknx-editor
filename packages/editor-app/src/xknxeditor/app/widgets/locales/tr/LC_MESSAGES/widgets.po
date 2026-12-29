@@ -441,3 +441,9 @@ msgstr "Cihazın parametreleri şu anda bu grup nesnesini gizliyor."
 
 msgid "“{task}” failed: {error}"
 msgstr "“{task}” sırasında hata: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Denetleyen Parametreler"
+
+msgid "No visible parameter controls this group object"
+msgstr "Bu grup nesnesini denetleyen görünür bir parametre yok"

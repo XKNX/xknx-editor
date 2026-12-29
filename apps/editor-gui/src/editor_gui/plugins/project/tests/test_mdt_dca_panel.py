@@ -45,7 +45,7 @@ def test_select_import_export_and_remove_symbol(project, frame, tmp_path, monkey
     monkeypatch.setattr(mdt_dca.file_dialogs, "save_file", Mock(return_value=dialog))
     frame(S.MDT_EXPORT_SYMBOL)
     frame(S.PLUGIN_PARAMS_REMOVE)
-    assert import_symbol_image(output.read_bytes()) == pixels
+    assert import_symbol_image(output.read_bytes()).grayscale == pixels
     assert not project.mdt_symbols(node)["symbols"]
     assert project.undo()
     assert project.mdt_symbol_payload(node) == {3: encode_symbol(pixels)}

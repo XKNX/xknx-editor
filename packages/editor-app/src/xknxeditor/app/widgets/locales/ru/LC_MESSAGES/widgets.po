@@ -450,3 +450,9 @@ msgstr "Параметры устройства сейчас скрывают э
 
 msgid "“{task}” failed: {error}"
 msgstr "Ошибка при выполнении «{task}»: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Управляющие параметры"
+
+msgid "No visible parameter controls this group object"
+msgstr "Ни один видимый параметр не управляет этим групповым объектом"

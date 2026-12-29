@@ -371,3 +371,34 @@ msgstr "Aðeins var leitað á hluta sviðsins. Ekkert er vitað um hin vistfön
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Tengingin við viðmótið rofnaði meðan á leitinni stóð. Vistföng sem svöruðu ekki eftir það eru ekki sýnd."
+
+msgid "Project"
+msgstr "Verkefni"
+
+msgid "Not in the project"
+msgstr "Ekki í verkefninu"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Önnur útgáfa (verkefni %(project)s, tæki %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Annað forrit"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Ekkert forrit tilkynnt"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Ekkert til að bera saman"
+
+msgid "Hide devices with the same application and version"
+msgstr "Fela tæki með sama forrit og sömu útgáfu"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d tæki falið"
+msgstr[1] "%(count)d tæki falin"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "þar af %(count)d valið"
+msgstr[1] "þar af %(count)d valin"

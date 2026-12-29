@@ -450,3 +450,9 @@ msgstr "Os parâmetros do dispositivo ocultam este objeto de grupo neste momento
 
 msgid "“{task}” failed: {error}"
 msgstr "Erro em «{task}»: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Controlado por Parâmetros"
+
+msgid "No visible parameter controls this group object"
+msgstr "Nenhum parâmetro visível controla este objeto de grupo"

@@ -450,3 +450,9 @@ msgstr "Параметри пристрою наразі приховують ц
 
 msgid "“{task}” failed: {error}"
 msgstr "Помилка під час виконання «{task}»: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Керівні параметри"
+
+msgid "No visible parameter controls this group object"
+msgstr "Жоден видимий параметр не керує цим груповим об'єктом"
