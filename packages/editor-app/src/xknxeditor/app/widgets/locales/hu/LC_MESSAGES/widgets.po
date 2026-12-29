@@ -198,6 +198,12 @@ msgstr "H K Sze Cs P Szo V"
 msgid "General"
 msgstr "Általános"
 
+msgid "Found by an Option ({count})"
+msgstr "Lehetőség alapján találva ({count})"
+
+msgid "Option: {option}"
+msgstr "Lehetőség: {option}"
+
 msgid "Default (Inherit)"
 msgstr "Alapértelmezett (örökölt)"
 

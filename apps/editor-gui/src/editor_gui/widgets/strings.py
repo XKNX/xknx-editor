@@ -442,6 +442,16 @@ class WidgetStrings(BaseStrings, WidgetMessages):
         """Abbreviated weekday names, Monday first, separated by spaces."""
         return _("Mo Tu We Th Fr Sa Su")
 
+    # The line in the page tree with the parameters a search finds only by an option that is not
+    # chosen, and what each of them is found by.
+    @property
+    def PAGES_BY_OPTION(self) -> str:
+        return _("Found by an Option ({count})")
+
+    @property
+    def PARAM_FOUND_BY_OPTION(self) -> str:
+        return _("Option: {option}")
+
     @property
     def PAGE_GENERAL(self) -> str:
         """Page for parameters that belong to no channel or parameter page."""

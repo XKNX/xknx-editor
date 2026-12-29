@@ -217,6 +217,12 @@ msgstr "Lu Ma Me Gi Ve Sa Do"
 msgid "General"
 msgstr "Generale"
 
+msgid "Found by an Option ({count})"
+msgstr "Trovati tramite un'opzione ({count})"
+
+msgid "Option: {option}"
+msgstr "Opzione: {option}"
+
 msgid "Enter a number."
 msgstr "Inserire un numero."
 

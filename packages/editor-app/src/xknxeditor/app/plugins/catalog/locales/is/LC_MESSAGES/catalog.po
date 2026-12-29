@@ -387,3 +387,9 @@ msgstr "Sýna faldar vörur"
 
 msgid "Nothing found for this search"
 msgstr "Ekkert fannst fyrir þessa leit"
+
+msgid "(name of the product)"
+msgstr "(heiti vörunnar)"
+
+msgid "The name is too long with its number."
+msgstr "Heitið er of langt með númerinu."

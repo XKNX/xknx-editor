@@ -115,6 +115,7 @@ _IN_NO_DEVICE = frozenset(
         "SetDeviceDescription",
         "SetDeviceSpace",
         "SetFunctionDescription",
+        "SetFunctionGroupAddressRole",
         "SetFunctionType",
         "SetGroupAddressCentral",
         "SetGroupAddressDatapointType",

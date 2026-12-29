@@ -602,8 +602,8 @@ msgstr "(верхній рівень)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Видалити цей простір і весь його вміст? Пристрої лише відв'язуються, а не видаляються."
 
-msgid "Assign a Device to This Space"
-msgstr "Призначити пристрій цьому простору"
+msgid "Assign Devices to This Space"
+msgstr "Призначити пристрої цьому простору"
 
 msgid "No unassigned devices"
 msgstr "Немає непризначених пристроїв"
@@ -2469,6 +2469,12 @@ msgstr "Перейменувати функцію на {name}"
 msgid "Set function type"
 msgstr "Задати тип функції"
 
+msgid "Set use of group address {address}"
+msgstr "Задати призначення групової адреси {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (автоматично)"
+
 msgid "Add group address to function"
 msgstr "Додати групову адресу до функції"
 
@@ -3436,6 +3442,57 @@ msgstr "Baltic Rim (ISO 8859-13)"
 
 msgid "Western European (ISO 8859-15)"
 msgstr "Western European (ISO 8859-15)"
+
+msgid "Central European (Windows-1250)"
+msgstr "Центральноєвропейська (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Кирилиця (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Західноєвропейська (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Грецька (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Турецька (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Іврит (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Арабська (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Балтійська (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "В’єтнамська (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Тайська (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Японська (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Китайська (спрощена) (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Корейська (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Китайська (традиційна) (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "У файлі не вказано, яке кодування має його текст. Його прочитано в цьому кодуванні; якщо назви мають неправильний вигляд, виберіть інше:"
+
+msgid "Example from the file: {name}"
+msgstr "Приклад із файлу: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Проєкт було змінено після імпорту, тому файл не читається повторно."
 
 msgid "Set codepage to {code_page}"
 msgstr "Встановити кодову сторінку {code_page}"
@@ -6574,6 +6631,38 @@ msgstr "Повідомлення виробника: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Можливо також, що він захищений за допомогою KNX Secure: тоді він відповідає лише зі своїм ключем. У такому разі додайте сертифікат пристрою до проєкту або завантажте в'язку ключів, у якій є його Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Зв'язати групові об'єкти…"
+
+msgid "Link Group Objects"
+msgstr "Зв'язати групові об'єкти"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Зв'язати {count} об'єкт"
+msgstr[1] "Зв'язати {count} об'єкти"
+msgstr[2] "Зв'язати {count} об'єктів"
+
+msgid "Already linked"
+msgstr "Вже зв'язано"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, розмір групової адреси: {address_size}"
+
+msgid "The project has no group objects."
+msgstr "У проєкті немає групових об'єктів."
+
+msgid "No group object matches the search."
+msgstr "Немає групових об'єктів, що відповідають пошуку."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Тим часом його було видалено або приховано."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Нічого не зв'язано, оскільки проєкт використовує інше завдання. Спробуйте ще раз за мить."
+
 msgid "Show Group Object"
 msgstr "Показати груповий об'єкт"
 
@@ -7182,3 +7271,21 @@ msgstr "Для датчиків яскравості потрібна розді
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Пристрій введення {short_address}, екземпляр {instance_number}, не призначено на лінії {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Додати {count} пристрій"
+msgstr[1] "Додати {count} пристрої"
+msgstr[2] "Додати {count} пристроїв"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} пристрій призначено до '{target}'."
+msgstr[1] "{count} пристрої призначено до '{target}'."
+msgstr[2] "{count} пристроїв призначено до '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} пристрій пропущено: тим часом його було переміщено або видалено."
+msgstr[1] "{count} пристрої пропущено: тим часом їх було переміщено або видалено."
+msgstr[2] "{count} пристроїв пропущено: тим часом їх було переміщено або видалено."

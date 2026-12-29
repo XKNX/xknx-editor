@@ -215,6 +215,12 @@ msgstr "一 二 三 四 五 六 日"
 msgid "General"
 msgstr "常规"
 
+msgid "Found by an Option ({count})"
+msgstr "按选项找到（{count}）"
+
+msgid "Option: {option}"
+msgstr "选项：{option}"
+
 msgid "Enter a number."
 msgstr "请输入数字。"
 

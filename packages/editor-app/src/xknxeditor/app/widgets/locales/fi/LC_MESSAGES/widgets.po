@@ -216,6 +216,12 @@ msgstr "Ma Ti Ke To Pe La Su"
 msgid "General"
 msgstr "Yleistä"
 
+msgid "Found by an Option ({count})"
+msgstr "Löytyi vaihtoehdon perusteella ({count})"
+
+msgid "Option: {option}"
+msgstr "Vaihtoehto: {option}"
+
 msgid "Enter a number."
 msgstr "Anna numero."
 

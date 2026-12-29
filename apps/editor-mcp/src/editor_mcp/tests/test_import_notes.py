@@ -182,3 +182,48 @@ async def test_broken_places_in_the_buildings_are_named(tmp_path: Path) -> None:
     ]
     assert all(note["detail"] in note["message"] for note in notes)
     assert info["import_notes"] == notes
+
+
+async def test_links_and_numbers_that_did_not_arrive_are_told(tmp_path: Path) -> None:
+    source = tmp_path / "p.knxproj"
+    with (
+        zipfile.ZipFile(knxproj_fixture()) as original,
+        zipfile.ZipFile(source, "w") as copy,
+    ):
+        for name in original.namelist():
+            data = original.read(name)
+            if name.endswith("/0.xml"):
+                assert b'Address="2048"' in data
+                # In no group of the project any more.
+                data = data.replace(b'Address="2048"', b'Address="9000"')
+                data = data.replace(b'Id="P-01D2-0_GA-7"', b'Id="P-01D2-0_GA-8"')
+                start, address, end = data.partition(
+                    b'<GroupAddress Id="P-01D2-0_GA-8"'
+                )
+                attributes, _, rest = end.partition(b" />")
+                data = start + rest.replace(
+                    b"</GroupAddresses>",
+                    address + attributes + b" /></GroupAddresses>",
+                )
+            copy.writestr(name, data)
+    ctx = _build_ctx(tmp_path)
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(
+                client,
+                "project_import_knxproj",
+                source=str(source),
+                dest=str(tmp_path / "p.xknx"),
+            )
+            info = await _data(client, "project_info")
+    finally:
+        ctx.api.project.close()
+    link, numbers = result["import_notes"]
+    assert (link["code"], link["count"]) == ("missing_link_addresses", 1)
+    assert link["detail"].startswith("1.1.1 / ")
+    assert link["detail"].endswith(" (GA-7)")
+    assert link["detail"] in link["message"]
+    assert numbers["code"] == "different_counts"
+    assert numbers["detail"] == "group_addresses 7 6"
+    assert "Group Addresses: 7 in the file, 6 in the project" in numbers["message"]
+    assert info["import_notes"] == result["import_notes"]

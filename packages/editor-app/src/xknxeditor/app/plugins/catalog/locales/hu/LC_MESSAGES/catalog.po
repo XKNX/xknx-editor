@@ -387,3 +387,9 @@ msgstr "Rejtett termékek megjelenítése"
 
 msgid "Nothing found for this search"
 msgstr "Erre a keresésre nincs találat"
+
+msgid "(name of the product)"
+msgstr "(a termék neve)"
+
+msgid "The name is too long with its number."
+msgstr "A név a számával együtt túl hosszú."

@@ -204,6 +204,12 @@ msgstr "Mo Di Mi Do Fr Sa So"
 msgid "General"
 msgstr "Allgemein"
 
+msgid "Found by an Option ({count})"
+msgstr "Über eine Option gefunden ({count})"
+
+msgid "Option: {option}"
+msgstr "Option: {option}"
+
 msgid "Default (Inherit)"
 msgstr "Standard (vererbt)"
 
