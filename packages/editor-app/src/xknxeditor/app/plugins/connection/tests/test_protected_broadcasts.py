@@ -18,7 +18,7 @@ from xknx.io.knxip_interface import KNXIPInterface
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram, apci
 
 import xknxeditor.download.rf_commissioning as rf
-from packages.download.tests import test_rf_secure as rf_secure
+from packages.download.tests import rf_secure_support as rf_secure
 from xknxeditor.app import settings as app_settings
 from xknxeditor.app.cemi_diagnostics import DiagnosticCEMIHandler
 from xknxeditor.app.plugins.connection.interface import ObservableKNXIPInterface
@@ -264,8 +264,8 @@ async def test_the_procedures_and_system_broadcasts_go_out(
 async def test_secured_broadcasts_of_the_editor_go_out(
     monkeypatch: pytest.MonkeyPatch, entry: str
 ) -> None:
-    xknx, device = rf_secure._bus(
-        monkeypatch, rf_secure.TOOL_KEY, [rf_secure._DEVICE, rf_secure._NEW]
+    xknx, device = rf_secure.secure_rf_bus(
+        monkeypatch, rf_secure.TOOL_KEY, [rf_secure.DEVICE, rf_secure.NEW]
     )
     blocked = [False]
     _guarded(xknx, device, monkeypatch, blocked)
@@ -273,8 +273,8 @@ async def test_secured_broadcasts_of_the_editor_go_out(
     await rf.secure_addresses_by_serial_number(
         xknx,
         rf_secure.SERIAL,
-        rf_secure._NEW,
-        rf_secure._security(rf_secure.TOOL_KEY),
+        rf_secure.NEW,
+        rf_secure.device_security(rf_secure.TOOL_KEY),
         domain_address=rf_secure.DOMAIN_ADDRESS,
     )
     assert [type(payload) for payload in device.received] == [
@@ -296,7 +296,7 @@ async def test_secured_broadcasts_of_the_editor_go_out(
         await rf.secure_addresses_by_serial_number(
             xknx,
             rf_secure.SERIAL,
-            rf_secure._NEW,
-            rf_secure._security(rf_secure.TOOL_KEY),
+            rf_secure.NEW,
+            rf_secure.device_security(rf_secure.TOOL_KEY),
         )
     assert len(device.frames) == count
