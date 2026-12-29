@@ -68,6 +68,23 @@ class StoredSettings:
             if name.startswith(PARAMETER) and other.get(name, value) != value
         ]
 
+    def parameters_only_here(self, other: StoredSettings) -> dict[str, str]:
+        """The values of the parameters set here for which ``other`` has nothing stored, by ref
+        id, without those with a label of their own or released for the customer."""
+        found: dict[str, str] = {}
+        for name, stored in self.chosen.items():
+            if name.startswith(PARAMETER) and other.get(name) is None:
+                value, text, released = json.loads(stored)
+                if not text and released in (None, "false", "0"):
+                    found[name.removeprefix(PARAMETER)] = value
+        return found
+
+    def without_parameters(self, ref_ids: Collection[str]) -> StoredSettings:
+        left_out = {f"{PARAMETER}{ref_id}" for ref_id in ref_ids}
+        return StoredSettings(
+            {n: v for n, v in self.chosen.items() if n not in left_out}, self.derived
+        )
+
     def differs_as_numbers(
         self, other: StoredSettings, decimals: Collection[str]
     ) -> bool:
@@ -163,7 +180,9 @@ class GaSnap:
 @dataclass(frozen=True)
 class ProjectSnapshot:
     """A project as compared; ``name`` is what the comparison calls it, the project's own name
-    is in ``info``, its fields by their names in ``FIELD_NAMES``."""
+    is in ``info``, its fields by their names in ``FIELD_NAMES``. ``backbone`` has those of the IP
+    routing of the backbone in the same way, each with its default where it is not set, and
+    ``backbone_key_digest`` tells its keys apart without holding one ("" without a key)."""
 
     name: str
     devices: tuple[DeviceSnap, ...]
@@ -180,6 +199,8 @@ class ProjectSnapshot:
     lines: tuple[Item, ...] = ()
     segments: tuple[Item, ...] = ()
     trades: tuple[Item, ...] = ()
+    backbone: Mapping[str, str] = field(default_factory=dict[str, str])
+    backbone_key_digest: str = field(default="", repr=False)
 
 
 # The ids that stand for different elements in two files of one project, by the kind of element
@@ -256,6 +277,8 @@ FIELD_NAMES = {
     "line": "current line",
     "medium": "medium",
     "domain_address": "domain address",
+    "multicast_address": "multicast address",
+    "latency": "network latency in ms",
     # Stored settings that differ only where no parameter or group object shows it (e.g. a
     # hidden parameter).
     "settings": "stored settings",
@@ -273,8 +296,9 @@ class DiffEntry:
     rows: tuple[DetailRow, ...] = ()
     # The fields that differ, for a changed entry.
     changes: tuple[FieldChange, ...] = ()
-    # What it is where a section has several types: "area", "line", "segment", the type of a
-    # part of the building ("Room") or of a function ("FT-1").
+    # What it is where a section has several types: "backbone" (its IP routing; the backbone
+    # itself is area 0), "area", "line", "segment", the type of a part of the building ("Room")
+    # or of a function ("FT-1").
     type: str = ""
 
     @property
@@ -294,7 +318,7 @@ class DiffResult:
     # Rooms and the other parts of the building.
     spaces: list[DiffEntry] = field(default_factory=list[DiffEntry])
     functions: list[DiffEntry] = field(default_factory=list[DiffEntry])
-    # Areas, lines and segments.
+    # The IP routing of the backbone, areas, lines and segments.
     topology: list[DiffEntry] = field(default_factory=list[DiffEntry])
     trades: list[DiffEntry] = field(default_factory=list[DiffEntry])
 
@@ -352,7 +376,8 @@ class DiffJob:
 
 
 # The differing parameters and group objects of a device in both projects (base, other); None
-# where its stored settings differ only in how a number is written.
+# where its stored settings differ only in how a number is written or in a value that is stored
+# on one side and the same without being stored on the other.
 DeviceDetails = Callable[[DeviceSnap, DeviceSnap], list[DetailRow] | None]
 # How far the detailed comparison is: devices compared, of how many.
 DiffProgress = Callable[[int, int], None]
@@ -570,7 +595,8 @@ def _diff_topology(
     same_project: SameProject,
     reused: ReusedIds,
 ) -> tuple[dict[int, int], list[DiffEntry]]:
-    """The lines that are the same, and what differs in areas, lines and segments."""
+    """The lines that are the same, and what differs in the IP routing of the backbone, in areas,
+    lines and segments."""
     areas = _match(base.areas, other.areas, same_project, reused=reused.get("Area", ()))
     in_areas = _ids(areas.pairs)
     lines = _match(
@@ -594,11 +620,29 @@ def _diff_topology(
             del alone[index]
     return in_lines, _sorted(
         [
+            *_diff_backbone(base, other),
             *_diff_items(areas),
             *_diff_items(lines, above=in_areas),
             *_diff_items(segments, above=in_lines, same_project=same_project),
         ]
     )
+
+
+def _diff_backbone(base: ProjectSnapshot, other: ProjectSnapshot) -> list[DiffEntry]:
+    changes = _mapping_changes(base.backbone, other.backbone)
+    mine, theirs = base.backbone_key_digest, other.backbone_key_digest
+    # With "Auto" the backbone is secured once it has a key, so a key only one project has counts
+    # too, except where the security is off in both. With another mode that is named already.
+    used = {b.get("security") for b in (base.backbone, other.backbone)}
+    if mine != theirs and ((mine and theirs) or used in ({"Auto"}, {"On"})):
+        changes = (*changes, FieldChange("key"))
+    if not changes:
+        return []
+    return [
+        DiffEntry(
+            "0", "changed", _changes_text(changes), changes=changes, type="backbone"
+        )
+    ]
 
 
 def _diff_items(
