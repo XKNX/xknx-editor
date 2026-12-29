@@ -11,7 +11,7 @@ from imgui_bundle import imgui
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
     begin_dialog,
     dialog_buttons,
@@ -132,7 +132,7 @@ class SettingsWindow:
             for index, page in enumerate(pages):
                 if index == 1:
                     imgui.separator()
-                if imgui.selectable(page.title(), page.key == self._page)[0]:
+                if combo_entry(page.title(), page.key == self._page):
                     self._page = page.key
             end_combo()
 
@@ -255,7 +255,7 @@ def _render_control(setting: Setting, label: str) -> None:
         )
         if begin_combo("##value", preview):
             for key, text in choices:
-                chosen = imgui.selectable(f"{text}##{key}", key == value)[0]
+                chosen = combo_entry(f"{text}##{key}", key == value)
                 if chosen and key != value and change is not None:
                     change(key)
             end_combo()

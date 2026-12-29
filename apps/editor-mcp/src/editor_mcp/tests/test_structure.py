@@ -70,6 +70,33 @@ async def test_a_copy_of_an_rf_device(
 
 
 @_needs_fixture
+async def test_new_devices_and_copies_go_below_a_tp_main_line(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        for area in reversed(project.get_areas()):
+            for line in project.get_lines(area.id):
+                project.set_line_medium(line.id, MEDIUM_TP)
+        node_id = await _device(client)
+        (product,) = (await _data(client, "catalog_list_products"))["items"]
+        ref = product["product_ref_id"]
+        batch = await _data(
+            client,
+            "project_batch",
+            operations=[{"op": "add_device", "params": {"product_ref_id": ref}}],
+            dry_run=False,
+        )
+        copies = await _data(client, "project_copy_device", node_id=node_id)
+        assert batch["results"][0]["status"] == "ok"
+        assert len(copies["node_ids"]) == 1
+        assert sorted(d.individual_address for d in project.devices) == [
+            "1.1.1",
+            "1.1.2",
+            "1.1.3",
+        ]
+
+
+@_needs_fixture
 async def test_copy_and_remove_devices(tmp_path: Path) -> None:
     mcp, project = _build(tmp_path)
     async with Client(mcp) as client:

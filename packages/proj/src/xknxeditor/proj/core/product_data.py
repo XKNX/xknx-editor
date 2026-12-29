@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
     add_product_members,
+    defined_products,
     defined_programs,
     is_manufacturer_file,
     merge_manufacturer_xml,
@@ -129,47 +130,84 @@ def stored_archive(session: Session, master_xml: bytes) -> bytes | None:
     return zip_members(members)
 
 
+def undeclared_products(
+    session: Session, programs: Collection[str]
+) -> set[tuple[str, str]]:
+    """Of the rows of ``programs``, which are read, the (hardware program, product) pairs whose row names the product but does not have it: an
+    older version named each product the devices use, also one its source lacked."""
+    return {
+        (row.hardware2program_ref_id, product)
+        for program in sorted(programs)
+        if (row := session.get(ProductData, program)) is not None
+        for product in set(row.product_ref_ids)
+        - defined_products(_hardware_files(row.data))
+    }
+
+
+def _hardware_files(blob: bytes) -> dict[str, bytes]:
+    """The ``Hardware.xml`` files of a row; the application programs stay packed."""
+    if not blob:
+        return {}
+    with zipfile.ZipFile(io.BytesIO(blob)) as zf:
+        names = [n for n in zf.namelist() if n.endswith("/Hardware.xml")]
+        return {name: zf.read(name) for name in names}
+
+
 def missing_programs(
     devices: Iterable[DeviceProduct],
     imported_programs: Collection[str],
+    imported_products: Collection[str],
     stored: Mapping[str, Collection[str]],
 ) -> dict[str, list[DeviceProduct]]:
-    """The hardware programs that need a row, each with all devices that use it: one the imported
-    data does not declare and no row has, or whose row lacks a product a device uses with it."""
+    """The hardware programs that need data, each with the devices that need it: all that use one
+    the imported data does not declare and no row has, or those whose product neither has."""
     by_program: dict[str, list[DeviceProduct]] = {}
     for device in devices:
         if device.hardware2program:
             by_program.setdefault(device.hardware2program, []).append(device)
-    return {
-        program: users
-        for program, users in by_program.items()
-        if program not in imported_programs
-        and (
-            program not in stored
-            or any(d.product and d.product not in stored[program] for d in users)
-        )
-    }
+    missing: dict[str, list[DeviceProduct]] = {}
+    for program, users in by_program.items():
+        if program in imported_programs or program in stored:
+            known = {*stored.get(program, ())}
+            if program in imported_programs:
+                known.update(imported_products)
+            users = [d for d in users if d.product and d.product not in known]
+        if users:
+            missing[program] = users
+    return missing
 
 
 def product_rows(
-    sources: Mapping[str, bytes], missing: Mapping[str, list[DeviceProduct]]
+    sources: Mapping[str, bytes],
+    missing: Mapping[str, list[DeviceProduct]],
+    known_programs: Collection[str],
 ) -> dict[str, Row]:
     """The row of each program of ``missing`` (see :func:`missing_programs`) from ``sources``, the
     members of the product files the devices were added from; a program they do not declare gets
-    none. Reads no project."""
+    none, nor does one of ``known_programs`` (which the project has data of) whose products they
+    lack. A row names only products it has. Reads no project."""
     rows: dict[str, Row] = {}
     for program, users in missing.items():
         members = add_product_members({}, sources, users)
         if program not in defined_programs(members):
             continue
-        products = sorted({d.product for d in users if d.product})
+        products = sorted({d.product for d in users} & defined_products(members))
+        if program in known_programs and not products:
+            continue
         rows[program] = (products, zip_members(members))
     return rows
 
 
 def store_rows(session: Session, rows: Mapping[str, Row]) -> None:
-    """Store (or replace) the rows; the caller commits."""
+    """Store the rows; the caller commits. A row the project has already keeps its data and gets
+    what the new one adds."""
     for program, (products, data) in rows.items():
+        row = session.get(ProductData, program)
+        if row is not None and row.data and data:
+            members = merge_members(unzip_members(row.data), unzip_members(data))
+            named = {*row.product_ref_ids, *products}
+            products = sorted(named & defined_products(members))
+            data = zip_members(members)
         session.merge(
             ProductData(
                 hardware2program_ref_id=program, product_ref_ids=products, data=data

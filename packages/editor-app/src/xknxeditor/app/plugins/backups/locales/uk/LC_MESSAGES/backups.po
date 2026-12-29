@@ -322,6 +322,18 @@ msgstr "Пізніші кроки не вдається зберегти як р
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Проєкт змінився, поки створювалася резервна копія, тому крок не відновлено. Спробуйте ще раз."
 
+msgid "Before import"
+msgstr "Перед імпортом"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Проєкт, який був у {name} до імпорту, збережено як резервну копію, див. {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "У {name} не було непошкодженого проєкту, тому його резервну копію не створено. Файл збережено як {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "Файл {name} не замінено, оскільки не вдалося створити його резервну копію в папці резервних копій {folder}: {error}"
+
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} — не повний шлях. Папка резервних копій і далі {current}.\nВведіть повний шлях до папки. ~ позначає вашу домашню папку."
 

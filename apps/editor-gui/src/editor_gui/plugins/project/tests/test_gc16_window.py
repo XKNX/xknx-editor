@@ -92,14 +92,19 @@ def _set_types(project: ProjectService, *types: str) -> None:
 
 @contextmanager
 def _open(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app_id: str
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    app_id: str,
+    saved: tuple[bytes | None, bytes | None] = SAVED,
+    channels: int = 2,
 ) -> Iterator[ProjectService]:
-    app = _application(app_id, 2)
+    app = _application(app_id, channels)
     project = _project(tmp_path, monkeypatch, app)
     try:
         project.add_device("P-1", "HP-1", "Gateway", app)
-        for name, data in zip(NAMES, SAVED, strict=True):
-            project.persist_device_blob(project.devices[0], name, data)
+        for name, data in zip(NAMES, saved, strict=True):
+            if data is not None:
+                project.persist_device_blob(project.devices[0], name, data)
         yield project
     finally:
         project.close()
@@ -485,3 +490,143 @@ def test_a_planned_time_control_survives_the_export(
     copied: Device = project.devices[0]
     assert [project.device_binary_data(copied, name) for name in NAMES] == planned
     assert [_actions(data, 4, "time") for data in planned] == [["00:15"], ["01:15"]]
+
+
+def _stored(project: ProjectService) -> list[bytes | None]:
+    return [project.device_binary_data(project.devices[0], name) for name in NAMES]
+
+
+@pytest.mark.parametrize("channel", [1, 2])
+def test_a_gateway_without_saved_data_is_planned(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, channel: int
+) -> None:
+    with (
+        _open(tmp_path, monkeypatch, MDT, (None, None)) as project,
+        imgui_screen(),
+    ):
+        window = Gc16Window(project, monkeypatch)
+        cursor = project.cursor
+        assert S.DALI_NOTHING_SAVED in window.settle()
+        window.show_channel(channel)
+        for view in ("templates", "raw", "scenes"):
+            window.show(view)
+        # Looking at it changes nothing.
+        assert (project.cursor, _stored(project)) == (cursor, [None, None])
+
+        window.click(next(k for k in window._rects if k.startswith(S.E64_GROUP)))
+        first = _stored(project)[channel - 1]
+        assert first is not None and _stored(project)[2 - channel] is None
+        assert [item["itemindex"] for item in _items(first, 1)] == ["0"]
+        assert S.DALI_NOTHING_SAVED not in window.settle()
+        assert window.values[M.DALI_CHANNEL] == [M.DALI_CHANNEL_N.format(n=channel)]
+
+        _show_template(window, 2)
+        window.click(S.E64_ADD_COMMAND)
+        second = _stored(project)[channel - 1]
+        assert second is not None and len(_actions(second, 2, "time")) == 1
+        assert project.cursor == cursor + 2
+        window.show_channel(3 - channel)
+        assert S.DALI_NOTHING_SAVED in window.settle()
+
+        project.undo()
+        assert _stored(project)[channel - 1] == first
+        project.undo()
+        assert _stored(project) == [None, None]
+        project.redo()
+        assert _stored(project)[channel - 1] == first
+
+
+def test_a_new_plan_has_the_form_of_the_files_of_the_app(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every entry has the fields of those in the files, in the same order."""
+
+    def form(root: ET.Element) -> dict[str, set[tuple[str, ...]]]:
+        found: dict[str, set[tuple[str, ...]]] = {}
+        for path in (
+            *(".", "groups/Group", "devecgs/DevECG", "ecgs/ECG"),
+            *("scenes/Scene", "templates/Tpl", "scenes/Scene/SceneItem"),
+            *("templates/Tpl/Members/TplItem", "templates/Tpl/Commands/TplCmd"),
+        ):
+            found[path] = {tuple(e.attrib) for e in root.findall(path)}
+        return found
+
+    files = [
+        form(dca.document(path.read_bytes(), dca.GC16))
+        for path in sorted(FIXTURES.glob("mdt_dali_backup_*.dat"))
+    ]
+    assert len(files) == 4
+    with _open(tmp_path, monkeypatch, MDT, (None, None)) as project:
+        _set_types(project, "0", "0")
+        entry = project.dali_channel_data(project.devices[0])
+        assert entry is not None
+        edits = [
+            dca.Edit("scenes", "0", "add", target="groups", index="0"),
+            dca.Edit("templates", "0", "add"),
+            dca.Edit("templates", "0", "member", 0, "", "True", "groups", "0"),
+        ]
+        planned = project.edit_e64pro(project.devices[0], entry[1], edits)
+    root = dca.document(planned, dca.GC16)
+    for path, forms in form(root).items():
+        assert forms and forms <= set().union(*(f[path] for f in files)), path
+    assert [child.tag for child in root] == [
+        *("groups", "devecgs", "ecgs", "scenes", "templates")
+    ]
+
+
+def test_a_new_plan_survives_the_export(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with _open(tmp_path, monkeypatch, MDT, (None, None)) as project:
+        planned: list[bytes] = []
+        for channel in (0, 1):
+            entry = project.dali_channel_data(project.devices[0], channel)
+            assert entry is not None
+            edit = dca.Edit("scenes", "3", "description", value=f"Größe {channel}")
+            planned.append(
+                project.edit_e64pro(project.devices[0], entry[1], edit, channel)
+            )
+        path = project.working_path
+        assert path is not None
+        export_knxproj(path, tmp_path / "copy.knxproj")
+        import_knxproj(tmp_path / "copy.knxproj", tmp_path / "copy.xknx")
+        project.open(tmp_path / "copy.xknx")
+        assert _stored(project) == planned
+
+
+def test_the_channel_with_saved_data_is_shown_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with (
+        _open(tmp_path, monkeypatch, MDT, (None, SAVED[1])) as project,
+        imgui_screen(),
+    ):
+        window = Gc16Window(project, monkeypatch)
+        assert S.DALI_NOTHING_SAVED not in window.settle()
+        assert window.values[M.DALI_CHANNEL] == [M.DALI_CHANNEL_N.format(n=2)]
+
+
+def test_a_gateway_with_one_channel_starts_with_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with (
+        _open(tmp_path, monkeypatch, MDT, (None, None), 1) as project,
+        imgui_screen(),
+    ):
+        window = Gc16Window(project, monkeypatch)
+        assert S.DALI_NOTHING_SAVED in window.settle()
+        assert M.DALI_CHANNEL not in window.values
+        assert project.dali_channel_data(project.devices[0], 1) is None
+
+
+def test_no_plan_is_started_for_a_gateway_that_is_only_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with (
+        _open(tmp_path, monkeypatch, ONLY_READ, (None, None)) as project,
+        imgui_screen(),
+    ):
+        window = Gc16Window(project, monkeypatch)
+        assert S.DALI_NOTHING_SAVED not in window.settle()
+        assert project.dali_channels(project.devices[0]) == []
+        assert project.dali_channel_data(project.devices[0]) is None

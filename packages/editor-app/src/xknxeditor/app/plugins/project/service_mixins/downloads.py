@@ -1094,6 +1094,17 @@ class DownloadsMixin(Declared):
             self.set_device_commissioning(node_id, ip_address=address, download=True)
 
     @io_guarded(set)
+    def product_refs(self) -> set[tuple[str, str]]:
+        """Each product of the project's devices with its hardware program, where both are known."""
+        if self._pid is None:
+            return set()
+        return {
+            (d.product, d.hardware2program)
+            for d in self._svc.device_products(self._pid)
+            if d.product and d.hardware2program
+        }
+
+    @io_guarded(set)
     def program_refs(self) -> set[str]:
         """Distinct hardware-program refs (fallback product refs) across all project devices.
 

@@ -166,9 +166,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Export complete offline DALI parameters as .dgwd XML with a SHA256 revision.
         Select node_id OR device_address. Returns xml and revision for project_insta_dgwd_import.
         Includes hidden fields, defaults and module instances; no bus access.
-        Supported applications: Gira C030/C031 v21 and v22, Jung C030/C031 v22, Hager
-        E80A/E809 v22, Steinel C030/C031 v22, Feller C030/C031 v21 and v22, and Elsner
-        10CB/10CA v10 and v11.
+        Supported applications: Gira, Jung, Steinel and Feller C030/C031 v21 and v22, Hager
+        E80A/E809 v21 and v22, Elsner 10CB/10CA v10 and v11, Insta and Stiliger C030/C031 v2A,
+        Blumotix C030 v22, and Casambi C030/C031 v22.
         The exchange does not contain KNX group-address links.
         """
         import hashlib
@@ -232,7 +232,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Also reads the saved data of gateways that keep one backup per DALI channel (MDT
         SCN-DA641.04 / SCN-DA642.04, Eelectron, Schneider MTN6725-0003 / -0004, Theben S64/S128,
         IPAS 4101-145, Ekinex, Johnson Controls). channel (from 0) chooses it; as_export is not available. Further results for them:
-        channels: the channels with saved data. editable: false for a gateway that is only read.
+        channels: the channels that can be read here. editable: false for a gateway that is only
+        read. saved: false while the project has no data of the channel yet. xml is then what
+        planning starts with (no scenes, no time control), and the first project_e64pro_edit with
+        its revision saves it with the change. What the gateway already holds is not in it, and
+        programming the plan later replaces it.
         group_colours: per group index the colour spaces project_e64pro_edit takes for it in a
         scene, by the group's parameters (1 xyY, 2 Kelvin, 4 RGB, 8 RGBW, 16 HSV, 32 HSVW);
         an empty list: none.
@@ -247,7 +251,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def read() -> dict[str, Any]:
             project = ctx.api.project
             device = require_device(project, node_id, device_address)
-            entry = e64pro.channel_backup(device, channel)
+            entry = project.dali_channel_data(device, channel)
             if entry is None:
                 raise ValueError(S.E64_INVALID_CONFIGURATION)
             if entry[2] is not e64pro.E64PRO:
@@ -258,7 +262,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 return {
                     "revision": e64pro.revision(entry[1]),
                     "xml": ET.tostring(root, encoding="unicode"),
-                    "channels": e64pro.saved_channels(device),
+                    "saved": entry[3],
+                    "channels": project.dali_channels(device),
                     "editable": not is_read_only(device.app.id if device.app else None),
                     "group_colours": {
                         index: list(e64pro.group_colours(root, index, entry[2], types))
@@ -396,7 +401,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def change() -> str:
             device = require_device(ctx.api.project, node_id, device_address)
-            entry = e64pro.channel_backup(device, channel)
+            entry = ctx.api.project.dali_channel_data(device, channel)
             if entry is None or e64pro.revision(entry[1]) != revision:
                 raise ValueError("DALI revision changed")
             data = ctx.api.project.edit_e64pro(
@@ -680,7 +685,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Program the saved DCA state: mapped ECGs, full colour scenes and schedules,
         plus effects and input assignments on IPAS/Theben/MDT Pro64 gateways. All tables are validated
-        before connecting. Pass the current backup revision from project_dali_replacement_state
+        before connecting. Replaces all scenes (with their KNX scene numbers and fade times) and
+        the whole time control of the channel: what is empty in the project is deleted in the
+        gateway. Compare first with connection_dali_read_scenes and connection_dali_read_templates.
+        Pass the current backup revision from project_dali_replacement_state
         or project_e64pro_read. This changes hardware; project undo cannot undo the bus writes. A failure can leave
         earlier tables applied. Returns the fresh scan and clears saved dirty flags after
         successful programming and project synchronization. If the project or backup changed

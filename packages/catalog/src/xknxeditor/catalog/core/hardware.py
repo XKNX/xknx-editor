@@ -3,6 +3,7 @@
 import base64
 import datetime
 import io
+import os
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from xml.etree import ElementTree
@@ -20,6 +21,7 @@ from xknxeditor.catalog.models import (
     Hardware,
     HardwareProgram,
     HardwareProgramMediumType,
+    ProductFile,
 )
 
 
@@ -239,14 +241,28 @@ def get_program_source(db: Session, program_id: str) -> tuple[str, str] | None:
     return product_file(db, row[0]), row[1]
 
 
+def get_product_source(
+    db: Session, product_id: str, program_id: str
+) -> tuple[str, str] | None:
+    """As :func:`get_program_source`, but the file that has the product ``product_id`` itself:
+    another than that of the program for a variant (e.g. a color) that came in a file of its own.
+    The file of the program when the catalog knows no other that is there."""
+    source = get_program_source(db, program_id)
+    row = db.get(ProductFile, (product_id, program_id))
+    if source is None or row is None:
+        return source
+    path = product_file(db, row.knxprod_path)
+    return (path, source[1]) if os.path.exists(path) else source
+
+
 def get_product_text(
     db: Session, program_id: str, product_id: str, language: str
 ) -> str | None:
     """The text (name) of the product ``product_id`` of a hardware program in ``language``
     ("de-DE"; else the same language of another region), from the hardware XML of the
-    ``.knxprod`` the program was imported from. ``None`` when the product is written in that
+    ``.knxprod`` the product was imported from. ``None`` when the product is written in that
     language, has no translation into it, or the file cannot be read."""
-    source = get_program_source(db, program_id)
+    source = get_product_source(db, product_id, program_id)
     if source is None:
         return None
     knxprod_path, manufacturer_id = source

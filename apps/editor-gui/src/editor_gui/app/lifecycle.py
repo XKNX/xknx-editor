@@ -375,7 +375,7 @@ class LifecycleMixin(Declared):
             self._import_knxproj_source = None
             if result and source is not None:
                 result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_overwrite_then(
+                self._maybe_replace_by_import(
                     result,
                     lambda r=result, s=source: self._do_import_knxproj(s, r),
                 )
@@ -390,7 +390,7 @@ class LifecycleMixin(Declared):
             self._import_ga_export_source = None
             if result and source is not None:
                 result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_overwrite_then(
+                self._maybe_replace_by_import(
                     result,
                     lambda r=result, s=source: self._do_import_ga_export(s, r),
                 )
