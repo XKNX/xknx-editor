@@ -702,19 +702,22 @@ class ReadingRoutes:
         self, device: IndividualAddress, interface_max_apdu_length: int | None
     ) -> tuple[int | None, bool]:
         """The interface's maximum APDU length lowered to what the couplers on the way to
-        ``device`` told they pass and to what :meth:`got_through` on it, and whether there are
-        couplers on it that have to be reckoned with: one may not have told. Asks nobody for a
-        device on the interface's own line, or when the interface takes standard frames only."""
+        ``device`` told they pass, or to what :meth:`got_through` on it when none told, and
+        whether there are couplers on it that have to be reckoned with: one may not have told.
+        Asks nobody for a device on the interface's own line, or when the interface takes
+        standard frames only."""
         if _standard_frames_only(interface_max_apdu_length):
             return interface_max_apdu_length, False
         couplers = self._couplers(device)
         limit = await self._limits.limit(couplers, self._canceled)
-        limit = _lower(limit, self._got_through.get(couplers))
+        if limit is None:
+            limit = self._got_through.get(couplers)
         return _lower(interface_max_apdu_length, limit), bool(couplers)
 
     def got_through(self, device: IndividualAddress, max_apdu_length: int) -> None:
         """Reading ``device`` succeeded with this length after longer frames had failed: the
-        devices reached over the same couplers are read with it from the start."""
+        devices reached over the same couplers are read with it from the start, unless a
+        coupler told what it passes: the failure may have been a mere disturbance."""
         if couplers := self._couplers(device):
             self._got_through[couplers] = max_apdu_length
 

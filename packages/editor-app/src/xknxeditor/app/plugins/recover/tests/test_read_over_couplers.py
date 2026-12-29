@@ -281,6 +281,48 @@ def test_the_length_that_got_through_is_kept_for_the_devices_behind_it(
     assert first == second
 
 
+@pytest.mark.parametrize(
+    ("coupler", "own_length", "block"),
+    [
+        (LineCoupler(55), 254, 52),
+        (LineCoupler(128), 254, 63),
+        # Nothing longer than 55 octets was tried, so 55 failed only once.
+        (LineCoupler(55, tells=False), 55, 52),
+    ],
+    ids=["tells 55", "tells 128", "does not tell"],
+)
+def test_a_disturbance_of_one_device_does_not_shorten_the_frames_of_the_next(
+    monkeypatch: pytest.MonkeyPatch, coupler: LineCoupler, own_length: int, block: int
+) -> None:
+    behind = [DEVICE, OTHER, "1.2.7", "1.2.8"]
+    devices = {address: push_button(own_length) for address in behind}
+    bus = CouplerBus(monkeypatch, devices, {COUPLER: coupler})
+    lost: list[int] = []
+
+    def first_attempt(address: str, payload: APCI) -> bool:
+        """One answer of the first device is lost, with every repetition of its question."""
+        connections = [to for to, text in bus.telegrams if text == "TConnect()"]
+        if address != DEVICE or connections.count(DEVICE) != 1:
+            return False
+        if not isinstance(payload, MemoryResponse):
+            return False
+        lost.append(payload.address)
+        return True
+
+    bus.drop = first_attempt
+    try:
+        read = bus.read()
+    finally:
+        bus.close()
+    assert len(set(lost)) == 1
+    assert read.connections(DEVICE) == 2
+    for address in behind[1:]:
+        assert read.connections(address) == 1
+        assert max(_blocks(bus, address)) == block
+    first, *others = _values(read)
+    assert others == [first] * 3
+
+
 def test_the_length_that_got_through_counts_for_its_way_only(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

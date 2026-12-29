@@ -184,7 +184,16 @@ async def test_the_length_of_each_attempt(
 
 @pytest.mark.parametrize(
     ("failures", "device", "told"),
-    [(0, 254, []), (1, 254, [55]), (2, 254, [15]), (3, 254, [15]), (1, 15, [])],
+    [
+        (0, 254, []),
+        (1, 254, [55]),
+        (2, 254, [15]),
+        (3, 254, [15]),
+        # 55 failed only once, which may have been a disturbance.
+        (1, 55, []),
+        (2, 55, []),
+        (1, 15, []),
+    ],
 )
 async def test_the_length_that_got_through_is_told(
     monkeypatch: pytest.MonkeyPatch, failures: int, device: int, told: list[int]

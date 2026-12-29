@@ -24,10 +24,13 @@ _PID_MAX_APDU_LENGTH = 56
 _PID_MAX_APDU_LENGTH_ROUTER = 58
 
 
-def push_button() -> Contents:
-    """A device that takes frames of 254 octets, with a table of 495 octets."""
+def push_button(max_apdu_length: int = 254) -> Contents:
+    """A device that takes frames of ``max_apdu_length``, with a table of 495 octets."""
     contents = bim_m112(shown=True)
-    contents.properties[0, _PID_MAX_APDU_LENGTH] = (2, (254).to_bytes(2, "big"))
+    contents.properties[0, _PID_MAX_APDU_LENGTH] = (
+        2,
+        max_apdu_length.to_bytes(2, "big"),
+    )
     return contents
 
 

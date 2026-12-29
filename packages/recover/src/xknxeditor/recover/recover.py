@@ -554,13 +554,15 @@ async def recover_device_at(
     then still recovers, just more slowly. With ``over_couplers`` (there are couplers on
     the way, and one may pass less than it told) the first retry after longer frames than
     55 octets takes 55, and there is one attempt more, so that as many as without it take
-    15. ``got_through`` gets the APDU length of a retry that succeeded where longer frames
-    had failed. The last error is raised if every attempt fails.
+    15. ``got_through`` gets the APDU length of a retry that succeeded: 55 after longer
+    frames had failed, 15 only when 55 had failed after these too, as one failure may be a
+    mere disturbance. The last error is raised if every attempt fails.
     """
     target = IndividualAddress(address)
     last_exc: Exception | None = None
     connected = False
     negotiated: int | None = None
+    tried_in_between = False
 
     async def disconnect() -> None:
         nonlocal connected
@@ -596,6 +598,7 @@ async def recover_device_at(
                     and negotiated > _LENGTH_IN_BETWEEN
                 ):
                     programmer.max_apdu_length = _LENGTH_IN_BETWEEN
+                    tried_in_between = True
                     attempts += 1
                 else:
                     # An earlier attempt failed: drop to the mandatory 15 octets in case a
@@ -622,9 +625,8 @@ async def recover_device_at(
                 known_values=known_values,
                 parameter_decoder=parameter_decoder,
             )
-            used = programmer.max_apdu_length
-            if attempt and got_through and negotiated and used < negotiated:
-                got_through(used)
+            if tried_in_between and got_through:
+                got_through(programmer.max_apdu_length)
             return recovered
         except (ManagementConnectionError, XKNXException, MemoryReadNotAnswered) as exc:
             # Transport hiccup, or a long read the interface dropped (raised as
