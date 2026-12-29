@@ -602,7 +602,7 @@ msgstr "(nejvyšší úroveň)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Odstranit tento prostor a vše v něm? Zařízení se jen odeberou z přiřazení, neodstraní se."
 
-msgid "Assign a Device to This Space"
+msgid "Assign Devices to This Space"
 msgstr "Přiřadit zařízení k tomuto prostoru"
 
 msgid "No unassigned devices"
@@ -7181,3 +7181,21 @@ msgstr "Pro senzory jasu je vyžadováno rozlišení 0 až 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Vstupní zařízení {short_address}, instance {instance_number}, není na lince {line} přiřazeno."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Přidat {count} přístroj"
+msgstr[1] "Přidat {count} přístroje"
+msgstr[2] "Přidat {count} přístrojů"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} přístroj přiřazen k '{target}'."
+msgstr[1] "{count} přístroje přiřazeny k '{target}'."
+msgstr[2] "{count} přístrojů přiřazeno k '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} přístroj byl vynechán: mezitím byl přesunut nebo smazán."
+msgstr[1] "{count} přístroje byly vynechány: mezitím byly přesunuty nebo smazány."
+msgstr[2] "{count} přístrojů bylo vynecháno: mezitím byly přesunuty nebo smazány."

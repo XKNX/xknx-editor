@@ -602,8 +602,8 @@ msgstr "(верхній рівень)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Видалити цей простір і весь його вміст? Пристрої лише відв'язуються, а не видаляються."
 
-msgid "Assign a Device to This Space"
-msgstr "Призначити пристрій цьому простору"
+msgid "Assign Devices to This Space"
+msgstr "Призначити пристрої цьому простору"
 
 msgid "No unassigned devices"
 msgstr "Немає непризначених пристроїв"
@@ -7182,3 +7182,21 @@ msgstr "Для датчиків яскравості потрібна розді
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Пристрій введення {short_address}, екземпляр {instance_number}, не призначено на лінії {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Додати {count} пристрій"
+msgstr[1] "Додати {count} пристрої"
+msgstr[2] "Додати {count} пристроїв"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} пристрій призначено до '{target}'."
+msgstr[1] "{count} пристрої призначено до '{target}'."
+msgstr[2] "{count} пристроїв призначено до '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} пристрій пропущено: тим часом його було переміщено або видалено."
+msgstr[1] "{count} пристрої пропущено: тим часом їх було переміщено або видалено."
+msgstr[2] "{count} пристроїв пропущено: тим часом їх було переміщено або видалено."

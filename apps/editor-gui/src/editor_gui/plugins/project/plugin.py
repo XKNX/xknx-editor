@@ -670,6 +670,7 @@ class ProjectPlugin(ParamEdits):
             on_move_space=api.project.move_space,
             on_remove_space=api.project.remove_space,
             on_set_device_space=api.project.set_device_space,
+            on_assign_devices=api.project.assign_devices_to_space,
             on_copy_config=self._on_copy_config,
             get_parameter_reset=api.project.parameter_reset,
             on_reset_parameters=self._parameter_reset_dialog.ask,
