@@ -49,6 +49,16 @@ def _device(app_id: str | None, *, ui_plugin: str | None = None) -> Any:
         ("M-006C_A-C030-10-0000", Coverage.PARTIAL, ToolTab.DALI),
         ("M-0064_A-7313-40-94C6-O00EF", Coverage.PARTIAL, ToolTab.DALI),
         ("M-0064_A-7313-11-A4B6-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        # Only read so far: IPAS, Ekinex, Johnson Controls and Eelectron with one line.
+        ("M-00EF_A-DA22-11-9CCD", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-00EF_A-DA23-11-6593", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-00B6_A-DA22-11-489B-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-00B6_A-DA23-11-18C6-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-019C_A-C030-11-DF04-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-019C_A-C02F-40-462D-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-019C_A-C030-40-B402-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-006C_A-C02F-40-06FB-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-019C_A-C02F-11-0000-O00EF", Coverage.NONE, None),
         # Only their saved DALI data is shown: the Merten gateway, and version 1.0 of the Pro64,
         # Theben P64 and IPAS e64 Pro.
         ("M-0083_A-0153-10-297A-O00EF", Coverage.READ_ONLY, ToolTab.PLUGIN_CONFIG),

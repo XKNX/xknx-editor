@@ -194,6 +194,38 @@ def test_a_supporting_provider_replaces_the_plugin_points(
             S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
             "DALI (Bus)",
         ),
+        ("M-00EF_A-DA22-11-9CCD", S.PLUGIN_CONFIGURATION_APP_READ_ONLY, "DALI (Bus)"),
+        ("M-00EF_A-DA23-11-6593", S.PLUGIN_CONFIGURATION_APP_READ_ONLY, "DALI (Bus)"),
+        (
+            "M-00B6_A-DA22-11-489B-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-00B6_A-DA23-11-18C6-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-019C_A-C030-11-DF04-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-019C_A-C02F-40-462D-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-019C_A-C030-40-B402-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-006C_A-C02F-40-06FB-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
         ("M-0001_A-9A1B-03-0000", S.PLUGIN_CONFIGURATION_APP_PARTIAL, "DALI (Siemens)"),
         ("M-0083_A-0054-10-0000", S.PLUGIN_CONFIGURATION_APP_FULL, "Plugin Config"),
         ("M-0008_A-9999-10-0000", S.PLUGIN_CONFIGURATION_APP, ""),

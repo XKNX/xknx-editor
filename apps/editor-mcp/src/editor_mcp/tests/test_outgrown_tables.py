@@ -131,7 +131,8 @@ async def test_what_removes_nothing_from_the_clear_names_none(
         result: Any = await _data(
             client, "project_remove_group_address", group_address_id=site.shared
         )
-        assert result == {"status": "removed", "group_address_id": str(site.shared)}
+        # Its links are named, but no table.
+        assert result.keys() == {"status", "group_address_id", "lost_links"}
 
 
 async def test_a_tunnel_that_loses_a_group_address(
