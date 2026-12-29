@@ -34,8 +34,8 @@ msgstr "Вставить связи ({count})"
 msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
 msgstr "Назначает скопированные связи отмеченным объектам по порядку (1-й к 1-му, 2-й ко 2-му, …), заменяя текущие связи каждого целевого объекта."
 
-msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
-msgstr "Флаги также переносятся, если у обоих объектов в их продуктах одинаковые флаги. Иначе целевой объект сохраняет свои."
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Флаги также переносятся, если у обоих объектов в их продуктах одинаковые флаги."
 
 msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
 msgstr "Количество скопированных групповых объектов отличается от количества целевых. Скопировано: {copied}, целевых: {targets}, вставлено: {pasted}."

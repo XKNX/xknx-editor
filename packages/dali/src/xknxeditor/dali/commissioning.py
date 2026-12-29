@@ -568,7 +568,9 @@ class MdtDaliCommissioner:
             if map_size not in (0, MAX_SCENES):
                 raise DaliCommissioningError("invalid KNX scene map size")
             knx_map = (
-                bytearray(MAX_SCENES)
+                # Without a map each scene runs on the KNX scene of its number; those that are
+                # not written keep that.
+                bytearray(range(1, MAX_SCENES + 1))
                 if map_size == 0
                 else bytearray(
                     await self._c.read_table(PropertyType.SCENE_KNX_MAP, MAX_SCENES)

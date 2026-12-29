@@ -84,7 +84,7 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     def GROUP_OBJECTS_PASTE_FLAGS_HINT(self) -> str:
         return _(
             "The flags are taken over too when both objects have the same flags in their "
-            "products. Otherwise the target keeps its own."
+            "products."
         )
 
     @property

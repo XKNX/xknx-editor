@@ -2048,6 +2048,12 @@ msgstr "Az ETS elutasítja ezt a fájlt: aláíró kulccsal kell aláírni, és 
 msgid "Export Anyway"
 msgstr "Exportálás mindenképp"
 
+msgid "Read Only"
+msgstr "Csak olvasás"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Az MI-eszközök megnézhetik a projektet, előnézetben mutathatják a változtatásokat, és olvashatnak a buszról, de semmit sem változtathatnak meg: nem szerkeszthetnek, nem írhatnak fájlokat, nem csatlakozhatnak, és nem programozhatnak készülékeket. Ezt csak Ön kapcsolhatja ki újra. Az MI-eszköz az újracsatlakozás után látja a változást."
+
 msgid "Tool Discovery"
 msgstr "Eszközök felderítése"
 

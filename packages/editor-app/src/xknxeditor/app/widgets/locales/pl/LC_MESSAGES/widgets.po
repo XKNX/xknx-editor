@@ -34,8 +34,8 @@ msgstr "Wklej powiązania ({count})"
 msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
 msgstr "Przypisuje skopiowane powiązania do zaznaczonych obiektów po kolei (1. do 1., 2. do 2., …), zastępując bieżące powiązania każdego obiektu docelowego."
 
-msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
-msgstr "Flagi są również przejmowane, gdy oba obiekty mają w swoich produktach takie same flagi. W przeciwnym razie obiekt docelowy zachowuje własne."
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Flagi są również przejmowane, gdy oba obiekty mają w swoich produktach takie same flagi."
 
 msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
 msgstr "Liczba skopiowanych obiektów grupowych różni się od liczby obiektów docelowych. Skopiowane: {copied}, docelowe: {targets}, wklejone: {pasted}."

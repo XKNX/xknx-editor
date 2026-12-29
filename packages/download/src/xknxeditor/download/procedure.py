@@ -125,6 +125,7 @@ from .errors import (
     LoadStateError,
     LoadStateMachineInError,
     PropertyAccessRejected,
+    PropertyAddressVoid,
     RestartDoubt,
     RestartNotTaken,
     SegmentNotAllocated,
@@ -180,6 +181,7 @@ from .scope import (
     target_object_type,
 )
 from .secure_config import (
+    PID_SECURITY_INDIVIDUAL_ADDRESS_TABLE,
     PID_TOOL_KEY,
     SECURITY_OBJECT,
     SECURITY_PROPERTY_WIDTHS,
@@ -947,6 +949,25 @@ class LoadProcedureRunner:
         matches. The first matching handler decides whether to continue at the
         next control or fail with an optional application message.
         """
+        # Some devices omit the security IA table. Only its empty reset can be
+        # skipped, and only if the device explicitly reports a missing resource.
+        if (
+            isinstance(error, PropertyAddressVoid)
+            and isinstance(control, LdCtrlWriteProp)
+            and control.obj_type == SECURITY_OBJECT
+            and control.prop_id == PID_SECURITY_INDIVIDUAL_ADDRESS_TABLE
+            and control.start_element == 0
+            and control.inline_data == b"\x00\x00"
+            and not control.on_error
+            and not any(
+                isinstance(step, LdCtrlWriteProp)
+                and step.obj_type == SECURITY_OBJECT
+                and step.prop_id == control.prop_id
+                and step.start_element != 0
+                for step in self._controls
+            )
+        ):
+            return True
         handlers = control.on_error if isinstance(control, LdCtrlBase) else []
         if handlers:
             cause = None

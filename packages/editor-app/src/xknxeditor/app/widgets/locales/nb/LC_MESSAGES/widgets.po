@@ -34,8 +34,8 @@ msgstr "Lim inn koblinger ({count})"
 msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
 msgstr "Tilordner de kopierte koblingene til de avkryssede objektene i rekkefølge (1. til 1., 2. til 2., …) og erstatter de nåværende koblingene til hvert mål."
 
-msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
-msgstr "Flaggene overtas også når begge objektene har de samme flaggene i produktene sine. Ellers beholder målet sine egne."
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Flaggene overtas også når begge objektene har de samme flaggene i produktene sine."
 
 msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
 msgstr "Antallet kopierte gruppeobjekter er forskjellig fra antallet mål. Kopiert: {copied}, mål: {targets}, limt inn: {pasted}."

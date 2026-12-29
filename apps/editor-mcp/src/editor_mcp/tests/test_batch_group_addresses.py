@@ -146,3 +146,54 @@ async def test_an_address_beyond_the_knx_range_is_found(
         assert {g.address: g.name for g in project.group_addresses} == dict.fromkeys(
             shown, "New"
         )
+
+
+async def test_created_addresses_keep_their_ids_and_types_after_one_undo(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        result = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {"op": "create_group_address", "params": {"name": name, "dpt": "1.001"}}
+                for name in ("Kitchen", "Hall")
+            ],
+            one_undo_step=True,
+        )
+        ids = [r["result"]["group_address_id"] for r in result["results"]]
+        assert project.undo()
+        assert not project.group_addresses
+        assert project.redo()
+        assert [g.id for g in project.group_addresses] == ids
+        assert [g.datapoint_type for g in project.group_addresses] == ["DPST-1-1"] * 2
+
+
+@pytest.mark.parametrize("atomic", [False, True])
+async def test_duplicate_in_grouped_creation_keeps_batch_error_handling(
+    tmp_path: Path, atomic: bool
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        result = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {"op": "create_group_address", "params": {"address": address}}
+                for address in ("1/1/1", "1/1/1", "1/1/2")
+            ],
+            one_undo_step=True,
+            atomic=atomic,
+        )
+        assert [r["status"] for r in result["results"]] == [
+            "ok",
+            "error",
+            "skipped" if atomic else "ok",
+        ]
+        if not atomic:
+            assert len(project.group_addresses) == 2
+            assert project.undo()
+        assert not project.group_addresses

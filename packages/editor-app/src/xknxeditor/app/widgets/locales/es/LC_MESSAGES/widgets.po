@@ -34,8 +34,8 @@ msgstr "Pegar Enlaces ({count})"
 msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
 msgstr "Asigna los enlaces copiados a los objetos marcados por orden (1.º al 1.º, 2.º al 2.º, …), sustituyendo los enlaces actuales de cada destino."
 
-msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
-msgstr "Los indicadores también se aplican cuando ambos objetos tienen los mismos indicadores en sus productos. De lo contrario, el destino conserva los suyos."
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Los indicadores también se aplican cuando ambos objetos tienen los mismos indicadores en sus productos."
 
 msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
 msgstr "El número de objetos de grupo copiados es distinto del de destinos. Copiados: {copied}, destinos: {targets}, pegados: {pasted}."

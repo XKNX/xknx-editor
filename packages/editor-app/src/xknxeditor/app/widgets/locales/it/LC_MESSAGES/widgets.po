@@ -34,8 +34,8 @@ msgstr "Incolla collegamenti ({count})"
 msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
 msgstr "Assegna in ordine i collegamenti copiati agli oggetti spuntati (1° al 1°, 2° al 2°, …), sostituendo i collegamenti attuali di ogni destinazione."
 
-msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
-msgstr "Anche i flag vengono ripresi quando entrambi gli oggetti hanno gli stessi flag nei loro prodotti. Altrimenti la destinazione mantiene i propri."
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Anche i flag vengono ripresi quando entrambi gli oggetti hanno gli stessi flag nei loro prodotti."
 
 msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
 msgstr "Il numero di oggetti di gruppo copiati è diverso da quello delle destinazioni. Copiati: {copied}, destinazioni: {targets}, incollati: {pasted}."

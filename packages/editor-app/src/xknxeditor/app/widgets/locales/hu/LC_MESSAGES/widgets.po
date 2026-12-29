@@ -34,8 +34,8 @@ msgstr "Összekapcsolások beillesztése ({count})"
 msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
 msgstr "A másolt összekapcsolásokat sorrendben hozzárendeli a bejelölt objektumokhoz (1. az 1.-höz, 2. a 2.-hoz, …), lecserélve a célok jelenlegi összekapcsolásait."
 
-msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
-msgstr "A flagek is átkerülnek, ha mindkét objektum flagjei azonosak a termékükben. Egyébként a cél megtartja a sajátjait."
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "A flagek is átkerülnek, ha mindkét objektum flagjei azonosak a termékükben."
 
 msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
 msgstr "A másolt csoportobjektumok száma eltér a célokétól. Másolva: {copied}, célok: {targets}, beillesztve: {pasted}."

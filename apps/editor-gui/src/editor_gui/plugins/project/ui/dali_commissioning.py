@@ -24,7 +24,7 @@ from imgui_bundle.imgui import internal
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro import failure
 from editor_gui.theme import status_color
-from editor_gui.widgets.checkbox import checkbox
+from editor_gui.widgets.checkbox import checkbox, wrapped_checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
@@ -50,6 +50,11 @@ from xknxeditor.app.dali_assignment import (
     renumbers,
 )
 from xknxeditor.app.dali_lamps import LampNumbers
+from xknxeditor.app.dali_saved_scenes import (
+    PreparedScenes,
+    complete_saved_scenes,
+    prepare_saved_scenes,
+)
 from xknxeditor.app.dali_time_control import (
     complete_time_control,
     prepare_time_control,
@@ -141,6 +146,7 @@ def _task_text(task: str) -> str:
         "post-install": S.DALI_TASK_POST,
         "program-groups": S.DALI_TASK_GROUPS,
         "program-scenes": S.DALI_TASK_SCENES,
+        "program-saved-scenes": S.DALI_TASK_SCENES,
         "program-templates": S.DALI_TASK_PROGRAM_TEMPLATES,
         "replace": M.E64_BUS_ACTIONS["replace"],
     }
@@ -290,6 +296,10 @@ class _DeviceUi:
     pending: str = ""
     # Whether the project's time control to be programmed is empty, which clears the gateway's.
     clears_templates: bool = False
+    # The project's scenes the open question is about.
+    asked_scenes: PreparedScenes | None = None
+    # Whether those that are empty in the project are to be deleted in the gateway, too.
+    delete_scenes: bool = False
     # The time control last read, compared with what the project holds, and when it was read.
     templates: TemplateReadback | None = None
     templates_read_at: str = ""
@@ -811,6 +821,26 @@ class DaliCommissioningPanel:
             same_line_if_fits(button_width(M.DALI_PROGRAM_TEMPLATES))
             if imgui.button(M.DALI_PROGRAM_TEMPLATES):
                 self._ask_program_templates(device, channel, state)
+            same_line_if_fits(button_width(M.DALI_PROGRAM_SAVED_SCENES))
+            if imgui.button(M.DALI_PROGRAM_SAVED_SCENES):
+                self._ask_program_saved_scenes(device, channel, state)
+
+    def _ask_program_saved_scenes(
+        self, device: Device, channel: int, state: _DeviceUi
+    ) -> None:
+        """Ask before the saved scenes are programmed, unless they cannot be."""
+        state.operation = None
+        state.error = ""
+        try:
+            plan = prepare_saved_scenes(device, channel)
+        except Exception as exc:
+            state.error = str(exc)
+            return
+        if not plan.replaced and not plan.emptied:
+            state.error = M.DALI_NO_SAVED_SCENES
+            return
+        state.asked_scenes, state.delete_scenes = plan, False
+        state.pending = "saved-scenes"
 
     def _ask_program_templates(
         self, device: Device, channel: int, state: _DeviceUi
@@ -846,8 +876,14 @@ class DaliCommissioningPanel:
         if state.pending:
             imgui.open_popup(title)
         if begin_dialog(title, width=QUESTION_WIDTH):
-            imgui.text_wrapped(_confirm_text(state.pending, state.clears_templates))
-            clicked = dialog_buttons(S.DALI_CONTINUE, S.DALI_CANCEL)
+            if state.pending == "saved-scenes" and state.asked_scenes is not None:
+                ready = _ask_saved_scenes(state, state.asked_scenes)
+            else:
+                ready = True
+                imgui.text_wrapped(_confirm_text(state.pending, state.clears_templates))
+            clicked = dialog_buttons(
+                S.DALI_CONTINUE, S.DALI_CANCEL, enabled=(ready, True)
+            )
             if clicked == 0:
                 kind = state.pending
                 state.pending = ""
@@ -869,6 +905,47 @@ class DaliCommissioningPanel:
             self._start_replacement(device, key)
         elif kind == "templates":
             self._start_program_templates(device, key)
+        elif kind == "saved-scenes":
+            self._start_program_saved_scenes(device, key)
+
+    def _start_program_saved_scenes(self, device: Device, key: tuple[int, str]) -> None:
+        """Program the project's scenes the user was asked about; refused when they were edited
+        meanwhile."""
+        project = self._project
+        channel = self._current_channel(key)
+        state = self._state(key, channel)
+        plan, state.asked_scenes = state.asked_scenes, None
+        if project is None or plan is None:
+            return
+        generation = project.generation
+        delete = plan.emptied if state.delete_scenes else []
+        programmed = False
+
+        async def op(commissioner: MdtDaliCommissioner) -> None:
+            nonlocal programmed
+            await plan.program(commissioner, delete)
+            programmed = True
+
+        def complete() -> None:
+            if not programmed:  # it failed or was canceled
+                return
+            for scene in plan.sent(delete):
+                state.scene_levels[scene.index] = {
+                    v.target_index: v.level
+                    for v in scene.values
+                    if v.target_index < MAX_GROUP
+                }
+            complete_saved_scenes(project, device, plan, generation, channel, delete)
+
+        self._start(
+            device,
+            "program-saved-scenes",
+            M.DALI_PROGRAM_SAVED_SCENES,
+            GuardedDaliOperation(
+                project, device, plan.expected, generation, op, channel
+            ),
+            complete=complete,
+        )
 
     def _start_program_templates(self, device: Device, key: tuple[int, str]) -> None:
         """Program the time control the project has saved, and show what the gateway has then."""
@@ -1265,6 +1342,28 @@ def _template_settings(
         if template.reset_on_midnight:
             text += f", {S.E64_MIDNIGHT_RESET}"
     return text
+
+
+def _ask_saved_scenes(state: _DeviceUi, plan: PreparedScenes) -> bool:
+    """The question before the project's scenes are programmed, with the scenes it is about.
+    Returns whether there is something to program."""
+
+    def named(indexes: list[int]) -> str:
+        return ", ".join(
+            f"{index + 1} ({name})" if (name := plan.name(index)) else str(index + 1)
+            for index in indexes
+        )
+
+    text = S.DALI_CONFIRM_SAVED_SCENES
+    if plan.replaced:
+        text += "\n" + S.DALI_SCENES_REPLACED.format(scenes=named(plan.replaced))
+    imgui.text_wrapped(text)
+    if plan.emptied:
+        label = S.DALI_DELETE_EMPTY_SCENES.format(scenes=named(plan.emptied))
+        _, state.delete_scenes = wrapped_checkbox(
+            f"{label.replace('##', '')}##delete_scenes", state.delete_scenes
+        )
+    return bool(plan.replaced) or state.delete_scenes
 
 
 def _confirm_text(kind: str, clears_templates: bool = False) -> str:

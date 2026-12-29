@@ -2100,6 +2100,12 @@ msgstr "ETS bo to datoteko zavrnil: podpisana mora biti s podpisnim ključem, pr
 msgid "Export Anyway"
 msgstr "Vseeno izvozi"
 
+msgid "Read Only"
+msgstr "Samo za branje"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Orodja UI si lahko ogledajo projekt, prikažejo predogled sprememb in berejo z vodila, vendar ničesar ne spremenijo: ne morejo urejati, zapisovati datotek, vzpostaviti povezave ali programirati naprav. Samo vi lahko to znova izklopite. Orodje UI vidi spremembo, ko se znova poveže."
+
 msgid "Tool Discovery"
 msgstr "Iskanje orodij"
 

@@ -4,8 +4,10 @@ directly, then drives everything through the public service methods."""
 
 from pathlib import Path
 
-from xknxeditor.proj import ProjectService
-from xknxeditor.proj.models import Installation, Space
+import pytest
+
+from xknxeditor.proj import ProjectService, export_knxproj, import_knxproj
+from xknxeditor.proj.models import Function, Installation, Space
 
 
 def _new(tmp_path: Path) -> tuple[ProjectService, str]:
@@ -14,14 +16,49 @@ def _new(tmp_path: Path) -> tuple[ProjectService, str]:
     return svc, pid
 
 
-def _space(svc: ProjectService, pid: str) -> int:
+def _space(svc: ProjectService, pid: str, name: str = "Flur") -> int:
     session = svc._state(pid).session  # type: ignore[attr-defined]
     inst = session.query(Installation).first()
     assert inst is not None
-    space = Space(installation_id=inst.id, name="Flur", space_type="Room")
+    space = Space(installation_id=inst.id, name=name, space_type="Room")
     session.add(space)
     session.flush()
     return space.id
+
+
+def _insert_function(
+    svc: ProjectService, pid: str, space_id: int, name: str, order: int
+) -> int:
+    session = svc._state(pid).session  # type: ignore[attr-defined]
+    function = Function(space_id=space_id, function_type="FT-1", name=name, order=order)
+    session.add(function)
+    session.flush()
+    return function.id
+
+
+def _order(svc: ProjectService, pid: str, space_id: int) -> list[int]:
+    session = svc._state(pid).session  # type: ignore[attr-defined]
+    return [
+        function.order
+        for function in session.query(Function)
+        .filter(Function.space_id == space_id)
+        .order_by(Function.order, Function.id)
+    ]
+
+
+def _create(
+    svc: ProjectService,
+    pid: str,
+    space_id: int,
+    name: str,
+    with_addresses: bool,
+) -> int:
+    if not with_addresses:
+        return svc.create_function(pid, space_id, "FT-1", name)
+    ga = svc.create_group_address(pid, 0, 1, "Schalten")
+    return svc.create_function_with_group_addresses(
+        pid, space_id, "FT-1", name, [(ga, "")]
+    )
 
 
 def _functions(svc: ProjectService, pid: str, space_id: int):
@@ -35,6 +72,19 @@ def _functions(svc: ProjectService, pid: str, space_id: int):
         return None
 
     return walk(svc.space_tree(pid, 0)) or []
+
+
+def _find_space(svc: ProjectService, pid: str, name: str):
+    def walk(spaces):
+        for s in spaces:
+            if s.name == name:
+                return s
+            hit = walk(s.children)
+            if hit is not None:
+                return hit
+        return None
+
+    return walk(svc.space_tree(pid, 0))
 
 
 def test_create_rename_set_type_with_undo(tmp_path: Path) -> None:
@@ -101,3 +151,99 @@ def test_remove_function_restores_on_undo(tmp_path: Path) -> None:
     assert [(g.group_address_id, g.role) for g in fns[0].group_addresses] == [
         (ga, "DR-4")
     ]
+
+
+@pytest.mark.parametrize("with_addresses", [False, True], ids=["plain", "addresses"])
+def test_new_function_goes_last(tmp_path: Path, with_addresses: bool) -> None:
+    svc, pid = _new(tmp_path)
+    sid = _space(svc, pid)
+    for order, name in enumerate(("A", "B", "C")):
+        _insert_function(svc, pid, sid, name, order)
+
+    fid = _create(svc, pid, sid, "New", with_addresses)
+    assert _order(svc, pid, sid) == [0, 1, 2, 3]
+    fns = _functions(svc, pid, sid)
+    assert [f.name for f in fns] == ["A", "B", "C", "New"]
+    assert fns[-1].id == fid
+
+    svc.undo(pid)
+    assert [f.name for f in _functions(svc, pid, sid)] == ["A", "B", "C"]
+    svc.redo(pid)
+    assert _order(svc, pid, sid) == [0, 1, 2, 3]
+    fns = _functions(svc, pid, sid)
+    assert [f.name for f in fns] == ["A", "B", "C", "New"]
+    assert fns[-1].id == fid
+
+
+@pytest.mark.parametrize("with_addresses", [False, True], ids=["plain", "addresses"])
+def test_new_function_in_an_empty_space_has_order_zero(
+    tmp_path: Path, with_addresses: bool
+) -> None:
+    svc, pid = _new(tmp_path)
+    sid = _space(svc, pid)
+
+    _create(svc, pid, sid, "Only", with_addresses)
+    assert _order(svc, pid, sid) == [0]
+    assert [f.name for f in _functions(svc, pid, sid)] == ["Only"]
+
+
+@pytest.mark.parametrize("with_addresses", [False, True], ids=["plain", "addresses"])
+def test_new_function_after_move_goes_last(
+    tmp_path: Path, with_addresses: bool
+) -> None:
+    svc, pid = _new(tmp_path)
+    sid = _space(svc, pid)
+    other = _space(svc, pid, "Küche")
+    for order, name in enumerate(("A", "B", "C")):
+        _insert_function(svc, pid, sid, name, order)
+    moved = _insert_function(svc, pid, other, "Moved", 0)
+    svc.move_function(pid, moved, sid)
+    assert _order(svc, pid, sid) == [0, 1, 2, 3]
+    assert [f.name for f in _functions(svc, pid, sid)] == ["A", "B", "C", "Moved"]
+
+    _create(svc, pid, sid, "New", with_addresses)
+    assert _order(svc, pid, sid) == [0, 1, 2, 3, 4]
+    assert [f.name for f in _functions(svc, pid, sid)] == [
+        "A",
+        "B",
+        "C",
+        "Moved",
+        "New",
+    ]
+
+    svc.undo(pid)
+    assert [f.name for f in _functions(svc, pid, sid)] == ["A", "B", "C", "Moved"]
+    svc.redo(pid)
+    assert _order(svc, pid, sid) == [0, 1, 2, 3, 4]
+    assert [f.name for f in _functions(svc, pid, sid)] == [
+        "A",
+        "B",
+        "C",
+        "Moved",
+        "New",
+    ]
+
+
+def test_new_function_order_survives_knxproj_round_trip(tmp_path: Path) -> None:
+    svc, pid = _new(tmp_path)
+    house = svc.space_tree(pid, 0)[0].id
+    sid = svc.create_space(pid, 0, "Room", "Flur", parent_id=house)
+    for order, name in enumerate(("A", "B", "C")):
+        _insert_function(svc, pid, sid, name, order)
+    svc.create_function(pid, sid, "FT-1", "New")
+    assert [f.name for f in _functions(svc, pid, sid)] == ["A", "B", "C", "New"]
+    svc.close(pid)
+
+    out = tmp_path / "out.knxproj"
+    export_knxproj(tmp_path / "p.xknx", out, schema="23")
+    imported = tmp_path / "imported.xknx"
+    import_knxproj(out, imported)
+    svc2 = ProjectService()
+    pid2 = svc2.open(imported)
+    try:
+        room = _find_space(svc2, pid2, "Flur")
+        assert room is not None
+        assert [f.name for f in room.functions] == ["A", "B", "C", "New"]
+        assert _order(svc2, pid2, room.id) == [0, 1, 2, 3]
+    finally:
+        svc2.close(pid2)

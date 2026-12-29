@@ -4,6 +4,7 @@ project_batch operations), and a set on a hidden parameter that names those edit
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -11,6 +12,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from editor_mcp.tests.server_support import _FIXTURE, _build, _data
+from editor_mcp.tools import project as project_tools
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -27,6 +29,12 @@ _DEBOUNCE_SECOND = f"{_APP}_MD-1_M-200_MI-1_UP-35_R-137"
 _SCENE = f"{_APP}_MD-2_M-250_MI-1_UP-91_R-103"
 # A parameter no user ever sees (Access None).
 _INTERNAL = f"{_APP}_P-1_R-2"
+
+
+@pytest.fixture(autouse=True)
+def _time_to_plan(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A busy computer can take longer for a plan than the window may wait."""
+    monkeypatch.setattr(project_tools, "_PLANNING_LIMIT", 300.0)
 
 
 async def _device(client: Client, tmp_path: Path) -> int:
@@ -117,6 +125,74 @@ async def test_a_plan_shows_the_parameter_in_one_batch(tmp_path: Path) -> None:
             parameter_ref_id=_BLIND_TYPE,
         )
         assert again["steps"] == [] and again["operations"] == []
+
+
+async def test_a_long_search_does_not_hold_up_the_window(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _device(client, tmp_path)
+        shown = await _visible(client, node_id)
+        targets = [{"parameter_ref_id": _BLIND_TYPE}]
+        with monkeypatch.context() as patch:
+            patch.setattr(project_tools, "_PLANNING_LIMIT", 0.0)
+            with pytest.raises(ToolError, match="no plan was found within 0 s"):
+                await client.call_tool(
+                    "project_plan_parameter", {"node_id": node_id, "targets": targets}
+                )
+            # A set that is refused looks for a plan too, for its message.
+            with pytest.raises(ToolError, match="no plan was found within 0 s"):
+                await client.call_tool(
+                    "project_set_parameter",
+                    {"node_id": node_id, "parameter_ref_id": _BLIND_TYPE, "value": "1"},
+                )
+        assert await _visible(client, node_id) == shown
+        plan = await _data(
+            client, "project_plan_parameter", node_id=node_id, targets=targets
+        )
+        assert plan["steps"]
+
+
+async def test_the_refused_edits_of_a_batch_share_the_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Each looks for what shows its parameter, for the message."""
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _device(client, tmp_path)
+        monkeypatch.setattr(project_tools, "_PLANNING_LIMIT", 5.0)
+        limits: list[float | None] = []
+        now = 100.0
+        plan = project_tools.activation_plan
+
+        def slowly(device: Any, goals: Any, *, limit: float | None = None) -> Any:
+            nonlocal now
+            limits.append(limit)
+            now += 3
+            return plan(device, goals, limit=0.0 if limit == 2.0 else None)
+
+        monkeypatch.setattr(project_tools, "activation_plan", slowly)
+        monkeypatch.setattr(
+            project_tools, "time", SimpleNamespace(monotonic=lambda: now)
+        )
+        operation = {
+            "op": "set_parameter",
+            "params": {
+                "node_id": node_id,
+                "parameter_ref_id": _BLIND_TYPE,
+                "value": "1",
+            },
+        }
+        batch = await _data(
+            client, "project_batch", operations=[operation] * 4, atomic=False
+        )
+        assert limits == [5.0, 2.0]
+        errors = [result["error"] for result in batch["results"]]
+        assert len(errors) == 4 and all("is not visible" in e for e in errors)
+        assert all(
+            "project_plan_parameter tells how to show it" in e for e in errors[1:]
+        )
 
 
 async def test_a_plan_with_a_value_ends_with_setting_it(tmp_path: Path) -> None:

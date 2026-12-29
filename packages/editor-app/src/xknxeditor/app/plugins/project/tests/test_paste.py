@@ -4,7 +4,7 @@ lines and segments, with the group address options, one undo step each."""
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import pytest
 
@@ -14,6 +14,7 @@ from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.paste import PasteError, PasteTarget
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.paste import Allocation, GroupAddressCopy, PasteOptions
+from xknxeditor.proj.models import Function, Segment
 
 _APP_ID = "M-0008_A-7072-21-5CC3-O000A"
 
@@ -88,6 +89,60 @@ def _addresses(proj: ProjectService) -> dict[str, str]:
 
 def _last_history(proj: ProjectService) -> str:
     return proj.history()[0].display_text
+
+
+def _add_named_function_link(
+    proj: ProjectService,
+    function_id: int,
+    ga_id: int,
+    role: str,
+    name: str,
+    context: str,
+) -> None:
+    link_id = proj.add_function_group_address(function_id, ga_id, role)
+    assert link_id is not None
+    pid = proj._pid
+    assert pid is not None
+    proj._svc.set_fields(
+        pid,
+        [["function_group_address", link_id, {"name": name, "context": context}]],
+    )
+
+
+def _function_links(
+    proj: ProjectService, function_id: int
+) -> list[tuple[int, str, str, str]]:
+    """Group address, role, name and context of each link of a function."""
+    pid = proj._pid
+    assert pid is not None
+    function = proj._svc.row(pid, Function, function_id)
+    assert function is not None
+    return [
+        (link.group_address_id, link.role, link.name, link.context)
+        for link in sorted(function.group_addresses, key=lambda link: link.id)
+    ]
+
+
+def _room_with_named_function(
+    proj: ProjectService,
+) -> tuple[int, int, int, int, int]:
+    """Building, floor and room ids, a group address id and a function in the room linking
+    that address in two roles with their own names and contexts."""
+    building = proj.create_space(None, "Building", "House")
+    assert building is not None
+    floor = proj.create_space(building, "Floor", "Ground floor")
+    assert floor is not None
+    room = proj.create_space(floor, "Room", "Kitchen")
+    assert room is not None
+    ga = proj.create_group_address_value(0x0901, "Light")
+    assert ga is not None
+    function = proj.create_function(room, "FT-1", "Ceiling light")
+    assert function is not None
+    _add_named_function_link(
+        proj, function, ga, "SwitchOnOff", "Ceiling switch", "ctx-1"
+    )
+    _add_named_function_link(proj, function, ga, "Status", "Ceiling status", "ctx-2")
+    return building, floor, room, ga, function
 
 
 def test_device_copies_keep_name_comment_and_links(
@@ -299,6 +354,93 @@ def test_building_part_copies_with_functions_and_devices(
     assert _last_history(proj) == "Copied 'Kitchen' to 'Ground floor'."
 
 
+@pytest.mark.parametrize("kind", ["function", "room"])
+@pytest.mark.parametrize(
+    "group_addresses",
+    [GroupAddressCopy.KEEP, GroupAddressCopy.CREATE_NEW],
+)
+def test_pasted_functions_keep_link_names_and_context(
+    setup: tuple[ProjectService, CatalogService],
+    kind: Literal["function", "room"],
+    group_addresses: GroupAddressCopy,
+) -> None:
+    proj, _cat = setup
+    building, floor, room, ga, function = _room_with_named_function(proj)
+    options = PasteOptions(group_addresses=group_addresses, target_range="2/3")
+
+    if kind == "function":
+        (copied_function,) = proj.paste(
+            "function", [function], PasteTarget("space", room), options
+        )
+    else:
+        (room_copy,) = proj.paste("space", [room], PasteTarget("space", floor), options)
+        house = next(space for space in proj.get_space_tree() if space.id == building)
+        floor_info = next(space for space in house.children if space.id == floor)
+        copied_room = next(
+            space for space in floor_info.children if space.id == room_copy
+        )
+        (copied_info,) = copied_room.functions
+        copied_function = copied_info.id
+
+    links = _function_links(proj, copied_function)
+    assert len(links) == 2
+    assert {(role, name, context) for _, role, name, context in links} == {
+        ("SwitchOnOff", "Ceiling switch", "ctx-1"),
+        ("Status", "Ceiling status", "ctx-2"),
+    }
+    addresses = {group_address_id for group_address_id, *_ in links}
+    if group_addresses is GroupAddressCopy.KEEP:
+        assert addresses == {ga}
+    else:
+        assert len(addresses) == 1 and ga not in addresses
+
+
+def test_a_pasted_function_leaves_out_links_without_group_addresses(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    proj, _cat = setup
+    _building, _floor, room, _ga, function = _room_with_named_function(proj)
+
+    (copied,) = proj.paste(
+        "function",
+        [function],
+        PasteTarget("space", room),
+        PasteOptions(group_addresses=GroupAddressCopy.DONT_COPY),
+    )
+
+    assert _function_links(proj, copied) == []
+
+
+def test_pasted_function_link_names_take_one_undo_step(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    proj, _cat = setup
+    _building, _floor, room, ga, function = _room_with_named_function(proj)
+    before = len(proj.history())
+    expected = sorted(
+        [
+            (ga, "SwitchOnOff", "Ceiling switch", "ctx-1"),
+            (ga, "Status", "Ceiling status", "ctx-2"),
+        ]
+    )
+
+    (copied,) = proj.paste(
+        "function",
+        [function],
+        PasteTarget("space", room),
+        PasteOptions(group_addresses=GroupAddressCopy.KEEP),
+    )
+
+    assert len(proj.history()) == before + 1
+    assert sorted(_function_links(proj, copied)) == expected
+    assert proj.undo()
+    pid = proj._pid
+    assert pid is not None
+    assert proj._svc.row(pid, Function, copied) is None
+    assert proj.redo()
+    assert sorted(_function_links(proj, copied)) == expected
+
+
 def test_trade_copies_hold_device_copies_without_address(
     setup: tuple[ProjectService, CatalogService],
 ) -> None:
@@ -354,6 +496,44 @@ def test_segment_and_line_copies(setup: tuple[ProjectService, CatalogService]) -
         if proj.device_segments()[d.node_id] == segment_copy
     }
     assert numbers == {f"{area.area_number}.{new_line.line_number}.2"}
+
+
+def test_a_pasted_line_keeps_its_main_segment_texts(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    proj, cat = setup
+    device = _add(proj, cat, "Switch")
+    segment = proj.device_segments()[device]
+    line = next(
+        line
+        for area in proj.get_areas()
+        for line in proj.get_lines(area.id)
+        if line.main_segment_id == segment
+    )
+    area = next(a for a in proj.get_areas() if a.id == line.area_id)
+    pid = proj._pid
+    assert pid is not None
+    fields = {
+        "name": "Main segment",
+        "description": "Main description",
+        "comment": "{\\rtf1 Main comment}",
+        "completion_status": "FinishedDesign",
+    }
+    proj._svc.set_fields(pid, [["segment", segment, fields]])
+
+    (line_copy,) = proj.paste(
+        "line", [line.id], PasteTarget("area", area.id), PasteOptions()
+    )
+
+    new_line = next(ln for ln in proj.get_lines(area.id) if ln.id == line_copy)
+    main_segment_id = new_line.main_segment_id
+    assert main_segment_id is not None
+    copied = proj._svc.row(pid, Segment, main_segment_id)
+    assert copied is not None
+    assert copied.name == "Main segment"
+    assert copied.description == "Main description"
+    assert copied.comment == "{\\rtf1 Main comment}"
+    assert copied.completion_status == "FinishedDesign"
 
 
 def _state(proj: ProjectService) -> tuple[object, ...]:

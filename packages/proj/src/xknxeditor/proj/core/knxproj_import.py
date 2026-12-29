@@ -59,7 +59,7 @@ from xknxproject.zip.extractor import extract
 
 from xknxeditor.namespaces import VersionError, detect_version
 from xknxeditor.proj.core import schema_attributes
-from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.addressing import GroupAddressStyle, is_group_address
 from xknxeditor.proj.core.application_flags import only_flags_read
 from xknxeditor.proj.core.group_range_search import GroupRangeSearch
 from xknxeditor.proj.core.import_notes import (
@@ -1050,13 +1050,17 @@ def _is_true(value: str | None) -> bool:
 
 
 def _read_additional_addresses(device: ET.Element) -> list[_AddrEntry]:
-    """The device's ``<AdditionalAddresses>/<Address>`` entries (extra individual addresses)."""
+    """The device's ``<AdditionalAddresses>/<Address>`` entries (extra individual addresses).
+
+    The octet is ``@Address`` when present (project/12+), else the element's text (project/10
+    and /11); an entry without a valid number stays address-less.
+    """
     for child in device:
         if _localname(child.tag) != "AdditionalAddresses":
             continue
         return [
             _AddrEntry(
-                address=_int_attr(addr, "Address"),
+                address=_additional_address(addr),
                 name=addr.get("Name", "") or "",
                 description=addr.get("Description", "") or "",
                 comment=addr.get("Comment", "") or "",
@@ -1065,6 +1069,14 @@ def _read_additional_addresses(device: ET.Element) -> list[_AddrEntry]:
             if _localname(addr.tag) == "Address"
         ]
     return []
+
+
+def _additional_address(addr: ET.Element) -> int | None:
+    """The octet of an ``<Address>`` entry: ``@Address`` if present, else its text."""
+    try:
+        return int(addr.get("Address", addr.text or ""))
+    except ValueError:
+        return None
 
 
 def _read_ip_config(device: ET.Element) -> dict[str, str] | None:
@@ -1516,7 +1528,9 @@ def _read_com_object_text_overrides(
     xknxproject backfills ``@Text``/``@FunctionText`` (and resolves flags) from the application-program
     default after parsing, so the raw XML is the only place the genuine user override survives. The
     non-text instance attributes ``@Priority``/``@DatapointType``/``@Acknowledges`` are not surfaced at
-    all. Yields only refs carrying at least one of the captured attributes; an absent attribute stays
+    all. Up to project/14 the acknowledgement marks sit on the ``<Send>`` and ``<Receive>`` links of
+    the direct ``<Connectors>`` child; they are stored as ``@Acknowledges`` is from project/20 on.
+    Yields only refs carrying at least one of the captured attributes; an absent attribute stays
     ``None`` (inherit the app default).
 
     Keyed by ``(@RefId, @ChannelId)``, not the optional ``@Id``: ETS 6 omits ``@Id`` entirely, and a
@@ -1528,13 +1542,16 @@ def _read_com_object_text_overrides(
         ref_id = elem.get("RefId")
         if not ref_id:
             continue
+        acknowledges = elem.get("Acknowledges")
+        if acknowledges is None:
+            acknowledges = _connector_acknowledges(elem)
         override = _CoirOverride(
             text=elem.get("Text"),
             function_text=elem.get("FunctionText"),
             description=elem.get("Description"),
             priority=elem.get("Priority"),
             datapoint_type=elem.get("DatapointType"),
-            acknowledges=elem.get("Acknowledges"),
+            acknowledges=acknowledges,
             read_flag=_enable_flag(elem.get("ReadFlag")),
             write_flag=_enable_flag(elem.get("WriteFlag")),
             communication_flag=_enable_flag(elem.get("CommunicationFlag")),
@@ -1545,6 +1562,22 @@ def _read_com_object_text_overrides(
         if override != _CoirOverride():
             result.append(((ref_id, elem.get("ChannelId")), override))
     return result
+
+
+def _connector_acknowledges(elem: ET.Element) -> str | None:
+    """Acknowledged group-address tokens of the direct ``<Connectors>`` child (project/14)."""
+    return (
+        " ".join(
+            ref_id.rsplit("_", 1)[-1]
+            for connectors in elem
+            if _localname(connectors.tag) == "Connectors"
+            for child in connectors
+            if _localname(child.tag) in ("Send", "Receive")
+            if _is_true(child.get("Acknowledge"))
+            if (ref_id := child.get("GroupAddressRefId"))
+        )
+        or None
+    )
 
 
 def _enable_flag(value: str | None) -> bool | None:
@@ -2359,13 +2392,28 @@ def _build_group_addresses(
     installation: Installation, parser: XMLParser, state: _ImportState
 ) -> None:
     ranges: list[GroupRange] = []
-    _build_ranges(installation, parser.group_ranges, None, ranges, state)
+    listed_in: dict[int, GroupRange] = {}
+    _build_ranges(installation, parser.group_ranges, None, ranges, state, listed_in)
 
+    free = (
+        _style(parser.project_info.group_address_style.value) is GroupAddressStyle.FREE
+    )
     search = GroupRangeSearch(ranges)
     for xga in parser.group_addresses:
-        group_range = search.find(xga.raw_address)
+        listed = (
+            listed_in.get(xga.raw_address)
+            if is_group_address(xga.raw_address)
+            else None
+        )
+        group_range = (
+            (listed or search.find(xga.raw_address))
+            if free
+            else (search.find(xga.raw_address) or listed)
+        )
         if group_range is None:
-            continue  # a group address outside every range would violate the schema; skip it
+            # A group address outside every range and not listed in any group would violate
+            # the schema; skip it.
+            continue
         ga = GroupAddress(
             address=xga.raw_address,
             name=xga.name,
@@ -2399,6 +2447,7 @@ def _build_ranges(
     parent: GroupRange | None,
     collected: list[GroupRange],
     state: _ImportState,
+    listed_in: dict[int, GroupRange],
 ) -> None:
     for xr in xranges:
         # Each range takes the next identity read for its (start, end), in document order.
@@ -2429,7 +2478,9 @@ def _build_ranges(
         )
         installation.group_ranges.append(gr)
         collected.append(gr)
-        _build_ranges(installation, xr.group_ranges, gr, collected, state)
+        for address in getattr(xr, "group_addresses", ()):
+            listed_in[address] = gr
+        _build_ranges(installation, xr.group_ranges, gr, collected, state, listed_in)
 
 
 def _insert_links(session: Session, state: _ImportState) -> None:
@@ -2463,8 +2514,24 @@ def _build_spaces(
     installation: Installation, parser: XMLParser, state: _ImportState
 ) -> None:
     space_by_identifier: dict[str, Space] = {}
+    # Devices parsed by xknxproject carry space_id (which may be None when unassigned);
+    # keep the IA lookup only for legacy/fake objects without that attribute.
+    by_id: set[int] = set()
+    for xdevice in parser.devices:
+        if hasattr(xdevice, "space_id"):
+            device = state.device_by_identifier.get(xdevice.identifier)
+            if device is not None:
+                by_id.add(id(device))
     for order, xspace in enumerate(parser.spaces):
-        _build_space(installation, xspace, None, order, state, space_by_identifier)
+        _build_space(
+            installation, xspace, None, order, state, space_by_identifier, by_id
+        )
+    for xdevice in parser.devices:
+        if not hasattr(xdevice, "space_id"):
+            continue
+        device = state.device_by_identifier.get(xdevice.identifier)
+        if device is not None and xdevice.space_id is not None:
+            device.space = space_by_identifier.get(xdevice.space_id)
 
     for order, func in enumerate(parser.functions):
         space = space_by_identifier.get(func.space_id)
@@ -2511,6 +2578,7 @@ def _build_space(
     order: int,
     state: _ImportState,
     space_by_identifier: dict[str, Space],
+    by_id: set[int],
 ) -> None:
     space = Space(
         source_id=xspace.identifier,
@@ -2534,11 +2602,11 @@ def _build_space(
     space_by_identifier[xspace.identifier] = space
     for ia in xspace.devices:
         device = state.device_by_ia.get(ia)
-        if device is not None:
+        if device is not None and id(device) not in by_id:
             device.space = space
     for child_order, child in enumerate(xspace.spaces):
         _build_space(
-            installation, child, space, child_order, state, space_by_identifier
+            installation, child, space, child_order, state, space_by_identifier, by_id
         )
 
 

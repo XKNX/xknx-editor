@@ -34,8 +34,8 @@ msgstr "Prilepiť prepojenia ({count})"
 msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
 msgstr "Priradí skopírované prepojenia označeným objektom v poradí (1. k 1., 2. k 2., …) a nahradí aktuálne prepojenia každého cieľa."
 
-msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
-msgstr "Príznaky sa prevezmú tiež, ak majú oba objekty vo svojich produktoch rovnaké príznaky. Inak si cieľ ponechá vlastné."
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Príznaky sa prevezmú tiež, ak majú oba objekty vo svojich produktoch rovnaké príznaky."
 
 msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
 msgstr "Počet skopírovaných skupinových objektov sa líši od počtu cieľov. Skopírované: {copied}, ciele: {targets}, vložené: {pasted}."
