@@ -34,8 +34,7 @@ from xknxeditor.app.siemens_dali2_assignments import (
     mapping_parameter_ref_ids,
 )
 from xknxeditor.dali.backup_copy import for_another_gateway
-from xknxeditor.dali.profiles import PROFILES
-from xknxeditor.dali.siemens_dali2 import line_count
+from xknxeditor.dali.profiles import PROFILES, siemens_dali2_line_count
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.events import COM_OBJECT_FLAGS
 from xknxeditor.proj.core.service import BinaryDataEntry, ComObjectRef
@@ -256,7 +255,7 @@ class PluginCopyMixin(Declared):
             row.hardware2program_ref_id, row.application_program_ref_id
         )
         # Asked first: the device of any other application need not be built.
-        if app is None or not line_count(app.id):
+        if app is None or not siemens_dali2_line_count(app.id):
             return CopiedParameters(label, values)
         device = self.find_device_by_node_id(node_id)
         if device is None or device.dynamic_ui is None:
