@@ -771,7 +771,9 @@
   const IS_CHROMIUM = !!(navigator.userAgentData && navigator.userAgentData.brands
     && navigator.userAgentData.brands.some((b) => b.brand === "Chromium"));
   // Safari (and every browser on iOS) starts a download only from a click.
-  const AUTO_DOWNLOAD = !(/iPhone|iPad|iPod/.test(navigator.userAgent)
+  const IOS_USER_AGENT = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const IS_IOS = IOS_USER_AGENT || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const AUTO_DOWNLOAD = !(IOS_USER_AGENT
     || (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|OPR|Firefox|FxiOS|CriOS/.test(navigator.userAgent)));
 
   function recently(key) {
@@ -789,6 +791,8 @@
     pickTarget = ev;
     picker.multiple = !!ev.multi;
     picker.accept = ev.accept || "";
+    // The iOS picker disables unregistered KNX extensions unless it also accepts generic data.
+    if (IS_IOS && /\.x?knx/i.test(picker.accept)) picker.accept += ",application/octet-stream";
     picker.click();
   }
 
@@ -1122,6 +1126,10 @@
   });
   canvas.addEventListener("pointerleave", (e) => {
     if (e.pointerType !== "touch") send({ t: "leave" });
+  });
+  // Keep the keyboard focus when Safari follows a tap with a mouse press.
+  canvas.addEventListener("mousedown", (e) => {
+    if (e.button === 0) e.preventDefault();
   });
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   // The mouse's back and forward buttons go to the app (e.g. Back in the Bus Diagram), not to the

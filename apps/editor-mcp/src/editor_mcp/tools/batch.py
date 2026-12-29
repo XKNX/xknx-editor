@@ -1239,8 +1239,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Apply project edits in order. Each operations entry is {"op": name, "params": {...}}.
         These are undoable project steps; applying changes to hardware requires connection tools.
         A batch may require multiple project_undo calls; with one_undo_step=true a single one
-        takes back all its edits. IDs must be known before the call; later
-        operations cannot reference earlier results — but a printed ``group_address`` is resolved
+        takes back all its edits. Before a batch that changes many devices or group addresses, show
+        the user its dry_run and offer a backup (backup_create). IDs must be known before the call;
+        later operations cannot reference earlier results — but a printed ``group_address`` is resolved
         when its op runs, so it can name a group address an earlier op of the batch created.
 
         If the project has changed since ``expected_project_revision``, the whole batch is

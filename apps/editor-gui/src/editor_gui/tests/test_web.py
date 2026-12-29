@@ -473,6 +473,68 @@ def test_the_server_serves_on_its_socket(hub: WebHub) -> None:
 
 
 @pytest.mark.playwright
+def test_a_mouse_press_after_a_tap_keeps_keyboard_focus(hub: WebHub) -> None:
+    with _chromium() as browser:
+        page = browser.new_page(has_touch=True)
+        page.goto(_serve(hub))
+        _wait_until(lambda: hub.size is not None)
+        hub.take_input()
+        page.touchscreen.tap(100, 100)
+        # Safari follows the touch with mouse events without another pointer press.
+        page.evaluate("""() => {
+          for (const type of ["pointerdown", "pointerup"]) {
+            window.addEventListener(type, e => e.stopPropagation(), {capture: true, once: true});
+          }
+        }""")
+        page.mouse.click(100, 100)
+        assert page.evaluate("document.activeElement.id") == "keys"
+        page.keyboard.insert_text("a")
+        events: list[dict[str, Any]] = []
+
+        def typed() -> bool:
+            events.extend(hub.take_input())
+            return {"t": "text", "s": "a"} in events
+
+        _wait_until(typed)
+        assert [e["p"] for e in events if e["t"] == "touch"] == ["down", "up"]
+        assert {"t": "focus", "f": False} not in events
+
+
+@pytest.mark.playwright
+@pytest.mark.parametrize(
+    ("platform", "touch_points", "patterns", "generic"),
+    [
+        ("iPhone", 5, "*.knxproj", True),
+        ("MacIntel", 5, "*.xknx *.knxproj *.xml *.csv", True),
+        ("MacIntel", 5, "*.xknx", True),
+        ("MacIntel", 5, "*.xml *.csv", False),
+        ("MacIntel", 0, "*.knxproj", False),
+        ("Linux", 5, "*.knxproj", False),
+    ],
+)
+def test_ios_file_picker_accepts_knx_files(
+    hub: WebHub, platform: str, touch_points: int, patterns: str, generic: bool
+) -> None:
+    with _chromium() as browser:
+        page = browser.new_page(user_agent=platform)
+        page.add_init_script(f"""Object.defineProperties(navigator, {{
+          platform: {{value: "{platform}"}}, maxTouchPoints: {{value: {touch_points}}},
+          userActivation: {{value: {{isActive: false}}}}
+        }});""")
+        page.goto(_serve(hub))
+        _wait_until(lambda: hub.size is not None)
+        dialog = WebOpenFile(hub, "Open", "", ["Files", patterns])
+        hub.open_dialog(dialog)
+        hub.request_pick(dialog)
+        with page.expect_file_chooser() as chooser:
+            page.locator("#chooser .choose").click()
+        expected = patterns.replace("*", "").split()
+        if generic:
+            expected.append("application/octet-stream")
+        assert chooser.value.element.get_attribute("accept") == ",".join(expected)
+
+
+@pytest.mark.playwright
 def test_fractional_iframe_uses_its_device_pixel_size(hub: WebHub) -> None:
     playwright = _playwright()
     with _chromium("--force-device-scale-factor=1.25") as browser:
