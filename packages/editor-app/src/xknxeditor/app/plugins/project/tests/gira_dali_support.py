@@ -101,6 +101,7 @@ class _PanelFakeProgrammer:
         count: int = 1,
         start_index: int = 1,
         verify: bool = True,
+        resend: bool = True,
     ) -> bytes:
         self.writes.append((object_index, property_id, data))
         if property_id == PID_COMMISSIONING:
