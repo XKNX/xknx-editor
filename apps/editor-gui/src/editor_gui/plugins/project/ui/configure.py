@@ -142,6 +142,7 @@ from editor_gui.widgets.module_table import (
     render_module_tables,
 )
 from editor_gui.widgets.object_jump import ObjectJump
+from editor_gui.widgets.parameter_jump import ParameterJump
 from editor_gui.widgets.project_session import (
     GetSession,
     SessionWatch,
@@ -593,6 +594,7 @@ class ConfigurePanel:
         self._ui_derived_nodes: list[UiNode] | None = None
         self._ui_derived: tuple[int, list[ModuleTable]] | None = None
         self._manual_busy: bool = False  # a manual lookup thread is running
+        self._parameter_jump = ParameterJump()
         self._group_objects_table = GroupObjectsTable(
             set_flag,
             on_link_com_object,
@@ -621,6 +623,9 @@ class ConfigurePanel:
             row_drop=object_drop,
             checked_edits=checked_object_edits,
             jump=object_jump,
+            on_show_parameter=lambda device, ref_id: self._parameter_jump.show(
+                device.node_id, ref_id
+            ),
             get_keep_link_window=get_keep_link_window,
             set_keep_link_window=set_keep_link_window,
         )
@@ -735,6 +740,7 @@ class ConfigurePanel:
         if not self._session.switched():
             return
         drop_active_edit()
+        self._parameter_jump.forget()
         self._confirm_program_open = False
         self._open_change_confirm = False
         self._change_request = None
@@ -1587,7 +1593,9 @@ class ConfigurePanel:
             # parameter edit changes a tab's count-bearing label; a bare label folds the count into
             # the ImGui id, so the tab would lose identity and the bar would jump on every change.
             if imgui.begin_tab_item(
-                f"{S.EDITOR_TAB_PARAMETERS.format(count=param_count)}{_PARAMETERS_TAB}"
+                f"{S.EDITOR_TAB_PARAMETERS.format(count=param_count)}{_PARAMETERS_TAB}",
+                None,
+                self._parameter_jump.tab_flags(device.node_id),
             )[0]:
                 self._tab = _PARAMETERS_TAB
                 self._render_smarttouch_hint(device)
@@ -1596,12 +1604,16 @@ class ConfigurePanel:
                     and device.node_id not in self._edit_plugin_params_override
                 ):
                     # The standard pages would let the plugin's settings be edited without it.
+                    self._parameter_jump.forget()
                     with heading():
                         imgui.text_wrapped(S.PLUGIN_PARAMETERS_TITLE)
                     imgui.text_wrapped(S.PLUGIN_PARAMETERS_TEXT)
                     if imgui.button(S.PLUGIN_PARAMETERS_EDIT_ANYWAY):
                         self._edit_plugin_params_override.add(device.node_id)
                 elif ui_nodes:
+                    if self._parameter_jump.wanted(device.node_id) is not None:
+                        # A search could hide the parameter.
+                        self._param_filter = ""
                     self._param_filter = filter_box(
                         "##param_filter",
                         S.CONFIGURE_PARAM_FILTER_HINT,
@@ -1624,6 +1636,7 @@ class ConfigurePanel:
                         else None,
                         footer_height=self._help_height() if help_text else 0.0,
                         channel_menu=self._channel_menu(device),
+                        jump=self._parameter_jump,
                     )
                     imgui.end_disabled()
                 elif not device.has_application:

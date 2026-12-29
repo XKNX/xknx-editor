@@ -44,6 +44,7 @@ from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.parts import check_part, list_part, part_of
 from xknxeditor.app import running_tasks
 from xknxeditor.app.cache import helper_build_dir
+from xknxeditor.app.controlling_parameters import controlling_parameters
 from xknxeditor.app.device import (
     UnloadedDevice,
     com_object_display_name,
@@ -3345,15 +3346,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Read a project com-object. Identify the device by ``node_id`` OR ``device_address`` (an
         individual address like "1.0.30"); pass exactly one. Pass the object's ref_id from
         project_list_com_objects as com_object_ref_id. Returns {ref_id, db_id, linkable, name, number,
-        dpt, dpt_name, object_size, flags, description, priority}; flags contains communication,
-        read, write, transmit, update, read_on_init. linkable=true is required for linking and flag edits."""
+        dpt, dpt_name, object_size, flags, description, priority, controlled_by}; flags contains communication,
+        read, write, transmit, update, read_on_init. linkable=true is required for linking and flag edits.
+        ``controlled_by`` lists the visible parameters that decide whether the device has this
+        object, from the outer to the inner one: change one of them (project_set_parameter) to
+        get another object, e.g. dimming instead of switching. Each has ref_id, label, value
+        (value_label for an enum, value_text for a time, suffix) and ``pages``, the labels of the
+        channel and pages it is on (empty: the general page). Of an object in a module or channel
+        they are the parameters of the same instance. Empty when no visible parameter controls
+        the object, or when the parameters hide it now."""
 
         def _read() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
             co = device.find_com_object(com_object_ref_id)
             if co is None:
                 raise ToolError(no_com_object(device, com_object_ref_id))
-            return com_object_dict(co)
+            return com_object_dict(co) | {
+                "controlled_by": [
+                    _compact_parameter_dict(found.parameter)
+                    | {"pages": list(found.pages)}
+                    for found in controlling_parameters(device, co.id)
+                ]
+            }
 
         return ctx.run_locked(_read)
 

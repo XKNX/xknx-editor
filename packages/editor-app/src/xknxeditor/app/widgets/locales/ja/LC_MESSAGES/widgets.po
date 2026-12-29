@@ -429,3 +429,9 @@ msgstr "現在、デバイスのパラメータによりこのグループオブ
 
 msgid "“{task}” failed: {error}"
 msgstr "「{task}」でエラーが発生しました：{error}"
+
+msgid "Controlled by Parameters"
+msgstr "制御するパラメータ"
+
+msgid "No visible parameter controls this group object"
+msgstr "このグループオブジェクトを制御する表示中のパラメータはありません"

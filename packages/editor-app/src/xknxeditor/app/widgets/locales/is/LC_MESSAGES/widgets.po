@@ -447,3 +447,9 @@ msgstr "Færibreytur tækisins fela þennan samskiptahlut eins og er."
 
 msgid "“{task}” failed: {error}"
 msgstr "Villa í aðgerðinni „{task}“: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Stýrt af færibreytum"
+
+msgid "No visible parameter controls this group object"
+msgstr "Engin sýnileg færibreyta stýrir þessum samskiptahlut"
