@@ -1952,6 +1952,11 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Ez a készülék hiányzik a fájlból, mert a kiválasztott ETS-verzió nem tudja olvasni a termékadatait. A projektben továbbra is megvan:"
 msgstr[1] "Ezek a készülékek hiányoznak a fájlból, mert a kiválasztott ETS-verzió nem tudja olvasni a termékadataikat. A projektben továbbra is megvannak:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importálja a hiányzó terméket a katalógusba, és exportáljon újra. A fájlból hiányzik ennek a készüléknek a terméke:"
+msgstr[1] "Importálja a hiányzó termékeket a katalógusba, és exportáljon újra. A fájlból hiányoznak ezeknek a készülékeknek a termékei:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Az export aláírása érvénytelen lehet, ezért az ETS elutasíthatja az importálást: az alábbi fájlnevek olyan különleges karaktereket tartalmaznak, amelyek rendezési sorrendje ismeretlen (pl. cirill vagy japán). Nevezd át ezeket a fájlokat az eredeti projektben, és importáld újra."
 
@@ -2123,6 +2128,9 @@ msgstr "Néhány eszköz termékadatai csak újabb ETS-hez léteznek."
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Az aláírás érvénytelen lehet, mert néhány fájlnév különleges karaktereket tartalmaz."
+
+msgid "The product of a device is missing in the file."
+msgstr "A fájlból hiányzik egy készülék terméke."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Néhány név hosszabb, mint amit egy KNX-projekt megenged."

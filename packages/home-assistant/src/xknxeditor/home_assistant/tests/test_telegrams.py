@@ -11,7 +11,7 @@ from xknx.dpt import DPTArray, DPTBinary
 from xknx.telegram import GroupAddress, IndividualAddress
 from xknx.telegram.apci import GroupValueRead, GroupValueResponse, GroupValueWrite
 
-from xknxeditor.app.integrations.home_assistant.telegrams import (
+from xknxeditor.home_assistant.telegrams import (
     link_info,
     telegram_frame,
 )

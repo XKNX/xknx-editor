@@ -239,6 +239,7 @@ from xknxeditor.proj.core.ga_security import (
     takes_secured,
     unsecured_assignment,
 )
+from xknxeditor.proj.core.group_range_search import free_gap
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.import_folders import ImportFolders
 from xknxeditor.proj.core.import_notes import ImportLoss
@@ -258,6 +259,7 @@ from xknxeditor.proj.core.loaded_keys import (
 )
 from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
+    defined_products,
     defined_programs,
 )
 from xknxeditor.proj.core.medium import (
@@ -291,6 +293,7 @@ from xknxeditor.proj.core.product_data import (
     store_rows,
     stored_archive,
     stored_products,
+    undeclared_products,
 )
 from xknxeditor.proj.core.product_prune import ProductPruneReport, ProgressCallback
 from xknxeditor.proj.core.project_secrets import (
@@ -1463,19 +1466,17 @@ class ReservedGroupAddressError(ValueError):
         self.reserved = reserved
 
 
-def declared_programs_of(blob: bytes | None) -> set[str]:
-    """The hardware programs the ``Hardware.xml`` files of a stored product data ZIP declare (the
-    application programs stay packed)."""
+def _hardware_of(blob: bytes | None) -> dict[str, bytes]:
+    """The ``Hardware.xml`` files of a stored product data ZIP (the application programs stay
+    packed)."""
     if not blob:
-        return set()
+        return {}
     with zipfile.ZipFile(io.BytesIO(blob)) as zf:
-        return defined_programs(
-            {
-                name: zf.read(name)
-                for name in zf.namelist()
-                if name.endswith("/Hardware.xml")
-            }
-        )
+        return {
+            name: zf.read(name)
+            for name in zf.namelist()
+            if name.endswith("/Hardware.xml")
+        }
 
 
 def _with_master(blob: bytes, master: bytes) -> bytes:
@@ -2430,8 +2431,7 @@ class ProjectService:
         )
         parent_of: dict[int, int | None] = {}
         matches: list[tuple[int, int]] = []
-        gap_start = 1
-        gap_end = 0xFFFF
+        top_spans: list[tuple[int, int]] = []
         for range_id, parent_id, start, end in rows:
             parent_of[range_id] = parent_id
             if start > end:
@@ -2439,12 +2439,9 @@ class ProjectService:
             if start <= address <= end:
                 matches.append((end - start, range_id))
             elif parent_id is None:
-                if end < address and end + 1 > gap_start:
-                    gap_start = end + 1
-                elif start > address and start - 1 < gap_end:
-                    gap_end = start - 1
+                top_spans.append((start, end))
         if not matches:
-            return None, (gap_start, gap_end)
+            return None, free_gap(address, top_spans)
         if len(matches) == 1:
             return matches[0][1], None
 
@@ -2756,6 +2753,8 @@ class ProjectService:
                 folders.add_missing(addr.address)
         ranges = folders.entries
 
+        # Only new steps say so: those of earlier versions are redone as they were done.
+        innermost = {"innermost": True} if style is GroupAddressStyle.FREE else {}
         event = ImportGroupAddresses(
             installation_id=inst.id,
             ranges=ranges,
@@ -2768,6 +2767,7 @@ class ProjectService:
                     "security_mode": addr.security,
                     "central": addr.central,
                     "unfiltered": addr.unfiltered,
+                    **innermost,
                 }
                 for addr in export.addresses
             ],
@@ -6266,6 +6266,12 @@ class ProjectService:
                 digests[ga_id] = hashlib.sha256(key).hexdigest()
         return digests
 
+    def backbone_key_digest(self, project_id: str) -> str:
+        """A digest of the backbone key (:meth:`ip_backbone_key`), "" without one: tells whether
+        two keys are the same without handing them out."""
+        key = self.ip_backbone_key(project_id)
+        return hashlib.sha256(key).hexdigest() if key is not None else ""
+
     def security_proxy_table(
         self,
         project_id: str,
@@ -8063,7 +8069,21 @@ class ProjectService:
 
     def imported_product_programs(self, project_id: str) -> set[str]:
         """The hardware programs the imported product data declares."""
-        return declared_programs_of(self.project(project_id).imported_product_members)
+        blob = self.project(project_id).imported_product_members
+        return defined_programs(_hardware_of(blob))
+
+    def imported_products(self, project_id: str) -> set[str]:
+        """The products the imported product data declares."""
+        blob = self.project(project_id).imported_product_members
+        return defined_products(_hardware_of(blob))
+
+    def undeclared_products(
+        self, project_id: str, programs: Collection[str]
+    ) -> set[tuple[str, str]]:
+        """The (hardware program, product) pairs :meth:`stored_products` names although their data
+        lacks the product. Reads the data of ``programs``, which holds their application programs:
+        ask only for those in doubt."""
+        return undeclared_products(self._state(project_id).session, programs)
 
     def device_products(self, project_id: str) -> list[DeviceProduct]:
         """The product data refs of each device of the project."""
@@ -8097,9 +8117,10 @@ class ProjectService:
         missing = missing_programs(
             self.device_products(project_id),
             self.imported_product_programs(project_id),
+            self.imported_products(project_id),
             self.stored_products(project_id),
         )
-        rows = product_rows(sources, missing)
+        rows = product_rows(sources, missing, self.product_data_programs(project_id))
         if rows:
             self.store_product_rows(project_id, rows)
         return bool(rows)

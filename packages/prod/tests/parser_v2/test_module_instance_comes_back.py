@@ -70,3 +70,25 @@ def test_a_stored_instance_set_aside_on_opening_comes_back_with_its_values() -> 
     ui.ui()
     assert ui.get_value(_MODE) == "4"
     assert ui.get_value(_SUB_MODE) == "7"
+
+
+def test_the_kept_values_of_an_ended_module_instance_can_be_read() -> None:
+    stored = {_ON: "1", _MODE: "4", _SUB_MODE: "7"}
+    defaults = _ui()
+    ended = _ui(**stored)
+    assert [ended.kept_value(ref) for ref in stored] == ["1", "4", "7"]
+    ended.set_parameter_ref(_ON, "0")
+    ended.ui()
+    # Ended by an edit, and never there since the project was opened.
+    for ui in (ended, _ui(**{**stored, _ON: "0"})):
+        assert ui.get_value(_MODE) is None
+        assert [ui.kept_value(ref) for ref in stored] == ["0", "4", "7"]
+        assert ui.get_module_instances() == []
+    # One that was never set has its default.
+    mode, sub_mode = defaults.get_value(_MODE), defaults.get_value(_SUB_MODE)
+    assert mode is not None and sub_mode is not None
+    defaults.set_parameter_ref(_ON, "0")
+    defaults.ui()
+    assert defaults.kept_value(_MODE) == mode
+    assert defaults.kept_value(_SUB_MODE) == sub_mode
+    assert defaults.kept_value(f"{_APP}_MD-9_M-9_MI-1_P-1_R-1") is None

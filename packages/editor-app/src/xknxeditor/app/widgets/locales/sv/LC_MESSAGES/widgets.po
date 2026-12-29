@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(bild)"
 
+msgid "Copy All"
+msgstr "Kopiera allt"
+
 msgid "Search…"
 msgstr "Sök…"
 
@@ -213,6 +216,15 @@ msgstr "Det här värdet kan inte skickas med den här datatypen."
 msgid "No value can be entered for this data type."
 msgstr "Inget värde kan anges för den här datatypen."
 
+msgid "Choose a data type to write a value."
+msgstr "Välj en datatyp för att skriva ett värde."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Det finns inga datatyper att välja: KNX-masterdata har inte lästs in."
+
+msgid "Filter data types…"
+msgstr "Filtrera datatyper…"
+
 msgid "Edit…"
 msgstr "Redigera…"
 
@@ -266,6 +278,9 @@ msgstr "Hex med versaler"
 
 msgid "Show ASCII"
 msgstr "Visa ASCII"
+
+msgid "Show in Log"
+msgstr "Visa i loggen"
 
 msgid "Copy"
 msgstr "Kopiera"

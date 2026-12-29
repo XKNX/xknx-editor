@@ -1906,6 +1906,12 @@ msgstr[0] "Este dispositivo falta no ficheiro, porque a versão do ETS escolhida
 msgstr[1] "Estes dispositivos faltam no ficheiro, porque a versão do ETS escolhida não consegue ler os seus dados de produto. O projeto ainda os contém:"
 msgstr[2] "Estes dispositivos faltam no ficheiro, porque a versão do ETS escolhida não consegue ler os seus dados de produto. O projeto ainda os contém:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importe o produto em falta para o catálogo e exporte novamente. No ficheiro falta o produto deste dispositivo:"
+msgstr[1] "Importe os produtos em falta para o catálogo e exporte novamente. No ficheiro faltam os produtos destes dispositivos:"
+msgstr[2] "Importe os produtos em falta para o catálogo e exporte novamente. No ficheiro faltam os produtos destes dispositivos:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "A assinatura desta exportação pode não ser válida, pelo que o ETS poderá rejeitar a importação: os nomes de ficheiro abaixo contêm caracteres especiais cuja ordem de ordenação é desconhecida (p. ex. cirílicos ou japoneses). Mude o nome destes ficheiros no projeto original e importe-o novamente."
 
@@ -2082,6 +2088,9 @@ msgstr "Os dados de produto de alguns dispositivos só existem para um ETS mais 
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "A assinatura pode ser inválida, pois alguns nomes de ficheiros contêm caracteres especiais."
+
+msgid "The product of a device is missing in the file."
+msgstr "No ficheiro falta o produto de um dispositivo."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Alguns nomes são mais longos do que um projeto KNX permite."

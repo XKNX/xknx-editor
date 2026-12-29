@@ -67,8 +67,11 @@ msgstr "Skupinová adresa:"
 msgid "e.g. 1/2/3"
 msgstr "např. 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Zadejte skupinovou adresu projektu, na kterou se má odeslat."
+msgid "Data Type:"
+msgstr "Datový typ:"
+
+msgid "Enter a group address to send to it."
+msgstr "Zadejte skupinovou adresu, na kterou se má odeslat."
 
 msgid "Not a valid group address"
 msgstr "Neplatná skupinová adresa"
@@ -238,6 +241,9 @@ msgstr "Záznamy telegramů"
 msgid "All files"
 msgstr "Všechny soubory"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Klíče v telegramech byly nahrazeny nulami"
+
 msgid "Export failed: {error}"
 msgstr "Export selhal: {error}"
 
@@ -276,6 +282,9 @@ msgstr "Záznam byl zastaven"
 
 msgid "Connection was established"
 msgstr "Spojení bylo navázáno"
+
+msgid "Key removed: {data}"
+msgstr "Klíč odstraněn: {data}"
 
 msgid "Connection was lost"
 msgstr "Spojení bylo přerušeno"

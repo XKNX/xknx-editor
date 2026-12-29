@@ -56,6 +56,7 @@ def _project_archive(*, application: bool = True) -> bytes:
 def _set_path(db: Path, path: str) -> None:
     with sqlite3.connect(db) as con:
         con.execute("UPDATE hardware_programs SET knxprod_path = ?", (path,))
+        con.execute("UPDATE product_files SET knxprod_path = ?", (path,))
 
 
 def _stored_paths(db: Path) -> set[str]:

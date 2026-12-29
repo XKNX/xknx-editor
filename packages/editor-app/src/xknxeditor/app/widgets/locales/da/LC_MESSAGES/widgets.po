@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(billede)"
 
+msgid "Copy All"
+msgstr "Kopier alt"
+
 msgid "Search…"
 msgstr "Søg…"
 
@@ -213,6 +216,15 @@ msgstr "Denne værdi kan ikke sendes med denne datatype."
 msgid "No value can be entered for this data type."
 msgstr "Der kan ikke indtastes nogen værdi for denne datatype."
 
+msgid "Choose a data type to write a value."
+msgstr "Vælg en datatype for at skrive en værdi."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Der er ingen datatyper at vælge: KNX-stamdataene er ikke indlæst."
+
+msgid "Filter data types…"
+msgstr "Filtrer datatyper…"
+
 msgid "Edit…"
 msgstr "Rediger…"
 
@@ -266,6 +278,9 @@ msgstr "Hex med store bogstaver"
 
 msgid "Show ASCII"
 msgstr "Vis ASCII"
+
+msgid "Show in Log"
+msgstr "Vis i loggen"
 
 msgid "Copy"
 msgstr "Kopier"

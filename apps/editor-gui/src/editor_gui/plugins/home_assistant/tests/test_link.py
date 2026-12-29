@@ -21,23 +21,6 @@ from editor_gui.plugins.home_assistant.tests.integration import (
     Server,
     wait_until,
 )
-from xknxeditor.app.integrations.home_assistant.areas import (
-    AreaRow,
-    AreaState,
-    PlannedSpace,
-)
-from xknxeditor.app.integrations.home_assistant.entities import EntityCandidate
-from xknxeditor.app.integrations.home_assistant.service import (
-    DEBOUNCE_SECONDS,
-    EntityRow,
-    HomeAssistantService,
-    LinkState,
-)
-from xknxeditor.app.integrations.home_assistant.tests.service_support import (
-    _Clock,
-    _ours,
-    _Project,
-)
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
     _project_with_device,
@@ -47,6 +30,23 @@ from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.project_model import BuiltProjectModel
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.datasecure import load_and_decrypt
+from xknxeditor.home_assistant.areas import (
+    AreaRow,
+    AreaState,
+    PlannedSpace,
+)
+from xknxeditor.home_assistant.entities import EntityCandidate
+from xknxeditor.home_assistant.service import (
+    DEBOUNCE_SECONDS,
+    EntityRow,
+    HomeAssistantService,
+    LinkState,
+)
+from xknxeditor.home_assistant.tests.service_support import (
+    _Clock,
+    _ours,
+    _Project,
+)
 from xknxeditor.proj.core.fdsk import Fdsk
 
 

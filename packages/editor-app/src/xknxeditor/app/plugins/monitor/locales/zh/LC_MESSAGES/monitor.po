@@ -65,8 +65,11 @@ msgstr "组地址："
 msgid "e.g. 1/2/3"
 msgstr "例如 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "输入项目中的组地址以向其发送。"
+msgid "Data Type:"
+msgstr "数据类型："
+
+msgid "Enter a group address to send to it."
+msgstr "输入组地址以向其发送。"
 
 msgid "Not a valid group address"
 msgstr "无效的组地址"
@@ -236,6 +239,9 @@ msgstr "电报记录"
 msgid "All files"
 msgstr "所有文件"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "电报中的密钥已替换为零"
+
 msgid "Export failed: {error}"
 msgstr "导出失败：{error}"
 
@@ -274,6 +280,9 @@ msgstr "记录已停止"
 
 msgid "Connection was established"
 msgstr "连接已建立"
+
+msgid "Key removed: {data}"
+msgstr "密钥已移除：{data}"
 
 msgid "Connection was lost"
 msgstr "连接已断开"

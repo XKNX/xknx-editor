@@ -1906,6 +1906,12 @@ msgstr[0] "Este dispositivo falta en el archivo, ya que la versión de ETS elegi
 msgstr[1] "Estos dispositivos faltan en el archivo, ya que la versión de ETS elegida no puede leer sus datos de producto. El proyecto los conserva:"
 msgstr[2] "Estos dispositivos faltan en el archivo, ya que la versión de ETS elegida no puede leer sus datos de producto. El proyecto los conserva:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importe el producto que falta en el catálogo y vuelva a exportar. En el archivo falta el producto de este dispositivo:"
+msgstr[1] "Importe los productos que faltan en el catálogo y vuelva a exportar. En el archivo faltan los productos de estos dispositivos:"
+msgstr[2] "Importe los productos que faltan en el catálogo y vuelva a exportar. En el archivo faltan los productos de estos dispositivos:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Es posible que la firma de esta exportación no sea válida, por lo que ETS podría rechazar la importación: los nombres de archivo siguientes contienen caracteres especiales cuyo orden de clasificación se desconoce (p. ej. cirílicos o japoneses). Cambie el nombre de estos archivos en el proyecto original e impórtelo de nuevo."
 
@@ -2082,6 +2088,9 @@ msgstr "Los datos de producto de algunos dispositivos solo existen para una ETS 
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "La firma puede no ser válida, ya que algunos nombres de archivo contienen caracteres especiales."
+
+msgid "The product of a device is missing in the file."
+msgstr "En el archivo falta el producto de un dispositivo."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Algunos nombres son más largos de lo que permite un proyecto KNX."

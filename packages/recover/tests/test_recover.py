@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
@@ -12,6 +13,9 @@ from xknx.telegram import IndividualAddress
 import xknxeditor.recover.recover as recover_mod
 from xknxeditor.download import DeviceProgrammer
 from xknxeditor.download.errors import MemoryReadNotAnswered
+from xknxeditor.recover.dossier import DeviceDossier
+from xknxeditor.recover.native import NativeReadResult
+from xknxeditor.recover.read_config import RawGroupCommunication
 from xknxeditor.recover.recover import recover_device_at
 
 
@@ -95,6 +99,7 @@ def _device_reports_55(monkeypatch: pytest.MonkeyPatch) -> list[int]:
         segment_read=None,
         known_values=None,
         parameter_decoder=None,
+        ip_device=False,
     ):
         used.append(programmer.max_apdu_length)
         if len(used) == 1:
@@ -194,6 +199,53 @@ async def test_the_connection_is_closed_before_the_decoding(
         negotiate_apdu=False,
     )
     assert events == ["connect", "read", "read", "read", "read", "disconnect", "decode"]
+
+
+@pytest.mark.parametrize("native", [False, True])
+@pytest.mark.parametrize("ip_device", [False, True])
+async def test_the_name_of_an_ip_device_is_read_last(
+    monkeypatch: pytest.MonkeyPatch, ip_device: bool, native: bool
+) -> None:
+    # A device that fails the name read keeps everything read before it.
+    events: list[str] = []
+
+    def step(event: str, result: Any) -> Any:
+        async def run(*_args: Any, **_kwargs: Any) -> Any:
+            events.append(event)
+            return result
+
+        return run
+
+    def decode(*_args: Any, **_kwargs: Any) -> tuple[Any, dict[int, str]]:
+        return SimpleNamespace(values={}, unknown=[]), {}
+
+    communication = RawGroupCommunication(None, [1], [], {})
+    dossier = DeviceDossier(serial_number="00")
+    monkeypatch.setattr(recover_mod, "read_dossier", step("dossier", dossier))
+    monkeypatch.setattr(
+        recover_mod, "read_group_communication", step("read", communication)
+    )
+    monkeypatch.setattr(recover_mod, "read_parameter_memory", step("read", {}))
+    monkeypatch.setattr(recover_mod, "read_property_values", step("read", {}))
+    monkeypatch.setattr(recover_mod, "read_friendly_name", step("name", "Router"))
+    monkeypatch.setattr(recover_mod, "_decode_configuration", decode)
+    native_result = NativeReadResult(b"image", communication, ())
+
+    device = await recover_mod.recover_device(
+        SimpleNamespace(read_device_descriptor=step("descriptor", 0x07B0)),  # type: ignore[arg-type]
+        SimpleNamespace(id="test"),  # type: ignore[arg-type]
+        address="1.1.1",
+        native_read=step("native", native_result) if native else None,
+        reads_done=step("done", None),
+        ip_device=ip_device,
+    )
+
+    reads = ["native"] if native else ["read"] * 3
+    name = ["name"] if ip_device else []
+    assert events == ["descriptor", "dossier", *reads, *name, "done"]
+    assert device.dossier == replace(
+        dossier, friendly_name="Router" if ip_device else None
+    )
 
 
 async def test_addin_read_finishes_before_disconnect_and_survives_search(monkeypatch):

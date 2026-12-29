@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(slika)"
 
+msgid "Copy All"
+msgstr "Kopiraj vse"
+
 msgid "Search…"
 msgstr "Iskanje…"
 
@@ -209,6 +212,15 @@ msgstr "Te vrednosti s tem podatkovnim tipom ni mogoče poslati."
 msgid "No value can be entered for this data type."
 msgstr "Za ta podatkovni tip ni mogoče vnesti vrednosti."
 
+msgid "Choose a data type to write a value."
+msgstr "Če želite zapisati vrednost, izberite podatkovni tip."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Ni podatkovnih tipov za izbiro: matični podatki KNX niso naloženi."
+
+msgid "Filter data types…"
+msgstr "Filtriraj podatkovne tipe…"
+
 msgid "Edit…"
 msgstr "Uredi…"
 
@@ -274,6 +286,9 @@ msgstr "Šestnajstiško z velikimi črkami"
 
 msgid "Show ASCII"
 msgstr "Pokaži ASCII"
+
+msgid "Show in Log"
+msgstr "Pokaži v dnevniku"
 
 msgid "Copy"
 msgstr "Kopiraj"
