@@ -28,6 +28,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from xknxeditor.app.integrations import find_integration
 from xknxeditor.app.integrations.home_assistant.areas import AreaRow, AreaState
 from xknxeditor.app.integrations.home_assistant.entities import (
     AddressUse,
@@ -139,7 +140,10 @@ class HomeAssistantPlugin(IntegrationPlugin):
 
     @classmethod
     def attach(cls, runtime: Runtime) -> HomeAssistantPlugin:
-        plugin = cls(runtime.api, runtime.home_assistant)
+        service = find_integration(runtime.integrations, HomeAssistantService)
+        if service is None:
+            raise RuntimeError("Home Assistant is not enabled")
+        plugin = cls(runtime.api, service)
         plugin.connect_like = partial(connect_like, runtime.connection_session)
         return plugin
 

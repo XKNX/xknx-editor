@@ -1,0 +1,35 @@
+name: Dependency audit
+
+# Audits the locked dependencies in uv.lock against OSV without suppressing findings. Not on pull
+# requests: new advisories in existing dependencies should stay visible without blocking unrelated
+# pull requests.
+on:
+  schedule:
+    - cron: "27 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit locked dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+      - name: Run uv audit --frozen
+        run: |
+          set +e
+          output=$(uv audit --frozen --color never 2>&1)
+          status=$?
+          printf '%s\n' "$output"
+          {
+            echo "## Dependency audit (\`uv audit --frozen\`)"
+            echo ""
+            echo "~~~~text"
+            printf '%s\n' "$output"
+            echo "~~~~"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

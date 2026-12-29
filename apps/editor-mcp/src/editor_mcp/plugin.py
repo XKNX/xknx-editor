@@ -23,10 +23,10 @@ from xknxeditor.app.ports import PortInUseError, bind_port
 if TYPE_CHECKING:
     import uvicorn
 
-    from editor_mcp.context import McpContext
+    from editor_mcp.context import McpContext, RegisterTools
     from editor_mcp.settings import McpSettings
     from xknxeditor.app.browser_files import BrowserFiles
-    from xknxeditor.app.integrations.home_assistant.service import HomeAssistantService
+    from xknxeditor.app.integrations import Integration
     from xknxeditor.app.plugins.backups.service import BackupService
     from xknxeditor.app.plugins.base import PluginAPI
     from xknxeditor.app.plugins.connection.controller import ConnectionController
@@ -150,6 +150,7 @@ class McpServerPlugin:
         config: McpSettings,
         *,
         settings: SettingsModel | None = None,
+        integration_tools: tuple[RegisterTools, ...] = (),
         browser_files: Callable[[], BrowserFiles | None] = lambda: None,
     ) -> McpServerPlugin:
         """Share the runtime's services and stop the server before they close."""
@@ -163,10 +164,10 @@ class McpServerPlugin:
             settings=settings,
             browser_files=browser_files,
             recover=runtime.recover,
-            home_assistant=runtime.home_assistant
-            if runtime.options.home_assistant
-            else None,
+            integrations=runtime.integrations,
+            integration_tools=integration_tools,
             tool_discovery=lambda: config.discovery,
+            read_only=lambda: config.read_only,
         )
         runtime.stop_clients = server.stop
         return server
@@ -181,11 +182,14 @@ class McpServerPlugin:
         backups: BackupService | None = None,
         settings: SettingsModel | None = None,
         recover: RecoverService | None = None,
-        home_assistant: HomeAssistantService | None = None,
+        integrations: tuple[Integration, ...] = (),
+        integration_tools: tuple[RegisterTools, ...] = (),
         tool_discovery: Callable[[], str] | None = None,
+        read_only: Callable[[], bool] = lambda: False,
         browser_files: Callable[[], BrowserFiles | None] = lambda: None,
     ) -> None:
-        """``tool_discovery`` selects "all", "search" or "catalog" (the setting Tool Discovery)."""
+        """``tool_discovery`` selects "all", "search" or "catalog" (the setting Tool Discovery),
+        ``read_only`` whether clients may change nothing (the setting Read Only)."""
         self._log = Logger(api.log, "mcp")
         self._context_args: dict[str, Any] = {
             "api": api,
@@ -198,7 +202,9 @@ class McpServerPlugin:
             "backups": backups,
             "settings": settings,
             "recover": recover,
-            "home_assistant": home_assistant,
+            "integrations": integrations,
+            "integration_tools": integration_tools,
+            "read_only": read_only,
         }
         if tool_discovery is not None:
             self._context_args["tool_discovery"] = tool_discovery

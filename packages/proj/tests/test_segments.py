@@ -3,12 +3,11 @@ can change, the domain addresses that follow from it, and what an export and an 
 
 from __future__ import annotations
 
-import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 
 import pytest
 
+from packages.proj.tests.exported_xml_support import local_name, zero_xml
 from xknxeditor.proj import ProjectService, export_knxproj, import_knxproj
 from xknxeditor.proj.core.medium import (
     MAX_SEGMENTS,
@@ -650,17 +649,6 @@ def test_a_segment_has_a_name_description_comment_and_status(tmp_path: Path) -> 
     assert svc.completion_status(pid, "segment", sub) == "Tested"
 
 
-def _zero(path: Path) -> ET.Element:
-    with zipfile.ZipFile(path) as zf:
-        return ET.fromstring(
-            zf.read(next(n for n in zf.namelist() if n.endswith("/0.xml")))
-        )
-
-
-def _local(element: ET.Element) -> str:
-    return element.tag.rsplit("}", 1)[-1]
-
-
 def test_export_and_import_keep_the_segments(tmp_path: Path) -> None:
     svc, pid, line = _project(tmp_path)
     sub = svc.add_segment(pid, line, name="Garden")
@@ -671,7 +659,7 @@ def test_export_and_import_keep_the_segments(tmp_path: Path) -> None:
 
     out = tmp_path / "out.knxproj"
     export_knxproj(tmp_path / "p.xknx", out, schema="23")
-    segments = [e for e in _zero(out).iter() if _local(e) == "Segment"]
+    segments = [e for e in zero_xml(out).iter() if local_name(e) == "Segment"]
     exported = next(e for e in segments if e.get("Name") == "Garden")
     assert exported.get("MediumTypeRefId") == MEDIUM_RF
     assert exported.get("Description") == "RF sensors"
@@ -708,12 +696,12 @@ def test_export_and_import_keep_the_backbone(tmp_path: Path) -> None:
 
     out = tmp_path / "out.knxproj"
     export_knxproj(tmp_path / "p.xknx", out, schema="23")
-    root = _zero(out)
-    installation = next(e for e in root.iter() if _local(e) == "Installation")
+    root = zero_xml(out)
+    installation = next(e for e in root.iter() if local_name(e) == "Installation")
     assert installation.get("IPRoutingLatencyTolerance") == "8000"
     assert installation.get("IPRoutingMulticastAddress") == "239.0.0.7"
     assert installation.get("IPRoutingBackboneSecurity") == "Off"
-    access = next(e for e in root.iter() if _local(e) == "BusAccess")
+    access = next(e for e in root.iter() if local_name(e) == "BusAccess")
     assert access.attrib == {"Name": "", "Parameter": parameter}
 
     imported = tmp_path / "imported.xknx"

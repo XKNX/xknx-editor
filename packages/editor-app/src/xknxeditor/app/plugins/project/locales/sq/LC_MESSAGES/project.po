@@ -1081,9 +1081,6 @@ msgstr "Cilësimet e objekteve të grupit ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Emrat e kanaleve ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Përditësimi i programit aplikativ dështoi"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Përditësimi hoqi sa renditet më poshtë. Zhbëj e rikthen."
 
@@ -2094,6 +2091,21 @@ msgstr "Këto ndryshime nuk u përshtaten më llambave të gjetura dhe u hodhën
 
 msgid "Program Assignment…"
 msgstr "Programo caktimin…"
+
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Të shkruhen skenat e ruajtura në projekt në këtë kanal DALI të portës? Atje ato marrin saktësisht grupet, ECG-të dhe cilësimet e projektit. Të gjitha skenat e tjera mbeten siç janë. Kjo nuk mund të zhbëhet në projekt."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Zëvendësohen në portë: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Fshi edhe këto në portë, janë bosh në projekt: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Programo skenat e ruajtura…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Projekti nuk ka skena për të programuar për këtë kanal DALI."
 
 msgid "Program Time Control…"
 msgstr "Programo kontrollin kohor…"
@@ -6792,6 +6804,53 @@ msgstr "Modaliteti HVAC"
 msgid "Window Contact"
 msgstr "Kontakti i dritares"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Përditëso {count} pajisje"
+msgstr[1] "Përditëso {count} pajisje"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} pajisje me këtë version"
+msgstr[1] "Të gjitha {count} pajisjet me këtë version"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "U përditësua {count} pajisje. Tani i duhet një shkarkim i plotë."
+msgstr[1] "U përditësuan {count} pajisje. Secilës i duhet tani një shkarkim i plotë."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} pajisje nuk ka version më të ri dhe mbeti siç ishte."
+msgstr[1] "{count} pajisje nuk kanë version më të ri dhe mbetën siç ishin."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} pajisje e përditësuar mund të përditësohet edhe një herë, në një version edhe më të ri."
+msgstr[1] "{count} pajisje të përditësuara mund të përditësohen edhe një herë, në një version edhe më të ri."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} pajisje nuk mund të përditësohej:"
+msgstr[1] "{count} pajisje nuk mund të përditësoheshin:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Përditëso programin aplikativ të {count} pajisjeje"
+msgstr[1] "Përditëso programin aplikativ të {count} pajisjeve"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Përditësimi u anulua, asgjë nuk u ndryshua"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Katalogu nuk ka version më të ri që e zëvendëson këtë"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Versioni më i ri nuk mund të lexohet nga katalogu"
+
+msgid "The update failed: {error}"
+msgstr "Përditësimi dështoi: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "“{name}” nuk mund të jetë në vendin e zgjedhur. Zgjidhni si destinacion: {places}"
 
@@ -6825,3 +6884,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopje"
 msgstr[1] "{count} kopje"
+
+msgid "Not linked with a group object"
+msgstr "Nuk është lidhur me një objekt grupi"
+
+msgid "Show in Group Addresses"
+msgstr "Shfaq te adresat e grupeve"
+
+msgid "Sends"
+msgstr "Dërgon"
+
+msgid "Receives"
+msgstr "Merr"
+
+msgid "Sends and receives"
+msgstr "Dërgon dhe merr"
+
+msgid "Neither sends nor receives"
+msgstr "As nuk dërgon, as nuk merr"
+
+msgid "The product data of the device is missing"
+msgstr "Mungojnë të dhënat e produktit të pajisjes"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Edhe {count} objekt grupi te adresat e grupeve"
+msgstr[1] "Edhe {count} objekte grupi te adresat e grupeve"

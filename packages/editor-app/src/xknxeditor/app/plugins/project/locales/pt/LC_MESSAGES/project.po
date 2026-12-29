@@ -1082,9 +1082,6 @@ msgstr "Definições de Objetos de Grupo ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Nomes de Canais ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Falha ao atualizar o programa de aplicação"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "A atualização removeu o que está indicado abaixo. Anular restaura-o."
 
@@ -2100,6 +2097,21 @@ msgstr "Estas alterações já não correspondem às luminárias encontradas e f
 
 msgid "Program Assignment…"
 msgstr "Programar Atribuição…"
+
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Escrever as cenas guardadas no projeto neste canal DALI do gateway? Aí ficam exatamente com os grupos, balastros e definições do projeto. Todas as outras cenas ficam como estão. Isto não pode ser anulado no projeto."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Substituídas no gateway: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Eliminar também estas no gateway, estão vazias no projeto: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Programar Cenas Guardadas…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "O projeto não tem cenas para programar neste canal DALI."
 
 msgid "Program Time Control…"
 msgstr "Escrever Programação Horária…"
@@ -6882,6 +6894,60 @@ msgstr "Modo de climatização"
 msgid "Window Contact"
 msgstr "Contacto de janela"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Atualizar {count} Dispositivo"
+msgstr[1] "Atualizar {count} de Dispositivos"
+msgstr[2] "Atualizar {count} Dispositivos"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} dispositivo com esta versão"
+msgstr[1] "Todos os {count} de dispositivos com esta versão"
+msgstr[2] "Todos os {count} dispositivos com esta versão"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} dispositivo atualizado. Precisa agora de um download completo."
+msgstr[1] "{count} de dispositivos atualizados. Cada um precisa agora de um download completo."
+msgstr[2] "{count} dispositivos atualizados. Cada um precisa agora de um download completo."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} dispositivo não tem versão mais recente e ficou como estava."
+msgstr[1] "{count} de dispositivos não têm versão mais recente e ficaram como estavam."
+msgstr[2] "{count} dispositivos não têm versão mais recente e ficaram como estavam."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} dispositivo atualizado pode ser atualizado mais uma vez, para uma versão ainda mais recente."
+msgstr[1] "{count} de dispositivos atualizados podem ser atualizados mais uma vez, para uma versão ainda mais recente."
+msgstr[2] "{count} dispositivos atualizados podem ser atualizados mais uma vez, para uma versão ainda mais recente."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "Não foi possível atualizar {count} dispositivo:"
+msgstr[1] "Não foi possível atualizar {count} de dispositivos:"
+msgstr[2] "Não foi possível atualizar {count} dispositivos:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Atualizar programa de aplicação de {count} dispositivo"
+msgstr[1] "Atualizar programa de aplicação de {count} de dispositivos"
+msgstr[2] "Atualizar programa de aplicação de {count} dispositivos"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Atualização cancelada, nada foi alterado"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "O catálogo não tem uma versão mais recente que substitua esta"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Não é possível ler a versão mais recente do catálogo"
+
+msgid "The update failed: {error}"
+msgstr "A atualização falhou: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "“{name}” não pode estar no local escolhido. Escolha como destino: {places}"
 
@@ -6917,3 +6983,30 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} cópia"
 msgstr[1] "{count} de cópias"
 msgstr[2] "{count} cópias"
+
+msgid "Not linked with a group object"
+msgstr "Não vinculado a um objeto de grupo"
+
+msgid "Show in Group Addresses"
+msgstr "Mostrar nos endereços de grupo"
+
+msgid "Sends"
+msgstr "Envia"
+
+msgid "Receives"
+msgstr "Recebe"
+
+msgid "Sends and receives"
+msgstr "Envia e recebe"
+
+msgid "Neither sends nor receives"
+msgstr "Não envia nem recebe"
+
+msgid "The product data of the device is missing"
+msgstr "Faltam os dados do produto do dispositivo"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Mais {count} objeto de grupo nos endereços de grupo"
+msgstr[1] "Mais {count} de objetos de grupo nos endereços de grupo"
+msgstr[2] "Mais {count} objetos de grupo nos endereços de grupo"

@@ -3296,6 +3296,14 @@ class ProjectMessages:
         return _("Program Time Control…")
 
     @property
+    def DALI_PROGRAM_SAVED_SCENES(self) -> str:
+        return _("Program Saved Scenes…")
+
+    @property
+    def DALI_NO_SAVED_SCENES(self) -> str:
+        return _("The project has no scenes to program for this DALI channel.")
+
+    @property
     def DALI_NO_SAVED_TIME_CONTROL(self) -> str:
         return _("The project has no saved time control for this DALI channel.")
 
@@ -3755,6 +3763,25 @@ class ProjectMessages:
     @property
     def HISTORY_EV_UPDATE_APP(self) -> str:
         return _("Update application program")
+
+    def HISTORY_UPDATE_APPS(self, count: int) -> str:
+        return _.plural(
+            "Update application program of {count} device",
+            "Update application program of {count} devices",
+            count,
+        )
+
+    @property
+    def UPDATE_APP_NO_NEWER_VERSION(self) -> str:
+        return _("The catalog has no newer version that replaces this one")
+
+    @property
+    def UPDATE_APP_NOT_READABLE(self) -> str:
+        return _("The newer version cannot be read from the catalog")
+
+    @property
+    def UPDATE_APP_ERROR(self) -> str:
+        return _("The update failed: {error}")
 
     @property
     def HISTORY_EV_CHANGE_APP(self) -> str:
