@@ -2343,3 +2343,9 @@ msgstr "Klasické"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Používateľské rozhranie sa zmení pri ďalšom spustení editora."
+
+msgid "Save Imported Project As"
+msgstr "Uložiť importovaný projekt ako"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nič sa neotvorilo. Import potrebuje umiestnenie pre nový súbor projektu."

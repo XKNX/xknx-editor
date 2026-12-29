@@ -499,6 +499,128 @@ def test_a_project_home_assistant_holds_is_not_asked_about(env: _Env) -> None:
     assert [m["type"] for m in env.sent] == ["set_project"]
 
 
+def test_an_untitled_project_is_not_asked_about_until_save_as(
+    env: _Env, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.app.plugins.project.service_mixins import project_file
+
+    monkeypatch.setattr(project_file, "config_dir", lambda: tmp_path)
+    env.project.new_untitled()
+    assert env.project.is_untitled
+    guid = env.service.project_guid()
+    assert guid is not None
+    env.guid = guid
+    env.connect(held=None)
+    env.screen.frames(10)
+    assert env.screen.dialog() is None
+    assert env.sent == []
+
+    # Editing an untitled project still does not open the question.
+    env.project.create_group_address(address="1/2/3", name="Light")
+    env.screen.frames(10)
+    assert env.screen.dialog() is None
+
+    # The menu can still open the question on request.
+    env.screen.choose_in_menu(S.MENU_USE_PROJECT)
+    assert env.screen.dialog() == "home_assistant_question"
+    env.screen.click(S.BTN_NOT_NOW)
+    assert env.screen.dialog() is None
+    assert env.sent == []
+
+    # Saving under a name in the same session asks as for any other project.
+    saved = env.project.save_as(tmp_path / "House.xknx")
+    assert saved is not None and not env.project.is_untitled
+    env.screen.frames(10)
+    assert env.screen.dialog() == "home_assistant_question"
+    env.screen.click(S.BTN_USE)
+    (message,) = env.sent
+    assert message["type"] == "set_project"
+    assert message["project"]["info"]["guid"] == guid
+    assert env.screen.dialog() is None
+
+
+def test_an_untitled_project_can_be_used_from_the_menu(
+    env: _Env, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.app.plugins.project.service_mixins import project_file
+
+    monkeypatch.setattr(project_file, "config_dir", lambda: tmp_path)
+    env.project.new_untitled()
+    guid = env.service.project_guid()
+    assert guid is not None
+    env.guid = guid
+    env.connect(held="other")
+    env.screen.frames(10)
+    assert env.screen.dialog() is None
+
+    env.screen.choose_in_menu(S.MENU_USE_PROJECT)
+    assert env.screen.dialog() == "home_assistant_question"
+    env.screen.click(S.BTN_REPLACE)
+    (message,) = env.sent
+    assert message["type"] == "set_project"
+    assert message["project"]["info"]["guid"] == guid
+    assert env.screen.dialog() is None
+
+
+def test_switching_to_an_untitled_project_closes_an_open_question(
+    env: _Env, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.app.plugins.project.service_mixins import project_file
+
+    monkeypatch.setattr(project_file, "config_dir", lambda: tmp_path)
+    env.connect(held=None)
+    assert env.screen.dialog() == "home_assistant_question"
+
+    env.project.new_untitled()
+    env.screen.frames(10)
+    assert env.screen.dialog() is None
+    assert env.sent == []
+
+
+def test_switching_to_an_untitled_project_drops_a_waiting_question(
+    env: _Env, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.app.plugins.project.service_mixins import project_file
+
+    monkeypatch.setattr(project_file, "config_dir", lambda: tmp_path)
+    env.connect(held="ours")
+    env.screen.choose_in_menu(S.MENU_AREAS)
+    assert env.screen.dialog() == "home_assistant_areas"
+
+    # A question for the named project is queued behind the open Areas dialog.
+    env.report("knx", loaded=True, project=None)
+    assert env.screen.dialog() == "home_assistant_areas"
+
+    # Opening an untitled project drops that waiting question.
+    env.project.new_untitled()
+    env.screen.click(app_strings.BTN_CLOSE)
+    env.screen.frames(10)
+    assert env.screen.dialog() is None
+    assert env.sent == []
+
+
+def test_switching_from_one_untitled_project_to_another_closes_a_menu_question(
+    env: _Env, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.app.plugins.project.service_mixins import project_file
+
+    monkeypatch.setattr(project_file, "config_dir", lambda: tmp_path)
+    env.project.new_untitled()
+    env.connect(held=None)
+    env.screen.choose_in_menu(S.MENU_USE_PROJECT)
+    assert env.screen.dialog() == "home_assistant_question"
+
+    # Still open while the connection is lost for a moment.
+    env.lose_connection()
+    assert env.screen.dialog() == "home_assistant_question"
+
+    # Another untitled project closes the dialog for the first one.
+    env.project.new_untitled()
+    env.screen.frames(10)
+    assert env.screen.dialog() is None
+    assert env.sent == []
+
+
 def test_a_refused_project_is_shown_in_the_menu(env: _Env) -> None:
     env.connect(held=None)
     env.screen.click(S.BTN_USE)

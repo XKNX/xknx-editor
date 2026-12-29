@@ -2274,3 +2274,9 @@ msgstr "Класичний"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Інтерфейс зміниться під час наступного запуску редактора."
+
+msgid "Save Imported Project As"
+msgstr "Зберегти імпортований проєкт як"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Нічого не відкрито. Для імпорту потрібне місце для нового файлу проєкту."

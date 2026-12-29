@@ -2274,3 +2274,9 @@ msgstr "Clásica"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "La interfaz de usuario cambiará la próxima vez que inicie el editor."
+
+msgid "Save Imported Project As"
+msgstr "Guardar Proyecto Importado Como"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "No se ha abierto nada. La importación necesita una ubicación para el nuevo archivo de proyecto."

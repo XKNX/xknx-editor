@@ -2212,3 +2212,9 @@ msgstr "经典"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "下次启动编辑器时，用户界面将会更改。"
+
+msgid "Save Imported Project As"
+msgstr "将导入的项目另存为"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "未打开任何文件。导入需要为新项目文件指定保存位置。"

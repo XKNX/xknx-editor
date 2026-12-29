@@ -2212,3 +2212,9 @@ msgstr "クラシック"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "次回エディターを起動すると、ユーザーインターフェースが切り替わります。"
+
+msgid "Save Imported Project As"
+msgstr "インポートしたプロジェクトに名前を付けて保存"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "何も開かれませんでした。インポートには新しいプロジェクトファイルの保存先が必要です。"

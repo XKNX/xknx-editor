@@ -106,8 +106,11 @@ class HomeAssistantPlugin(IntegrationPlugin):
         self.connect_like: Callable[[str, str], None] | None = None
         # The project generation and the question that was shown (each once per opened project).
         self._asked: tuple[int, tuple[str, ...] | None] | None = None
-        self._question_requested = False
-        # The question of the open window, and whether it was not declined yet when it opened.
+        # The project generation a pending question was requested for.
+        self._question_requested: int | None = None
+        # The project generation and question of the open window, and whether it was not declined
+        # yet when it opened.
+        self._question_generation: int | None = None
         self._question: tuple[str, ...] | None = None
         self._question_waiting = False
         # The floors and areas dialog: asked for, what the user chose themselves, and whether
@@ -338,14 +341,21 @@ class HomeAssistantPlugin(IntegrationPlugin):
         """The question whether to use the open project in Home Assistant, or whether an older
         copy replaces the newer version there: asked once per opened project (and version there),
         after the other dialogs (e.g. the progress of opening it) have closed."""
-        asked = (self._project.generation, self._service.question)
+        generation = self._project.generation
+        asked = (generation, self._service.question)
         if self._asked != asked and self._service.wants_question():
             self._asked = asked
-            self._question_requested = True
+            self._question_requested = generation
+        if (
+            self._question_requested is not None
+            and self._question_requested != generation
+        ):
+            self._question_requested = None
         other_dialog = imgui.is_popup_open("", imgui.PopupFlags_.any_popup_id)
-        if self._question_requested and not other_dialog:
+        if self._question_requested is not None and not other_dialog:
             imgui.open_popup(_question_title())
-            self._question_requested = False
+            self._question_requested = None
+            self._question_generation = generation
             self._question = self._service.question
             self._question_waiting = self._service.wants_question()
         self._render_question()
@@ -847,7 +857,7 @@ class HomeAssistantPlugin(IntegrationPlugin):
         end_dialog()
 
     def _open_question(self) -> None:
-        self._question_requested = True
+        self._question_requested = self._project.generation
 
     def _render_question(self) -> None:
         if not begin_dialog(_question_title(), width=QUESTION_WIDTH):
@@ -892,6 +902,8 @@ class HomeAssistantPlugin(IntegrationPlugin):
 
     def _question_answered(self) -> bool:
         """Whether the open question was answered elsewhere (over MCP), or is another one now."""
+        if self._project.generation != self._question_generation:
+            return True
         service = self._service
         question = service.question
         if question is None:

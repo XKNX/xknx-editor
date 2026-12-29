@@ -2243,3 +2243,9 @@ msgstr "Klasike"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Ndërfaqja e përdoruesit do të ndryshojë herën tjetër që të nisni redaktuesin."
+
+msgid "Save Imported Project As"
+msgstr "Ruaj projektin e importuar si"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nuk u hap asgjë. Importimi ka nevojë për një vendndodhje për skedarin e ri të projektit."

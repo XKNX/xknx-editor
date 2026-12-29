@@ -2243,3 +2243,9 @@ msgstr "Κλασικό"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Το περιβάλλον χρήστη θα αλλάξει την επόμενη φορά που θα ξεκινήσετε το πρόγραμμα επεξεργασίας."
+
+msgid "Save Imported Project As"
+msgstr "Αποθήκευση Εισαγόμενου Έργου ως"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Δεν άνοιξε τίποτα. Η εισαγωγή χρειάζεται μια τοποθεσία για το νέο αρχείο έργου."

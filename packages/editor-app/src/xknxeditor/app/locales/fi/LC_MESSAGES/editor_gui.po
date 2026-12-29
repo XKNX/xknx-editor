@@ -2243,3 +2243,9 @@ msgstr "Perinteinen"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Käyttöliittymä vaihtuu, kun käynnistät editorin seuraavan kerran."
+
+msgid "Save Imported Project As"
+msgstr "Talleta tuotu projekti nimellä"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Mitään ei avattu. Tuonti tarvitsee sijainnin uudelle projektitiedostolle."
