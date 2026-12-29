@@ -38,6 +38,7 @@ from xknxeditor.app.plugins.monitor.formatting import (
     ProjectIndex,
     dpt_code,
     dpt_text,
+    type_origin_text,
 )
 from xknxeditor.app.plugins.monitor.service import MonitorKind
 from xknxeditor.app.word_search import has_words, search_text, search_words
@@ -404,6 +405,7 @@ class MonitorPanel:
         imgui.table_setup_column(S.ACTIVITY_COL_TIME, stretch, 0.1)
         data_table_headers()
 
+        entries = self._get_index().group_addresses
         clipper = imgui.ListClipper()
         clipper.begin(len(gas))
         while clipper.step():
@@ -421,8 +423,15 @@ class MonitorPanel:
                 imgui.table_set_column_index(1)
                 text_clipped_tooltip(ga.name)
                 imgui.table_set_column_index(2)
-                imgui.text_disabled(dpt_code(ga.datapoint_type))
-                latest = self._service.latest_text(ga.address, ga.datapoint_type)
+                token, entry = ga.datapoint_type, entries.get(ga.raw)
+                from_objects = not token and entry is not None
+                if not token and entry is not None:
+                    token = entry.object_dpt
+                text_clipped_tooltip(
+                    type_origin_text(dpt_code(token), from_objects=from_objects),
+                    disabled=True,
+                )
+                latest = self._service.latest_text(ga.address, token)
                 imgui.table_set_column_index(3)
                 text_clipped_tooltip(latest[0] if latest else "")
                 imgui.table_set_column_index(4)

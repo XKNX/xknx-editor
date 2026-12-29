@@ -3,7 +3,7 @@ address, and what they refuse. Nothing reaches a bus."""
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from imgui_bundle import imgui
@@ -200,3 +200,29 @@ def test_a_click_right_after_typing_goes_by_the_new_text(
     panel.screen.frame()
     assert not panel.screen.buttons[_WRITE] and not panel.screen.buttons[_READ]
     assert panel.screen.shows(S.MONITOR_INVALID_ADDRESS)
+
+
+def test_the_type_of_the_linked_objects_shows_values_but_sends_none(
+    panel: Panel,
+) -> None:
+    raw = GroupAddress("3/0/32").raw
+    panel.index.group_addresses[raw] = GroupAddressEntry(
+        "3/0/32", "Kitchen", object_dpt="DPST-1-8"
+    )
+    cast(Any, panel.group_addresses[0]).datapoint_type = None
+    panel.service.on_raw_cemi(_RAW)
+    panel.objects = True
+    panel.panel._selected = "3/0/32"  # pyright: ignore[reportPrivateUsage]
+    panel.screen.frame()
+    assert panel.screen.shows("1.008 (from group objects)")
+    assert panel.screen.shows("Down")
+    # The user chooses the type to send as before.
+    assert not panel.screen.buttons[S.MONITOR_WRITE]
+    panel.objects = False
+    _type_address(panel, "3/0/32")
+    assert not panel.screen.buttons[_WRITE]
+    # A type of the address wins at once, before the index has it.
+    cast(Any, panel.group_addresses[0]).datapoint_type = "DPST-1-9"
+    panel.objects = True
+    panel.screen.frame()
+    assert panel.screen.shows("1.009") and panel.screen.shows("Close")

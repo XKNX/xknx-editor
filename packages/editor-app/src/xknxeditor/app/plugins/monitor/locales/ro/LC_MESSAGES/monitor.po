@@ -624,3 +624,6 @@ msgstr "Sâmbătă"
 
 msgid "Sunday"
 msgstr "Duminică"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (din obiectele de comunicare)"

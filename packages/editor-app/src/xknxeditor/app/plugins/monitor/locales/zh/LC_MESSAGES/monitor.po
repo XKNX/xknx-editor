@@ -601,3 +601,6 @@ msgstr "星期六"
 
 msgid "Sunday"
 msgstr "星期日"
+
+msgid "{type} (from group objects)"
+msgstr "{type}(来自组对象)"
