@@ -2462,6 +2462,12 @@ msgstr "Byt namn på funktion till {name}"
 msgid "Set function type"
 msgstr "Ange funktionstyp"
 
+msgid "Set use of group address {address}"
+msgstr "Ange användning av gruppadress {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatisk)"
+
 msgid "Add group address to function"
 msgstr "Lägg till gruppadress i funktion"
 

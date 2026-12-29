@@ -2462,6 +2462,12 @@ msgstr "Riemërto funksionin në {name}"
 msgid "Set function type"
 msgstr "Cakto llojin e funksionit"
 
+msgid "Set use of group address {address}"
+msgstr "Cakto përdorimin e adresës së grupit {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatike)"
+
 msgid "Add group address to function"
 msgstr "Shto adresë grupi në funksion"
 

@@ -663,6 +663,7 @@ class ProjectPlugin(ParamEdits):
             on_set_function_type=api.project.set_function_type,
             on_add_function_ga=api.project.add_function_group_address,
             on_remove_function_ga=api.project.remove_function_group_address,
+            on_set_function_ga_role=api.project.set_function_group_address_role,
             get_ga_range_tree=api.project.get_group_range_tree,
             on_create_space=api.project.create_space,
             get_selected_space_id=lambda: api.project.selected_space_id,

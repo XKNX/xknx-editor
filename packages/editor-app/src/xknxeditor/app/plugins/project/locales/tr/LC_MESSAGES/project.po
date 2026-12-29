@@ -2462,6 +2462,12 @@ msgstr "Fonksiyonu yeniden adlandır: {name}"
 msgid "Set function type"
 msgstr "Fonksiyon tipini belirle"
 
+msgid "Set use of group address {address}"
+msgstr "{address} grup adresinin kullanım amacını belirle"
+
+msgid "{role} (automatic)"
+msgstr "{role} (otomatik)"
+
 msgid "Add group address to function"
 msgstr "Fonksiyona grup adresi ekle"
 

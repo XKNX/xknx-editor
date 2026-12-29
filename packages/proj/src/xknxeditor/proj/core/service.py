@@ -154,6 +154,7 @@ from xknxeditor.proj.core.events import (
     SetDeviceSpace,
     SetFields,
     SetFunctionDescription,
+    SetFunctionGroupAddressRole,
     SetFunctionType,
     SetGroupAddressAddress,
     SetGroupAddressCentral,
@@ -208,7 +209,11 @@ from xknxeditor.proj.core.function_preview import (
     preview_function,
     told_roles,
 )
-from xknxeditor.proj.core.function_roles import FUNCTION_POINTS, link_roles
+from xknxeditor.proj.core.function_roles import (
+    FUNCTION_POINTS,
+    function_roles,
+    link_roles,
+)
 from xknxeditor.proj.core.ga_export import (
     GaExport,
     GroupAddressStyleMismatch,
@@ -544,13 +549,28 @@ class ProductTexts(NamedTuple):
 
 @dataclass(frozen=True)
 class FunctionGroupAddressInfo:
-    """A group address referenced by a function, with its role."""
+    """A group address referenced by a function, with the ``role`` stored for it ("" for none).
+    ``effective_role`` is the one that counts, as an export writes it: the stored one, or the
+    one derived from the function's type (see :func:`.function_roles.function_roles`)."""
 
     id: int  # FunctionGroupAddress link id (for removal)
     group_address_id: int
     text: str
     role: str
     name: str = ""
+    effective_role: str = ""
+
+
+def _with_effective_roles(
+    function_type: str, links: Sequence[tuple[FunctionGroupAddressInfo, str | None]]
+) -> list[FunctionGroupAddressInfo]:
+    """The group addresses of a function of ``function_type`` (each with its datapoint type), in
+    their order, with the role that counts."""
+    roles = function_roles(function_type, [(link.role, dpt) for link, dpt in links])
+    return [
+        replace(link, effective_role=role)
+        for (link, _dpt), role in zip(links, roles, strict=True)
+    ]
 
 
 @dataclass(frozen=True)
@@ -3464,6 +3484,20 @@ class ProjectService:
         state.store.append(event)
         assert event.link_id is not None
         return event.link_id
+
+    def set_function_group_address_role(
+        self, project_id: str, link_id: int, role: str
+    ) -> None:
+        """Set what a group address is for in its function; "" takes a role away, so that it is
+        derived again. The link keeps its place; undoable. Nothing changes when it has that role
+        already. Raises ``KeyError`` for an unknown link."""
+        state = self._state(project_id)
+        link = state.session.get(FunctionGroupAddress, link_id)
+        if link is None:
+            raise KeyError(f"No function group address {link_id}")
+        if link.role == role:
+            return
+        state.store.append(SetFunctionGroupAddressRole(link_id=link_id, role=role))
 
     def remove_function_group_address(self, project_id: str, link_id: int) -> None:
         self._state(project_id).store.append(
@@ -8809,8 +8843,8 @@ class ProjectService:
         devices: dict[int | None, list[_PlacedDevice]] = {}
         for device in self._placed_devices(state, Device.space_id.is_not(None)):
             devices.setdefault(device.space_id, []).append(device)
-        linked: dict[int, list[FunctionGroupAddressInfo]] = {}
-        for function_id, link_id, role, ga_id, address, name in (
+        linked: dict[int, list[tuple[FunctionGroupAddressInfo, str | None]]] = {}
+        for function_id, link_id, role, ga_id, address, name, datapoint_type in (
             session.query(
                 FunctionGroupAddress.function_id,
                 FunctionGroupAddress.id,
@@ -8818,6 +8852,7 @@ class ProjectService:
                 GroupAddress.id,
                 GroupAddress.address,
                 GroupAddress.name,
+                GroupAddress.datapoint_type,
             )
             .join(
                 GroupAddress, FunctionGroupAddress.group_address_id == GroupAddress.id
@@ -8825,12 +8860,15 @@ class ProjectService:
             .order_by(FunctionGroupAddress.id)
         ):
             linked.setdefault(function_id, []).append(
-                FunctionGroupAddressInfo(
-                    id=link_id,
-                    group_address_id=ga_id,
-                    text=format_ga(address, style),
-                    role=role,
-                    name=name or "",
+                (
+                    FunctionGroupAddressInfo(
+                        id=link_id,
+                        group_address_id=ga_id,
+                        text=format_ga(address, style),
+                        role=role,
+                        name=name or "",
+                    ),
+                    datapoint_type,
                 )
             )
         functions: dict[int, list[FunctionInfo]] = {}
@@ -8849,7 +8887,9 @@ class ProjectService:
                     name=row.name,
                     function_type=row.function_type,
                     usage_text=row.usage_text,
-                    group_addresses=linked.get(row.id, []),
+                    group_addresses=_with_effective_roles(
+                        row.function_type, linked.get(row.id, [])
+                    ),
                     description=row.description,
                     source_id=row.source_id,
                 )

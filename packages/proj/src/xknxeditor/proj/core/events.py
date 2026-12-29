@@ -4716,6 +4716,44 @@ class AddFunctionGroupAddress(Event):
 
 @_register
 @dataclass
+class SetFunctionGroupAddressRole(Event):
+    """Set what a group address is for in its function (empty role = derived from the type)."""
+
+    event_type: ClassVar[str] = "SetFunctionGroupAddressRole"
+
+    link_id: int
+    role: str
+    old_role: str | None = None
+    # The group address as the history names it (see history_targets).
+    target: str = ""
+
+    def apply(self, session: Session) -> None:
+        link = session.get(FunctionGroupAddress, self.link_id)
+        if link is not None:
+            self.target = element_text(session, link.group_address)
+            self.old_role = link.role
+            link.role = self.role
+
+    def revert(self, session: Session) -> None:
+        link = session.get(FunctionGroupAddress, self.link_id)
+        if link is not None and self.old_role is not None:
+            link.role = self.old_role
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "link_id": self.link_id,
+            "role": self.role,
+            "old_role": self.old_role,
+            **_texts(self.target),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SetFunctionGroupAddressRole:
+        return cls(**data)
+
+
+@_register
+@dataclass
 class RemoveFunctionGroupAddress(_SubtreeDelete):
     event_type: ClassVar[str] = "RemoveFunctionGroupAddress"
     _model: ClassVar[type[Base]] = FunctionGroupAddress

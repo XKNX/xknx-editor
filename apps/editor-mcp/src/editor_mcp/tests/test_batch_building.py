@@ -261,6 +261,7 @@ async def test_an_operation_refuses_with_the_words_of_its_tool(tmp_path: Path) -
         node = await _device(client)
         ga = project.create_group_address("1/1/1", "A")
         floor, room, function = ids["floor"], ids["room"], ids["function"]
+        link = project.add_function_group_address(function, ga)
         refused: list[tuple[str, dict[str, Any]]] = [
             ("create_space", {"space_type": "Room", "name": "R"}),
             ("create_space", {"space_type": "Garden"}),
@@ -287,6 +288,11 @@ async def test_an_operation_refuses_with_the_words_of_its_tool(tmp_path: Path) -
                 {"function_id": function, "group_address": "9/1/1"},
             ),
             ("add_function_group_address", {"function_id": function}),
+            ("set_function_group_address_role", {"link_id": _NONE}),
+            (
+                "set_function_group_address_role",
+                {"link_id": link, "role": "MoveUpDown"},
+            ),
             (
                 "add_function_group_address",
                 {"function_id": _NONE, "group_address_id": ga},

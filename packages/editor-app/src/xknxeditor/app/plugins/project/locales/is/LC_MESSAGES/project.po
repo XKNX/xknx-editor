@@ -2505,6 +2505,12 @@ msgstr "Endurnefna aðgerð í {name}"
 msgid "Set function type"
 msgstr "Setja gerð aðgerðar"
 
+msgid "Set use of group address {address}"
+msgstr "Setja notkun hópvistfangs {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (sjálfvirkt)"
+
 msgid "Add group address to function"
 msgstr "Bæta hópvistfangi við aðgerð"
 

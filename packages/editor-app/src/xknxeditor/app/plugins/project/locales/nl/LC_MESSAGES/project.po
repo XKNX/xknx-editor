@@ -2508,6 +2508,12 @@ msgstr "Functie hernoemen naar {name}"
 msgid "Set function type"
 msgstr "Functietype instellen"
 
+msgid "Set use of group address {address}"
+msgstr "Gebruik van groepsadres {address} instellen"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatisch)"
+
 msgid "Add group address to function"
 msgstr "Groepsadres aan functie toevoegen"
 

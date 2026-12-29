@@ -551,6 +551,7 @@ def _function_dict(f: Any) -> dict[str, Any]:
                     "text": g.text,
                     "name": g.name,
                     "role": g.role,
+                    "effective_role": g.effective_role,
                 }
                 for g in f.group_addresses
             ],
@@ -4729,7 +4730,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Each space has {id, name, space_type, number, usage_text, description, devices, functions,
         children}; a device has {node_id, name, individual_address, description, product_name,
         manufacturer_name} (pass node_id to device tools). unassigned_devices lists devices placed in
-        no space, also those on no line. Pass a space's id as project_set_device_space's space_id."""
+        no space, also those on no line. Pass a space's id as project_set_device_space's space_id.
+        Each of a function's group_addresses has the chosen or imported ``role`` ("" for none) and
+        ``effective_role``, the one an export writes: the same, or one derived from the function's
+        type (project_set_function_group_address_role changes it)."""
 
         def _read() -> dict[str, Any]:
             spaces = [_space_dict(s) for s in project.get_space_tree()]

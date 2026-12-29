@@ -2452,6 +2452,12 @@ msgstr "将功能重命名为 {name}"
 msgid "Set function type"
 msgstr "设置功能类型"
 
+msgid "Set use of group address {address}"
+msgstr "设置组地址 {address} 的用途"
+
+msgid "{role} (automatic)"
+msgstr "{role}(自动)"
+
 msgid "Add group address to function"
 msgstr "将组地址添加到功能"
 

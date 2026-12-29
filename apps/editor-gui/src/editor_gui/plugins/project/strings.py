@@ -2800,6 +2800,21 @@ class ProjectStrings:
         return _("Link with Group Address")
 
     @property
+    def SPACES_FN_ROLE(self) -> str:
+        # What a group address is for in a building function, like switching or the state.
+        return _("Used For")
+
+    @property
+    def SPACES_FN_ROLE_AUTOMATIC(self) -> str:
+        # What a group address is for follows from the function's type and its data type.
+        return _("Automatic")
+
+    @property
+    def SPACES_FN_ROLE_DERIVED(self) -> str:
+        # What a group address is for (role: "State"), found automatically, not chosen.
+        return _("{role} (automatic)")
+
+    @property
     def SPACES_FN_GA_GROUP(self) -> str:
         # The group new group addresses of a function go into.
         return _("Group")

@@ -2469,6 +2469,12 @@ msgstr "Перейменувати функцію на {name}"
 msgid "Set function type"
 msgstr "Задати тип функції"
 
+msgid "Set use of group address {address}"
+msgstr "Задати призначення групової адреси {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (автоматично)"
+
 msgid "Add group address to function"
 msgstr "Додати групову адресу до функції"
 

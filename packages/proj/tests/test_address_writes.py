@@ -363,6 +363,7 @@ def _steps(p: _Project) -> list[Callable[[], object]]:
             "role",
             lambda: svc.add_function_group_address(pid, new["function"], p.gas[0], ""),
         ),
+        lambda: svc.set_function_group_address_role(pid, new["role"], "InfoOnOff"),
         lambda: svc.move_function(pid, new["function"], new["floor"]),
         lambda: svc.remove_function_group_address(pid, new["role"]),
         lambda: p.append(

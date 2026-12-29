@@ -2453,6 +2453,12 @@ msgstr "機能名を{name}に変更"
 msgid "Set function type"
 msgstr "機能タイプを設定"
 
+msgid "Set use of group address {address}"
+msgstr "グループ・アドレス {address} の用途を設定"
+
+msgid "{role} (automatic)"
+msgstr "{role} (自動)"
+
 msgid "Add group address to function"
 msgstr "機能にグループ・アドレスを追加"
 

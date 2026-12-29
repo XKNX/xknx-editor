@@ -2469,6 +2469,12 @@ msgstr "Zmień nazwę funkcji na {name}"
 msgid "Set function type"
 msgstr "Ustaw typ funkcji"
 
+msgid "Set use of group address {address}"
+msgstr "Ustaw zastosowanie adresu grupowego {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatycznie)"
+
 msgid "Add group address to function"
 msgstr "Dodaj adres grupowy do funkcji"
 

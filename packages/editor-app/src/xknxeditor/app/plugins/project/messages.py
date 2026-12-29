@@ -4040,6 +4040,11 @@ class ProjectMessages:
         return _("Add group address to function")
 
     @property
+    def HISTORY_EV_SET_FUNCTION_ROLE(self) -> str:
+        # What the group address is for in a building function, like switching or the state.
+        return _("Set use of group address {address}")
+
+    @property
     def HISTORY_EV_CREATE_SPACE(self) -> str:
         return _("Create building part {name}")
 
