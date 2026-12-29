@@ -703,10 +703,10 @@ async def test_a_device_is_read_with_its_products_factory_image(
 
 
 def test_manual_apply_preserves_the_version_warning_in_the_project(application) -> None:
-    from xknxeditor.app.plugins.recover.service import _app_id
+    from xknxeditor.app.plugins.recover.in_project import app_id_of
 
     entry = _rf_entry(application)
-    layout = _app_id(application.id)
+    layout = app_id_of(application.id)
     assert layout is not None
     entry.app_id = dataclasses.replace(
         layout, application_version=layout.application_version ^ 1

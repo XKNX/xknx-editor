@@ -279,7 +279,8 @@ arrow of a device lists its group objects under their channels.
 
 **Recover from the bus** — reconstruct an installation without a project file by scanning an address
 range and reading each device back read-only, then adding it to the project.
-With a project open, the scan also names its devices that did not answer.
+With a project open, the scan also names its devices that did not answer, and shows which of the
+devices found are in the project and run the same application.
 Missing applications are also searched for in the alternative catalog. Uncertain values are
 marked, and a read-only verify diffs the result against the device. Settings
 a device keeps no copy of are searched for; a device whose result still differs from what was read
