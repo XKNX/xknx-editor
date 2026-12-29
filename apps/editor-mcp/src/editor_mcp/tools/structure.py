@@ -747,7 +747,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         parts into a "space" (``target_id`` none: the top, for buildings); trades into a
         "trade" (none: the top); functions into a "space"; group addresses into a
         "group_range" that holds them; middle groups into a main "group_range", main groups to
-        the top ("group_range", none); lines into an "area"; segments onto a "line".
+        the top ("group_range", none); lines into an "area"; segments onto a "line". Where no
+        top is named, a missing ``target_id`` is refused, with nothing changed.
 
         A copy keeps its source's name and texts. Device copies keep their device number in
         the target's line when it is free there, else get the lowest free one; the devices of a
