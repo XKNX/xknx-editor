@@ -1,5 +1,6 @@
 """How a parameter's value is shown as text, and what a search finds: a parameter by its label
-or its shown value. Without ImGui: the MCP tools search the same way."""
+or its shown value, and where asked for by another option it offers. Without ImGui: the MCP tools
+search the same way."""
 
 from __future__ import annotations
 
@@ -8,7 +9,7 @@ from xknxeditor.app.local_time import format_date
 from xknxeditor.app.messages import S
 from xknxeditor.app.regional import regional_format
 from xknxeditor.app.time_format import format_time
-from xknxeditor.app.word_search import Words, has_words, search_text
+from xknxeditor.app.word_search import Words, has_words, missing_words, search_text
 from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.prod.parser_v2.ui import UiParameter
 from xknxeditor.prod.parser_v2.ui.parameter import (
@@ -95,3 +96,23 @@ def parameter_search_text(param: UiParameter) -> str:
 def parameter_matches(param: UiParameter, words: Words) -> bool:
     """Whether every one of ``words`` is in the parameter's label or shown value."""
     return has_words(words, parameter_search_text(param))
+
+
+def matching_option(param: UiParameter, words: Words) -> EnumChoice | None:
+    """The first option of ``param``, other than the chosen one, with which it would be found:
+    every one of ``words`` is in the label or the option's text, and not all are in the label.
+    ``None`` for a parameter the user cannot change. Ask only for one that does not match as it
+    is (:func:`parameter_matches`)."""
+    widget = param.widget
+    if not isinstance(widget, EnumWidget) or param.access != Access.READ_WRITE:
+        return None
+    left = missing_words(words, param.label.casefold())
+    if not left:
+        return None
+    for choice in widget.choices:
+        if (
+            has_words(left, choice_text(choice).casefold())
+            and str(choice.value) != param.value
+        ):
+            return choice
+    return None

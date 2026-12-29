@@ -857,8 +857,8 @@ msgstr "ni javljene napake"
 msgid "(Top Level)"
 msgstr "(najvišja raven)"
 
-msgid "Assign a Device to This Space"
-msgstr "Dodelitev naprave tej lokaciji"
+msgid "Assign Devices to This Space"
+msgstr "Dodelitev več naprav tej lokaciji"
 
 msgid "Building"
 msgstr "Stavba"
@@ -2520,6 +2520,12 @@ msgstr "Preimenovanje funkcije v {name}"
 msgid "Set function type"
 msgstr "Nastavitev vrste funkcije"
 
+msgid "Set use of group address {address}"
+msgstr "Nastavitev namena skupinskega naslova {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (samodejno)"
+
 msgid "Add group address to function"
 msgstr "Dodajanje skupinskega naslova funkciji"
 
@@ -3472,6 +3478,57 @@ msgstr "Baltska (ISO 8859-13)"
 
 msgid "Western European (ISO 8859-15)"
 msgstr "Zahodnoevropska (ISO 8859-15)"
+
+msgid "Central European (Windows-1250)"
+msgstr "Srednjeevropska (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Cirilica (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Zahodnoevropska (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Grška (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Turška (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Hebrejska (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arabska (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Baltska (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Vietnamščina (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Tajščina (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japonščina (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Poenostavljena kitajščina (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Korejščina (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Tradicionalna kitajščina (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Datoteka ne navaja, katero kodiranje ima njeno besedilo. Prebrana je bila s tem; če so imena videti napačna, izberite drugo:"
+
+msgid "Example from the file: {name}"
+msgstr "Primer iz datoteke: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Projekt je bil po uvozu spremenjen, zato se datoteka ne prebere znova."
 
 msgid "Set codepage to {code_page}"
 msgstr "Nastavitev kodne strani na {code_page}"
@@ -6679,6 +6736,39 @@ msgstr "Sporočilo proizvajalca: »{text}«."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Morda je tudi zaščitena s KNX Secure: takrat odgovarja le s svojim ključem. V tem primeru dodajte njen certifikat naprave v projekt ali naložite zbirko ključev, ki vsebuje njen Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Poveži komunikacijske objekte…"
+
+msgid "Link Group Objects"
+msgstr "Poveži komunikacijske objekte"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Poveži {count} objekt"
+msgstr[1] "Poveži {count} objekta"
+msgstr[2] "Poveži {count} objekte"
+msgstr[3] "Poveži {count} objektov"
+
+msgid "Already linked"
+msgstr "Že povezano"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, skupinski naslov ima {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projekt nima komunikacijskih objektov."
+
+msgid "No group object matches the search."
+msgstr "Iskanju ne ustreza noben komunikacijski objekt."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Medtem je bil izbrisan ali skrit."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Nič ni bilo povezano, ker projekt uporablja drugo opravilo. Poskusite znova čez trenutek."
+
 msgid "Show Group Object"
 msgstr "Prikaži komunikacijski objekt"
 
@@ -7322,3 +7412,24 @@ msgstr "Senzorji svetlobe zahtevajo ločljivost od 0 do 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Vhodna naprava {short_address}, instanca {instance_number}, na liniji {line} ni dodeljena."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Dodaj {count} napravo"
+msgstr[1] "Dodaj {count} napravi"
+msgstr[2] "Dodaj {count} naprave"
+msgstr[3] "Dodaj {count} naprav"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} naprava dodeljena lokaciji »{target}«."
+msgstr[1] "{count} napravi dodeljeni lokaciji »{target}«."
+msgstr[2] "{count} naprave dodeljene lokaciji »{target}«."
+msgstr[3] "{count} naprav dodeljenih lokaciji »{target}«."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} naprava je bila izpuščena: medtem je bila premaknjena ali izbrisana."
+msgstr[1] "{count} napravi sta bili izpuščeni: medtem sta bili premaknjeni ali izbrisani."
+msgstr[2] "{count} naprave so bile izpuščene: medtem so bile premaknjene ali izbrisane."
+msgstr[3] "{count} naprav je bilo izpuščenih: medtem so bile premaknjene ali izbrisane."

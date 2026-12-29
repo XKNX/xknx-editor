@@ -45,6 +45,13 @@ MISSING_FUNCTION_ADDRESSES = "missing_function_addresses"
 # Building parts of a type that does not exist, imported as general ones; ``detail`` lists them with
 # that type.
 UNKNOWN_SPACE_TYPES = "unknown_space_types"
+# Group objects without the links to group addresses that are not in the project; ``detail`` names the
+# first ones with their device and the missing references, ``more`` is how many follow.
+MISSING_LINK_ADDRESSES = "missing_link_addresses"
+# The project has another number of something than the archive, for a reason no other note gives;
+# ``count`` is the difference, ``detail`` the kind and both numbers (see
+# :class:`~xknxeditor.proj.core.import_counts.CountDifference`).
+DIFFERENT_COUNTS = "different_counts"
 
 # The losses that leave out parts of the project a user works with, not only details.
 MISSING_DATA = frozenset(
@@ -56,6 +63,8 @@ MISSING_DATA = frozenset(
         INCOMPLETE_DEVICES,
         UNREADABLE_PRODUCTS,
         MISSING_FUNCTION_ADDRESSES,
+        MISSING_LINK_ADDRESSES,
+        DIFFERENT_COUNTS,
     }
 )
 
@@ -63,17 +72,23 @@ MISSING_DATA = frozenset(
 @dataclass(frozen=True, slots=True)
 class ImportLoss:
     """One class of data lost or merged on import. ``count`` is how many items were affected;
-    ``detail`` is a short specifics string (e.g. a name or address list), possibly empty."""
+    ``detail`` is a short specifics string (e.g. a name or address list), possibly empty;
+    ``more`` is how many affected items a shortened ``detail`` leaves out."""
 
     code: str
     count: int
     detail: str = ""
+    more: int = 0
 
 
 def dumps(losses: list[ImportLoss]) -> str:
     """Serialize a note list to the JSON string stored in ``Project.import_notes``."""
     return json.dumps(
-        [{"code": n.code, "count": n.count, "detail": n.detail} for n in losses]
+        [
+            {"code": n.code, "count": n.count, "detail": n.detail}
+            | ({"more": n.more} if n.more else {})
+            for n in losses
+        ]
     )
 
 
@@ -95,11 +110,13 @@ def loads(raw: str | None) -> list[ImportLoss]:
         if "code" not in entry:
             continue
         count = entry.get("count", 0)
+        more = entry.get("more", 0)
         out.append(
             ImportLoss(
                 code=str(entry.get("code", "")),
                 count=count if isinstance(count, int) else 0,
                 detail=str(entry.get("detail", "")),
+                more=more if isinstance(more, int) else 0,
             )
         )
     return out

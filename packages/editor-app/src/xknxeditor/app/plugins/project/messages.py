@@ -931,6 +931,22 @@ class ProjectMessages:
             count,
         )
 
+    def HISTORY_EV_ASSIGNED_DEVICES(self, count: int) -> str:
+        # {target}: a room or another building part.
+        return _.plural(
+            "Assigned {count} device to '{target}'.",
+            "Assigned {count} devices to '{target}'.",
+            count,
+        )
+
+    def SPACES_ASSIGN_LEFT_OUT(self, count: int) -> str:
+        # Devices ticked to go into a room, which another window changed before the click.
+        return _.plural(
+            "{count} device was left out: it was moved or deleted in the meantime.",
+            "{count} devices were left out: they were moved or deleted in the meantime.",
+            count,
+        )
+
     def HISTORY_EV_COPIED_SPACES(self, count: int) -> str:
         return _.plural(
             "Copied {count} building part to '{target}'.",
@@ -1454,6 +1470,62 @@ class ProjectMessages:
     @property
     def CODE_PAGE_ISO_8859_15(self) -> str:
         return _("Western European (ISO 8859-15)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1250(self) -> str:
+        return _("Central European (Windows-1250)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1251(self) -> str:
+        return _("Cyrillic (Windows-1251)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1252(self) -> str:
+        return _("Western European (Windows-1252)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1253(self) -> str:
+        return _("Greek (Windows-1253)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1254(self) -> str:
+        return _("Turkish (Windows-1254)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1255(self) -> str:
+        return _("Hebrew (Windows-1255)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1256(self) -> str:
+        return _("Arabic (Windows-1256)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1257(self) -> str:
+        return _("Baltic Rim (Windows-1257)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1258(self) -> str:
+        return _("Vietnamese (Windows-1258)")
+
+    @property
+    def CODE_PAGE_WINDOWS_874(self) -> str:
+        return _("Thai (Windows-874)")
+
+    @property
+    def CODE_PAGE_WINDOWS_932(self) -> str:
+        return _("Japanese (Windows-932)")
+
+    @property
+    def CODE_PAGE_WINDOWS_936(self) -> str:
+        return _("Simplified Chinese (Windows-936)")
+
+    @property
+    def CODE_PAGE_WINDOWS_949(self) -> str:
+        return _("Korean (Windows-949)")
+
+    @property
+    def CODE_PAGE_WINDOWS_950(self) -> str:
+        return _("Traditional Chinese (Windows-950)")
 
     @property
     def RECOVERED_GROUP_OBJECTS(self) -> str:
@@ -3277,6 +3349,12 @@ class ProjectMessages:
             "columns in this order: {columns}."
         )
 
+    @property
+    def GA_IMPORT_CHANGED_SINCE(self) -> str:
+        return _(
+            "The project was changed after the import, so the file is not read again."
+        )
+
     # The columns of a table with group addresses; also words an import looks for.
     @property
     def GA_CSV_NAME(self) -> str:
@@ -4022,6 +4100,11 @@ class ProjectMessages:
     @property
     def HISTORY_EV_ADD_FUNCTION_GA(self) -> str:
         return _("Add group address to function")
+
+    @property
+    def HISTORY_EV_SET_FUNCTION_ROLE(self) -> str:
+        # What the group address is for in a building function, like switching or the state.
+        return _("Set use of group address {address}")
 
     @property
     def HISTORY_EV_CREATE_SPACE(self) -> str:

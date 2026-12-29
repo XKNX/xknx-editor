@@ -941,8 +941,8 @@ msgstr "kein Fehler gemeldet"
 msgid "(Top Level)"
 msgstr "(oberste Ebene)"
 
-msgid "Assign a Device to This Space"
-msgstr "Ein Gerät diesem Bereich zuordnen"
+msgid "Assign Devices to This Space"
+msgstr "Geräte diesem Bereich zuordnen"
 
 msgid "Building"
 msgstr "Gebäude"
@@ -2603,6 +2603,12 @@ msgstr "Funktion in {name} umbenennen"
 msgid "Set function type"
 msgstr "Funktionstyp festlegen"
 
+msgid "Set use of group address {address}"
+msgstr "Verwendung der Gruppenadresse {address} festlegen"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatisch)"
+
 msgid "Add group address to function"
 msgstr "Gruppenadresse zur Funktion hinzufügen"
 
@@ -3551,6 +3557,57 @@ msgstr "Baltisch (ISO 8859-13)"
 
 msgid "Western European (ISO 8859-15)"
 msgstr "Westeuropäisch (ISO 8859-15)"
+
+msgid "Central European (Windows-1250)"
+msgstr "Mitteleuropäisch (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Kyrillisch (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Westeuropäisch (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Griechisch (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Türkisch (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Hebräisch (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arabisch (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Baltisch (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Vietnamesisch (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Thailändisch (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japanisch (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Chinesisch (vereinfacht) (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Koreanisch (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Chinesisch (traditionell) (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Die Datei sagt nicht, welche Zeichencodierung ihr Text hat. Sie wurde mit dieser gelesen; sehen Namen falsch aus, wählen Sie eine andere:"
+
+msgid "Example from the file: {name}"
+msgstr "Beispiel aus der Datei: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Das Projekt wurde nach dem Import geändert, daher wird die Datei nicht noch einmal gelesen."
 
 msgid "Set codepage to {code_page}"
 msgstr "Codepage auf {code_page} setzen"
@@ -6625,6 +6682,37 @@ msgstr "Meldung des Herstellers: „{text}“."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Es kann auch mit KNX Secure gesichert sein: Dann antwortet es nur mit seinem Schlüssel. Fügen Sie in diesem Fall sein Gerätezertifikat zum Projekt hinzu oder laden Sie den Schlüsselbund, der seinen Tool Key enthält."
 
+msgid "Link Group Objects…"
+msgstr "Kommunikationsobjekte verknüpfen…"
+
+msgid "Link Group Objects"
+msgstr "Kommunikationsobjekte verknüpfen"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "{count} Objekt verknüpfen"
+msgstr[1] "{count} Objekte verknüpfen"
+
+msgid "Already linked"
+msgstr "Schon verknüpft"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, die Gruppenadresse hat {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Das Projekt hat keine Kommunikationsobjekte."
+
+msgid "No group object matches the search."
+msgstr "Kein Kommunikationsobjekt entspricht der Suche."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Es wurde inzwischen gelöscht oder ausgeblendet."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Es wurde nichts verknüpft, da das Projekt gerade von einer anderen Aufgabe verwendet wird. Bitte gleich erneut versuchen."
+
 msgid "Show Group Object"
 msgstr "Kommunikationsobjekt anzeigen"
 
@@ -7222,3 +7310,18 @@ msgstr "Für Helligkeitssensoren ist eine Auflösung von 0 bis 254 erforderlich.
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Eingabegerät {short_address}, Instanz {instance_number}, ist auf Linie {line} nicht zugeordnet."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} Gerät hinzufügen"
+msgstr[1] "{count} Geräte hinzufügen"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} Gerät '{target}' zugeordnet."
+msgstr[1] "{count} Geräte '{target}' zugeordnet."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} Gerät wurde ausgelassen: Es wurde inzwischen verschoben oder gelöscht."
+msgstr[1] "{count} Geräte wurden ausgelassen: Sie wurden inzwischen verschoben oder gelöscht."
