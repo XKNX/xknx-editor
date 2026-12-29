@@ -105,6 +105,12 @@ def test_the_summary_says_what_was_said_before(
             Opens.NO,
             Reason.NEWER_PRODUCT_DATA,
         ),
+        ({"missing_products": [MagicMock()]}, Opens.UNKNOWN, Reason.MISSING_PRODUCT),
+        (
+            {"missing_products": [MagicMock()], "missing_references": ["x"]},
+            Opens.NO,
+            Reason.MISSING_PRODUCT_DATA,
+        ),
         ({"unverifiable_folders": ["P-1"]}, Opens.UNKNOWN, Reason.FILE_NAMES),
         ({"long_texts": [MagicMock()]}, Opens.UNKNOWN, Reason.LONG_NAMES),
     ],

@@ -28,6 +28,11 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     def NODE_IMAGE_PLACEHOLDER(self) -> str:
         return _("(image)")
 
+    # Copies all texts of a window.
+    @property
+    def COPY_ALL(self) -> str:
+        return _("Copy All")
+
     @property
     def SEARCH_HINT(self) -> str:
         return _("Search…")

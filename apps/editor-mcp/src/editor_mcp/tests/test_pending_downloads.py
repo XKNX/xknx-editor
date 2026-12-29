@@ -90,6 +90,6 @@ async def test_pending_devices_with_missing_product_data_are_readable(
         assert by_address == info
         findings = await _data(client, "project_health", category="download-pending")
         assert findings["items"][0]["device_node_id"] == node_id
-        with pytest.raises(ToolError, match="no device"):
+        with pytest.raises(ToolError, match="product data of this device is missing"):
             await _data(client, "project_list_parameters", node_id=node_id)
     project.close()

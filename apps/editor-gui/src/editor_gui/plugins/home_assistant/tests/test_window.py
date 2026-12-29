@@ -22,7 +22,7 @@ from editor_gui.plugins.home_assistant.tests.window_support import (
 )
 from editor_gui.strings import S as app_strings
 from editor_gui.widgets.dialog import front_dialog, is_undoable
-from xknxeditor.app.integrations.home_assistant.messages import S as M
+from xknxeditor.home_assistant.messages import S as M
 
 
 @pytest.fixture

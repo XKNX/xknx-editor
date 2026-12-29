@@ -2010,6 +2010,9 @@ msgid ""
 "configuration."
 msgstr "XKNX Editor læser indtil videre kun denne gateway. Brug ETS til at ændre dens DALI-konfiguration."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Projektet har endnu ingen DALI-data for denne kanal; den første ændring her gemmer dem. Det, som gatewayen allerede indeholder, vises ikke og erstattes, når denne plan senere programmeres."
+
 msgid "Read Time Control"
 msgstr "Læs tidsstyring"
 
@@ -6878,6 +6881,24 @@ msgid "Update application program of {count} device"
 msgid_plural "Update application program of {count} devices"
 msgstr[0] "Opdater applikationsprogram for {count} enhed"
 msgstr[1] "Opdater applikationsprogram for {count} enheder"
+
+msgid "Update Results"
+msgstr "Opdateringsresultater"
+
+msgid "Update Results…"
+msgstr "Opdateringsresultater…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Intet applikationsprogram er opdateret, siden projektet blev åbnet"
+
+msgid "{time} (undone)"
+msgstr "{time} (fortrudt)"
+
+msgid "Removed by the update:"
+msgstr "Fjernet af opdateringen:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Opdateret, intet blev fjernet:"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Opdatering annulleret, intet blev ændret"
