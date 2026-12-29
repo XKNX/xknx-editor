@@ -806,7 +806,8 @@ class ParametersMixin(Declared):
         from xknxeditor.app.native_pages import NativeConfirmationRequired
 
         count = 0
-        with self.one_undo_step(atomic=True):
+        # Not structural: each edit builds its device again, and no other one changes.
+        with self.one_undo_step(atomic=True, structural=False):
             for nid in node_ids:
                 d = self.find_device_by_node_id(nid)
                 if d is None:
