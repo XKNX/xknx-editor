@@ -304,7 +304,9 @@ def test_a_coupler_exported_without_a_device_holds_a_table_that_changed(
             (lines.outside,),
         )
     catalog: Any = SimpleNamespace(
-        io_lock=project.io_lock, get_program_source=lambda _: None
+        io_lock=project.io_lock,
+        get_program_source=lambda _: None,
+        get_product_source=lambda *_: None,
     )
     snapshot = capture_export(project, catalog, project.download_generation)
     try:
@@ -331,7 +333,9 @@ def test_an_exported_coupler_needs_a_download_exactly_as_in_the_project(
     assert _outdated(project, lines.coupler) is outdated
     archive = tmp_path / "p.knxproj"
     catalog: Any = SimpleNamespace(
-        io_lock=project.io_lock, get_program_source=lambda _: None
+        io_lock=project.io_lock,
+        get_program_source=lambda _: None,
+        get_product_source=lambda *_: None,
     )
     snapshot = capture_export(project, catalog, project.download_generation)
     try:

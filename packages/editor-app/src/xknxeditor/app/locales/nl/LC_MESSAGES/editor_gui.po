@@ -1937,6 +1937,11 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Dit apparaat ontbreekt in het bestand, omdat de gekozen ETS-versie de productgegevens ervan niet kan lezen. Het project heeft het nog:"
 msgstr[1] "Deze apparaten ontbreken in het bestand, omdat de gekozen ETS-versie de productgegevens ervan niet kan lezen. Het project heeft ze nog:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importeer het ontbrekende product in de catalogus en exporteer opnieuw. In het bestand ontbreekt het product van dit apparaat:"
+msgstr[1] "Importeer de ontbrekende producten in de catalogus en exporteer opnieuw. In het bestand ontbreken de producten van deze apparaten:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "De handtekening van deze export is mogelijk ongeldig, dus ETS kan de import weigeren: de onderstaande bestandsnamen bevatten speciale tekens waarvan de sorteervolgorde onbekend is (bijv. Cyrillische of Japanse). Hernoem deze bestanden in het oorspronkelijke project en importeer het opnieuw."
 
@@ -2108,6 +2113,9 @@ msgstr "De productgegevens van sommige apparaten bestaan alleen voor een nieuwer
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "De handtekening is mogelijk ongeldig, omdat sommige bestandsnamen speciale tekens bevatten."
+
+msgid "The product of a device is missing in the file."
+msgstr "In het bestand ontbreekt het product van een apparaat."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Sommige namen zijn langer dan een KNX-project toestaat."

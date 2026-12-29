@@ -44,6 +44,7 @@ async def test_export_uses_the_export_format(
             certificate=False,
             unverifiable_folders=[],
             missing_references=[],
+            missing_products=[],
             schema_incompatible_products=[],
             import_notes=[],
             long_texts=[],
@@ -110,7 +111,10 @@ async def test_local_export_uses_the_export_format(
     monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({7}))
     stage = Mock(
         return_value=SimpleNamespace(
-            missing_references=[], unverifiable_files=[], cleaned_texts=[]
+            missing_references=[],
+            missing_products=[],
+            unverifiable_files=[],
+            cleaned_texts=[],
         )
     )
     asked: list[str] = []
@@ -258,6 +262,7 @@ async def test_a_failed_local_export_names_files_without_a_reliable_signature(
         Mock(
             return_value=SimpleNamespace(
                 missing_references=[],
+                missing_products=[],
                 unverifiable_files=["P-1/UserFiles/план.pdf"],
                 cleaned_texts=[],
             )

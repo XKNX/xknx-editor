@@ -111,6 +111,7 @@ from xknxeditor.proj.core.medium import (
     has_domain_address,
     medium_name,
 )
+from xknxeditor.proj.core.missing_products import MissingProduct
 from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.space_rules import SPACE_TYPES, SpaceRuleError
 from xknxeditor.proj.core.text_limits import MAX_NAME
@@ -2968,6 +2969,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     exporting = threading.Lock()
 
+    def missing_products_data(
+        missing: Sequence[MissingProduct],
+    ) -> list[dict[str, Any]]:
+        return [
+            {
+                "node_id": m.device_id,
+                "device": m.device,
+                "product_ref_id": m.product_ref_id,
+                "product_name": m.product_name,
+                "order_number": m.order_number,
+            }
+            for m in missing
+        ]
+
     def cleaned_data(cleaned: Sequence[CleanedText]) -> list[dict[str, str]]:
         return [
             {"element": t.element, "attribute": t.attribute, "text": t.text}
@@ -3019,13 +3034,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``warning``. ``ets_result`` {ets, opens, reasons, text} tells whether ETS will open the file,
         as the window after an export in the editor does: ``opens`` is "yes", "no", "unknown" or
         "not_for_ets", ``reasons`` lists no_signing_key, missing_product_data, newer_product_data
-        (ETS rejects the file), file_names, long_names, no_certificate, project_size (ETS may reject
+        (ETS rejects the file), missing_product, file_names, long_names, no_certificate, project_size (ETS may reject
         it), and ``text`` says it in the editor's language: tell the user. An export here has no
         certificate, which ETS 6 asks for; project_export_via_ets gets one. ``signed`` is false when ETS will reject the file because no signing key is
         set (see keys_status; set one with signing_key_extract and export again) or may reject it
         because of the unsigned_files; the editor can still open it.
         ``status="incomplete"`` means
-        manufacturer references are missing — ETS may reject the archive, so inspect the warning.
+        manufacturer references are missing — ETS may reject the archive, so inspect the warning —
+        or the products of some devices.
+        ``missing_products`` (only when not empty) lists {node_id, device, product_ref_id,
+        product_name, order_number} of the devices whose product is not in the file, as the catalog
+        has no product file with it (e.g. another color of a device it has); ``product_name`` and
+        ``order_number`` are what the project knows, "" for nothing. Tell the user: import the
+        product again, then export again.
         ``unsigned_files`` (only when not empty) lists files of the archive whose names have
         characters (e.g. Cyrillic or Japanese) the file order, and so the folder signature, could
         not be determined for: the archive is complete, but ETS may reject its signature.
@@ -3142,14 +3163,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     + ", ".join(result.schema_incompatible_products)
                     + " (export for the newer ETS, or with leave_out_incompatible)"
                 )
+        without_product = missing_products_data(result.missing_products)
         # Missing references mean ETS aborts the import ("key not present"), so the archive is not a
-        # usable export: report it as incomplete rather than a success.
+        # usable export: report it as incomplete rather than a success. So is one that lacks the
+        # product of a device.
         out: dict[str, Any] = {
-            "status": "incomplete" if missing_refs else "exported",
+            "status": "incomplete" if missing_refs or without_product else "exported",
             "dest": dest,
             "signed": result.signed and not result.placeholder_key,
             "ets_result": _ets_result(result_outcome(target, result)),
         }
+        if without_product:
+            out["missing_products"] = without_product
         if unsigned_files:
             out["unsigned_files"] = unsigned_files
         if incompatible_devices:
@@ -3187,7 +3212,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         it returns an error. Set ``accept_untested=True`` to allow an ETS version that is not the
         known-good one. The project goes in the format of the ``export_format`` setting, or as
         project/20 for version 5. Returns {status, dest, certificate, validation, license,
-        devices, ets_result as in project_export_knxproj} and, only when not empty, cleaned_texts as in project_export_knxproj."""
+        devices, ets_result as in project_export_knxproj} and, only when not empty,
+        cleaned_texts and missing_products as in project_export_knxproj."""
         require_project(ctx)
         import shutil
         import tempfile
@@ -3217,6 +3243,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         unsigned_files: list[str] = []
         cleaned_texts: list[dict[str, str]] = []
+        without_product: list[dict[str, Any]] = []
 
         try:
             with running_tasks.running(
@@ -3247,6 +3274,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                 unsigned_files.extend(staged_export.unverifiable_files)
                 cleaned_texts.extend(cleaned_data(staged_export.cleaned_texts))
+                without_product.extend(
+                    missing_products_data(staged_export.missing_products)
+                )
                 sign = sign_local(
                     staged,
                     dest,
@@ -3277,6 +3307,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             result["ets_result"] = _ets_result(through_ets(target))
         if sign.notes:
             result["notes"] = list(sign.notes)
+        if without_product:
+            result["missing_products"] = without_product
         if cleaned_texts:
             result["cleaned_texts"] = cleaned_texts
         if not (sign.certificate_written and sign.validation_ok):

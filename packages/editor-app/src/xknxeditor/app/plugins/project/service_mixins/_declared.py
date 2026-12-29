@@ -174,6 +174,8 @@ class Declared:
             tuple[tuple[int, int, int], list[tuple[int, CoreGroupAddressInfo]]] | None
         )
         _handled_failures: set[str]
+        _checked_programs: set[str]
+        _imported_products: frozenset[str]
         _imported_programs: frozenset[str] | None
         _io_lock: threading.RLock
         _ip_secure_cache: dict[int, tuple[tuple[int, int], IpSecureSettings | None]]
@@ -233,7 +235,8 @@ class Declared:
         _told_unwritable: bool
         _topology_cache_version: int
         _unavailable_generation: int
-        _unavailable_products: set[str]
+        _unavailable_products: set[tuple[str, str]]
+        _undeclared_products: set[tuple[str, str]]
         _unloaded_devices: list[UnloadedDevice]
         _unsecured: set[int]
         _version: int
