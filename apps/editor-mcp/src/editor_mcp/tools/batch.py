@@ -1273,7 +1273,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           ``set_group_members``, ``move_or_swap_ecg``, ``remove_ecg``, ``assign_single_device``,
           ``rename_ecg``, ``rename_sensor``).
         - set_com_object_flag: device, com_object_ref_id, flag, value -> {node_id, com_object_ref_id}.
-          Changing a flag that the product locks is refused.
+          Changing a flag that the product locks (locked_flags of the object) is refused.
         - set_com_object_acknowledgement: device, com_object_ref_id, ga, enabled ->
           {node_id, group_address_id, acknowledges}. Powerline links only, one undo step.
         - create_group_address: [address, name, dpt] -> {group_address_id}; dpt as for
