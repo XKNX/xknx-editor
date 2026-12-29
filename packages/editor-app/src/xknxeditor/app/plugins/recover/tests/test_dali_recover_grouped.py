@@ -20,7 +20,7 @@ from xknxeditor.dali.profiles import profile_for
 from xknxeditor.dali.properties import PropertyType as P
 
 
-@pytest.mark.parametrize("app_id", ["M-006C_A-C030-40-0000", "M-0048_A-DA11-40-0000"])
+@pytest.mark.parametrize("app_id", ["M-006C_A-C030-40-0000", "M-0048_A-DA11-21-0000"])
 async def test_a_grouped_ecg_in_the_time_control_does_not_stop_the_recovery(
     app_id: str,
 ) -> None:
