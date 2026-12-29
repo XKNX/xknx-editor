@@ -59,7 +59,7 @@ def test_runtime_starts_and_stops_the_server(tmp_path: Path) -> None:
 
     try:
         assert not mcp.is_running
-        assert mcp._context().home_assistant is None
+        assert mcp._context().integrations == ()
         mcp.start(config.host, int(config.port), config.token)
         _wait(started, timeout=30)
         assert mcp.is_running

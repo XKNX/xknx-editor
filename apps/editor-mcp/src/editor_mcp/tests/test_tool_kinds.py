@@ -12,7 +12,8 @@ from fastmcp import Client, FastMCP
 
 from editor_mcp import tools as tools_package
 from editor_mcp.context import make_tool, tool_annotations
-from editor_mcp.tests.server_support import _build, _build_ctx
+from editor_mcp.server import build_server
+from editor_mcp.tests.server_support import _all_tools_ctx, _build_ctx
 
 # A few tools of each kind, as the client sees them: (read only, destructive, open world).
 _EXPECTED = {
@@ -43,6 +44,7 @@ _EXPECTED = {
     "connection_dali_program_configuration": (False, True, True),
     "connection_dali_workspace": (False, True, True),
     "connection_gira_gateway_test_session": (False, True, True),
+    "home_assistant_project_model": (True, False, False),
     "home_assistant_load_telegrams": (False, True, True),
 }
 
@@ -71,7 +73,7 @@ def _tools_writing_a_file() -> set[str]:
 
 
 async def _tools(tmp_path: Path) -> dict[str, Any]:
-    mcp, _project = _build(tmp_path)
+    mcp = build_server(_all_tools_ctx(tmp_path))
     async with Client(mcp) as client:
         return {t.name: t for t in await client.list_tools()}
 

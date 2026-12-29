@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 
 # pyright: reportPrivateUsage=false

@@ -12,9 +12,10 @@ import os
 import re
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass
 
 from editor_gui import cli
+from xknxeditor.app import interfaces
+from xknxeditor.app.interfaces import Start
 
 # The options that keep the editor from doing something. When in doubt they are on, so whatever
 # comes close to one counts as it. With what is told then.
@@ -39,16 +40,25 @@ _SEVERAL = re.compile(r"[^=\s]+\s+-")
 _AND_NEXT = " (what follows it is ignored too)"
 
 
-@dataclass(frozen=True)
-class StartArguments:
-    """The command line as the editor takes it."""
-
-    # The program and the arguments that are understood, as ``sys.argv``.
-    argv: list[str]
-    # What to tell about the others.
-    messages: list[str]
-    # What followed an option that takes no value, or takes it after a "=": no project to open.
-    left_out: list[str]
+def interface(
+    start: Start, saved: object, classic: interfaces.Interface
+) -> interfaces.Interface:
+    """The command line wins for this start. Never log the option's value."""
+    name = next(
+        (
+            arg.partition("=")[2]
+            for arg in start.argv[1:]
+            if arg.startswith("--interface=")
+        ),
+        saved,
+    )
+    choices = {classic.name: classic, **interfaces.installed()}
+    if not isinstance(name, str) or name not in choices:
+        start.messages.append(
+            "Requested user interface is unavailable. Starting classic."
+        )
+        name = classic.name
+    return choices[name]
 
 
 def _letters(name: str) -> str:
@@ -110,9 +120,7 @@ def _shown(arg: str, *, understood: bool) -> str:
     return name
 
 
-def check(
-    argv: list[str], exists: Callable[[str], bool] = os.path.exists
-) -> StartArguments:
+def check(argv: list[str], exists: Callable[[str], bool] = os.path.exists) -> Start:
     """Sort out ``argv``: what is not understood is left out and told, and a mistyped protection
     is put right."""
     known = cli.options()
@@ -203,4 +211,4 @@ def check(
             + (f", did you mean {meant.form}?" if meant is not None else "")
             + (_AND_NEXT if followed else "")
         )
-    return StartArguments(taken, messages, left_out)
+    return Start(taken, messages, left_out)

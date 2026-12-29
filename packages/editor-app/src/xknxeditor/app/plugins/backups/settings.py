@@ -32,7 +32,7 @@ class BackupSettings:
     """``folder`` empty: the default folder. Automatic backups are made when a project is
     closed (``on_close``) and every ``interval_minutes`` while it changed (``interval``); with
     ``expire`` the automatic ones older than ``expire_days`` days are deleted, all but the newest
-    ``keep_newest``."""
+    ``keep_newest`` of each project file."""
 
     folder: str = ""
     on_close: bool = False

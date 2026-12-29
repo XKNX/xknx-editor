@@ -34,8 +34,8 @@ msgstr "Colar Vinculações ({count})"
 msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
 msgstr "Atribui as vinculações copiadas aos objetos marcados por ordem (1.º ao 1.º, 2.º ao 2.º, …), substituindo as vinculações atuais de cada destino."
 
-msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
-msgstr "Os sinalizadores também são aplicados quando ambos os objetos têm os mesmos sinalizadores nos seus produtos. Caso contrário, o destino mantém os seus."
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Os sinalizadores também são aplicados quando ambos os objetos têm os mesmos sinalizadores nos seus produtos."
 
 msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
 msgstr "O número de objetos de grupo copiados é diferente do número de destinos. Copiados: {copied}, destinos: {targets}, colados: {pasted}."

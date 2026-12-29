@@ -1,7 +1,7 @@
 """Signing plugin: manage the .knxproj signing key (view / edit / save / extract from ETS DLL).
 
 Not a docked tab: the menu-bar entry asks for the Signing Key dialog, which the app shows (the
-export flow shows the same dialog on top of the Sign Export dialog)."""
+export flow shows the same dialog on top of the Export Project window)."""
 
 from editor_gui.plugins.signing.messages import S
 from editor_gui.plugins.signing.ui import SigningPanel

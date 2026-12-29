@@ -34,8 +34,8 @@ msgstr "Klistra in kopplingar ({count})"
 msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
 msgstr "Tilldelar de kopierade kopplingarna till de ikryssade objekten i ordning (1:a till 1:a, 2:a till 2:a, …) och ersätter varje måls nuvarande kopplingar."
 
-msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
-msgstr "Flaggorna tas också över när båda objekten har samma flaggor i sina produkter. Annars behåller målet sina egna."
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Flaggorna tas också över när båda objekten har samma flaggor i sina produkter."
 
 msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
 msgstr "Antalet kopierade gruppobjekt skiljer sig från antalet mål. Kopierade: {copied}, mål: {targets}, inklistrade: {pasted}."

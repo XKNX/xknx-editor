@@ -16,7 +16,7 @@ from imgui_bundle import imgui
 from xknx.exceptions import ManagementConnectionTimeout
 from xknx.telegram import IndividualAddress
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.widgets import toasts as toasts_module
 from editor_gui.widgets.toasts import Toasts, log_toast
 from xknxeditor.app.plugins.base import Logger

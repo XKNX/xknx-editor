@@ -2380,19 +2380,74 @@ class ProjectService:
         state = self._state(project_id)
         installation_id = self._installation(state, installation).id
         self._require_unused_group_address(state, installation_id, address)
-        levels = ranges_for(address, self._style(state), self.range_names())
+        style = self._style(state)
+        if style is GroupAddressStyle.FREE:
+            range_id, span = self._free_range_for(state, installation_id, address)
+            if range_id is not None:
+                return self.create_group_address_in(project_id, range_id, address, name)
+            assert span is not None
+            levels: list[list[Any]] = [[span[0], span[1], self.range_names().free]]
+        else:
+            levels = self._stored_levels(
+                state,
+                installation_id,
+                ranges_for(address, style, self.range_names()),
+            )
         event = CreateGroupAddress(
             installation_id=installation_id,
             address=address,
             name=name,
-            levels=self._stored_levels(
-                state, self._installation(state, installation).id, levels
-            ),
+            levels=levels,
         )
         with state.used_addresses.adding(installation_id, address):
             state.store.append(event)
         assert event.ga_id is not None
         return event.ga_id
+
+    def _free_range_for(
+        self, state: _Open, installation_id: int, address: int
+    ) -> tuple[int | None, tuple[int, int] | None]:
+        """Find the smallest range holding ``address`` (innermost on ties), or the free
+        top-level gap around ``address`` when none holds it."""
+        rows = (
+            state.session.query(
+                GroupRange.id,
+                GroupRange.parent_id,
+                GroupRange.range_start,
+                GroupRange.range_end,
+            )
+            .filter(GroupRange.installation_id == installation_id)
+            .all()
+        )
+        parent_of: dict[int, int | None] = {}
+        matches: list[tuple[int, int]] = []
+        gap_start = 1
+        gap_end = 0xFFFF
+        for range_id, parent_id, start, end in rows:
+            parent_of[range_id] = parent_id
+            if start > end:
+                continue
+            if start <= address <= end:
+                matches.append((end - start, range_id))
+            elif parent_id is None:
+                if end < address and end + 1 > gap_start:
+                    gap_start = end + 1
+                elif start > address and start - 1 < gap_end:
+                    gap_end = start - 1
+        if not matches:
+            return None, (gap_start, gap_end)
+        if len(matches) == 1:
+            return matches[0][1], None
+
+        def depth(range_id: int) -> int:
+            d = 0
+            cur = parent_of[range_id]
+            while cur is not None:
+                d += 1
+                cur = parent_of.get(cur)
+            return d
+
+        return min(matches, key=lambda m: (m[0], -depth(m[1])))[1], None
 
     def _stored_levels(
         self,
@@ -2561,6 +2616,7 @@ class ProjectService:
             address=address,
             name=name,
             levels=[[r.range_start, r.range_end, r.name] for r in chain],
+            range_ids=[r.id for r in chain],
         )
         with state.used_addresses.adding(group_range.installation_id, address):
             state.store.append(event)
@@ -2622,9 +2678,11 @@ class ProjectService:
         return self._state(project_id).session.get(model, row_id)
 
     def rename_group_range(self, project_id: str, range_id: int, name: str) -> None:
-        self._state(project_id).store.append(
-            RenameGroupRange(range_id=range_id, name=name)
-        )
+        state = self._state(project_id)
+        group_range = state.session.get(GroupRange, range_id)
+        if group_range is not None and group_range.name == name:
+            return
+        state.store.append(RenameGroupRange(range_id=range_id, name=name))
 
     def remove_group_range(self, project_id: str, range_id: int) -> None:
         """Remove a main or middle group with everything below it, the links of its group
@@ -3314,10 +3372,14 @@ class ProjectService:
     def create_function(
         self, project_id: str, space_id: int, function_type: str, name: str
     ) -> int:
-        """Create a building function in a space; returns the new function id."""
+        """Create a building function in a space, after its others; returns the new function
+        id."""
         state = self._state(project_id)
         event = CreateFunction(
-            space_id=space_id, function_type=function_type, name=name
+            space_id=space_id,
+            function_type=function_type,
+            name=name,
+            order=self._next_function_order(state, space_id),
         )
         state.store.append(event)
         assert event.function_id is not None
@@ -3337,15 +3399,29 @@ class ProjectService:
             raise KeyError(f"No function {function_id} or space {space_id}")
         if function.space_id == space_id:
             return
-        order = max((f.order for f in space.functions), default=-1) + 1
         state.store.append(
-            MoveFunction(function_id=function_id, space_id=space_id, new_order=order)
+            MoveFunction(
+                function_id=function_id,
+                space_id=space_id,
+                new_order=self._next_function_order(state, space_id),
+            )
         )
 
-    def rename_function(self, project_id: str, function_id: int, name: str) -> None:
-        self._state(project_id).store.append(
-            RenameFunction(function_id=function_id, name=name)
+    @staticmethod
+    def _next_function_order(state: _Open, space_id: int) -> int:
+        highest = (
+            state.session.query(func.max(Function.order))
+            .filter(Function.space_id == space_id)
+            .scalar()
         )
+        return highest + 1 if highest is not None else 0
+
+    def rename_function(self, project_id: str, function_id: int, name: str) -> None:
+        state = self._state(project_id)
+        function = state.session.get(Function, function_id)
+        if function is not None and function.name == name:
+            return
+        state.store.append(RenameFunction(function_id=function_id, name=name))
 
     def set_function_type(
         self, project_id: str, function_id: int, function_type: str
@@ -3580,6 +3656,7 @@ class ProjectService:
             name=name,
             group_address_ids=[ga_id for ga_id, _role in group_addresses],
             roles=[role for _ga_id, role in group_addresses],
+            order=self._next_function_order(state, space_id),
         )
         state.store.append(event)
         assert event.function_id is not None
@@ -3855,7 +3932,11 @@ class ProjectService:
         self._state(project_id).store.give_missing_puids()
 
     def rename_space(self, project_id: str, space_id: int, name: str) -> None:
-        self._state(project_id).store.append(RenameSpace(space_id=space_id, name=name))
+        state = self._state(project_id)
+        space = state.session.get(Space, space_id)
+        if space is not None and space.name == name:
+            return
+        state.store.append(RenameSpace(space_id=space_id, name=name))
 
     def set_space_number(self, project_id: str, space_id: int, number: str) -> None:
         """Set the number of a space, a free text."""
@@ -4146,6 +4227,9 @@ class ProjectService:
                 raise KeyError(f"No space with id {space_id}")
             if not holds_devices(space.space_type):
                 raise SpaceRuleError("no_devices")
+        device = state.session.get(Device, device_id)
+        if device is not None and device.space_id == space_id:
+            return
         state.store.append(SetDeviceSpace(device_id=device_id, space_id=space_id))
 
     def set_device_commissioning(
@@ -6492,7 +6576,11 @@ class ProjectService:
     def rename_group_address(
         self, project_id: str, group_address_id: int, name: str
     ) -> None:
-        self._state(project_id).store.append(
+        state = self._state(project_id)
+        ga = state.session.get(GroupAddress, group_address_id)
+        if ga is not None and ga.name == name:
+            return
+        state.store.append(
             RenameGroupAddress(group_address_id=group_address_id, name=name)
         )
 
@@ -8394,6 +8482,23 @@ class ProjectService:
             .order_by(ComObjectLink.id)
             .all()
         )
+
+    def group_addresses_of_devices(
+        self, project_id: str, device_ids: Iterable[int]
+    ) -> dict[int, set[int]]:
+        """The ids of the group addresses the group objects of each of the devices link, by the
+        device's id (only those with links); a query for every few hundred devices."""
+        session = self._state(project_id).session
+        linked: dict[int, set[int]] = {}
+        for ids in itertools.batched(device_ids, 500, strict=False):
+            rows = (
+                session.query(ComObject.device_id, ComObjectLink.group_address_id)
+                .join(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
+                .filter(ComObject.device_id.in_(ids))
+            )
+            for device_id, ga_id in rows:
+                linked.setdefault(device_id, set()).add(ga_id)
+        return linked
 
     def device_links(self, project_id: str) -> list[DeviceLinkInfo]:
         """Every group-address link of the project with its device and flags, in one query; a
