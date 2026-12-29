@@ -11,10 +11,11 @@ from __future__ import annotations
 
 import asyncio
 import dataclasses
-import re
 import threading
 from concurrent.futures import Future
+from contextlib import aclosing
 from dataclasses import dataclass, field, replace
+from itertools import batched
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
@@ -25,12 +26,20 @@ from xknxeditor.app.plugins.connection.service import (
     SHOWN_IN_OPERATIONS,
     refusals_shown,
 )
+from xknxeditor.app.plugins.recover.in_project import (
+    ProjectDevices,
+    ProjectMatches,
+    app_id_of,
+    devices_by_address,
+    project_matches,
+)
 from xknxeditor.app.plugins.recover.matching import (
     CatalogCandidate,
     OnlineVersion,
     catalog_candidates,
 )
 from xknxeditor.app.plugins.recover.unanswered import (
+    LinkWatch,
     ScanLists,
     ScanReport,
     scan_lists,
@@ -53,10 +62,12 @@ from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.models import HistoryOrigin
 from xknxeditor.recover import (
     AppId,
+    ProbeOutcome,
     RecoveryEffort,
     devices_from_snapshot,
     iter_addresses,
     probe_and_identify,
+    probe_overlapping,
     recover_device_at,
     search_again,
     snapshots_json,
@@ -67,8 +78,9 @@ from xknxeditor.recover.parameters import with_calculated_values
 from xknxeditor.recover.recover import com_object_ref_by_number, seed_dynamic_ui
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
+    from collections.abc import AsyncGenerator, Awaitable, Callable
 
+    from xknx import XKNX
     from xknx.telegram import IndividualAddress
 
     from xknxeditor.app.device import Device
@@ -85,6 +97,9 @@ if TYPE_CHECKING:
 
 # Pause between devices so the KNXnet/IP tunnel settles before the next connect.
 _SETTLE_SECONDS = 0.15
+# How many addresses a scan asks at a time whether a device is there. A silent one takes 12 s
+# where the interface does not tell that nobody took the telegram.
+_SEARCH_PARALLEL = 12
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,7 +186,7 @@ class RecoverEntry:
             if self.application is not None
             else ""
         )
-        layout = _app_id(layout_id)
+        layout = app_id_of(layout_id)
         return (
             layout is not None
             and layout.application_version != self.app_id.application_version
@@ -199,18 +214,6 @@ def _unknown_parts(unrecoverable: int, not_found: int) -> list[str]:
     if not_found:
         parts.append(S.PARAMETERS_NOT_FOUND(not_found) % {"count": not_found})
     return parts
-
-
-def _app_id(application_id: str) -> AppId | None:
-    """The manufacturer, application number and version of an application id, as a device
-    tells them (the rest of the id, a hash or the suffix of a converted product, is the
-    catalog's)."""
-    match = re.match(r"(M-[0-9A-F]{4})_A-([0-9A-F]+)-([0-9A-F]+)", application_id, re.I)
-    if match is None:
-        return None
-    return AppId(
-        match.group(1).upper(), int(match.group(2), 16), int(match.group(3), 16)
-    )
 
 
 def _incomplete(entry: RecoverEntry) -> bool:
@@ -361,6 +364,13 @@ class RecoverService:
         self._report: ScanReport | None = None
         self._lists: ScanLists | None = None
         self._lists_key: tuple[ScanReport | None, int, int] = (None, 0, 0)
+        # The devices of the open project, in the state of it the key names, and the devices
+        # found compared with them.
+        self._project_devices: ProjectDevices | None = None
+        self._project_devices_key = (0, 0, 0)
+        self._matches: (
+            tuple[list[RecoverEntry], ProjectDevices, ProjectMatches] | None
+        ) = None
         self.recover_done = 0
         self.recover_total = 0
         self.recover_current = ""
@@ -510,44 +520,100 @@ class RecoverService:
         # the same device would identify differently between runs.
         found: list[RecoverEntry] = []
         with watch_link(xknx) as link:
-            for done, address in enumerate(addresses, start=1):
-                if self._cancel:
-                    break
-                self.scan_current = str(address)
-                self.scan_done = done
-                losses = link.losses
-                probe = await probe_and_identify(xknx, address)
-                report.note(
-                    str(address),
-                    probe.outcome,
-                    stopped=self._cancel,
-                    lost=link.losses > 0,
-                    lost_meanwhile=link.losses > losses,
-                    own=address == xknx.current_address,
-                )
-                device = probe.device
-                if device is None:
-                    continue
-                entry = RecoverEntry(
-                    address=device.address, mask_version=device.mask_version
-                )
-                entry.app_id = probe.app_id
-                self._identify_catalog(entry)
-                found.append(entry)
-                # Publish a fresh list by reassignment (never append to the list the UI
-                # is iterating) so the window shows devices as they are found without a
-                # "list changed size during iteration" race on the UI thread.
-                self.entries = list(found)
-                await asyncio.sleep(_SETTLE_SECONDS)
-                if self._log is not None:
-                    self._log.info(
-                        "device found",
-                        address=entry.address,
-                        mask=f"{entry.mask_version:#06x}",
-                        state=entry.state,
+            async with aclosing(
+                self._to_read(xknx, addresses, report, link)
+            ) as to_read:
+                async for address, answered in to_read:
+                    if self._cancel:
+                        break
+                    self.scan_current = str(address)
+                    self.scan_done += 1
+                    losses = link.losses
+                    probe = await probe_and_identify(xknx, address)
+                    outcome = probe.outcome
+                    if answered and outcome is ProbeOutcome.SILENT:
+                        # It was there a moment ago.
+                        outcome = ProbeOutcome.UNREADABLE
+                    report.note(
+                        str(address),
+                        outcome,
+                        stopped=self._cancel,
+                        lost=link.losses > 0,
+                        lost_meanwhile=link.losses > losses,
+                        own=address == xknx.current_address,
                     )
+                    device = probe.device
+                    if device is None:
+                        continue
+                    entry = RecoverEntry(
+                        address=device.address, mask_version=device.mask_version
+                    )
+                    entry.app_id = probe.app_id
+                    self._identify_catalog(entry)
+                    found.append(entry)
+                    # Publish a fresh list by reassignment (never append to the list the UI
+                    # is iterating) so the window shows devices as they are found without a
+                    # "list changed size during iteration" race on the UI thread.
+                    self.entries = list(found)
+                    await asyncio.sleep(_SETTLE_SECONDS)
+                    if self._log is not None:
+                        self._log.info(
+                            "device found",
+                            address=entry.address,
+                            mask=f"{entry.mask_version:#06x}",
+                            state=entry.state,
+                        )
         self.scan_current = ""
         return list(found)
+
+    async def _to_read(
+        self,
+        xknx: XKNX,
+        addresses: list[IndividualAddress],
+        report: ScanReport,
+        link: LinkWatch,
+    ) -> AsyncGenerator[tuple[IndividualAddress, bool]]:
+        """The addresses to read a device at, in their order, and whether one answered there.
+        A few at a time are asked for that first, and the silent ones noted in ``report``, so
+        that the scan does not wait for each of them in turn. Nobody is asked while a device is
+        read."""
+        for block in batched(addresses, _SEARCH_PARALLEL, strict=False):
+            if self._cancel:
+                return
+            if len(block) == 1:
+                yield block[0], False
+                continue
+            there: set[IndividualAddress] = set()
+
+            def asking(address: IndividualAddress) -> bool:
+                if not self._cancel:
+                    self.scan_current = str(address)
+                return not self._cancel
+
+            def done(
+                address: IndividualAddress,
+                outcome: ProbeOutcome,
+                there: set[IndividualAddress] = there,
+            ) -> None:
+                if outcome in (ProbeOutcome.ANSWERED, ProbeOutcome.UNREADABLE):
+                    there.add(address)
+                    return
+                self.scan_done += 1
+                report.note(
+                    str(address),
+                    outcome,
+                    stopped=self._cancel,
+                    lost=link.losses > 0,
+                    lost_meanwhile=False,
+                    own=address == xknx.current_address,
+                )
+
+            await probe_overlapping(xknx, block, asking=asking, done=done)
+            if there:
+                await asyncio.sleep(_SETTLE_SECONDS)
+            for address in block:
+                if address in there:
+                    yield address, True
 
     def scan_report(self) -> ScanReport | None:
         """What the last scan tells of the range as a whole, None before one has ended."""
@@ -574,6 +640,37 @@ class RecoverService:
             if self._lists is None or self._lists_key != key:
                 self._lists, self._lists_key = scan_lists(report, project), key
             return self._lists
+
+    def project_matches(self) -> ProjectMatches | None:
+        """The devices the project open now has at the address of each device found, and whether
+        each runs the application the project has for it; None without an open project."""
+        project = self._api.project
+        if not project.is_open and self._project_devices is None:
+            return None
+        # While a background task holds the project it reads as empty: what was known of it
+        # stays, and nothing is said about another project.
+        with project.reading() as held:
+            if held and not project.is_open:
+                self._project_devices = self._matches = None
+                return None
+            session = project.download_generation
+            if held:
+                key = (session, project.revision, id(project.devices))
+                if self._project_devices is None or self._project_devices_key != key:
+                    self._project_devices = devices_by_address(project)
+                    self._project_devices_key = key
+            elif (
+                self._project_devices is None or self._project_devices_key[0] != session
+            ):
+                return {}
+        entries, devices = self.entries, self._project_devices
+        if (
+            self._matches is None
+            or self._matches[0] is not entries
+            or self._matches[1] is not devices
+        ):
+            self._matches = (entries, devices, project_matches(entries, devices))
+        return self._matches[2]
 
     def _identify_catalog(
         self, entry: RecoverEntry, *, application_id: str | None = None
@@ -928,7 +1025,7 @@ class RecoverService:
 
         if not entry.version_mismatch or entry.app_id is None:
             return ""
-        layout = _app_id(
+        layout = app_id_of(
             entry.recovered.application_id
             if entry.recovered is not None
             else entry.application.id
@@ -1328,7 +1425,7 @@ class RecoverService:
             entry = RecoverEntry(
                 address=device.address,
                 mask_version=device.mask_version,
-                app_id=device.observed_app_id or _app_id(device.application_id),
+                app_id=device.observed_app_id or app_id_of(device.application_id),
                 recovered=device,
                 origin=history_origin.get(),
             )

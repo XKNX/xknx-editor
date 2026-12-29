@@ -51,6 +51,7 @@ from editor_mcp.tools.project import (
     device_text_error,
     line_medium,
     link_id_between,
+    locked_flag_error,
     move_space,
     no_com_object,
     perform_link,
@@ -84,6 +85,7 @@ from xknxeditor.proj.core.addressing import (
     parse_ga,
     parse_ia,
 )
+from xknxeditor.proj.core.event_store import NotAsOneEvent
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
@@ -683,6 +685,8 @@ def _operations(
             raise ValueError(no_com_object(device, ref))
         if co.db_id is None:
             raise ValueError(f"com-object {ref!r} is not editable (not instantiated)")
+        if reason := locked_flag_error(co, p["flag"], p["value"]):
+            raise ValueError(reason)
         project.set_flag(device, ref, p["flag"], p["value"])
         return {"node_id": device.node_id, "com_object_ref_id": ref}
 
@@ -1314,6 +1318,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           Offline edit of Siemens DALI-2 line 1 channel assignments (actions: ``assign_ecg``,
           ``unassign_ecg``, ``assign_sensor``, ``unassign_sensor``).
         - set_com_object_flag: device, com_object_ref_id, flag, value -> {node_id, com_object_ref_id}.
+          Changing a flag that the product locks is refused.
         - set_com_object_acknowledgement: device, com_object_ref_id, ga, enabled ->
           {node_id, group_address_id, acknowledges}. Powerline links only, one undo step.
         - create_group_address: [address, name, dpt] -> {group_address_id}; dpt as for
@@ -1521,19 +1526,36 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
             return failed
 
+        def _create_addresses() -> list[dict[str, Any]]:
+            attempted: list[dict[str, Any]] = []
+            with project.keep_used_addresses():
+                if _apply_operations(attempted):
+                    raise NotAsOneEvent
+            return attempted
+
         def _apply() -> dict[str, Any]:
             results: list[dict[str, Any]] = []
             rolled_back = False
-            with (
-                suppress(_BatchFailed),
-                project.grouped_steps() if one_undo_step else nullcontext(),
-                project.keep_used_addresses(),
-                project.rollback_on_error(enabled=atomic),
-                shared_planning_limit(),
+            # New addresses have no links, so comparing security tables once loses
+            # no per-operation feedback. On refusal run the usual error handling.
+            if (
+                one_undo_step
+                and len(operations) > 1
+                and all(op.get("op") == "create_group_address" for op in operations)
+                and (created := project.as_one_event(_create_addresses)) is not None
             ):
-                rolled_back = _apply_operations(results) and atomic
-                if rolled_back:
-                    raise _BatchFailed
+                results = created
+            else:
+                with (
+                    suppress(_BatchFailed),
+                    project.grouped_steps() if one_undo_step else nullcontext(),
+                    project.keep_used_addresses(),
+                    project.rollback_on_error(enabled=atomic),
+                    shared_planning_limit(),
+                ):
+                    rolled_back = _apply_operations(results) and atomic
+                    if rolled_back:
+                        raise _BatchFailed
 
             return {
                 "applied": not rolled_back,

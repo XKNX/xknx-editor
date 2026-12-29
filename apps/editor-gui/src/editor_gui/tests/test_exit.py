@@ -13,11 +13,13 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main, web
-from editor_gui.main import KnxGuiApp
+from editor_gui import classic as main
+from editor_gui import web
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets import dialog
+from xknxeditor.app.interfaces import Start
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
 from xknxeditor.app.programming_led import Led
@@ -27,7 +29,9 @@ from xknxeditor.download.scope import DownloadScope
 @pytest.fixture
 def runner_params(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     params = SimpleNamespace(app_shall_exit=False)
-    monkeypatch.setattr("editor_gui.main.hello_imgui.get_runner_params", lambda: params)
+    monkeypatch.setattr(
+        "editor_gui.classic.hello_imgui.get_runner_params", lambda: params
+    )
     return params
 
 
@@ -235,14 +239,11 @@ def test_the_window_asks_the_app_before_it_closes(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     app, params, ran = MagicMock(), MagicMock(), list[Any]()
-    monkeypatch.setattr("sys.argv", ["xknx-editor", "--new-instance"])
     patch_app_global(monkeypatch, "config_dir", lambda: tmp_path)
     patch_app_global(monkeypatch, "load_settings", lambda _name: {})
     monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog: app)
     for name in (
         "save_settings",
-        "set_locale",
-        "set_product_language",
         "remove_old_product_cache",
         "install_bidi",
         "configure_app_window",
@@ -255,7 +256,7 @@ def test_the_window_asks_the_app_before_it_closes(
     monkeypatch.setattr(main.hello_imgui, "set_assets_folder", MagicMock())
     monkeypatch.setattr(main.hello_imgui, "run", ran.append)
     monkeypatch.setattr(dialog, "nested_content", None)
-    main._main()  # pyright: ignore[reportPrivateUsage]
+    main.start(Start(["xknx-editor", "--new-instance"], [], []))
     assert ran == [params]
     assert params.callbacks.confirm_exit is app.confirm_exit
     assert dialog.nested_content is app.render_exit_modal

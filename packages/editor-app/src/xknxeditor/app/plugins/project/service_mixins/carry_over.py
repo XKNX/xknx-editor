@@ -9,8 +9,10 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from xknxeditor.app.device import ComObject, Device, com_object_display_name
+from xknxeditor.app.dpt import dpt_from_token, lookup_or_make_dpt
 from xknxeditor.app.plugins.project.application_update import channel_names
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.object_meaning import ObjectMeaning
 from xknxeditor.app.plugins.project.paste import (
     device_attributes,
     device_row,
@@ -232,6 +234,38 @@ class CarryOverMixin(Declared):
             )
         return found
 
+    def object_meanings(self, device: Device) -> dict[str, ObjectMeaning]:
+        """What the device's visible group objects are in its product, or in the configuration
+        of its plug-in, by reference (see :func:`.object_meaning.differences`). Evaluates the
+        parameters, so keep the result."""
+        product = device.product_com_objects()
+        roles = self._object_roles(device) or {}
+        found: dict[str, ObjectMeaning] = {}
+        for co in device.get_visible_com_objects():
+            given = product.get(co.id)
+            name = co.name if given is None else given.name
+            function = co.function_text if given is None else given.function_text
+            types = (
+                co.supported_dpts
+                if given is None
+                else [lookup_or_make_dpt(code) for code in given.dpt_codes]
+            )
+            flags = co.flags if given is None else given
+            transmits, writable = flags.transmit, flags.write
+            if device.native_objects is not None and not co.text_override:
+                # The plug-in names it.
+                name = co.name
+            if co.id in roles:
+                role = roles[co.id][0]
+                name = role.text or name
+                types = [dpt_from_token(role.dpt)] if role.dpt else types
+                transmits = role.flags.get("transmit", transmits)
+                writable = role.flags.get("write", writable)
+            found[co.id] = ObjectMeaning(
+                (name, function), tuple(types), transmits, writable
+            )
+        return found
+
     def apply_object_settings(
         self, node_id: int, settings: Sequence[ObjectSettings], *, reset: bool
     ) -> list[ObjectSettings]:
@@ -290,7 +324,7 @@ class CarryOverMixin(Declared):
                 refused.append(wanted)
             self._set_object_texts(stored, wanted)
         self._svc.set_com_object_flags(self._pid, flags)
-        self._bump()
+        self._bump_device(node_id)
         return refused
 
     def _set_object(

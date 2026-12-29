@@ -35,6 +35,7 @@ from editor_gui.tests.web_support import (
     _event,
     _is_event,
     _Network,
+    _parse_frame,
     _playwright,
     _receive_until,
     _serve,
@@ -95,43 +96,6 @@ def _render(mirror: frames.TextureMirror, text: str = "Hallo ä ö ü") -> list[
     imgui.end()
     imgui.render()
     return mirror.process(imgui.get_platform_io().textures)
-
-
-def _parse_frame(body: bytes) -> dict[str, Any]:
-    """The frame layout the browser reads (see frames.py)."""
-    cursor, index_size, _, x, y, w, h, count = struct.unpack_from("<BBHffffI", body)
-    off = 24
-    lists: list[dict[str, Any]] = []
-    for _ in range(count):
-        kind, digest = struct.unpack_from("<B8s", body, off)
-        off += 9
-        if kind == frames.LIST_KEPT:
-            lists.append({"kept": True, "hash": digest})
-            continue
-        vertices, indices, commands = struct.unpack_from("<III", body, off)
-        off += 12 + vertices * 20
-        index_bytes = indices * index_size
-        off += index_bytes + (4 - index_bytes % 4) % 4
-        cmds = [
-            struct.unpack_from("<ffffIIII", body, off + 32 * i) for i in range(commands)
-        ]
-        off += 32 * commands
-        lists.append(
-            {
-                "kept": False,
-                "hash": digest,
-                "vertices": vertices,
-                "indices": indices,
-                "commands": cmds,
-            }
-        )
-    assert off == len(body)
-    return {
-        "cursor": cursor - 1,
-        "index_size": index_size,
-        "display": (x, y, w, h),
-        "lists": lists,
-    }
 
 
 # --- frames and textures ----------------------------------------------------------------------
@@ -709,6 +673,10 @@ def test_a_reload_waits_for_a_file_being_sent(hub: WebHub, tmp_path: Path) -> No
         page, frame = _framed_page(hub, browser)
         dialog = WebOpenFile(hub, "Open", "", ["All", "*"])
         hub.open_dialog(dialog)
+        # Playwright's own calls count as a user action, after which the page opens the picker itself.
+        frame.evaluate(
+            "Object.defineProperty(navigator, 'userActivation', { value: { isActive: false } })"
+        )
         hub.request_pick(dialog)
         frame.locator("#chooser .choose").wait_for(state="visible")
         with page.expect_file_chooser() as chooser:
@@ -1888,8 +1856,12 @@ def test_input_put_back_comes_first(hub: WebHub) -> None:
 def test_frames_send_only_new_draw_lists(hub: WebHub) -> None:
     header = struct.pack("<BBHffffI", 1, 2, 0, 0, 0, 100, 100, 2)
     a, b, c = (frames._LIST_HEADER.pack(0, 0, 0) for _ in range(3))
-    first = frames.Frame(header, ((b"A" * 8, a), (b"B" * 8, b)))
-    second = frames.Frame(header, ((b"A" * 8, a), (b"C" * 8, c)))
+    first = frames.Frame(
+        header, (frames.DrawList(b"A" * 8, a), frames.DrawList(b"B" * 8, b))
+    )
+    second = frames.Frame(
+        header, (frames.DrawList(b"A" * 8, a), frames.DrawList(b"C" * 8, c))
+    )
     with (
         TestClient(hub.app(), base_url="http://localhost") as client,
         _ws(client) as socket,

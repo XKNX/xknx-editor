@@ -76,8 +76,12 @@ class DaliMixin(Declared):
             if before is None:
                 raise ValueError("payload is not a DALI backup blob")
             updated = deepcopy(before)
-            data = apply_edit(expected, ref_id, value, root=updated)
-            edits = gc16.parameter_edits(current, name, before, updated)
+            channel = gc16.channel_of(name)
+            types = (
+                self.dali_color_types(current, channel) if channel is not None else None
+            )
+            data = apply_edit(expected, ref_id, value, root=updated, colour_types=types)
+            edits = gc16.parameter_edits(current, name, before, data)
             self._persist_dali_backup(current, name, data, edits, None, strict=True)
 
     def _persist_dali_backup(

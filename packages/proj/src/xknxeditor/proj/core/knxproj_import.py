@@ -59,8 +59,12 @@ from xknxproject.zip.extractor import extract
 
 from xknxeditor.namespaces import VersionError, detect_version
 from xknxeditor.proj.core import schema_attributes
-from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.addressing import GroupAddressStyle, is_group_address
 from xknxeditor.proj.core.application_flags import only_flags_read
+from xknxeditor.proj.core.broken_buildings import (
+    BrokenBuildings,
+    broken_buildings_read,
+)
 from xknxeditor.proj.core.group_range_search import GroupRangeSearch
 from xknxeditor.proj.core.import_notes import (
     DROPPED_DUPLICATE_LINES,
@@ -753,16 +757,18 @@ class _ProjectParser(XMLParser):
 
 def _parse_project(
     contents: Any, language: str | None
-) -> tuple[XMLParser, _WithoutAddress]:
+) -> tuple[XMLParser, _WithoutAddress, BrokenBuildings]:
     """Parse with xknxproject, the devices without an individual address and those on no line
     included (see :class:`_WithoutAddress`); when that fails, without them, which then come from
     the raw XML only. Of the application programs only the flags are read that the project needs
-    (see :mod:`application_flags`)."""
+    (see :mod:`application_flags`). What was broken in the buildings comes with the result (see
+    :mod:`broken_buildings`)."""
     read = _WithoutAddress()
     parser = _ProjectParser(contents)
     try:
         with (
             only_flags_read(),
+            broken_buildings_read() as broken,
             _read_devices_without_address(read.found, read.unassigned),
         ):
             parser.parse(language)
@@ -776,9 +782,9 @@ def _parse_project(
             e,
         )
         parser = _ProjectParser(contents)
-        with only_flags_read():
+        with only_flags_read(), broken_buildings_read() as broken:
             parser.parse(language)
-        return parser, _WithoutAddress()
+        return parser, _WithoutAddress(), broken
     parser.areas = [a for a in parser.areas if a.address != _PLACEHOLDER_AREA]
     for device in parser.devices:
         if device.identifier in read.found:
@@ -786,7 +792,7 @@ def _parse_project(
             unaddressed = cast("Any", device)
             unaddressed.address = None
             unaddressed.individual_address = ""
-    return parser, read
+    return parser, read, broken
 
 
 def _parse(
@@ -794,7 +800,7 @@ def _parse(
 ) -> tuple[XMLParser, _RawExtras]:
     with extract(Path(source), password) as contents:
         # populates parser.*
-        parser, without_address = _parse_project(contents, language)
+        parser, without_address, broken = _parse_project(contents, language)
         read_without_address = without_address.found
         # xknxproject exposes neither per-device <BinaryData> (where DCAs persist state, e.g. the MDT
         # DALI "DaliGC16-Backup-Store") nor the <ModuleInstances> Arguments/RepeatIndex needed to
@@ -805,6 +811,7 @@ def _parse(
         extras.losses[:0] = _best_effort(
             "missing data", lambda: _detect_missing_data(contents), []
         )
+        extras.losses.extend(broken.losses())
         _populate_project_metadata(contents, extras)
         extras.project_files = _best_effort(
             "project files", lambda: _capture_project_files(contents), None
@@ -2392,13 +2399,28 @@ def _build_group_addresses(
     installation: Installation, parser: XMLParser, state: _ImportState
 ) -> None:
     ranges: list[GroupRange] = []
-    _build_ranges(installation, parser.group_ranges, None, ranges, state)
+    listed_in: dict[int, GroupRange] = {}
+    _build_ranges(installation, parser.group_ranges, None, ranges, state, listed_in)
 
+    free = (
+        _style(parser.project_info.group_address_style.value) is GroupAddressStyle.FREE
+    )
     search = GroupRangeSearch(ranges)
     for xga in parser.group_addresses:
-        group_range = search.find(xga.raw_address)
+        listed = (
+            listed_in.get(xga.raw_address)
+            if is_group_address(xga.raw_address)
+            else None
+        )
+        group_range = (
+            (listed or search.find(xga.raw_address))
+            if free
+            else (search.find(xga.raw_address) or listed)
+        )
         if group_range is None:
-            continue  # a group address outside every range would violate the schema; skip it
+            # A group address outside every range and not listed in any group would violate
+            # the schema; skip it.
+            continue
         ga = GroupAddress(
             address=xga.raw_address,
             name=xga.name,
@@ -2432,6 +2454,7 @@ def _build_ranges(
     parent: GroupRange | None,
     collected: list[GroupRange],
     state: _ImportState,
+    listed_in: dict[int, GroupRange],
 ) -> None:
     for xr in xranges:
         # Each range takes the next identity read for its (start, end), in document order.
@@ -2462,7 +2485,9 @@ def _build_ranges(
         )
         installation.group_ranges.append(gr)
         collected.append(gr)
-        _build_ranges(installation, xr.group_ranges, gr, collected, state)
+        for address in getattr(xr, "group_addresses", ()):
+            listed_in[address] = gr
+        _build_ranges(installation, xr.group_ranges, gr, collected, state, listed_in)
 
 
 def _insert_links(session: Session, state: _ImportState) -> None:
@@ -2496,8 +2521,24 @@ def _build_spaces(
     installation: Installation, parser: XMLParser, state: _ImportState
 ) -> None:
     space_by_identifier: dict[str, Space] = {}
+    # Devices parsed by xknxproject carry space_id (which may be None when unassigned);
+    # keep the IA lookup only for legacy/fake objects without that attribute.
+    by_id: set[int] = set()
+    for xdevice in parser.devices:
+        if hasattr(xdevice, "space_id"):
+            device = state.device_by_identifier.get(xdevice.identifier)
+            if device is not None:
+                by_id.add(id(device))
     for order, xspace in enumerate(parser.spaces):
-        _build_space(installation, xspace, None, order, state, space_by_identifier)
+        _build_space(
+            installation, xspace, None, order, state, space_by_identifier, by_id
+        )
+    for xdevice in parser.devices:
+        if not hasattr(xdevice, "space_id"):
+            continue
+        device = state.device_by_identifier.get(xdevice.identifier)
+        if device is not None and xdevice.space_id is not None:
+            device.space = space_by_identifier.get(xdevice.space_id)
 
     for order, func in enumerate(parser.functions):
         space = space_by_identifier.get(func.space_id)
@@ -2544,6 +2585,7 @@ def _build_space(
     order: int,
     state: _ImportState,
     space_by_identifier: dict[str, Space],
+    by_id: set[int],
 ) -> None:
     space = Space(
         source_id=xspace.identifier,
@@ -2567,11 +2609,11 @@ def _build_space(
     space_by_identifier[xspace.identifier] = space
     for ia in xspace.devices:
         device = state.device_by_ia.get(ia)
-        if device is not None:
+        if device is not None and id(device) not in by_id:
             device.space = space
     for child_order, child in enumerate(xspace.spaces):
         _build_space(
-            installation, child, space, child_order, state, space_by_identifier
+            installation, child, space, child_order, state, space_by_identifier, by_id
         )
 
 

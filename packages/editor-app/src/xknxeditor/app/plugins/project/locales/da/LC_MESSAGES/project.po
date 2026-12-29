@@ -262,6 +262,23 @@ msgstr "Udskift en enhed med en kopi af en anden i projektet (skabelonen). Den o
 msgid "Not taken over:"
 msgstr "Ikke overtaget:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Sammenkædet med et gruppeobjekt, der kan betyde noget andet:"
+
+msgid "Different data type"
+msgstr "Anden datatype"
+
+msgid "Different direction"
+msgstr "Anden retning"
+
+msgid "Different channel"
+msgstr "Anden kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt kan betyde noget andet. Kontrollér også de andre rækker, da ikke alle forskelle findes."
+msgstr[1] "{count} objekter kan betyde noget andet. Kontrollér også de andre rækker, da ikke alle forskelle findes."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: intet tilsvarende gruppeobjekt"
 
@@ -1080,9 +1097,6 @@ msgstr "Indstillinger for gruppeobjekter ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Kanalnavne ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Opdatering af applikationsprogrammet mislykkedes"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Opdateringen fjernede det, der er anført nedenfor. Fortryd gendanner det."
@@ -3655,6 +3669,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} kopi oprettet"
 msgstr[1] "{count} kopier oprettet"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopierne bruger {count} af kildens gruppeadresser: {addresses}"
+msgstr[1] "Kopierne bruger {count} af kildens gruppeadresser: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresse ændres"
@@ -4073,14 +4092,20 @@ msgstr "Dette symbol er fast og kan ikke ændres."
 msgid "No symbol preview is available in this project."
 msgstr "Der er ingen symbolforhåndsvisning i dette projekt."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Import: PNG/BMP, præcis 64 x 64 pixels, eller MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Import: PNG/BMP i enhver størrelse eller MDT .data."
 
 msgid "Format Details"
 msgstr "Formatdetaljer"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Billeder skaleres ikke. Brug sort og hvid med en uigennemsigtig hvid baggrund. Gennemsigtighed ignoreres."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Billeder skaleres, så de passer i 64 x 64 pixels, centreret på hvidt. Gennemsigtighed bliver hvid, så brug et mørkt symbol."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Det importerede billede har intet, der er mørkt nok til at blive vist sort, så symbolet er helt hvidt. Brug et billede med et mørkt symbol."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Billedet er for stort. Det må højst have lige så mange pixels som 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Farver omregnes til gennemsnittet af rød, grøn og blå. Værdier under 128 vises sorte på enheden; fra 128 og op vises de hvide."
@@ -5802,8 +5827,8 @@ msgstr "Ikke oprettet"
 msgid "Existing group used"
 msgstr "Eksisterende gruppe brugt"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Koblet af hver kopi: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopierne bruger kildens gruppeadresser. Vælg “{create}” under “{associations}” for at give dem nye."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Nogle tilknytninger går tabt, fordi ikke alle nye gruppeadresser kunne oprettes."
@@ -6780,6 +6805,18 @@ msgstr "Der er ikke plads nok til dem alle fra {start}."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Uden startadresse bruges den laveste ledige."
 
+msgid "Find Free Range"
+msgstr "Find ledigt område"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Gruppen for {start} har intet hul, der er stort nok. Det næste begynder ved {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Der er intet hul, der er stort nok, fra {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "For mange rækker til én gruppe: {count} (maksimum: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Vindalarm"
 
@@ -6803,6 +6840,53 @@ msgstr "Klimatilstand"
 
 msgid "Window Contact"
 msgstr "Vindueskontakt"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Opdater {count} enhed"
+msgstr[1] "Opdater {count} enheder"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} enhed med denne version"
+msgstr[1] "Alle {count} enheder med denne version"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} enhed opdateret. Den kræver nu en fuld download."
+msgstr[1] "{count} enheder opdateret. Hver af dem kræver nu en fuld download."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} enhed har ingen nyere version og er uændret."
+msgstr[1] "{count} enheder har ingen nyere version og er uændrede."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} opdateret enhed kan opdateres endnu en gang til en endnu nyere version."
+msgstr[1] "{count} opdaterede enheder kan opdateres endnu en gang til en endnu nyere version."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} enhed kunne ikke opdateres:"
+msgstr[1] "{count} enheder kunne ikke opdateres:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Opdater applikationsprogram for {count} enhed"
+msgstr[1] "Opdater applikationsprogram for {count} enheder"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Opdatering annulleret, intet blev ændret"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Kataloget har ingen nyere version, der erstatter denne"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Den nyere version kan ikke læses fra kataloget"
+
+msgid "The update failed: {error}"
+msgstr "Opdateringen mislykkedes: {error}"
 
 msgid "Edit Siemens DALI-2 channel assignment"
 msgstr "Rediger Siemens DALI-2-kanaltildeling"
@@ -6864,6 +6948,32 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopi"
 msgstr[1] "{count} kopier"
+
+msgid "Not linked with a group object"
+msgstr "Ikke forbundet med et gruppeobjekt"
+
+msgid "Show in Group Addresses"
+msgstr "Vis i gruppeadresser"
+
+msgid "Sends"
+msgstr "Sender"
+
+msgid "Receives"
+msgstr "Modtager"
+
+msgid "Sends and receives"
+msgstr "Sender og modtager"
+
+msgid "Neither sends nor receives"
+msgstr "Hverken sender eller modtager"
+
+msgid "The product data of the device is missing"
+msgstr "Enhedens produktdata mangler"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} gruppeobjekt mere i gruppeadresser"
+msgstr[1] "{count} gruppeobjekter mere i gruppeadresser"
 
 msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
 msgstr "Linje 1 skal være sat til normal busdrift (DaliLine.0.LineConfig = 1), før kanaler tildeles."

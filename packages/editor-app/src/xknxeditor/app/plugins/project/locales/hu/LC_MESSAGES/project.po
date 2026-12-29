@@ -627,6 +627,23 @@ msgstr "Egy eszköz cseréje a projekt egy másik eszközének (a sablonnak) a m
 msgid "Not taken over:"
 msgstr "Nem lett átvéve:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Olyan kommunikációs objektummal összekapcsolva, amely mást jelenthet:"
+
+msgid "Different data type"
+msgstr "Eltérő adattípus"
+
+msgid "Different direction"
+msgstr "Eltérő irány"
+
+msgid "Different channel"
+msgstr "Eltérő csatorna"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objektum mást jelenthet. Ellenőrizze a többi sort is, mert nem minden eltérés ismerhető fel."
+msgstr[1] "{count} objektum mást jelenthet. Ellenőrizze a többi sort is, mert nem minden eltérés ismerhető fel."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: nincs megfelelő kommunikációs objektum"
 
@@ -1243,9 +1260,6 @@ msgstr "Kommunikációs objektumok beállításai ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Csatornák nevei ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Az alkalmazási program frissítése nem sikerült"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "A frissítés eltávolította az alább felsoroltakat. A Visszavonás visszaállítja őket."
@@ -3682,6 +3696,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} másolat létrehozva"
 msgstr[1] "{count} másolat létrehozva"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "A másolatok a forrás {count} csoportcímét használják: {addresses}"
+msgstr[1] "A másolatok a forrás {count} csoportcímét használják: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} cím megváltozik"
@@ -4100,14 +4119,20 @@ msgstr "Ez a szimbólum rögzített, és nem módosítható."
 msgid "No symbol preview is available in this project."
 msgstr "Ebben a projektben nincs szimbólum-előnézet."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Importálás: pontosan 64 x 64 képpontos PNG/BMP vagy MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Importálás: bármilyen méretű PNG/BMP vagy MDT .data."
 
 msgid "Format Details"
 msgstr "Formátum részletei"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "A képek mérete nem változik. Használj fekete-fehér képet átlátszatlan fehér háttérrel. Az átlátszóságot figyelmen kívül hagyjuk."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "A képek 64 x 64 képpontba illeszkedő méretet kapnak, fehér háttéren középre igazítva. Az átlátszó részek fehérek lesznek, ezért használj sötét szimbólumot."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Az importált képen semmi sem elég sötét ahhoz, hogy feketén jelenjen meg, ezért a szimbólum teljesen fehér. Használj sötét szimbólumot tartalmazó képet."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "A kép túl nagy. Legfeljebb annyi képpontja lehet, mint egy 4096 x 4096 méretű képnek."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "A színek a vörös, zöld és kék átlagára alakulnak. A 128 alatti értékek feketén, a 128 vagy nagyobb értékek fehéren jelennek meg az eszközön."
@@ -5830,8 +5855,8 @@ msgstr "Nem jött létre"
 msgid "Existing group used"
 msgstr "Meglévő csoport használva"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Minden másolat kapcsolja: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "A másolatok a forrás csoportcímeit használják. Ha újakat szeretne adni nekik, válassza a(z) „{associations}” részben a(z) „{create}” lehetőséget."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Egyes hozzárendelések elvesznek, mert nem minden új csoportcímet sikerült létrehozni."
@@ -6808,6 +6833,18 @@ msgstr "Nincs elég hely mindegyiknek innen kezdve: {start}."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Kezdőcím nélkül a legalacsonyabb szabad cím lesz használva."
 
+msgid "Find Free Range"
+msgstr "Szabad tartomány keresése"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "A(z) {start} csoportjában nincs elég nagy hézag. A következő itt kezdődik: {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Nincs elég nagy hézag innen kezdve: {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Túl sok sor egy csoporthoz: {count} (legfeljebb: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Szélriasztás"
 
@@ -6831,6 +6868,53 @@ msgstr "HVAC-üzemmód"
 
 msgid "Window Contact"
 msgstr "Ablakérintkező"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "{count} készülék frissítése"
+msgstr[1] "{count} készülék frissítése"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} ilyen verziójú készülék"
+msgstr[1] "Mind a(z) {count} ilyen verziójú készülék"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} készülék frissítve. Most teljes letöltésre van szüksége."
+msgstr[1] "{count} készülék frissítve. Most mindegyiknek teljes letöltésre van szüksége."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} készüléknek nincs újabb verziója, ezért változatlan maradt."
+msgstr[1] "{count} készüléknek nincs újabb verziója, ezért változatlan maradt."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} frissített készülék még egyszer frissíthető, egy még újabb verzióra."
+msgstr[1] "{count} frissített készülék még egyszer frissíthető, egy még újabb verzióra."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} készüléket nem sikerült frissíteni:"
+msgstr[1] "{count} készüléket nem sikerült frissíteni:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "{count} készülék alkalmazási programjának frissítése"
+msgstr[1] "{count} készülék alkalmazási programjának frissítése"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Frissítés megszakítva, semmi sem változott"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "A katalógusban nincs újabb verzió, amely ezt felváltja"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Az újabb verzió nem olvasható be a katalógusból"
+
+msgid "The update failed: {error}"
+msgstr "A frissítés nem sikerült: {error}"
 
 msgid "Edit Siemens DALI-2 channel assignment"
 msgstr "Siemens DALI-2 csatorna-hozzárendelés szerkesztése"
@@ -6892,6 +6976,32 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} másolat"
 msgstr[1] "{count} másolat"
+
+msgid "Not linked with a group object"
+msgstr "Nincs kommunikációs objektummal összekapcsolva"
+
+msgid "Show in Group Addresses"
+msgstr "Megjelenítés a csoportcímeknél"
+
+msgid "Sends"
+msgstr "Küld"
+
+msgid "Receives"
+msgstr "Fogad"
+
+msgid "Sends and receives"
+msgstr "Küld és fogad"
+
+msgid "Neither sends nor receives"
+msgstr "Nem küld és nem fogad"
+
+msgid "The product data of the device is missing"
+msgstr "A készülék termékadatai hiányoznak"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "További {count} kommunikációs objektum a csoportcímeknél"
+msgstr[1] "További {count} kommunikációs objektum a csoportcímeknél"
 
 msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
 msgstr "Az 1. vonalat normál buszüzemre kell állítani (DaliLine.0.LineConfig = 1), mielőtt csatornákat rendelne hozzá."

@@ -262,6 +262,24 @@ msgstr "Substitui um dispositivo por uma cópia de outro do projeto (o modelo). 
 msgid "Not taken over:"
 msgstr "Não mantido:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Vinculado a um objeto de grupo que pode ter outro significado:"
+
+msgid "Different data type"
+msgstr "Tipo de dados diferente"
+
+msgid "Different direction"
+msgstr "Direção diferente"
+
+msgid "Different channel"
+msgstr "Canal diferente"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objeto pode ter outro significado. Verifique também as outras linhas, pois nem todas as diferenças são detetadas."
+msgstr[1] "{count} de objetos podem ter outro significado. Verifique também as outras linhas, pois nem todas as diferenças são detetadas."
+msgstr[2] "{count} objetos podem ter outro significado. Verifique também as outras linhas, pois nem todas as diferenças são detetadas."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: nenhum objeto de grupo correspondente"
 
@@ -1081,9 +1099,6 @@ msgstr "Definições de Objetos de Grupo ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Nomes de Canais ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Falha ao atualizar o programa de aplicação"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "A atualização removeu o que está indicado abaixo. Anular restaura-o."
@@ -3696,6 +3711,12 @@ msgstr[0] "{count} cópia criada"
 msgstr[1] "{count} de cópias criadas"
 msgstr[2] "{count} cópias criadas"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "As cópias utilizam {count} endereço de grupo da origem: {addresses}"
+msgstr[1] "As cópias utilizam {count} de endereços de grupo da origem: {addresses}"
+msgstr[2] "As cópias utilizam {count} endereços de grupo da origem: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} endereço será alterado"
@@ -4144,14 +4165,20 @@ msgstr "Este símbolo é fixo e não pode ser alterado."
 msgid "No symbol preview is available in this project."
 msgstr "Não há pré-visualização do símbolo neste projeto."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Importação: PNG/BMP com exatamente 64 x 64 píxeis ou MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Importação: PNG/BMP de qualquer tamanho ou MDT .data."
 
 msgid "Format Details"
 msgstr "Detalhes do formato"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "As imagens não são redimensionadas. Use preto e branco com um fundo branco opaco. A transparência é ignorada."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "As imagens são ajustadas a 64 x 64 píxeis e centradas sobre branco. A transparência passa a branco, por isso use um símbolo escuro."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "A imagem importada não tem nada suficientemente escuro para aparecer a preto, por isso o símbolo está todo branco. Use uma imagem com um símbolo escuro."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "A imagem é demasiado grande. Pode ter, no máximo, tantos píxeis como uma de 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "As cores são convertidas para a média de vermelho, verde e azul. Valores abaixo de 128 aparecem a preto no dispositivo; a partir de 128, a branco."
@@ -5877,8 +5904,8 @@ msgstr "Não criado"
 msgid "Existing group used"
 msgstr "Grupo existente usado"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Ligado por cada cópia: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "As cópias utilizam os endereços de grupo da origem. Para lhes dar novos, escolha “{create}” em “{associations}”."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Algumas associações perdem-se, porque não foi possível criar todos os novos endereços de grupo."
@@ -6873,6 +6900,18 @@ msgstr "Não há espaço suficiente para todos a partir de {start}."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Sem endereço inicial, é usado o mais baixo livre."
 
+msgid "Find Free Range"
+msgstr "Procurar Intervalo Livre"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "O grupo de {start} não tem nenhum espaço livre suficientemente grande. O próximo começa em {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Não há nenhum espaço livre suficientemente grande a partir de {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Demasiadas linhas para um grupo: {count} (máximo: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Alarme de vento"
 
@@ -6896,6 +6935,60 @@ msgstr "Modo de climatização"
 
 msgid "Window Contact"
 msgstr "Contacto de janela"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Atualizar {count} Dispositivo"
+msgstr[1] "Atualizar {count} de Dispositivos"
+msgstr[2] "Atualizar {count} Dispositivos"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} dispositivo com esta versão"
+msgstr[1] "Todos os {count} de dispositivos com esta versão"
+msgstr[2] "Todos os {count} dispositivos com esta versão"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} dispositivo atualizado. Precisa agora de um download completo."
+msgstr[1] "{count} de dispositivos atualizados. Cada um precisa agora de um download completo."
+msgstr[2] "{count} dispositivos atualizados. Cada um precisa agora de um download completo."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} dispositivo não tem versão mais recente e ficou como estava."
+msgstr[1] "{count} de dispositivos não têm versão mais recente e ficaram como estavam."
+msgstr[2] "{count} dispositivos não têm versão mais recente e ficaram como estavam."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} dispositivo atualizado pode ser atualizado mais uma vez, para uma versão ainda mais recente."
+msgstr[1] "{count} de dispositivos atualizados podem ser atualizados mais uma vez, para uma versão ainda mais recente."
+msgstr[2] "{count} dispositivos atualizados podem ser atualizados mais uma vez, para uma versão ainda mais recente."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "Não foi possível atualizar {count} dispositivo:"
+msgstr[1] "Não foi possível atualizar {count} de dispositivos:"
+msgstr[2] "Não foi possível atualizar {count} dispositivos:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Atualizar programa de aplicação de {count} dispositivo"
+msgstr[1] "Atualizar programa de aplicação de {count} de dispositivos"
+msgstr[2] "Atualizar programa de aplicação de {count} dispositivos"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Atualização cancelada, nada foi alterado"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "O catálogo não tem uma versão mais recente que substitua esta"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Não é possível ler a versão mais recente do catálogo"
+
+msgid "The update failed: {error}"
+msgstr "A atualização falhou: {error}"
 
 msgid "Edit Siemens DALI-2 channel assignment"
 msgstr "Editar atribuição de canal Siemens DALI-2"
@@ -6959,6 +7052,33 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} cópia"
 msgstr[1] "{count} de cópias"
 msgstr[2] "{count} cópias"
+
+msgid "Not linked with a group object"
+msgstr "Não vinculado a um objeto de grupo"
+
+msgid "Show in Group Addresses"
+msgstr "Mostrar nos endereços de grupo"
+
+msgid "Sends"
+msgstr "Envia"
+
+msgid "Receives"
+msgstr "Recebe"
+
+msgid "Sends and receives"
+msgstr "Envia e recebe"
+
+msgid "Neither sends nor receives"
+msgstr "Não envia nem recebe"
+
+msgid "The product data of the device is missing"
+msgstr "Faltam os dados do produto do dispositivo"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Mais {count} objeto de grupo nos endereços de grupo"
+msgstr[1] "Mais {count} de objetos de grupo nos endereços de grupo"
+msgstr[2] "Mais {count} objetos de grupo nos endereços de grupo"
 
 msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
 msgstr "A linha 1 tem de estar configurada para funcionamento normal do barramento (DaliLine.0.LineConfig = 1) antes de atribuir canais."

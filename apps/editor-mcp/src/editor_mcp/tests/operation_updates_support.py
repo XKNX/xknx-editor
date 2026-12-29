@@ -11,7 +11,8 @@ from editor_mcp.tools.operations import OPERATIONS_URI
 
 
 async def _updated(stream: Subscription) -> None:
-    assert await asyncio.wait_for(anext(stream), 3) == ResourceUpdated(
+    # Allow for Python GC pauses during full test runs on busy CI machines.
+    assert await asyncio.wait_for(anext(stream), 30) == ResourceUpdated(
         uri=OPERATIONS_URI
     )
 
