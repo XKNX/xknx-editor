@@ -6910,6 +6910,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "{count} készülék alkalmazási programjának frissítése"
 msgstr[1] "{count} készülék alkalmazási programjának frissítése"
 
+msgid "Update Results"
+msgstr "Frissítési eredmények"
+
+msgid "Update Results…"
+msgstr "Frissítési eredmények…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "A projekt megnyitása óta egyetlen alkalmazási program sem frissült"
+
+msgid "{time} (undone)"
+msgstr "{time} (visszavonva)"
+
+msgid "Removed by the update:"
+msgstr "A frissítés eltávolította:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Frissítve, semmi sem lett eltávolítva:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Frissítés megszakítva, semmi sem változott"
 

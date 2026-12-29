@@ -2015,6 +2015,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     # --- application update ("Update Application Program") ------------
 
+    def _update_result(device: DeviceUpdate) -> dict[str, Any]:
+        assert device.result is not None
+        return {
+            "node_id": device.node_id,
+            "new_version": device.result.new_version,
+            "kept": device.result.kept,
+            "dropped": device.result.dropped,
+            "removed": asdict(device.result.lost),
+        }
+
     @tool("read")
     def project_devices_with_update() -> dict[str, Any]:
         """List devices that project_update_application can update: the local catalog has a
@@ -2084,7 +2094,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         dropped, removed} per device, without_update the node_ids that have no newer version,
         not_updated {node_id, reason} for those that could not be updated (being programmed,
         product data missing), update_again the node_ids of updated devices that a still newer
-        version replaces: call again for these."""
+        version replaces: call again for these.
+
+        project_application_update_results returns what was removed again later."""
         require_project(ctx)
         several = node_ids is not None or device_addresses is not None
         if several and not (node_id is None and device_address is None):
@@ -2092,16 +2104,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "pass one device (node_id or device_address) or several (node_ids and/or "
                 "device_addresses), not both"
             )
-
-        def _result(device: DeviceUpdate) -> dict[str, Any]:
-            assert device.result is not None
-            return {
-                "node_id": device.node_id,
-                "new_version": device.result.new_version,
-                "kept": device.result.kept,
-                "dropped": device.result.dropped,
-                "removed": asdict(device.result.lost),
-            }
 
         def _do_several() -> dict[str, Any]:
             devices = [
@@ -2118,7 +2120,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError("pass at least one device")
             made = project.update_applications(d.node_id for d in devices)
             return {
-                "updated": [_result(d) for d in made.updated],
+                "updated": [_update_result(d) for d in made.updated],
                 "without_update": [d.node_id for d in made.without_update],
                 "not_updated": [
                     {"node_id": d.node_id, "reason": d.reason} for d in made.failed
@@ -2140,7 +2142,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if update.result is None:
                 raise ToolError(update.reason)
             return {
-                **_result(update),
+                **_update_result(update),
                 "note": "project updated; program the device (connection_program_device, "
                 "scope FULL) to apply the change on the bus",
             }
@@ -2149,6 +2151,45 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return ctx.run_locked(_do_several, timeout=_SLOW)
 
         return ctx.run_locked(_do, timeout=_SLOW)
+
+    @tool("read")
+    def project_application_update_results() -> dict[str, Any]:
+        """What the updates of application programs did since the project was opened, newest first
+        ("Update Results"): those of project_update_application and those made in the window. They
+        are kept only while the project is open (also after Save As), not in its file.
+
+        Returns {items, count}; each item is one update: {time, undone, updated, without_update,
+        not_updated}. time is when it was made (ISO 8601, UTC); undone is true when the update is
+        not in effect because it was undone (false again after a redo). updated has {node_id, name,
+        new_version, kept, dropped, removed} per device, as project_update_application returns
+        them (removed: what the device lost), without_update {node_id, name} for the devices that
+        had no newer version, not_updated {node_id, name, reason} for those that could not be
+        updated. name is the individual address and name the device had then; a device may have
+        been deleted since."""
+        require_project(ctx)
+
+        def _read() -> list[dict[str, Any]]:
+            return [
+                {
+                    "time": result.time.isoformat(),
+                    "undone": result.undone,
+                    "updated": [
+                        {**_update_result(d), "name": d.name}
+                        for d in result.made.updated
+                    ],
+                    "without_update": [
+                        {"node_id": d.node_id, "name": d.name}
+                        for d in result.made.without_update
+                    ],
+                    "not_updated": [
+                        {"node_id": d.node_id, "name": d.name, "reason": d.reason}
+                        for d in result.made.failed
+                    ],
+                }
+                for result in project.application_update_results()
+            ]
+
+        return _items(ctx.run_locked(_read))
 
     @tool("read")
     def project_list_application_programs(

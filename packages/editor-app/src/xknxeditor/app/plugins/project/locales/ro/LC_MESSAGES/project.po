@@ -7005,6 +7005,24 @@ msgstr[0] "Actualizare program de aplicație pentru {count} dispozitiv"
 msgstr[1] "Actualizare program de aplicație pentru {count} dispozitive"
 msgstr[2] "Actualizare program de aplicație pentru {count} de dispozitive"
 
+msgid "Update Results"
+msgstr "Rezultate actualizare"
+
+msgid "Update Results…"
+msgstr "Rezultate actualizare…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Niciun program de aplicație nu a fost actualizat de la deschiderea proiectului"
+
+msgid "{time} (undone)"
+msgstr "{time} (anulată)"
+
+msgid "Removed by the update:"
+msgstr "Eliminate de actualizare:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Actualizate, nu s-a eliminat nimic:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Actualizare anulată, nu s-a modificat nimic"
 

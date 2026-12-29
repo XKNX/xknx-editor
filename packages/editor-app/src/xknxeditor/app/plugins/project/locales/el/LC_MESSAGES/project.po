@@ -6885,6 +6885,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "Ενημέρωση προγράμματος εφαρμογής {count} συσκευής"
 msgstr[1] "Ενημέρωση προγράμματος εφαρμογής {count} συσκευών"
 
+msgid "Update Results"
+msgstr "Αποτελέσματα Ενημέρωσης"
+
+msgid "Update Results…"
+msgstr "Αποτελέσματα Ενημέρωσης…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Δεν ενημερώθηκε κανένα πρόγραμμα εφαρμογής από το άνοιγμα του έργου"
+
+msgid "{time} (undone)"
+msgstr "{time} (αναιρέθηκε)"
+
+msgid "Removed by the update:"
+msgstr "Αφαιρέθηκαν από την ενημέρωση:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Ενημερώθηκαν, δεν αφαιρέθηκε τίποτα:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Η ενημέρωση ακυρώθηκε, δεν άλλαξε τίποτα"
 

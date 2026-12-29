@@ -7101,6 +7101,24 @@ msgstr[1] "Posodobitev aplikacijskega programa {count} naprav"
 msgstr[2] "Posodobitev aplikacijskega programa {count} naprav"
 msgstr[3] "Posodobitev aplikacijskega programa {count} naprav"
 
+msgid "Update Results"
+msgstr "Rezultati posodobitev"
+
+msgid "Update Results…"
+msgstr "Rezultati posodobitev…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Od odprtja projekta ni bil posodobljen noben aplikacijski program"
+
+msgid "{time} (undone)"
+msgstr "{time} (razveljavljeno)"
+
+msgid "Removed by the update:"
+msgstr "Odstranila posodobitev:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Posodobljeno, nič ni bilo odstranjeno:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Posodobitev preklicana, nič ni bilo spremenjeno"
 

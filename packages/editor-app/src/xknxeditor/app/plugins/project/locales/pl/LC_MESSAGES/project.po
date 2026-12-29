@@ -6978,6 +6978,24 @@ msgstr[0] "Aktualizuj program aplikacyjny {count} urządzenia"
 msgstr[1] "Aktualizuj program aplikacyjny {count} urządzeń"
 msgstr[2] "Aktualizuj program aplikacyjny {count} urządzeń"
 
+msgid "Update Results"
+msgstr "Wyniki aktualizacji"
+
+msgid "Update Results…"
+msgstr "Wyniki aktualizacji…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Od otwarcia projektu nie zaktualizowano żadnego programu aplikacyjnego"
+
+msgid "{time} (undone)"
+msgstr "{time} (cofnięto)"
+
+msgid "Removed by the update:"
+msgstr "Usunięte przez aktualizację:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Zaktualizowano, niczego nie usunięto:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Aktualizacja anulowana, niczego nie zmieniono"
 

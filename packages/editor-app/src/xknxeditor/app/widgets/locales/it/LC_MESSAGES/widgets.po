@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(immagine)"
 
+msgid "Copy All"
+msgstr "Copia tutto"
+
 msgid "Search…"
 msgstr "Cerca…"
 

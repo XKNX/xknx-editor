@@ -7005,6 +7005,24 @@ msgstr[0] "Aktualizovať aplikačný program {count} zariadenia"
 msgstr[1] "Aktualizovať aplikačný program {count} zariadení"
 msgstr[2] "Aktualizovať aplikačný program {count} zariadení"
 
+msgid "Update Results"
+msgstr "Výsledky aktualizácií"
+
+msgid "Update Results…"
+msgstr "Výsledky aktualizácií…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Od otvorenia projektu nebol aktualizovaný žiadny aplikačný program"
+
+msgid "{time} (undone)"
+msgstr "{time} (vrátené späť)"
+
+msgid "Removed by the update:"
+msgstr "Odstránené aktualizáciou:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Aktualizované, nič nebolo odstránené:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Aktualizácia zrušená, nič sa nezmenilo"
 
