@@ -2611,9 +2611,11 @@ class ProjectService:
         return self._state(project_id).session.get(model, row_id)
 
     def rename_group_range(self, project_id: str, range_id: int, name: str) -> None:
-        self._state(project_id).store.append(
-            RenameGroupRange(range_id=range_id, name=name)
-        )
+        state = self._state(project_id)
+        group_range = state.session.get(GroupRange, range_id)
+        if group_range is not None and group_range.name == name:
+            return
+        state.store.append(RenameGroupRange(range_id=range_id, name=name))
 
     def remove_group_range(self, project_id: str, range_id: int) -> None:
         """Remove a main or middle group with everything below it, the links of its group
@@ -3348,9 +3350,11 @@ class ProjectService:
         return highest + 1 if highest is not None else 0
 
     def rename_function(self, project_id: str, function_id: int, name: str) -> None:
-        self._state(project_id).store.append(
-            RenameFunction(function_id=function_id, name=name)
-        )
+        state = self._state(project_id)
+        function = state.session.get(Function, function_id)
+        if function is not None and function.name == name:
+            return
+        state.store.append(RenameFunction(function_id=function_id, name=name))
 
     def set_function_type(
         self, project_id: str, function_id: int, function_type: str
@@ -3861,7 +3865,11 @@ class ProjectService:
         self._state(project_id).store.give_missing_puids()
 
     def rename_space(self, project_id: str, space_id: int, name: str) -> None:
-        self._state(project_id).store.append(RenameSpace(space_id=space_id, name=name))
+        state = self._state(project_id)
+        space = state.session.get(Space, space_id)
+        if space is not None and space.name == name:
+            return
+        state.store.append(RenameSpace(space_id=space_id, name=name))
 
     def set_space_number(self, project_id: str, space_id: int, number: str) -> None:
         """Set the number of a space, a free text."""
@@ -4152,6 +4160,9 @@ class ProjectService:
                 raise KeyError(f"No space with id {space_id}")
             if not holds_devices(space.space_type):
                 raise SpaceRuleError("no_devices")
+        device = state.session.get(Device, device_id)
+        if device is not None and device.space_id == space_id:
+            return
         state.store.append(SetDeviceSpace(device_id=device_id, space_id=space_id))
 
     def set_device_commissioning(
@@ -6498,7 +6509,11 @@ class ProjectService:
     def rename_group_address(
         self, project_id: str, group_address_id: int, name: str
     ) -> None:
-        self._state(project_id).store.append(
+        state = self._state(project_id)
+        ga = state.session.get(GroupAddress, group_address_id)
+        if ga is not None and ga.name == name:
+            return
+        state.store.append(
             RenameGroupAddress(group_address_id=group_address_id, name=name)
         )
 
