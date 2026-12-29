@@ -173,7 +173,9 @@ class FakeCopyProject:
         self.calls: list[tuple[list[int], ExtendedCopyOptions, bool]] = []
         self._error = error
 
-    def extended_copy(self, node_ids, options, *, accept_losses=False, on_lost=None):
+    def extended_copy(
+        self, node_ids, options, *, accept_losses=False, on_lost=None, on_shared=None
+    ):
         if self._error is not None:
             raise self._error
         self.calls.append((node_ids, options, accept_losses))

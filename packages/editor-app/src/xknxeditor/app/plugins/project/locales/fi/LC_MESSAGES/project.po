@@ -3669,6 +3669,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "Luotiin {count} kopio"
 msgstr[1] "Luotiin {count} kopiota"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopiot käyttävät {count} lähteen ryhmäosoitetta: {addresses}"
+msgstr[1] "Kopiot käyttävät {count} lähteen ryhmäosoitetta: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} osoite muuttuu"
@@ -5816,8 +5821,8 @@ msgstr "Ei luotu"
 msgid "Existing group used"
 msgstr "Olemassa oleva ryhmä käytetty"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Jokaisen kopion liittämä: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopiot käyttävät lähteen ryhmäosoitteita. Jos haluat niille uudet, valitse ”{create}” kohdassa ”{associations}”."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Osa liitoksista menetetään, koska kaikkia uusia ryhmäosoitteita ei voitu luoda."

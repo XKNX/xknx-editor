@@ -3710,6 +3710,12 @@ msgstr[0] "Создана {count} копия"
 msgstr[1] "Созданы {count} копии"
 msgstr[2] "Создано {count} копий"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Копии используют {count} групповой адрес источника: {addresses}"
+msgstr[1] "Копии используют {count} групповых адреса источника: {addresses}"
+msgstr[2] "Копии используют {count} групповых адресов источника: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "Будет изменён {count} адрес"
@@ -5887,8 +5893,8 @@ msgstr "Не создано"
 msgid "Existing group used"
 msgstr "Использована существующая группа"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Связан каждой копией: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Копии используют групповые адреса источника. Чтобы дать им новые, выберите «{create}» в разделе «{associations}»."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Некоторые привязки теряются, так как не все новые групповые адреса удалось создать."

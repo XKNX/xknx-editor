@@ -751,6 +751,7 @@ class ProjectPlugin(ParamEdits):
             compare=self._compare_panel,
             get_project_generation=lambda: api.project.generation,
             on_extended_copy_preview=self._on_extended_copy_preview,
+            keeps_group_addresses=self._api.project.extended_copy_keeps_group_addresses,
             get_segment_choices=api.project.segment_choices,
             get_copy_sources=api.project.extended_copy_sources,
             get_copy_targets=api.project.extended_copy_targets,
@@ -2260,15 +2261,20 @@ class ProjectPlugin(ParamEdits):
         on_copied: OnCopied,
     ) -> None:
         """:meth:`tools_extended_copy` for the window, on a worker; ``on_copied`` gets the result
-        on the UI thread (None: it failed), also with the new IP addresses."""
+        on the UI thread (None: it failed), also with the group addresses the copies share with
+        the source and the new IP addresses."""
         result: LinkResult | None = None
 
         def copy() -> None:
             nonlocal result
             before = self._node_ids()
             count, notes = self.tools_extended_copy(ids, options, accept_losses)
-            text = self._new_ip_text(before) if count else ""
-            result = count, [*notes, text] if text else notes
+            shared = self.extended_copy_shared
+            texts = [
+                M.COPY_SHARED(shared) if shared else "",
+                self._new_ip_text(before) if count else "",
+            ]
+            result = count, [*notes, *(text for text in texts if text)]
 
         self._edit_shortly(S.COPYING, copy, lambda: on_copied(result))
 

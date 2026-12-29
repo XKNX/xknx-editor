@@ -3669,6 +3669,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "U krijua {count} kopje"
 msgstr[1] "U krijuan {count} kopje"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopjet përdorin {count} adresë grupi të burimit: {addresses}"
+msgstr[1] "Kopjet përdorin {count} adresa grupi të burimit: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresë do të ndryshojë"
@@ -5819,8 +5824,8 @@ msgstr "Nuk krijohet"
 msgid "Existing group used"
 msgstr "Përdoret grupi ekzistues"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Çdo kopje lidhet me: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopjet përdorin adresat e grupit të burimit. Për t’u dhënë të reja, zgjidhni “{create}” te “{associations}”."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Disa lidhje do të mungojnë, sepse nuk mund të krijohen të gjitha adresat e reja të grupeve."

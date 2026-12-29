@@ -153,6 +153,8 @@ class BulkEdits:
     # The links the last Replace Device moved to a group object that differs from the old one.
     # That one is not listed does not say that it means the same.
     replaced_differing: tuple[MovedLinks, ...] = ()
+    # The group addresses (as printed) those copies share with their sources.
+    extended_copy_shared: tuple[str, ...] = ()
 
     def __init__(self, api: PluginAPI) -> None:
         self._api = api
@@ -513,13 +515,16 @@ class BulkEdits:
         the preview shows it. Without ``accept_losses`` nothing is made when some element
         cannot get an address (the error says so)."""
         self.extended_copy_ids = ()
+        self.extended_copy_shared = ()
         lost: list[tuple[str, str]] = []
+        shared: list[str] = []
         try:
             new_ids = self._api.project.extended_copy(
                 ids,
                 options,
                 accept_losses=accept_losses,
                 on_lost=lambda device, what: lost.append((device, what)),
+                on_shared=shared.extend,
             )
         except PasteError as exc:
             return 0, [paste_error_text(exc)]
@@ -530,6 +535,7 @@ class BulkEdits:
         except (CopyOptionsError, KeyError) as exc:
             return 0, [copy_options_error_text(exc)]
         self.extended_copy_ids = tuple(new_ids)
+        self.extended_copy_shared = tuple(shared)
         return len(new_ids), [not_copied_text(lost)] if new_ids and lost else []
 
     def tools_extended_copy_preview(
