@@ -491,6 +491,12 @@ class HomeAssistantService(Integration):
         target = major_minor(self.xknxproject_version or INSTALLED_VERSION)
         return target if target in SUPPORTED_VERSIONS else None
 
+    def project_format(self) -> tuple[str, str] | None:
+        target = self.xknxproject_format
+        if target is None:
+            return None
+        return target, self.xknxproject_version or INSTALLED_VERSION
+
     @property
     def xknxproject_supported(self) -> bool:
         """Whether the editor can write project data for Home Assistant's xknxproject."""
@@ -505,10 +511,10 @@ class HomeAssistantService(Integration):
 
     def adapted(self, model: Mapping[str, Any]) -> dict[str, Any] | None:
         """Choose the format and version stamp for the linked integration."""
-        target = self.xknxproject_format
-        if target is None:
+        destination = self.project_format()
+        if destination is None:
             return None
-        return adapt(model, target, self.xknxproject_version or INSTALLED_VERSION)
+        return adapt(model, *destination)
 
     @property
     def state(self) -> LinkState:

@@ -388,15 +388,22 @@ class AppChangeMixin(Declared):
                 NotUpdated.NO_NEWER_VERSION, S.UPDATE_APP_NO_NEWER_VERSION
             )
         new_app = self._catalog.get_application(target.application_id)
+        if new_app is None:
+            raise ApplicationNotUpdated(
+                NotUpdated.NOT_READABLE, S.UPDATE_APP_NOT_READABLE
+            )
+        old_ui = device.dynamic_ui
+        # Store what a calculation anew wrote before reading the device's rows and before the
+        # step, not into the updated device after it.
+        self._store_calculated(edited=device)
         row = next(
             (r for r in self._svc.devices(self._pid) if r.id == device.node_id), None
         )
-        if new_app is None or row is None:
+        if row is None:
             raise ApplicationNotUpdated(
                 NotUpdated.NOT_READABLE, S.UPDATE_APP_NOT_READABLE
             )
         indexer = ApplicationIndexer(new_app.program)
-        old_ui = device.dynamic_ui
         old_indexer = (
             old_ui.indexer
             if old_ui is not None

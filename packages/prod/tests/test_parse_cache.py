@@ -191,7 +191,8 @@ def test_loader_uses_worker_cache_reference_without_reading_xml_again(
         return read_xml(archive, manufacturer_id, app_id)
 
     monkeypatch.setattr(Archive, "read_application_xml", read)
-    registry = load(source, cache_dir=tmp_path)
+    members: dict[tuple[str, str], parse_cache.CacheReference] = {}
+    registry = load(source, cache_dir=tmp_path, cached_members=members)
     assert list(registry.applications) == ["M-0008_A-7072-21-5CC3-O000A"]
     assert reads == list(registry.applications)
 
@@ -200,7 +201,8 @@ def test_loader_uses_worker_cache_reference_without_reading_xml_again(
     assert list(warm.applications) == list(registry.applications)
     assert reads == list(registry.applications)
 
-    next(tmp_path.glob("ir_*.pkl")).write_bytes(b"invalid")
+    (application,) = members.values()
+    application.path.write_bytes(b"invalid")
     reads.clear()
     recovered = load(source, cache_dir=tmp_path)
     assert list(recovered.applications) == list(registry.applications)

@@ -51,7 +51,7 @@ class _App:
         self.app._frame_work = SimpleNamespace(
             requests=self.app._ui_executor.drain,
             master=lambda: None,
-            home_assistant=lambda: None,
+            integrations=lambda: None,
         )
 
     def _catalog(self) -> None:

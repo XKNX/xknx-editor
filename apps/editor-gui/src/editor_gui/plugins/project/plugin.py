@@ -321,6 +321,7 @@ class ProjectPlugin(ParamEdits):
 
         group_bus = GroupValueBus(
             connected=api.connection.can_reach_bus,
+            cancel_read=api.connection.cancel_operation,
             read=lambda address: api.connection.send_group_value(
                 address, GroupValueRead()
             ),
@@ -544,6 +545,11 @@ class ProjectPlugin(ParamEdits):
             get_without_link=api.project.group_addresses_without_link,
             get_uses=api.project.group_address_uses,
             integration_label=api.project.integration_label,
+        )
+
+        api.project.subscribe("closing", self._group_addresses_panel.cancel_reads)
+        api.connection.add_disconnect_requested_listener(
+            self._group_addresses_panel.cancel_reads
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
