@@ -1081,9 +1081,6 @@ msgstr "Cilësimet e objekteve të grupit ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Emrat e kanaleve ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Përditësimi i programit aplikativ dështoi"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Përditësimi hoqi sa renditet më poshtë. Zhbëj e rikthen."
 
@@ -6806,6 +6803,53 @@ msgstr "Modaliteti HVAC"
 
 msgid "Window Contact"
 msgstr "Kontakti i dritares"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Përditëso {count} pajisje"
+msgstr[1] "Përditëso {count} pajisje"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} pajisje me këtë version"
+msgstr[1] "Të gjitha {count} pajisjet me këtë version"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "U përditësua {count} pajisje. Tani i duhet një shkarkim i plotë."
+msgstr[1] "U përditësuan {count} pajisje. Secilës i duhet tani një shkarkim i plotë."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} pajisje nuk ka version më të ri dhe mbeti siç ishte."
+msgstr[1] "{count} pajisje nuk kanë version më të ri dhe mbetën siç ishin."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} pajisje e përditësuar mund të përditësohet edhe një herë, në një version edhe më të ri."
+msgstr[1] "{count} pajisje të përditësuara mund të përditësohen edhe një herë, në një version edhe më të ri."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} pajisje nuk mund të përditësohej:"
+msgstr[1] "{count} pajisje nuk mund të përditësoheshin:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Përditëso programin aplikativ të {count} pajisjeje"
+msgstr[1] "Përditëso programin aplikativ të {count} pajisjeve"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Përditësimi u anulua, asgjë nuk u ndryshua"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Katalogu nuk ka version më të ri që e zëvendëson këtë"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Versioni më i ri nuk mund të lexohet nga katalogu"
+
+msgid "The update failed: {error}"
+msgstr "Përditësimi dështoi: {error}"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "“{name}” nuk mund të jetë në vendin e zgjedhur. Zgjidhni si destinacion: {places}"

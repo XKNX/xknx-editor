@@ -1082,9 +1082,6 @@ msgstr "Настройки групповых объектов ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Названия каналов ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Не удалось обновить прикладную программу"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Обновление удалило перечисленное ниже. Команда «Отменить» восстановит это."
 
@@ -6891,6 +6888,60 @@ msgstr "Режим HVAC"
 
 msgid "Window Contact"
 msgstr "Оконный контакт"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Обновить {count} устройство"
+msgstr[1] "Обновить {count} устройства"
+msgstr[2] "Обновить {count} устройств"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} устройство с этой версией"
+msgstr[1] "Все {count} устройства с этой версией"
+msgstr[2] "Все {count} устройств с этой версией"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "Обновлено {count} устройство. Теперь ему нужна полная загрузка."
+msgstr[1] "Обновлено {count} устройства. Каждому из них теперь нужна полная загрузка."
+msgstr[2] "Обновлено {count} устройств. Каждому из них теперь нужна полная загрузка."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "У {count} устройства нет более новой версии, оно осталось без изменений."
+msgstr[1] "У {count} устройств нет более новой версии, они остались без изменений."
+msgstr[2] "У {count} устройств нет более новой версии, они остались без изменений."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} обновлённое устройство можно обновить ещё раз, до ещё более новой версии."
+msgstr[1] "{count} обновлённых устройства можно обновить ещё раз, до ещё более новой версии."
+msgstr[2] "{count} обновлённых устройств можно обновить ещё раз, до ещё более новой версии."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "Не удалось обновить {count} устройство:"
+msgstr[1] "Не удалось обновить {count} устройства:"
+msgstr[2] "Не удалось обновить {count} устройств:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Обновить прикладную программу {count} устройства"
+msgstr[1] "Обновить прикладную программу {count} устройств"
+msgstr[2] "Обновить прикладную программу {count} устройств"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Обновление отменено, ничего не изменено"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "В каталоге нет более новой версии, которая заменяет эту"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Не удаётся прочитать более новую версию из каталога"
+
+msgid "The update failed: {error}"
+msgstr "Не удалось выполнить обновление: {error}"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "«{name}» не может находиться в выбранном месте. Выберите в качестве цели: {places}"

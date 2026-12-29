@@ -1081,9 +1081,6 @@ msgstr "Innstillinger for gruppeobjekter ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Kanalnavn ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Oppdatering av applikasjonsprogrammet mislyktes"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Oppdateringen fjernet det som er oppført nedenfor. Angre gjenoppretter det."
 
@@ -6803,6 +6800,53 @@ msgstr "Klimamodus"
 
 msgid "Window Contact"
 msgstr "Vinduskontakt"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Oppdater {count} enhet"
+msgstr[1] "Oppdater {count} enheter"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} enhet med denne versjonen"
+msgstr[1] "Alle {count} enheter med denne versjonen"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} enhet oppdatert. Den trenger nå en full nedlasting."
+msgstr[1] "{count} enheter oppdatert. Hver av dem trenger nå en full nedlasting."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} enhet har ingen nyere versjon og er uendret."
+msgstr[1] "{count} enheter har ingen nyere versjon og er uendret."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} oppdatert enhet kan oppdateres en gang til, til en enda nyere versjon."
+msgstr[1] "{count} oppdaterte enheter kan oppdateres en gang til, til en enda nyere versjon."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} enhet kunne ikke oppdateres:"
+msgstr[1] "{count} enheter kunne ikke oppdateres:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Oppdater applikasjonsprogram for {count} enhet"
+msgstr[1] "Oppdater applikasjonsprogram for {count} enheter"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Oppdatering avbrutt, ingenting ble endret"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Katalogen har ingen nyere versjon som erstatter denne"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Den nyere versjonen kan ikke leses fra katalogen"
+
+msgid "The update failed: {error}"
+msgstr "Oppdateringen mislyktes: {error}"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "«{name}» kan ikke være på det valgte stedet. Velg som mål: {places}"

@@ -311,7 +311,7 @@ class UndoPasteMixin(Declared):
     @contextlib.contextmanager
     def one_undo_step(
         self,
-        label: str | Callable[[], str] | None = None,
+        label: str | Callable[[], str | None] | None = None,
         *,
         atomic: bool = False,
         structural: bool = True,
@@ -340,7 +340,7 @@ class UndoPasteMixin(Declared):
     @contextlib.contextmanager
     def grouped_steps(
         self,
-        label: str | Callable[[], str] | None = None,
+        label: str | Callable[[], str | None] | None = None,
         *,
         structural: bool = True,
     ) -> Generator[None]:
