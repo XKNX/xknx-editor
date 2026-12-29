@@ -7226,3 +7226,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} apparaat is overgeslagen: het is intussen verplaatst of verwijderd."
 msgstr[1] "{count} apparaten zijn overgeslagen: ze zijn intussen verplaatst of verwijderd."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} van {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (stroom van de voeding onbekend)"

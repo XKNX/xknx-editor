@@ -299,6 +299,7 @@ class ProjectPlugin(ParamEdits):
             on_show_links=api.project.show_in_bus_diagram,
             on_select_element=api.project.select_element,
             get_selected_topology=lambda: api.project.selected_topology,
+            take_requested=api.project.take_requested_topology_element,
             get_device_segments=api.project.device_segments,
             get_device_product=api.project.device_product,
             get_product_texts=api.project.product_texts,

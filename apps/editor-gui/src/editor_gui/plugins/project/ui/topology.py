@@ -268,6 +268,7 @@ class TopologyPanel:
         on_show_links: Callable[[int], None] | None = None,
         on_select_element: Callable[[str, int], None] = lambda _k, _i: None,
         get_selected_topology: Callable[[], tuple[str, int] | None] = lambda: None,
+        take_requested: Callable[[], tuple[str, int] | None] = lambda: None,
         get_device_segments: Callable[[], dict[int, int]] = dict,
         get_device_product: Callable[[int], tuple[str, str, str]] = lambda _n: (
             "",
@@ -350,6 +351,10 @@ class TopologyPanel:
         # and the one selected: highlighted instead of the device until a device is selected.
         self._on_select_element = on_select_element
         self._get_selected_topology = get_selected_topology
+        # The area, line or segment to select, asked for elsewhere (Health): shown until it was
+        # drawn, scrolled to, with the area and line it is in open.
+        self._take_requested = take_requested
+        self._requested: tuple[str, int] | None = None
         self._on_device_info = on_device_info
         self._on_compare = on_compare
         self._on_show_links = on_show_links
@@ -425,6 +430,7 @@ class TopologyPanel:
         self._rows = TreeRows()
         self._marked = ()
         self._reveal = frozenset()
+        self._requested = None
 
     def render(self) -> None:
         if self._session.switched():
@@ -437,6 +443,10 @@ class TopologyPanel:
             )
         areas = self._get_areas()
         lines_of = {area.id: self._get_lines(area.id) for area in areas}
+        if real and (requested := self._take_requested()) is not None:
+            self._requested = requested
+            self._filter_text = ""
+            self._select_element(*requested)
         segment_of = self._get_device_segments()
         device_tree, unassigned = self._device_lines(
             devices, areas, lines_of, segment_of
@@ -447,7 +457,7 @@ class TopologyPanel:
         )
         words = search_words(self._filter_text)
         self._product_texts = self._get_product_texts() if words else {}
-        begin_tree_area("##topology_tree", real=real)
+        drawn = begin_tree_area("##topology_tree", real=real)
         self._shortcut_row = None
         self._rows.begin()
         rows: dict[int, list[_LineRows]] = {}
@@ -488,6 +498,8 @@ class TopologyPanel:
             areas, rows, unassigned, ordered_ids, words, empty=not devices and not areas
         )
         self._reveal = frozenset()
+        if drawn and real:
+            self._requested = None
         self._rows.end(real=real)
         if self._paste_dialog is not None:
             self._paste_dialog.handle_shortcuts(self._shortcut_row, self._rows)
@@ -583,12 +595,18 @@ class TopologyPanel:
                         ),
                         on_delete=lambda a=area, m=main: self._delete_area(a, m),
                     )
-            if words or any(self._reveals(row) for row in lines):
+            if words or any(
+                self._reveals(row)
+                or self._requested == ("line", row.line.id)
+                or self._requested_in(row)
+                for row in lines
+            ):
                 imgui.set_next_item_open(True, imgui.Cond_.always)
             label = node_label(self._format_area_label(area, main), f"area_{area.id}")
             # The context menu belongs to the node whether it is open or closed.
             self._rows.row(("area", area.id))
             area_open = tree_node(label, area_flags)
+            self._scroll_to_requested(kind, area.id)
             if row_chosen():
                 self._select_element(kind, area.id)
             self._render_area_context_menu(area, [row.line for row in lines], main)
@@ -656,10 +674,11 @@ class TopologyPanel:
                 on_delete=lambda: self._delete_line(area, line),
             )
         label = self._format_line_label(area, line)
-        if self._filter_text.strip() or self._reveals(row):
+        if self._filter_text.strip() or self._reveals(row) or self._requested_in(row):
             imgui.set_next_item_open(True, imgui.Cond_.always)
         self._rows.row(("line", line.id))
         opened = tree_node(node_label(label, f"line_{line.id}"), flags)
+        self._scroll_to_requested("line", line.id)
         if row_chosen():
             self._select_element("line", line.id)
         self._render_line_context_menu(area, line, path)
@@ -727,6 +746,7 @@ class TopologyPanel:
             imgui.set_next_item_open(True, imgui.Cond_.always)
         self._rows.row(("segment", segment.id))
         opened = tree_node(node_label(label, f"segment_{segment.id}"), flags)
+        self._scroll_to_requested("segment", segment.id)
         if row_chosen():
             self._select_element("segment", segment.id)
         if context_menu(f"##segment_ctx_{segment.id}"):
@@ -885,6 +905,15 @@ class TopologyPanel:
             for devices in (row.main, *(devices for _, devices in row.segments))
             for device in devices
         )
+
+    def _requested_in(self, row: _LineRows) -> bool:
+        """Whether the segment asked for elsewhere is one of the line's sub-segments."""
+        return any(self._requested == ("segment", s.id) for s, _ in row.segments)
+
+    def _scroll_to_requested(self, kind: str, element_id: int) -> None:
+        """Scroll to the row just drawn when it is the element asked for elsewhere."""
+        if self._requested == (kind, element_id):
+            imgui.set_scroll_here_y()
 
     def _devices_of(self, dragged: Dragged) -> list[Device]:
         """The devices ``dragged`` names, in its order."""

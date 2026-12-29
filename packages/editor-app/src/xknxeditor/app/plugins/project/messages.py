@@ -3346,6 +3346,15 @@ class ProjectMessages:
         return _("(estimated)")
 
     @property
+    def BUS_CURRENT_OF_SUPPLY(self) -> str:
+        # What the devices of a line need, and what its power supplies give: "185 mA of 640 mA".
+        return _("{needed} of {supplied}")
+
+    @property
+    def BUS_CURRENT_SUPPLY_UNKNOWN(self) -> str:
+        return _("{needed} (current of the power supply unknown)")
+
+    @property
     def PLUGIN_PRODUCT_IMPORTING(self) -> str:
         return _("Importing product data…")
 

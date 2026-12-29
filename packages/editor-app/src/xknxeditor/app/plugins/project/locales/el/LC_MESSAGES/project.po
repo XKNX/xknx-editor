@@ -7195,3 +7195,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} συσκευή παραλείφθηκε: στο μεταξύ μετακινήθηκε ή διαγράφηκε."
 msgstr[1] "{count} συσκευές παραλείφθηκαν: στο μεταξύ μετακινήθηκαν ή διαγράφηκαν."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} από {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (άγνωστο ρεύμα τροφοδοτικού)"

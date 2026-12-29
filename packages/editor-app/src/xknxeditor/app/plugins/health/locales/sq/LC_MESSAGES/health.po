@@ -272,3 +272,19 @@ msgid ""
 msgstr ""
 "Objekte grupi pa adresë grupi.\n"
 "Ato me flamurin Komunikim të çaktivizuar nuk numërohen, pasi as nuk dërgojnë, as nuk marrin."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: sipas të dhënave të produktit pajisjet kërkojnë {needed}, ushqyesit japin {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Rrymë e pamjaftueshme e busit"
+
+msgid "Go to Line"
+msgstr "Shko te linja"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Linjat dhe segmentet, pajisjet e të cilave kërkojnë më shumë rrymë busi sesa japin ushqyesit e tyre.\n"
+"Llogariten vetëm vlerat nga të dhënat e produktit. Pa ushqyes, ose kur rryma e njërit është e panjohur, nuk njoftohet asgjë."

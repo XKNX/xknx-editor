@@ -53,6 +53,8 @@ class _NavigationState:
     focus_group_addresses_requested: bool = False
     requested_building_element: tuple[str, int] | None = None
     focus_buildings_requested: bool = False
+    requested_topology_element: tuple[str, int] | None = None
+    focus_topology_requested: bool = False
     focus_bus_diagram_requested: bool = False
     bus_diagram_request: tuple[int, str] | None = None
     focus_catalog_requested: bool = False
@@ -242,6 +244,37 @@ class NavigationMixin(Declared):
         """One-shot: whether the Buildings tab was asked to focus, then cleared."""
         requested = self._navigation.focus_buildings_requested
         self._navigation.focus_buildings_requested = False
+        return requested
+
+    def show_segment(self, segment_id: int) -> None:
+        """Bring the Topology to the front with a segment selected: a line's main segment as its
+        line, a main line's as its area or the backbone. One that is gone is left alone."""
+        for area in self.get_areas():
+            for line in self.get_lines(area.id):
+                if segment_id == line.main_segment_id:
+                    if line.line_number:
+                        element = ("line", line.id)
+                    else:
+                        element = ("area" if area.area_number else "backbone", area.id)
+                elif any(segment_id == s.id for s in line.segments):
+                    element = ("segment", segment_id)
+                else:
+                    continue
+                self._navigation.requested_topology_element = element
+                self._navigation.focus_topology_requested = True
+                return
+
+    def take_requested_topology_element(self) -> tuple[str, int] | None:
+        """One-shot: the kind and id of the element the Topology panel was asked to select, then
+        cleared."""
+        requested = self._navigation.requested_topology_element
+        self._navigation.requested_topology_element = None
+        return requested
+
+    def take_focus_topology(self) -> bool:
+        """One-shot: whether the Topology tab was asked to focus, then cleared."""
+        requested = self._navigation.focus_topology_requested
+        self._navigation.focus_topology_requested = False
         return requested
 
     def show_in_bus_diagram(self, node_id: int, channel: str = "") -> None:

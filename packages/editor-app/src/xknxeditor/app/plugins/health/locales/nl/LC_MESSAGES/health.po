@@ -272,3 +272,19 @@ msgid ""
 msgstr ""
 "Groepsobjecten zonder groepsadres.\n"
 "Objecten waarvan de vlag Communicatie uit staat, tellen niet mee, omdat ze niet verzenden en niet ontvangen."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: volgens de productgegevens hebben de apparaten {needed} nodig, de voedingen leveren {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Te weinig busstroom"
+
+msgid "Go to Line"
+msgstr "Naar lijn gaan"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Lijnen en segmenten waarvan de apparaten meer busstroom nodig hebben dan de voedingen erin leveren.\n"
+"Alleen waarden uit productgegevens tellen. Zonder voeding, of als de stroom van een ervan onbekend is, wordt niets gemeld."

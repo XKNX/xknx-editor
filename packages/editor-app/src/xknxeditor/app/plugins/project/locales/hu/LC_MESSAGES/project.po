@@ -7220,3 +7220,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} készülék kimaradt: időközben áthelyezték vagy törölték."
 msgstr[1] "{count} készülék kimaradt: időközben áthelyezték vagy törölték őket."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (a tápegység árama ismeretlen)"

@@ -7082,3 +7082,9 @@ msgstr[0] "已将 {count} 个设备分配到“{target}”。"
 msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "已跳过 {count} 个设备：在此期间已被移动或删除。"
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed}（电源电流未知）"

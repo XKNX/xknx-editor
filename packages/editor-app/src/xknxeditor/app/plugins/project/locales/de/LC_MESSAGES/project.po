@@ -7323,3 +7323,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} Gerät wurde ausgelassen: Es wurde inzwischen verschoben oder gelöscht."
 msgstr[1] "{count} Geräte wurden ausgelassen: Sie wurden inzwischen verschoben oder gelöscht."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} von {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (Strom der Spannungsversorgung unbekannt)"

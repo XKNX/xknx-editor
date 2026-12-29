@@ -343,6 +343,9 @@ async def test_a_device_whose_secure_tables_are_too_small(
                 "device_node_id": site.receiver,
                 "ga_id": None,
                 "check": check,
+                "line_id": None,
+                "segment_id": None,
+                "bus_currents": None,
             }
         ]
         (group,) = health["groups"]

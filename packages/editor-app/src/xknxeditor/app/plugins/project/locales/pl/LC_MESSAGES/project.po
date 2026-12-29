@@ -7297,3 +7297,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "Pominięto {count} urządzenie: w międzyczasie zostało przesunięte lub usunięte."
 msgstr[1] "Pominięto {count} urządzenia: w międzyczasie zostały przesunięte lub usunięte."
 msgstr[2] "Pominięto {count} urządzeń: w międzyczasie zostały przesunięte lub usunięte."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} z {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (prąd zasilacza nieznany)"

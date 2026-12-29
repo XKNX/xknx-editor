@@ -7192,3 +7192,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} enhet ble utelatt: den er flyttet eller slettet i mellomtiden."
 msgstr[1] "{count} enheter ble utelatt: de er flyttet eller slettet i mellomtiden."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} av {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (strømforsyningens strøm er ukjent)"
