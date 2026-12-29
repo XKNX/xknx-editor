@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from xknx.io.const import DEFAULT_INDIVIDUAL_ADDRESS
+from xknx.telegram import IndividualAddress
 from xknx.telegram.apci import APCI, MemoryRead, MemoryResponse
 
 from packages.recover.tests._read_device import Contents
@@ -13,6 +15,12 @@ from xknxeditor.app.plugins.recover.tests._coupler_bus import (
     LineCoupler,
     Read,
     push_button,
+)
+from xknxeditor.download.communication_path import (
+    Coupler,
+    Installation,
+    release_installation,
+    set_installation,
 )
 from xknxeditor.recover import recover_device_at
 
@@ -228,3 +236,126 @@ def test_stop_while_a_coupler_is_asked_reads_no_device(
     assert {to for to, _ in read.sent} == {COUPLER}
     assert read.entries[0].recovered is None
     assert read.entries[0].error is None
+
+
+def test_a_disturbance_with_the_shortest_frames_does_not_fail_the_device(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bus = CouplerBus(
+        monkeypatch,
+        {DEVICE: push_button()},
+        {COUPLER: LineCoupler(15, tells=False)},
+    )
+    disturbed = False
+
+    def once(_address: str, payload: APCI) -> bool:
+        """The first short answer is lost, with every repetition of its question."""
+        nonlocal disturbed
+        connections = [to for to, text in bus.telegrams if text == "TConnect()"]
+        if connections.count(DEVICE) != 3 or not isinstance(payload, MemoryResponse):
+            return False
+        disturbed = True
+        return True
+
+    bus.drop = once
+    try:
+        read = bus.read()
+    finally:
+        bus.close()
+    assert disturbed
+    assert read.connections(DEVICE) == 4
+    undisturbed, _ = _read(monkeypatch, {COUPLER: LineCoupler(254)})
+    assert _values(read) == _values(undisturbed)
+
+
+@pytest.mark.parametrize(("passes", "block"), [(55, 52), (40, 12)])
+def test_the_length_that_got_through_is_kept_for_the_devices_behind_it(
+    monkeypatch: pytest.MonkeyPatch, passes: int, block: int
+) -> None:
+    coupler = LineCoupler(passes, tells=False)
+    read, bus = _read(monkeypatch, {COUPLER: coupler}, DEVICE, OTHER)
+    assert read.connections(DEVICE) > 1
+    assert read.connections(OTHER) == 1
+    assert max(_blocks(bus, OTHER)) == block
+    first, second = _values(read)
+    assert first == second
+
+
+def test_the_length_that_got_through_counts_for_its_way_only(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    elsewhere = "1.3.5"
+    couplers = {COUPLER: LineCoupler(40, tells=False), "1.3.0": LineCoupler(254)}
+    read, bus = _read(monkeypatch, couplers, DEVICE, elsewhere)
+    assert read.connections(elsewhere) == 1
+    assert max(_blocks(bus, elsewhere)) == 63
+
+
+def test_nothing_is_written_to_a_coupler(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Also when one blocks point-to-point messages, which a download has it pass for a while."""
+    device, first, second = "2.3.5", "2.0.0", "2.3.0"
+    couplers = {
+        "1.0.0": LineCoupler(254),
+        first: LineCoupler(254),
+        second: LineCoupler(55),
+    }
+    bus = CouplerBus(monkeypatch, {device: push_button()}, couplers)
+    blocking = Coupler(IndividualAddress(first), block_unicast=True)
+    behind = Coupler(IndividualAddress(second))
+    set_installation(
+        bus.xknx,
+        Installation(
+            couplers={coupler.address: coupler for coupler in (blocking, behind)}
+        ),
+    )
+    try:
+        read = bus.read()
+    finally:
+        release_installation(bus.xknx)
+        bus.close()
+    assert _values(read)
+    services = {
+        text.split("(")[0].strip("<").split()[0]
+        for to, text in read.sent
+        if to in couplers
+    }
+    assert services == {
+        "TConnect",
+        "TAck",
+        "TDisconnect",
+        "DeviceDescriptorRead",
+        "PropertyValueRead",
+    }
+
+
+def test_stop_between_two_couplers_asks_no_further_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device = "2.3.5"
+    bus = CouplerBus(monkeypatch, {device: push_button()}, {})
+
+    def stop(address: str) -> None:
+        if address == "1.0.0":
+            bus.service.stop()
+
+    bus.on_connect = stop
+    try:
+        read = bus.read()
+    finally:
+        bus.close()
+    assert {to for to, _ in read.sent} == {"1.0.0"}
+    assert read.entries[0].error is None
+
+
+def test_over_ip_routing_only_the_couplers_of_the_device_are_asked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The address the editor sends from is made up then: its line has no couplers."""
+    bus = CouplerBus(monkeypatch, {DEVICE: push_button()}, {COUPLER: LineCoupler(55)})
+    bus.xknx.current_address = DEFAULT_INDIVIDUAL_ADDRESS
+    try:
+        read = bus.read()
+    finally:
+        bus.close()
+    assert {to for to, _ in read.sent} == {"1.0.0", COUPLER, DEVICE}
+    assert _values(read)

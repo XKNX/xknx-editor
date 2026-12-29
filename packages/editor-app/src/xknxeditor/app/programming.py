@@ -15,7 +15,9 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
+from xknx.io.const import DEFAULT_INDIVIDUAL_ADDRESS as ROUTING_ADDRESS
 from xknx.profile.const import ResourceDevicePropertyId, ResourceGenericPropertyId
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.device import address_order
 
@@ -645,52 +647,76 @@ def _lower(first: int | None, second: int | None) -> int | None:
 
 
 def _coupler_sessions(
-    xknx: XKNX,
+    xknx: XKNX, *, routed: bool = True
 ) -> tuple[
     Callable[[IndividualAddress], ConnectionManager],
     Callable[[IndividualAddress], ConnectionManager | None],
 ]:
     """How a coupler is asked: with its key when it has one, and in the clear when it has one
-    and does not take it (see :func:`xknxeditor.download.route.ask_coupler`)."""
+    and does not take it (see :func:`xknxeditor.download.route.ask_coupler`). Not ``routed``,
+    nothing is written to the couplers before it, and one they block does not answer."""
     from xknxeditor.download.communication_path import coupler_security
     from xknxeditor.download.session import management_session
 
     return (
         lambda address: management_session(
-            xknx, address, coupler_security(xknx, address)
+            xknx, address, coupler_security(xknx, address), routed=routed
         ),
         lambda address: (
-            management_session(xknx, address, None)
+            management_session(xknx, address, None, routed=routed)
             if coupler_security(xknx, address) is not None
             else None
         ),
     )
 
 
+# The addresses without an area and a line are on the backbone.
+_BACKBONE = IndividualAddress("0.0.0")
+
+
 class ReadingRoutes:
     """The ways from the interface to the devices one run reads. The couplers on them are asked
-    what they pass, each once per run. They follow from the addresses alone, as a device is
-    often read without a project: a coupler asked may not exist."""
+    what they pass, each once per run and without writing anything to one. They follow from the
+    addresses alone, as a device is often read without a project: a coupler asked may not exist.
+    None is asked any more once the run is ``canceled``."""
 
-    def __init__(self, xknx: XKNX) -> None:
+    def __init__(self, xknx: XKNX, canceled: Callable[[], bool]) -> None:
         self._xknx = xknx
-        connect, connect_plain = _coupler_sessions(xknx)
+        self._canceled = canceled
+        connect, connect_plain = _coupler_sessions(xknx, routed=False)
         self._limits = route.RouteLimits(
             lambda coupler: route.ask_coupler(coupler, connect, connect_plain)
         )
+        # What got through on a way where longer frames did not.
+        self._got_through: dict[tuple[IndividualAddress, ...], int] = {}
+
+    def _couplers(self, device: IndividualAddress) -> tuple[IndividualAddress, ...]:
+        interface = self._xknx.current_address
+        if interface == ROUTING_ADDRESS:
+            # What xknx sends from over IP routing. The editor is on the backbone then, not on
+            # the line of that address.
+            interface = _BACKBONE
+        return tuple(route.route_couplers(interface, device))
 
     async def to(
         self, device: IndividualAddress, interface_max_apdu_length: int | None
     ) -> tuple[int | None, bool]:
         """The interface's maximum APDU length lowered to what the couplers on the way to
-        ``device`` told they pass, and whether there are couplers on it that have to be
-        reckoned with: one may not have told. Asks nobody for a device on the interface's own
-        line, or when the interface takes standard frames only."""
+        ``device`` told they pass and to what :meth:`got_through` on it, and whether there are
+        couplers on it that have to be reckoned with: one may not have told. Asks nobody for a
+        device on the interface's own line, or when the interface takes standard frames only."""
         if _standard_frames_only(interface_max_apdu_length):
             return interface_max_apdu_length, False
-        couplers = route.route_couplers(self._xknx.current_address, device)
-        limit = await self._limits.limit(couplers)
+        couplers = self._couplers(device)
+        limit = await self._limits.limit(couplers, self._canceled)
+        limit = _lower(limit, self._got_through.get(couplers))
         return _lower(interface_max_apdu_length, limit), bool(couplers)
+
+    def got_through(self, device: IndividualAddress, max_apdu_length: int) -> None:
+        """Reading ``device`` succeeded with this length after longer frames had failed: the
+        devices reached over the same couplers are read with it from the start."""
+        if couplers := self._couplers(device):
+            self._got_through[couplers] = max_apdu_length
 
 
 async def with_device_tables(

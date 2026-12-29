@@ -15,6 +15,7 @@ import re
 import threading
 from concurrent.futures import Future
 from dataclasses import dataclass, field, replace
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
@@ -753,7 +754,7 @@ class RecoverService:
 
         xknx = self._api.connection.xknx
         assert xknx is not None
-        routes = ReadingRoutes(xknx)
+        routes = ReadingRoutes(xknx, self._cancelled)
         for done, entry in enumerate(targets, start=1):
             if self._cancel:
                 break
@@ -765,8 +766,9 @@ class RecoverService:
                 from xknxeditor.app.plugins.recover import dali, smarttouch
                 from xknxeditor.app.plugins.recover.mdt import addin_reader
 
+                address = IndividualAddress(entry.address)
                 max_apdu_length, over_couplers = await routes.to(
-                    IndividualAddress(entry.address),
+                    address,
                     self._api.connection.interface_max_apdu_length,
                 )
                 if self._cancel:
@@ -784,6 +786,7 @@ class RecoverService:
                     **_search_hooks(entry.application),
                     interface_max_apdu_length=max_apdu_length,
                     over_couplers=over_couplers,
+                    got_through=partial(routes.got_through, address),
                     progress=self._on_recover_stage,
                     project_code_page=self._api.project.project_code_page(),
                     effort=self.effort,

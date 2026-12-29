@@ -132,6 +132,8 @@ class CouplerBus(ScanBus):
         assert isinstance(data, CEMILData)
         address = str(data.dst_addr)
         self.telegrams.append((address, str(data.payload or data.tpci)))
+        if isinstance(data.tpci, tpci.TConnect):
+            self.on_connect(address)
         self.xknx.cemi_handler.handle_cemi_frame(
             CEMIFrame(code=CEMIMessageCode.L_DATA_CON, data=data)
         )

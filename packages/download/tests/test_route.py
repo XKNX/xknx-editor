@@ -412,6 +412,22 @@ async def test_the_limits_of_a_run_ask_each_coupler_once() -> None:
     assert await limits.limit(_addresses("1.5.0")) == 254
 
 
+async def test_no_coupler_is_asked_after_a_cancellation() -> None:
+    asked: list[str] = []
+
+    async def ask(coupler: IndividualAddress) -> CouplerAnswer:
+        asked.append(str(coupler))
+        return CouplerAnswer(55, reached=True)
+
+    limits = RouteLimits(ask)
+    way = _addresses("1.2.0", "1.0.0")
+    assert await limits.limit(way, lambda: bool(asked)) == 55
+    assert asked == ["1.2.0"]
+    # The one left out is still asked when it is needed later.
+    await limits.limit(way)
+    assert asked == ["1.2.0", "1.0.0"]
+
+
 async def test_couplers_after_a_standard_frame_one_are_not_asked() -> None:
     limit, managers = await _route_limit(
         {"1.2.0": _coupler(None), "1.0.0": _coupler(55)}

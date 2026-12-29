@@ -202,16 +202,22 @@ class RouteLimits:
         self._ask = ask
         self._answers: dict[IndividualAddress, CouplerAnswer] = {}
 
-    async def limit(self, couplers: Iterable[IndividualAddress]) -> int | None:
+    async def limit(
+        self,
+        couplers: Iterable[IndividualAddress],
+        canceled: Callable[[], bool] = lambda: False,
+    ) -> int | None:
         """The smallest length ``couplers`` told, ``None`` when none told one. Unlike
         :func:`route_max_apdu_length`, a coupler that is there and does not tell sets no limit:
         whoever reads over it finds the length with shorter and shorter frames. Once the route
-        is down to 15, the couplers after it are not asked."""
+        is down to 15, the couplers after it are not asked, nor is any once ``canceled``."""
         lowest: int | None = None
         for coupler in couplers:
             if lowest is not None and lowest <= DEFAULT_MAX_APDU_LENGTH:
                 break
             if coupler not in self._answers:
+                if canceled():
+                    break
                 self._answers[coupler] = await self._ask(coupler)
             length = self._answers[coupler].length
             if length is not None:
