@@ -14,8 +14,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from editor_gui import main
-from editor_gui.main import KnxGuiApp
+from editor_gui import classic as main
+from editor_gui.classic import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app import settings
 from xknxeditor.app.plugins.base import Logger

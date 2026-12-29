@@ -507,26 +507,17 @@ msgstr "Proje şuraya dışa aktarılamadı: {name}."
 msgid "MyKNX did not issue the certificate for the project:"
 msgstr "MyKNX proje için sertifika düzenlemedi:"
 
-msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
-msgstr "Sertifika olmadan dışa aktarmak için \"Dışa Aktarmayı İmzala\" penceresinde \"Sertifikasız Dışa Aktar\" seçeneğini veya \"Dongle ile Lisansla\" sekmesini seçin."
-
 msgid "{name} cannot be imported."
 msgstr "{name} içe aktarılamıyor."
 
 msgid "The file was written, but it refers to product data that is not in the catalog: {references}. Add these products to the catalog and export again."
 msgstr "Dosya yazıldı, ancak katalogda olmayan ürün verilerine başvuruyor: {references}. Bu ürünleri kataloğa ekleyin ve yeniden dışa aktarın."
 
-msgid "Sign Export"
-msgstr "Dışa Aktarmayı İmzala"
+msgid "Sign with MyKNX login"
+msgstr "MyKNX oturumuyla imzala"
 
-msgid "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\nETS 5: just use 'Export Without Certificate'."
-msgstr "ETS 6: MyKNX oturumu veya dongle ile lisanslanmış bir .knxproj gerekir.\nETS 5: yalnızca 'Sertifikasız Dışa Aktar' seçeneğini kullanın."
-
-msgid "Sign with MyKNX Login"
-msgstr "MyKNX Oturumuyla İmzala"
-
-msgid "License with a Dongle"
-msgstr "Dongle ile Lisansla"
+msgid "License with a dongle"
+msgstr "Dongle ile lisansla"
 
 msgid "ETS must not be running on any computer with this MyKNX account while you log in and export here."
 msgstr "Burada oturum açıp dışa aktarma yaparken bu MyKNX hesabıyla hiçbir bilgisayarda ETS çalışmamalıdır."
@@ -555,8 +546,8 @@ msgstr "2FA Oturumu Başlat"
 msgid "MyKNX OAuth Credentials (2FA)"
 msgstr "MyKNX OAuth Kimlik Bilgileri (2FA)"
 
-msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
-msgstr "Yalnızca iki faktörlü kimlik doğrulama kullanan hesaplar için gereklidir. Normal oturum açma reddedildiğinde 2FA oturumu tarayıcınızda otomatik olarak açılır. OAuth istemci kimliğini/gizli anahtarını girin veya bunları kurulu ETS'nizden çıkarın: ETS program klasöründen 'Knx.Ets.MyKnx.dll' dosyasını seçin (ör. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatif olarak, lisanslı herhangi bir ETS kuruluysa çevrimiçi imzalamayı tamamen atlayın ve bunun yerine yerel proje deposunu kullanın - 'Dongle ile Lisansla' sekmesine bakın."
+msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
+msgstr "Yalnızca iki faktörlü kimlik doğrulama kullanan hesaplar için gereklidir. Normal oturum açma reddedildiğinde 2FA oturumu tarayıcınızda otomatik olarak açılır. OAuth istemci kimliğini/gizli anahtarını girin veya bunları kurulu ETS'nizden çıkarın: ETS program klasöründen 'Knx.Ets.MyKnx.dll' dosyasını seçin (ör. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatif olarak, lisanslı herhangi bir ETS kuruluysa çevrimiçi imzalamayı tamamen atlayın ve bunun yerine yerel proje deposunu kullanın - 'Dongle ile lisansla' seçeneğine bakın."
 
 msgid "Client ID"
 msgstr "İstemci Kimliği"
@@ -592,13 +583,10 @@ msgid "expired"
 msgstr "süresi dolmuş"
 
 msgid "None of these licenses can sign online. Only ETS6 (or a cloud-enabled ETS app) licenses produce a certificate; ETS5/older licenses cannot. Use 'License with a dongle' instead."
-msgstr "Bu lisansların hiçbiri çevrimiçi imzalayamaz. Yalnızca ETS6 (veya bulut özellikli bir ETS uygulaması) lisansları sertifika üretir; ETS5/daha eski lisanslar üretemez. Bunun yerine 'Dongle ile Lisansla' seçeneğini kullanın."
+msgstr "Bu lisansların hiçbiri çevrimiçi imzalayamaz. Yalnızca ETS6 (veya bulut özellikli bir ETS uygulaması) lisansları sertifika üretir; ETS5/daha eski lisanslar üretemez. Bunun yerine 'Dongle ile lisansla' seçeneğini kullanın."
 
 msgid "Login failed: {error}"
 msgstr "Oturum açılamadı: {error}"
-
-msgid "Format Version"
-msgstr "Format Sürümü"
 
 msgid "ETS 6 (schema 23)"
 msgstr "ETS 6 (şema 23)"
@@ -611,9 +599,6 @@ msgstr "İmza Anahtarı…"
 
 msgid "Signing Key"
 msgstr "İmza Anahtarı"
-
-msgid "Folder signature uses a placeholder key. Enter a valid signature under 'Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Klasör imzası yer tutucu bir anahtar kullanıyor. 'İmza Anahtarı…' altında geçerli bir imza girin veya 'Dongle ile Lisansla' yolunu kullanın."
 
 msgid "Export to ProjectStore"
 msgstr "ProjectStore'a Dışa Aktar"
@@ -647,15 +632,6 @@ msgstr "Kopya Ekle"
 
 msgid "XKNX Export"
 msgstr "XKNX Dışa Aktarma"
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Projeyi, kopyayı dongle lisansınızla yeniden imzalayan kendi lisanslı ETS'niz üzerinden yeniden lisanslayın:\n\nETS 6 - yerel proje deposunu kullanın:\n1. 'ProjectStore'a Dışa Aktar' düğmesine tıklayın. Bu, projenin 'P-XXXX' klasörünü doğrudan ETS 6 proje deponuza yazar. ETS bu bilgisayarda kurulu değilse depo klasörü (veya daha sonra elle kopyalayacağınız herhangi bir klasör) sorulur. Proje parolası bu klasörü korumaz: güvenli grup adreslerinin anahtarları klasörde okunabilir.\n2. Dışa aktarma için C:\\ProgramData\\KNX\\ETS6\\Installer içindeki 'installer.guid' dosyanız gerekir. Otomatik olarak bulunamazsa bu dosyayı seçmeniz istenir.\n3. ETS 6'yı yeniden başlatın - proje, proje genel bakışında görünür.\n4. Orada projenin bir kopyasını oluşturun (genel bakışta Kopyala). Kopya lisansınızla yeniden imzalanır - kopyayı açın, ardından normal şekilde kullanın veya dışa aktarın.\n\nETS 5 - proje deposu gerekmez:\nBir .knxproj kaydetmek için 'Sertifikasız Dışa Aktar' seçeneğini (sürüm olarak ETS 5 ile) ve etkin bir imza anahtarını seçin, ardından bu dosyayı ETS 5'e içe aktarın.\n\nBu işlem lisansınızın proje başına cihaz sınırıyla kısıtlıdır."
-
-msgid "Sign & Export"
-msgstr "İmzala ve Dışa Aktar"
-
-msgid "Export Without Certificate"
-msgstr "Sertifikasız Dışa Aktar"
 
 msgid "Export ETS Project"
 msgstr "ETS Projesini Dışa Aktar"
@@ -1646,11 +1622,8 @@ msgstr "Özellik öner"
 msgid "Show All Issues"
 msgstr "Tüm bildirimleri göster"
 
-msgid "License Through Installed ETS"
+msgid "License through installed ETS"
 msgstr "Kurulu ETS ile lisansla"
-
-msgid "Export Through ETS"
-msgstr "ETS ile dışa aktar"
 
 msgid "Found ETS {version}."
 msgstr "ETS {version} bulundu."
@@ -1661,8 +1634,8 @@ msgstr "(bilinmeyen sürüm)"
 msgid "No installed ETS was found."
 msgstr "Kurulu bir ETS bulunamadı."
 
-msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "ETS üzerinden dışa aktarma, lisanslı bir donanım anahtarı veya MyKNX bulut lisansı (ETS 6.4) ile çalışır. Dışa aktarma tamamlanana kadar ETS’yi kapalı tutun. Bulut lisansı için önce ETS içinden MyKNX’e bir kez giriş yapın. ETS 5, fiziksel bir donanım anahtarı gerektirir."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first."
+msgstr "ETS üzerinden dışa aktarma, lisanslı bir donanım anahtarı veya MyKNX bulut lisansı (ETS 6.4) ile çalışır. Dışa aktarma tamamlanana kadar ETS’yi kapalı tutun. Bulut lisansı için önce ETS içinden MyKNX’e bir kez giriş yapın."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Bu test edilmemiş ETS sürümünü yine de kullan"
@@ -1676,26 +1649,11 @@ msgstr "Kurulu bir ETS bulunamadı veya bu bir Windows değil."
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Yalnızca ETS kurulu Windows üzerinde çalışır; bu sistem Windows değil."
 
-msgid "No installed ETS was found in the usual locations."
-msgstr "Her zamanki konumlarda kurulu bir ETS bulunamadı."
-
 msgid "ETS was found, but the .NET SDK (or a prebuilt helper) is needed to run the export."
 msgstr "ETS bulundu, ancak dışa aktarmayı çalıştırmak için .NET SDK (veya önceden derlenmiş bir yardımcı) gerekir."
 
-msgid "Two ETS versions are installed — choose which one signs the export:"
-msgstr "İki ETS sürümü kurulu — dışa aktarmayı hangisinin imzalayacağını seçin:"
-
-msgid "ETS 6 ({version})"
-msgstr "ETS 6 ({version})"
-
-msgid "ETS 5 ({version})"
-msgstr "ETS 5 ({version})"
-
-msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects. The \"{tab}\" tab is the faster way."
-msgstr "ETS 5 üzerinden dışa aktarma yavaştır: 80 cihaz ve 800 grup adresi için yaklaşık 3 dakika, daha büyük projelerde daha uzun. Daha hızlı yol \"{tab}\" sekmesidir."
-
-msgid "No signing key is needed for \"{action}\"; it only signs \"{skip}\"."
-msgstr "\"{action}\" için imzalama anahtarı gerekmez; yalnızca \"{skip}\" imzalanır."
+msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects."
+msgstr "ETS 5 üzerinden dışa aktarma yavaştır: 80 cihaz ve 800 grup adresi için yaklaşık 3 dakika, daha büyük projelerde daha uzun."
 
 msgid "Product Database Password"
 msgstr "Ürün veritabanı parolası"
@@ -1826,9 +1784,6 @@ msgstr ".knxproj İmza Anahtarı"
 msgid ".knxproj Signing Key…"
 msgstr ".knxproj İmza Anahtarı…"
 
-msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Klasör imzası yer tutucu bir anahtar kullanıyor. '.knxproj İmza Anahtarı…' altında geçerli bir imza girin veya 'Dongle ile Lisansla' yöntemini kullanın."
-
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
 
@@ -1837,9 +1792,6 @@ msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
 msgstr "Dışa Aktarma Formatı"
-
-msgid "Export Method"
-msgstr "Dışa Aktarma Yöntemi"
 
 msgid "Automatic"
 msgstr "Otomatik"
@@ -1979,6 +1931,12 @@ msgstr "ETS bu dosyayı reddeder: Dosyanın bir imzalama anahtarıyla imzalanmas
 msgid "Export Anyway"
 msgstr "Yine de dışa aktar"
 
+msgid "Read Only"
+msgstr "Salt Okunur"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Yapay zekâ araçları projeye bakabilir, değişiklikleri önizleyebilir ve veri yolundan okuyabilir, ancak hiçbir şeyi değiştiremez: düzenleme yapamaz, dosya yazamaz, bağlanamaz ve cihaz programlayamaz. Bunu yalnızca siz yeniden kapatabilirsiniz. Yapay zekâ aracı değişikliği yeniden bağlandığında görür."
+
 msgid "Tool Discovery"
 msgstr "Araç keşfi"
 
@@ -2054,8 +2012,6 @@ msgstr "Proje {path} olarak oluşturulamadı: {error}"
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "{path} olarak kaydedilmedi: bu arada proje kapatıldı veya başka bir proje açıldı."
 
-
-
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "{path} konumuna aktarılmadı: bu arada proje kapatıldı veya başka bir proje açıldı."
 
@@ -2064,6 +2020,117 @@ msgstr "{device} programlama LED'inin söndüğünü onaylamadı. Şimdi çıkar
 
 msgid "Problems at the Last Exit"
 msgstr "Son Çıkıştaki Sorunlar"
+
+msgid "{ets} can open the file."
+msgstr "{ets} dosyayı açabilir."
+
+msgid "{ets} will reject the file."
+msgstr "{ets} dosyayı reddedecek."
+
+msgid "It is not known whether {ets} can open the file."
+msgstr "{ets} uygulamasının dosyayı açıp açamayacağı bilinmiyor."
+
+msgid "This file is not made for ETS: ETS may reject it."
+msgstr "Bu dosya ETS için hazırlanmadı: ETS onu reddedebilir."
+
+msgid "No signing key is set."
+msgstr "İmza anahtarı ayarlanmamış."
+
+msgid "It lacks product data the project refers to."
+msgstr "Projenin başvurduğu ürün verileri eksik."
+
+msgid "The product data of some devices only exists for a newer ETS."
+msgstr "Bazı cihazların ürün verileri yalnızca daha yeni bir ETS için var."
+
+msgid "The signature may be invalid, as some file names contain special characters."
+msgstr "Bazı dosya adları özel karakterler içerdiğinden imza geçersiz olabilir."
+
+msgid "Some names are longer than a KNX project allows."
+msgstr "Bazı adlar bir KNX projesinin izin verdiğinden daha uzun."
+
+msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
+msgstr "ETS 6 bir sertifika ister ve düzenleyici bunun küçük projeler için de geçerli olup olmadığını bilmiyor."
+
+msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
+msgstr "Düzenleyici, ETS 5'in dongle olmadan her boyuttaki projeyi açıp açmadığını bilmiyor."
+
+msgid "Export Project"
+msgstr "Projeyi Dışa Aktar"
+
+msgid "What is the file for?"
+msgstr "Dosya ne için?"
+
+msgid "For the editor, or to pass it on"
+msgstr "Düzenleyici için veya başkasına vermek için"
+
+msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
+msgstr "ETS 6, lisansınıza ait bir sertifikası olan projeyi açar. Nasıl alınacağını seçin:"
+
+msgid "ETS 5 opens a project only if it is signed with the key from your own ETS."
+msgstr "ETS 5 bir projeyi yalnızca kendi ETS'nizdeki anahtarla imzalanmışsa açar."
+
+msgid "No login and no key are needed. The editor can open the file."
+msgstr "Oturum açma veya anahtar gerekmez. Düzenleyici dosyayı açabilir."
+
+msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
+msgstr "Dosyayı bu bilgisayardaki ETS 6 yazar. Windows ve lisansınız gerekir, imza anahtarı gerekmez."
+
+msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no signing key. Keep ETS closed until the export finishes."
+msgstr "Dosyayı bu bilgisayardaki ETS 5 yazar. Windows ve bir dongle gerekir, imza anahtarı gerekmez. Dışa aktarma bitene kadar ETS'yi kapalı tutun."
+
+msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
+msgstr "Düzenleyici projeyi ETS 6 proje deposuna koyar, siz de orada kopyalarsınız. Bir dongle gerekir, imza anahtarı gerekmez."
+
+msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
+msgstr "Sertifikayı MyKNX çevrimiçi verir. Bir bulut lisansı ve imza anahtarı gerekir."
+
+msgid "Without a certificate"
+msgstr "Sertifikasız"
+
+msgid "The editor only signs the file. It needs the signing key."
+msgstr "Düzenleyici dosyayı yalnızca imzalar. İmza anahtarı gerekir."
+
+msgid "Sign with the signing key"
+msgstr "İmza anahtarıyla imzala"
+
+msgid "The editor signs the file. It needs the signing key and nothing else."
+msgstr "Düzenleyici dosyayı imzalar. Yalnızca imza anahtarı gerekir."
+
+msgid "Other Ways"
+msgstr "Diğer Yollar"
+
+msgid "This considers only the signature and the certificate. Whether the product data and the names fit is known after the export."
+msgstr "Burada yalnızca imza ve sertifika dikkate alınır. Ürün verilerinin ve adların uygun olup olmadığı dışa aktarmadan sonra belli olur."
+
+msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
+msgstr "ETS, proje dosyalarını imza anahtarıyla denetler. Düzenleyici bunu kendi ETS kurulumunuzdan okuyabilir."
+
+msgid "Set Signing Key…"
+msgstr "İmza Anahtarını Ayarla…"
+
+msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
+msgstr "Düzenleyici bilgisayarınızdaki ETS'ye erişemediği için bu, tarayıcıda çalışmaz."
+
+msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
+msgstr "Proje, proje deposunda. ETS 6'yı yeniden başlatın ve orada projenin bir kopyasını oluşturun."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "{folder} klasörünü ETS 6'nın ProjectStore klasörüne kopyalayın. Ardından ETS 6'yı yeniden başlatın ve projenin bir kopyasını orada oluşturun."
+
+msgid "{ets} was not found on this computer."
+msgstr "{ets} bu bilgisayarda bulunamadı."
+
+msgid "Export Method for ETS 6"
+msgstr "ETS 6 için Dışa Aktarma Yöntemi"
+
+msgid "Export Method for ETS 5"
+msgstr "ETS 5 için Dışa Aktarma Yöntemi"
+
+msgid "The ways to export without it are in the Export Project window."
+msgstr "Sertifikasız dışa aktarma yolları 'Projeyi Dışa Aktar' penceresindedir."
+
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Projeyi, kopyayı dongle lisansınızla yeniden imzalayan kendi lisanslı ETS'niz üzerinden yeniden lisanslayın:\n\nETS 6 - yerel proje deposunu kullanın:\n1. 'ProjectStore'a Dışa Aktar' düğmesine tıklayın. Bu, projenin 'P-XXXX' klasörünü doğrudan ETS 6 proje deponuza yazar. ETS bu bilgisayarda kurulu değilse depo klasörü (veya daha sonra elle kopyalayacağınız herhangi bir klasör) sorulur. Proje parolası bu klasörü korumaz: güvenli grup adreslerinin anahtarları klasörde okunabilir.\n2. Dışa aktarma için C:\\ProgramData\\KNX\\ETS6\\Installer içindeki 'installer.guid' dosyanız gerekir. Otomatik olarak bulunamazsa bu dosyayı seçmeniz istenir.\n3. ETS 6'yı yeniden başlatın - proje, proje genel bakışında görünür.\n4. Orada projenin bir kopyasını oluşturun (genel bakışta Kopyala). Kopya lisansınızla yeniden imzalanır - kopyayı açın, ardından normal şekilde kullanın veya dışa aktarın.\n\nBu işlem lisansınızın proje başına cihaz sınırıyla kısıtlıdır."
 
 msgid "Import Failed"
 msgstr "İçe aktarma başarısız"
@@ -2130,3 +2197,12 @@ msgstr "Burada çıkarılamayacak kadar büyük. Önce ZIP'i çıkarın."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP parola korumalı. Önce çıkarın."
+
+msgid "User Interface"
+msgstr "Kullanıcı arayüzü"
+
+msgid "Classic"
+msgstr "Klasik"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Düzenleyiciyi bir sonraki başlatışınızda kullanıcı arayüzü değişecek."

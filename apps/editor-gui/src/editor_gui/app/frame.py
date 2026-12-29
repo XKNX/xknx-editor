@@ -26,7 +26,6 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.text_util import fit_text
-from editor_gui.widgets.toasts import log_toast
 from editor_gui.window_title import set_window_title
 from xknxeditor.app.local_time import iso_date_text
 from xknxeditor.app.plugins.base import Logger
@@ -428,14 +427,11 @@ class FrameMixin(Declared):
             hello_imgui.get_runner_params().docking_params.focus_dockable_window(
                 editor_label
             )
-        if self._project_service.take_focus_group_addresses():
-            hello_imgui.get_runner_params().docking_params.focus_dockable_window(
-                f"{_DOCK_LABELS['group_addresses']()}###group_addresses"
-            )
         # "Compare with…" from a device's context menu: the Tools panel; F2 on an element in a
         # tree: the Device tab (its name takes the keyboard); "Add → Devices…" in the Topology
         # tree: the catalog; "Show in Bus Diagram": the Bus Diagram; a room or function of the
-        # command palette: the Buildings. Each shown again when it was closed, in front of the
+        # command palette: the Buildings; "Show in Group Addresses" and other links to a group
+        # address: the Group Addresses. Each shown again when it was closed, in front of the
         # other tabs of its dock.
         asked = {
             "tools": self._project_plugin.take_focus_tools(),
@@ -443,6 +439,7 @@ class FrameMixin(Declared):
             "catalog": self._project_plugin.take_focus_catalog(),
             "bus_diagram": self._project_service.take_focus_bus_diagram(),
             "buildings": self._project_service.take_focus_buildings(),
+            "group_addresses": self._project_service.take_focus_group_addresses(),
         }
         if any(asked.values()):
             for (
@@ -565,6 +562,8 @@ class FrameMixin(Declared):
     def _warn_toast(self, text: str) -> None:
         """Show why something was refused or failed, in an orange toast that stays a while (a
         click closes it). Called from panels via PluginAPI."""
+        # After the warnings of the same action: of many toasts, only the newest show.
+        self._toasts.add_records(self._log_service.take_new())
         self._toasts.add(text, "warning", 8.0)
 
     def _render_toasts(self) -> None:
@@ -609,10 +608,7 @@ class FrameMixin(Declared):
             self._toasts.add(text, level, 15.0)
         for text in limited_text.take_notices():
             self._toasts.add(text, "warning", 8.0)
-        for rec in self._log_service.take_new():
-            text = log_toast(rec.level, rec.plugin, rec.event, rec.payload)
-            if text is not None:
-                self._toasts.add(text, rec.level, 6.0)
+        self._toasts.add_records(self._log_service.take_new())
         self._toasts.render()
 
     def protect_drawing(self, runner_params: hello_imgui.RunnerParams) -> None:

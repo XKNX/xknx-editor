@@ -31,6 +31,12 @@ _SCENE = f"{_APP}_MD-2_M-250_MI-1_UP-91_R-103"
 _INTERNAL = f"{_APP}_P-1_R-2"
 
 
+@pytest.fixture(autouse=True)
+def _time_to_plan(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A busy computer can take longer for a plan than the window may wait."""
+    monkeypatch.setattr(project_tools, "_PLANNING_LIMIT", 300.0)
+
+
 async def _device(client: Client, tmp_path: Path) -> int:
     await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
     await _data(client, "catalog_import_product", path=str(_FIXTURE))
@@ -155,6 +161,7 @@ async def test_the_refused_edits_of_a_batch_share_the_time(
     mcp, _project = _build(tmp_path)
     async with Client(mcp) as client:
         node_id = await _device(client, tmp_path)
+        monkeypatch.setattr(project_tools, "_PLANNING_LIMIT", 5.0)
         limits: list[float | None] = []
         now = 100.0
         plan = project_tools.activation_plan

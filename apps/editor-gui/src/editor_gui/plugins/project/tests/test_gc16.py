@@ -398,3 +398,33 @@ async def test_a_replacement_without_a_blob_saves_what_can_be_programmed(new_gat
     saved = compile_configuration(data).templates
     assert [template.mode for template in saved[:3]] == [2, 1, 0]
     assert (saved[1].groups, saved[1].ecgs) == ((1,), (4,))
+
+
+def test_a_planned_mode_reaches_its_parameter_in_one_step(gateway):
+    from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import Edit
+
+    project, node = gateway
+
+    def modes():
+        device = project.find_device_by_node_id(node)
+        return [
+            device.get_param_value(
+                device.dynamic_ui.find_parameter_ref("name", f"{n}PROP-TEMPLATE_MODE.1")
+            )
+            for n in (1, 2)
+        ]
+
+    cursor, before = project.cursor, modes()
+    data = project.edit_e64pro(
+        project.find_device_by_node_id(node),
+        BLOB,
+        Edit("templates", "0", "header", field="mode", value="Controlled"),
+        1,
+    )
+    assert project.cursor == cursor + 1
+    assert modes() == [before[0], "2"]
+    device = project.find_device_by_node_id(node)
+    assert project.device_binary_data(device, NAME) == BLOB
+    assert project.device_binary_data(device, SECOND) == data
+    project.undo()
+    assert modes() == before

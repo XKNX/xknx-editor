@@ -26,6 +26,7 @@ from xknxeditor.app.plugins.backups.store import (
     extract_project,
     list_backups,
     move_aside,
+    of_file,
     project_folder,
     read_backup,
     safe_name,
@@ -231,6 +232,37 @@ def test_old_automatic_backups_expire_but_the_newest_stay() -> None:
     assert [
         b.path.name for b in expired(backups, days=200, keep_newest=0, now=_NOW)
     ] == []
+
+
+def test_the_newest_backups_of_each_file_stay() -> None:
+    def backup(days: int, source: str) -> Backup:
+        info = _info("g", _NOW - timedelta(days=days), kind=KIND_CLOSE, source=source)
+        return Backup(Path(f"{days}.zip"), info, 1)
+
+    backups = [
+        backup(100, r"C:\knx\House.xknx"),
+        backup(101, "/srv/House.xknx"),
+        # The first file, spelled in another way.
+        backup(102, "c:/KNX/house.xknx"),
+        backup(103, "/srv/House.xknx"),
+        # Those that do not say from which file they are count as one.
+        backup(104, ""),
+        backup(105, ""),
+    ]
+    due = expired(backups, days=90, keep_newest=1, now=_NOW)
+    assert [b.path.name for b in due] == ["102.zip", "103.zip", "105.zip"]
+    assert expired(backups, days=90, keep_newest=2, now=_NOW) == []
+
+
+def test_a_backup_without_a_known_file_is_of_no_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    known = Backup(Path("a.zip"), _info("g", source=str(tmp_path)), 1)
+    unknown = Backup(Path("b.zip"), _info("g"), 1)
+    assert of_file([known, unknown], tmp_path) == [known]
+    assert same_path("", "")
+    assert not same_path("", str(tmp_path))
 
 
 def test_the_backups_of_a_file_are_found(tmp_path: Path) -> None:

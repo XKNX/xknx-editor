@@ -707,13 +707,12 @@ def test_a_reload_waits_for_a_file_being_sent(hub: WebHub, tmp_path: Path) -> No
     chosen.write_bytes(b"project")
     with _chromium() as browser:
         page, frame = _framed_page(hub, browser)
-        # Playwright runs its scripts as a user action, and shortly after one the page opens the
-        # picker itself, without its own button.
-        frame.evaluate(
-            "Object.defineProperty(navigator, 'userActivation', {value: {isActive: false}})"
-        )
         dialog = WebOpenFile(hub, "Open", "", ["All", "*"])
         hub.open_dialog(dialog)
+        # Playwright's own calls count as a user action, after which the page opens the picker itself.
+        frame.evaluate(
+            "Object.defineProperty(navigator, 'userActivation', { value: { isActive: false } })"
+        )
         hub.request_pick(dialog)
         frame.locator("#chooser .choose").wait_for(state="visible")
         with page.expect_file_chooser() as chooser:
