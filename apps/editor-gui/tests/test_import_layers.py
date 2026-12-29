@@ -133,6 +133,7 @@ import sys
 sys.modules["imgui_bundle"] = None
 sys.modules["editor_gui.strings"] = None
 from xknxeditor.app.concurrency import MainThreadExecutor
+from editor_gui import main
 from editor_gui.web import wake_frame
 
 wake_frame()

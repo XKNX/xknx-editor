@@ -262,6 +262,24 @@ msgstr "Sustituye un dispositivo por una copia de otro del proyecto (la plantill
 msgid "Not taken over:"
 msgstr "No se ha conservado:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Enlazado con un objeto de grupo que puede significar otra cosa:"
+
+msgid "Different data type"
+msgstr "Tipo de datos diferente"
+
+msgid "Different direction"
+msgstr "Dirección diferente"
+
+msgid "Different channel"
+msgstr "Canal diferente"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objeto puede significar otra cosa. Compruebe también las demás filas, ya que no se detectan todas las diferencias."
+msgstr[1] "{count} de objetos pueden significar otra cosa. Compruebe también las demás filas, ya que no se detectan todas las diferencias."
+msgstr[2] "{count} objetos pueden significar otra cosa. Compruebe también las demás filas, ya que no se detectan todas las diferencias."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: ningún objeto de grupo correspondiente"
 
@@ -3692,6 +3710,12 @@ msgstr[0] "{count} copia creada"
 msgstr[1] "{count} de copias creadas"
 msgstr[2] "{count} copias creadas"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Las copias usan {count} dirección de grupo del origen: {addresses}"
+msgstr[1] "Las copias usan {count} de direcciones de grupo del origen: {addresses}"
+msgstr[2] "Las copias usan {count} direcciones de grupo del origen: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "Cambiará {count} dirección"
@@ -5873,8 +5897,8 @@ msgstr "No creado"
 msgid "Existing group used"
 msgstr "Grupo existente usado"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Enlazada por cada copia: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Las copias usan las direcciones de grupo del origen. Para darles otras nuevas, elija «{create}» en «{associations}»."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Algunas asociaciones se pierden porque no se pudieron crear todas las direcciones de grupo nuevas."

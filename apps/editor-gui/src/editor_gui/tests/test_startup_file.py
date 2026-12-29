@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from editor_gui import main
-from editor_gui.main import (
+from editor_gui import classic as main
+from editor_gui.classic import (
     PROJECT_PASSWORD_ENV,
     KnxGuiApp,
     read_password_file,

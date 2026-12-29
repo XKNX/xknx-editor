@@ -10,8 +10,9 @@ from typing import Any
 
 import pytest
 
-from editor_gui import mac_open, main
-from editor_gui.main import KnxGuiApp
+from editor_gui import classic as main
+from editor_gui import mac_open
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 

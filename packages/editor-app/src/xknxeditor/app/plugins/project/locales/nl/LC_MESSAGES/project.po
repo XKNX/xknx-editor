@@ -328,6 +328,23 @@ msgstr "Vervang een apparaat door een kopie van een ander apparaat in het projec
 msgid "Not taken over:"
 msgstr "Niet overgenomen:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Gekoppeld aan een groepsobject dat iets anders kan betekenen:"
+
+msgid "Different data type"
+msgstr "Ander datatype"
+
+msgid "Different direction"
+msgstr "Andere richting"
+
+msgid "Different channel"
+msgstr "Ander kanaal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} object kan iets anders betekenen. Controleer ook de andere rijen, want niet elk verschil wordt gevonden."
+msgstr[1] "{count} objecten kunnen iets anders betekenen. Controleer ook de andere rijen, want niet elk verschil wordt gevonden."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: geen passend groepsobject"
 
@@ -3681,6 +3698,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} kopie gemaakt"
 msgstr[1] "{count} kopieën gemaakt"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "De kopieën gebruiken {count} groepsadres van de bron: {addresses}"
+msgstr[1] "De kopieën gebruiken {count} groepsadressen van de bron: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adres wordt gewijzigd"
@@ -5833,8 +5855,8 @@ msgstr "Niet aangemaakt"
 msgid "Existing group used"
 msgstr "Bestaande groep gebruikt"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Door elke kopie gekoppeld: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "De kopieën gebruiken de groepsadressen van de bron. Kies ‘{create}’ onder ‘{associations}’ om ze nieuwe te geven."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Sommige koppelingen gaan verloren, omdat niet alle nieuwe groepsadressen aangemaakt konden worden."

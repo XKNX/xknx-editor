@@ -262,6 +262,23 @@ msgstr "Byt ut en enhet mot en kopia av en annan i projektet (mallen). Den tar �
 msgid "Not taken over:"
 msgstr "Inte övertaget:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Kopplat till ett gruppobjekt som kan betyda något annat:"
+
+msgid "Different data type"
+msgstr "Annan datatyp"
+
+msgid "Different direction"
+msgstr "Annan riktning"
+
+msgid "Different channel"
+msgstr "Annan kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt kan betyda något annat. Kontrollera även de andra raderna, eftersom inte alla skillnader hittas."
+msgstr[1] "{count} objekt kan betyda något annat. Kontrollera även de andra raderna, eftersom inte alla skillnader hittas."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: inget motsvarande gruppobjekt"
 
@@ -3652,6 +3669,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} kopia skapad"
 msgstr[1] "{count} kopior skapade"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopiorna använder {count} gruppadress från källan: {addresses}"
+msgstr[1] "Kopiorna använder {count} gruppadresser från källan: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adress ändras"
@@ -5799,8 +5821,8 @@ msgstr "Inte skapad"
 msgid "Existing group used"
 msgstr "Befintlig grupp används"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Kopplad av varje kopia: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopiorna använder källans gruppadresser. Välj ”{create}” under ”{associations}” för att ge dem nya."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Vissa kopplingar går förlorade, eftersom inte alla nya gruppadresser kunde skapas."

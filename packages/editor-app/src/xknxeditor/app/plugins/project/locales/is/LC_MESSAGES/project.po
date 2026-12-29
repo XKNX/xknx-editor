@@ -626,6 +626,23 @@ msgstr "Skipta út tæki fyrir afrit af öðru tæki í verkefninu (sniðmátinu
 msgid "Not taken over:"
 msgstr "Ekki flutt:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Tengt samskiptahlut sem gæti þýtt eitthvað annað:"
+
+msgid "Different data type"
+msgstr "Önnur gagnagerð"
+
+msgid "Different direction"
+msgstr "Önnur stefna"
+
+msgid "Different channel"
+msgstr "Önnur rás"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} hlutur gæti þýtt eitthvað annað. Athugaðu einnig hinar línurnar, því ekki finnst allur munur."
+msgstr[1] "{count} hlutir gætu þýtt eitthvað annað. Athugaðu einnig hinar línurnar, því ekki finnst allur munur."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: enginn samsvarandi samskiptahlutur"
 
@@ -3678,6 +3695,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} afrit búið til"
 msgstr[1] "{count} afrit búin til"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Afritin nota {count} hópvistfang upprunans: {addresses}"
+msgstr[1] "Afritin nota {count} hópvistföng upprunans: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} vistfang breytist"
@@ -5825,8 +5847,8 @@ msgstr "Ekki búið til"
 msgid "Existing group used"
 msgstr "Fyrirliggjandi hópur notaður"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Tengt af hverju afriti: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Afritin nota hópvistföng upprunans. Til að gefa þeim ný skaltu velja „{create}“ undir „{associations}“."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Sumar tengingar glatast, því ekki var hægt að búa til öll ný hópvistföng."

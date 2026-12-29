@@ -35,6 +35,7 @@ if TYPE_CHECKING:
     from editor_gui.widgets.toasts import Toasts
     from xknxeditor.app.concurrency import MainThreadExecutor
     from xknxeditor.app.exit_notes import ExitNote
+    from xknxeditor.app.export_outcome import ExportTarget
     from xknxeditor.app.instances import Instance, Registry
     from xknxeditor.app.master_data import MasterDataInfo
     from xknxeditor.app.plugins.base import Logger, PanelDefinition
@@ -49,7 +50,6 @@ if TYPE_CHECKING:
     from xknxeditor.proj import (
         CompactResult,
         EtsDetection,
-        EtsInstall,
         ExportResult,
         MyKnxSession,
         ProjectWriteError,
@@ -88,15 +88,14 @@ class Declared:
         _editor_requests: collections.deque[dict[str, Any]]
         _elsewhere: tuple[str, list[Instance], str | None, str | None] | None
         _ets_accept_untested: bool
-        _ets_backend_ok: bool
         _ets_detection: EtsDetection | None
-        _ets_install: EtsInstall | None
         _ets_install_checked: bool
         _ets_is5: bool
         _ets_result: str | None
         _ets_result_requested: bool
         _exit_notes: list[ExitNote]
         _exit_requested: bool
+        _export_for_editor: bool
         _export_failure: tuple[str, str, bool] | None
         _export_failure_requested: bool
         _export_ga_export_dialog: file_dialogs.SaveFileDialog | None
@@ -105,8 +104,8 @@ class Declared:
         _export_knxproj_dialog: file_dialogs.SaveFileDialog | PortalSaveDialog | None
         _export_knxproj_session: int
         _export_method: str
+        _export_method_ets5: str
         _export_pending: tuple[str, int] | None
-        _export_preselect: bool
         _export_remove_unused: bool
         _export_schema: str
         _export_summary: ExportResult | None
@@ -118,6 +117,7 @@ class Declared:
         _export_summary_requested: bool
         _export_summary_schema: str
         _export_summary_session: int
+        _export_summary_target: ExportTarget
         _export_summary_signer: Callable[[str, bytes, str], bytes | None] | None
         _file_dialog_error_requested: bool
         _file_dialog_install_command: str
@@ -493,7 +493,10 @@ class Declared:
         def _save_as(self) -> None: ...
         def _save_layout_state(self) -> None: ...
         def _set_context_help(self, shown: bool) -> None: ...
-        def _set_export_method(self, method: str) -> None: ...
+        def _set_export_method(
+            self, method: str, target: ExportTarget = ...
+        ) -> None: ...
+        def _set_export_target(self, target: ExportTarget) -> None: ...
         def _set_export_schema(self, code: str) -> None: ...
         def _set_highlight_changes(self, shown: bool) -> None: ...
         def _set_theme(self, name: object) -> None: ...

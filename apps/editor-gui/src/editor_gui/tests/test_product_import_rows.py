@@ -10,7 +10,7 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp, _ProductRow
+from editor_gui.classic import KnxGuiApp, _ProductRow
 from xknxeditor.catalog import ProductSummary
 
 

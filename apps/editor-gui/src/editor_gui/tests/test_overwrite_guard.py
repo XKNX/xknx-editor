@@ -15,7 +15,7 @@ from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 
 
 def _stub(project_path: Path | None, *, in_place: bool = True) -> SimpleNamespace:

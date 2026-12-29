@@ -262,6 +262,22 @@ msgstr "用项目中另一台设备（模板）的副本替换设备。它会沿
 msgid "Not taken over:"
 msgstr "未沿用："
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "已链接到含义可能不同的组对象："
+
+msgid "Different data type"
+msgstr "数据类型不同"
+
+msgid "Different direction"
+msgstr "方向不同"
+
+msgid "Different channel"
+msgstr "通道不同"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} 个对象的含义可能不同。并非所有差异都能被发现，因此也请检查其他行。"
+
 msgid "{object}: no matching group object"
 msgstr "{object}：没有匹配的组对象"
 
@@ -3609,6 +3625,10 @@ msgid "Created {count} copy"
 msgid_plural "Created {count} copies"
 msgstr[0] "已创建 {count} 个副本"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "副本使用源的 {count} 个组地址：{addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "将更改 {count} 个地址"
@@ -5725,8 +5745,8 @@ msgstr "未创建"
 msgid "Existing group used"
 msgstr "已使用现有组"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "每个副本都关联：{addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "副本使用源的组地址。要为副本分配新的组地址，请在“{associations}”中选择“{create}”。"
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "由于未能创建所有新组地址，部分关联将丢失。"

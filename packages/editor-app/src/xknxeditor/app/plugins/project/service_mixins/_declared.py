@@ -336,6 +336,9 @@ class Declared:
         def apply_carel_objects(
             self, node_id: int, settings: Sequence[ObjectSettings]
         ) -> None: ...
+        def _object_roles(
+            self, device: Device
+        ) -> dict[str, tuple[NativeObject, tuple[str, ...]]] | None: ...
         def carel_object_roles(
             self, device: Device
         ) -> dict[str, tuple[NativeObject, tuple[str, ...]]]: ...

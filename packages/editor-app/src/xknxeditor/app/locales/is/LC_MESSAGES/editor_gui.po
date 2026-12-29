@@ -160,9 +160,6 @@ msgstr "Nýleg verkefni"
 msgid "Export .knxproj…"
 msgstr "Flytja út .knxproj…"
 
-msgid "Sign Export"
-msgstr "Undirrita útflutning"
-
 msgid "You can sign the .knxproj with your license so it can be opened in ETS. Log in to sign it, or save the .knxproj without a license."
 msgstr "Þú getur undirritað .knxproj-skrána með leyfinu þínu svo hægt sé að opna hana í ETS. Skráðu þig inn til að undirrita hana, eða vistaðu .knxproj-skrána án leyfis."
 
@@ -183,12 +180,6 @@ msgstr "Engin leyfi fundust á þessum aðgangi"
 
 msgid "Login failed: {error}"
 msgstr "Innskráning mistókst: {error}"
-
-msgid "Sign & Export"
-msgstr "Undirrita og flytja út"
-
-msgid "Export Without Certificate"
-msgstr "Flytja út án vottorðs"
 
 msgid "Export ETS Project"
 msgstr "Flytja út ETS-verkefni"
@@ -307,9 +298,6 @@ msgstr "Leyfi með vélbúnaðarlykli…"
 msgid "If you have a licensed ETS (dongle or local license), you can license this project in your own ETS instead of signing it online. Export it here without a certificate, then bring it into ETS.\n\nStep 1 - Export: choose 'Export without certificate' below and save the .knxproj.\n\nStep 2 - Import into ETS (try this first):\nETS 5: on the dashboard, click 'Project import', pick the .knxproj and open it.\nETS 6: on the dashboard, click 'Import Project' under the 'Overview' tab (also on the 'Local Projects' list or the taskbar context menu).\n\nA licensed ETS may refuse the import: the file carries only the normal folder signature, not the online project certificate a licensed ETS writes on export. If the import is rejected, use Step 3.\n\nStep 3 - Copy into the ProjectStore (fallback that always works):\n1. A .knxproj is a ZIP; unzip it to get the project folder named P-XXXX.\n2. Copy that P-XXXX folder into your ETS ProjectStore:\n   ETS 5: C:\\ProgramData\\KNX\\ETS5\\ProjectStore\n   ETS 6: C:\\ProgramData\\KNX\\ETS6\\ProjectStore\n   (ProgramData is hidden - enable 'Hidden items' in Explorer.)\n3. ETS 6 only: inside the copied folder create an empty file named P-XXXX_M-dummy (no file extension) so ETS 6 lists the project.\n4. Start ETS with the dongle plugged in; the project appears in the local project list and your license applies.\n\nTip: to confirm a folder's project name, open the 'P' (P.xml) file inside P-XXXX in a text editor - the name is near the top.\n\nNote: license device limits still apply to what you can commission - ETS Demo up to 5 devices, Lite up to 20, Professional unlimited."
 msgstr "Ef þú ert með ETS með leyfi (vélbúnaðarlykil eða staðbundið leyfi) getur þú veitt þessu verkefni leyfi í þínu eigin ETS í stað þess að undirrita það á netinu. Fluttu það hér út án vottorðs og færðu það svo inn í ETS.\n\nSkref 1 - Útflutningur: veldu 'Flytja út án vottorðs' hér fyrir neðan og vistaðu .knxproj-skrána.\n\nSkref 2 - Innflutningur í ETS (reyndu þetta fyrst):\nETS 5: á stjórnborðinu, smelltu á 'Project import', veldu .knxproj-skrána og opnaðu hana.\nETS 6: á stjórnborðinu, smelltu á 'Import Project' undir flipanum 'Overview' (einnig í listanum 'Local Projects' eða í flýtivalmynd verkstikunnar).\n\nETS með leyfi getur hafnað innflutningnum: skráin ber aðeins venjulega möppuundirskrift, ekki netvottorð verkefnisins sem ETS með leyfi skrifar við útflutning. Ef innflutningnum er hafnað skaltu nota skref 3.\n\nSkref 3 - Afrita í ProjectStore (varaleið sem virkar alltaf):\n1. .knxproj er ZIP-skrá; afþjappaðu hana til að fá verkefnismöppuna sem heitir P-XXXX.\n2. Afritaðu P-XXXX-möppuna í ETS ProjectStore:\n   ETS 5: C:\\ProgramData\\KNX\\ETS5\\ProjectStore\n   ETS 6: C:\\ProgramData\\KNX\\ETS6\\ProjectStore\n   (ProgramData er falin - kveiktu á 'Faldir hlutir' í Explorer.)\n3. Aðeins ETS 6: búðu til tóma skrá sem heitir P-XXXX_M-dummy (án skráarendingar) í afrituðu möppunni svo ETS 6 birti verkefnið.\n4. Ræstu ETS með vélbúnaðarlykilinn tengdan; verkefnið birtist í staðbundna verkefnalistanum og leyfið þitt gildir.\n\nÁbending: til að staðfesta heiti verkefnis í möppu skaltu opna skrána 'P' (P.xml) í P-XXXX í textaritli - heitið er efst.\n\nAthugaðu: takmörk leyfisins á fjölda tækja gilda áfram um það sem þú getur gangsett - ETS Demo allt að 5 tæki, Lite allt að 20, Professional ótakmarkað."
 
-msgid "Format Version"
-msgstr "Útgáfa sniðs"
-
 msgid "ETS 6 (schema 20)"
 msgstr "ETS 6 (skema 20)"
 
@@ -318,9 +306,6 @@ msgstr "ETS 5 (skema 14)"
 
 msgid "MCP Server"
 msgstr "MCP-þjónn"
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store below:\n   1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n   2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n   3. Restart ETS 6 - the project appears in the project overview.\n   4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed: go Back and choose 'Export without Certificate' (with ETS 5 as the file type) to save a .knxproj, then import that file into ETS 5. It opens unsigned and is re-licensed when you save it there.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Veittu verkefninu leyfi að nýju í gegnum þitt eigið ETS með leyfi, sem undirritar afritið að nýju með leyfi vélbúnaðarlykilsins:\n\nETS 6 - notaðu staðbundnu verkefnageymsluna hér fyrir neðan:\n   1. Smelltu á 'Flytja út í ProjectStore'. Það skrifar 'P-XXXX'-möppu verkefnisins beint í ETS 6-verkefnageymsluna. Ef ETS er ekki uppsett á þessari tölvu ertu beðin(n) um geymslumöppuna (eða einhverja möppu sem þú afritar svo handvirkt).\n   2. Útflutningurinn þarf 'installer.guid' skrána þína úr C:\\ProgramData\\KNX\\ETS6\\Installer. Ef hún finnst ekki sjálfkrafa ertu beðin(n) um að velja hana.\n   3. Endurræstu ETS 6 - verkefnið birtist í verkefnayfirlitinu.\n   4. Gerðu afrit af því þar (Copy í yfirlitinu). Afritið er undirritað að nýju með leyfinu þínu - opnaðu það og notaðu það eða fluttu það út eins og venjulega.\n\nETS 5 - engin verkefnageymsla er nauðsynleg: farðu Til baka og veldu 'Flytja út án vottorðs' (með ETS 5 sem skráargerð) til að vista .knxproj-skrá og fluttu þá skrá svo inn í ETS 5. Hún opnast óundirrituð og fær leyfi að nýju þegar þú vistar hana þar.\n\nÞetta takmarkast af hámarksfjölda tækja í verkefni samkvæmt leyfinu þínu."
 
 msgid "Select the ETS installer.guid file"
 msgstr "Veldu ETS-skrána installer.guid"
@@ -620,9 +605,6 @@ msgstr "Undirritunarlykill…"
 
 msgid "Signing Key"
 msgstr "Undirritunarlykill"
-
-msgid "Folder signature uses a placeholder key. Enter a valid signature under 'Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Möppuundirskriftin notar staðgengilslykil. Sláðu inn gilda undirskrift undir 'Undirritunarlykill…' eða notaðu leiðina 'Leyfi með vélbúnaðarlykli'."
 
 msgid "View"
 msgstr "Skoða"
@@ -1340,13 +1322,10 @@ msgstr "Sláðu inn aðgangsorðið til að fá aðgang að ritlinum."
 msgid "Wrong password."
 msgstr "Rangt aðgangsorð."
 
-msgid "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\nETS 5: just use 'Export Without Certificate'."
-msgstr "ETS 6: þarf .knxproj með leyfi í gegnum MyKNX-innskráningu eða vélbúnaðarlykil.\nETS 5: notaðu einfaldlega 'Flytja út án vottorðs'."
-
-msgid "Sign with MyKNX Login"
+msgid "Sign with MyKNX login"
 msgstr "Undirrita með MyKNX-innskráningu"
 
-msgid "License with a Dongle"
+msgid "License with a dongle"
 msgstr "Leyfi með vélbúnaðarlykli"
 
 msgid "ETS must not be running on any computer with this MyKNX account while you log in and export here."
@@ -1358,14 +1337,8 @@ msgstr "Skrá inn"
 msgid "(only in the export, the project stays unchanged)"
 msgstr "(aðeins í útflutningnum, verkefnið helst óbreytt)"
 
-msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
-msgstr "Til að flytja út án þess skaltu velja 'Flytja út án vottorðs' eða flipann 'Leyfi með vélbúnaðarlykli' í glugganum 'Undirrita útflutning'."
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Veittu verkefninu leyfi að nýju í gegnum þitt eigið ETS með leyfi, sem undirritar afritið að nýju með leyfi vélbúnaðarlykilsins:\n\nETS 6 - notaðu staðbundnu verkefnageymsluna:\n1. Smelltu á 'Flytja út í ProjectStore'. Það skrifar 'P-XXXX'-möppu verkefnisins beint í ETS 6-verkefnageymsluna. Ef ETS er ekki uppsett á þessari tölvu ertu beðin(n) um geymslumöppuna (eða einhverja möppu sem þú afritar svo handvirkt). Aðgangsorð verkefnisins ver ekki þessa möppu: lyklar öruggra hópvistfanga eru læsilegir í henni.\n2. Útflutningurinn þarf 'installer.guid' skrána þína úr C:\\ProgramData\\KNX\\ETS6\\Installer. Ef hún finnst ekki sjálfkrafa ertu beðin(n) um að velja hana.\n3. Endurræstu ETS 6 - verkefnið birtist í verkefnayfirlitinu.\n4. Gerðu afrit af því þar (Copy í yfirlitinu). Afritið er undirritað að nýju með leyfinu þínu - opnaðu það og notaðu það eða fluttu það út eins og venjulega.\n\nETS 5 - engin verkefnageymsla er nauðsynleg:\nVeldu 'Flytja út án vottorðs' (með ETS 5 sem útgáfu) og virkan undirritunarlykil til að vista .knxproj-skrá og fluttu þá skrá svo inn í ETS 5.\n\nÞetta takmarkast af hámarksfjölda tækja í verkefni samkvæmt leyfinu þínu."
-
-msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
-msgstr "Aðeins nauðsynlegt fyrir aðganga með tveggja þátta auðkenningu. 2FA-innskráningin opnast sjálfkrafa í vafranum þegar venjulegri innskráningu er hafnað. Sláðu inn OAuth client id/secret eða dragðu þau út úr uppsettu ETS: veldu 'Knx.Ets.MyKnx.dll' úr forritamöppu ETS (t.d. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nEf þú ert með einhverja ETS-uppsetningu með leyfi getur þú líka sleppt undirritun á netinu alveg og notað staðbundnu verkefnageymsluna í staðinn - sjá flipann 'Leyfi með vélbúnaðarlykli'."
+msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
+msgstr "Aðeins nauðsynlegt fyrir aðganga með tveggja þátta auðkenningu. 2FA-innskráningin opnast sjálfkrafa í vafranum þegar venjulegri innskráningu er hafnað. Sláðu inn OAuth client id/secret eða dragðu þau út úr uppsettu ETS: veldu 'Knx.Ets.MyKnx.dll' úr forritamöppu ETS (t.d. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nEf þú ert með einhverja ETS-uppsetningu með leyfi getur þú líka sleppt undirritun á netinu alveg og notað staðbundnu verkefnageymsluna í staðinn - sjá 'Leyfi með vélbúnaðarlykli'."
 
 msgid "Checking for updates…"
 msgstr "Leitar að uppfærslum…"
@@ -1715,11 +1688,8 @@ msgstr "Stinga upp á eiginleika"
 msgid "Show All Issues"
 msgstr "Sýna allar tilkynningar"
 
-msgid "License Through Installed ETS"
+msgid "License through installed ETS"
 msgstr "Leyfa með uppsettri ETS"
-
-msgid "Export Through ETS"
-msgstr "Flytja út með ETS"
 
 msgid "Found ETS {version}."
 msgstr "ETS {version} fannst."
@@ -1730,8 +1700,8 @@ msgstr "(óþekkt útgáfa)"
 msgid "No installed ETS was found."
 msgstr "Engin uppsett ETS fannst."
 
-msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "Útflutningur í gegnum ETS virkar með leyfislykli eða MyKNX-skýjaleyfi (ETS 6.4). Hafðu ETS lokað þar til útflutningi er lokið. Fyrir skýjaleyfi skaltu fyrst skrá þig einu sinni inn á MyKNX í ETS. ETS 5 krefst efnislegs leyfislykils."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first."
+msgstr "Útflutningur í gegnum ETS virkar með leyfislykli eða MyKNX-skýjaleyfi (ETS 6.4). Hafðu ETS lokað þar til útflutningi er lokið. Fyrir skýjaleyfi skaltu fyrst skrá þig einu sinni inn á MyKNX í ETS."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Nota þessa óprófuðu ETS-útgáfu samt"
@@ -1745,26 +1715,11 @@ msgstr "Engin uppsett ETS fannst, eða þetta er ekki Windows."
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Keyrir aðeins á Windows með uppsettri ETS; þetta kerfi er ekki Windows."
 
-msgid "No installed ETS was found in the usual locations."
-msgstr "Engin uppsett ETS fannst á venjulegum stöðum."
-
 msgid "ETS was found, but the .NET SDK (or a prebuilt helper) is needed to run the export."
 msgstr "ETS fannst, en til að keyra útflutninginn þarf .NET SDK (eða forbyggðan hjálpara)."
 
-msgid "Two ETS versions are installed — choose which one signs the export:"
-msgstr "Tvær ETS-útgáfur eru uppsettar — veldu hvor undirritar útflutninginn:"
-
-msgid "ETS 6 ({version})"
-msgstr "ETS 6 ({version})"
-
-msgid "ETS 5 ({version})"
-msgstr "ETS 5 ({version})"
-
-msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects. The \"{tab}\" tab is the faster way."
-msgstr "Útflutningur í gegnum ETS 5 er hægur: um 3 mínútur fyrir 80 tæki og 800 hópvistföng, og lengur fyrir stærri verkefni. Flipinn \"{tab}\" er fljótlegri leiðin."
-
-msgid "No signing key is needed for \"{action}\"; it only signs \"{skip}\"."
-msgstr "Það þarf engan undirritunarlykil fyrir \"{action}\"; hann undirritar aðeins \"{skip}\"."
+msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects."
+msgstr "Útflutningur í gegnum ETS 5 er hægur: um 3 mínútur fyrir 80 tæki og 800 hópvistföng, og lengur fyrir stærri verkefni."
 
 msgid "Product Database Password"
 msgstr "Lykilorð vörugagnagrunns"
@@ -1895,9 +1850,6 @@ msgstr "Undirritunarlykill fyrir .knxproj"
 msgid ".knxproj Signing Key…"
 msgstr "Undirritunarlykill fyrir .knxproj…"
 
-msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Möppuundirskriftin notar staðgengilslykil. Sláðu inn gilda undirskrift undir 'Undirritunarlykill fyrir .knxproj…' eða notaðu leiðina 'Leyfi með vélbúnaðarlykli'."
-
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
 
@@ -1906,9 +1858,6 @@ msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
 msgstr "Útflutningssnið"
-
-msgid "Export Method"
-msgstr "Útflutningsleið"
 
 msgid "Automatic"
 msgstr "Sjálfvirkt"
@@ -2141,6 +2090,117 @@ msgstr "Vandamál við síðustu lokun"
 msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
 msgstr "Hún er í {dir}. Verkefnið í henni er geymt sem öryggisafrit áður en henni er skipt út. Eftir það geturðu endurheimt það hér: {menu}"
 
+msgid "{ets} can open the file."
+msgstr "{ets} getur opnað skrána."
+
+msgid "{ets} will reject the file."
+msgstr "{ets} mun hafna skránni."
+
+msgid "It is not known whether {ets} can open the file."
+msgstr "Ekki er vitað hvort {ets} getur opnað skrána."
+
+msgid "This file is not made for ETS: ETS may reject it."
+msgstr "Þessi skrá er ekki gerð fyrir ETS: ETS gæti hafnað henni."
+
+msgid "No signing key is set."
+msgstr "Enginn undirritunarlykill er stilltur."
+
+msgid "It lacks product data the project refers to."
+msgstr "Í hana vantar vörugögn sem verkefnið vísar til."
+
+msgid "The product data of some devices only exists for a newer ETS."
+msgstr "Vörugögn sumra tækja eru aðeins til fyrir nýrri ETS."
+
+msgid "The signature may be invalid, as some file names contain special characters."
+msgstr "Undirritunin gæti verið ógild, því sum skráarheiti innihalda sérstafi."
+
+msgid "Some names are longer than a KNX project allows."
+msgstr "Sum heiti eru lengri en KNX-verkefni leyfir."
+
+msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
+msgstr "ETS 6 biður um vottorð og ritillinn veit ekki hvort það á líka við um lítil verkefni."
+
+msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
+msgstr "Ritillinn veit ekki hvort ETS 5 opnar verkefni af hvaða stærð sem er án vélbúnaðarlykils."
+
+msgid "Export Project"
+msgstr "Flytja út verkefni"
+
+msgid "What is the file for?"
+msgstr "Til hvers er skráin?"
+
+msgid "For the editor, or to pass it on"
+msgstr "Fyrir ritilinn eða til að gefa áfram"
+
+msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
+msgstr "ETS 6 opnar verkefni með vottorði fyrir leyfið þitt. Veldu hvernig þú færð það:"
+
+msgid "ETS 5 opens a project only if it is signed with the key from your own ETS."
+msgstr "ETS 5 opnar verkefni aðeins ef það er undirritað með lyklinum úr þinni eigin ETS."
+
+msgid "No login and no key are needed. The editor can open the file."
+msgstr "Hvorki þarf innskráningu né lykil. Ritillinn getur opnað skrána."
+
+msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
+msgstr "ETS 6 á þessari tölvu skrifar skrána. Til þess þarf Windows og leyfið þitt, en engan undirritunarlykil."
+
+msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no signing key. Keep ETS closed until the export finishes."
+msgstr "ETS 5 á þessari tölvu skrifar skrána. Til þess þarf Windows og vélbúnaðarlykil, en engan undirritunarlykil. Hafðu ETS lokað þar til útflutningnum lýkur."
+
+msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
+msgstr "Ritillinn setur verkefnið í verkefnageymslu ETS 6 og þú afritar það þar. Til þess þarf vélbúnaðarlykil, en engan undirritunarlykil."
+
+msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
+msgstr "MyKNX gefur vottorðið út á netinu. Til þess þarf skýjaleyfi og undirritunarlykilinn."
+
+msgid "Without a certificate"
+msgstr "Án vottorðs"
+
+msgid "The editor only signs the file. It needs the signing key."
+msgstr "Ritillinn undirritar aðeins skrána. Til þess þarf undirritunarlykilinn."
+
+msgid "Sign with the signing key"
+msgstr "Undirrita með undirritunarlyklinum"
+
+msgid "The editor signs the file. It needs the signing key and nothing else."
+msgstr "Ritillinn undirritar skrána. Til þess þarf aðeins undirritunarlykilinn."
+
+msgid "Other Ways"
+msgstr "Aðrar leiðir"
+
+msgid "This considers only the signature and the certificate. Whether the product data and the names fit is known after the export."
+msgstr "Hér er aðeins tekið tillit til undirritunar og vottorðs. Hvort vörugögn og heiti passa kemur í ljós eftir útflutninginn."
+
+msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
+msgstr "ETS sannreynir verkefnisskrár með undirritunarlyklinum. Ritillinn getur lesið hann úr þinni eigin ETS-uppsetningu."
+
+msgid "Set Signing Key…"
+msgstr "Stilla undirritunarlykil…"
+
+msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
+msgstr "Þetta virkar ekki í vafranum, því ritillinn nær ekki í ETS á tölvunni þinni."
+
+msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
+msgstr "Verkefnið er í verkefnageymslunni. Endurræstu ETS 6 og gerðu þar afrit af verkefninu."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Afritaðu möppuna {folder} í verkefnageymslu ETS 6. Endurræstu síðan ETS 6 og gerðu afrit af verkefninu þar."
+
+msgid "{ets} was not found on this computer."
+msgstr "{ets} fannst ekki á þessari tölvu."
+
+msgid "Export Method for ETS 6"
+msgstr "Útflutningsleið fyrir ETS 6"
+
+msgid "Export Method for ETS 5"
+msgstr "Útflutningsleið fyrir ETS 5"
+
+msgid "The ways to export without it are in the Export Project window."
+msgstr "Leiðirnar til að flytja út án vottorðs eru í glugganum 'Flytja út verkefni'."
+
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Veittu verkefninu leyfi að nýju í gegnum þitt eigið ETS með leyfi, sem undirritar afritið að nýju með leyfi vélbúnaðarlykilsins:\n\nETS 6 - notaðu staðbundnu verkefnageymsluna:\n1. Smelltu á 'Flytja út í ProjectStore'. Það skrifar 'P-XXXX'-möppu verkefnisins beint í ETS 6-verkefnageymsluna. Ef ETS er ekki uppsett á þessari tölvu ertu beðin(n) um geymslumöppuna (eða einhverja möppu sem þú afritar svo handvirkt). Aðgangsorð verkefnisins ver ekki þessa möppu: lyklar öruggra hópvistfanga eru læsilegir í henni.\n2. Útflutningurinn þarf 'installer.guid' skrána þína úr C:\\ProgramData\\KNX\\ETS6\\Installer. Ef hún finnst ekki sjálfkrafa ertu beðin(n) um að velja hana.\n3. Endurræstu ETS 6 - verkefnið birtist í verkefnayfirlitinu.\n4. Gerðu afrit af því þar (Copy í yfirlitinu). Afritið er undirritað að nýju með leyfinu þínu - opnaðu það og notaðu það eða fluttu það út eins og venjulega.\n\nÞetta takmarkast af hámarksfjölda tækja í verkefni samkvæmt leyfinu þínu."
+
 msgid "Import Failed"
 msgstr "Innflutningur mistókst"
 
@@ -2206,3 +2266,12 @@ msgstr "Of stórt til að afþjappa hér. Afþjappaðu ZIP-skrána fyrst."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP-skráin er varin með lykilorði. Afþjappaðu hana fyrst."
+
+msgid "User Interface"
+msgstr "Notandaviðmót"
+
+msgid "Classic"
+msgstr "Hefðbundið"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Notandaviðmótið breytist næst þegar þú ræsir ritilinn."

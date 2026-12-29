@@ -13,7 +13,8 @@ from unittest.mock import patch
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import main, theme
+from editor_gui import classic as main
+from editor_gui import theme
 from xknxeditor.app import settings, signing_key, trace_key
 from xknxeditor.app.plugins.catalog.alternative import AlternativeSettings
 from xknxeditor.app.settings import load_settings, save_settings, take_problems
@@ -28,6 +29,7 @@ FILES: dict[str, dict[str, Any]] = {
         "update_check_enabled": False,
         "export_schema": "20",
         "export_method": "ets",
+        "export_method_ets5": "none",
         "highlight_changes": False,
         "show_context_help": False,
         "bottom_expanded": True,
@@ -204,6 +206,7 @@ CHANGES: dict[str, Any] = {
     "open_last_project": True,
     "export_format": "20",
     "export_method": "myknx",
+    "export_method_ets5": "ets",
     "connection_type": "tunneling_tcp",
     "gateway_ip": "192.0.2.7",
     "use_project_bus_connection": True,

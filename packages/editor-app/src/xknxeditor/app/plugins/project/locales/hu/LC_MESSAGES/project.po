@@ -627,6 +627,23 @@ msgstr "Egy eszköz cseréje a projekt egy másik eszközének (a sablonnak) a m
 msgid "Not taken over:"
 msgstr "Nem lett átvéve:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Olyan kommunikációs objektummal összekapcsolva, amely mást jelenthet:"
+
+msgid "Different data type"
+msgstr "Eltérő adattípus"
+
+msgid "Different direction"
+msgstr "Eltérő irány"
+
+msgid "Different channel"
+msgstr "Eltérő csatorna"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objektum mást jelenthet. Ellenőrizze a többi sort is, mert nem minden eltérés ismerhető fel."
+msgstr[1] "{count} objektum mást jelenthet. Ellenőrizze a többi sort is, mert nem minden eltérés ismerhető fel."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: nincs megfelelő kommunikációs objektum"
 
@@ -3679,6 +3696,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} másolat létrehozva"
 msgstr[1] "{count} másolat létrehozva"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "A másolatok a forrás {count} csoportcímét használják: {addresses}"
+msgstr[1] "A másolatok a forrás {count} csoportcímét használják: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} cím megváltozik"
@@ -5827,8 +5849,8 @@ msgstr "Nem jött létre"
 msgid "Existing group used"
 msgstr "Meglévő csoport használva"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Minden másolat kapcsolja: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "A másolatok a forrás csoportcímeit használják. Ha újakat szeretne adni nekik, válassza a(z) „{associations}” részben a(z) „{create}” lehetőséget."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Egyes hozzárendelések elvesznek, mert nem minden új csoportcímet sikerült létrehozni."

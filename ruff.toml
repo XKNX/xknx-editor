@@ -20,7 +20,7 @@ known-first-party = ["xknxeditor"]
 
 [lint.per-file-ignores]
 # imgui_bundle must be monkeypatched before hello_imgui is imported.
-"apps/editor-gui/src/editor_gui/main.py" = ["E402"]
+"apps/editor-gui/src/editor_gui/classic.py" = ["E402"]
 
 [format]
 quote-style = "double"

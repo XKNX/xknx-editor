@@ -62,7 +62,7 @@ msgid "Network Location"
 msgstr "Nätverksplats"
 
 msgid "This location is on a network drive:\n{home}\n\nKNX project files use a database that cannot run reliably on network shares. The editor can work on a local copy instead and write it back to the network location when you close the project."
-msgstr "Den här platsen ligger på en nätverksenhet:\n{home}\n\nKNX-projektfiler använder en databas som inte fungerar tillförlitligt på nätverksresurser. Redigeraren kan i stället arbeta med en lokal kopia och skriva tillbaka den till nätverksplatsen när du stänger projektet."
+msgstr "Den här platsen ligger på en nätverksenhet:\n{home}\n\nKNX-projektfiler använder en databas som inte fungerar tillförlitligt på nätverksresurser. Editorn kan i stället arbeta med en lokal kopia och skriva tillbaka den till nätverksplatsen när du stänger projektet."
 
 msgid "Use a Local Copy"
 msgstr "Använd en lokal kopia"
@@ -71,13 +71,13 @@ msgid "Folder Not Writable"
 msgstr "Mappen är inte skrivbar"
 
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
-msgstr "Redigeraren kan inte skriva till den här mappen:\n{folder}\n\nVälj en annan mapp för projektet."
+msgstr "Editorn kan inte skriva till den här mappen:\n{folder}\n\nVälj en annan mapp för projektet."
 
 msgid "Two Versions of the Project"
 msgstr "Två versioner av projektet"
 
 msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
-msgstr "{name} på nätverksenheten och redigerarens lokala kopia är olika, och båda kan ha ändringar som den andra saknar.\n\nNätverksfil, senast ändrad: {network}\nLokal kopia, senast ändrad: {local}\n\nVälj vilken version du vill fortsätta med. Den andra behålls som en separat fil."
+msgstr "{name} på nätverksenheten och editorns lokala kopia är olika, och båda kan ha ändringar som den andra saknar.\n\nNätverksfil, senast ändrad: {network}\nLokal kopia, senast ändrad: {local}\n\nVälj vilken version du vill fortsätta med. Den andra behålls som en separat fil."
 
 msgid "Use Local Copy"
 msgstr "Använd lokal kopia"
@@ -197,7 +197,7 @@ msgid "Multicast Group"
 msgstr "Multicastgrupp"
 
 msgid "Run the MCP server so an LLM can drive the editor over Streamable HTTP. It shares this app's catalog database."
-msgstr "Kör MCP-servern så att en LLM kan styra redigeraren via Streamable HTTP. Den delar den här appens katalogdatabas."
+msgstr "Kör MCP-servern så att en LLM kan styra editorn via Streamable HTTP. Den delar den här appens katalogdatabas."
 
 msgid "MCP Host"
 msgstr "MCP-värd"
@@ -227,7 +227,7 @@ msgid "Stop Server"
 msgstr "Stoppa server"
 
 msgid "This editor is controllable by an AI assistant (Claude, Codex, …) through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Start the server below, then register its endpoint in your AI tool."
-msgstr "Den här redigeraren kan styras av en AI-assistent (Claude, Codex, …) via den inbyggda MCP-servern: den exponerar katalogen och projektet som verktyg via Streamable HTTP. Starta servern nedan och registrera sedan dess slutpunkt i ditt AI-verktyg."
+msgstr "Den här editorn kan styras av en AI-assistent (Claude, Codex, …) via den inbyggda MCP-servern: den exponerar katalogen och projektet som verktyg via Streamable HTTP. Starta servern nedan och registrera sedan dess slutpunkt i ditt AI-verktyg."
 
 msgid "MCP Endpoint"
 msgstr "MCP-slutpunkt"
@@ -431,7 +431,7 @@ msgid "Your project opened fine and everything you need to work with is here. A 
 msgstr "Ditt projekt öppnades utan problem och allt du behöver för att arbeta finns här. Några extra detaljer från originalfilen visas lite enklare:"
 
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
-msgstr "Det här projektet kommer från en fil med några extra detaljer som den här redigeraren inte använder. Exporten utelämnar dessa:"
+msgstr "Det här projektet kommer från en fil med några extra detaljer som den här editorn inte använder. Exporten utelämnar dessa:"
 
 msgid "Not Everything Was Imported"
 msgstr "Allt importerades inte"
@@ -443,7 +443,7 @@ msgid "This project was imported without some parts of the original file. They c
 msgstr "Det här projektet importerades utan vissa delar av originalfilen. De kan saknas även i den här exporten:"
 
 msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
-msgstr "Originalfilen har projektformat {version}, som var för nytt för den här redigeraren. Vissa data kan saknas. Om din ETS kan exportera projektet i format {supported}, importera den filen i stället."
+msgstr "Originalfilen har projektformat {version}, som var för nytt för den här editorn. Vissa data kan saknas. Om din ETS kan exportera projektet i format {supported}, importera den filen i stället."
 
 msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
 msgstr "Produktdata i originalfilen har format {version} och kunde inte läsas. Apparater vars produkter inte finns i katalogen kan inte redigeras. Importera .knxprod-filerna för dessa produkter och öppna projektet igen."
@@ -504,25 +504,16 @@ msgstr "Projektet kunde inte exporteras till {name}."
 msgid "MyKNX did not issue the certificate for the project:"
 msgstr "MyKNX utfärdade inte certifikatet för projektet:"
 
-msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
-msgstr "För att exportera utan det, välj ”Exportera utan certifikat” eller fliken ”Licensiera med en dongel” i fönstret Signera export."
-
 msgid "{name} cannot be imported."
 msgstr "{name} kan inte importeras."
 
 msgid "The file was written, but it refers to product data that is not in the catalog: {references}. Add these products to the catalog and export again."
 msgstr "Filen skrevs, men den hänvisar till produktdata som inte finns i katalogen: {references}. Lägg till dessa produkter i katalogen och exportera igen."
 
-msgid "Sign Export"
-msgstr "Signera export"
-
-msgid "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\nETS 5: just use 'Export Without Certificate'."
-msgstr "ETS 6: kräver en licensierad .knxproj via en MyKNX-inloggning eller en dongel.\nETS 5: använd bara ”Exportera utan certifikat”."
-
-msgid "Sign with MyKNX Login"
+msgid "Sign with MyKNX login"
 msgstr "Signera med MyKNX-inloggning"
 
-msgid "License with a Dongle"
+msgid "License with a dongle"
 msgstr "Licensiera med en dongel"
 
 msgid "ETS must not be running on any computer with this MyKNX account while you log in and export here."
@@ -552,8 +543,8 @@ msgstr "Starta 2FA-inloggning"
 msgid "MyKNX OAuth Credentials (2FA)"
 msgstr "MyKNX OAuth-uppgifter (2FA)"
 
-msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
-msgstr "Behövs bara för konton med tvåfaktorsautentisering. 2FA-inloggningen öppnas automatiskt i webbläsaren när en vanlig inloggning avvisas. Ange OAuth-klient-id/-hemlighet, eller extrahera dem från din installerade ETS: välj ”Knx.Ets.MyKnx.dll” i ETS-programmappen (t.ex. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nOm du har någon licensierad ETS installerad kan du i stället hoppa över onlinesigneringen helt och använda den lokala ProjectStore - se fliken ”Licensiera med en dongel”."
+msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
+msgstr "Behövs bara för konton med tvåfaktorsautentisering. 2FA-inloggningen öppnas automatiskt i webbläsaren när en vanlig inloggning avvisas. Ange OAuth-klient-id/-hemlighet, eller extrahera dem från din installerade ETS: välj ”Knx.Ets.MyKnx.dll” i ETS-programmappen (t.ex. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nOm du har någon licensierad ETS installerad kan du i stället hoppa över onlinesigneringen helt och använda den lokala ProjectStore - se ”Licensiera med en dongel”."
 
 msgid "Client ID"
 msgstr "Klient-ID"
@@ -594,9 +585,6 @@ msgstr "Ingen av dessa licenser kan signera online. Endast ETS6-licenser (eller 
 msgid "Login failed: {error}"
 msgstr "Inloggningen misslyckades: {error}"
 
-msgid "Format Version"
-msgstr "Formatversion"
-
 msgid "ETS 6 (schema 23)"
 msgstr "ETS 6 (schema 23)"
 
@@ -608,9 +596,6 @@ msgstr "Signeringsnyckel…"
 
 msgid "Signing Key"
 msgstr "Signeringsnyckel"
-
-msgid "Folder signature uses a placeholder key. Enter a valid signature under 'Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Mappsignaturen använder en platshållarnyckel. Ange en giltig signatur under ”Signeringsnyckel…” eller använd vägen ”Licensiera med en dongel”."
 
 msgid "Export to ProjectStore"
 msgstr "Exportera till ProjectStore"
@@ -644,15 +629,6 @@ msgstr "Lägg till kopia"
 
 msgid "XKNX Export"
 msgstr "XKNX-export"
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Licensiera om projektet via din egen licensierade ETS, som signerar om kopian med din dongellicens:\n\nETS 6 - använd den lokala ProjectStore:\n1. Klicka på ”Exportera till ProjectStore”. Den skriver projektets mapp ”P-XXXX” direkt till din ETS 6 ProjectStore. Om ETS inte är installerat på den här datorn tillfrågas du om store-mappen (eller valfri mapp som du sedan kopierar över manuellt). Projektlösenordet skyddar inte den här mappen: nycklarna till säkrade gruppadresser kan läsas i den.\n2. Exporten behöver din ”installer.guid” från C:\\ProgramData\\KNX\\ETS6\\Installer. Om den inte hittas automatiskt ombeds du att välja den.\n3. Starta om ETS 6 - projektet visas i projektöversikten.\n4. Gör en kopia av det där (Kopiera i översikten). Kopian signeras om med din licens - öppna den och använd eller exportera den sedan som vanligt.\n\nETS 5 - ingen ProjectStore behövs:\nVälj ”Exportera utan certifikat” (med ETS 5 som version) och en aktiv signeringsnyckel för att spara en .knxproj, och importera sedan filen i ETS 5.\n\nDetta begränsas av licensens gräns för antal apparater per projekt."
-
-msgid "Sign & Export"
-msgstr "Signera och exportera"
-
-msgid "Export Without Certificate"
-msgstr "Exportera utan certifikat"
 
 msgid "Export ETS Project"
 msgstr "Exportera ETS-projekt"
@@ -739,7 +715,7 @@ msgid "Tasks are still running. If you exit now, they are canceled, or finished 
 msgstr "Uppgifter körs fortfarande. Om du avslutar nu avbryts de, eller slutförs först om de inte kan avbrytas:"
 
 msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
-msgstr "Redigeraren avslutas när dessa uppgifter är klara. En uppgift som inte blir klar stoppas efter en stund."
+msgstr "Editorn avslutas när dessa uppgifter är klara. En uppgift som inte blir klar stoppas efter en stund."
 
 msgid "Exit Anyway"
 msgstr "Avsluta ändå"
@@ -1273,7 +1249,7 @@ msgid "Copy Link"
 msgstr "Kopiera länk"
 
 msgid "Enter the password for access to the editor."
-msgstr "Ange lösenordet för åtkomst till redigeraren."
+msgstr "Ange lösenordet för åtkomst till editorn."
 
 msgid "Sign In"
 msgstr "Logga in"
@@ -1288,7 +1264,7 @@ msgid "Access denied. Please sign in again."
 msgstr "Åtkomst nekad. Logga in igen."
 
 msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
-msgstr "Webbläsaren slutade visa redigeraren. Läs in sidan igen om den inte kommer tillbaka av sig själv."
+msgstr "Webbläsaren slutade visa editorn. Läs in sidan igen om den inte kommer tillbaka av sig själv."
 
 msgid "Reload Page"
 msgstr "Läs in sidan igen"
@@ -1356,7 +1332,7 @@ msgid "Folder on the Server"
 msgstr "Mapp på servern"
 
 msgid "View only: another browser controls the editor."
-msgstr "Endast visning: en annan webbläsare styr redigeraren."
+msgstr "Endast visning: en annan webbläsare styr editorn."
 
 msgid "Take Control"
 msgstr "Ta över styrningen"
@@ -1620,13 +1596,13 @@ msgid "On the Network"
 msgstr "På nätverket"
 
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
-msgstr "Den här redigeraren kan styras av en AI-assistent via den inbyggda MCP-servern: den exponerar katalogen och projektet som verktyg via Streamable HTTP. Registrera dess slutpunkt i ditt AI-verktyg."
+msgstr "Den här editorn kan styras av en AI-assistent via den inbyggda MCP-servern: den exponerar katalogen och projektet som verktyg via Streamable HTTP. Registrera dess slutpunkt i ditt AI-verktyg."
 
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Exempel: registrera MCP-servern i ditt AI-verktyg, med din token i stället för HOME_ASSISTANT_TOKEN:"
 
 msgid "Home Assistant provides the MCP server: AI tools sign in with a long-lived access token of a Home Assistant user who may use the editor (Profile > Security)."
-msgstr "Home Assistant tillhandahåller MCP-servern: AI-verktyg loggar in med en långlivad åtkomsttoken från en Home Assistant-användare som får använda redigeraren (Profil > Säkerhet)."
+msgstr "Home Assistant tillhandahåller MCP-servern: AI-verktyg loggar in med en långlivad åtkomsttoken från en Home Assistant-användare som får använda editorn (Profil > Säkerhet)."
 
 msgid "The program that started XKNX Editor set up its MCP server."
 msgstr "Programmet som startade XKNX Editor har konfigurerat dess MCP-server."
@@ -1643,11 +1619,8 @@ msgstr "Föreslå en funktion"
 msgid "Show All Issues"
 msgstr "Visa alla ärenden"
 
-msgid "License Through Installed ETS"
+msgid "License through installed ETS"
 msgstr "Licensiera via installerad ETS"
-
-msgid "Export Through ETS"
-msgstr "Exportera via ETS"
 
 msgid "Found ETS {version}."
 msgstr "Hittade ETS {version}."
@@ -1658,8 +1631,8 @@ msgstr "(okänd version)"
 msgid "No installed ETS was found."
 msgstr "Ingen installerad ETS hittades."
 
-msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "Export via ETS fungerar med en licensierad dongel eller en MyKNX-molnlicens (ETS 6.4). Håll ETS stängt tills exporten är klar. För en molnlicens ska du först logga in på MyKNX en gång i ETS. ETS 5 kräver en fysisk dongel."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first."
+msgstr "Export via ETS fungerar med en licensierad dongel eller en MyKNX-molnlicens (ETS 6.4). Håll ETS stängt tills exporten är klar. För en molnlicens ska du först logga in på MyKNX en gång i ETS."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Använd den här otestade ETS-versionen ändå"
@@ -1673,26 +1646,11 @@ msgstr "Ingen installerad ETS hittades, eller så är detta inte Windows."
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Fungerar bara på Windows med en installerad ETS; detta system är inte Windows."
 
-msgid "No installed ETS was found in the usual locations."
-msgstr "Ingen installerad ETS hittades på de vanliga platserna."
-
 msgid "ETS was found, but the .NET SDK (or a prebuilt helper) is needed to run the export."
 msgstr "ETS hittades, men för att köra exporten krävs .NET SDK (eller en förbyggd hjälpare)."
 
-msgid "Two ETS versions are installed — choose which one signs the export:"
-msgstr "Två ETS-versioner är installerade — välj vilken som signerar exporten:"
-
-msgid "ETS 6 ({version})"
-msgstr "ETS 6 ({version})"
-
-msgid "ETS 5 ({version})"
-msgstr "ETS 5 ({version})"
-
-msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects. The \"{tab}\" tab is the faster way."
-msgstr "Export via ETS 5 är långsam: ungefär 3 minuter för 80 enheter och 800 gruppadresser, och längre för större projekt. Fliken \"{tab}\" är det snabbare sättet."
-
-msgid "No signing key is needed for \"{action}\"; it only signs \"{skip}\"."
-msgstr "Ingen signeringsnyckel behövs för \"{action}\"; den signerar bara \"{skip}\"."
+msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects."
+msgstr "Export via ETS 5 är långsam: ungefär 3 minuter för 80 enheter och 800 gruppadresser, och längre för större projekt."
 
 msgid "Product Database Password"
 msgstr "Lösenord för produktdatabas"
@@ -1823,9 +1781,6 @@ msgstr ".knxproj-signeringsnyckel"
 msgid ".knxproj Signing Key…"
 msgstr ".knxproj-signeringsnyckel…"
 
-msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Mappsignaturen använder en platshållarnyckel. Ange en giltig signatur under ”.knxproj-signeringsnyckel…” eller använd vägen ”Licensiera med en dongel”."
-
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
 
@@ -1834,9 +1789,6 @@ msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
 msgstr "Exportformat"
-
-msgid "Export Method"
-msgstr "Exportmetod"
 
 msgid "Automatic"
 msgstr "Automatiskt"
@@ -2069,6 +2021,117 @@ msgstr "Problem vid senaste avslutningen"
 msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
 msgstr "Den ligger i {dir}. Projektet i den sparas som säkerhetskopia innan den ersätts. Därefter kan du återställa det här: {menu}"
 
+msgid "{ets} can open the file."
+msgstr "{ets} kan öppna filen."
+
+msgid "{ets} will reject the file."
+msgstr "{ets} kommer att avvisa filen."
+
+msgid "It is not known whether {ets} can open the file."
+msgstr "Det är inte känt om {ets} kan öppna filen."
+
+msgid "This file is not made for ETS: ETS may reject it."
+msgstr "Den här filen är inte gjord för ETS: ETS kan avvisa den."
+
+msgid "No signing key is set."
+msgstr "Ingen signeringsnyckel är angiven."
+
+msgid "It lacks product data the project refers to."
+msgstr "Den saknar produktdata som projektet hänvisar till."
+
+msgid "The product data of some devices only exists for a newer ETS."
+msgstr "Produktdata för vissa enheter finns bara för en nyare ETS."
+
+msgid "The signature may be invalid, as some file names contain special characters."
+msgstr "Signaturen kan vara ogiltig, eftersom vissa filnamn innehåller specialtecken."
+
+msgid "Some names are longer than a KNX project allows."
+msgstr "Vissa namn är längre än ett KNX-projekt tillåter."
+
+msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
+msgstr "ETS 6 kräver ett certifikat, och editorn vet inte om det även gäller små projekt."
+
+msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
+msgstr "Editorn vet inte om ETS 5 öppnar projekt av alla storlekar utan en dongel."
+
+msgid "Export Project"
+msgstr "Exportera projekt"
+
+msgid "What is the file for?"
+msgstr "Vad ska filen användas till?"
+
+msgid "For the editor, or to pass it on"
+msgstr "För editorn eller för att ge vidare"
+
+msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
+msgstr "ETS 6 öppnar ett projekt med ett certifikat för din licens. Välj hur du får det:"
+
+msgid "ETS 5 opens a project only if it is signed with the key from your own ETS."
+msgstr "ETS 5 öppnar ett projekt bara om det är signerat med nyckeln från din egen ETS."
+
+msgid "No login and no key are needed. The editor can open the file."
+msgstr "Varken inloggning eller nyckel behövs. Editorn kan öppna filen."
+
+msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
+msgstr "ETS 6 på den här datorn skriver filen. Det kräver Windows och din licens, men ingen signeringsnyckel."
+
+msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no signing key. Keep ETS closed until the export finishes."
+msgstr "ETS 5 på den här datorn skriver filen. Det kräver Windows och en dongel, men ingen signeringsnyckel. Håll ETS stängt tills exporten är klar."
+
+msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
+msgstr "Editorn lägger projektet i ProjectStore i ETS 6, och du kopierar det där. Det kräver en dongel, men ingen signeringsnyckel."
+
+msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
+msgstr "MyKNX utfärdar certifikatet online. Det kräver en molnlicens och signeringsnyckeln."
+
+msgid "Without a certificate"
+msgstr "Utan certifikat"
+
+msgid "The editor only signs the file. It needs the signing key."
+msgstr "Editorn signerar bara filen. Det kräver signeringsnyckeln."
+
+msgid "Sign with the signing key"
+msgstr "Signera med signeringsnyckeln"
+
+msgid "The editor signs the file. It needs the signing key and nothing else."
+msgstr "Editorn signerar filen. Det kräver bara signeringsnyckeln."
+
+msgid "Other Ways"
+msgstr "Andra sätt"
+
+msgid "This considers only the signature and the certificate. Whether the product data and the names fit is known after the export."
+msgstr "Här räknas bara signaturen och certifikatet. Om produktdata och namn passar vet man först efter exporten."
+
+msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
+msgstr "Med signeringsnyckeln kontrollerar ETS projektfiler. Editorn kan läsa den från din egen ETS-installation."
+
+msgid "Set Signing Key…"
+msgstr "Ange signeringsnyckel…"
+
+msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
+msgstr "Det här fungerar inte i webbläsaren, eftersom editorn inte når ETS på din dator."
+
+msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
+msgstr "Projektet finns i ProjectStore. Starta om ETS 6 och gör en kopia av projektet där."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Kopiera mappen {folder} till projektlagret i ETS 6. Starta sedan om ETS 6 och gör en kopia av projektet där."
+
+msgid "{ets} was not found on this computer."
+msgstr "{ets} hittades inte på den här datorn."
+
+msgid "Export Method for ETS 6"
+msgstr "Exportsätt för ETS 6"
+
+msgid "Export Method for ETS 5"
+msgstr "Exportsätt för ETS 5"
+
+msgid "The ways to export without it are in the Export Project window."
+msgstr "Sätten att exportera utan certifikat finns i fönstret ”Exportera projekt”."
+
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Licensiera om projektet via din egen licensierade ETS, som signerar om kopian med din dongellicens:\n\nETS 6 - använd den lokala ProjectStore:\n1. Klicka på ”Exportera till ProjectStore”. Den skriver projektets mapp ”P-XXXX” direkt till din ETS 6 ProjectStore. Om ETS inte är installerat på den här datorn tillfrågas du om store-mappen (eller valfri mapp som du sedan kopierar över manuellt). Projektlösenordet skyddar inte den här mappen: nycklarna till säkrade gruppadresser kan läsas i den.\n2. Exporten behöver din ”installer.guid” från C:\\ProgramData\\KNX\\ETS6\\Installer. Om den inte hittas automatiskt ombeds du att välja den.\n3. Starta om ETS 6 - projektet visas i projektöversikten.\n4. Gör en kopia av det där (Kopiera i översikten). Kopian signeras om med din licens - öppna den och använd eller exportera den sedan som vanligt.\n\nDetta begränsas av licensens gräns för antal apparater per projekt."
+
 msgid "Import Failed"
 msgstr "Importen misslyckades"
 
@@ -2134,3 +2197,12 @@ msgstr "För stor för att packas upp här. Packa upp ZIP-filen först."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP-filen är skyddad med ett lösenord. Packa upp den först."
+
+msgid "User Interface"
+msgstr "Användargränssnitt"
+
+msgid "Classic"
+msgstr "Klassiskt"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Användargränssnittet ändras nästa gång du startar redigeraren."
