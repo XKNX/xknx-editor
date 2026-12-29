@@ -3921,9 +3921,48 @@ class ProjectStrings:
     def CHANGE_APP_FAILED(self) -> str:
         return _("Changing the application program failed")
 
+    def BTN_UPDATE_DEVICES(self, count: int) -> str:
+        return _.plural("Update {count} Device", "Update {count} Devices", count)
+
+    def UPDATE_APP_ALL_SAME(self, count: int) -> str:
+        return _.plural(
+            "{count} device with this version",
+            "All {count} devices with this version",
+            count,
+        )
+
+    def UPDATE_APP_DONE(self, count: int) -> str:
+        return _.plural(
+            "{count} device updated. It needs a full download now.",
+            "{count} devices updated. Each of them needs a full download now.",
+            count,
+        )
+
+    def UPDATE_APP_WITHOUT(self, count: int) -> str:
+        return _.plural(
+            "{count} device has no newer version and was left as it is.",
+            "{count} devices have no newer version and were left as they are.",
+            count,
+        )
+
+    def UPDATE_APP_AGAIN(self, count: int) -> str:
+        return _.plural(
+            "{count} updated device can be updated once more, to a still newer version.",
+            "{count} updated devices can be updated once more, to a still newer version.",
+            count,
+        )
+
+    def UPDATE_APP_NOT_UPDATED(self, count: int) -> str:
+        # The devices and why follow below.
+        return _.plural(
+            "{count} device could not be updated:",
+            "{count} devices could not be updated:",
+            count,
+        )
+
     @property
-    def UPDATE_APP_FAILED(self) -> str:
-        return _("Updating the application program failed")
+    def UPDATE_APP_CANCELED(self) -> str:
+        return _("Update canceled, nothing was changed")
 
     @property
     def UPDATE_APP_LOST(self) -> str:

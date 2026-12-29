@@ -1080,9 +1080,6 @@ msgstr "グループ・オブジェクトの設定（{count}）"
 msgid "Names of Channels ({count})"
 msgstr "チャンネルの名前（{count}）"
 
-msgid "Updating the application program failed"
-msgstr "アプリケーションプログラムの更新に失敗しました"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "更新により以下の項目が削除されました。「取り消し」で元に戻せます。"
 
@@ -6712,6 +6709,46 @@ msgstr "HVACモード"
 
 msgid "Window Contact"
 msgstr "窓接点"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "{count} 台のデバイスを更新"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "このバージョンの全 {count} 台のデバイス"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} 台のデバイスを更新しました。それぞれに完全なダウンロードが必要です。"
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} 台のデバイスには新しいバージョンがないため、変更していません。"
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "更新した {count} 台のデバイスは、さらに新しいバージョンにもう一度更新できます。"
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} 台のデバイスを更新できませんでした:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "{count} 台のデバイスのアプリケーションプログラムを更新"
+
+msgid "Update canceled, nothing was changed"
+msgstr "更新をキャンセルしました。何も変更されていません"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "カタログには、このバージョンを置き換える新しいバージョンがありません"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "新しいバージョンをカタログから読み取れません"
+
+msgid "The update failed: {error}"
+msgstr "更新に失敗しました: {error}"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "「{name}」は選択した場所に置けません。コピー先として選択してください: {places}"

@@ -1248,9 +1248,6 @@ msgstr "Nastavenia skupinových objektov ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Názvy kanálov ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Aktualizácia aplikačného programu zlyhala"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Aktualizácia odstránila nižšie uvedené položky. Funkcia Späť ich obnoví."
 
@@ -6917,6 +6914,60 @@ msgstr "Režim HVAC"
 
 msgid "Window Contact"
 msgstr "Okenný kontakt"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Aktualizovať {count} zariadenie"
+msgstr[1] "Aktualizovať {count} zariadenia"
+msgstr[2] "Aktualizovať {count} zariadení"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} zariadenie s touto verziou"
+msgstr[1] "Všetky {count} zariadenia s touto verziou"
+msgstr[2] "Všetkých {count} zariadení s touto verziou"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} zariadenie aktualizované. Teraz potrebuje úplné stiahnutie."
+msgstr[1] "{count} zariadenia aktualizované. Každé z nich teraz potrebuje úplné stiahnutie."
+msgstr[2] "{count} zariadení aktualizovaných. Každé z nich teraz potrebuje úplné stiahnutie."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} zariadenie nemá novšiu verziu a zostalo bez zmeny."
+msgstr[1] "{count} zariadenia nemajú novšiu verziu a zostali bez zmeny."
+msgstr[2] "{count} zariadení nemá novšiu verziu a zostalo bez zmeny."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} aktualizované zariadenie možno aktualizovať ešte raz, na ešte novšiu verziu."
+msgstr[1] "{count} aktualizované zariadenia možno aktualizovať ešte raz, na ešte novšiu verziu."
+msgstr[2] "{count} aktualizovaných zariadení možno aktualizovať ešte raz, na ešte novšiu verziu."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} zariadenie sa nepodarilo aktualizovať:"
+msgstr[1] "{count} zariadenia sa nepodarilo aktualizovať:"
+msgstr[2] "{count} zariadení sa nepodarilo aktualizovať:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Aktualizovať aplikačný program {count} zariadenia"
+msgstr[1] "Aktualizovať aplikačný program {count} zariadení"
+msgstr[2] "Aktualizovať aplikačný program {count} zariadení"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Aktualizácia zrušená, nič sa nezmenilo"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Katalóg nemá novšiu verziu, ktorá túto nahrádza"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Novšiu verziu nemožno načítať z katalógu"
+
+msgid "The update failed: {error}"
+msgstr "Aktualizácia zlyhala: {error}"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "„{name}“ nemôže byť na zvolenom mieste. Zvoľte ako cieľ: {places}"

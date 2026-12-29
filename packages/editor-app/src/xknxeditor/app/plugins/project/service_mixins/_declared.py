@@ -300,11 +300,15 @@ class Declared:
         @contextlib.contextmanager
         def whole_copy(self, replaced: Device | None = None) -> Generator[None]: ...
         def _warn_of_edit(self, event: str, **fields: Any) -> None: ...
+        @contextlib.contextmanager
+        def rollback_on_error(
+            self, *, enabled: bool = True, group: bool = False
+        ) -> Generator[None]: ...
         def as_one_event[T](self, edits: Callable[[], T]) -> T | None: ...
         @contextlib.contextmanager
         def one_undo_step(
             self,
-            label: str | Callable[[], str] | None = None,
+            label: str | Callable[[], str | None] | None = None,
             *,
             atomic: bool = False,
             structural: bool = True,
@@ -312,7 +316,7 @@ class Declared:
         @contextlib.contextmanager
         def grouped_steps(
             self,
-            label: str | Callable[[], str] | None = None,
+            label: str | Callable[[], str | None] | None = None,
             *,
             structural: bool = True,
         ) -> Generator[None]: ...

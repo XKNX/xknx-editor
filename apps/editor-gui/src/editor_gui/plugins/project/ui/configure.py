@@ -1,6 +1,6 @@
 import threading
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -413,7 +413,9 @@ class ConfigurePanel:
         set_dpt: Callable[[Device, str, str | None], None] | None = None,
         set_priority: Callable[[Device, str, str | None], None] | None = None,
         set_description: Callable[[Device, str, str | None], None] | None = None,
-        on_update_application: Callable[[Device], None] | None = None,
+        on_update_applications: Callable[[list[int]], None] | None = None,
+        get_devices_with_update: Callable[[Collection[int]], list[int]] | None = None,
+        get_devices_of_same_version: Callable[[Device], list[int]] | None = None,
         get_update_version: Callable[[Device], int | None] | None = None,
         get_change_targets: "Callable[[Device], list[ProgramSummary]] | None" = None,
         on_change_application: "Callable[[Device, ProgramSummary], None] | None" = None,
@@ -563,7 +565,11 @@ class ConfigurePanel:
         self._notify = notify
         # Why an edit was refused (a toast that stands out); ``notify`` when not given.
         self._warn = warn or notify
-        self._on_update_application = on_update_application
+        self._on_update_applications = on_update_applications
+        self._get_devices_with_update = get_devices_with_update
+        self._get_devices_of_same_version = get_devices_of_same_version
+        # The device and its application "Update" was chosen for all devices with, None: only one.
+        self._update_all_same: tuple[int, str] | None = None
         self._get_update_version = get_update_version
         self._get_change_targets = get_change_targets
         self._on_change_application = on_change_application
@@ -1400,6 +1406,8 @@ class ConfigurePanel:
         """Change the application program, or update it to the version that replaces it."""
         if device.app is None:
             imgui.text_disabled(S.CONFIGURE_NO_APPLICATION)
+            if self._selected_with(device):
+                self._render_application_update(device)
             return
         # The change targets and update-version lookups parse the application; defer them until it
         # is loaded so selecting a snapshot device does not parse synchronously on the render thread.
@@ -1434,23 +1442,63 @@ class ConfigurePanel:
                         self._request_application_change(device, program)
                 end_combo()
             imgui.end_disabled()
-        if self._on_update_application is not None:
-            imgui.text_disabled(S.UPDATE_APPLICATION_VERSION)
-            version = (
-                self._get_update_version(device)
-                if self._get_update_version is not None
-                else None
+        self._render_application_update(device)
+
+    def _selected_with(self, device: Device) -> set[int]:
+        """The devices selected together with the shown one, itself included, whatever their
+        application; empty when it is the only one."""
+        selected = self._shown_selection
+        return selected if len(selected) > 1 and device.node_id in selected else set()
+
+    def _with_update(self, node_ids: list[int]) -> list[int]:
+        """Those of the devices whose application program can be updated."""
+        find = self._get_devices_with_update
+        return find(node_ids) if find is not None else []
+
+    def _render_application_update(self, device: Device) -> None:
+        """ "Update Application Program Version": of all selected devices that have an update, or
+        with a single one of it or, to choose, of all with the same application and version."""
+        if self._on_update_applications is None:
+            return
+        imgui.text_disabled(S.UPDATE_APPLICATION_VERSION)
+        selected = self._selected_with(device)
+        # All selected ones go to the update, which tells how many had none.
+        targets = sorted(selected) or [device.node_id]
+        count = len(self._with_update(targets))
+        version = None
+        if not selected and count:
+            if self._get_update_version is not None:
+                version = self._get_update_version(device)
+            same = (
+                self._with_update(self._get_devices_of_same_version(device))
+                if self._get_devices_of_same_version is not None
+                else []
             )
-            imgui.begin_disabled(version is None)
-            if imgui.button(S.BTN_UPDATE):
-                self._on_update_application(device)
-            imgui.end_disabled()
-            if version is not None and imgui.is_item_hovered():
-                imgui.set_tooltip(
-                    S.CONFIGURE_UPDATE_BUTTON.format(
-                        version=application_version_text(version)
-                    )
+            if len(same) > 1 and device.app is not None:
+                key = (device.node_id, device.app.id)
+                _, chosen = checkbox(
+                    S.UPDATE_APP_ALL_SAME(len(same)).format(count=len(same))
+                    + "###update_all_same",
+                    self._update_all_same == key,
                 )
+                self._update_all_same = key if chosen else None
+                if chosen:
+                    targets, count = same, len(same)
+        label = (
+            S.BTN_UPDATE_DEVICES(count).format(count=count)
+            if count and len(targets) > 1
+            else S.BTN_UPDATE
+        )
+        imgui.begin_disabled(not count)
+        if imgui.button(f"{label}###update_application"):
+            self._on_update_applications(targets)
+        imgui.end_disabled()
+        if version is not None and imgui.is_item_hovered():
+            imgui.set_tooltip(
+                S.CONFIGURE_UPDATE_BUTTON.format(
+                    version=application_version_text(version)
+                )
+            )
 
     def _request_application_change(
         self, device: Device, program: "ProgramSummary"
