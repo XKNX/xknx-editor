@@ -42,6 +42,7 @@ from editor_mcp.context import (
 from editor_mcp.full_tables import outgrown_tables
 from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.parts import check_part, list_part, part_of
+from editor_mcp.type_sizes import listed_mismatches, size_mismatches
 from xknxeditor.app import running_tasks
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.controlling_parameters import controlling_parameters
@@ -3010,7 +3011,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         any language of the editor: name, address, description and data type.
 
         Returns {added, updated, skipped, invalid, repeated, left_out_columns, unknown_types,
-        swallowed, groups_described}: ``skipped`` addresses that could not be placed in a group;
+        swallowed, groups_described, size_mismatches}: ``skipped`` addresses that could not be placed in a group;
         ``invalid`` the entries left out, as their address is not valid (the name of one without an
         address); ``repeated`` the addresses that are in the file more than once (later entries
         overwrite earlier ones);
@@ -3019,15 +3020,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         data type, so nothing was taken over for them; ``swallowed`` the addresses of the entries
         left out because a quotation mark in the CSV is missing or in the wrong place, which made
         them part of another cell; ``groups_described`` how many groups (main, middle) that were
-        in the project got another description from the file (an empty one there keeps it). Tell
+        in the project got another description from the file (an empty one there keeps it);
+        ``size_mismatches`` the linked group objects that do not fit a data type the file changed,
+        as for project_set_group_address_dpt (always there). Tell
         the user about each that is not empty or 0. The call fails
         and changes nothing when the file has other columns (the message names the expected ones)
         or uses another group address style than the project."""
         require_project(ctx)
-        return ctx.run_locked(
-            lambda: project.import_group_addresses(Path(source))._asdict(),
-            timeout=_SLOW,
-        )
+
+        def _import() -> dict[str, Any]:
+            result = project.import_group_addresses(Path(source))
+            return {
+                **result._asdict(),
+                "size_mismatches": listed_mismatches(result.size_mismatches),
+            }
+
+        return ctx.run_locked(_import, timeout=_SLOW)
 
     @tool("destructive")
     def project_new_from_group_addresses(
@@ -6446,14 +6454,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address like "10/1/2" in the project's style); pass exactly one. dpt accepts dotted codes
         such as "1.001" or DPST tokens such as "DPST-1-1" and is stored as a DPST token; one
         the KNX master data does not have is refused.
-        Returns {id, address, datapoint_type}. Undoable with project_undo; this updates project
+        Returns {id, address, datapoint_type}, and only when there are any size_mismatches: the
+        linked group objects of another size than the new type, as project_health finds them. The
+        type is set all the same; tell the user. Each is {group_address_id, group_address,
+        datapoint_type, datapoint_type_size, node_id, individual_address, com_object_ref_id,
+        com_object_number, com_object_name, object_size}.
+        Undoable with project_undo; this updates project
         metadata used for value encoding/decoding without programming hardware."""
 
         def _set() -> dict[str, Any]:
             ga_id = _require_group_address_id(group_address_id, group_address)
             try:
                 check_datapoint_type(ctx, dpt)
-                project.set_group_address_dpt(ga_id, dpt)
+                with project.noticing_size_mismatches() as mismatches:
+                    project.set_group_address_dpt(ga_id, dpt)
             except ValueError as e:
                 raise ToolError(str(e)) from e
             g = project.get_group_address(ga_id)
@@ -6463,6 +6477,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "id": g.id,
                 "address": g.address,
                 "datapoint_type": g.datapoint_type,
+                **size_mismatches(mismatches),
             }
 
         return ctx.run_locked(_set)
@@ -6742,7 +6757,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Either all get it or none. dpt as for project_set_group_address_dpt. Pass
         ``group_address_ids`` (ids from project_list_group_addresses) and/or ``group_addresses``
         (printed addresses like "10/1/2"). Undoable with project_undo. Returns
-        {updated_group_address_ids, datapoint_type} with the stored token."""
+        {updated_group_address_ids, datapoint_type} with the stored token, and size_mismatches as
+        project_set_group_address_dpt, of those whose type changed."""
 
         def _set() -> dict[str, Any]:
             ids = _group_address_ids_of(group_address_ids, group_addresses)
@@ -6750,12 +6766,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 check_datapoint_type(ctx, dpt)
             except ValueError as e:
                 raise ToolError(str(e)) from e
-            reason = project.set_group_addresses_dpt(ids, dpt)
+            with project.noticing_size_mismatches() as mismatches:
+                reason = project.set_group_addresses_dpt(ids, dpt)
             if reason:
                 raise ToolError(reason)
             return {
                 "updated_group_address_ids": ids,
                 "datapoint_type": normalize_datapoint_type(dpt),
+                **size_mismatches(mismatches),
             }
 
         return ctx.run_locked(_set)

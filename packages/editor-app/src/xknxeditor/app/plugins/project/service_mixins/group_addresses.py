@@ -304,6 +304,9 @@ class GroupAddressesMixin(Declared):
             return
         if self._svc.set_group_address_datapoint_type(self._pid, ga_id, dpt or None):
             self._bump(structural=False)
+            # A new group address gets its links after its type: linking tells about those.
+            if self._svc.group_address_links(self._pid, ga_id):
+                self._note_types_set([ga_id], dpt)
 
     def set_element_dpt(self, ga_id: int, dpt: str) -> str | None:
         """Set a group address's data point type ("" for none); the reason it cannot be, or
@@ -552,6 +555,7 @@ class GroupAddressesMixin(Declared):
             self._secured_tables_full(step) if export.has_security else None
         ):
             raise ValueError(reason)
+        types = {ga.id: ga.datapoint_type for ga in self.group_addresses}
         try:
             with self._native_group_edit():
                 event = step()
@@ -575,6 +579,15 @@ class GroupAddressesMixin(Declared):
             list(export.unknown_types),
             list(export.swallowed),
             event.described,
+            self.size_mismatches(
+                {
+                    ga.id: ga.datapoint_type
+                    for ga in self.group_addresses
+                    if ga.datapoint_type
+                    and ga.id in types
+                    and types[ga.id] != ga.datapoint_type
+                }
+            ),
         )
 
     def remove_group_range(self, range_id: int) -> None:
