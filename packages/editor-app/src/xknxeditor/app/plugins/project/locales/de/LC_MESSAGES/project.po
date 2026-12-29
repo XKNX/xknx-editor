@@ -6985,7 +6985,7 @@ msgid "Sends and receives"
 msgstr "Sendet und empfängt"
 
 msgid "Neither sends nor receives"
-msgstr "Sendet und empfängt nicht"
+msgstr "Sendet nicht und empfängt nicht"
 
 msgid "The product data of the device is missing"
 msgstr "Die Produktdaten des Geräts fehlen"
