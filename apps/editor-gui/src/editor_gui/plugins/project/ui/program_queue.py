@@ -4,7 +4,7 @@ The Active tab lists the running operation and the queue behind it, each with a 
 current text and a cancel button. The History tab keeps ended operations until cleared. Every entry
 has a collapsible status line whose details show the error, the connection and the start/end times;
 a failed one can be reported from there. One that could not start shows them at once: only the panel
-tells why.
+tells why. The context menu of an entry leads to its device in the project.
 """
 
 from __future__ import annotations
@@ -19,6 +19,8 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import S as APP
 from editor_gui.theme import status_color
+from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
+from editor_gui.widgets.row_press import RowPress
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import human_size
@@ -47,6 +49,8 @@ if TYPE_CHECKING:
 # The fill of the warning triangle.
 _WARNING = imgui.ImVec4(0.95, 0.75, 0.2, 1.0)
 
+_MENU = "##operation_menu"
+
 
 class ProgramQueuePanel:
     def __init__(
@@ -60,11 +64,18 @@ class ProgramQueuePanel:
         on_clear_history: Callable[[], None],
         get_bus_operation: Callable[[], tuple[str, str] | None] = lambda: None,
         on_report: Callable[[QueueItem], None] = lambda _item: None,
+        show_device: Callable[[QueueItem | None], MenuAction] | None = None,
     ) -> None:
         """``get_bus_operation`` is the running bus operation the queue has no entry for
         (kind and address, see ``bus_operation_text``): a restart, a scan …;
         ``get_progress`` the current progress of a queue entry or bus address; ``on_report``
-        reports the problem of a failed one."""
+        reports the problem of a failed one; ``show_device`` gives the context menu's item for
+        the device of an entry (None: the bus operation without one)."""
+        self._show_device = show_device
+        # The entry a right click is on: in a tuple, as the bus operation is None.
+        self._press = RowPress[tuple[QueueItem | None]]()
+        # The item of the open context menu, looked up when it opened.
+        self._menu: MenuAction | None = None
         self._on_report = on_report
         self._get_bus_operation = get_bus_operation
         self._get_active = get_active
@@ -97,6 +108,38 @@ class ProgramQueuePanel:
         self._select = True
 
     def render(self) -> None:
+        self._render_tabs()
+        self._render_menu()
+
+    def _render_menu(self) -> None:
+        clicked = self._press.clicked()
+        if clicked is not None and self._show_device is not None:
+            self._menu = self._show_device(clicked[0])
+            imgui.open_popup(_MENU)
+        if self._menu is None or not imgui.begin_popup(_MENU):
+            self._menu = None
+            return
+        render_menu_actions([self._menu])
+        imgui.end_popup()
+
+    def _note_press(self, item: QueueItem | None, top: float) -> None:
+        """Call after an entry was drawn from ``top`` (on the screen) to the cursor."""
+        if not self._press.starts():
+            return
+        left = imgui.get_window_pos().x
+        # As imgui's own context menus: also with a menu open.
+        if imgui.is_window_hovered(
+            imgui.HoveredFlags_.child_windows
+            | imgui.HoveredFlags_.allow_when_blocked_by_popup
+        ) and imgui.is_mouse_hovering_rect(
+            imgui.ImVec2(left, top),
+            imgui.ImVec2(
+                left + imgui.get_window_width(), imgui.get_cursor_screen_pos().y
+            ),
+        ):
+            self._press.hit((item,))
+
+    def _render_tabs(self) -> None:
         # Active while operations run or wait, History once the last one has ended.
         active = bool(self._get_active()) or self._get_bus_operation() is not None
         if active != self._was_active:
@@ -157,9 +200,11 @@ class ProgramQueuePanel:
     def _render_bus_operation(self, kind: str, address: str) -> None:
         """A running bus operation started elsewhere (a restart, a scan …): what it does and
         where, and how far it is."""
+        top = imgui.get_cursor_screen_pos().y
         imgui.text(bus_operation_text(kind, address))
         self._render_progress(self._get_progress(address))
         imgui.separator()
+        self._note_press(None, top)
 
     def _render_history(self) -> None:
         items = self._get_history()
@@ -200,7 +245,9 @@ class ProgramQueuePanel:
                 continue
             if y != drawn_to:
                 imgui.set_cursor_pos_y(y)
+            top_on_screen = imgui.get_cursor_screen_pos().y
             self._render_item(item, active=active)
+            self._note_press(item, top_on_screen)
             drawn_to = imgui.get_cursor_pos_y()
             heights[item] = drawn_to - y
             y = drawn_to

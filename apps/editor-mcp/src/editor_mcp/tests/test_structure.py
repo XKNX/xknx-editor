@@ -589,6 +589,15 @@ async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
         assert len(commissioner.calls) == len(read) + 1
 
 
+# Their saved data is tested in test_e64pro.py.
+_P64_SIBLINGS = (
+    "M-0064_A-7311-21-35AD-O00EF",
+    "M-006C_A-C031-21-DA28-O00EF",
+    "M-019C_A-C031-21-9348-O00EF",
+    "M-0077_A-DA11-21-A287-O00EF",
+)
+
+
 @pytest.mark.parametrize(
     ("app_id", "order_number", "channels"),
     [
@@ -604,6 +613,10 @@ async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
         ("M-019C_A-C02F-40-462D-O00EF", "GRDALI-TW01-KNX", 1),
         ("M-019C_A-C030-40-B402-O00EF", "GRDALI-TW02-KNX", 2),
         ("M-006C_A-C02F-40-06FB-O00EF", "IC01D01DAL", 1),
+        ("M-0064_A-7311-21-35AD-O00EF", "MTN6725-0101", 1),
+        ("M-006C_A-C031-21-DA28-O00EF", "IC01D03DAL", 1),
+        ("M-019C_A-C031-21-9348-O00EF", "GRDALI-TW13-KNX", 1),
+        ("M-0077_A-DA11-21-A287-O00EF", "INKNXDAL0640300", 1),
         # Without an order number, by the application.
         ("M-00B6_A-DA23-11-18C6-O00EF", "", 2),
         ("M-019C_A-C02F-40-462D-O00EF", "", 1),
@@ -669,6 +682,12 @@ async def test_gateways_only_read_so_far_are_read_only_over_mcp(
         )
         read = list(commissioner.calls)
         levels = [{"group": 1, "level": 128}]
+        # One that keeps its data like the Theben P64 V2 needs saved data to plan a replacement.
+        replacement = (
+            []
+            if app_id in _P64_SIBLINGS
+            else [("connection_dali_replace", {"revision": ""})]
+        )
         for tool, options in (
             ("connection_dali_identify", {"action": "blink", "slot": 0}),
             ("connection_dali_installation", {"installation": "new"}),
@@ -680,7 +699,7 @@ async def test_gateways_only_read_so_far_are_read_only_over_mcp(
                 "connection_dali_program_scenes",
                 {"scenes": [{"scene": 0, "levels": levels}]},
             ),
-            ("connection_dali_replace", {"revision": ""}),
+            *replacement,
         ):
             await _error(
                 client,

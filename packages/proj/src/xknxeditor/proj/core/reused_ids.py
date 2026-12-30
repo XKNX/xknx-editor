@@ -9,7 +9,8 @@ Every step is known by its time, as its number too is given again after an undo.
 from __future__ import annotations
 
 import datetime
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy import String, and_, or_
@@ -77,6 +78,21 @@ _CREATED_LISTS: dict[str, tuple[tuple[str, str, str], ...]] = {
 }
 _CREATING = sorted({*_CREATED, *_CREATED_LISTS})
 
+_MODELS: dict[str, type[Any]] = {
+    model.__name__: model
+    for model in (
+        Area,
+        Line,
+        Segment,
+        Device,
+        GroupRange,
+        GroupAddress,
+        Space,
+        Function,
+        Trade,
+    )
+}
+
 # An element: the name of its model and its id.
 type _Row = tuple[str, int]
 
@@ -85,11 +101,7 @@ def reused_ids(session: Session, other: Session) -> dict[str, set[int]]:
     """The ids that stand for different elements in two files of one project, by the name of the
     model ("Device", "GroupAddress", ...). An id only one of the files has can be among them."""
     mine, theirs = _steps(session), _steps(other)
-    shared = 0
-    for (_, time), (_, other_time) in zip(mine, theirs, strict=False):
-        if time != other_time:
-            break
-        shared += 1
+    shared = _shared(mine, theirs)
     created = _created_after(session, mine, shared)
     created_there = _created_after(other, theirs, shared)
     reused: dict[str, set[int]] = {}
@@ -97,6 +109,62 @@ def reused_ids(session: Session, other: Session) -> dict[str, set[int]]:
         if created.get(row) != created_there.get(row):
             reused.setdefault(row[0], set()).add(row[1])
     return reused
+
+
+@dataclass(frozen=True)
+class HistoryMark:
+    """The history of a project at one moment: its steps, and when each element that one of them
+    created was."""
+
+    steps: Sequence[tuple[int, datetime.datetime]]
+    created: Mapping[_Row, datetime.datetime]
+
+
+def history_mark(session: Session) -> HistoryMark:
+    """The history as it is now, for :func:`is_same_element` later."""
+    steps = _steps(session)
+    return HistoryMark(steps, _created_after(session, steps, 0))
+
+
+def is_same_element(
+    session: Session, mark: HistoryMark, model: str, row_id: int
+) -> bool:
+    """Whether the element ``row_id`` of ``model`` ("Device", ...) that was in the project at
+    ``mark`` is still in it: neither deleted nor its id given to another one since."""
+    table = _MODELS[model]
+    if session.query(table.id).filter(table.id == row_id).first() is None:
+        return False
+    steps = _steps(session)
+    shared = _shared(steps, mark.steps)
+    # A step before the two parted created it for both, one after that for its own side only.
+    parted = {time for _, time in mark.steps[shared:]}
+    then = mark.created.get((model, row_id))
+    now = _created_after(session, steps, shared).get((model, row_id))
+    return now == (then if then in parted else None)
+
+
+def _shared(
+    mine: Sequence[tuple[int, datetime.datetime]],
+    theirs: Sequence[tuple[int, datetime.datetime]],
+) -> int:
+    """How many steps two histories have in common, from the first one on."""
+    shared = 0
+    for (_, time), (_, other_time) in zip(mine, theirs, strict=False):
+        if time != other_time:
+            break
+        shared += 1
+    return shared
+
+
+def devices_added(session: Session) -> dict[int, datetime.datetime]:
+    """When each device was added, by its id, for those a step of the history added (not an
+    import): tells a device from one that had the id before."""
+    created = _created_after(session, _steps(session), 0)
+    return {
+        row_id: time.replace(tzinfo=datetime.UTC)
+        for (model, row_id), time in created.items()
+        if model == Device.__name__
+    }
 
 
 def _steps(session: Session) -> list[tuple[int, datetime.datetime]]:

@@ -94,7 +94,6 @@ from .errors import (
     UnexpectedAnswer,
     VerificationError,
 )
-from .function_property import EmptyFunctionPropertyStateResponse
 from .log_text import data_text, payload_text
 from .master_reset import MasterResetResult, request_master_reset
 
@@ -1687,9 +1686,10 @@ class DeviceProgrammer:
         ):
             raise UnexpectedAnswer(f"no function property response for {target}")
         if payload.return_code != ReturnCode.E_SUCCESS:
-            raise LoadStateError(
-                f"function property {target} returned {payload.return_code.name}"
-            )
+            code = payload.return_code
+            # a code only this function defines comes as a number
+            name = f"{code:#04x}" if isinstance(code, int) else code.name
+            raise LoadStateError(f"function property {target} returned {name}")
         return payload.data
 
     async def function_property_raw(
@@ -1719,7 +1719,7 @@ class DeviceProgrammer:
                 f"no function property response for object {object_index} "
                 f"property {property_id}"
             )
-        if isinstance(payload, EmptyFunctionPropertyStateResponse):
+        if payload.return_code is None:
             return b""
         return bytes([payload.return_code]) + payload.data
 
@@ -1758,7 +1758,7 @@ class DeviceProgrammer:
                 f"no function property response for object type {object_type} "
                 f"instance {instance} property {property_id}"
             )
-        # an enum member, or a function-specific code as an int (newer xknx)
+        # an enum member, or a function-specific code as an int
         raw = payload.return_code
         code: int = raw if isinstance(raw, int) else raw.value
         return bytes([code]) + payload.data
@@ -1908,7 +1908,7 @@ class DeviceProgrammer:
                 f"no function property response for object {object_index} "
                 f"property {property_id}"
             )
-        if isinstance(payload, EmptyFunctionPropertyStateResponse):
+        if payload.return_code is None:
             raise UnexpectedAnswer(
                 f"no function property return code for object {object_index} "
                 f"property {property_id}"

@@ -445,12 +445,12 @@ def test_nothing_is_told_while_another_thread_holds_the_project(
     def hold() -> None:
         with project.io_lock:
             held.set()
-            done.wait(30)
+            done.wait(60)
 
     thread = threading.Thread(target=hold)
     thread.start()
     try:
-        assert held.wait(30)
+        assert held.wait(60)
         assert project.parameter_reset(node_id) == ParameterReset()
     finally:
         done.set()

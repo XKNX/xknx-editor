@@ -3,6 +3,7 @@ Their imgui contexts read and write no imgui.ini. No test depends on what an ear
 or drew: CI deals the tests out to several runners, so any test can follow any other. Every menu a test shows is checked: a separator
 never follows another one."""
 
+import shutil
 from collections.abc import Iterator
 from typing import Any, cast
 
@@ -11,7 +12,7 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
 from editor_gui import web
-from editor_gui.plugins.project.ui import refused_edit
+from editor_gui.plugins.project.ui import refused_edit, tree_branches
 from editor_gui.widgets import dialog, limited_text, parameter_widgets
 from xknxeditor.app.tests.session import no_exit_failed_before as no_exit_failed_before
 from xknxeditor.app.tests.session import (
@@ -46,6 +47,12 @@ def _no_ini_file(monkeypatch: pytest.MonkeyPatch) -> None:
         return ctx
 
     monkeypatch.setattr(imgui, "create_context", create_context)
+
+
+@pytest.fixture(autouse=True)
+def _no_branches_remembered() -> None:
+    """The trees of a project with the same GUID would start as an earlier test left them."""
+    shutil.rmtree(tree_branches.branches_file("").parent, ignore_errors=True)
 
 
 @pytest.fixture(autouse=True)

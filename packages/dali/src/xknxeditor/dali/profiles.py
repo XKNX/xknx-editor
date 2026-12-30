@@ -143,6 +143,9 @@ class DaliProfile:
     check_application: bool = False
     # Whether Recover reads the gateway's DALI tables and builds its project backup from them.
     supports_recovery: bool = True
+    # Whether the editor offers the automatic replacement of an ECG (``replace_ecg``). To be set for
+    # each gateway it works with, so that a new profile does not offer it by accident.
+    supports_replacement: bool = False
 
     @property
     def gc16(self) -> bool:
@@ -159,7 +162,12 @@ def backup_blob_name(base: str, channel: int) -> str:
 PROFILES: tuple[DaliProfile, ...] = (
     # MDT DALI Control (1x64 / 2x64 + presence variants); DALI object at 6 + channel. Not the
     # Pro64 (0153), see "mdt-pro64".
-    DaliProfile("mdt", tuple(f"M-0083_A-{n}" for n in ("0154", "0155", "0158")), 6),
+    DaliProfile(
+        "mdt",
+        tuple(f"M-0083_A-{n}" for n in ("0154", "0155", "0158")),
+        6,
+        supports_replacement=True,
+    ),
     # Theben DALI-Gateway P64 KNX V2 (INTESIS/Dalie64); DALI object at 7 + channel.
     # Byte-count delta vs. MDT: Group_Status is 10 bytes per element (not 8).
     # Version 1.0 (DA11-10) has no profile, like that of the MDT Pro64: its application has 210
@@ -174,6 +182,7 @@ PROFILES: tuple[DaliProfile, ...] = (
         property_id_overrides=((212, 213),),
         supports_extended_templates=True,
         check_application=True,
+        supports_replacement=True,
     ),
     # IPAS DaliControl e64 Pro — same OEM chassis as Theben P64 V2 (identical module
     # layout and ObjIdx set). A real IPAS project confirms the e64pro blob is byte-for-byte
@@ -188,6 +197,7 @@ PROFILES: tuple[DaliProfile, ...] = (
         property_id_overrides=((212, 213),),
         supports_extended_templates=True,
         check_application=True,
+        supports_replacement=True,
     ),
     # Eelectron DALI Control Gateway 2CH (IC02D01DAL). Its application names IPAS as the original
     # manufacturer and it keeps the gc16 blob, as MDT's does, and it takes MDT's layout: DALI
@@ -217,6 +227,7 @@ PROFILES: tuple[DaliProfile, ...] = (
         6,
         blob_version="4.0.1.0",
         check_application=True,
+        supports_replacement=True,
     ),
     # MDT DALI Control Pro64 (SCN-DA641P.04S), application version 2.1. Its product data is that
     # of the Theben P64 V2: the same parameters at the same memory offsets, and a load procedure
@@ -233,6 +244,7 @@ PROFILES: tuple[DaliProfile, ...] = (
         property_id_overrides=((212, 213),),
         supports_extended_templates=True,
         check_application=True,
+        supports_replacement=True,
     ),
     # Every other version of the MTN6725-0004's application. Read only, with the layout of 4.0 as an
     # assumption: 1.1 is for an older firmware, and its group objects and some parameters differ.
@@ -329,6 +341,29 @@ PROFILES: tuple[DaliProfile, ...] = (
         ("M-006C_A-C02F-40",),
         6,
         blob_version="4.0.0.0",
+        read_only=True,
+        check_application=True,
+    ),
+    # Siblings of the Theben P64 V2 (DA11-21) with one line: Schneider MTN6725-0101 (7311-21),
+    # Eelectron IC01D03DAL (C031-21), Johnson Controls GRDALI-TW13-KNX (C031-21) and Intesis
+    # INKNXDAL0640300 (DA11-21). Compared by their product data: the same parameters, memory
+    # offsets, group objects and load procedure. That their DALI properties and their saved
+    # configuration are Theben's too is assumed from this. None was tested on a real gateway:
+    # reading and recovery only, with application check. Other versions have no profile, and
+    # neither has Ekinex M-00B6_A-DA11: its number looks alike, but another company makes it.
+    DaliProfile(
+        "p64-siblings",
+        (
+            "M-0064_A-7311-21",
+            "M-006C_A-C031-21",
+            "M-019C_A-C031-21",
+            "M-0077_A-DA11-21",
+        ),
+        7,
+        element_size_overrides=((208, 10),),
+        backup_blob_base="Dalie64-Backup-Store",
+        property_id_overrides=((212, 213),),
+        supports_extended_templates=True,
         read_only=True,
         check_application=True,
     ),

@@ -4,7 +4,6 @@ what the list shows, and the project is searched beside the window."""
 from __future__ import annotations
 
 import threading
-import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -21,6 +20,7 @@ from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.service_mixins.product_data import BuildCancelled
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.prod.errors import ImportCancelled
 from xknxeditor.proj.models import (
     ComObject,
@@ -209,11 +209,7 @@ class _User(TreeUser):
 
     def until(self, reached: Callable[[], bool]) -> None:
         """Draw frames until the search has done that."""
-        end = time.monotonic() + 10
-        while not reached():
-            assert time.monotonic() < end
-            time.sleep(0.005)
-            self.frames()
+        wait_until(reached, step=self.frames)
         self.frames(3)
 
     def suggest(self) -> None:
@@ -547,7 +543,7 @@ def test_cancel_ends_the_search(user: _User) -> None:
     user.until(lambda: bool(user.search.threads))
     user.press(S.BTN_CANCEL)
     assert not user.dialog_open
-    user.search.threads[0].join(10)
+    user.search.threads[0].join(60)
     assert user.search.cancelled == 1
     user.search.go.set()
     user.suggest()

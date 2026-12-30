@@ -41,12 +41,27 @@ def test_all_connection_settings_round_trip(
         configured=(
             ConfiguredConnection("Home; Office", "gateway", 3700, "Udp", True),
         ),
+        secured_interfaces={"192.0.2.2:3700": True, "routing 224.0.23.12": False},
         block_bus_writes=True,
         protected_group_addresses="1/2/3 7/",
         timeouts=BusTimeouts(4, 5, 10),
     )
     settings_store.save(settings)
     assert settings_store.load() == settings
+
+
+def test_only_readable_secured_interfaces_are_restored(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    file = tmp_path / "connection.json"
+    file.write_text(
+        '{"secured_interfaces": {"192.0.2.1:3671": true, "192.0.2.2:3671": "no"}}',
+        encoding="utf-8",
+    )
+    assert settings_store.load().secured_interfaces == {"192.0.2.1:3671": True}
+    file.write_text('{"secured_interfaces": []}', encoding="utf-8")
+    assert settings_store.load().secured_interfaces == {}
 
 
 def test_unknown_settings_use_defaults(
@@ -230,3 +245,34 @@ def test_configured_connections_survive_restart(
 
     restarted = ConnectionSession(api, persist_settings=True)
     assert restarted.controller.configured_connections == connections
+
+
+def test_two_editors_keep_each_others_secured_interfaces(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    settings_store.save(ConnectionSettings(secured_interfaces={"a": True, "b": True}))
+    known: dict[str, Any] = {}
+
+    def editor(name: str) -> None:
+        """What the editor ``name`` knows of the file is its own."""
+        monkeypatch.setattr(app_settings, "_known", known.setdefault(name, {}))
+
+    editor("one")
+    one = settings_store.load()
+    editor("two")
+    two = settings_store.load()
+    settings_store.save(replace(two, secured_interfaces={"a": False, "b": True}))
+    editor("one")
+    # Without "b", which its own download changed, and with a new one.
+    settings_store.save(replace(one, secured_interfaces={"a": True, "c": True}))
+    assert settings_store.load().secured_interfaces == {"a": False, "c": True}
+    editor("two")
+    settings_store.save(
+        replace(two, secured_interfaces={"a": False, "b": True, "d": True})
+    )
+    assert settings_store.load().secured_interfaces == {
+        "a": False,
+        "c": True,
+        "d": True,
+    }
