@@ -308,3 +308,29 @@ def test_opening_reads_no_product_data_without_a_reason(
     project.set_device_name(project.devices[0].node_id, "Button", "Renamed")
     project.close()
     assert asked == [{PROGRAM}]
+
+
+def test_opening_asks_the_catalog_once_per_product(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Not once per device, also when Save As opens the new file."""
+    catalog = _catalog(tmp_path, white(), black())
+    path = _project(tmp_path, catalog, WHITE, BLACK, WHITE, BLACK, WHITE)
+    asked: list[str] = []
+    real = catalog.has_product
+
+    def has_product(product_id: str) -> bool:
+        asked.append(product_id)
+        return real(product_id)
+
+    monkeypatch.setattr(catalog, "has_product", has_product)
+    project = _service(catalog)
+    project.open(path)
+    assert len(project.devices) == 5
+    assert sorted(asked) == sorted([WHITE, BLACK])
+
+    asked.clear()
+    project.save_as(tmp_path / "copy.xknx")
+    assert len(project.devices) == 5
+    assert sorted(asked) == sorted([WHITE, BLACK])
+    project.close()
