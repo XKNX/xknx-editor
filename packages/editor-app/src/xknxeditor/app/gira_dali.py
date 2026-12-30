@@ -208,8 +208,9 @@ class _LineRefIndex:
     multi_group_ref: str | None = None
     # All that tells which lamps and sensors are on the line and what they are assigned to.
     lamp_refs: frozenset[str] = frozenset()
-    # The short address on the page of a single device (of the module), calculated.
-    shown_sa_refs: frozenset[str] = frozenset()
+    # Calculated from the short address of a single device: that on its page (of the module), and
+    # the texts and composed names with it.
+    calculated_sa_refs: frozenset[str] = frozenset()
 
 
 _ECG_NAME_PARAM = "_Allg_IBN Bezeichnung EVG"
@@ -221,7 +222,16 @@ _SINGLE_TYPE_NODT8_PARAM = "_K_A_Ger\u00e4tetyp_ohne DT8"
 # The parameter loaded into the gateway (1..64, there is no "unassigned"). ``_K_A_Kurzadresse`` of
 # the module only shows it, and ``… (Adr. 0)`` with the same tag is for a device that is not there.
 _SINGLE_SA_PARAM = re.compile(r"_Allg_S([12])_E(\d+)_Kurzadresse")
-_SHOWN_SA_PARAM = "_K_A_Kurzadresse"
+# One bit, the highest of the octet with the short address of that single device.
+_SINGLE_STATUS_PARAM = re.compile(r"E\d+_Status Zuordnung")
+# Of the module of the groups and single devices. Other modules have a composed name too, which is
+# none of a single device.
+_CALCULATED_SA_PARAMS = frozenset(
+    {"_K_A_Kurzadresse", "_K_A_Kurzadresse Text", "_K_A_Bezeichnung zusammengesetzt"}
+)
+_CALCULATED_SA_TEXTS = frozenset(
+    {"_Allg_Ex_Kurzadresse Text", "_Allg_Bezeichnung zusammengesetzt"}
+)
 _ABSENT_SA_SUFFIX = " (Adr. 0)"
 _LAMP_TABLES = (
     "Projekt ID",
@@ -520,7 +530,7 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
     multi_group_ref: str | None = None
     tables = {f"{ibn_prefix}{name}" for name in _LAMP_TABLES}
     lamp_refs: set[str] = set()
-    shown_sa_refs: set[str] = set()
+    calculated_sa_refs: set[str] = set()
 
     for local, pref in indexer.parameter_refs.items():
         owner = indexer.ref_owner.get(local)
@@ -529,8 +539,12 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
             continue
         pname = param.name
         tag = getattr(pref, "tag", None)
+        if pname in _CALCULATED_SA_TEXTS:
+            calculated_sa_refs.add(local)
         if owner is None:
-            if pname in tables:
+            if pname in tables or _SINGLE_STATUS_PARAM.fullmatch(
+                pname.removeprefix(ibn_prefix)
+            ):
                 lamp_refs.add(local)
             if pname.startswith(ibn_prefix):
                 by_ibn_name.setdefault(pname, local)
@@ -581,12 +595,12 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
                     if num_slot is not None and "Szenennummer" in pname:
                         scene_number_refs.setdefault(num_slot + 1, local)
         elif owner in target_mds:
-            if pname == _GROUP_NAME_PARAM:
+            if pname in _CALCULATED_SA_PARAMS:
+                calculated_sa_refs.add(local)
+            elif pname == _GROUP_NAME_PARAM:
                 group_name_by_md.setdefault(owner, local)
             elif pname == _GROUP_SCOPE_PARAM:
                 group_scope_by_md.setdefault(owner, []).append(local)
-            elif pname == _SHOWN_SA_PARAM:
-                shown_sa_refs.add(local)
             elif pname == _SINGLE_TYPE_DT8_PARAM:
                 device_type_dt8_by_md.setdefault(owner, local)
             elif pname == _SINGLE_TYPE_NODT8_PARAM:
@@ -633,7 +647,7 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
         adapt_brightness_ref=adapt_brightness_ref,
         multi_group_ref=multi_group_ref,
         lamp_refs=frozenset(lamp_refs),
-        shown_sa_refs=frozenset(shown_sa_refs),
+        calculated_sa_refs=frozenset(calculated_sa_refs),
     )
 
 
@@ -1200,15 +1214,15 @@ def without_line_data(
 ) -> list[tuple[str, str]]:
     """The parameter values ``params`` of a gateway with the application of ``device``, without
     what tells for the DALI ``lines`` which lamps and sensors are there and what controls them:
-    the project ID, the tables, the names and the short addresses of all single devices. Never
-    among them are the short addresses on the pages of the single devices, which are calculated
-    from those loaded."""
+    the project ID, the tables, the names and the short addresses of all single devices, each with
+    its status. Never among them is what is calculated from these short addresses: those on the
+    pages of the single devices, and the texts and composed names with them."""
     kept = set(lines)
     left_out: set[str] = set()
     for line in range(line_count(device.app.id if device.app is not None else None)):
         idx = _line_index(device, line)
         if idx is not None:
-            left_out |= idx.shown_sa_refs
+            left_out |= idx.calculated_sa_refs
             if line in kept:
                 left_out |= idx.lamp_refs
     return [

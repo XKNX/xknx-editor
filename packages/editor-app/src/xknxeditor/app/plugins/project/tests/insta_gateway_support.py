@@ -97,6 +97,9 @@ def _line(app_id: str, line: int) -> tuple[str, str, str, str, str]:
         name = f"_Allg_{s}_E{device}_Kurzadresse"
         add(base + 40 + device, name, "SA", str(device))
         add(base + 50 + device, f"{name} (Adr. 0)", "SA0", "0")
+        # The highest bit of the octet with the short address.
+        status = f"_IBN_{s}_E{device}_Status Zuordnung"
+        add(base + 60 + device, status, "Num", "0", access='Access="None" ')
 
     md = f"{app_id}_MD-{line + 1}"
     assigns = "".join(
@@ -113,14 +116,30 @@ def _line(app_id: str, line: int) -> tuple[str, str, str, str, str]:
           <Parameter Id="{md}_P-3" Name="_K_A_Kurzadresse" Text="SA" Access="Read" Value="1" ParameterType="{app_id}_PT-SA"/>
           <Parameter Id="{md}_P-4" Name="_K_No" Text="No" Access="None" Value="0" BaseValue="{md}_A-3" ParameterType="{app_id}_PT-Num"/>
           <Parameter Id="{md}_P-5" Name="_K_Single" Text="Single" Access="None" Value="0" BaseValue="{md}_A-7" ParameterType="{app_id}_PT-Num"/>
+          <Parameter Id="{md}_P-6" Name="_K_A_Kurzadresse Text" Text="SA text" Access="None" Value="1" ParameterType="{app_id}_PT-Text"/>
+          <Parameter Id="{md}_P-7" Name="_K_A_Bezeichnung zusammengesetzt" Text="Full name" Access="None" Value="1 " ParameterType="{app_id}_PT-Text"/>
         </Parameters>
         <ParameterRefs>
-          {"".join(f'<ParameterRef Id="{md}_P-{n}_R-{n}" RefId="{md}_P-{n}"/>' for n in range(1, 6))}
+          {"".join(f'<ParameterRef Id="{md}_P-{n}_R-{n}" RefId="{md}_P-{n}"/>' for n in range(1, 8))}
         </ParameterRefs>
+        <ParameterCalculations>
+          <ParameterCalculation Id="{md}_PC-1" Name="Texts" Language="JavaScript">
+            <RLTransformation></RLTransformation>
+            <LRTransformation>text = "" + address; full = address + " " + name</LRTransformation>
+            <LParameters>
+              <ParameterRefRef RefId="{md}_P-3_R-3" AliasName="address"/>
+              <ParameterRefRef RefId="{md}_P-1_R-1" AliasName="name"/>
+            </LParameters>
+            <RParameters>
+              <ParameterRefRef RefId="{md}_P-6_R-6" AliasName="text"/>
+              <ParameterRefRef RefId="{md}_P-7_R-7" AliasName="full"/>
+            </RParameters>
+          </ParameterCalculation>
+        </ParameterCalculations>
       </Static>
       <Dynamic>
         <ParameterBlock Id="{md}_PB-1" Text="Channel">
-          {"".join(f'<ParameterRefRef RefId="{md}_P-{n}_R-{n}"/>' for n in range(1, 6))}
+          {"".join(f'<ParameterRefRef RefId="{md}_P-{n}_R-{n}"/>' for n in range(1, 8))}
           <choose ParamRefId="{md}_P-5_R-5"><when test="1">
             <choose ParamRefId="{md}_P-4_R-4">{assigns}</choose>
           </when></choose>
@@ -141,6 +160,53 @@ def _line(app_id: str, line: int) -> tuple[str, str, str, str, str]:
     return "".join(parameters), "".join(refs), module, "".join(shown), modules
 
 
+def _exchange(app_id: str) -> tuple[str, str, str, str]:
+    """Parameters, references, calculation and shown parameters of the texts about the first
+    single device, as on the page to exchange one."""
+    names = ("_Allg_Ex_Kurzadresse Text", "_Allg_Bezeichnung zusammengesetzt")
+    texts = {8001: (names[0], "1"), 8002: (names[1], "1 ")}
+    calculation = f"""<ParameterCalculation Id="{app_id}_PC-1" Name="Texts" Language="JavaScript">
+      <RLTransformation></RLTransformation>
+      <LRTransformation>text = "" + address; full = address + " " + name</LRTransformation>
+      <LParameters>
+        <ParameterRefRef RefId="{app_id}_P-1041_R-1041" AliasName="address"/>
+        <ParameterRefRef RefId="{app_id}_P-1021_R-1021" AliasName="name"/>
+      </LParameters>
+      <RParameters>
+        <ParameterRefRef RefId="{app_id}_P-8001_R-8001" AliasName="text"/>
+        <ParameterRefRef RefId="{app_id}_P-8002_R-8002" AliasName="full"/>
+      </RParameters>
+    </ParameterCalculation>"""
+    return (
+        "".join(
+            f'<Parameter Id="{app_id}_P-{n}" Name="{name}" Text="{name}" Access="None" '
+            f'Value="{value}" ParameterType="{app_id}_PT-Text"/>'
+            for n, (name, value) in texts.items()
+        ),
+        "".join(
+            f'<ParameterRef Id="{app_id}_P-{n}_R-{n}" RefId="{app_id}_P-{n}"/>'
+            for n in texts
+        ),
+        calculation,
+        "".join(f'<ParameterRefRef RefId="{app_id}_P-{n}_R-{n}"/>' for n in texts),
+    )
+
+
+def _scene_module(app_id: str) -> str:
+    """Another module with a composed name, here one the user enters."""
+    md = f"{app_id}_MD-9"
+    return f"""<ModuleDef Id="{md}" Name="ModuleDef_Szene">
+      <Static>
+        <Parameters><Parameter Id="{md}_P-1" Name="_K_A_Bezeichnung zusammengesetzt" Text="Name"
+            Value="" ParameterType="{app_id}_PT-Text"/></Parameters>
+        <ParameterRefs><ParameterRef Id="{md}_P-1_R-1" RefId="{md}_P-1"/></ParameterRefs>
+      </Static>
+      <Dynamic><ParameterBlock Id="{md}_PB-1" Text="Scene">
+        <ParameterRefRef RefId="{md}_P-1_R-1"/>
+      </ParameterBlock></Dynamic>
+    </ModuleDef>"""
+
+
 def insta_gateway_app(lines: int) -> Any:
     """The application of the Gira 2111 (one DALI line) or 2112 (two)."""
     from xknxeditor.prod.application import parse_application_xml
@@ -148,6 +214,7 @@ def insta_gateway_app(lines: int) -> Any:
     app_id = f"M-0008_A-{'C031' if lines == 1 else 'C030'}-22-0000"
     parts = [_line(app_id, line) for line in range(lines)]
     parameters, refs, modules, shown, instances = map("".join, zip(*parts, strict=True))
+    ex_parameters, ex_refs, calculation, ex_shown = _exchange(app_id)
 
     def number(name: str, low: int, high: int) -> str:
         return (
@@ -169,12 +236,14 @@ def insta_gateway_app(lines: int) -> Any:
       <ParameterType Id="{app_id}_PT-Text" Name="Text"><TypeText SizeInBit="320"/></ParameterType>
       {number("Num", 0, 255)}{number("SA", 1, 64)}{number("SA0", 0, 64)}
     </ParameterTypes>
-    <Parameters>{parameters}</Parameters>
-    <ParameterRefs>{refs}</ParameterRefs>
+    <Parameters>{parameters}{ex_parameters}</Parameters>
+    <ParameterRefs>{refs}{ex_refs}</ParameterRefs>
+    <ParameterCalculations>{calculation}</ParameterCalculations>
   </Static>
-  <ModuleDefs>{modules}</ModuleDefs>
+  <ModuleDefs>{modules}{_scene_module(app_id)}</ModuleDefs>
   <Dynamic><ChannelIndependentBlock>
-    <ParameterBlock Id="{app_id}_PB-1" Text="General">{shown}</ParameterBlock>{instances}
+    <ParameterBlock Id="{app_id}_PB-1" Text="General">{shown}{ex_shown}</ParameterBlock>{instances}
+    <Module Id="{app_id}_MD-9_M-1" RefId="{app_id}_MD-9"/>
   </ChannelIndependentBlock></Dynamic>
 </ApplicationProgram></ApplicationPrograms></Manufacturer></ManufacturerData></KNX>"""
     return parse_application_xml(xml.encode(), "M-0008")[0]

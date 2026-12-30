@@ -89,6 +89,18 @@ def _gateway(project: ProjectService, name: str, values: dict[int, str]) -> int:
     node_id = project.add_device("P-1", "HP-1", name, project._resolve_app("", ""))
     assert node_id is not None
     _set(project, node_id, values)
+    # The single devices that are switched on have names, which calculates their texts.
+    device = _device(project, node_id)
+    lines = (0, 1) if "_A-C030-" in _ref(project, node_id, 1) else (0,)
+    edits = [
+        (
+            _module_ref(project, node_id, f"MD-{line + 1}_M-{single.device_no}", 1),
+            f"{name} {single.device_no}",
+        )
+        for line in lines
+        for single in read_line_config(device, line).single_devices
+    ]
+    project.edit_params(device, edits, mode="transfer")
     return node_id
 
 
@@ -132,6 +144,15 @@ def _loaded(project: ProjectService, node_id: int, line: int) -> list[str | None
     ]
 
 
+def _status(project: ProjectService, node_id: int, line: int) -> list[str | None]:
+    """The bit that is loaded beside the short address of every single device."""
+    device = _device(project, node_id)
+    return [
+        device.get_param_value(_ref(project, node_id, 1000 * (line + 1) + 60 + n))
+        for n in (1, 2, 3)
+    ]
+
+
 def _state(project: ProjectService, node_id: int, line: int) -> _State:
     """All that tells which lamps are on the line and what controls them."""
     device = _device(project, node_id)
@@ -140,6 +161,7 @@ def _state(project: ProjectService, node_id: int, line: int) -> _State:
         read_ecg_names(device, line),
         read_sensor_names(device, line),
         _loaded(project, node_id, line),
+        _status(project, node_id, line),
     )
 
 
@@ -154,9 +176,30 @@ def _pages(project: ProjectService, node_id: int, line: int) -> list[str | None]
     ]
 
 
+def _module_ref(project: ProjectService, node_id: int, module: str, n: int) -> str:
+    app = _device(project, node_id).app
+    assert app is not None
+    return f"{app.id}_{module}_MI-1_P-{n}_R-{n}"
+
+
 def _check_pages(project: ProjectService, node_id: int, line: int) -> None:
+    """The page of a single device shows the address that is loaded, also in its texts."""
+    device = _device(project, node_id)
     pages = _pages(project, node_id, line)
-    assert pages == _loaded(project, node_id, line)[: len(pages)]
+    assert pages and pages == _loaded(project, node_id, line)[: len(pages)]
+    for single in read_line_config(device, line).single_devices:
+        address, name, text, full = (
+            device.get_param_value(
+                _module_ref(project, node_id, f"MD-{line + 1}_M-{single.device_no}", n)
+            )
+            for n in (3, 1, 6, 7)
+        )
+        assert (text, full) == (address, f"{address} {name or ''}")
+    first, name, text, full = (
+        device.get_param_value(_ref(project, node_id, n))
+        for n in (1041, 1021, 8001, 8002)
+    )
+    assert (text, full) == (first, f"{first} {name or ''}")
 
 
 def _paste(
@@ -191,7 +234,8 @@ def test_the_target_keeps_its_lamps_and_gets_the_rest(
         # Another lamp for a single device in both, and one the target has at its default.
         _set(project, source, {base + 41: "31", base + 43: "33", base + 9: "1"})
         _set(project, source, {base + 11: "3", base + 12: "3"})
-        _set(project, target, {base + 42: "42"})
+        _set(project, source, {base + 61: "1", base + 63: "1"})
+        _set(project, target, {base + 42: "42", base + 62: "1"})
     source_before = [_state(project, source, line) for line in range(lines)]
     before = [_state(project, target, line) for line in range(lines)]
 
@@ -201,7 +245,9 @@ def test_the_target_keeps_its_lamps_and_gets_the_rest(
     assert [_state(project, source, line) for line in range(lines)] == source_before
     for line in range(lines):
         assert _loaded(project, target, line) == ["1", "42", "3"]
+        assert _status(project, target, line) == ["0", "1", "0"]
         assert _pages(project, target, line) == ["1", "42", "3"]
+        _check_pages(project, target, line)
         config = read_line_config(_device(project, target), line)
         assert config.allow_multiple_groups
         assert [group.group_no for group in config.groups] == [1, 2, 3]
@@ -227,7 +273,7 @@ def test_a_target_without_lamps_gets_all_of_the_source(
     target = _gateway(project, "Target", {})
     for line in range(lines):
         base = 1000 * (line + 1)
-        _set(project, source, {base + 42: "42"})
+        _set(project, source, {base + 42: "42", base + 62: "1"})
         # At its default in the source, so not transferred, and the page shows what is loaded.
         _set(project, target, {base + 41: "21"})
 
@@ -236,7 +282,48 @@ def test_a_target_without_lamps_gets_all_of_the_source(
     for line in range(lines):
         assert _state(project, target, line)[:3] == _state(project, source, line)[:3]
         assert _loaded(project, target, line) == ["21", "42", "3"]
+        assert _status(project, target, line) == ["0", "1", "0"]
         assert _pages(project, target, line) == ["21", "42"]
+        _check_pages(project, target, line)
+
+
+@pytest.mark.parametrize("lamps", [True, False], ids=["lamps", "no lamps"])
+def test_names_are_pasted_and_composed_with_the_address_of_the_target(
+    project: ProjectService, lamps: bool
+) -> None:
+    """The names of a single device, of a group and of another module, whose composed name is
+    not calculated, all as the user entered them in the source."""
+    source = _gateway(project, "Source", _lamps(0, 0x111100, {}))
+    target = _gateway(project, "Target", _lamps(0, 0x222200, {}) if lamps else {})
+    _set(project, source, {1041: "31", 1021: "First"})
+    _set(project, target, {1041: "21"})
+    names = {"MD-1_M-1": "Kitchen", "MD-1_M-33": "Hall"}
+    edits = [
+        (_module_ref(project, source, module, 1), name)
+        for module, name in names.items()
+    ]
+    scene = _module_ref(project, source, "MD-9_M-1", 1)
+    edits.append((scene, "Evening"))
+    project.edit_params(_device(project, source), edits, mode="transfer")
+    _check_pages(project, source, 0)
+
+    _paste(project, source, target)
+
+    device = _device(project, target)
+    address = "21" if lamps else "31"
+    assert _loaded(project, target, 0)[0] == address
+    for module, full in {
+        "MD-1_M-1": f"{address} Kitchen",
+        "MD-1_M-33": "1 Hall",
+    }.items():
+        ref = _module_ref(project, target, module, 7)
+        assert device.get_param_value(ref) == full
+    assert device.get_param_value(scene) == "Evening"
+    _check_pages(project, target, 0)
+    assert project.undo()
+    _check_pages(project, target, 0)
+    assert project.redo()
+    _check_pages(project, target, 0)
 
 
 @pytest.mark.parametrize("own", [0, 1])
