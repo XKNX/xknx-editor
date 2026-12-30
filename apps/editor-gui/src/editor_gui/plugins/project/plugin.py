@@ -63,6 +63,7 @@ from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioni
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
+from editor_gui.plugins.project.ui.tree_branches import TreeBranches
 from editor_gui.plugins.project.ui.update_loss import (
     UpdateLossDialog,
     UpdateResultsDialog,
@@ -330,6 +331,7 @@ class ProjectPlugin(ParamEdits):
             why_no_pasted_links=self._why_no_pasted_links,
             reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
+            branches=self._tree_branches("topology"),
         )
         self._compare_panel = DeviceComparePanel(
             get_devices=lambda: api.project.devices,
@@ -597,6 +599,7 @@ class ProjectPlugin(ParamEdits):
             get_uses=api.project.group_address_uses,
             integration_label=api.project.integration_label,
             on_link_objects=self._link_chosen,
+            branches=self._tree_branches("group_addresses"),
         )
 
         api.project.subscribe("closing", self._group_addresses_panel.cancel_reads)
@@ -679,6 +682,7 @@ class ProjectPlugin(ParamEdits):
         self._spaces_panel = SpacesPanel(
             description_first=lambda: self.description_first,
             get_buildings_view=api.project.buildings_view,
+            branches=self._tree_branches("buildings"),
             on_select_device_id=self._select_device_by_id,
             take_requested=api.project.take_requested_building_element,
             on_create_function=api.project.create_function,
@@ -906,6 +910,16 @@ class ProjectPlugin(ParamEdits):
                 render=self._program_queue_panel.render,
             ),
         ]
+
+    def _tree_branches(self, tree: str) -> TreeBranches:
+        """Remembers for each project which branches of the ``tree`` are open."""
+        project = self._api.project
+        return TreeBranches(
+            tree,
+            get_project=project.ensure_guid,
+            get_state=lambda: (project.download_generation, project.revision),
+            reading=project.reading,
+        )
 
     def _get_areas(self) -> list[Area]:
         return [

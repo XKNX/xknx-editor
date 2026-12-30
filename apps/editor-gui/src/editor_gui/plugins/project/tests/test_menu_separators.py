@@ -126,9 +126,12 @@ def test_topology_menus_are_grouped(
     assert shown[shown.index(S.CONTEXT_PASTE) - 1] == S.CONTEXT_CUT
     _assert_grouped(shown)
     _assert_grouped(_shown(clicks, menu, panel.render, f"##area_ctx_{area.id}"))
-    # The empty space below the elements only adds areas.
+    # Of the elements, the empty space below them only adds areas.
     assert _shown(clicks, menu, panel.render, "##topology_context") == [
-        S.TOPOLOGY_ADD_AREAS_ITEM
+        S.TOPOLOGY_ADD_AREAS_ITEM,
+        _SEPARATOR,
+        S.PLUGIN_PARAMS_EXPAND_ALL,
+        S.PLUGIN_PARAMS_COLLAPSE_ALL,
     ]
 
 
