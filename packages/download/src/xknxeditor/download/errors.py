@@ -105,6 +105,11 @@ class LoadStateError(DownloadError):
     """A Load State Machine did not reach the expected state."""
 
 
+class InterfaceObjectNotFound(LoadStateError):
+    """The device has no interface object of the type a load control addresses. A control's
+    ``OnError(Cause=ResourceNotFound)`` handler decides about it."""
+
+
 # A_Restart_Response error codes (KNX 3/5/2 section 3.7.1.2.3.1, Table 5).
 _MASTER_RESET_ERRORS = {
     1: "access denied",
