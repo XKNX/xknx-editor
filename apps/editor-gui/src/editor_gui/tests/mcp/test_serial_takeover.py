@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -18,6 +18,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from editor_gui.tests.mcp.server_support import _build_project_plugin
+from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.device_info import serial_to_project
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.download.download import DownloadResult
@@ -62,6 +63,7 @@ class _Device:
 class _Bench:
     def __init__(self, client: Client, ctx: Any, node_id: int, device: _Device) -> None:
         self.client = client
+        self.on_ui = ctx.run_on_ui
         self.project = ctx.api.project
         self.queue = ctx.api.operations.program_queue
         self.node_id = node_id
@@ -108,7 +110,7 @@ class _Bench:
                 await asyncio.sleep(0.01)
 
     def serial_number(self) -> str:
-        info = self.project.get_device_info(self.node_id)
+        info = self.on_ui(lambda: self.project.get_device_info(self.node_id))
         assert info is not None
         return info.serial_number
 
@@ -118,18 +120,27 @@ async def _bench(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> AsyncIterator[_Bench]:
     ctx = _build_ctx(tmp_path)
+    # One thread for the UI, as in the editor: the call that starts a download still holds the
+    # project when the device asks, and an answer on another thread would be refused as busy.
+    ui = ThreadPoolExecutor(max_workers=1)
+    executor = MainThreadExecutor(wake=lambda: ui.submit(executor.drain))
+    ctx.api.main_thread = executor
+    ctx.run_on_ui = executor.run
     _build_project_plugin(ctx.api)
     device = _Device()
     monkeypatch.setattr(
         type(ctx.api.connection), "xknx", property(lambda self: object())
     )
     monkeypatch.setattr(ctx.api.connection, "program_device", device.program)
-    async with Client(build_server(ctx)) as client:
-        (node_id,) = await _devices(client, tmp_path, "1.1.5")
-        ctx.api.project.set_device_commissioning(
-            node_id, serial_number=serial_to_project(_STORED)
-        )
-        yield _Bench(client, ctx, node_id, device)
+    with ui:
+        async with Client(build_server(ctx)) as client:
+            (node_id,) = await _devices(client, tmp_path, "1.1.5")
+            ctx.run_on_ui(
+                lambda: ctx.api.project.set_device_commissioning(
+                    node_id, serial_number=serial_to_project(_STORED)
+                )
+            )
+            yield _Bench(client, ctx, node_id, device)
 
 
 @pytest.mark.parametrize(
@@ -183,9 +194,9 @@ async def test_with_the_project_closed_nothing_is_said_to_start(
     async with _bench(tmp_path, monkeypatch) as bench:
         call, first = await bench.ask("PARAMETERS")
         path = bench.project.path
-        bench.project.close()
+        bench.on_ui(bench.project.close)
         if reopened:
-            bench.project.open(path)
+            bench.on_ui(lambda: bench.project.open(path))
         await bench.answer(first, True)
         error = await bench.error(call)
         assert error == (
@@ -196,5 +207,5 @@ async def test_with_the_project_closed_nothing_is_said_to_start(
         assert (entry["operation_id"], entry["message"]) == (first, error)
         assert bench.device.written == []
         if not reopened:
-            bench.project.open(path)
+            bench.on_ui(lambda: bench.project.open(path))
         assert bench.serial_number() == serial_to_project(_STORED)
