@@ -2047,6 +2047,12 @@ msgstr "Apri l'ultimo progetto all'avvio"
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Se all'avvio non viene indicato alcun progetto, apre l'ultimo progetto aperto. Un progetto protetto chiede la password, a meno che non la fornisca --password-file."
 
+msgid "Show the description of a device before its name"
+msgstr "Mostra la descrizione di un dispositivo prima del suo nome"
+
+msgid "In Topology and Buildings."
+msgstr "In Topologia ed Edifici."
+
 msgid "Tool catalog"
 msgstr "Catalogo degli strumenti"
 

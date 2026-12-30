@@ -271,7 +271,10 @@ class ProjectPlugin(ParamEdits):
             api.project.parameter_reset,
             self._reset_parameters,
         )
+        # Whether the device rows of Topology and Buildings show the description before the name.
+        self.description_first = False
         self._topology_panel = TopologyPanel(
+            description_first=lambda: self.description_first,
             get_devices=lambda: api.project.devices,
             get_areas=self._get_areas,
             get_lines=self._get_lines,
@@ -668,6 +671,7 @@ class ProjectPlugin(ParamEdits):
             get_session=lambda: api.project.download_generation,
         )
         self._spaces_panel = SpacesPanel(
+            description_first=lambda: self.description_first,
             get_buildings_view=api.project.buildings_view,
             on_select_device_id=self._select_device_by_id,
             take_requested=api.project.take_requested_building_element,

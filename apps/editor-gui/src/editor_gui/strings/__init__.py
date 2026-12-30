@@ -2394,6 +2394,14 @@ class MenuStrings:
         )
 
     @property
+    def SETTING_DESCRIPTION_FIRST(self) -> str:
+        return _("Show the description of a device before its name")
+
+    @property
+    def SETTING_DESCRIPTION_FIRST_HINT(self) -> str:
+        return _("In Topology and Buildings.")
+
+    @property
     def UPDATE_TITLE(self) -> str:
         return _("Update Available")
 

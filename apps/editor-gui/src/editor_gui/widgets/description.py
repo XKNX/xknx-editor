@@ -4,13 +4,14 @@ shows a shield."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Collection
 
 from imgui_bundle import imgui
 
 from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.tree import same_row
+from editor_gui.widgets.tree import node_label, same_row
 
 # FontAwesome 4 "comment-o" (the icon font the app loads).
 ICON_DESCRIPTION = ""
@@ -22,6 +23,10 @@ _WRAP_WIDTH = 420.0
 # A description this short or shorter is shown inline; a longer one (or one of several lines)
 # goes behind the note icon.
 MIN_DESCRIPTION_LENGTH = 20
+# Shown before the name of a device, a description is cut off after this many characters.
+MAX_LEADING_LENGTH = 60
+# WORD JOINER: the bundled font draws nothing for it, in no width.
+_WORD_JOINER = "\u2060"
 
 
 # The devices commissioned with KNX Data Secure (node ids) and the shield's tooltip, from the
@@ -111,6 +116,28 @@ def shows_description_icon(description: str | None) -> bool:
         return False
     text = description.strip()
     return len(text) > MIN_DESCRIPTION_LENGTH or "\n" in text
+
+
+def leading_description(description: str | None) -> tuple[str, str | None]:
+    """What of ``description`` is shown before the name of a device: its first line, shortened when
+    it is long; and what is still to be shown after the name: nothing when that is all of it, else
+    the whole description, which is then long enough for the icon."""
+    text = (description or "").strip()
+    shown = text.split("\n", 1)[0].rstrip()
+    if len(shown) > MAX_LEADING_LENGTH:
+        shown = f"{shown[:MAX_LEADING_LENGTH].rstrip()}…"
+    return shown, None if shown == text else text
+
+
+def described_row_label(
+    address: str, description: str | None, name: str, ident: str
+) -> str:
+    """The label of a device's row with its description before its name: "1.1.5  Window left
+    Presence Detector". The row is known by ``ident`` alone, whatever the texts are."""
+    shown, _rest = leading_description(description)
+    text = "  ".join(part for part in (address, shown, name) if part)
+    # imgui ends the text of a label at "##".
+    return node_label(re.sub("#(?=#)", f"#{_WORD_JOINER}", text), ident)
 
 
 def render_description(description: str | None) -> bool:

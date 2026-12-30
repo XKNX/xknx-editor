@@ -2016,6 +2016,12 @@ msgstr "Başlangıçta son projeyi aç"
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Başlangıçta proje belirtilmezse en son açık olan projeyi açar. Korumalı bir proje, --password-file vermediği sürece parolasını sorar."
 
+msgid "Show the description of a device before its name"
+msgstr "Bir cihazın tanımını adından önce göster"
+
+msgid "In Topology and Buildings."
+msgstr "Topoloji ve Binalar içinde."
+
 msgid "Tool catalog"
 msgstr "Araç kataloğu"
 

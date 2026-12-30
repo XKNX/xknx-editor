@@ -2016,6 +2016,12 @@ msgstr "Avaa viimeisin projekti käynnistyksessä"
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Kun käynnistyksessä ei anneta projektia, avaa viimeksi avoinna olleen projektin. Suojattu projekti kysyy salasanaansa, ellei --password-file anna sitä."
 
+msgid "Show the description of a device before its name"
+msgstr "Näytä laitteen kuvaus ennen sen nimeä"
+
+msgid "In Topology and Buildings."
+msgstr "Näkymissä Topologia ja Rakennukset."
+
 msgid "Tool catalog"
 msgstr "Työkaluluettelo"
 

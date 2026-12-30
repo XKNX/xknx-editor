@@ -2085,6 +2085,12 @@ msgstr "Opna síðasta verkefni við ræsingu"
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Þegar ekkert verkefni er gefið við ræsingu er síðasta opna verkefnið opnað. Varið verkefni biður um lykilorð sitt nema --password-file gefi það."
 
+msgid "Show the description of a device before its name"
+msgstr "Sýna lýsingu tækis á undan heiti þess"
+
+msgid "In Topology and Buildings."
+msgstr "Í Grannfræði og Byggingum."
+
 msgid "Tool catalog"
 msgstr "Verkfæraskrá"
 

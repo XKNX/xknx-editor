@@ -1985,6 +1985,12 @@ msgstr "启动时打开上次的项目"
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "启动时未指定项目时，打开上次打开的项目。受保护的项目会询问其密码，除非 --password-file 已提供。"
 
+msgid "Show the description of a device before its name"
+msgstr "在设备名称前显示其说明"
+
+msgid "In Topology and Buildings."
+msgstr "适用于“拓扑”和“建筑”。"
+
 msgid "Tool catalog"
 msgstr "工具目录"
 

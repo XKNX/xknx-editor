@@ -42,6 +42,8 @@ from editor_gui.plugins.project.ui.tree_rows import TreeRows
 from editor_gui.strings import S as APP_S
 from editor_gui.theme import status_color
 from editor_gui.widgets.description import (
+    described_row_label,
+    leading_description,
     render_description,
     render_device_marks,
     row_details_wanted,
@@ -300,6 +302,7 @@ class TopologyPanel:
         get_session: GetSession = one_session,
         reading: Reading = never_busy,
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
+        description_first: Callable[[], bool] = lambda: False,
     ) -> None:
         """``on_park_device`` clears a device's (by id) device number, keeping it on its line
         ("Park"). ``on_add_devices`` opens the catalog to add devices to a segment (by id; None:
@@ -312,11 +315,13 @@ class TopologyPanel:
         undo step; ``paste_dialog`` asks how to copy what is dropped with Ctrl held (no copies
         without it); ``on_unlink_device`` takes a device (by id) off its line ("Unlink");
         ``on_show_links`` shows a device (by id) in the Bus Diagram's Links view.
+        ``description_first``: whether a device's row shows its description before its name.
         ``notify`` tells why something was not added. ``why_no_pasted_links`` tells why a
         configuration is pasted without its links ("": with them). In another ``get_session``
         no dialog asks about a device of the project before. ``get_loaded_key_ids`` gives the
         devices (ids) that hold a KNX Secure key of the project: an area, line or segment with
         one is only deleted after a question."""
+        self._description_first = description_first
         self._session = SessionWatch(get_session)
         self._reading = reading
         self._get_devices = get_devices
@@ -780,7 +785,7 @@ class TopologyPanel:
         if isinstance(device, UnloadedDevice):
             # Shown like any device, but without an application there is nothing to configure.
             imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            tree_node(self._device_label(device), leaf(device))
+            tree_node(self._row_label(device), leaf(device))
             imgui.pop_style_color()
             keyboard_moved_here()
             hovered = row_details_wanted()
@@ -789,7 +794,7 @@ class TopologyPanel:
                 return
             imgui.set_tooltip(M.DEVICE_PRODUCT_DATA_MISSING)
             return
-        tree_node(self._device_label(device), leaf(device))
+        tree_node(self._row_label(device), leaf(device))
         hovered = row_details_wanted()  # capture before the context menu below
         if named:
             segment = self._get_device_segments().get(device.node_id)
@@ -830,12 +835,12 @@ class TopologyPanel:
         if lines:
             imgui.set_tooltip("\n".join(lines))
 
-    @staticmethod
-    def _render_description(device: TreeDevice) -> bool:
+    def _render_description(self, device: TreeDevice) -> bool:
         """Append security, pending download and description markers to the device's row."""
-        return render_device_marks(
-            device.node_id, device.description, show_pending=True
-        )
+        description: str | None = device.description
+        if self._description_first():
+            _shown, description = leading_description(description)
+        return render_device_marks(device.node_id, description, show_pending=True)
 
     def _render_unloaded_device_context_menu(
         self, device: UnloadedDevice, path: str
@@ -1272,6 +1277,22 @@ class TopologyPanel:
         if not device.individual_address and line is not None:
             return f"{line}.-  {device.display_name or '?'}##dev{device.node_id}"
         return f"{device_label(device)}##dev{device.node_id}"
+
+    def _row_label(self, device: TreeDevice) -> str:
+        """What the device's row shows: its label, with its description before its name when the
+        setting says so. Everything else that names the device takes :meth:`_device_label`."""
+        if not self._description_first():
+            return self._device_label(device)
+        address = device.individual_address
+        line = self._line_text.get(device.node_id)
+        if not address and line is not None:
+            address = f"{line}.-"
+        return described_row_label(
+            address or "",
+            device.description,
+            device.display_name or "?",
+            f"dev{device.node_id}",
+        )
 
     @staticmethod
     def _format_area_label(area: Area, main: Line | None) -> str:
