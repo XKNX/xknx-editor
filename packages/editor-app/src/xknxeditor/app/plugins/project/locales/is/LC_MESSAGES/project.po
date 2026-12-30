@@ -1218,11 +1218,14 @@ msgstr "Viltu taka upp raðnúmer þess? Forritunin hefst þá aftur með því 
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Tækið á vistfanginu {address} hefur raðnúmerið {found}, verkefnið hefur {stored} fyrir þetta tæki."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Viltu taka upp raðnúmer þess og forrita þetta tæki? Forritunin hefst þá aftur og skrifar yfir það. Með Nei er ekkert skrifað."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Viltu taka upp raðnúmer þess og forrita þetta tæki? Forritunin hefst þá aftur og hleður öllu í það: verkforriti, færibreytum, hópsamskiptum og, ef við á, stillingum miðils (IP-stillingum). Með Nei er ekkert skrifað."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur með því."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur og hleður öllu í tækið ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Viltu skrifa yfir verkforritið (þetta getur tekið nokkrar mínútur)?"

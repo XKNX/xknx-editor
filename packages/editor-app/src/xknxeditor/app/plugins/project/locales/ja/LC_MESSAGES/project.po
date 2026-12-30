@@ -1756,11 +1756,14 @@ msgstr "このシリアル番号を引き継ぎますか？ダウンロードは
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "アドレス {address} のデバイスのシリアル番号は {found} ですが、プロジェクトではこのデバイスに {stored} が登録されています。"
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "このシリアル番号を引き継いで、このデバイスにダウンロードしますか？ダウンロードがやり直され、デバイスの内容は上書きされます。「いいえ」の場合は何も書き込まれません。"
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "このシリアル番号を引き継いで、このデバイスにダウンロードしますか？ダウンロードがやり直され、アプリケーションプログラム、パラメータ、グループ通信、およびメディア設定（IP設定、ある場合）のすべてがデバイスに書き込まれます。「いいえ」の場合は何も書き込まれません。"
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "シリアル番号 {serial} を引き継ぎました。この番号でダウンロードをやり直します。"
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "シリアル番号 {serial} を引き継ぎました。ダウンロードをやり直し、すべてをデバイスに書き込みます（{scope}）。"
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "アプリケーションプログラムを上書きしますか（数分かかるかもしれません）？"

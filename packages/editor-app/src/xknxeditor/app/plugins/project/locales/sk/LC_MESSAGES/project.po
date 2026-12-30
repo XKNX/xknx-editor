@@ -1224,11 +1224,14 @@ msgstr "Chcete prevziať jeho sériové číslo? Programovanie potom začne znov
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Zariadenie na adrese {address} má sériové číslo {found}, projekt má pre toto zariadenie {stored}."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Chcete prevziať jeho sériové číslo a naprogramovať toto zariadenie? Programovanie potom začne znova a zariadenie prepíše. Pri voľbe Nie sa nič nezapíše."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Chcete prevziať jeho sériové číslo a naprogramovať toto zariadenie? Programovanie potom začne znova a nahrá doň všetko: aplikačný program, parametre, skupinovú komunikáciu a prípadne konfiguráciu média (nastavenia IP). Pri voľbe Nie sa nič nezapíše."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sériové číslo {serial} prevzaté: programovanie začína znova s ním."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Sériové číslo {serial} prevzaté: programovanie začína znova a nahrá do zariadenia všetko ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Chcete prepísať aplikačný program (môže to trvať niekoľko minút)?"

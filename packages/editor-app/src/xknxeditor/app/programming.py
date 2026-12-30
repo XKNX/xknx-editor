@@ -815,7 +815,8 @@ async def download_device(
     ``serial_number``, unless ``serial_number_known`` or it is a new one that is not the
     project's secured device; ``confirm_serial_number`` is asked when the
     secured device in programming mode has another serial number, ``confirm_other_device`` when
-    the device that answers at the address has another one than ``project_serial_number``.
+    the device that answers at the address has another one than ``project_serial_number`` (an
+    unload fails then without a question).
     """
     from xknxeditor.app.plugin_providers import prepared_for
     from xknxeditor.app.plugins.connection.usb import ensure_rf_domain_address

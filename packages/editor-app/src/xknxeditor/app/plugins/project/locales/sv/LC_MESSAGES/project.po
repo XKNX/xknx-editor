@@ -1763,11 +1763,14 @@ msgstr "Vill du ta över dess serienummer? Programmeringen börjar då om med de
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Enheten på adressen {address} har serienumret {found}, projektet har {stored} för den här enheten."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Vill du ta över dess serienummer och programmera den här enheten? Programmeringen börjar då om och skriver över den. Med Nej skrivs ingenting."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Vill du ta över dess serienummer och programmera den här enheten? Programmeringen börjar då om och laddar allt i den: applikationsprogram, parametrar, gruppkommunikation och, om den har en, mediekonfigurationen (IP-inställningar). Med Nej skrivs ingenting."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} övertaget: programmeringen börjar om med det."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Serienummer {serial} övertaget: programmeringen börjar om och laddar allt i enheten ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Vill du skriva över applikationsprogrammet (det kan ta flera minuter)?"

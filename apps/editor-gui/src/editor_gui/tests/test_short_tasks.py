@@ -378,7 +378,7 @@ def test_what_a_device_answered_meanwhile_is_recorded_afterwards(
     operations = OperationsService(app.api)
     app.panel = operations._run_waiting
     connection = app.api.connection
-    monkeypatch.setattr(connection, "master_reset_device", lambda *_: answer)
+    monkeypatch.setattr(connection, "master_reset_device", lambda *_, **__: answer)
     monkeypatch.setattr(connection, "find_device_ip", lambda _serial: answer)
     recorded: list[object] = []
     monkeypatch.setattr(project, "serial_to_find_ip", lambda _node: b"123456")

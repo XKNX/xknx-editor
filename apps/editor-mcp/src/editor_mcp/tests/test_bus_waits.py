@@ -446,6 +446,26 @@ def test_a_timeout_names_the_question_nobody_answered(
     assert str(raised.value) == (f"{ended}; {reason}" if reason else ended)
 
 
+def test_a_timeout_says_that_a_yes_would_load_more_than_was_started(
+    tmp_path: Path,
+) -> None:
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.download.scope import DownloadScope
+
+    ctx = _build_ctx(tmp_path)
+    bus: Future[Any] = Future()
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda item: bus)
+    item = QueueItem(1, "1.1.5", "Dimmer", DownloadScope.PARAMETERS, ended=Future())
+    queue.enqueue(item)
+    item.serial_number_asked = (b"123456", b"654321")
+    item.serial_number_question = Future()
+    ctx.api.cancel_operation = queue.cancel_item
+    with pytest.raises(
+        ToolError, match="loads everything into that device, as scope APPLICATION"
+    ):
+        wait_for_operation(ctx, item, 0)
+
+
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 @pytest.mark.parametrize("connecting", [False, True])
 async def test_download_timeout_names_select_connection(

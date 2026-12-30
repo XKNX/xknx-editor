@@ -308,6 +308,11 @@ class QueueItem:
             return None
         return self._open(self.serial_number_question)
 
+    @property
+    def scope_after_takeover(self) -> DownloadScope | None:
+        """What starts again after a Yes to ``serial_number_question``."""
+        return self.scope and self.scope.for_another_device
+
     def _open(self, question: Future[bool] | None) -> Future[bool] | None:
         # A canceled operation asks nothing any more, also while it still unwinds.
         if question is None or question.done() or self.cancel_requested:

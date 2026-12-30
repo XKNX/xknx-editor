@@ -1768,11 +1768,14 @@ msgstr "Voulez-vous reprendre son numéro de série ? La programmation recommenc
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "L'appareil à l'adresse {address} a le numéro de série {found}, le projet a {stored} pour cet appareil."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Voulez-vous reprendre son numéro de série et programmer cet appareil ? La programmation recommence alors et écrase son contenu. Avec Non, rien n'est écrit."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Voulez-vous reprendre son numéro de série et programmer cet appareil ? La programmation recommence alors et y charge tout : programme d'application, paramètres, communication de groupe et, le cas échéant, la configuration du média (paramètres IP). Avec Non, rien n'est écrit."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numéro de série {serial} repris : la programmation recommence avec lui."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Numéro de série {serial} repris : la programmation recommence et charge tout dans l'appareil ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Souhaitez-vous écraser le programme d'application (cela peut prendre plusieurs minutes) ?"
