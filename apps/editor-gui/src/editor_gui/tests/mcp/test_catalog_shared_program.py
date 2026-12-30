@@ -5,7 +5,12 @@ from pathlib import Path
 import pytest
 from editor_mcp.context import McpContext
 from editor_mcp.server import build_server
-from editor_mcp.tests.catalog_shared_program_support import EXPORT, _provide, _refusal
+from editor_mcp.tests.catalog_shared_program_support import (
+    EXPORT,
+    _lose_file,
+    _provide,
+    _refusal,
+)
 from editor_mcp.tests.catalog_shared_program_support import ctx as ctx
 from editor_mcp.tests.catalog_shared_program_support import dest as dest
 from fastmcp import Client
@@ -15,11 +20,12 @@ from xknxeditor.app.plugins.catalog.messages import S
 from xknxeditor.app.plugins.catalog.tests._catalog_window import BLACK, OLD, WHITE
 
 
-async def test_a_product_the_file_lacks_is_refused_as_in_the_window(
+async def test_a_product_without_its_file_is_refused_as_in_the_window(
     ctx: McpContext, dest: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The program of both colours is read from the file it came with first: the white one's.
+    # The file of the program of both colours, the white one's, is still there.
     _provide(ctx, ((WHITE, OLD),), ((BLACK, OLD),))
+    _lose_file(ctx, BLACK, OLD)
     dest.write_bytes(b"an earlier export")
     async with Client(build_server(ctx)) as client:
         told = await _refusal(

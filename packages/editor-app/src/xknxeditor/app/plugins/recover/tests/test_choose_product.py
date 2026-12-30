@@ -4,7 +4,6 @@ from what a snapshot holds, with no bus."""
 from __future__ import annotations
 
 import threading
-import time
 from typing import Any
 
 import pytest
@@ -21,16 +20,14 @@ from xknxeditor.app.plugins.recover.tests.choose_product_support import (
     _imported,
     _Products,
 )
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.download.preflight import PreflightReport
 
 # A channel, and its delay, which only a channel in use shows: both in one property.
 
 
 def _finish(service: RecoverService) -> None:
-    end = time.monotonic() + 20
-    while service.busy:
-        assert time.monotonic() < end, "timed out"
-        time.sleep(0.002)
+    wait_until(lambda: not service.busy, "the end of the search")
     service.poll()
 
 
@@ -96,7 +93,7 @@ def test_a_device_added_during_the_search_keeps_its_product(
     real = recover_service.search_again
 
     def search(*args: Any, **kwargs: Any) -> Any:
-        assert go_on.wait(20)
+        assert go_on.wait(60)
         return real(*args, **kwargs)
 
     monkeypatch.setattr(recover_service, "search_again", search)

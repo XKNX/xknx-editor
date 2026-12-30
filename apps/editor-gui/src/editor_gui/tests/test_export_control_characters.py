@@ -140,13 +140,12 @@ def test_a_parameter_value_stops_the_export_and_is_named(
 
     _export(app, mode, tmp_path)
 
+    _dest, reason = app._show_export_failure.call_args.args
     if mode == "store":
-        (reason,) = app._warn_toast.call_args.args
         assert not (tmp_path / "store").exists() or not list(
             (tmp_path / "store").iterdir()
         )
     else:
-        _dest, reason = app._show_export_failure.call_args.args
         assert not (tmp_path / "out.knxproj").exists()
     lines = reason.split("\n")
     assert lines[0] == S.EXPORT_FAILED_CONTROL_CHARACTERS
@@ -175,12 +174,9 @@ def test_damaged_product_files_stop_the_export_and_are_named(
 
     _export(app, mode, tmp_path)
 
-    if mode == "store":
-        (reason,) = app._warn_toast.call_args.args
-        assert not list(tmp_path.glob("store/*"))
-    else:
-        _dest, reason = app._show_export_failure.call_args.args
-        assert not (tmp_path / "out.knxproj").exists()
+    _dest, reason = app._show_export_failure.call_args.args
+    assert not list(tmp_path.glob("store/*"))
+    assert not (tmp_path / "out.knxproj").exists()
     heading, _blank, *listed = reason.split("\n")
     assert heading == S.EXPORT_FAILED_DAMAGED_FILES(count)
     assert listed == (names if count == 1 else [*names[:5], "…"])

@@ -145,12 +145,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """The backups of the open project, the newest first: {folder, backups: [{path,
         created (ISO time, UTC), kind (manual, close, interval, restore: the project as it
         was before a restore, history: the project with all its steps before it went back in
-        its history, see project_jump_to, or import: the project file as it was before an import
-        replaced it), comment, user, machine, source (the project file it was made
-        from, "" when not known), of_open_file (whether that is the file of the open project; null
+        its history, see project_jump_to, or import: the project file as it was before an import,
+        a new project or Save As replaced it), comment, user, machine, source (the project file
+        it was made from, "" when not known), of_open_file (whether that is the file of the open project; null
         when not known), size (bytes), pinned}]}. The backups of every file of the same project
         are listed, e.g. of a copy someone goes on working with, and those of another project that
-        was in the open file before an import replaced it. With ``of_open_file`` false, the
+        was in the open file before it was replaced. With ``of_open_file`` false, the
         backup can hold the state of such a copy, or the project was only renamed, moved or
         backed up on another computer. ``folder_notice`` as in backup_settings, only when there
         is one. A backup's path also works as the other project of

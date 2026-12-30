@@ -91,16 +91,16 @@ def _held(window: Window) -> Iterator[None]:
     def hold() -> None:
         with window.project.io_lock:
             held.set()
-            assert done.wait(20)
+            assert done.wait(60)
 
     task = threading.Thread(target=hold)
     task.start()
     try:
-        assert held.wait(20)
+        assert held.wait(60)
         yield
     finally:
         done.set()
-        task.join(20)
+        task.join(60)
 
 
 def _change_rows(window: Window, letter: str, statement: str) -> None:

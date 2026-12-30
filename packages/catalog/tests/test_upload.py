@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from xknxeditor.catalog import CatalogService
+from xknxeditor.catalog import CatalogService, DifferingProgram
 from xknxeditor.catalog.db import knxprod_dir_for
 from xknxeditor.prod import parse_cache
 
@@ -135,6 +135,97 @@ def test_project_mode_does_not_downgrade_existing_full_product(tmp_path: Path) -
     assert (
         svc.get_program_application_id(program_id) == full_app
     )  # application NOT nulled
+
+
+def _changed(content: bytes, member: str, old: bytes, new: bytes) -> bytes:
+    """The .knxprod with ``old`` replaced by ``new`` in the entries whose name holds ``member``."""
+    import io
+    import zipfile
+
+    buffer = io.BytesIO()
+    found = 0
+    with (
+        zipfile.ZipFile(io.BytesIO(content)) as src,
+        zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as out,
+    ):
+        for name in src.namelist():
+            data = src.read(name)
+            if member in name:
+                found += data.count(old)
+                data = data.replace(old, new)
+            out.writestr(name, data)
+    assert found, "nothing to change"
+    return buffer.getvalue()
+
+
+def _differing(svc: CatalogService, content: bytes) -> list[str]:
+    heard: list[DifferingProgram] = []
+    svc.import_knxprod_contents(content, differing=heard.append)
+    return [program.program_id for program in heard]
+
+
+def _without_catalog(content: bytes) -> bytes:
+    """The .knxprod without its Catalog.xml, as ETS brings product data in a project."""
+    import io
+    import zipfile
+
+    buffer = io.BytesIO()
+    with (
+        zipfile.ZipFile(io.BytesIO(content)) as src,
+        zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as out,
+    ):
+        for name in src.namelist():
+            if not name.endswith("/Catalog.xml"):
+                out.writestr(name, src.read(name))
+    return buffer.getvalue()
+
+
+@pytest.mark.parametrize("with_catalog", [True, False])
+def test_a_product_file_differing_from_the_product_of_a_project_is_told(
+    tmp_path: Path, with_catalog: bool
+) -> None:
+    content = _FIXTURE.read_bytes()
+    svc = CatalogService(tmp_path / "cat.xknxcatalog")
+    changed = _changed(
+        content, "_A-", b"<Parameter ", b'<Parameter InternalDescription="x" '
+    )
+    if not with_catalog:
+        changed = _without_catalog(changed)
+    svc.import_knxprod(changed, require_catalog=False)
+    program_id = svc.list_products()[0].hardware2program_ref_id
+    source = svc.get_program_source(program_id)
+    assert program_id in _differing(svc, content)
+    assert svc.get_program_source(program_id) == source  # nothing replaced silently
+    assert program_id in _differing(svc, content)  # told every time
+    # Deleted and loaded again, the catalog has the file's product, and there is nothing to tell.
+    # Also while the open project uses it.
+    needed = {program_id, svc.get_program_application_id(program_id) or ""}
+    for product in svc.list_products():
+        svc.delete_product(product.product_ref_id, needed=needed)
+    assert _differing(svc, content) == []
+    assert svc.get_program_source(program_id) != source
+    assert _differing(svc, content) == []
+
+
+def test_the_same_product_from_a_project_is_not_told_as_differing(
+    tmp_path: Path,
+) -> None:
+    content = _FIXTURE.read_bytes()
+    svc = CatalogService(tmp_path / "cat.xknxcatalog")
+    # Written in another way, but the same application program.
+    same = _changed(content, "_A-", b"<Parameter ", b"<Parameter  ")
+    svc.import_knxprod(same, require_catalog=False)
+    assert _differing(svc, content) == []
+
+
+def test_two_differing_product_files_are_not_told(tmp_path: Path) -> None:
+    content = _FIXTURE.read_bytes()
+    svc = CatalogService(tmp_path / "cat.xknxcatalog")
+    svc.import_knxprod(content)
+    changed = _changed(
+        content, "_A-", b"<Parameter ", b'<Parameter InternalDescription="x" '
+    )
+    assert _differing(svc, changed) == []
 
 
 def _with_registration_date(content: bytes, date: str) -> bytes:

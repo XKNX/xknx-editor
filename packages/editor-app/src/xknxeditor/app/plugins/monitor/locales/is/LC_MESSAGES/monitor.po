@@ -40,6 +40,9 @@ msgstr "Ekkert vistfang gáttar er stillt."
 msgid "The interface does not support bus monitor mode."
 msgstr "Skilin styðja ekki brautarvöktunarham."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Brautarvöktun styður ekki KNX IP Secure, sem þessi skil voru síðast tengd með."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Brautarvöktun er ekki studd fyrir þessa gerð tengingar. Hún þarf smugtengingu."
 
@@ -608,3 +611,6 @@ msgstr "Laugardagur"
 
 msgid "Sunday"
 msgstr "Sunnudagur"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (frá samskiptahlutum)"

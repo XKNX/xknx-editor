@@ -425,3 +425,30 @@ async def test_download_device_commissions_an_ip_device(
     )
     assert seen[0]["commission_domain_address"] == domain
     assert seen[0]["commission_ip_system_broadcast"] is True
+
+
+@pytest.mark.parametrize(
+    ("keys", "disable", "expected"),
+    [
+        (DeviceKeys(None, _LOADED, _FDSK), True, _FDSK),
+        # Its certificate is not in the project.
+        (DeviceKeys(None, _LOADED, None), True, None),
+        (DeviceKeys(_LOADED, _LOADED, _FDSK), False, None),
+    ],
+)
+def test_only_a_device_switched_to_plain_gets_its_factory_key_back(
+    monkeypatch: pytest.MonkeyPatch,
+    keys: DeviceKeys,
+    disable: bool,
+    expected: bytes | None,
+) -> None:
+    service, calls, _ = _service(monkeypatch, None)
+    service.project_keys = lambda _device: keys
+    service.program_device(
+        cast(Any, _DEVICE),
+        DownloadScope.APPLICATION,
+        tool_key=keys.tool_key,
+        disable_security=disable,
+    )
+    (kwargs,) = calls
+    assert (kwargs["disable_security"], kwargs["factory_key"]) == (disable, expected)

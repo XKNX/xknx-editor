@@ -27,7 +27,6 @@ from xknxeditor.app.plugins.connection.tests.conftest import (
     FakeHIDModule,
     FakeInterface,
     make_emi_interface,
-    until,
 )
 from xknxeditor.app.plugins.connection.usb import (
     ObservableUSBInterfaceThreaded,
@@ -42,6 +41,7 @@ from xknxeditor.app.plugins.connection.xknx_usb.frame import USBTransferFrame
 from xknxeditor.app.plugins.connection.xknx_usb.transport_layer import (
     TransportLayerMapping,
 )
+from xknxeditor.app.tests.waiting import until
 
 _DEVICE = IndividualAddress("1.0.2")
 _TOOL = IndividualAddress("1.0.2")
