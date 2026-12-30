@@ -25,6 +25,9 @@ from xknxeditor.download.errors import (
     SerialNumberDiffers,
     SerialNumberTakenOver,
 )
+from xknxeditor.download.load_state import LoadState
+from xknxeditor.download.partial import GroupTablesNotLoaded
+from xknxeditor.download.preflight import LoadablePart
 from xknxeditor.download.scope import DownloadScope, PartialDownload
 from xknxeditor.prod.parser_v2.ui import UiButton
 from xknxeditor.proj import ProjectWriteError, WriteProblem
@@ -381,6 +384,42 @@ def test_a_download_that_wrote_nothing_is_not_recorded_as_interrupted(
     # Nothing runs any more when the project closes.
     _close(project)
     project.record_interrupted_download.assert_not_called()
+
+
+@pytest.mark.parametrize("changed", [False, True])
+def test_a_device_with_an_unloaded_table_is_marked_and_the_next_one_starts(
+    changed: bool,
+) -> None:
+    service, project, connection = _setup()
+    other = SimpleNamespace(
+        node_id=8, name="Switch", individual_address="1.1.8", app=None
+    )
+    project.devices.append(other)
+    devices = {device.node_id: device for device in project.devices}
+    project.find_device_by_node_id.side_effect = devices.get
+    futures: list[Future[Any]] = [Future(), Future()]
+    connection.program_device.side_effect = futures
+    first = service.enqueue_program(7, DownloadScope.PARAMETERS, origin=ORIGIN_MCP)
+    second = service.enqueue_program(8, DownloadScope.PARAMETERS, origin=ORIGIN_MCP)
+    assert first is not None and second is not None
+    if changed:
+        # Another project is open by now.
+        project.download_generation += 1
+    futures[0].set_exception(
+        GroupTablesNotLoaded([(LoadablePart.ADDRESS_TABLE, LoadState.UNLOADED)])
+    )
+    service.tick()
+    assert first.state is OperationState.FAILED
+    assert first.message == S.GROUP_TABLES_NOT_LOADED.format(
+        tables=S.TABLE_NAME_ADDRESS, scope=S.SCOPE_APPLICATION
+    )
+    if changed:
+        project.record_group_tables_not_loaded.assert_not_called()
+        return
+    project.record_group_tables_not_loaded.assert_called_once_with(7)
+    project.record_interrupted_download.assert_not_called()
+    project.record_download.assert_not_called()
+    assert second.state is OperationState.RUNNING, second.message
 
 
 @pytest.mark.parametrize("ending", ["done", "failed", "interrupted", "canceled"])
