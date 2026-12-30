@@ -45,6 +45,30 @@ class MonitorStrings:
         return _("Hide Device {address}")
 
     @property
+    def SHOW_GROUP_ADDRESS(self) -> str:
+        return _("Show Group Address {address}")
+
+    @property
+    def SHOW_DEVICE(self) -> str:
+        return _("Show Device {address}")
+
+    @property
+    def SHOW_NO_GROUP_ADDRESS(self) -> str:
+        return _("This group address is not in the project")
+
+    @property
+    def SHOW_NO_DEVICE(self) -> str:
+        return _("No device in the project has this address")
+
+    @property
+    def SHOW_SEVERAL_DEVICES(self) -> str:
+        return _("Several devices in the project have this address")
+
+    @property
+    def SHOW_BUSY(self) -> str:
+        return _("The project is in use by another task. Try again in a moment.")
+
+    @property
     def FILTER_ONLY(self) -> str:
         return _("Only: {address}")
 
@@ -119,8 +143,12 @@ class MonitorStrings:
         return _("e.g. 1/2/3")
 
     @property
+    def MONITOR_TYPE_LABEL(self) -> str:
+        return _("Data Type:")
+
+    @property
     def MONITOR_UNKNOWN_ADDRESS(self) -> str:
-        return _("Enter a group address of the project to send to it.")
+        return _("Enter a group address to send to it.")
 
     @property
     def MONITOR_INVALID_ADDRESS(self) -> str:
@@ -503,6 +531,10 @@ class MonitorStrings:
         )
 
     @property
+    def EXPORTED_WITHOUT_KEYS(self) -> str:
+        return _("Keys in the telegrams were replaced by zeros")
+
+    @property
     def EXPORT_FAILED(self) -> str:
         return _("Export failed: {error}")
 
@@ -562,16 +594,6 @@ class MonitorStrings:
         return _(
             "Protected group address: nothing is sent to it (Settings > Connection)"
         )
-
-    @property
-    def REPLAY_PROTECTED(self) -> str:
-        return _(
-            "Not sent: a protected group address is among them (Settings > Connection)"
-        )
-
-    @property
-    def REPLAY_BLOCKED(self) -> str:
-        return _("Not sent: Block Bus Writes is on (Settings > Connection)")
 
     @property
     def REPLAY_NOTHING(self) -> str:

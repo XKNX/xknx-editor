@@ -288,8 +288,17 @@ msgstr "Tämä varmuuskopio luotiin toisesta projektitiedostosta:\n{backup_path}
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Laitteet, joiden KNX Secure -avainta ei ole tässä varmuuskopiossa:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen.\n\nProjektin nykyinen tila avaimineen säilyy varmuuskopiona, jota ei koskaan poisteta automaattisesti. Saat avaimet takaisin palauttamalla sen varmuuskopion."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Skannattujen laitesertifikaattien sarjanumerot, joita ei ole tässä varmuuskopiossa:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Ilman sertifikaattiaan laitteen voi ottaa käyttöön KNX Securella vasta, kun sen tarra on skannattu uudelleen."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Projektin nykyinen tila säilyy varmuuskopiona, jota ei koskaan poisteta automaattisesti. Saat puuttuvat tiedot takaisin palauttamalla sen varmuuskopion."
 
 msgid "Restore Anyway"
 msgstr "Palauta silti"
@@ -300,8 +309,8 @@ msgstr "Avoin projektitiedosto {name} on vioittunut, joten projektin nykyistä t
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "Vioittuneen tiedoston KNX Secure -avaimia ei voi lukea kokonaan. Varmuuskopion avaimia uudemmat avaimet voivat olla vain siinä tiedostossa, eikä laitetta voi ohjelmoida ilman sen avainta."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen. Varmuuskopion palauttamisen jälkeen nämä avaimet ovat vain vioittuneessa tiedostossa."
+msgid "After the restore, only the damaged file has this data."
+msgstr "Varmuuskopion palauttamisen jälkeen nämä tiedot ovat vain vioittuneessa tiedostossa."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Vioittuneesta tiedostosta ei selviä luotettavasti, mitä laitteisiin on ladattu tämän varmuuskopion luomisen jälkeen. Ohjelmoitavia laitteita voi olla enemmän kuin projekti näyttää."
@@ -320,6 +329,18 @@ msgstr "Myöhempiä vaiheita ei voi tallentaa varmuuskopioksi: {error}\n\nPalaut
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekti muuttui varmuuskopion luonnin aikana, joten vaihetta ei palautettu. Yritä uudelleen."
+
+msgid "Before import"
+msgstr "Ennen tuontia"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekti, joka oli tiedostossa {name} ennen tuontia, säilytettiin varmuuskopiona, katso {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Tiedostossa {name} ei ollut ehjää projektia, joten siitä ei tehty varmuuskopiota. Tiedosto säilytettiin nimellä {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "Tiedostoa {name} ei korvattu, koska siitä ei voitu tehdä varmuuskopiota varmuuskopiokansioon {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} ei ole täydellinen polku. Varmuuskopiokansio on edelleen {current}.\nAnna kansion täydellinen polku. ~ tarkoittaa kotikansiotasi."

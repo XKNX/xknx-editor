@@ -12,8 +12,8 @@ from editor_gui import file_dialogs
 from editor_gui.plugins.recover.strings import S
 from editor_gui.strings import S as AppS
 from editor_gui.theme import status_color
-from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, combo, end_combo
+from editor_gui.widgets.checkbox import checkbox, wrapped_checkbox
+from editor_gui.widgets.combo import begin_combo, combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -34,6 +34,7 @@ from editor_gui.widgets.tables import (
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from xknxeditor.app.device_info import application_version_text
+from xknxeditor.app.plugins.recover.in_project import Comparison
 from xknxeditor.app.plugins.recover.service import project_file
 from xknxeditor.proj.core.whole_file import write_whole_text
 from xknxeditor.recover import RecoveryEffort
@@ -42,7 +43,8 @@ from xknxeditor.recover.recover import STAGE_GROUP_COMMUNICATION, STAGE_PARAMETE
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from xknxeditor.app.plugins.recover.service import RecoverService
+    from xknxeditor.app.plugins.recover.in_project import ProjectMatch, ProjectMatches
+    from xknxeditor.app.plugins.recover.service import RecoverEntry, RecoverService
     from xknxeditor.app.plugins.recover.unanswered import ScannedDevice
 
 
@@ -81,6 +83,31 @@ def _label(text: str, field_width: float, *, first: bool = False) -> None:
     imgui.set_next_item_width(field_width)
 
 
+def _match_text(entry: RecoverEntry, match: ProjectMatch) -> str:
+    """A device of the project at the address of ``entry``, and what differs in it."""
+    device = match.device
+    text = {
+        Comparison.SAME: "%(name)s",
+        Comparison.OTHER_VERSION: S.OTHER_VERSION,
+        Comparison.OTHER_APPLICATION: S.OTHER_APPLICATION,
+        Comparison.NOT_REPORTED: S.NO_APPLICATION_REPORTED,
+        Comparison.NOTHING_TO_COMPARE: S.NOTHING_TO_COMPARE,
+    }[match.comparison]
+    return text % {
+        "name": device.name or "?",
+        "project": device.app_id.version_text if device.app_id else "-",
+        "device": entry.app_id.version_text if entry.app_id else "-",
+    }
+
+
+def _project_text(entry: RecoverEntry, matches: ProjectMatches) -> str:
+    """The Project column of ``entry``; empty while the project cannot be read."""
+    found = matches.get(entry.address)
+    if found is None:
+        return ""
+    return "; ".join(_match_text(entry, match) for match in found) or S.NOT_IN_PROJECT
+
+
 class RecoverPanel:
     """Renders the recover window contents against a :class:`RecoverService`."""
 
@@ -106,6 +133,7 @@ class RecoverPanel:
         self._lists_h = 0.0
         self._versions_address: str | None = None
         self._versions_requested = False
+        self._hide_same = False
 
     def render(self) -> None:
         service = self._service
@@ -220,6 +248,10 @@ class RecoverPanel:
         busy = service.busy
         if not service.entries:
             return
+        matches = service.project_matches()
+        shown = service.entries
+        if matches is not None:
+            shown = self._render_filter(matches)
         flags = (
             imgui.TableFlags_.borders_inner
             | imgui.TableFlags_.sizing_stretch_prop
@@ -232,19 +264,26 @@ class RecoverPanel:
             imgui.get_content_region_avail().y - self._lists_h - self._actions_height()
         )
         size = imgui.ImVec2(0.0, max(height, px(120.0)))
-        if not begin_data_table("##recover_results", 6, flags, size):
+        # The column settings go by id and position, so each form of the table has its own.
+        table, columns = (
+            ("##recover_results", 6)
+            if matches is None
+            else ("##recover_results_project", 7)
+        )
+        if not begin_data_table(table, columns, flags, size):
             return
         imgui.table_setup_column("", imgui.TableColumnFlags_.width_fixed)
         for header in (
             S.COL_ADDRESS,
             S.COL_MASK,
             S.COL_PRODUCT,
+            *(() if matches is None else (S.COL_PROJECT,)),
             S.COL_STATUS,
             S.COL_DETAILS,
         ):
             imgui.table_setup_column(header)
-        self._render_headers()
-        for index, entry in enumerate(service.entries):
+        self._render_headers(shown)
+        for index, entry in enumerate(shown):
             candidates = entry.catalog_candidates
             imgui.table_next_row()
             imgui.table_set_column_index(0)
@@ -278,7 +317,7 @@ class RecoverPanel:
                 if begin_combo(f"##product{index}", candidates[current].label):
                     for candidate_index, candidate in enumerate(candidates):
                         imgui.begin_disabled(not possible[candidate_index])
-                        clicked, _ = imgui.selectable(
+                        clicked = combo_entry(
                             f"{candidate.label}##{candidate_index}",
                             current == candidate_index,
                         )
@@ -294,9 +333,12 @@ class RecoverPanel:
                     else entry.product_name
                     or (entry.app_id.manufacturer_id if entry.app_id else "-")
                 )
-            imgui.table_set_column_index(4)
+            if matches is not None:
+                imgui.table_next_column()
+                text_clipped_tooltip(_project_text(entry, matches))
+            imgui.table_next_column()
             text_clipped_tooltip(service.entry_state(entry))
-            imgui.table_set_column_index(5)
+            imgui.table_next_column()
             text_clipped_tooltip(service.entry_detail(entry))
             if entry.other_versions_available:
                 imgui.begin_disabled(busy)
@@ -305,6 +347,33 @@ class RecoverPanel:
                     self._versions_requested = True
                 imgui.end_disabled()
         imgui.end_table()
+
+    def _render_filter(self, matches: ProjectMatches) -> list[RecoverEntry]:
+        """The checkbox that hides the devices the project has with the same application, and how
+        many it hides; the devices to show."""
+        entries = self._service.entries
+        _, self._hide_same = wrapped_checkbox(S.HIDE_SAME, self._hide_same)
+        if not self._hide_same:
+            return entries
+
+        def same(entry: RecoverEntry) -> bool:
+            found = matches.get(entry.address)
+            return bool(found) and all(m.comparison is Comparison.SAME for m in found)
+
+        shown = [entry for entry in entries if not same(entry)]
+        if hidden := len(entries) - len(shown):
+            selected = sum(entry.selected for entry in entries) - sum(
+                entry.selected for entry in shown
+            )
+            text = ", ".join(
+                (
+                    S.DEVICES_HIDDEN(hidden) % {"count": hidden},
+                    S.HIDDEN_SELECTED(selected) % {"count": selected},
+                )
+            )
+            same_line_if_fits(text_width(text))
+            imgui.text_disabled(text)
+        return shown
 
     def _render_scan_lists(self) -> None:
         """What the last scan tells besides the devices it read: whether it covered the range, the
@@ -416,9 +485,9 @@ class RecoverPanel:
             imgui.close_current_popup()
         end_dialog()
 
-    def _render_headers(self) -> None:
-        """The header row: a checkbox that selects every device that can be read (or none),
-        then the column titles."""
+    def _render_headers(self, shown: list[RecoverEntry]) -> None:
+        """The header row: a checkbox that selects every device ``shown`` that can be read (or
+        none), then the column titles."""
         service = self._service
         freeze_header()
         imgui.table_next_row(imgui.TableRowFlags_.headers)
@@ -427,7 +496,7 @@ class RecoverPanel:
             if column:
                 table_header(imgui.table_get_column_name(column) or "")
                 continue
-            readable = [entry for entry in service.entries if entry.recoverable]
+            readable = [entry for entry in shown if entry.recoverable]
             every = bool(readable) and all(entry.selected for entry in readable)
             imgui.begin_disabled(not readable or service.busy)
             changed, every = checkbox("##recover_all", every)

@@ -7,15 +7,25 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui.plugins.monitor.address_menu import (
+    Address,
+    ProjectPlaces,
+    RowMenu,
+)
 from editor_gui.plugins.monitor.missing_note import missing_tooltip
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import same_line_if_fits, text_width
 from editor_gui.widgets.icon_button import ICON_INFO
-from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from editor_gui.widgets.tables import (
+    begin_data_table,
+    data_table_headers,
+    row_selectable,
+)
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from xknxeditor.app.local_time import date_time_text
+from xknxeditor.app.plugins.monitor.address_filter import AddressKind
 from xknxeditor.app.plugins.monitor.formatting import ProjectIndex
 from xknxeditor.app.plugins.monitor.records import TICKS_PER_SECOND
 from xknxeditor.app.plugins.monitor.service import MonitorKind
@@ -55,10 +65,13 @@ class StatisticsView:
     The aggregation is cached by the log's (generation, length) and the project index, so it is
     recomputed only when the telegrams or the names change, not every frame."""
 
-    def __init__(self, service: MonitorService) -> None:
+    def __init__(
+        self, service: MonitorService, places: ProjectPlaces | None = None
+    ) -> None:
         self._service = service
         self._cache_key: object = None
         self._stats = Statistics()
+        self._row_menu = RowMenu(places, "##stats_menu")
 
     def _current(self, index: ProjectIndex) -> Statistics:
         log = self._service.channels[MonitorKind.GROUP].log
@@ -101,12 +114,21 @@ class StatisticsView:
         imgui.separator()
         height = _table_height()
         imgui.text(S.STATS_SOURCES)
-        self._render_counts("##stats_sources", stats.sources, height)
+        self._render_counts(
+            "##stats_sources", AddressKind.DEVICE, stats.sources, height
+        )
         imgui.text(S.STATS_DESTINATIONS)
-        self._render_counts("##stats_destinations", stats.destinations, height)
+        self._render_counts(
+            "##stats_destinations",
+            AddressKind.GROUP_ADDRESS,
+            stats.destinations,
+            height,
+        )
+        self._row_menu.render(index)
 
-    @staticmethod
-    def _render_counts(table_id: str, rows: list[AddressCount], height: float) -> None:
+    def _render_counts(
+        self, table_id: str, kind: AddressKind, rows: list[AddressCount], height: float
+    ) -> None:
         flags = (
             imgui.TableFlags_.borders_inner
             | imgui.TableFlags_.sizing_stretch_prop
@@ -129,6 +151,9 @@ class StatisticsView:
                 row = rows[i]
                 imgui.table_next_row()
                 imgui.table_set_column_index(0)
+                row_selectable(f"##{row.raw}")
+                self._row_menu.note_row(Address(kind, row.raw))
+                imgui.same_line(0.0, 0.0)
                 imgui.text(row.address)
                 imgui.table_set_column_index(1)
                 text_clipped_tooltip(row.name)

@@ -16,6 +16,10 @@ import pytest
 from xknxeditor.app.languages import TRANSLATED
 
 _APP = Path(__file__).resolve().parents[3] / "packages/editor-app/src/xknxeditor/app"
+_HA = (
+    Path(__file__).resolve().parents[3]
+    / "packages/home-assistant/src/xknxeditor/home_assistant"
+)
 _ROOT = Path(__file__).resolve().parents[1] / "src" / "editor_gui"
 _LANGUAGES = TRANSLATED
 
@@ -23,7 +27,9 @@ _LANGUAGES = TRANSLATED
 def _modules() -> list[tuple[Path, str, Path]]:
     """``(module, domain, locale dir)`` of every strings module with a translator."""
     found: list[tuple[Path, str, Path]] = []
-    for module in sorted([*_ROOT.rglob("*.py"), *_APP.rglob("*.py")]):
+    for module in sorted(
+        [*_ROOT.rglob("*.py"), *_APP.rglob("*.py"), *_HA.rglob("*.py")]
+    ):
         if "tests" in module.parts or not (
             module.name in ("strings.py", "messages.py")
             or module.parent.name == "strings"
@@ -35,17 +41,20 @@ def _modules() -> list[tuple[Path, str, Path]]:
         base = module.parent.parent if module.name == "__init__.py" else module.parent
         found.append((module, match.group(1), base / "locales"))
         if module.name == "messages.py":
-            relative = (
-                base.relative_to(_APP)
-                if base.is_relative_to(_APP)
-                else base.relative_to(_ROOT)
-            )
+            if base == _HA:
+                relative = Path("plugins") / base.name
+            else:
+                relative = base.relative_to(
+                    _APP if base.is_relative_to(_APP) else _ROOT
+                )
             strings = (
                 _ROOT
-                / relative.as_posix().replace("integrations/", "plugins/")
+                / relative
                 / ("strings/__init__.py" if base == _APP else "strings.py")
             )
-            found.append((strings, match.group(1), base / "locales"))
+            # Texts the GUI only takes from the services have no module of their own there.
+            if strings.parent.is_dir():
+                found.append((strings, match.group(1), base / "locales"))
     return found
 
 
@@ -129,7 +138,7 @@ def test_no_text_is_left_in_english(
 
 def test_all_strings_modules_found() -> None:
     domains = {domain for _module, domain, _dir in _modules()}
-    assert {"project", "editor_gui", "widgets", "monitor"} <= domains
+    assert {"project", "editor_gui", "widgets", "monitor", "home_assistant"} <= domains
 
 
 def _plurals(module: Path) -> set[tuple[str, str]]:

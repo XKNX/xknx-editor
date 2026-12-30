@@ -196,8 +196,8 @@ msgstr "Automaticky"
 msgid "Add to"
 msgstr "Pridať do"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automaticky: zariadenie pôjde na aktuálnu líniu zvolenej miestnosti, inak na prvú líniu TP."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automaticky: zariadenie pôjde na aktuálnu líniu zvolenej miestnosti, inak na prvú líniu TP pod hlavnou líniou. Len ak žiadna nie je, pôjde na hlavnú alebo chrbticovú líniu."
 
 msgid "Download to Local Catalog"
 msgstr "Stiahnuť do lokálneho katalógu"
@@ -402,3 +402,9 @@ msgstr "Zobraziť skryté produkty"
 
 msgid "Nothing found for this search"
 msgstr "Pre toto hľadanie sa nič nenašlo"
+
+msgid "(name of the product)"
+msgstr "(názov produktu)"
+
+msgid "The name is too long with its number."
+msgstr "Názov je aj s číslom príliš dlhý."

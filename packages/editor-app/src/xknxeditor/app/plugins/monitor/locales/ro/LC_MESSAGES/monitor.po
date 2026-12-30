@@ -118,6 +118,9 @@ msgstr "Afișare informații extinse"
 msgid "Hide Extended Information"
 msgstr "Ascundere informații extinse"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Cheile din telegrame au fost înlocuite cu zerouri"
+
 msgid "Export failed: {error}"
 msgstr "Exportul a eșuat: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Încărcarea a eșuat: {error}"
 
 msgid "Connection was established"
 msgstr "Conexiunea a fost stabilită"
+
+msgid "Key removed: {data}"
+msgstr "Cheie eliminată: {data}"
 
 msgid "Connection was lost"
 msgstr "Conexiunea a fost pierdută"
@@ -190,8 +196,11 @@ msgstr[0] "Telegrame: {count}"
 msgstr[1] "Telegrame: {count}"
 msgstr[2] "Telegrame: {count}"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Introduceți o adresă de grup din proiect pentru a transmite către ea."
+msgid "Data Type:"
+msgstr "Tip de date:"
+
+msgid "Enter a group address to send to it."
+msgstr "Introduceți o adresă de grup pentru a transmite către ea."
 
 msgid "Not a valid group address"
 msgstr "Adresă de grup nevalidă"
@@ -237,9 +246,6 @@ msgstr "Încărcarea unei înregistrări înlocuiește telegramele, și pe cele 
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Telegramele salvate ale monitorului de grup nu au putut fi citite. Fișierul lor a fost păstrat ca {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Netrimis: „Blocare scrieri pe magistrală” este activată (Setări > Conexiune)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Încărcarea unei înregistrări înlocuiește telegramele și oprește înregistrarea. Continuați?"
@@ -517,9 +523,6 @@ msgstr "Câte telegrame păstrează monitorul de magistrală înainte de a le el
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Câte telegrame păstrează activitatea magistralei înainte de a le elimina pe cele mai vechi. 0 = nelimitat."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Netrimis: printre ele se află o adresă de grup protejată (Setări > Conexiune)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Adresă de grup protejată: nu i se trimite nimic (Setări > Conexiune)"
 
@@ -534,6 +537,24 @@ msgstr "Ascunde adresa de grup {address}"
 
 msgid "Hide Device {address}"
 msgstr "Ascunde dispozitivul {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Afișează adresa de grup {address}"
+
+msgid "Show Device {address}"
+msgstr "Afișează dispozitivul {address}"
+
+msgid "This group address is not in the project"
+msgstr "Această adresă de grup nu este în proiect"
+
+msgid "No device in the project has this address"
+msgstr "Niciun dispozitiv din proiect nu are această adresă"
+
+msgid "Several devices in the project have this address"
+msgstr "Mai multe dispozitive din proiect au această adresă"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Proiectul este folosit de altă operație. Încercați din nou peste câteva momente."
 
 msgid "Only: {address}"
 msgstr "Doar: {address}"

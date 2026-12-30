@@ -15,11 +15,11 @@ from editor_gui.classic import KnxGuiApp
 from editor_gui.host import HostOptions, host_options
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
 from xknxeditor.app import settings
-from xknxeditor.app.integrations.home_assistant import service as service_module
 from xknxeditor.app.plugins.project.service import (
     BusInterfaceInfo,
     SuggestedGroupAddresses,
 )
+from xknxeditor.home_assistant import service as service_module
 
 
 @pytest.fixture
@@ -75,7 +75,7 @@ async def test_home_assistant_in_the_app(
     from imgui_bundle import imgui
 
     from editor_gui.plugins.home_assistant.strings import S
-    from xknxeditor.app.integrations.home_assistant.service import LinkState
+    from xknxeditor.home_assistant.service import LinkState
 
     host.set_current(
         host_options(["editor", "--home-assistant"] if inside else ["editor"])
@@ -137,7 +137,7 @@ def test_the_status_bar_shows_the_model_build(
     from imgui_bundle import imgui
 
     from editor_gui.plugins.home_assistant.strings import S
-    from xknxeditor.app.integrations.home_assistant.service import LinkState
+    from xknxeditor.home_assistant.service import LinkState
 
     host.set_current(HostOptions(home_assistant=True))
     plugin = _plugin()
@@ -163,8 +163,8 @@ def test_the_status_bar_tells_when_home_assistants_xknxproject_is_unsupported(
     from imgui_bundle import imgui
 
     from editor_gui.plugins.home_assistant.strings import S
-    from xknxeditor.app.integrations.home_assistant.messages import S as M
-    from xknxeditor.app.integrations.home_assistant.service import LinkState
+    from xknxeditor.home_assistant.messages import S as M
+    from xknxeditor.home_assistant.service import LinkState
 
     host.set_current(HostOptions(home_assistant=True))
     plugin = _plugin()

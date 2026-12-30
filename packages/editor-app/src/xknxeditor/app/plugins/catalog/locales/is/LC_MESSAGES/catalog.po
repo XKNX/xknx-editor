@@ -196,8 +196,8 @@ msgstr "Sjálfvirkt"
 msgid "Add to"
 msgstr "Bæta við í"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Sjálfvirkt: tækið fer á núverandi línu valins herbergis, en ef hún er engin á fyrstu TP-línuna."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Sjálfvirkt: tækið fer á núverandi línu valins herbergis, en ef hún er engin á fyrstu TP-línuna undir aðallínu. Aðeins ef engin slík er til fer það á aðallínu eða grunnlínuna."
 
 msgid "Download to Local Catalog"
 msgstr "Sækja í staðbundinn vörulista"
@@ -387,3 +387,9 @@ msgstr "Sýna faldar vörur"
 
 msgid "Nothing found for this search"
 msgstr "Ekkert fannst fyrir þessa leit"
+
+msgid "(name of the product)"
+msgstr "(heiti vörunnar)"
+
+msgid "The name is too long with its number."
+msgstr "Heitið er of langt með númerinu."

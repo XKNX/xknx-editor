@@ -29,6 +29,7 @@ from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.app.csv_file import write_csv
 from xknxeditor.app.plugins.health.service import (
     CHECK_NO_VALUE_SOURCE,
+    CHECK_UNLINKED_OBJECTS,
     CHECKS,
     SEVERITY_ORDER,
     Finding,
@@ -106,14 +107,17 @@ class HealthPanel:
         is_open: Callable[[], bool],
         on_mark_written: Callable[[list[int]], None] = lambda _ids: None,
         get_session: GetSession = one_session,
+        on_navigate_without_link: Callable[[int], None] | None = None,
     ) -> None:
-        """``on_mark_written`` marks the group addresses (ids) as written by another program,
-        in one undo step. In another ``get_session`` no menu stays open: it is about a finding
-        of the project before."""
+        """``on_navigate_without_link`` shows the group objects of a device that have no link, for
+        the finding that counts them (None: ``on_navigate``). ``on_mark_written`` marks the group
+        addresses (ids) as written by another program, in one undo step. In another
+        ``get_session`` no menu stays open: it is about a finding of the project before."""
         self._session = SessionWatch(get_session)
         self._service = service
         self._on_navigate = on_navigate
         self._on_navigate_ga = on_navigate_ga
+        self._on_navigate_without_link = on_navigate_without_link or on_navigate
         self._on_mark_written = on_mark_written
         self._is_open = is_open
         # The kinds of findings shown (all, until a checkbox hides one).
@@ -309,7 +313,7 @@ class HealthPanel:
         # Clickable when it can navigate to a device or a group address; else a plain line.
         if f.device_node_id is not None:
             if imgui.selectable(f"{f.message}###health{key}", False)[0]:
-                self._on_navigate(f.device_node_id)
+                self._go_to_device(f.check, f.device_node_id)
         elif f.ga_id is not None:
             if imgui.selectable(f"{f.message}###health{key}", False)[0]:
                 self._on_navigate_ga(f.ga_id)
@@ -319,6 +323,12 @@ class HealthPanel:
             self._render_row_menu(f)
             imgui.end_popup()
 
+    def _go_to_device(self, check: str, node_id: int) -> None:
+        if check == CHECK_UNLINKED_OBJECTS:
+            self._on_navigate_without_link(node_id)
+        else:
+            self._on_navigate(node_id)
+
     def _render_row_menu(self, f: Finding) -> None:
         """A finding's context menu (a long press on a touch screen): go to its device or group
         address, mark a group address without a value source as written by another program,
@@ -326,7 +336,7 @@ class HealthPanel:
         if f.device_node_id is not None and imgui.menu_item_simple(
             S.HEALTH_GO_TO_DEVICE
         ):
-            self._on_navigate(f.device_node_id)
+            self._go_to_device(f.check, f.device_node_id)
         if f.ga_id is not None:
             if imgui.menu_item_simple(S.HEALTH_GO_TO_GROUP_ADDRESS):
                 self._on_navigate_ga(f.ga_id)

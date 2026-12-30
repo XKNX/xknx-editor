@@ -1,14 +1,16 @@
+import datetime
 import enum
 import functools
 from collections.abc import (
     Callable,
     Iterable,
 )
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, cast
 
 from xknxeditor.app.concurrency import (
     io_guarded,
+    revision_cached,
 )
 from xknxeditor.app.device import (
     Device,
@@ -35,7 +37,7 @@ from xknxeditor.prod import Application
 from xknxeditor.proj import ProjectWriteError
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Sequence
+    from collections.abc import Collection, Iterable, Sequence
 
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
@@ -114,6 +116,19 @@ class ApplicationUpdates:
             for d in self.devices
             if d.why is not None and d.why is not NotUpdated.NO_NEWER_VERSION
         )
+
+
+@dataclass(frozen=True)
+class ApplicationUpdateResult:
+    """What an update made since the project was opened did, and when (UTC). ``undone``: it is not
+    in effect, as it was undone."""
+
+    time: datetime.datetime
+    made: ApplicationUpdates
+    # Its undo step: an id is given again after an undo, but not at that time. None when no
+    # device was updated.
+    step: tuple[int, datetime.datetime | None] | None = None
+    undone: bool = False
 
 
 class _UpdatesCanceled(Exception):
@@ -323,9 +338,53 @@ class AppChangeMixin(Declared):
                 return ApplicationUpdates(canceled=True)
             ordered = tuple(outcomes[n] for n in wanted if n in outcomes)
             updated = [o.node_id for o in ordered if o.result is not None]
-            return ApplicationUpdates(
+            made = ApplicationUpdates(
                 ordered, again=tuple(self.devices_with_update(updated))
             )
+            self._keep_update_result(made)
+            return made
+
+    def _keep_update_result(self, made: ApplicationUpdates) -> None:
+        """Remember what an update did, when it did something or could not (see
+        :meth:`application_update_results`)."""
+        step = None
+        if made.updated:
+            # An update drops the undone steps, so the newest one is its own.
+            newest = self.history()[0]
+            step = (newest.id, newest.timestamp)
+        elif not made.failed:
+            return
+        self._update_results = (
+            ApplicationUpdateResult(datetime.datetime.now(datetime.UTC), made, step),
+            *self._update_results,
+        )
+
+    @property
+    def has_application_update_results(self) -> bool:
+        """Whether :meth:`application_update_results` has any; the device settings ask every
+        frame."""
+        return bool(self._update_results)
+
+    def application_update_results(self) -> tuple[ApplicationUpdateResult, ...]:
+        """What the updates of application programs did since the project was opened, newest
+        first, whoever made them. They are kept only while it is open: nothing of them is in the
+        project file. Save As keeps them."""
+        in_effect = self._steps_in_effect()
+        results = self._update_results
+        if in_effect is not None:
+            results = tuple(
+                replace(r, undone=r.step is not None and r.step not in in_effect)
+                for r in results
+            )
+        return results
+
+    @io_guarded(lambda: None)
+    @revision_cached
+    def _steps_in_effect(
+        self,
+    ) -> frozenset[tuple[int, datetime.datetime | None]] | None:
+        """The steps of the history that are not undone; None while they cannot be read."""
+        return frozenset((e.id, e.timestamp) for e in self.history() if not e.reverted)
 
     def _update_one_of_several(self, node_id: int, name: str) -> DeviceUpdate:
         """The update of one device within an undo step; what a failed one did is taken back."""
@@ -559,32 +618,48 @@ class AppChangeMixin(Declared):
                 parameters.append(LostParameter(place, value))
             if stored.customized_text:
                 parameters.append(LostParameter(place, stored.customized_text))
-        shown = {co.db_id: co for co in device.com_objects}
-        links: list[RemovedLink] = []
-        settings: list[str] = []
-        for lost in lost_objects:
-            co = shown.get(lost.id)
-            if co is not None:
-                name = object_history_target(device, co)
-            else:  # in a module not shown now, whose instances share the ref id
-                name = lost.instance_ref_id or lost.ref_id
-            for link in lost.links:
-                group = self.get_group_address(link.group_address_id)
-                address = f"{group.address} {group.name}".strip() if group else "?"
-                links.append(RemovedLink(name, address))
-            if has_carried_settings(lost):
-                settings.append(name)
+        names = self._object_names(device, lost_objects)
+        settings = [
+            names[lost.id] for lost in lost_objects if has_carried_settings(lost)
+        ]
         data = [r.name for r in row.binary_data if r.name not in kept_data]
         data += [r.app_id for r in row.addin_data]
         return ApplicationUpdateLoss(
             parameters=tuple(parameters),
-            links=tuple(links),
+            links=tuple(self._links_of_objects(device, lost_objects)),
             group_objects=tuple(settings),
             channels=tuple(
                 channel_names((row.extra_subtrees or {}).get("ChannelInstances"))
             ),
             plugin_data=tuple(dict.fromkeys(data)),
         )
+
+    @staticmethod
+    def _object_names(
+        device: Device, objects: "Iterable[ComObjectRow]"
+    ) -> dict[int, str]:
+        """The stored group objects ``objects`` of ``device`` as the history names them, by id."""
+        shown = {co.db_id: co for co in device.com_objects}
+        return {
+            row.id: object_history_target(device, co)
+            if (co := shown.get(row.id)) is not None
+            # In a module not shown now, whose instances share the ref id.
+            else row.instance_ref_id or row.ref_id
+            for row in objects
+        }
+
+    def _links_of_objects(
+        self, device: Device, objects: "Sequence[ComObjectRow]"
+    ) -> list[RemovedLink]:
+        """The group address links of the stored group objects ``objects`` of ``device``."""
+        names = self._object_names(device, objects)
+        links: list[RemovedLink] = []
+        for row in objects:
+            for link in row.links:
+                group = self.get_group_address(link.group_address_id)
+                address = f"{group.address} {group.name}".strip() if group else "?"
+                links.append(RemovedLink(names[row.id], address))
+        return links
 
     def _changed_bus_interfaces(
         self, device: Device, new_app: Application

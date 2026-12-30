@@ -54,6 +54,7 @@ from xknxeditor.proj.core.addressing import (
     format_ga,
     format_group_range,
     format_ia,
+    free_block,
     is_group_address,
     numbered_start,
     parse_ia,
@@ -134,6 +135,7 @@ from xknxeditor.proj.core.events import (
     RenameLine,
     RenameSegment,
     RenameSpace,
+    ResetDeviceParameters,
     SetBusInterfaceGroupAddresses,
     SetComment,
     SetComObjectDatapointType,
@@ -152,6 +154,7 @@ from xknxeditor.proj.core.events import (
     SetDeviceSpace,
     SetFields,
     SetFunctionDescription,
+    SetFunctionGroupAddressRole,
     SetFunctionType,
     SetGroupAddressAddress,
     SetGroupAddressCentral,
@@ -206,7 +209,11 @@ from xknxeditor.proj.core.function_preview import (
     preview_function,
     told_roles,
 )
-from xknxeditor.proj.core.function_roles import FUNCTION_POINTS, link_roles
+from xknxeditor.proj.core.function_roles import (
+    FUNCTION_POINTS,
+    function_roles,
+    link_roles,
+)
 from xknxeditor.proj.core.ga_export import (
     GaExport,
     GroupAddressStyleMismatch,
@@ -237,6 +244,7 @@ from xknxeditor.proj.core.ga_security import (
     takes_secured,
     unsecured_assignment,
 )
+from xknxeditor.proj.core.group_range_search import free_gap
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.import_folders import ImportFolders
 from xknxeditor.proj.core.import_notes import ImportLoss
@@ -256,6 +264,7 @@ from xknxeditor.proj.core.loaded_keys import (
 )
 from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
+    defined_products,
     defined_programs,
 )
 from xknxeditor.proj.core.medium import (
@@ -289,6 +298,7 @@ from xknxeditor.proj.core.product_data import (
     store_rows,
     stored_archive,
     stored_products,
+    undeclared_products,
 )
 from xknxeditor.proj.core.product_prune import ProductPruneReport, ProgressCallback
 from xknxeditor.proj.core.project_secrets import (
@@ -526,17 +536,41 @@ class SpaceDeviceInfo:
     product_name: str
     hardware_name: str
     manufacturer_name: str
+    order_number: str = ""
+
+
+class ProductTexts(NamedTuple):
+    """What the project knows of a device's product, "" for what it does not."""
+
+    product_name: str = ""
+    order_number: str = ""
+    manufacturer_name: str = ""
 
 
 @dataclass(frozen=True)
 class FunctionGroupAddressInfo:
-    """A group address referenced by a function, with its role."""
+    """A group address referenced by a function, with the ``role`` stored for it ("" for none).
+    ``effective_role`` is the one that counts, as an export writes it: the stored one, or the
+    one derived from the function's type (see :func:`.function_roles.function_roles`)."""
 
     id: int  # FunctionGroupAddress link id (for removal)
     group_address_id: int
     text: str
     role: str
     name: str = ""
+    effective_role: str = ""
+
+
+def _with_effective_roles(
+    function_type: str, links: Sequence[tuple[FunctionGroupAddressInfo, str | None]]
+) -> list[FunctionGroupAddressInfo]:
+    """The group addresses of a function of ``function_type`` (each with its datapoint type), in
+    their order, with the role that counts."""
+    roles = function_roles(function_type, [(link.role, dpt) for link, dpt in links])
+    return [
+        replace(link, effective_role=role)
+        for (link, _dpt), role in zip(links, roles, strict=True)
+    ]
 
 
 @dataclass(frozen=True)
@@ -1461,19 +1495,17 @@ class ReservedGroupAddressError(ValueError):
         self.reserved = reserved
 
 
-def declared_programs_of(blob: bytes | None) -> set[str]:
-    """The hardware programs the ``Hardware.xml`` files of a stored product data ZIP declare (the
-    application programs stay packed)."""
+def _hardware_of(blob: bytes | None) -> dict[str, bytes]:
+    """The ``Hardware.xml`` files of a stored product data ZIP (the application programs stay
+    packed)."""
     if not blob:
-        return set()
+        return {}
     with zipfile.ZipFile(io.BytesIO(blob)) as zf:
-        return defined_programs(
-            {
-                name: zf.read(name)
-                for name in zf.namelist()
-                if name.endswith("/Hardware.xml")
-            }
-        )
+        return {
+            name: zf.read(name)
+            for name in zf.namelist()
+            if name.endswith("/Hardware.xml")
+        }
 
 
 def _with_master(blob: bytes, master: bytes) -> bytes:
@@ -1617,6 +1649,7 @@ class ProjectService:
         read."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current)
+            now.tell_apart(backup)
             carried = carry_loaded(target, current, backup, now)
             lost, protected = carry_keys(target, current, backup, now, *two)
             _carry_last_puid(target, current)
@@ -1634,6 +1667,7 @@ class ProjectService:
         loaded or unloaded since the backup was made is not known in ``restored`` then."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
+            now.tell_apart(backup)
             lost, protected = carry_keys(target, current, backup, now, *two)
             _carry_last_puid(target, current)
             target.commit()
@@ -1643,20 +1677,25 @@ class ProjectService:
         self, project_id: str, restored: Path, password: str | None = None
     ) -> tuple[LostKey, ...]:
         """The devices of the open project whose KNX Secure key would be lost with
-        :meth:`carry_loaded_state`, as ``restored`` does not have the device. Nothing is
-        changed."""
+        :meth:`carry_loaded_state`, as ``restored`` does not have the device, and the scanned
+        certificates that would be. Nothing is changed."""
         self._state(project_id).store.require_same_password()
         stored = Device.extra_subtrees.cast(String)
         with_key = or_(*(stored.contains(name) for name in KEY_NAMES))
-        if (
-            not self._state(project_id)
-            .session.query(Device.id)
-            .filter(with_key)
-            .first()
+        steps = EventModel.data.cast(String)
+        # Also of a device that was removed.
+        in_step = or_(*(steps.contains(name) for name in KEY_NAMES))
+        session = self._state(project_id).session
+        subtrees = session.query(Project).one().info_subtrees or {}
+        if not (
+            session.query(Device.id).filter(with_key).first()
+            or session.query(EventModel.id).filter(in_step).first()
+            or "FDSK=" in (subtrees.get("DeviceCertificates") or "")
         ):
             return ()
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
+            now.tell_apart(backup)
             return tuple(carry_keys(target, current, backup, now, *two)[0])
 
     def devices_intact(self, project_id: str) -> bool:
@@ -2421,8 +2460,7 @@ class ProjectService:
         )
         parent_of: dict[int, int | None] = {}
         matches: list[tuple[int, int]] = []
-        gap_start = 1
-        gap_end = 0xFFFF
+        top_spans: list[tuple[int, int]] = []
         for range_id, parent_id, start, end in rows:
             parent_of[range_id] = parent_id
             if start > end:
@@ -2430,12 +2468,9 @@ class ProjectService:
             if start <= address <= end:
                 matches.append((end - start, range_id))
             elif parent_id is None:
-                if end < address and end + 1 > gap_start:
-                    gap_start = end + 1
-                elif start > address and start - 1 < gap_end:
-                    gap_end = start - 1
+                top_spans.append((start, end))
         if not matches:
-            return None, (gap_start, gap_end)
+            return None, free_gap(address, top_spans)
         if len(matches) == 1:
             return matches[0][1], None
 
@@ -2747,6 +2782,8 @@ class ProjectService:
                 folders.add_missing(addr.address)
         ranges = folders.entries
 
+        # Only new steps say so: those of earlier versions are redone as they were done.
+        innermost = {"innermost": True} if style is GroupAddressStyle.FREE else {}
         event = ImportGroupAddresses(
             installation_id=inst.id,
             ranges=ranges,
@@ -2759,6 +2796,7 @@ class ProjectService:
                     "security_mode": addr.security,
                     "central": addr.central,
                     "unfiltered": addr.unfiltered,
+                    **innermost,
                 }
                 for addr in export.addresses
             ],
@@ -3448,6 +3486,20 @@ class ProjectService:
         state.store.append(event)
         assert event.link_id is not None
         return event.link_id
+
+    def set_function_group_address_role(
+        self, project_id: str, link_id: int, role: str
+    ) -> None:
+        """Set what a group address is for in its function; "" takes a role away, so that it is
+        derived again. The link keeps its place; undoable. Nothing changes when it has that role
+        already. Raises ``KeyError`` for an unknown link."""
+        state = self._state(project_id)
+        link = state.session.get(FunctionGroupAddress, link_id)
+        if link is None:
+            raise KeyError(f"No function group address {link_id}")
+        if link.role == role:
+            return
+        state.store.append(SetFunctionGroupAddressRole(link_id=link_id, role=role))
 
     def remove_function_group_address(self, project_id: str, link_id: int) -> None:
         self._state(project_id).store.append(
@@ -6257,6 +6309,12 @@ class ProjectService:
                 digests[ga_id] = hashlib.sha256(key).hexdigest()
         return digests
 
+    def backbone_key_digest(self, project_id: str) -> str:
+        """A digest of the backbone key (:meth:`ip_backbone_key`), "" without one: tells whether
+        two keys are the same without handing them out."""
+        key = self.ip_backbone_key(project_id)
+        return hashlib.sha256(key).hexdigest() if key is not None else ""
+
     def security_proxy_table(
         self,
         project_id: str,
@@ -7408,6 +7466,48 @@ class ProjectService:
         else:
             store.append(CompositeEvent(events=events, label=label))
 
+    def reset_device_parameters(
+        self,
+        project_id: str,
+        device_id: int,
+        values: Sequence[tuple[str, str]],
+        *,
+        com_object_target: Sequence[str] | None = None,
+        app_program_id: str = "",
+        module_instances: Sequence[tuple[str, str]] = (),
+        removed_module_instances: Sequence[str] = (),
+        target: str = "",
+    ) -> None:
+        """Take away every stored parameter value of a device and store ``values``, what its
+        application calculates in a new device, as one undo step with the module instances and
+        the group objects this makes and ends (as for :meth:`set_parameters`; the refs of all
+        group objects the device then has, ``None``: they stay). ``target`` is the device as the
+        history names it."""
+        events: list[Event] = [
+            ResetDeviceParameters(
+                device_id=device_id, values=[list(row) for row in values], target=target
+            )
+        ]
+        if module_instances or removed_module_instances:
+            events.append(
+                SyncDeviceModuleInstances(
+                    device_id=device_id,
+                    instances=[list(row) for row in module_instances],
+                    remove=list(removed_module_instances),
+                )
+            )
+        if com_object_target is not None:
+            events.append(
+                SyncDeviceComObjects(
+                    device_id=device_id,
+                    target=[[ref_id, None] for ref_id in com_object_target],
+                    app_program_id=app_program_id,
+                )
+            )
+        self._state(project_id).store.append(
+            events[0] if len(events) == 1 else CompositeEvent(events=events)
+        )
+
     @staticmethod
     def _binary_data_events(
         device: Device, binary_data: Mapping[str, bytes] | None
@@ -8012,7 +8112,21 @@ class ProjectService:
 
     def imported_product_programs(self, project_id: str) -> set[str]:
         """The hardware programs the imported product data declares."""
-        return declared_programs_of(self.project(project_id).imported_product_members)
+        blob = self.project(project_id).imported_product_members
+        return defined_programs(_hardware_of(blob))
+
+    def imported_products(self, project_id: str) -> set[str]:
+        """The products the imported product data declares."""
+        blob = self.project(project_id).imported_product_members
+        return defined_products(_hardware_of(blob))
+
+    def undeclared_products(
+        self, project_id: str, programs: Collection[str]
+    ) -> set[tuple[str, str]]:
+        """The (hardware program, product) pairs :meth:`stored_products` names although their data
+        lacks the product. Reads the data of ``programs``, which holds their application programs:
+        ask only for those in doubt."""
+        return undeclared_products(self._state(project_id).session, programs)
 
     def device_products(self, project_id: str) -> list[DeviceProduct]:
         """The product data refs of each device of the project."""
@@ -8046,9 +8160,10 @@ class ProjectService:
         missing = missing_programs(
             self.device_products(project_id),
             self.imported_product_programs(project_id),
+            self.imported_products(project_id),
             self.stored_products(project_id),
         )
-        rows = product_rows(sources, missing)
+        rows = product_rows(sources, missing, self.product_data_programs(project_id))
         if rows:
             self.store_product_rows(project_id, rows)
         return bool(rows)
@@ -8212,6 +8327,20 @@ class ProjectService:
                 .selectinload(Line.area),
             )
         return query.all()
+
+    def product_texts(self, project_id: str) -> dict[int, ProductTexts]:
+        """What the project knows of the product of each device, by device id: in one query."""
+        return {
+            device_id: ProductTexts(product_name, order_number, manufacturer_name)
+            for device_id, product_name, order_number, manufacturer_name in self._state(
+                project_id
+            ).session.query(
+                Device.id,
+                Device.product_name,
+                Device.order_number,
+                Device.manufacturer_name,
+            )
+        }
 
     def device_row(self, project_id: str, device_id: int) -> Device | None:
         """One of :meth:`devices`, without reading the others."""
@@ -8716,8 +8845,8 @@ class ProjectService:
         devices: dict[int | None, list[_PlacedDevice]] = {}
         for device in self._placed_devices(state, Device.space_id.is_not(None)):
             devices.setdefault(device.space_id, []).append(device)
-        linked: dict[int, list[FunctionGroupAddressInfo]] = {}
-        for function_id, link_id, role, ga_id, address, name in (
+        linked: dict[int, list[tuple[FunctionGroupAddressInfo, str | None]]] = {}
+        for function_id, link_id, role, ga_id, address, name, datapoint_type in (
             session.query(
                 FunctionGroupAddress.function_id,
                 FunctionGroupAddress.id,
@@ -8725,6 +8854,7 @@ class ProjectService:
                 GroupAddress.id,
                 GroupAddress.address,
                 GroupAddress.name,
+                GroupAddress.datapoint_type,
             )
             .join(
                 GroupAddress, FunctionGroupAddress.group_address_id == GroupAddress.id
@@ -8732,12 +8862,15 @@ class ProjectService:
             .order_by(FunctionGroupAddress.id)
         ):
             linked.setdefault(function_id, []).append(
-                FunctionGroupAddressInfo(
-                    id=link_id,
-                    group_address_id=ga_id,
-                    text=format_ga(address, style),
-                    role=role,
-                    name=name or "",
+                (
+                    FunctionGroupAddressInfo(
+                        id=link_id,
+                        group_address_id=ga_id,
+                        text=format_ga(address, style),
+                        role=role,
+                        name=name or "",
+                    ),
+                    datapoint_type,
                 )
             )
         functions: dict[int, list[FunctionInfo]] = {}
@@ -8756,7 +8889,9 @@ class ProjectService:
                     name=row.name,
                     function_type=row.function_type,
                     usage_text=row.usage_text,
-                    group_addresses=linked.get(row.id, []),
+                    group_addresses=_with_effective_roles(
+                        row.function_type, linked.get(row.id, [])
+                    ),
                     description=row.description,
                     source_id=row.source_id,
                 )
@@ -8854,6 +8989,7 @@ class ProjectService:
             product_name,
             hardware_name,
             manufacturer_name,
+            order_number,
         ) in (
             state.session.query(
                 Device.id,
@@ -8866,6 +9002,7 @@ class ProjectService:
                 Device.product_name,
                 Device.hardware_name,
                 Device.manufacturer_name,
+                Device.order_number,
             )
             .outerjoin(Segment, Device.segment_id == Segment.id)
             .outerjoin(Line, Segment.line_id == Line.id)
@@ -8890,6 +9027,7 @@ class ProjectService:
                         product_name=product_name,
                         hardware_name=hardware_name,
                         manufacturer_name=manufacturer_name,
+                        order_number=order_number,
                     ),
                 )
             )
@@ -9093,20 +9231,23 @@ class ProjectService:
         )
 
     def next_free_group_address(
-        self, project_id: str, installation: int, *, start: int = 1
+        self, project_id: str, installation: int, *, start: int = 1, count: int = 1
     ) -> int:
         """Lowest free group-address value (>= ``start``) in the installation. Since address 0 is
-        reserved, allocation starts at 1."""
+        reserved, allocation starts at 1. With ``count``, the first of that many free ones in a
+        row within one group (see :func:`free_block`)."""
         state = self._state(project_id)
         installation_id = self._installation(state, installation).id
         used = state.used_addresses.get(
             installation_id, lambda: self.used_group_addresses(project_id, installation)
         )
-        address = max(1, start)
-        while address in used:
-            address += 1
-        if address > 0xFFFF:
-            raise ValueError("no free group address available")
+        address = free_block(used, start, count, self._style(state))
+        if address is None:
+            raise ValueError(
+                "no free group address available"
+                if count == 1
+                else f"no {count} free group addresses in a row available"
+            )
         return address
 
     # --- individual-address helpers ---------------------------------------

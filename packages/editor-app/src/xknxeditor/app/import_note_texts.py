@@ -8,6 +8,7 @@ from typing import Any
 
 from xknxeditor.app.messages import S
 from xknxeditor.proj.core import import_notes
+from xknxeditor.proj.core.import_counts import CountDifference
 from xknxeditor.proj.core.import_notes import ImportLoss
 
 
@@ -35,6 +36,32 @@ def note_text(note: ImportLoss) -> str:
     if note.code == import_notes.UNREADABLE_PRODUCTS:
         return S.IMPORT_NOTE_UNREADABLE_PRODUCTS(note.count).format(
             count=note.count, products=note.detail
+        )
+    if note.code == import_notes.MISSING_FUNCTION_ADDRESSES:
+        return S.IMPORT_NOTE_MISSING_FUNCTION_ADDRESSES(note.count).format(
+            count=note.count, functions=note.detail
+        )
+    if note.code == import_notes.UNKNOWN_SPACE_TYPES:
+        return S.IMPORT_NOTE_UNKNOWN_SPACE_TYPES(note.count).format(
+            count=note.count, parts=note.detail
+        )
+    if note.code == import_notes.MISSING_LINK_ADDRESSES:
+        objects = note.detail
+        if note.more:
+            objects = S.IMPORT_NOTE_AND_MORE(note.more).format(
+                items=objects, count=note.more
+            )
+        return S.IMPORT_NOTE_MISSING_LINK_ADDRESSES(note.count).format(
+            count=note.count, objects=objects
+        )
+    if (
+        note.code == import_notes.DIFFERENT_COUNTS
+        and (difference := CountDifference.parse(note.detail)) is not None
+    ):
+        return S.IMPORT_NOTE_DIFFERENT_COUNTS.format(
+            kind=S.IMPORT_NOTE_COUNTED_KINDS.get(difference.kind, difference.kind),
+            in_file=difference.in_file,
+            stored=difference.stored,
         )
     template = {
         import_notes.MULTIPLE_INSTALLATIONS: S.IMPORT_NOTE_MULTIPLE_INSTALLATIONS,
@@ -73,6 +100,13 @@ def notes_intro(notes: Sequence[ImportLoss], *, exported: bool) -> str:
             else S.IMPORT_NOTES_INTRO_IMPORT_MISSING
         )
     return S.IMPORT_NOTES_INTRO_EXPORT if exported else S.IMPORT_NOTES_INTRO_IMPORT
+
+
+def notes_as_text(notes: Sequence[ImportLoss], intro: str) -> str:
+    """``notes`` below ``intro`` as plain text to copy, a line for each."""
+    return "\n".join(
+        [*([intro, ""] if intro else []), *(f"- {note_text(note)}" for note in notes)]
+    )
 
 
 def notes_data(notes: Sequence[ImportLoss]) -> list[dict[str, Any]]:

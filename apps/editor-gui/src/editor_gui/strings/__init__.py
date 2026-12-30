@@ -1315,6 +1315,16 @@ class MenuStrings:
             count,
         )
 
+    def EXPORT_SUMMARY_NO_PRODUCT(self, count: int) -> str:
+        # A list of the devices follows.
+        return _.plural(
+            "Import the missing product into the catalog and export again. The file does not have "
+            "the product of this device:",
+            "Import the missing products into the catalog and export again. The file does not have "
+            "the products of these devices:",
+            count,
+        )
+
     @property
     def EXPORT_SUMMARY_UNSIGNED(self) -> str:
         return _(
@@ -1972,6 +1982,13 @@ class MenuStrings:
     def OVERWRITE_PROMPT(self) -> str:
         return _(
             "It is in {dir}. Replacing it overwrites its current content; this cannot be undone."
+        )
+
+    @property
+    def OVERWRITE_PROJECT_PROMPT(self) -> str:
+        """For an import. ``menu``: the menu command that shows the backups."""
+        return _(
+            "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
         )
 
     @property

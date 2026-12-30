@@ -22,6 +22,11 @@ from imgui_bundle.imgui import internal
 
 from editor_gui import file_dialogs
 from editor_gui.os_open import open_path
+from editor_gui.plugins.monitor.address_menu import (
+    Address,
+    ProjectPlaces,
+    ShowEntries,
+)
 from editor_gui.plugins.monitor.missing_note import missing_tooltip
 from editor_gui.plugins.monitor.pdf import table_pdf
 from editor_gui.plugins.monitor.strings import S
@@ -60,11 +65,12 @@ from xknxeditor.app.plugins.monitor.formatting import (
     PRINT_WEIGHTS,
     Column,
     ProjectIndex,
-    format_cells,
     record_cells,
     sample_text,
+    shared_cells,
 )
 from xknxeditor.app.plugins.monitor.frames import individual_address_text
+from xknxeditor.app.plugins.monitor.keys import key_removed, record_without_key
 from xknxeditor.app.plugins.monitor.messages import S as M
 from xknxeditor.app.plugins.monitor.records import LogState, MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind
@@ -203,7 +209,7 @@ class TelegramView:
         service: MonitorService,
         connection: ConnectionService,
         notify: Callable[[str], None] | None = None,
-        on_select_device: Callable[[int], None] | None = None,
+        places: ProjectPlaces | None = None,
         saved_with_project: Callable[[], bool] | None = None,
         get_current_index: Callable[[], ProjectIndex] | None = None,
     ) -> None:
@@ -214,7 +220,7 @@ class TelegramView:
         self._service = service
         self._connection = connection
         self._notify = notify
-        self._on_select_device = on_select_device
+        self._places = places
         self._saved_with_project = saved_with_project
         self._channel = service.channel(kind)
         self.filter = ""
@@ -264,6 +270,7 @@ class TelegramView:
         # The telegram the context menu is of.
         self._menu_record: MonitorRecord | None = None
         self._open_menu = False
+        self._show_entries: ShowEntries | None = None
         self._question: _Question | None = None
         self._scope_action: str | None = None
         self._scope_choice = 0
@@ -533,7 +540,7 @@ class TelegramView:
                     self.selected = {number}
                     self._focus(press.record)
                 if imgui.is_mouse_double_clicked(_LEFT):
-                    self._select_device(press.record)
+                    self._show_sender(press.record)
             elif (
                 # imgui takes this click only while the row is still under the mouse.
                 press.marked
@@ -555,15 +562,15 @@ class TelegramView:
             self._menu_record = press.record
             self._open_menu = True
 
-    def _select_device(self, record: MonitorRecord) -> None:
+    def _show_sender(self, record: MonitorRecord) -> None:
         frame = record.frame if record.is_telegram else None
         if (
-            self._on_select_device is not None
+            self._places is not None
             and frame is not None
             and frame.is_data
             and frame.source is not None
         ):
-            self._on_select_device(frame.source)
+            self._places.show(Address(AddressKind.DEVICE, frame.source))
 
     def _render_filter_row(self) -> None:
         """The filter box, with the Compact/Extend toggle to the right of it."""
@@ -638,9 +645,16 @@ class TelegramView:
         if self._open_menu:
             self._open_menu = False
             imgui.open_popup(popup)
+            if self._places is not None and self._menu_record is not None:
+                self._show_entries = ShowEntries(
+                    self._places, self._addresses(self._menu_record)
+                )
         if self._menu_record is None or not imgui.begin_popup(popup):
-            self._menu_record = None
+            self._menu_record = self._show_entries = None
             return
+        if self._show_entries is not None:
+            self._show_entries.render(index)
+            imgui.separator()
         for entry in self._offered_filters(self._menu_record):
             text = {
                 (AddressKind.GROUP_ADDRESS, False): S.FILTER_ONLY_GROUP_ADDRESS,
@@ -659,6 +673,20 @@ class TelegramView:
                 self.address_filters = self.address_filters.adding(entry)
                 self._keep_clicked(self._menu_record)
         imgui.end_popup()
+
+    @staticmethod
+    def _addresses(record: MonitorRecord) -> list[Address]:
+        """What the menu can show in the project: the group address of ``record``, its sender, and
+        the device it was sent to."""
+        frame = record.frame if record.is_telegram else None
+        addresses = [
+            Address(kind, raw)
+            for kind in AddressKind
+            if (raw := frame_address(frame, kind)) is not None
+        ]
+        if frame is not None and not frame.group and frame.destination is not None:
+            addresses.append(Address(AddressKind.DEVICE, frame.destination))
+        return addresses
 
     @staticmethod
     def _offered_filters(record: MonitorRecord) -> list[AddressFilter]:
@@ -1165,7 +1193,11 @@ class TelegramView:
         key = (index.revision, get_locale())
         lines = ["\t".join(COLUMNS[column].label for column in columns)]
         for record in records:
-            cells = record_cells(record, index, key)
+            cells = (
+                record_cells(record, index, key)
+                if record_without_key(record) is record
+                else shared_cells(record, index)
+            )
             lines.append(
                 "\t".join(
                     cells[column].replace("\r\n", " ").translate(_SEPARATORS)
@@ -1272,7 +1304,7 @@ class TelegramView:
             try:
                 rows = [
                     [cells[i] for i in PRINT_COLUMNS]
-                    for cells in (format_cells(record, index) for record in records)
+                    for cells in (shared_cells(record, index) for record in records)
                 ]
                 data = table_pdf(
                     headers,
@@ -1308,14 +1340,8 @@ class TelegramView:
                     count=plan.skipped_secure
                 )
             )
-        if plan.blocked:
-            messages.append(S.REPLAY_BLOCKED)
-        elif plan.refused:
-            local = self._service.local_device_reason()
-            messages.append(
-                plan.refused if local and plan.refused == local else S.REPLAY_PROTECTED
-            )
-        elif not plan.items:
+        # Why it was refused is told already.
+        if not (plan.items or plan.blocked or plan.refused):
             messages.append(S.REPLAY_NOTHING)
         self._message = (". ".join(messages), True) if messages else None
         if plan.skipped_secure and self._notify is not None:
@@ -1435,7 +1461,10 @@ class TelegramView:
             # Telegrams that arrived while the dialog was open are not in the file.
             self._channel.log.mark_saved(self._pending_state)
         count = sum(1 for record in records if record.kind is RecordKind.TELEGRAM)
-        self._message = (S.EXPORTED(count).format(count=count, path=path), False)
+        text = S.EXPORTED(count).format(count=count, path=path)
+        if any(key_removed(record_without_key(record).raw) for record in records):
+            text += ". " + S.EXPORTED_WITHOUT_KEYS
+        self._message = (text, False)
         self._pending_export = []
 
     def _read_import(self, path: str) -> None:

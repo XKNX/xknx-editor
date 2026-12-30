@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 
 from imgui_bundle import imgui
@@ -22,6 +23,7 @@ from editor_gui.widgets.icon_button import (
     icon_button_width,
 )
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from editor_gui.widgets.text_util import text_clipped_tooltip
 from xknxeditor.app.local_time import WIDEST, time_text
 from xknxeditor.app.plugins.logger.service import LogRecord, log_text
 
@@ -85,6 +87,9 @@ def _level_name(level: str) -> str:
 # How much of an entry its tooltip shows; the copied log has all of it.
 _TOOLTIP_LENGTH = 4_000
 
+# How long the row of an entry that was jumped to is highlighted, in seconds.
+_HIGHLIGHT_SECONDS = 2.0
+
 _LEVEL_RANK = {"debug": 0, "info": 1, "warning": 2, "error": 3, "critical": 4}
 # (label, minimum rank) options for the level filter dropdown. "Debug" (rank 0) is the lowest, so it
 # shows every record incl. the package traces; the levels above it hide progressively more.
@@ -119,6 +124,20 @@ class LogPanel:
         # not a safe signal) plus the filter text and level.
         self._filtered_key: tuple[int, str, int] | None = None
         self._filtered_cache: list[LogRecord] = []
+        # The entry jumped to: whether the table still has to scroll to it, and until when it is
+        # highlighted (``time.monotonic``).
+        self._target: LogRecord | None = None
+        self._scroll_to_target = False
+        self._highlight_until = 0.0
+
+    def show(self, record: LogRecord) -> None:
+        """Scroll to ``record`` and highlight it, once the table is drawn. A filter or a level
+        that hides it is taken back."""
+        if not self._compute_filtered([record]):
+            self._filter_text = ""
+        if not self._compute_filtered([record]):
+            self._min_level_idx = _LEVEL_RANK.get(record.level, 1)
+        self._target, self._scroll_to_target = record, True
 
     def render(self) -> None:
         self._render_toolbar()
@@ -236,6 +255,9 @@ class LogPanel:
 
         clipper = imgui.ListClipper()
         clipper.begin(len(records))
+        jump = self._target_row(records)
+        if jump is not None:
+            clipper.include_item_by_index(jump)
         while clipper.step():
             for i in range(clipper.display_start, clipper.display_end):
                 self._render_row(records[i])
@@ -245,22 +267,49 @@ class LogPanel:
         # so a manual scroll-up is detected even while records stream in.
         current_count = len(records)
         following = imgui.get_scroll_y() >= self._prev_scroll_max - px(4.0)
-        if current_count > self._last_count and following:
+        if current_count > self._last_count and following and jump is None:
             imgui.set_scroll_here_y(1.0)
         self._prev_scroll_max = imgui.get_scroll_max_y()
         self._last_count = current_count
 
         imgui.end_table()
 
+    def _target_row(self, records: list[LogRecord]) -> int | None:
+        """The row to scroll to in this frame; None for none, also when the entry is gone."""
+        if not self._scroll_to_target:
+            return None
+        for i, record in enumerate(records):
+            if record is self._target:
+                self._highlight_until = time.monotonic() + _HIGHLIGHT_SECONDS
+                return i
+        self._target, self._scroll_to_target = None, False
+        return None
+
+    def _mark_target(self) -> None:
+        """Highlight the row just begun, that of the entry jumped to, and scroll to it at
+        first."""
+        if self._scroll_to_target:
+            self._scroll_to_target = False
+            imgui.set_scroll_here_y()
+        elif time.monotonic() >= self._highlight_until:
+            self._target = None
+            return
+        imgui.table_set_bg_color(
+            imgui.TableBgTarget_.row_bg1,
+            imgui.get_color_u32(imgui.Col_.text_selected_bg),
+        )
+
     def _render_row(self, record: LogRecord) -> None:
         color = level_color(record.level)
         imgui.table_next_row()
+        if record is self._target:
+            self._mark_target()
 
         imgui.table_set_column_index(0)
         level_icon(record.level)
 
         imgui.table_set_column_index(1)
-        imgui.text_disabled(record.timestamp_str)
+        text_clipped_tooltip(record.timestamp_str, disabled=True)
 
         imgui.table_set_column_index(2)
         event, values = record.line_parts

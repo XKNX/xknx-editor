@@ -73,20 +73,29 @@ _OWN_SETTINGS = (*_OWN_CARRIED, "text_override", "function_text_override")
 def has_other_value(row: ParameterRow, indexer: ApplicationIndexer) -> bool:
     """Whether a stored parameter has another value than the default of ``indexer``'s
     application."""
-    return row.value != indexer.default_value(_application_ref(row.ref_id, indexer))
+    return row.value != indexer.default_value(application_ref(row.ref_id, indexer))
 
 
-def _application_ref(ref_id: str, indexer: ApplicationIndexer) -> str:
+def application_ref(ref_id: str, indexer: ApplicationIndexer) -> str:
     """The id a stored parameter ref has in ``indexer``'s application."""
     local = _INSTANCE.sub("", ref_id)
     # An application may write its ids with leading zeros, the project stores them without.
     return indexer.padded_ref_ids.get(unpadded_id(local), local)
 
 
+def value_when_not_stored(ref_id: str, ui: DynamicUI) -> str | None:
+    """The value the parameter ref ``ref_id`` has in the device of ``ui``, which has none stored
+    for it: what the application assigns or its module instance is given, else the default, also
+    in a module instance the device does not have."""
+    ref = application_ref(ref_id, ui.indexer)
+    value = ui.get_value(ref_id if _INSTANCE.search(ref_id) else ref)
+    return value if value is not None else ui.indexer.default_value(ref)
+
+
 def is_decimal_ref(ref_id: str, indexer: ApplicationIndexer) -> bool:
     """Whether the values of the stored parameter ref ``ref_id`` are decimal numbers."""
     return isinstance(
-        indexer.type_of(_application_ref(ref_id, indexer)), ParameterTypeTypeFloat
+        indexer.type_of(application_ref(ref_id, indexer)), ParameterTypeTypeFloat
     )
 
 

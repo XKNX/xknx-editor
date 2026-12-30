@@ -1820,6 +1820,31 @@ msgid "{count} group"
 msgid_plural "{count} groups"
 msgstr[0] "グループ{count}件"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count}個の機能が、元のファイルにないグループ・アドレスを参照しています。それらのアドレスなしでインポートされました: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count}個の構造の一部は、このエディターが認識できないタイプです。一般的な構造の一部としてインポートされました: {parts}"
+
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count}個のグループ・オブジェクトが、プロジェクトにないグループ・アドレスにリンクされています。これらのリンクは省かれました: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items}、他{count}個"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "元のファイルとプロジェクトの数が、不明な理由で異なります。{kind}: ファイルでは{in_file}、プロジェクトでは{stored}。元のファイルを保管しておいてください。"
+
+msgid "Links"
+msgstr "リンク"
+
+msgid "Building Parts"
+msgstr "建物の部分"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "元のファイルには{count}個のインストレーションがありました。1つに統合されました。"
@@ -1851,6 +1876,10 @@ msgstr[0] "これらのデバイスを除いてエクスポート"
 msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
 msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
 msgstr[0] "選択したETSバージョンが製品データを読み取れないため、次のデバイスはファイルに含まれていません。プロジェクトには残っています："
+
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "不足している製品をカタログにインポートして、再度エクスポートしてください。次のデバイスの製品がファイルに含まれていません："
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "このエクスポートの署名は無効な可能性があり、ETS がインポートを拒否することがあります：以下のファイル名には、並び順が不明な特殊文字（例：キリル文字や日本語）が含まれています。元のプロジェクトでこれらのファイルの名前を変更し、もう一度インポートしてください。"
@@ -1992,6 +2021,9 @@ msgstr "{device} はプログラミング LED の消灯を確認しませんで�
 msgid "Problems at the Last Exit"
 msgstr "前回の終了時の問題"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "ファイルは{dir}にあります。置換する前に、中のプロジェクトはバックアップとして保存されます。その後、次の場所から復元できます: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets}はこのファイルを開けます。"
 
@@ -2015,6 +2047,9 @@ msgstr "一部のデバイスの製品データは、より新しいETS用しか
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "一部のファイル名に特殊文字が含まれているため、署名が無効な可能性があります。"
+
+msgid "The product of a device is missing in the file."
+msgstr "ファイルにデバイスの製品が含まれていません。"
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "一部の名前がKNXプロジェクトで許される長さを超えています。"

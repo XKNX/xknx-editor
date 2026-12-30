@@ -193,8 +193,8 @@ msgstr "自动"
 msgid "Add to"
 msgstr "添加到"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "自动：设备放在所选房间的当前支线上，没有时放在第一条 TP 线路上。"
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "自动：设备放在所选房间的当前支线上，没有时放在主线路下的第一条 TP 线路上。只有在没有这样的线路时，才放在主线路或主干上。"
 
 msgid "Download to Local Catalog"
 msgstr "下载到本地目录"
@@ -369,3 +369,9 @@ msgstr "显示隐藏的产品"
 
 msgid "Nothing found for this search"
 msgstr "此搜索未找到任何内容"
+
+msgid "(name of the product)"
+msgstr "（产品名称）"
+
+msgid "The name is too long with its number."
+msgstr "名称加上编号后过长。"

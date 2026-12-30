@@ -19,6 +19,9 @@ from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.app.plugins.project.tests.extended_copy_preview_support import (
     add_supply,
 )
+from xknxeditor.app.plugins.project.tests.several_devices_support import (
+    count_full_reads,
+)
 from xknxeditor.dali import DaliBusState
 from xknxeditor.dali.model import (
     GROUP_SINGLE,
@@ -67,6 +70,33 @@ async def test_a_copy_of_an_rf_device(
 
 
 @_needs_fixture
+async def test_new_devices_and_copies_go_below_a_tp_main_line(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        for area in reversed(project.get_areas()):
+            for line in project.get_lines(area.id):
+                project.set_line_medium(line.id, MEDIUM_TP)
+        node_id = await _device(client)
+        (product,) = (await _data(client, "catalog_list_products"))["items"]
+        ref = product["product_ref_id"]
+        batch = await _data(
+            client,
+            "project_batch",
+            operations=[{"op": "add_device", "params": {"product_ref_id": ref}}],
+            dry_run=False,
+        )
+        copies = await _data(client, "project_copy_device", node_id=node_id)
+        assert batch["results"][0]["status"] == "ok"
+        assert len(copies["node_ids"]) == 1
+        assert sorted(d.individual_address for d in project.devices) == [
+            "1.1.1",
+            "1.1.2",
+            "1.1.3",
+        ]
+
+
+@_needs_fixture
 async def test_copy_and_remove_devices(tmp_path: Path) -> None:
     mcp, project = _build(tmp_path)
     async with Client(mcp) as client:
@@ -104,8 +134,12 @@ async def test_copy_and_remove_devices(tmp_path: Path) -> None:
 
         arguments = {"source_node_id": node_id, "target_node_ids": copies}
         steps = len(project.history())
-        await _data(client, "project_copy_device_configuration", **arguments)
-        assert values() == ["1", "1"]
+        assert len(project.devices) == 3
+        with pytest.MonkeyPatch.context() as patched:
+            reads = count_full_reads(project, patched)
+            await _data(client, "project_copy_device_configuration", **arguments)
+            assert values() == ["1", "1"]
+            assert reads == []
         assert len(project.history()) == steps + 1
         await _data(client, "project_undo")
         assert values() == [old, old]
@@ -562,9 +596,20 @@ async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
         ("M-0048_A-DA23-21-174E-O00EF", "4940302", 2),
         ("M-0064_A-7312-40-C823-O00EF", "MTN6725-0003", 1),
         ("M-0064_A-7312-11-E511-O00EF", "MTN6725-0003", 1),
+        ("M-00EF_A-DA22-11-9CCD", "4101-145-11", 1),
+        ("M-00EF_A-DA23-11-6593", "4101-145-21", 2),
+        ("M-00B6_A-DA22-11-489B-O00EF", "EK-BF1-TP-D1", 1),
+        ("M-00B6_A-DA23-11-18C6-O00EF", "EK-BF1-TP-D2", 2),
+        ("M-019C_A-C030-11-DF04-O00EF", "GRDALI-TW02-KNX", 2),
+        ("M-019C_A-C02F-40-462D-O00EF", "GRDALI-TW01-KNX", 1),
+        ("M-019C_A-C030-40-B402-O00EF", "GRDALI-TW02-KNX", 2),
+        ("M-006C_A-C02F-40-06FB-O00EF", "IC01D01DAL", 1),
+        # Without an order number, by the application.
+        ("M-00B6_A-DA23-11-18C6-O00EF", "", 2),
+        ("M-019C_A-C02F-40-462D-O00EF", "", 1),
     ],
 )
-async def test_theben_s_and_schneider_1ch_are_read_only_over_mcp(
+async def test_gateways_only_read_so_far_are_read_only_over_mcp(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     app_id: str,
@@ -623,15 +668,28 @@ async def test_theben_s_and_schneider_1ch_are_read_only_over_mcp(
             channel=channels,
         )
         read = list(commissioner.calls)
-        await _error(
-            client,
-            "connection_dali_identify",
-            "only read this DALI",
-            node_id=7,
-            channel=last_channel,
-            action="blink",
-            slot=0,
-        )
+        levels = [{"group": 1, "level": 128}]
+        for tool, options in (
+            ("connection_dali_identify", {"action": "blink", "slot": 0}),
+            ("connection_dali_installation", {"installation": "new"}),
+            (
+                "connection_dali_program_groups",
+                {"groups": [{"slot": 0, "group": 2}]},
+            ),
+            (
+                "connection_dali_program_scenes",
+                {"scenes": [{"scene": 0, "levels": levels}]},
+            ),
+            ("connection_dali_replace", {"revision": ""}),
+        ):
+            await _error(
+                client,
+                tool,
+                "only read this DALI",
+                node_id=7,
+                channel=last_channel,
+                **options,
+            )
         assert commissioner.calls == read
 
 
@@ -1563,3 +1621,65 @@ async def test_a_paste_names_missing_copies_and_those_without_an_address(
             "Device without product data"
         ]
         assert len(project.history()) == steps
+
+
+# The function of the first button of the fixture; "5" shows a group object the defaults do not have.
+_FUNCTION = "_MD-1_M-100_MI-1_P-149_R-142"
+
+
+@_needs_fixture
+async def test_reset_all_parameters(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        address = project.devices[0].individual_address
+        for tool in ("project_preview_reset_parameters", "project_reset_parameters"):
+            await _error(client, tool, "already have their default", node_id=node_id)
+
+        # Another function brings a group object the defaults do not have.
+        before = {co.id for co in project.devices[0].get_visible_com_objects()}
+        app_id = project.devices[0].app.id
+        project.set_param(project.devices[0], f"{app_id}{_FUNCTION}", "5")
+        co = next(
+            co
+            for co in project.devices[0].get_visible_com_objects()
+            if co.id not in before
+        )
+        group_address = project.create_group_address("1/2/3", "Lamp")
+        project.link_com_object_to_ga(co.db_id, group_address)
+        cursor = project.cursor
+
+        preview = await _data(
+            client, "project_preview_reset_parameters", device_address=address
+        )
+        assert project.cursor == cursor
+        assert preview["node_id"] == node_id and preview["texts"] == 0
+        assert preview["parameters"] > 0
+        assert [link["group_address"] for link in preview["removed_links"]] == [
+            "1/2/3 Lamp"
+        ]
+        done = await _data(client, "project_reset_parameters", node_id=node_id)
+        assert done == preview
+        assert project.cursor == cursor + 1
+        assert {co.id for co in project.devices[0].get_visible_com_objects()} == before
+        await _data(client, "project_undo")
+        again = await _data(client, "project_preview_reset_parameters", node_id=node_id)
+        assert again == preview
+
+        project.set_programming_guard(lambda _node: "being programmed", None)
+        await _error(
+            client, "project_reset_parameters", "being programmed", node_id=node_id
+        )
+
+
+@_needs_fixture
+async def test_a_device_that_cannot_be_reset(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        project._svc.upsert_device_binary_data(project.pid, node_id, "Tool", b"data")
+        project._bump()
+        for tool in ("project_preview_reset_parameters", "project_reset_parameters"):
+            await _error(client, tool, "saved data of a manufacturer", node_id=node_id)

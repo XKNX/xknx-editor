@@ -1,5 +1,5 @@
 """The jump to a group object in the Group Objects tab: the tab opens, the table scrolls to the
-object's row and highlights it for a moment."""
+object's row and highlights it for a moment. Or to all objects without a link, which it then shows."""
 
 from __future__ import annotations
 
@@ -17,12 +17,12 @@ _HIGHLIGHT_SECONDS = 2.0
 
 
 class ObjectRequest(Protocol):
-    """The group object (its database id) of a device to show."""
+    """The group object (its database id) of a device to show; None: those without a link."""
 
     @property
     def node_id(self) -> int: ...
     @property
-    def com_object_id(self) -> int: ...
+    def com_object_id(self) -> int | None: ...
 
 
 class ObjectJump:
@@ -58,11 +58,22 @@ class ObjectJump:
         self._opened = request
         return int(imgui.TabItemFlags_.set_selected)
 
+    def without_link(self, device: Device) -> bool:
+        """Whether the table of ``device``, drawn now, is to show the objects without a link: once
+        for each request, as soon as the device shows its objects."""
+        request = self._request_for(device)
+        if request is None or request.com_object_id is not None:
+            return False
+        if not device.get_visible_com_objects():
+            return False
+        self._done()
+        return True
+
     def arrived(self, device: Device) -> int | None:
         """The object to show now that the table of ``device`` is drawn, None for none: also while
         the device does not show its objects yet, and when it does not show this one."""
         request = self._request_for(device)
-        if request is None:
+        if request is None or request.com_object_id is None:
             return None
         wanted = request.com_object_id
         if all(co.db_id != wanted for co in device.com_objects):

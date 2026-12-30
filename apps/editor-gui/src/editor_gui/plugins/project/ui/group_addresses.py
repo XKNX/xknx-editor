@@ -8,13 +8,11 @@ Secure shield. Address, data type and security are changed in the details."""
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import Future
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui import file_dialogs
 from editor_gui.color import themed
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
@@ -40,6 +38,10 @@ from editor_gui.plugins.project.ui.group_address_selection import (
     shown_addresses,
 )
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.plugins.project.ui.link_objects_dialog import (
+    LinkObjects,
+    LinkObjectsDialog,
+)
 from editor_gui.plugins.project.ui.linked_objects import (
     LinkActions,
     LinkedObjectsList,
@@ -76,7 +78,6 @@ from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
     close_dialogs_here,
-    closed_by_error,
     dialog_buttons,
     end_dialog,
 )
@@ -104,7 +105,8 @@ from editor_gui.widgets.tree import (
     tree_node,
 )
 from xknxeditor.app.device import com_object_display_name
-from xknxeditor.app.plugins.project.group_address_files import GroupAddressImport
+from xknxeditor.app.dpt import dpt_from_token
+from xknxeditor.app.dpt_formats import translated_name
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
@@ -127,7 +129,6 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         GroupAddressUse,
     )
-    from xknxeditor.proj.core.ga_export import NewGaProject
     from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 
 
@@ -139,13 +140,11 @@ _MAIN_GROUPS = 32
 _MIDDLE_GROUPS = 8
 # How many addresses a new Free style range at the top spans.
 _FREE_RANGE_CAPACITY = 1024
-# How many addresses, columns or data types a line of the import's result lists.
-_IMPORT_LIST_LIMIT = 10
 
 # Accent colour for the last value a group address was seen carrying on the bus, as (on dark
 # themes, on light themes).
 _LIVE_COLOR = (imgui.ImVec4(0.45, 0.7, 0.9, 1.0), imgui.ImVec4(0.1, 0.38, 0.7, 1.0))
-# The filter is at least this wide with the switch beside it, at 100 % scaling.
+# The filter is at least this wide with the switches beside it, at 100 % scaling.
 _FILTER_MIN_WIDTH = 160.0
 # Most linked objects a group address's hover tooltip lists before trailing off with an ellipsis.
 _HOVER_OBJECT_LIMIT = 20
@@ -220,6 +219,27 @@ def used_addresses(tree: "list[GroupRangeInfo]") -> set[int]:
         used.update(ga.address for ga in each.group_addresses)
         stack.extend(each.children)
     return used
+
+
+def _without_type(tree: "list[GroupRangeInfo]") -> frozenset[int]:
+    """The ids of the group addresses that have no data type."""
+    return frozenset(
+        ga.id
+        for _, ga in shown_addresses(tree, None)
+        if not (ga.datapoint_type or "").strip()
+    )
+
+
+def _type_text(datapoint_type: str | None, names: Mapping[str, str]) -> str:
+    """What the filter finds the data type of a group address by: its number and its name as
+    shown, and the English name too when ``names`` translate it."""
+    texts: list[str] = []
+    for token in (datapoint_type or "").split():
+        texts.append(type_label(token, names))
+        dpt = dpt_from_token(token)
+        if translated_name(dpt.token, names):
+            texts.append(dpt.name)
+    return "\n".join(texts)
 
 
 def _paths_to(
@@ -396,7 +416,7 @@ class GroupAddressesPanel:
         on_select_device_id: Callable[[int], None] | None = None,
         on_select_element: Callable[[str, int], None] = lambda _k, _i: None,
         bus: GroupValueBus | None = None,
-        on_import: Callable[[Path], GroupAddressImport] | None = None,
+        on_import: Callable[[], None] | None = None,
         on_export: Callable[[], None] | None = None,
         get_latest_value: Callable[[str, str | None], tuple[str, str, float] | None]
         | None = None,
@@ -423,6 +443,7 @@ class GroupAddressesPanel:
         get_without_link: Callable[[], frozenset[int]] = frozenset[int],
         get_uses: "Callable[[], Mapping[int, tuple[GroupAddressUse, ...]]]" = dict,
         integration_label: Callable[[str], str] = str,
+        on_link_objects: LinkObjects | None = None,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -441,7 +462,8 @@ class GroupAddressesPanel:
         changes none of them then. ``count_links`` is how many links several have.
         ``link_actions``: the menu of the linked objects listed below the tree.
         ``get_without_link`` gives the ids of the group addresses no group object is linked
-        with, and ``get_uses`` what else uses one."""
+        with, and ``get_uses`` what else uses one. ``on_link_objects`` links the group objects
+        chosen in "Link Group Objects…", which is not offered without it."""
         self._session = SessionWatch(get_session)
         self._reading = reading
         self._is_open = is_open
@@ -485,9 +507,6 @@ class GroupAddressesPanel:
         self._on_import = on_import
         self._on_export = on_export
         self._get_latest_value = get_latest_value
-        self._import_dialog: file_dialogs.OpenFileDialog | None = None
-        self._import_message = ""
-        self._open_import_result = False
         # External "select this GA" requests (e.g. clicking a Health finding).
         self._take_requested_ga = take_requested_ga
         self._filter_text: str = ""
@@ -501,6 +520,13 @@ class GroupAddressesPanel:
         self._only_without_link = False
         self._without_link: frozenset[int] = frozenset()
         self._filtered_without_link: frozenset[int] | None = None
+        # The same of "Only without a data type", and the tree the set was made from.
+        self._only_without_type = False
+        self._without_type: frozenset[int] = frozenset()
+        self._without_type_tree: list[GroupRangeInfo] | None = None
+        self._filtered_without_type: frozenset[int] | None = None
+        # The names of the data types the search texts were made with.
+        self._filtered_names: Mapping[str, str] = {}
         # Of each range in the filtered tree, the search texts of its group addresses: with
         # thousands of them, typing on only looks through these.
         self._ga_texts: dict[int, list[str]] = {}
@@ -551,6 +577,13 @@ class GroupAddressesPanel:
             lambda ga_ids: self._report(on_remove_gas(ga_ids)),
             lambda ga_ids: len(get_uses().keys() & set(ga_ids)),
         )
+        self._link_objects_dialog = (
+            LinkObjectsDialog(
+                get_devices, get_assignments_for_ga, get_revision, on_link_objects
+            )
+            if on_link_objects is not None
+            else None
+        )
         self._data_type_question = (
             DataTypeQuestion(
                 dpt_names, lambda ga_ids, dpt: self._report(on_set_dpt(ga_ids, dpt))
@@ -570,11 +603,16 @@ class GroupAddressesPanel:
         self._delete_question.cancel()
         if self._data_type_question is not None:
             self._data_type_question.cancel()
+        if self._link_objects_dialog is not None:
+            self._link_objects_dialog.cancel()
         self._selected_range_id = None
         self._selection = GroupAddressSelection()
         self._linked_objects.forget_project()
         self._only_without_link = False
         self._without_link = frozenset()
+        self._only_without_type = False
+        self._without_type = frozenset()
+        self._without_type_tree = None
         self._detailed_ga_id = None
         self._selected_ga_named = None
         self._selected_ga_text = ""
@@ -602,6 +640,8 @@ class GroupAddressesPanel:
                 if requested not in self._without_link:
                     # It would stay hidden.
                     self._only_without_link = False
+                if requested not in self._without_type:
+                    self._only_without_type = False
                 self._unhide(tree, ("group_address", requested))
                 self._selection.choose(requested)
                 self._detailed_ga_id = requested
@@ -644,7 +684,7 @@ class GroupAddressesPanel:
         if self._on_import is not None:
             same_line_if_fits(button_width(S.GA_IMPORT_BUTTON))
             if imgui.button(S.GA_IMPORT_BUTTON):
-                self.start_import()
+                self._on_import()
 
         if self._open_delete_range:
             imgui.open_popup(S.GA_FOLDER_DELETE)
@@ -657,6 +697,8 @@ class GroupAddressesPanel:
         self._linked_objects.render_question()
         if self._data_type_question is not None:
             self._data_type_question.render(tree, real=real)
+        if self._link_objects_dialog is not None:
+            self._link_objects_dialog.render(tree, real=real)
         if self._paste_dialog is not None:
             self._paste_dialog.render()
 
@@ -685,6 +727,8 @@ class GroupAddressesPanel:
             self._update_matches(tree, words)
             if self._only_without_link and not self._without_link:
                 imgui.text_wrapped(S.GA_ALL_LINKED)
+            if self._only_without_type and not self._without_type:
+                imgui.text_wrapped(S.GA_ALL_WITH_DATA_TYPE)
             for node in tree:
                 self._render_range(node, is_root=True)
             self._rows.end(real=real)
@@ -705,14 +749,19 @@ class GroupAddressesPanel:
         return self._filtered_tree is not None
 
     def _render_filter(self) -> None:
-        """The filter, and beside it (below it in a narrow panel) the switch that leaves only the
-        group addresses without a link, with their number while it is on. What the editor cannot
-        know about these is said below."""
-        label = S.GA_ONLY_WITHOUT_LINK
+        """The filter, and beside it (below it in a narrow panel) the switches that leave only the
+        group addresses without a link or without a data type, each with their number while it is
+        on. What the editor cannot know about those without a link is said below."""
+        link = S.GA_ONLY_WITHOUT_LINK
         if self._only_without_link:
-            label += f" ({len(self._without_link)})"
-        label += "###ga_only_without_link"
-        room = checkbox_width(label) + imgui.get_style().item_spacing.x
+            link += f" ({len(self._without_link)})"
+        link += "###ga_only_without_link"
+        dpt = S.GA_ONLY_WITHOUT_DATA_TYPE
+        if self._only_without_type:
+            dpt += f" ({len(self._without_type)})"
+        dpt += "###ga_only_without_type"
+        spacing = imgui.get_style().item_spacing.x
+        room = checkbox_width(link) + checkbox_width(dpt) + spacing * 2
         beside = imgui.get_content_region_avail().x - room >= px(_FILTER_MIN_WIDTH)
         self._filter_text = filter_box(
             "##ga_filter",
@@ -722,10 +771,19 @@ class GroupAddressesPanel:
         )
         if beside:
             imgui.same_line()
-        changed, self._only_without_link = checkbox(
-            label, self._only_without_link, centred=beside
+        link_changed, self._only_without_link = checkbox(
+            link, self._only_without_link, centred=beside
         )
-        if changed and self._only_without_link:
+        if beside:
+            imgui.same_line()
+        else:
+            same_line_if_fits(checkbox_width(dpt))
+        type_changed, self._only_without_type = checkbox(
+            dpt, self._only_without_type, centred=beside
+        )
+        if (link_changed and self._only_without_link) or (
+            type_changed and self._only_without_type
+        ):
             self._read_tree()
         if self._only_without_link and self._without_link:
             imgui.text_wrapped(S.GA_WITHOUT_LINK_HINT)
@@ -737,6 +795,9 @@ class GroupAddressesPanel:
             tree = self._get_range_tree()
             if real and self._only_without_link:
                 self._without_link = self._get_without_link()
+            if real and self._only_without_type and tree is not self._without_type_tree:
+                self._without_type = _without_type(tree)
+                self._without_type_tree = tree
         self._selection.update(tree, real=real)
         return tree, real
 
@@ -827,91 +888,7 @@ class GroupAddressesPanel:
             self._on_import is not None
             and imgui.menu_item(S.GA_IMPORT_MENU, "", False)[0]
         ):
-            self.start_import()
-
-    def start_import(self) -> None:
-        """Ask for a group address file and import it into the open project."""
-        if self._import_dialog is None:
-            self._import_dialog = file_dialogs.open_file(
-                S.GA_IMPORT_TITLE,
-                "",
-                [S.GA_IMPORT_FILTER, "*.xml *.csv", S.GA_IMPORT_ALL_FILES, "*"],
-            )
-
-    def render_import(self) -> None:
-        """The import's file dialog and result; drawn every frame, also while the panel is hidden."""
-        self._poll_import()
-        # Another dialog, such as the progress window of a new project's import, stays, and one
-        # opened in place of the result only delays it: it is shown until it is closed with OK.
-        if closed_by_error(S.GA_IMPORT_TITLE):
-            self._open_import_result = False
-        if self._open_import_result and not imgui.is_popup_open(
-            "", imgui.PopupFlags_.any_popup
-        ):
-            imgui.open_popup(S.GA_IMPORT_TITLE)
-        self._render_import_result()
-
-    def _poll_import(self) -> None:
-        dialog = self._import_dialog
-        if dialog is None or not dialog.ready() or self._on_import is None:
-            return
-        self._import_dialog = None
-        paths = dialog.result()
-        if not paths:
-            return
-        from xknxeditor.proj.core.ga_export import GroupAddressStyleMismatch
-
-        try:
-            result = self._on_import(Path(paths[0]))
-        except GroupAddressStyleMismatch as exc:
-            self._import_message = S.GA_IMPORT_STYLE_MISMATCH.format(
-                file=_style_text(exc.file_style),
-                project=_style_text(exc.project_style),
-            )
-        except ValueError as exc:
-            self._import_message = S.GA_IMPORT_FAILED.format(error=exc)
-        else:
-            added, updated, skipped = result.added, result.updated, result.skipped
-            added_text = S.GA_IMPORT_ADDED(added).format(count=added)
-            updated_text = S.GA_IMPORT_UPDATED(updated).format(count=updated)
-            self._import_message = f"{added_text}, {updated_text}."
-            if described := result.groups_described:
-                self._import_message += "\n" + S.GA_IMPORT_GROUPS_DESCRIBED(
-                    described
-                ).format(count=described)
-            if skipped:
-                self._import_message += "\n" + S.GA_IMPORT_SKIPPED(skipped).format(
-                    count=skipped
-                )
-            self._import_message += _left_out_text(
-                result.invalid,
-                result.swallowed,
-                result.repeated,
-                result.left_out_columns,
-                result.unknown_types,
-            )
-        self._open_import_result = True
-
-    def show_new_project_result(self, made: "NewGaProject") -> None:
-        """Tell what a group address file opened as a new project gave."""
-        added_text = S.GA_IMPORT_ADDED(made.added).format(count=made.added)
-        self._import_message = f"{added_text}." + _left_out_text(
-            made.invalid,
-            made.swallowed,
-            made.repeated,
-            made.left_out,
-            made.unknown_types,
-        )
-        self._open_import_result = True
-
-    def _render_import_result(self) -> None:
-        if not begin_dialog(S.GA_IMPORT_TITLE, width=QUESTION_WIDTH):
-            return
-        imgui.text_wrapped(self._import_message)
-        if dialog_buttons(S.BTN_OK) == 0:
-            self._open_import_result = False
-            imgui.close_current_popup()
-        end_dialog()
+            self._on_import()
 
     def _render_range(self, node: "GroupRangeInfo", is_root: bool = False) -> None:
         if self._filtering and node.id not in self._matches:
@@ -1216,41 +1193,62 @@ class GroupAddressesPanel:
         # ProjectService returns a fresh tree when it can have changed. Keep the original nodes
         # for actions (e.g. moving a range must include its hidden addresses).
         without_link = self._without_link if self._only_without_link else None
-        if not words and without_link is None:
+        without_type = self._without_type if self._only_without_type else None
+        only = without_link
+        if without_type is not None:
+            only = without_type if only is None else only & without_type
+        if not words and only is None:
             self._filtered_tree = None
             self._matches.clear()
             self._ga_texts.clear()
             self._selection.filter(None)
             return
+        names = self._dpt_names() if words else self._filtered_names
+        same_names = names is self._filtered_names or names == self._filtered_names
         if (
             tree is self._filtered_tree
             and words == self._filtered_words
             and without_link is self._filtered_without_link
+            and without_type is self._filtered_without_type
+            and same_names
         ):
             return
 
-        if tree is not self._filtered_tree:
+        if tree is not self._filtered_tree or not same_names:
             self._ga_texts.clear()
         texts = self._ga_texts
         matches: dict[int, list[GroupAddressInfo]] = {}
+        # Thousands of group addresses share a few types.
+        type_texts: dict[str | None, str] = {}
+
+        def type_text(token: str | None) -> str:
+            if token not in type_texts:
+                type_texts[token] = _type_text(token, names)
+            return type_texts[token]
 
         def matching(node: "GroupRangeInfo", left: Words) -> "list[GroupAddressInfo]":
             addresses = node.group_addresses
             if not left:
-                if without_link is None:
+                if only is None:
                     return addresses
-                return [ga for ga in addresses if ga.id in without_link]
+                return [ga for ga in addresses if ga.id in only]
             if node.id not in texts:
                 texts[node.id] = [
-                    search_text((ga.text, ga.name, ga.description))
+                    search_text(
+                        (
+                            ga.text,
+                            ga.name,
+                            ga.description,
+                            type_text(ga.datapoint_type),
+                        )
+                    )
                     for ga in node.group_addresses
                 ]
             rows = zip(node.group_addresses, texts[node.id], strict=True)
             return [
                 ga
                 for ga, text in rows
-                if (without_link is None or ga.id in without_link)
-                and has_words(left, text)
+                if (only is None or ga.id in only) and has_words(left, text)
             ]
 
         def visit(node: "GroupRangeInfo", words: Words) -> None:
@@ -1260,7 +1258,7 @@ class GroupAddressesPanel:
                 visit(child, left)
             rows = matching(node, left)
             if (
-                (not left and without_link is None)
+                (not left and only is None)
                 or rows
                 or any(child.id in matches for child in node.children)
             ):
@@ -1273,6 +1271,8 @@ class GroupAddressesPanel:
         self._filtered_tree = tree
         self._filtered_words = words
         self._filtered_without_link = without_link
+        self._filtered_without_type = without_type
+        self._filtered_names = names
 
     def _range_contains_ga(self, node: "GroupRangeInfo", ga_id: int) -> bool:
         if any(ga.id == ga_id for ga in node.group_addresses):
@@ -1296,8 +1296,9 @@ class GroupAddressesPanel:
         self._open_ranges = frozenset(ident for each in added for ident in paths[each])
         self._scroll_to = added[0]
         if added[0][0] == "group_range":
-            # Without a group address yet, it has none without a link.
+            # Without a group address yet, it has none without a link or a data type.
             self._only_without_link = False
+            self._only_without_type = False
         self._unhide(tree, added[0])
 
     def _unhide(self, tree: "list[GroupRangeInfo]", element: tuple[str, int]) -> None:
@@ -1364,6 +1365,12 @@ class GroupAddressesPanel:
             and imgui.menu_item(S.GA_SET_DATA_TYPE, "", False)[0]
         ):
             self._data_type_question.open(self._get_range_tree(), taken)
+        if (
+            self._link_objects_dialog is not None
+            and not several
+            and imgui.menu_item(S.GA_LINK_OBJECTS, "", False)[0]
+        ):
+            self._link_objects_dialog.open(self._get_range_tree(), taken)
         if self._group_value is not None and not several:
             imgui.separator()
             self._group_value.render_menu_items(ga.text, ga.name, ga.datapoint_type)
@@ -2028,7 +2035,14 @@ class GroupAddressesPanel:
                 if ga.id == lead:
                     self._name_selected(ga)
         # The description shows in the tree (behind its icon when long) and in the details.
+        if self._link_objects_dialog is not None:
+            imgui.align_text_to_frame_padding()
         imgui.text_disabled(self._selected_ga_text)
+        if self._link_objects_dialog is not None:
+            # Beside it where there is room: on a phone the list has little.
+            same_line_if_fits(button_width(S.GA_LINK_OBJECTS))
+            if imgui.button(f"{S.GA_LINK_OBJECTS}{TOOLBAR_ID}"):
+                self._link_objects_dialog.open(self._get_range_tree(), (lead,))
         if self._selected_ga_comment:
             imgui.text_wrapped(f"{S.GA_COMMENT}: {self._selected_ga_comment}")
 
@@ -2108,49 +2122,3 @@ def _forced_on(node: "GroupRangeInfo") -> bool:
     """Whether a group's Security is on: its own, or that of a group above it that forces one."""
     forced = node.forced_by
     return (forced.mode if forced is not None else node.security_mode) == "On"
-
-
-def _style_text(style: "GroupAddressStyle") -> str:
-    from xknxeditor.proj.core.addressing import GroupAddressStyle
-
-    return {
-        GroupAddressStyle.THREE_LEVEL: S.GA_STYLE_THREE_LEVEL,
-        GroupAddressStyle.TWO_LEVEL: S.GA_STYLE_TWO_LEVEL,
-        GroupAddressStyle.FREE: S.GA_STYLE_FREE,
-    }[style]
-
-
-def _left_out_text(
-    invalid: Sequence[str],
-    swallowed: Sequence[str],
-    repeated: Sequence[str],
-    columns: Sequence[str],
-    unknown_types: Sequence[str],
-) -> str:
-    """The lines of an import's result on the addresses that are not valid, lost to a stray
-    quotation mark or repeated, and on the columns and data types that were not taken over."""
-    text = ""
-    if invalid:
-        text += "\n" + S.GA_IMPORT_INVALID(len(invalid)).format(
-            count=len(invalid), addresses=_first_of(invalid)
-        )
-    if swallowed:
-        text += "\n" + S.GA_IMPORT_SWALLOWED(len(swallowed)).format(
-            count=len(swallowed), addresses=_first_of(swallowed)
-        )
-    if repeated:
-        text += "\n" + S.GA_IMPORT_REPEATED.format(addresses=_first_of(repeated))
-    if columns:
-        text += "\n" + S.GA_IMPORT_LEFT_OUT_COLUMNS.format(columns=_first_of(columns))
-    if unknown_types:
-        text += "\n" + S.GA_IMPORT_UNKNOWN_TYPES.format(
-            data_types=_first_of(unknown_types)
-        )
-    return text
-
-
-def _first_of(entries: Sequence[str]) -> str:
-    """The first of ``entries`` and how many more there are."""
-    text = ", ".join(entries[:_IMPORT_LIST_LIMIT])
-    more = len(entries) - _IMPORT_LIST_LIMIT
-    return f"{text} {S.GA_IMPORT_MORE.format(count=more)}" if more > 0 else text

@@ -146,10 +146,9 @@ class LinkInfo:
 # device info readout, a parameter script, a restart, a master reset, a DALI run): the user sees
 # its failure there, so it raises no toast (``widgets.toasts.log_toast``).
 SHOWN_IN_OPERATIONS = "operations"
-# Log records the user sees elsewhere, which raise no toast either: with a message of its own
-# (``ConnectionService.tell_user``), by the caller of the operation (``refusals_shown``), in the
-# status bar, or in the window it belongs to.
-TOLD = "message"
+# Log records the user sees elsewhere, which raise no toast either: by the caller of the operation
+# (``refusals_shown``), in the status bar, or in the window it belongs to. One with a message of
+# its own is logged with that text as ``told`` (see ``LogService``).
 SHOWN_BY_CALLER = "caller"
 SHOWN_IN_STATUS_BAR = "status bar"
 SHOWN_IN_WINDOW = "window"
@@ -409,6 +408,11 @@ def _needs_master(device: Device, scope: DownloadScope) -> bool:
         scope in (DownloadScope.UNLOAD, DownloadScope.UNLOAD_ALL)
         or style != LoadProcedureStyle.PRODUCT_PROCEDURE
     )
+
+
+def _public(text: str) -> str:
+    """``text`` without keys and passwords, as the user is told it."""
+    return without_credentials(without_keys(text))
 
 
 class ConnectionService(ConnectionStateMonitor):
@@ -874,16 +878,18 @@ class ConnectionService(ConnectionStateMonitor):
         """Show the user ``text``, from any thread; False without a UI to show it in."""
         if self.tell is None:
             return False
-        self.tell(without_credentials(without_keys(text)))
+        self.tell(_public(text))
         return True
 
-    def _tell(
+    def log_and_tell(
         self, log: Callable[..., None], event: str, text: str, **fields: Any
     ) -> None:
-        """Log ``event`` and tell the user ``text`` instead of the technical entry."""
-        if self.tell_user(text):
-            fields["shown"] = TOLD
+        """Log ``event`` and tell the user ``text`` instead of the technical entry, which has a
+        toast of its own without a UI to show the text in."""
+        if self.tell is not None:
+            fields["told"] = _public(text)
         log(event, **fields)
+        self.tell_user(text)
 
     def refuse(self, op: str, reason: str, *, event: str | None = None) -> None:
         """Tell the user why ``op`` does not start, unless its caller does (``refusals_shown``),
@@ -902,7 +908,7 @@ class ConnectionService(ConnectionStateMonitor):
         if _refusals_shown.get():
             log(event, **fields, shown=SHOWN_BY_CALLER)
         else:
-            self._tell(log, event, reason, **fields)
+            self.log_and_tell(log, event, reason, **fields)
         self._keep_refusal(reason, common=common)
 
     def _keep_refusal(self, reason: str, *, common: bool) -> None:
@@ -1299,7 +1305,7 @@ class ConnectionService(ConnectionStateMonitor):
             cemi = CEMIFrame.from_knx(raw_cemi)
         except Exception as e:
             # Unparseable frame cannot be re-serialized by xknx; drop rather than crash.
-            self._tell(
+            self.log_and_tell(
                 self._log.error,
                 "send_cemi: could not parse CEMI, not delivered",
                 S.SEND_DAMAGED,
@@ -1378,15 +1384,26 @@ class ConnectionService(ConnectionStateMonitor):
     ) -> Future[Any] | None:
         """Have the device that suits best (``project_secure_sender``) send a group read or
         write secured, with Group Object Diagnostics: it holds the key and a Sequence Number
-        its receivers know. Nothing is sent when no device suits."""
+        its receivers know. Nothing is sent when no device suits, or to a protected group
+        address. That is checked here, as the frame that asks the device names only the device."""
         from xknx.telegram import IndividualAddress
 
+        from xknxeditor.app.plugins.connection.write_guard import protected_reason
         from xknxeditor.download.group_object_diagnostics import (
             read_command,
             send_command,
             write_command,
         )
 
+        if reason := protected_reason(address):
+            self._refused(
+                self._log.error,
+                "Secured group telegram not sent",
+                S.SEND_PROTECTED,
+                address=address,
+                error=reason,
+            )
+            return None
         write = isinstance(payload, GroupValueWrite)
         raw = GroupAddress(address).raw
         device = self._secure_sender(address, write)
@@ -1429,7 +1446,7 @@ class ConnectionService(ConnectionStateMonitor):
             return
         exc = future.exception()
         if exc is not None:
-            self._tell(
+            self.log_and_tell(
                 self._log.error,
                 "Secured group telegram not sent",
                 S.SECURE_SEND_FAILED.format(
@@ -1451,7 +1468,7 @@ class ConnectionService(ConnectionStateMonitor):
             return
         exc = future.exception()
         if exc is not None:
-            self._tell(
+            self.log_and_tell(
                 self._log.error,
                 "send_cemi failed",
                 send_failure_text(exc),
@@ -2018,7 +2035,7 @@ class ConnectionService(ConnectionStateMonitor):
             and self.keyring.is_loaded()
             and (self.project_keys is None or self.project_keys(device) is None)
         ):
-            self._tell(
+            self.log_and_tell(
                 self._log.warning,
                 "programming in the clear: loaded keyring has no tool key for this device; "
                 "if it was commissioned secure, load the matching keyring first",
@@ -3346,7 +3363,7 @@ class ConnectionService(ConnectionStateMonitor):
             self._log.error(f"{what} failed", address=address, error=str(e))
             return
         if result is False:
-            self._tell(
+            self.log_and_tell(
                 self._log.error,
                 f"{what} failed",
                 S.DALI_NOT_VERIFIED.format(address=address),

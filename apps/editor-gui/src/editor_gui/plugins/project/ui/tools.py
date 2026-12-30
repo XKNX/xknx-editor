@@ -32,6 +32,7 @@ from editor_gui.plugins.health.ui import SEVERITY_KIND, row_keys
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
+from editor_gui.plugins.project.ui.element_details import latency_options
 from editor_gui.plugins.project.ui.extended_copy import ExtendedCopyTab, OnCopy, Preview
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, checkbox_row_height, radio_button
@@ -71,6 +72,7 @@ from xknxeditor.app.plugins.project.project_diff import (
 from xknxeditor.app.plugins.project.space_text import (
     function_type_label,
     space_type_name,
+    with_role_name,
 )
 from xknxeditor.app.word_search import has_words, search_text, search_words
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
@@ -118,6 +120,7 @@ def _change_text(change: FieldChange, other_name: str) -> str:
         "status": status_label,
         "type": _type_text,
         "usage": lambda usage: usage_label(usage) if usage else "",
+        "latency": lambda ms: dict(latency_options()).get(int(ms), f"{ms} ms"),
     }
 
     def value(raw: str | bool | None) -> str:
@@ -1422,9 +1425,9 @@ class ToolsPanel:
                 imgui.table_set_column_index(0)
                 imgui.text_wrapped(row.label)
                 imgui.table_set_column_index(1)
-                imgui.text_wrapped(row.current or "-")
+                imgui.text_wrapped(with_role_name(row.current, row.roles[0]) or "-")
                 imgui.table_set_column_index(2)
-                imgui.text_wrapped(row.other or "-")
+                imgui.text_wrapped(with_role_name(row.other, row.roles[1]) or "-")
             imgui.end_table()
         imgui.tree_pop()
 

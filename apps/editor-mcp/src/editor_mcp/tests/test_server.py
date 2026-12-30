@@ -32,7 +32,6 @@ from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import (
     _FIXTURE,
     T,
-    _all_tools_ctx,
     _build,
     _build_ctx,
     _data,
@@ -75,7 +74,7 @@ async def test_server_without_imgui(tmp_path: Path) -> None:
     )
     subprocess.run([sys.executable, "-c", code], cwd=tmp_path, check=True, timeout=120)
     headless = json.loads((tmp_path / "tools.json").read_text(encoding="utf-8"))
-    async with Client(build_server(_all_tools_ctx(tmp_path))) as client:
+    async with Client(build_server(_build_ctx(tmp_path))) as client:
         assert headless == await _schemas(client)
 
 
@@ -1886,6 +1885,41 @@ async def test_monitor_telegrams_of_certain_addresses(tmp_path: Path) -> None:
                 await client.call_tool("monitor_telegrams", wrong)
 
 
+async def test_network_tools_return_no_keys(tmp_path: Path) -> None:
+    from xknx.telegram.apci import AuthorizeRequest, PropertyValueWrite
+
+    ctx = _build_ctx(tmp_path)
+    secret = bytes.fromhex("A1B2C3D4E5F60718293A4B5C6D7E8F90")
+    write = PropertyValueWrite(
+        object_index=5, property_id=56, count=1, start_index=1, data=secret
+    )
+    for payload in (
+        AuthorizeRequest(key=0x1234ABCD),
+        write,
+        AuthorizeRequest(key=0xFFFFFFFF),
+    ):
+        ctx.monitor.on_sent_cemi(
+            _cemi(
+                CEMIMessageCode.L_DATA_REQ,
+                IndividualAddress("1.1.5"),
+                payload,
+                "1.1.250",
+            )
+        )
+    async with Client(build_server(ctx)) as client:
+        telegrams = await _data(client, "network_telegrams")
+        frames = await _data(client, "network_cemi_records")
+    for result in (telegrams, frames):
+        assert [i["key_removed"] for i in result["items"]] == [True, True, False]
+        text = str(result).replace(" ", "").lower()
+        for key in ("1234abcd", str(0x1234ABCD), secret.hex()):
+            assert key not in text
+    assert 'key="0"' in telegrams["items"][0]["telegram"]
+    assert str(0xFFFFFFFF) in telegrams["items"][2]["telegram"]
+    assert frames["items"][0]["raw"].endswith("d1 00 00 00 00 00")
+    assert frames["items"][2]["raw"].endswith("d1 00 ff ff ff ff")
+
+
 async def test_network_tools_read_the_monitor_logs(tmp_path: Path) -> None:
     """The network_* tools drive and read the Group Monitor and Bus Activity together."""
     ctx = _build_ctx(tmp_path)
@@ -2917,7 +2951,7 @@ async def test_project_revision_guards_history_and_batch(tmp_path: Path) -> None
 
 
 async def test_project_revision_edit_schemas(tmp_path: Path) -> None:
-    mcp = build_server(_all_tools_ctx(tmp_path))
+    mcp = build_server(_build_ctx(tmp_path))
     async with Client(mcp) as client:
         schemas = await _schemas(client)
     key = "expected_project_revision"
@@ -2928,7 +2962,6 @@ async def test_project_revision_edit_schemas(tmp_path: Path) -> None:
         "project_undo",
         "connection_set_project_connection",
         "connection_gira_dali_sync",
-        "home_assistant_add_spaces",
         "recover_import_snapshot",
         "recover_add_to_project",
         "backup_restore",
@@ -2941,7 +2974,6 @@ async def test_project_revision_edit_schemas(tmp_path: Path) -> None:
         "project_export_knxproj",
         "project_program_mdt_symbols",
         "connection_disconnect",
-        "home_assistant_apply_areas",
         "settings_set",
         "catalog_delete_product",
     ):
@@ -3011,41 +3043,3 @@ def test_mcp_project_tools_load_no_widgets() -> None:
         assert "imgui_bundle" not in sys.modules
     """
     subprocess.run([sys.executable, "-c", dedent(code)], check=True)
-
-
-@pytest.mark.parametrize("with_home_assistant", [False, True])
-async def test_integration_registers_its_own_tool(
-    tmp_path: Path, with_home_assistant: bool
-) -> None:
-    from fastmcp import FastMCP
-
-    from editor_mcp.context import McpContext, make_tool
-    from xknxeditor.app.integrations import Integration, find_integration
-
-    class Example(Integration):
-        label = "Example"
-
-    def register(mcp: FastMCP, ctx: McpContext) -> None:
-        tool = make_tool(mcp, ctx)
-
-        @tool("read")
-        def example_label() -> str:
-            """Return the example integration's label."""
-            service = find_integration(ctx.integrations, Example)
-            assert service is not None
-            return service.label
-
-    ctx = _all_tools_ctx(tmp_path) if with_home_assistant else _build_ctx(tmp_path)
-    ctx.integrations += (Example(),)
-    ctx.integration_tools += (register,)
-    async with Client(build_server(ctx)) as client:
-        names = [tool.name for tool in await client.list_tools()]
-        assert ("home_assistant_status" in names) == with_home_assistant
-        index = names.index("example_label")
-        assert names[index - 1] == (
-            "home_assistant_send_keys"
-            if with_home_assistant
-            else "recover_import_snapshot"
-        )
-        assert names[index + 1] == "home_assistant_project_model"
-        assert await _data(client, "example_label") == "Example"

@@ -193,8 +193,8 @@ msgstr "自動"
 msgid "Add to"
 msgstr "追加先"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "自動: デバイスは選択した部屋の現在のラインに、なければ最初のTPラインに入ります。"
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "自動: デバイスは選択した部屋の現在のラインに、なければメイン・ラインの下にある最初のTPラインに入ります。それもない場合に限り、メイン・ラインまたはバックボーンに入ります。"
 
 msgid "Download to Local Catalog"
 msgstr "ローカルカタログにダウンロード"
@@ -369,3 +369,9 @@ msgstr "非表示の製品を表示"
 
 msgid "Nothing found for this search"
 msgstr "この検索では何も見つかりませんでした"
+
+msgid "(name of the product)"
+msgstr "（製品名）"
+
+msgid "The name is too long with its number."
+msgstr "番号を付けると名前が長すぎます。"

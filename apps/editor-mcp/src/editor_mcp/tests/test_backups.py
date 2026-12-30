@@ -20,6 +20,7 @@ from fastmcp import Client
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
+from packages.proj.tests.project_model_fixture import knxproj_fixture
 from xknxeditor.app import exit_notes
 from xknxeditor.app import settings as app_settings
 from xknxeditor.app.plugins.backups import service as service_mod
@@ -28,10 +29,14 @@ from xknxeditor.app.plugins.backups.store import read_backup, write_backup
 from xknxeditor.app.plugins.backups.tests.damage import damage, halve_page
 from xknxeditor.app.plugins.backups.tests.secure_device import (
     PASSWORD,
+    SERIAL_NUMBERS,
     add_device,
     give_key,
     held,
+    scan_certificates,
+    scan_in_another_project,
 )
+from xknxeditor.app.plugins.project.service_mixins.project_file import DeviceWithKey
 from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support import (
     _lose_product,
     _two_lines,
@@ -95,6 +100,75 @@ async def test_restore_tells_whose_keys_the_backup_does_not_have(
         assert project.unloaded_devices == []
         backups = (await _data(client, "backup_list"))["backups"]
         assert (backups[0]["kind"], backups[0]["pinned"]) == ("restore", True)
+
+
+async def test_restore_keeps_scanned_certificates(tmp_path: Path) -> None:
+    mcp, ctx = _server(tmp_path)
+    project = ctx.api.project
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(tmp_path / "home.xknx"))
+        made = await _data(client, "backup_create")
+        scan_certificates(project)
+        await _data(client, "backup_restore", path=made["path"])
+        assert len(project.device_certificate_list()) == 2
+
+
+@pytest.mark.parametrize("damaged", [False, True])
+async def test_restore_tells_the_certificates_it_leaves_out(
+    tmp_path: Path, damaged: bool
+) -> None:
+    """Of a project that was imported over the one of the backup."""
+    mcp, ctx = _server(tmp_path)
+    project, path = ctx.api.project, tmp_path / "home.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(path))
+        made = await _data(client, "backup_create")
+        scan_in_another_project(project, path)
+        arguments: dict[str, Any] = {"path": made["path"]}
+        if damaged:
+            project.close()
+            damage(path, "function_group_addresses")
+            project.open(path, PASSWORD)
+            arguments["over_damaged"] = True
+        with pytest.raises(Exception, match="without_keys=true") as error:
+            await client.call_tool("backup_restore", arguments)
+        told = str(error.value)
+        assert (
+            f"device certificates of the serial numbers: {', '.join(SERIAL_NUMBERS)}"
+            in told
+        )
+        assert "KNX Secure keys of" not in told and "node_id" not in told
+        assert len(project.device_certificate_list()) == 2
+
+        await _data(client, "backup_restore", **arguments, without_keys=True)
+        assert project.device_certificate_list() == []
+        assert project.project_password is None
+        if not damaged:
+            newest = (await _data(client, "backup_list"))["backups"][0]
+            assert (newest["kind"], newest["pinned"]) == ("restore", True)
+
+
+async def test_restore_does_not_name_the_node_id_another_device_has(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, ctx = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(tmp_path / "home.xknx"))
+        made = await _data(client, "backup_create")
+        lost = [
+            DeviceWithKey(41, "", "Old", "00FA00000001", id_reused=True),
+            DeviceWithKey(42, "1.1.6", "Sensor"),
+        ]
+        monkeypatch.setattr(ctx.api.project, "keys_lost_by", lambda *_: lost)
+        with pytest.raises(Exception, match="without_keys=true") as error:
+            await client.call_tool("backup_restore", {"path": made["path"]})
+        assert "Old (00FA00000001) (removed), 1.1.6 Sensor (node_id 42)" in str(
+            error.value
+        )
+        assert "41" not in str(error.value).replace(made["path"], "")
 
 
 @pytest.mark.parametrize("table", ["function_group_addresses", "project_origins"])
@@ -728,3 +802,40 @@ async def test_a_batch_rolled_back_leaves_no_backup(tmp_path: Path) -> None:
         assert applied["rolled_back"]
         assert ctx.api.project.can_redo()
         assert (await _data(client, "backup_list"))["backups"] == []
+
+
+@pytest.mark.parametrize("opened", [True, False])
+@pytest.mark.parametrize(
+    "tool", ["project_import_knxproj", "project_new_from_group_addresses"]
+)
+async def test_an_import_names_the_backup_of_the_project_it_replaces(
+    tmp_path: Path, tool: str, opened: bool
+) -> None:
+    mcp, ctx = _server(tmp_path)
+    table = tmp_path / "table.csv"
+    table.write_text("Name;Address\nLamp;1/0/1\n", encoding="utf-8")
+    source = knxproj_fixture() if tool == "project_import_knxproj" else table
+    files = {"source": str(source), "dest": str(tmp_path / "home.xknx")}
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        assert (await _data(client, tool, **files))["replaced_backups"] == []
+        ctx.api.project.create_group_address("9/1/1", "mine")
+        if not opened:
+            await _data(client, "project_close")
+
+        result = await _data(client, tool, **files)
+        [path] = result["replaced_backups"]
+        assert any(path in notice for notice in result["notices"])
+        [backup] = (await _data(client, "backup_list"))["backups"]
+        assert (backup["path"], backup["kind"]) == (path, "import")
+        assert backup["of_open_file"] is True
+        await _data(client, "backup_restore", path=path)
+        assert "mine" in [ga.name for ga in ctx.api.project.group_addresses]
+
+        # Without a backup nothing is replaced, and the reason is told.
+        blocked = tmp_path / "blocked"
+        blocked.write_text("a file", encoding="utf-8")
+        await _data(client, "backup_set_settings", folder=str(blocked))
+        await _error(client, tool, "was not replaced", **files)
+        assert "mine" in [ga.name for ga in ctx.api.project.group_addresses]
+    ctx.api.project.close()

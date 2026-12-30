@@ -130,8 +130,25 @@ def read_project(svc: ProjectService, pid: str, name: str) -> ProjectRead:
         lines=tuple(trees.lines),
         segments=tuple(trees.segments),
         trades=tuple(trees.trades),
+        backbone=_backbone(svc.installation_attributes(pid)),
+        backbone_key_digest=svc.backbone_key_digest(pid),
     )
     return ProjectRead(snapshot, {row.id: row for row in rows}, link_ids, address)
+
+
+def _backbone(attributes: Mapping[str, str]) -> dict[str, str]:
+    """The IP routing of the backbone, as the editor uses it: a value that is not set is the
+    default one."""
+    from xknxeditor.app.plugins.project.service_mixins.security_rules import _int_or
+    from xknxeditor.proj.core.service import DEFAULT_LATENCY, DEFAULT_MULTICAST_ADDRESS
+
+    latency = _int_or(attributes.get("IPRoutingLatencyTolerance"), DEFAULT_LATENCY)
+    return {
+        "multicast_address": attributes.get("IPRoutingMulticastAddress")
+        or DEFAULT_MULTICAST_ADDRESS,
+        "latency": str(latency),
+        "security": attributes.get("IPRoutingBackboneSecurity") or "Auto",
+    }
 
 
 def _datapoint_type(stored: str | None) -> str:

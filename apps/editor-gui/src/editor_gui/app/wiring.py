@@ -248,7 +248,7 @@ class WiringMixin(Declared):
         # Overwrite guard: the portable file dialog does not confirm replacing an existing file on
         # macOS (it wraps AppleScript's "choose file name"), so we ask here. Requests queue as
         # (target, action) pairs so a second dialog resolving mid-confirmation cannot drop the first.
-        self._overwrite_queue: list[tuple[str, Callable[[], None]]] = []
+        self._overwrite_queue: list[tuple[str, Callable[[], None], str]] = []
         self._myknx_thread: threading.Thread | None = None
         # MyKnx sign-on-export prompt: after the save dialog, ask whether to also request a
         # project certificate. Credentials are prefilled from the environment for convenience.
@@ -381,7 +381,9 @@ class WiringMixin(Declared):
         # start.
         self._mcp_error: str | None = None
         # Transient toasts, auto-raised from warning/error log records (visible failure feedback).
-        self._toasts = Toasts()
+        self._toasts = Toasts(
+            show_record=lambda record: self._logger_plugin.show_record(record),
+        )
         # That the project file cannot be reached was last told, or would have been: the text and
         # imgui's time.
         self._unreachable_told: tuple[str, float] | None = None
@@ -556,6 +558,7 @@ class WiringMixin(Declared):
         rt.connection.add_raw_cemi_listener(telegram_wake)
         rt.connection.add_busmonitor_listener(telegram_wake)
         self._log_service = rt.log
+        self._toasts.log = rt.log
         self._log = Logger(rt.log, "app")
         self._ui_executor = rt.executor
         self._plugin_api = rt.api
@@ -763,6 +766,8 @@ class WiringMixin(Declared):
         if trace_key_store.apply_cached_key():
             self._log.info("trace key loaded")
         self._register_editor()
+        if self._update_scope is not None:
+            self_update.remove_old_downloads()
         # Best-effort check for a newer release on GitHub (unless the user disabled it).
         if self._update_check_enabled():
             self._start_update_check(manual=False)

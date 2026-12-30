@@ -288,8 +288,17 @@ msgstr "Ez a biztonsági mentés egy másik projektfájlból készült:\n{backup
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Készülékek, amelyek KNX Secure kulcsa nincs meg ebben a biztonsági mentésben:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás után használható újra.\n\nA projekt jelenlegi állapota a kulcsokkal együtt olyan biztonsági mentésként marad meg, amely soha nem törlődik automatikusan. A kulcsok visszaszerzéséhez azt a biztonsági mentést állítsa vissza."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás után használható újra."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Azoknak a beolvasott készüléktanúsítványoknak a sorozatszámai, amelyek nincsenek meg ebben a biztonsági mentésben:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "A tanúsítványa nélkül egy készülék csak a címkéje újbóli beolvasása után helyezhető üzembe KNX Secure használatával."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "A projekt jelenlegi állapota olyan biztonsági mentésként marad meg, amely soha nem törlődik automatikusan. A hiányzó adatok visszaszerzéséhez azt a biztonsági mentést állítsa vissza."
 
 msgid "Restore Anyway"
 msgstr "Visszaállítás mindenképp"
@@ -300,8 +309,8 @@ msgstr "A megnyitott {name} projektfájl sérült, ezért a projekt jelenlegi á
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "A sérült fájlban lévő KNX Secure kulcsok nem olvashatók teljesen. A biztonsági mentésben lévőknél újabb kulcsok lehet, hogy csak abban a fájlban vannak meg, és egy készülék a kulcsa nélkül nem programozható."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás után használható újra. A visszaállítás után ezek a kulcsok csak a sérült fájlban lesznek meg."
+msgid "After the restore, only the damaged file has this data."
+msgstr "A visszaállítás után ezek az adatok csak a sérült fájlban lesznek meg."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "A sérült fájlból nem derül ki megbízhatóan, mi került a készülékekbe a biztonsági mentés készítése óta. Lehet, hogy több készüléket kell programozni, mint amennyit a projekt mutat."
@@ -320,6 +329,18 @@ msgstr "A későbbi lépések nem menthetők biztonsági mentésként: {error}\n
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "A projekt a biztonsági mentés készítése közben megváltozott, ezért a lépés nem lett visszaállítva. Próbálja újra."
+
+msgid "Before import"
+msgstr "Importálás előtt"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Az importálás előtt a(z) {name} fájlban lévő projekt biztonsági mentésként megmaradt, lásd {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "A(z) {name} fájlban nem volt ép projekt, ezért nem készült róla biztonsági mentés. A fájl megmaradt a következő néven: {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "A(z) {name} fájl nem lett lecserélve, mert nem sikerült róla biztonsági mentést készíteni a(z) {folder} mappában: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "Ez nem teljes elérési út: {folder}. A biztonsági mentések mappája továbbra is {current}.\nAdja meg a mappa teljes elérési útját. A ~ a saját mappáját jelenti."

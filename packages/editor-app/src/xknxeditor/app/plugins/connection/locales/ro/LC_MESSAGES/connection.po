@@ -205,6 +205,18 @@ msgstr "Interfața nu poate fi accesată sau nu răspunde."
 msgid "All tunnels of the interface are in use."
 msgstr "Toate tunelurile interfeței sunt în uz."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Interfața nu are niciun tunel liber cu o adresă fizică unică. Verificați adresele de tunel ale interfeței."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Tunelul solicitat al interfeței este deja în uz."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Parolele folosite nu permit accesul la tunelul solicitat. Verificați dacă proiectul sau keyringul corespunde interfeței."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "Adresa solicitată nu este o adresă de tunel a interfeței. Verificați dacă proiectul sau keyringul corespunde interfeței."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Interfața a refuzat conexiunea ({code})."
 

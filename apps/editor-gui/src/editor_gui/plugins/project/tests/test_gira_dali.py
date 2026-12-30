@@ -23,6 +23,7 @@ from editor_gui.plugins.project.ui.gira_dali import (
     _live_status_text,
     _merged_ecgs,
 )
+from editor_gui.widgets.parameter_jump import ParameterJump
 from xknxeditor.app.gira_dali import (
     build_line_edits,
     device_type_label,
@@ -366,6 +367,7 @@ def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
         _render_while_loading=lambda _device, _joint: False,
         _ready=lambda _device: True,
         _object_jump=None,
+        _parameter_jump=ParameterJump(),
         _ui_derived_tables=lambda _ui: (0, []),
         _render_dali=None,
         _render_siemens_dali=None,

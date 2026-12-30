@@ -1833,6 +1833,35 @@ msgid_plural "{count} groups"
 msgstr[0] "{count} grup"
 msgstr[1] "{count} grup"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} fonksiyon, orijinal dosyada bulunmayan grup adreslerine başvuruyor. Bunlar olmadan içe aktarıldı: {functions}"
+msgstr[1] "{count} fonksiyon, orijinal dosyada bulunmayan grup adreslerine başvuruyor. Bunlar olmadan içe aktarıldılar: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} bina bölümü, bu düzenleyicinin tanımadığı bir türe sahip. Genel bina bölümü olarak içe aktarıldı: {parts}"
+msgstr[1] "{count} bina bölümü, bu düzenleyicinin tanımadığı bir türe sahip. Genel bina bölümleri olarak içe aktarıldılar: {parts}"
+
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} grup nesnesi, projede bulunmayan grup adreslerine bağlı. Bu bağlantılar atlandı: {objects}"
+msgstr[1] "{count} grup nesnesi, projede bulunmayan grup adreslerine bağlı. Bu bağlantılar atlandı: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} ve {count} tane daha"
+msgstr[1] "{items} ve {count} tane daha"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Orijinal dosyadaki ve projedeki sayılar bilinmeyen bir nedenle farklı. {kind}: dosyada {in_file}, projede {stored}. Orijinal dosyayı saklayın."
+
+msgid "Links"
+msgstr "Bağlantılar"
+
+msgid "Building Parts"
+msgstr "Bina Bölümleri"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Orijinal dosyada {count} kurulum vardı. Bunlar tek bir kurulumda birleştirildi."
@@ -1872,6 +1901,11 @@ msgid "This device is missing in the file, as the chosen ETS version cannot read
 msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
 msgstr[0] "Seçilen ETS sürümü ürün verilerini okuyamadığı için bu cihaz dosyada yok. Projede hâlâ mevcut:"
 msgstr[1] "Seçilen ETS sürümü ürün verilerini okuyamadığı için bu cihazlar dosyada yok. Projede hâlâ mevcutlar:"
+
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Eksik ürünü kataloğa içe aktarın ve yeniden dışa aktarın. Dosyada bu cihazın ürünü yok:"
+msgstr[1] "Eksik ürünleri kataloğa içe aktarın ve yeniden dışa aktarın. Dosyada bu cihazların ürünleri yok:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Bu dışa aktarmanın imzası geçersiz olabilir, bu nedenle ETS içe aktarmayı reddedebilir: aşağıdaki dosya adları, sıralama düzeni bilinmeyen özel karakterler içeriyor (ör. Kiril veya Japonca). Bu dosyaları özgün projede yeniden adlandırın ve projeyi tekrar içe aktarın."
@@ -2018,6 +2052,9 @@ msgstr "{device} programlama LED'inin söndüğünü onaylamadı. Şimdi çıkar
 msgid "Problems at the Last Exit"
 msgstr "Son Çıkıştaki Sorunlar"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Dosya şurada: {dir}. İçindeki proje, değiştirilmeden önce yedek olarak saklanır. Sonra buradan geri yükleyebilirsiniz: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} dosyayı açabilir."
 
@@ -2041,6 +2078,9 @@ msgstr "Bazı cihazların ürün verileri yalnızca daha yeni bir ETS için var.
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Bazı dosya adları özel karakterler içerdiğinden imza geçersiz olabilir."
+
+msgid "The product of a device is missing in the file."
+msgstr "Dosyada bir cihazın ürünü eksik."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Bazı adlar bir KNX projesinin izin verdiğinden daha uzun."

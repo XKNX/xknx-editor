@@ -1846,6 +1846,39 @@ msgstr[0] "{count} grupa"
 msgstr[1] "{count} grupy"
 msgstr[2] "{count} grup"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} funkcja odwołuje się do adresów grupowych, których brakuje w oryginalnym pliku. Została zaimportowana bez nich: {functions}"
+msgstr[1] "{count} funkcje odwołują się do adresów grupowych, których brakuje w oryginalnym pliku. Zostały zaimportowane bez nich: {functions}"
+msgstr[2] "{count} funkcji odwołuje się do adresów grupowych, których brakuje w oryginalnym pliku. Zostały zaimportowane bez nich: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} część budynku ma typ, którego ten edytor nie zna. Została zaimportowana jako ogólna część budynku: {parts}"
+msgstr[1] "{count} części budynku mają typ, którego ten edytor nie zna. Zostały zaimportowane jako ogólne części budynku: {parts}"
+msgstr[2] "{count} części budynku ma typ, którego ten edytor nie zna. Zostały zaimportowane jako ogólne części budynku: {parts}"
+
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} obiekt grupy jest połączony z adresami grupowymi, których nie ma w projekcie. Te połączenia pominięto: {objects}"
+msgstr[1] "{count} obiekty grupy są połączone z adresami grupowymi, których nie ma w projekcie. Te połączenia pominięto: {objects}"
+msgstr[2] "{count} obiektów grupy jest połączonych z adresami grupowymi, których nie ma w projekcie. Te połączenia pominięto: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} i jeszcze {count}"
+msgstr[1] "{items} i jeszcze {count}"
+msgstr[2] "{items} i jeszcze {count}"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Liczby w oryginalnym pliku i w projekcie różnią się z nieznanego powodu. {kind}: {in_file} w pliku, {stored} w projekcie. Zachowaj oryginalny plik."
+
+msgid "Links"
+msgstr "Połączenia"
+
+msgid "Building Parts"
+msgstr "Części budynku"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Oryginalny plik zawierał {count} instalację. Została połączona w jedną."
@@ -1893,6 +1926,12 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Tego urządzenia brakuje w pliku, ponieważ wybrana wersja ETS nie może odczytać jego danych produktu. Projekt nadal je zawiera:"
 msgstr[1] "Tych urządzeń brakuje w pliku, ponieważ wybrana wersja ETS nie może odczytać ich danych produktów. Projekt nadal je zawiera:"
 msgstr[2] "Tych urządzeń brakuje w pliku, ponieważ wybrana wersja ETS nie może odczytać ich danych produktów. Projekt nadal je zawiera:"
+
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Należy zaimportować brakujący produkt do katalogu i wyeksportować ponownie. W pliku brakuje produktu tego urządzenia:"
+msgstr[1] "Należy zaimportować brakujące produkty do katalogu i wyeksportować ponownie. W pliku brakuje produktów tych urządzeń:"
+msgstr[2] "Należy zaimportować brakujące produkty do katalogu i wyeksportować ponownie. W pliku brakuje produktów tych urządzeń:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Podpis tego eksportu może być nieprawidłowy, więc ETS może odrzucić import: poniższe nazwy plików zawierają znaki specjalne o nieznanej kolejności sortowania (np. cyrylicę lub znaki japońskie). Zmień nazwy tych plików w oryginalnym projekcie i zaimportuj go ponownie."
@@ -2044,6 +2083,9 @@ msgstr "{device} nie potwierdziło, że jego dioda programowania zgasła. Jeśli
 msgid "Problems at the Last Exit"
 msgstr "Problemy podczas ostatniego zamykania"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Znajduje się w {dir}. Zawarty w nim projekt zostanie przed zastąpieniem zachowany jako kopia zapasowa. Potem można go przywrócić tutaj: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} może otworzyć plik."
 
@@ -2067,6 +2109,9 @@ msgstr "Dane produktów niektórych urządzeń istnieją tylko dla nowszej wersj
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Podpis może być nieprawidłowy, ponieważ niektóre nazwy plików zawierają znaki specjalne."
+
+msgid "The product of a device is missing in the file."
+msgstr "W pliku brakuje produktu urządzenia."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Niektóre nazwy są dłuższe, niż pozwala projekt KNX."

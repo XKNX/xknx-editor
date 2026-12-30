@@ -193,8 +193,8 @@ msgstr "Automaattinen"
 msgid "Add to"
 msgstr "Lisää"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automaattinen: laite menee valitun huoneen nykyiselle linjalle, muuten ensimmäiselle TP-linjalle."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automaattinen: laite menee valitun huoneen nykyiselle linjalle, muuten ensimmäiselle päälinjan alla olevalle TP-linjalle. Vain jos sellaista ei ole, se menee päälinjalle tai runkolinjalle."
 
 msgid "Download to Local Catalog"
 msgstr "Lataa paikalliseen luetteloon"
@@ -384,3 +384,9 @@ msgstr "Näytä piilotetut tuotteet"
 
 msgid "Nothing found for this search"
 msgstr "Tällä haulla ei löytynyt mitään"
+
+msgid "(name of the product)"
+msgstr "(tuotteen nimi)"
+
+msgid "The name is too long with its number."
+msgstr "Nimi on numeroineen liian pitkä."

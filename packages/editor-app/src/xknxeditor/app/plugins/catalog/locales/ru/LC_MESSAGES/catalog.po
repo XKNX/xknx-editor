@@ -193,8 +193,8 @@ msgstr "Автоматически"
 msgid "Add to"
 msgstr "Добавить в"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Автоматически: устройство попадает на текущую линию выбранного помещения, иначе на первую линию TP."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Автоматически: устройство попадает на текущую линию выбранного помещения, иначе на первую линию TP под основной линией. Только если такой нет, оно попадает на основную линию или магистраль."
 
 msgid "Download to Local Catalog"
 msgstr "Загрузить в локальный каталог"
@@ -399,3 +399,9 @@ msgstr "Показать скрытые продукты"
 
 msgid "Nothing found for this search"
 msgstr "По этому запросу ничего не найдено"
+
+msgid "(name of the product)"
+msgstr "(название продукта)"
+
+msgid "The name is too long with its number."
+msgstr "Название вместе с номером слишком длинное."

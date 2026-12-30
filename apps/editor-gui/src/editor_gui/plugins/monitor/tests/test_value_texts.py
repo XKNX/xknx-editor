@@ -25,6 +25,7 @@ from xknx.telegram.apci import GroupValueWrite
 from editor_gui.plugins.monitor.tests.screen import Screen
 from editor_gui.plugins.monitor.ui import MonitorPanel
 from editor_gui.strings import in_locale
+from editor_gui.widgets.dpt_value import DptValueInput
 from editor_gui.widgets.group_objects_widgets import GroupObjectsTable
 from xknxeditor.app import local_time
 from xknxeditor.app.device import ComObject, ComObjectFlags
@@ -52,6 +53,7 @@ from xknxeditor.app.plugins.monitor.formatting import (
 from xknxeditor.app.plugins.monitor.messages import S
 from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
+from xknxeditor.app.plugins.monitor.xmlio import export_xml
 from xknxeditor.app.regional import RegionalFormat
 from xknxeditor.app.word_search import has_words, search_words
 from xknxeditor.prod import parse_master_xml
@@ -540,7 +542,13 @@ def test_the_group_objects_tab(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     group_addresses = [
-        SimpleNamespace(id=number, address=address, name="Name", datapoint_type=token)
+        SimpleNamespace(
+            id=number,
+            address=address,
+            raw=GroupAddress(address).raw,
+            name="Name",
+            datapoint_type=token,
+        )
         for number, (address, token, _payload, _text) in enumerate(_VALUES)
     ]
     ctx = imgui.create_context()
@@ -576,3 +584,122 @@ def test_every_name_of_xknx_has_a_text() -> None:
     assert all(S.direction(name) for name in (*names(Step), *names(UpDown)))
     for kind, none in ((KNXDay, "no_day"), (KNXDayOfWeek, "any_day")):
         assert [name for name in names(kind) if not S.weekday(name)] == [none]
+
+
+# --- in another language ---------------------------------------------------------------------
+
+_SWITCHED: list[tuple[str, str, Payload, str, str]] = [
+    ("2/1/1", "DPST-1-1", DPTBinary(0), "Off", "Aus"),
+    ("2/1/2", "DPST-1-19", DPTBinary(0), "closed", "Geschlossen"),
+    ("2/1/3", "DPST-1-19", DPTBinary(1), "open", "Offen"),
+    ("2/1/4", "DPST-1-9", DPTBinary(0), "Open", "Öffnen"),
+    ("2/1/5", "DPST-20-102", DPTArray((1,)), "Comfort", "Komfort"),
+    ("2/1/6", "DPST-2-1", DPTBinary(3), "Forced: On", "Zwangsgeführt: Ein"),
+    ("2/1/7", "DPST-2-8", DPTBinary(2), "Forced: Up", "Zwangsgeführt: Auf"),
+    # Only the main type: the words it is entered with.
+    ("2/1/8", "DPT-1", DPTBinary(1), "On", "Ein"),
+    # Every other type keeps its English text, and so does a value without one.
+    ("2/1/9", "DPST-20-1", DPTArray((0,)), "autonomous", "autonomous"),
+    ("2/1/10", "DPST-20-102", DPTArray((9,)), "9", "9"),
+]
+
+
+@pytest.mark.parametrize("known", [True, False], ids=["master data", "without"])
+def test_the_common_values_are_translated(
+    formats: dict[str, DptFormat], known: bool
+) -> None:
+    used = formats if known else {}
+    for _address, token, payload, english, german in _SWITCHED:
+        if not known and (token == "DPT-1" or token.startswith("DPST-20-")):
+            continue  # xknx names them otherwise
+        assert decoded_value_text(payload, token, used).casefold() == english.casefold()
+        with in_locale("de"):
+            assert (
+                decoded_value_text(payload, token, used).casefold() == german.casefold()
+            )
+
+
+def test_every_window_shows_the_word_and_the_filter_finds_both(
+    master: Any, formats: dict[str, DptFormat], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    connection = ConnectionService()
+    connection.master = master
+    service = MonitorService(connection)
+    for address, _token, payload, *_texts in _SWITCHED:
+        service.on_raw_cemi(_frame(address, payload))
+    index = ProjectIndex(
+        group_addresses={
+            GroupAddress(address).raw: GroupAddressEntry(address, f"Name {n}", token)
+            for n, (address, token, *_rest) in enumerate(_SWITCHED)
+        },
+        formats=formats,
+    )
+    records = [
+        record
+        for record in service.channel(MonitorKind.GROUP).log.snapshot()
+        if record.kind is RecordKind.TELEGRAM
+    ]
+    info = COLUMN_INDEX["info"]
+    exported = export_xml(records)
+    # Without a restart, and back.
+    for locale in ("en", "de", "en"):
+        monkeypatch.setattr("xknxeditor.app.i18n._current_locale", locale)
+        for record, (address, token, _payload, *texts) in zip(
+            records, _SWITCHED, strict=True
+        ):
+            text = texts[locale == "de"]
+            assert record_cells(record, index, locale)[info] == text
+            latest = service.latest_text(address, token)
+            assert latest is not None
+            assert latest[0] == text
+            assert has_words(search_words(f"{address} {text}"), record.haystack)
+            assert has_words(search_words(f"{address} {texts[0]}"), record.haystack)
+        assert export_xml(records) == exported
+
+
+def test_a_value_to_send_has_the_word_of_the_monitor(
+    formats: dict[str, DptFormat],
+) -> None:
+    from editor_gui.widgets.dpt_value import _editor_for  # pyright: ignore[reportPrivateUsage]
+
+    tokens = [f for f in formats if f.startswith("DPST-1-")] + ["DPST-20-102", "DPT-1"]
+    assert len(tokens) > 20
+    for token in tokens:
+        for known in (formats, {}):
+            english: Any = _editor_for(token, known)
+            with in_locale("de"):
+                german: Any = _editor_for(token, known)
+                for label, payload in german.options:
+                    assert label == decoded_value_text(payload, token, known)
+            # The same values, in the same order.
+            assert [p for _, p in german.options] == [p for _, p in english.options]
+
+
+def test_changing_the_language_keeps_what_is_entered(
+    formats: dict[str, DptFormat], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def language(locale: str) -> None:
+        monkeypatch.setattr("xknxeditor.app.i18n._current_locale", locale)
+
+    value = DptValueInput("value")
+    value.set_payload("DPST-20-102", formats, DPTArray((1,)))
+    language("de")
+    assert value.can_write("DPST-20-102", formats)
+    editor: Any = value._editor  # pyright: ignore[reportPrivateUsage]
+    assert editor.options[editor.selected][0] == "Komfort"
+    assert value.payload() == DPTArray((1,))
+
+    language("en")
+    value.set_payload("DPST-2-1", formats, DPTBinary(3))
+    assert value.field_labels("DPST-2-1", formats) == ["Control", "Value"]
+    language("de")
+    assert value.field_labels("DPST-2-1", formats) == ["Zwangsgeführt", "Wert"]
+    fields: Any = value._editor  # pyright: ignore[reportPrivateUsage]
+    assert fields.fields[1].option_labels == ["Aus", "Ein"]
+    assert value.payload() == DPTBinary(3)
+
+    # A number being typed is left alone.
+    value.set_payload("DPST-9-1", formats, DPTArray((0x0C, 0x1A)))
+    language("en")
+    assert value.can_write("DPST-9-1", formats)
+    assert value.payload() == DPTArray((0x0C, 0x1A))

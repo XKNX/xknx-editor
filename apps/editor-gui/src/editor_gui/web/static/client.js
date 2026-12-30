@@ -5,7 +5,7 @@
 // addresses are relative, so the page also works behind a reverse proxy under a sub-path.
 "use strict";
 (() => {
-  const KIND_FRAME = 1, KIND_TEXTURE = 2, KIND_CLIPBOARD = 3, KIND_EVENT = 4;
+  const KIND_FRAME = 5, KIND_TEXTURE = 2, KIND_CLIPBOARD = 3, KIND_EVENT = 4;
   const TEX_CREATE = 1, TEX_UPDATE = 2, TEX_DESTROY = 3, TEX_ENCODED = 4;
   const LIST_KEPT = 1;
   const CURSORS = ["default", "text", "move", "ns-resize", "ew-resize", "nesw-resize",
@@ -245,6 +245,18 @@
     return out;
   }
 
+  // Undoes the sorting of the numbers of a list (see frames.py): the 32-bit numbers of the block at
+  // "off", each one the difference to the one before, go to every "step"th place of "out".
+  function unpack(data, off, count, out, first, step) {
+    const second = off + count, third = second + count, fourth = third + count;
+    let value = 0;
+    for (let i = 0, to = first; i < count; i++, to += step) {
+      value = (value + (data[off + i] | data[second + i] << 8 | data[third + i] << 16 | data[fourth + i] << 24)) | 0;
+      out[to] = value;
+    }
+    return fourth + count;
+  }
+
   function onFrame(data) {
     const dv = new DataView(data.buffer, data.byteOffset, data.byteLength);
     const f = {
@@ -271,10 +283,10 @@
       } else {
         const nv = dv.getUint32(off, true), ni = dv.getUint32(off + 4, true), nc = dv.getUint32(off + 8, true);
         off += 12;
-        const vtx = data.subarray(off, off + nv * 20); off += nv * 20;
-        const idxBytes = ni * f.indexSize;
-        const idx = data.subarray(off, off + idxBytes); off += idxBytes;
-        off += (4 - (idxBytes % 4)) % 4;
+        const vtx = new Uint32Array(nv * 5);  // x, y, u, v and colour of each vertex
+        for (let part = 0; part < 5; part++) off = unpack(data, off, nv, vtx, part, 5);
+        const idx = f.indexSize === 4 ? new Uint32Array(ni) : new Uint16Array(ni);
+        off = unpack(data, off, ni, idx, 0, 1);
         const cmds = [];
         for (let c = 0; c < nc; c++) {
           cmds.push({
@@ -759,7 +771,9 @@
   const IS_CHROMIUM = !!(navigator.userAgentData && navigator.userAgentData.brands
     && navigator.userAgentData.brands.some((b) => b.brand === "Chromium"));
   // Safari (and every browser on iOS) starts a download only from a click.
-  const AUTO_DOWNLOAD = !(/iPhone|iPad|iPod/.test(navigator.userAgent)
+  const IOS_USER_AGENT = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const IS_IOS = IOS_USER_AGENT || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const AUTO_DOWNLOAD = !(IOS_USER_AGENT
     || (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|OPR|Firefox|FxiOS|CriOS/.test(navigator.userAgent)));
 
   function recently(key) {
@@ -777,6 +791,8 @@
     pickTarget = ev;
     picker.multiple = !!ev.multi;
     picker.accept = ev.accept || "";
+    // The iOS picker disables unregistered KNX extensions unless it also accepts generic data.
+    if (IS_IOS && /\.x?knx/i.test(picker.accept)) picker.accept += ",application/octet-stream";
     picker.click();
   }
 
@@ -1110,6 +1126,10 @@
   });
   canvas.addEventListener("pointerleave", (e) => {
     if (e.pointerType !== "touch") send({ t: "leave" });
+  });
+  // Keep the keyboard focus when Safari follows a tap with a mouse press.
+  canvas.addEventListener("mousedown", (e) => {
+    if (e.button === 0) e.preventDefault();
   });
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   // The mouse's back and forward buttons go to the app (e.g. Back in the Bus Diagram), not to the

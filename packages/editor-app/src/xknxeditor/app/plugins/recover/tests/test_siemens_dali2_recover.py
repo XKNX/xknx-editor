@@ -264,6 +264,7 @@ async def test_service_uses_dali2_reader_and_rolls_back_malformed_replacement(
             interface_max_apdu_length=None,
             master=None,
         ),
+        catalog=SimpleNamespace(hardware_is_ip_enabled=lambda _ref: False),
     )
     service = RecoverService(api)
     monkeypatch.setattr(service, "_factory_image", lambda entry: None)

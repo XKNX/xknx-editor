@@ -5,6 +5,9 @@ English text, with the technical details, goes to the log."""
 from __future__ import annotations
 
 import asyncio
+from collections import Counter
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 from xknx.exceptions import (
     CommunicationError,
@@ -62,18 +65,27 @@ from xknxeditor.download.errors import (
 )
 from xknxeditor.download.partial import DifferentProgramLoaded, IncompatibleMaskVersion
 from xknxeditor.download.programmer import ApduRestriction
+from xknxeditor.download.shared_addresses import SHARED_ADDRESSES
 from xknxeditor.download.timeouts import confirmation_timed_out
 
+if TYPE_CHECKING:
+    from xknx.telegram import IndividualAddress
 
-def download_error_text(error: BaseException) -> str | None:
+    # What the project knows about the device at an address, to name it; None when it has none.
+    type DeviceText = Callable[[IndividualAddress], str | None]
+
+
+def download_error_text(
+    error: BaseException, device_text: DeviceText | None = None
+) -> str | None:
     """The text of ``error``; None for one the editor does not explain, which is shown with its
-    own text."""
+    own text. ``device_text`` names the devices it tells apart by their address."""
     # What an operation left behind comes first, whatever ended it.
     if isinstance(error, PartialDownloadError) and error.__cause__ is not None:
         text = S.PARTIAL_UNLOAD_FAILED if error.unload else S.PARTIAL_DOWNLOAD_FAILED
-        return text.format(cause=_cause(error.__cause__))
+        return text.format(cause=_cause(error.__cause__, device_text))
     if isinstance(error, ProgrammingModeLeftOn | ProgrammingModeStillOn):
-        return _left_in_programming_mode(error)
+        return _left_in_programming_mode(error, device_text)
     # Before what kept it from being known: the restart is on its way all the same.
     if isinstance(error, RestartUnconfirmed):
         return S.RESTART_NOT_KNOWN
@@ -85,25 +97,26 @@ def download_error_text(error: BaseException) -> str | None:
     if confirmation_timed_out(error):
         return S.INTERFACE_NOT_CONFIRMING
     return (
-        _address_error_text(error)
+        _address_error_text(error, device_text)
         or _device_error_text(error)
-        or _connection_error_text(error)
+        or _connection_error_text(error, device_text)
     )
 
 
-def _cause(cause: BaseException) -> str:
-    return download_error_text(cause) or str(cause)
+def _cause(cause: BaseException, device_text: DeviceText | None) -> str:
+    return download_error_text(cause, device_text) or str(cause)
 
 
-def _with_cause(text: str, error: BaseException) -> str:
+def _with_cause(text: str, error: BaseException, device_text: DeviceText | None) -> str:
     """``text``, and what the cause of ``error`` tells, when it has a text."""
     cause = error.__cause__
-    more = download_error_text(cause) if cause is not None else None
+    more = download_error_text(cause, device_text) if cause is not None else None
     return f"{text} {more}" if more else text
 
 
 def _left_in_programming_mode(
     error: ProgrammingModeLeftOn | ProgrammingModeStillOn,
+    device_text: DeviceText | None,
 ) -> str:
     addresses = (
         error.addresses
@@ -114,15 +127,35 @@ def _left_in_programming_mode(
     cause = error.__cause__
     if cause is None or isinstance(cause, asyncio.CancelledError):
         return text
-    return f"{_cause(cause)} {text}"
+    return f"{_cause(cause, device_text)} {text}"
 
 
-def _address_error_text(error: BaseException) -> str | None:
+def _devices_in_programming_mode(
+    error: SeveralDevicesInProgrammingMode, device_text: DeviceText | None
+) -> str:
+    """The devices that answered, each address once: new ones share theirs, so it says that they
+    are new instead."""
+    devices: list[str] = []
+    for address, count in Counter(error.addresses).items():
+        known = device_text(address) if device_text is not None else None
+        if address in SHARED_ADDRESSES and (count > 1 or known is None):
+            text = S.SEVERAL_NEW_DEVICES if count > 1 else S.ONE_NEW_DEVICE
+        else:
+            text = S.SEVERAL_DEVICES_AT_ADDRESS if count > 1 else "{address}"
+        devices.append(text.format(address=known or address))
+    return ", ".join(devices)
+
+
+def _address_error_text(
+    error: BaseException, device_text: DeviceText | None
+) -> str | None:
     """An error about which device gets the address, or about the address."""
     if isinstance(error, NoDeviceInProgrammingMode):
         return S.NO_DEVICE_IN_PROGRAMMING_MODE
     if isinstance(error, SeveralDevicesInProgrammingMode):
-        return S.SEVERAL_IN_PROGRAMMING_MODE
+        return S.SEVERAL_IN_PROGRAMMING_MODE.format(
+            devices=_devices_in_programming_mode(error, device_text)
+        )
     if isinstance(error, OtherDeviceInProgrammingMode):
         return S.OTHER_IN_PROGRAMMING_MODE.format(
             found=error.found, expected=error.expected
@@ -133,7 +166,9 @@ def _address_error_text(error: BaseException) -> str | None:
         )
     if isinstance(error, SerialNumberNotReadable):
         return _with_cause(
-            S.SERIAL_NUMBER_NOT_READABLE.format(address=error.address), error
+            S.SERIAL_NUMBER_NOT_READABLE.format(address=error.address),
+            error,
+            device_text,
         )
     if isinstance(error, SerialNumberNotFoundError) and error.serial_number is not None:
         return S.SERIAL_NUMBER_NOT_FOUND.format(serial=serial_text(error.serial_number))
@@ -149,7 +184,9 @@ def _address_error_text(error: BaseException) -> str | None:
         return S.ADDRESS_NOT_ANSWERING.format(address=error.address)
     if isinstance(error, AddressUsedByOtherDevice):
         return _with_cause(
-            S.ADDRESS_USED_BY_OTHER_DEVICE.format(address=error.address), error
+            S.ADDRESS_USED_BY_OTHER_DEVICE.format(address=error.address),
+            error,
+            device_text,
         )
     if isinstance(error, AddressTaken):
         return S.ADDRESS_TAKEN.format(address=error.address)
@@ -158,7 +195,7 @@ def _address_error_text(error: BaseException) -> str | None:
         # That it did not respond is said already.
         if isinstance(error.__cause__, ManagementConnectionTimeout):
             return text
-        return _with_cause(text, error)
+        return _with_cause(text, error, device_text)
     if isinstance(error, NoAnswerAfterRestart):
         return S.NO_ANSWER_AFTER_RESTART.format(address=error.address)
     return None
@@ -240,13 +277,17 @@ def _mismatch_text(error: CompareMismatch) -> str:
     return f"{product} {text}" if product else text
 
 
-def _connection_error_text(error: BaseException) -> str | None:
+def _connection_error_text(
+    error: BaseException, device_text: DeviceText | None
+) -> str | None:
     """An error of the connection to the device, or of the interface."""
     if isinstance(error, SecureSystemBroadcastBlocked):
         return S.SECURE_SYSTEM_BROADCAST_BLOCKED.format(coupler=error.coupler)
     if isinstance(error, CommunicationPathError):
         return _with_cause(
-            S.COMMUNICATION_PATH_NOT_OPENED.format(coupler=error.coupler), error
+            S.COMMUNICATION_PATH_NOT_OPENED.format(coupler=error.coupler),
+            error,
+            device_text,
         )
     if isinstance(error, DeviceStoppedAnswering):
         return S.DEVICE_STOPPED_ANSWERING.format(address=error.address)
@@ -258,5 +299,5 @@ def _connection_error_text(error: BaseException) -> str | None:
         return S.TELEGRAM_NOT_SENT
     # xknx's error for a telegram it could not send: only its cause tells what went wrong.
     if type(error) is ManagementConnectionError and error.__cause__ is not None:
-        return download_error_text(error.__cause__)
+        return download_error_text(error.__cause__, device_text)
     return None

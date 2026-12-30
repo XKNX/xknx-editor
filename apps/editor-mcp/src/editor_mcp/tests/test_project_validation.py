@@ -330,6 +330,65 @@ async def test_next_free_address_is_a_suggestion_until_used(client: Client) -> N
     assert await _data(client, tool) == suggestion
 
 
+async def test_next_free_addresses_in_a_row(client: Client) -> None:
+    tool = "project_next_free_group_address"
+    for address in ("0/0/2", "1/1/2", "1/1/5"):
+        await _data(client, "project_create_group_address", address=address)
+    history = await _data(client, "project_history")
+    assert await _data(client, tool) == {"address": "0/0/1"}
+    assert await _data(client, tool, start_address="1/1/2") == {"address": "1/1/3"}
+    assert await _data(client, tool, count=2) == {
+        "address": "0/0/3",
+        "last_address": "0/0/4",
+    }
+    for start, count, first, last in [
+        ("1/1/1", 1, "1/1/1", "1/1/1"),
+        ("1/1/1", 2, "1/1/3", "1/1/4"),
+        ("1/1/1", 3, "1/1/6", "1/1/8"),
+        ("1/1/254", 3, "1/2/0", "1/2/2"),
+        ("1/1/1", 256, "1/2/0", "1/2/255"),
+    ]:
+        assert await _data(client, tool, start_address=start, count=count) == {
+            "address": first,
+            "last_address": last,
+        }
+    for message, args in [
+        (
+            "no 2 free group addresses in a row",
+            {"start_address": "31/7/255", "count": 2},
+        ),
+        ("257 group addresses in a row are not possible .1 to 256", {"count": 257}),
+        ("0 group addresses in a row are not possible", {"count": 0}),
+        ("'0/0/0' is not a group address", {"start_address": "0/0/0"}),
+        ("'1/1' is not a group address", {"start_address": "1/1"}),
+    ]:
+        await _error(client, tool, message, **args)
+    assert await _data(client, "project_history") == history
+
+
+@pytest.mark.parametrize(
+    ("style", "start", "count", "first", "last"),
+    [
+        ("TwoLevel", "1/2046", 3, "2/0", "2/2"),
+        ("Free", "2046", 3, "2046", "2048"),
+    ],
+)
+async def test_free_addresses_in_a_row_in_the_other_styles(
+    client: Client,
+    tmp_path: Path,
+    style: str,
+    start: str,
+    count: int,
+    first: str,
+    last: str,
+) -> None:
+    path = str(tmp_path / "styled.xknx")
+    await _data(client, "project_new", path=path, group_address_style=style)
+    assert await _data(
+        client, "project_next_free_group_address", start_address=start, count=count
+    ) == {"address": first, "last_address": last}
+
+
 async def test_batch_preview_and_apply_agree_on_invalid_operations(
     client: Client,
 ) -> None:

@@ -1928,6 +1928,43 @@ msgstr[1] "{count} skupini"
 msgstr[2] "{count} skupine"
 msgstr[3] "{count} skupin"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} funkcija se sklicuje na skupinske naslove, ki jih v izvirni datoteki ni. Uvožena je bila brez njih: {functions}"
+msgstr[1] "{count} funkciji se sklicujeta na skupinske naslove, ki jih v izvirni datoteki ni. Uvoženi sta bili brez njih: {functions}"
+msgstr[2] "{count} funkcije se sklicujejo na skupinske naslove, ki jih v izvirni datoteki ni. Uvožene so bile brez njih: {functions}"
+msgstr[3] "{count} funkcij se sklicuje na skupinske naslove, ki jih v izvirni datoteki ni. Uvožene so bile brez njih: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} del stavbe ima vrsto, ki je ta urejevalnik ne pozna. Uvožen je bil kot splošni del stavbe: {parts}"
+msgstr[1] "{count} dela stavbe imata vrsto, ki je ta urejevalnik ne pozna. Uvožena sta bila kot splošna dela stavbe: {parts}"
+msgstr[2] "{count} deli stavbe imajo vrsto, ki je ta urejevalnik ne pozna. Uvoženi so bili kot splošni deli stavbe: {parts}"
+msgstr[3] "{count} delov stavbe ima vrsto, ki je ta urejevalnik ne pozna. Uvoženi so bili kot splošni deli stavbe: {parts}"
+
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} komunikacijski objekt je povezan s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
+msgstr[1] "{count} komunikacijska objekta sta povezana s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
+msgstr[2] "{count} komunikacijski objekti so povezani s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
+msgstr[3] "{count} komunikacijskih objektov je povezanih s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} in še {count}"
+msgstr[1] "{items} in še {count}"
+msgstr[2] "{items} in še {count}"
+msgstr[3] "{items} in še {count}"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Števila v izvirni datoteki in v projektu se iz neznanega razloga razlikujejo. {kind}: {in_file} v datoteki, {stored} v projektu. Izvirno datoteko obdržite."
+
+msgid "Links"
+msgstr "Povezave"
+
+msgid "Building Parts"
+msgstr "Deli stavbe"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Izvirna datoteka je vsebovala {count} inštalacijo. Združena je bila v eno."
@@ -1983,6 +2020,13 @@ msgstr[0] "Ta naprava v datoteki manjka, ker izbrana različica ETS ne more preb
 msgstr[1] "Ti napravi v datoteki manjkata, ker izbrana različica ETS ne more prebrati njunih podatkov izdelka. V projektu sta še vedno:"
 msgstr[2] "Te naprave v datoteki manjkajo, ker izbrana različica ETS ne more prebrati njihovih podatkov izdelka. V projektu so še vedno:"
 msgstr[3] "Te naprave v datoteki manjkajo, ker izbrana različica ETS ne more prebrati njihovih podatkov izdelka. V projektu so še vedno:"
+
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Uvozite manjkajoči izdelek v katalog in znova izvozite. V datoteki manjka izdelek te naprave:"
+msgstr[1] "Uvozite manjkajoča izdelka v katalog in znova izvozite. V datoteki manjkata izdelka teh naprav:"
+msgstr[2] "Uvozite manjkajoče izdelke v katalog in znova izvozite. V datoteki manjkajo izdelki teh naprav:"
+msgstr[3] "Uvozite manjkajoče izdelke v katalog in znova izvozite. V datoteki manjkajo izdelki teh naprav:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Podpis tega izvoza morda ni veljaven, zato lahko ETS uvoz zavrne: spodnja imena datotek vsebujejo posebne znake, katerih vrstni red razvrščanja ni znan (npr. cirilico ali japonske znake). Preimenujte te datoteke v izvirnem projektu in ga znova uvozite."
@@ -2139,6 +2183,9 @@ msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če zd
 msgid "Problems at the Last Exit"
 msgstr "Težave ob zadnjem izhodu"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Datoteka je v {dir}. Projekt v njej se pred zamenjavo ohrani kot varnostna kopija. Nato ga lahko obnovite tukaj: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} lahko odpre datoteko."
 
@@ -2162,6 +2209,9 @@ msgstr "Podatki o izdelkih nekaterih naprav obstajajo samo za novejši ETS."
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Podpis je morda neveljaven, ker nekatera imena datotek vsebujejo posebne znake."
+
+msgid "The product of a device is missing in the file."
+msgstr "V datoteki manjka izdelek naprave."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Nekatera imena so daljša, kot dovoljuje projekt KNX."

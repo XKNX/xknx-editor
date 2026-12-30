@@ -65,8 +65,11 @@ msgstr "组地址："
 msgid "e.g. 1/2/3"
 msgstr "例如 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "输入项目中的组地址以向其发送。"
+msgid "Data Type:"
+msgstr "数据类型："
+
+msgid "Enter a group address to send to it."
+msgstr "输入组地址以向其发送。"
 
 msgid "Not a valid group address"
 msgstr "无效的组地址"
@@ -194,9 +197,6 @@ msgstr "加载记录将替换电报（包括为此项目保存的电报）并停
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "无法读取组监视器已保存的电报。其文件已保留为 {path}。"
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "未发送：“阻止写入总线”已开启（配置 > 连接）"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "加载记录将替换电报并停止记录。继续吗？"
 
@@ -236,6 +236,9 @@ msgstr "电报记录"
 msgid "All files"
 msgstr "所有文件"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "电报中的密钥已替换为零"
+
 msgid "Export failed: {error}"
 msgstr "导出失败：{error}"
 
@@ -274,6 +277,9 @@ msgstr "记录已停止"
 
 msgid "Connection was established"
 msgstr "连接已建立"
+
+msgid "Key removed: {data}"
+msgstr "密钥已移除：{data}"
 
 msgid "Connection was lost"
 msgstr "连接已断开"
@@ -494,9 +500,6 @@ msgstr "总线监视器在丢弃最旧报文之前保留的报文数。0 = 无�
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "总线活动在丢弃最旧报文之前保留的报文数。0 = 无限制。"
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "未发送：其中包含受保护的组地址（配置 > 连接）"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "受保护的组地址：不会向其发送任何内容（配置 > 连接）"
 
@@ -511,6 +514,24 @@ msgstr "隐藏组地址 {address}"
 
 msgid "Hide Device {address}"
 msgstr "隐藏设备 {address}"
+
+msgid "Show Group Address {address}"
+msgstr "显示组地址 {address}"
+
+msgid "Show Device {address}"
+msgstr "显示设备 {address}"
+
+msgid "This group address is not in the project"
+msgstr "此组地址不在项目中"
+
+msgid "No device in the project has this address"
+msgstr "项目中没有设备使用此地址"
+
+msgid "Several devices in the project have this address"
+msgstr "项目中有多个设备使用此地址"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "项目正被另一个任务使用。请稍后重试。"
 
 msgid "Only: {address}"
 msgstr "仅：{address}"

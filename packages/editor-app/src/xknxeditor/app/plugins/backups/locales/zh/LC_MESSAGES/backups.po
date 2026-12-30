@@ -287,8 +287,17 @@ msgstr "此备份是从另一个项目文件创建的：\n{backup_path}\n\n当�
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "此备份中缺少其 KNX Secure 密钥的设备："
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "没有密钥，设备只有在手动复位后才能再次使用。\n\n项目的当前状态（包括密钥）会保留为永远不会被自动删除的备份。恢复该备份即可找回密钥。"
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "没有密钥，设备只有在手动复位后才能再次使用。"
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "此备份中缺少的已扫描设备证书的序列号："
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "没有证书，设备只有在重新扫描其标签后才能使用 KNX Secure 进行调试。"
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "项目的当前状态会保留为永远不会被自动删除的备份。恢复该备份即可找回缺少的数据。"
 
 msgid "Restore Anyway"
 msgstr "仍然恢复"
@@ -299,8 +308,8 @@ msgstr "打开的项目文件 {name} 已损坏，因此无法先将项目的当�
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "无法完整读取损坏文件中的 KNX Secure 密钥。比备份中更新的密钥可能只存在于该文件中，而没有密钥就无法对设备进行下载。"
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "没有密钥，设备只有在手动复位后才能再次使用。恢复后，只有损坏的文件中还有这些密钥。"
+msgid "After the restore, only the damaged file has this data."
+msgstr "恢复后，只有损坏的文件中还有这些数据。"
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "损坏的文件无法可靠地说明自创建此备份以来设备中加载了什么。需要下载的设备可能比项目显示的更多。"
@@ -319,6 +328,18 @@ msgstr "无法将之后的步骤保存为备份：{error}\n\n仍要恢复所选�
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "创建备份期间项目发生了更改，因此未恢复该步骤。请重试。"
+
+msgid "Before import"
+msgstr "导入前"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "导入前 {name} 中的项目已保留为备份，请参阅 {menu}：{path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "{name} 中没有完好的项目，因此未创建其备份。该文件已保留为 {path}。"
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "未替换 {name}，因为无法在备份文件夹 {folder} 中创建其备份：{error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} 不是完整路径。备份文件夹仍为 {current}。\n请输入文件夹的完整路径。~ 表示您的主文件夹。"

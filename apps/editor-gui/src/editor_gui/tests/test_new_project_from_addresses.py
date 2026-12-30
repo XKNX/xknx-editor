@@ -12,12 +12,16 @@ from imgui_bundle import imgui
 from editor_gui import classic as main
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.project.tests._clicks import Clicks
-from editor_gui.plugins.project.ui import group_addresses
-from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
+from editor_gui.plugins.project.ui import group_address_import
+from editor_gui.plugins.project.ui.group_address_import import GroupAddressImportDialog
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.tests.project_switch_dialogs_support import _App, _FileDialog
+from editor_gui.widgets import combo
 from editor_gui.widgets.toasts import log_toast
+from xknxeditor.app.i18n import in_locale
+from xknxeditor.app.plugins.project import code_page
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.addressing import RangeNames
 
 # pyright: reportPrivateUsage=false
@@ -32,23 +36,15 @@ class _AddressApp(_App):
         self._progress_fraction = None
         self._progress_text = self._progress_note = self._progress_stage = ""
         self._progress_started_at = 0.0
-        self.panel = GroupAddressesPanel(
-            get_range_tree=list,
-            get_assignments_for_ga=lambda _n: [],
-            get_devices=list,
-            on_create_ga_in=lambda *_a: None,
-            on_remove_ga=lambda _n: None,
-        )
-        self._project_plugin.show_group_address_project_result = (
-            self.panel.show_new_project_result
-        )
+        self.result = GroupAddressImportDialog()
+        self._project_plugin.group_address_import = self.result  # pyright: ignore[reportAttributeAccessIssue]
 
     def frames(self, count: int = 3) -> None:
         for _ in range(count):
             imgui.new_frame()
             imgui.begin("Window")
             self._poll_dialogs()
-            self.panel.render_import()
+            self.result.render()
             if self._progress_requested:
                 imgui.open_popup(S.PROGRESS_TITLE)
                 self._progress_requested = False
@@ -70,7 +66,7 @@ class _AddressApp(_App):
         self._import_ga_export_source = str(source)
         self._import_ga_export_save_dialog = dialog  # pyright: ignore[reportAttributeAccessIssue]
         self.frames()
-        return self.panel._import_message
+        return self.result.message
 
     @property
     def shows_result(self) -> bool:
@@ -88,7 +84,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_AddressApp
     io = imgui.get_io()
     io.display_size = imgui.ImVec2(1000, 800)
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
-    made = _AddressApp(tmp_path, Clicks(monkeypatch, main, group_addresses))
+    made = _AddressApp(tmp_path, Clicks(monkeypatch, main, group_address_import, combo))
     patch_app_global(monkeypatch, "dialog_buttons", main.dialog_buttons)
     yield made
     made._project_service.close()
@@ -165,3 +161,103 @@ def test_groups_that_cannot_exist_are_named(app: _AddressApp) -> None:
     ]
     (main_group,) = app._project_service.get_group_range_tree()
     assert [middle.range_start for middle in main_group.children] == [3840]
+
+
+_RUSSIAN = "Свет кухня"
+
+
+def _open_russian(app: _AddressApp, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Open a Windows-1251 table as a new project, on a Western European system."""
+    monkeypatch.setattr(code_page, "system_code_page", lambda: "cp1252")
+    source = app.folder / "in.csv"
+    source.write_bytes(f"{_RUSSIAN};1/0/1\n".encode("cp1251"))
+    dialog = _FileDialog()
+    dialog.answer = str(app.folder / "new.xknx")
+    app._import_ga_export_source = str(source)
+    app._import_ga_export_save_dialog = dialog  # pyright: ignore[reportAttributeAccessIssue]
+    app.frames()
+
+
+def _names(app: _AddressApp) -> list[str]:
+    return [ga.name for ga in app._project_service.group_addresses]
+
+
+def test_another_encoding_makes_the_new_project_again(
+    app: _AddressApp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _open_russian(app, monkeypatch)
+    assert _names(app) == ["Ñâåò êóõíÿ"]
+    assert app.result.code_page == "cp1252"
+    # The drop-down of the dialog.
+    app.clicks.combos.add("##encoding")
+    app.clicks.items.add(f"{code_page.ansi_code_page_text('cp1251')}##1")
+    app.frames()
+    assert not app.clicks.items
+    assert _names(app) == [_RUSSIAN]
+    assert app.result.code_page == "cp1251"
+    assert app.shows_result
+    assert app._project_service.path == app.folder / "new.xknx"
+    assert not app._project_service.can_undo()
+
+
+def test_a_new_project_changed_since_is_not_made_again(
+    app: _AddressApp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _open_russian(app, monkeypatch)
+    app._project_service.create_group_address("1/0/2", "Mine")
+    app.result.choose_code_page("cp1251")
+    app.frames()
+    assert _names(app) == ["Ñâåò êóõíÿ", "Mine"]
+    assert M.GA_IMPORT_CHANGED_SINCE in app.told
+
+
+def test_a_new_project_from_headings_in_another_encoding(
+    app: _AddressApp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No project is made at first, and the dialog offers the other encodings."""
+    monkeypatch.setattr(code_page, "system_code_page", lambda: "cp1252")
+    with in_locale("ru"):
+        heading = f"N;{M.GA_ADDRESS};{M.GA_CSV_NAME}\n"
+    source = app.folder / "in.csv"
+    source.write_bytes(f"{heading}1;1/0/1;{_RUSSIAN}\n".encode("cp1251"))
+    dest = app.folder / "new.xknx"
+    app._do_import_ga_export(str(source), str(dest))
+    app.frames()
+    assert not dest.exists()
+    assert app.result.message.startswith("The file could not be imported")
+    app.result.choose_code_page("cp1251")
+    app.frames()
+    assert _names(app) == [_RUSSIAN]
+    assert app._project_service.path == dest
+
+
+def test_a_new_project_stays_when_another_encoding_fails(
+    app: _AddressApp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The reason is told below what the project gave, only the last one, and another encoding
+    can still be chosen."""
+    monkeypatch.setattr(code_page, "system_code_page", lambda: "cp1251")
+    with in_locale("ru"):
+        heading = f"N;{M.GA_ADDRESS};{M.GA_CSV_NAME}\n"
+    source = app.folder / "in.csv"
+    source.write_bytes(f"{heading}1;1/0/1;{_RUSSIAN}\n".encode("cp1251"))
+    dest = app.folder / "new.xknx"
+    app._do_import_ga_export(str(source), str(dest))
+    app.frames()
+    first = app.result.message
+    assert first.startswith("1 group address added.")
+    for wrong in ("cp1252", "cp1253"):
+        app.result.choose_code_page(wrong)
+        app.frames()
+        assert app.shows_result
+        kept, reason = app.result.message.split("\n\n")
+        assert kept == first
+        assert reason.startswith("The file could not be imported")
+        assert app.result.code_page == "cp1251"
+        assert app.result.sample == _RUSSIAN
+        assert _names(app) == [_RUSSIAN]
+        assert app._project_service.path == dest
+    app.result.choose_code_page("cp1251")
+    app.frames()
+    assert app.result.message == first
+    assert _names(app) == [_RUSSIAN]

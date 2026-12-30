@@ -37,14 +37,19 @@ from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
 from editor_gui.plugins.project.ui.extended_copy import OnCopied
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
+from editor_gui.plugins.project.ui.group_address_import import (
+    GroupAddressImportDialog,
+)
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
+from editor_gui.plugins.project.ui.link_objects_dialog import ChosenObject, ObjectKey
 from editor_gui.plugins.project.ui.linked_object_rows import LinkedObjectRows
 from editor_gui.plugins.project.ui.linked_objects import LinkActions
 from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.object_drop import GroupObjectDrop
+from editor_gui.plugins.project.ui.parameter_reset import ParameterResetDialog
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
 from editor_gui.plugins.project.ui.problem_report import ProblemReportDialog
@@ -57,7 +62,11 @@ from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioni
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
-from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog, update_summary
+from editor_gui.plugins.project.ui.update_loss import (
+    UpdateLossDialog,
+    UpdateResultsDialog,
+    update_summary,
+)
 from editor_gui.strings import get_locale
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
@@ -163,7 +172,6 @@ if TYPE_CHECKING:
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.download.scope import DownloadScope
     from xknxeditor.prod.parser_v2.ui import UiButton
-    from xknxeditor.proj.core.ga_export import NewGaProject
     from xknxeditor.proj.core.service import SpaceInfo
 
 
@@ -172,6 +180,12 @@ _TRITON_LCD_BLOB = "TritonLcd-Config"
 # How many refused group objects (or links) the notice of Create Group Addresses, or of group
 # addresses dropped on group objects, lists.
 _REFUSED_OBJECTS_SHOWN = 5
+
+# Links pairs of a group object and a group address (by id), as one undo step. The function gets
+# the index of each pair refused and the reason.
+LinkPairs = Callable[
+    [list[tuple[ComObject, int]], Callable[[int, str], None]], LinkResult
+]
 # How many entries each list of a message about pasted links names.
 _MISSING_LINKS_SHOWN = 10
 
@@ -225,6 +239,9 @@ class ProjectPlugin(ParamEdits):
         )
         self._problem_report_dialog = ProblemReportDialog(self._open_bug_report)
         self._update_loss_dialog = UpdateLossDialog()
+        self._update_results_dialog = UpdateResultsDialog(
+            api.project.application_update_results
+        )
 
         self._memory_preview = MemoryPreviewWindow(
             get_devices=lambda: api.project.devices,
@@ -249,6 +266,11 @@ class ProjectPlugin(ParamEdits):
         # Copied device configuration (params + GA links) for "Paste configuration".
         self._device_config_clipboard: DeviceConfigClipboard | None = None
 
+        self._parameter_reset_dialog = ParameterResetDialog(
+            api.project.find_device_by_node_id,
+            api.project.parameter_reset,
+            self._reset_parameters,
+        )
         self._topology_panel = TopologyPanel(
             get_devices=lambda: api.project.devices,
             get_areas=self._get_areas,
@@ -265,6 +287,8 @@ class ProjectPlugin(ParamEdits):
             on_delete_device=self._on_delete_device,
             get_loaded_key_ids=api.project.loaded_key_ids,
             on_copy_config=self._on_copy_config,
+            get_parameter_reset=api.project.parameter_reset,
+            on_reset_parameters=self._parameter_reset_dialog.ask,
             on_paste_config=self._on_paste_config,
             on_duplicate_config=self._on_duplicate_config,
             can_paste_config=self._can_paste_config,
@@ -277,6 +301,7 @@ class ProjectPlugin(ParamEdits):
             get_selected_topology=lambda: api.project.selected_topology,
             get_device_segments=api.project.device_segments,
             get_device_product=api.project.device_product,
+            get_product_texts=api.project.product_texts,
             on_add_segment=self._on_add_segment,
             on_remove_segment=self._on_remove_segment,
             on_move_device_to_segment=self._on_move_device_to_segment,
@@ -331,6 +356,15 @@ class ProjectPlugin(ParamEdits):
             ),
             formats=lambda: cached_master_formats(api.connection.master),
             names=lambda: shown_master_names(api.connection.master),
+            project_type=lambda address: next(
+                (
+                    ga.datapoint_type
+                    for ga in api.project.group_addresses
+                    if ga.address == address
+                ),
+                None,
+            ),
+            session=lambda: api.project.download_generation,
         )
         self._object_group_value = GroupValueActions(group_bus, "object_write_value")
         self._overlay_session = SessionWatch(lambda: api.project.download_generation)
@@ -374,6 +408,8 @@ class ProjectPlugin(ParamEdits):
             notify=api.notify,
             warn=api.tell_refused,
             on_update_applications=self._update_applications,
+            on_show_update_results=self._update_results_dialog.open,
+            has_update_results=lambda: self._api.project.has_application_update_results,
             get_devices_with_update=self._api.project.devices_with_update,
             get_devices_of_same_version=self._api.project.devices_of_same_version,
             get_update_version=self._api.project.newer_application_version,
@@ -506,6 +542,10 @@ class ProjectPlugin(ParamEdits):
         self._triton_prj_save: file_dialogs.SaveFileDialog | None = None
         self._triton_prj_save_data: bytes | None = None
 
+        self._group_address_import = GroupAddressImportDialog(
+            api.project.import_group_addresses,
+            api.project.import_group_addresses_again,
+        )
         self._group_addresses_panel = GroupAddressesPanel(
             get_range_tree=api.project.get_group_range_tree,
             on_select_element=self._select_in_group_addresses,
@@ -520,7 +560,7 @@ class ProjectPlugin(ParamEdits):
             group_style=lambda: api.project.group_address_style,
             on_select_device_id=self._select_device_by_id,
             bus=group_bus,
-            on_import=api.project.import_group_addresses,
+            on_import=self._group_address_import.start,
             on_export=export_group_addresses,
             get_latest_value=get_latest_value,
             on_move_ga=api.project.move_group_address,
@@ -547,6 +587,7 @@ class ProjectPlugin(ParamEdits):
             get_without_link=api.project.group_addresses_without_link,
             get_uses=api.project.group_address_uses,
             integration_label=api.project.integration_label,
+            on_link_objects=self._link_chosen,
         )
 
         api.project.subscribe("closing", self._group_addresses_panel.cancel_reads)
@@ -636,6 +677,7 @@ class ProjectPlugin(ParamEdits):
             on_set_function_type=api.project.set_function_type,
             on_add_function_ga=api.project.add_function_group_address,
             on_remove_function_ga=api.project.remove_function_group_address,
+            on_set_function_ga_role=api.project.set_function_group_address_role,
             get_ga_range_tree=api.project.get_group_range_tree,
             on_create_space=api.project.create_space,
             get_selected_space_id=lambda: api.project.selected_space_id,
@@ -643,7 +685,10 @@ class ProjectPlugin(ParamEdits):
             on_move_space=api.project.move_space,
             on_remove_space=api.project.remove_space,
             on_set_device_space=api.project.set_device_space,
+            on_assign_devices=api.project.assign_devices_to_space,
             on_copy_config=self._on_copy_config,
+            get_parameter_reset=api.project.parameter_reset,
+            on_reset_parameters=self._parameter_reset_dialog.ask,
             # This tree marks one device: only that one gets it.
             on_paste_config=self._on_paste_config_alone,
             on_duplicate_config=self._on_duplicate_config,
@@ -922,6 +967,17 @@ class ProjectPlugin(ParamEdits):
         if clip is not None:
             self._device_config_clipboard = clip
 
+    def _reset_parameters(self, node_id: int) -> None:
+        """Reset all parameters of the device, once the question is confirmed."""
+
+        def reset() -> None:
+            try:
+                self._api.project.reset_parameters(node_id)
+            except ValueError as exc:
+                self._api.tell_refused(str(exc))
+
+        self._edit_shortly(S.RESETTING_PARAMETERS, reset)
+
     def _device_text(self, node_id: int) -> str:
         """The device as the device lists show it; empty when it is not loaded."""
         device = self._api.project.find_device_by_node_id(node_id)
@@ -1021,7 +1077,9 @@ class ProjectPlugin(ParamEdits):
         lost: list[tuple[str, str]] = []
         removed: list[RemovedLink] = []
         gone: list[MissingLinks] = []
-        with self._api.project.one_undo_step(M.HISTORY_EV_PASTED_CONFIG):
+        with self._api.project.one_undo_step(
+            M.HISTORY_EV_PASTED_CONFIG, structural=False
+        ):
             for nid in node_ids:
                 device = self._api.project.find_device_by_node_id(nid)
                 target = device_label(device) if device is not None else ""
@@ -1796,13 +1854,14 @@ class ProjectPlugin(ParamEdits):
             )
         except ValueError as exc:
             # e.g. a device name longer than the display allows, or an invalid stored blob.
+            text = S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc))
             self._api.log.warning(
                 "triton display setup failed",
                 plugin="project",
                 error=str(exc),
-                shown=True,
+                told=text,
             )
-            self._api.tell_refused(S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc)))
+            self._api.tell_refused(text)
             return
 
     def _handle_import_prj(self, device: "Device") -> None:
@@ -1844,13 +1903,11 @@ class ProjectPlugin(ParamEdits):
             data = Path(path).read_bytes()
             applied = self._api.project.apply_triton_prj_to_device(device, data)
         except (PrjError, OSError) as exc:
+            text = S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc))
             self._api.log.warning(
-                "triton .prj import failed",
-                plugin="project",
-                error=str(exc),
-                shown=True,
+                "triton .prj import failed", plugin="project", error=str(exc), told=text
             )
-            self._api.tell_refused(S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc)))
+            self._api.tell_refused(text)
             return
         self._api.log.info(
             "triton .prj imported",
@@ -1872,15 +1929,14 @@ class ProjectPlugin(ParamEdits):
         try:
             data = self._api.project.export_triton_prj(device)
         except (PrjError, ValueError) as exc:
+            text = S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
             self._api.log.warning(
                 "triton .prj export failed",
                 plugin="project",
                 error=str(exc),
-                shown=True,
+                told=text,
             )
-            self._api.tell_refused(
-                S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
-            )
+            self._api.tell_refused(text)
             return
         if data is None:
             return
@@ -1906,15 +1962,14 @@ class ProjectPlugin(ParamEdits):
         try:
             write_whole(dest, data)
         except OSError as exc:
+            text = S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
             self._api.log.warning(
                 "triton .prj export failed",
                 plugin="project",
                 error=str(exc),
-                shown=True,
+                told=text,
             )
-            self._api.tell_refused(
-                S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
-            )
+            self._api.tell_refused(text)
             return
         file_dialogs.saved(dest)
         self._api.log.info("triton .prj exported", plugin="project", dest=dest)
@@ -2088,10 +2143,77 @@ class ProjectPlugin(ParamEdits):
                     self._link_com_object(co.db_id, ga_id)
                 return
             pairs += [(co, ga_id) for ga_id in new]
-        refused: list[tuple[int, str]] = []
         link = (
             self.mass_link_group_addresses if len(ga_ids) == 1 else self._link_addresses
         )
+        refused, errors = self._links_refused(link, pairs)
+        if not refused:
+            # An error without a refused link is about all of them: none was made.
+            self._api.tell_refused("\n".join(errors))
+            return
+        told: list[tuple[str, str]] = []
+        for index, why in refused:
+            co, ga_id = pairs[index]
+            if len(ga_ids) == 1:
+                what = f"#{co.number} {com_object_display_name(co)}"
+            else:
+                ga = self._api.project.get_group_address(ga_id)
+                what = f"{ga.address} {ga.name}".strip() if ga else str(ga_id)
+            told.append((what, why))
+        self._tell_not_linked(told)
+
+    def _link_chosen(self, ga_id: int, chosen: Sequence[ChosenObject]) -> bool:
+        """Link the group objects chosen in "Link Group Objects…" with the group address, as one
+        undo step. Those that cannot be are named with the reason, and the others are linked.
+        Whether it could be tried: not while another thread has the project."""
+        project = self._api.project
+        with project.reading() as held:
+            if not held:
+                self._api.tell_refused(S.GA_LINK_OBJECTS_BUSY)
+                return False
+            now = {
+                ObjectKey(node, co.id, co.db_id): co
+                for node in {each.key.node_id for each in chosen}
+                if (device := project.find_device_by_node_id(node)) is not None
+                for co in device.get_visible_com_objects()
+                if co.db_id is not None
+            }
+            linked = {
+                link.com_object_id for link in project.get_assignments_for_ga(ga_id)
+            }
+            there = [
+                each
+                for each in chosen
+                if each.key in now and each.key.db_id not in linked
+            ]
+            refused, errors = self._links_refused(
+                self.mass_link_group_addresses,
+                [(now[each.key], ga_id) for each in there],
+            )
+        if errors and not refused:
+            # About all of them: none was linked.
+            self._api.tell_refused("\n".join(errors))
+            return True
+        gone = [
+            (each, S.GA_LINK_OBJECTS_GONE) for each in chosen if each.key not in now
+        ]
+        self._tell_not_linked(
+            [
+                (f"{each.device}  {each.text}", why)
+                for each, why in [*((there[i], why) for i, why in refused), *gone]
+            ]
+        )
+        return True
+
+    @staticmethod
+    def _links_refused(
+        link: LinkPairs, pairs: list[tuple[ComObject, int]]
+    ) -> tuple[list[tuple[int, str]], list[str]]:
+        """Make the links ``pairs`` with ``link``: the index of each one refused with the reason,
+        and all errors."""
+        refused: list[tuple[int, str]] = []
+        if not pairs:
+            return refused, []
         # A device being programmed refuses a link with an exception, so that its reason is
         # told with the others.
         token = raise_on_refusal.set(True)
@@ -2099,20 +2221,15 @@ class ProjectPlugin(ParamEdits):
             _, errors = link(pairs, lambda index, why: refused.append((index, why)))
         finally:
             raise_on_refusal.reset(token)
-        if not refused:
-            # An error without a refused link is about all of them: none was made.
-            self._api.tell_refused("\n".join(errors))
-            return
+        return refused, errors
+
+    def _tell_not_linked(self, refused: Sequence[tuple[str, str]]) -> None:
+        """Name the links that were not made (what, and why), the first of a long list."""
         count = len(refused)
+        if not count:
+            return
         lines = [S.GA_DROP_NOT_LINKED(count).format(count=count)]
-        for index, why in refused[:_REFUSED_OBJECTS_SHOWN]:
-            co, ga_id = pairs[index]
-            if len(ga_ids) == 1:
-                what = f"#{co.number} {com_object_display_name(co)}"
-            else:
-                ga = self._api.project.get_group_address(ga_id)
-                what = f"{ga.address} {ga.name}".strip() if ga else str(ga_id)
-            lines.append(f"{what}: {why}")
+        lines += [f"{what}: {why}" for what, why in refused[:_REFUSED_OBJECTS_SHOWN]]
         if (more := count - _REFUSED_OBJECTS_SHOWN) > 0:
             lines.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
         self._api.tell_refused("\n".join(lines))
@@ -2347,10 +2464,11 @@ class ProjectPlugin(ParamEdits):
 
     def _rejected(self, error: MediumError) -> str:
         """Log that the media of the topology do not allow a change; the reason to tell."""
+        reason = medium_error_text(error)
         self._api.log.warning(
-            "rejected by the medium", plugin="project", error=str(error), shown=True
+            "rejected by the medium", plugin="project", error=str(error), told=reason
         )
-        return medium_error_text(error)
+        return reason
 
     def _report(self, reason: str | None) -> None:
         """Tell the user why an edit was refused (``reason``; None: it was not)."""
@@ -2693,7 +2811,7 @@ class ProjectPlugin(ParamEdits):
             self._api.project.set_secure_commissioning(device, True)
         except ProjectPasswordRequired:
             reason = M.SECURE_DOWNLOAD_PASSWORD_REQUIRED
-            self._api.log.error(reason, plugin="project", shown=True)
+            self._api.log.error(reason, plugin="project", told=reason)
             self._api.tell_refused(reason)
 
     def _deactivate_secure_commissioning(
@@ -2709,7 +2827,9 @@ class ProjectPlugin(ParamEdits):
 
         def deactivate() -> None:
             if not asked_for.matches(self._api.project):
-                self._api.log.error(M.DEVICE_CHANGED, plugin="project", shown=True)
+                self._api.log.error(
+                    M.DEVICE_CHANGED, plugin="project", told=M.DEVICE_CHANGED
+                )
                 self._api.tell_refused(M.DEVICE_CHANGED)
                 return
             done = self._api.project.set_secure_commissioning(device, False)
@@ -2743,7 +2863,9 @@ class ProjectPlugin(ParamEdits):
 
         def deactivate() -> None:
             if not asked_for.matches(project):
-                self._api.log.error(M.DEVICE_CHANGED, plugin="project", shown=True)
+                self._api.log.error(
+                    M.DEVICE_CHANGED, plugin="project", told=M.DEVICE_CHANGED
+                )
                 self._api.tell_refused(M.DEVICE_CHANGED)
                 return
             project.set_ip_secure_settings(device, secure_tunnelling=False)
@@ -3076,7 +3198,7 @@ class ProjectPlugin(ParamEdits):
             plugin="project",
             url=url,
             error=error,
-            shown=True,
+            told=S.BUG_REPORT_NOT_OPENED,
         )
         self._api.tell_refused(S.BUG_REPORT_NOT_OPENED)
 
@@ -3086,11 +3208,12 @@ class ProjectPlugin(ParamEdits):
 
     def import_group_addresses(self) -> None:
         """Ask for a group address file and import it into the open project."""
-        self._group_addresses_panel.start_import()
+        self._group_address_import.start()
 
-    def show_group_address_project_result(self, made: "NewGaProject") -> None:
-        """Tell what a group address file opened as a new project gave."""
-        self._group_addresses_panel.show_new_project_result(made)
+    @property
+    def group_address_import(self) -> GroupAddressImportDialog:
+        """The dialog that tells what a group address file gave."""
+        return self._group_address_import
 
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()
@@ -3099,10 +3222,14 @@ class ProjectPlugin(ParamEdits):
         if self._overlay_session.switched():
             self._object_group_value.cancel()
             self._update_loss_dialog.cancel()
-        self._group_addresses_panel.render_import()
+            self._update_results_dialog.cancel()
+            self._parameter_reset_dialog.cancel()
+        self._group_address_import.render()
         self._read_device_dialog.render()
         self._problem_report_dialog.render()
         self._update_loss_dialog.render()
+        self._update_results_dialog.render()
+        self._parameter_reset_dialog.render()
         self._certificate_dialog.render()
         self._secure_commissioning_dialog.render()
         self._object_group_value.render()

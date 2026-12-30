@@ -228,6 +228,7 @@ class _WritableFakeProgrammer(_ChunkedFakeProgrammer):
         count: int = 1,
         start_index: int = 1,
         verify: bool = True,
+        resend: bool = True,
     ) -> bytes:
         assert count <= 15, f"Exceeded 15-element count limit: {count}"
         assert len(data) <= 50, f"Exceeded 50-byte write ceiling: {len(data)}"
@@ -300,11 +301,23 @@ class _WritableFakeProgrammer(_ChunkedFakeProgrammer):
         ("M-001E_A-C031-21-7C13-O000A", 1, False),  # Feller 1-fold v2.1
         ("M-00C9_A-10CA-11-7410-O000A", 1, True),  # Elsner L1 v1.1
         ("M-00C9_A-10CA-10-E73A-O000A", 1, False),  # Elsner L1 v1.0
+        ("M-0004_A-C030-21-3B95-O000A", 2, False),  # Jung 2-fold v2.1
+        ("M-0004_A-C031-21-B116-O000A", 1, False),
+        ("M-0009_A-E80A-21-6BD2-O000A", 2, False),  # Hager 2-fold v2.1
+        ("M-0009_A-E809-21-C2A6-O000A", 1, False),
+        ("M-008E_A-C030-21-BA4B-O000A", 2, False),  # Steinel 2-fold v2.1
+        ("M-008E_A-C031-21-636E-O000A", 1, False),
+        ("M-000A_A-C030-2A-3E2B", 2, True),  # Insta itself, no original manufacturer
+        ("M-000A_A-C031-2A-6B1C", 1, True),
+        ("M-021B_A-C030-2A-3F26-O000A", 2, True),  # Stiliger
+        ("M-021B_A-C031-2A-3F10-O000A", 1, True),
+        ("M-00A0_A-C030-22-EB00-O000A", 2, True),  # Blumotix
+        ("M-0346_A-C030-22-DD40-O000A", 2, True),  # Casambi
+        ("M-0346_A-C031-22-F207-O000A", 1, True),
         # Their product data was not compared, or they are other gateways.
-        ("M-0004_A-C030-21-3B95-O000A", 0, False),
-        ("M-0009_A-E80A-21-6BD2-O000A", 0, False),
-        ("M-0009_A-E809-21-C2A6-O000A", 0, False),
-        ("M-008E_A-C030-21-BA4B-O000A", 0, False),
+        ("M-000A_A-C030-22-0000", 0, False),
+        ("M-000A_A-C02F-22-BB9A", 0, False),  # Insta DALI actuator
+        ("M-00A0_A-B120-06-0DA0", 0, False),  # Blumotix's own gateway
         ("M-001E_A-C030-20-0000-O000A", 0, False),
         ("M-00C9_A-10CB-12-0000-O000A", 0, False),
         ("M-00C9_A-1089-0A-3CE0", 0, False),  # Elsner L4 bc: another kind of gateway
