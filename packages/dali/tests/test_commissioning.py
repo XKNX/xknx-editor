@@ -181,6 +181,17 @@ async def test_cancelled_replacement_aborts_and_never_reports_success():
     commissioner.scan.assert_not_awaited()
 
 
+@pytest.mark.parametrize(
+    "profile", [p for p in PROFILES if not p.supports_replacement], ids=lambda p: p.key
+)
+async def test_replacement_sends_nothing_to_a_gateway_that_does_not_support_it(profile):
+    programmer = FakeProgrammer()
+    commissioner = MdtDaliCommissioner(MdtDaliConnection(programmer, profile=profile))
+    with pytest.raises(DaliCommissioningError, match="unsupported"):
+        await commissioner.replace_ecg()
+    assert not programmer.writes
+
+
 async def test_replacement_requires_a_known_profile():
     commissioner, programmer = _setup()
     with pytest.raises(DaliCommissioningError, match="unsupported"):

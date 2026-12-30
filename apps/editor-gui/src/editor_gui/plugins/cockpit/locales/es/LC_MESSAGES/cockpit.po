@@ -84,3 +84,18 @@ msgstr "Número de Serie"
 
 msgid "Show Room in Buildings"
 msgstr "Mostrar Estancia en Edificios"
+
+msgid "{count} device selected"
+msgid_plural "{count} devices selected"
+msgstr[0] "{count} dispositivo seleccionado"
+msgstr[1] "{count} de dispositivos seleccionados"
+msgstr[2] "{count} dispositivos seleccionados"
+
+msgid "Add to Selection"
+msgstr "Añadir a la Selección"
+
+msgid "Remove from Selection"
+msgstr "Quitar de la Selección"
+
+msgid "Select Up to Here"
+msgstr "Seleccionar hasta Aquí"

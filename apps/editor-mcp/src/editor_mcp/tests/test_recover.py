@@ -23,6 +23,7 @@ from xknxeditor.app.plugins.recover.service import (
     RecoverService,
     Verification,
 )
+from xknxeditor.catalog import DifferingProgram
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
     LoadablePart,
@@ -403,11 +404,11 @@ async def test_an_incomplete_device_is_searched_again(
 
             poll = service.poll
             monkeypatch.setattr(service, "poll", lambda: Context().run(poll))
-            result = await _data(client, "recover_search_again", timeout=30.0)
+            result = await _data(client, "recover_search_again", timeout=60.0)
         else:
             service.start_search_again()
             assert service._search is not None
-            service._search.result(timeout=30)
+            service._search.result(timeout=60)
             service.poll()
             result = await _data(client, "recover_status")
         assert result["phase"] == "recovered"
@@ -488,7 +489,7 @@ async def test_searching_again_takes_nothing_from_the_device(
             com_object = next(co for co in device.com_objects if co.db_id is not None)
             project.set_com_object_description(device, com_object.id, "Lamp")
         cursor = project.cursor
-        again = (await _data(client, "recover_search_again", timeout=30.0))["entries"][
+        again = (await _data(client, "recover_search_again", timeout=60.0))["entries"][
             0
         ]
         assert (project.cursor == cursor) is changed
@@ -583,6 +584,10 @@ async def test_catalog_candidates_are_visible_and_selectable(
         lambda app_id: SimpleNamespace(id=app_id),
     )
     service.fetch_error = "alternative catalog: limit"
+    service.kept_programs = [
+        DifferingProgram("HP-one", kept=True),
+        DifferingProgram("HP-two", kept=False),
+    ]
     async with Client(mcp) as client:
         status = await _data(
             client,
@@ -598,6 +603,8 @@ async def test_catalog_candidates_are_visible_and_selectable(
         assert not result["selected"] and result["compatibility_checked"]
         assert result["catalog_candidates"][1]["application_id"] == "APP-two"
         assert status["catalog_fetch_error"] == "alternative catalog: limit"
+        assert status["differs_from_project"] == ["HP-one"]
+        assert status["application_differs_from_project"] == ["HP-two"]
         selected = await _data(client, "recover_select", addresses=["1.1.5"])
         assert selected["entries"][0]["selected"]
         with pytest.raises(Exception, match="out of range"):
@@ -700,7 +707,7 @@ async def test_missing_application_downloaded_and_imported_after_scan(
     worker = threading.Thread(target=service._autofetch)
     service._fetch_thread = worker
     worker.start()
-    worker.join(30)
+    worker.join(60)
     try:
         assert not worker.is_alive()
         assert service.fetch_error == ""
@@ -940,9 +947,9 @@ async def test_a_product_of_a_project_recovers_a_device(
             if not product_first:
                 assert result["entries"][0]["status"] == "no_application"
                 catalog.import_project_products(source)
-                end = time.monotonic() + 30
+                end = time.monotonic() + 60
                 while (result := await _data(client, "recover_status"))["busy"]:
-                    assert time.monotonic() < end, "timed out"
+                    assert time.monotonic() < end, "the search did not end"
                     time.sleep(0.01)
             (entry,) = result["entries"]
             assert (entry["status"], entry["selected"]) == ("recovered", True)

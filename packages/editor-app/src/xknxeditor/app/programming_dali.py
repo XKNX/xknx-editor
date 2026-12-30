@@ -575,6 +575,7 @@ def prepare_dali_replacement(
 ) -> PreparedDaliReplacement:
     """Prepare replacement and refresh physical records without changing planned settings."""
     from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+    from xknxeditor.app.plugins.connection.messages import S as connection_messages
     from xknxeditor.app.plugins.project.messages import S
     from xknxeditor.app.plugins.recover.dali import color_types
     from xknxeditor.dali.backup_store import backup_store_element
@@ -586,7 +587,9 @@ def prepare_dali_replacement(
     from xknxeditor.dali.properties import PropertyType
 
     profile = profile_for(device.app.id if device.app else None)
-    if profile is None or channel < 0:
+    if profile is not None and profile.read_only:
+        raise ValueError(connection_messages.REFUSED_READ_ONLY)
+    if profile is None or not profile.supports_replacement or channel < 0:
         raise ValueError(S.E64_UNSUPPORTED_OPERATION)
     name = backup_blob_name(profile.backup_blob_base, channel)
     expected = next((bytes(b.data) for b in device.binary_data if b.name == name), None)

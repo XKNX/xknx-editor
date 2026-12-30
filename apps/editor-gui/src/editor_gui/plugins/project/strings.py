@@ -1676,6 +1676,27 @@ class ProjectStrings:
     def TOOLS_DIFF_DIFFERENT(self) -> str:
         return _("Different")
 
+    # The choice of which entries are shown, before the three texts above.
+    @property
+    def TOOLS_DIFF_ALL(self) -> str:
+        return _("All differences")
+
+    @property
+    def TOOLS_DIFF_FILTER_HINT(self) -> str:
+        return _("Filter differences…")
+
+    @property
+    def TOOLS_DIFF_NOTHING_FITS(self) -> str:
+        return _("No difference fits the filter.")
+
+    @property
+    def TOOLS_DIFF_GONE(self) -> str:
+        return _("This element was deleted since the comparison.")
+
+    @property
+    def TOOLS_DIFF_BUSY(self) -> str:
+        return _("The project is in use by another task. Try again in a moment.")
+
     # The values of a field that differs; {name} is the other project.
     @property
     def TOOLS_DIFF_VALUES(self) -> str:
@@ -3352,6 +3373,20 @@ class ProjectStrings:
         return _("No channel assignments saved on this line.")
 
     @property
+    def SIEMENS_DALI2_MOVED(self) -> str:
+        return _("{channel} (saved for address {short_address})")
+
+    @property
+    def SIEMENS_DALI2_OTHER_DEVICE(self) -> str:
+        return _("Saved for another device ({address})")
+
+    @property
+    def SIEMENS_DALI2_UNASSIGN_HINT(self) -> str:
+        return _(
+            "Unassign removes the assignment saved for address {short_address} ({address})."
+        )
+
+    @property
     def SIEMENS_DALI2_NO_ACTIVE_CHANNELS(self) -> str:
         return _("No channels of this type are enabled in the device parameters.")
 
@@ -4990,6 +5025,28 @@ class ProjectStrings:
         return _(
             "Delete this folder and every group address in it? This can be undone."
         )
+
+    @property
+    def GA_FOLDER_DELETE_EMPTY(self) -> str:
+        return _("This folder is empty. Delete it? This can be undone.")
+
+    def GA_FOLDER_DELETE_GROUPS(self, count: int) -> str:
+        return _.plural(
+            "{count} group in it is deleted too.",
+            "{count} groups in it are deleted too.",
+            count,
+        )
+
+    def GA_FOLDER_DELETE_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "{count} group address is deleted.",
+            "{count} group addresses are deleted.",
+            count,
+        )
+
+    @property
+    def GA_FOLDER_DELETE_NO_ADDRESSES(self) -> str:
+        return _("There is no group address in it.")
 
     def GA_DROP_NOT_LINKED(self, count: int) -> str:
         return _.plural(

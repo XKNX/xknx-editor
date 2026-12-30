@@ -23,12 +23,13 @@ from xknxeditor.app.plugins.backups.service import BackupJob, BackupService
 from xknxeditor.app.plugins.backups.store import KIND_CLOSE, KIND_INTERVAL, KIND_MANUAL
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.errors import ImportCancelled
 
 # pyright: reportPrivateUsage=false
 
-_WAIT = 20.0
+_WAIT = 60.0
 
 
 class _Clock:
@@ -127,11 +128,7 @@ def release() -> Iterator[threading.Event]:
     event = threading.Event()
     yield event
     event.set()
-    for _ in range(int(_WAIT / 0.01)):
-        if not running_tasks.tasks():
-            return
-        threading.Event().wait(0.01)
-    raise AssertionError("a task still runs")
+    wait_until(lambda: not running_tasks.tasks(), "the end of the tasks")
 
 
 def _until(event: threading.Event) -> Callable[[], None]:

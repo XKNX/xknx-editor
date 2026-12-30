@@ -896,6 +896,26 @@ msgstr "Izbriši mapo"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Želite izbrisati to mapo in vse skupinske naslove v njej? To je mogoče razveljaviti."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Ta mapa je prazna. Jo želite izbrisati? To je mogoče razveljaviti."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Izbriše se tudi {count} skupina v njej."
+msgstr[1] "Izbrišeta se tudi {count} skupini v njej."
+msgstr[2] "Izbrišejo se tudi {count} skupine v njej."
+msgstr[3] "Izbriše se tudi {count} skupin v njej."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Izbriše se {count} skupinski naslov."
+msgstr[1] "Izbrišeta se {count} skupinska naslova."
+msgstr[2] "Izbrišejo se {count} skupinski naslovi."
+msgstr[3] "Izbriše se {count} skupinskih naslovov."
+
+msgid "There is no group address in it."
+msgstr "V njej ni nobenega skupinskega naslova."
+
 msgid "Apply changes to all channels"
 msgstr "Uporabi spremembe za vse kanale"
 
@@ -1615,6 +1635,21 @@ msgstr "V primerjavi z {name}:"
 
 msgid "Different"
 msgstr "Različno"
+
+msgid "All differences"
+msgstr "Vse razlike"
+
+msgid "Filter differences…"
+msgstr "Filtriraj razlike…"
+
+msgid "No difference fits the filter."
+msgstr "Nobena razlika ne ustreza filtru."
+
+msgid "This element was deleted since the comparison."
+msgstr "Ta element je bil po primerjavi izbrisan."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt uporablja drugo opravilo. Poskusite znova čez trenutek."
 
 msgid "Save…"
 msgstr "Shrani…"
@@ -7255,6 +7290,15 @@ msgstr "Dodelitve kanalov"
 
 msgid "No channel assignments saved on this line."
 msgstr "Na tej liniji ni shranjenih dodelitev kanalov."
+
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (shranjeno za naslov {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Shranjeno za drugo napravo ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "»Odstrani dodelitev« odstrani dodelitev, shranjeno za naslov {short_address} ({address})."
 
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "V parametrih naprave ni omogočen noben kanal te vrste."

@@ -894,6 +894,24 @@ msgstr "Odstrániť priečinok"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Odstrániť tento priečinok a všetky skupinové adresy v ňom? Túto akciu je možné vrátiť späť."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Tento priečinok je prázdny. Odstrániť ho? Túto akciu je možné vrátiť späť."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Odstráni sa aj {count} skupina v ňom."
+msgstr[1] "Odstránia sa aj {count} skupiny v ňom."
+msgstr[2] "Odstráni sa aj {count} skupín v ňom."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Odstráni sa {count} skupinová adresa."
+msgstr[1] "Odstránia sa {count} skupinové adresy."
+msgstr[2] "Odstráni sa {count} skupinových adries."
+
+msgid "There is no group address in it."
+msgstr "Nie je v ňom žiadna skupinová adresa."
+
 msgid "Apply changes to all channels"
 msgstr "Použiť zmeny na všetky kanály"
 
@@ -1610,6 +1628,21 @@ msgstr "Porovnané s {name}:"
 
 msgid "Different"
 msgstr "Rozdielne"
+
+msgid "All differences"
+msgstr "Všetky rozdiely"
+
+msgid "Filter differences…"
+msgstr "Filtrovať rozdiely…"
+
+msgid "No difference fits the filter."
+msgstr "Filtru nezodpovedá žiadny rozdiel."
+
+msgid "This element was deleted since the comparison."
+msgstr "Tento prvok bol od porovnania odstránený."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt práve používa iná úloha. Skúste to o chvíľu znova."
 
 msgid "Save…"
 msgstr "Uložiť…"
@@ -7156,6 +7189,15 @@ msgstr "Priradenia kanálov"
 
 msgid "No channel assignments saved on this line."
 msgstr "Na tejto linke nie sú uložené žiadne priradenia kanálov."
+
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (uložené pre adresu {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Uložené pre iné zariadenie ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Zrušiť priradenie“ odstráni priradenie uložené pre adresu {short_address} ({address})."
 
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "V parametroch zariadenia nie sú povolené žiadne kanály tohto typu."

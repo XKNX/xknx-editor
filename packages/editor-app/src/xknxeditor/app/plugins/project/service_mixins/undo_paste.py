@@ -59,6 +59,7 @@ from xknxeditor.app.plugins.project.service_mixins.history_labels import (
     _uses_project_code_page,
 )
 from xknxeditor.app.plugins.project.service_mixins.plugin_copy import (
+    CopiedParameters,
     OnLost,
     PluginData,
 )
@@ -408,6 +409,7 @@ class UndoPasteMixin(Declared):
             return None
         # Read once per source.
         plugin_data = functools.cache(self.plugin_data)
+        parameters = functools.cache(self.parameters_to_copy)
         return Paster(
             self._svc,
             self._pid,
@@ -415,7 +417,10 @@ class UndoPasteMixin(Declared):
             self._copy_starts_at_zero,
             self.group_address_style,
             functools.partial(
-                self._paste_device, plugin_data=plugin_data, on_lost=on_lost
+                self._paste_device,
+                parameters=parameters,
+                plugin_data=plugin_data,
+                on_lost=on_lost,
             ),
             lambda source, node_id, targets: self.copy_plugin_groups(
                 node_id, targets, plugin_data(source.id), on_lost
@@ -765,11 +770,12 @@ class UndoPasteMixin(Declared):
         number: int | None,
         space_id: int | None,
         *,
+        parameters: Callable[[int], CopiedParameters | None],
         plugin_data: Callable[[int], PluginData],
         on_lost: OnLost | None,
     ) -> int | None:
-        """A device like ``source`` (its product, application, parameter values, plug-in data
-        and :meth:`copied_data`) in the segment (None: on no line) with the device number (None: none), in the building part
+        """A device like ``source`` (its product, application, :meth:`parameters_to_copy`, plug-in
+        data and :meth:`copied_data`) in the segment (None: on no line) with the device number (None: none), in the building part
         ``space_id``."""
         if self._pid is None:
             return None
@@ -781,6 +787,10 @@ class UndoPasteMixin(Declared):
         ):
             self._log.warning("cannot copy: application not resolved", device=source.id)
             return None
+        values = parameters(source.id)
+        if values is None:
+            self._log.warning("cannot copy: device not loaded", device=source.id)
+            return None
         copied = self.copied_data(source, include_active=True)
         new_id = self.add_device(
             source.product_ref_id,
@@ -791,7 +801,7 @@ class UndoPasteMixin(Declared):
             address=number,
             no_address=number is None,
             unassigned=segment_id is None,
-            parameters=[(p.ref_id, p.value) for p in source.parameters],
+            parameters=list(values.values),
             addin_data=tuple(
                 (r.app_id, r.suffix, r.data, r.metadata_xml) for r in source.addin_data
             ),
@@ -809,6 +819,7 @@ class UndoPasteMixin(Declared):
         if copy is not None and on_lost is not None:
             self.tell_not_copied(source, copy, copied, on_lost)
         if new_id is not None:
+            values.tell_lost(on_lost)
             self.copy_plugin_data(new_id, plugin_data(source.id), on_lost)
         return new_id
 

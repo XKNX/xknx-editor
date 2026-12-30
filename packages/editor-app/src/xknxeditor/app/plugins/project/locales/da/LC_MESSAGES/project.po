@@ -1448,6 +1448,22 @@ msgstr "Slet mappe"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Vil du slette denne mappe og alle gruppeadresser i den? Dette kan fortrydes."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Denne mappe er tom. Vil du slette den? Dette kan fortrydes."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} gruppe i den slettes også."
+msgstr[1] "{count} grupper i den slettes også."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} gruppeadresse slettes."
+msgstr[1] "{count} gruppeadresser slettes."
+
+msgid "There is no group address in it."
+msgstr "Der er ingen gruppeadresser i den."
+
 msgid "Invalid address or already in use."
 msgstr "Ugyldig adresse, eller den er allerede i brug."
 
@@ -2510,6 +2526,21 @@ msgstr "Kun i {name}"
 
 msgid "Different"
 msgstr "Forskellig"
+
+msgid "All differences"
+msgstr "Alle forskelle"
+
+msgid "Filter differences…"
+msgstr "Filtrer forskelle…"
+
+msgid "No difference fits the filter."
+msgstr "Ingen forskel passer til filteret."
+
+msgid "This element was deleted since the comparison."
+msgstr "Dette element er blevet slettet siden sammenligningen."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projektet bruges af en anden opgave. Prøv igen om et øjeblik."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -7030,6 +7061,15 @@ msgstr "Kanaltildelinger"
 
 msgid "No channel assignments saved on this line."
 msgstr "Ingen kanaltildelinger gemt på denne linje."
+
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (gemt for adresse {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Gemt for en anden enhed ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Fjern tildeling\" fjerner tildelingen, der er gemt for adresse {short_address} ({address})."
 
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Ingen kanaler af denne type er aktiveret i enhedsparametrene."

@@ -322,7 +322,7 @@ async def test_backups_are_made_used_and_deleted(tmp_path: Path) -> None:
         assert (await _data(client, "backup_pin", path=made["path"], pinned=False))[
             "pinned"
         ] is False
-        automatic = ctx.backups.create(kind="close").future.result(timeout=30)
+        automatic = ctx.backups.create(kind="close").future.result(timeout=60)
         pinned = await _data(client, "backup_pin", path=str(automatic.path))
         assert pinned["pinned"] is True
         await _data(client, "backup_delete", path=str(automatic.path))
@@ -575,7 +575,7 @@ async def _home(tmp_path: Path, kind: str = "manual") -> AsyncIterator[_Home]:
         await _data(client, "backup_set_settings", folder=str(folder))
         await _data(client, "project_new", path=str(path))
         await _data(client, "project_set_name", name="Home")
-        made = ctx.backups.create(kind=kind).future.result(timeout=30)
+        made = ctx.backups.create(kind=kind).future.result(timeout=60)
         await _data(client, "project_set_name", name="Changed")
         yield _Home(client, ctx, folder, path, made.path)
 

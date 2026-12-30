@@ -1937,6 +1937,12 @@ msgstr[1] "{count} tuoteversiota tiedostosta {name}, kaikki jo luettelossa:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Tiedostosta {name} tuotiin {versions}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Nämä tuotteet ovat luettelossa projektista, ja niiden tuotetiedot poikkeavat tämän tiedoston tiedoista. Luettelo säilyttää projektin tiedot. Jos haluat käyttää tiedoston tietoja, poista tuotteet luettelosta ja lataa tiedosto uudelleen:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Nämä tuotteet ovat luettelossa projektista, ja niillä on yhteinen sovellusohjelma tämän tiedoston kanssa, mutta sen sisältö poikkeaa. Laitteet, joissa on tämä sovellusohjelma, käyttävät joko projektin tai tiedoston versiota:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} tuoteversio"
@@ -2254,3 +2260,9 @@ msgstr[1] "{count} laitetta ei ole millään linjalla ja ne puuttuvat viedystä 
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Lisää puuttuvat tuotetiedot luetteloon ja vie uudelleen: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Talleta tuotu projekti nimellä"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Mitään ei avattu. Tuonti tarvitsee sijainnin uudelle projektitiedostolle."

@@ -1937,6 +1937,12 @@ msgstr[1] "{count} εκδόσεις προϊόντος από το {name}, όλ�
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Εισαγωγή από το {name}: {versions}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Αυτά τα προϊόντα βρίσκονται στον κατάλογο από ένα έργο, με διαφορετικά δεδομένα προϊόντος από αυτό το αρχείο. Ο κατάλογος διατηρεί τα δεδομένα του έργου. Για να χρησιμοποιήσετε τα δεδομένα του αρχείου, διαγράψτε τα προϊόντα από τον κατάλογο και φορτώστε ξανά το αρχείο:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Αυτά τα προϊόντα βρίσκονται στον κατάλογο από ένα έργο και έχουν κοινό πρόγραμμα εφαρμογής με αυτό το αρχείο, αλλά το περιεχόμενό του διαφέρει. Οι συσκευές με αυτό το πρόγραμμα εφαρμογής χρησιμοποιούν είτε την έκδοση του έργου είτε την έκδοση του αρχείου:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} έκδοση προϊόντος"
@@ -2254,3 +2260,9 @@ msgstr[1] "{count} συσκευές δεν βρίσκονται σε γραμμ�
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Προσθέστε τα δεδομένα προϊόντων που λείπουν στον κατάλογο και επαναλάβετε την εξαγωγή: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Αποθήκευση Εισαγόμενου Έργου ως"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Δεν άνοιξε τίποτα. Η εισαγωγή χρειάζεται μια τοποθεσία για το νέο αρχείο έργου."

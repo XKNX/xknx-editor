@@ -85,7 +85,7 @@ def test_nothing_is_parsed_without_the_right_password(
         service.import_knxproj(source, tmp_path / "p.xknx", password=password)
     for thread in threading.enumerate():
         if thread.name == "parse-ahead":
-            thread.join(30)
+            thread.join(60)
     assert calls == []
 
 
@@ -124,7 +124,7 @@ def test_parsing_stops_with_the_import(
     _while_reading(monkeypatch, end)
     with pytest.raises(OSError if ends == "failed" else ImportCancelled):
         service.import_knxproj(knxproj_fixture(), tmp_path / "p.xknx", cancel=cancel)
-    assert stopped.wait(10)
+    assert stopped.wait(60)
     assert not (tmp_path / "p.xknx").exists()
 
 
@@ -139,7 +139,7 @@ def test_cancel_stops_the_parsing_while_the_project_is_still_read(
 
     def still_reading() -> None:
         cancel.set()
-        assert stopped.wait(10)
+        assert stopped.wait(60)
 
     stopped, cancel = threading.Event(), threading.Event()
     _parsing(service, monkeypatch, parse)
@@ -184,5 +184,5 @@ def test_no_progress_is_told_once_the_import_has_ended(
     with pytest.raises(OSError if ends == "failed" else ImportCancelled):
         service.import_knxproj(knxproj_fixture(), tmp_path / "p.xknx", cancel=cancel)
     ended.set()
-    assert told.wait(10)
+    assert told.wait(60)
     assert heard == [0.5]

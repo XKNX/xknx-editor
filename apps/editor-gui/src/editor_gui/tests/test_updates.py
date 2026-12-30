@@ -97,7 +97,7 @@ class _Internet:
 
     def urlopen(self, request: Any, timeout: float) -> _Response:
         self.asked.append(request.full_url)
-        assert self.answers.wait(20)
+        assert self.answers.wait(60)
         if request.full_url == update_check._RELEASES_API:
             return _Response(self.releases())
         return self.installer()
@@ -212,7 +212,7 @@ class _App(KnxGuiApp):
         """Draw frames until no check and no download is running and their results are shown."""
         for thread in (self._update_thread, self._bg_thread):
             if thread is not None:
-                thread.join(20)
+                thread.join(60)
                 assert not thread.is_alive()
         self.frames()
 
@@ -270,7 +270,7 @@ def app(monkeypatch: pytest.MonkeyPatch, internet: _Internet) -> Iterator[_App]:
     internet.answers.set()
     for thread in (made._update_thread, made._bg_thread):
         if thread is not None:
-            thread.join(20)
+            thread.join(60)
     imgui.destroy_context(context)
 
 

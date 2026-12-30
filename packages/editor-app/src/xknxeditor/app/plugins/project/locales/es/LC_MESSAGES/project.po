@@ -1453,6 +1453,24 @@ msgstr "Eliminar Carpeta"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "¿Eliminar esta carpeta y todas las direcciones de grupo que contiene? Esto se puede deshacer."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Esta carpeta está vacía. ¿Eliminarla? Esto se puede deshacer."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "También se elimina {count} grupo que contiene."
+msgstr[1] "También se eliminan {count} de grupos que contiene."
+msgstr[2] "También se eliminan {count} grupos que contiene."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Se elimina {count} dirección de grupo."
+msgstr[1] "Se eliminan {count} de direcciones de grupo."
+msgstr[2] "Se eliminan {count} direcciones de grupo."
+
+msgid "There is no group address in it."
+msgstr "No contiene ninguna dirección de grupo."
+
 msgid "Invalid address or already in use."
 msgstr "Dirección no válida o ya en uso."
 
@@ -2517,6 +2535,21 @@ msgstr "Solo en {name}"
 
 msgid "Different"
 msgstr "Diferente"
+
+msgid "All differences"
+msgstr "Todas las diferencias"
+
+msgid "Filter differences…"
+msgstr "Filtrar diferencias…"
+
+msgid "No difference fits the filter."
+msgstr "Ninguna diferencia coincide con el filtro."
+
+msgid "This element was deleted since the comparison."
+msgstr "Este elemento se ha eliminado después de la comparación."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Otra tarea está usando el proyecto. Inténtelo de nuevo en un momento."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -7134,6 +7167,15 @@ msgstr "Asignaciones de canales"
 
 msgid "No channel assignments saved on this line."
 msgstr "No hay asignaciones de canales guardadas en esta línea."
+
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (guardado para la dirección {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Guardado para otro dispositivo ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "«Desasignar» quita la asignación guardada para la dirección {short_address} ({address})."
 
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "No hay canales de este tipo habilitados en los parámetros del dispositivo."

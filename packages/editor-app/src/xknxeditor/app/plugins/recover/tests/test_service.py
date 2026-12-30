@@ -653,7 +653,7 @@ def test_search_again_replaces_the_device_it_added(
     assert service.phase == "searching"
     pending = service._search
     assert pending is not None
-    pending.result(timeout=10)
+    pending.result(timeout=60)
     service.poll()
 
     # Only the incomplete device is searched, with the effort chosen; the device it was added

@@ -1937,6 +1937,12 @@ msgstr[1] "{name} dosyasındaki {count} ürün sürümü zaten katalogda:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{name} dosyasından {versions} içe aktarıldı, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Bu ürünler kataloğa bir projeden geldi ve ürün verileri bu dosyadakinden farklı. Katalog, projedeki verileri korur. Dosyadaki verileri kullanmak için ürünleri katalogdan silin ve dosyayı yeniden yükleyin:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Bu ürünler kataloğa bir projeden geldi ve bu dosyayla ortak bir uygulama programına sahip, ancak programın içeriği farklı. Bu uygulama programına sahip cihazlar ya projedeki ya da dosyadaki sürümü kullanır:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} ürün sürümü"
@@ -2254,3 +2260,9 @@ msgstr[1] "{count} cihaz hiçbir hatta değil ve dışa aktarılan ETS projesind
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Eksik ürün verilerini kataloğa ekleyin ve yeniden dışa aktarın: {references}"
+
+msgid "Save Imported Project As"
+msgstr "İçe Aktarılan Projeyi Farklı Kaydet"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Hiçbir şey açılmadı. İçe aktarma için yeni proje dosyasının kaydedileceği bir konum gerekir."

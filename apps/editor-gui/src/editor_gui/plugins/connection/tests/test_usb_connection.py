@@ -60,6 +60,7 @@ from xknxeditor.app.plugins.connection.xknx_usb.const import (
 )
 from xknxeditor.app.plugins.connection.xknx_usb.frame import device_feature_frame
 from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.tests.waiting import until
 
 
 @pytest.fixture(autouse=True)
@@ -75,13 +76,6 @@ def _data_secure(
         group_key_table={GroupAddress("1/2/3"): bytes(16)},
         individual_address_table={IndividualAddress("1.0.4"): 0},
     )
-
-
-async def _until(condition: Any, timeout: float = 2.0) -> None:
-    async with asyncio.timeout(timeout):
-        # set by the reader and connection threads, which can't set an asyncio.Event
-        while not condition():
-            await asyncio.sleep(0.01)
 
 
 class TestUsbTarget:
@@ -265,7 +259,7 @@ class TestConnecting:
             assert plugin._state is ConnectionState.CONNECTED, plugin._error_message
             raw = bytes.fromhex("2e000100101f1233098281")
             fake_hid.interface.send_cemi(raw)
-            await _until(
+            await until(
                 lambda: any(
                     r.payload.get("cemi_raw") == raw.hex() for r in log.get_records()
                 )
@@ -307,9 +301,9 @@ class TestConnecting:
                     b"\x00",
                 )
             )
-            await _until(lambda: not plugin.usb_info.bus_connected)
+            await until(lambda: not plugin.usb_info.bus_connected)
             # without a bus connection the link is down
-            await _until(lambda: plugin.test_events[-1] == "link False")
+            await until(lambda: plugin.test_events[-1] == "link False")
             assert not plugin._link_up
             fake_hid.interface.send_frame(
                 device_feature_frame(
@@ -318,11 +312,11 @@ class TestConnecting:
                     b"\x01",
                 )
             )
-            await _until(lambda: plugin.test_events[-1] == "link True")
+            await until(lambda: plugin.test_events[-1] == "link True")
             assert plugin._link_up
             # frames from the bus reach the monitor
             fake_hid.interface.send_cemi(bytes.fromhex("2900bce0102f0012030080346a"))
-            await _until(lambda: plugin.test_received)
+            await until(lambda: plugin.test_received)
         finally:
             await plugin._disconnect_async()
         assert plugin._state is ConnectionState.DISCONNECTED
@@ -399,7 +393,7 @@ class TestConnecting:
                     b"\x01",
                 )
             )
-            await _until(lambda: plugin._link_up)
+            await until(lambda: plugin._link_up)
             assert plugin.test_events[-1] == "link True"
             assert plugin.usb_info.bus_connected
         finally:
@@ -802,11 +796,11 @@ class TestBusmonitor:
         assert fake_hid.interface.properties[(8, 52)] == b"\x01"
         busmon = bytes.fromhex("2b0703010304020300bce0102f0012030080346a")
         fake_hid.interface.send_cemi(busmon)
-        await _until(lambda: frames == [busmon])
+        await until(lambda: frames == [busmon])
         fake_hid.interface.unplugged.set()
-        await _until(lambda: states == [False])
+        await until(lambda: states == [False])
         fake_hid.interface.unplugged.clear()
-        await _until(lambda: states == [False, True], timeout=15.0)
+        await until(lambda: states == [False, True])
         await monitor.disconnect()
         assert not monitor.connected
 
@@ -828,7 +822,7 @@ class TestBusmonitor:
                     b"\x01",
                 )
             )
-            await _until(lambda: states == [False, True])
+            await until(lambda: states == [False, True])
         finally:
             await monitor.disconnect()
 

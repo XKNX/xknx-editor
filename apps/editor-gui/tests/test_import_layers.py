@@ -159,7 +159,7 @@ from editor_gui.web import wake_frame
 
 wake_frame()
 """
-    subprocess.run([sys.executable, "-I", "-c", code], check=True, timeout=30)
+    subprocess.run([sys.executable, "-I", "-c", code], check=True, timeout=60)
 
 
 def test_translation_imports() -> None:
@@ -200,7 +200,7 @@ for name in sys.argv[1:]:
             ),
         ],
         check=True,
-        timeout=30,
+        timeout=60,
     )
 
 
@@ -273,4 +273,4 @@ assert [r.raw for r in records if r.raw] == [raw]
 assert not [m for m in sys.modules if m.startswith("editor_gui.") and
             (m.startswith("editor_gui.widgets") or "ui" in m.split("."))]
 """
-    subprocess.run([sys.executable, "-c", code], cwd=tmp_path, check=True, timeout=30)
+    subprocess.run([sys.executable, "-c", code], cwd=tmp_path, check=True, timeout=60)

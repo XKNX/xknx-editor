@@ -2064,6 +2064,12 @@ msgstr[3] "{count} različic izdelkov iz {name}, vse že v katalogu:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Iz {name} uvoženo: {versions}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Ti izdelki so v katalogu iz projekta in imajo drugačne podatke o izdelku kot ta datoteka. Katalog ohrani podatke iz projekta. Če želite uporabiti podatke iz datoteke, izbrišite izdelke iz kataloga in znova naložite datoteko:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Ti izdelki so v katalogu iz projekta in imajo s to datoteko skupen aplikacijski program, vendar se njegova vsebina razlikuje. Naprave s tem aplikacijskim programom uporabljajo različico iz projekta ali različico iz datoteke:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} različica izdelka"
@@ -2387,3 +2393,9 @@ msgstr[3] "{count} naprav ni na nobeni liniji in manjkajo v izvoženem projektu 
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Dodajte manjkajoče podatke o izdelkih v katalog in ponovite izvoz: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Shranjevanje uvoženega projekta kot"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nič ni bilo odprto. Uvoz potrebuje mesto za novo datoteko projekta."

@@ -1453,6 +1453,24 @@ msgstr "Odstranit složku"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Odstranit tuto složku a všechny skupinové adresy v ní? Tuto akci lze vrátit zpět."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Tato složka je prázdná. Odstranit ji? Tuto akci lze vrátit zpět."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Odstraní se také {count} skupina v ní."
+msgstr[1] "Odstraní se také {count} skupiny v ní."
+msgstr[2] "Odstraní se také {count} skupin v ní."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Odstraní se {count} skupinová adresa."
+msgstr[1] "Odstraní se {count} skupinové adresy."
+msgstr[2] "Odstraní se {count} skupinových adres."
+
+msgid "There is no group address in it."
+msgstr "Není v ní žádná skupinová adresa."
+
 msgid "Invalid address or already in use."
 msgstr "Neplatná adresa nebo už je použita."
 
@@ -2517,6 +2535,21 @@ msgstr "Jen v: {name}"
 
 msgid "Different"
 msgstr "Rozdílné"
+
+msgid "All differences"
+msgstr "Všechny rozdíly"
+
+msgid "Filter differences…"
+msgstr "Filtrovat rozdíly…"
+
+msgid "No difference fits the filter."
+msgstr "Filtru neodpovídá žádný rozdíl."
+
+msgid "This element was deleted since the comparison."
+msgstr "Tento prvek byl od porovnání odstraněn."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt právě používá jiná úloha. Zkuste to za chvíli znovu."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -7129,6 +7162,15 @@ msgstr "Přiřazení kanálů"
 
 msgid "No channel assignments saved on this line."
 msgstr "Na této lince nejsou uložena žádná přiřazení kanálů."
+
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (uloženo pro adresu {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Uloženo pro jiné zařízení ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Zrušit přiřazení“ odebere přiřazení uložené pro adresu {short_address} ({address})."
 
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "V parametrech zařízení nejsou povoleny žádné kanály tohoto typu."

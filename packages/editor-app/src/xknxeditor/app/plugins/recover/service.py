@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any, TypedDict, cast
 from sqlalchemy.exc import SQLAlchemyError
 from xknx.exceptions import CouldNotParseAddress
 
+from xknxeditor.app.kept_products import kept_products_text
 from xknxeditor.app.plugins.connection.service import (
     SHOWN_IN_OPERATIONS,
     refusals_shown,
@@ -88,6 +89,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.base import Logger, PluginAPI
     from xknxeditor.app.plugins.project.service import DeviceProduct
     from xknxeditor.app.plugins.project.service_mixins.carry_over import DevicePlace
+    from xknxeditor.catalog import DifferingProgram
     from xknxeditor.download.factory_image import FactoryImage
     from xknxeditor.download.preflight import PreflightReport
     from xknxeditor.prod import Application
@@ -379,6 +381,10 @@ class RecoverService:
         # Online-catalog auto-fetch for devices missing from the local catalog.
         self.fetch_status = ""
         self.fetch_error = ""
+        # The hardware programs the catalog has from a project with other product data than a
+        # download, and the text that tells it.
+        self.kept_programs: list[DifferingProgram] = []
+        self.kept_products = ""
         self._catalog_changed = False
         self._fetch_thread: threading.Thread | None = None
         # The state of the catalog (its ``generation``) the devices are matched against.
@@ -494,7 +500,7 @@ class RecoverService:
             len(addresses), project.download_generation if project.is_open else None
         )
         self.entries = []
-        self.fetch_error = ""
+        self._forget_fetch_messages()
         self.scan_done = 0
         self.scan_total = 0
         self.scan_current = ""
@@ -1616,7 +1622,7 @@ class RecoverService:
             return
         if not self._unresolved_manufacturers():
             return
-        self.fetch_error = ""
+        self._forget_fetch_messages()
         thread = threading.Thread(target=self._autofetch, daemon=True)
         self._fetch_thread = thread
         thread.start()
@@ -1651,6 +1657,22 @@ class RecoverService:
             self._log.error(
                 "recovery catalog fetch failed", source=source, error=str(error)
             )
+
+    def _forget_fetch_messages(self) -> None:
+        self.fetch_error = ""
+        self.kept_programs = []
+        self.kept_products = ""
+
+    def _tell_kept(self, programs: list[DifferingProgram]) -> None:
+        """Tell in the window which products from a project have other product data than a
+        download (see :func:`kept_products_text`)."""
+        if not programs:
+            return
+        self.kept_programs = list(dict.fromkeys([*self.kept_programs, *programs]))
+        self.kept_products = (
+            kept_products_text(self._api.catalog.get_products(), self.kept_programs)
+            or ""
+        )
 
     def _fetch_alternative(self) -> None:
         from xknxeditor.app.plugins.catalog.alternative import AlternativeCatalogError
@@ -1696,8 +1718,12 @@ class RecoverService:
                 with self._api.catalog.io_lock:
                     if self._cancel:
                         break
-                    self._api.catalog.import_knxprod_data(data)
+                    differing: list[DifferingProgram] = []
+                    self._api.catalog.import_knxprod_data(
+                        data, differing=differing.append
+                    )
                     self._catalog_changed = True
+                    self._tell_kept(differing)
             except AlternativeCatalogError as exc:
                 if exc.code == "NO_ACCOUNT":
                     self._catalog_error(
@@ -1819,12 +1845,15 @@ class RecoverService:
                 with self._api.catalog.io_lock:
                     if self._cancel:
                         break
+                    differing: list[DifferingProgram] = []
                     added = (added or 0) + len(
                         self._api.catalog.download_online_products(
                             batch,
                             on_failure=lambda item, exc: failures.append((item, exc)),
+                            differing=differing.append,
                         )
                     )
+                    self._tell_kept(differing)
             except Exception as exc:
                 if len(batch) == 1:
                     self._catalog_error(batch[0], exc)
@@ -1865,7 +1894,7 @@ class RecoverService:
         if option is None:
             raise ValueError("catalog item is not an offered application version")
         self._cancel = False
-        self.fetch_error = ""
+        self._forget_fetch_messages()
         thread = threading.Thread(
             target=self._load_other_version, args=(address, option), daemon=True
         )
@@ -1878,8 +1907,12 @@ class RecoverService:
             with self._api.catalog.io_lock:
                 if self._cancel:
                     return
-                self._api.catalog.download_online_products([option.catalog_item_id])
+                differing: list[DifferingProgram] = []
+                self._api.catalog.download_online_products(
+                    [option.catalog_item_id], differing=differing.append
+                )
                 self._catalog_changed = True
+                self._tell_kept(differing)
             self._reidentify_unresolved()
             entries: list[RecoverEntry] = []
             for entry in self.entries:
