@@ -29,6 +29,7 @@ from xknxeditor.download.errors import (
     FrameNotSent,
     ManagementAckTimeout,
 )
+from xknxeditor.download.management_transport import repeating
 from xknxeditor.download.session import connect
 
 from .identify import AppId, read_application_id
@@ -154,17 +155,24 @@ async def probe_and_identify(xknx: XKNX, address: IndividualAddressableType) -> 
     return Probe(ProbeOutcome.ANSWERED, device, app_id)
 
 
+# KNX repeats a frame three times. A search asks a whole line of mostly empty addresses, and a
+# device answers within a fraction of a second: one repetition makes up for a lost frame.
+_PRESENCE_REPETITIONS = 1
+
+
 async def probe_presence(
     xknx: XKNX, address: IndividualAddressableType
 ) -> ProbeOutcome:
-    """Whether a device answers at ``address``, without reading more than its descriptor."""
+    """Whether a device answers at ``address``, without reading more than its descriptor. It is
+    asked twice (see ``_PRESENCE_REPETITIONS``)."""
     target = IndividualAddress(address)
     try:
         connection = await connect(xknx, target)
     except _PROBE_ERRORS:
         return ProbeOutcome.NOT_ASKED
     try:
-        await DeviceProgrammer(connection).read_device_descriptor()
+        with repeating(_PRESENCE_REPETITIONS):
+            await DeviceProgrammer(connection).read_device_descriptor()
     except _PROBE_ERRORS as exc:
         return _failed_outcome(exc)
     finally:
@@ -189,7 +197,7 @@ async def probe_overlapping(
 ) -> None:
     """:func:`probe_presence` for each of ``addresses`` without waiting for the silent ones in
     turn: one is asked as soon as the one before it is done, or after a short pause. Each is
-    asked as often, and waited for as long, as alone. At most ``parallel`` are waited for at once.
+    asked as often, and waited for as long, as by :func:`probe_presence` alone. At most ``parallel`` are waited for at once.
     After an address that could not be asked those asked before it are waited for first: the
     connection to the interface may be back by then.
 

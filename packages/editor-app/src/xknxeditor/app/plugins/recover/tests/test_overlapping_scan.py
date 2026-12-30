@@ -52,7 +52,7 @@ def test_a_nearly_empty_line_takes_minutes_and_not_an_hour(bus: _Make) -> None:
     assert _report(scan).silent == _line(1, 255) - set(there)
     assert _report(scan).complete
     # One after the other it takes 252 times 12 s, more than 50 minutes.
-    assert scan.clock.now < 4.5 * 60
+    assert scan.clock.now < 3 * 60
 
 
 def test_the_result_is_that_of_a_scan_one_after_the_other(
@@ -76,15 +76,56 @@ def test_the_result_is_that_of_a_scan_one_after_the_other(
     assert overlapping.service.scan_done == in_turn.service.scan_done == 20
 
 
-def test_nobody_is_silent_who_was_not_asked_as_often_as_before(bus: _Make) -> None:
+def test_nobody_is_silent_who_was_not_asked_twice(bus: _Make) -> None:
     scan = bus({})
     scan.scan("1.1.1", "1.1.5")
     for address in _line(1, 5):
         assert [what for _, to, what in scan.sent if to == address] == [
             "TConnect",
-            *["DeviceDescriptorRead"] * 4,
+            *["DeviceDescriptorRead"] * 2,
             "TDisconnect",
         ]
+
+
+def test_a_device_that_missed_the_first_question_is_found(bus: _Make) -> None:
+    scan = bus({})
+    asked: list[str] = []
+
+    def lose_the_first(address: str) -> None:
+        if address == "1.1.3" and scan.sent[-1][2] == "DeviceDescriptorRead":
+            asked.append(address)
+            if len(asked) == 2:
+                scan.devices[address] = DEVICE
+
+    scan.on_send = lose_the_first
+    scan.scan("1.1.1", "1.1.5")
+    assert _found(scan) == ["1.1.3"]
+    assert _report(scan).silent == _line(1, 5) - {"1.1.3"}
+
+
+def test_a_device_found_is_read_with_as_many_repetitions_as_any_other(
+    bus: _Make,
+) -> None:
+    scan = bus({"1.1.2": DEVICE})
+    opened: list[str] = []
+
+    def connect(address: str) -> None:
+        opened.append(address)
+        if opened.count("1.1.2") == 2:
+            scan.devices.clear()
+
+    scan.on_connect = connect
+    scan.scan("1.1.1", "1.1.3")
+    second = [
+        n
+        for n, (_, to, what) in enumerate(scan.sent)
+        if (to, what) == ("1.1.2", "TConnect")
+    ][1]
+    assert [what for _, _, what in scan.sent[second:]] == [
+        "TConnect",
+        *["DeviceDescriptorRead"] * 4,
+        "TDisconnect",
+    ]
 
 
 def test_the_telegrams_to_silent_addresses_do_not_come_all_at_once(bus: _Make) -> None:

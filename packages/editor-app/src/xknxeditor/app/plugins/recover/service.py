@@ -97,9 +97,9 @@ if TYPE_CHECKING:
 
 # Pause between devices so the KNXnet/IP tunnel settles before the next connect.
 _SETTLE_SECONDS = 0.15
-# How many addresses a scan waits for at a time. A silent one takes about 13 s where the interface
-# does not tell that nobody took the telegram, and its six frames, each sent four times, keep a TP
-# line busy for about 0.5 s: 16 leave the line about 40 % of its time.
+# How many addresses a scan waits for at a time. A silent one takes about 6 s where the interface
+# does not tell that nobody took the telegram, and its four frames, each sent four times, keep a TP
+# line busy for about 0.3 s: 16 leave the line about a third of its time.
 _SEARCH_PARALLEL = 16
 # After how many addresses the devices found are read. The end of each block waits for its last
 # silent address.
