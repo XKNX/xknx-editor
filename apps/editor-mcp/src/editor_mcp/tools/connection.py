@@ -1173,13 +1173,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Set the domain address of the connected KNX RF USB interface, as the Domain Address
         row of Gateway menu > USB Interface… does. ``domain_address`` is written as lines show
         it, 4 and 8 hexadecimal digits like "0001:23456789" (project_topology lists the RF
-        lines' ones). The connection is opened again and sets it on the interface, which keeps
-        it; the interface then sends with it and receives only the telegrams of devices with
-        it. Nothing is written when the interface has that address already. Waits for the
-        result and returns ``{rf_domain_address, usb_interface}``, the latter as in
-        connection_status. Fails with the reason when it is no domain address, no USB interface
-        or one that is not a KNX RF interface is connected, or the interface did not take it
-        (then it is connected again with its domain address as it was)."""
+        lines' ones). It is written to the interface on the open connection, which stays open,
+        and the interface keeps it: from then on the interface sends with it and receives only
+        the telegrams of devices with it. Nothing is written when the interface has that address
+        already. Waits for the result and returns ``{rf_domain_address, usb_interface}``, the
+        latter as in connection_status. Fails with the reason when it is no domain address, no
+        USB interface or one that is not a KNX RF interface is connected, or the interface did
+        not take it."""
         future = _start_usb_operation(
             lambda controller: controller.set_usb_interface_domain_address(
                 domain_address
