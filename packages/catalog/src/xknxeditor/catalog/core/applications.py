@@ -328,13 +328,13 @@ def get_application_detail_by_id(
     ``language`` (e.g. "de-DE" or "de") localizes labels when the archive carries
     that locale. Returns ``None`` when no program references the id.
     """
-    program = _application_program(db, application_id)
+    program = application_program(db, application_id)
     if program is None:
         return None
     return get_application_detail(db, program.id, language, cache_dir)
 
 
-def _application_program(db: Session, application_id: str) -> HardwareProgram | None:
+def application_program(db: Session, application_id: str) -> HardwareProgram | None:
     """The hardware program an application id is resolved through (the same one every time)."""
     return db.scalars(
         select(HardwareProgram)
@@ -346,7 +346,7 @@ def _application_program(db: Session, application_id: str) -> HardwareProgram | 
 
 def has_application_file(db: Session, application_id: str) -> bool:
     """Whether the product file an application id is resolved from is there (not opened)."""
-    program = _application_program(db, application_id)
+    program = application_program(db, application_id)
     return program is not None and os.path.exists(
         product_file(db, program.knxprod_path)
     )
@@ -354,7 +354,7 @@ def has_application_file(db: Session, application_id: str) -> bool:
 
 def get_application_facts(db: Session, application_id: str) -> ApplicationFacts | None:
     """Read the stored application's header using its catalog row and XML start tag."""
-    program = _application_program(db, application_id)
+    program = application_program(db, application_id)
     row = db.get(Application, application_id)
     if program is None or row is None:
         return None
@@ -402,7 +402,7 @@ def load_application(
     """Parse ``application_id`` (as :func:`get_application_detail_by_id` resolves it), with its
     evaluation tree when the parse cache keeps it, without keeping it among the applications held
     in memory; raises :class:`LookupError` when it cannot be loaded."""
-    program = _application_program(db, application_id)
+    program = application_program(db, application_id)
     if program is None:
         raise LookupError(f"application {application_id} is not in the catalog")
     app = _load_application(
@@ -420,7 +420,7 @@ def load_application(
 def get_application_source(db: Session, application_id: str) -> str | None:
     """What the application of ``application_id`` is read from: the stored product file (named by
     its content hash) and the application id. ``None`` when no program references the id."""
-    program = _application_program(db, application_id)
+    program = application_program(db, application_id)
     if program is None:
         return None
     return f"{stored_name(program.knxprod_path)}|{application_id}"

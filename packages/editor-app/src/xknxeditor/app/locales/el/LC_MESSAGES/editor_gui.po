@@ -220,6 +220,15 @@ msgstr "Η θύρα {port} χρησιμοποιείται ήδη από άλλο
 msgid "The MCP server could not start: {error}"
 msgstr "Ο διακομιστής MCP δεν μπόρεσε να ξεκινήσει: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Αυτός ο υπολογιστής δεν έχει τη διεύθυνση {host}. Χρησιμοποιήστε μία από τις δικές του διευθύνσεις ή 127.0.0.1 μόνο για αυτόν τον υπολογιστή."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Η διεύθυνση {host} δεν βρέθηκε. Ελέγξτε πώς είναι γραμμένη ή χρησιμοποιήστε 127.0.0.1 μόνο για αυτόν τον υπολογιστή."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Το σύστημα δεν επιτρέπει στον επεξεργαστή να χρησιμοποιήσει τη θύρα {port}. Επιλέξτε άλλη θύρα, συνήθως πάνω από 1023."
+
 msgid "Start Server"
 msgstr "Εκκίνηση Διακομιστή"
 
@@ -1098,6 +1107,9 @@ msgstr "Επανάληψη Κωδικού"
 msgid "The passwords do not match."
 msgstr "Οι κωδικοί δεν ταιριάζουν."
 
+msgid "Creating the project…"
+msgstr "Δημιουργία του έργου…"
+
 msgid "Saving the project…"
 msgstr "Αποθήκευση του έργου…"
 
@@ -1128,8 +1140,8 @@ msgstr "Λήψη"
 msgid "Install Update"
 msgstr "Εγκατάσταση Ενημέρωσης"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "Η «Εγκατάσταση Ενημέρωσης» κατεβάζει το πρόγραμμα εγκατάστασης, κλείνει το XKNX Editor και το εκκινεί ξανά με το ανοιχτό έργο."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "Η «Εγκατάσταση Ενημέρωσης» κατεβάζει την ενημέρωση, κλείνει το XKNX Editor και το εκκινεί ξανά με το ανοιχτό έργο."
 
 msgid "Downloading the update…"
 msgstr "Λήψη της ενημέρωσης…"
@@ -1411,6 +1423,9 @@ msgstr "Πάρα πολλοί λανθασμένοι κωδικοί. Δοκιμ�
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Η θύρα {port} χρησιμοποιείται ήδη από άλλο πρόγραμμα, οπότε το περιβάλλον browser δεν μπορεί να ξεκινήσει εκεί. Εκκινήστε το με άλλη θύρα (π.χ. --web={example}) ή χωρίς θύρα για να χρησιμοποιηθεί μια ελεύθερη."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Το περιβάλλον browser δεν μπόρεσε να ξεκινήσει: {error}"
 
 msgid "Open in Browser"
 msgstr "Άνοιγμα στο Πρόγραμμα Περιήγησης"
@@ -1934,6 +1949,12 @@ msgstr[1] "{count} εκδόσεις προϊόντος από το {name}, όλ�
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Εισαγωγή από το {name}: {versions}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Αυτά τα προϊόντα βρίσκονται στον κατάλογο από ένα έργο, με διαφορετικά δεδομένα προϊόντος από αυτό το αρχείο. Ο κατάλογος διατηρεί τα δεδομένα του έργου. Για να χρησιμοποιήσετε τα δεδομένα του αρχείου, διαγράψτε τα προϊόντα από τον κατάλογο και φορτώστε ξανά το αρχείο:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Αυτά τα προϊόντα βρίσκονται στον κατάλογο από ένα έργο και έχουν κοινό πρόγραμμα εφαρμογής με αυτό το αρχείο, αλλά το περιεχόμενό του διαφέρει. Οι συσκευές με αυτό το πρόγραμμα εφαρμογής χρησιμοποιούν είτε την έκδοση του έργου είτε την έκδοση του αρχείου:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} έκδοση προϊόντος"
@@ -2249,3 +2270,17 @@ msgstr "Κλασικό"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Το περιβάλλον χρήστη θα αλλάξει την επόμενη φορά που θα ξεκινήσετε το πρόγραμμα επεξεργασίας."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} συσκευή δεν βρίσκεται σε γραμμή και λείπει από το εξαγόμενο έργο ETS. Τοποθετήστε τη πρώτα σε μια γραμμή και εξαγάγετε ξανά."
+msgstr[1] "{count} συσκευές δεν βρίσκονται σε γραμμή και λείπουν από το εξαγόμενο έργο ETS. Τοποθετήστε τις πρώτα σε μια γραμμή και εξαγάγετε ξανά."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Προσθέστε τα δεδομένα προϊόντων που λείπουν στον κατάλογο και επαναλάβετε την εξαγωγή: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Αποθήκευση Εισαγόμενου Έργου ως"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Δεν άνοιξε τίποτα. Η εισαγωγή χρειάζεται μια τοποθεσία για το νέο αρχείο έργου."

@@ -425,8 +425,14 @@ def run_app(
     failed: list[str] = []
     real_app, real_enable = main.KnxGuiApp, main.enable_web_mode
 
-    def enable(params: hello_imgui.RunnerParams, options: web.WebOptions) -> WebHub:
-        hub = real_enable(params, options)
+    from editor_gui.web.program_socket import SocketFactory
+
+    def enable(
+        params: hello_imgui.RunnerParams,
+        options: web.WebOptions,
+        program_sockets: tuple[SocketFactory, ...] = (),
+    ) -> WebHub:
+        hub = real_enable(params, options, program_sockets)
         params.fps_idling.fps_max = 0.0  # as fast as the frames come
         phone = Phone(apps[0], hub, clock, fingers)
         _note_items(phone)

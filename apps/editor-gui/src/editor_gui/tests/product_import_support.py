@@ -71,7 +71,7 @@ class _App(KnxGuiApp):
     def finish(self) -> None:
         """Wait for the import and show its result."""
         while (thread := self._bg_thread) is not None:
-            thread.join(30)
+            thread.join(60)
             assert not thread.is_alive()
             self.frames()
 

@@ -462,6 +462,10 @@ def test_collection_ids_accept_named_bare_and_missing_labels() -> None:
             False,
         ),  # Johnson Controls, two lines: only read so far
         ("M-006C_A-C02F-40-06FB-O00EF", False),  # Eelectron, one line: only read so far
+        ("M-0064_A-7311-21-35AD-O00EF", False),
+        ("M-006C_A-C031-21-DA28-O00EF", False),
+        ("M-019C_A-C031-21-9348-O00EF", False),
+        ("M-0077_A-DA11-21-A287-O00EF", False),
     ],
 )
 def test_saved_dali_data_of_an_unverified_gateway_is_shown_but_not_editable(

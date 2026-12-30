@@ -193,6 +193,28 @@ def description_tooltip(description: str) -> None:
     wrapped_tooltip(description)
 
 
+def tooltip_beside(text: str, low: imgui.ImVec2, high: imgui.ImVec2) -> None:
+    """A :func:`wrapped_tooltip` for the row from ``low`` to ``high`` instead of the mouse: right
+    of it, else left of it, so that the rows around it stay in sight; without room beside it below
+    or above it."""
+    padding, gap = imgui.get_style().window_padding, imgui.get_style().item_spacing.x
+    size = imgui.calc_text_size(text, wrap_width=px(_WRAP_WIDTH))
+    width, height = size.x + 2 * padding.x, size.y + 2 * padding.y
+    viewport = imgui.get_window_viewport()
+    left, top = viewport.work_pos.x, viewport.work_pos.y
+    right, bottom = left + viewport.work_size.x, top + viewport.work_size.y
+    y = max(top, min(low.y, bottom - height))
+    if high.x + gap + width <= right:
+        x = high.x + gap
+    elif low.x - gap - width >= left:
+        x = low.x - gap - width
+    else:
+        x = max(left, min(low.x, right - width))
+        y = high.y if high.y + height <= bottom else max(top, low.y - height)
+    imgui.set_next_window_pos(imgui.ImVec2(x, y))
+    wrapped_tooltip(text)
+
+
 def wrapped_tooltip(text: str) -> None:
     """A tooltip showing ``text`` wrapped at the description width (for texts that may hold a
     long description), or at the width of the screen where that is narrower, as on a phone."""

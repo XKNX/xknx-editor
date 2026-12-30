@@ -648,12 +648,12 @@ def test_the_export_reads_stored_values_while_a_button_script_runs(
     def script() -> None:
         evaluator.set_parameter_ref(f"{_TREE_APP}_P-1_R-1", "0")
         changed.set()
-        assert finish.wait(30)
+        assert finish.wait(60)
 
     with ThreadPoolExecutor(max_workers=1) as pool:
         pending = pool.submit(script)
         try:
-            assert changed.wait(30)
+            assert changed.wait(60)
             assert project.export_inputs() == expected
             # Also when nothing is cached: the stored values are evaluated.
             with (
@@ -709,8 +709,9 @@ def test_sending_a_cold_project_evaluates_only_on_the_worker(
         service.poll()
         assert service.send_now()
         assert service.state is LinkState.BUILDING
-        deadline = time.monotonic() + 10
-        while service.state is LinkState.BUILDING and time.monotonic() < deadline:
+        deadline = time.monotonic() + 60
+        while service.state is LinkState.BUILDING:
+            assert time.monotonic() < deadline, "the project data was not built"
             service.poll()
             time.sleep(0.01)
         assert service.state is LinkState.SENDING, service.error

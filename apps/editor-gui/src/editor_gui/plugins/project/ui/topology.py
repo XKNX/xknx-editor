@@ -302,6 +302,7 @@ class TopologyPanel:
         get_session: GetSession = one_session,
         reading: Reading = never_busy,
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
+        take_requested: Callable[[], tuple[str, int] | None] = lambda: None,
         description_first: Callable[[], bool] = lambda: False,
     ) -> None:
         """``on_park_device`` clears a device's (by id) device number, keeping it on its line
@@ -320,7 +321,13 @@ class TopologyPanel:
         configuration is pasted without its links ("": with them). In another ``get_session``
         no dialog asks about a device of the project before. ``get_loaded_key_ids`` gives the
         devices (ids) that hold a KNX Secure key of the project: an area, line or segment with
-        one is only deleted after a question."""
+        one is only deleted after a question. ``take_requested`` gives, once, the "backbone",
+        "area", "line" or "segment" another view asked to show here (kind, id)."""
+        self._take_requested = take_requested
+        # What was asked for, until it is drawn: scrolled to, with the area and line (kind, id) it
+        # is in opened.
+        self._shown: tuple[str, int] | None = None
+        self._shown_in: set[tuple[str, int]] = set()
         self._description_first = description_first
         self._session = SessionWatch(get_session)
         self._reading = reading
@@ -426,6 +433,8 @@ class TopologyPanel:
         self._open_delete_element_popup = False
         self._press_in_selection = None
         self._last_selected = None
+        self._shown = None
+        self._shown_in = set()
         self._shortcut_row = None
         self._rows = TreeRows()
         self._marked = ()
@@ -447,12 +456,17 @@ class TopologyPanel:
             devices, areas, lines_of, segment_of
         )
 
+        requested = self._take_requested() if real else None
+        if requested is not None:
+            self._product_texts = self._get_product_texts()
+            self._adopt_request(requested, areas, lines_of, device_tree, segment_of)
+
         self._filter_text = filter_box(
             "##device_filter", S.TOPOLOGY_FILTER_HINT, self._filter_text
         )
         words = search_words(self._filter_text)
         self._product_texts = self._get_product_texts() if words else {}
-        begin_tree_area("##topology_tree", real=real)
+        drawn = begin_tree_area("##topology_tree", real=real)
         self._shortcut_row = None
         self._rows.begin()
         rows: dict[int, list[_LineRows]] = {}
@@ -493,12 +507,78 @@ class TopologyPanel:
             areas, rows, unassigned, ordered_ids, words, empty=not devices and not areas
         )
         self._reveal = frozenset()
+        if drawn:
+            self._shown = None
+            self._shown_in = set()
         self._rows.end(real=real)
         if self._paste_dialog is not None:
             self._paste_dialog.handle_shortcuts(self._shortcut_row, self._rows)
         else:
             handle_row_keys(self._shortcut_row, self._rows)
         imgui.end_child()
+
+    def _adopt_request(
+        self,
+        requested: tuple[str, int],
+        areas: list[Area],
+        lines_of: dict[int, list[Line]],
+        device_tree: dict[int, dict[int, list[TreeDevice]]],
+        segment_of: dict[int, int],
+    ) -> None:
+        """Select what another view asked to show, and clear a filter that hides it. A main line
+        shows as its area, a main segment as its line."""
+        words = search_words(self._filter_text)
+        for area in areas:
+            top = ("backbone" if area.number == 0 else "area", area.id)
+            lines = lines_of[area.id]
+            path: list[tuple[str, int]] | None = (
+                [top] if requested[1] == area.id else None
+            )
+            if requested[0] not in ("backbone", "area"):
+                path = self._path_in_area(requested, top, lines)
+            if path is None:
+                continue
+            self._shown = path[-1]
+            self._shown_in = set(path[:-1])
+            self._select_element(*path[-1])
+            rows = [
+                self._filter_line(
+                    area,
+                    _LineRows(
+                        line,
+                        *_split_line(
+                            line,
+                            device_tree.get(area.number, {}).get(line.number, []),
+                            segment_of,
+                        ),
+                    ),
+                    words,
+                )
+                for line in lines
+            ]
+            left = {("line", row.line.id) for row in rows if row.shown}
+            if left or not _missing(area, words):
+                left.add(top)
+            left.update(("segment", s.id) for row in rows for s, _ in row.segments)
+            if words and not left.issuperset(path):
+                self._filter_text = ""
+            return
+
+    @staticmethod
+    def _path_in_area(
+        requested: tuple[str, int], area: tuple[str, int], lines: list[Line]
+    ) -> list[tuple[str, int]] | None:
+        """The nodes from the ``area`` down to the line or segment ``requested``; None when it is
+        not one of ``lines``."""
+        for line in lines:
+            node = [area] if line.number == 0 else [area, ("line", line.id)]
+            if requested in (("line", line.id), ("segment", line.main_segment_id)):
+                return node
+            if requested[0] == "segment" and any(
+                segment.id == requested[1] for segment in line.segments
+            ):
+                return [*node, requested]
+        return None
 
     def _render_tree(
         self,
@@ -588,12 +668,18 @@ class TopologyPanel:
                         ),
                         on_delete=lambda a=area, m=main: self._delete_area(a, m),
                     )
-            if words or any(self._reveals(row) for row in lines):
+            if (
+                words
+                or any(self._reveals(row) for row in lines)
+                or (kind, area.id) in self._shown_in
+            ):
                 imgui.set_next_item_open(True, imgui.Cond_.always)
             label = node_label(self._format_area_label(area, main), f"area_{area.id}")
             # The context menu belongs to the node whether it is open or closed.
             self._rows.row(("area", area.id))
             area_open = tree_node(label, area_flags)
+            if self._shown == (kind, area.id):
+                imgui.set_scroll_here_y()
             if row_chosen():
                 self._select_element(kind, area.id)
             self._render_area_context_menu(area, [row.line for row in lines], main)
@@ -661,10 +747,16 @@ class TopologyPanel:
                 on_delete=lambda: self._delete_line(area, line),
             )
         label = self._format_line_label(area, line)
-        if self._filter_text.strip() or self._reveals(row):
+        if (
+            self._filter_text.strip()
+            or self._reveals(row)
+            or ("line", line.id) in self._shown_in
+        ):
             imgui.set_next_item_open(True, imgui.Cond_.always)
         self._rows.row(("line", line.id))
         opened = tree_node(node_label(label, f"line_{line.id}"), flags)
+        if self._shown == ("line", line.id):
+            imgui.set_scroll_here_y()
         if row_chosen():
             self._select_element("line", line.id)
         self._render_line_context_menu(area, line, path)
@@ -732,6 +824,8 @@ class TopologyPanel:
             imgui.set_next_item_open(True, imgui.Cond_.always)
         self._rows.row(("segment", segment.id))
         opened = tree_node(node_label(label, f"segment_{segment.id}"), flags)
+        if self._shown == ("segment", segment.id):
+            imgui.set_scroll_here_y()
         if row_chosen():
             self._select_element("segment", segment.id)
         if context_menu(f"##segment_ctx_{segment.id}"):

@@ -220,6 +220,15 @@ msgstr "Port {port} başka bir program tarafından kullanılıyor, bu nedenle MC
 msgid "The MCP server could not start: {error}"
 msgstr "MCP sunucusu başlatılamadı: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Bu bilgisayarın {host} adresi yok. Kendi adreslerinden birini veya yalnızca bu bilgisayar için 127.0.0.1 adresini kullanın."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "{host} adresi bulunamadı. Nasıl yazıldığını kontrol edin veya yalnızca bu bilgisayar için 127.0.0.1 adresini kullanın."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Sistem, düzenleyicinin {port} numaralı portu kullanmasına izin vermiyor. Başka bir port seçin, genellikle 1023'ün üzerinde."
+
 msgid "Start Server"
 msgstr "Sunucuyu Başlat"
 
@@ -1098,6 +1107,9 @@ msgstr "Parolayı Tekrarla"
 msgid "The passwords do not match."
 msgstr "Parola uyuşmuyor."
 
+msgid "Creating the project…"
+msgstr "Proje oluşturuluyor…"
+
 msgid "Saving the project…"
 msgstr "Proje kaydediliyor…"
 
@@ -1128,8 +1140,8 @@ msgstr "İndir"
 msgid "Install Update"
 msgstr "Güncellemeyi Kur"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "\"Güncellemeyi Kur\", kurulum programını indirir, XKNX Editor'ü kapatır ve açık projeyle yeniden başlatır."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "\"Güncellemeyi Kur\", güncellemeyi indirir, XKNX Editor'ü kapatır ve açık projeyle yeniden başlatır."
 
 msgid "Downloading the update…"
 msgstr "Güncelleme indiriliyor…"
@@ -1411,6 +1423,9 @@ msgstr "Çok fazla yanlış parola girildi. Lütfen birkaç dakika sonra tekrar 
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} başka bir program tarafından kullanılıyor, bu nedenle tarayıcı arayüzü orada başlatılamıyor. Başka bir portla (ör. --web={example}) veya boş bir port alması için port belirtmeden başlatın."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Tarayıcı arayüzü başlatılamadı: {error}"
 
 msgid "Open in Browser"
 msgstr "Tarayıcıda Aç"
@@ -1934,6 +1949,12 @@ msgstr[1] "{name} dosyasındaki {count} ürün sürümü zaten katalogda:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{name} dosyasından {versions} içe aktarıldı, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Bu ürünler kataloğa bir projeden geldi ve ürün verileri bu dosyadakinden farklı. Katalog, projedeki verileri korur. Dosyadaki verileri kullanmak için ürünleri katalogdan silin ve dosyayı yeniden yükleyin:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Bu ürünler kataloğa bir projeden geldi ve bu dosyayla ortak bir uygulama programına sahip, ancak programın içeriği farklı. Bu uygulama programına sahip cihazlar ya projedeki ya da dosyadaki sürümü kullanır:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} ürün sürümü"
@@ -2249,3 +2270,17 @@ msgstr "Klasik"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Düzenleyiciyi bir sonraki başlatışınızda kullanıcı arayüzü değişecek."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} cihaz hiçbir hatta değil ve dışa aktarılan ETS projesinde eksik. Önce bir hatta yerleştirip tekrar dışa aktarın."
+msgstr[1] "{count} cihaz hiçbir hatta değil ve dışa aktarılan ETS projesinde eksik. Önce bir hatta yerleştirip tekrar dışa aktarın."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Eksik ürün verilerini kataloğa ekleyin ve yeniden dışa aktarın: {references}"
+
+msgid "Save Imported Project As"
+msgstr "İçe Aktarılan Projeyi Farklı Kaydet"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Hiçbir şey açılmadı. İçe aktarma için yeni proje dosyasının kaydedileceği bir konum gerekir."

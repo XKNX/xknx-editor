@@ -115,14 +115,21 @@ class Curves:
         self._last: MonitorRecord | None = None
         self._first = 0
         self._seen = 0.0
+        # The group keys its secured telegrams were decrypted with.
+        self._keys_version = 0
 
     def update(self, dpts: dict[int, str | None]) -> None:
         """Read what was added to the log; the whole log only when that was cleared or loaded,
-        or when ``dpts`` (the ticked group addresses with their datapoint types) changed."""
+        when ``dpts`` (the ticked group addresses with their datapoint types) changed, or when
+        there are other keys for its secured telegrams."""
         if dpts != self._dpts:
             self._dpts = dpts
             self._last = None
         part = self._read_log(self._last)
+        if part.keys_version != self._keys_version:
+            self._keys_version = part.keys_version
+            if part.continued:
+                part = self._read_log(None)
         if not part.continued:
             self._runs = {raw: [] for raw in self._dpts}
             self._last = None

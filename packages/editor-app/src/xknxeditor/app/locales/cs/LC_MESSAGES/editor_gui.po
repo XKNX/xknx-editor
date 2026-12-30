@@ -220,6 +220,15 @@ msgstr "Port {port} už používá jiný program, proto nelze spustit server MCP
 msgid "The MCP server could not start: {error}"
 msgstr "Server MCP se nepodařilo spustit: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Tento počítač nemá adresu {host}. Použijte některou z jeho vlastních adres, nebo 127.0.0.1 pouze pro tento počítač."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Adresa {host} nebyla nalezena. Zkontrolujte, jak je napsaná, nebo použijte 127.0.0.1 pouze pro tento počítač."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Systém nedovoluje editoru používat port {port}. Zvolte jiný port, obvykle vyšší než 1023."
+
 msgid "Start Server"
 msgstr "Spustit server"
 
@@ -1102,6 +1111,9 @@ msgstr "Opakování hesla"
 msgid "The passwords do not match."
 msgstr "Hesla se neshodují."
 
+msgid "Creating the project…"
+msgstr "Projekt se vytváří…"
+
 msgid "Saving the project…"
 msgstr "Projekt se ukládá…"
 
@@ -1132,8 +1144,8 @@ msgstr "Stáhnout"
 msgid "Install Update"
 msgstr "Instalovat aktualizaci"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "„Instalovat aktualizaci“ stáhne instalační program, zavře XKNX Editor a znovu ho spustí s otevřeným projektem."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "„Instalovat aktualizaci“ stáhne aktualizaci, zavře XKNX Editor a znovu ho spustí s otevřeným projektem."
 
 msgid "Downloading the update…"
 msgstr "Stahování aktualizace…"
@@ -1416,6 +1428,9 @@ msgstr "Příliš mnoho nesprávných hesel. Zkuste to prosím znovu za několik
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} už používá jiný program, proto tam nelze spustit rozhraní v prohlížeči. Spusťte ho s jiným portem (např. --web={example}) nebo bez portu, aby se použil volný."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Rozhraní v prohlížeči se nepodařilo spustit: {error}"
 
 msgid "Open in Browser"
 msgstr "Otevřít v prohlížeči"
@@ -1963,6 +1978,12 @@ msgstr[2] "{count} verzí produktů z {name}, všechny už jsou v katalogu:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Z {name} importováno: {versions}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Tyto produkty jsou v katalogu z projektu a mají jiná produktová data než tento soubor. Katalog si ponechává data z projektu. Chcete-li použít data ze souboru, smažte produkty z katalogu a načtěte soubor znovu:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Tyto produkty jsou v katalogu z projektu a mají s tímto souborem společný aplikační program, jeho obsah se však liší. Zařízení s tímto aplikačním programem používají buď verzi z projektu, nebo verzi ze souboru:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} verze produktu"
@@ -2280,3 +2301,18 @@ msgstr "Klasické"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Uživatelské rozhraní se změní při příštím spuštění editoru."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} zařízení není na žádné lince a chybí v exportovaném projektu ETS. Nejprve ho umístěte na linku a exportujte znovu."
+msgstr[1] "{count} zařízení nejsou na žádné lince a chybí v exportovaném projektu ETS. Nejprve je umístěte na linku a exportujte znovu."
+msgstr[2] "{count} zařízení není na žádné lince a chybí v exportovaném projektu ETS. Nejprve je umístěte na linku a exportujte znovu."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Přidejte chybějící údaje o produktech do katalogu a opakujte export: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Uložit importovaný projekt jako"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nic nebylo otevřeno. Import potřebuje umístění pro nový soubor projektu."

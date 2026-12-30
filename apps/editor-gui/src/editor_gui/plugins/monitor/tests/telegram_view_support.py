@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import time
 from collections.abc import Callable
 from pathlib import Path
 from unittest.mock import MagicMock
@@ -25,6 +24,7 @@ from xknxeditor.app.plugins.monitor.records import (
     RecordKind,
 )
 from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
+from xknxeditor.app.tests.waiting import wait_until
 
 
 def telegram(address: str, value: int | None = 1, seconds: float = 0) -> MonitorRecord:
@@ -112,10 +112,7 @@ class Monitor:
 
     def replay_ended(self) -> None:
         """Wait for the replay, then draw what it reports."""
-        end = time.monotonic() + 30
-        while self.service.replaying:
-            assert time.monotonic() < end
-            time.sleep(0.001)
+        wait_until(lambda: not self.service.replaying, "the end of the replay")
         self.screen.frame()
 
     def export(self, path: Path, scope: str | None = None) -> None:

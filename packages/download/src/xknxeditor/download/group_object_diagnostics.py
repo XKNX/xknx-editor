@@ -19,6 +19,7 @@ from xknx.profile.const import ResourceObjectType
 from xknx.telegram.apci import (
     FunctionPropertyExtCommand,
     FunctionPropertyExtStateResponse,
+    ReturnCode,
 )
 
 from .errors import LoadStateError
@@ -93,8 +94,11 @@ async def send_command(
     payload = telegram.payload
     if not isinstance(payload, FunctionPropertyExtStateResponse):
         raise LoadStateError(f"{address} gave no Group Object Diagnostics response")
-    if payload.return_code.value != 0:
+    code = payload.return_code
+    if code != ReturnCode.E_SUCCESS:
+        # a code only this function defines comes as a number
+        number = code if isinstance(code, int) else code.value
         raise LoadStateError(
             f"{address} refused the Group Object Diagnostics command "
-            f"{command.hex(' ')}: return code {payload.return_code.value:02X}h"
+            f"{command.hex(' ')}: return code {number:02X}h"
         )

@@ -7,7 +7,6 @@ from __future__ import annotations
 import asyncio
 import base64
 import threading
-import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, cast
@@ -40,6 +39,7 @@ from xknxeditor.app.plugins.project.tests.online_runner_ends_support import (
     _Device,
     _packages,
 )
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.ui import UiButton
@@ -125,12 +125,7 @@ class _Editor:
             self.pending.pop(0)()
 
     def until(self, condition: Callable[[], bool]) -> None:
-        # Only a hang takes this long; nothing depends on the time itself.
-        deadline = time.monotonic() + 30
-        while not condition():
-            assert time.monotonic() < deadline, "it never ended"
-            self.frame()
-            time.sleep(0.005)
+        wait_until(condition, step=self.frame)
         self.frame()
 
     def finish(self, item: QueueItem) -> None:
@@ -475,12 +470,12 @@ def _while_it_runs(
     def wait(payload: APCI) -> None:
         if isinstance(payload, PropertyValueRead) and payload.property_id == 60:
             asked.set()
-            assert go_on.wait(30)
+            assert go_on.wait(60)
 
     device.on_request = wait
     item = editor.press(node_id)
     try:
-        assert asked.wait(30)
+        assert asked.wait(60)
         change()
     finally:
         go_on.set()

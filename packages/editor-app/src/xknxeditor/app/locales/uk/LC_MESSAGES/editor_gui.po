@@ -220,6 +220,15 @@ msgstr "Порт {port} уже використовується іншою пр�
 msgid "The MCP server could not start: {error}"
 msgstr "Не вдалося запустити сервер MCP: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Цей комп'ютер не має адреси {host}. Використайте одну з його власних адрес або 127.0.0.1 лише для цього комп'ютера."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Адресу {host} не знайдено. Перевірте, як її написано, або використайте 127.0.0.1 лише для цього комп'ютера."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Система не дозволяє редактору використовувати порт {port}. Виберіть інший порт, зазвичай вище 1023."
+
 msgid "Start Server"
 msgstr "Запустити сервер"
 
@@ -1102,6 +1111,9 @@ msgstr "Повторити пароль"
 msgid "The passwords do not match."
 msgstr "Паролі не збігаються."
 
+msgid "Creating the project…"
+msgstr "Створення проєкту…"
+
 msgid "Saving the project…"
 msgstr "Збереження проєкту…"
 
@@ -1132,8 +1144,8 @@ msgstr "Завантажити оновлення"
 msgid "Install Update"
 msgstr "Встановити оновлення"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "«Встановити оновлення» завантажує інсталятор, закриває XKNX Editor і знову запускає його з відкритим проєктом."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "«Встановити оновлення» завантажує оновлення, закриває XKNX Editor і знову запускає його з відкритим проєктом."
 
 msgid "Downloading the update…"
 msgstr "Завантаження оновлення…"
@@ -1416,6 +1428,9 @@ msgstr "Забагато неправильних паролів. Спробуй
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Порт {port} уже використовується іншою програмою, тому інтерфейс браузера не може там запуститися. Запустіть його з іншим портом (напр. --web={example}) або без порту, щоб використати вільний."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Не вдалося запустити інтерфейс браузера: {error}"
 
 msgid "Open in Browser"
 msgstr "Відкрити в браузері"
@@ -1963,6 +1978,12 @@ msgstr[2] "{count} версій продуктів з {name}, усі вже в �
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "З {name} імпортовано {versions}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Ці продукти потрапили до каталогу з проєкту, і їхні дані відрізняються від даних у цьому файлі. Каталог зберігає дані з проєкту. Щоб використати дані з файлу, видаліть продукти з каталогу й завантажте файл знову:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Ці продукти потрапили до каталогу з проєкту й мають спільну з цим файлом прикладну програму, але її вміст відрізняється. Пристрої з цією прикладною програмою використовують або версію з проєкту, або версію з файлу:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} версію продукту"
@@ -2280,3 +2301,18 @@ msgstr "Класичний"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Інтерфейс зміниться під час наступного запуску редактора."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} пристрій не розміщено на жодній лінії, тому його немає в експортованому проєкті ETS. Спочатку розмістіть його на лінії та експортуйте ще раз."
+msgstr[1] "{count} пристрої не розміщено на жодній лінії, тому їх немає в експортованому проєкті ETS. Спочатку розмістіть їх на лінії та експортуйте ще раз."
+msgstr[2] "{count} пристроїв не розміщено на жодній лінії, тому їх немає в експортованому проєкті ETS. Спочатку розмістіть їх на лінії та експортуйте ще раз."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Додайте відсутні дані про продукти до каталогу та повторіть експорт: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Зберегти імпортований проєкт як"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Нічого не відкрито. Для імпорту потрібне місце для нового файлу проєкту."

@@ -220,6 +220,15 @@ msgstr "Port {port} används redan av ett annat program, så MCP-servern kan int
 msgid "The MCP server could not start: {error}"
 msgstr "MCP-servern kunde inte starta: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Den här datorn har inte adressen {host}. Använd en av dess egna adresser, eller 127.0.0.1 endast för den här datorn."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Adressen {host} hittades inte. Kontrollera hur den är skriven, eller använd 127.0.0.1 endast för den här datorn."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Systemet tillåter inte att redigeraren använder port {port}. Välj en annan port, vanligtvis över 1023."
+
 msgid "Start Server"
 msgstr "Starta server"
 
@@ -1098,6 +1107,9 @@ msgstr "Upprepa lösenord"
 msgid "The passwords do not match."
 msgstr "Lösenorden överensstämmer inte."
 
+msgid "Creating the project…"
+msgstr "Skapar projektet…"
+
 msgid "Saving the project…"
 msgstr "Sparar projektet…"
 
@@ -1128,8 +1140,8 @@ msgstr "Ladda ner"
 msgid "Install Update"
 msgstr "Installera uppdatering"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "Installera uppdatering laddar ner installationsprogrammet, stänger XKNX Editor och startar det igen med det öppna projektet."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "Installera uppdatering laddar ner uppdateringen, stänger XKNX Editor och startar det igen med det öppna projektet."
 
 msgid "Downloading the update…"
 msgstr "Laddar ner uppdateringen…"
@@ -1411,6 +1423,9 @@ msgstr "För många felaktiga lösenord. Försök igen om några minuter."
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} används redan av ett annat program, så webbläsargränssnittet kan inte starta där. Starta det med en annan port (t.ex. --web={example}) eller utan port för att ta en ledig."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Webbläsargränssnittet kunde inte starta: {error}"
 
 msgid "Open in Browser"
 msgstr "Öppna i webbläsaren"
@@ -1934,6 +1949,12 @@ msgstr[1] "{count} produktversioner från {name}, alla finns redan i katalogen:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{versions} importerade från {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "De här produkterna finns i katalogen från ett projekt, med andra produktdata än i den här filen. Katalogen behåller data från projektet. Om du vill använda filens data tar du bort produkterna från katalogen och läser in filen igen:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "De här produkterna finns i katalogen från ett projekt och har ett applikationsprogram gemensamt med den här filen, men dess innehåll skiljer sig. Enheter med det här applikationsprogrammet använder antingen versionen från projektet eller den från filen:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} produktversion"
@@ -2249,3 +2270,17 @@ msgstr "Klassiskt"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Användargränssnittet ändras nästa gång du startar redigeraren."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} enhet finns inte på någon linje och saknas i det exporterade ETS-projektet. Placera den på en linje först och exportera igen."
+msgstr[1] "{count} enheter finns inte på någon linje och saknas i det exporterade ETS-projektet. Placera dem på en linje först och exportera igen."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Lägg till produktdata som saknas i katalogen och exportera igen: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Spara importerat projekt som"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Inget öppnades. Importen behöver en plats för den nya projektfilen."

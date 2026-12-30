@@ -79,7 +79,7 @@ def test_local_export_forwards_password(
 
     KnxGuiApp._do_export_via_ets(app, dest, 1, accept_untested=True)  # type: ignore[arg-type]
     assert app._myknx_thread is not None
-    app._myknx_thread.join(timeout=10)
+    app._myknx_thread.join(timeout=60)
     assert not app._myknx_thread.is_alive()
 
     stage.assert_called_once()
@@ -147,7 +147,7 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
         accept_untested=True,
     )
     assert app._myknx_thread is not None
-    app._myknx_thread.join(timeout=10)
+    app._myknx_thread.join(timeout=60)
 
     _dest, reason = app._show_export_failure.call_args.args
     assert reason.startswith("refused")

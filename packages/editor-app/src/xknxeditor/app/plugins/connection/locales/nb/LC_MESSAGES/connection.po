@@ -130,6 +130,15 @@ msgstr "Ingen gatewayer funnet"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "macOS gir kanskje ikke XKNX Editor tilgang til det lokale nettverket. Tillat det i Systeminnstillinger > Personvern og sikkerhet > Lokalt nettverk."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Nettverket til containeren sender kanskje ikke søket videre. Skriv inn IP-adressen til grensesnittet manuelt, eller kjør containeren med vertens nettverk."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "En brannmur holder kanskje svarene tilbake. Tillat XKNX Editor i den, eller skriv inn IP-adressen til grensesnittet manuelt."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "Du kan også skrive inn IP-adressen til grensesnittet manuelt."
+
 msgid "Manual Connection"
 msgstr "Manuell tilkobling"
 
@@ -199,6 +208,9 @@ msgstr "Stopp busmonitor"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Grensesnittet krever KNX IP Secure, men verken prosjektet eller en lastet nøkkelring har passordene."
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "Dette grensesnittet var sikret med KNX IP Secure, men nå melder det det ikke eller svarer ikke. Editoren kobler bare til uten KNX IP Secure hvis du velger det."
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "Grensesnittet kan ikke nås eller svarer ikke."
 
@@ -241,6 +253,15 @@ msgstr "Core-versjon: {version}"
 msgid "Services: {services}"
 msgstr "Tjenester: {services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "Koble til uten KNX IP Secure"
+
+msgid "Secured with KNX IP Secure"
+msgstr "Sikret med KNX IP Secure"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "Ikke sikret med KNX IP Secure"
+
 msgid "Retry: {target}"
 msgstr "Prøv på nytt: {target}"
 
@@ -261,6 +282,9 @@ msgstr "XKNX Editor kunne ikke fastsette en tilgjengelig tilkobling."
 
 msgid "The connection {name} is not available."
 msgstr "Tilkoblingen {name} er ikke tilgjengelig."
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "Hvis du vil bruke grensesnittet uten KNX IP Secure, avbryter du og kobler til det i menyen Gateway. Når det mislykkes, tilbyr menyen «{action}»."
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "Du kan heller bruke noen av tilkoblingene angitt nedenfor."

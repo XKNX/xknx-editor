@@ -28,13 +28,14 @@ from xknxeditor.app.plugins.connection.service import (
     ConnectionState,
 )
 from xknxeditor.app.plugins.connection.session import ConnectionSession
-from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule, until
+from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule
 from xknxeditor.app.plugins.connection.usb import UsbTarget
 from xknxeditor.app.plugins.connection.xknx_usb.const import (
     DeviceFeature,
     DeviceFeatureService,
 )
 from xknxeditor.app.plugins.connection.xknx_usb.frame import device_feature_frame
+from xknxeditor.app.tests.waiting import until
 
 from .usb_connection_support import _DEVICE
 
@@ -209,7 +210,7 @@ async def test_a_broken_ip_tunnel(
 
         server = await _tunnelling_server(port)
         # xknx's second attempt
-        await until(lambda: not connection.interrupted, timeout=10)
+        await until(lambda: not connection.interrupted)
         assert _bar(plugin, drawn) == [connected]
     finally:
         await plugin._disconnect_async()
