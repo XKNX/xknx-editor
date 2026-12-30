@@ -330,11 +330,11 @@ msgstr "Die späteren Schritte können nicht als Sicherung gespeichert werden: {
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Das Projekt hat sich geändert, während die Sicherung erstellt wurde. Der Schritt wurde daher nicht wiederhergestellt. Versuchen Sie es erneut."
 
-msgid "Before import"
-msgstr "Vor Import"
+msgid "Before replacement"
+msgstr "Vor dem Ersetzen"
 
-msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
-msgstr "Das Projekt, das vor dem Import in {name} war, wurde als Sicherung aufbewahrt, siehe {menu}: {path}"
+msgid "The project that was in {name} before was kept as a backup, see {menu}: {path}"
+msgstr "Das Projekt, das vorher in {name} war, wurde als Sicherung aufbewahrt, siehe {menu}: {path}"
 
 msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
 msgstr "In {name} war kein unbeschädigtes Projekt, daher wurde keine Sicherung davon erstellt. Die Datei wurde als {path} aufbewahrt."

@@ -3834,6 +3834,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grubun tanımı değişti."
 msgstr[1] "{count} grubun tanımı değişti."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grubun adı değişti:"
+msgstr[1] "{count} grubun adı değişti:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} grup adresinin adı değişti:"
+msgstr[1] "{count} grup adresinin adı değişti:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} grup adresi bir gruba yerleştirilemedi."

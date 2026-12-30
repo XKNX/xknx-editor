@@ -47,6 +47,8 @@ _LATER = (
     "xknxeditor.prod.script.vbscript",
     "httpx",
     "darkdetect",
+    "xknxeditor.home_assistant.host_link",
+    "starlette",
 )
 
 

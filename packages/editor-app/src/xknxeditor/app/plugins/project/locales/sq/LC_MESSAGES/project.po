@@ -3834,6 +3834,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grup mori një përshkrim tjetër."
 msgstr[1] "{count} grupe morën një përshkrim tjetër."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grup mori një emër tjetër:"
+msgstr[1] "{count} grupe morën një emër tjetër:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} adresë grupi mori një emër tjetër:"
+msgstr[1] "{count} adresa grupi morën një emër tjetër:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} adresë grupi nuk u vendos dot në një grup."
