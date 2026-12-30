@@ -1,8 +1,9 @@
-"""The ABB i-bus tab: draws the pages of a device the i-bus Tool knows and its actions; what
-happens with them is the :class:`AbbIbusSession`'s."""
+"""The ABB i-bus tab: draws what ``abb_ibus.view`` gives of a device the i-bus Tool knows,
+and passes what the user does to its :class:`AbbIbusSession`."""
 
 from __future__ import annotations
 
+import math
 from collections.abc import Hashable
 from dataclasses import dataclass, field
 from weakref import WeakKeyDictionary
@@ -29,27 +30,22 @@ from xknxeditor.app.plugins.project.abb_ibus.session import (
     AbbIbusSession,
     AbbIbusSessions,
     DescriptionLoader,
-    TableKey,
-    ViewKey,
-    complete,
 )
 from xknxeditor.app.plugins.project.abb_ibus.strings import S, label
-from xknxeditor.app.programming_abb_ibus import format_value, ibus_device
-from xknxeditor.proj.core.whole_file import write_whole_text
-from xknxeditor.vendor.ibus import missing_descriptions
-from xknxeditor.vendor.ibus.model import (
-    Action,
-    Label,
-    Page,
-    PageState,
-    Param,
-    ParamValue,
-    Row,
-    Table,
-    Value,
-    Values,
+from xknxeditor.app.plugins.project.abb_ibus.view import (
+    ActionView,
+    CellView,
+    InputView,
+    PageView,
+    RowView,
+    TableView,
+    TabView,
+    ValuesView,
+    page_view,
+    tab_view,
 )
-from xknxeditor.vendor.ibus.model import Device as IbusDevice
+from xknxeditor.app.programming_abb_ibus import ibus_device
+from xknxeditor.proj.core.whole_file import write_whole_text
 
 
 @dataclass
@@ -82,73 +78,55 @@ def _hint(text: str) -> None:
     _wrapped(text, imgui.get_style_color_vec4(imgui.Col_.text_disabled))
 
 
-def value_text(value: Value, unit: str = "") -> str:
-    """A value as the tab shows it."""
-    return format_value(value, label, unit)
-
-
-def param_widget(
-    param: Param,
-    value: ParamValue | None,
+def input_widget(
+    field: InputView,
     widget_id: str,
     typed: dict[Hashable, str],
     typed_key: Hashable,
     *,
     width: float | None = None,
-) -> ParamValue | None:
-    """The input of ``param`` showing ``value``; returns the value entered, None for a whole
-    number that is not in the range, which ``typed`` keeps under ``typed_key``. In a table cell
-    (``width`` -1) a checkbox has no text."""
+) -> bool | float | None:
+    """The input ``field``; returns the value entered, None for a whole number that is not in
+    the range, which ``typed`` keeps under ``typed_key``. In a table cell (``width`` -1) a
+    checkbox has no text."""
+    value = field.value
     imgui.push_id(widget_id)
     try:
-        if param.kind == "bool":
-            text = "##value" if width is not None else label(param.label)
+        if field.kind == "bool":
+            text = "##value" if width is not None else field.text
             changed, checked = checkbox(text, bool(value), centred=width is None)
             return checked if changed else value
         imgui.set_next_item_width(imgui.get_font_size() * 9 if width is None else width)
-        if param.kind == "int":
+        if field.kind == "int":
             return number_field(
-                f"##{param.key}",
+                f"##{field.key}",
                 None if value is None else int(value),
-                int(param.minimum),
-                int(param.maximum),
+                int(field.minimum),
+                int(field.maximum),
                 typed,
                 typed_key,
             )
-        assert value is not None  # only a whole number can be refused
-        if param.kind == "choice":
-            values: list[ParamValue] = [c.value for c in param.choices]
-            texts = [label(c.label) for c in param.choices]
-            if value not in values:
-                # A value the device reported that is not a choice stays as it is.
-                values.append(value)
-                texts.append(value_text(value))
-            changed, index = combo(f"##{param.key}", values.index(value), texts)
+        if field.kind == "choice":
+            assert value is not None  # only a number can be refused
+            values = [c.value for c in field.choices]
+            changed, index = combo(
+                f"##{field.key}", values.index(value), [c.text for c in field.choices]
+            )
             return values[index] if changed else value
-        changed, number = imgui.input_double(f"##{param.key}", float(value))
+        changed, number = imgui.input_double(
+            f"##{field.key}", math.nan if value is None else float(value)
+        )
         if not changed:
             return value
-        return float(min(max(number, param.minimum), param.maximum))
+        return float(min(max(number, field.minimum), field.maximum))
     finally:
         imgui.pop_id()
 
 
-def param_text(param: Param) -> str:
-    """The text beside an input, with its unit."""
-    text = label(param.label)
-    return f"{text} ({param.unit})" if param.unit else text
-
-
-def action_text(action: Action) -> str:
-    """An action's button: one that asks first ends with "…"."""
-    text = label(action.label)
-    return f"{text}…" if action.confirm and not text.endswith("…") else text
-
-
-def _param_width(param: Param) -> float:
+def _input_width(field: InputView) -> float:
     """The width of an input with its text."""
-    text = imgui.calc_text_size(param_text(param)).x
-    if param.kind == "bool":
+    text = imgui.calc_text_size(field.text).x
+    if field.kind == "bool":
         return checkbox_text_indent() + text
     return imgui.get_font_size() * 9 + imgui.get_style().item_spacing.x + text
 
@@ -168,57 +146,43 @@ class AbbIbusPanel:
         return self._shown.setdefault(session, _Shown())
 
     def render(self, device: Device, connected: bool) -> None:
-        found = ibus_device(device.app.id if device.app else None)
-        if found is None:
+        if ibus_device(device.app.id if device.app else None) is None:
             return
         session = self.sessions.of(device)
         imgui.push_id(f"abb_ibus_{self.sessions.project.generation}_{device.node_id}")
         try:
-            _hint(f"{found.product.name}: {S.NOT_VERIFIED}")
-            self._descriptions(found)
+            self._load_descriptions()
             session.update()
-            busy = session.busy
-            imgui.begin_disabled(busy)
-            if len(found.channels) > 1:
-                _, channel = combo(
-                    S.CHANNEL,
-                    min(session.channel, len(found.channels) - 1),
-                    list(found.channels),
-                )
-                session.choose_channel(channel)
-            changed, allow = checkbox(S.ALLOW_CHANGES_OPTION, session.allow_changes)
+            tab = tab_view(session, connected=connected)
+            _hint(tab.about)
+            self._descriptions(tab)
+            imgui.begin_disabled(tab.busy)
+            if len(tab.channels) > 1:
+                _, channel = combo(S.CHANNEL, tab.channel, list(tab.channels))
+                if channel != tab.channel:
+                    session.choose_channel(channel)
+                    tab = tab_view(session, connected=connected)
+            changed, allow = checkbox(S.ALLOW_CHANGES_OPTION, tab.allow_changes)
             if changed:
                 if allow:
                     self.shown(session).asking_changes = True
                 else:
                     session.allow(False)
             imgui.end_disabled()
-            error = session.error
-            if not device.individual_address:
-                _hint(S.NO_ADDRESS)
-                connected = False
-            elif not connected:
-                _hint(S.CONNECT_FIRST)
-            if error:
-                _wrapped(error, status_color("error"))
-            if (
-                session.channel in session.outdated
-                and not busy
-                and error != S.ADDRESSES_CHANGED
-            ):
-                _wrapped(S.ADDRESSES_CHANGED, status_color("warning"))
+            for notice in tab.notices:
+                if notice.kind == "hint":
+                    _hint(notice.text)
+                else:
+                    _wrapped(notice.text, status_color(notice.kind))
             self._save_report(session)
             self._ask_changes(session)
             self._confirm(session)
-            pages = found.pages()
-            if len(pages) == 1:
-                session.page = pages[0].key
-                self._page(pages[0], session, busy, connected)
+            if len(tab.pages) == 1:
+                self._page(session, tab.pages[0][0], connected)
             elif begin_tab_bar("##abb_ibus_pages"):
-                for page in pages:
-                    if imgui.begin_tab_item(f"{label(page.title)}###{page.key}")[0]:
-                        session.page = page.key
-                        self._page(page, session, busy, connected)
+                for key, title in tab.pages:
+                    if imgui.begin_tab_item(f"{title}###{key}")[0]:
+                        self._page(session, key, connected)
                         imgui.end_tab_item()
                 imgui.end_tab_bar()
             typed = self.shown(session).typed_numbers
@@ -231,19 +195,21 @@ class AbbIbusPanel:
         finally:
             imgui.pop_id()
 
-    def _descriptions(self, found: IbusDevice) -> None:
-        """Offer to load the device descriptions the device lacks."""
-        loader = self._loader
+    def _load_descriptions(self) -> None:
+        """Load the device descriptions of the file chosen."""
         if self._choosing is not None and self._choosing.ready(0):
             chosen = self._choosing.result()
             self._choosing = None
             if chosen:
-                loader.start(chosen[0])
-        loader.update()
-        missing = missing_descriptions(found)
-        if missing is None:
+                self._loader.start(chosen[0])
+        self._loader.update()
+
+    def _descriptions(self, tab: TabView) -> None:
+        """Offer to load the device descriptions the device lacks."""
+        loader = self._loader
+        if not tab.descriptions_needed:
             return
-        _wrapped(label(missing.text), status_color("warning"))
+        _wrapped(tab.descriptions_needed, status_color("warning"))
         _hint(S.DESCRIPTIONS_HINT)
         imgui.begin_disabled(self._choosing is not None or loader.reading)
         if imgui.button(S.LOAD_DESCRIPTIONS):
@@ -303,7 +269,7 @@ class AbbIbusPanel:
         title = f"{S.CONFIRM_TITLE}###abb_ibus_confirm"
         question = session.question
         if closed_by_error(title) and question is not None:
-            session.answer(question, False)
+            session.answer(question.number, False)
             question = None
         if question is not None:
             imgui.open_popup(title)
@@ -313,132 +279,95 @@ class AbbIbusPanel:
                 imgui.close_current_popup()
                 end_dialog()
                 return
-            imgui.text_wrapped(question.text)
+            imgui.text_wrapped(label(question.action.confirm))
             clicked = dialog_buttons(S.CONTINUE, S.CANCEL)
             if clicked is not None:
-                session.answer(question, clicked == 0)
+                session.answer(question.number, clicked == 0)
                 imgui.close_current_popup()
             end_dialog()
 
     def _action_button(
         self,
         session: AbbIbusSession,
-        page: str,
-        action: Action,
-        row: str | None,
-        enabled: bool,
-        seen: int,
+        page: PageView,
+        action: ActionView,
+        row: str | None = None,
     ) -> None:
         imgui.push_id(action.key)
-        inputs = session.action_inputs(page, action)
-        for index, param in enumerate(action.params):
+        for index, entry in enumerate(action.inputs):
             if index:
-                same_line_if_fits(_param_width(param))
-            inputs[param.key] = param_widget(
-                param,
-                inputs[param.key],
-                param.key,
+                same_line_if_fits(_input_width(entry))
+            entered = input_widget(
+                entry,
+                entry.key,
                 self.shown(session).typed_numbers,
-                ("input", page, action.key, param.key),
+                ("input", page.key, action.key, entry.key),
             )
-            if param.kind != "bool":
-                text = param_text(param)
-                same_line_if_fits(imgui.calc_text_size(text).x)
-                imgui.text(text)
-        text = action_text(action)
-        if action.params:
-            same_line_if_fits(button_width(text))
-        allowed = (
-            enabled
-            and (session.allow_changes or not action.changes)
-            and complete(inputs) is not None
-        )
-        imgui.begin_disabled(not allowed)
-        if imgui.button(text) and allowed:
-            session.run(page, action.key, row, seen=seen)
+            if entered != entry.value:
+                session.enter(page.key, action.key, entry.key, entered)
+            if entry.kind != "bool":
+                same_line_if_fits(imgui.calc_text_size(entry.text).x)
+                imgui.text(entry.text)
+        if action.inputs:
+            same_line_if_fits(button_width(action.text))
+        imgui.begin_disabled(not action.enabled)
+        if imgui.button(action.text) and action.enabled:
+            session.run(page.key, action.key, row, seen=page.seen)
         imgui.end_disabled()
         imgui.pop_id()
 
-    def _page(
-        self, page: Page, session: AbbIbusSession, busy: bool, connected: bool
-    ) -> None:
-        imgui.push_id(page.key)
-        imgui.begin_disabled(busy or not connected)
+    def _page(self, session: AbbIbusSession, key: str, connected: bool) -> None:
+        session.page = key
+        page = page_view(session, key, connected=connected)
+        imgui.push_id(key)
+        imgui.begin_disabled(not page.can_choose)
         if page.item is not None:
-            item = param_widget(
-                page.item,
-                session.item(page.key),
-                "item",
-                self.shown(session).typed_numbers,
-                ("item", page.key),
+            item = input_widget(
+                page.item, "item", self.shown(session).typed_numbers, ("item", key)
             )
-            session.choose_item(page.key, item)
+            if item != page.item.value:
+                session.choose_item(key, item)
+                page = page_view(session, key, connected=connected)
             imgui.same_line()
-            imgui.text(label(page.item.label))
-        refused = page.item is not None and session.item(page.key) is None
-        imgui.begin_disabled(refused)
+            imgui.text(page.item.text if page.item is not None else "")
+        imgui.begin_disabled(not page.can_read)
         if imgui.button(S.READ):
-            session.read(page.key)
+            session.read(key)
         imgui.end_disabled()
         same_line_if_fits(button_width(S.AUTO_REFRESH) + imgui.get_frame_height())
         _, session.auto_refresh = checkbox(
             S.AUTO_REFRESH, session.auto_refresh, centred=True
         )
         imgui.end_disabled()
-        if refused:
-            # Nothing is shown for it, and nothing can be done with it.
-            imgui.pop_id()
-            return
-        seen = session.seen
-        view = session.view(page.key)
-        current = session.pages.get(view)
-        if current is None:
-            _hint(S.READ_FIRST)
-        else:
-            for note in current.notes:
-                _wrapped(label(note.text), status_color("warning"))
-            for block in page.blocks:
-                imgui.separator_text(label(block.title))
-                if isinstance(block, Values):
-                    self._values(block, current)
-                else:
-                    self._table(view, block, current, session, busy, connected, seen)
+        if page.hint:
+            _hint(page.hint)
+        for note in page.notes:
+            _wrapped(note, status_color("warning"))
+        for block in page.blocks:
+            imgui.separator_text(block.title)
+            if isinstance(block, ValuesView):
+                self._values(block)
+            else:
+                self._table(session, page, block)
         if page.actions:
             imgui.separator()
             for action in page.actions:
-                self._action_button(
-                    session, page.key, action, None, not busy and connected, seen
-                )
+                self._action_button(session, page, action)
         imgui.pop_id()
 
-    def _values(self, block: Values, current: PageState) -> None:
-        values = current.values.get(block.key, {})
+    def _values(self, block: ValuesView) -> None:
         flags = imgui.TableFlags_.borders | imgui.TableFlags_.row_bg
         if not begin_data_table(block.key, 2, flags):
             return
-        for item in block.fields:
-            if item.key not in values:
-                continue
+        for name, value in block.lines:
             imgui.table_next_row()
             imgui.table_next_column()
-            imgui.text(label(item.label))
+            imgui.text(name)
             imgui.table_next_column()
-            imgui.text(value_text(values[item.key], item.unit))
+            imgui.text(value)
         imgui.end_table()
 
-    def _table(
-        self,
-        view: ViewKey,
-        table: Table,
-        current: PageState,
-        session: AbbIbusSession,
-        busy: bool,
-        connected: bool,
-        seen: int,
-    ) -> None:
-        rows = current.rows.get(table.key, [])
-        page = view[0]
-        key: TableKey = (*view, table.key)
+    def _table(self, session: AbbIbusSession, page: PageView, table: TableView) -> None:
         flags = (
             imgui.TableFlags_.borders
             | imgui.TableFlags_.row_bg
@@ -447,7 +376,7 @@ class AbbIbusPanel:
         )
         line = imgui.get_frame_height_with_spacing()
         height = min(
-            line * (len(rows) + 2),
+            line * (len(table.rows) + 2),
             max(line * 4, imgui.get_content_region_avail().y * 0.55),
         )
         imgui.push_id(table.key)
@@ -456,75 +385,63 @@ class AbbIbusPanel:
         ):
             imgui.table_setup_column("#")
             for column in table.columns:
-                imgui.table_setup_column(
-                    label(column.label) + (f" ({column.unit})" if column.unit else "")
-                )
+                imgui.table_setup_column(column)
             data_table_headers()
-            for row in rows:
-                self._row(table, row, session, key, busy, seen)
+            for row in table.rows:
+                self._row(session, page, table, row)
             imgui.end_table()
-        selected = session.selected.get(key)
-        enabled = not busy and connected
-        if table.actions:
-            row = next((r for r in rows if r.key == selected), None)
-            if row is None:
-                _hint(S.SELECT_ROW)
+        if table.selection:
+            if table.selected is None:
+                _hint(table.selection)
             else:
-                imgui.text(S.SELECTED_ROW.format(row=value_text(row.label)))
-            for action in table.actions:
-                self._action_button(
-                    session,
-                    page,
-                    action,
-                    selected,
-                    enabled and row is not None,
-                    seen,
-                )
+                imgui.text(table.selection)
+        for action in table.actions:
+            self._action_button(session, page, action, table.selected)
         if table.apply is not None:
-            changed, valid = session.changes(key)
-            self._action_button(
-                session, page, table.apply, None, enabled and changed and valid, seen
-            )
+            self._action_button(session, page, table.apply)
             same_line_if_fits(button_width(S.DISCARD_CHANGES))
-            imgui.begin_disabled(not changed or busy)
+            imgui.begin_disabled(not table.can_discard)
             if imgui.button(S.DISCARD_CHANGES):
-                session.discard(key)
+                session.discard(page.key, table.key, seen=page.seen)
             imgui.end_disabled()
         imgui.pop_id()
 
     def _row(
-        self,
-        table: Table,
-        row: Row,
-        session: AbbIbusSession,
-        key: TableKey,
-        busy: bool,
-        seen: int,
+        self, session: AbbIbusSession, page: PageView, table: TableView, row: RowView
     ) -> None:
         imgui.push_id(row.key)
         imgui.table_next_row()
         imgui.table_next_column()
-        if imgui.selectable(
-            value_text(row.label), session.selected.get(key) == row.key
-        )[0]:
-            session.select(key, row.key)
-        for column in table.columns:
+        if imgui.selectable(row.text, row.selected)[0]:
+            session.select(page.key, table.key, row.key, seen=page.seen)
+        for cell in row.cells:
             imgui.table_next_column()
-            value = row.cells.get(column.key)
-            if column.edit is None or value is None or isinstance(value, str | Label):
-                imgui.text(value_text(value))
-                continue
-            shown = session.cell(key, row.key, column.key, value)
-            imgui.begin_disabled(busy or not session.allow_changes)
-            entered = param_widget(
-                column.edit,
-                shown,
-                column.key,
-                self.shown(session).typed_numbers,
-                ("cell", *key, row.key, column.key),
-                width=-1,
-            )
-            imgui.end_disabled()
-            if entered != shown:
-                session.edit(key, row.key, column.key, entered, value, seen=seen)
+            if cell.input is None:
+                imgui.text(cell.text)
+            else:
+                self._cell(session, page, table, row, cell, cell.input)
         imgui.pop_id()
+
+    def _cell(
+        self,
+        session: AbbIbusSession,
+        page: PageView,
+        table: TableView,
+        row: RowView,
+        cell: CellView,
+        field: InputView,
+    ) -> None:
+        item = None if page.item is None else page.item.value
+        imgui.begin_disabled(not cell.editable)
+        entered = input_widget(
+            field,
+            cell.column,
+            self.shown(session).typed_numbers,
+            ("cell", page.key, page.channel, item, table.key, row.key, cell.column),
+            width=-1,
+        )
+        imgui.end_disabled()
+        if entered != field.value:
+            session.edit(
+                page.key, table.key, row.key, cell.column, entered, seen=page.seen
+            )

@@ -677,7 +677,7 @@ async def test_an_addressing_that_fails_forgets_what_the_rows_were() -> None:
     state.selected[key] = "0"
     state.run("dali", "start_addressing", seen=state.seen)
     assert state.question is not None
-    state.answer(state.question, True)
+    state.answer(state.question.number, True)
     with pytest.raises(IbusError):
         await calls[-1][1](_Unplugged())
     assert not state.edits and not state.selected and state.error

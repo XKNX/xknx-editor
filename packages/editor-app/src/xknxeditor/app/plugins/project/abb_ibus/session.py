@@ -29,7 +29,15 @@ from xknxeditor.app.programming_abb_ibus import (
 from xknxeditor.app.settings import config_dir
 from xknxeditor.vendor.ibus import missing_descriptions, read_descriptions
 from xknxeditor.vendor.ibus.bus import Programmer
-from xknxeditor.vendor.ibus.model import Action, PageState, ParamValue, Report
+from xknxeditor.vendor.ibus.model import (
+    Action,
+    Page,
+    PageState,
+    Param,
+    ParamValue,
+    Report,
+    Table,
+)
 from xknxeditor.vendor.ibus.model import Device as IbusDevice
 
 if TYPE_CHECKING:
@@ -60,6 +68,14 @@ TableKey = tuple[str, int, ParamValue | None, str]
 Entered = dict[str, ParamValue | None]
 
 
+def _entered(param: Param, value: object) -> ParamValue | None:
+    """``value`` as ``param`` takes it, None when it does not."""
+    try:
+        return param.check(value)
+    except ValueError:
+        return None
+
+
 class ChangesNotAllowed(ValueError):
     """An action that changes the installation was started without the user's consent."""
 
@@ -83,17 +99,30 @@ def _not_done(operation: QueueItem, error: str) -> str:
 
 @dataclass(frozen=True)
 class Question:
-    """What the user is asked before ``action`` runs, for exactly what was chosen then."""
+    """What the user is asked before ``action`` runs, for exactly what was chosen then. The
+    answer names it by its ``number``."""
 
+    number: int
     page: str
     action: Action
     row: str | None
     args: Mapping[str, ParamValue]
     seen: int
 
-    @property
-    def text(self) -> str:
-        return label(self.action.confirm)
+
+@dataclass(frozen=True)
+class Snapshot:
+    """A page of a session at one moment; ``state`` is None until it was read. The changes not
+    written and the selected rows are by table."""
+
+    seen: int
+    channel: int
+    item: ParamValue | None
+    busy: bool
+    allow_changes: bool
+    state: PageState | None
+    edits: Mapping[str, Mapping[str, Entered]]
+    selected: Mapping[str, str]
 
 
 class AbbIbusSession:
@@ -130,6 +159,7 @@ class AbbIbusSession:
         self.auto_refresh = False
         self.finished = 0.0
         self.question: Question | None = None
+        self._asked = 0
         self.pages: dict[ViewKey, PageState] = {}
         # Changed cells not written yet, per table: row -> column -> value.
         self.edits: dict[TableKey, dict[str, Entered]] = {}
@@ -157,17 +187,46 @@ class AbbIbusSession:
     def item(self, page: str) -> ParamValue | None:
         """The item ``page`` is about; None for a page without one, and while what is entered
         is no valid number."""
-        found = self._device().page(page)
+        found = self.definition(page)
         return None if found.item is None else self.items.get(page, found.item.default)
 
     def choose_item(self, page: str, item: ParamValue | None) -> None:
+        param = self.definition(page).item
+        if param is None:
+            raise ValueError(f"{page} is not about one item")
+        item = _entered(param, item)
         if page not in self.items or self.items[page] != item:
             self.items[page] = item
             self.seen += 1
             self.question = None
 
-    def view(self, page: str) -> ViewKey:
+    def _view(self, page: str) -> ViewKey:
         return (page, self.channel, self.item(page))
+
+    def snapshot(self, page: str) -> Snapshot:
+        """``page`` as it is now, not mixed with what an operation ending meanwhile changes."""
+        view = self._view(page)
+        with self._lock:
+            return Snapshot(
+                seen=self.seen,
+                channel=self.channel,
+                item=view[2],
+                busy=self.busy,
+                allow_changes=self.allow_changes,
+                state=self.pages.get(view),
+                edits={
+                    key[3]: {row: dict(cells) for row, cells in rows.items()}
+                    for key, rows in self.edits.items()
+                    if key[:3] == view
+                },
+                selected={k[3]: r for k, r in self.selected.items() if k[:3] == view},
+            )
+
+    def status(self) -> tuple[bool, str, bool]:
+        """Whether an operation runs, the error, and whether the rows of the channel were
+        dropped as its devices may have other addresses now."""
+        with self._lock:
+            return self.busy, self.error, self.channel in self.outdated
 
     def allow(self, changes: bool) -> None:
         """The user's consent to actions that change the installation, or its end."""
@@ -181,55 +240,69 @@ class AbbIbusSession:
             (page, action.key), {p.key: p.default for p in action.params}
         )
 
-    def select(self, table: TableKey, row: str) -> None:
-        self.selected[table] = row
+    def enter(self, page: str, action: str, key: str, value: ParamValue | None) -> None:
+        """Enter ``value`` in the input ``key`` of ``action``."""
+        chosen, _ = self.definition(page).action(action)
+        param = next((p for p in chosen.params if p.key == key), None)
+        if param is None:
+            raise ValueError(f"{action} has no input {key}")
+        self.action_inputs(page, chosen)[key] = _entered(param, value)
+
+    def select(self, page: str, table: str, row: str, *, seen: int) -> None:
+        key = (*self._view(page), table)
+        with self._lock:
+            if not self._is_old(seen):
+                self.selected[key] = row
 
     def edit(
         self,
-        table: TableKey,
+        page: str,
+        table: str,
         row: str,
         column: str,
         value: ParamValue | None,
-        read: ParamValue,
         *,
         seen: int,
     ) -> None:
-        """Keep the changed cell until it is written; one set back to what was ``read`` is no
+        """Keep the changed cell until it is written; one set back to what was read is no
         change. Nothing can be changed while an operation runs, as it may write the cells."""
+        view = self._view(page)
+        block = self.definition(page).block(table)
+        columns = block.columns if isinstance(block, Table) else ()
+        param = next((c.edit for c in columns if c.key == column), None)
         with self._lock:
             if self.busy or self._is_old(seen):
                 return
+            shown = self.pages.get(view)
+            read = next(
+                (
+                    found.cells.get(column)
+                    for found in (shown.rows.get(table, []) if shown else [])
+                    if found.key == row
+                ),
+                None,
+            )
+            if read is None or param is None:
+                raise ValueError(f"No cell {column} in the row {row} of {table}")
             self.question = None
-            rows = self.edits.setdefault(table, {})
+            rows = self.edits.setdefault((*view, table), {})
             cells = rows.setdefault(row, {})
             if value == read:
                 cells.pop(column, None)
             else:
-                cells[column] = value
+                cells[column] = _entered(param, value)
             if not cells:
                 del rows[row]
             if not rows:
-                del self.edits[table]
+                del self.edits[(*view, table)]
 
-    def cell(
-        self, table: TableKey, row: str, column: str, read: ParamValue
-    ) -> ParamValue | None:
-        """The value of an editable cell, changed or as ``read``."""
+    def discard(self, page: str, table: str, *, seen: int) -> None:
+        key = (*self._view(page), table)
         with self._lock:
-            return self.edits.get(table, {}).get(row, {}).get(column, read)
-
-    def changes(self, table: TableKey) -> tuple[bool, bool]:
-        """Whether ``table`` has changes not written, and whether all of them are valid."""
-        with self._lock:
-            rows = self.edits.get(table, {})
-            return bool(rows), all(
-                complete(cells) is not None for cells in rows.values()
-            )
-
-    def discard(self, table: TableKey) -> None:
-        self.question = None
-        with self._lock:
-            self.edits.pop(table, None)
+            if self._is_old(seen):
+                return
+            self.question = None
+            self.edits.pop(key, None)
 
     # --- the bus ------------------------------------------------------------
 
@@ -240,7 +313,7 @@ class AbbIbusSession:
         """Run ``action`` with what is entered, or ask first (``question``) when it is one to ask
         about. Nothing happens while an input holds no valid number, and for a page drawn
         before (``seen``) the error says so."""
-        chosen, _ = self._device().page(page).action(action)
+        chosen, _ = self.definition(page).action(action)
         args = complete(self.action_inputs(page, chosen))
         if args is None or self.busy:
             return
@@ -249,14 +322,16 @@ class AbbIbusSession:
             if self._is_old(seen):
                 return
         if chosen.confirm:
-            self.question = Question(page, chosen, row, args, seen)
+            self._asked += 1
+            self.question = Question(self._asked, page, chosen, row, args, seen)
             return
         self._start(page, label(chosen.label), action=action, args=args, row=row)
 
-    def answer(self, asked: Question, yes: bool) -> None:
-        """Answer the question ``asked``: run its action, or drop it. Nothing happens when it is
-        no longer the current ``question``."""
-        if asked is not self.question:
+    def answer(self, number: int, yes: bool) -> None:
+        """Answer the question ``number``: run its action, or drop it. Nothing happens when it
+        is no longer the current ``question``."""
+        asked = self.question
+        if asked is None or asked.number != number:
             return
         self.question = None
         if not yes:
@@ -299,6 +374,7 @@ class AbbIbusSession:
             self.auto_refresh
             and self.page
             and connected
+            and self.device.individual_address
             and not self.busy
             and self.question is None
             and clock() - self.finished >= REFRESH_SECONDS
@@ -316,6 +392,9 @@ class AbbIbusSession:
         return f"{report.name}.txt", report_text(
             report, label, self.device.name, self.device.individual_address
         )
+
+    def definition(self, page: str) -> Page:
+        return self._device().page(page)
 
     def _device(self) -> IbusDevice:
         found = ibus_device(self.device.app.id if self.device.app else None)
@@ -383,7 +462,7 @@ class AbbIbusSession:
             page_action = renumbers = resets = False
             edits: dict[str, dict[str, ParamValue]] = {}
             try:
-                definition = self._device().page(page)
+                definition = self.definition(page)
                 item = self.item(page)
                 if definition.item is not None and item is None:
                     return
