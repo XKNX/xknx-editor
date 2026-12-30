@@ -12,6 +12,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from xknx import XKNX
 from xknx.exceptions import (
     ManagementConnectionError,
     ManagementConnectionRefused,
@@ -235,9 +236,7 @@ async def test_only_ip_hardware_is_read_for_its_name(  # type: ignore[no-untyped
     monkeypatch.setattr(service_module, "_SETTLE_SECONDS", 0)
     api = _FakeAPI(_FakeProject(refs=[]))
     api.connection = SimpleNamespace(
-        master=None,
-        xknx=SimpleNamespace(current_address=IndividualAddress("1.1.250")),
-        interface_max_apdu_length=None,
+        master=None, xknx=XKNX(), interface_max_apdu_length=None
     )
     api.catalog = SimpleNamespace(  # type: ignore[attr-defined]
         get_application=lambda _id: application,
