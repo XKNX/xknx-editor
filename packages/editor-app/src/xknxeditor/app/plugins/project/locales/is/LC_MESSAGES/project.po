@@ -1036,6 +1036,18 @@ msgstr "Hætt við"
 msgid "failed"
 msgstr "mistókst"
 
+msgid "Show Device"
+msgstr "Sýna tæki"
+
+msgid "This is no operation on a device of the project"
+msgstr "Þetta er ekki aðgerð á tæki í verkefninu"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Þessi aðgerð tilheyrir verkefni sem var opið áður"
+
+msgid "The device was deleted from the project"
+msgstr "Tækinu var eytt úr verkefninu"
+
 msgid "No details available"
 msgstr "Engar nánari upplýsingar tiltækar"
 

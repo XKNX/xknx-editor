@@ -156,6 +156,17 @@ def _shared(
     return shared
 
 
+def devices_added(session: Session) -> dict[int, datetime.datetime]:
+    """When each device was added, by its id, for those a step of the history added (not an
+    import): tells a device from one that had the id before."""
+    created = _created_after(session, _steps(session), 0)
+    return {
+        row_id: time.replace(tzinfo=datetime.UTC)
+        for (model, row_id), time in created.items()
+        if model == Device.__name__
+    }
+
+
 def _steps(session: Session) -> list[tuple[int, datetime.datetime]]:
     """The number and time of each step, without the undone ones."""
     rows = (

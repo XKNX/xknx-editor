@@ -3331,6 +3331,19 @@ class ProjectMessages:
         )
 
     @property
+    def OPERATION_NOT_ON_A_DEVICE(self) -> str:
+        # Why an entry in Operations leads to no device (this and the next two).
+        return _("This is no operation on a device of the project")
+
+    @property
+    def OPERATION_OF_EARLIER_PROJECT(self) -> str:
+        return _("This operation belongs to a project opened before")
+
+    @property
+    def OPERATION_DEVICE_DELETED(self) -> str:
+        return _("The device was deleted from the project")
+
+    @property
     def OPERATION_FAILED(self) -> str:
         return _("failed")
 

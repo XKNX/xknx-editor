@@ -1051,6 +1051,18 @@ msgstr "Preklicano"
 msgid "failed"
 msgstr "ni uspelo"
 
+msgid "Show Device"
+msgstr "Prikaži napravo"
+
+msgid "This is no operation on a device of the project"
+msgstr "To ni operacija na napravi projekta"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Ta operacija pripada prej odprtemu projektu"
+
+msgid "The device was deleted from the project"
+msgstr "Naprava je bila izbrisana iz projekta"
+
 msgid "No details available"
 msgstr "Ni podrobnosti"
 

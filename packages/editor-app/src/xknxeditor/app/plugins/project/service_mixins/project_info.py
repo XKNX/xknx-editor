@@ -1,3 +1,4 @@
+import datetime
 from collections.abc import (
     Callable,
     Mapping,
@@ -78,6 +79,13 @@ class ProjectInfoMixin(Declared):
         if self._pid is None:
             return []
         return self._svc.space_tree(self._pid, _INSTALLATION)
+
+    @io_guarded(dict)
+    @revision_cached
+    def devices_added(self) -> "dict[int, datetime.datetime]":
+        """When each device was added in the editor, by its id: the id of a deleted device can be
+        given to a new one."""
+        return {} if self._pid is None else self._svc.devices_added(self._pid)
 
     @io_guarded(lambda: None)
     def model_source(self) -> "ModelSource | None":

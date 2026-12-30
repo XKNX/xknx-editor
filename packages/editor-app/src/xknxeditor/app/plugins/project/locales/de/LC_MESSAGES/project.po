@@ -1129,6 +1129,18 @@ msgstr "Abgebrochen"
 msgid "failed"
 msgstr "fehlgeschlagen"
 
+msgid "Show Device"
+msgstr "Gerät anzeigen"
+
+msgid "This is no operation on a device of the project"
+msgstr "Dies ist kein Vorgang an einem Gerät des Projekts"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Dieser Vorgang gehört zu einem zuvor geöffneten Projekt"
+
+msgid "The device was deleted from the project"
+msgstr "Das Gerät wurde aus dem Projekt gelöscht"
+
 msgid "No details available"
 msgstr "Keine Details verfügbar"
 

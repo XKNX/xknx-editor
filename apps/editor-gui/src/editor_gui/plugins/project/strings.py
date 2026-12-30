@@ -5436,6 +5436,11 @@ class ProjectStrings:
         return _("The form for the bug report could not be opened in a browser.")
 
     @property
+    def SHOW_DEVICE(self) -> str:
+        # An operation that is not on one device of the project; else with its address.
+        return _("Show Device")
+
+    @property
     def OPERATION_NO_DETAILS(self) -> str:
         return _("No details available")
 

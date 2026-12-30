@@ -1834,6 +1834,18 @@ msgstr "Uruchomione przez klienta MCP."
 msgid "failed"
 msgstr "nieudane"
 
+msgid "Show Device"
+msgstr "Pokaż urządzenie"
+
+msgid "This is no operation on a device of the project"
+msgstr "To nie jest operacja na urządzeniu projektu"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Ta operacja należy do wcześniej otwartego projektu"
+
+msgid "The device was deleted from the project"
+msgstr "Urządzenie zostało usunięte z projektu"
+
 msgid "No details available"
 msgstr "Brak szczegółów"
 

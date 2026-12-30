@@ -178,12 +178,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     if memory is not None and memory[1] > 0:
                         bus["progress_bytes"] = list(memory)
             queue = service.program_queue
+
+            def entry(item: QueueItem) -> dict[str, Any]:
+                _device, missing = service.device_of(item)
+                shown = item_dict(item, connection)
+                return {**shown, "device_missing": missing} if missing else shown
+
             result: dict[str, Any] = {
                 "bus_operation": bus,
-                "active": [item_dict(i, connection) for i in queue.active],
+                "active": [entry(i) for i in queue.active],
             }
             if history:
-                result["history"] = [item_dict(i, connection) for i in queue.history]
+                result["history"] = [entry(i) for i in queue.history]
             return result
 
         return ctx.run_on_ui(_read)
@@ -204,7 +210,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         running operation followed by the waiting ones, ``history`` the ended ones, newest first
         (left out with history=false). Each entry: {operation_id (names this operation from waiting to
         the history; never given to another one while the editor runs, not kept over a restart of it), node_id, device_address, name, operation (e.g.
-        "Download (Parameters)"), state (waiting, running, finished, canceled, failed),
+        "Download (Parameters)"), device_missing (only when node_id is no device of the open project:
+        why, e.g. it was deleted, or the operation belongs to a project opened before, where the id
+        may be another device's now), state (waiting, running, finished, canceled, failed),
         state_text (e.g. "Connecting" while a running one waits for the connection opened for
         it through the backbone's Bus Connection), origin ("MCP" when an MCP client started it), message (the error, or
         the note of an unconfirmed one), unconfirmed (true for a finished master reset, or unload by

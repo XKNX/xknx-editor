@@ -1834,6 +1834,18 @@ msgstr "Spuštěno klientem MCP."
 msgid "failed"
 msgstr "selhalo"
 
+msgid "Show Device"
+msgstr "Zobrazit zařízení"
+
+msgid "This is no operation on a device of the project"
+msgstr "Toto není operace se zařízením projektu"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Tato operace patří k dříve otevřenému projektu"
+
+msgid "The device was deleted from the project"
+msgstr "Zařízení bylo z projektu smazáno"
+
 msgid "No details available"
 msgstr "Žádné dostupné podrobnosti"
 

@@ -1827,6 +1827,18 @@ msgstr "Startet af en MCP-klient."
 msgid "failed"
 msgstr "mislykkedes"
 
+msgid "Show Device"
+msgstr "Vis enhed"
+
+msgid "This is no operation on a device of the project"
+msgstr "Dette er ikke en handling på en enhed i projektet"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Denne handling hører til et projekt, der var åbent tidligere"
+
+msgid "The device was deleted from the project"
+msgstr "Enheden er blevet slettet fra projektet"
+
 msgid "No details available"
 msgstr "Der er ingen detaljer"
 

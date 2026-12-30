@@ -293,6 +293,28 @@ class OperationsService:
             )
             return unknown
 
+    def device_of(
+        self, item: QueueItem
+    ) -> "tuple[Device | UnloadedDevice | None, str]":
+        """The device ``item`` works on, with product data or without, else why the open project
+        has none. By its id, as its address may be another device's by now. So may the id, once the
+        device was deleted. Without a reason while another task holds the project, as nothing is
+        known then."""
+        project = self._api.project
+        if item.bus_operation is not None or not item.node_id:
+            return None, S.OPERATION_NOT_ON_A_DEVICE
+        with project.reading() as real:
+            if item.generation != project.download_generation:
+                return None, S.OPERATION_OF_EARLIER_PROJECT
+            if not real:
+                return None, ""
+            added = project.devices_added().get(item.node_id)
+            if added is None or added <= item.requested_at:
+                for device in self._all_devices():
+                    if device.node_id == item.node_id:
+                        return device, ""
+        return None, S.OPERATION_DEVICE_DELETED
+
     def _report_device(self, item: QueueItem) -> str:
         """The product of ``item``'s device ("MDT Dimmer, AKD-0401.02, M-0083_A-…"), as far as it
         is known."""

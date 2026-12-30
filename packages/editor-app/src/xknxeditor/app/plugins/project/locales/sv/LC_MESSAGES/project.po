@@ -1827,6 +1827,18 @@ msgstr "Startad av en MCP-klient."
 msgid "failed"
 msgstr "misslyckad"
 
+msgid "Show Device"
+msgstr "Visa apparat"
+
+msgid "This is no operation on a device of the project"
+msgstr "Detta är ingen åtgärd på en apparat i projektet"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Den här åtgärden hör till ett projekt som var öppet tidigare"
+
+msgid "The device was deleted from the project"
+msgstr "Apparaten har tagits bort från projektet"
+
 msgid "No details available"
 msgstr "Inga detaljer tillgängliga"
 

@@ -314,6 +314,7 @@ from xknxeditor.proj.core.project_secrets import (
 from xknxeditor.proj.core.puids import raise_last_used
 from xknxeditor.proj.core.reused_ids import (
     HistoryMark,
+    devices_added,
     history_mark,
     is_same_element,
     reused_ids,
@@ -8330,6 +8331,11 @@ class ProjectService:
         """Whether the element that had ``element_id`` at ``mark`` is still in the project, and
         the id not that of another one (see :func:`.reused_ids.is_same_element`)."""
         return is_same_element(self._state(project_id).session, mark, model, element_id)
+
+    def devices_added(self, project_id: str) -> dict[int, datetime.datetime]:
+        """When each device was added by a step of the history, by its id (see
+        :func:`.reused_ids.devices_added`)."""
+        return devices_added(self._state(project_id).session)
 
     def project_traces(self, project_id: str) -> list[tuple[str, str, str]]:
         """The project log entries as ``(date, user_name, comment)``, in document order: a project

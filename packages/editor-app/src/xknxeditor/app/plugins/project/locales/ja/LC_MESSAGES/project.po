@@ -1818,6 +1818,18 @@ msgstr "MCPクライアントによって開始されました。"
 msgid "failed"
 msgstr "失敗"
 
+msgid "Show Device"
+msgstr "デバイスを表示"
+
+msgid "This is no operation on a device of the project"
+msgstr "これはプロジェクトのデバイスに対する操作ではありません"
+
+msgid "This operation belongs to a project opened before"
+msgstr "この操作は以前に開いていたプロジェクトのものです"
+
+msgid "The device was deleted from the project"
+msgstr "デバイスはプロジェクトから削除されました"
+
 msgid "No details available"
 msgstr "詳細はありません"
 

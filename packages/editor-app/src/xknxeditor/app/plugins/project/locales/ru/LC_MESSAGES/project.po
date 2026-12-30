@@ -1834,6 +1834,18 @@ msgstr "Запущено клиентом MCP."
 msgid "failed"
 msgstr "не удалось"
 
+msgid "Show Device"
+msgstr "Показать устройство"
+
+msgid "This is no operation on a device of the project"
+msgstr "Эта операция не относится к устройству проекта"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Эта операция относится к ранее открытому проекту"
+
+msgid "The device was deleted from the project"
+msgstr "Устройство удалено из проекта"
+
 msgid "No details available"
 msgstr "Подробные сведения недоступны"
 
