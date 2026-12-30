@@ -1762,6 +1762,10 @@ msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készül�
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nem minden, ehhez a csoportcímhez kapcsolt készülék van biztonságosan üzembe helyezve, ezért a csoportcím nem tehető biztonságossá."
 
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: a(z) {object} kommunikációs objektum adattípusa {object_type}, a(z) {address} csoportcím típusa {type} marad"
+
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
 msgstr[0] "{count} csoportcím mostantól titkosítás nélkül kommunikál:"

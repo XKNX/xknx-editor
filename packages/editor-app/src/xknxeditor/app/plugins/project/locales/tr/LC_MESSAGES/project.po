@@ -1925,6 +1925,10 @@ msgstr "Etkinleştirildi"
 msgid "Deactivated"
 msgstr "Devre dışı bırakıldı"
 
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: {object} grup nesnesinin veri tipi {object_type}, {address} grup adresi {type} tipini koruyor"
+
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
 msgstr[0] "{count} grup adresi artık şifrelenmeden iletişim kuruyor:"

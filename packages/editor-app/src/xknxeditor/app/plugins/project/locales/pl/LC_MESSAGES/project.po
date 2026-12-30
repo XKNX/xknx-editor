@@ -1930,6 +1930,10 @@ msgstr "Aktywowane"
 msgid "Deactivated"
 msgstr "Dezaktywowane"
 
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: obiekt grupy {object} ma typ danych {object_type}, adres grupowy {address} zachowuje {type}"
+
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
 msgstr[0] "{count} adres grupowy komunikuje się teraz bez szyfrowania:"

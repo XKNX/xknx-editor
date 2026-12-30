@@ -1759,6 +1759,10 @@ msgstr "Een beveiligd groepsadres kan alleen worden toegewezen aan een beveiligd
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Niet alle apparaten die aan dit groepsadres zijn gekoppeld worden beveiligd in bedrijf gesteld, daarom kan het niet worden beveiligd."
 
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: groepsobject {object} heeft het datatype {object_type}, groepsadres {address} behoudt {type}"
+
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
 msgstr[0] "{count} groepsadres communiceert nu onversleuteld:"

@@ -47,8 +47,8 @@ from xknxeditor.app.dpt_formats import (
     FieldFormat,
     NumberFormat,
     translated_name,
-    type_name,
 )
+from xknxeditor.app.dpt_formats import type_label as type_label
 from xknxeditor.app.dpt_values import (
     ValueProblem,
     ValueRefused,
@@ -97,16 +97,6 @@ def dpt_label(token: str | None, names: Mapping[str, str] | None = None) -> str:
     if (name := translated_name(key, names)) is None:
         name = title_case(english) if (english := names.get(key)) else dpt.name
     return f"{code} {name}".strip()
-
-
-def type_label(token: str | None, names: Mapping[str, str]) -> str:
-    """:func:`dpt_label` where the English texts are not those of the master data: only a
-    translation in ``names`` is used."""
-    dpt = dpt_from_token(token)
-    if not dpt.major:
-        return ""
-    code = dpt.code if dpt.has_subtype else f"{dpt.major}.xxx"
-    return f"{code} {type_name(dpt, names)}".strip()
 
 
 def _number_text(value: float) -> str:

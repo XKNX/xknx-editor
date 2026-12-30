@@ -7,6 +7,7 @@ from typing import NamedTuple
 
 from xknxeditor.app.cache import product_cache_dir
 from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.dpt_formats import shown_master_names
 from xknxeditor.app.integrations import BuildIntegration, Integration
 from xknxeditor.app.master_data import MasterDataInfo, MasterDataLoader, load_master
 from xknxeditor.app.plugins.backups.service import BackupService
@@ -171,6 +172,7 @@ def build_runtime(
     logger = Logger(log, "app")
     project.set_logger(Logger(log, "project"))
     connection.set_logger(Logger(log, "connection"))
+    project.type_names = lambda: shown_master_names(connection.master)
     keyring = KeyringService()
     keyring.set_logger(Logger(log, "keyring"))
     use_project_lookups(connection, project, keyring)
