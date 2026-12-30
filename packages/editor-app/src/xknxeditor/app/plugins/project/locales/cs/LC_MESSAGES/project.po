@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Zařízení"
 
+msgid "First Label"
+msgstr "První štítek"
+
 msgid "Manufacturer"
 msgstr "Výrobce"
 
@@ -63,6 +66,12 @@ msgstr "Přidejte objekty pomocí \"{add_device}\" nebo \"{add_objects}\"."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Vyberte skupinovou adresu pro každý řádek, nebo vyplňte všechny pomocí \"{match}\" nebo \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Řádek {row}, sloupec {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Štítek, kterým začíná první arch, pro již načatý arch. Počítá se po řádcích zleva nahoře."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\" propojí každý řádek, který ji má."

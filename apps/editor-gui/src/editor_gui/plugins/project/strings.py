@@ -2302,6 +2302,21 @@ class ProjectStrings:
         return _("Custom grid")
 
     @property
+    def TOOLS_LABELS_FIRST(self) -> str:
+        return _("First Label")
+
+    @property
+    def TOOLS_LABELS_FIRST_PLACE(self) -> str:
+        return _("Row {row}, column {column} ({number}/{last})")
+
+    @property
+    def TOOLS_LABELS_FIRST_HINT(self) -> str:
+        return _(
+            "The label the first sheet begins at, for a sheet that was started before. Counted "
+            "row by row from the top left."
+        )
+
+    @property
     def TOOLS_LABELS_GRID_COLS(self) -> str:
         return _("Columns")
 

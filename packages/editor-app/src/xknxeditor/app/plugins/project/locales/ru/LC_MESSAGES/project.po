@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Устройство"
 
+msgid "First Label"
+msgstr "Первая этикетка"
+
 msgid "Manufacturer"
 msgstr "Производитель"
 
@@ -63,6 +66,12 @@ msgstr "Добавьте объекты с помощью «{add_device}» ил�
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Выберите групповой адрес для каждой строки или заполните все с помощью «{match}» или «{sequential}»."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Строка {row}, столбец {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Этикетка, с которой начинается первый лист, если лист уже начат. Счёт идёт по строкам от левого верхнего угла."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "«{link_all}» связывает каждую строку, в которой он выбран."

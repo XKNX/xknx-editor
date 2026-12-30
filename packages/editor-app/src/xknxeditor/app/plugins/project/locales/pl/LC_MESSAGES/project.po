@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Urządzenie"
 
+msgid "First Label"
+msgstr "Pierwsza etykieta"
+
 msgid "Manufacturer"
 msgstr "Producent"
 
@@ -63,6 +66,12 @@ msgstr "Obiekty można dodać za pomocą „{add_device}” lub „{add_objects}
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "W każdym wierszu należy wybrać adres grupowy lub wypełnić wszystkie za pomocą „{match}” lub „{sequential}”."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Wiersz {row}, kolumna {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Etykieta, od której zaczyna się pierwszy arkusz, dla arkusza już napoczętego. Liczy się wierszami od lewego górnego rogu."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "„{link_all}” łączy każdy wiersz, który ma adres."

@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "设备"
 
+msgid "First Label"
+msgstr "第一个标签"
+
 msgid "Manufacturer"
 msgstr "厂家"
 
@@ -63,6 +66,12 @@ msgstr "使用“{add_device}”或“{add_objects}”添加对象。"
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "为每一行选择一个组地址，或使用“{match}”或“{sequential}”全部填充。"
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "第 {row} 行，第 {column} 列 ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "第一张标签页从此标签开始打印，用于已用过一部分的标签页。从左上角开始逐行计数。"
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "“{link_all}”链接所有已选择组地址的行。"

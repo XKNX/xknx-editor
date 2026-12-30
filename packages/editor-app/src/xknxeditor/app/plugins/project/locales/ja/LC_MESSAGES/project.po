@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "デバイス"
 
+msgid "First Label"
+msgstr "最初のラベル"
+
 msgid "Manufacturer"
 msgstr "メーカー"
 
@@ -63,6 +66,12 @@ msgstr "「{add_device}」または「{add_objects}」でオブジェクトを�
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "行ごとにグループ・アドレスを選択するか、「{match}」または「{sequential}」ですべての行を埋めます。"
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "{row} 行 {column} 列 ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "使いかけのシートのために、最初のシートで印刷を始めるラベルです。左上から行ごとに数えます。"
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "「{link_all}」は、グループ・アドレスが選択されているすべての行をリンクします。"

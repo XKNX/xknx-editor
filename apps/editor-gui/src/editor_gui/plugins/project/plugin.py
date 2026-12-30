@@ -41,6 +41,10 @@ from editor_gui.plugins.project.ui.group_address_import import (
     GroupAddressImportDialog,
 )
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.plugins.project.ui.label_settings import (
+    load_label_settings,
+    save_label_settings,
+)
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.link_objects_dialog import ChosenObject, ObjectKey
 from editor_gui.plugins.project.ui.linked_object_rows import LinkedObjectRows
@@ -812,6 +816,8 @@ class ProjectPlugin(ParamEdits):
             get_differing_links=lambda: self.replaced_differing,
             get_revision=lambda: api.project.revision,
             application_ready=api.project.application_ready,
+            load_label_settings=load_label_settings,
+            save_label_settings=save_label_settings,
         )
 
         self._panels = [
