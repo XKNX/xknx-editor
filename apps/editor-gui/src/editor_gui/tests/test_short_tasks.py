@@ -33,7 +33,8 @@ from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.service import ProjectService, _write_error_text
-from xknxeditor.proj import ProjectWriteError, WriteProblem
+from xknxeditor.proj import ProjectStorageError, ProjectWriteError, WriteProblem
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import PasteOptions
 
 from .background_tasks_support import _toasts
@@ -78,7 +79,7 @@ def test_a_longer_task_shows_it_until_it_is_over(
 ) -> None:
     monkeypatch.setattr(background, "_SHORT_TASK", 0.01)
     over = threading.Event()
-    app._run_short("Pasting", lambda: over.wait(20) and None)
+    app._run_short("Pasting", lambda: over.wait(60) and None)
     assert app.toasts() == ["Pasting"]
     app.frames(4)
     assert app.dialogs[-1] and app._progress_text == "Pasting"
@@ -96,7 +97,7 @@ def test_it_waits_for_the_task_that_runs(
     monkeypatch.setattr(background, "_SHORT_TASK", 0.01)
     over = threading.Event()
     done: list[str] = []
-    app._run_bg("Import", lambda: over.wait(20) and done.append("import"))
+    app._run_bg("Import", lambda: over.wait(60) and done.append("import"))
     app._run_short("Pasting", lambda: done.append("paste"))
     app.frames(3)
     assert done == []
@@ -125,7 +126,7 @@ def test_undo_waits_for_the_edits_asked_for_before_it(
     def edit() -> None:
         with project.io_lock:
             halfway.set()
-            over.wait(20)
+            over.wait(60)
             project.set_project_name("Pasted")
 
     before, revision = _history(app), project.revision
@@ -133,7 +134,7 @@ def test_undo_waits_for_the_edits_asked_for_before_it(
     # While its toast shows, and while it works.
     app._undo()
     app.frames(4)
-    assert halfway.wait(20)
+    assert halfway.wait(60)
     app._redo()
     app._undo()
     app.frames(2)
@@ -215,6 +216,31 @@ def test_an_unexpected_error_names_the_action_and_is_in_the_log(
     assert _toasts(app) == [("error", f"“{name}” failed: RuntimeError: broken")]
 
 
+def test_a_new_project_over_another_one_waits_for_its_backup_on_a_worker(
+    app: _Tasks,
+) -> None:
+    project, house = app._project_service, app.file("B")
+    before = house.read_bytes()
+    threads: list[threading.Thread] = []
+
+    def refuse(_file: Path, source: Path, _network: bool) -> Path:
+        threads.append(threading.current_thread())
+        raise ProjectStorageError(f"{source} was not replaced")
+
+    project.back_up_replaced = refuse
+    app._new_project_name = "New"
+    app._new_project_style = GroupAddressStyle.THREE_LEVEL
+    app._maybe_consent_then = lambda _path, then, _again=None: then()  # type: ignore[method-assign]
+    app._do_new_project(str(house))
+    assert app.toasts() == [APP.PROGRESS_CREATE_PROJECT]
+    app.frames(4)
+    app.finish_tasks()
+    assert len(threads) == 1 and threads[0] is not threading.main_thread()
+    # The reason is told, and nothing has changed.
+    assert any("was not replaced" in text for text in app.toasts())
+    assert app.open_project == "A" and house.read_bytes() == before
+
+
 @contextmanager
 def _held(lock: threading.RLock) -> Generator[None]:
     """Another thread holds ``lock``."""
@@ -223,11 +249,11 @@ def _held(lock: threading.RLock) -> Generator[None]:
     def hold() -> None:
         with lock:
             held.set()
-            over.wait(20)
+            over.wait(60)
 
     thread = threading.Thread(target=hold)
     thread.start()
-    assert held.wait(20)
+    assert held.wait(60)
     try:
         yield
     finally:

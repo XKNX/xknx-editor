@@ -330,11 +330,11 @@ msgstr "Hapat e mëvonshëm nuk mund të ruhen si kopje rezervë: {error}\n\nTë
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekti ndryshoi ndërsa po bëhej kopja rezervë, ndaj hapi nuk u rikthye. Provoni përsëri."
 
-msgid "Before import"
-msgstr "Para importit"
+msgid "Before replacement"
+msgstr "Para zëvendësimit"
 
-msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
-msgstr "Projekti që ishte në {name} para importit u ruajt si kopje rezervë, shihni {menu}: {path}"
+msgid "The project that was in {name} before was kept as a backup, see {menu}: {path}"
+msgstr "Projekti që ishte më parë në {name} u ruajt si kopje rezervë, shihni {menu}: {path}"
 
 msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
 msgstr "Nuk kishte projekt të padëmtuar në {name}, prandaj nuk u krijua kopje rezervë e tij. Skedari u ruajt si {path}."
@@ -346,4 +346,4 @@ msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter
 msgstr "{folder} nuk është shteg i plotë. Dosja e kopjeve rezervë është ende {current}.\nShkruani shtegun e plotë të dosjes. ~ tregon dosjen tuaj personale."
 
 msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
-msgstr "Dosja e kopjeve rezervë u ruajt pa shtegun e plotë: {folder}\nKopjet rezervë tani janë në {path}. Të mëparshmet mund të jenë në {earlier} ose në një dosje {folder} në vendin nga u nis atëherë redaktuesi. Zgjidhni përsëri dosjen e kopjeve rezervë me shtegun e plotë."
+msgstr "Dosja e kopjeve rezervë u ruajt pa shtegun e plotë: {folder}\nKopjet rezervë tani janë në {path}. Të mëparshmet mund të jenë në {earlier} ose në një dosje {folder} në vendin nga u nis atëherë editori. Zgjidhni përsëri dosjen e kopjeve rezervë me shtegun e plotë."

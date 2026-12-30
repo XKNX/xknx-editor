@@ -75,7 +75,7 @@ def test_a_download_asks_for_the_variants_the_product_has() -> None:
     service._online_client = client
     service._language = "es-ES"
     service._browsed = {}
-    service._import_knxprod_bytes = lambda data: []
+    service._import_knxprod_bytes = lambda data, **_: []
     service.download_online_products(["CI-1"])
     assert client.requested == ["es-ES", "es-MX"]
     # Languages chosen explicitly are requested as they are.
@@ -89,7 +89,7 @@ def test_a_product_listed_while_browsing_is_known_without_the_index() -> None:
     service._online_client = client
     service._language = "de-DE"
     service._browsed = {}
-    service._import_knxprod_bytes = lambda data: []
+    service._import_knxprod_bytes = lambda data, **_: []
     service.online_catalog_items(9)
     service.download_online_products(["CI-2"])
     assert client.requested == ["de-DE", "de"]

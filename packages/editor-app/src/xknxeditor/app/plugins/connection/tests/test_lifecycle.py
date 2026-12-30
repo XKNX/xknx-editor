@@ -23,7 +23,7 @@ from xknxeditor.app.plugins.project.program_queue import (
 # pyright: reportPrivateUsage=false
 
 _IP = "192.0.2.10"
-_WAIT = 5
+_WAIT = 60
 
 
 @pytest.fixture

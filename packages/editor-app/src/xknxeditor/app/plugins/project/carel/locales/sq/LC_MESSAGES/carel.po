@@ -32,10 +32,10 @@ msgid "Baud"
 msgstr "Baud"
 
 msgid "Max Multiple Coils"
-msgstr "Maks. coils të shumëfishta"
+msgstr "Maks. coils për kërkesë"
 
 msgid "Max Multiple Regs"
-msgstr "Maks. regjistra të shumëfishtë"
+msgstr "Maks. regjistra për kërkesë"
 
 msgid "Selected Crosstable"
 msgstr "Crosstable i zgjedhur"
@@ -119,7 +119,7 @@ msgid "Truth Value"
 msgstr "Vlera e vërtetësisë"
 
 msgid "Invert Boolean"
-msgstr "Përmbys booleanin"
+msgstr "Inverto vlerën booleane"
 
 msgid "KNX Datapoint"
 msgstr "Pika e të dhënave KNX"
@@ -173,7 +173,7 @@ msgid "Cancel"
 msgstr "Anulo"
 
 msgid "Every object of the gateway is used."
-msgstr "Të gjitha objektet e portës janë në përdorim."
+msgstr "Të gjitha objektet e gateway-it janë në përdorim."
 
 msgid "Select Crosstable"
 msgstr "Zgjidh crosstable"
@@ -194,16 +194,16 @@ msgid "Warning"
 msgstr "Paralajmërim"
 
 msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
-msgstr "Importimi i një skedari të ri 2CF fshin të gjitha pikat e të dhënave të konfiguruara. Dëshironi të vazhdoni?"
+msgstr "Importimi i një skedari të ri 2CF fshin të gjitha pikat e të dhënave të konfiguruara. Doni të vazhdoni?"
 
 msgid "Remove Group Associations"
 msgstr "Hiq lidhjet e grupit"
 
 msgid "This change removes group associations. Do you really want to delete them?"
-msgstr "Ky ndryshim heq lidhje grupi. Dëshironi vërtet t'i fshini?"
+msgstr "Ky ndryshim heq lidhje grupi. Doni vërtet t'i fshini?"
 
 msgid "The device is no Carel Modbus-KNX gateway."
-msgstr "Pajisja nuk është portë Modbus-KNX e Carel."
+msgstr "Pajisja nuk është gateway Modbus-KNX i Carel."
 
 msgid "No variable file is imported."
 msgstr "Nuk është importuar asnjë skedar variablash."
@@ -254,7 +254,7 @@ msgid "Integer unsigned"
 msgstr "Numër i plotë pa shenjë"
 
 msgid "Floating point"
-msgstr "Pikë lundruese"
+msgstr "Numër me presje lëvizëse"
 
 msgid "To nearest"
 msgstr "Te vlera më e afërt"

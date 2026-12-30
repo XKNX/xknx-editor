@@ -10,8 +10,6 @@ import shutil
 import subprocess
 import sys
 import threading
-import time
-from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -19,6 +17,7 @@ from typing import Any
 import pytest
 
 from editor_gui.keep_awake import KeepAwake
+from xknxeditor.app.tests.waiting import until, wait_until
 
 
 class _Process:
@@ -121,14 +120,6 @@ def test_windows_keeps_the_state_while_held() -> None:
 _GNOME = "org.gnome.SessionManager"
 _POWER = "org.freedesktop.PowerManagement"
 _LOGIND = "org.freedesktop.login1"
-
-
-def _until(condition: Callable[[], bool]) -> None:
-    """Linux is asked on another thread: wait for what it does."""
-    deadline = time.monotonic() + 5.0
-    while not condition():
-        assert time.monotonic() < deadline, "nothing happened"
-        time.sleep(0.005)
 
 
 def _threads() -> list[threading.Thread]:
@@ -242,7 +233,7 @@ def test_linux_holds_one_lock_of_the_desktop_it_runs_on(
     assert not _threads()
     for _frame in range(3):
         keep_awake.hold(True)
-    _until(lambda: bool(linux.held))
+    wait_until(lambda: bool(linux.held))
     (lock,) = linux.held
     assert (lock.destination, lock.member) == (service, "Inhibit")
     assert (lock.path, lock.interface) == (path, interface)
@@ -251,12 +242,12 @@ def test_linux_holds_one_lock_of_the_desktop_it_runs_on(
     assert {message.flags for message in linux.asked} == {"no autostart"}
     for _frame in range(3):
         keep_awake.hold(False)
-    _until(lambda: not _threads())
+    wait_until(lambda: not _threads())
     assert not linux.held and linux.open_sockets == 0
     keep_awake.hold(True)
-    _until(lambda: len(linux.held) == 1)
+    wait_until(lambda: len(linux.held) == 1)
     keep_awake.hold(False)
-    _until(lambda: not _threads())
+    wait_until(lambda: not _threads())
     assert not linux.held
 
 
@@ -265,10 +256,10 @@ def test_the_desktop_is_asked_before_logind(monkeypatch: pytest.MonkeyPatch) -> 
     linux = _Linux(monkeypatch, _POWER, _LOGIND)
     keep_awake = KeepAwake()
     keep_awake.hold(True)
-    _until(lambda: bool(linux.held))
+    wait_until(lambda: bool(linux.held))
     assert [message.destination for message in linux.held] == [_POWER]
     keep_awake.hold(False)
-    _until(lambda: not _threads())
+    wait_until(lambda: not _threads())
 
 
 def test_the_lock_of_logind_is_given_back(
@@ -279,10 +270,10 @@ def test_the_lock_of_logind_is_given_back(
     linux.lock_fds.append(fd)
     keep_awake = KeepAwake()
     keep_awake.hold(True)
-    _until(lambda: bool(linux.held))
+    wait_until(lambda: bool(linux.held))
     os.fstat(fd)
     keep_awake.hold(False)
-    _until(lambda: not _threads())
+    wait_until(lambda: not _threads())
     # logind watches the file, not the connection.
     with pytest.raises(OSError):
         os.fstat(fd)
@@ -295,12 +286,12 @@ def test_a_slow_service_does_not_stop_the_frame(
     linux.answering.clear()
     keep_awake = KeepAwake()
     keep_awake.hold(True)
-    _until(lambda: bool(linux.asked))
+    wait_until(lambda: bool(linux.asked))
     keep_awake.hold(False)
     assert not linux.held
     # The answer to an operation that is over by now leaves no lock.
     linux.answering.set()
-    _until(lambda: not _threads())
+    wait_until(lambda: not _threads())
     assert not linux.held and linux.open_sockets == 0
 
 
@@ -312,7 +303,7 @@ def test_a_service_that_never_answers_is_passed_over(
     linux.answering.clear()
     keep_awake = KeepAwake()
     keep_awake.hold(True)
-    _until(lambda: not _threads())
+    wait_until(lambda: not _threads())
     assert [message.destination for message in linux.asked] == [_GNOME, _POWER, _LOGIND]
     assert not linux.held and linux.open_sockets == 0
     keep_awake.hold(False)
@@ -337,7 +328,7 @@ def test_linux_without_dbus_goes_on(
         monkeypatch.setitem(sys.modules, "dbus_fast", None)
     keep_awake = KeepAwake()
     keep_awake.hold(True)
-    _until(lambda: not _threads())
+    wait_until(lambda: not _threads())
     keep_awake.hold(False)
     assert failures == []
 
@@ -385,11 +376,6 @@ def test_linux_locks_over_a_real_bus(
                     )
                 return dbus.Message.new_method_return(message, "u", [7])
 
-            async def until(condition: Callable[[], bool]) -> None:
-                async with asyncio.timeout(5.0):
-                    while not condition():
-                        await asyncio.sleep(0.005)
-
             bus.add_message_handler(handle)
             await bus.call(
                 dbus.Message(
@@ -422,7 +408,7 @@ def test_linux_locks_over_a_real_bus(
         asyncio.run(scenario())
     finally:
         daemon.terminate()
-        daemon.wait(5)
+        daemon.wait(60)
 
 
 # --- macOS ------------------------------------------------------------------

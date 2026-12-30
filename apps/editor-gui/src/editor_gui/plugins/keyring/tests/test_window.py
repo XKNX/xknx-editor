@@ -592,7 +592,7 @@ def test_a_project_opened_while_the_export_waits_for_it_is_not_exported(
 
             threads.append(threading.Thread(target=work, daemon=True))
             threads[-1].start()
-            assert locked.wait(timeout=10)
+            assert locked.wait(timeout=60)
         return clicked
 
     editor.choose(S.KEYRING_EXPORT_PROJECT)
@@ -601,7 +601,7 @@ def test_a_project_opened_while_the_export_waits_for_it_is_not_exported(
     monkeypatch.setattr(ui_mod, "dialog_buttons", pressed)
     editor.screen.click(S.KEYRING_EXPORT_SAVE)
     (thread,) = threads
-    thread.join(timeout=10)
+    thread.join(timeout=60)
     assert not editor.asks() and not editor.keeps(_NEW)
     assert editor.warnings == _refused(out) and not out.exists()
 

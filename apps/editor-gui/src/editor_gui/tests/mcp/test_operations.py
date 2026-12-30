@@ -97,6 +97,32 @@ async def test_operations_show_the_queue_and_the_bus_operation(tmp_path: Path) -
         assert (await _data(client, "connection_operations"))["history"] == []
 
 
+async def test_operations_tell_whether_their_device_is_in_the_project(
+    tmp_path: Path,
+) -> None:
+    ctx, mcp, plugin, started = _setup(tmp_path)
+    project = ctx.api.project
+    plugin.program_queue._generation = lambda: project.download_generation  # pyright: ignore[reportPrivateUsage]
+    async with Client(mcp) as client:
+        first, second = await _devices(client, tmp_path, "1.1.5", "1.1.6")
+        for node_id, address in ((first, "1.1.5"), (second, "1.1.6")):
+            plugin.program_queue.enqueue(_item(node_id, address))
+        # A device can't be deleted while it is programmed.
+        for node_id in (first, second):
+            started[node_id].set_result(None)
+        project.remove_device(second)
+        entries = (await _data(client, "connection_operations"))["history"][::-1]
+        assert [e["node_id"] for e in entries] == [first, second]
+        assert "device_missing" not in entries[0]
+        assert entries[1]["device_missing"] == "The device was deleted from the project"
+        assert project.path is not None
+        project.open(project.path)
+        entries = (await _data(client, "connection_operations"))["history"]
+        assert {e["device_missing"] for e in entries} == {
+            "This operation belongs to a project opened before"
+        }
+
+
 async def test_cancel_operations_of_devices_or_all(tmp_path: Path) -> None:
     _ctx, mcp, plugin, _started = _setup(tmp_path)
     async with Client(mcp) as client:

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 from editor_gui import file_dialogs
 from editor_gui.plugins.catalog.ui import CatalogPanel
 from editor_gui.plugins.catalog.ui.alternative import AlternativeCatalogPanel
+from xknxeditor.app.kept_products import kept_products_text
 from xknxeditor.app.plugins.base import Logger, PanelDefinition, PluginAPI
 from xknxeditor.app.plugins.catalog.export import ExportRefused, export_products
 from xknxeditor.app.plugins.catalog.messages import S
@@ -22,7 +23,7 @@ from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogItem
-    from xknxeditor.catalog import ProductSummary
+    from xknxeditor.catalog import DifferingProgram, ProductSummary
     from xknxeditor.prod import Application
 
 
@@ -124,9 +125,22 @@ class CatalogPlugin:
         self._api.project.device_target_segment = segment_id
 
     def _import_alternative(self, data: bytes) -> int:
-        added = self._api.catalog.import_alternative_product(data)
+        differing: list[DifferingProgram] = []
+        added = self._api.catalog.import_alternative_product(
+            data, differing=differing.append
+        )
+        self._tell_kept(differing)
         self._api.project.refresh_catalog_resolution()
         return len(added)
+
+    def _tell_kept(self, programs: list[DifferingProgram]) -> None:
+        """Tell in the catalog window which products from a project have other product data than a
+        download (see :func:`kept_products_text`, on any thread)."""
+        if not programs:
+            return
+        text = kept_products_text(self._api.catalog.get_products(), programs)
+        if text is not None:
+            self._panel.tell_kept_products(text)
 
     def poll(self) -> None:
         """Import alternative products and add online downloads even when the tab is hidden."""
@@ -525,14 +539,18 @@ class CatalogPlugin:
 
     def _download_online_item(self, item_id: str) -> None:
         """Download a single product's ``.knxprod`` and import it (called on a worker thread)."""
+        differing: list[DifferingProgram] = []
         try:
-            added = self._api.catalog.download_online_products([item_id])
+            added = self._api.catalog.download_online_products(
+                [item_id], differing=differing.append
+            )
         except Exception as exc:  # also a file that cannot be read
             self._log.error(
                 "online product download failed", item=item_id, error=str(exc)
             )
             raise
         self._log.info("online product imported", item=item_id, added=len(added))
+        self._tell_kept(differing)
 
     def _local_product_of(self, item_id: str) -> ProductSummary | None:
         """The local product the online product ``item_id`` was imported as; None while it is
@@ -644,10 +662,11 @@ class CatalogPlugin:
                     "online product download failed", item=item_id, error=str(exc)
                 )
 
+            differing: list[DifferingProgram] = []
             try:
                 with self._api.catalog.io_lock:
                     added = self._api.catalog.download_online_products(
-                        item_ids, on_failure=failed
+                        item_ids, on_failure=failed, differing=differing.append
                     )
             except Exception as exc:
                 self._log.error(
@@ -659,6 +678,7 @@ class CatalogPlugin:
             self._log.info(
                 "fetched missing applications", products=len(item_ids), added=len(added)
             )
+            self._tell_kept(differing)
         # rebuild=True: rebuild the device views here on this worker thread (behind the shared lock),
         # not lazily on the next UI frame — otherwise the full DynamicUI re-parse freezes the UI.
         self._api.project.refresh_catalog_resolution(rebuild=True)

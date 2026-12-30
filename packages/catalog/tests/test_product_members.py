@@ -210,7 +210,9 @@ def test_a_project_import_stores_only_the_product_data(tmp_path: Path) -> None:
 
     # The same project again is recognised by what is stored: nothing new.
     assert svc.import_knxprod(_knxproj(), require_catalog=False) == stored
-    assert list(knxprod_dir_for(tmp_path / "cat.xknxcatalog").iterdir()) == [stored]
+    store = knxprod_dir_for(tmp_path / "cat.xknxcatalog")
+    # With the note that it came with a project.
+    assert sorted(store.iterdir()) == [stored, stored.with_suffix(".project")]
 
 
 def test_a_project_of_known_programs_stores_no_file(tmp_path: Path) -> None:

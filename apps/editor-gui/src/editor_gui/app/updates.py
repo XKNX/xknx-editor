@@ -23,7 +23,7 @@ from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.markdown import COMPACT as COMPACT_MARKDOWN
 from editor_gui.widgets.markdown import render_markdown
 from editor_gui.widgets.text_util import fit_text
-from xknxeditor.app import __version__, build_info, self_update
+from xknxeditor.app import __version__, build_info, instances, self_update
 from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.app.update_check import (
     ReleaseAsset,
@@ -55,6 +55,10 @@ def _link(url: str) -> None:
 class UpdatesMixin(Declared):
     # The downloaded update while the exit question is open: installs it (True) or drops it.
     _finish_update: Callable[[bool], None] | None = None
+    # On macOS, whether other editors were running when the update dialog opened.
+    _update_other_editors: bool = False
+    no_bus_writes: bool = False
+    no_connect: bool = False
 
     # --- update check (GitHub releases) -----------------------------------
 
@@ -173,17 +177,25 @@ class UpdatesMixin(Declared):
                 imgui.close_current_popup()
             end_dialog()
             return
-        installer = self._update_installer(info)
-        if installer is not None:
+        # Check once when the dialog appears rather than every frame: instances.others() pings
+        # local sockets.
+        if (
+            imgui.is_window_appearing()
+            and self._update_installation is not None
+            and self._update_installation.kind == "macos"
+        ):
+            self._update_other_editors = bool(instances.others())
+        asset = self._update_asset(info)
+        if asset is not None:
             imgui.spacing()
             imgui.text_wrapped(S.UPDATE_INSTALL_HINT)
         clicked = dialog_buttons(
-            S.UPDATE_INSTALL if installer is not None else S.UPDATE_DOWNLOAD,
+            S.UPDATE_INSTALL if asset is not None else S.UPDATE_DOWNLOAD,
             S.UPDATE_SKIP,
             S.UPDATE_LATER,
         )
-        if clicked == 0 and installer is not None:
-            self._install_update(installer)
+        if clicked == 0 and asset is not None:
+            self._install_update(asset, info.version)
             imgui.close_current_popup()
         elif clicked == 0:
             try:
@@ -200,18 +212,22 @@ class UpdatesMixin(Declared):
             imgui.close_current_popup()
         end_dialog()
 
-    def _update_installer(self, info: UpdateInfo) -> ReleaseAsset | None:
-        """The release's installer for this machine, when this installation updates in place. Not
-        from the browser UI: the installer would start the desktop app instead of it again."""
-        if self._update_scope is None or web.active_hub is not None:
+    def _update_asset(self, info: UpdateInfo) -> ReleaseAsset | None:
+        """The release's update file for this machine, when this installation updates in place.
+        Not from the browser UI (an update would start the desktop app instead), and not on macOS
+        while another editor runs (swapping the bundle underneath it would break it)."""
+        installation = self._update_installation
+        if installation is None or web.active_hub is not None:
             return None
-        return self_update.pick_installer(info.assets, platform.machine())
+        if installation.kind == "macos" and self._update_other_editors:
+            return None
+        return self_update.pick_asset(info.assets, installation, platform.machine())
 
-    def _install_update(self, installer: ReleaseAsset) -> None:
-        """Download ``installer`` behind the progress modal, then run it and exit; it restarts the
-        app with the project that is open now."""
-        scope = self._update_scope
-        if scope is None:
+    def _install_update(self, asset: ReleaseAsset, expected_version: str) -> None:
+        """Download and prepare ``asset`` behind the progress modal, then start the update and
+        exit; it restarts the app with the project that is open now."""
+        installation = self._update_installation
+        if installation is None:
             return
         megabyte = 1024 * 1024
 
@@ -229,21 +245,33 @@ class UpdatesMixin(Declared):
             folder: Path | None = None
             try:
                 folder = self_update.new_download_folder()
-                target = folder / installer.name
-                self_update.download(installer, target, report)
+                target = folder / asset.name
+                self_update.download(asset, target, report)
             except Exception as e:
                 if folder is not None:
                     shutil.rmtree(folder, ignore_errors=True)
                 self._log.error(
-                    "update could not be downloaded", url=installer.url, error=str(e)
+                    "update could not be downloaded", url=asset.url, error=str(e)
                 )
                 return
-            self._ui_executor.submit(lambda: self._exit_for_update(target, scope))
+            try:
+                if installation.kind != "windows":
+                    self.set_progress(None, "")
+                prepared = self_update.prepare_update(
+                    installation, target, expected_version
+                )
+            except Exception as e:
+                shutil.rmtree(folder, ignore_errors=True)
+                self._log.error(
+                    "update could not be prepared", url=asset.url, error=str(e)
+                )
+                return
+            self._ui_executor.submit(lambda: self._exit_for_update(prepared))
 
         self._run_bg(S.PROGRESS_DOWNLOAD_UPDATE, worker, ask_on_exit=False)
 
-    def _exit_for_update(self, installer: Path, scope: str) -> None:
-        """Install the downloaded update, which ends the app: as with Exit, the user is asked first
+    def _exit_for_update(self, prepared: self_update.PreparedUpdate) -> None:
+        """Install the prepared update, which ends the app: as with Exit, the user is asked first
         while bus operations or other tasks run or wait."""
 
         def finish(install: bool) -> None:
@@ -252,8 +280,8 @@ class UpdatesMixin(Declared):
                 self._project_service.path if self._project_service.is_open else None
             )
             open_project = str(project) if project is not None else None
-            if not (install and self._start_update(installer, scope, open_project)):
-                shutil.rmtree(installer.parent, ignore_errors=True)
+            if not (install and self._start_update(prepared, open_project)):
+                self_update.cleanup_prepared(prepared)
 
         if self._ask_before_exit():
             finish(True)
@@ -266,19 +294,33 @@ class UpdatesMixin(Declared):
         return finish
 
     def _start_update(
-        self, installer: Path, scope: str, open_project: str | None
+        self, prepared: self_update.PreparedUpdate, open_project: str | None
     ) -> bool:
-        """Run ``installer`` and exit; whether it could be started."""
-        try:
-            self_update.start_installer(
-                installer, self_update.installer_arguments(scope, open_project)
-            )
-        except OSError as e:
+        """Start the update (installer on Windows, swap helper on macOS and Linux) and exit;
+        whether it could be started."""
+        if prepared.installation.kind == "macos" and instances.others():
             self._log.error(
-                "could not start the installer", path=str(installer), error=str(e)
+                "update could not be started",
+                error="another XKNX Editor is running; close it and try again",
             )
             return False
-        self._log.info("update installer started", path=str(installer))
+        options: list[str] = []
+        if self.no_bus_writes:
+            options.append("--no-bus-writes")
+        if self.no_connect:
+            options.append("--no-connect")
+        try:
+            self_update.start_update(prepared, open_project, options=options)
+        except OSError as e:
+            self._log.error(
+                "could not start the installer"
+                if prepared.installation.kind == "windows"
+                else "could not start the update",
+                path=str(prepared.staged),
+                error=str(e),
+            )
+            return False
+        self._log.info("update started", path=str(prepared.staged))
         # The updated app opens it again.
         self._fresh_untitled = None
         self._exit_now()

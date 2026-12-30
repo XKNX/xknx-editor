@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Dispositivo"
 
+msgid "First Label"
+msgstr "Primeira Etiqueta"
+
 msgid "Manufacturer"
 msgstr "Fabricante"
 
@@ -63,6 +66,12 @@ msgstr "Adicione objetos com \"{add_device}\" ou \"{add_objects}\"."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Escolha um endereço de grupo por linha ou preencha todas com \"{match}\" ou \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Linha {row}, coluna {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "A etiqueta em que começa a primeira folha, para uma folha já começada. Conta-se linha a linha a partir do canto superior esquerdo."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\" vincula todas as linhas que tenham um."
@@ -679,6 +688,12 @@ msgstr "ID do Projeto"
 
 msgid "Original Project ID"
 msgstr "ID Original do Projeto"
+
+msgid "Project Number"
+msgstr "Número do Projeto"
+
+msgid "Contract Number"
+msgstr "Número do Contrato"
 
 msgid "Master Data (Signed)"
 msgstr "Dados Mestre (Assinados)"
@@ -1454,6 +1469,24 @@ msgstr "Apagar Pasta"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Apagar esta pasta e todos os endereços de grupo que contém? Esta ação pode ser anulada."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Esta pasta está vazia. Apagá-la? Esta ação pode ser anulada."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Também é apagado {count} grupo que contém."
+msgstr[1] "Também são apagados {count} de grupos que contém."
+msgstr[2] "Também são apagados {count} grupos que contém."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "É apagado {count} endereço de grupo."
+msgstr[1] "São apagados {count} de endereços de grupo."
+msgstr[2] "São apagados {count} endereços de grupo."
+
+msgid "There is no group address in it."
+msgstr "Não contém nenhum endereço de grupo."
+
 msgid "Invalid address or already in use."
 msgstr "Endereço inválido ou já em uso."
 
@@ -1814,6 +1847,18 @@ msgstr "Iniciado por um cliente MCP."
 msgid "failed"
 msgstr "falhou"
 
+msgid "Show Device"
+msgstr "Mostrar o Dispositivo"
+
+msgid "This is no operation on a device of the project"
+msgstr "Esta não é uma operação em um dispositivo do projeto"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Esta operação pertence a um projeto aberto anteriormente"
+
+msgid "The device was deleted from the project"
+msgstr "O dispositivo foi excluído do projeto"
+
 msgid "No details available"
 msgstr "Sem detalhes disponíveis"
 
@@ -1933,6 +1978,10 @@ msgstr "Ativado"
 
 msgid "Deactivated"
 msgstr "Desativado"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: o objeto de grupo {object} tem o tipo de dado {object_type}, o endereço de grupo {address} mantém {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2521,6 +2570,21 @@ msgstr "Só em {name}"
 
 msgid "Different"
 msgstr "Diferente"
+
+msgid "All differences"
+msgstr "Todas as diferenças"
+
+msgid "Filter differences…"
+msgstr "Filtrar diferenças…"
+
+msgid "No difference fits the filter."
+msgstr "Nenhuma diferença corresponde ao filtro."
+
+msgid "This element was deleted since the comparison."
+msgstr "Este elemento foi eliminado depois da comparação."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "O projeto está a ser utilizado por outra tarefa. Tente novamente dentro de momentos."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3899,6 +3963,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grupo recebeu outra descrição."
 msgstr[1] "{count} de grupos receberam outra descrição."
 msgstr[2] "{count} grupos receberam outra descrição."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grupo recebeu outro nome:"
+msgstr[1] "{count} de grupos receberam outro nome:"
+msgstr[2] "{count} grupos receberam outro nome:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} endereço de grupo recebeu outro nome:"
+msgstr[1] "{count} de endereços de grupo receberam outro nome:"
+msgstr[2] "{count} endereços de grupo receberam outro nome:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7127,6 +7203,15 @@ msgstr "Atribuições de Canais"
 msgid "No channel assignments saved on this line."
 msgstr "Nenhuma atribuição de canal salva nesta linha."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (salvo para o endereço {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Salvo para outro dispositivo ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Desatribuir\" remove a atribuição salva para o endereço {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Nenhum canal deste tipo está ativado nos parâmetros do dispositivo."
 
@@ -7231,6 +7316,18 @@ msgstr "Não envia nem recebe"
 
 msgid "The product data of the device is missing"
 msgstr "Faltam os dados do produto do dispositivo"
+
+msgid "Not linked yet"
+msgstr "Ainda não vinculado"
+
+msgid "Sender: {devices}"
+msgstr "Emissor: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} objeto de grupo vinculado"
+msgstr[1] "{count} de objetos de grupo vinculados"
+msgstr[2] "{count} objetos de grupo vinculados"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

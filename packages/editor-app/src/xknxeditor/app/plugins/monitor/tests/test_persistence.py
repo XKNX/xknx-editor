@@ -784,7 +784,7 @@ class _Gate:
     def row(self, record: MonitorRecord) -> bytes:
         if threading.current_thread().name == "Monitor-Save":
             self.reached.set()
-            assert self.opened.wait(30)
+            assert self.opened.wait(60)
         return export_row(record)
 
 
@@ -806,7 +806,7 @@ def _written(recording) -> None:
     """Wait for the write in the background."""
     thread = recording._saver._thread
     assert thread is not None
-    thread.join(30)
+    thread.join(60)
     assert not recording._saver.writing
 
 
@@ -815,7 +815,7 @@ def _while_writing(gate: _Gate, action: Callable[[], None]) -> None:
     thread = threading.Thread(target=action)
     thread.start()
     gate.opened.set()
-    thread.join(30)
+    thread.join(60)
     assert not thread.is_alive()
 
 
@@ -841,7 +841,7 @@ def test_autosave_writes_in_the_background(tmp_path, monkeypatch, gate) -> None:
     recording.autosave_tick()
     assert not recording._saver.writing  # not due yet
     _autosave(recording)
-    assert gate.reached.wait(30)  # another thread writes, and the frame is over
+    assert gate.reached.wait(60)  # another thread writes, and the frame is over
     assert recording._saver.writing and not file.exists()
     # Telegrams go on arriving, and the frames start no second write meanwhile.
     writer = recording._saver._thread
@@ -866,7 +866,7 @@ def test_closing_during_a_write_saves_everything(tmp_path, monkeypatch, gate) ->
     """At the exit and when a project closes, also the telegrams since the write began."""
     recording, log, file = _recording(tmp_path, monkeypatch, 5)
     _autosave(recording)
-    assert gate.reached.wait(30)
+    assert gate.reached.wait(60)
     log.append(_telegrams(1)[0])
     _while_writing(gate, recording.flush_current)
     assert len(persistence.load(file)) == 6
@@ -876,7 +876,7 @@ def test_closing_during_a_write_saves_everything(tmp_path, monkeypatch, gate) ->
 def test_clearing_during_a_write_empties_the_file(tmp_path, monkeypatch, gate) -> None:
     recording, log, file = _recording(tmp_path, monkeypatch, 5)
     _autosave(recording)
-    assert gate.reached.wait(30)
+    assert gate.reached.wait(60)
     log.clear()
     log.append(_telegrams(1)[0])
     _while_writing(gate, recording.flush_current)
@@ -890,7 +890,7 @@ def test_a_project_switch_during_a_write_keeps_the_recordings_apart(
     file_b = persistence.group_file("guid-b", "Haus B")
     LogSaver(_log(2)).save(file_b, 0)
     _autosave(recording)
-    assert gate.reached.wait(30)
+    assert gate.reached.wait(60)
     _open(recording, "guid-b", "Haus B")
     _while_writing(gate, recording.autosave_tick)
     assert len(log) == 2

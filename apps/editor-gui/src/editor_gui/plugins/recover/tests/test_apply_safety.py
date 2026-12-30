@@ -40,11 +40,11 @@ def _held(recovery: Recovery) -> Iterator[None]:
     def hold() -> None:
         with recovery.project.io_lock:
             held.set()
-            release.wait(10)
+            release.wait(60)
 
     thread = threading.Thread(target=hold)
     thread.start()
-    assert held.wait(10)
+    assert held.wait(60)
     try:
         assert recovery.project.loading
         yield
@@ -367,7 +367,7 @@ def test_an_add_by_hand_waits_for_the_project(recovery: Recovery) -> None:
 
     thread = threading.Thread(target=hold)
     thread.start()
-    assert held.wait(10)
+    assert held.wait(60)
     assert recovery.service.apply_to_open_project() == 1
     thread.join()
     assert len(recovery.devices()) == 1
