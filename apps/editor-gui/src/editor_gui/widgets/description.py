@@ -24,7 +24,7 @@ _WRAP_WIDTH = 420.0
 # goes behind the note icon.
 MIN_DESCRIPTION_LENGTH = 20
 # Shown before the name of a device, a description is cut off after this many characters.
-MAX_LEADING_LENGTH = 60
+MAX_LEADING_LENGTH = 40
 # WORD JOINER: the bundled font draws nothing for it, in no width.
 _WORD_JOINER = "\u2060"
 

@@ -42,7 +42,7 @@ _LINES = "Left\nBeside the door"
 _DESCRIPTIONS = [
     ("Window left", "1.1.5  Window left  Sensor", None),
     ("Window on the left side", "1.1.5  Window on the left side  Sensor", None),
-    (_LONG, f"1.1.5  {_LONG[:59]}…  Sensor", _LONG),
+    (_LONG, f"1.1.5  {_LONG[:40]}…  Sensor", _LONG),
     (_LINES, "1.1.5  Left  Sensor", _LINES),
     ("", "1.1.5  Sensor", None),
     ("  \n ", "1.1.5  Sensor", None),
