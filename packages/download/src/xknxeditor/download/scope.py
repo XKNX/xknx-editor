@@ -89,6 +89,18 @@ class DownloadScope(Enum):
             DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS,
         )
 
+    @property
+    def for_another_device(self) -> DownloadScope:
+        """What a download of this scope loads into another device than the project's, which the
+        user chose to load: a part of the application becomes the whole of it, as the rest in
+        that device is not known to be the project's. The address is left as it is: the device
+        answered there."""
+        return (
+            DownloadScope.APPLICATION
+            if self is DownloadScope.PARTIAL or self in _PARTIAL_SCOPES
+            else self
+        )
+
 
 _PARTIAL_SCOPES = frozenset(
     {

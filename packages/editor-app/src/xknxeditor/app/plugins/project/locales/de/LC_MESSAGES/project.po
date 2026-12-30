@@ -1354,11 +1354,14 @@ msgstr "Möchten Sie seine Seriennummer übernehmen? Die Programmierung beginnt 
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Das Gerät mit der Adresse {address} hat die Seriennummer {found}, das Projekt hat {stored} für dieses Gerät."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Möchten Sie seine Seriennummer übernehmen und dieses Gerät programmieren? Die Programmierung beginnt dann erneut und überschreibt es. Bei Nein wird nichts geschrieben."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Möchten Sie seine Seriennummer übernehmen und dieses Gerät programmieren? Die Programmierung beginnt dann erneut und lädt alles in das Gerät: Applikationsprogramm, Parameter, Gruppenkommunikation und, falls vorhanden, die Medienkonfiguration (IP-Einstellungen). Bei Nein wird nichts geschrieben."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Seriennummer {serial} übernommen: Die Programmierung beginnt erneut mit ihr."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Seriennummer {serial} übernommen: Die Programmierung beginnt erneut und lädt alles in das Gerät ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Möchten Sie das Applikationsprogramm überschreiben (dies kann einige Minuten dauern)?"

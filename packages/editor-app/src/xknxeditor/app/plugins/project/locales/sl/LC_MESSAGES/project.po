@@ -1276,11 +1276,14 @@ msgstr "Ali želite prevzeti njeno serijsko številko? Programiranje se nato zno
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Naprava na naslovu {address} ima serijsko številko {found}, projekt ima za to napravo {stored}."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Ali želite prevzeti njeno serijsko številko in programirati to napravo? Programiranje se nato začne znova in jo prepiše. Z Ne se nič ne zapiše."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Ali želite prevzeti njeno serijsko številko in programirati to napravo? Programiranje se nato začne znova in vanjo naloži vse: aplikacijski program, parametre, skupinsko komunikacijo in, če obstaja, konfiguracijo medija (nastavitve IP). Z Ne se nič ne zapiše."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serijska številka {serial} prevzeta: programiranje se znova začne z njo."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Serijska številka {serial} prevzeta: programiranje se začne znova in v napravo naloži vse ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Želite prepisati aplikacijski program (to lahko traja več minut)?"

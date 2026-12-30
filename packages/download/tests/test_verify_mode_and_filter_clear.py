@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from xknx.telegram import IndividualAddress
 from xknx.telegram.apci import (
     APCI,
     FilterTableOpen,
@@ -30,7 +31,7 @@ from packages.download.tests.verify_mode_and_filter_clear_support import (
     _coupler,
     _filter_write,
 )
-from xknxeditor.download.errors import CompareMismatch
+from xknxeditor.download.errors import CompareMismatch, SerialNumberDiffers
 from xknxeditor.download.image import DownloadImage
 from xknxeditor.download.procedure import (
     LoadProcedureRunner,
@@ -38,6 +39,7 @@ from xknxeditor.download.procedure import (
     memory_services,
 )
 from xknxeditor.download.programmer import DeviceProgrammer
+from xknxeditor.download.serial_check import SerialNumberCheck
 from xknxeditor.namespaces.intermediate.application_program_static_t_options import (
     ApplicationProgramStaticOptions,
 )
@@ -52,6 +54,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMe
 from .conftest import FakeDevice
 
 if TYPE_CHECKING:
+    from xknxeditor.download.programmer import ConnectionManager
     from xknxeditor.prod import Application
 
 
@@ -199,6 +202,38 @@ async def test_a_coupler_that_does_not_clear_gets_the_whole_table() -> None:
     await LoadProcedureRunner(app, image, DeviceProgrammer(device)).run()
     assert _clears(device) == [(1, 56, b"\x00\x01")]
     assert _filter_writes(device) == [(0x200, _TABLE)]
+
+
+async def test_another_device_found_when_the_clearing_connects_is_not_written() -> None:
+    # A procedure that begins with the clearing, without a connect of its own.
+    device = _coupler()
+    device.properties[0, 11] = bytes.fromhex("00FA12345678")
+
+    async def open_() -> FakeDevice:
+        return device
+
+    async def close() -> None:
+        return None
+
+    controls = [
+        LdCtrlClearLcfilterTable(use_function_prop=True),
+        _filter_write(len(_TABLE)),
+    ]
+    runner = LoadProcedureRunner(
+        _app("MV-0912"),
+        DownloadImage((), (), filter_table=_TABLE),
+        connection_manager=cast(
+            "ConnectionManager", SimpleNamespace(open=open_, close=close)
+        ),
+        controls=controls,
+        serial_check=SerialNumberCheck(
+            IndividualAddress("1.1.0"), bytes.fromhex("00FA0A0B0C0D")
+        ),
+    )
+    with pytest.raises(SerialNumberDiffers):
+        await runner.run()
+    assert _clears(device) == []
+    assert _filter_writes(device) == []
 
 
 def test_the_runs_that_are_not_zero() -> None:

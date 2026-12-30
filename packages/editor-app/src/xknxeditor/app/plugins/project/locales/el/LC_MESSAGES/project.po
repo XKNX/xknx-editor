@@ -1794,11 +1794,14 @@ msgstr "Θέλετε να υιοθετήσετε τον σειριακό της 
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Η συσκευή στη διεύθυνση {address} έχει τον σειριακό αριθμό {found}, το έργο έχει τον {stored} για αυτή τη συσκευή."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Θέλετε να υιοθετήσετε τον σειριακό της αριθμό και να προγραμματίσετε αυτή τη συσκευή; Ο προγραμματισμός ξεκινά τότε ξανά και την αντικαθιστά. Με Όχι δεν γράφεται τίποτα."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Θέλετε να υιοθετήσετε τον σειριακό της αριθμό και να προγραμματίσετε αυτή τη συσκευή; Ο προγραμματισμός ξεκινά τότε ξανά και φορτώνει τα πάντα σε αυτήν: πρόγραμμα εφαρμογής, παραμέτρους, επικοινωνία ομάδων και, αν υπάρχει, τη διαμόρφωση μέσου (ρυθμίσεις IP). Με Όχι δεν γράφεται τίποτα."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Ο σειριακός αριθμός {serial} υιοθετήθηκε: ο προγραμματισμός ξεκινά ξανά με αυτόν."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Ο σειριακός αριθμός {serial} υιοθετήθηκε: ο προγραμματισμός ξεκινά ξανά και φορτώνει τα πάντα στη συσκευή ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Θέλετε να αντικαταστήσετε το πρόγραμμα εφαρμογής (αυτό μπορεί να διαρκέσει αρκετά λεπτά);"

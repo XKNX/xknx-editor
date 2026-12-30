@@ -303,6 +303,8 @@ async def test_answer_overwrite_question(tmp_path: Path) -> None:
 
 
 async def test_answer_serial_number_question(tmp_path: Path) -> None:
+    from xknxeditor.download.scope import DownloadScope
+
     _ctx, mcp, plugin, _started = _setup(tmp_path)
     async with Client(mcp) as client:
         (node_id,) = await _devices(client, tmp_path, "1.1.5")
@@ -335,6 +337,14 @@ async def test_answer_serial_number_question(tmp_path: Path) -> None:
         entry = (await _data(client, "connection_operations"))["active"][0]
         asked = entry["awaiting_serial_number_answer"]
         assert (asked["at_address"], asked["other_device"]) == (True, "1.1.6 Actuator")
+        for scope, again in (
+            (DownloadScope.PARAMETERS, "APPLICATION"),
+            (DownloadScope.FULL, "FULL"),
+        ):
+            item.scope = scope
+            entry = (await _data(client, "connection_operations"))["active"][0]
+            asked = entry["awaiting_serial_number_answer"]
+            assert asked["scope_after_yes"] == again
         assert entry["state_text"] == "Waiting for confirmation"
         assert await _data(
             client,

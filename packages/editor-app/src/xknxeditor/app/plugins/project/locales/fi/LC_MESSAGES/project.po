@@ -1794,11 +1794,14 @@ msgstr "Haluatko ottaa sen sarjanumeron käyttöön? Ohjelmointi alkaa silloin u
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Osoitteessa {address} olevan laitteen sarjanumero on {found}, projektissa tälle laitteelle on {stored}."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Haluatko ottaa sen sarjanumeron käyttöön ja ohjelmoida tämän laitteen? Ohjelmointi alkaa silloin uudelleen ja korvaa laitteen sisällön. Jos valitset Ei, mitään ei kirjoiteta."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Haluatko ottaa sen sarjanumeron käyttöön ja ohjelmoida tämän laitteen? Ohjelmointi alkaa silloin uudelleen ja lataa laitteeseen kaiken: sovellusohjelman, parametrit, ryhmäkommunikoinnin ja mahdollisen siirtotien määrityksen (IP-asetukset). Jos valitset Ei, mitään ei kirjoiteta."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sarjanumero {serial} otettu käyttöön: ohjelmointi alkaa uudelleen sillä."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Sarjanumero {serial} otettu käyttöön: ohjelmointi alkaa uudelleen ja lataa laitteeseen kaiken ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Haluatko korvata sovellusohjelman (tämä voi viedä muutaman minuutin)?"

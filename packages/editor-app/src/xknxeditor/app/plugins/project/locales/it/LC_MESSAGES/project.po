@@ -1802,11 +1802,14 @@ msgstr "Vuoi adottare il suo numero di serie? La programmazione riparte allora c
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Il dispositivo all'indirizzo {address} ha il numero di serie {found}, il progetto ha {stored} per questo dispositivo."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Vuoi adottare il suo numero di serie e programmare questo dispositivo? La programmazione riparte allora e lo sovrascrive. Con No non viene scritto nulla."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Vuoi adottare il suo numero di serie e programmare questo dispositivo? La programmazione riparte allora e vi carica tutto: programma applicativo, parametri, comunicazione di gruppo e, se presente, la configurazione del mezzo (impostazioni IP). Con No non viene scritto nulla."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numero di serie {serial} adottato: la programmazione riparte con esso."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Numero di serie {serial} adottato: la programmazione riparte e carica tutto nel dispositivo ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Sovrascrivere il programma applicativo (l'operazione può richiedere diversi minuti)?"

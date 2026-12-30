@@ -5415,7 +5415,9 @@ class ProjectStrings:
     def SERIAL_NUMBER_QUESTION_AT_ADDRESS(self) -> str:
         return _(
             "Do you want to take over its serial number and load this device? The download "
-            "then starts again and overwrites it. With No, nothing is written."
+            "then starts again and loads everything into it: application program, "
+            "parameters, group communication and, if it has one, the medium configuration "
+            "(IP settings). With No, nothing is written."
         )
 
     @property
