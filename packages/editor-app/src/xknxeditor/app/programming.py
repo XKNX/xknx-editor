@@ -335,7 +335,10 @@ def runtime_managed_addresses(device: Device) -> set[int]:
 
     These are parameters with access "None" (not user configurable, also not through a
     reference with an access of its own), e.g. a download-detection byte the application
-    firmware overwrites after a download. A byte shared with a setting is none of them.
+    firmware overwrites after a download. A byte shared with a setting is none of them, nor is
+    one of the tables a DALI gateway keeps of its lines (see
+    :func:`~xknxeditor.dali.gira_tables.is_line_data`): a download that changes those can make
+    it forget lamps.
     A pre-flight difference at such an address is expected and benign, so the
     result view can annotate it instead of flagging a real change. An address in the
     user memory or a relative segment is kept by its ``memory_key``. A TP1 line coupler
@@ -345,6 +348,7 @@ def runtime_managed_addresses(device: Device) -> set[int]:
     ui = device.dynamic_ui
     if ui is None or device.app is None:
         return set()
+    from xknxeditor.dali.gira_tables import is_line_data
     from xknxeditor.download.merge import device_mask_version
     from xknxeditor.namespaces.intermediate.access_t import Access
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
@@ -362,6 +366,7 @@ def runtime_managed_addresses(device: Device) -> set[int]:
         parameter_id
         for parameter_id, parameter in indexer.parameters.items()
         if getattr(parameter, "access", None) is Access.NONE
+        and not is_line_data(device.app.id, parameter.name)
     } - settable
     for (segment_id, offset), parameters in ui.written_parameter_cells().items():
         key = keys.get(segment_id)
