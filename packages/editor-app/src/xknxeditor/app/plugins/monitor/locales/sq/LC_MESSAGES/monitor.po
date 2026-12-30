@@ -553,7 +553,7 @@ msgid "Hidden: {address}"
 msgstr "E fshehur: {address}"
 
 msgid "Click to remove this filter"
-msgstr "Kliko për të hequr këtë filtër"
+msgstr "Klikoni për ta hequr këtë filtër"
 
 msgid "Remove Address Filters"
 msgstr "Hiq filtrat e adresave"
