@@ -1676,6 +1676,27 @@ class ProjectStrings:
     def TOOLS_DIFF_DIFFERENT(self) -> str:
         return _("Different")
 
+    # The choice of which entries are shown, before the three texts above.
+    @property
+    def TOOLS_DIFF_ALL(self) -> str:
+        return _("All differences")
+
+    @property
+    def TOOLS_DIFF_FILTER_HINT(self) -> str:
+        return _("Filter differences…")
+
+    @property
+    def TOOLS_DIFF_NOTHING_FITS(self) -> str:
+        return _("No difference fits the filter.")
+
+    @property
+    def TOOLS_DIFF_GONE(self) -> str:
+        return _("This element was deleted since the comparison.")
+
+    @property
+    def TOOLS_DIFF_BUSY(self) -> str:
+        return _("The project is in use by another task. Try again in a moment.")
+
     # The values of a field that differs; {name} is the other project.
     @property
     def TOOLS_DIFF_VALUES(self) -> str:
@@ -2302,6 +2323,21 @@ class ProjectStrings:
         return _("Custom grid")
 
     @property
+    def TOOLS_LABELS_FIRST(self) -> str:
+        return _("First Label")
+
+    @property
+    def TOOLS_LABELS_FIRST_PLACE(self) -> str:
+        return _("Row {row}, column {column} ({number}/{last})")
+
+    @property
+    def TOOLS_LABELS_FIRST_HINT(self) -> str:
+        return _(
+            "The label the first sheet begins at, for a sheet that was started before. Counted "
+            "row by row from the top left."
+        )
+
+    @property
     def TOOLS_LABELS_GRID_COLS(self) -> str:
         return _("Columns")
 
@@ -2830,6 +2866,14 @@ class ProjectStrings:
     @property
     def PROJECT_INFO_NAME(self) -> str:
         return _("Name")
+
+    @property
+    def PROJECT_INFO_PROJECT_NUMBER(self) -> str:
+        return _("Project Number")
+
+    @property
+    def PROJECT_INFO_CONTRACT_NUMBER(self) -> str:
+        return _("Contract Number")
 
     @property
     def PROJECT_INFO_FILE(self) -> str:
@@ -3370,6 +3414,20 @@ class ProjectStrings:
         return _("No channel assignments saved on this line.")
 
     @property
+    def SIEMENS_DALI2_MOVED(self) -> str:
+        return _("{channel} (saved for address {short_address})")
+
+    @property
+    def SIEMENS_DALI2_OTHER_DEVICE(self) -> str:
+        return _("Saved for another device ({address})")
+
+    @property
+    def SIEMENS_DALI2_UNASSIGN_HINT(self) -> str:
+        return _(
+            "Unassign removes the assignment saved for address {short_address} ({address})."
+        )
+
+    @property
     def SIEMENS_DALI2_NO_ACTIVE_CHANNELS(self) -> str:
         return _("No channels of this type are enabled in the device parameters.")
 
@@ -3761,6 +3819,23 @@ class ProjectStrings:
     @property
     def NO_LINKED_GROUP_OBJECT(self) -> str:
         return _("Not linked with a group object")
+
+    @property
+    def GA_NOT_LINKED_YET(self) -> str:
+        # Dimmed behind a group address in the window for linking a group object, like the two
+        # below: no group object is linked with it.
+        return _("Not linked yet")
+
+    @property
+    def GA_SENDERS(self) -> str:
+        # The devices that send on the group address: one, or several separated by commas.
+        return _("Sender: {devices}")
+
+    def GA_LINKED_OBJECTS(self, count: int) -> str:
+        # None of the group objects linked with the group address sends on it.
+        return _.plural(
+            "{count} linked group object", "{count} linked group objects", count
+        )
 
     def MORE_IN_GROUP_ADDRESSES(self, count: int) -> str:
         # A link below the first group objects of a group address: the others are listed in the
@@ -4992,6 +5067,28 @@ class ProjectStrings:
             "Delete this folder and every group address in it? This can be undone."
         )
 
+    @property
+    def GA_FOLDER_DELETE_EMPTY(self) -> str:
+        return _("This folder is empty. Delete it? This can be undone.")
+
+    def GA_FOLDER_DELETE_GROUPS(self, count: int) -> str:
+        return _.plural(
+            "{count} group in it is deleted too.",
+            "{count} groups in it are deleted too.",
+            count,
+        )
+
+    def GA_FOLDER_DELETE_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "{count} group address is deleted.",
+            "{count} group addresses are deleted.",
+            count,
+        )
+
+    @property
+    def GA_FOLDER_DELETE_NO_ADDRESSES(self) -> str:
+        return _("There is no group address in it.")
+
     def GA_DROP_NOT_LINKED(self, count: int) -> str:
         return _.plural(
             "{count} link was not made:", "{count} links were not made:", count
@@ -5336,7 +5433,9 @@ class ProjectStrings:
     def SERIAL_NUMBER_QUESTION_AT_ADDRESS(self) -> str:
         return _(
             "Do you want to take over its serial number and load this device? The download "
-            "then starts again and overwrites it. With No, nothing is written."
+            "then starts again and loads everything into it: application program, "
+            "parameters, group communication and, if it has one, the medium configuration "
+            "(IP settings). With No, nothing is written."
         )
 
     @property
@@ -5370,6 +5469,11 @@ class ProjectStrings:
     @property
     def BUG_REPORT_NOT_OPENED(self) -> str:
         return _("The form for the bug report could not be opened in a browser.")
+
+    @property
+    def SHOW_DEVICE(self) -> str:
+        # An operation that is not on one device of the project; else with its address.
+        return _("Show Device")
 
     @property
     def OPERATION_NO_DETAILS(self) -> str:
@@ -5495,6 +5599,21 @@ class ProjectStrings:
         return _.plural(
             "{count} group got another description.",
             "{count} groups got another description.",
+            count,
+        )
+
+    # Above a line for each of the first ones, e.g. 1/0: "Ground Floor" -> "Basement".
+    def GA_IMPORT_GROUPS_RENAMED(self, count: int) -> str:
+        return _.plural(
+            "{count} group got another name:",
+            "{count} groups got another name:",
+            count,
+        )
+
+    def GA_IMPORT_ADDRESSES_RENAMED(self, count: int) -> str:
+        return _.plural(
+            "{count} group address got another name:",
+            "{count} group addresses got another name:",
             count,
         )
 

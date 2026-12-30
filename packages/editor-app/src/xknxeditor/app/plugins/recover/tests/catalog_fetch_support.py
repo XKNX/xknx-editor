@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
@@ -11,6 +12,7 @@ from xknxeditor.app.plugins.recover.tests.matching_support import (
     master_data,
     product,
 )
+from xknxeditor.catalog import DifferingProgram
 from xknxeditor.recover import AppId
 
 
@@ -47,16 +49,25 @@ class FetchCatalog(Catalog):
         self.io_lock = threading.RLock()
         self.imports: list[bytes] = []
         self.official: list[int] = []
+        # The hardware programs an import finds kept from a project.
+        self.kept: list[str] = []
 
     @staticmethod
     def knxprod_bytes(data: bytes) -> bytes:
         # An older tool's product database ("db:" here) is converted to a product file.
         return data.removeprefix(b"db:")
 
-    def import_knxprod_data(self, data: bytes) -> None:
+    def import_knxprod_data(
+        self, data: bytes, *, differing: Callable[[DifferingProgram], None]
+    ) -> None:
         assert self.io_lock._is_owned()  # type: ignore[attr-defined]
         self.imports.append(data)
+        for program in self.kept:
+            differing(DifferingProgram(program, kept=True))
         self.items.append(product(data.decode(), ref="same"))
+
+    def get_products(self) -> list[Any]:
+        return [summary for summary, _facts in self.items]
 
     def online_catalog_items(self, manufacturer_id: int) -> list[Any]:
         self.official.append(manufacturer_id)

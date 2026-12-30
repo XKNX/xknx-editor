@@ -400,7 +400,7 @@ def test_the_ip_routing_of_the_backbone_is_shown_as_its_fields_show_it() -> None
         ),
         (FieldChange("key"), S.TOOLS_DIFF_DIFFERS["key"]),
     ):
-        assert tools._change_text(change, "old.xknx") == text  # pyright: ignore[reportPrivateUsage]
+        assert tools.change_text(change, "old.xknx") == text
 
 
 @pytest.mark.usefixtures("context")

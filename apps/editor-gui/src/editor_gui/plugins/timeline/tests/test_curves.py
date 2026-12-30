@@ -7,13 +7,16 @@ from datetime import datetime
 from typing import Any, cast
 
 import pytest
+from xknx.cemi import CEMIFrame, CEMILData, CEMIMessageCode
 from xknx.dpt import DPTArray, DPTBinary
+from xknx.secure.data_secure import DataSecure
 from xknx.telegram import GroupAddress
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from editor_gui.plugins.timeline import curves as timeline_curves
 from editor_gui.plugins.timeline.curves import Chart, Curves, Piece, _Run
 from xknxeditor.app.plugins.connection.service import LinkInfo
+from xknxeditor.app.plugins.monitor import frames
 from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
     LogPart,
@@ -317,3 +320,35 @@ def test_another_programs_recording_goes_on_as_that_one() -> None:
     )
     [start] = bus.monitor.going_on(MonitorKind.GROUP)
     assert (start.kind, start.connection_name) == (RecordKind.START, link.name)
+
+
+def test_other_group_keys_have_the_log_read_again(
+    bus: _Bus, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    keys: dict[int, bytes] = {}
+    version = [0]
+    monkeypatch.setattr(frames, "secure_group_keys", lambda: keys)
+    monkeypatch.setattr(frames, "group_keys_version", lambda: version[0])
+    key = bytes(range(16))
+    sender = DataSecure(
+        group_key_table={GroupAddress(_LIGHT): key}, individual_address_table={}
+    )
+    data = CEMIFrame.from_knx(
+        _raw(str(GroupAddress(_LIGHT)), GroupValueWrite(DPTBinary(1)))
+    ).data
+    assert isinstance(data, CEMILData)
+    bus.now = 1
+    bus.monitor.on_raw_cemi(
+        CEMIFrame(
+            code=CEMIMessageCode.L_DATA_IND, data=sender.outgoing_cemi(data)
+        ).to_knx()
+    )
+    bus.receive(_LEVEL, 5, 2)
+    assert bus.shown(_LIGHT) == []
+    keys[_LIGHT] = key
+    version[0] += 1
+    assert [points for points, _end in bus.shown(_LIGHT)] == [[(1, 1.0)]]
+    assert [points for points, _end in bus.shown(_LEVEL)] == [[(2, 5.0)]]
+    # Only once.
+    bus.shown(_LIGHT)
+    assert bus.read[-1].continued and bus.read[-1].records == []

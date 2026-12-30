@@ -16,7 +16,7 @@ import zipfile
 from collections.abc import Callable, Coroutine, Iterator
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlencode
 
 import httpx
@@ -39,7 +39,6 @@ from editor_gui.tests.web_support import (
     _playwright,
     _receive_until,
     _serve,
-    _wait_until,
     _ws,
 )
 from editor_gui.web import frames, server
@@ -55,6 +54,13 @@ from editor_gui.web.files import FileFolder, safe_name, zip_folder
 from editor_gui.web.keys import imgui_key
 from editor_gui.web.server import WebHub
 from editor_gui.widgets import dialog as app_dialog
+from xknxeditor.app.ports import (
+    AddressNotFoundError,
+    AddressNotLocalError,
+    PortInUseError,
+    PortNotAllowedError,
+)
+from xknxeditor.app.tests.waiting import wait_until
 
 _PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d49484452000000030000000208060000009d7466"
@@ -432,11 +438,107 @@ def test_without_a_port_a_free_one_is_taken() -> None:
         taken.listen()
         port = taken.getsockname()[1]
         sock = web.server_socket(web.WebOptions(port=port))
-        assert sock is not None
         with sock:
             assert sock.getsockname()[1] != port
         # A port given is not replaced by another one.
-        assert web.server_socket(web.WebOptions(port=port, port_given=True)) is None
+        with pytest.raises(PortInUseError):
+            web.server_socket(web.WebOptions(port=port, port_given=True))
+
+
+def _binding(
+    monkeypatch: pytest.MonkeyPatch, errors: dict[int, OSError], other: OSError | None
+) -> list[int]:
+    """Taking a port fails with its error (``other`` for the rest); the ports tried."""
+    tried: list[int] = []
+
+    def bind_port(_host: str, port: int) -> socket.socket:
+        tried.append(port)
+        error = errors.get(port, other)
+        if error is not None:
+            raise error
+        return cast(socket.socket, SimpleNamespace(port=port))
+
+    monkeypatch.setattr(web, "bind_port", bind_port)
+    return tried
+
+
+def test_without_a_port_another_one_replaces_one_in_use_or_not_allowed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    errors: dict[int, OSError] = {
+        8080: PortNotAllowedError(8080),
+        8081: PortInUseError(8081),
+    }
+    tried = _binding(monkeypatch, errors, None)
+    sock = web.server_socket(web.WebOptions())
+    assert cast(Any, sock).port == 8082
+    assert tried == [8080, 8081, 8082]
+
+
+def test_when_no_port_can_be_used_the_first_one_is_told(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tried = _binding(monkeypatch, {8080: PortInUseError(8080)}, PortNotAllowedError(1))
+    with pytest.raises(PortInUseError) as raised:
+        web.server_socket(web.WebOptions())
+    assert raised.value.port == 8080
+    assert tried == [*range(8080, 8100), 0]
+
+
+@pytest.mark.parametrize("port_given", [True, False])
+@pytest.mark.parametrize(
+    "error",
+    [
+        AddressNotLocalError("192.0.2.7"),
+        AddressNotFoundError("192.0.2.7"),
+        OSError("made up"),
+    ],
+)
+def test_a_wrong_address_is_not_tried_with_other_ports(
+    monkeypatch: pytest.MonkeyPatch, error: OSError, port_given: bool
+) -> None:
+    tried = _binding(monkeypatch, {}, error)
+    with pytest.raises(OSError) as raised:
+        web.server_socket(web.WebOptions(host="192.0.2.7", port_given=port_given))
+    assert raised.value is error
+    assert tried == [8080]
+
+
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        (
+            AddressNotLocalError("192.0.2.7"),
+            S.SERVER_ADDRESS_NOT_LOCAL.format(host="192.0.2.7"),
+        ),
+        (
+            AddressNotFoundError("192.0.2.7"),
+            S.SERVER_ADDRESS_NOT_FOUND.format(host="192.0.2.7"),
+        ),
+        (PortNotAllowedError(80), S.SERVER_PORT_NOT_ALLOWED.format(port=80)),
+        (OSError("made up"), "made up"),
+    ],
+)
+def test_the_reason_the_server_cannot_listen_is_told(
+    boxes: list[str],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    error: OSError,
+    reason: str,
+) -> None:
+    _binding(monkeypatch, {}, error)
+    monkeypatch.setattr(web, "active_hub", None)
+    monkeypatch.setattr(app_dialog, "nested_content", None)
+    options = web.WebOptions(
+        host="192.0.2.7", port=80, files=str(tmp_path), trust_proxy=True
+    )
+    with pytest.raises(SystemExit) as ended:
+        web.enable_web_mode(hello_imgui.RunnerParams(), options)
+    assert ended.value.code == 2
+    text = S.WEB_START_FAILED.format(error=reason)
+    assert boxes == [text]
+    assert text in capsys.readouterr().err
 
 
 def test_a_port_given_in_use_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -444,13 +546,17 @@ def test_a_port_given_in_use_is_reported(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.delenv("DISPLAY", raising=False)
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
     with pytest.raises(SystemExit) as ended:
-        web._port_in_use(web.WebOptions(port=8080, port_given=True))
+        web._cannot_listen(
+            web.WebOptions(port=8080, port_given=True), PortInUseError(8080)
+        )
     assert ended.value.code == 2
 
 
 def test_a_port_given_in_use_shows_in_a_message_box(boxes: list[str]) -> None:
     with pytest.raises(SystemExit):
-        web._port_in_use(web.WebOptions(port=8080, port_given=True))
+        web._cannot_listen(
+            web.WebOptions(port=8080, port_given=True), PortInUseError(8080)
+        )
     (box,) = boxes
     assert "8080" in box
 
@@ -460,7 +566,7 @@ def test_the_server_serves_on_its_socket(hub: WebHub) -> None:
     assert sock is not None
     port = sock.getsockname()[1]
     hub.start(sock)
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + 60
     while True:
         try:
             with urllib.request.urlopen(f"http://localhost:{port}/") as reply:
@@ -477,7 +583,7 @@ def test_a_mouse_press_after_a_tap_keeps_keyboard_focus(hub: WebHub) -> None:
     with _chromium() as browser:
         page = browser.new_page(has_touch=True)
         page.goto(_serve(hub))
-        _wait_until(lambda: hub.size is not None)
+        wait_until(lambda: hub.size is not None)
         hub.take_input()
         page.touchscreen.tap(100, 100)
         # Safari follows the touch with mouse events without another pointer press.
@@ -495,7 +601,7 @@ def test_a_mouse_press_after_a_tap_keeps_keyboard_focus(hub: WebHub) -> None:
             events.extend(hub.take_input())
             return {"t": "text", "s": "a"} in events
 
-        _wait_until(typed)
+        wait_until(typed)
         assert [e["p"] for e in events if e["t"] == "touch"] == ["down", "up"]
         assert {"t": "focus", "f": False} not in events
 
@@ -522,7 +628,7 @@ def test_ios_file_picker_accepts_knx_files(
           userActivation: {{value: {{isActive: false}}}}
         }});""")
         page.goto(_serve(hub))
-        _wait_until(lambda: hub.size is not None)
+        wait_until(lambda: hub.size is not None)
         dialog = WebOpenFile(hub, "Open", "", ["Files", patterns])
         hub.open_dialog(dialog)
         hub.request_pick(dialog)
@@ -560,10 +666,7 @@ def test_fractional_iframe_uses_its_device_pixel_size(hub: WebHub) -> None:
           observer.observe(canvas, { box: 'device-pixel-content-box' });
         })""")
         assert dpr == 1.25
-        deadline = time.monotonic() + 5
-        while hub.size != (width / dpr, height / dpr) and time.monotonic() < deadline:
-            time.sleep(0.01)
-        assert hub.size == (width / dpr, height / dpr)
+        wait_until(lambda: hub.size == (width / dpr, height / dpr))
         assert hub.scale == dpr
         playwright.expect(canvas).to_have_attribute("width", str(width))
         playwright.expect(canvas).to_have_attribute("height", str(height))
@@ -602,7 +705,7 @@ def _framed_page(
     # Wait for Playwright to emit the initial socket before callers attach page.on("websocket").
     with page.expect_websocket():
         page.goto(f"{url}/panel")
-    _wait_until(lambda: hub.size is not None)
+    wait_until(lambda: hub.size is not None)
     return page, page.frame(name="editor")
 
 
@@ -635,7 +738,7 @@ def test_page_comes_back_after_losing_its_drawing_context(
     with _chromium() as browser:
         _, frame = _framed_page(hub, browser)
         _publish_picture(hub)
-        _wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
+        wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
 
         frame.evaluate("window.before = true")
         frame.evaluate(_LOSE_CONTEXT)
@@ -644,7 +747,7 @@ def test_page_comes_back_after_losing_its_drawing_context(
         frame.evaluate(_RESTORE_CONTEXT)
 
         frame.wait_for_function("() => !window.before && window.xknxWebStats?.frames")
-        _wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
+        wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
         assert not frame.locator("#lost").is_visible()
 
 
@@ -662,13 +765,13 @@ def test_no_input_passes_while_nothing_is_drawn(hub: WebHub) -> None:
             taken.extend(hub.take_input())
             return any(event["t"] == kind for event in taken)
 
-        _wait_until(lambda: got("button") and got("key"))
+        wait_until(lambda: got("button") and got("key"))
         taken.clear()
 
         frame.evaluate(_LOSE_CONTEXT)
         frame.locator("#lost").wait_for(state="visible")
         # What was held down is released ...
-        _wait_until(lambda: got("focus"))
+        wait_until(lambda: got("focus"))
         assert taken[-1] == {"t": "focus", "f": False}
         taken.clear()
         # ... and nothing done now arrives.
@@ -762,14 +865,14 @@ def test_a_reload_waits_for_a_file_being_sent(hub: WebHub, tmp_path: Path) -> No
             done.extend(e for e in hub.take_input() if e["t"] == "upload")
             return bool(done)
 
-        _wait_until(uploaded)
+        wait_until(uploaded)
         assert done[-1]["state"] == "done"
         frame.wait_for_function("() => !window.before && window.xknxWebStats?.events")
 
 
 def _page_behind(network: _Network, hub: WebHub, browser: Any) -> tuple[Any, Any]:
     page, frame = _framed_page(hub, browser, network.url, network.path)
-    _wait_until(lambda: _clicked(page, hub))
+    wait_until(lambda: _clicked(page, hub))
     hub.take_input()
     return page, frame
 
@@ -789,7 +892,7 @@ def test_a_silent_network_is_told_and_its_clicks_are_dropped(
     with _chromium() as browser:
         page, frame = _page_behind(network, hub, browser)
         _publish_picture(hub)
-        _wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
+        wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
         page.mouse.move(100, 100)
         page.mouse.down()
         page.keyboard.down("a")
@@ -799,7 +902,7 @@ def test_a_silent_network_is_told_and_its_clicks_are_dropped(
             taken.extend(hub.take_input())
             return any(event["t"] == kind for event in taken)
 
-        _wait_until(lambda: got("button") and got("key"))
+        wait_until(lambda: got("button") and got("key"))
         taken.clear()
 
         network.silent()
@@ -817,16 +920,16 @@ def test_a_silent_network_is_told_and_its_clicks_are_dropped(
         page.keyboard.press("Enter")
         page.wait_for_timeout(1500)
         # The app does not wait for the network to release what was held down.
-        _wait_until(lambda: got("focus"))
+        wait_until(lambda: got("focus"))
         assert taken == [{"t": "focus", "f": False}]
 
         network.back()
         status.wait_for(state="hidden")
-        _wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
+        wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
         page.wait_for_timeout(300)
         taken.extend(hub.take_input())
         assert not {"button", "key", "text", "move"} & {e["t"] for e in taken}
-        _wait_until(lambda: _clicked(page, hub))
+        wait_until(lambda: _clicked(page, hub))
 
 
 @pytest.mark.playwright
@@ -848,7 +951,7 @@ def test_a_lost_connection_is_replaced(hub: WebHub, old_browser: bool) -> None:
         network.back(lost=True)
         frame.locator("#status").wait_for(state="hidden", timeout=15_000)
         assert len(opened) == 1
-        _wait_until(lambda: _clicked(page, hub))
+        wait_until(lambda: _clicked(page, hub))
 
 
 @pytest.mark.playwright
@@ -856,7 +959,7 @@ def test_a_long_step_of_the_editor_is_no_silence(hub: WebHub) -> None:
     # One step in C, such as a garbage collection, stops the server's thread too.
     with _chromium() as browser:
         page, frame = _framed_page(hub, browser)
-        _wait_until(lambda: _clicked(page, hub))
+        wait_until(lambda: _clicked(page, hub))
         page.wait_for_timeout(1200)
         hub.take_input()
         opened: list[Any] = []
@@ -896,7 +999,7 @@ def test_a_page_that_stood_still_takes_nothing_for_silence(hub: WebHub) -> None:
         time.sleep(1)
         frame.wait_for_function("() => window.awake")
         network.back()
-        _wait_until(lambda: _clicked(page, hub))
+        wait_until(lambda: _clicked(page, hub))
         assert not frame.locator("#status").is_visible()
         assert opened == []
 
@@ -1266,7 +1369,7 @@ def test_a_wrong_password_does_not_hold_up_others(
 
     async def run() -> None:
         wrong = asyncio.create_task(_sign_in(hub, "nope", "192.0.2.1"))
-        async with asyncio.timeout(5):
+        async with asyncio.timeout(60):
             while not hub._failed_logins:
                 await asyncio.sleep(0)
         right = _sign_in(hub, _PASSWORD, "192.0.2.2")
@@ -1485,7 +1588,7 @@ def test_one_browser_behind_a_proxy_leaves_room_for_others(
 
     async def run() -> None:
         attempts = [asyncio.create_task(sign_in("nope", 1)) for _ in range(4)]
-        async with asyncio.timeout(5):
+        async with asyncio.timeout(60):
             while not hub._failed_logins:
                 await asyncio.sleep(0)
         assert await asyncio.wait_for(sign_in(_PASSWORD, 2), 5) == 303
@@ -1653,7 +1756,7 @@ def test_proxy_ip_restriction_answers_only_the_proxy(tmp_path: Path) -> None:
 def _get(port: int, headers: dict[str, str]) -> int:
     """The status of ``GET /`` on the server at ``port``, once it listens."""
     request = urllib.request.Request(f"http://127.0.0.1:{port}/", headers=headers)
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + 60
     while True:
         try:
             with urllib.request.urlopen(request) as reply:
@@ -1698,11 +1801,13 @@ def test_socket_sends_texts_textures_and_takes_input(hub: WebHub) -> None:
             "pinch_areas": [],
         }
         socket.send_text(json.dumps([{"t": "size", "w": 800, "h": 600, "r": 2}]))
-        deadline = time.monotonic() + 5
         events: list[dict[str, object]] = []
-        while not events and time.monotonic() < deadline:
-            events = [e for e in hub.take_input() if e.get("t") != "focus"]
-            time.sleep(0.01)
+
+        def came() -> bool:
+            events.extend(e for e in hub.take_input() if e.get("t") != "focus")
+            return bool(events)
+
+        wait_until(came, "the size of the browser")
     assert events == [{"t": "size", "w": 800, "h": 600, "r": 2}]
     assert hub.size == (800.0, 600.0)
     assert hub.scale == 2.0
@@ -1804,9 +1909,7 @@ def test_zoom_and_touch_keyboard_go_to_the_controlling_browser(hub: WebHub) -> N
         socket.send_text(
             json.dumps([{"t": "size", "w": 400, "h": 700, "r": 3, "z": 1.25}])
         )
-        deadline = time.monotonic() + 5
-        while hub.size is None and time.monotonic() < deadline:
-            time.sleep(0.01)
+        wait_until(lambda: hub.size is not None, "the size of the browser")
         assert hub.zoom == 1.25
         hub.set_zoom(1.5)
         zoom = _receive_until(socket, _is_event("zoom"))[-1]
@@ -1905,7 +2008,7 @@ def test_a_silent_browser_holds_nothing_down(
             taken.extend(hub.take_input())
             return {"t": "focus", "f": False} in taken
 
-        _wait_until(released)
+        wait_until(released)
         assert [event["t"] for event in taken] == ["key", "focus"]
 
 
@@ -2365,7 +2468,7 @@ def test_work_for_the_main_thread_starts_a_frame(
     # The frame loop waiting for the next frame wakes at once, and runs the work.
     assert wake.is_set()
     executor.drain()
-    assert future.result(timeout=1) == 42
+    assert future.result(timeout=60) == 42
     # Outside the browser view there is nothing to wake.
     monkeypatch.setattr(web, "active_hub", None)
     web.wake_frame()

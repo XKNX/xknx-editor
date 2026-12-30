@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import dataclasses
-from collections.abc import AsyncIterator, Callable, Iterator
+from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -20,6 +20,7 @@ from editor_gui.plugins.project.tests._abb_ibus_window import Window, window
 from xknxeditor.app.plugins.project.abb_ibus.strings import S
 from xknxeditor.app.plugins.project.messages import S as PROJECT
 from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP, OperationState
+from xknxeditor.app.tests.waiting import until
 from xknxeditor.vendor.ibus.model import IbusError
 
 _READ = "connection_abb_ibus_read"
@@ -52,12 +53,6 @@ async def _client(shown: Window, folder: Path) -> AsyncIterator[Client[Any]]:
             yield client
     finally:
         drawing.cancel()
-
-
-async def _until(done: Callable[[], bool]) -> None:
-    async with asyncio.timeout(20):
-        while not done():
-            await asyncio.sleep(0.001)
 
 
 async def test_what_mcp_reads_does_not_change_the_tab(
@@ -139,7 +134,7 @@ async def test_a_tool_canceled_in_the_editor_says_so(
     shown.device.hold = True
     async with _client(shown, tmp_path) as client:
         call = asyncio.create_task(_data(client, _READ, page="status", node_id=3))
-        await _until(lambda: bool(shown.device.requests))
+        await until(lambda: bool(shown.device.requests))
         shown.operations.program_queue.cancel_current()
         with pytest.raises(ToolError, match=PROJECT.OPERATION_CANCELED_BY_USER):
             await call
@@ -152,11 +147,11 @@ async def test_a_tool_waiting_for_the_bus_does_not_reach_a_changed_device(
     shown.device.hold = True
     async with _client(shown, tmp_path) as client:
         first = asyncio.create_task(_data(client, _READ, page="status", node_id=4))
-        await _until(lambda: bool(shown.device.requests))
+        await until(lambda: bool(shown.device.requests))
         waiting = asyncio.create_task(
             _data(client, _RUN, page="status", action="reset", node_id=3)
         )
-        await _until(lambda: shown.operations.program_queue.waiting_count == 1)
+        await until(lambda: shown.operations.program_queue.waiting_count == 1)
         if change == "address":
             shown.first.individual_address = "1.1.30"
         else:
@@ -175,13 +170,13 @@ async def test_the_tab_waits_for_a_tool(shown: Window, tmp_path: Path) -> None:
         call = asyncio.create_task(
             _data(client, _RUN, page="status", action="blink", node_id=3)
         )
-        await _until(lambda: bool(shown.device.requests))
+        await until(lambda: bool(shown.device.requests))
         shown.click(S.READ)
         assert shown.operations.program_queue.waiting_count == 1
         assert shown.device.requests == ["blink"]
         shown.device.hold = False
         await call
-        await _until(lambda: not shown.operations.program_queue.active)
+        await until(lambda: not shown.operations.program_queue.active)
     shown.finish()
     assert shown.device.requests[-2:] == ["read status 0 None", "read the rest"]
     assert "3" in shown.texts
@@ -264,16 +259,16 @@ async def test_an_action_of_the_tab_waiting_for_a_swap_of_a_tool_is_refused(
         # Another device keeps the bus busy until the swap and the action both wait.
         shown.device.hold = True
         first = asyncio.create_task(_data(client, _READ, page="status", node_id=4))
-        await _until(lambda: len(shown.device.requests) > requests)
+        await until(lambda: len(shown.device.requests) > requests)
         swap = asyncio.create_task(
             _data(client, _RUN, page="items", action="swap", row="0", node_id=3)
         )
-        await _until(lambda: shown.operations.program_queue.waiting_count == 1)
+        await until(lambda: shown.operations.program_queue.waiting_count == 1)
         shown.click(button)
         assert shown.operations.program_queue.waiting_count == 2
         shown.device.hold = False
         await asyncio.gather(first, swap)
-        await _until(lambda: not shown.operations.program_queue.active)
+        await until(lambda: not shown.operations.program_queue.active)
     shown.finish()
     assert [call[1] for call in shown.device.ran] == ["swap"]
     assert shown.last.state is OperationState.FAILED
@@ -295,15 +290,15 @@ async def test_a_tool_waiting_for_a_swap_does_not_reach_another_lamp(
     async with _client(shown, tmp_path) as client:
         shown.device.hold = True
         first = asyncio.create_task(_data(client, _READ, page="status", node_id=4))
-        await _until(lambda: bool(shown.device.requests))
+        await until(lambda: bool(shown.device.requests))
         waiting = [
             asyncio.create_task(
                 _data(client, _RUN, page="items", action="swap", row="0", node_id=3)
             )
         ]
-        await _until(lambda: shown.operations.program_queue.waiting_count == 1)
+        await until(lambda: shown.operations.program_queue.waiting_count == 1)
         waiting.append(asyncio.create_task(_data(client, _RUN, node_id=3, **args)))
-        await _until(lambda: shown.operations.program_queue.waiting_count == 2)
+        await until(lambda: shown.operations.program_queue.waiting_count == 2)
         shown.device.hold = False
         await first
         await waiting[0]

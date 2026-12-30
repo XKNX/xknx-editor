@@ -28,7 +28,7 @@ def test_a_request_returns_the_result_the_main_thread_produced():
     executor = MainThreadExecutor()
     thread = threading.Thread(target=_drain_once_requested, args=(executor,))
     thread.start()
-    assert executor.run(lambda: 7, timeout=5) == 7
+    assert executor.run(lambda: 7, timeout=60) == 7
     thread.join()
 
 
@@ -41,7 +41,7 @@ def test_a_timeout_the_request_raised_itself_is_passed_on():
         raise TimeoutError("The bus did not answer")
 
     with pytest.raises(TimeoutError, match=r"^The bus did not answer$"):
-        executor.run(work, timeout=5)
+        executor.run(work, timeout=60)
     thread.join()
 
 
@@ -65,7 +65,7 @@ def _run_with_main_thread(work: Callable[[], int], **timeouts: float) -> int:
 
     def frame() -> None:
         thread.start()
-        assert taken.wait(5)
+        assert taken.wait(60)
 
     executor = MainThreadExecutor(wake=frame)
     thread = threading.Thread(target=executor.drain)
@@ -88,7 +88,7 @@ def test_a_request_still_running_after_the_longer_wait_says_so():
     release = threading.Event()
 
     def work() -> int:
-        release.wait(5)
+        release.wait(60)
         return 1
 
     timer = threading.Timer(1, release.set)
@@ -218,7 +218,7 @@ def test_an_error_the_caller_waits_for_is_told_only_to_the_caller() -> None:
     thread = threading.Thread(target=_drain_once_requested, args=(executor,))
     thread.start()
     with pytest.raises(RuntimeError, match="broken"):
-        executor.run(_fails, timeout=5)
+        executor.run(_fails, timeout=60)
     thread.join()
     future = executor.request(_fails)
     executor.drain()

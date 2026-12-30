@@ -48,6 +48,7 @@ from xknxeditor.app.plugins.health.tests.service_support import (
     _Device,
     _Ga,
     _link,
+    _no_source_project,
     _Project,
 )
 from xknxeditor.app.plugins.project.service_mixins.downloads import (
@@ -227,17 +228,6 @@ def test_groups_count_their_findings_most_severe_first_then_by_name() -> None:
     ]
     assert [f.message for f in groups[1].findings] == ["a", "d"]
     assert groups[1].name == S.CHECK_NO_ADDRESS
-
-
-def _no_source_project() -> _Project:
-    return _Project(
-        devices=[_Device(1, "Device", [_ComObject(12), _ComObject(13)], "1.1.1")],
-        group_addresses=[
-            _Ga(2, "1/1/2", "Visualisation", "1.001", raw=0x0902),
-            _Ga(3, "1/1/3", "Nobody", "1.001", raw=0x0903),
-        ],
-        links=[_link(12, 2, sending=False), _link(13, 3, sending=False)],
-    )
 
 
 def _no_source(health: HealthService) -> list[int | None]:

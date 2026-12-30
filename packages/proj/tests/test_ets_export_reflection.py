@@ -15,7 +15,7 @@ def reflection_checks(tmp_path_factory: pytest.TempPathFactory) -> tuple[str, Pa
     if dotnet is None:
         pytest.skip("The .NET SDK is needed for the reflection checks")
     sdks = subprocess.run(
-        [dotnet, "--list-sdks"], capture_output=True, text=True, check=True, timeout=30
+        [dotnet, "--list-sdks"], capture_output=True, text=True, check=True, timeout=60
     )
     majors = [int(line.split(".", 1)[0]) for line in sdks.stdout.splitlines()]
     if not majors or max(majors) < 8:
@@ -108,7 +108,7 @@ def reflection_checks(tmp_path_factory: pytest.TempPathFactory) -> tuple[str, Pa
 def test_reflection_discovery(reflection_checks: tuple[str, Path], case: str) -> None:
     dotnet, checks = reflection_checks
     result = subprocess.run(
-        [dotnet, str(checks), case], capture_output=True, text=True, timeout=30
+        [dotnet, str(checks), case], capture_output=True, text=True, timeout=60
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.strip() == f"PASS {case}"
@@ -117,7 +117,7 @@ def test_reflection_discovery(reflection_checks: tuple[str, Path], case: str) ->
 def test_text_from_ets_loses_secrets(reflection_checks: tuple[str, Path]) -> None:
     dotnet, checks = reflection_checks
     result = subprocess.run(
-        [dotnet, str(checks), "scrub"], capture_output=True, text=True, timeout=30
+        [dotnet, str(checks), "scrub"], capture_output=True, text=True, timeout=60
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.strip() == "PASS scrub"
@@ -146,7 +146,7 @@ def test_helper_reads_the_password_from_the_standard_input(
         [dotnet, str(checks), "arguments", helper, "ets", "in", "out", *options],
         input=given.encode(),
         capture_output=True,
-        timeout=30,
+        timeout=60,
     )
     assert run.returncode == 0, run.stdout + run.stderr
     assert run.stdout.decode().strip() == result

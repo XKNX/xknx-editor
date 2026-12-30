@@ -49,8 +49,9 @@ portable builds, the container image and the Home Assistant integration.
   manufacturers' own websites, and the DuckDuckGo search engine.
 - **Products from a URL:** when you load an OpenKNX or other product from a URL, the editor
   downloads it from the address you give (for GitHub releases through `api.github.com`).
-- **Editor updates:** on Windows, when you choose to install an update, the editor downloads the
-  installer from GitHub and checks its SHA-256 checksum before it runs it.
+- **Editor updates:** when you choose to install an update (Windows installer, macOS app or
+  Linux AppImage), the editor downloads the release from GitHub and checks its SHA-256 checksum
+  before installing it.
 - **Links:** some menu items open a page in your web browser. "Report a Bug" opens a new
   GitHub issue with the editor version, operating system and version, processor architecture,
   installation type, interface language and the versions of Python and xknx filled in. GitHub

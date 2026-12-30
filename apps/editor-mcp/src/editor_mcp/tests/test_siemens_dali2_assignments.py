@@ -363,3 +363,58 @@ async def test_mcp_batch_preview_of_siemens_dali2_works_on_a_copy(
             )
     finally:
         ctx.api.project.close()
+
+
+async def test_mcp_copies_leave_out_the_assigned_lamps_and_say_so(
+    tmp_path, monkeypatch
+):
+    ctx, node_id, address = _setup(tmp_path, monkeypatch)
+    project = ctx.api.project
+    try:
+        async with Client(build_server(ctx)) as client:
+            await _data(
+                client,
+                "project_siemens_dali2_edit",
+                node_id=node_id,
+                action="assign_ecg",
+                short_address=2,
+                random_address=0xABCDEF,
+                channel=2,
+            )
+            told = [
+                {"device": f"{address} Siemens DALI-2", "what": what}
+                for what in (
+                    "Found DALI devices and their assignments",
+                    f"Plugin data {BLOB_NAME}",
+                )
+            ]
+            copied = await _data(client, "project_copy_device", node_id=node_id)
+            assert copied["not_copied"] == told
+            pasted = await _data(
+                client,
+                "project_paste_special",
+                kind="device",
+                ids=[node_id],
+                target_kind="segment",
+                target_id=project.device_segments()[node_id],
+            )
+            assert pasted["not_copied"] == told
+            extended = await _data(
+                client, "project_extended_copy", node_ids=[node_id], count=1
+            )
+            assert told[0]["what"] in extended["errors"][0]
+            (target,) = copied["node_ids"]
+            result = await _data(
+                client,
+                "project_copy_device_configuration",
+                source_node_id=node_id,
+                target_node_ids=[target],
+            )
+            assert result["items"][0]["not_copied"] == told
+            for copy in (target, *pasted["created"], *extended["ids"]):
+                state = await _data(
+                    client, "project_siemens_dali2_assignments", node_id=copy
+                )
+                assert state["ecgs"] == []
+    finally:
+        project.close()

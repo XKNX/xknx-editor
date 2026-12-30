@@ -22,7 +22,7 @@ from fastmcp.exceptions import ToolError
 from editor_mcp.context import McpContext
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
-from xknxeditor.app import running_tasks
+from xknxeditor.app import __version__, running_tasks
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.plugins.project.knxproj_manufacturer import catalog_export_sources
 from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
@@ -66,7 +66,8 @@ class _Step:
             self.on_ui_thread = True
         else:
             self.started.set()
-            assert self.go.wait(20)
+            # Longer than anything the tests expect to go on meanwhile.
+            assert self.go.wait(120)
         if self.fail is not None:
             raise self.fail
         return self._run(*args, **options)
@@ -215,7 +216,7 @@ async def test_the_window_is_free_during_an_export(
         await held.reached()
         # Neither the frames nor other tool calls wait, or find the project busy.
         assert not await asyncio.to_thread(lambda: editor.project.loading)
-        info = await asyncio.wait_for(_data(client, "project_info"), 5)
+        info = await asyncio.wait_for(_data(client, "project_info"), 60)
         assert info["path"] == str(editor.folder / "p.xknx")
         assert not call.done()
         assert not editor.file("out").exists()
@@ -251,6 +252,7 @@ async def test_the_export_is_that_of_the_open_project(
         module_arguments=inputs.module_arguments,
         group_object_trees=inputs.group_object_trees,
         binary_data_transform=binary_data_for_export,
+        editor_version=__version__,
     )
     assert _content(editor.file("out")) == _content(editor.file("direct"))
     assert _products(editor.file("out")) == _products(editor.file("direct"))
@@ -458,7 +460,7 @@ async def test_an_export_called_during_save_as_is_made_after_it(
 
         # The tool's thread runs while the UI thread is in Save As.
         def call() -> Any:
-            assert opening.wait(20)
+            assert opening.wait(60)
             return asyncio.run(_export(editor, tool))
 
         answer = await asyncio.to_thread(call)

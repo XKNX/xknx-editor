@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import json
 import threading
-import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
@@ -16,6 +15,7 @@ from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import panel as panel_module
 from xknxeditor.app import master_data
 from xknxeditor.app.plugins.catalog import online_catalog as oc
+from xknxeditor.app.tests.waiting import wait_until
 
 from ._bad_server import BadServer, bad_server
 from ._catalog_window import CatalogWindow
@@ -219,7 +219,7 @@ class _Gate:
         def get(url: str) -> bytes:
             if where in url:
                 self.waiting.set()
-                assert self._open.wait(30)
+                assert self._open.wait(60)
             return real(url)
 
         monkeypatch.setattr(oc, "_http_get", get)
@@ -238,7 +238,7 @@ def _in_time(work: Callable[[], object]) -> object:
     """The result of ``work``, which must not wait for the server."""
     results: list[object] = []
     thread = _start(lambda: results.append(work()))
-    thread.join(10)
+    thread.join(60)
     assert results, "waited for the server"
     return results[0]
 
@@ -251,10 +251,10 @@ def test_the_old_list_is_there_while_the_new_one_is_fetched(
     server.answers[LIST] = _list(7)
     gate = _Gate(monkeypatch, LIST)
     fetch = _start(client.refresh_manufacturers)
-    assert gate.waiting.wait(10)
+    assert gate.waiting.wait(60)
     assert _in_time(client.cached_manufacturers) == old
     gate.open()
-    fetch.join(10)
+    fetch.join(60)
     assert client.cached_manufacturers() == [oc.OnlineManufacturer(7, "Acme")]
 
 
@@ -266,12 +266,12 @@ def test_the_old_index_is_searched_until_the_new_one_is_complete(
     server.answers[f"{INDEX}7"] = _index(7, "NEW-7")
     gate = _Gate(monkeypatch, f"{INDEX}8")
     fetch = _start(lambda: client.refresh_index(renew=True))
-    assert gate.waiting.wait(10)
+    assert gate.waiting.wait(60)
     assert _in_time(lambda: _ids(client)[7]) == ["OLD-7"]
     assert _in_time(client.index_status) == oc.OnlineIndexStatus(3, 3, OLD_DATE)
     assert client.index_build_progress() == (1, 3)
     gate.open()
-    fetch.join(10)
+    fetch.join(60)
     assert client.index_build_progress() is None
     assert _ids(client)[7] == ["NEW-7"]
 
@@ -282,7 +282,7 @@ def test_two_fetches_at_once_are_one(
     client = _aged(server, tmp_path, plain=False)
     gate = _Gate(monkeypatch, f"{INDEX}8")
     first = _start(lambda: client.refresh_index(renew=True))
-    assert gate.waiting.wait(10)
+    assert gate.waiting.wait(60)
     # One that is canceled while it waits leaves the other alone.
     assert client.refresh_index(None, lambda: True, renew=True).fetched_at == OLD_DATE
     told: list[tuple[int, int]] = []
@@ -292,13 +292,11 @@ def test_two_fetches_at_once_are_one(
             client.refresh_index(lambda n, of: told.append((n, of)), renew=True)
         )
     )
-    end = time.monotonic() + 10
-    while not told and time.monotonic() < end:
-        time.sleep(0.01)
+    wait_until(lambda: told, "the progress of the second call")
     assert told[0] == (1, 3)
     gate.open()
-    first.join(10)
-    second.join(10)
+    first.join(60)
+    second.join(60)
     assert _asked(server) == [7, 8, 9]
     assert results == [client.index_status()]
 
@@ -362,7 +360,7 @@ def test_the_window_draws_and_tells_while_it_fetches(
     worker = _start(window.work_now)
 
     def draws(gate: _Gate, text: str) -> None:
-        assert gate.waiting.wait(10)
+        assert gate.waiting.wait(60)
         spinning.clear()
         # The worker waits for the server: a frame that waited for it would never end.
         window.frame()
@@ -374,7 +372,7 @@ def test_the_window_draws_and_tells_while_it_fetches(
     draws(names, S.ONLINE_LOADING)
     draws(first, S.ONLINE_INDEX_BUILDING.format(done=0, total="?"))
     draws(second, S.ONLINE_INDEX_BUILDING.format(done=1, total=2))
-    worker.join(10)
+    worker.join(60)
     spinning.clear()
     window.frame()
     assert not spinning

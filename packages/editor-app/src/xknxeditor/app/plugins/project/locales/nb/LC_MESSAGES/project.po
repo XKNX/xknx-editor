@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Enhet"
 
+msgid "First Label"
+msgstr "Første etikett"
+
 msgid "Manufacturer"
 msgstr "Produsent"
 
@@ -63,6 +66,12 @@ msgstr "Legg til objekter med «{add_device}» eller «{add_objects}»."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Velg en gruppeadresse per rad, eller fyll ut alle med «{match}» eller «{sequential}»."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Rad {row}, kolonne {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Etiketten som det første arket begynner med, for et ark som allerede er påbegynt. Telles rad for rad fra øverst til venstre."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "«{link_all}» kobler hver rad som har en."
@@ -677,6 +686,12 @@ msgstr "Prosjekt-ID"
 
 msgid "Original Project ID"
 msgstr "Opprinnelig prosjekt-ID"
+
+msgid "Project Number"
+msgstr "Prosjektnummer"
+
+msgid "Contract Number"
+msgstr "Kontraktsnummer"
 
 msgid "Master Data (Signed)"
 msgstr "Masterdata (signert)"
@@ -1448,6 +1463,22 @@ msgstr "Slett mappe"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Slette denne mappen og alle gruppeadressene i den? Dette kan angres."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Denne mappen er tom. Slette den? Dette kan angres."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} gruppe i den slettes også."
+msgstr[1] "{count} grupper i den slettes også."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} gruppeadresse slettes."
+msgstr[1] "{count} gruppeadresser slettes."
+
+msgid "There is no group address in it."
+msgstr "Det er ingen gruppeadresser i den."
+
 msgid "Invalid address or already in use."
 msgstr "Ugyldig adresse eller allerede i bruk."
 
@@ -1763,11 +1794,14 @@ msgstr "Vil du overta serienummeret? Programmeringen starter da på nytt med det
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Enheten på adressen {address} har serienummeret {found}, prosjektet har {stored} for denne enheten."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Vil du overta serienummeret og programmere denne enheten? Programmeringen starter da på nytt og overskriver den. Med Nei skrives ingenting."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Vil du overta serienummeret og programmere denne enheten? Programmeringen starter da på nytt og laster alt inn i den: applikasjonsprogram, parametre, gruppekommunikasjon og, hvis den har en, mediekonfigurasjonen (IP-innstillinger). Med Nei skrives ingenting."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overtatt: programmeringen starter på nytt med det."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Serienummer {serial} overtatt: programmeringen starter på nytt og laster alt inn i enheten ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Vil du overskrive applikasjonsprogrammet (dette kan ta flere minutter)?"
@@ -1804,6 +1838,18 @@ msgstr "Startet av en MCP-klient."
 
 msgid "failed"
 msgstr "feilet"
+
+msgid "Show Device"
+msgstr "Vis enhet"
+
+msgid "This is no operation on a device of the project"
+msgstr "Dette er ikke en operasjon på en enhet i prosjektet"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Denne operasjonen hører til et prosjekt som var åpent tidligere"
+
+msgid "The device was deleted from the project"
+msgstr "Enheten er slettet fra prosjektet"
 
 msgid "No details available"
 msgstr "Ingen detaljer å vise"
@@ -1924,6 +1970,10 @@ msgstr "Aktivert"
 
 msgid "Deactivated"
 msgstr "Deaktivert"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: gruppeobjekt {object} har datatypen {object_type}, gruppeadressen {address} beholder {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2510,6 +2560,21 @@ msgstr "Bare i {name}"
 
 msgid "Different"
 msgstr "Forskjellig"
+
+msgid "All differences"
+msgstr "Alle forskjeller"
+
+msgid "Filter differences…"
+msgstr "Filtrer forskjeller…"
+
+msgid "No difference fits the filter."
+msgstr "Ingen forskjell passer til filteret."
+
+msgid "This element was deleted since the comparison."
+msgstr "Dette elementet er slettet etter sammenligningen."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Prosjektet er i bruk av en annen oppgave. Prøv igjen om et øyeblikk."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3839,6 +3904,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} gruppe fikk en annen beskrivelse."
 msgstr[1] "{count} grupper fikk en annen beskrivelse."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} gruppe fikk et annet navn:"
+msgstr[1] "{count} grupper fikk et annet navn:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} gruppeadresse fikk et annet navn:"
+msgstr[1] "{count} gruppeadresser fikk et annet navn:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7027,6 +7102,15 @@ msgstr "Kanaltilordninger"
 msgid "No channel assignments saved on this line."
 msgstr "Ingen kanaltilordninger lagret på denne linjen."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (lagret for adresse {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Lagret for en annen enhet ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "«Fjern tildeling» fjerner tilordningen som er lagret for adresse {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Ingen kanaler av denne typen er aktivert i enhetsparametrene."
 
@@ -7127,6 +7211,17 @@ msgstr "Verken sender eller mottar"
 
 msgid "The product data of the device is missing"
 msgstr "Enhetens produktdata mangler"
+
+msgid "Not linked yet"
+msgstr "Ikke koblet ennå"
+
+msgid "Sender: {devices}"
+msgstr "Avsender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} koblet gruppeobjekt"
+msgstr[1] "{count} koblede gruppeobjekter"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

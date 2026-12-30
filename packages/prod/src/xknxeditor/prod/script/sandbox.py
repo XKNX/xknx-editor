@@ -126,12 +126,15 @@ class ScriptContext:
         self._start = time.monotonic()
         env = runtime.JScriptEnv() if jscript is True else jscript or None
         self._jscript = env is not None
+        # Of the scripts loaded since a function was last turned into text.
+        self._source_texts: list[Mapping[str, str]] = []
         self._interp: Any = interpreter_class()()
         self._interp.export_function("__tick", self._wrap(self._tick))
         self._interp.export_function("log", self._wrap(self._log))
         functions: dict[str, HostFunction] = {}
         if env is not None:
             functions.update(runtime.host_functions(env))
+            functions["fe.texts"] = self._take_source_texts
         functions.update(host or {})
         for name, fn in functions.items():
             self._interp.export_function(name, self._wrap(fn))
@@ -171,6 +174,11 @@ class ScriptContext:
         if self._on_log is not None:
             self._on_log(level, message)
 
+    def _take_source_texts(self, *_: Any) -> list[Mapping[str, str]]:
+        # Takes no argument, but gets some if a script defined Array.prototype.toJSON.
+        texts, self._source_texts = self._source_texts, []
+        return texts
+
     def _wrap(self, fn: HostFunction) -> HostFunction:
         def call(*args: Any) -> dict[str, Any]:
             if self._abort.requested:
@@ -208,7 +216,10 @@ class ScriptContext:
 
             result = transform(script)
             if result.fnmap:
-                self._eval("__xk.fnmap(dukpy.m)", m=result.fnmap)
+                # Handing over the texts takes long for a large script, and few scripts turn a
+                # function into text: they are fetched then (see sourceText in jscript.js).
+                self._eval("__xk.texts()")
+                self._source_texts.append(result.fnmap)
             script = result.code
         try:
             self._eval(prefix + script + "\n;void 0;")

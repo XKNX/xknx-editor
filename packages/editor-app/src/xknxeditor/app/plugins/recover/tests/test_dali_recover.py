@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 
 import pytest
 from xknx.exceptions import ManagementConnectionTimeout
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
@@ -276,6 +277,8 @@ async def test_empty_bus_name_replaces_parameter_description():
         ("M-0083_A-0154-40-0000", ["1PROP-TEMPLATE_MODE"]),  # MDT
         # Eelectron
         ("M-006C_A-C030-40-0000", ["1PROP-TEMPLATE_MODE", "2PROP-TEMPLATE_MODE"]),
+        # MDT before version 4.0: both channels have the names of the first one
+        ("M-0083_A-0154-11-0000", ["1PROP-TEMPLATE_MODE", "1PROP-TEMPLATE_MODE"]),
         ("M-0048_A-DA11-21-0000", ["PROP-TEMPLATE_MODE"]),  # Theben
     ],
 )
@@ -284,9 +287,13 @@ async def test_the_mode_of_a_template_without_actions_comes_from_its_parameter(
 ):
     """The gateway keeps the mode only with the actions of a template."""
     profile, count = profile_for(app_id), len(names)
-    modes = {}
+    modes = []
     for channel, name in enumerate(names):
-        modes |= {f"{name}.1": "0", f"{name}.2": "1", f"{name}.3": str(2 * channel)}
+        modes += [
+            (f"{name}.1", "0"),
+            (f"{name}.2", "1"),
+            (f"{name}.3", str(2 * channel)),
+        ]
     app = _application(app_id, count, modes=modes)
     capture = await dali.addin_reader(app)(_Programmer(profile, count))
     saved = []
@@ -324,7 +331,9 @@ async def test_recovery_service_selects_dali_reader_before_connection_closes(
     api = SimpleNamespace(
         project=project,
         connection=SimpleNamespace(
-            xknx=object(), interface_max_apdu_length=None, master=None
+            xknx=SimpleNamespace(current_address=IndividualAddress("1.1.250")),
+            interface_max_apdu_length=None,
+            master=None,
         ),
     )
     service = RecoverService(api)

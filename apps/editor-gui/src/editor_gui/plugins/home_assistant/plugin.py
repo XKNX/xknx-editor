@@ -8,6 +8,7 @@ done by :class:`~xknxeditor.home_assistant.service.HomeAssistantService`.
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from functools import partial
 from typing import TYPE_CHECKING, Any, cast
 
@@ -17,6 +18,7 @@ from editor_gui.integration_plugin import IntegrationPlugin
 from editor_gui.plugins.home_assistant.strings import S
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
+from editor_gui.web.program_socket import ProgramSocket
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
@@ -47,6 +49,8 @@ from xknxeditor.home_assistant.service import (
 from xknxeditor.proj.core.addressing import format_ga
 
 if TYPE_CHECKING:
+    from starlette.websockets import WebSocket
+
     from xknxeditor.app.plugins.connection.session import ConnectionSession
     from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
@@ -59,11 +63,39 @@ if TYPE_CHECKING:
 SETTINGS_PAGE = "home_assistant"
 
 
+@dataclass(frozen=True)
+class HostSocket(ProgramSocket):
+    link: HostLink
+
+
+def host_socket(wake: Callable[[], None]) -> HostSocket:
+    from editor_gui import host
+    from xknxeditor.app import __version__
+    from xknxeditor.home_assistant.host_link import PROTOCOL, HostLink
+    from xknxeditor.proj.core.xknxproject_formats import SUPPORTED_VERSIONS
+
+    link = HostLink(wake)
+
+    async def serve(socket: WebSocket) -> None:
+        await link.serve(
+            socket,
+            {
+                "type": "hello",
+                "protocol": PROTOCOL,
+                "editor": __version__,
+                "xknxproject_versions": list(SUPPORTED_VERSIONS),
+            },
+        )
+
+    return HostSocket("/host", host.home_assistant, serve, link)
+
+
 def active_host_link() -> HostLink | None:
     from editor_gui import web
 
     hub = web.active_hub
-    return hub.host_link if hub is not None else None
+    program = hub.program_sockets.get("/host") if hub is not None else None
+    return program.link if isinstance(program, HostSocket) else None
 
 
 def _question_title() -> str:
@@ -106,8 +138,11 @@ class HomeAssistantPlugin(IntegrationPlugin):
         self.connect_like: Callable[[str, str], None] | None = None
         # The project generation and the question that was shown (each once per opened project).
         self._asked: tuple[int, tuple[str, ...] | None] | None = None
-        self._question_requested = False
-        # The question of the open window, and whether it was not declined yet when it opened.
+        # The project generation a pending question was requested for.
+        self._question_requested: int | None = None
+        # The project generation and question of the open window, and whether it was not declined
+        # yet when it opened.
+        self._question_generation: int | None = None
         self._question: tuple[str, ...] | None = None
         self._question_waiting = False
         # The floors and areas dialog: asked for, what the user chose themselves, and whether
@@ -338,14 +373,21 @@ class HomeAssistantPlugin(IntegrationPlugin):
         """The question whether to use the open project in Home Assistant, or whether an older
         copy replaces the newer version there: asked once per opened project (and version there),
         after the other dialogs (e.g. the progress of opening it) have closed."""
-        asked = (self._project.generation, self._service.question)
+        generation = self._project.generation
+        asked = (generation, self._service.question)
         if self._asked != asked and self._service.wants_question():
             self._asked = asked
-            self._question_requested = True
+            self._question_requested = generation
+        if (
+            self._question_requested is not None
+            and self._question_requested != generation
+        ):
+            self._question_requested = None
         other_dialog = imgui.is_popup_open("", imgui.PopupFlags_.any_popup_id)
-        if self._question_requested and not other_dialog:
+        if self._question_requested is not None and not other_dialog:
             imgui.open_popup(_question_title())
-            self._question_requested = False
+            self._question_requested = None
+            self._question_generation = generation
             self._question = self._service.question
             self._question_waiting = self._service.wants_question()
         self._render_question()
@@ -847,7 +889,7 @@ class HomeAssistantPlugin(IntegrationPlugin):
         end_dialog()
 
     def _open_question(self) -> None:
-        self._question_requested = True
+        self._question_requested = self._project.generation
 
     def _render_question(self) -> None:
         if not begin_dialog(_question_title(), width=QUESTION_WIDTH):
@@ -892,6 +934,8 @@ class HomeAssistantPlugin(IntegrationPlugin):
 
     def _question_answered(self) -> bool:
         """Whether the open question was answered elsewhere (over MCP), or is another one now."""
+        if self._project.generation != self._question_generation:
+            return True
         service = self._service
         question = service.question
         if question is None:
