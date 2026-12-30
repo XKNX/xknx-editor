@@ -3,6 +3,7 @@ the gateway, its DALI devices with their parameters, groups and scenes, the chec
 application's "Device" parameters against the binding, and each change as one undo step."""
 
 import dataclasses
+import json
 import zipfile
 from dataclasses import replace
 from types import SimpleNamespace
@@ -30,7 +31,8 @@ from xknxeditor.app.plugins.project.tests.beg_dali_support import (
     synthetic,
 )
 from xknxeditor.app.plugins.project.tests.smarttouch_support import current
-from xknxeditor.dali.beg.blob import parse_blob
+from xknxeditor.dali.beg import editing
+from xknxeditor.dali.beg.blob import Project, parse_blob, serialize_blob
 from xknxeditor.dali.beg.parameters import MASK
 from xknxeditor.prod import parse_application_xml
 
@@ -157,7 +159,9 @@ def test_texts_in_the_language_of_the_editor(configured):
     finally:
         set_locale("en")
     assert german.name == "Ziel-Gruppe"
-    assert czech.name == "Target group"
+    # A label in English is in title case, as the editor's own.
+    assert czech.name == "Target Group"
+    assert czech.section == "Basic Settings"
 
 
 def test_the_binding_against_the_application_parameters(configured):
@@ -197,6 +201,23 @@ def test_another_device_is_refused(tmp_path, monkeypatch):
             proj.beg_dali_set_location(node_id, 1, "Hall")
     finally:
         proj.close()
+
+
+def test_a_configuration_with_a_device_that_is_no_object(gateway):
+    proj, node_id = gateway
+    root = json.loads(serialize_blob(gateway_project()))
+    devices = root["Project"][0]["Devices"][0]["devices"]
+    root["Project"][0]["Devices"][0]["devices"] = [devices[0], "lamp"]
+    data = json.dumps(root).encode()
+    store(proj, node_id, data)
+
+    summary = proj.beg_dali(node_id)
+
+    assert summary.error is not None and "device 1 is not an object" in summary.error
+    # Saving it would lose the device.
+    with pytest.raises(ValueError, match="cannot be read"):
+        proj.beg_dali_set_gateway(node_id, name="Hall")
+    assert _blob(proj, node_id) == data
 
 
 def test_an_unreadable_configuration(gateway):
@@ -387,22 +408,317 @@ def test_a_refused_device_number(configured, number: int, reason: str):
     assert _blob(proj, node_id) == before
 
 
-def test_device_numbers_on_hardware_2(gateway):
+def test_the_hardware_version_is_the_applications(gateway):
     proj, node_id = gateway
     project = gateway_project()
-    hardware_2 = dataclasses.replace(project.gateways[0], hw_version="2.0")
-    store(proj, node_id, dataclasses.replace(project, gateways=(hardware_2,)))
+    claimed = dataclasses.replace(project.gateways[0], hw_version="2.0")
+    store(proj, node_id, dataclasses.replace(project, gateways=(claimed,)))
 
-    sensor = _device(proj, node_id, 3)
-    assert (
-        sensor.highest_device_number,
-        _device(proj, node_id, 1).highest_device_number,
-    ) == (15, 63)
-    with pytest.raises(ValueError, match="from 0 to 15"):
-        proj.beg_dali_set_device_number(node_id, 3, 16)
-    # Control devices have numbers of their own: the lamp's 0 is free for the sensor.
-    proj.beg_dali_set_device_number(node_id, 3, 0)
-    assert _device(proj, node_id, 3).device_number == 0
+    # Application 7405 is hardware 1.2, whose devices share the device numbers.
+    assert proj.beg_dali(node_id).hardware_version == "1.2"
+    assert _device(proj, node_id, 3).highest_device_number == 63
+    taken = S.NUMBER_TAKEN.format(number=0, device="Fluorescent lamp")
+    with pytest.raises(ValueError) as refused:
+        proj.beg_dali_set_device_number(node_id, 3, 0)
+    assert str(refused.value) == taken
+    proj.beg_dali_set_location(node_id, 3, "Hall")
+    assert stored(proj, node_id).gateways[0].hw_version == "1.2"
+
+
+# -- channel 1 and the operating mode of the sensor -------------------------------------
+
+_CHANNEL = "LNG_PARAM_COMMON_PARAMETERSLNG_PARAM_ENABLE_CH1"
+_MODE = "LNG_PARAM_COMMON_PARAMETERSLNG_PARAM_MASTER_OPERATING_MODE"
+
+
+def _shown(proj, node_id, key: str) -> tuple[int, int, str, bool]:
+    """Stored and shown value, text and whether it can be changed."""
+    p = _parameter(proj, node_id, 3, key)
+    return p.value, p.shown_value, p.text, p.enabled
+
+
+def _choice(proj, node_id, key: str, value: int) -> str:
+    choices = _parameter(proj, node_id, 3, key).choices
+    return next(c.text for c in choices if c.value == value)
+
+
+def test_channel_1_and_the_operating_mode(configured):
+    proj, node_id = configured
+    on, off = (_choice(proj, node_id, _CHANNEL, v) for v in (0, 3))
+    modes = [_choice(proj, node_id, _MODE, v) for v in range(3)]
+
+    proj.beg_dali_set_parameter(node_id, 3, _MODE, 1)
+    # Channel 1 stores the mode and shows it as on.
+    assert _shown(proj, node_id, _CHANNEL) == (1, 0, on, True)
+    assert _shown(proj, node_id, _MODE) == (1, 1, modes[1], True)
+    # Choosing "on" again keeps the mode.
+    proj.beg_dali_set_parameter(node_id, 3, _CHANNEL, 0)
+    assert _shown(proj, node_id, _MODE)[0] == 1
+
+    proj.beg_dali_set_parameter(node_id, 3, _CHANNEL, 3)
+    assert _shown(proj, node_id, _CHANNEL) == (3, 3, off, True)
+    # No mode while the channel is off, which the mode cannot be changed in.
+    assert _shown(proj, node_id, _MODE) == (3, 3, off, False)
+    with pytest.raises(ValueError, match="while channel 1 is off"):
+        proj.beg_dali_set_parameter(node_id, 3, _MODE, 2)
+
+    proj.beg_dali_set_parameter(node_id, 3, _CHANNEL, 0)
+    assert _shown(proj, node_id, _MODE) == (0, 0, modes[0], True)
+    proj.beg_dali_set_parameter(node_id, 3, _MODE, 2)
+    assert _shown(proj, node_id, _CHANNEL) == (2, 0, on, True)
+    assert _shown(proj, node_id, _MODE) == (2, 2, modes[2], True)
+
+
+# -- units ---------------------------------------------------------------------------------
+
+
+def _emergency_light(proj, node_id, key: str):
+    """A parameter of an emergency light added to the configuration (id 5)."""
+    device = next(d for d in proj.beg_dali(node_id).devices if d.device_type == 1)
+    return next(p for p in device.parameters if p.key.endswith(key))
+
+
+def test_values_are_shown_with_their_units(gateway):
+    proj, node_id = gateway
+    store(proj, node_id, editing.add_virtual_devices(gateway_project(), 1))
+
+    assert _emergency_light(proj, node_id, "FTINTERVAL").text == "7 days"
+    assert _emergency_light(proj, node_id, "DTINTERVAL").text == "52 weeks"
+    brightness = _parameter(
+        proj, node_id, 3, "LNG_PARAM_COMMON_PARAMETERSLNG_PARAM_SET_VALUE_BRIGHTNESS"
+    )
+    assert (brightness.value, brightness.text) == (2500, "2500Lux")
+    interval = _emergency_light(proj, node_id, "FTINTERVAL")
+    proj.beg_dali_set_parameter(node_id, 5, interval.key, 1)
+    try:
+        set_locale("de")
+        german = _emergency_light(proj, node_id, "FTINTERVAL").text
+    finally:
+        set_locale("en")
+    assert (_emergency_light(proj, node_id, "FTINTERVAL").text, german) == (
+        "1 day",
+        "1 Tag",
+    )
+
+
+# -- a configuration under the name of older versions of the app --------------------------
+
+_OLDER = f"{BLOB_NAME}_1.1.1"
+
+
+def _names(proj, node_id) -> set[str]:
+    return {row.name for row in current(proj, node_id).binary_data}
+
+
+def test_a_configuration_under_the_older_name(gateway):
+    proj, node_id = gateway
+    proj.persist_device_blob(
+        current(proj, node_id), _OLDER, serialize_blob(gateway_project())
+    )
+
+    summary = proj.beg_dali(node_id)
+    assert summary.stored and len(summary.devices) == 4
+
+    # The first change stores it under the name of today's app, in one step.
+    steps = len(proj.history())
+    proj.beg_dali_set_location(node_id, 3, "Hall")
+    assert len(proj.history()) == steps + 1
+    assert _names(proj, node_id) == {BLOB_NAME}
+    assert [d.location for d in proj.beg_dali(node_id).devices] == ["", "", "Hall", ""]
+    proj.undo()
+    assert _names(proj, node_id) == {_OLDER}
+    assert _device(proj, node_id, 3).location == ""
+
+
+def test_an_older_name_of_another_address_is_not_the_configuration(gateway):
+    proj, node_id = gateway
+    proj.persist_device_blob(
+        current(proj, node_id), f"{BLOB_NAME}_1.1.9", serialize_blob(gateway_project())
+    )
+    assert not proj.beg_dali(node_id).stored
+
+
+_STALE = f"{BLOB_NAME}_1.1.9"
+
+
+def _put(proj, node_id, name: str, project: Project, **row: Any) -> None:
+    """Stores ``project`` under ``name`` with the fields ``row`` of its entry."""
+    proj._svc.upsert_device_binary_data(
+        proj._pid, node_id, name, serialize_blob(project), **row
+    )
+    proj._bump()
+
+
+def _located(location: str) -> Project:
+    return editing.set_location(gateway_project(), 3, location)
+
+
+def _entries(proj, node_id) -> dict[str, tuple[str, bool]]:
+    return {
+        row.name: (row.ref_id, row.do_not_copy)
+        for row in current(proj, node_id).binary_data
+    }
+
+
+def test_the_configuration_of_the_gateways_own_address_is_read_and_copied(gateway):
+    proj, node_id = gateway
+    # That of another gateway, out of date, comes first.
+    _put(proj, node_id, _STALE, _located("Stale"))
+    _put(proj, node_id, _OLDER, _located("Own"))
+    assert _device(proj, node_id, 3).location == "Own"
+
+    (copy,) = proj.clone_device(node_id)
+
+    assert _device(proj, copy, 3).location == "Own"
+
+
+def test_a_configuration_the_gateway_does_not_read_is_not_copied(gateway):
+    proj, node_id = gateway
+    _put(proj, node_id, _STALE, gateway_project())
+
+    (copy,) = proj.clone_device(node_id)
+
+    assert current(proj, copy).individual_address != "1.1.9"
+    assert not proj.beg_dali(copy).stored
+    assert not any(name.startswith(BLOB_NAME) for name in _names(proj, copy))
+
+
+def test_an_out_of_date_configuration_does_not_keep_a_paste_out(gateway):
+    proj, node_id = gateway
+    (target,) = proj.clone_device(node_id)
+    assert current(proj, target).individual_address != "1.1.9"
+    _put(proj, target, _STALE, _located("Stale"))
+    store(proj, node_id, _located("Source"))
+    clip = proj.copy_device_config(node_id)
+    assert clip is not None
+
+    proj.paste_device_config(target, clip)
+
+    assert _device(proj, target, 3).location == "Source"
+
+
+def test_a_configuration_not_to_copy_stays_so_under_todays_name(gateway):
+    proj, node_id = gateway
+    _put(proj, node_id, _OLDER, gateway_project(), ref_id="R-7", do_not_copy=True)
+    lost, on_lost = _told()
+    (copy,) = proj.clone_device(node_id, on_lost=on_lost)
+    assert not proj.beg_dali(copy).stored
+    assert lost == [M.COPY_LOST_PLUGIN_DATA.format(name=_OLDER)]
+
+    proj.beg_dali_set_location(node_id, 3, "Hall")
+
+    assert _entries(proj, node_id) == {BLOB_NAME: ("R-7", True)}
+    (second,) = proj.clone_device(node_id)
+    assert not proj.beg_dali(second).stored
+    proj.undo()
+    proj.undo()
+    assert _entries(proj, node_id) == {_OLDER: ("R-7", True)}
+
+
+def test_the_value_shown_changes_nothing(gateway):
+    proj, node_id = gateway
+    for name in (_OLDER, BLOB_NAME):
+        _put(proj, node_id, name, gateway_project())
+        entries, steps = _entries(proj, node_id), proj.steps_key()
+        data = proj.device_binary_data(current(proj, node_id), name)
+
+        proj.beg_dali_set_parameter(node_id, 1, _MAX_LEVEL, 100)
+
+        assert (proj.steps_key(), _entries(proj, node_id)) == (steps, entries)
+        assert proj.device_binary_data(current(proj, node_id), name) == data
+
+
+# -- copies of the gateway -------------------------------------------------------------------
+
+
+def _found(project: Project) -> Project:
+    """The lamp was found on the bus: it has a short address and a serial number."""
+    gateway = project.gateways[0]
+    lamp = dataclasses.replace(
+        gateway.devices[0], short_address=12, serial0=99, virtual=False
+    )
+    devices = (lamp, *gateway.devices[1:])
+    return dataclasses.replace(
+        project, gateways=(dataclasses.replace(gateway, devices=devices),)
+    )
+
+
+def _told():
+    lost: list[str] = []
+    return lost, lambda _device, what: lost.append(what)
+
+
+def _for_the_copy(proj, copy: int) -> None:
+    """The configuration a copy has: its own address, the lamp not found yet."""
+    gateway = stored(proj, copy).gateways[0]
+    assert gateway.address == current(proj, copy).individual_address != "1.1.1"
+    lamp = gateway.devices[0]
+    assert (lamp.short_address, lamp.serial0, lamp.virtual) == (255, 0, True)
+    # What was set up stays.
+    assert (lamp.device_number, len(gateway.devices)) == (1, 4)
+
+
+def test_a_copy_of_a_gateway(gateway):
+    proj, node_id = gateway
+    store(proj, node_id, _found(gateway_project()))
+    before = _blob(proj, node_id)
+    steps = len(proj.history())
+    lost, on_lost = _told()
+
+    (copy,) = proj.clone_device(node_id, on_lost=on_lost)
+
+    _for_the_copy(proj, copy)
+    assert lost == [M.COPY_LOST_DALI_DEVICES]
+    assert _blob(proj, node_id) == before
+    assert len(proj.history()) == steps + 1
+    proj.undo()
+    assert proj.find_device_by_node_id(copy) is None
+
+
+def test_a_copy_of_a_configuration_under_the_older_name(gateway):
+    proj, node_id = gateway
+    proj.persist_device_blob(
+        current(proj, node_id), _OLDER, serialize_blob(gateway_project())
+    )
+    lost, on_lost = _told()
+
+    (copy,) = proj.clone_device(node_id, on_lost=on_lost)
+
+    assert _names(proj, copy) == {BLOB_NAME}
+    assert len(proj.beg_dali(copy).devices) == 4
+    assert lost == []
+
+
+def test_a_configuration_pasted_onto_a_gateway_without_one(gateway):
+    proj, node_id = gateway
+    (target,) = proj.clone_device(node_id)
+    store(proj, node_id, _found(gateway_project()))
+    clip = proj.copy_device_config(node_id)
+    assert clip is not None
+    lost, on_lost = _told()
+
+    proj.paste_device_config(target, clip, on_lost=on_lost)
+
+    _for_the_copy(proj, target)
+    assert lost == [M.COPY_LOST_DALI_DEVICES]
+    proj.undo()
+    assert _blob(proj, target) is None
+
+
+def test_a_gateway_keeps_its_configuration_when_another_is_pasted(gateway):
+    proj, node_id = gateway
+    (target,) = proj.clone_device(node_id)
+    store(proj, node_id, _found(gateway_project()))
+    store(proj, target, editing.set_location(gateway_project(), 3, "Own"))
+    own = _blob(proj, target)
+    clip = proj.copy_device_config(node_id)
+    assert clip is not None
+    lost, on_lost = _told()
+
+    proj.paste_device_config(target, clip, on_lost=on_lost)
+
+    assert _blob(proj, target) == own
+    assert lost == [M.COPY_LOST_PLUGIN_DATA.format(name=BLOB_NAME)]
 
 
 def test_the_gateway(configured):
@@ -462,6 +778,9 @@ def test_a_real_configuration(tmp_path, monkeypatch):
         )
         assert [d.device_type for d in summary.devices] == [0, 0, 1, 6, 8, 101]
         assert summary.devices[5].location == "dfsfdsfds"
+        regulation = "LNG_PARAM_MULTI_CHANNALSLNG_PARAM_BOARD_OUTPUT_TYPE"
+        label = _parameter(proj, node_id, 6, regulation).name
+        assert label == "Regulation (Blackboard Light)"
         # Nothing is bound, and the parameters leave every device number off.
         assert (summary.binding_checked, summary.mismatches) == (True, ())
 
@@ -537,8 +856,9 @@ def test_the_channel_and_the_mode_a_sensor_keeps_in_one_value(configured):
     def shown(key: str) -> tuple[int, str]:
         found = _parameter(proj, node_id, 3, key)
         # Each value shown is one of the choices.
-        assert (found.value, found.text) in [(c.value, c.text) for c in found.choices]
-        return found.value, found.text
+        shown = (found.shown_value, found.text)
+        assert shown in [(c.value, c.text) for c in found.choices]
+        return shown
 
     active = shown(channel)
     proj.beg_dali_set_parameter(node_id, 3, mode, 1)
