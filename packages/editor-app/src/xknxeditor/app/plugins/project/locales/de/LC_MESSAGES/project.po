@@ -980,6 +980,22 @@ msgstr "Ordner löschen"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Diesen Ordner und alle enthaltenen Gruppenadressen löschen? Kann rückgängig gemacht werden."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Dieser Ordner ist leer. Löschen? Kann rückgängig gemacht werden."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} enthaltene Gruppe wird ebenfalls gelöscht."
+msgstr[1] "{count} enthaltene Gruppen werden ebenfalls gelöscht."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} Gruppenadresse wird gelöscht."
+msgstr[1] "{count} Gruppenadressen werden gelöscht."
+
+msgid "There is no group address in it."
+msgstr "Er enthält keine Gruppenadresse."
+
 msgid "Apply changes to all channels"
 msgstr "Änderungen auf alle Kanäle anwenden"
 
@@ -1697,6 +1713,21 @@ msgstr "Verglichen mit {name}:"
 
 msgid "Different"
 msgstr "Unterschiedlich"
+
+msgid "All differences"
+msgstr "Alle Unterschiede"
+
+msgid "Filter differences…"
+msgstr "Unterschiede filtern…"
+
+msgid "No difference fits the filter."
+msgstr "Kein Unterschied passt zum Filter."
+
+msgid "This element was deleted since the comparison."
+msgstr "Dieses Element wurde seit dem Vergleich gelöscht."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Das Projekt wird gerade von einer anderen Aufgabe verwendet. Bitte gleich erneut versuchen."
 
 msgid "Save…"
 msgstr "Speichern…"
@@ -3957,6 +3988,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} Gruppe hat eine andere Beschreibung bekommen."
 msgstr[1] "{count} Gruppen haben eine andere Beschreibung bekommen."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} Gruppe hat einen anderen Namen bekommen:"
+msgstr[1] "{count} Gruppen haben einen anderen Namen bekommen:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} Gruppenadresse hat einen anderen Namen bekommen:"
+msgstr[1] "{count} Gruppenadressen haben einen anderen Namen bekommen:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7152,6 +7193,15 @@ msgstr "Kanalzuordnungen"
 msgid "No channel assignments saved on this line."
 msgstr "Auf dieser Linie sind keine Kanalzuordnungen gespeichert."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (gespeichert für Adresse {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Für ein anderes Gerät gespeichert ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Zuordnung aufheben“ entfernt die für Adresse {short_address} gespeicherte Zuordnung ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "In den Geräteparametern sind keine Kanäle dieses Typs aktiviert."
 
@@ -7252,6 +7302,17 @@ msgstr "Sendet nicht und empfängt nicht"
 
 msgid "The product data of the device is missing"
 msgstr "Die Produktdaten des Geräts fehlen"
+
+msgid "Not linked yet"
+msgstr "Noch nicht verbunden"
+
+msgid "Sender: {devices}"
+msgstr "Sender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} verbundenes Kommunikationsobjekt"
+msgstr[1] "{count} verbundene Kommunikationsobjekte"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

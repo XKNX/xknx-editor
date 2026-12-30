@@ -28,6 +28,15 @@ msgstr "Keine Gateways gefunden"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "macOS lässt XKNX Editor möglicherweise nicht in das lokale Netzwerk. Erlauben Sie es unter Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Das Netzwerk des Containers gibt die Suche möglicherweise nicht weiter. Geben Sie die IP-Adresse der Schnittstelle von Hand ein, oder starten Sie den Container mit dem Netzwerk des Hosts."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Eine Firewall hält die Antworten möglicherweise zurück. Lassen Sie XKNX Editor darin zu, oder geben Sie die IP-Adresse der Schnittstelle von Hand ein."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "Sie können die IP-Adresse der Schnittstelle auch von Hand eingeben."
+
 msgid "Manual Connection"
 msgstr "Manuelle Verbindung"
 

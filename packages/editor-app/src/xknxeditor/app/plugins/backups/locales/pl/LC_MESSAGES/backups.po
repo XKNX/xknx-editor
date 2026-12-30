@@ -331,11 +331,11 @@ msgstr "Późniejszych kroków nie można zapisać jako kopii zapasowej: {error}
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekt zmienił się podczas tworzenia kopii zapasowej, dlatego krok nie został przywrócony. Spróbuj ponownie."
 
-msgid "Before import"
-msgstr "Przed importem"
+msgid "Before replacement"
+msgstr "Przed zastąpieniem"
 
-msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
-msgstr "Projekt, który był w {name} przed importem, zachowano jako kopię zapasową, zobacz {menu}: {path}"
+msgid "The project that was in {name} before was kept as a backup, see {menu}: {path}"
+msgstr "Projekt, który był wcześniej w {name}, zachowano jako kopię zapasową, zobacz {menu}: {path}"
 
 msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
 msgstr "W {name} nie było nieuszkodzonego projektu, więc nie utworzono jego kopii zapasowej. Plik zachowano jako {path}."

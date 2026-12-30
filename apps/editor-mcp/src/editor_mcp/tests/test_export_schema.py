@@ -19,7 +19,7 @@ from editor_mcp.server import build_server
 from editor_mcp.tests.export_schema_support import _export_offline
 from editor_mcp.tests.server_support import _build_ctx, _data
 from packages.proj.tests.project_model_fixture import knxproj_fixture
-from xknxeditor.app import running_tasks
+from xknxeditor.app import __version__, running_tasks
 from xknxeditor.app.export_outcome import Reason
 from xknxeditor.app.plugins.project.tests.newer_product_support import (
     NEW,
@@ -158,6 +158,49 @@ async def test_local_export_uses_the_export_format(
         assert stage.call_args.kwargs["outdated_couplers"] == {7}
     finally:
         project.close()
+
+
+@pytest.mark.parametrize("tool", ["project_export_knxproj", "project_export_via_ets"])
+async def test_the_export_of_an_edited_project_names_the_editor_in_its_history(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tool: str
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.import_knxproj(knxproj_fixture(), tmp_path / "project.xknx")
+
+    def sign(staged: Path, dest: str, **_options: Any) -> SimpleNamespace:
+        Path(dest).write_bytes(staged.read_bytes())
+        return SimpleNamespace(
+            certificate_written=True,
+            validation_ok=True,
+            license_name="Owner",
+            licensed_devices=1,
+            notes=(),
+        )
+
+    monkeypatch.setattr("xknxeditor.proj.ets_local_available", lambda: True)
+    monkeypatch.setattr("xknxeditor.proj.ets_local_sign", sign)
+    monkeypatch.setattr(
+        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+    )
+    dest = tmp_path / "out.knxproj"
+    entry = f'Text="Edited with XKNX Editor {__version__}"'.encode()
+    try:
+        async with Client(build_server(ctx)) as client:
+            await _data(client, tool, dest=str(dest))
+            assert _project_xml(dest).count(entry) == 0
+            (device,) = project.devices
+            project.set_device_name(device.node_id, device.name, "Edited")
+            await _data(client, tool, dest=str(dest))
+            assert _project_xml(dest).count(entry) == 1
+    finally:
+        project.close()
+
+
+def _project_xml(archive: Path) -> bytes:
+    with zipfile.ZipFile(archive) as file:
+        (name,) = (n for n in file.namelist() if n.endswith("/project.xml"))
+        return file.read(name)
 
 
 _NAMES = ("план.pdf", "схема.pdf")

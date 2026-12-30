@@ -608,3 +608,6 @@ msgstr "Lauantai"
 
 msgid "Sunday"
 msgstr "Sunnuntai"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (ryhmäobjekteista)"

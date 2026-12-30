@@ -331,11 +331,11 @@ msgstr "Более поздние шаги не удаётся сохранит�
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Проект изменился, пока создавалась резервная копия, поэтому шаг не восстановлен. Повторите попытку."
 
-msgid "Before import"
-msgstr "Перед импортом"
+msgid "Before replacement"
+msgstr "Перед заменой"
 
-msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
-msgstr "Проект, который был в {name} до импорта, сохранён как резервная копия, см. {menu}: {path}"
+msgid "The project that was in {name} before was kept as a backup, see {menu}: {path}"
+msgstr "Проект, который раньше был в {name}, сохранён как резервная копия, см. {menu}: {path}"
 
 msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
 msgstr "В {name} не было неповреждённого проекта, поэтому его резервная копия не создана. Файл сохранён как {path}."

@@ -598,3 +598,6 @@ msgstr "土曜日"
 
 msgid "Sunday"
 msgstr "日曜日"
+
+msgid "{type} (from group objects)"
+msgstr "{type}(グループ・オブジェクトから)"

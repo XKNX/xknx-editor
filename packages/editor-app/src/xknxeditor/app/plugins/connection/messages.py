@@ -24,6 +24,24 @@ class ConnectionMessages:
         )
 
     @property
+    def SEARCH_CONTAINER_HINT(self) -> str:
+        return _(
+            "The network of the container may not pass on the search. Enter the IP address of the "
+            "interface by hand, or run the container with the host network."
+        )
+
+    @property
+    def SEARCH_FIREWALL_HINT(self) -> str:
+        return _(
+            "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP "
+            "address of the interface by hand."
+        )
+
+    @property
+    def SEARCH_HOME_ASSISTANT_HINT(self) -> str:
+        return _("You can also enter the IP address of the interface by hand.")
+
+    @property
     def USB_ADDRESS_INVALID(self) -> str:
         return _("{address} is not an individual address (area.line.device).")
 

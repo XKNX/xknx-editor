@@ -19,7 +19,7 @@ from editor_gui.app import knxproj_export
 from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
-from xknxeditor.app import export_snapshot, settings
+from xknxeditor.app import __version__, export_snapshot, settings
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.tests._replaced_file import (
@@ -330,6 +330,23 @@ def test_an_export_is_cancelled_while_the_devices_are_evaluated(
     assert written.exists()
 
 
+@pytest.mark.parametrize("mode", ["archive", "ets"])
+def test_the_export_of_an_edited_project_names_the_editor_in_its_history(
+    app: _App, evaluation: _Evaluation, mode: str
+) -> None:
+    evaluation.go.set()
+    _edit(app)
+    written = app.export(mode)
+    app.finish()
+
+    assert app.errors() == []
+    entry = f'Text="Edited with XKNX Editor {__version__}"'.encode()
+    (project_xml,) = (
+        data for name, data in _content(written).items() if name.endswith("project.xml")
+    )
+    assert project_xml.count(entry) == 1
+
+
 @pytest.mark.parametrize("mode", MODES)
 def test_a_failing_evaluation_is_reported(
     app: _App, evaluation: _Evaluation, folders: list[Path], mode: str
@@ -341,8 +358,8 @@ def test_a_failing_evaluation_is_reported(
 
     assert len(app.errors()) == 1
     assert "no tree" in app.errors()[0].kwargs["error"]
-    if mode != "store":
-        app._show_export_failure.assert_called_once_with(str(written), "no tree")
+    expected = str(written.parent if mode == "store" else written)
+    app._show_export_failure.assert_called_once_with(expected, "no tree")
     assert not written.exists()
     assert not app._progress_running
     assert not any(folder.exists() for folder in folders)

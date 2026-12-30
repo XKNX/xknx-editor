@@ -611,3 +611,6 @@ msgstr "Laugardagur"
 
 msgid "Sunday"
 msgstr "Sunnudagur"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (frá samskiptahlutum)"

@@ -960,9 +960,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns ``{complete, count, gateways, usb_interfaces}``; ``complete`` is false if the
         timeout elapsed while a scan was still running (the gateway list may then be
         incomplete). ``usb_interfaces``: [{name, serial_number, vendor_id, product_id,
-        manufacturer}]. ``hint`` is only there when a complete scan found no gateway on macOS: the
-        permission that may be missing and where the user gives it. Connect with
-        connection_connect_gateway(ip) or connection_connect_usb(serial_number)."""
+        manufacturer}]. ``hint`` is only there when a complete scan found no gateway: what may
+        keep the answers away (the network of a container, a firewall, a permission on macOS) and
+        what the user can do. Connect with connection_connect_gateway(ip), which also takes an
+        address the scan did not find, or connection_connect_usb(serial_number)."""
         ctx.run_on_ui(conn.scan)
         deadline = time.monotonic() + timeout
         while conn.scanning and time.monotonic() < deadline:

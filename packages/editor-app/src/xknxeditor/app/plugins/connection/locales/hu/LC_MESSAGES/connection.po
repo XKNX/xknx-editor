@@ -28,6 +28,15 @@ msgstr "Nem található átjáró"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "Lehet, hogy a macOS nem engedi az XKNX Editor számára a helyi hálózat elérését. Engedélyezze itt: Rendszerbeállítások > Adatvédelem és biztonság > Helyi hálózat."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Lehet, hogy a konténer hálózata nem továbbítja a keresést. Adja meg kézzel az interfész IP-címét, vagy futtassa a konténert a gazdagép hálózatával."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Lehet, hogy egy tűzfal visszatartja a válaszokat. Engedélyezze benne az XKNX Editort, vagy adja meg kézzel az interfész IP-címét."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "Az interfész IP-címét kézzel is megadhatja."
+
 msgid "Manual Connection"
 msgstr "Kézi kapcsolat"
 

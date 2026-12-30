@@ -130,6 +130,15 @@ msgstr "ゲートウェイが見つかりません"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "macOS が XKNX Editor のローカルネットワークへのアクセスを許可していない可能性があります。「システム設定 > プライバシーとセキュリティ > ローカルネットワーク」で許可してください。"
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "コンテナのネットワークが検索を中継していない可能性があります。インターフェースの IP アドレスを手動で入力するか、ホストネットワークでコンテナを実行してください。"
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "ファイアウォールが応答をブロックしている可能性があります。ファイアウォールで XKNX Editor を許可するか、インターフェースの IP アドレスを手動で入力してください。"
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "インターフェースの IP アドレスを手動で入力することもできます。"
+
 msgid "Manual Connection"
 msgstr "手動接続"
 

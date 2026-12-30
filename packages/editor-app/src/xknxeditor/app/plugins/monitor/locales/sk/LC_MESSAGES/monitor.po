@@ -621,3 +621,6 @@ msgstr "Sobota"
 
 msgid "Sunday"
 msgstr "Nedeľa"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (zo skupinových objektov)"

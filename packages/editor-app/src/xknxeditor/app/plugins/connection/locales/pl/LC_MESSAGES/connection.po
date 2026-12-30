@@ -130,6 +130,15 @@ msgstr "Nie znaleziono bramek"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "System macOS może nie zezwalać aplikacji XKNX Editor na dostęp do sieci lokalnej. Zezwól na to w: Ustawienia systemowe > Prywatność i ochrona > Sieć lokalna."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Sieć kontenera może nie przekazywać wyszukiwania. Wpisz adres IP interfejsu ręcznie lub uruchom kontener z siecią hosta."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Zapora sieciowa może blokować odpowiedzi. Zezwól w niej na XKNX Editor lub wpisz adres IP interfejsu ręcznie."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "Adres IP interfejsu można też wpisać ręcznie."
+
 msgid "Manual Connection"
 msgstr "Połączenie ręczne"
 

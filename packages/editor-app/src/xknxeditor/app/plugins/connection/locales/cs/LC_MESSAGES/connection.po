@@ -130,6 +130,15 @@ msgstr "Nenalezeny žádné brány"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "macOS možná nepovoluje aplikaci XKNX Editor přístup k místní síti. Povolte jej v části Nastavení systému > Soukromí a zabezpečení > Místní síť."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Síť kontejneru možná nepředává vyhledávání dál. Zadejte IP adresu rozhraní ručně, nebo spusťte kontejner se sítí hostitele."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Odpovědi možná blokuje brána firewall. Povolte v ní XKNX Editor, nebo zadejte IP adresu rozhraní ručně."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "IP adresu rozhraní můžete zadat také ručně."
+
 msgid "Manual Connection"
 msgstr "Ruční připojení"
 

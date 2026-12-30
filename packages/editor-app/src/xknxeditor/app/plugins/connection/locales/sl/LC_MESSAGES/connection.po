@@ -28,6 +28,15 @@ msgstr "Ni najdenih prehodov"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "macOS morda aplikaciji XKNX Editor ne dovoli dostopa do lokalnega omrežja. Dovolite ga v Nastavitve sistema > Zasebnost in varnost > Lokalno omrežje."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Omrežje vsebnika morda ne posreduje iskanja. Vnesite naslov IP vmesnika ročno ali zaženite vsebnik z omrežjem gostitelja."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Požarni zid morda zadržuje odgovore. V njem dovolite XKNX Editor ali ročno vnesite naslov IP vmesnika."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "Naslov IP vmesnika lahko vnesete tudi ročno."
+
 msgid "Manual Connection"
 msgstr "Ročna povezava"
 

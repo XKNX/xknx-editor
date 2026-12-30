@@ -611,3 +611,6 @@ msgstr "Szombat"
 
 msgid "Sunday"
 msgstr "Vasárnap"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (a kommunikációs objektumokból)"

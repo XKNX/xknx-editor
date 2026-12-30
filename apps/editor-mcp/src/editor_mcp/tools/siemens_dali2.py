@@ -490,6 +490,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         writable, writable_reason, capacities, active_counts, enabled channels (1-based),
         saved assignments (ecgs, brightness, presence, keys) and cached discovery data from
         Dali2DcaBinaryData (cached_ecgs, cached_sensors).
+        To tell which device of connection_siemens_dali2_read an assignment is for, compare
+        random_address, as the tab does: a device keeps it when its short address changes, and
+        the old short_address may belong to another device now. Only when either is 0 or FFFFFF
+        (none) does short_address alone decide. The project is not changed by a new address:
+        take the assignment away at the saved short_address, then assign the device again.
         Supported applications: Siemens N 141/14 (9A1B) and N 141/32 (9A1C), versions 01/02/03/30.
         Line 1 (line=0) is writable; line 2 (line=1) is read-only until channel numbering on
         line 2 is confirmed from a real N 141/32 project.

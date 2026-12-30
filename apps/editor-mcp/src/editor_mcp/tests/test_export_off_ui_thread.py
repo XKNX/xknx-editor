@@ -22,7 +22,7 @@ from fastmcp.exceptions import ToolError
 from editor_mcp.context import McpContext
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
-from xknxeditor.app import running_tasks
+from xknxeditor.app import __version__, running_tasks
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.plugins.project.knxproj_manufacturer import catalog_export_sources
 from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
@@ -251,6 +251,7 @@ async def test_the_export_is_that_of_the_open_project(
         module_arguments=inputs.module_arguments,
         group_object_trees=inputs.group_object_trees,
         binary_data_transform=binary_data_for_export,
+        editor_version=__version__,
     )
     assert _content(editor.file("out")) == _content(editor.file("direct"))
     assert _products(editor.file("out")) == _products(editor.file("direct"))

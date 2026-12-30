@@ -28,6 +28,15 @@ msgstr "Nu s-a găsit niciun gateway"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "Este posibil ca macOS să nu permită aplicației XKNX Editor accesul la rețeaua locală. Permiteți-l în Configurări sistem > Intimitate și securitate > Rețea locală."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Este posibil ca rețeaua containerului să nu transmită căutarea mai departe. Introduceți manual adresa IP a interfeței sau rulați containerul cu rețeaua gazdei."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Este posibil ca un firewall să rețină răspunsurile. Permiteți XKNX Editor în firewall sau introduceți manual adresa IP a interfeței."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "Puteți introduce și manual adresa IP a interfeței."
+
 msgid "Manual Connection"
 msgstr "Conexiune manuală"
 

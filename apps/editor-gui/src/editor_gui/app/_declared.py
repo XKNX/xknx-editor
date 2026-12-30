@@ -398,8 +398,12 @@ class Declared:
             confirmed: bool = False,
             prompt: str | None = None,
         ) -> None: ...
-        def _maybe_replace_by_import(
-            self, path: str, action: Callable[[], None]
+        def _maybe_replace_project(
+            self,
+            path: str,
+            action: Callable[[], None],
+            *,
+            save_in_place_ok: bool = False,
         ) -> None: ...
         @staticmethod
         def _mcp_managed_text() -> str: ...

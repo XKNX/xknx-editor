@@ -28,6 +28,15 @@ msgstr "Engar gáttir fundust"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "Hugsanlega leyfir macOS XKNX Editor ekki aðgang að staðarnetinu. Leyfðu hann í System Settings > Privacy & Security > Local Network."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Hugsanlega sendir net gámsins leitina ekki áfram. Sláðu inn IP-tölu viðmótsins handvirkt eða keyrðu gáminn með neti hýsilsins."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Hugsanlega heldur eldveggur aftur af svörunum. Leyfðu XKNX Editor í honum eða sláðu inn IP-tölu viðmótsins handvirkt."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "Þú getur einnig slegið inn IP-tölu viðmótsins handvirkt."
+
 msgid "Manual Connection"
 msgstr "Handvirk tenging"
 
