@@ -34,6 +34,7 @@ from xknxeditor.dali.gira import (
     with_ecg_groups,
     with_group_members,
     with_project_id,
+    with_project_types,
 )
 from xknxeditor.dali.gira_test import (
     blink_selected_evgs,
@@ -1193,6 +1194,25 @@ def sync_bus_to_project(
     return save_project_line(project, device, scan, label=label)
 
 
+def sync_programmed_line(
+    project: ProjectService,
+    device: Device,
+    scan: GiraDaliBusLine,
+    *,
+    label: str,
+) -> tuple[int, tuple[int, ...]]:
+    """As :func:`sync_bus_to_project`, for a ``scan`` made after programming short addresses or
+    groups: the ECGs keep their types (see :func:`~xknxeditor.dali.gira.with_project_types`).
+    Also returns the short addresses at which the gateway has other types until the next
+    download."""
+    current = project.find_device_by_node_id(device.node_id)
+    project_line = None if current is None else read_project_line(current, scan.line)
+    if project_line is None:
+        return sync_bus_to_project(project, device, scan, label=label), ()
+    line_data, kept = with_project_types(scan, project_line)
+    return save_project_line(project, device, line_data, label=label), kept
+
+
 def _load_project_line_for_edit(
     project: ProjectService,
     device: Device,
@@ -1480,6 +1500,7 @@ __all__ = [
     "save_sensor_name",
     "single_device_type_label",
     "sync_bus_to_project",
+    "sync_programmed_line",
     "validate_group_assignment",
     "validate_single_device_assignment",
 ]

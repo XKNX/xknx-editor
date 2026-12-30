@@ -104,6 +104,25 @@ async def test_programming_requires_confirmation_and_syncs_readback(
     assert S.GIRA_DALI_IN_SYNC in window.messages
 
 
+async def test_an_ecg_keeps_its_types_at_its_new_short_address(
+    window: GiraWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The gateway leaves them at the old one until the next download."""
+    monkeypatch.setattr(ui, "dialog_buttons", lambda *_, **__: 0)
+    window.inputs[f"{S.GIRA_DALI_TARGET_SA} (0..63)"] = 63
+    window.frame(S.GIRA_DALI_MOVE_OR_SWAP)
+    planned = read_project_line(window.device, 0)
+    assert planned is not None and planned.ecgs[0].device_types == (8,)
+    window.frame(M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES)
+    await window.execute(writes=True)
+    window.frame()
+    line = read_project_line(window.device, 0)
+    assert line is not None and line.ecgs == planned.ecgs
+    assert line.device_types_raw == planned.device_types_raw
+    assert S.GIRA_DALI_DIFFERS in window.messages
+    assert S.GIRA_DALI_DOWNLOAD_NEEDED in window.messages
+
+
 async def test_switches_target_selected_channel_and_broadcast(
     window: GiraWindow,
 ) -> None:

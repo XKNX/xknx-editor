@@ -17,6 +17,7 @@ from editor_mcp.tests.gira_dali_support import (
     _FakeGiraProgrammer,
 )
 from editor_mcp.tests.server_support import _build_ctx
+from xknxeditor.app.gira_dali import read_project_line
 from xknxeditor.dali.gira_model import (
     PID_PROJECT_DEVICE_ID,
     GiraFunctionState,
@@ -462,6 +463,25 @@ async def test_mcp_connection_gira_dali_commissioning_tools(tmp_path: Path) -> N
         assert dp["mode"] == "all"
         assert dp["diff"]["in_sync"] is True
         assert len(recorded) >= 1
+
+        # The gateway leaves the types at the old short address.
+        await client.call_tool(
+            "project_gira_dali_edit",
+            {
+                "node_id": 30,
+                "action": "move_or_swap_ecg",
+                "short_address": 0,
+                "target_short_address": 7,
+            },
+        )
+        rp = await client.call_tool(
+            "connection_gira_dali_program", {"node_id": 30, "mode": "all"}
+        )
+        dp = json.loads(rp.content[0].text)  # type: ignore[union-attr]
+        assert dp["download_for_types"] == [7]
+        saved = read_project_line(_dev, 0)
+        assert saved is not None and saved.ecgs[0].device_types == (8,)
+        assert dp["diff"]["in_sync"] is False
 
         # Reset targets
         for target in ("groups", "evgs", "control_devices"):

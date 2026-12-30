@@ -66,6 +66,7 @@ from xknxeditor.app.gira_dali import (
     save_sensor_name,
     set_identifying,
     single_device_type_label,
+    sync_programmed_line,
 )
 from xknxeditor.app.identifying import IdentifyingOperation
 from xknxeditor.app.plugins.project.messages import S as M
@@ -1296,8 +1297,11 @@ class GiraDaliPanel:
             return
         scan, version = pending_sync
         if version == self._project.dali_lamps.version(device.node_id, scan.line):
-            changed = self._sync_line(device, scan, M.GIRA_DALI_SYNC_LABEL)
-            if changed:
+            changed, kept_types = sync_programmed_line(
+                self._project, device, scan, label=M.GIRA_DALI_SYNC_LABEL
+            )
+            # The gateway gets the types of the ECGs with the download.
+            if changed or kept_types:
                 with self._lock:
                     state.needs_download = True
 

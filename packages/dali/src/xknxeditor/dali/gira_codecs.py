@@ -545,6 +545,50 @@ def move_or_swap_ecg(
     )
 
 
+def with_project_types(
+    scan: GiraDaliLineData, project_line: GiraDaliLineData
+) -> tuple[GiraDaliProjectLine, tuple[int, ...]]:
+    """``scan``, read after the project's short addresses or groups were programmed, for the
+    project: each ECG at the short address the project has it at keeps its types from there, and
+    a short address that is free in both stays without types. Also returns the short addresses
+    of the ECGs for which the gateway tells other types.
+
+    When ECGs change their short addresses, the gateway leaves its types where they were (seen on
+    a Gira DALI Gateway Colour), so afterwards it names those of the ECG that was there before.
+    The next download writes the project's."""
+    types = bytearray(scan.device_types_raw)
+    subinfo = bytearray(scan.device_subinfo_raw)
+    kept: list[int] = []
+    for sa in range(MAX_ECG_PER_LINE):
+        address = slice(sa * LONG_ADDRESS_BYTES, (sa + 1) * LONG_ADDRESS_BYTES)
+        long_address = project_line.long_addresses_raw[address]
+        if long_address != scan.long_addresses_raw[address]:
+            continue  # another ECG
+        free = long_address == b"\xff" * LONG_ADDRESS_BYTES
+        ecg = project_line.ecg_by_short_address(sa)
+        if not free and (ecg is None or not ecg.device_types):
+            continue  # only the gateway knows its types
+        row = slice(sa * DEVICE_TYPES_ENTRY_BYTES, (sa + 1) * DEVICE_TYPES_ENTRY_BYTES)
+        own = project_line.device_types_raw[row], project_line.device_subinfo_raw[row]
+        if not free and own != (bytes(types[row]), bytes(subinfo[row])):
+            kept.append(sa)
+        types[row], subinfo[row] = own
+    return (
+        build_project_line(
+            scan.line,
+            project_id_raw=scan.project_id.raw,
+            long_addresses_raw=scan.long_addresses_raw,
+            groups_raw=scan.groups_raw,
+            device_types_raw=bytes(types),
+            device_subinfo_raw=bytes(subinfo),
+            control_addresses_raw=scan.control_addresses_raw,
+            control_instance_types_raw=scan.control_instance_types_raw,
+            control_instance_subinfo_raw=scan.control_instance_subinfo_raw,
+        ),
+        tuple(kept),
+    )
+
+
 def remove_ecg(
     project_line: GiraDaliProjectLine,
     short_address: int,

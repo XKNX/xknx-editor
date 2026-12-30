@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from dataclasses import replace
 from datetime import datetime
 
 import pytest
@@ -32,6 +33,7 @@ from xknxeditor.dali.gira_codecs import (
     with_ecg_groups,
     with_group_members,
     with_project_id,
+    with_project_types,
 )
 from xknxeditor.dali.gira_commissioning import (
     commissioning_lock,
@@ -1157,6 +1159,49 @@ def _sample_project_line() -> GiraDaliProjectLine:
         device_types_raw=encode_device_types_table([[8], [6]] + [[]] * 62),
         device_subinfo_raw=encode_device_types_table([[2], [0]] + [[]] * 62),
     )
+
+
+def test_ecgs_keep_their_types_when_the_gateway_leaves_them_behind() -> None:
+    """As seen on a real gateway after two ECGs had changed places."""
+    project = _sample_project_line()
+    swapped = move_or_swap_ecg(project, 0, 1)
+    # Addresses and groups moved, the types did not.
+    scan = replace(
+        swapped,
+        device_types_raw=project.device_types_raw,
+        device_subinfo_raw=project.device_subinfo_raw,
+    )
+    assert with_project_types(scan, swapped) == (swapped, (0, 1))
+    # To a free short address: the types left at the old one are no ECG.
+    moved = move_or_swap_ecg(project, 0, 10)
+    scan = replace(
+        moved,
+        device_types_raw=project.device_types_raw,
+        device_subinfo_raw=project.device_subinfo_raw,
+    )
+    assert with_project_types(scan, moved) == (moved, (10,))
+    # Nothing differs.
+    assert with_project_types(swapped, swapped) == (swapped, ())
+
+
+def test_the_gateway_tells_the_types_of_an_ecg_new_to_the_project() -> None:
+    scan = _sample_project_line()
+    # Another ECG at the short address, and one whose types the project does not have.
+    addresses = b"\x99\x99\x99" + scan.long_addresses_raw[3:]
+    types = scan.device_types_raw[:10] + b"\xff" * 10 + scan.device_types_raw[20:]
+    project = build_project_line(
+        scan.line,
+        project_id_raw=scan.project_id.raw,
+        long_addresses_raw=addresses,
+        groups_raw=scan.groups_raw,
+        device_types_raw=b"\x01" + types[1:],
+        device_subinfo_raw=scan.device_subinfo_raw,
+        control_addresses_raw=scan.control_addresses_raw,
+        control_instance_types_raw=scan.control_instance_types_raw,
+        control_instance_subinfo_raw=scan.control_instance_subinfo_raw,
+    )
+    line, kept = with_project_types(scan, project)
+    assert (line.ecgs, kept) == (scan.ecgs, ())
 
 
 def test_offline_project_line_mutations() -> None:
