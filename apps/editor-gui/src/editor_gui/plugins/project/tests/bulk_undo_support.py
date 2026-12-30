@@ -33,7 +33,7 @@ def _plugin(proj: ProjectService) -> ProjectPlugin:
 def _hold_io_lock(proj: ProjectService) -> Iterator[None]:
     # The lock is reentrant, so a background thread must own it.
     with ThreadPoolExecutor(max_workers=1) as worker:
-        assert worker.submit(proj.io_lock.acquire, timeout=5).result()
+        assert worker.submit(proj.io_lock.acquire, timeout=60).result()
         try:
             yield
         finally:

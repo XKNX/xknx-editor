@@ -970,6 +970,17 @@ class SecurityMixin(Declared):
             and interface.user_id is not None
         ]
 
+    def secures_tunnels(self, host_address: str) -> bool:
+        """Whether the tunnels of the project's interface at ``host_address`` are secured; True
+        when the project has no such device."""
+        device = next(
+            (d for d in self.devices if d.individual_address == host_address), None
+        )
+        if device is None:
+            return True
+        settings = self.ip_secure_settings(device)
+        return settings is not None and settings.secure_tunnelling
+
     def secure_backbone(self) -> tuple[bytes, int] | None:
         """The project's KNX IP Secure routing backbone ``(key, latency ms)``, unless its backbone
         security is switched off."""
@@ -1002,6 +1013,15 @@ class SecurityMixin(Declared):
             self._svc.data_secure_writes(self._pid),
             self._sender_changes,
         )
+
+    def stored_group_keys(self) -> dict[int, bytes]:
+        """The keys the open project has stored (raw group address -> key), {} without a project.
+        Unlike :meth:`data_secure_tables` it makes none and changes nothing, and leaves out
+        a damaged key: for showing telegrams, not for sending them."""
+        if self._pid is None:
+            return {}
+        with self._io_lock:
+            return self._svc.stored_group_keys(self._pid, skip_damaged=True)
 
     def data_secure_tables(
         self, local_address: int | None = None, rf_domain_address: int | None = None

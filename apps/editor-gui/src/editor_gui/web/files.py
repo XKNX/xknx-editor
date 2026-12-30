@@ -322,6 +322,11 @@ def zip_folder(folder: Path, into: Path) -> Path:
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         for child in sorted(folder.rglob("*")):
             # Not what a link takes from elsewhere.
-            if child.is_file() and child.resolve().is_relative_to(root):
-                archive.write(child, child.relative_to(folder.parent).as_posix())
+            if not child.resolve().is_relative_to(root):
+                continue
+            rel = child.relative_to(folder.parent).as_posix()
+            if child.is_file():
+                archive.write(child, rel)
+            elif child.is_dir() and not any(child.iterdir()):
+                archive.mkdir(rel)
     return target

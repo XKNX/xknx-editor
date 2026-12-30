@@ -223,10 +223,11 @@ def test_the_service_in_the_app_uses_the_link_of_the_browser_ui(
     before = plugin.service.link_generation
 
     # The browser UI starts after the services are built.
-    link = SimpleNamespace(
-        generation=before + 1, connected=False, receive=lambda _generation: []
-    )
-    monkeypatch.setattr(web, "active_hub", SimpleNamespace(host_link=link))
+    from editor_gui.plugins.home_assistant.tests.integration import HostHub
+
+    hub = HostHub(tmp_path / "files")
+    hub.host_link.generation = before + 1
+    monkeypatch.setattr(web, "active_hub", hub)
     plugin.service.poll()
 
     assert plugin.service.link_generation == before + 1

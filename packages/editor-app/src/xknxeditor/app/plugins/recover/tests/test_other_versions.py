@@ -98,7 +98,7 @@ def test_imported_product_is_checked_against_actual_device_mask(monkeypatch) -> 
     monkeypatch.setattr(
         catalog,
         "download_online_products",
-        lambda ids: catalog.items.append(product(version=0x24, mask="MV-0701")),
+        lambda ids, **_: catalog.items.append(product(version=0x24, mask="MV-0701")),
         raising=False,
     )
     service._load_other_version("1.1.5", option)
@@ -111,7 +111,7 @@ def test_failed_import_keeps_the_offer_for_retry(monkeypatch) -> None:
     option = OnlineVersion("v24", "Actuator", "ABC", 0x24)
     service.entries[0].online_versions = (option,)
 
-    def fail(ids):
+    def fail(ids, **_):
         raise OnlineCatalogError("not in any market")
 
     monkeypatch.setattr(catalog, "download_online_products", fail, raising=False)

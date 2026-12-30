@@ -986,6 +986,9 @@ msgstr "Ponovite geslo"
 msgid "The passwords do not match."
 msgstr "Gesli se ne ujemata."
 
+msgid "Creating the project…"
+msgstr "Ustvarjanje projekta…"
+
 msgid "Saving the project…"
 msgstr "Shranjevanje projekta…"
 
@@ -1166,8 +1169,8 @@ msgstr "Kopiraj povezavo"
 msgid "Install Update"
 msgstr "Namesti posodobitev"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "»Namesti posodobitev« prenese namestitveni program, zapre XKNX Editor in ga znova zažene z odprtim projektom."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "»Namesti posodobitev« prenese posodobitev, zapre XKNX Editor in ga znova zažene z odprtim projektom."
 
 msgid "Downloading the update…"
 msgstr "Prenašanje posodobitve…"
@@ -1401,6 +1404,9 @@ msgstr "Preveč napačnih gesel. Poskusite znova čez nekaj minut."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Vrata {port} že uporablja drug program, zato se brskalniški vmesnik tam ne more zagnati. Zaženite ga z drugimi vrati (npr. --web={example}) ali brez vrat, da se izberejo prosta."
 
+msgid "The browser UI could not start: {error}"
+msgstr "Brskalniškega vmesnika ni bilo mogoče zagnati: {error}"
+
 msgid "Load Products from URL or Folder…"
 msgstr "Naloži izdelke z URL-ja ali iz mape…"
 
@@ -1490,6 +1496,15 @@ msgstr "Vrata {port} že uporablja drug program, zato se strežnik MCP ne more z
 
 msgid "The MCP server could not start: {error}"
 msgstr "Strežnika MCP ni bilo mogoče zagnati: {error}"
+
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Ta računalnik nima naslova {host}. Uporabite enega od njegovih naslovov ali 127.0.0.1 samo za ta računalnik."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Naslova {host} ni bilo mogoče najti. Preverite, kako je zapisan, ali uporabite 127.0.0.1 samo za ta računalnik."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Sistem urejevalniku ne dovoli uporabe vrat {port}. Izberite druga vrata, običajno nad 1023."
 
 msgid "Open in Browser"
 msgstr "Odpri v brskalniku"
@@ -2061,6 +2076,12 @@ msgstr[3] "{count} različic izdelkov iz {name}, vse že v katalogu:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Iz {name} uvoženo: {versions}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Ti izdelki so v katalogu iz projekta in imajo drugačne podatke o izdelku kot ta datoteka. Katalog ohrani podatke iz projekta. Če želite uporabiti podatke iz datoteke, izbrišite izdelke iz kataloga in znova naložite datoteko:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Ti izdelki so v katalogu iz projekta in imajo s to datoteko skupen aplikacijski program, vendar se njegova vsebina razlikuje. Naprave s tem aplikacijskim programom uporabljajo različico iz projekta ali različico iz datoteke:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} različica izdelka"
@@ -2374,3 +2395,19 @@ msgstr "Klasični"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Uporabniški vmesnik se bo spremenil ob naslednjem zagonu urejevalnika."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} naprava ni na nobeni liniji in manjka v izvoženem projektu ETS. Najprej jo postavite na linijo in znova izvozite."
+msgstr[1] "{count} napravi nista na nobeni liniji in manjkata v izvoženem projektu ETS. Najprej ju postavite na linijo in znova izvozite."
+msgstr[2] "{count} naprave niso na nobeni liniji in manjkajo v izvoženem projektu ETS. Najprej jih postavite na linijo in znova izvozite."
+msgstr[3] "{count} naprav ni na nobeni liniji in manjkajo v izvoženem projektu ETS. Najprej jih postavite na linijo in znova izvozite."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Dodajte manjkajoče podatke o izdelkih v katalog in ponovite izvoz: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Shranjevanje uvoženega projekta kot"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nič ni bilo odprto. Uvoz potrebuje mesto za novo datoteko projekta."

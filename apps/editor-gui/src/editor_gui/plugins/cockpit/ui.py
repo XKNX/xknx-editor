@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 from imgui_bundle import imgui
 
@@ -26,6 +26,7 @@ from editor_gui.widgets.description import (
 )
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.flow import same_line_if_fits
 from editor_gui.widgets.tables import (
     SORT_ARROW_SCALE,
     begin_data_table,
@@ -50,16 +51,37 @@ class CockpitPanel:
         on_select: Callable[[int], None],
         is_open: Callable[[], bool],
         on_show_space: Callable[[int], None],
+        on_select_devices: Callable[[int, list[int]], None] = lambda _primary, _ids: (
+            None
+        ),
+        get_selected: Callable[[], tuple[int | None, frozenset[int]]] = lambda: (
+            None,
+            frozenset(),
+        ),
     ) -> None:
+        """``on_select`` opens a device and selects it alone; ``on_select_devices`` only selects:
+        the one the editor shows, and all. ``get_selected``: those of the project."""
         self._service = service
         self._on_select = on_select
         self._is_open = is_open
         self._on_show_space = on_show_space
+        self._on_select_devices = on_select_devices
+        self._get_selected = get_selected
+        # The device chosen last without Shift, where a range starts, and the selection then left:
+        # another one was made elsewhere, and its range starts at the device shown.
+        self._start: int | None = None
+        self._left: frozenset[int] = frozenset()
+        # What was selected when the menu of a row was opened, and where a range started.
+        self._before_menu: tuple[frozenset[int], int | None] = (frozenset(), None)
         self._filter = ""
         self._attention_only = False
         self._sort: tuple[int, bool] = (0, False)
         self._sorted_source: list[CockpitRow] | None = None
         self._sorted: list[CockpitRow] = []
+        # Of the frame being drawn: the rows the filter shows, in their order, and the devices
+        # selected.
+        self._shown: list[CockpitRow] = []
+        self._selected: frozenset[int] = frozenset()
 
     def render(self) -> None:
         if not self._is_open():
@@ -74,6 +96,11 @@ class CockpitPanel:
         _, self._attention_only = checkbox(
             S.COCKPIT_ATTENTION_ONLY, self._attention_only
         )
+        count = len(self._get_selected()[1])
+        if count > 1:
+            text = S.COCKPIT_SELECTED(count).format(count=count)
+            same_line_if_fits(imgui.calc_text_size(text).x)
+            imgui.text_disabled(text)
         self._filter = filter_box("##cockpit_filter", S.COCKPIT_SEARCH, self._filter)
 
         self._render_table(search_words(self._filter))
@@ -150,6 +177,13 @@ class CockpitPanel:
             imgui.table_setup_column(label, column_flags, width + extra * share)
         data_table_headers()
         rows = [r for r in self._sorted_rows() if self._matches(r, words)]
+        self._shown = rows
+        self._selected = self._get_selected()[1]
+        # Only while the table has the keyboard, and not a field above it.
+        if not imgui.get_io().want_text_input and imgui.shortcut(
+            int(imgui.Key.mod_ctrl) | int(imgui.Key.a)
+        ):
+            self._select_all()
         clipper = imgui.ListClipper()
         clipper.begin(len(rows))
         while clipper.step():
@@ -164,16 +198,11 @@ class CockpitPanel:
         # the rows changed under the mouse meanwhile.
         if row_selectable(
             f"{r.address_text or '-'}##cockpit{r.node_id}",
-            False,
+            r.node_id in self._selected,
             imgui.SelectableFlags_.span_all_columns,
         )[0]:
-            self._on_select(r.node_id)
-        if r.place is not None and imgui.begin_popup_context_item(
-            f"##cockpit_menu{r.node_id}"
-        ):
-            if imgui.menu_item(S.COCKPIT_SHOW_ROOM, "", False)[0]:
-                self._on_show_space(r.place.space_id)
-            imgui.end_popup()
+            self._choose(r)
+        self._render_menu(r)
         # A cell that does not show is left out: a tooltip asked for in it would be the one of
         # the cell before.
         if imgui.table_set_column_index(Column.NAME):
@@ -194,6 +223,108 @@ class CockpitPanel:
             text_clipped_tooltip(r.serial_number or "-", disabled=True)
         if imgui.table_set_column_index(Column.STATUS):
             self._render_status(r)
+
+    def _choose(self, r: CockpitRow) -> None:
+        """The row was clicked: alone it opens the device; with Ctrl it is added or taken out, with
+        Shift the range up to it is selected (added with both)."""
+        io = imgui.get_io()
+        ctrl = io.key_ctrl or io.key_super
+        node_id = r.node_id
+        # One without product data cannot be selected, as in the Topology tree: opening it says
+        # so.
+        if r.product_data_missing or not (ctrl or io.key_shift):
+            self._on_select(node_id)
+            if not r.product_data_missing:
+                self._remember(node_id)
+            return
+        primary, selected = self._get_selected()
+        if io.key_shift:
+            self._select_range(
+                self._range_start(), node_id, selected if ctrl else frozenset()
+            )
+        elif node_id in selected:
+            left = selected - {node_id}
+            if primary is None or primary not in left:
+                primary = min(left, default=node_id)
+            self._select(primary, left, start=node_id)
+        else:
+            self._select(node_id, selected | {node_id}, start=node_id)
+
+    def _select(self, primary: int, node_ids: Iterable[int], start: int | None) -> None:
+        self._on_select_devices(primary, sorted(node_ids))
+        self._remember(start)
+
+    def _remember(self, start: int | None) -> None:
+        self._start = start
+        self._left = self._get_selected()[1]
+
+    def _range_start(self) -> int | None:
+        primary, selected = self._get_selected()
+        return self._start if selected == self._left else primary
+
+    def _select_range(
+        self, start: int | None, node_id: int, more: frozenset[int]
+    ) -> None:
+        """Select the devices shown from ``start`` to ``node_id``, and ``more``. Without ``start``
+        among them, only ``node_id``."""
+        order = [r.node_id for r in self._shown]
+        end = order.index(node_id)
+        begin = order.index(start) if start in order else end
+        low, high = sorted((begin, end))
+        found = {
+            r.node_id for r in self._shown[low : high + 1] if not r.product_data_missing
+        }
+        # The next range starts at the same device.
+        self._select(node_id, found | more, start=order[begin])
+
+    def _select_all(self) -> None:
+        """Select what the filter shows."""
+        found = [r.node_id for r in self._shown if not r.product_data_missing]
+        if not found:
+            return
+        primary = self._get_selected()[0]
+        if primary is None or primary not in found:
+            primary = found[0]
+        self._select(primary, found, start=primary)
+
+    def _render_menu(self, r: CockpitRow) -> None:
+        if r.product_data_missing and r.place is None:
+            return  # nothing to offer
+        if not imgui.begin_popup_context_item(f"##cockpit_menu{r.node_id}"):
+            return
+        if imgui.is_window_appearing() and not r.product_data_missing:
+            selected = self._get_selected()[1]
+            self._before_menu = selected, self._range_start()
+            if r.node_id not in selected:
+                self._select(r.node_id, (r.node_id,), start=r.node_id)
+        several = not r.product_data_missing and len(self._get_selected()[1]) > 1
+        if r.place is not None and not several:
+            if imgui.menu_item(S.COCKPIT_SHOW_ROOM, "", False)[0]:
+                self._on_show_space(r.place.space_id)
+            if not r.product_data_missing:
+                imgui.separator()
+        if not r.product_data_missing:
+            self._render_selection_items(r.node_id)
+        imgui.end_popup()
+
+    def _render_selection_items(self, node_id: int) -> None:
+        """What Ctrl+click and Shift+click do, for touch, which has no keys. They go on from what
+        was selected before the menu was opened, which selected this device alone."""
+        before, start = self._before_menu
+        if node_id not in before:
+            if imgui.menu_item(S.COCKPIT_ADD_TO_SELECTION, "", False, bool(before))[0]:
+                self._select(node_id, before | {node_id}, start=node_id)
+        elif imgui.menu_item(
+            S.COCKPIT_REMOVE_FROM_SELECTION, "", False, len(before) > 1
+        )[0]:
+            left = before - {node_id}
+            primary = self._get_selected()[0]
+            if primary is None or primary not in left:
+                primary = min(left)
+            self._select(primary, left, start=node_id)
+        can_extend = start != node_id and any(r.node_id == start for r in self._shown)
+        if imgui.menu_item(S.COCKPIT_SELECT_UP_TO_HERE, "", False, can_extend)[0]:
+            self._select_range(start, node_id, frozenset())
 
     def _render_name(self, r: CockpitRow) -> None:
         secure = is_secure_device(r.node_id)

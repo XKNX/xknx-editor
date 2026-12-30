@@ -35,6 +35,7 @@ from xknxeditor.app.plugins.project.tests.siemens_dali_window_support import (
     ASKS,
     WRITES,
 )
+from xknxeditor.app.tests.waiting import until
 from xknxeditor.dali.connection import DaliCommissioningError
 
 Open = Callable[[str], Window]
@@ -77,12 +78,6 @@ async def _client(shown: Window, folder: Path) -> AsyncIterator[Client[Any]]:
             yield client
     finally:
         drawing.cancel()
-
-
-async def _until(done: Callable[[], bool]) -> None:
-    async with asyncio.timeout(20):
-        while not done():
-            await asyncio.sleep(0.001)
 
 
 def _call(
@@ -154,7 +149,7 @@ async def test_the_older_gateway_blinks_for_a_tool_until_the_tab_stops_it(
     async with _client(shown, tmp_path) as client:
         tool, args = _call("blink", 1, sensors)
         blinking = asyncio.create_task(_data(client, tool, **args))
-        await _until(lambda: bool(shown.gateway.sent))
+        await until(lambda: bool(shown.gateway.sent))
         # The stop of another line is not for it.
         shown.choose(M.DALI_CHANNEL_N.format(n=1), M.DALI_CHANNEL)
         shown.scan_starts()
@@ -246,7 +241,7 @@ async def test_a_tool_canceled_in_the_editor_says_so(
         for _ in range(2):
             requests = shown.gateway.requests
             call = asyncio.create_task(_data(client, tool, **args))
-            await _until(lambda n=requests: shown.gateway.requests > n)
+            await until(lambda n=requests: shown.gateway.requests > n)
             shown.operations.program_queue.cancel_current()
             with pytest.raises(ToolError, match=M.OPERATION_CANCELED_BY_USER):
                 await call
@@ -269,10 +264,10 @@ async def test_a_waiting_tool_does_not_reach_a_changed_gateway(
     async with _client(shown, tmp_path) as client:
         tool, args = call("read", 4)
         first = asyncio.create_task(_data(client, tool, **args))
-        await _until(lambda: shown.gateway.requests > 0)
+        await until(lambda: shown.gateway.requests > 0)
         tool, args = call("blink", 3)
         waiting = asyncio.create_task(_data(client, tool, **args))
-        await _until(lambda: shown.operations.program_queue.waiting_count == 1)
+        await until(lambda: shown.operations.program_queue.waiting_count == 1)
         if change == "address":
             shown.first.individual_address = "1.1.30"
         else:
@@ -384,7 +379,7 @@ async def _busy(client: Client[Any], shown: Window) -> AsyncIterator[asyncio.Tas
     shown.gateway.hold = True
     requests = shown.gateway.requests
     reading = asyncio.create_task(_data(client, _TOOL + "read", node_id=4))
-    await _until(lambda: shown.gateway.requests > requests)
+    await until(lambda: shown.gateway.requests > requests)
     yield reading
 
 
@@ -402,7 +397,7 @@ async def test_an_action_of_the_tab_that_waited_for_new_addresses_is_refused(
     devices = shown.gateway.devices[(0, False)]
     async with _client(shown, tmp_path) as client, _busy(client, shown) as other:
         renumbering = asyncio.create_task(_data(client, _TOOL + "discover", node_id=3))
-        await _until(lambda: shown.operations.program_queue.waiting_count == 1)
+        await until(lambda: shown.operations.program_queue.waiting_count == 1)
         press(shown, action)
         assert shown.operations.program_queue.waiting_count == 2
         devices[12] = devices.pop(9)
@@ -428,7 +423,7 @@ async def test_a_tool_that_waited_for_new_addresses_is_refused(
         press(shown, "discover")
         tool, args = _call(action, 0, False, 0x100009)
         waiting = asyncio.create_task(_data(client, tool, **args))
-        await _until(lambda: shown.operations.program_queue.waiting_count == 2)
+        await until(lambda: shown.operations.program_queue.waiting_count == 2)
         shown.gateway.hold = False
         await other
         with pytest.raises(ToolError, match=M.SIEMENS_DALI2_OUTDATED):
@@ -451,7 +446,7 @@ async def test_reading_is_not_refused_after_new_addresses(
             asyncio.create_task(_data(client, _TOOL + action, node_id=3))
             for action in ("discover", "discover", "read")
         ]
-        await _until(lambda: shown.operations.program_queue.waiting_count == 2)
+        await until(lambda: shown.operations.program_queue.waiting_count == 2)
         shown.gateway.hold = False
         for result in await asyncio.gather(*calls):
             assert result["available"]

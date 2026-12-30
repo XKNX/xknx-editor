@@ -680,6 +680,12 @@ msgstr "ID проєкту"
 msgid "Original Project ID"
 msgstr "Початковий ID проєкту"
 
+msgid "Project Number"
+msgstr "Номер проєкту"
+
+msgid "Contract Number"
+msgstr "Номер договору"
+
 msgid "Master Data (Signed)"
 msgstr "Майстер-дані (підписані)"
 
@@ -1453,6 +1459,24 @@ msgstr "Видалити папку"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Видалити цю папку та всі групові адреси в ній? Цю дію можна скасувати."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Ця папка порожня. Видалити її? Цю дію можна скасувати."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Також буде видалено {count} групу в ній."
+msgstr[1] "Також буде видалено {count} групи в ній."
+msgstr[2] "Також буде видалено {count} груп у ній."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Буде видалено {count} групову адресу."
+msgstr[1] "Буде видалено {count} групові адреси."
+msgstr[2] "Буде видалено {count} групових адрес."
+
+msgid "There is no group address in it."
+msgstr "У ній немає групових адрес."
+
 msgid "Invalid address or already in use."
 msgstr "Неприпустима адреса або вона вже використовується."
 
@@ -1929,6 +1953,10 @@ msgstr "Активовано"
 
 msgid "Deactivated"
 msgstr "Деактивовано"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: груповий об'єкт {object} має тип даних {object_type}, групова адреса {address} зберігає {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2517,6 +2545,21 @@ msgstr "Лише в: {name}"
 
 msgid "Different"
 msgstr "Відрізняється"
+
+msgid "All differences"
+msgstr "Усі відмінності"
+
+msgid "Filter differences…"
+msgstr "Фільтр відмінностей…"
+
+msgid "No difference fits the filter."
+msgstr "Жодна відмінність не відповідає фільтру."
+
+msgid "This element was deleted since the comparison."
+msgstr "Цей елемент видалено після порівняння."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Проєкт використовує інше завдання. Спробуйте ще раз за мить."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3895,6 +3938,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} група отримала інший опис."
 msgstr[1] "{count} групи отримали інший опис."
 msgstr[2] "{count} груп отримали інший опис."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} група отримала іншу назву:"
+msgstr[1] "{count} групи отримали іншу назву:"
+msgstr[2] "{count} груп отримали іншу назву:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} групова адреса отримала іншу назву:"
+msgstr[1] "{count} групові адреси отримали іншу назву:"
+msgstr[2] "{count} групових адрес отримали іншу назву:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7119,6 +7174,15 @@ msgstr "Призначення каналів"
 msgid "No channel assignments saved on this line."
 msgstr "На цій лінії немає збережених призначень каналів."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (збережено для адреси {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Збережено для іншого пристрою ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "«Зняти призначення» видаляє призначення, збережене для адреси {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "У параметрах пристрою не ввімкнено жодного каналу цього типу."
 
@@ -7223,6 +7287,18 @@ msgstr "Не надсилає й не приймає"
 
 msgid "The product data of the device is missing"
 msgstr "Відсутні дані продукту пристрою"
+
+msgid "Not linked yet"
+msgstr "Ще не зв'язано"
+
+msgid "Sender: {devices}"
+msgstr "Відправник: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} зв'язаний груповий об'єкт"
+msgstr[1] "{count} зв'язані групові об'єкти"
+msgstr[2] "{count} зв'язаних групових об'єктів"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

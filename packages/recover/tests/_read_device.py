@@ -233,9 +233,16 @@ def _application(
     objects: tuple[int, ...] = (),
     memory_parameter: str | None = None,
     procedure: str = "",
+    style: str | None = None,
+    modules: str = "",
+    shown: bool = False,
 ) -> Application:
     """An application with the group objects ``objects`` (1 bit each), one parameter in the
-    code segment ``memory_parameter`` and one in each octet of the property ``PROPERTY``."""
+    code segment ``memory_parameter`` and one in each octet of the property ``PROPERTY``.
+    Its load procedure is its own with a ``procedure``, else merged into the mask's, or of
+    the ``style`` given; ``modules`` are its module definitions. With
+    ``shown`` the parameter in the code segment is one the user can set."""
+    style = style or ("ProductProcedure" if procedure else "MergedProcedure")
     com_objects = "".join(
         f"""<ComObject Id="{APP}_O-{n}" Name="O{n}" Text="O{n}" Number="{n}"
           FunctionText="" ObjectSize="1 Bit" Priority="Low" ReadFlag="Enabled"
@@ -259,12 +266,24 @@ def _application(
         parameters += f"""<Parameter Id="{APP}_P-9" Name="P9" ParameterType="{APP}_PT-B"
           Text="P9" Value="0"><Memory CodeSegment="{memory_parameter}" Offset="0"
           BitOffset="0" /></Parameter>"""
+    refs = dynamic = ""
+    if shown:
+        ref = f"{APP}_P-9_R-9"
+        refs = (
+            f'<ParameterRefs><ParameterRef Id="{ref}" RefId="{APP}_P-9" />'
+            "</ParameterRefs>"
+        )
+        dynamic = (
+            f'<Dynamic><ChannelIndependentBlock><ParameterBlock Id="{APP}_PB-1"'
+            f' Text="General"><ParameterRefRef RefId="{ref}" /></ParameterBlock>'
+            "</ChannelIndependentBlock></Dynamic>"
+        )
     xml = f"""<?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns="http://knx.org/xml/project/20" CreatedBy="test" ToolVersion="1">
   <ManufacturerData><Manufacturer RefId="M-00FA"><ApplicationPrograms>
     <ApplicationProgram Id="{APP}" ApplicationNumber="225" ApplicationVersion="1"
         ProgramType="ApplicationProgram" MaskVersion="{mask}" Name="Read"
-        LoadProcedureStyle="{"ProductProcedure" if procedure else "MergedProcedure"}"
+        LoadProcedureStyle="{style}"
         PeiType="0" DefaultLanguage="en-US" DynamicTableManagement="false"
         Linkable="false" MinEtsVersion="5.0">
       <Static>
@@ -272,9 +291,9 @@ def _application(
         <ParameterTypes><ParameterType Id="{APP}_PT-B" Name="B"><TypeNumber
           SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255"
           /></ParameterType></ParameterTypes>
-        <Parameters>{parameters}</Parameters>
+        <Parameters>{parameters}</Parameters>{refs}
         {tables}{com_object_table}{procedure}
-      </Static>
+      </Static>{modules}{dynamic}
     </ApplicationProgram>
   </ApplicationPrograms></Manufacturer></ManufacturerData>
 </KNX>"""

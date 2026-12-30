@@ -1,7 +1,9 @@
+import contextlib
 import functools
 from collections.abc import (
     Callable,
     Collection,
+    Generator,
     Mapping,
 )
 from dataclasses import replace
@@ -10,9 +12,12 @@ from typing import TYPE_CHECKING, Any, cast
 from xknxeditor.app.device import (
     ComObject,
     Device,
+    device_label,
 )
 from xknxeditor.app.dpt import dpt_from_token
+from xknxeditor.app.dpt_formats import type_label
 from xknxeditor.app.plugin_providers import fixed_priority
+from xknxeditor.app.plugins.logger.service import SHOWN_AS_TOAST
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.security_rules import (
@@ -40,6 +45,14 @@ __all__ = [
     "object_history_target",
 ]
 
+
+# The log entry of a link to a group address of another data point type.
+LINKED_OTHER_TYPE = (
+    "linked com-object DPT differs from group address DPT; keeping existing"
+)
+
+# How many of these links a message names; the others are counted.
+_OTHER_TYPES_SHOWN = 5
 
 _FLAG_COLUMNS: dict[str, str] = {
     "communication": "communication_flag",
@@ -388,6 +401,7 @@ class ComObjectsMixin(Declared):
             except GroupAddressSecurityError:
                 refuse(S.GA_SECURE_LINK_REFUSED)
                 return None
+            self._note_other_type(com_object_id, ga)
         self._bump_linked()
         return link_id
 
@@ -430,9 +444,9 @@ class ComObjectsMixin(Declared):
             )
             if self._step_blocked(step):
                 return False
-            # A type that differs is told, as on linking. The address keeps the one it has.
-            self._dpt_to_derive_on_link(com_object_id, ga)
             step()
+            # A type that differs is told, as on linking. The address keeps the one it has.
+            self._note_other_type(com_object_id, ga, sending=True)
         self._bump(structural=False)
         return True
 
@@ -466,22 +480,106 @@ class ComObjectsMixin(Declared):
     ) -> str | None:
         """DPT token to type the group address with on link, or ``None`` to leave it.
 
-        Only an empty group-address DPT is filled; a differing existing one is kept (and logged),
-        never overwritten.
+        Only an empty group-address DPT is filled; a differing existing one is kept (and told, see
+        :meth:`_note_other_type`), never overwritten.
         """
-        token = self._com_object_dpt_token(com_object_id)
-        if not token:
+        if ga.datapoint_type:
             return None
-        if not ga.datapoint_type:
-            return token
-        if ga.datapoint_type != token:
-            self._warn_of_edit(
-                "linked com-object DPT differs from group address DPT; keeping existing",
-                group_address=format_ga(ga.address, self.group_address_style),
-                existing=ga.datapoint_type,
-                com_object=token,
+        return self._com_object_dpt_token(com_object_id) or None
+
+    def _note_other_type(
+        self, com_object_id: int, ga: "LinkAddress", *, sending: bool = False
+    ) -> None:
+        """The group object was linked to ``ga`` (``sending``: made to send on it): when that had
+        another data point type, it is logged and the user is told (see
+        :meth:`_other_types_notice`)."""
+        token = self._com_object_dpt_token(com_object_id)
+        if not token or not ga.datapoint_type or ga.datapoint_type == token:
+            return
+        log = functools.partial(
+            self._log.warning,
+            LINKED_OTHER_TYPE,
+            group_address=format_ga(ga.address, self.group_address_style),
+            existing=ga.datapoint_type,
+            com_object=token,
+            shown=SHOWN_AS_TOAST,
+        )
+
+        def tell() -> None:
+            log()
+            pair = (com_object_id, ga.id)
+            self._other_types[pair] = sending or self._other_types.get(pair, False)
+
+        self._tell_when_made(tell)
+
+    @contextlib.contextmanager
+    def _one_message_for_links(self) -> Generator[None]:
+        """The links made inside are told in one message at the end, also when they are made on
+        another thread while the window goes on drawing."""
+        self._linking_actions.append(None)
+        try:
+            yield
+        finally:
+            self._linking_actions.pop()
+
+    def _other_types_notice(self) -> str | None:
+        """The message about the group objects linked since the last call to a group address of
+        another data point type; None without one. Those not linked any more, as after an undo,
+        and those whose types are the same by now are left out."""
+        # Not while another thread has the project: the next frame tells it.
+        if (
+            not self._other_types
+            or self._linking_actions
+            or not self._io_lock.acquire(blocking=False)
+        ):
+            return None
+        try:
+            lines = self._other_types_lines()
+            self._other_types.clear()
+        finally:
+            self._io_lock.release()
+        if not lines:
+            return None
+        text = "\n".join(lines[:_OTHER_TYPES_SHOWN])
+        if (more := len(lines) - _OTHER_TYPES_SHOWN) > 0:
+            text += "\n" + S.PARAMETER_REMOVED_LINKS_MORE.format(count=more)
+        # The toast then leads to the entry of the last link instead of adding one.
+        self._log.told_as(LINKED_OTHER_TYPE, text)
+        return text
+
+    def _other_types_lines(self) -> list[str]:
+        """A line for each of the noted links that is still there, by group address."""
+        links = {
+            (link.com_object_id, link.group_address_id): link.is_sending
+            for link in self.device_links()
+        }
+        found: list[tuple[tuple[int, int, str, int], str]] = []
+        names = self.type_names()
+        objects = self._objects_by_id()
+        addresses = {ga.id: ga for ga in self.group_addresses}
+        for (object_id, ga_id), made_sending in self._other_types.items():
+            is_sending = links.get((object_id, ga_id))
+            entry, ga = objects.get(object_id), addresses.get(ga_id)
+            if entry is None or ga is None or is_sending is None:
+                continue
+            device, co = entry
+            token = co.dpt.token
+            if (
+                (made_sending and not is_sending)
+                or not token
+                or not ga.datapoint_type
+                or ga.datapoint_type == token
+            ):
+                continue
+            text = S.LINKED_OTHER_TYPE.format(
+                device=device_label(device),
+                object=f"{co.number} {co.name}".strip(),
+                object_type=type_label(token, names) or token,
+                address=f"{ga.address} {ga.name}".strip(),
+                type=type_label(ga.datapoint_type, names) or ga.datapoint_type,
             )
-        return None
+            found.append(((ga.raw, ga.id, device_label(device), co.number), text))
+        return [text for _, text in sorted(found)]
 
     def unlink_com_object_from_ga(
         self,

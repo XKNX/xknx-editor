@@ -10,6 +10,7 @@ from collections.abc import (
     Callable,
     Collection,
     Generator,
+    Mapping,
 )
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -348,11 +349,11 @@ class ProjectService(
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         # Messages about the local copy of a project on a network drive: (level, text).
         self._notices: list[tuple[str, str]] = []
-        # Saves the project in a file as a backup before an import replaces it (see
-        # BackupService.back_up_replaced, which sets it), and where the last import saved it.
+        # Saves the project in a file as a backup before another one takes its place (see
+        # BackupService.back_up_replaced, which sets it), and where the last one was saved.
         self.back_up_replaced: Callable[[Path, Path, bool], Path | None] | None = None
         self.replaced_backups: tuple[Path, ...] = ()
-        # Whether the open project is closing because an import replaces it.
+        # Whether the open project is closing because an import or a new project replaces it.
         self.being_replaced = False
         # The group addresses edits put in the clear, not told yet (see noticing_unsecured), and
         # whether the running edit looks for them.
@@ -373,7 +374,14 @@ class ProjectService(
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
         # The warnings about the edits tried in as_one_event, while it runs.
-        self._warnings_of_attempt: list[tuple[str, dict[str, Any]]] | None = None
+        self._warnings_of_attempt: list[Callable[[], None]] | None = None
+        # The links made to a group address of another data point type, not told yet, by the ids of
+        # the group object and the group address: whether the object was made to send on it. Told
+        # once no action that makes several is running (see _other_types_notice).
+        self._other_types: dict[tuple[int, int], bool] = {}
+        self._linking_actions: list[None] = []
+        # The names of the data point types in the language of the user interface, by token.
+        self.type_names: Callable[[], Mapping[str, str]] = dict
         # Whether the user was told that the changes of the open project stay in the local copy.
         self._told_unwritable = False
         # What became of the local copy of the project closed last; None without one.
@@ -1100,6 +1108,7 @@ class ProjectService(
         self._unsecured.clear()
         self._outgrown_before.clear()
         self._types_set.clear()
+        self._other_types.clear()
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None

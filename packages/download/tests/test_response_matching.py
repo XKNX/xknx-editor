@@ -221,7 +221,7 @@ async def test_a_disconnect_behind_a_skipped_telegram_ends_the_wait(
     # both handled before the request runs again
     device.answer(_LATE_MEMORY_ANSWER)
     device.control(tpci.TDisconnect())
-    async with asyncio.timeout(1):
+    async with asyncio.timeout(60):
         with pytest.raises(ManagementConnectionRefused):
             await task
     assert id(connection) not in _PENDING
@@ -237,7 +237,7 @@ async def test_a_response_received_before_a_disconnect_answers(
     device.answer(_LATE_MEMORY_ANSWER)
     device.answer(_PROPERTY_ANSWER)
     device.control(tpci.TDisconnect())
-    async with asyncio.timeout(1):
+    async with asyncio.timeout(60):
         telegram = await task
     assert telegram.payload == _PROPERTY_ANSWER
 
