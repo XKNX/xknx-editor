@@ -253,8 +253,9 @@ def _application_folders(archive: Archive) -> dict[str, list[str]]:
 def _programs(
     xml: bytes, cache_dir: Path | None
 ) -> list[tuple[ApplicationProgram, DownloadBehavior]]:
-    """The application programs in ``xml`` without what only tells how the file was made, each
-    with how a download treats its inactive parameters (``MinEtsVersion`` matters for that)."""
+    """The application programs in ``xml`` without what only tells how the file was made and
+    without its help and icon files (older schemas name them by path, newer ones by id, and an
+    export leaves out what does not come with the product data), each with how a download treats its inactive parameters (``MinEtsVersion`` matters for that)."""
     from xknxeditor.prod.application import parse_application_ir
     from xknxeditor.prod.parser_v2.encode import download_behavior
 
@@ -266,6 +267,9 @@ def _programs(
                 hash=None,
                 created_from_legacy_schema_version=False,
                 min_ets_version=None,
+                help_file=None,
+                context_help_file=None,
+                icon_file=None,
             ),
             download_behavior(program),
         )

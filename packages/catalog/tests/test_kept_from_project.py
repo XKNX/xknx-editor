@@ -459,6 +459,24 @@ def test_how_the_file_was_made_makes_no_difference_unless_a_download_does(
     assert _differing(svc, file) == ([_PROGRAM] if told else [])
 
 
+@pytest.mark.parametrize(
+    "files",
+    [
+        r'HelpFile="250\info\demo.hlp"',
+        'HelpFile="M-00FA_BG--demo.2Echm" IconFile="M-00FA_BG--icons.2Ezip"',
+    ],
+)
+def test_the_help_and_icon_files_make_no_difference(
+    svc: CatalogService, files: str
+) -> None:
+    """An export of a project writes them in another way or leaves them out."""
+    svc.import_knxprod(_product(), require_catalog=False)
+    loaded = _rewritten(
+        _product(), f"{_APP}.xml", (' Linkable="', f' {files} Linkable="')
+    )
+    assert _differing(svc, loaded) == []
+
+
 def test_an_application_that_cannot_be_read_is_another_one(
     svc: CatalogService,
 ) -> None:
