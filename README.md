@@ -30,7 +30,8 @@ KNX building-automation projects, based on KNX Standard Vol. 3. It builds on the
 
 Prebuilt apps for **Windows, Linux, and macOS** are attached to every release — grab the latest from
 the [Releases page](https://github.com/xknx/xknx-editor/releases/latest) and start it directly, or
-run it on a server via its [Browser UI](#browser-ui).
+run it on a server via its [Browser UI](#browser-ui). The Windows installer, macOS app and Linux
+AppImage can update themselves in place when a new release is available.
 
 On Windows, run `XKNX-Editor-windows-installer-x64.exe` (or `-arm64.exe` on Windows on ARM). It
 installs for the current user without administrator rights, adds a Start menu entry (and one for

@@ -40,13 +40,7 @@ Software rendering (Mesa's `opengl32.dll` next to the exe plus `software_gl.mark
 - registers an uninstaller in Apps & Features, which can also delete the settings, catalog and
   caches (projects and the local copies of network projects are always kept);
 - updates in place: a newer installer replaces the whole bundle and asks to close a running app;
-- is also run by the app itself: when the update check finds a newer release, "Install Update"
-  downloads that release's installer for this architecture, checks it against the SHA-256 digest
-  GitHub publishes for the asset, runs it silently (`/RELAUNCH=1`, `/OPEN=<project>`) and exits;
-  the installer keeps the folder and the options and starts the app again with the open project
-  (`packages/editor-app/src/xknxeditor/app/self_update.py`). A start of the app more than a day later
-  removes the downloaded installer. Portable and source runs, and a release without that digest,
-  open the release page;
+- is also run by the app itself when updating in place (see below);
 - removes a folder left by the former `install.bat` (`C:\Program Files\XKNX-Editor`);
 - follows the Windows language (English, German, Dutch).
 
@@ -64,6 +58,34 @@ powershell -File packaging/windows/build_installer.ps1 -Arch x64 -SourceDir dist
 Without `-MesaDir` the installer has no software rendering option. Unattended installation:
 `/VERYSILENT /SUPPRESSMSGBOXES /CURRENTUSER` (or `/ALLUSERS`), and optionally
 `/TASKS="startmenuicon,desktopicon,fileassoc,fileassocknxproj,softwaregl"` to choose the tasks.
+
+## In-place updates
+
+When the update check finds a newer release, "Install Update" downloads the matching release
+asset, verifies its size and the SHA-256 digest GitHub publishes for it, and replaces the running
+app (`packages/editor-app/src/xknxeditor/app/self_update.py`):
+
+- **Windows installer** (`XKNX-Editor-windows-installer-{x64,arm64}.exe`): runs the installer
+  silently (`/RELAUNCH=1`, `/OPEN=<project>`) and exits; the installer keeps the folder and
+  options and starts the app again with the open project.
+- **macOS app** (`XKNX-Editor-macos.zip`, Apple Silicon): applies to a writable, non-translocated
+  `.app` bundle when no other XKNX Editor is running. Extracts with `/usr/bin/ditto` into a hidden
+  staging folder beside the bundle, verifies `/usr/bin/codesign --verify --deep --strict` plus the
+  bundle identifier and release version in `Info.plist`, then exits while a detached `/bin/sh`
+  helper swaps the bundle and relaunches with `/usr/bin/open -n` (passing `--no-bus-writes` and
+  `--no-connect` on if this start used them, before the open project). If moving or starting the
+  new bundle fails, the helper moves the old bundle back and starts that.
+- **Linux AppImage** (`XKNX-Editor-x86_64.AppImage`, x86_64): applies when `APPIMAGE` points to a
+  writable file and `sys.executable` lies inside `APPDIR` (following symlinks so a link stays a
+  link). Copies the verified download into a hidden temporary file beside the AppImage (keeping
+  its mode plus the executable bit), then exits while the detached helper replaces it with one
+  atomic rename and starts it again (passing `--no-bus-writes` and `--no-connect` on if this start
+  used them, before the open project).
+
+Portable Windows ZIPs, Linux `tar.gz`, source runs, the browser UI, read-only or translocated
+bundles, unsupported architectures and releases without that digest open the release page instead.
+A start of the app more than a day later removes leftover downloads and staging entries, skipping
+any staging folder that still holds the `old` backup from an interrupted macOS swap.
 
 ## WinGet
 

@@ -174,7 +174,13 @@ def test_it_stays_for_the_updated_app(
     monkeypatch.setattr(main.self_update, "start_installer", MagicMock())
     monkeypatch.setattr(main.hello_imgui, "get_runner_params", MagicMock())
     path = _untitled(app)
-    app._start_update(tmp_path / "setup.exe", "user", str(path))
+    setup = tmp_path / "setup.exe"
+    prepared = main.self_update.PreparedUpdate(
+        main.self_update.Installation("windows", scope="user"),
+        staged=setup,
+        cleanup_path=tmp_path,
+    )
+    app._start_update(prepared, str(path))
     app.shutdown()
     assert path.is_file()
 

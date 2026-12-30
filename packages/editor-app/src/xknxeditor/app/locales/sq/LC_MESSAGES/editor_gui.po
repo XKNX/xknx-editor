@@ -1131,8 +1131,8 @@ msgstr "Shkarko"
 msgid "Install Update"
 msgstr "Instalo përditësimin"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "Butoni 'Instalo përditësimin' shkarkon instaluesin, mbyll XKNX Editor dhe e nis përsëri me projektin e hapur."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "Butoni 'Instalo përditësimin' shkarkon përditësimin, mbyll XKNX Editor dhe e nis përsëri me projektin e hapur."
 
 msgid "Downloading the update…"
 msgstr "Po shkarkohet përditësimi…"

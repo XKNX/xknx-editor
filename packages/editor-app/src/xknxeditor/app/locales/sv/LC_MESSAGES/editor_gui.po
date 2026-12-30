@@ -1131,8 +1131,8 @@ msgstr "Ladda ner"
 msgid "Install Update"
 msgstr "Installera uppdatering"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "Installera uppdatering laddar ner installationsprogrammet, stänger XKNX Editor och startar det igen med det öppna projektet."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "Installera uppdatering laddar ner uppdateringen, stänger XKNX Editor och startar det igen med det öppna projektet."
 
 msgid "Downloading the update…"
 msgstr "Laddar ner uppdateringen…"

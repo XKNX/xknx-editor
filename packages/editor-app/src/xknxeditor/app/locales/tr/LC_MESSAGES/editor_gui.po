@@ -1131,8 +1131,8 @@ msgstr "İndir"
 msgid "Install Update"
 msgstr "Güncellemeyi Kur"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "\"Güncellemeyi Kur\", kurulum programını indirir, XKNX Editor'ü kapatır ve açık projeyle yeniden başlatır."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "\"Güncellemeyi Kur\", güncellemeyi indirir, XKNX Editor'ü kapatır ve açık projeyle yeniden başlatır."
 
 msgid "Downloading the update…"
 msgstr "Güncelleme indiriliyor…"

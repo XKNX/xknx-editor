@@ -1161,8 +1161,8 @@ msgstr "Hivatkozás másolása"
 msgid "Install Update"
 msgstr "Frissítés telepítése"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "A „Frissítés telepítése” letölti a telepítőt, bezárja az XKNX Editort, majd újraindítja a megnyitott projekttel."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "A „Frissítés telepítése” letölti a frissítést, bezárja az XKNX Editort, majd újraindítja a megnyitott projekttel."
 
 msgid "Downloading the update…"
 msgstr "A frissítés letöltése…"

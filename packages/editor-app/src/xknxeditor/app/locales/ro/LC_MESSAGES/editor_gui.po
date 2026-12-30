@@ -1165,8 +1165,8 @@ msgstr "Copiere link"
 msgid "Install Update"
 msgstr "Instalare actualizare"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "„Instalare actualizare” descarcă programul de instalare, închide XKNX Editor și îl repornește cu proiectul deschis."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "„Instalare actualizare” descarcă actualizarea, închide XKNX Editor și îl repornește cu proiectul deschis."
 
 msgid "Downloading the update…"
 msgstr "Se descarcă actualizarea…"

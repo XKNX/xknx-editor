@@ -1135,8 +1135,8 @@ msgstr "Transferir"
 msgid "Install Update"
 msgstr "Instalar Atualização"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "Instalar Atualização transfere o instalador, fecha o XKNX Editor e volta a iniciá-lo com o projeto aberto."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "Instalar Atualização transfere a atualização, fecha o XKNX Editor e volta a iniciá-lo com o projeto aberto."
 
 msgid "Downloading the update…"
 msgstr "A transferir a atualização…"

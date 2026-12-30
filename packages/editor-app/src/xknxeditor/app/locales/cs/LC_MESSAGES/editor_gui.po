@@ -1135,8 +1135,8 @@ msgstr "Stáhnout"
 msgid "Install Update"
 msgstr "Instalovat aktualizaci"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "„Instalovat aktualizaci“ stáhne instalační program, zavře XKNX Editor a znovu ho spustí s otevřeným projektem."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "„Instalovat aktualizaci“ stáhne aktualizaci, zavře XKNX Editor a znovu ho spustí s otevřeným projektem."
 
 msgid "Downloading the update…"
 msgstr "Stahování aktualizace…"
