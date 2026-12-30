@@ -97,9 +97,13 @@ if TYPE_CHECKING:
 
 # Pause between devices so the KNXnet/IP tunnel settles before the next connect.
 _SETTLE_SECONDS = 0.15
-# How many addresses a scan asks at a time whether a device is there. A silent one takes 12 s
-# where the interface does not tell that nobody took the telegram.
-_SEARCH_PARALLEL = 12
+# How many addresses a scan waits for at a time. A silent one takes about 13 s where the interface
+# does not tell that nobody took the telegram, and its six frames, each sent four times, keep a TP
+# line busy for about 0.5 s: 16 leave the line about 40 % of its time.
+_SEARCH_PARALLEL = 16
+# After how many addresses the devices found are read. The end of each block waits for its last
+# silent address.
+_SEARCH_BLOCK = 64
 
 
 @dataclass(frozen=True, slots=True)
@@ -574,10 +578,10 @@ class RecoverService:
         link: LinkWatch,
     ) -> AsyncGenerator[tuple[IndividualAddress, bool]]:
         """The addresses to read a device at, in their order, and whether one answered there.
-        A few at a time are asked for that first, and the silent ones noted in ``report``, so
-        that the scan does not wait for each of them in turn. Nobody is asked while a device is
-        read."""
-        for block in batched(addresses, _SEARCH_PARALLEL, strict=False):
+        They are asked for that first, a block at a time and several at once, and the silent ones
+        noted in ``report``, so that the scan does not wait for each of them in turn. Nobody is
+        asked while a device is read."""
+        for block in batched(addresses, _SEARCH_BLOCK, strict=False):
             if self._cancel:
                 return
             if len(block) == 1:
@@ -608,7 +612,9 @@ class RecoverService:
                     own=address == xknx.current_address,
                 )
 
-            await probe_overlapping(xknx, block, asking=asking, done=done)
+            await probe_overlapping(
+                xknx, block, parallel=_SEARCH_PARALLEL, asking=asking, done=done
+            )
             if there:
                 await asyncio.sleep(_SETTLE_SECONDS)
             for address in block:

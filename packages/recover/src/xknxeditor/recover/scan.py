@@ -183,26 +183,37 @@ async def probe_overlapping(
     xknx: XKNX,
     addresses: Sequence[IndividualAddress],
     *,
+    parallel: int,
     asking: Callable[[IndividualAddress], bool],
     done: Callable[[IndividualAddress, ProbeOutcome], None],
 ) -> None:
     """:func:`probe_presence` for each of ``addresses`` without waiting for the silent ones in
     turn: one is asked as soon as the one before it is done, or after a short pause. Each is
-    asked as often, and waited for as long, as alone.
+    asked as often, and waited for as long, as alone. At most ``parallel`` are waited for at once.
+    After an address that could not be asked those asked before it are waited for first: the
+    connection to the interface may be back by then.
 
     ``asking`` is called before each address and ends the search with False; those asked by then
     are still waited for. ``done`` gets each outcome as it comes, in any order."""
 
-    async def probe(address: IndividualAddress) -> None:
-        done(address, await probe_presence(xknx, address))
+    async def probe(address: IndividualAddress) -> ProbeOutcome:
+        outcome = await probe_presence(xknx, address)
+        done(address, outcome)
+        return outcome
 
-    tasks: list[asyncio.Task[None]] = []
+    tasks: list[asyncio.Task[ProbeOutcome]] = []
     try:
         for address in addresses:
+            while (
+                len(waiting := [task for task in tasks if not task.done()]) >= parallel
+            ):
+                await asyncio.wait(waiting, return_when=asyncio.FIRST_COMPLETED)
             if not asking(address):
                 break
-            tasks.append(asyncio.create_task(probe(address)))
-            await asyncio.wait(tasks[-1:], timeout=_NEXT_PROBE_SECONDS)
+            tasks.append(task := asyncio.create_task(probe(address)))
+            await asyncio.wait([task], timeout=_NEXT_PROBE_SECONDS)
+            if task.done() and await task is ProbeOutcome.NOT_ASKED:
+                await asyncio.wait(tasks)
         await asyncio.gather(*tasks)
     finally:
         for task in tasks:

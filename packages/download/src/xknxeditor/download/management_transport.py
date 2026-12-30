@@ -630,7 +630,8 @@ class _TransportP2PConnection(P2PConnection):
         self: P2PConnection, payload: APCI, wait_for_ack: bool = True
     ) -> None:
         """Send once the device got the acknowledgement of its last answer, and clean up a failed
-        exchange before allowing another connection."""
+        exchange before allowing another connection. Where no device took the T_Connect there is
+        nothing to close on the bus, and an address without a device repeats every frame."""
         try:
             await _answer_acknowledged(self)
             if isinstance(payload, Restart) and not wait_for_ack:
@@ -639,7 +640,7 @@ class _TransportP2PConnection(P2PConnection):
                 await _TransportP2PConnection.checked_send_data(
                     self, payload, wait_for_ack
                 )
-        except (ManagementConnectionError, asyncio.CancelledError):
+        except (ManagementConnectionError, asyncio.CancelledError) as exc:
             self._response_waiter.cancel()
             if not self._response_waiter.cancelled():
                 self._response_waiter.exception()
@@ -647,6 +648,8 @@ class _TransportP2PConnection(P2PConnection):
                 _mark_failed(self)
                 self._connected = False
                 _CLOSED_HERE[id(self)] = self
+                if isinstance(exc, ConnectionNotTaken):
+                    raise
                 with contextlib.suppress(ConfirmationError, CommunicationError):
                     await self.xknx.cemi_handler.send_telegram(
                         Telegram(
