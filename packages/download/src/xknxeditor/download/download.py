@@ -39,6 +39,7 @@ from .errors import (
     MemoryReadNotAnswered,
     MemoryWriteNotAcknowledged,
     OtherDeviceInProgrammingMode,
+    OtherManufacturer,
     PartialDownloadError,
     RestartDoubt,
     SerialNumberDeclined,
@@ -57,6 +58,7 @@ from .ip_config import (
 )
 from .ip_config import applies as ip_config_applies
 from .ip_secure import IpSecureConfig, ip_plain_controls, ip_secure_controls
+from .manufacturer_check import ManufacturerCheck
 from .mask_check import DeviceMaskCheck, IncompatibleMaskVersion
 from .merge import (
     device_mask_version,
@@ -417,13 +419,16 @@ async def _partial_scope(
     confirm_full_download: Callable[[str], Awaitable[bool]] | None,
     application2: Application | None = None,
     mask_check: DeviceMaskCheck | None = None,
+    manufacturer_check: ManufacturerCheck | None = None,
 ) -> _ScopeCheck:
     """The scope to download after checking the device's application (and the product's second
-    application program ``application2``), and its mask with ``mask_check``."""
+    application program ``application2``), its mask with ``mask_check`` and its manufacturer
+    with ``manufacturer_check``."""
     from .partial import (
         DifferentProgramLoaded,
         FullDownloadDeclined,
         partial_download_mismatch,
+        require_fitting_mask,
     )
     from .programmer import DeviceProgrammer
     from .resources import bundled_mask_resources, mask_resources
@@ -443,19 +448,28 @@ async def _partial_scope(
     if scope not in _PARTIAL_SCOPES and not prefer:
         return _ScopeCheck(scope)
     resources = mask_resources(master, device_mask_version(application))
-    manager = _connection_manager(xknx, address, security)
-    try:
-        programmer = DeviceProgrammer(await manager.open())
-        memory_services(application, master).apply(programmer)
-        reason = await partial_download_mismatch(
-            programmer, application, resources, application2, mask_check
-        )
-    except ManagementConnectionError as exc:
-        if not prefer:
-            raise
-        reason = f"device not reachable for a partial download: {exc}"
-    finally:
-        await manager.close()
+    mask_check = mask_check or DeviceMaskCheck(application, master)
+    while True:
+        manager = _connection_manager(xknx, address, security)
+        try:
+            programmer = DeviceProgrammer(await manager.open())
+            memory_services(application, master).apply(programmer)
+            await require_fitting_mask(programmer, mask_check)
+            if manufacturer_check is not None and not await manufacturer_check.compare(
+                programmer
+            ):
+                # Asked once more over a new connection, then no more.
+                continue
+            reason = await partial_download_mismatch(
+                programmer, application, resources, application2, mask_check
+            )
+        except ManagementConnectionError as exc:
+            if not prefer:
+                raise
+            reason = f"device not reachable for a partial download: {exc}"
+        finally:
+            await manager.close()
+        break
     if scope in _PARTIAL_SCOPES:
         if reason is not None:
             logger.warning("download: %s", reason)
@@ -887,19 +901,31 @@ async def _device_serial_number(
     address: IndividualAddress,
     security: DeviceSecurity | None,
     stored: bytes | None,
+    manufacturer_check: ManufacturerCheck | None = None,
 ) -> tuple[bytes | None, bytes | None]:
     """The serial number of the device at ``address``, or ``None`` when it cannot be read: the
     download goes on without it. On a connection of its own, so a device that does not answer
     disturbs nothing else; on a second one when the first read fails and there is a number to
     compare it with (``stored``, the project's). Also the key the device was reached with (None
-    in the clear)."""
-    for _ in range(SERIAL_NUMBER_READS if tells_apart(stored) else 1):
+    in the clear). ``manufacturer_check`` refuses a device of another manufacturer before, over
+    the same connection."""
+    reads_left = SERIAL_NUMBER_READS if tells_apart(stored) else 1
+    while reads_left > 0:
         manager = _connection_manager(xknx, address, security)
+        reads_left -= 1
         try:
             programmer = DeviceProgrammer(await manager.open())
+            if manufacturer_check is not None and not await manufacturer_check.compare(
+                programmer
+            ):
+                # The serial number was not asked for yet.
+                reads_left += 1
+                continue
             serial = await programmer.read_property(0, PID_SERIAL_NUMBER) or None
             key = getattr(manager, "active_key", None) if security is not None else None
             return serial, key
+        except OtherManufacturer:
+            raise
         except (ManagementConnectionError, DownloadError) as exc:
             logger.info("download: serial number of %s not readable: %s", address, exc)
         finally:
@@ -1043,6 +1069,7 @@ async def download(
     in_programming_mode: bool = False,
     waiting: Callable[[], None] | None = None,
     memory_progress: Callable[[int, int], None] | None = None,
+    product_id: str | None = None,
 ) -> DownloadResult:
     """Download ``application`` into the device at ``individual_address``.
 
@@ -1086,6 +1113,11 @@ async def download(
     KNX RF device.
     Without it, the device must already carry ``individual_address`` (a partial
     download always requires that). ``xknx`` has to be started.
+
+    A device of another manufacturer than the application's gets nothing of the application
+    written: the download fails with :class:`~.errors.OtherManufacturer`. ``product_id``, the id
+    of the product or its hardware, adds manufacturers the device may name (see
+    :func:`~.manufacturer_check.accepted_manufacturers`). An unload does not compare it.
 
     When a device answers at the address with another serial number than
     ``project_serial_number``, ``confirm_other_device`` is asked with both before anything is
@@ -1216,6 +1248,19 @@ async def download(
     object_types = _object_types(application, master)
     authorize_levels = _authorize_levels(application, master, security)
     commissioning = commission and scope is DownloadScope.FULL
+    manufacturer_check = (
+        None
+        if scope in _UNLOAD_SCOPES
+        else ManufacturerCheck(
+            address,
+            application,
+            mask_check=mask_check,
+            master=master,
+            application2=application2,
+            product_id=product_id,
+            property_services=_property_services(application, master, security),
+        )
+    )
     # Commissioning compares the serial number before it assigns the address.
     serial_check = SerialNumberCheck(
         address,
@@ -1240,6 +1285,7 @@ async def download(
             scope=scope,
             expected_descriptor=expected_descriptor,
             mask_check=mask_check,
+            manufacturer_check=manufacturer_check,
             serial_check=serial_check,
             negotiate_apdu=negotiate_apdu,
             apdu_overhead=_apdu_overhead(security),
@@ -1275,7 +1321,7 @@ async def download(
         mask_check.check(found)
         if _property_services(application, master, security):
             answering_serial, key = await _device_serial_number(
-                xknx, address, security, project_serial_number
+                xknx, address, security, project_serial_number, manufacturer_check
             )
             await _check_serial_number(
                 address,
@@ -1339,6 +1385,7 @@ async def download(
             confirm_full_download,
             application2,
             mask_check,
+            manufacturer_check,
         )
     )
     application_loaded = checked.application_loaded
@@ -1420,7 +1467,7 @@ async def download(
                 await runner.run(progress, memory_progress)
                 used_memory_cap = memory_cap if runner.shortened else None
                 break
-            except IncompatibleMaskVersion:
+            except (IncompatibleMaskVersion, OtherManufacturer):
                 # Found on the first connection, before anything was written.
                 raise
             except SerialNumberDiffers as exc:

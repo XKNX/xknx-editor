@@ -123,6 +123,11 @@ _KINDS: list[tuple[BaseException, Callable[[], str], tuple[str, ...]]] = [
         ("00FA:12345678", "00FA:0A0B0C0D"),
     ),
     (
+        e.OtherManufacturer(_ADDRESS, 0x0008, 0x0064, "GIRA", "Example"),
+        lambda: S.OTHER_MANUFACTURER.format(found="GIRA", expected="Example"),
+        ("GIRA", "Example"),
+    ),
+    (
         e.SerialNumberNotCompared(_DETAIL, _STORED),
         lambda: S.SERIAL_NUMBER_NOT_COMPARED.format(stored="00FA:0A0B0C0D"),
         ("00FA:0A0B0C0D",),

@@ -18,6 +18,24 @@ from xknxeditor.app.plugins.connection.service import (
 )
 
 
+async def test_a_download_knows_the_product_of_the_device(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _catalog, project, _ = _project_with_device(tmp_path)
+    (device,) = project.devices
+    downloads: list[dict[str, Any]] = []
+
+    async def download(*_args: Any, **kwargs: Any) -> None:
+        downloads.append(kwargs)
+
+    monkeypatch.setattr(programming, "download", download)
+    device.individual_address = "1.1.5"
+    await programming.download_device(cast(Any, None), device)
+    (options,) = downloads
+    assert options["product_id"] == device.hardware2program_ref
+    assert options["product_id"].startswith("M-0008_H-8.20.2F.2F.205192.2000-0-O000A")
+
+
 def test_a_device_reads_its_products_second_application_once(tmp_path: Path) -> None:
     catalog, project, _ = _project_with_device(tmp_path)
     (device,) = project.devices

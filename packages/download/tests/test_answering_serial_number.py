@@ -88,7 +88,9 @@ async def _download(
         "1.1.5",
         app,
         image=image,
-        master=cast(MasterData, SimpleNamespace(raw=capture_master())),
+        master=cast(
+            MasterData, SimpleNamespace(raw=capture_master(), manufacturers={})
+        ),
         scope=scope,
         commission=True,
         **{"max_apdu_length": 15, **options},

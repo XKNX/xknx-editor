@@ -118,9 +118,16 @@ async def _run(
         cast(
             "Any",
             SimpleNamespace(
+                manufacturer_id="M-00FA",
+                load_procedures=None,
                 program=SimpleNamespace(
-                    mask_version="MV-07B0", is_secure_enabled=secure, linkable=False
-                )
+                    id="M-00FA_A-1000-10-0001",
+                    original_manufacturer=None,
+                    static=SimpleNamespace(options=None),
+                    mask_version="MV-07B0",
+                    is_secure_enabled=secure,
+                    linkable=False,
+                ),
             ),
         ),
         image=cast("Any", object()),

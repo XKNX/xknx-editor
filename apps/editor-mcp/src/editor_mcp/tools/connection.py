@@ -1500,6 +1500,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is not loaded or unloaded: the call fails with the mask version that answered and the
         expected one. Check which device uses the address before retrying.
 
+        A device of another manufacturer than the application's gets nothing of the application
+        either: the call fails and names both manufacturers (not compared for mask 0701, a BCU 1,
+        an unload, an address download and a device that does not tell its manufacturer). A new
+        device has its individual address by then.
+
         A FULL download of a device that answers at its address reads its serial number, and the
         project records it when it has none for the device. When the project has another one, every
         download of the application or a part of it asks before it writes anything

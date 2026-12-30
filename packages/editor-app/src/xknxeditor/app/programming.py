@@ -945,6 +945,7 @@ async def download_device(
         in_programming_mode=in_programming_mode,
         waiting=waiting,
         memory_progress=memory_progress,
+        product_id=getattr(device, "hardware2program_ref", None),
     )
     if prepared is not None and prepared.completion is not None:
         result = replace(

@@ -33,6 +33,7 @@ from xknxeditor.download.errors import (
     AddressTaken,
     DownloadError,
     NoAnswerAfterAddressWrite,
+    OtherManufacturer,
     ProgrammingModeError,
     ProgrammingModeLeftOn,
     ProgrammingModeNotSwitchable,
@@ -83,6 +84,9 @@ async def _clock(monkeypatch: pytest.MonkeyPatch) -> Callable[[], float]:  # pyr
 
 _READ_BUTTON = apci.IndividualAddressRead()
 _READ_MASK = apci.DeviceDescriptorRead(descriptor=0)
+_READ_MANUFACTURER = apci.PropertyValueRead(
+    object_index=0, property_id=12, count=1, start_index=1
+)
 _READ_SERIAL = apci.PropertyValueRead(
     object_index=0, property_id=11, count=1, start_index=1
 )
@@ -1388,7 +1392,7 @@ async def test_a_full_download_asks_about_the_device_at_the_address(
     question = _Question(answer)
     await question.ends(_full_download(bus, question))
     await bus.assert_closed()
-    assert bus.sent == [*_IN_USE, *_to(_ADDRESS, _READ_SERIAL)]
+    assert bus.sent == [*_IN_USE, *_to(_ADDRESS, _READ_MANUFACTURER, _READ_SERIAL)]
     assert other.state == ("1.1.5", False)
     assert waiting.state == ("15.15.255", True)
 
@@ -1404,6 +1408,53 @@ async def test_a_full_download_refuses_another_type_at_the_address() -> None:
     assert question.asked == []
     assert bus.sent == _IN_USE
     assert waiting.state == ("15.15.255", True)
+
+
+async def test_a_new_device_of_another_manufacturer_gets_only_the_address() -> None:
+    """As in ETS, the manufacturer is compared when the application is loaded."""
+    device = Device(FACTORY, _SERIAL, programming_mode=True, manufacturer=0x0008)
+    bus = AddressBus(device)
+    app, image = capture_application()
+    raw = capture_master()
+    with pytest.raises(OtherManufacturer) as error:
+        await dl.download(
+            bus.xknx,
+            _ADDRESS,
+            app,
+            image=image,
+            master=cast(MasterData, SimpleNamespace(raw=raw, manufacturers={})),
+            commission=True,
+        )
+    await bus.assert_closed()
+    assert error.value.found == 0x0008
+    assert device.address == _ADDRESS
+    assert bus.writes() == [
+        ("broadcast", apci.IndividualAddressWrite(address=_ADDRESS))
+    ]
+
+
+async def test_a_secured_device_of_another_manufacturer_is_refused() -> None:
+    """It is asked with its key: in the clear it does not tell the manufacturer."""
+    device = Device(
+        _ADDRESS, _SERIAL, key=_KEY, security_mode=True, manufacturer=0x0008
+    )
+    bus = AddressBus(device)
+    app, image = capture_application()
+    raw = capture_master()
+    with pytest.raises(OtherManufacturer) as error:
+        await dl.download(
+            bus.xknx,
+            _ADDRESS,
+            app,
+            image=image,
+            master=cast(MasterData, SimpleNamespace(raw=raw, manufacturers={})),
+            commission=True,
+            security=DeviceSecurity(address=_ADDRESS, tool_key=_KEY),
+        )
+    await bus.assert_closed()
+    assert error.value.found == 0x0008
+    assert device.restarts == 0
+    assert bus.writes() == []
 
 
 # The keys of secured devices

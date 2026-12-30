@@ -1818,6 +1818,9 @@ msgstr "Kjo pajisje ka nevojë për të dhënat master KNX, të cilat ende nuk m
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Version i papërputhshëm i maskës: {found} në vend të {expected}"
 
+msgid "The application is from the manufacturer {expected}, but the device that answered is from {found}. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Programi aplikativ është nga prodhuesi {expected}, por pajisja që u përgjigj është nga {found}. Programi i saj aplikativ nuk u ndryshua. Kontrolloni që të jetë pajisja e duhur dhe që asnjë pajisje tjetër të mos përdorë adresën e saj."
+
 msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
 msgstr "Pajisja që u përgjigj është e një lloji tjetër nga ajo në projekt. Programi i saj aplikativ nuk u ndryshua. Kontrolloni që të jetë pajisja e duhur dhe që asnjë pajisje tjetër të mos përdorë adresën e saj."
 

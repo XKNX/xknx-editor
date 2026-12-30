@@ -560,6 +560,30 @@ class SerialNumberDiffers(SerialNumberMismatchError):
         self.stored = stored
 
 
+class OtherManufacturer(DownloadError):
+    """The device at ``address`` is from the manufacturer ``found``, the application from
+    ``expected``; with their names."""
+
+    def __init__(
+        self,
+        address: IndividualAddress,
+        found: int,
+        expected: int,
+        found_name: str,
+        expected_name: str,
+    ) -> None:
+        super().__init__(
+            f"The device at {address} is from the manufacturer {found_name} ({found:04X}), "
+            f"the application from {expected_name} ({expected:04X}). The application was not "
+            "downloaded."
+        )
+        self.address = address
+        self.found = found
+        self.expected = expected
+        self.found_name = found_name
+        self.expected_name = expected_name
+
+
 class SerialNumberNotCompared(SerialNumberMismatchError):
     """The device in programming mode did not tell its serial number, which has to be
     ``stored``, the one of the device certificate."""
