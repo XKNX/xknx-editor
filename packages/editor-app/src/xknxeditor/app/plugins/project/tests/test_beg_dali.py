@@ -470,3 +470,35 @@ def test_a_real_configuration(tmp_path, monkeypatch):
         assert _device(proj, node_id, 1).scenes[0] == 30
     finally:
         proj.close()
+
+
+def test_the_channel_and_the_mode_a_sensor_keeps_in_one_value(configured):
+    proj, node_id = configured
+    section = "LNG_PARAM_COMMON_PARAMETERS"
+    channel = f"{section}LNG_PARAM_ENABLE_CH1"
+    mode = f"{section}LNG_PARAM_MASTER_OPERATING_MODE"
+
+    def shown(key: str) -> tuple[int, str]:
+        found = _parameter(proj, node_id, 3, key)
+        # Each value shown is one of the choices.
+        assert (found.value, found.text) in [(c.value, c.text) for c in found.choices]
+        return found.value, found.text
+
+    active = shown(channel)
+    proj.beg_dali_set_parameter(node_id, 3, mode, 1)
+    assert shown(channel) == active
+    assert shown(mode)[0] == 1
+    proj.beg_dali_set_parameter(node_id, 3, channel, 3)
+    assert shown(mode) == shown(channel) != active
+
+
+def test_a_level_that_is_not_set_is_no_percentage(configured):
+    proj, node_id = configured
+    key = next(
+        p.key
+        for p in _device(proj, node_id, 2).parameters
+        if p.kind == "level" and "SYSFAIL" in p.key
+    )
+    proj.beg_dali_set_parameter(node_id, 2, key, MASK)
+    level = _parameter(proj, node_id, 2, key)
+    assert level.value == MASK and "101" not in level.text
