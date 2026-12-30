@@ -325,7 +325,13 @@ def _open_question(ctx: McpContext, item: QueueItem) -> str | None:
         found, stored = (number.hex().upper() for number in item.serial_number_asked)
         return (
             f"the device has the serial number {found}, the project {stored} "
-            "(connection_answer_serial_number)"
+            "(connection_answer_serial_number"
+            + (
+                f"; a yes loads everything into that device, as scope {again.name})"
+                if (again := item.scope_after_takeover) is not item.scope
+                and again is not None
+                else ")"
+            )
         )
     overwrite = item.full_download_question
     if overwrite is not None and not overwrite.done():
@@ -802,9 +808,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         always false there.
 
         ``error`` is why the last connect failed, while ``state`` is "error", else null.
-        ``retry`` {target, refused} is then what connection_retry connects to, as the Gateway
-        menu names it (``refused``: why it cannot, e.g. a configured connection deleted since,
-        else null); null while nothing failed.
+        ``retry`` {target, refused, unsecured_refused} is then what connection_retry connects to,
+        as the Gateway menu names it (``refused``: why it cannot, e.g. a configured connection
+        deleted since, else null; ``unsecured_refused`` true: the interface is only connected with
+        KNX IP Secure, and the connection would not be secured. Only the user can allow that, with
+        Connect Without KNX IP Secure in the Gateway menu); null while nothing failed.
+
+        ``secured`` tells whether the open connection uses KNX IP Secure; null while not connected
+        and for a KNX USB interface.
 
         ``startup_question`` tells whether the first start's question whether to connect to the
         KNX bus at startup still waits for an answer; the editor searches and connects nothing by
@@ -857,12 +868,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "multicast_group": conn.multicast_group,
             "routing": conn.is_routing,
             "connection_type": conn.connection_type,
+            "secured": conn.secured,
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
             "startup_question": conn.startup_question_open,
             "programming_mode": _programming_led(),
             "error": conn.connect_error,
-            "retry": {"target": conn.retry_target, "refused": conn.retry_refusal}
+            "retry": {
+                "target": conn.retry_target,
+                "refused": conn.retry_refusal,
+                "unsecured_refused": conn.unsecured_refused,
+            }
             if conn.retry_target is not None
             else None,
         }
@@ -950,9 +966,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns ``{complete, count, gateways, usb_interfaces}``; ``complete`` is false if the
         timeout elapsed while a scan was still running (the gateway list may then be
         incomplete). ``usb_interfaces``: [{name, serial_number, vendor_id, product_id,
-        manufacturer}]. ``hint`` is only there when a complete scan found no gateway on macOS: the
-        permission that may be missing and where the user gives it. Connect with
-        connection_connect_gateway(ip) or connection_connect_usb(serial_number)."""
+        manufacturer}]. ``hint`` is only there when a complete scan found no gateway: what may
+        keep the answers away (the network of a container, a firewall, a permission on macOS) and
+        what the user can do. Connect with connection_connect_gateway(ip), which also takes an
+        address the scan did not find, or connection_connect_usb(serial_number)."""
         ctx.run_on_ui(conn.scan)
         deadline = time.monotonic() + timeout
         while conn.scanning and time.monotonic() < deadline:
@@ -1484,11 +1501,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         expected one. Check which device uses the address before retrying.
 
         A FULL download of a device that answers at its address reads its serial number, and the
-        project records it when it has none for the device. When the project has another one, the
-        download asks before it writes anything (awaiting_serial_number_answer in
-        connection_operations, answered with connection_answer_serial_number); without the editor's
-        operations queue it fails and names both numbers. A question nobody answers ends the call
-        after ``timeout``; the error then names it.
+        project records it when it has none for the device. When the project has another one, every
+        download of the application or a part of it asks before it writes anything
+        (awaiting_serial_number_answer in connection_operations, answered with
+        connection_answer_serial_number; after a yes the download starts again: one of the parameters
+        or the group communication, also from PARTIAL, as APPLICATION, which loads everything but
+        the individual address into that device, any other with the same scope); without the
+        editor's operations queue it fails and names both numbers. A question nobody answers ends
+        the call after ``timeout``; the error then names it. An UNLOAD or UNLOAD_ALL does not ask:
+        it fails before it writes anything and names both numbers. Check then that it is the right
+        device, or correct the number with project_set_serial_number. A device that does not tell
+        its serial number is loaded and unloaded without the comparison.
 
         A FULL download gives the address to a new device only when no device answers there. It
         fails when the device at the address refuses the connection (busy with another one: retry
@@ -2094,7 +2117,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "not_confirmed" check the device, e.g. with connection_read_device_info; what it may have
         lost counts as not loaded then too. If a CONFIRMED_RESTART was not confirmed and the device
         did not restart, use connection_restart_device. A device that refuses the reset gives an error with the
-        reason; it was not reset, and nothing counts as lost."""
+        reason; it was not reset, and nothing counts as lost. Neither is a device with another serial
+        number than the project has for it: the error names both. Check then that it is the right
+        device, or correct the number with project_set_serial_number."""
+        from xknxeditor.app.device_info import serial_from_project
+
         _ensure_connected()
         device = _device(node_id, device_address)
         if not device.individual_address:
@@ -2111,7 +2138,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
             def start() -> Future[MasterResetResult] | None:
                 ctx.api.project.require_unchanged()
-                return service.master_reset_device(device, erase_code)
+                info = ctx.api.project.get_device_info(device.node_id)
+                return service.master_reset_device(
+                    device,
+                    erase_code,
+                    project_serial_number=serial_from_project(info.serial_number)
+                    if info
+                    else None,
+                )
 
             future = ctx.run_locked(start)
             if future is None:

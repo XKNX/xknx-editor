@@ -466,6 +466,10 @@ def test_another_project_starts_without_a_selection(
         user.project.create_group_address(f"1/1/{number}", f"Other{number}")
     user.frames(3)
     assert S.CONTEXT_DELETE not in user.drawn
+    # Its groups are closed, whatever was open in the project before.
+    assert not user.shows("Other1")
+    user.arrow("##gr1")
+    user.arrow("##gr2")
     assert user.shows("Other1") and user.marked() == set()
 
 

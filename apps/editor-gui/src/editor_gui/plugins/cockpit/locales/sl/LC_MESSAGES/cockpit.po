@@ -88,3 +88,19 @@ msgstr "Serijska številka"
 
 msgid "Show Room in Buildings"
 msgstr "Pokaži prostor v Stavbah"
+
+msgid "{count} device selected"
+msgid_plural "{count} devices selected"
+msgstr[0] "Izbrana {count} naprava"
+msgstr[1] "Izbrani {count} napravi"
+msgstr[2] "Izbrane {count} naprave"
+msgstr[3] "Izbranih {count} naprav"
+
+msgid "Add to Selection"
+msgstr "Dodaj k izboru"
+
+msgid "Remove from Selection"
+msgstr "Odstrani iz izbora"
+
+msgid "Select Up to Here"
+msgstr "Izberi do sem"

@@ -84,3 +84,18 @@ msgstr "Серійний номер"
 
 msgid "Show Room in Buildings"
 msgstr "Показати кімнату в «Будівлях»"
+
+msgid "{count} device selected"
+msgid_plural "{count} devices selected"
+msgstr[0] "Вибрано {count} пристрій"
+msgstr[1] "Вибрано {count} пристрої"
+msgstr[2] "Вибрано {count} пристроїв"
+
+msgid "Add to Selection"
+msgstr "Додати до вибору"
+
+msgid "Remove from Selection"
+msgstr "Вилучити з вибору"
+
+msgid "Select Up to Here"
+msgstr "Вибрати до цього місця"

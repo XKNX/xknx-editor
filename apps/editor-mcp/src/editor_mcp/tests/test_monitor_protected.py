@@ -39,6 +39,32 @@ async def test_a_protected_group_address_is_refused(tmp_path: Path) -> None:
         set_protected([])
 
 
+async def test_a_protected_main_group_0_is_refused(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    sent: list[str] = []
+    ctx.monitor.send_elsewhere = lambda address, _apci: sent.append(address) or True
+    ctx.monitor.elsewhere_available = lambda: True
+    mcp = build_server(ctx)
+    set_protected(["0/"])
+    try:
+        async with Client(mcp) as client:
+            for address, reason in (
+                ("0/0/1", "protected group 0/"),
+                ("261", "0/1/5 is in the protected group 0/"),
+                ("0/0/0", "0/0/0 is"),
+            ):
+                for tool, args in (
+                    ("monitor_send_read", {}),
+                    ("monitor_read_value", {"timeout": 0.0}),
+                    ("monitor_send_write", {"value": "1", "dpt": "1.001"}),
+                ):
+                    with pytest.raises(Exception, match=reason):
+                        await client.call_tool(tool, {"address": address, **args})
+        assert sent == []
+    finally:
+        set_protected([])
+
+
 async def test_a_secured_group_address_without_a_device_to_send_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

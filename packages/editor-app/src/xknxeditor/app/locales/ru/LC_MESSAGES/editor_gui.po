@@ -220,6 +220,15 @@ msgstr "Порт {port} уже используется другой прогр�
 msgid "The MCP server could not start: {error}"
 msgstr "Не удалось запустить сервер MCP: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "У этого компьютера нет адреса {host}. Используйте один из его собственных адресов или 127.0.0.1 только для этого компьютера."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Адрес {host} не найден. Проверьте, как он написан, или используйте 127.0.0.1 только для этого компьютера."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Система не разрешает редактору использовать порт {port}. Выберите другой порт, обычно выше 1023."
+
 msgid "Start Server"
 msgstr "Запустить сервер"
 
@@ -1102,6 +1111,9 @@ msgstr "Повторите пароль"
 msgid "The passwords do not match."
 msgstr "Пароли не совпадают."
 
+msgid "Creating the project…"
+msgstr "Создание проекта…"
+
 msgid "Saving the project…"
 msgstr "Сохранение проекта…"
 
@@ -1132,8 +1144,8 @@ msgstr "Скачать"
 msgid "Install Update"
 msgstr "Установить обновление"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "«Установить обновление» скачивает установщик, закрывает XKNX Editor и снова запускает его с открытым проектом."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "«Установить обновление» скачивает обновление, закрывает XKNX Editor и снова запускает его с открытым проектом."
 
 msgid "Downloading the update…"
 msgstr "Скачивание обновления…"
@@ -1416,6 +1428,9 @@ msgstr "Слишком много неверных паролей. Повтор�
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Порт {port} уже используется другой программой, поэтому веб-интерфейс не может запуститься на нём. Запустите его с другим портом (напр. --web={example}) или без порта, чтобы выбрать свободный."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Не удалось запустить веб-интерфейс: {error}"
 
 msgid "Open in Browser"
 msgstr "Открыть в браузере"
@@ -1969,6 +1984,12 @@ msgstr[2] "{count} версий продуктов из {name}, все уже в
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Импортировано из {name}: {versions}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Эти продукты попали в каталог из проекта, и их данные отличаются от данных в этом файле. Каталог сохраняет данные из проекта. Чтобы использовать данные из файла, удалите продукты из каталога и загрузите файл снова:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Эти продукты попали в каталог из проекта, и у них есть общая с этим файлом прикладная программа, но её содержимое отличается. Устройства с этой прикладной программой используют либо версию из проекта, либо версию из файла:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} версия продукта"
@@ -2052,6 +2073,12 @@ msgstr "Открывать последний проект при запуске
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Если при запуске проект не указан, открывается последний открытый проект. Защищённый проект запрашивает пароль, если его не передаёт --password-file."
+
+msgid "Show the description of a device before its name"
+msgstr "Показывать описание устройства перед его именем"
+
+msgid "In Topology and Buildings."
+msgstr "В разделах «Топология» и «Здания»."
 
 msgid "Tool catalog"
 msgstr "Каталог инструментов"
@@ -2280,3 +2307,18 @@ msgstr "Классический"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Интерфейс изменится при следующем запуске редактора."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} устройство не находится ни на одной линии и отсутствует в экспортированном проекте ETS. Сначала разместите его на линии и экспортируйте снова."
+msgstr[1] "{count} устройства не находятся ни на одной линии и отсутствуют в экспортированном проекте ETS. Сначала разместите их на линии и экспортируйте снова."
+msgstr[2] "{count} устройств не находятся ни на одной линии и отсутствуют в экспортированном проекте ETS. Сначала разместите их на линии и экспортируйте снова."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Добавьте недостающие данные о продуктах в каталог и повторите экспорт: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Сохранить импортированный проект как"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Ничего не открыто. Для импорта нужно указать расположение нового файла проекта."

@@ -8,6 +8,7 @@ from editor_mcp.tests.gira_gateway_support import data
 from editor_mcp.tests.server_support import _build_ctx
 from fastmcp import Client
 from xknx import XKNX
+from xknx.telegram import IndividualAddress
 from xknx.telegram.apci import MemoryWrite, PropertyValueWrite
 
 from packages.recover.tests._fakes import FakeConnection
@@ -96,6 +97,7 @@ async def test_regular_image_to_fake_device_to_service_and_mcp(tmp_path, monkeyp
     ctx = _build_ctx(tmp_path)
     ctx.api.project.new(tmp_path / "recovered.xknx")
     xknx = XKNX()
+    xknx.current_address = IndividualAddress("1.1.250")
     ctx.api.connection._xknx = xknx
     monkeypatch.setattr(recover_module, "connect", AsyncMock(return_value=connection))
     monkeypatch.setattr(type(xknx.management), "disconnect", AsyncMock())

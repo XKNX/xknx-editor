@@ -40,6 +40,9 @@ msgstr "Er is geen gatewayadres ingesteld."
 msgid "The interface does not support bus monitor mode."
 msgstr "De interface ondersteunt de busmonitormodus niet."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "De busmonitor ondersteunt KNX IP Secure niet, waarmee deze interface het laatst was verbonden."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "De busmonitor wordt voor dit verbindingstype niet ondersteund. Hij heeft een tunnelingverbinding nodig."
 
@@ -608,3 +611,6 @@ msgstr "Zaterdag"
 
 msgid "Sunday"
 msgstr "Zondag"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (van groepsobjecten)"

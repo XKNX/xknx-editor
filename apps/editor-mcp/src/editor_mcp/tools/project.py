@@ -43,7 +43,7 @@ from editor_mcp.full_tables import outgrown_tables
 from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.parts import check_part, list_part, part_of
 from editor_mcp.type_sizes import listed_mismatches, size_mismatches
-from xknxeditor.app import running_tasks
+from xknxeditor.app import __version__, running_tasks
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.controlling_parameters import controlling_parameters
 from xknxeditor.app.device import (
@@ -2470,23 +2470,35 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (as the New Project dialog asks).
         It has a building named after the file, and the areas 0 and 1 with the line 1.1, already
         (project_spaces, project_topology): rename and use those.
-        An existing file at ``path`` is replaced and the current project closed; file
-        replacement is NOT undoable with project_undo. Returns {open, path, notices}
-        (``notices`` as in project_close)."""
+        The current project is closed; this is NOT undoable with project_undo.
+
+        An existing file at ``path`` is replaced, also that of the open project. The project in it
+        is saved as a backup before (kind "import", see backup_list), also when automatic backups
+        are off, with the steps undone in it. ``replaced_backups`` has the paths of the backups made
+        ([] when nothing was replaced): tell the user. backup_restore brings that project back. When
+        the backup cannot be written, the call fails and nothing is replaced. A file there without
+        an intact project gets no backup and is kept beside it under another name, which ``notices``
+        tells.
+
+        Returns {open, path, notices, replaced_backups} (``notices`` as in project_close, and what
+        became of the file replaced)."""
         from xknxeditor.proj.core.addressing import GroupAddressStyle
 
         style = GroupAddressStyle(group_address_style)
         file = with_ending(path, ".xknx")
+        replaced: list[str] = []
 
         def _new() -> None:
             with writing(file):
                 files.new(file, style)
+            replaced.extend(map(str, project.replaced_backups))
 
         notices = _switch(_new)
         return {
             "open": True,
             "path": str(project.path) if project.path else None,
             "notices": notices,
+            "replaced_backups": replaced,
         }
 
     @tool("write")
@@ -3061,7 +3073,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         language is assumed, or of the editor's when that is only cp1252.
 
         Returns {added, updated, skipped, invalid, repeated, left_out_columns, unknown_types,
-        swallowed, groups_described, size_mismatches, encoding, sample}: ``skipped`` addresses that could not be placed in a group;
+        swallowed, groups_described, size_mismatches, encoding, sample, groups_renamed, addresses_renamed}: ``skipped`` addresses that could not be placed in a group;
         ``invalid`` the entries left out, as their address is not valid (the name of one without an
         address); ``repeated`` the addresses that are in the file more than once (later entries
         overwrite earlier ones);
@@ -3077,6 +3089,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ASCII), "utf-16", or a code page, which was only assumed when you gave none.
         ``sample`` is then a name of the file with a character beyond ASCII (null without one), as
         it was read: when it looks wrong, use project_undo and import the file again with another ``encoding``.
+        ``groups_renamed`` (main, middle) and ``addresses_renamed`` are all that were in the
+        project and got another name from the file (an empty one there keeps it), each {id,
+        address, old_name, new_name}; ``address`` is the number, e.g. "1/0" for a middle group.
         Tell the user about each that is not empty or 0. The call fails
         and changes nothing when the file has other columns (the message names the expected ones)
         or uses another group address style than the project."""
@@ -3087,6 +3102,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return {
                 **result._asdict(),
                 "size_mismatches": listed_mismatches(result.size_mismatches),
+                "groups_renamed": [r._asdict() for r in result.groups_renamed],
+                "addresses_renamed": [r._asdict() for r in result.addresses_renamed],
             }
 
         return ctx.run_locked(_import, timeout=_SLOW)
@@ -3202,6 +3219,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is missing; with manufacturer bundle), in the format of the ``export_format`` setting
         (project/23 by default, or project/20; "editor" writes project/23 for the editor or to pass
         it on, not for ETS). The current PowerTool plugin blob is included after consistency validation.
+        The file of an imported project that was edited since has one more entry in its project
+        history, "Edited with XKNX Editor <version>"; the open project does not get it.
         Returns {status, dest, signed, ets_result} plus an optional
         ``warning``. ``ets_result`` {ets, opens, reasons, text} tells whether ETS will open the file,
         as the window after an export in the editor does: ``opens`` is "yes", "no", "unknown" or
@@ -3278,6 +3297,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     group_object_trees=inputs.group_object_trees,
                     outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
+                    editor_version=__version__,
                 )
 
             with writing(dest):
@@ -3383,7 +3403,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Only works on this same machine when it runs on Windows with an ETS installation; otherwise
         it returns an error. Set ``accept_untested=True`` to allow an ETS version that is not the
         known-good one. The project goes in the format of the ``export_format`` setting, or as
-        project/20 for version 5. Returns {status, dest, certificate, validation, license,
+        project/20 for version 5, with the same project history entry as project_export_knxproj.
+        Returns {status, dest, certificate, validation, license,
         devices, ets_result as in project_export_knxproj} and, only when not empty,
         cleaned_texts and missing_products as in project_export_knxproj."""
         require_project(ctx)
@@ -3436,6 +3457,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         group_object_trees=inputs.group_object_trees,
                         outdated_couplers=inputs.outdated_couplers,
                         binary_data_transform=binary_data_for_export,
+                        editor_version=__version__,
                     )
                 if staged_export.missing_references:
                     raise ToolError(
@@ -3527,9 +3549,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_info() -> dict[str, Any]:
-        """Project metadata. Returns {id, name, path, untitled, group_address_style, guid,
-        created_by, last_modified, schema_version, tool_version, code_page, code_page_name,
-        device_certificates, import_notes}. ``path`` is the
+        """Project metadata. Returns {id, name, project_number, contract_number, path, untitled,
+        group_address_style, guid, created_by, last_modified, schema_version, tool_version,
+        code_page, code_page_name, device_certificates, import_notes}. ``project_number`` and
+        ``contract_number`` are those of a project imported from ETS ("" without one) and cannot
+        be changed; the comment of the project is read with project_get_comment (kind="project").
+        ``path`` is the
         project's .xknx file on the editor host, ``untitled`` as in project_status.
         ``group_address_style`` (ThreeLevel/TwoLevel/Free)
         governs how group-address strings parse. ``code_page`` is the codepage the project texts
@@ -3556,6 +3581,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {
             "id": info.id,
             "name": info.name,
+            "project_number": info.project_number,
+            "contract_number": info.contract_number,
             "path": str(path) if path is not None else None,
             "untitled": untitled,
             "group_address_style": info.group_address_style,

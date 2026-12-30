@@ -354,6 +354,22 @@ class EditorMessages:
         return _("More, all of them in the log: {count}")
 
     @property
+    def KNXPROD_IMPORT_DIFFERS(self) -> str:
+        return _(
+            "These products are in the catalog from a project, with other product data than this "
+            "file has. The catalog keeps the data from the project. To use the file's data, delete "
+            "the products from the catalog and load the file again:"
+        )
+
+    @property
+    def KNXPROD_IMPORT_APPLICATION_DIFFERS(self) -> str:
+        return _(
+            "These products are in the catalog from a project and share an application program "
+            "with this file, but its content differs. Devices with this application program use "
+            "either the version from the project or the one from the file:"
+        )
+
+    @property
     def PROJECT_ELSEWHERE_TEXT(self) -> str:
         return _(
             "{name} is already open in another XKNX Editor. Once one of the two has changed it, "

@@ -157,8 +157,14 @@ async def test_a_secured_coupler_is_asked_with_its_key(
     sessions: list[tuple[IndividualAddress, DeviceSecurity | None]] = []
 
     def session(
-        _xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+        _xknx: XKNX,
+        address: IndividualAddress,
+        security: DeviceSecurity | None,
+        *,
+        routed: bool,
     ) -> None:
+        # The couplers before it pass the question, as they do the download itself.
+        assert routed
         sessions.append((address, security))
 
     async def limit(

@@ -220,6 +220,15 @@ msgstr "Port {port} bruges allerede af et andet program, så MCP-serveren kan ik
 msgid "The MCP server could not start: {error}"
 msgstr "MCP-serveren kunne ikke starte: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Denne computer har ikke adressen {host}. Brug en af dens egne adresser, eller 127.0.0.1 kun for denne computer."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Adressen {host} blev ikke fundet. Kontrollér, hvordan den er skrevet, eller brug 127.0.0.1 kun for denne computer."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Systemet tillader ikke editoren at bruge port {port}. Vælg en anden port, normalt over 1023."
+
 msgid "Start Server"
 msgstr "Start server"
 
@@ -1098,6 +1107,9 @@ msgstr "Gentag adgangskode"
 msgid "The passwords do not match."
 msgstr "Adgangskoderne stemmer ikke overens."
 
+msgid "Creating the project…"
+msgstr "Opretter projektet…"
+
 msgid "Saving the project…"
 msgstr "Gemmer projektet…"
 
@@ -1128,8 +1140,8 @@ msgstr "Hent"
 msgid "Install Update"
 msgstr "Installer opdatering"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "“Installer opdatering” henter installationsprogrammet, lukker XKNX Editor og starter den igen med det åbne projekt."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "“Installer opdatering” henter opdateringen, lukker XKNX Editor og starter den igen med det åbne projekt."
 
 msgid "Downloading the update…"
 msgstr "Henter opdateringen…"
@@ -1411,6 +1423,9 @@ msgstr "For mange forkerte adgangskoder. Prøv igen om et par minutter."
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} bruges allerede af et andet program, så browserbrugerfladen kan ikke starte der. Start den med en anden port (f.eks. --web={example}) eller uden port for at bruge en ledig."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Browserbrugerfladen kunne ikke starte: {error}"
 
 msgid "Open in Browser"
 msgstr "Åbn i browser"
@@ -1939,6 +1954,12 @@ msgstr[1] "{count} produktversioner fra {name}, alle allerede i kataloget:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{versions} importeret fra {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Disse produkter er i kataloget fra et projekt med andre produktdata end i denne fil. Kataloget beholder dataene fra projektet. Hvis du vil bruge filens data, skal du slette produkterne fra kataloget og indlæse filen igen:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Disse produkter er i kataloget fra et projekt og har et applikationsprogram til fælles med denne fil, men dets indhold er forskelligt. Enheder med dette applikationsprogram bruger enten versionen fra projektet eller den fra filen:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} produktversion"
@@ -2020,6 +2041,12 @@ msgstr "Åbn seneste projekt ved opstart"
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Når der ikke angives et projekt ved start, åbnes det projekt, der sidst var åbent. Et beskyttet projekt beder om sin adgangskode, medmindre --password-file angiver den."
+
+msgid "Show the description of a device before its name"
+msgstr "Vis beskrivelsen af en enhed før dens navn"
+
+msgid "In Topology and Buildings."
+msgstr "I Topologi og Bygninger."
 
 msgid "Tool catalog"
 msgstr "Værktøjskatalog"
@@ -2248,3 +2275,17 @@ msgstr "Klassisk"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Brugerfladen ændres, næste gang du starter editoren."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} enhed er ikke på nogen linje og mangler i det eksporterede ETS-projekt. Placer den på en linje først, og eksporter igen."
+msgstr[1] "{count} enheder er ikke på nogen linje og mangler i det eksporterede ETS-projekt. Placer dem på en linje først, og eksporter igen."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Føj de manglende produktdata til kataloget, og eksportér igen: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Gem importeret projekt som"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Intet blev åbnet. Import kræver en placering til den nye projektfil."

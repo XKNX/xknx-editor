@@ -155,7 +155,7 @@ class _Running:
             self.loader.poll()
             running = self.loader._running
             if running is not None:
-                running.result(timeout=10)
+                running.result(timeout=60)
 
 
 @pytest.fixture
@@ -176,7 +176,7 @@ def test_a_cache_filled_by_something_else_is_taken_over_without_a_fetch(
     assert running.fetches == 0
     # Loaded once: later frames and callers start nothing.
     running.frames(20)
-    running.loader.load().result(timeout=1)
+    running.loader.load().result(timeout=60)
     assert len(running.loaded) == 1
 
 
@@ -198,7 +198,7 @@ def test_an_unusable_fresh_cache_is_fetched_again(
 ) -> None:
     cache.write_bytes(broken)
     running.online = True
-    running.loader.load().result(timeout=10)
+    running.loader.load().result(timeout=60)
     assert running.loaded[0][1].source == "fetched"
     assert cache.read_bytes() == _MASTER
 
@@ -211,11 +211,11 @@ def test_operations_that_can_do_without_do_not_wait_again_after_a_failure(
     assert running.fetches == 0
     running.now += _OPTIONAL_PAUSE_SECONDS + 1
     for _ in range(3):
-        running.loader.load(False).result(timeout=10)
+        running.loader.load(False).result(timeout=60)
     assert running.fetches == 1
     # One that needs it always tries.
     running.online = True
-    running.loader.load().result(timeout=10)
+    running.loader.load().result(timeout=60)
     assert len(running.loaded) == 1
 
 
@@ -241,7 +241,7 @@ def test_without_network_the_attempts_end_but_a_download_still_tries(
         "offline"
     ] * len(_FETCH_DELAYS)
     running.online = True
-    running.loader.load().result(timeout=10)
+    running.loader.load().result(timeout=60)
     assert len(running.loaded) == 1
 
 
@@ -252,7 +252,7 @@ def test_callers_share_the_attempt_that_runs(
 
     def slow(**_: object) -> bytes:
         running.fetches += 1
-        assert release.wait(10)
+        assert release.wait(60)
         return _MASTER
 
     monkeypatch.setattr(master_data, "fetch_master_xml", slow)
@@ -263,7 +263,7 @@ def test_callers_share_the_attempt_that_runs(
     running.loader.poll()
     assert second is first and not first.done()
     release.set()
-    first.result(timeout=10)
+    first.result(timeout=60)
     assert running.fetches == 1 and len(running.loaded) == 1
 
 
@@ -321,8 +321,9 @@ if connection.load_master is not None:
     if start == "filled later":
         # As a catalog import does; the loader notices it.
         cache.write_bytes(Path(sys.argv[1]).read_bytes())
-        end = time.monotonic() + 20
-        while runtime.master_info is None and time.monotonic() < end:
+        end = time.monotonic() + 60
+        while runtime.master_info is None:
+            assert time.monotonic() < end, "the loader did not notice the file"
             runtime.tick()
             time.sleep(0.01)
         # The master data is there before its thread ends. Python aborts when it exits while

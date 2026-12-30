@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Urządzenie"
 
+msgid "First Label"
+msgstr "Pierwsza etykieta"
+
 msgid "Manufacturer"
 msgstr "Producent"
 
@@ -63,6 +66,12 @@ msgstr "Obiekty można dodać za pomocą „{add_device}” lub „{add_objects}
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "W każdym wierszu należy wybrać adres grupowy lub wypełnić wszystkie za pomocą „{match}” lub „{sequential}”."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Wiersz {row}, kolumna {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Etykieta, od której zaczyna się pierwszy arkusz, dla arkusza już napoczętego. Liczy się wierszami od lewego górnego rogu."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "„{link_all}” łączy każdy wiersz, który ma adres."
@@ -679,6 +688,12 @@ msgstr "ID projektu"
 
 msgid "Original Project ID"
 msgstr "Oryginalny ID projektu"
+
+msgid "Project Number"
+msgstr "Numer projektu"
+
+msgid "Contract Number"
+msgstr "Numer umowy"
 
 msgid "Master Data (Signed)"
 msgstr "Dane podstawowe (podpisane)"
@@ -1453,6 +1468,24 @@ msgstr "Usuń folder"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Usunąć ten folder i wszystkie zawarte w nim adresy grupowe? Tę operację można cofnąć."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Ten folder jest pusty. Usunąć go? Tę operację można cofnąć."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Zostanie też usunięta {count} zawarta w nim grupa."
+msgstr[1] "Zostaną też usunięte {count} zawarte w nim grupy."
+msgstr[2] "Zostanie też usuniętych {count} zawartych w nim grup."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Zostanie usunięty {count} adres grupowy."
+msgstr[1] "Zostaną usunięte {count} adresy grupowe."
+msgstr[2] "Zostanie usuniętych {count} adresów grupowych."
+
+msgid "There is no group address in it."
+msgstr "Nie ma w nim żadnego adresu grupowego."
+
 msgid "Invalid address or already in use."
 msgstr "Nieprawidłowy adres lub adres jest już używany."
 
@@ -1768,11 +1801,14 @@ msgstr "Czy przejąć jego numer seryjny? Programowanie rozpocznie się wtedy od
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Urządzenie o adresie {address} ma numer seryjny {found}, a projekt ma dla tego urządzenia {stored}."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Czy przejąć jego numer seryjny i zaprogramować to urządzenie? Programowanie rozpocznie się wtedy od nowa i je nadpisze. Po wybraniu Nie nic nie zostanie zapisane."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Czy przejąć jego numer seryjny i zaprogramować to urządzenie? Programowanie rozpocznie się wtedy od nowa i wgra do niego wszystko: program aplikacyjny, parametry, komunikację grupową oraz, jeśli istnieje, konfigurację medium (ustawienia IP). Po wybraniu Nie nic nie zostanie zapisane."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numer seryjny {serial} przejęty: programowanie rozpoczyna się od nowa z tym numerem."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Numer seryjny {serial} przejęty: programowanie rozpoczyna się od nowa i wgrywa wszystko do urządzenia ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Czy zastąpić program aplikacyjny (może to potrwać kilka minut)?"
@@ -1809,6 +1845,18 @@ msgstr "Uruchomione przez klienta MCP."
 
 msgid "failed"
 msgstr "nieudane"
+
+msgid "Show Device"
+msgstr "Pokaż urządzenie"
+
+msgid "This is no operation on a device of the project"
+msgstr "To nie jest operacja na urządzeniu projektu"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Ta operacja należy do wcześniej otwartego projektu"
+
+msgid "The device was deleted from the project"
+msgstr "Urządzenie zostało usunięte z projektu"
 
 msgid "No details available"
 msgstr "Brak szczegółów"
@@ -1929,6 +1977,10 @@ msgstr "Aktywowane"
 
 msgid "Deactivated"
 msgstr "Dezaktywowane"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: obiekt grupy {object} ma typ danych {object_type}, adres grupowy {address} zachowuje {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2517,6 +2569,21 @@ msgstr "Tylko w: {name}"
 
 msgid "Different"
 msgstr "Różne"
+
+msgid "All differences"
+msgstr "Wszystkie różnice"
+
+msgid "Filter differences…"
+msgstr "Filtruj różnice…"
+
+msgid "No difference fits the filter."
+msgstr "Żadna różnica nie pasuje do filtra."
+
+msgid "This element was deleted since the comparison."
+msgstr "Ten element został usunięty po porównaniu."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt jest używany przez inne zadanie. Spróbuj ponownie za chwilę."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3895,6 +3962,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grupa otrzymała inny opis."
 msgstr[1] "{count} grupy otrzymały inny opis."
 msgstr[2] "{count} grup otrzymało inny opis."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grupa otrzymała inną nazwę:"
+msgstr[1] "{count} grupy otrzymały inną nazwę:"
+msgstr[2] "{count} grup otrzymało inną nazwę:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} adres grupowy otrzymał inną nazwę:"
+msgstr[1] "{count} adresy grupowe otrzymały inną nazwę:"
+msgstr[2] "{count} adresów grupowych otrzymało inną nazwę:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7118,6 +7197,15 @@ msgstr "Przypisania kanałów"
 msgid "No channel assignments saved on this line."
 msgstr "Na tej linii nie zapisano żadnych przypisań kanałów."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (zapisano dla adresu {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Zapisano dla innego urządzenia ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Usuń przypisanie” usuwa przypisanie zapisane dla adresu {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "W parametrach urządzenia nie włączono żadnych kanałów tego typu."
 
@@ -7222,6 +7310,18 @@ msgstr "Nie wysyła i nie odbiera"
 
 msgid "The product data of the device is missing"
 msgstr "Brak danych produktu urządzenia"
+
+msgid "Not linked yet"
+msgstr "Jeszcze niepołączony"
+
+msgid "Sender: {devices}"
+msgstr "Nadawca: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} połączony obiekt grupy"
+msgstr[1] "{count} połączone obiekty grupy"
+msgstr[2] "{count} połączonych obiektów grupy"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

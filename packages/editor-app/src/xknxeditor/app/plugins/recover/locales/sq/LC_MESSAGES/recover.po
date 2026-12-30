@@ -309,7 +309,7 @@ msgid "Could not be read: %(what)s"
 msgstr "Nuk mund të lexohej: %(what)s"
 
 msgid "group addresses"
-msgstr "adresat e grupit"
+msgstr "adresat e grupeve"
 
 msgid "links of the group objects"
 msgstr "lidhjet e objekteve të grupit"
@@ -349,7 +349,7 @@ msgid "Devices That Did Not Answer (%(count)d)"
 msgstr "Pajisjet që nuk u përgjigjën (%(count)d)"
 
 msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
-msgstr "Projekti i ka këto pajisje, por asgjë nuk u përgjigj në adresat e tyre. Arsye të mundshme: pa energji, jo të lidhura me bus-in, adresë tjetër nga ajo në projekt ose një bashkues ndërmjet që nuk i përcjell telegramet."
+msgstr "Projekti i ka këto pajisje, por asgjë nuk u përgjigj në adresat e tyre. Arsye të mundshme: pa energji, jo të lidhura me busin, adresë tjetër nga ajo në projekt ose një çiftues ndërmjet që nuk i përcjell telegramet."
 
 msgid "According to the project never programmed with this address: it cannot answer there yet"
 msgstr "Sipas projektit nuk është programuar kurrë me këtë adresë: ende nuk mund të përgjigjet atje"
