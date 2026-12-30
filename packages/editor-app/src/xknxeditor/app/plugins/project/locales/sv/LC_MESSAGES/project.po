@@ -678,6 +678,12 @@ msgstr "Projekt-ID"
 msgid "Original Project ID"
 msgstr "Ursprungligt projekt-ID"
 
+msgid "Project Number"
+msgstr "Projektnummer"
+
+msgid "Contract Number"
+msgstr "Avtalsnummer"
+
 msgid "Master Data (Signed)"
 msgstr "Masterdata (signerade)"
 
@@ -1448,6 +1454,22 @@ msgstr "Ta bort mapp"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Ta bort den här mappen och alla gruppadresser i den? Detta kan ångras."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Den här mappen är tom. Ta bort den? Detta kan ångras."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} grupp i den tas också bort."
+msgstr[1] "{count} grupper i den tas också bort."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} gruppadress tas bort."
+msgstr[1] "{count} gruppadresser tas bort."
+
+msgid "There is no group address in it."
+msgstr "Det finns ingen gruppadress i den."
+
 msgid "Invalid address or already in use."
 msgstr "Ogiltig adress eller används redan."
 
@@ -1936,6 +1958,10 @@ msgstr "Aktiverad"
 
 msgid "Deactivated"
 msgstr "Inaktiverad"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: gruppobjekt {object} har datatypen {object_type}, gruppadressen {address} behåller {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2522,6 +2548,21 @@ msgstr "Bara i {name}"
 
 msgid "Different"
 msgstr "Olika"
+
+msgid "All differences"
+msgstr "Alla skillnader"
+
+msgid "Filter differences…"
+msgstr "Filtrera skillnader…"
+
+msgid "No difference fits the filter."
+msgstr "Ingen skillnad matchar filtret."
+
+msgid "This element was deleted since the comparison."
+msgstr "Det här elementet har tagits bort sedan jämförelsen."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projektet används av en annan uppgift. Försök igen om en stund."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3845,6 +3886,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grupp fick en annan beskrivning."
 msgstr[1] "{count} grupper fick en annan beskrivning."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grupp fick ett annat namn:"
+msgstr[1] "{count} grupper fick ett annat namn:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} gruppadress fick ett annat namn:"
+msgstr[1] "{count} gruppadresser fick ett annat namn:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7033,6 +7084,15 @@ msgstr "Kanaltilldelningar"
 msgid "No channel assignments saved on this line."
 msgstr "Inga kanaltilldelningar sparade på denna linje."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (sparad för adress {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Sparad för en annan enhet ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "”Ta bort tilldelning” tar bort tilldelningen som är sparad för adress {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Inga kanaler av denna typ är aktiverade i enhetsparametrarna."
 
@@ -7133,6 +7193,17 @@ msgstr "Varken sänder eller tar emot"
 
 msgid "The product data of the device is missing"
 msgstr "Apparatens produktdata saknas"
+
+msgid "Not linked yet"
+msgstr "Inte förbunden än"
+
+msgid "Sender: {devices}"
+msgstr "Sändare: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} förbundet gruppobjekt"
+msgstr[1] "{count} förbundna gruppobjekt"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

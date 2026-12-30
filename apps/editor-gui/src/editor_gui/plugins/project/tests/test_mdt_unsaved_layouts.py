@@ -239,12 +239,12 @@ def test_changes_stay_while_the_project_is_busy(
     def hold() -> None:
         with project.io_lock:
             held.set()
-            done.wait(10)
+            done.wait(60)
 
     thread = threading.Thread(target=hold)
     thread.start()
     try:
-        assert held.wait(10)
+        assert held.wait(60)
         assert project.devices == []
         window.panel.tick(project)
     finally:

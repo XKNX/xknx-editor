@@ -533,6 +533,22 @@ msgstr "Map verwijderen"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Deze map en alle groepsadressen erin verwijderen? Dit kan ongedaan worden gemaakt."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Deze map is leeg. Verwijderen? Dit kan ongedaan worden gemaakt."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} groep erin wordt ook verwijderd."
+msgstr[1] "{count} groepen erin worden ook verwijderd."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} groepsadres wordt verwijderd."
+msgstr[1] "{count} groepsadressen worden verwijderd."
+
+msgid "There is no group address in it."
+msgstr "Er staat geen groepsadres in."
+
 msgid "Apply changes to all channels"
 msgstr "Wijzigingen op alle kanalen toepassen"
 
@@ -1404,6 +1420,12 @@ msgstr "Bestelinfo"
 msgid "Original Project ID"
 msgstr "Oorspronkelijke project-ID"
 
+msgid "Project Number"
+msgstr "Projectnummer"
+
+msgid "Contract Number"
+msgstr "Contractnummer"
+
 msgid "Output"
 msgstr "Uitvoer"
 
@@ -1606,6 +1628,21 @@ msgstr "De download roept deze functie van het apparaat aan. De test roept haar 
 msgid "Different"
 msgstr "Verschillend"
 
+msgid "All differences"
+msgstr "Alle verschillen"
+
+msgid "Filter differences…"
+msgstr "Verschillen filteren…"
+
+msgid "No difference fits the filter."
+msgstr "Geen enkel verschil past bij het filter."
+
+msgid "This element was deleted since the comparison."
+msgstr "Dit element is sinds de vergelijking verwijderd."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Het project wordt door een andere taak gebruikt. Probeer het zo meteen opnieuw."
+
 msgid "Sets default"
 msgstr "Zet standaardwaarde"
 
@@ -1770,6 +1807,10 @@ msgstr "Een beveiligd groepsadres kan alleen worden toegewezen aan een beveiligd
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Niet alle apparaten die aan dit groepsadres zijn gekoppeld worden beveiligd in bedrijf gesteld, daarom kan het niet worden beveiligd."
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: groepsobject {object} heeft het datatype {object_type}, groepsadres {address} behoudt {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -3874,6 +3915,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} groep heeft een andere beschrijving gekregen."
 msgstr[1] "{count} groepen hebben een andere beschrijving gekregen."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} groep heeft een andere naam gekregen:"
+msgstr[1] "{count} groepen hebben een andere naam gekregen:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} groepsadres heeft een andere naam gekregen:"
+msgstr[1] "{count} groepsadressen hebben een andere naam gekregen:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7067,6 +7118,15 @@ msgstr "Kanaaltoewijzingen"
 msgid "No channel assignments saved on this line."
 msgstr "Geen kanaaltoewijzingen opgeslagen op deze lijn."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (opgeslagen voor adres {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Opgeslagen voor een ander apparaat ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "'Toewijzing opheffen' verwijdert de toewijzing die voor adres {short_address} is opgeslagen ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Er zijn geen kanalen van dit type ingeschakeld in de apparaatparameters."
 
@@ -7167,6 +7227,17 @@ msgstr "Zendt niet en ontvangt niet"
 
 msgid "The product data of the device is missing"
 msgstr "De productgegevens van het apparaat ontbreken"
+
+msgid "Not linked yet"
+msgstr "Nog niet gekoppeld"
+
+msgid "Sender: {devices}"
+msgstr "Zender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} gekoppeld groepsobject"
+msgstr[1] "{count} gekoppelde groepsobjecten"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

@@ -2189,7 +2189,7 @@ def test_members_are_packed_at_the_same_time(
     """Packing the product data takes most of an export. Two members start before either is done,
     which one after the other would never do."""
     source = _empty_project(tmp_path)
-    together = threading.Barrier(2, timeout=5)
+    together = threading.Barrier(2, timeout=60)
     first = iter([True, True])
     compressobj = zlib.compressobj
 

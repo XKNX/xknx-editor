@@ -327,7 +327,11 @@ async def recover_device(
         if progress is not None:
             progress(STAGE_PARAMETERS)
         parameter_segments = await read_parameter_memory(
-            programmer, application, read_segment=segment_read, unread=unread
+            programmer,
+            application,
+            read_segment=segment_read,
+            unread=unread,
+            master=master,
         )
         refused: dict[str, PropertyTarget] = {}
         property_values = await read_property_values(

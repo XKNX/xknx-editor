@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import threading
-import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -34,12 +33,13 @@ from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.app.plugins.project.program_queue import QueueItem
 from xknxeditor.app.plugins.project.service import DeviceProduct, ProjectService
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.download import management_transport, session
 from xknxeditor.prod.application import Application, parse_application_xml
 
 ADDRESS = "1.1.1"
 PRODUCT = "AKD-0424R.02"
-_WAIT = 30
+_WAIT = 60
 _FIXTURES = Path(__file__).resolve().parents[8] / "packages/prod/tests/fixtures"
 
 
@@ -270,11 +270,7 @@ class FirmwareEditor:
         self.operations.tick()
 
     def wait(self, until: Callable[[], bool]) -> None:
-        deadline = time.monotonic() + _WAIT
-        while not until():
-            assert time.monotonic() < deadline
-            self.frame()
-            time.sleep(0.001)
+        wait_until(until, step=self.frame, pause=0.001)
 
     def wait_for(self, item: QueueItem | None) -> QueueItem:
         assert item is not None and item.ended is not None

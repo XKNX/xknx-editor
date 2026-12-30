@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, cast
 
@@ -18,6 +19,9 @@ from xknxeditor.app.plugins.connection.discovery import (
     OLD_PLACEHOLDER_IP,
 )
 from xknxeditor.app.plugins.connection.ip_server import IpServerSettings
+from xknxeditor.app.plugins.connection.secured import (
+    from_settings as secured_from_settings,
+)
 from xknxeditor.app.plugins.connection.usb import UsbTarget
 from xknxeditor.app.settings import (
     SettingsProblem,
@@ -63,6 +67,8 @@ class ConnectionSettings:
     connect_at_startup: bool | None = True
     use_project_bus: bool = False
     configured: tuple[ConfiguredConnection, ...] = ()
+    # Whether an interface is only connected with KNX IP Secure (see secured.py).
+    secured_interfaces: Mapping[str, bool] = field(default_factory=dict[str, bool])
     block_bus_writes: bool = False
     protected_group_addresses: str = ""
     timeouts: BusTimeouts = field(default_factory=BusTimeouts)
@@ -148,6 +154,7 @@ def load() -> ConnectionSettings:
             if isinstance(text, str)
             and (connection := parse_parameter(text)) is not None
         )
+    settings.secured_interfaces = secured_from_settings(data.get("secured_interfaces"))
     _load_protection(settings, data)
     defaults = settings.timeouts
     settings.timeouts = BusTimeouts(
@@ -178,6 +185,7 @@ def _to_dict(settings: ConnectionSettings) -> dict[str, Any]:
         "connect_at_startup": settings.connect_at_startup,
         "use_project_bus_connection": settings.use_project_bus,
         "configured_connections": [c.to_parameter() for c in settings.configured],
+        "secured_interfaces": dict(settings.secured_interfaces),
         "block_bus_writes": settings.block_bus_writes,
         "protected_group_addresses": settings.protected_group_addresses,
         **{f"{name}_timeout": getattr(settings.timeouts, name) for name in _TIMEOUTS},
@@ -189,4 +197,9 @@ def save(settings: ConnectionSettings) -> None:
     changed meanwhile stays."""
     # Without settings, the user has not answered yet whether to connect at startup.
     defaults = ConnectionSettings(connect_at_startup=None)
-    save_changed_settings(_SETTINGS, _to_dict(settings), _to_dict(defaults))
+    save_changed_settings(
+        _SETTINGS,
+        _to_dict(settings),
+        _to_dict(defaults),
+        by_entry=("secured_interfaces",),
+    )

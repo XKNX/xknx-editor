@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 from fastmcp import Client
+from sqlalchemy.orm import Session
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.details_support import _device
@@ -22,6 +23,8 @@ from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support 
     _two_lines,
     _with_filter_table,
 )
+from xknxeditor.proj.db import make_engine, url_for
+from xknxeditor.proj.models import Project
 
 _needs_fixture = pytest.mark.skipif(
     not _FIXTURE.exists(), reason="knxprod fixture missing"
@@ -82,6 +85,26 @@ async def test_coupler_filter_table_counts_devices_without_product_data(
         table = await _data(client, "coupler_filter_table", node_id=lines.coupler)
         assert table["needs_download"] is True
     project.close()
+
+
+async def test_project_info_gives_the_numbers_of_an_imported_project(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        info = await _data(client, "project_info")
+        assert (info["project_number"], info["contract_number"]) == ("", "")
+        project.close()
+        with Session(make_engine(url_for(tmp_path / "p.xknx"))) as session:
+            session.query(Project).one().extra_attributes = {
+                "ProjectNumber": "4711",
+                "ContractNumber": "AB-99",
+            }
+            session.commit()
+        await _data(client, "project_open", path=str(tmp_path / "p.xknx"))
+        info = await _data(client, "project_info")
+        assert (info["project_number"], info["contract_number"]) == ("4711", "AB-99")
 
 
 async def test_project_comment_as_text_and_paragraphs(tmp_path: Path) -> None:

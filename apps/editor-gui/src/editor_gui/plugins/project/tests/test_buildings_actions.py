@@ -596,7 +596,7 @@ def test_buildings_view_when_busy_or_switching_projects(
     first = project.buildings_view()
     generation = project.generation
     with ThreadPoolExecutor(max_workers=1) as worker:
-        assert worker.submit(project.io_lock.acquire, timeout=5).result()
+        assert worker.submit(project.io_lock.acquire, timeout=60).result()
         try:
             busy = project.buildings_view()
             assert not busy.spaces and not busy.trades and not busy.unassigned

@@ -3407,6 +3407,13 @@ class ProjectMessages:
     def CONFIGURE_SECURE_COMMISSIONING(self) -> str:
         return _("Secure Commissioning")
 
+    @property
+    def LINKED_OTHER_TYPE(self) -> str:
+        return _(
+            "{device}: group object {object} has the data type {object_type}, group address"
+            " {address} keeps {type}"
+        )
+
     def GA_NO_LONGER_SECURED(self, count: int) -> str:
         return _.plural(
             "{count} group address now communicates in the clear:",

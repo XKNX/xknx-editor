@@ -10,7 +10,7 @@ from collections.abc import (
     Iterator,
     Mapping,
 )
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -62,7 +62,13 @@ if TYPE_CHECKING:
 _UNSECURED_SHOWN = 5
 _OUTGROWN_SHOWN = 5
 
-__all__ = ["FACTORY_RESET", "OutgrownTables", "SecurityMixin", "SecurityTablesFull"]
+__all__ = [
+    "FACTORY_RESET",
+    "OutgrownTables",
+    "SecurityAnswers",
+    "SecurityMixin",
+    "SecurityTablesFull",
+]
 
 
 # The erase code of a factory reset with the individual address, and the parts of a device a Master
@@ -190,6 +196,17 @@ def _near_their_limits(
     }
 
 
+@dataclass
+class SecurityAnswers:
+    """What :meth:`SecurityMixin.asking_security_once` has asked, at the ``revision`` of the
+    project: which devices (by node id) are commissioned securely and which group objects (by
+    database id) require security."""
+
+    revision: int
+    secure: dict[int, bool] = field(default_factory=dict[int, bool])
+    required: dict[int, bool] = field(default_factory=dict[int, bool])
+
+
 class SecurityMixin(Declared):
     def com_object_acknowledges(
         self, com_object_id: int, group_address_id: int
@@ -290,6 +307,56 @@ class SecurityMixin(Declared):
             return False
         return security_digest(device.app).requires_security(co.id)
 
+    @contextlib.contextmanager
+    def asking_security_once(self) -> Generator[None]:
+        """For many links in a row: each device and each group object is asked only once whether
+        it is commissioned securely or requires security. No other thread can edit the project
+        meanwhile, and any edit but a link has all of them asked again."""
+        with self._io_lock:
+            if self._security_answers is not None:
+                yield
+                return
+            self._security_answers = SecurityAnswers(self._version)
+            try:
+                yield
+            finally:
+                self._security_answers = None
+
+    def _current_answers(self) -> SecurityAnswers | None:
+        """What :meth:`asking_security_once` has asked and still holds; None outside of it."""
+        answers = self._security_answers
+        if answers is not None and answers.revision != self._version:
+            answers = self._security_answers = SecurityAnswers(self._version)
+        return answers
+
+    def _bump_linked(self) -> None:
+        """:meth:`_bump` after a new link, which changes neither the Tool Key of a device nor
+        what an application requires: the answers asked before it still hold."""
+        answers = self._current_answers()
+        self._bump(structural=False)
+        if answers is not None:
+            answers.revision = self._version
+
+    def _link_needs_security(self, com_object_id: int) -> bool:
+        """:meth:`com_object_requires_security`, asked once in :meth:`asking_security_once`."""
+        answers = self._current_answers()
+        if answers is None:
+            return self.com_object_requires_security(com_object_id)
+        if com_object_id not in answers.required:
+            answers.required[com_object_id] = self.com_object_requires_security(
+                com_object_id
+            )
+        return answers.required[com_object_id]
+
+    def _link_device_secure(self, node_id: int) -> bool:
+        """:meth:`secure_commissioning_of`, asked once in :meth:`asking_security_once`."""
+        answers = self._current_answers()
+        if answers is None:
+            return self.secure_commissioning_of(node_id)
+        if node_id not in answers.secure:
+            answers.secure[node_id] = self.secure_commissioning_of(node_id)
+        return answers.secure[node_id]
+
     def _security_tables_overflow(
         self,
         com_object_id: int,
@@ -331,7 +398,7 @@ class SecurityMixin(Declared):
                     device.node_id not in devices
                     and device.app is not None
                     and device.app.facts.is_secure_enabled
-                    and self._svc.secure_commissioning(self._pid, device.node_id)
+                    and self._link_device_secure(device.node_id)
                 ):
                     devices[device.node_id] = device
             if not devices:
@@ -691,11 +758,11 @@ class SecurityMixin(Declared):
         device, _ = objects[com_object_id]
 
         def secure(other: Device) -> bool:
-            return bool(self._svc.secure_commissioning(self._pid or "", other.node_id))
+            return self._link_device_secure(other.node_id)
 
         # The mode that counts: a group above the address may force it.
         mode = ga.effective_security_mode
-        if self.com_object_requires_security(com_object_id):
+        if self._link_needs_security(com_object_id):
             if mode == "Off" or not secure(device):
                 return True
             if mode != "On" and not all(
@@ -703,7 +770,7 @@ class SecurityMixin(Declared):
             ):
                 return True
         if mode not in ("On", "Off") and not secure(device):
-            return any(self.com_object_requires_security(link) for link in ga.links)
+            return any(self._link_needs_security(link) for link in ga.links)
         return False
 
     def _interface_would_unsecure(
@@ -903,6 +970,17 @@ class SecurityMixin(Declared):
             and interface.user_id is not None
         ]
 
+    def secures_tunnels(self, host_address: str) -> bool:
+        """Whether the tunnels of the project's interface at ``host_address`` are secured; True
+        when the project has no such device."""
+        device = next(
+            (d for d in self.devices if d.individual_address == host_address), None
+        )
+        if device is None:
+            return True
+        settings = self.ip_secure_settings(device)
+        return settings is not None and settings.secure_tunnelling
+
     def secure_backbone(self) -> tuple[bytes, int] | None:
         """The project's KNX IP Secure routing backbone ``(key, latency ms)``, unless its backbone
         security is switched off."""
@@ -935,6 +1013,15 @@ class SecurityMixin(Declared):
             self._svc.data_secure_writes(self._pid),
             self._sender_changes,
         )
+
+    def stored_group_keys(self) -> dict[int, bytes]:
+        """The keys the open project has stored (raw group address -> key), {} without a project.
+        Unlike :meth:`data_secure_tables` it makes none and changes nothing, and leaves out
+        a damaged key: for showing telegrams, not for sending them."""
+        if self._pid is None:
+            return {}
+        with self._io_lock:
+            return self._svc.stored_group_keys(self._pid, skip_damaged=True)
 
     def data_secure_tables(
         self, local_address: int | None = None, rf_domain_address: int | None = None
