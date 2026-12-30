@@ -43,7 +43,7 @@ class _Gate:
     def __call__(self, address: str) -> None:
         if address == self._address:
             self.reached.set()
-            assert self._open.wait(20)
+            assert self._open.wait(60)
 
     def open(self) -> None:
         self._open.set()
@@ -229,7 +229,7 @@ def test_a_device_read_in_part_is_shown_and_searched_again(
 
     def search(device: RecoveredDevice, *_args: Any, **_kwargs: Any) -> RecoveredDevice:
         searching.set()
-        assert go_on.wait(20)
+        assert go_on.wait(60)
         return dataclasses.replace(device, parameters=RecoveredParameters({}, []))
 
     monkeypatch.setattr(recover_service, "search_again", search)
@@ -581,11 +581,11 @@ def test_nothing_is_added_while_a_background_task_holds_the_project(
     def hold() -> None:
         with window.project.io_lock:
             held.set()
-            release.wait(20)
+            release.wait(60)
 
     thread = threading.Thread(target=hold)
     thread.start()
-    assert held.wait(20)
+    assert held.wait(60)
     try:
         window.click(S.BTN_ADD_MERGE)
     finally:

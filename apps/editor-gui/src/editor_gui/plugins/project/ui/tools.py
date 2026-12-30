@@ -32,11 +32,18 @@ from editor_gui.plugins.health.ui import SEVERITY_KIND, row_keys
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
-from editor_gui.plugins.project.ui.element_details import latency_options
+from editor_gui.plugins.project.ui.diff_filter import (
+    SIDES,
+    DiffFilter,
+    Sides,
+    change_text,
+    entry_name,
+)
 from editor_gui.plugins.project.ui.extended_copy import ExtendedCopyTab, OnCopy, Preview
 from editor_gui.plugins.project.ui.label_settings import OUTPUTS, LabelSettings
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, checkbox_row_height, radio_button
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
@@ -54,7 +61,6 @@ from xknxeditor.app.plugins.project.bulk_edits import (
     address_used_twice,
     shifted_ia,
 )
-from xknxeditor.app.plugins.project.element_status import status_label, usage_label
 from xknxeditor.app.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.object_meaning import (
@@ -68,13 +74,8 @@ from xknxeditor.app.plugins.project.project_diff import (
     DiffJob,
     DiffOutcome,
     DiffResult,
-    FieldChange,
 )
-from xknxeditor.app.plugins.project.space_text import (
-    function_type_label,
-    space_type_name,
-    with_role_name,
-)
+from xknxeditor.app.plugins.project.space_text import with_role_name
 from xknxeditor.app.word_search import has_words, search_text, search_words
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.whole_file import write_whole_text
@@ -100,50 +101,6 @@ _MODE_CSV, _MODE_SHEET, _MODE_LEGEND = 0, 1, 2
 # The most of the line's width the name of the other project takes in an entry of Project Diff
 # (in a narrow window more: it stays readable there).
 _DIFF_NAME_SHARE = 0.3
-
-
-def _change_text(change: FieldChange, other_name: str) -> str:
-    """A field that differs, with its value in the open project and in the other one, which is
-    named ``other_name``."""
-    if (differs := S.TOOLS_DIFF_DIFFERS.get(change.name)) is not None:
-        return differs
-    texts: dict[str, Callable[[str], str]] = {
-        "security": lambda mode: {
-            "Auto": S.GA_SECURITY_AUTO,
-            "On": S.SECURITY_FORCED_ON,
-            "Off": S.SECURITY_FORCED_OFF,
-        }.get(mode, mode),
-        "style": lambda style: {
-            "ThreeLevel": S.GA_STYLE_THREE_LEVEL,
-            "TwoLevel": S.GA_STYLE_TWO_LEVEL,
-            "Free": S.GA_STYLE_FREE,
-        }.get(style, style),
-        "status": status_label,
-        "type": _type_text,
-        "usage": lambda usage: usage_label(usage) if usage else "",
-        "latency": lambda ms: dict(latency_options()).get(int(ms), f"{ms} ms"),
-    }
-
-    def value(raw: str | bool | None) -> str:
-        if isinstance(raw, bool):
-            return S.BTN_YES if raw else S.BTN_NO
-        text = raw or ""
-        return texts[change.name](text) if change.name in texts else text
-
-    label = S.TOOLS_DIFF_FIELD[change.name]
-    return S.TOOLS_DIFF_VALUES.format(
-        field=label,
-        current=value(change.current),
-        other=value(change.other),
-        name=other_name,
-    )
-
-
-def _type_text(code: str) -> str:
-    """The type of a function (a KNX FunctionType code) or of a part of the building."""
-    if not code or code.startswith("FT-"):
-        return function_type_label(code)
-    return space_type_name(code)
 
 
 def _help_marker(text: str) -> None:
@@ -296,6 +253,12 @@ def _differences_text(found: Sequence[Difference]) -> str:
 
 
 class ToolsPanel:
+    # Shows the element of an entry of Project Diff (None: entries cannot be opened).
+    _on_show_compared: Callable[[DiffResult, DiffEntry], None] | None = None
+    # The comparison shown, and its filter.
+    _diff_result: DiffResult | None = None
+    _diff_filter: DiffFilter | None = None
+
     def __init__(
         self,
         get_devices: Callable[[], list[Device]],
@@ -341,6 +304,7 @@ class ToolsPanel:
         get_differing_links: Callable[[], Sequence[MovedLinks]] = tuple,
         get_revision: Callable[[], int] = lambda: 0,
         application_ready: Callable[[Device], bool] = lambda _device: True,
+        on_show_compared: Callable[[DiffResult, DiffEntry], None] | None = None,
         load_label_settings: Callable[[], LabelSettings] = LabelSettings,
         save_label_settings: Callable[[LabelSettings], None] = lambda _settings: None,
     ) -> None:
@@ -360,8 +324,9 @@ class ToolsPanel:
         The preview of Replace Device marks the group objects that differ by what
         ``get_object_meanings`` tells, once the applications are loaded (``application_ready``)
         and anew when ``get_revision`` changes; ``get_differing_links`` gives the links the last
-        replacement moved to such objects. The Labels tab starts with ``load_label_settings`` and
-        keeps every change with ``save_label_settings``."""
+        replacement moved to such objects. ``on_show_compared`` shows the element of an entry of
+        Project Diff that is in the open project, if it is still there. The Labels tab starts
+        with ``load_label_settings`` and keeps every change with ``save_label_settings``."""
         self._copy_tab = ExtendedCopyTab(
             get_style=get_group_address_style,
             get_segments=get_segment_choices,
@@ -401,6 +366,7 @@ class ToolsPanel:
         self._get_group_address_style = get_group_address_style
         self._on_shift_group_addresses = on_shift_group_addresses
         self._on_diff_projects = on_diff_projects
+        self._on_show_compared = on_show_compared
         # Shows the backups of the project, where Project Diff with one of them starts.
         self.show_backups: Callable[[], None] | None = None
 
@@ -476,7 +442,8 @@ class ToolsPanel:
             self._diff_job.cancel()
             self._diff_job = None
         # Project Diff state: last result, the other project's name, error.
-        self._diff_result: DiffResult | None = None
+        self._diff_result = None
+        self._diff_filter = None
         self._diff_other_name = ""
         self._diff_error = ""
         # The other project when it needs a password, and the password entered for it.
@@ -1396,16 +1363,67 @@ class ToolsPanel:
         imgui.text_disabled(
             outcome(S.TOOLS_DIFF_COUNT(result.total).format(count=result.total))
         )
+        # Every comparison starts with an empty filter.
+        if self._diff_filter is None or self._diff_filter.result is not result:
+            self._diff_filter = DiffFilter(result)
+        self._render_diff_filter(self._diff_filter)
+        shown = self._diff_filter.shown()
+        titles = (
+            S.TOOLS_DIFF_PROJECT,
+            S.TOOLS_DIFF_DEVICES,
+            S.TOOLS_DIFF_GAS,
+            S.TOOLS_DIFF_GROUPS,
+            S.TOOLS_DIFF_SPACES,
+            S.TOOLS_DIFF_FUNCTIONS,
+            S.TOOLS_DIFF_TOPOLOGY,
+            S.TOOLS_DIFF_TRADES,
+        )
         if imgui.begin_child("##diff_result"):
-            self._render_diff_section(S.TOOLS_DIFF_PROJECT, result.project)
-            self._render_diff_section(S.TOOLS_DIFF_DEVICES, result.devices)
-            self._render_diff_section(S.TOOLS_DIFF_GAS, result.group_addresses)
-            self._render_diff_section(S.TOOLS_DIFF_GROUPS, result.group_ranges)
-            self._render_diff_section(S.TOOLS_DIFF_SPACES, result.spaces)
-            self._render_diff_section(S.TOOLS_DIFF_FUNCTIONS, result.functions)
-            self._render_diff_section(S.TOOLS_DIFF_TOPOLOGY, result.topology)
-            self._render_diff_section(S.TOOLS_DIFF_TRADES, result.trades)
+            if not any(shown):
+                imgui.push_text_wrap_pos(0.0)
+                imgui.text_disabled(S.TOOLS_DIFF_NOTHING_FITS)
+                imgui.pop_text_wrap_pos()
+            for title, entries in zip(titles, shown, strict=True):
+                self._render_diff_section(title, entries)
         imgui.end_child()
+
+    def _render_diff_filter(self, shown: DiffFilter) -> None:
+        """The filter of the result, and beside it (below it in a narrow window) which side it
+        shows."""
+
+        def label(sides: Sides) -> str:
+            return {
+                "all": S.TOOLS_DIFF_ALL,
+                "changed": S.TOOLS_DIFF_DIFFERENT,
+                "open_project": S.TOOLS_DIFF_ONLY_OPEN,
+                "other_project": S.TOOLS_DIFF_ONLY_OTHER.format(
+                    name=fit_text(self._diff_other_name, px(200.0))
+                ),
+            }[sides]
+
+        style = imgui.get_style()
+        room = imgui.get_content_region_avail().x
+        width = min(
+            max(imgui.calc_text_size(label(sides)).x for sides in SIDES)
+            + imgui.get_frame_height()
+            + 2 * style.frame_padding.x,
+            room,
+        )
+        beside = room - width - style.item_spacing.x >= px(200.0)
+        shown.text = filter_box(
+            "##diff_filter",
+            S.TOOLS_DIFF_FILTER_HINT,
+            shown.text,
+            reserve=width + style.item_spacing.x if beside else 0.0,
+        )
+        if beside:
+            imgui.same_line()
+        imgui.set_next_item_width(width)
+        if begin_combo("##diff_sides", label(shown.sides)):
+            for sides in SIDES:
+                if combo_entry(f"{label(sides)}##{sides}", sides == shown.sides):
+                    shown.sides = sides
+            end_combo()
 
     def _render_diff_progress(self, job: DiffJob) -> None:
         """How far a running comparison is, with the button that stops it."""
@@ -1437,7 +1455,7 @@ class ToolsPanel:
         beside = imgui.calc_text_size(f"[{S.TOOLS_DIFF_ONLY_OTHER.format(name='')}]").x
         room = min(max(width * _DIFF_NAME_SHARE, px(200.0)), width - beside)
         other = fit_text(self._diff_other_name, room)
-        for index, e in enumerate(entries):
+        for e in entries:
             if e.only_in is None:
                 tag = S.TOOLS_DIFF_DIFFERENT
             elif e.only_in == "open_project":
@@ -1453,27 +1471,61 @@ class ToolsPanel:
                 and imgui.is_item_hovered()
             ):
                 imgui.set_tooltip(self._diff_other_name)
-            detail = "; ".join(_change_text(c, other) for c in e.changes) or e.detail
-            name = e.key
-            if e.type and not e.type.startswith("FT-"):
-                kinds = S.TOOLS_DIFF_TOPOLOGY_TYPE
-                name = f"{kinds.get(e.type) or space_type_name(e.type)} {name}"
-            text = f"{name}  {detail}".rstrip()
+            detail = "; ".join(change_text(c, other) for c in e.changes) or e.detail
+            text = f"{entry_name(e)}  {detail}".rstrip()
             # Beside the side, or below it where only a narrow column would be left.
             same_line_if_fits(min(imgui.calc_text_size(text).x, px(200.0)))
-            imgui.text_wrapped(text)
+            # By the entry, not by its place, which the filter changes.
+            imgui.push_id(str(id(e)))
+            self._render_diff_entry(e, text)
             if e.rows:
-                imgui.push_id(index)
                 self._render_diff_rows(e)
-                imgui.pop_id()
+            imgui.pop_id()
         imgui.pop_id()
+
+    def _render_diff_entry(self, entry: DiffEntry, text: str) -> None:
+        """The text of an entry; that of one in the open project looks like a link, and a click
+        shows its element."""
+        result = self._diff_result
+        if entry.element is None or result is None or self._on_show_compared is None:
+            imgui.text_wrapped(text)
+            return
+        at = imgui.get_cursor_screen_pos()
+        width = max(imgui.get_content_region_avail().x, 1.0)
+        height = imgui.calc_text_size(text, False, width).y
+        if imgui.selectable(
+            f"##show {entry.key}", False, 0, imgui.ImVec2(width, height)
+        )[0]:
+            self._on_show_compared(result, entry)
+        if imgui.is_item_hovered():
+            imgui.set_mouse_cursor(imgui.MouseCursor_.hand)
+        imgui.set_cursor_screen_pos(at)
+        link = imgui.get_style_color_vec4(imgui.Col_.text_link)
+        imgui.push_style_color(imgui.Col_.text, link)
+        imgui.text_wrapped(text)
+        imgui.pop_style_color()
+        # Its name is underlined (of a long one the first line), as the color alone is also that
+        # of the side.
+        name = min(imgui.calc_text_size(entry_name(entry)).x, width)
+        below = at.y + imgui.get_text_line_height()
+        imgui.get_window_draw_list().add_line(
+            imgui.ImVec2(at.x, below),
+            imgui.ImVec2(at.x + name, below),
+            imgui.get_color_u32(link),
+        )
 
     def _render_diff_rows(self, entry: DiffEntry) -> None:
         """The parameters and group objects of a changed device, the group addresses of a
         function or the devices of a trade, collapsed: what each is in the open project and in the
         other one."""
         label = S.TOOLS_DIFF_COUNT(len(entry.rows)).format(count=len(entry.rows))
-        if not tree_node(f"{label}###diff_rows_{entry.key}"):
+        found = self._diff_filter is not None and self._diff_filter.found_in_rows(entry)
+        # Open where the filter found something in them. This is a node of its own for imgui, so
+        # that they are open or closed as before once the filter is cleared.
+        if found:
+            imgui.set_next_item_open(True, imgui.Cond_.once)
+        node = "found" if found else "rows"
+        if not tree_node(f"{label}###diff_{node}_{entry.key}"):
             return
         for section, title in (
             ("parameter", S.COMPARE_SECTION_PARAMETERS),

@@ -689,6 +689,12 @@ msgstr "ID Progetto"
 msgid "Original Project ID"
 msgstr "ID progetto originale"
 
+msgid "Project Number"
+msgstr "Numero Progetto"
+
+msgid "Contract Number"
+msgstr "Numero Contratto"
+
 msgid "Master Data (Signed)"
 msgstr "Dati master (firmati)"
 
@@ -1463,6 +1469,24 @@ msgstr "Elimina cartella"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Eliminare questa cartella e tutti gli indirizzi di gruppo che contiene? L'operazione può essere annullata."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Questa cartella è vuota. Eliminarla? L'operazione può essere annullata."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Viene eliminato anche {count} gruppo che contiene."
+msgstr[1] "Vengono eliminati anche {count} di gruppi che contiene."
+msgstr[2] "Vengono eliminati anche {count} gruppi che contiene."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Viene eliminato {count} indirizzo di gruppo."
+msgstr[1] "Vengono eliminati {count} di indirizzi di gruppo."
+msgstr[2] "Vengono eliminati {count} indirizzi di gruppo."
+
+msgid "There is no group address in it."
+msgstr "Non contiene alcun indirizzo di gruppo."
+
 msgid "Invalid address or already in use."
 msgstr "Indirizzo non valido o già in uso."
 
@@ -1820,6 +1844,18 @@ msgstr "Avviato da un client MCP."
 msgid "failed"
 msgstr "non riuscito"
 
+msgid "Show Device"
+msgstr "Mostra dispositivo"
+
+msgid "This is no operation on a device of the project"
+msgstr "Questa non è un'operazione su un dispositivo del progetto"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Questa operazione appartiene a un progetto aperto in precedenza"
+
+msgid "The device was deleted from the project"
+msgstr "Il dispositivo è stato eliminato dal progetto"
+
 msgid "No details available"
 msgstr "Nessun dettaglio disponibile"
 
@@ -1939,6 +1975,10 @@ msgstr "Attivato"
 
 msgid "Deactivated"
 msgstr "Disattivato"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: l'oggetto di comunicazione {object} ha il tipo di dato {object_type}, l'indirizzo di gruppo {address} mantiene {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2527,6 +2567,21 @@ msgstr "Solo in {name}"
 
 msgid "Different"
 msgstr "Diverso"
+
+msgid "All differences"
+msgstr "Tutte le differenze"
+
+msgid "Filter differences…"
+msgstr "Filtra differenze…"
+
+msgid "No difference fits the filter."
+msgstr "Nessuna differenza corrisponde al filtro."
+
+msgid "This element was deleted since the comparison."
+msgstr "Questo elemento è stato eliminato dopo il confronto."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Il progetto è in uso da un'altra attività. Riprovare tra un momento."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3905,6 +3960,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} gruppo ha ricevuto un'altra descrizione."
 msgstr[1] "{count} di gruppi hanno ricevuto un'altra descrizione."
 msgstr[2] "{count} gruppi hanno ricevuto un'altra descrizione."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} gruppo ha ricevuto un altro nome:"
+msgstr[1] "{count} di gruppi hanno ricevuto un altro nome:"
+msgstr[2] "{count} gruppi hanno ricevuto un altro nome:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} indirizzo di gruppo ha ricevuto un altro nome:"
+msgstr[1] "{count} di indirizzi di gruppo hanno ricevuto un altro nome:"
+msgstr[2] "{count} indirizzi di gruppo hanno ricevuto un altro nome:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7135,6 +7202,15 @@ msgstr "Assegnazioni canali"
 msgid "No channel assignments saved on this line."
 msgstr "Nessuna assegnazione di canale salvata su questa linea."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (salvato per l'indirizzo {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Salvato per un altro dispositivo ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "«Rimuovi assegnazione» rimuove l'assegnazione salvata per l'indirizzo {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Nessun canale di questo tipo è abilitato nei parametri del dispositivo."
 
@@ -7239,6 +7315,18 @@ msgstr "Non invia e non riceve"
 
 msgid "The product data of the device is missing"
 msgstr "Mancano i dati di prodotto del dispositivo"
+
+msgid "Not linked yet"
+msgstr "Non ancora collegato"
+
+msgid "Sender: {devices}"
+msgstr "Mittente: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} oggetto di comunicazione collegato"
+msgstr[1] "{count} di oggetti di comunicazione collegati"
+msgstr[2] "{count} oggetti di comunicazione collegati"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

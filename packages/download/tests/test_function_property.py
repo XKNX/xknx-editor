@@ -18,9 +18,7 @@ from xknx.telegram.apci import (
 )
 from xknx.telegram.tpci import TAck, TDataConnected
 
-from xknxeditor.download import function_property
 from xknxeditor.download.errors import UnexpectedAnswer
-from xknxeditor.download.function_property import EmptyFunctionPropertyStateResponse
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.response_matching import answers
 from xknxeditor.download.session import XknxBusConnection
@@ -34,11 +32,11 @@ def test_empty_scan_response_roundtrips_cemi() -> None:
     assert frame.src_addr == IndividualAddress("1.0.39")
     assert frame.dst_addr == IndividualAddress("1.0.8")
     assert frame.tpci == TDataConnected(sequence_number=2)
-    assert isinstance(frame.payload, EmptyFunctionPropertyStateResponse)
+    assert isinstance(frame.payload, FunctionPropertyStateResponse)
+    assert frame.payload.return_code is None
     assert (frame.payload.object_index, frame.payload.property_id) == (160, 1)
     assert frame.payload.calculated_length() == 3
     assert frame.to_knx() == raw
-    assert "return_code" not in str(frame.payload)
 
 
 @pytest.mark.parametrize(
@@ -58,18 +56,6 @@ def test_nonempty_responses_keep_all_result_octets(result: bytes) -> None:
 def test_truncated_response_still_fails(raw: bytes) -> None:
     with pytest.raises(ConversionError):
         FunctionPropertyStateResponse.from_knx(raw)
-
-
-def test_repeated_install_keeps_normal_parser() -> None:
-    function_property.install()
-    function_property.install()
-    assert isinstance(
-        APCI.from_knx(bytes.fromhex("02c9a001")), EmptyFunctionPropertyStateResponse
-    )
-    assert (
-        type(APCI.from_knx(bytes.fromhex("02c9a00100")))
-        is FunctionPropertyStateResponse
-    )
 
 
 @pytest.mark.parametrize(

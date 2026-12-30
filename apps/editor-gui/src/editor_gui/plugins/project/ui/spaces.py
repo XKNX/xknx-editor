@@ -47,6 +47,7 @@ from editor_gui.plugins.project.ui.paste_special import (
     render_delete_item,
 )
 from editor_gui.plugins.project.ui.topology import render_read_device_item
+from editor_gui.plugins.project.ui.tree_branches import Branches, TreeBranches
 from editor_gui.plugins.project.ui.tree_drag import (
     Dragged,
     drag_source,
@@ -56,6 +57,8 @@ from editor_gui.plugins.project.ui.tree_drag import (
 from editor_gui.plugins.project.ui.tree_rows import TreeRows
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.description import (
+    described_row_label,
+    leading_description,
     render_description,
     render_device_marks,
     row_details_wanted,
@@ -248,6 +251,8 @@ class SpacesPanel:
         suggestions: FunctionSuggestions | None = None,
         light: LightFromObjects | None = None,
         on_show_group_address: Callable[[int], None] | None = None,
+        description_first: Callable[[], bool] = lambda: False,
+        branches: TreeBranches | None = None,
     ) -> None:
         """``on_add_devices`` opens the catalog to add new devices into a space (by id);
         ``notify`` shows the reason an edit was refused; ``one_undo_step`` makes the edits of
@@ -263,8 +268,10 @@ class SpacesPanel:
         KNX Secure key of the project, which the question before deleting one mentions.
         ``suggestions`` is the dialog of "Suggest Functions…", ``light`` that of "Function from
         Group Objects…". ``take_requested`` gives, once, the
-        building part ("space") or function another view asked to show here (kind, id).
-        ``on_show_group_address`` shows a group address (by id) in the Group Addresses tree."""
+        building part ("space"), function or trade another view asked to show here (kind, id).
+        ``on_show_group_address`` shows a group address (by id) in the Group Addresses tree.
+        ``description_first``: whether a device's row shows its description before its name."""
+        self._description_first = description_first
         self._on_show_group_address = on_show_group_address
         self._take_requested = take_requested
         # What was asked for, until it is drawn: scrolled to, with the building parts it is in
@@ -350,6 +357,8 @@ class SpacesPanel:
             why_no_pasted_links,
         )
         self._filter_text: str = ""
+        # Which branches are open, also after a restart.
+        self._branches = branches or TreeBranches("buildings")
         self._search = BuildingSearch(self._device_label)
         # "Link with Group Address" dialog state.
         self._link_filter = ""
@@ -412,6 +421,9 @@ class SpacesPanel:
         if requested is None:
             return
         kind, ident = requested
+        if kind == "trade":
+            self._adopt_trade(ident)
+            return
         path = self._path_to(self._view.spaces, kind, ident)
         if path is None:
             return  # deleted meanwhile
@@ -433,6 +445,23 @@ class SpacesPanel:
                 found.has_function(f) for f in path[-1].functions if f.id == ident
             )
         if not shown:
+            self._filter_text = ""
+
+    def _adopt_trade(self, trade_id: int) -> None:
+        """Select a trade another view asked to show, and clear a filter that hides it."""
+        if _find_node(self._view.trades, trade_id) is None:
+            return  # deleted meanwhile
+        self._clear_selection()
+        self._selected_trade = trade_id
+        self._on_select_element("trade", trade_id)
+        self._reveal = ("trade", trade_id)
+        self._reveal_in = set()
+        above = _parent_id(self._view.trades, trade_id)
+        while above is not None:
+            self._reveal_in.add(above)
+            above = _parent_id(self._view.trades, above)
+        found = self._search.find(self._view, self._filter_text)
+        if found is not None and trade_id not in found.shown_trades:
             self._filter_text = ""
 
     def _path_to(
@@ -461,9 +490,11 @@ class SpacesPanel:
         drawn = begin_tree_area("##spaces_tree", real=self._frame_is_real)
         self._shortcut_row = None
         self._rows.begin()
+        self._branches.begin(self._all_branches, filtering=found is not None)
         self._forget_deleted()
         self._render_tree(self._view.spaces, found)
         self._rows.end(real=self._frame_is_real)
+        self._branches.end()
         if self._paste_dialog is not None:
             self._paste_dialog.handle_shortcuts(self._shortcut_row, self._rows)
         else:
@@ -524,17 +555,42 @@ class SpacesPanel:
                 device.id == device_id for device in self._get_space_devices()
             )
 
+    def _all_branches(self) -> Branches:
+        # Read now: what this frame shows can be the placeholder of a busy project.
+        view = self._get_buildings_view()
+        yield from (("spaces_root", True), ("trades_root", True), ("unassigned", False))
+        spaces = list(view.spaces)
+        while spaces:
+            space = spaces.pop()
+            spaces.extend(space.children)
+            yield f"sp{space.id}", True
+            for function in space.functions:
+                yield f"fn{function.id}", False
+        trades = list(view.trades)
+        while trades:
+            trade = trades.pop()
+            trades.extend(trade.children)
+            yield f"trade{trade.id}", False
+
     def _render_tree(self, tree: list["SpaceInfo"], found: Found | None) -> None:
         """The buildings and trades below the filter box, with their menus and dialogs: only
         what the filter ``found`` (None: everything)."""
         # "Buildings" holds the buildings, "Trades" the trades: both open by default.
         flags = imgui.TreeNodeFlags_.default_open
-        if self._reveal is not None:
-            imgui.set_next_item_open(True, imgui.Cond_.always)
+        reveal = self._reveal is not None and self._reveal[0] != "trade"
+        if imgui.begin_popup_context_window("##spaces_tree_ctx"):
+            self._branches.render_menu_items()
+            imgui.end_popup()
         self._rows.row(("buildings",))
+        if reveal or "spaces_root" not in self._branches.drawn:
+            self._branches.before("spaces_root", first=True, reveal=reveal)
         buildings_open = tree_node(
             node_label(M.SPACES_ROOT_BUILDINGS, "spaces_root"), flags
         )
+        if self._branches.drawn.get("spaces_root") != buildings_open:
+            self._branches.after(
+                "spaces_root", buildings_open, first=True, reveal=reveal
+            )
         keyboard_moved_here()
         if self._on_create_space is not None and context_menu("##spaces_root_ctx"):
             if imgui.menu_item(M.SPACES_ADD_BUILDINGS, "", False)[0]:
@@ -544,6 +600,8 @@ class SpacesPanel:
             ):
                 self._suggestions.open()
             self._render_paste_items(lambda c: self._space_copy_target(None, c))
+            imgui.separator()
+            self._branches.render_menu_items()
             imgui.end_popup()
         self._drop_on_space(None)
         if buildings_open:
@@ -750,10 +808,12 @@ class SpacesPanel:
         # A space found itself (by its name, number, type or description) shows all its contents;
         # otherwise only the devices and functions found (and child spaces with some).
         show_all = found is None or space.id in found.spaces
-        if found is not None or (
-            self._reveal is not None and space.id in self._reveal_in
-        ):
-            imgui.set_next_item_open(True, imgui.Cond_.always)
+        branch = f"sp{space.id}"
+        reveal = found is not None or (
+            self._reveal is not None
+            and self._reveal[0] != "trade"
+            and space.id in self._reveal_in
+        )
         # A click selects the space (its details show in place of the device's), the arrow and
         # a double click open it.
         flags = (
@@ -781,7 +841,11 @@ class SpacesPanel:
                 ),
             )
         self._rows.row(("space", space.id))
-        open_node = tree_node(node_label(space_label(space), f"sp{space.id}"), flags)
+        if reveal or branch not in self._branches.drawn:
+            self._branches.before(branch, first=True, reveal=reveal)
+        open_node = tree_node(node_label(space_label(space), branch), flags)
+        if self._branches.drawn.get(branch) != open_node:
+            self._branches.after(branch, open_node, first=True, reveal=reveal)
         if self._reveal == ("space", space.id):
             imgui.set_scroll_here_y()
         if self._on_select_space is not None and row_chosen():
@@ -926,6 +990,9 @@ class SpacesPanel:
             self._paste_dialog.render_paste_items(
                 lambda c: self._space_copy_target(space, c)
             )
+            imgui.separator()
+        self._branches.render_menu_items()
+        if self._on_remove_space is not None:
             imgui.separator()
         if self._on_remove_space is not None and render_delete_item(S.SPACES_DELETE):
             self._ask_delete_space(space.id)
@@ -1103,13 +1170,16 @@ class SpacesPanel:
             return
         # Open while the filter finds something in it, by an id of its own: it is open or closed as
         # before once the filter is cleared.
-        ident = "unassigned"
-        if found is not None:
-            ident = "found##unassigned"
-            imgui.set_next_item_open(True, imgui.Cond_.always)
+        ident = "unassigned" if found is None else "found##unassigned"
         title = f"{S.SPACES_UNASSIGNED_TITLE} ({len(devices)})"
         self._rows.row(("unassigned",))
+        if found is not None:
+            imgui.set_next_item_open(True, imgui.Cond_.always)
+        elif ident not in self._branches.drawn:
+            self._branches.before(ident, first=False)
         opened = tree_node(node_label(title, ident))
+        if found is None and self._branches.drawn.get(ident) != opened:
+            self._branches.after(ident, opened, first=False)
         keyboard_moved_here()
         if not opened:
             return
@@ -1121,12 +1191,17 @@ class SpacesPanel:
         imgui.tree_pop()
 
     def _device_label(self, device: "SpaceDeviceInfo") -> str:
+        address, name = self._device_texts(device)
+        ia = f"{address}  " if address else ""
+        return f"{ia}{name}".strip()
+
+    def _device_texts(self, device: "SpaceDeviceInfo") -> tuple[str, str]:
+        """The address and the name a device is shown with."""
         # On a line without a device number: its line ("1.5.-").
         address = device.individual_address or self._get_parked_address(device.id)
-        ia = f"{address}  " if address else ""
-        # Unnamed: the product/hardware name; the description shows behind its icon only.
-        primary = device.name or device.product_name or device.hardware_name or "?"
-        return f"{ia}{primary}".strip()
+        # Unnamed: the product/hardware name; the description never stands in for it.
+        name = device.name or device.product_name or device.hardware_name or "?"
+        return address, name
 
     def _render_device(
         self,
@@ -1135,7 +1210,7 @@ class SpacesPanel:
         trade_id: int | None = None,
         path: str = "",
     ) -> None:
-        detail = device.description
+        detail: str | None = device.description
         leaf = self._device_label(device)
         # A building part, trade, function or another element selected after the device takes
         # the highlight (the device stays the one the editor shows).
@@ -1146,6 +1221,12 @@ class SpacesPanel:
         )
         # The same device can be in a space and in trades: the ids stay apart per place.
         where = f"t{trade_id}" if trade_id is not None else ""
+        ident = f"spdev{where}{device.id}"
+        label = f"{leaf}##{ident}"
+        if self._description_first():
+            address, name = self._device_texts(device)
+            label = described_row_label(address, detail, name, ident)
+            _shown, detail = leading_description(detail)
         place = (device.id, space_id, trade_id)
         named = selected and (self._shortcut_row is None or self._device_place == place)
         row = ("device", *place)
@@ -1166,10 +1247,7 @@ class SpacesPanel:
                     else None
                 ),
             )
-        if (
-            row_selectable(f"{leaf}##spdev{where}{device.id}", selected)[0]
-            or keyboard_moved_here()
-        ):
+        if row_selectable(label, selected)[0] or keyboard_moved_here():
             self._clear_selection()
             self._device_place = place
             self._on_select_device_id(device.id)
@@ -1289,16 +1367,23 @@ class SpacesPanel:
     def _render_trades(self, found: Found | None) -> None:
         """The "Trades" root: the trades, each with its sub-trades and devices."""
         trades = self._view.trades
+        reveal = self._reveal is not None and self._reveal[0] == "trade"
         self._rows.row(("trades",))
+        if reveal or "trades_root" not in self._branches.drawn:
+            self._branches.before("trades_root", first=True, reveal=reveal)
         open_root = tree_node(
             node_label(M.SPACES_ROOT_TRADES, "trades_root"),
             imgui.TreeNodeFlags_.default_open,
         )
+        if self._branches.drawn.get("trades_root") != open_root:
+            self._branches.after("trades_root", open_root, first=True, reveal=reveal)
         keyboard_moved_here()
         if self._on_create_trade is not None and context_menu("##trades_root_ctx"):
             if imgui.menu_item(S.TRADES_ADD, "", False)[0]:
                 self._start_add(_TRADE, None, M.SPACES_ROOT_TRADES)
             self._render_paste_items(lambda c: self._trade_copy_target(None, c))
+            imgui.separator()
+            self._branches.render_menu_items()
             imgui.end_popup()
         self._drop_on_trade(None)
         if not open_root:
@@ -1312,8 +1397,12 @@ class SpacesPanel:
             return
         # As a space: one found itself shows all its devices.
         show_all = found is None or trade.id in found.trades
-        if found is not None:
-            imgui.set_next_item_open(True, imgui.Cond_.always)
+        branch = f"trade{trade.id}"
+        reveal = found is not None or (
+            self._reveal is not None
+            and self._reveal[0] == "trade"
+            and trade.id in self._reveal_in
+        )
         # A click selects the trade (its details show in place of the device's), the arrow and
         # a double click open it.
         flags = (
@@ -1332,7 +1421,13 @@ class SpacesPanel:
             )
         label = trade_label(trade)
         self._rows.row(("trade", trade.id))
-        open_node = tree_node(node_label(label, f"trade{trade.id}"), flags)
+        if reveal or branch not in self._branches.drawn:
+            self._branches.before(branch, first=False, reveal=reveal)
+        open_node = tree_node(node_label(label, branch), flags)
+        if self._branches.drawn.get(branch) != open_node:
+            self._branches.after(branch, open_node, first=False, reveal=reveal)
+        if self._reveal == ("trade", trade.id):
+            imgui.set_scroll_here_y()
         if row_chosen():
             self._clear_selection()
             self._selected_trade = trade.id
@@ -1383,6 +1478,9 @@ class SpacesPanel:
             self._paste_dialog.render_paste_items(
                 lambda c: self._trade_copy_target(trade, c)
             )
+            imgui.separator()
+        self._branches.render_menu_items()
+        if self._on_remove_trade is not None:
             imgui.separator()
         if self._on_remove_trade is not None and render_delete_item(S.SPACES_DELETE):
             self._on_remove_trade(trade.id)
@@ -1517,8 +1615,9 @@ class SpacesPanel:
             imgui.TreeNodeFlags_.open_on_arrow
             | imgui.TreeNodeFlags_.open_on_double_click
         )
+        leaf = imgui.TreeNodeFlags_.leaf
         if not function.group_addresses:
-            flags |= imgui.TreeNodeFlags_.leaf
+            flags |= leaf
         if self._selected_function == function.id:
             flags |= imgui.TreeNodeFlags_.selected
             remove = self._on_remove_function
@@ -1555,7 +1654,13 @@ class SpacesPanel:
                 return
             imgui.set_next_item_open(True, imgui.Cond_.always)
         self._rows.row(("function", function.id))
+        # While found, it is no branch the user opened or closed.
+        branch = None if by_link or flags & leaf else f"fn{function.id}"
+        if branch is not None and branch not in self._branches.drawn:
+            self._branches.before(branch, first=False)
         open_node = tree_node(row, flags)
+        if branch is not None and self._branches.drawn.get(branch) != open_node:
+            self._branches.after(branch, open_node, first=False)
         if self._reveal == ("function", function.id):
             imgui.set_scroll_here_y()
         if row_chosen():

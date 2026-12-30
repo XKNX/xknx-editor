@@ -66,6 +66,7 @@ def test_one_tick_per_frame_in_service_order(app: MagicMock) -> None:
         "services.connection_session.tick",
         "_render_status_bar",
         "_project_plugin.render_overlays",
+        "services.monitor.refresh_group_keys",
         "services.monitor_log.autosave_tick",
         "services.backups.tick",
         "_backups_plugin.render_window",

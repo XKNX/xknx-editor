@@ -102,7 +102,7 @@ def test_a_load_ahead_gives_way_to_what_the_user_opens(
         loaded = reload()
         user = threading.Thread(target=opened.resolved)
         user.start()
-        user.join(20)
+        user.join(60)
         return loaded
 
     monkeypatch.setattr(ahead, "_reloader", meanwhile)

@@ -22,6 +22,9 @@ def _backbone(detail: str) -> list[dict[str, Any]]:
             "key": "0",
             "kind": "changed",
             "only_in": None,
+            # Area 0, the first of a new project.
+            "id": 1,
+            "name": "",
             "detail": detail,
             "type": "backbone",
         }

@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, cast
 
-from xknxeditor.app.dpt import DPT
+from xknxeditor.app.dpt import DPT, dpt_from_token
 from xknxeditor.app.i18n import get_locale
 from xknxeditor.app.languages import culture
 
@@ -296,6 +296,17 @@ def english_name(token: str, names: Mapping[str, str]) -> str:
 def type_name(dpt: DPT, names: Mapping[str, str]) -> str:
     """The name of ``dpt`` in the language of ``names``, else the English one it has itself."""
     return translated_name(dpt.token, names) or dpt.name
+
+
+def type_label(token: str | None, names: Mapping[str, str]) -> str:
+    """Number and name of a type as the editor shows it (``1.001 Switch``, ``5.xxx`` for a main
+    type), empty without one. English texts are not those of the master data: only a translation
+    in ``names`` is used."""
+    dpt = dpt_from_token(token)
+    if not dpt.major:
+        return ""
+    code = dpt.code if dpt.has_subtype else f"{dpt.major}.xxx"
+    return f"{code} {type_name(dpt, names)}".strip()
 
 
 def translated_master_names(master: Any, language: str) -> dict[str, str]:

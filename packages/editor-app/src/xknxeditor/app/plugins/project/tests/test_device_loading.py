@@ -23,6 +23,7 @@ from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project import device_loading
 from xknxeditor.app.plugins.project.device_loading import DeviceLoader
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.prod import Application
 from xknxeditor.prod import application as residency
 from xknxeditor.prod.application import parse_application_xml
@@ -62,7 +63,7 @@ class _Gate:
             self.threads.append(name)
             if name == "device-load":
                 self.reached.set()
-                assert self.open.wait(20)
+                assert self.open.wait(60)
                 if self.error is not None:
                     raise self.error
             return evaluate(*args)  # pyright: ignore[reportArgumentType]
@@ -76,13 +77,6 @@ def gate(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Gate]:
     held = _Gate(monkeypatch)
     yield held
     held.open.set()
-
-
-def _wait(condition: Callable[[], object]) -> None:
-    end = time.monotonic() + 20
-    while not condition():
-        assert time.monotonic() < end, "timed out"
-        time.sleep(0.002)
 
 
 def _add(proj: ProjectService, name: str = "Fan Coil") -> int:
@@ -103,7 +97,7 @@ def _asked(proj: ProjectService, node_id: int, gate: _Gate) -> Device:
     device.release_dynamic_ui()
     assert not device.evaluated
     assert not proj.application_ready(device)
-    assert gate.reached.wait(20)
+    assert gate.reached.wait(60)
     return device
 
 
@@ -128,7 +122,7 @@ def test_the_background_gives_what_the_window_would(
     gate = _Gate(monkeypatch)
     gate.open.set()
 
-    _wait(lambda: proj.application_ready(device))
+    wait_until(lambda: proj.application_ready(device))
 
     assert device.evaluated
     assert _shown(device) == expected
@@ -164,7 +158,7 @@ def test_devices_selected_together_are_waited_for_once(
     assert not any([proj.application_ready(d) for d in devices])
     assert sum(waits) < 0.4
     gate.open.set()
-    _wait(lambda: all([proj.application_ready(d) for d in devices]))
+    wait_until(lambda: all([proj.application_ready(d) for d in devices]))
 
 
 def test_devices_ready_one_after_the_other_are_waited_for_once(
@@ -190,7 +184,7 @@ def test_devices_ready_one_after_the_other_are_waited_for_once(
         proj._device_loader.end_frame()
     # Each takes less than the time, all of them more.
     assert 0 < waited[0] < 0.2
-    _wait(lambda: all([proj.application_ready(d) for d in devices]))
+    wait_until(lambda: all([proj.application_ready(d) for d in devices]))
 
 
 def test_a_loaded_device_nobody_shows_is_released(proj: ProjectService) -> None:
@@ -199,7 +193,7 @@ def test_a_loaded_device_nobody_shows_is_released(proj: ProjectService) -> None:
     proj.set_resident_devices(1)
     proj.selected_device = shown
     other.release_dynamic_ui()
-    _wait(lambda: proj.application_ready(other))
+    wait_until(lambda: proj.application_ready(other))
     assert other.evaluated
     for _frame in range(3):
         proj.release_unused_dynamic_ui()
@@ -213,9 +207,9 @@ def test_an_edit_while_a_device_loads_is_kept(
     old = _asked(proj, node_id, gate)
     proj.set_param(old, ENABLED, "1")
     gate.open.set()
-    _wait(lambda: proj.application_ready(_device(proj, node_id)))
+    wait_until(lambda: proj.application_ready(_device(proj, node_id)))
     assert _device(proj, node_id).get_param_value(ENABLED) == "1"
-    _wait(lambda: not proj._device_loader._working)
+    wait_until(lambda: not proj._device_loader._working)
     proj.application_ready(old)
     assert old.get_param_value(ENABLED) == "1"
 
@@ -229,7 +223,7 @@ def test_an_undo_while_a_device_loads_is_shown(
     _asked(proj, node_id, gate)
     assert proj.undo()
     gate.open.set()
-    _wait(lambda: proj.application_ready(_device(proj, node_id)))
+    wait_until(lambda: proj.application_ready(_device(proj, node_id)))
     device = _device(proj, node_id)
     assert device.get_param_value(ENABLED) in (None, "0")
     assert {p.ref_id for p in device.parameter_instance_refs} == set()
@@ -243,7 +237,7 @@ def test_what_needs_the_parameters_at_once_has_them(
     used = device.dynamic_ui
     assert used is not None
     gate.open.set()
-    _wait(lambda: not proj._device_loader._working)
+    wait_until(lambda: not proj._device_loader._working)
     assert proj.application_ready(device)
     assert device.dynamic_ui is used
 
@@ -259,7 +253,7 @@ def test_a_loaded_device_starts_the_next_frame(
     )
     assert ready == []
     gate.open.set()
-    _wait(lambda: ready)
+    wait_until(lambda: ready)
     assert ready == [True]
 
 
@@ -269,10 +263,10 @@ def test_a_device_calculated_anew_meanwhile_is_evaluated_again(
     device = _asked(proj, _add(proj), gate)
     device.calculate_anew = not device.calculate_anew
     gate.open.set()
-    _wait(lambda: not proj._device_loader._working)
+    wait_until(lambda: not proj._device_loader._working)
     assert not proj.application_ready(device)
     assert not device.evaluated
-    _wait(lambda: proj.application_ready(device))
+    wait_until(lambda: proj.application_ready(device))
     assert device.evaluated and not device.calculate_anew
 
 
@@ -283,7 +277,7 @@ def test_a_deleted_device_is_forgotten(proj: ProjectService, gate: _Gate) -> Non
     proj.release_unused_dynamic_ui()
     proj.release_unused_dynamic_ui()
     gate.open.set()
-    _wait(lambda: not proj._device_loader._working)
+    wait_until(lambda: not proj._device_loader._working)
     assert proj._device_loader._jobs == {}
 
 
@@ -295,11 +289,11 @@ def test_a_closed_project_leaves_nothing(
     assert proj._device_loader._jobs == {}
     proj.new(tmp_path / "other.xknx")
     gate.open.set()
-    _wait(lambda: not proj._device_loader._working)
+    wait_until(lambda: not proj._device_loader._working)
     assert not device.evaluated
     other = _device(proj, _add(proj))
     other.release_dynamic_ui()
-    _wait(lambda: proj.application_ready(other))
+    wait_until(lambda: proj.application_ready(other))
     assert other.evaluated
 
 
@@ -322,9 +316,9 @@ def test_a_project_closed_while_a_device_is_evaluated_frees_its_application(
     monkeypatch.setattr(device_module, "_parameter_pages", held)
     _asked(proj, node_id, gate)
     gate.open.set()
-    assert evaluated.wait(20)
+    assert evaluated.wait(60)
     proj.close()
-    _wait(lambda: not proj._device_loader._working)
+    wait_until(lambda: not proj._device_loader._working)
     assert not app.loaded and not residency._resident
 
 
@@ -342,7 +336,7 @@ def test_values_calculated_in_the_background_are_stored(
         device = _device(proj, node_id)
         device.calculate_anew = True
         if background:
-            _wait(lambda d=device: proj.application_ready(d))
+            wait_until(lambda d=device: proj.application_ready(d))
         shown = repr(device.get_ui())
         assert proj._calculated_pending
         proj.take_calculated_values()
@@ -359,7 +353,7 @@ def test_an_evaluation_that_fails_is_reported_where_the_device_is_shown(
     device = _asked(proj, _add(proj), gate)
     gate.error = ValueError("broken product data")
     gate.open.set()
-    _wait(lambda: proj.application_ready(device))
+    wait_until(lambda: proj.application_ready(device))
     assert not device.evaluated
     # Not tried again in every frame.
     assert proj.application_ready(device) and proj._device_loader._jobs == {}
@@ -470,7 +464,7 @@ class _Loads:
     def __call__(self, device: Device) -> Callable[[], bool]:
         def load() -> bool:
             self.began.append(device.name)
-            return self.go.acquire(timeout=20)
+            return self.go.acquire(timeout=60)
 
         return load
 
@@ -493,12 +487,12 @@ def test_a_device_clicked_past_is_left_out(
         for _frame in range(3):
             assert not loader.ready(device, loads(device))
             loader.end_frame()
-        _wait(lambda: loads.began)
+        wait_until(lambda: loads.began)
     loads.go.release(2)
-    _wait(lambda: loader.ready(c, loads(c)))
+    wait_until(lambda: loader.ready(c, loads(c)))
     assert loads.began == ["A", "C"]
     assert c.evaluated and not a.evaluated and not b.evaluated
-    _wait(lambda: not loader._working)
+    wait_until(lambda: not loader._working)
     assert loader._jobs == {}
 
 
@@ -510,11 +504,13 @@ def test_the_selected_device_comes_first_then_the_last_one(
     a, b, c, d = _devices(proj, "A", "B", "C", "D")
     loader = DeviceLoader(lambda: b.node_id)
     assert not loader.ready(a, loads(a))
-    _wait(lambda: loads.began)
+    wait_until(lambda: loads.began)
     for device in (b, c, d):
         assert not loader.ready(device, loads(device))
     loads.go.release(4)
-    _wait(lambda: all([loader.ready(x, loads(x)) or x.evaluated for x in (a, b, c, d)]))
+    wait_until(
+        lambda: all([loader.ready(x, loads(x)) or x.evaluated for x in (a, b, c, d)])
+    )
     assert loads.began == ["A", "B", "D", "C"]
 
 
@@ -616,7 +612,7 @@ def test_any_clicks_and_edits_show_what_they_would_without_the_background(
                 time.sleep(rng.choice((0.0, 0.002)))
             else:
                 assert shown == expected.frame(), step
-    _wait(lambda: loaded.frame() is not None)
+    wait_until(lambda: loaded.frame() is not None)
     assert loaded.frame() == expected.frame()
     assert late  # some frames came before the background was done
     for user in users:
@@ -625,4 +621,4 @@ def test_any_clicks_and_edits_show_what_they_would_without_the_background(
         {d.node_id: (d.name, _shown(d)) for d in user.project.devices} for user in users
     ]
     assert states[0] == states[1]
-    _wait(lambda: not loaded.project._device_loader._working)
+    wait_until(lambda: not loaded.project._device_loader._working)

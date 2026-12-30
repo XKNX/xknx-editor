@@ -330,11 +330,11 @@ msgstr "Τα μεταγενέστερα βήματα δεν μπορούν να 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Το έργο άλλαξε κατά τη δημιουργία του αντιγράφου ασφαλείας, γι' αυτό δεν έγινε επαναφορά του βήματος. Δοκιμάστε ξανά."
 
-msgid "Before import"
-msgstr "Πριν από εισαγωγή"
+msgid "Before replacement"
+msgstr "Πριν από αντικατάσταση"
 
-msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
-msgstr "Το έργο που υπήρχε στο {name} πριν από την εισαγωγή διατηρήθηκε ως αντίγραφο ασφαλείας, δείτε {menu}: {path}"
+msgid "The project that was in {name} before was kept as a backup, see {menu}: {path}"
+msgstr "Το έργο που υπήρχε προηγουμένως στο {name} διατηρήθηκε ως αντίγραφο ασφαλείας, δείτε {menu}: {path}"
 
 msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
 msgstr "Δεν υπήρχε άθικτο έργο στο {name}, οπότε δεν δημιουργήθηκε αντίγραφο ασφαλείας του. Το αρχείο διατηρήθηκε ως {path}."

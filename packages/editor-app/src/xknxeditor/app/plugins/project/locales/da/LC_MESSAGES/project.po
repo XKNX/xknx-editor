@@ -687,6 +687,12 @@ msgstr "Projekt-id"
 msgid "Original Project ID"
 msgstr "Oprindeligt projekt-id"
 
+msgid "Project Number"
+msgstr "Projektnummer"
+
+msgid "Contract Number"
+msgstr "Kontraktnummer"
+
 msgid "Master Data (Signed)"
 msgstr "Stamdata (signeret)"
 
@@ -1457,6 +1463,22 @@ msgstr "Slet mappe"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Vil du slette denne mappe og alle gruppeadresser i den? Dette kan fortrydes."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Denne mappe er tom. Vil du slette den? Dette kan fortrydes."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} gruppe i den slettes også."
+msgstr[1] "{count} grupper i den slettes også."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} gruppeadresse slettes."
+msgstr[1] "{count} gruppeadresser slettes."
+
+msgid "There is no group address in it."
+msgstr "Der er ingen gruppeadresser i den."
+
 msgid "Invalid address or already in use."
 msgstr "Ugyldig adresse, eller den er allerede i brug."
 
@@ -1814,6 +1836,18 @@ msgstr "Startet af en MCP-klient."
 msgid "failed"
 msgstr "mislykkedes"
 
+msgid "Show Device"
+msgstr "Vis enhed"
+
+msgid "This is no operation on a device of the project"
+msgstr "Dette er ikke en handling på en enhed i projektet"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Denne handling hører til et projekt, der var åbent tidligere"
+
+msgid "The device was deleted from the project"
+msgstr "Enheden er blevet slettet fra projektet"
+
 msgid "No details available"
 msgstr "Der er ingen detaljer"
 
@@ -1933,6 +1967,10 @@ msgstr "Aktiveret"
 
 msgid "Deactivated"
 msgstr "Deaktiveret"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: gruppeobjekt {object} har datatypen {object_type}, gruppeadressen {address} beholder {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2519,6 +2557,21 @@ msgstr "Kun i {name}"
 
 msgid "Different"
 msgstr "Forskellig"
+
+msgid "All differences"
+msgstr "Alle forskelle"
+
+msgid "Filter differences…"
+msgstr "Filtrer forskelle…"
+
+msgid "No difference fits the filter."
+msgstr "Ingen forskel passer til filteret."
+
+msgid "This element was deleted since the comparison."
+msgstr "Dette element er blevet slettet siden sammenligningen."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projektet bruges af en anden opgave. Prøv igen om et øjeblik."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3842,6 +3895,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} gruppe fik en anden beskrivelse."
 msgstr[1] "{count} grupper fik en anden beskrivelse."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} gruppe fik et andet navn:"
+msgstr[1] "{count} grupper fik et andet navn:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} gruppeadresse fik et andet navn:"
+msgstr[1] "{count} gruppeadresser fik et andet navn:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7030,6 +7093,15 @@ msgstr "Kanaltildelinger"
 msgid "No channel assignments saved on this line."
 msgstr "Ingen kanaltildelinger gemt på denne linje."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (gemt for adresse {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Gemt for en anden enhed ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Fjern tildeling\" fjerner tildelingen, der er gemt for adresse {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Ingen kanaler af denne type er aktiveret i enhedsparametrene."
 
@@ -7130,6 +7202,17 @@ msgstr "Hverken sender eller modtager"
 
 msgid "The product data of the device is missing"
 msgstr "Enhedens produktdata mangler"
+
+msgid "Not linked yet"
+msgstr "Endnu ikke forbundet"
+
+msgid "Sender: {devices}"
+msgstr "Afsender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} forbundet gruppeobjekt"
+msgstr[1] "{count} forbundne gruppeobjekter"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

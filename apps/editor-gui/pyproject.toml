@@ -27,7 +27,7 @@ dependencies = [
     "structlog>=26.1.0",
     "uvicorn>=0.54.0",
     "websockets>=17.3",
-    "xknx>=4.1.1,<5",
+    "xknx>=4.2.0,<5",
     "xknxeditor-catalog",
     "xknxeditor-dali",
     "xknxeditor-download",

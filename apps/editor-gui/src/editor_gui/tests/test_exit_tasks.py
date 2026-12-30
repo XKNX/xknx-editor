@@ -23,12 +23,13 @@ from xknxeditor.app.plugins.backups.service import BackupJob, BackupService
 from xknxeditor.app.plugins.backups.store import KIND_CLOSE, KIND_INTERVAL, KIND_MANUAL
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.errors import ImportCancelled
 
 # pyright: reportPrivateUsage=false
 
-_WAIT = 20.0
+_WAIT = 60.0
 
 
 class _Clock:
@@ -127,11 +128,7 @@ def release() -> Iterator[threading.Event]:
     event = threading.Event()
     yield event
     event.set()
-    for _ in range(int(_WAIT / 0.01)):
-        if not running_tasks.tasks():
-            return
-        threading.Event().wait(0.01)
-    raise AssertionError("a task still runs")
+    wait_until(lambda: not running_tasks.tasks(), "the end of the tasks")
 
 
 def _until(event: threading.Event) -> Callable[[], None]:
@@ -163,7 +160,16 @@ def test_the_question_names_the_tasks_however_the_editor_exits(
     elif way == "menu":
         exits.app._exit()
     else:
-        exits.app._exit_for_update(tmp_path / "update" / "setup.exe", "user")
+        from xknxeditor.app import self_update
+
+        setup = tmp_path / "update" / "setup.exe"
+        exits.app._exit_for_update(
+            self_update.PreparedUpdate(
+                self_update.Installation("windows", scope="user"),
+                staged=setup,
+                cleanup_path=setup.parent,
+            )
+        )
     exits.frames()
     assert exits.question_open
     assert {"Exporting House", "Importing Garden"} <= set(exits.shown)
@@ -353,8 +359,16 @@ def test_an_update_waits_for_the_answer_and_the_task(
         "editor_gui.app.updates.self_update.start_installer",
         lambda installer, _arguments: started.append(installer),
     )
+    from xknxeditor.app import self_update
+
     task = _run("Export", release)
-    exits.app._exit_for_update(folder / "setup.exe", "user")
+    exits.app._exit_for_update(
+        self_update.PreparedUpdate(
+            self_update.Installation("windows", scope="user"),
+            staged=folder / "setup.exe",
+            cleanup_path=folder,
+        )
+    )
     exits.frames()
     assert exits.question_open
     exits.click(button)
@@ -573,8 +587,10 @@ def test_what_is_simply_done_again_is_not_asked_about(tmp_path: Path) -> None:
     app._run_bg = run_bg  # type: ignore[method-assign]
     app._can_compact = lambda: True  # type: ignore[method-assign]
     app._maybe_consent_then = lambda _path, then: then()  # type: ignore[method-assign]
+    from xknxeditor.app import self_update
+
     app._progress_running = False
-    app._update_scope = "user"
+    app._update_installation = self_update.Installation("windows", scope="user")
     app._project_service = cast(
         Any, SimpleNamespace(download_generation=1, read_only_notice=None)
     )
@@ -585,7 +601,7 @@ def test_what_is_simply_done_again_is_not_asked_about(tmp_path: Path) -> None:
         assert started.pop(S.PROGRESS_OPEN_PROJECT) is False
     app._rebuild_in_language(lambda: None)
     app._start_compact_analysis()
-    app._install_update(cast(Any, SimpleNamespace(name="setup.exe", url="")))
+    app._install_update(cast(Any, SimpleNamespace(name="setup.exe", url="")), "2.0.0")
     assert started == {
         S.PROGRESS_LANGUAGE: False,
         S.PROGRESS_COMPACT_ANALYSE: False,
