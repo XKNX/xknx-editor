@@ -36,7 +36,7 @@ def test_the_commands() -> None:
 
 
 class _Manager:
-    def __init__(self, code: ReturnCode, answer: bool = True) -> None:
+    def __init__(self, code: ReturnCode | int, answer: bool = True) -> None:
         self.requests: list[APCI] = []
         self.closed = False
         self._code = code
@@ -98,9 +98,19 @@ async def test_the_device_takes_the_command(sessions: _Sessions) -> None:
     assert manager.closed
 
 
-async def test_a_refused_command(sessions: _Sessions) -> None:
-    manager = sessions.manager = _Manager(ReturnCode.E_COMMAND_INVALID)
-    with pytest.raises(LoadStateError, match="return code F2h"):
+@pytest.mark.parametrize(
+    ("code", "text"),
+    [
+        (ReturnCode.E_COMMAND_INVALID, "return code F2h"),
+        # only the function itself defines this one
+        (0xA1, "return code A1h"),
+    ],
+)
+async def test_a_refused_command(
+    sessions: _Sessions, code: ReturnCode | int, text: str
+) -> None:
+    manager = sessions.manager = _Manager(code)
+    with pytest.raises(LoadStateError, match=text):
         await send_command(object(), _DEVICE, None, read_command(0x0801))  # type: ignore[arg-type]
     assert manager.closed
 
