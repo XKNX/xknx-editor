@@ -348,6 +348,9 @@ msgstr "Sähkeen tyyppi"
 msgid "Telegram Type (Short)"
 msgstr "Sähkeen tyyppi (lyhyt)"
 
+msgid "Response"
+msgstr "Vastaus"
+
 msgid "DPT"
 msgstr "DPT"
 

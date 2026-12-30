@@ -394,6 +394,9 @@ msgstr "Typ telegramu"
 msgid "Telegram Type (Short)"
 msgstr "Typ telegramu (skrátene)"
 
+msgid "Response"
+msgstr "Odpoveď"
+
 msgid "Address"
 msgstr "Adresa"
 

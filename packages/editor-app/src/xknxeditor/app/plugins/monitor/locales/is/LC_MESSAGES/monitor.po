@@ -393,6 +393,9 @@ msgstr "Gerð skeytis"
 msgid "Telegram Type (Short)"
 msgstr "Gerð skeytis (stutt)"
 
+msgid "Response"
+msgstr "Svar"
+
 msgid "Address"
 msgstr "Vistfang"
 
