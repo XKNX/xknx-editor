@@ -130,6 +130,15 @@ msgstr "Δεν βρέθηκαν gateway"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "Το macOS ίσως δεν επιτρέπει στο XKNX Editor την πρόσβαση στο τοπικό δίκτυο. Επιτρέψτε την στις Ρυθμίσεις συστήματος > Απόρρητο και ασφάλεια > Τοπικό δίκτυο."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Το δίκτυο του κοντέινερ ίσως δεν προωθεί την αναζήτηση. Εισαγάγετε τη διεύθυνση IP της διεπαφής με το χέρι ή εκτελέστε το κοντέινερ με το δίκτυο του κεντρικού υπολογιστή."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Ένα τείχος προστασίας ίσως εμποδίζει τις απαντήσεις. Επιτρέψτε σε αυτό το XKNX Editor ή εισαγάγετε τη διεύθυνση IP της διεπαφής με το χέρι."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "Μπορείτε επίσης να εισαγάγετε τη διεύθυνση IP της διεπαφής με το χέρι."
+
 msgid "Manual Connection"
 msgstr "Χειροκίνητη Σύνδεση"
 

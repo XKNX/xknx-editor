@@ -22,7 +22,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
-from editor_gui.widgets.replace_file import replace_file_question
+from editor_gui.widgets.replace_file import project_kept_prompt, replace_file_question
 from editor_gui.widgets.tables import (
     begin_data_table,
     data_table_headers,
@@ -645,7 +645,11 @@ class RecoverPanel:
         if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         target = self._replace_target
-        answer = replace_file_question(target) if target is not None else False
+        answer = (
+            replace_file_question(target, project_kept_prompt(target))
+            if target is not None
+            else False
+        )
         if answer is not None:
             self._replace_target = None
             imgui.close_current_popup()

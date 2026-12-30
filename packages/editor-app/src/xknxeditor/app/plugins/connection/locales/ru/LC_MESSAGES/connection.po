@@ -130,6 +130,15 @@ msgstr "Шлюзы не найдены"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "Возможно, macOS не разрешает XKNX Editor доступ к локальной сети. Разрешите его в разделе «Системные настройки > Конфиденциальность и безопасность > Локальная сеть»."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Возможно, сеть контейнера не передаёт поиск дальше. Введите IP-адрес интерфейса вручную или запустите контейнер с сетью хоста."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Возможно, брандмауэр задерживает ответы. Разрешите в нём XKNX Editor или введите IP-адрес интерфейса вручную."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "IP-адрес интерфейса можно также ввести вручную."
+
 msgid "Manual Connection"
 msgstr "Ручное подключение"
 

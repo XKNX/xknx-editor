@@ -1448,6 +1448,22 @@ msgstr "Poista kansio"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Poistetaanko tämä kansio ja kaikki sen ryhmäosoitteet? Tämän voi kumota."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Tämä kansio on tyhjä. Poistetaanko se? Tämän voi kumota."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Myös {count} sen sisältämä ryhmä poistetaan."
+msgstr[1] "Myös {count} sen sisältämää ryhmää poistetaan."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} ryhmäosoite poistetaan."
+msgstr[1] "{count} ryhmäosoitetta poistetaan."
+
+msgid "There is no group address in it."
+msgstr "Siinä ei ole yhtään ryhmäosoitetta."
+
 msgid "Invalid address or already in use."
 msgstr "Virheellinen osoite tai jo käytössä."
 
@@ -3848,6 +3864,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} ryhmä sai toisen kuvauksen."
 msgstr[1] "{count} ryhmää sai toisen kuvauksen."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} ryhmä sai toisen nimen:"
+msgstr[1] "{count} ryhmää sai toisen nimen:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} ryhmäosoite sai toisen nimen:"
+msgstr[1] "{count} ryhmäosoitetta sai toisen nimen:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7036,6 +7062,15 @@ msgstr "Kanavamääritykset"
 msgid "No channel assignments saved on this line."
 msgstr "Tälle linjalle ei ole tallennettu kanavamäärityksiä."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (tallennettu osoitteelle {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Tallennettu toiselle laitteelle ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "”Poista liitos” poistaa osoitteelle {short_address} tallennetun määrityksen ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Tämän tyypin kanavia ei ole otettu käyttöön laitteen parametreissa."
 
@@ -7136,6 +7171,17 @@ msgstr "Ei lähetä eikä vastaanota"
 
 msgid "The product data of the device is missing"
 msgstr "Laitteen tuotetiedot puuttuvat"
+
+msgid "Not linked yet"
+msgstr "Ei vielä linkitetty"
+
+msgid "Sender: {devices}"
+msgstr "Lähettäjä: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} linkitetty ryhmäobjekti"
+msgstr[1] "{count} linkitettyä ryhmäobjektia"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

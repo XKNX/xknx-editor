@@ -605,3 +605,6 @@ msgstr "Lørdag"
 
 msgid "Sunday"
 msgstr "Søndag"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (fra gruppeobjekter)"

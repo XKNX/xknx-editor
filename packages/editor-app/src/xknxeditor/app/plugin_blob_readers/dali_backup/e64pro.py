@@ -421,9 +421,17 @@ def template_mode_parameters(
 
 
 def sync_parameters(device: Device, values: dict[str, str]) -> bytes | None:
-    """Update stored descriptions and template modes affected by parameter edits."""
+    """Update stored descriptions and template modes affected by parameter edits. A read-only
+    gateway keeps its saved data untouched."""
+    from xknxeditor.app.plugin_params import is_blob_read_only
+
     entry = backup(device)
-    if entry is None or device.dynamic_ui is None or not values:
+    if (
+        entry is None
+        or device.dynamic_ui is None
+        or not values
+        or is_blob_read_only(device)
+    ):
         return None
     root = deepcopy(document(entry[1]))
     modes = {v: k for k, v in TEMPLATE_MODES.items()}

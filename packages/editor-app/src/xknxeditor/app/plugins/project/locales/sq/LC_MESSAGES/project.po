@@ -1448,6 +1448,22 @@ msgstr "Fshi dosjen"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Të fshihet kjo dosje dhe çdo adresë grupi brenda saj? Ky veprim mund të zhbëhet."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Kjo dosje është bosh. Të fshihet? Ky veprim mund të zhbëhet."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Fshihet edhe {count} grup brenda saj."
+msgstr[1] "Fshihen edhe {count} grupe brenda saj."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Fshihet {count} adresë grupi."
+msgstr[1] "Fshihen {count} adresa grupi."
+
+msgid "There is no group address in it."
+msgstr "Nuk ka asnjë adresë grupi brenda saj."
+
 msgid "Invalid address or already in use."
 msgstr "Adresë e pavlefshme ose tashmë në përdorim."
 
@@ -3848,6 +3864,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grup mori një përshkrim tjetër."
 msgstr[1] "{count} grupe morën një përshkrim tjetër."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grup mori një emër tjetër:"
+msgstr[1] "{count} grupe morën një emër tjetër:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} adresë grupi mori një emër tjetër:"
+msgstr[1] "{count} adresa grupi morën një emër tjetër:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7039,6 +7065,15 @@ msgstr "Caktimet e kanaleve"
 msgid "No channel assignments saved on this line."
 msgstr "Asnjë caktim kanali i ruajtur në këtë linjë."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (ruajtur për adresën {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Ruajtur për një pajisje tjetër ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Hiq caktimin\" heq caktimin e ruajtur për adresën {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Asnjë kanal i këtij lloji nuk është aktivizuar në parametrat e pajisjes."
 
@@ -7139,6 +7174,17 @@ msgstr "As nuk dërgon, as nuk merr"
 
 msgid "The product data of the device is missing"
 msgstr "Mungojnë të dhënat e produktit të pajisjes"
+
+msgid "Not linked yet"
+msgstr "Ende i palidhur"
+
+msgid "Sender: {devices}"
+msgstr "Dërguesi: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} objekt grupi i lidhur"
+msgstr[1] "{count} objekte grupi të lidhura"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
