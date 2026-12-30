@@ -1239,6 +1239,15 @@ msgstr "Doriți să suprascrieți programul de aplicație (poate dura câteva mi
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Programul de aplicație încărcat acum în dispozitiv nu corespunde programului de aplicație din proiect. Puteți încerca o programare completă în loc de una parțială."
 
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Neîncărcat în dispozitiv: {tables}. O programare parțială nu încarcă acest lucru, de aceea nu s-a scris nimic. Încărcați întreaga aplicație ({scope})."
+
+msgid "address table"
+msgstr "tabel de adrese"
+
+msgid "association table"
+msgstr "tabel de asocieri"
+
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Acest dispozitiv are nevoie de datele master KNX, care nu au putut fi descărcate încă. Porniți din nou operațiunea după ce editorul are conexiune la internet."
 

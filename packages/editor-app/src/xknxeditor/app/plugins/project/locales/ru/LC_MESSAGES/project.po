@@ -1783,6 +1783,15 @@ msgstr "Вы хотите перезаписать прикладную прог
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Прикладная программа, загруженная в устройство, не соответствует запроектированной прикладной программе. Попробуйте выполнить полную загрузку вместо частичной."
 
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Не загружено в устройстве: {tables}. Частичная загрузка это не загружает, поэтому ничего не было записано. Загрузите приложение целиком ({scope})."
+
+msgid "address table"
+msgstr "адресная таблица"
+
+msgid "association table"
+msgstr "таблица связей"
+
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Этому устройству нужны основные данные KNX, которые пока не удалось загрузить. Запустите операцию снова, когда у редактора будет подключение к интернету."
 

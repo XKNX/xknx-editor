@@ -1489,6 +1489,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is not loaded or unloaded: the call fails with the mask version that answered and the
         expected one. Check which device uses the address before retrying.
 
+        A download of a part fails before it writes anything when the device tells that its address
+        table or association table is not loaded and that part does not load it. The error names the
+        table, and the project marks the application as not loaded: program with scope APPLICATION
+        then (PARTIAL does so by itself).
+
         A FULL download of a device that answers at its address reads its serial number, and the
         project records it when it has none for the device. When the project has another one, every
         download of the application or a part of it asks before it writes anything
@@ -1600,6 +1605,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from xknxeditor.app.device_info import serial_from_project
         from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.errors import PartialDownloadError
+        from xknxeditor.download.partial import GroupTablesNotLoaded
         from xknxeditor.proj import ProjectPasswordRequired
 
         try:
@@ -1689,6 +1695,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             tool_key_loaded=key_loaded,
                             tool_key_sent=key_sent,
                         ),
+                        completed=True,
+                    )
+            if isinstance(error, GroupTablesNotLoaded):
+                with contextlib.suppress(ToolError):
+                    _for_target(
+                        target,
+                        lambda: ctx.api.project.record_group_tables_not_loaded(nid),
                         completed=True,
                     )
             raise

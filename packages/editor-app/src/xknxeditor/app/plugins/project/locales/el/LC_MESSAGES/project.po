@@ -1778,6 +1778,15 @@ msgstr "Θέλετε να αντικαταστήσετε το πρόγραμμα
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Το πρόγραμμα εφαρμογής που είναι φορτισμένο αυτή τη στιγμή στη συσκευή δεν συμφωνεί με το προβλεπόμενο πρόγραμμα εφαρμογής. Μπορείτε να δοκιμάσετε πλήρη αντί για μερική φόρτιση."
 
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Δεν είναι φορτωμένα στη συσκευή: {tables}. Μια μερική φόρτιση δεν τα φορτώνει, γι' αυτό δεν γράφτηκε τίποτα. Φορτώστε ολόκληρη την εφαρμογή ({scope})."
+
+msgid "address table"
+msgstr "πίνακας διευθύνσεων"
+
+msgid "association table"
+msgstr "πίνακας συνδέσεων"
+
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Αυτή η συσκευή χρειάζεται τα βασικά δεδομένα KNX, τα οποία δεν ήταν ακόμη δυνατό να ληφθούν. Ξεκινήστε ξανά τη λειτουργία μόλις ο επεξεργαστής έχει σύνδεση στο διαδίκτυο."
 

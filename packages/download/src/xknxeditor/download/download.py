@@ -14,7 +14,7 @@ import functools
 import inspect
 import itertools
 import logging
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, NamedTuple, NoReturn
 
@@ -110,6 +110,7 @@ if TYPE_CHECKING:
 
     from .data_secure import DeviceSecurity
     from .image import DownloadImage, GroupCommunication
+    from .partial import TableState
     from .preflight import PreflightReport
     from .programmer import ConnectionManager
     from .project_data import SeedDevice
@@ -368,9 +369,10 @@ def _full_procedure(
     image: DownloadImage,
     application2: Application | None,
 ) -> list[object] | None:
-    """The application's full Load procedure, for a preview of a partial one: a property it
-    writes with different values is a step of the procedure even where the partial one writes
-    it once (e.g. a handshake whose start is left out). ``None`` when it does not resolve."""
+    """The application's full Load procedure, for the group tables a partial one does not load
+    and for its preview: a property it writes with different values is a step of the procedure
+    even where the partial one writes it once (e.g. a handshake whose start is left out).
+    ``None`` when it does not resolve."""
     try:
         return resolve_download_controls(
             application,
@@ -381,7 +383,7 @@ def _full_procedure(
             module_controls=image.module_load_controls,
         )
     except DownloadError as exc:
-        logger.debug("preflight: full procedure not resolved: %s", exc)
+        logger.debug("full procedure not resolved: %s", exc)
         return None
 
 
@@ -412,12 +414,15 @@ async def _partial_scope(
     confirm_full_download: Callable[[str], Awaitable[bool]] | None,
     application2: Application | None = None,
     mask_check: DeviceMaskCheck | None = None,
+    tables: Sequence[TableState] = (),
 ) -> _ScopeCheck:
     """The scope to download after checking the device's application (and the product's second
-    application program ``application2``), and its mask with ``mask_check``."""
+    application program ``application2``), and its mask with ``mask_check``. For a partial
+    scope also ``tables``, the group tables it does not load."""
     from .partial import (
         DifferentProgramLoaded,
         FullDownloadDeclined,
+        check_group_tables,
         partial_download_mismatch,
     )
     from .programmer import DeviceProgrammer
@@ -445,6 +450,8 @@ async def _partial_scope(
         reason = await partial_download_mismatch(
             programmer, application, resources, application2, mask_check
         )
+        if reason is None and scope in _PARTIAL_SCOPES:
+            await check_group_tables(programmer, tables)
     except ManagementConnectionError as exc:
         if not prefer:
             raise
@@ -475,6 +482,31 @@ async def _partial_scope(
             "Aborting on user request (PromptBeforeFullDownload)"
         )
     return _ScopeCheck(scope)
+
+
+def _tables_left_out(
+    application: Application,
+    master: MasterData | None,
+    image: DownloadImage,
+    scope: DownloadScope,
+    controls: Sequence[object],
+    application2: Application | None,
+) -> tuple[TableState, ...]:
+    """The group tables a partial download with ``controls`` relies on being loaded; none for
+    another scope."""
+    if scope not in _PARTIAL_SCOPES:
+        return ()
+    from .partial import tables_left_out
+
+    full = _full_procedure(application, master, image, application2)
+    if full is None:
+        return ()
+    return tables_left_out(
+        full,
+        controls,
+        _object_types(application, master),
+        device_mask_version(application),
+    )
 
 
 _TABLE_SCOPES = frozenset(
@@ -1097,7 +1129,9 @@ async def download(
     sent ends it with that result, as the reset can't be called back.
 
     A partial download first checks that the device runs the application and fails with
-    :class:`~.partial.DifferentProgramLoaded` otherwise. An application that prefers a
+    :class:`~.partial.DifferentProgramLoaded` otherwise, and with
+    :class:`~.partial.GroupTablesNotLoaded` when the device tells that its address or
+    association table is not loaded and the download does not load it. An application that prefers a
     partial download (``PreferPartialDownloadIfApplicationLoaded``) gets one on a full
     download when that check passes; when it does not, the full download asks
     ``confirm_full_download`` with the reason first if the application wants that
@@ -1326,6 +1360,7 @@ async def download(
             confirm_full_download,
             application2,
             mask_check,
+            _tables_left_out(application, master, image, scope, controls, application2),
         )
     )
     application_loaded = checked.application_loaded
