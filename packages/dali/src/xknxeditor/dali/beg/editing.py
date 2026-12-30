@@ -302,7 +302,11 @@ def _edit_rows(
 ) -> Project:
     device = find_device(project, device_id, gateway)
     rows = opened_rows(device)
+    before = dict(rows)
     change(device, rows)
+    if rows == before:
+        # Writing the table again would still change how other values are stored.
+        return project
     return _with_device(project, gateway, _with_rows(device, rows))
 
 

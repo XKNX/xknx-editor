@@ -43,6 +43,11 @@ if TYPE_CHECKING:
     from xknxeditor.dali.beg.catalog import ParameterDefinition
 
 BLOB_NAME = "BegDaliKnxGateway"
+# A sensor keeps both in one value: 0 to 2 is the operating mode, 3 is channel 1 off.
+_CHANNEL_1 = "LNG_PARAM_ENABLE_CH1"
+_OPERATING_MODE = "LNG_PARAM_MASTER_OPERATING_MODE"
+_CHANNEL_1_ON = (1, 2)
+_CHANNEL_1_OFF = 3
 _APPLICATIONS = ("M-00C8_A-7401-", "M-00C8_A-7405-")
 
 
@@ -151,21 +156,32 @@ def _section(definition: ParameterDefinition) -> str:
 
 def _parameter(definition: ParameterDefinition, value: int) -> BegParameter:
     kind = _kind(definition)
-    choices = definition.choices if kind == "choice" else None
+    choices = [
+        BegChoice(choice.id, text(choice.text, vendor_texts))
+        for choice in (definition.choices or () if kind == "choice" else ())
+    ]
+    shown = value_text(definition, value, vendor_texts)
+    if definition.name == _CHANNEL_1 and value in _CHANNEL_1_ON:
+        # The operating mode is stored in the same value: any but "deactivated" is on.
+        value = 0
+        shown = value_text(definition, value, vendor_texts)
+    elif kind == "choice" and all(choice.value != value for choice in choices):
+        off = definition.name == _OPERATING_MODE and value == _CHANNEL_1_OFF
+        shown = text("LNG_PARAM_CH1_DEACTIVE", vendor_texts) if off else str(value)
+        choices.append(BegChoice(value, shown))
+    elif kind == "level" and value == MASK:
+        shown = text("LNG_PARAM_DEACTIVE", vendor_texts)
     return BegParameter(
         key=definition.key,
         section=_section(definition),
         name=text(definition.base_name, vendor_texts),
         value=value,
-        text=value_text(definition, value, vendor_texts),
+        text=shown,
         kind=kind,
         minimum=definition.minimum,
         maximum=definition.maximum,
         unit=definition.unit,
-        choices=tuple(
-            BegChoice(choice.id, text(choice.text, vendor_texts))
-            for choice in choices or ()
-        ),
+        choices=tuple(choices),
     )
 
 

@@ -38,6 +38,16 @@ def _optional(p: Mapping[str, Any], name: str) -> int | None:
     return None if p.get(name) is None else _whole(p, name)
 
 
+def _or_remove(p: Mapping[str, Any], name: str) -> int | None:
+    """The whole number ``name``, or None with ``remove``: a missing one must not remove."""
+    remove = p.get("remove")
+    if remove is not None and not isinstance(remove, bool):
+        raise ValueError(f"remove is true or false, not {remove!r}")
+    if (p.get(name) is not None) == bool(remove):
+        raise ValueError(f"{p.get('action')} needs either {name} or remove=true")
+    return _optional(p, name)
+
+
 def _text(p: Mapping[str, Any], name: str) -> str:
     value = p.get(name)
     if not isinstance(value, str):
@@ -73,11 +83,11 @@ def edit(project: ProjectService, node_id: int, p: Mapping[str, Any]) -> None:
         )
     elif action == "set_scene":
         project.beg_dali_set_scene(
-            node_id, device, _whole(p, "scene"), _optional(p, "level")
+            node_id, device, _whole(p, "scene"), _or_remove(p, "level")
         )
     elif action == "set_device_number":
         project.beg_dali_set_device_number(
-            node_id, device, _optional(p, "device_number")
+            node_id, device, _or_remove(p, "device_number")
         )
     elif action == "set_location":
         project.beg_dali_set_location(node_id, device, _text(p, "location"))
@@ -135,6 +145,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         scene: StrictInt | None = None,
         level: StrictInt | None = None,
         device_number: StrictInt | None = None,
+        remove: StrictBool | None = None,
         location: str | None = None,
         name: str | None = None,
         description: str | None = None,
@@ -148,9 +159,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         follow from it change with it), "set_group" (dali_device, group 0..15, member: a
         lamp joins or leaves the group; a control device sends to it, or to all again when
         it leaves; a push-button coupler needs the channel, from 1), "set_scene"
-        (dali_device, scene 0..15, level 0..100, null takes the lamp out of the scene;
-        lamps only), "set_device_number" (dali_device, device_number 0..highest_device_number,
-        free on the device's line, null releases it; the application's "Device" parameters
+        (dali_device, scene 0..15, level 0..100, or remove=true to take the lamp out of the
+        scene; lamps only), "set_device_number" (dali_device, device_number
+        0..highest_device_number, free on the device's line, or remove=true to release it; the
+        application's "Device" parameters
         stay as they are), "set_location" (dali_device, location) or "set_gateway" (name
         and/or description of the gateway). A value the app would not take is refused with the
         reason and nothing changes. Edits the project only: B.E.G.'s app programs the
@@ -175,6 +187,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "scene": scene,
                     "level": level,
                     "device_number": device_number,
+                    "remove": remove,
                     "location": location,
                     "name": name,
                     "description": description,
