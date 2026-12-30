@@ -1,5 +1,6 @@
 """The Comment tab: the comment of the element selected last in a tree, and for a device its
-installation hints too, each with bold, italic and underline."""
+installation hints too, each with bold, italic and underline. And the field for the comment of
+the project, which Project Info shows."""
 
 from __future__ import annotations
 
@@ -56,7 +57,7 @@ class CommentPanel:
             )
             imgui.set_cursor_pos_y(imgui.get_cursor_pos_y() + gap)
         else:
-            self._apply(self._hints.tick())
+            _apply(self._project, self._hints.tick())
         height = max(imgui.get_content_region_avail().y - extra, px(60.0))
         self._field(S.GA_COMMENT, self._comment, target, _COMMENT, comment, height)
 
@@ -70,26 +71,57 @@ class CommentPanel:
         height: float,
     ) -> None:
         key = (*target, field, self._project.download_generation)
-        self._apply(editor.render(key, stored, height, title))
+        _apply(self._project, editor.render(key, stored, height, title))
 
     def tick(self) -> None:
         """Every frame: store an edit whose tab was left."""
         if self._project.loading:
             return
-        self._apply(self._hints.tick())
-        self._apply(self._comment.tick())
+        _apply(self._project, self._hints.tick())
+        _apply(self._project, self._comment.tick())
 
     def _store(self) -> None:
         """Before the project is closed or copied: store what is being typed."""
-        self._apply(self._hints.commit())
-        self._apply(self._comment.commit())
+        _apply(self._project, self._hints.commit())
+        _apply(self._project, self._comment.commit())
 
-    def _apply(self, commit: tuple[Hashable, str] | None) -> None:
-        if commit is None:
+
+class ProjectCommentField:
+    """The comment of the open project, as high as its text up to a limit."""
+
+    def __init__(self, project: ProjectService) -> None:
+        self._project = project
+        self._edit = RichTextEdit("project_comment")
+        project.subscribe("storing", self._store)
+
+    def render(self) -> None:
+        """The field with its buttons. Nothing while another thread holds the project: what is
+        being typed stays in the field."""
+        stored = None if self._project.loading else self._project.comment("project", 0)
+        if stored is None:
             return
-        key, rtf = commit
-        kind, element_id, field, session = cast(tuple[str, int, str, int], key)
-        if session != self._project.download_generation:
-            # Another project was opened during the edit: the id is another element there.
-            return
-        self._project.set_comment(kind, element_id, rtf, field)
+        line = imgui.get_text_line_height_with_spacing()
+        height = min(max(self._edit.text_height(), 2.0 * line), 8.0 * line)
+        key = ("project", 0, _COMMENT, self._project.download_generation)
+        _apply(self._project, self._edit.render(key, stored, height, ""))
+
+    def tick(self) -> None:
+        """Every frame: store an edit whose tab was left."""
+        if not self._project.loading:
+            _apply(self._project, self._edit.tick())
+
+    def _store(self) -> None:
+        """Before the project is closed or copied: store what is being typed."""
+        _apply(self._project, self._edit.commit())
+
+
+def _apply(project: ProjectService, commit: tuple[Hashable, str] | None) -> None:
+    """Store a finished edit in the project it was typed in."""
+    if commit is None:
+        return
+    key, rtf = commit
+    kind, element_id, field, session = cast(tuple[str, int, str, int], key)
+    if session != project.download_generation:
+        # Another project was opened during the edit: the id is another element there.
+        return
+    project.set_comment(kind, element_id, rtf, field)

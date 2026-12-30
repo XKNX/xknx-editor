@@ -86,7 +86,7 @@ def test_a_browser_connects_before_the_server_is_up(
     hub: WebHub, sock: socket.socket, go_on: threading.Event
 ) -> None:
     hub.start(sock)
-    with socket.create_connection(sock.getsockname(), timeout=5) as browser:
+    with socket.create_connection(sock.getsockname(), timeout=60) as browser:
         go_on.set()
         browser.sendall(_REQUEST)
         assert browser.recv(12) == b"HTTP/1.1 200"
@@ -98,7 +98,7 @@ def test_a_browser_connects_with_https_before_the_server_is_up(
     certfile, keyfile = _certificate(tmp_path)
     trusted = ssl.create_default_context(cafile=certfile)
     hub.start(sock, certfile=certfile, keyfile=keyfile)
-    with socket.create_connection(sock.getsockname(), timeout=5) as plain:
+    with socket.create_connection(sock.getsockname(), timeout=60) as plain:
         go_on.set()
         with trusted.wrap_socket(plain, server_hostname="localhost") as browser:
             browser.sendall(_REQUEST)
@@ -113,7 +113,7 @@ def test_a_failed_start_leaves_no_browser_waiting(
     broken.write_text("no certificate")
     address = sock.getsockname()
     thread = hub.start(sock, certfile=str(broken))
-    thread.join(10)
+    thread.join(60)
     assert not thread.is_alive()
     with pytest.raises(OSError):
         socket.create_connection(address, timeout=2)

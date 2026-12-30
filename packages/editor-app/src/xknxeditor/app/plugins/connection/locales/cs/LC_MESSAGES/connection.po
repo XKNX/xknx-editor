@@ -130,6 +130,15 @@ msgstr "Nenalezeny žádné brány"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "macOS možná nepovoluje aplikaci XKNX Editor přístup k místní síti. Povolte jej v části Nastavení systému > Soukromí a zabezpečení > Místní síť."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Síť kontejneru možná nepředává vyhledávání dál. Zadejte IP adresu rozhraní ručně, nebo spusťte kontejner se sítí hostitele."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Odpovědi možná blokuje brána firewall. Povolte v ní XKNX Editor, nebo zadejte IP adresu rozhraní ručně."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "IP adresu rozhraní můžete zadat také ručně."
+
 msgid "Manual Connection"
 msgstr "Ruční připojení"
 
@@ -199,6 +208,9 @@ msgstr "Zastavit sběrnicový monitor"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Rozhraní vyžaduje KNX IP Secure, ale jeho hesla neobsahuje projekt ani načtený svazek klíčů."
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "Toto rozhraní bylo zabezpečeno pomocí KNX IP Secure, nyní to však nehlásí nebo neodpovídá. Editor se bez KNX IP Secure připojí jen tehdy, když to zvolíte."
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "Rozhraní není dostupné nebo neodpovídá."
 
@@ -241,6 +253,15 @@ msgstr "Verze jádra: {version}"
 msgid "Services: {services}"
 msgstr "Služby: {services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "Připojit bez KNX IP Secure"
+
+msgid "Secured with KNX IP Secure"
+msgstr "Zabezpečeno pomocí KNX IP Secure"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "Nezabezpečeno pomocí KNX IP Secure"
+
 msgid "Retry: {target}"
 msgstr "Zkusit znovu: {target}"
 
@@ -261,6 +282,9 @@ msgstr "XKNX Editor se nepodařilo určit dostupné připojení."
 
 msgid "The connection {name} is not available."
 msgstr "Připojení {name} není dostupné."
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "Chcete-li rozhraní použít bez KNX IP Secure, zrušte dialog a připojte se k němu v nabídce Brána. Když to selže, nabídka zobrazí „{action}“."
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "Namísto toho můžete použít kterékoli z níže uvedených připojení."

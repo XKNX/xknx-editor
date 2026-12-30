@@ -226,7 +226,7 @@ class GaExportMixin(Declared):
             return
         self._import_ga_export_source = source
         self._import_ga_export_save_dialog = file_dialogs.save_file(
-            S.FILE_DIALOG_PROJECT_SAVE_TITLE,
+            S.FILE_DIALOG_IMPORT_PROJECT_SAVE_TITLE,
             Path(source).with_suffix(".xknx").name,
             [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
             pfd.opt.force_overwrite,

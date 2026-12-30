@@ -84,7 +84,7 @@
     for (var i = 1; i < arguments.length; i++) args.push(plain(arguments[i]));
     var r = fnApply.call(callPython, null, args);
     if (r === null || r === undefined) return undefined;
-    if (r.a) throw ABORT;
+    if (hasOwn.call(r, "a")) throw ABORT;
     if (hasOwn.call(r, "e")) throw makeError(r.e);
     return decode(r.v);
   }

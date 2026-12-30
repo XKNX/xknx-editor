@@ -1,5 +1,6 @@
 """The window for linking a group object of a real project shows the datapoint types of its group
-addresses, named as in the master data, and which of them have the size of the object."""
+addresses, named as in the master data, who uses them, and which of them have the size of the
+object."""
 
 from __future__ import annotations
 
@@ -30,6 +31,8 @@ def test_the_types_of_a_projects_addresses_are_shown(
         widgets, "_draw_text", lambda _at, _color, text: drawn.append(text)
     )
     monkeypatch.setattr(widgets, "_link_button", lambda *_: True)
+    # Wide enough that no text is cut.
+    monkeypatch.setattr(widgets, "_PICKER_WIDTH", 900.0)
     com_object = _com_object(editor.project, _SECOND, _OBJECT)
     size = com_object.object_size
     fitting, other = (
@@ -53,8 +56,9 @@ def test_the_types_of_a_projects_addresses_are_shown(
         return list(drawn)
 
     label = {"DPST-5-1": "5.001 Scaling by Percent", "DPST-1-1": "1.001 Switch"}
-    first = ["1/1/1  A address 1", label[fitting]]
-    assert shown() == [*first, "1/1/2  A address 2", label[other]]
+    first = ["1/1/1  A address 1", label[fitting], "Not linked yet"]
+    second = ["1/1/2  A address 2", label[other], "Sender: 1.1.1  A device 1"]
+    assert shown() == [*first, *second]
 
     def tick(text: str, value: bool) -> tuple[bool, bool]:
         ticked = text == S.GA_LINK_FITTING_ONLY

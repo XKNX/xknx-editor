@@ -52,7 +52,7 @@ def test_a_nearly_empty_line_takes_minutes_and_not_an_hour(bus: _Make) -> None:
     assert _report(scan).silent == _line(1, 255) - set(there)
     assert _report(scan).complete
     # One after the other it takes 252 times 12 s, more than 50 minutes.
-    assert scan.clock.now < 6 * 60
+    assert scan.clock.now < 3 * 60
 
 
 def test_the_result_is_that_of_a_scan_one_after_the_other(
@@ -68,7 +68,7 @@ def test_the_result_is_that_of_a_scan_one_after_the_other(
     }
     overlapping = bus(kinds)
     overlapping.scan("1.1.1", "1.1.20")
-    monkeypatch.setattr(recover_service, "_SEARCH_PARALLEL", 1)
+    monkeypatch.setattr(recover_service, "_SEARCH_BLOCK", 1)
     in_turn = bus(kinds)
     in_turn.scan("1.1.1", "1.1.20")
     assert _found(overlapping) == _found(in_turn) == ["1.1.1", "1.1.9", "1.1.14"]
@@ -76,15 +76,56 @@ def test_the_result_is_that_of_a_scan_one_after_the_other(
     assert overlapping.service.scan_done == in_turn.service.scan_done == 20
 
 
-def test_nobody_is_silent_who_was_not_asked_as_often_as_before(bus: _Make) -> None:
+def test_nobody_is_silent_who_was_not_asked_twice(bus: _Make) -> None:
     scan = bus({})
     scan.scan("1.1.1", "1.1.5")
     for address in _line(1, 5):
         assert [what for _, to, what in scan.sent if to == address] == [
             "TConnect",
-            *["DeviceDescriptorRead"] * 4,
+            *["DeviceDescriptorRead"] * 2,
             "TDisconnect",
         ]
+
+
+def test_a_device_that_missed_the_first_question_is_found(bus: _Make) -> None:
+    scan = bus({})
+    asked: list[str] = []
+
+    def lose_the_first(address: str) -> None:
+        if address == "1.1.3" and scan.sent[-1][2] == "DeviceDescriptorRead":
+            asked.append(address)
+            if len(asked) == 2:
+                scan.devices[address] = DEVICE
+
+    scan.on_send = lose_the_first
+    scan.scan("1.1.1", "1.1.5")
+    assert _found(scan) == ["1.1.3"]
+    assert _report(scan).silent == _line(1, 5) - {"1.1.3"}
+
+
+def test_a_device_found_is_read_with_as_many_repetitions_as_any_other(
+    bus: _Make,
+) -> None:
+    scan = bus({"1.1.2": DEVICE})
+    opened: list[str] = []
+
+    def connect(address: str) -> None:
+        opened.append(address)
+        if opened.count("1.1.2") == 2:
+            scan.devices.clear()
+
+    scan.on_connect = connect
+    scan.scan("1.1.1", "1.1.3")
+    second = [
+        n
+        for n, (_, to, what) in enumerate(scan.sent)
+        if (to, what) == ("1.1.2", "TConnect")
+    ][1]
+    assert [what for _, _, what in scan.sent[second:]] == [
+        "TConnect",
+        *["DeviceDescriptorRead"] * 4,
+        "TDisconnect",
+    ]
 
 
 def test_the_telegrams_to_silent_addresses_do_not_come_all_at_once(bus: _Make) -> None:
@@ -92,6 +133,26 @@ def test_the_telegrams_to_silent_addresses_do_not_come_all_at_once(bus: _Make) -
     scan.scan("1.1.1", "1.1.12")
     opened = [at for at, _, what in scan.sent if what == "TConnect"]
     assert all(b - a >= 0.25 for a, b in pairwise(opened))
+
+
+def test_the_next_address_is_asked_as_soon_as_one_is_done(bus: _Make) -> None:
+    scan = bus({})
+    scan.scan("1.1.1", "1.1.60")
+    limit = recover_service._SEARCH_PARALLEL
+    waiting: set[str] = set()
+    most = 0
+    for _, address, what in scan.sent:
+        if what == "TConnect":
+            waiting.add(address)
+        elif what == "TDisconnect":
+            waiting.remove(address)
+        most = max(most, len(waiting))
+    assert most == limit
+    # Not in rounds, which would wait for the last one of each: the last address is asked while
+    # those before it are still waited for.
+    opened = {to: at for at, to, what in scan.sent if what == "TConnect"}
+    ended = {to: at for at, to, what in scan.sent if what == "TDisconnect"}
+    assert opened[f"1.1.{limit + 1}"] < ended["1.1.2"]
 
 
 def test_a_device_is_read_while_nobody_else_is_asked(bus: _Make) -> None:
@@ -106,31 +167,34 @@ def test_a_device_is_read_while_nobody_else_is_asked(bus: _Make) -> None:
 
 @pytest.mark.parametrize("back", [False, True])
 def test_a_lost_connection_makes_nobody_silent(bus: _Make, back: bool) -> None:
-    scan = bus({"1.1.30": DEVICE})
+    block = recover_service._SEARCH_BLOCK
+    scan = bus({"1.1.90": DEVICE})
 
     def connect(address: str) -> None:
-        if address == "1.1.15":
+        if address == f"1.1.{block + 3}":
             scan.interface(False)
             if back:
                 scan.clock.call_later(1, scan.interface, True)
 
     scan.on_connect = connect
-    scan.scan("1.1.1", "1.1.36")
+    scan.scan("1.1.1", "1.1.100")
     report = _report(scan)
-    assert report.silent == _line(1, 12)
+    assert report.silent == _line(1, block)
     assert report.unreadable == set()
     assert report.interrupted and not report.complete
-    assert _found(scan) == (["1.1.30"] if back else [])
+    assert _found(scan) == (["1.1.90"] if back else [])
 
 
 def test_stop_ends_the_scan_after_those_being_asked(bus: _Make) -> None:
-    scan = bus({"1.1.13": DEVICE})
-    scan.on_connect = lambda to: scan.service.stop() if to == "1.1.16" else None
-    scan.scan("1.1.1", "1.1.60")
-    assert _report(scan).silent == _line(1, 12)
+    block = recover_service._SEARCH_BLOCK
+    scan = bus({f"1.1.{block + 1}": DEVICE})
+    last = f"1.1.{block + 4}"
+    scan.on_connect = lambda to: scan.service.stop() if to == last else None
+    scan.scan("1.1.1", "1.1.100")
+    assert _report(scan).silent == _line(1, block)
     assert not _report(scan).complete
     # Neither one more address nor the device found meanwhile.
-    assert {to for _, to, _ in scan.sent} == _line(1, 16)
+    assert {to for _, to, _ in scan.sent} == _line(1, block + 4)
     assert _found(scan) == []
 
 

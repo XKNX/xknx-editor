@@ -274,5 +274,9 @@ class MonitorMessages:
     def COL_DESTINATION_DESCRIPTION(self) -> str:
         return _("Destination Description")
 
+    @property
+    def TYPE_FROM_OBJECTS(self) -> str:
+        return _("{type} (from group objects)")
+
 
 S = MonitorMessages()

@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
 from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.cemi.const import CEMIMessageCode
 from xknx.exceptions import (
+    CommunicationError,
     ConfirmationError,
     CouldNotParseAddress,
     ManagementConnectionError,
@@ -65,6 +66,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.net import TelegramSource
     from xknxeditor.app.plugin_blob_readers.siemens_dali.download import Configuration
     from xknxeditor.app.plugins.base import Logger
+    from xknxeditor.app.plugins.connection.group_security import ConnectionDataSecure
     from xknxeditor.app.plugins.keyring.service import KeyringService
     from xknxeditor.app.plugins.project.service import RouteCoupler
     from xknxeditor.app.programming_led import Scan, Switch
@@ -158,6 +160,10 @@ NO_SECURE_SENDER_FOR_WRITE = (
 )
 NO_SECURE_SENDER_FOR_READ = (
     "No suitable device available for sending this secure group value read"
+)
+# Logged while a secured operation keeps a device from sending one.
+SECURED_OPERATION_RUNS = (
+    "Not sent secured while a secured operation is running on the bus"
 )
 
 
@@ -439,6 +445,8 @@ class ConnectionService(ConnectionStateMonitor):
         self.busmonitor_link: LinkInfo | None = None
         self._xknx: XKNX | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
+        # One device at a time sends a secured group telegram for the editor.
+        self._device_sends = asyncio.Lock()
         # Block Bus Writes (Settings > Connection, or --no-bus-writes): reads only, every frame
         # that would change something on the bus is refused (write_guard.py).
         self.block_bus_writes = False
@@ -498,7 +506,13 @@ class ConnectionService(ConnectionStateMonitor):
         # Number, group addresses sent secured)``; they take precedence over the keyring.
         self.project_tunnels: Callable[[str], list[SecureTunnel]] | None = None
         self.project_backbone: Callable[[], tuple[bytes, int] | None] | None = None
+        # Whether the project secures the tunnels of the interface at an address, and whether it
+        # has KNX IP Secure routing switched on (not only Auto).
+        self.project_secures_tunnels: Callable[[str], bool] | None = None
+        self.project_secures_routing: Callable[[], bool] | None = None
         self._group_keys: dict[int, bytes] = {}
+        # Gets each new version of them, a copy of its own, before the connection uses it.
+        self.on_group_keys: Callable[[dict[int, bytes]], None] | None = None
         # The domain address of the RF interface the connection's Data Secure was last built for.
         self._data_secure_rf_domain: int | None = None
         self.project_data_secure: (
@@ -1229,6 +1243,7 @@ class ConnectionService(ConnectionStateMonitor):
             release_installation(previous)
         self._xknx = xknx
         self._loop = loop
+        self._device_sends = asyncio.Lock()
         self._link_lost_at = None
         if xknx is None:
             self.local_device = None
@@ -1313,40 +1328,84 @@ class ConnectionService(ConnectionStateMonitor):
     def send_group_telegram(
         self, address: str, payload: GroupValueRead | GroupValueWrite
     ) -> Future[Any] | None:
-        """Send a group read or write to ``address`` (e.g. ``1/2/3``). One the connection sends
-        secured goes through a device commissioned securely that sends on it (see
-        :meth:`_send_through_device`)."""
+        """Send a group read or write to ``address`` (e.g. ``1/2/3``). One on a secured group
+        address goes through a device commissioned securely that sends on it (see
+        :meth:`_send_through_device`); with only a keyring's keys the connection secures it."""
         if self._sent_secured(address):
             return self._send_through_device(address, payload)
         telegram = Telegram(destination_address=GroupAddress(address), payload=payload)
+        if self.is_secured(GroupAddress(address)):
+            return self._secure_and_send(telegram)
         frame = CEMIFrame(
             code=CEMIMessageCode.L_DATA_REQ,
             data=CEMILData.init_from_telegram(telegram),
         )
         return self.send_cemi(frame.to_knx())
 
-    def _sent_secured(self, address: str) -> bool:
-        """Whether a device sends the open connection's group telegrams to the group address
-        secured (see :meth:`data_secure`)."""
+    def _secure_and_send(self, telegram: Telegram) -> Future[Any] | None:
+        """Send a group telegram the connection secures itself: through its CEMI handler, which
+        secures it with the connection's individual address as the source (the message
+        authentication code covers it) and applies Block Bus Writes to what is in it."""
+        if self.local_device_refused("send secured", reaches="group"):
+            return None
+        future = self.run_async(
+            self._connected_xknx.cemi_handler.send_telegram(telegram)
+        )
+        if future is not None:
+            future.add_done_callback(self._log_send_cemi_result)
+        return future
+
+    def _group_security(self) -> ConnectionDataSecure | None:
+        """The open connection's Data Secure for group telegrams (see :meth:`data_secure`), also
+        while secured sessions with devices have installed theirs over it."""
         from xknxeditor.app.plugins.connection.group_security import (
             ConnectionDataSecure,
         )
+        from xknxeditor.download.data_secure import connection_securer
 
         if self._xknx is None:
-            return False
-        data_secure = self._xknx.cemi_handler.data_secure
+            return None
+        security = connection_securer(self._xknx.cemi_handler)
+        return security if isinstance(security, ConnectionDataSecure) else None
+
+    def is_secured(self, address: GroupAddress) -> bool:
+        """Whether group telegrams to ``address`` are sent secured, by a device or by the open
+        connection: nothing may go there in the clear."""
+        security = self._group_security()
+        return security is not None and address in security.sent_secured
+
+    def _sent_secured(self, address: str) -> bool:
+        """Whether a device sends the open connection's group telegrams to the group address
+        secured (see :meth:`data_secure`)."""
+        security = self._group_security()
         return (
-            isinstance(data_secure, ConnectionDataSecure)
-            and data_secure.via_device
-            and GroupAddress(address) in data_secure.sent_secured
+            security is not None
+            and security.via_device
+            and GroupAddress(address) in security.sent_secured
         )
+
+    def _secured_operation_runs(self) -> bool:
+        """Whether a bus operation has a secured session with a device open. A second one with
+        the same device, to have it send a group telegram, would break it."""
+        return (
+            self.busy_operation is not None
+            and self._xknx is not None
+            and self._xknx.cemi_handler.data_secure is not self._group_security()
+        )
+
+    def _device_send_refused(self) -> bool:
+        """Whether a device is not asked to send now (see :meth:`_secured_operation_runs`). While
+        one sends already the session may be its own: the next telegram waits and checks then."""
+        return not self._device_sends.locked() and self._secured_operation_runs()
 
     def secure_sender_refusal(self, address: str, *, write: bool) -> str:
         """Why a group write (``write``) or read to ``address`` is not sent, "" when it is: the
-        connection sends it secured, but no device can send it (see
+        connection sends it secured, but no device can send it, or not now (see
         :meth:`_send_through_device`)."""
         if not self._sent_secured(address):
             return ""
+        if self._device_send_refused():
+            return SECURED_OPERATION_RUNS
         device = self._secure_sender(address, write)
         if device is not None and device.individual_address:
             return ""
@@ -1362,8 +1421,10 @@ class ConnectionService(ConnectionStateMonitor):
     ) -> Future[Any] | None:
         """Have the device that suits best (``project_secure_sender``) send a group read or
         write secured, with Group Object Diagnostics: it holds the key and a Sequence Number
-        its receivers know. Nothing is sent when no device suits, or to a protected group
-        address. That is checked here, as the frame that asks the device names only the device."""
+        its receivers know. Nothing is sent when no device suits, while a secured operation runs,
+        or to a protected group address. That is checked here, as the frame that asks the device
+        names only the device. One telegram is sent after the other, each in a session of its
+        own."""
         from xknx.telegram import IndividualAddress
 
         from xknxeditor.app.plugins.connection.write_guard import protected_reason
@@ -1380,6 +1441,11 @@ class ConnectionService(ConnectionStateMonitor):
                 S.SEND_PROTECTED,
                 address=address,
                 error=reason,
+            )
+            return None
+        if self._device_send_refused():
+            self._refused(
+                self._log.error, SECURED_OPERATION_RUNS, S.REFUSED_BUSY, address=address
             )
             return None
         write = isinstance(payload, GroupValueWrite)
@@ -1399,14 +1465,20 @@ class ConnectionService(ConnectionStateMonitor):
             if isinstance(payload, GroupValueWrite)
             else read_command(raw)
         )
-        future = self.run_async(
-            send_command(
-                self._connected_xknx,
-                IndividualAddress(device.individual_address),
-                self._security_for(device),
-                command,
-            )
+        xknx, sender = (
+            self._connected_xknx,
+            IndividualAddress(device.individual_address),
         )
+        security = self._security_for(device)
+
+        async def send() -> None:
+            async with self._device_sends:
+                # One may have started while this telegram waited for the one before.
+                if self._secured_operation_runs():
+                    raise CommunicationError(S.REFUSED_BUSY)
+                await send_command(xknx, sender, security, command)
+
+        future = self.run_async(send())
         if future is not None:
             future.add_done_callback(
                 functools.partial(
@@ -2065,6 +2137,28 @@ class ConnectionService(ConnectionStateMonitor):
                 backbone = (key, 2000)
         return backbone
 
+    def backbone_must_be_secured(self) -> bool:
+        """Whether the project has KNX IP Secure routing switched on."""
+        return (
+            self.project_secures_routing is not None and self.project_secures_routing()
+        )
+
+    def tunnels_secured(self, interface_address: str) -> bool:
+        """Whether the project secures the tunnels of its interface at ``interface_address``, or
+        the loaded keyring has credentials for them; also without a project that has it."""
+        if self.project_secures_tunnels is None or self.project_secures_tunnels(
+            interface_address
+        ):
+            return True
+        secrets = (
+            self.keyring.ip_secrets(interface_address)
+            if self.keyring is not None
+            else None
+        )
+        return secrets is not None and bool(
+            secrets.tunnels or secrets.device_authentication_code
+        )
+
     def data_secure(
         self, local_address: int | None = None, rf_domain_address: int | None = None
     ) -> DataSecure | None:
@@ -2097,14 +2191,13 @@ class ConnectionService(ConnectionStateMonitor):
                 self.keyring.data_secure_tables() if self.keyring is not None else None
             )
             if not ring:
-                self._group_keys = {}
+                self._use_group_keys({})
                 return None
             group_keys, senders = ring
             secured = set(group_keys)
+        self._use_group_keys(group_keys)
         if not group_keys:
-            self._group_keys = {}
             return None
-        self._group_keys = dict(group_keys)
         return ConnectionDataSecure(
             group_key_table={GroupAddress(raw): key for raw, key in group_keys.items()},
             individual_address_table={
@@ -2114,9 +2207,14 @@ class ConnectionService(ConnectionStateMonitor):
             via_device=via_device,
         )
 
+    def _use_group_keys(self, keys: dict[int, bytes]) -> None:
+        self._group_keys = dict(keys)
+        if self.on_group_keys is not None:
+            self.on_group_keys(dict(keys))
+
     def secure_group_keys(self) -> dict[int, bytes]:
         """The group keys the connection's Data Secure tables were last built with (raw group
-        address -> key), e.g. to show secured telegrams decrypted."""
+        address -> key)."""
         return self._group_keys
 
     def refresh_data_secure(self) -> None:
@@ -2258,6 +2356,9 @@ class ConnectionService(ConnectionStateMonitor):
                 tool_key=tool_key if security is not None else None,
                 ip_secure=ip_secure if security is not None else None,
                 disable_security=disable_security and security is not None,
+                factory_key=self._factory_key(device)
+                if disable_security and security is not None
+                else None,
                 routing_blocking=routing_blocking if security is not None else None,
                 memory_service_count=seed_cap,
                 interface_max_apdu_length=self.interface_max_apdu_length,
@@ -2675,6 +2776,11 @@ class ConnectionService(ConnectionStateMonitor):
         return DeviceSecurity(
             IndividualAddress(device.individual_address), current, alternatives
         )
+
+    def _factory_key(self, device: Device) -> bytes | None:
+        """The FDSK of ``device`` from its certificate in the project; None when it has none."""
+        keys = self.project_keys(device) if self.project_keys is not None else None
+        return keys.fdsk if keys is not None else None
 
     def _project_security(
         self, device: Device, address: str, keys: DeviceKeys

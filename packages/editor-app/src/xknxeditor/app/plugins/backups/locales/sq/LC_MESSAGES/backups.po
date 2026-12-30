@@ -330,11 +330,11 @@ msgstr "Hapat e mëvonshëm nuk mund të ruhen si kopje rezervë: {error}\n\nTë
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekti ndryshoi ndërsa po bëhej kopja rezervë, ndaj hapi nuk u rikthye. Provoni përsëri."
 
-msgid "Before import"
-msgstr "Para importit"
+msgid "Before replacement"
+msgstr "Para zëvendësimit"
 
-msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
-msgstr "Projekti që ishte në {name} para importit u ruajt si kopje rezervë, shihni {menu}: {path}"
+msgid "The project that was in {name} before was kept as a backup, see {menu}: {path}"
+msgstr "Projekti që ishte më parë në {name} u ruajt si kopje rezervë, shihni {menu}: {path}"
 
 msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
 msgstr "Nuk kishte projekt të padëmtuar në {name}, prandaj nuk u krijua kopje rezervë e tij. Skedari u ruajt si {path}."

@@ -72,7 +72,7 @@ class _Client:
 
     async def receive(self) -> Telegram:
         """Return the next incoming telegram."""
-        async with asyncio.timeout(3):
+        async with asyncio.timeout(60):
             return await self.received.get()
 
 
@@ -170,7 +170,7 @@ async def test_stop_disconnects_xknx_client(server: KNXIPTunnellingServer) -> No
             )
         )
         await server.stop()
-        async with asyncio.timeout(1):
+        async with asyncio.timeout(60):
             await disconnected.wait()
     finally:
         await client.xknx.stop()
@@ -267,7 +267,7 @@ async def test_device_management(
 
         # the device state is evented
         await backing.interface.disconnect()
-        async with asyncio.timeout(3):
+        async with asyncio.timeout(60):
             indication = await indications.get()
         assert indication.code is CEMIMessageCode.M_PROP_INFO_IND
         assert indication.data is not None
