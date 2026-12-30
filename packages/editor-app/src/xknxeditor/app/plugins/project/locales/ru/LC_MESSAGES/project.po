@@ -7131,6 +7131,15 @@ msgstr "Назначения каналов"
 msgid "No channel assignments saved on this line."
 msgstr "На этой линии нет сохранённых назначений каналов."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (сохранено для адреса {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Сохранено для другого устройства ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "«Снять назначение» удаляет назначение, сохранённое для адреса {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Каналы этого типа не включены в параметрах устройства."
 

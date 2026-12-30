@@ -7031,6 +7031,15 @@ msgstr "Kanal Atamaları"
 msgid "No channel assignments saved on this line."
 msgstr "Bu hatta kayıtlı kanal ataması yok."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} ({short_address} adresi için kayıtlı)"
+
+msgid "Saved for another device ({address})"
+msgstr "Başka bir cihaz için kayıtlı ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Atamayı kaldır\", {short_address} adresi için kayıtlı atamayı ({address}) kaldırır."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Cihaz parametrelerinde bu türde etkin kanal yok."
 

@@ -7031,6 +7031,15 @@ msgstr "Kanaltildelinger"
 msgid "No channel assignments saved on this line."
 msgstr "Ingen kanaltildelinger gemt på denne linje."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (gemt for adresse {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Gemt for en anden enhed ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Fjern tildeling\" fjerner tildelingen, der er gemt for adresse {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Ingen kanaler af denne type er aktiveret i enhedsparametrene."
 

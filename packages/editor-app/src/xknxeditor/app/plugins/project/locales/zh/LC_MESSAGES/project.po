@@ -6927,6 +6927,15 @@ msgstr "通道分配"
 msgid "No channel assignments saved on this line."
 msgstr "此线路上未保存任何通道分配。"
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel}（为地址 {short_address} 保存）"
+
+msgid "Saved for another device ({address})"
+msgstr "为其他设备保存（{address}）"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "“取消分配”会移除为地址 {short_address} 保存的分配（{address}）。"
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "设备参数中未启用此类型的通道。"
 

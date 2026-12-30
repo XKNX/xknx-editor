@@ -7057,6 +7057,15 @@ msgstr "Rásarúthlutanir"
 msgid "No channel assignments saved on this line."
 msgstr "Engar rásarúthlutanir vistaðar á þessari línu."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (vistað fyrir vistfang {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Vistað fyrir annað tæki ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Fjarlægja úthlutun“ fjarlægir úthlutunina sem er vistuð fyrir vistfang {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Engar rásir af þessari gerð eru virkar í færibreytum tækisins."
 

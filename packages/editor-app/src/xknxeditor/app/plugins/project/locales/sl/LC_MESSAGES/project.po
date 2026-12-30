@@ -7256,6 +7256,15 @@ msgstr "Dodelitve kanalov"
 msgid "No channel assignments saved on this line."
 msgstr "Na tej liniji ni shranjenih dodelitev kanalov."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (shranjeno za naslov {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Shranjeno za drugo napravo ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "»Odstrani dodelitev« odstrani dodelitev, shranjeno za naslov {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "V parametrih naprave ni omogočen noben kanal te vrste."
 
