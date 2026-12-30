@@ -343,7 +343,8 @@ class DeviceProgrammer:
         self._object_index_cache: dict[tuple[int, int], int] = {}
         # Object type per interface object index as read so far; None past the last object.
         self._object_types: dict[int, int | None] = {}
-        # Indexes whose type read failed with an error rather than an empty answer.
+        # Indexes whose type read failed with an error rather than an empty answer: an object not
+        # found then may still be there, whatever the IO list or the mask tell.
         self._unclear_objects: dict[int, Exception] = {}
         self._io_list_read = False
         # Some devices cap an A_Memory_Read reply below the negotiated APDU. Once a
@@ -2010,10 +2011,9 @@ class DeviceProgrammer:
                 f"interface object type {object_type} occurrence {occurrence} not found"
             )
             for unclear, error in self._unclear_objects.items():
-                if self._object_types.get(unclear) is None:
-                    raise LoadStateError(
-                        f"{missing}: the type of object {unclear} could not be read ({error})"
-                    ) from error
+                raise LoadStateError(
+                    f"{missing}: the type of object {unclear} could not be read ({error})"
+                ) from error
             raise InterfaceObjectNotFound(missing)
         self._object_index_cache[(object_type, occurrence)] = index
         return index
@@ -2033,8 +2033,13 @@ class DeviceProgrammer:
                 f"interface object type {object_type} instance {instance} could not be "
                 f"looked for ({error})"
             ) from error
-        if len(data) < 2 or int.from_bytes(data[:2], "big") != object_type:
+        if not data:
             return None
+        if len(data) < 2 or int.from_bytes(data[:2], "big") != object_type:
+            raise LoadStateError(
+                f"interface object type {object_type} instance {instance} answered "
+                f"with the type {data.hex()}"
+            )
         return extended_object_index(object_type, instance)
 
     async def _scan_objects(self, object_type: int, occurrence: int) -> int | None:
@@ -2073,7 +2078,12 @@ class DeviceProgrammer:
         except (VerificationError, DownloadError) as error:
             self._unclear_objects[index] = error
             return False
+        if not data:
+            return False
         if len(data) < 2:
+            self._unclear_objects[index] = UnexpectedAnswer(
+                f"object {index} told its type in {len(data)} octet"
+            )
             return False
         self._object_types[index] = int.from_bytes(data[:2], "big")
         return True
