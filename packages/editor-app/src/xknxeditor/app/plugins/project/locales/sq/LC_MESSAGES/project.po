@@ -678,6 +678,12 @@ msgstr "ID e projektit"
 msgid "Original Project ID"
 msgstr "ID origjinale e projektit"
 
+msgid "Project Number"
+msgstr "Numri i projektit"
+
+msgid "Contract Number"
+msgstr "Numri i kontratës"
+
 msgid "Master Data (Signed)"
 msgstr "Të dhënat master (të nënshkruara)"
 

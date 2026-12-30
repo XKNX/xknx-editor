@@ -676,6 +676,12 @@ msgstr "项目 ID"
 msgid "Original Project ID"
 msgstr "原始项目 ID"
 
+msgid "Project Number"
+msgstr "项目编号"
+
+msgid "Contract Number"
+msgstr "合同编号"
+
 msgid "Master Data (Signed)"
 msgstr "主数据（已签名）"
 

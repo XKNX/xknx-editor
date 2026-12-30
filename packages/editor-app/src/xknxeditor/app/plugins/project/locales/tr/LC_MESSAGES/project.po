@@ -678,6 +678,12 @@ msgstr "Proje ID'si"
 msgid "Original Project ID"
 msgstr "Orijinal Proje ID'si"
 
+msgid "Project Number"
+msgstr "Proje Numarası"
+
+msgid "Contract Number"
+msgstr "Sözleşme Numarası"
+
 msgid "Master Data (Signed)"
 msgstr "Ana Veriler (İmzalı)"
 

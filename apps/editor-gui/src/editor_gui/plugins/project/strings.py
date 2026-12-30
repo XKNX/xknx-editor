@@ -2832,6 +2832,14 @@ class ProjectStrings:
         return _("Name")
 
     @property
+    def PROJECT_INFO_PROJECT_NUMBER(self) -> str:
+        return _("Project Number")
+
+    @property
+    def PROJECT_INFO_CONTRACT_NUMBER(self) -> str:
+        return _("Contract Number")
+
+    @property
     def PROJECT_INFO_FILE(self) -> str:
         return _("File")
 

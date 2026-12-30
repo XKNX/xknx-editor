@@ -23,7 +23,7 @@ from editor_gui.plugins.project.ui import (
     name_focus,
 )
 from editor_gui.plugins.project.ui.button_progress import render_button_progress
-from editor_gui.plugins.project.ui.comment import CommentPanel
+from editor_gui.plugins.project.ui.comment import CommentPanel, ProjectCommentField
 from editor_gui.plugins.project.ui.configure import (
     edit_being_stored,
     leave_text_field,
@@ -750,6 +750,7 @@ class ProjectPlugin(ParamEdits):
             get_path=lambda: api.project.path,
             on_set_code_page=api.project.set_project_code_page,
             get_session=lambda: api.project.download_generation,
+            comment=ProjectCommentField(api.project),
         )
         self._project_log_panel = ProjectLogPanel(
             get_traces=api.project.get_project_traces,
@@ -3218,6 +3219,7 @@ class ProjectPlugin(ParamEdits):
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()
         self._comment_panel.tick()
+        self._project_info_panel.tick()
         self._mdt_dca_panel.tick(self._api.project)
         if self._overlay_session.switched():
             self._object_group_value.cancel()
