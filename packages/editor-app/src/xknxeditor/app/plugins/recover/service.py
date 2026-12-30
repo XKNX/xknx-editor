@@ -15,12 +15,14 @@ import threading
 from concurrent.futures import Future
 from contextlib import aclosing, suppress
 from dataclasses import dataclass, field, replace
+from functools import partial
 from itertools import batched
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
 from sqlalchemy.exc import SQLAlchemyError
 from xknx.exceptions import CouldNotParseAddress
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.kept_products import kept_products_text
 from xknxeditor.app.plugins.connection.service import (
@@ -54,6 +56,7 @@ from xknxeditor.app.programming import (
     VERDICT_NOT_LOADED,
     VERDICT_NOTHING_COMPARED,
     PreflightClassification,
+    ReadingRoutes,
     classify_preflight,
     preflight_verdict,
 )
@@ -83,7 +86,6 @@ if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, Awaitable, Callable
 
     from xknx import XKNX
-    from xknx.telegram import IndividualAddress
 
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.base import Logger, PluginAPI
@@ -863,6 +865,7 @@ class RecoverService:
 
         xknx = self._api.connection.xknx
         assert xknx is not None
+        routes = ReadingRoutes(xknx, self._cancelled)
         for done, entry in enumerate(targets, start=1):
             if self._cancel:
                 break
@@ -874,6 +877,13 @@ class RecoverService:
                 from xknxeditor.app.plugins.recover import dali, smarttouch
                 from xknxeditor.app.plugins.recover.mdt import addin_reader
 
+                address = IndividualAddress(entry.address)
+                max_apdu_length, over_couplers = await routes.to(
+                    address,
+                    self._api.connection.interface_max_apdu_length,
+                )
+                if self._cancel:
+                    break
                 # A device configured through a manufacturer's plug-in keeps that
                 # configuration of its own: it is read as well.
                 recovered = await recover_device_at(
@@ -885,7 +895,9 @@ class RecoverService:
                     or addin_reader(entry.application.id),
                     segment_read=smarttouch.segment_reader(entry.application),
                     **_search_hooks(entry.application),
-                    interface_max_apdu_length=self._api.connection.interface_max_apdu_length,
+                    interface_max_apdu_length=max_apdu_length,
+                    over_couplers=over_couplers,
+                    got_through=partial(routes.got_through, address),
                     progress=self._on_recover_stage,
                     project_code_page=self._api.project.project_code_page(),
                     effort=self.effort,

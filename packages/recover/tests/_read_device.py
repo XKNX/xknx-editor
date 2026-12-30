@@ -240,8 +240,8 @@ def _application(
     """An application with the group objects ``objects`` (1 bit each), one parameter in the
     code segment ``memory_parameter`` and one in each octet of the property ``PROPERTY``.
     Its load procedure is its own with a ``procedure``, else merged into the mask's, or of
-    the ``style`` given; ``modules`` are its module definitions. With
-    ``shown`` the parameter in the code segment is one the user can set."""
+    the ``style`` given; ``modules`` are its module definitions. With ``shown`` it has a
+    dynamic section showing all of them, so their values are recovered."""
     style = style or ("ProductProcedure" if procedure else "MergedProcedure")
     com_objects = "".join(
         f"""<ComObject Id="{APP}_O-{n}" Name="O{n}" Text="O{n}" Number="{n}"
@@ -266,17 +266,25 @@ def _application(
         parameters += f"""<Parameter Id="{APP}_P-9" Name="P9" ParameterType="{APP}_PT-B"
           Text="P9" Value="0"><Memory CodeSegment="{memory_parameter}" Offset="0"
           BitOffset="0" /></Parameter>"""
-    refs = dynamic = ""
+    parameter_refs = com_object_refs = dynamic = ""
     if shown:
-        ref = f"{APP}_P-9_R-9"
-        refs = (
-            f'<ParameterRefs><ParameterRef Id="{ref}" RefId="{APP}_P-9" />'
-            "</ParameterRefs>"
+        numbers = [*range(len(PROPERTY_VALUE)), *([9] if memory_parameter else [])]
+        parameter_refs = "".join(
+            f'<ParameterRef Id="{APP}_P-{n}_R-{n}" RefId="{APP}_P-{n}" />'
+            for n in numbers
         )
+        parameter_refs = f"<ParameterRefs>{parameter_refs}</ParameterRefs>"
+        com_object_refs = "".join(
+            f'<ComObjectRef Id="{APP}_O-{n}_R-{n}" RefId="{APP}_O-{n}" />'
+            for n in objects
+        )
+        com_object_refs = f"<ComObjectRefs>{com_object_refs}</ComObjectRefs>"
         dynamic = (
             f'<Dynamic><ChannelIndependentBlock><ParameterBlock Id="{APP}_PB-1"'
-            f' Text="General"><ParameterRefRef RefId="{ref}" /></ParameterBlock>'
-            "</ChannelIndependentBlock></Dynamic>"
+            ' Name="B" Text="B">'
+            + "".join(f'<ParameterRefRef RefId="{APP}_P-{n}_R-{n}" />' for n in numbers)
+            + "".join(f'<ComObjectRefRef RefId="{APP}_O-{n}_R-{n}" />' for n in objects)
+            + "</ParameterBlock></ChannelIndependentBlock></Dynamic>"
         )
     xml = f"""<?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns="http://knx.org/xml/project/20" CreatedBy="test" ToolVersion="1">
@@ -291,8 +299,8 @@ def _application(
         <ParameterTypes><ParameterType Id="{APP}_PT-B" Name="B"><TypeNumber
           SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255"
           /></ParameterType></ParameterTypes>
-        <Parameters>{parameters}</Parameters>{refs}
-        {tables}{com_object_table}{procedure}
+        <Parameters>{parameters}</Parameters>{parameter_refs}
+        {tables}{com_object_table}{com_object_refs}{procedure}
       </Static>{modules}{dynamic}
     </ApplicationProgram>
   </ApplicationPrograms></Manufacturer></ManufacturerData>
@@ -327,6 +335,7 @@ def _memory_mapped(
     properties: dict[tuple[int, int], tuple[int, bytes]],
     pointer: dict[int, bytes] | None = None,
     head: dict[int, bytes] | None = None,
+    shown: bool = False,
 ) -> Contents:
     """A device with its tables in one absolute segment: the addresses at octet 22, the
     associations right behind them (the application declares them elsewhere), the group
@@ -349,6 +358,7 @@ def _memory_mapped(
             tables=_table_nodes(100),
             objects=objects,
             memory_parameter=PARAMETERS,
+            shown=shown,
         ),
         descriptor,
         {base: bytes(octets), parameters: bytes(range(0x30, 0x44)), **(pointer or {})},
@@ -419,6 +429,7 @@ def _m112(
     *,
     properties: dict[tuple[int, int], tuple[int, bytes]] | None = None,
     pointer: dict[int, bytes] | None = None,
+    shown: bool = False,
 ) -> Contents:
     # The group objects are from the code: 1 bit each, with its number as the value pointer.
     group_objects = bytes([123, 0x40, 0x00]) + b"".join(
@@ -434,16 +445,19 @@ def _m112(
         objects=(0, 122),
         properties={**_objects(0, 1, 2, 3, 4), **(properties or {})},
         pointer=pointer,
+        shown=shown,
     )
 
 
 _M112_POINTER = (0x4000 + 22 + len(M112_ADDRESSES)).to_bytes(2, "big")
 
 
-def bim_m112() -> Contents:
+def bim_m112(*, shown: bool = False) -> Contents:
     """Addresses and links from a real device, the rest from the code. Object 2 has the
-    reference of the association table."""
-    return _m112("MV-0705", 0x0705, properties={(2, 7): (2, _M112_POINTER)})
+    reference of the association table. ``shown`` as for :func:`_application`."""
+    return _m112(
+        "MV-0705", 0x0705, properties={(2, 7): (2, _M112_POINTER)}, shown=shown
+    )
 
 
 def bim_m112_0700() -> Contents:

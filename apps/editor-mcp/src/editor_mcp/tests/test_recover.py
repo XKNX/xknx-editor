@@ -10,10 +10,12 @@ import time
 from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from fastmcp import Client
+from xknx.telegram import IndividualAddress
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _FIXTURE, _build_ctx, _data
@@ -598,7 +600,6 @@ async def test_a_snapshot_is_imported_without_the_bus(tmp_path: Path) -> None:
 async def test_catalog_candidates_are_visible_and_selectable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from types import SimpleNamespace
 
     from xknxeditor.app.plugins.recover.matching import CatalogCandidate
 
@@ -939,7 +940,8 @@ async def test_auto_apply_origin(
             ]
             _fake_bus(monkeypatch, service, [])
             conn = service._api.connection
-            monkeypatch.setattr(type(conn), "xknx", property(lambda self: object()))
+            connected = SimpleNamespace(current_address=IndividualAddress("1.1.250"))
+            monkeypatch.setattr(type(conn), "xknx", property(lambda self: connected))
             pending: Future[Any] = Future()
             run = Mock(return_value=pending)
             monkeypatch.setattr(conn, "run_async", run)

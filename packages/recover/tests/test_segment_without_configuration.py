@@ -175,7 +175,7 @@ async def test_the_recovered_device_is_whole_and_the_same_as_without_the_segment
     without = await _recovered(_contents(**_STYLES[kind], declared=False))
     assert recovered.unread == ()
     assert recovered.parameters == without.parameters
-    assert recovered.parameters.values == {f"{APP}_P-9_R-9": str(_PARAMETERS[0])}
+    assert recovered.parameters.values[f"{APP}_P-9_R-9"] == str(_PARAMETERS[0])
     assert recovered.group_addresses == without.group_addresses
     assert recovered.links == without.links
     assert recovered.group_objects == without.group_objects
@@ -260,7 +260,7 @@ async def test_a_device_with_data_for_its_table_is_recovered_whole(kind: str) ->
     without = await _recovered(_contents(**style, declared=False), _master())
     assert recovered.unread == ()
     assert recovered.parameters == without.parameters
-    assert recovered.parameters.values == {f"{APP}_P-9_R-9": str(_PARAMETERS[0])}
+    assert recovered.parameters.values[f"{APP}_P-9_R-9"] == str(_PARAMETERS[0])
     assert recovered.group_addresses == without.group_addresses
     assert recovered.links == without.links
     assert recovered.group_objects == without.group_objects
