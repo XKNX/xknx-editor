@@ -241,6 +241,10 @@ unverified. Initial Powerline domain commissioning is not supported.
 
 **Griesser actuators** (MSX-2, MSX-2F, MSX-6 and MGX-9): the **Griesser** tab and MCP choose each channel's facade product and motor from Griesser's library, which sets their settings as the manufacturer's plug-in does, and copy them to the other channels. Not yet tested on a real device.
 
+**Griesser JAX actuators**: the **Griesser JAX** tab and MCP show the configuration made with Griesser's JAX app (channels with their functions, inputs, outputs and group objects) and whether the parameters still hold it; the normal download programs it, changes need the app. Not yet tested on a real device.
+
+**B.E.G. DALI KNX gateways** (93302, 93338): the **B.E.G. DALI** tab and MCP show and change the configuration of B.E.G.'s DALI app (the DALI devices with their parameters, groups, scenes, device numbers and locations) and warn when the application's “Device” parameters do not match its device numbers; only the app programs it into the gateway. Not yet tested on a real device.
+
 **Cockpit and health checks** — a site-wide device table with room and live status, where several
 devices can be selected at once, plus a panel that flags issues (missing or duplicate addresses,
 applications missing from the catalog, unlinked objects, group addresses without a type or sender),

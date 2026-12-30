@@ -1,0 +1,625 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Αυτή η συσκευή έχει διαμορφωθεί με την εφαρμογή JAX της Griesser, την οποία το XKNX Editor δεν μπορεί να εκτελέσει. Η διαμόρφωση που έγινε με αυτήν εμφανίζεται στην καρτέλα {tab} και προγραμματίζεται με την κανονική φόρτιση, αλλά μπορεί να αλλάξει μόνο με εκείνη την εφαρμογή."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "Η συσκευή δεν είναι ενεργοποιητής Griesser JAX."
+
+msgid "Mode"
+msgstr "Τρόπος λειτουργίας"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Διαμορφώθηκε με την εφαρμογή του κατασκευαστή"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Κλασική λειτουργία: οι παράμετροι αποτελούν τη διαμόρφωση, μια διαμόρφωση αποθηκευμένη από την εφαρμογή δεν χρησιμοποιείται"
+
+msgid "Stored Configuration"
+msgstr "Αποθηκευμένη διαμόρφωση"
+
+msgid "None"
+msgstr "Καμία"
+
+msgid "Stored with the device"
+msgstr "Αποθηκευμένη μαζί με τη συσκευή"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Δημιουργήθηκε με άλλη εφαρμογή του κατασκευαστή ({app})"
+
+msgid "Storage Version"
+msgstr "Έκδοση αποθήκευσης"
+
+msgid "App Version"
+msgstr "Έκδοση εφαρμογής"
+
+msgid "Parameters"
+msgstr "Παράμετροι"
+
+msgid "They hold the stored configuration"
+msgstr "Περιέχουν την αποθηκευμένη διαμόρφωση"
+
+msgid "They do not hold the stored configuration"
+msgstr "Δεν περιέχουν την αποθηκευμένη διαμόρφωση"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "Οι παράμετροι δεν περιέχουν την αποθηκευμένη διαμόρφωση. Μια φόρτιση προγραμματίζει τις παραμέτρους όπως είναι. Ανοίξτε τη συσκευή στην εφαρμογή του κατασκευαστή για να γράψετε ξανά τη διαμόρφωση σε αυτές."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "Η διαμόρφωση στις παραμέτρους δεν μπορεί να διαβαστεί: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "Η αποθηκευμένη διαμόρφωση αποθηκεύτηκε από παλαιότερη έκδοση της εφαρμογής του κατασκευαστή (έκδοση αποθήκευσης {version}). Ανοίξτε μία φορά τη συσκευή στην εφαρμογή για να την ενημερώσετε."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "Η αποθηκευμένη διαμόρφωση αποθηκεύτηκε από νεότερη έκδοση της εφαρμογής του κατασκευαστή (έκδοση αποθήκευσης {version}) και το XKNX Editor δεν μπορεί ακόμη να τη διαβάσει."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Η αποθηκευμένη διαμόρφωση δεν μπορεί να διαβαστεί: {error}"
+
+msgid "Device"
+msgstr "Συσκευή"
+
+msgid "Channel {number}"
+msgstr "Κανάλι {number}"
+
+msgid "Inactive"
+msgstr "Ανενεργό"
+
+msgid "No functions"
+msgstr "Καμία λειτουργία"
+
+msgid "High priority"
+msgstr "Υψηλή προτεραιότητα"
+
+msgid "Low priority"
+msgstr "Χαμηλή προτεραιότητα"
+
+msgid "Local Inputs"
+msgstr "Τοπικές είσοδοι"
+
+msgid "LEDs"
+msgstr "LED"
+
+msgid "Inputs"
+msgstr "Είσοδοι"
+
+msgid "Outputs"
+msgstr "Έξοδοι"
+
+msgid "Group Objects"
+msgstr "Αντικείμενα Επικοινωνίας"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "Τα αντικείμενα επικοινωνίας που χρησιμοποιεί η διαμόρφωση, όπως τα δίνουν οι παράμετροι. Κάντε κλικ σε μια γραμμή για να εμφανιστεί το αντικείμενο στην καρτέλα «Αντικείμενα Επικοινωνίας»."
+
+msgid "Firmware Modules"
+msgstr "Μονάδες firmware"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "Οι μονάδες του firmware της συσκευής που χρειάζεται η διαμόρφωση."
+
+msgid "Setting"
+msgstr "Ρύθμιση"
+
+msgid "Value"
+msgstr "Τιμή"
+
+msgid "Kind"
+msgstr "Είδος"
+
+msgid "Number"
+msgstr "Αριθμός"
+
+msgid "Group Object"
+msgstr "Αντικείμενο επικοινωνίας"
+
+msgid "Name"
+msgstr "Όνομα"
+
+msgid "Size"
+msgstr "Μέγεθος"
+
+msgid "Function"
+msgstr "Λειτουργία"
+
+msgid "Channels"
+msgstr "Κανάλια"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Εμφανίζει το αντικείμενο επικοινωνίας στην καρτέλα «Αντικείμενα Επικοινωνίας»."
+
+msgid "The device has no group object with this number."
+msgstr "Η συσκευή δεν έχει αντικείμενο επικοινωνίας με αυτόν τον αριθμό."
+
+msgid "Yes"
+msgstr "Ναι"
+
+msgid "No"
+msgstr "Όχι"
+
+msgid "Stack"
+msgstr "Στοίβα"
+
+msgid "Functions of Equal Priority"
+msgstr "Λειτουργίες ίσης προτεραιότητας"
+
+msgid "Path"
+msgstr "Διαδρομή"
+
+msgid "Channel Settings"
+msgstr "Ρυθμίσεις καναλιού"
+
+msgid "Operation"
+msgstr "Χειρισμός"
+
+msgid "Automatic Mode"
+msgstr "Αυτόματη λειτουργία"
+
+msgid "Command Input"
+msgstr "Είσοδος εντολών"
+
+msgid "Safety Command Input"
+msgstr "Είσοδος εντολών ασφαλείας"
+
+msgid "BMS Control"
+msgstr "Έλεγχος BMS"
+
+msgid "Safety BMS Control"
+msgstr "Έλεγχος BMS ασφαλείας"
+
+msgid "Scene"
+msgstr "Σκηνή"
+
+msgid "Switch 2-Fold"
+msgstr "Διπλός διακόπτης"
+
+msgid "Switch 4-Fold"
+msgstr "Τετραπλός διακόπτης"
+
+msgid "Griesser Object: Operation"
+msgstr "Αντικείμενο Griesser: χειρισμός"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Αντικείμενο Griesser: αυτόματη λειτουργία"
+
+msgid "Griesser Object: Time"
+msgstr "Αντικείμενο Griesser: χρονοπρόγραμμα"
+
+msgid "Griesser Object: Safety"
+msgstr "Αντικείμενο Griesser: ασφάλεια"
+
+msgid "Room Template"
+msgstr "Πρότυπο χώρου"
+
+msgid "Group object (input)"
+msgstr "Αντικείμενο επικοινωνίας (είσοδος)"
+
+msgid "Local input"
+msgstr "Τοπική είσοδος"
+
+msgid "Radio input"
+msgstr "Ασύρματη είσοδος"
+
+msgid "Group object (output)"
+msgstr "Αντικείμενο επικοινωνίας (έξοδος)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Κλείδωμα"
+
+msgid "Limitation"
+msgstr "Περιορισμός"
+
+msgid "Command Behaviour"
+msgstr "Συμπεριφορά εντολών"
+
+msgid "Facade Product"
+msgstr "Προϊόν πρόσοψης"
+
+msgid "Motor"
+msgstr "Μοτέρ"
+
+msgid "Shading Positions"
+msgstr "Θέσεις σκίασης"
+
+msgid "Initial Behaviour"
+msgstr "Αρχική συμπεριφορά"
+
+msgid "Feedback"
+msgstr "Ανάδραση"
+
+msgid "Status Feedback"
+msgstr "Ανάδραση κατάστασης"
+
+msgid "Operating Data"
+msgstr "Δεδομένα λειτουργίας"
+
+msgid "Building Management"
+msgstr "Διαχείριση κτιρίου"
+
+msgid "Description"
+msgstr "Περιγραφή"
+
+msgid "Device LED"
+msgstr "LED συσκευής"
+
+msgid "Limitations of Lower Functions"
+msgstr "Περιορισμοί κατώτερων λειτουργιών"
+
+msgid "Operating Philosophy"
+msgstr "Φιλοσοφία χειρισμού"
+
+msgid "Diagnostic Logging"
+msgstr "Καταγραφή διαγνωστικών"
+
+msgid "Debug Logging"
+msgstr "Καταγραφή αποσφαλμάτωσης"
+
+msgid "Lock-Out Ends After"
+msgstr "Το κλείδωμα λήγει μετά από"
+
+msgid "Limited To"
+msgstr "Περιορισμός σε"
+
+msgid "Free Positions"
+msgstr "Ελεύθερες θέσεις"
+
+msgid "Free Height"
+msgstr "Ελεύθερο ύψος"
+
+msgid "Free Angle"
+msgstr "Ελεύθερη γωνία"
+
+msgid "Commands For"
+msgstr "Εντολές για"
+
+msgid "Repeat After Lock-Out"
+msgstr "Επανάληψη μετά το κλείδωμα"
+
+msgid "Commands Reset"
+msgstr "Επαναφορά εντολών"
+
+msgid "Input"
+msgstr "Είσοδος"
+
+msgid "Contacts"
+msgstr "Επαφές"
+
+msgid "LED Display"
+msgstr "Ένδειξη LED"
+
+msgid "Bus Objects"
+msgstr "Αντικείμενα διαύλου"
+
+msgid "Product"
+msgstr "Προϊόν"
+
+msgid "Product Family"
+msgstr "Οικογένεια προϊόντος"
+
+msgid "Product Type"
+msgstr "Τύπος προϊόντος"
+
+msgid "Slat Turnover Time"
+msgstr "Χρόνος αναστροφής περσίδων"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Χρόνος αναστροφής περσίδων (ανοιχτές)"
+
+msgid "Step Time"
+msgstr "Χρόνος βήματος"
+
+msgid "Step Behaviour"
+msgstr "Συμπεριφορά βήματος"
+
+msgid "Positioning"
+msgstr "Τοποθέτηση"
+
+msgid "Play at Turnover"
+msgstr "Διάκενο κατά την αναστροφή"
+
+msgid "Limit Switches"
+msgstr "Τερματικοί διακόπτες"
+
+msgid "Edition"
+msgstr "Έκδοση"
+
+msgid "Relay Switch Time"
+msgstr "Χρόνος μεταγωγής ρελέ"
+
+msgid "Transit Time Measurement"
+msgstr "Μέτρηση χρόνου διαδρομής"
+
+msgid "Transit Time Up"
+msgstr "Χρόνος διαδρομής προς τα πάνω"
+
+msgid "Transit Time Down"
+msgstr "Χρόνος διαδρομής προς τα κάτω"
+
+msgid "Follow-Up Time Up"
+msgstr "Χρόνος υπερδιαδρομής προς τα πάνω"
+
+msgid "Follow-Up Time Down"
+msgstr "Χρόνος υπερδιαδρομής προς τα κάτω"
+
+msgid "Start-Up Delay"
+msgstr "Καθυστέρηση εκκίνησης"
+
+msgid "Swapped Inputs"
+msgstr "Αντιμεταθεμένες είσοδοι"
+
+msgid "Shading Position"
+msgstr "Θέση σκίασης"
+
+msgid "Position Correction"
+msgstr "Διόρθωση θέσης"
+
+msgid "On Bus Failure"
+msgstr "Σε διακοπή διαύλου"
+
+msgid "On Bus Return"
+msgstr "Σε αποκατάσταση διαύλου"
+
+msgid "On Power Return"
+msgstr "Σε αποκατάσταση τροφοδοσίας"
+
+msgid "After a Reset"
+msgstr "Μετά από επανεκκίνηση"
+
+msgid "Send Position"
+msgstr "Αποστολή θέσης"
+
+msgid "Position Feedback"
+msgstr "Ανάδραση θέσης"
+
+msgid "Send Again"
+msgstr "Επαναποστολή"
+
+msgid "Sending Step"
+msgstr "Βήμα αποστολής"
+
+msgid "Motor Operating Hours"
+msgstr "Ώρες λειτουργίας μοτέρ"
+
+msgid "Blind Operating Hours"
+msgstr "Ώρες λειτουργίας σκίαστρου"
+
+msgid "Motor Cycles"
+msgstr "Κύκλοι μοτέρ"
+
+msgid "Relay Cycles"
+msgstr "Κύκλοι ρελέ"
+
+msgid "Motor Overcurrent"
+msgstr "Υπερένταση μοτέρ"
+
+msgid "Motor Power"
+msgstr "Ισχύς μοτέρ"
+
+msgid "Device Voltage"
+msgstr "Τάση συσκευής"
+
+msgid "Send BMS Object"
+msgstr "Αποστολή αντικειμένου BMS"
+
+msgid "BMS Coding"
+msgstr "Κωδικοποίηση BMS"
+
+msgid "Upper End Position"
+msgstr "Άνω τερματική θέση"
+
+msgid "Lower End Position"
+msgstr "Κάτω τερματική θέση"
+
+msgid "In the Shading Area"
+msgstr "Στην περιοχή σκίασης"
+
+msgid "Target Reached"
+msgstr "Ο στόχος επιτεύχθηκε"
+
+msgid "Position Unknown"
+msgstr "Άγνωστη θέση"
+
+msgid "Up Not Possible"
+msgstr "Αδύνατη κίνηση προς τα πάνω"
+
+msgid "Angle Not Possible"
+msgstr "Αδύνατη ρύθμιση γωνίας"
+
+msgid "Restricted Operation"
+msgstr "Περιορισμένη λειτουργία"
+
+msgid "Check Motor"
+msgstr "Ελέγξτε το μοτέρ"
+
+msgid "Check Installation"
+msgstr "Ελέγξτε την εγκατάσταση"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Κλείδωμα αυτόματης λειτουργίας"
+
+msgid "Operation Lock-Out"
+msgstr "Κλείδωμα χειρισμού"
+
+msgid "Safety Lock-Out"
+msgstr "Κλείδωμα ασφαλείας"
+
+msgid "Channel Defect"
+msgstr "Βλάβη καναλιού"
+
+msgid "On"
+msgstr "Ενεργοποιημένο"
+
+msgid "Off"
+msgstr "Απενεργοποιημένο"
+
+msgid "Always on"
+msgstr "Πάντα αναμμένο"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "Για 30 λεπτά μετά από επανεκκίνηση ή πάτημα του πλήκτρου δοκιμής"
+
+msgid "Always off"
+msgstr "Πάντα σβηστό"
+
+msgid "Taken into account"
+msgstr "Λαμβάνονται υπόψη"
+
+msgid "Not taken into account"
+msgstr "Δεν λαμβάνονται υπόψη"
+
+msgid "KNX standard"
+msgstr "Πρότυπο KNX"
+
+msgid "Off (eco mode)"
+msgstr "Απενεργοποιημένο (λειτουργία eco)"
+
+msgid "Positions P1 to P4"
+msgstr "Θέσεις P1 έως P4"
+
+msgid "Height"
+msgstr "Ύψος"
+
+msgid "Angle"
+msgstr "Γωνία"
+
+msgid "Height and angle"
+msgstr "Ύψος και γωνία"
+
+msgid "Safety"
+msgstr "Ασφάλεια"
+
+msgid "Automatic mode"
+msgstr "Αυτόματη λειτουργία"
+
+msgid "Those before the lock-out"
+msgstr "Όσες προηγήθηκαν του κλειδώματος"
+
+msgid "All"
+msgstr "Όλες"
+
+msgid "Never"
+msgstr "Ποτέ"
+
+msgid "When a lock-out starts"
+msgstr "Όταν αρχίζει ένα κλείδωμα"
+
+msgid "When a lock-out ends"
+msgstr "Όταν λήγει ένα κλείδωμα"
+
+msgid "Bus"
+msgstr "Δίαυλος"
+
+msgid "Radio"
+msgstr "Ασύρματα"
+
+msgid "Up"
+msgstr "Πάνω"
+
+msgid "Down 1"
+msgstr "Κάτω 1"
+
+msgid "Down"
+msgstr "Κάτω"
+
+msgid "Status of the channel"
+msgstr "Κατάσταση του καναλιού"
+
+msgid "From the bus"
+msgstr "Από τον δίαυλο"
+
+msgid "Only 1-bit objects"
+msgstr "Μόνο αντικείμενα 1 bit"
+
+msgid "All objects"
+msgstr "Όλα τα αντικείμενα"
+
+msgid "From the top"
+msgstr "Από πάνω"
+
+msgid "From the bottom"
+msgstr "Από κάτω"
+
+msgid "From the top or the bottom"
+msgstr "Από πάνω ή από κάτω"
+
+msgid "2 limit switches"
+msgstr "2 τερματικοί διακόπτες"
+
+msgid "3 limit switches"
+msgstr "3 τερματικοί διακόπτες"
+
+msgid "Down 1 and Down 2"
+msgstr "Κάτω 1 και Κάτω 2"
+
+msgid "Up and Down"
+msgstr "Πάνω και Κάτω"
+
+msgid "Down 2"
+msgstr "Κάτω 2"
+
+msgid "Not active"
+msgstr "Ανενεργό"
+
+msgid "No positioning"
+msgstr "Χωρίς μετακίνηση"
+
+msgid "Shading position"
+msgstr "Θέση σκίασης"
+
+msgid "Position P1 to P4"
+msgstr "Θέση P1 έως P4"
+
+msgid "Only when read"
+msgstr "Μόνο κατά την ανάγνωση"
+
+msgid "When the target is reached"
+msgstr "Όταν επιτευχθεί ο στόχος"
+
+msgid "When the position changes"
+msgstr "Όταν αλλάζει η θέση"
+
+msgid "Can be suppressed"
+msgstr "Μπορεί να κατασταλεί"
+
+msgid "Always active"
+msgstr "Πάντα ενεργή"
+
+msgid "1-bit object"
+msgstr "Αντικείμενο 1 bit"
+
+msgid "RGB object"
+msgstr "Αντικείμενο RGB"
+
+msgid "RGB and 1-bit objects"
+msgstr "Αντικείμενα RGB και 1 bit"
+
+msgid "When the limit is exceeded"
+msgstr "Όταν γίνεται υπέρβαση του ορίου"
+
+msgid "When a fault changes"
+msgstr "Όταν αλλάζει μια βλάβη"
+
+msgid "On every change"
+msgstr "Σε κάθε αλλαγή"
+
+msgid "{position} Time"
+msgstr "Χρόνος {position}"
+
+msgid "{position} Measured From"
+msgstr "Αφετηρία μέτρησης {position}"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "Κοινό με το κανάλι {channels}"
+msgstr[1] "Κοινό με τα κανάλια {channels}"
