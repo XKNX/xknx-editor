@@ -346,4 +346,4 @@ msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter
 msgstr "{folder} nuk është shteg i plotë. Dosja e kopjeve rezervë është ende {current}.\nShkruani shtegun e plotë të dosjes. ~ tregon dosjen tuaj personale."
 
 msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
-msgstr "Dosja e kopjeve rezervë u ruajt pa shtegun e plotë: {folder}\nKopjet rezervë tani janë në {path}. Të mëparshmet mund të jenë në {earlier} ose në një dosje {folder} në vendin nga u nis atëherë redaktuesi. Zgjidhni përsëri dosjen e kopjeve rezervë me shtegun e plotë."
+msgstr "Dosja e kopjeve rezervë u ruajt pa shtegun e plotë: {folder}\nKopjet rezervë tani janë në {path}. Të mëparshmet mund të jenë në {earlier} ose në një dosje {folder} në vendin nga u nis atëherë editori. Zgjidhni përsëri dosjen e kopjeve rezervë me shtegun e plotë."

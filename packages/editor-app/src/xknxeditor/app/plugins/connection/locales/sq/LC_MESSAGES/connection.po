@@ -23,7 +23,7 @@ msgid "At start, the editor looks for KNX interfaces and connects to the one use
 msgstr "Në nisje, editori kërkon ndërfaqe KNX dhe lidhet me atë që është përdorur së fundi. Kur ky opsion është i çaktivizuar, editori lidhet vetëm kur zgjidhni një ndërfaqe."
 
 msgid "Connect to the KNX Bus at Startup?"
-msgstr "Të lidhet me bus-in KNX në nisje?"
+msgstr "Të lidhet me busin KNX në nisje?"
 
 msgid "The editor can look for KNX interfaces and connect to one, now and at every start. Otherwise it connects only when you choose. You can change both answers later in the settings."
 msgstr "Editori mund të kërkojë ndërfaqe KNX dhe të lidhet me njërën prej tyre, tani dhe në çdo nisje. Përndryshe lidhet vetëm kur e zgjidhni ju. Të dyja përgjigjet mund t'i ndryshoni më vonë te cilësimet."
@@ -203,7 +203,7 @@ msgid "The interface cannot be reached or does not answer."
 msgstr "Ndërfaqja nuk mund të arrihet ose nuk përgjigjet."
 
 msgid "All tunnels of the interface are in use."
-msgstr "Të gjithë tunelet e ndërfaqes janë në përdorim."
+msgstr "Të gjitha tunelet e ndërfaqes janë në përdorim."
 
 msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
 msgstr "Ndërfaqja nuk ka tunel të lirë me adresë individuale unike. Kontrolloni adresat e tuneleve të ndërfaqes."
@@ -302,7 +302,7 @@ msgid "No USB interfaces found"
 msgstr "Nuk u gjet asnjë ndërfaqe USB"
 
 msgid "Not connected to the bus"
-msgstr "Nuk ka lidhje me bus-in"
+msgstr "Nuk ka lidhje me busin"
 
 msgid "Serial Number: {serial}"
 msgstr "Numri serial: {serial}"
@@ -349,7 +349,7 @@ msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} nuk është adresë individuale (zona.linja.pajisja)."
 
 msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
-msgstr "{address} është adresa e një bashkuesi (adresa e pajisjes 0); një ndërfaqe USB nuk mund ta ketë."
+msgstr "{address} është adresa e një çiftuesi (adresa e pajisjes 0); një ndërfaqe USB nuk mund ta ketë."
 
 msgid "{address} is the default individual address; a USB interface can't have it."
 msgstr "{address} është adresa individuale e paracaktuar; një ndërfaqe USB nuk mund ta ketë."
@@ -600,7 +600,7 @@ msgid "This is a multicast address. No interface can have it."
 msgstr "Kjo është një adresë multicast. Asnjë ndërfaqe nuk mund ta ketë."
 
 msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
-msgstr "Redaktuesi nuk mund të lidhet me një adresë IPv6. Jepni një adresë IPv4 ose një emër hosti."
+msgstr "Editori nuk mund të lidhet me një adresë IPv6. Jepni një adresë IPv4 ose një emër hosti."
 
 msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
 msgstr "{mine} u ndryshua edhe diku tjetër, në {theirs}. OK e mban zërin siç është këtu."
@@ -661,7 +661,7 @@ msgid "Not connected to the bus. Connect in the Gateway menu first."
 msgstr "Nuk ka lidhje me busin. Lidhuni së pari në menynë Gateway."
 
 msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
-msgstr "Nuk u shkrua asgjë në bus, sepse është aktiv «Blloko shkrimet në bus» (Cilësimet > Lidhja)."
+msgstr "Nuk u shkrua asgjë në bus, sepse është aktiv “Blloko shkrimet në bus” (Cilësimet > Lidhja)."
 
 msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
 msgstr "Për momentin editori mund vetëm ta lexojë këtë gateway DALI. Nuk u shkrua asgjë në të."
@@ -688,7 +688,7 @@ msgid "The operation was not started, because the way to the device could not be
 msgstr "Veprimi nuk u nis, sepse rruga drejt pajisjes nuk mund të përgatitej: {error}"
 
 msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
-msgstr "Vargu i ngarkuar i çelësave nuk ka çelës për {device}, prandaj pajisja aksesohet pa KNX Secure. Nëse është vënë në punë në mënyrë të sigurt, ngarkoni së pari vargun e saj të çelësave."
+msgstr "Keyring-u i ngarkuar nuk ka çelës për {device}, prandaj qasja në pajisje bëhet pa KNX Secure. Nëse është vënë në punë në mënyrë të sigurt, ngarkoni së pari keyring-un e saj."
 
 msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
 msgstr "Vlera nuk u dërgua te {address}: asnjë pajisje e vënë në punë në mënyrë të sigurt nuk mund ta dërgojë. Vini së pari në punë një pajisje që dërgon në këtë adresë."
@@ -730,4 +730,4 @@ msgid "The USB interface {interface} is not plugged in. Plug it in or choose ano
 msgstr "Ndërfaqja USB {interface} nuk është e lidhur. Lidheni ose zgjidhni një lidhje tjetër."
 
 msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
-msgstr "{entry} nuk është adresë grupi dhe nuk mbrohet. Korrigjoni adresat e mbrojtura të grupit te Cilësimet > Lidhja."
+msgstr "{entry} nuk është adresë grupi dhe nuk mbrohet. Korrigjoni adresat e mbrojtura të grupeve te Cilësimet > Lidhja."
