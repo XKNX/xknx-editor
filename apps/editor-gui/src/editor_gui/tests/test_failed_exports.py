@@ -138,6 +138,7 @@ def _labels(*, html: bool) -> Export:
         panel: Any = SimpleNamespace(
             _label_dialog=_closed(path),
             _label_open_after=html,
+            _label_prints_sheet=False,
             _label_content="new",
             _status="",
         )

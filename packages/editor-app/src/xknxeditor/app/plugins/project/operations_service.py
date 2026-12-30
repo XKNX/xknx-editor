@@ -293,6 +293,28 @@ class OperationsService:
             )
             return unknown
 
+    def device_of(
+        self, item: QueueItem
+    ) -> "tuple[Device | UnloadedDevice | None, str]":
+        """The device ``item`` works on, with product data or without, else why the open project
+        has none. By its id, as its address may be another device's by now. So may the id, once the
+        device was deleted. Without a reason while another task holds the project, as nothing is
+        known then."""
+        project = self._api.project
+        if item.bus_operation is not None or not item.node_id:
+            return None, S.OPERATION_NOT_ON_A_DEVICE
+        with project.reading() as real:
+            if item.generation != project.download_generation:
+                return None, S.OPERATION_OF_EARLIER_PROJECT
+            if not real:
+                return None, ""
+            added = project.devices_added().get(item.node_id)
+            if added is None or added <= item.requested_at:
+                for device in self._all_devices():
+                    if device.node_id == item.node_id:
+                        return device, ""
+        return None, S.OPERATION_DEVICE_DELETED
+
     def _report_device(self, item: QueueItem) -> str:
         """The product of ``item``'s device ("MDT Dimmer, AKD-0401.02, M-0083_A-…"), as far as it
         is known."""
@@ -771,7 +793,11 @@ class OperationsService:
         reset with its address (erase code 2) also gives a secure device its FDSK back."""
         self._api.project.require_unchanged()
         generation = self._api.project.generation
-        future = self._api.connection.master_reset_device(device, erase_code)
+        future = self._api.connection.master_reset_device(
+            device,
+            erase_code,
+            project_serial_number=self.project_serial(device.node_id),
+        )
         if future is None:
             return None
 
@@ -1100,7 +1126,8 @@ class OperationsService:
         key: bytes | None = None,
     ) -> None:
         """The serial number of the secured device in programming mode, or of the one at the
-        address (``has_address``), was taken over: record it and queue the download again, which
+        address (``has_address``), was taken over: record it and queue the download again, one of
+        a part as one of the whole application (``scope_after_takeover``). It
         then asks for that device's certificate unless the project has it or the device was
         reached with the Tool Key of the project's device (``key``)."""
         if item.generation != self._api.project.download_generation:
@@ -1124,13 +1151,21 @@ class OperationsService:
             and key in (keys.tool_key, *keys.unconfirmed)
         ):
             self._api.project.set_tool_key_loaded(device, key)
+        scope = item.scope_after_takeover
+        self._api.log.info(
+            "serial number taken over, the download starts again",
+            plugin="project",
+            device=item.address or item.name,
+            scope=getattr(scope, "value", "full"),
+            before=getattr(item.scope, "value", "full"),
+        )
         self.program_queue.enqueue(
             QueueItem(
                 node_id=item.node_id,
                 download_target=DownloadTarget.capture(self._api.project, device),
                 address=item.address,
                 name=item.name,
-                scope=item.scope,
+                scope=scope,
                 medium_config=item.medium_config,
                 without_plugin=item.without_plugin,
                 current_address=item.current_address,
@@ -1621,8 +1656,14 @@ class OperationsService:
                         device=self.serial_owner(item.node_id, error.serial_number)
                     )
                 else:
-                    item.message = S.SERIAL_NUMBER_TAKEN_OVER.format(
-                        serial=serial_text(error.serial_number)
+                    serial = serial_text(error.serial_number)
+                    again = item.scope_after_takeover
+                    item.message = (
+                        S.SERIAL_NUMBER_TAKEN_OVER.format(serial=serial)
+                        if again is item.scope
+                        else S.SERIAL_NUMBER_TAKEN_OVER_LOADS_ALL.format(
+                            serial=serial, scope=scope_label(again)
+                        )
                     )
                     self._program_again_with(
                         item,

@@ -28,6 +28,7 @@ class _Connected:
         self.startup_question_open = False
         self.connect_error = None
         self.retry_target = None
+        self.secured: bool | None = None
         self.connection_type = "tunneling_tcp"
         self.gateways: tuple[Any, ...] = ()
         self.usb_target = None

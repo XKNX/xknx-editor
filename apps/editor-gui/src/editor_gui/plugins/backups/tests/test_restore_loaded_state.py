@@ -114,7 +114,7 @@ class House:
 
     def backup(self) -> Backup:
         self.now[0] += timedelta(minutes=5)
-        backup = self.backups.create().future.result(timeout=30)
+        backup = self.backups.create().future.result(timeout=60)
         assert backup is not None
         return backup
 

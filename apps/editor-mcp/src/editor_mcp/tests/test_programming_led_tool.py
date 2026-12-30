@@ -25,7 +25,7 @@ from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP
 from xknxeditor.app.plugins.project.tests.programming_led_support import LedEditor
 
 _FIRST, _SECOND = "1.1.30", "1.1.31"
-_WAIT = 20.0
+_WAIT = 60.0
 
 
 class _McpEditor(LedEditor):

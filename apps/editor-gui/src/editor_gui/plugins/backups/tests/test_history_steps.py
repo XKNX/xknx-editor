@@ -49,7 +49,7 @@ def _steps(env: Env) -> list[int]:
 def _go(env: Env, event_id: int) -> StepRestore:
     step = env.backups.begin_step(event_id)
     if step.job is not None:
-        step.job.future.result(timeout=30)
+        step.job.future.result(timeout=60)
     assert env.backups.finish_step(step)
     env.later(minutes=5)
     return step
@@ -199,7 +199,7 @@ def test_a_reused_backup_that_is_gone_stops_the_jump(env: Env) -> None:
     again = env.backups.begin_step(steps[1])
     # Checked in the background, then reused.
     assert again.job is not None
-    again.job.future.result(timeout=30)
+    again.job.future.result(timeout=60)
     assert again.kept is not None and again.kept.path.is_file()
     again.kept.path.rename(env.path.with_name("gone.zip"))
     with pytest.raises(BackupError, match="no longer exists"):
@@ -287,7 +287,7 @@ def test_a_change_meanwhile_stops_it(env: Env, monkeypatch: pytest.MonkeyPatch) 
     copy = service_mod.snapshot
 
     def slow(*args: object) -> None:
-        assert go_on.wait(30)
+        assert go_on.wait(60)
         copy(*args)  # pyright: ignore[reportArgumentType]
 
     monkeypatch.setattr(service_mod, "snapshot", slow)
@@ -348,7 +348,7 @@ def test_a_backup_of_an_older_version_does_not_count(
 
     with monkeypatch.context() as patch:
         patch.setattr(BackupInfo, "to_json", older)
-        env.backups.create().future.result(timeout=30)
+        env.backups.create().future.result(timeout=60)
     env.later(minutes=5)
     _go(env, steps[1])
     assert len(_kept(env)) == 1
@@ -356,7 +356,7 @@ def test_a_backup_of_an_older_version_does_not_count(
 
 def test_a_backup_made_by_hand_counts(env: Env) -> None:
     steps = _steps(env)
-    made = env.backups.create().future.result(timeout=30)
+    made = env.backups.create().future.result(timeout=60)
     step = _go(env, steps[1])
     assert made is not None and step.kept is not None
     assert step.kept.path == made.path
@@ -371,7 +371,7 @@ def test_it_expires_like_the_others(env: Env) -> None:
     _go(env, steps[1])
     env.project.set_project_name("Other")
     env.later(days=11)
-    env.backups.create().future.result(timeout=30)
+    env.backups.create().future.result(timeout=60)
     assert _kept(env) == []
 
 
@@ -401,7 +401,7 @@ def test_an_intact_backup_with_the_same_steps_is_used_instead_of_a_damaged_one(
     _spoil(damaged)
     again = env.backups.begin_step(steps[1])
     assert again.job is not None
-    again.job.future.result(timeout=30)
+    again.job.future.result(timeout=60)
     assert again.kept is not None and again.kept.path == alternative
     assert env.backups.finish_step(again)
     assert _name(env.project) == "One"

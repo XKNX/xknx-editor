@@ -254,22 +254,15 @@ def import_knxproj(
     engine = make_engine(url_for(dest_path))
     try:
         with Session(engine) as session:
-            _build(
-                session,
-                parser,
-                pid,
-                extras,
-                knx_master_xml=master_xml,
-                product_members=product_members,
-            )
+            _build(session, parser, pid, extras)
             session.flush()
             store_origin(session, pid, origin)
+            project = session.query(Project).one()
             if protecting:
                 # Encrypt the secrets in the same transaction, so none reaches the file in the clear.
                 salt = new_salt()
                 cipher = ProjectCipher.derive(protecting, salt)
                 recrypt(session, None, cipher)
-                project = session.query(Project).one()
                 project.password_salt = salt
                 project.password_check = cipher.check_value()
             elif has_secure_data(session):
@@ -277,6 +270,11 @@ def import_knxproj(
                 raise ProjectPasswordRequired(
                     "a project with KNX Secure data needs a password"
                 )
+            # Last, in the only write of the row that has them: SQLite writes the whole row for every
+            # change of it, and the place of the earlier one stays in the file as empty space.
+            project.knx_master_xml = master_xml
+            project.imported_product_members = product_members
+            project.imported_project_files = extras.project_files
             session.commit()
     except ProjectPasswordRequired:
         engine.dispose()
@@ -1836,10 +1834,9 @@ def _build(
     parser: XMLParser,
     pid: str,
     extras: _RawExtras,
-    *,
-    knx_master_xml: bytes | None = None,
-    product_members: bytes | None = None,
 ) -> None:
+    """Add the project to ``session``, without the large files of the archive: the caller stores them
+    after the last other change of the project's row."""
     # Raw parser inventory at INFO (not DEBUG) so a default remote log shows what xknxproject
     # handed us. parser.devices is the flat concatenation of every line's devices across all areas
     # (topology-derived: it excludes <UnassignedDevices> and any device xknxproject itself dropped,
@@ -1875,9 +1872,6 @@ def _build(
         extra_attributes=info_attributes or None,
         info_subtrees=extras.project_info_subtrees or None,
         extra_subtrees=extras.project_subtrees or None,
-        knx_master_xml=knx_master_xml,
-        imported_product_members=product_members,
-        imported_project_files=extras.project_files,
         original_project_id=extras.source_project_id,
         last_used_puid=extras.last_used_puid,
         traces=[

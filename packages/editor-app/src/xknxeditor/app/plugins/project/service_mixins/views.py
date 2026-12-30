@@ -275,6 +275,10 @@ class ProjectInfo:
     code_page: str | None = None
     # What the import of the project could not take over (see get_import_notes).
     import_notes: "tuple[ImportLoss, ...]" = ()
+    # The numbers ETS keeps with a project, as imported ("" without them); the editor only shows
+    # them. The project's comment is read with ProjectService.comment("project", 0).
+    project_number: str = ""
+    contract_number: str = ""
 
 
 @dataclass

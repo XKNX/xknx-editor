@@ -640,6 +640,19 @@ class ConnectionStrings:
         return _("Retry: {target}")
 
     @property
+    def MENU_CONNECT_UNSECURED(self) -> str:
+        # Below the error of a connection that would no longer be secured
+        return _("Connect Without KNX IP Secure")
+
+    @property
+    def GATEWAY_SECURED(self) -> str:
+        return _("Secured with KNX IP Secure")
+
+    @property
+    def GATEWAY_NOT_SECURED(self) -> str:
+        return _("Not secured with KNX IP Secure")
+
+    @property
     def SELECT_CONNECTION_TITLE(self) -> str:
         return _("Select Connection")
 
@@ -654,6 +667,14 @@ class ConnectionStrings:
     @property
     def SELECT_CONNECTION_INSTEAD(self) -> str:
         return _("You may use any of the connections listed below, instead.")
+
+    @property
+    def SELECT_CONNECTION_UNSECURED(self) -> str:
+        # {action}: "Connect Without KNX IP Secure"
+        return _(
+            "To use the interface without KNX IP Secure, cancel and connect to it in the "
+            'Gateway menu. When that fails, the menu offers "{action}".'
+        )
 
     @property
     def SELECT_CONNECTION_FAILED(self) -> str:

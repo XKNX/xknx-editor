@@ -49,7 +49,7 @@ def _server(
 ) -> Any:
     ctx = _build_ctx(tmp_path)
 
-    def store(data: bytes) -> list[ProductSummary]:
+    def store(data: bytes, **_: Any) -> list[ProductSummary]:
         ref = data.decode()
         return [
             ProductSummary(

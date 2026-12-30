@@ -301,6 +301,7 @@ class UndoPasteMixin(Declared):
             return
         pid = self._pid
         with (
+            self._one_message_for_links(),
             self.noticing_unsecured(),
             self._svc.keep_security_tables(pid),
             self.rollback_on_error(group=True),
@@ -362,7 +363,8 @@ class UndoPasteMixin(Declared):
             return
         pid, start = self._pid, self._svc.cursor(self._pid)
         try:
-            yield
+            with self._one_message_for_links():
+                yield
         finally:
             if self._pid == pid and self._svc.cursor(pid) > start:
                 self._svc.group_since(pid, start, label() if callable(label) else label)
@@ -381,7 +383,7 @@ class UndoPasteMixin(Declared):
             or not self._io_lock.acquire(blocking=False)
         ):
             return None
-        warnings: list[tuple[str, dict[str, Any]]] = []
+        warnings: list[Callable[[], None]] = []
         outer, self._warnings_of_attempt = self._warnings_of_attempt, warnings
         try:
             with self._svc.as_one_event(self._pid):
@@ -393,16 +395,21 @@ class UndoPasteMixin(Declared):
             # Also after another error: what was read inside is out of date.
             self._bump(structural=False)
             self._io_lock.release()
-        for event, fields in warnings:
-            self._warn_of_edit(event, **fields)
+        for tell in warnings:
+            self._tell_when_made(tell)
         return made
 
-    def _warn_of_edit(self, event: str, **fields: Any) -> None:
-        """Log a warning about an edit; one tried in :meth:`as_one_event` only if it is made."""
+    def _tell_when_made(self, tell: Callable[[], None]) -> None:
+        """Call ``tell``, which warns about an edit; for one tried in :meth:`as_one_event` later,
+        and only if it is made."""
         if self._warnings_of_attempt is None:
-            self._log.warning(event, **fields)
+            tell()
         else:
-            self._warnings_of_attempt.append((event, fields))
+            self._warnings_of_attempt.append(tell)
+
+    def _warn_of_edit(self, event: str, **fields: Any) -> None:
+        """Log a warning about an edit (see :meth:`_tell_when_made`)."""
+        self._tell_when_made(functools.partial(self._log.warning, event, **fields))
 
     def _paster(self, on_lost: OnLost | None = None) -> Paster | None:
         if self._pid is None:

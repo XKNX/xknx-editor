@@ -6,7 +6,7 @@ from collections.abc import (
     Iterable,
 )
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, NamedTuple, cast
 
 from xknxeditor.app.concurrency import (
     io_guarded,
@@ -19,6 +19,7 @@ from xknxeditor.app.plugins.project.code_page import (
 )
 from xknxeditor.app.plugins.project.group_address_files import (
     GroupAddressImport,
+    Renamed,
     csv_headings,
     explaining_csv,
 )
@@ -43,7 +44,23 @@ if TYPE_CHECKING:
         GroupRangeInfo,
     )
 
-__all__ = ["GroupAddressesMixin", "_addresses_in", "_find_range"]
+__all__ = [
+    "GroupAddressesMixin",
+    "GroupRangeContents",
+    "_addresses_in",
+    "_find_range",
+]
+
+
+class GroupRangeContents(NamedTuple):
+    """What goes with a group when it is deleted: how many groups are below it, the ids of the
+    group addresses in all of them, how many links with group objects these have, and how many of
+    them something else uses."""
+
+    groups: int
+    group_address_ids: tuple[int, ...]
+    links: int
+    used: int
 
 
 def _addresses_in(node: "GroupRangeInfo") -> "list[CoreGroupAddressInfo]":
@@ -52,6 +69,10 @@ def _addresses_in(node: "GroupRangeInfo") -> "list[CoreGroupAddressInfo]":
     for child in node.children:
         found.extend(_addresses_in(child))
     return found
+
+
+def _groups_below(node: "GroupRangeInfo") -> int:
+    return len(node.children) + sum(map(_groups_below, node.children))
 
 
 def _find_range(
@@ -620,6 +641,7 @@ class GroupAddressesMixin(Declared):
         self._bump(structural=False)
         self._address_import = path, self._import_place()
         self._log_left_out(path, export)
+        old_names = event.old_address_names
         return GroupAddressImport(
             event.added,
             event.updated,
@@ -641,6 +663,41 @@ class GroupAddressesMixin(Declared):
             ),
             export.encoding,
             export.sample,
+            self._renamed_groups(event.old_range_names),
+            [
+                Renamed(ga.id, ga.address, old_names[ga.id], ga.name)
+                for ga in sorted(self.group_addresses, key=lambda ga: ga.raw)
+                if ga.id in old_names and ga.name != old_names[ga.id]
+            ],
+        )
+
+    def _renamed_groups(self, old_names: dict[int, str]) -> list[Renamed]:
+        """The groups that are called otherwise than in ``old_names`` (by id) now, each before
+        those in it."""
+        renamed: list[Renamed] = []
+        pending = self.get_group_range_tree()[::-1]
+        while pending:
+            group = pending.pop()
+            pending += group.children[::-1]
+            old = old_names.get(group.id)
+            if old is not None and old != group.name:
+                number = group.address or f"{group.range_start}-{group.range_end}"
+                renamed.append(Renamed(group.id, number, old, group.name))
+        return renamed
+
+    @io_guarded(lambda: None)
+    def group_range_contents(self, range_id: int) -> GroupRangeContents | None:
+        """What :meth:`remove_group_range` takes with the group ``range_id``; None without that
+        group, or while another thread holds the project. Goes through all links."""
+        found = _find_range(self.get_group_range_tree(), range_id, 0)
+        if found is None:
+            return None
+        ids = tuple(ga.id for ga in _addresses_in(found[0]))
+        return GroupRangeContents(
+            _groups_below(found[0]),
+            ids,
+            self.group_address_link_count(ids),
+            len(self.group_address_uses().keys() & set(ids)),
         )
 
     def remove_group_range(self, range_id: int) -> None:

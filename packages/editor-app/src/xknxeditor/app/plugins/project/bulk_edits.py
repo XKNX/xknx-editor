@@ -410,7 +410,7 @@ class BulkEdits:
         pair the project refused and the reason, also one it raises."""
         project = self._api.project
         # Asked once for all links, as it evaluates the whole project.
-        with project.noticing_unsecured():
+        with project.noticing_unsecured(), project.asking_security_once():
             count, errors = (
                 len(pairs) > 1
                 and project.as_one_event(lambda: self._link_each(pairs, as_one=True))

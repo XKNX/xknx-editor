@@ -162,6 +162,9 @@ msgstr "Start busovervågning"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Busovervågningen forbinder interfacet i busovervågningstilstand. Den normale forbindelse er lukket, mens busovervågningen kører: i den tid kan intet sendes eller downloades. Når busovervågningen stoppes, gendannes den normale forbindelse.\n\nVil du starte busovervågningen?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Busovervågningen understøtter ikke KNX IP Secure, som dette interface sidst var forbundet med."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Busovervågningen understøttes ikke for denne forbindelsestype. Den kræver en tunneling-forbindelse."
 
@@ -605,3 +608,6 @@ msgstr "Lørdag"
 
 msgid "Sunday"
 msgstr "Søndag"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (fra gruppeobjekter)"

@@ -102,6 +102,8 @@ class FakeProject:
 
         return nullcontext()
 
+    asking_security_once = noticing_unsecured
+
     def as_one_event(self, _edits):
         return None  # one after the other
 

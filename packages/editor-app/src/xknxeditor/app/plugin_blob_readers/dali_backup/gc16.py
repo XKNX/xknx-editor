@@ -4,7 +4,7 @@ The gateway's application keeps a copy of some of the fields its DCA stores in t
 ``DaliGC16-Backup-Store`` blobs, one blob per channel: the description of a group
 (``DCA1-Description``), the description, group and type of an ECG (``DCE1-Description``,
 ``DCE1-GroupAssign``, ``DCE1-ECGType``) in the module instance of that group or ECG, and the mode
-of a template (``<channel>PROP-TEMPLATE_MODE.<n>``). The description is also the text of the ECG's
+of a template (``<channel>PROP-TEMPLATE_MODE.<n>``, see :func:`template_mode_refs`). The description is also the text of the ECG's
 group objects, the type and the template mode are part of the device's memory, and the group is
 read-only in the parameter dialog, so only the DCA sets it.
 
@@ -31,6 +31,7 @@ from xknxeditor.dali.model import GROUP_SINGLE
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
+    from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
 type Field = tuple[str, str, str]  # container, index of the row, attribute
 
@@ -62,6 +63,39 @@ def channel_of(name: str) -> int | None:
     return None
 
 
+def template_mode_refs(ui: DynamicUI, channel: int) -> dict[int, str]:
+    """The parameter of the mode of each template of ``channel``, by the template's index; one
+    without such a parameter is left out.
+
+    Each channel has its own names (``1PROP-…``, ``2PROP-…``). Versions 1.0 and 1.1 of the
+    application of a gateway with two channels give both the names of the first one: every name is
+    there twice then, first for channel 1 and then for channel 2.
+    """
+    found: dict[int, str] = {}
+    for index in range(_TEMPLATES):
+        ref = ui.find_parameter_ref("name", _mode_name(channel, index))
+        if ref is not None:
+            found[index] = ref
+    if found or channel != 1:
+        return found
+    # The parameters of each name of channel 1 in the order of the application, each with its first
+    # ref: further refs of a parameter are no parameters of another channel.
+    names = {_mode_name(0, index): index for index in range(_TEMPLATES)}
+    parameters: dict[int, dict[str, str]] = {}
+    idx = ui.indexer
+    for ref_id, ref in idx.parameter_refs.items():
+        index = names.get(idx.parameter_name(ref_id) or "")
+        if index is not None and idx.ref_owner.get(ref_id) is None:
+            parameters.setdefault(index, {}).setdefault(ref.ref_id, ref_id)
+    if any(len(refs) != 2 for refs in parameters.values()):
+        return {}
+    return {index: list(refs.values())[1] for index, refs in parameters.items()}
+
+
+def _mode_name(channel: int, index: int) -> str:
+    return f"{channel + 1}PROP-TEMPLATE_MODE.{index + 1}"
+
+
 def bindings(device: Device, channel: int) -> dict[Field, str]:
     """The parameter that holds a copy of each field of the blob of ``channel``."""
     dynamic = device.dynamic_ui
@@ -83,12 +117,8 @@ def bindings(device: Device, channel: int) -> dict[Field, str]:
             param = dynamic.find_parameter_ref("name", name, instance)
             if param is not None:
                 found[container, index, attribute] = param
-    for index in range(_TEMPLATES):
-        param = dynamic.find_parameter_ref(
-            "name", f"{channel + 1}PROP-TEMPLATE_MODE.{index + 1}"
-        )
-        if param is not None:
-            found["templates", str(index), "mode"] = param
+    for index, param in template_mode_refs(dynamic, channel).items():
+        found["templates", str(index), "mode"] = param
     return found
 
 
@@ -237,4 +267,5 @@ __all__ = [
     "parameter_edits",
     "planned_modes",
     "sync_parameters",
+    "template_mode_refs",
 ]

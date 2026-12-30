@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, cast
 
@@ -102,6 +103,63 @@ class SensorAssignment:
         if self.kind == "brightness":
             result["resolution"] = self.resolution
         return result
+
+
+@dataclass(frozen=True)
+class SavedFor[T: (EcgAssignment, SensorAssignment)]:
+    """What the project has saved for a DALI device that was found."""
+
+    # For this device at this short address.
+    here: tuple[T, ...] = ()
+    # For this device, but at the short address it had before.
+    moved: tuple[T, ...] = ()
+    # For another device, which had this short address before.
+    other: tuple[T, ...] = ()
+
+    @property
+    def to_unassign(self) -> T | None:
+        """The assignment to take away for this device: the one saved for its short address,
+        whichever device that is for, else the one it was moved away from."""
+        return next(iter((*self.here, *self.other, *self.moved)), None)
+
+
+class SavedAssignments[T: (EcgAssignment, SensorAssignment)]:
+    """Tells which of the ``saved`` assignments belong to the devices ``found`` on the line (short
+    address: random address; none without a scan). A device keeps its random address when its
+    short address changes. Where one of the two random addresses is missing, the short address
+    alone decides."""
+
+    def __init__(self, saved: Iterable[T], found: Mapping[int, int]) -> None:
+        self._found = found
+        self._by_short: dict[int, list[T]] = {}
+        self._by_random: dict[int, list[T]] = {}
+        for item in saved:
+            self._by_short.setdefault(item.short_address, []).append(item)
+            if has_random_address(item.random_address):
+                self._by_random.setdefault(item.random_address, []).append(item)
+
+    def at(self, short_address: int) -> SavedFor[T]:
+        """What is saved for the device found at ``short_address``, or, where none was found, for
+        the short address."""
+        random = self._found.get(short_address, _UNASSIGNED_RND)
+        known = has_random_address(random)
+        here: list[T] = []
+        other: list[T] = []
+        for item in self._by_short.get(short_address, ()):
+            fits = (
+                not known
+                or not has_random_address(item.random_address)
+                or item.random_address == random
+            )
+            (here if fits else other).append(item)
+        moved = [
+            item
+            for item in (self._by_random.get(random, ()) if known else ())
+            if item.short_address != short_address
+            # Two devices with the same random address: it is for the one at its short address.
+            and self._found.get(item.short_address) != random
+        ]
+        return SavedFor(tuple(here), tuple(moved), tuple(other))
 
 
 @dataclass(frozen=True)
@@ -262,6 +320,11 @@ class PlannedAssignmentEdit:
 def _kind_label(kind: SensorKind) -> str:
     """The localized name of an input device kind, as the device list shows it."""
     return S.GIRA_DALI_INSTANCE_TYPES[_INSTANCE_TYPE_BY_KIND[kind]]
+
+
+def has_random_address(random_address: int) -> bool:
+    """Whether it tells one DALI device from the others: 0 and FFFFFF are none."""
+    return 0 < random_address < _UNASSIGNED_RND
 
 
 def sensor_kind_for_instance_type(instance_type: int) -> SensorKind | None:

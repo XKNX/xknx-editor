@@ -928,19 +928,20 @@ class Paster:
                 *object_setting_rows(source, copy, self._early_flags),
             ],
         )
-        targets: dict[int, int] = {}
-        for origin, target in pair_objects(source, copy):
-            for link in sorted(origin.links, key=lambda link: not link.is_sending):
-                ga_id = links.target(link.group_address_id)
-                if ga_id is None:
-                    continue
-                try:
-                    self._core.link_com_object(
-                        self._pid, target.id, ga_id, sending=link.is_sending
-                    )
-                except (ValueError, KeyError):
-                    continue  # e.g. a secured group address: not linked
-                targets[link.group_address_id] = ga_id
+        # By the group address the source links, which the copy may link another one for.
+        wanted = [
+            (link.group_address_id, (target.id, ga_id, link.is_sending))
+            for origin, target in pair_objects(source, copy)
+            for link in sorted(origin.links, key=lambda link: not link.is_sending)
+            if (ga_id := links.target(link.group_address_id)) is not None
+        ]
+        made = self._core.link_com_objects(self._pid, [link for _, link in wanted])
+        # Without the refused ones, e.g. to a secured group address.
+        targets = {
+            source_ga: ga_id
+            for (source_ga, (_, ga_id, _)), link_id in zip(wanted, made, strict=True)
+            if link_id is not None
+        }
         self._copy_groups(source, new_id, targets)
         links.secure_new()
         return new_id
