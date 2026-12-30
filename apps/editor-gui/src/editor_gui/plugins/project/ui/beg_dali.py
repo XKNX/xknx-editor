@@ -55,8 +55,11 @@ class ParameterView:
     name: str
     kind: str
     value: int
+    """The value shown, which a drop-down selects."""
+    enabled: bool
     text: str
-    """The value as the app shows it, beside a number field; "" when it is the number."""
+    """The value as the app shows it with its unit, beside a number field; "" when it is
+    the number alone."""
     choices: tuple[str, ...]
     choice_values: tuple[int, ...]
     minimum: int
@@ -95,13 +98,15 @@ class View:
 
 def _parameter_view(parameter: BegParameter) -> ParameterView:
     number = parameter.kind in ("level", "number")
-    plain = f"{parameter.value}{parameter.unit}"
     return ParameterView(
         key=parameter.key,
         name=parameter.name,
         kind=parameter.kind,
-        value=parameter.value,
-        text=parameter.text if number and parameter.text != plain else "",
+        value=parameter.shown_value,
+        enabled=parameter.enabled,
+        text=parameter.text
+        if number and parameter.text != str(parameter.shown_value)
+        else "",
         choices=tuple(c.text for c in parameter.choices),
         choice_values=tuple(c.value for c in parameter.choices),
         minimum=parameter.minimum,
@@ -471,7 +476,8 @@ class BegDaliPanel:
         node_id: int,
         project: ProjectService,
     ) -> None:
-        """The field of a parameter: a drop-down of its choices, a checkbox or a number."""
+        """The field of a parameter: a drop-down of its choices, a checkbox or a number;
+        grayed while the app does not let it be changed."""
 
         def commit(value: int) -> None:
             self._run(
@@ -480,29 +486,38 @@ class BegDaliPanel:
                 )
             )
 
-        if parameter.kind == "choice":
-            values = parameter.choice_values
-            index = values.index(parameter.value) if parameter.value in values else -1
-            imgui.set_next_item_width(-1.0)
-            changed, index = combo(f"##{parameter.key}", index, list(parameter.choices))
-            if changed:
-                commit(values[index])
-        elif parameter.kind == "switch":
-            changed, on = checkbox(
-                f"##{parameter.key}", parameter.value == 1, centred=True
-            )
-            if changed:
-                commit(int(on))
-        else:
-            self._number_field(
-                f"{node_id}_{dali_device}_{parameter.key}",
-                parameter.value,
-                (parameter.minimum, parameter.maximum),
-                commit,
-            )
-            if parameter.text:
-                imgui.same_line()
-                imgui.text_disabled(parameter.text)
+        imgui.begin_disabled(not parameter.enabled)
+        try:
+            if parameter.kind == "choice":
+                values = parameter.choice_values
+                shown = (
+                    values.index(parameter.value) if parameter.value in values else -1
+                )
+                imgui.set_next_item_width(-1.0)
+                changed, index = combo(
+                    f"##{parameter.key}", shown, list(parameter.choices)
+                )
+                # Choosing what is shown changes nothing.
+                if changed and index != shown:
+                    commit(values[index])
+            elif parameter.kind == "switch":
+                changed, on = checkbox(
+                    f"##{parameter.key}", parameter.value == 1, centred=True
+                )
+                if changed:
+                    commit(int(on))
+            else:
+                self._number_field(
+                    f"{node_id}_{dali_device}_{parameter.key}",
+                    parameter.value,
+                    (parameter.minimum, parameter.maximum),
+                    commit,
+                )
+                if parameter.text:
+                    imgui.same_line()
+                    imgui.text_disabled(parameter.text)
+        finally:
+            imgui.end_disabled()
 
 
 def _coloured(kind: str, text: str) -> None:

@@ -128,3 +128,28 @@ msgstr "Enhedsnummer {number} er allerede tildelt {device}."
 
 msgid "Change DALI device number"
 msgstr "Skift enhedsnummer for DALI-enhed"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} dag"
+msgstr[1] "{count} dage"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} uge"
+msgstr[1] "{count} uger"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} time"
+msgstr[1] "{count} timer"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minut"
+msgstr[1] "{count} minutter"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} sekund"
+msgstr[1] "{count} sekunder"

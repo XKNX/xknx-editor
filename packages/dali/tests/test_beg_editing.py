@@ -33,6 +33,7 @@ from xknxeditor.dali.beg.editing import (
     display_name,
     find_device,
     for_another_gateway,
+    for_application,
     max_device_number,
     new_device,
     new_project,
@@ -45,7 +46,14 @@ from xknxeditor.dali.beg.editing import (
     update_gateway,
     update_project,
 )
-from xknxeditor.dali.beg.parameters import loaded_rows, scene_key
+from xknxeditor.dali.beg.parameters import (
+    device_definitions,
+    loaded_rows,
+    opened_rows,
+    parameter_enabled,
+    scene_key,
+    shown_value,
+)
 
 _MAX_LEVEL = "LNG_PARAM_VALUELNG_PARAM_MAX_LEVEL"
 
@@ -330,6 +338,11 @@ def test_lamp_limits_follow_edits() -> None:
     assert (lamp.tc_min, lamp.tc_max) == (6500, 6500)
 
 
+def test_the_value_a_parameter_has_changes_nothing() -> None:
+    project = _lamps(1)
+    assert set_parameter(project, 1, _MAX_LEVEL, 100) is project
+
+
 def test_linked_parameters_are_edited_together() -> None:
     project = add_virtual_devices(empty_project(), 101)
     report = "LNG_PARAM_ADVANCED1_PARAMETERSLNG_PARAM_MOTION_REPORT_TIME"
@@ -533,7 +546,10 @@ def _lamp_and_sensor(hw_version: str) -> Project:
 
 
 def test_hardware_2_0_numbers_lamps_and_control_devices_separately() -> None:
-    project = _lamp_and_sensor("2.0")
+    # The DALI KNX gateway MM (application 7402) has hardware 2.0.
+    empty = new_project("M-00C8_A-7402-10-0000", "1.1.1", datetime(2026, 12, 30))
+    assert empty.gateways[0].hw_version == "2.0"
+    project = add_virtual_devices(add_virtual_devices(empty, 0, 2), 101)
     gateway = project.gateways[0]
     assert max_device_number(gateway, find_device(project, 1)) == 64
     assert max_device_number(gateway, find_device(project, 3)) == 16
@@ -575,6 +591,16 @@ def test_a_change_to_what_is_there_changes_nothing() -> None:
         replace(row, tc_value=15, rgb_value=0xFF) if row.scene_active else row
         for row in lamp.parameters
     )
+    fields = {**lamp.fields, "parameters": serialize_rows(rows)}
+    gateway = replace(
+        project.gateways[0], devices=(replace(lamp, parameters=rows, fields=fields),)
+    )
+    project = replace(project, gateways=(gateway,))
+    assert set_group(project, 1, 3, False) == project
+    assert set_scene(project, 1, 0, 40) == project
+    assert set_group(project, 1, 3, True) != project
+
+
 def test_a_change_keeps_rows_that_are_not_known() -> None:
     project = set_group(add_virtual_devices(empty_project(), 101), 1, 2, True)
     lamp = find_device(project, 1)
@@ -591,10 +617,6 @@ def test_a_change_keeps_rows_that_are_not_known() -> None:
     gateway = replace(
         project.gateways[0], devices=(replace(lamp, parameters=rows, fields=fields),)
     )
-    project = replace(project, gateways=(gateway,))
-    assert set_group(project, 1, 3, False) == project
-    assert set_scene(project, 1, 0, 40) == project
-    assert set_group(project, 1, 3, True) != project
     project = parse_blob(serialize_blob(replace(project, gateways=(gateway,))))
     changed = find_device(set_group(project, 1, 3, True), 1)
     assert changed.parameters is not None
@@ -639,3 +661,290 @@ def test_a_configuration_for_another_gateway() -> None:
     assert other.devices[0].device_number == 5
     # A configuration that was only planned names nothing on a line.
     assert for_another_gateway(copy, "1.1.9") == (copy, False)
+
+
+# -- the hardware version is the application's ------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("application", "hw_version"),
+    [
+        ("M-00C8_A-7401-10-DCDD", "1.1"),
+        ("M-00C8_A-7405-12-10BC", "1.2"),
+        ("M-00C8_H-20190201-1_HP-7402-10-0000", "2.0"),
+        # An application the app does not know leaves the stored one.
+        ("M-00C8_A-7499-10-0000", "2.0"),
+    ],
+)
+def test_the_hardware_version_follows_the_application(
+    application: str, hw_version: str
+) -> None:
+    project = for_application(_lamp_and_sensor("2.0"), application)
+    assert project.gateways[0].hw_version == hw_version
+
+
+def test_hardware_1_x_from_a_blob_claiming_2_0_shares_the_device_numbers() -> None:
+    project = for_application(_lamp_and_sensor("2.0"), "M-00C8_A-7405-12-10BC")
+    project = bind_device_number(project, 1, 5)
+    assert max_device_number(project.gateways[0], find_device(project, 3)) == 64
+    with pytest.raises(BegEditError, match="taken by device 1"):
+        bind_device_number(project, 3, 5)
+
+
+def test_for_another_gateway_leaves_out_what_an_emergency_light_reported() -> None:
+    project = add_virtual_devices(empty_project(), 1)
+    light = find_device(project, 1)
+    info = cast("dict[str, JsonValue]", light.fields["CgEmLightInfo"])
+    reported = {
+        "Mode": 2,
+        "Status": 4,
+        "FailureStatus": 3,
+        "EmergencyTime": 7,
+        "TotalOpTime": 50,
+        "ChargeLevel": 200,
+        "DtResult": 9,
+    }
+    settings = {"FtInterval": 5, "DtInterval": 8, "ProlongTime": 3, "MaxLevel": 80}
+    found = replace(
+        light,
+        short_address=3,
+        virtual=False,
+        fields={
+            **light.fields,
+            "CgEmLightInfo": {**info, **reported, **settings},
+            "DevFailStatus": True,
+        },
+    )
+    gateway = replace(project.gateways[0], devices=(found,))
+    project = replace(project, gateways=(gateway,))
+
+    copied, _found = for_another_gateway(project, "1.1.9")
+
+    copy = find_device(parse_blob(serialize_blob(copied)), 1)
+    assert copy.fields["CgEmLightInfo"] == {**info, **settings}
+    assert copy.fields["DevFailStatus"] is False
+
+
+# -- channel 1 and the operating mode of a sensor ---------------------------------------
+
+_COMMON = "LNG_PARAM_COMMON_PARAMETERS"
+_CHANNEL = _COMMON + "LNG_PARAM_ENABLE_CH1"
+_MODE = _COMMON + "LNG_PARAM_MASTER_OPERATING_MODE"
+_AUTOMATIC, _SEMI_AUTOMATIC, _INDEPENDENT, _OFF = 0, 1, 2, 3
+
+
+def _sensors(*modes: int) -> Project:
+    """Sensors (ids from 1) with the operating modes, 3: channel 1 off."""
+    project = add_virtual_devices(empty_project(), 101, len(modes))
+    for device_id, mode in enumerate(modes, 1):
+        key = _CHANNEL if mode == _OFF else _MODE
+        if mode != _AUTOMATIC:
+            project = set_parameter(project, device_id, key, mode)
+    return project
+
+
+def _pair(project: Project, device_id: int) -> tuple[int, int]:
+    rows = loaded_rows(find_device(parse_blob(serialize_blob(project)), device_id))
+    return rows[_CHANNEL].value, rows[_MODE].value
+
+
+@pytest.mark.parametrize(
+    ("source", "target"),
+    [
+        (_SEMI_AUTOMATIC, _OFF),
+        (_OFF, _SEMI_AUTOMATIC),
+        (_INDEPENDENT, _AUTOMATIC),
+        (_AUTOMATIC, _INDEPENDENT),
+        (_OFF, _AUTOMATIC),
+    ],
+)
+def test_channel_1_and_the_operating_mode_are_copied_together(
+    source: int, target: int
+) -> None:
+    project = _sensors(source, target)
+    assert _pair(project, 1) == (source, source)
+    assert _pair(project, 2) == (target, target)
+    assert _pair(copy_parameters(project, 1, [2]), 2) == (source, source)
+
+
+def _definition(device_id: int, project: Project, key: str):
+    device = find_device(project, device_id)
+    return next(d for d in device_definitions(device) if d.key == key)
+
+
+def test_channel_1_shows_its_mode_as_on() -> None:
+    project = _sensors(_SEMI_AUTOMATIC)
+    channel = _definition(1, project, _CHANNEL)
+    assert [shown_value(channel, v) for v in range(4)] == [0, 0, 0, _OFF]
+    mode = _definition(1, project, _MODE)
+    assert shown_value(mode, _SEMI_AUTOMATIC) == _SEMI_AUTOMATIC
+    # Choosing "on" again keeps the mode: nothing changes.
+    again = set_parameter(project, 1, _CHANNEL, 0)
+    assert again is project
+    off = set_parameter(again, 1, _CHANNEL, _OFF)
+    assert _pair(off, 1) == (_OFF, _OFF)
+    assert _pair(set_parameter(off, 1, _CHANNEL, 0), 1) == (0, 0)
+
+
+def test_the_operating_mode_is_locked_while_channel_1_is_off() -> None:
+    project = _sensors(_OFF)
+    assert not parameter_enabled(_MODE, opened_rows(find_device(project, 1)))
+    with pytest.raises(BegEditError, match="while channel 1 is off"):
+        set_parameter(project, 1, _MODE, _SEMI_AUTOMATIC)
+    on = _sensors(_AUTOMATIC)
+    assert parameter_enabled(_MODE, opened_rows(find_device(on, 1)))
+    assert parameter_enabled(_CHANNEL, opened_rows(find_device(project, 1)))
+
+
+# -- the colours of the scenes of a device file -------------------------------------------
+
+_WHITE = "LNG_PARAM_VALUELNG_PARAM_PHYSICAL_WHITE_COLOR"
+
+
+def _colour_scene(**fields: JsonValue) -> str | None:
+    """The refusal of a device file whose scene 3 has ``fields``, for a colour lamp
+    of 2700 to 6500 K; None when it is taken."""
+    project = set_parameter(add_virtual_devices(empty_project(), 8, 2), 2, _WHITE, 6500)
+    data = _device_file_json(project, 1)
+    scenes = _scenes_of(data)
+    scenes[3].update(fields)
+    data["SceneItems"] = cast("list[JsonValue]", scenes)
+    try:
+        apply_device_file(project, 2, json.dumps(data).encode())
+    except BegEditError as error:
+        return str(error)
+    return None
+
+
+@pytest.mark.parametrize(
+    ("fields", "problem"),
+    [
+        # A scene that is off has to be stored as it is.
+        ({"IsActive": False, "SceneRgbValue": "#XXBADHEX"}, "no valid colour"),
+        ({"IsActive": False, "SceneWValue": 300}, "white level outside"),
+        ({"IsActive": False, "SceneTcValue": 70000}, "0..65535"),
+        ({"IsActive": True, "SceneTcValue": 65535}, "65535 K, outside the lamp's"),
+        ({"IsActive": True, "SceneTcValue": 2600}, "2600 K, outside the lamp's"),
+        ({"IsActive": True, "SceneTcValue": 15}, "15, which stands for none"),
+        ({"IsActive": True, "SceneTcValue": 0}, "0, which stands for none"),
+        ({"IsActive": True, "IsTcEnabled": False, "SceneTcValue": 70000}, "0..65535"),
+    ],
+)
+def test_the_colours_of_a_device_file_are_checked(
+    fields: dict[str, JsonValue], problem: str
+) -> None:
+    refusal = _colour_scene(**fields)
+    assert refusal is not None and problem in refusal
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"IsActive": True, "SceneTcValue": 6500},
+        {"IsActive": True, "SceneTcValue": 2700},
+        # Without a colour temperature its value does not count.
+        {"IsActive": True, "IsTcEnabled": False, "SceneTcValue": 15},
+        # A scene that is off is fitted to the lamp once it is switched on.
+        {"IsActive": False, "SceneTcValue": 9000},
+    ],
+)
+def test_colours_within_the_lamp_are_taken(fields: dict[str, JsonValue]) -> None:
+    assert _colour_scene(**fields) is None
+
+
+def _set_rows(data: dict[str, JsonValue], name: str, **values: str) -> None:
+    """Gives the row ``name`` of the parameter table of a device file ``values``."""
+    rows = json.loads(cast("str", data["parameters"]))
+    next(row for row in rows if row["name"] == name).update(values)
+    data["parameters"] = json.dumps(rows)
+
+
+def test_scenes_are_checked_against_the_limits_taken() -> None:
+    # A colour temperature limit out of range is taken as its default (6500 K).
+    project = add_virtual_devices(empty_project(), 8, 2)
+    data = _device_file_json(project, 1)
+    _set_rows(data, "LNG_PARAM_PHYSICAL_WHITE_COLOR", value="70000")
+    scenes = _scenes_of(data)
+    scenes[3].update(IsActive=True, SceneValue=50, SceneTcValue=70000)
+    data["SceneItems"] = cast("list[JsonValue]", scenes)
+    with pytest.raises(BegEditError, match=r"70000 K, outside the lamp's 2700\.\.6500"):
+        apply_device_file(project, 2, json.dumps(data).encode())
+    scenes[3]["SceneTcValue"] = 6500
+    imported = apply_device_file(project, 2, json.dumps(data).encode())
+    assert find_device(imported, 2).tc_max == 6500
+
+
+def test_a_device_file_of_a_lamp_with_narrow_limits_is_taken_again() -> None:
+    # The scenes that are off keep 4000 K, above the lamp.
+    project = set_parameter(add_virtual_devices(empty_project(), 8, 2), 1, _WHITE, 3500)
+    imported = apply_device_file(project, 2, device_file(project, 1))
+    assert find_device(imported, 2).tc_max == 3500
+    switched_on = set_scene(imported, 2, 3, 50)
+    assert find_device(switched_on, 2).scenes[3].tc_value == 3500
+    assert apply_device_file(switched_on, 1, device_file(switched_on, 2))
+
+
+def test_a_scene_switched_on_is_fitted_to_the_lamp() -> None:
+    project = add_virtual_devices(empty_project(), 8, 2)
+    data = _device_file_json(project, 1)
+    _set_rows(data, "LNG_PARAM_SCENE_3", tcValue="70000", wValue="300")
+    imported = apply_device_file(project, 2, json.dumps(data).encode())
+
+    switched_on = set_scene(imported, 2, 3, 50)
+
+    row = loaded_rows(find_device(switched_on, 2))[scene_key(3)]
+    assert (row.tc_value, row.w_value) == (6500, 255)
+    scene = find_device(switched_on, 2).scenes[3]
+    assert (scene.active, scene.tc_value, scene.w_value) == (True, 6500, 255)
+    assert apply_device_file(switched_on, 1, device_file(switched_on, 2))
+    # Lowering the limit takes the scene with it.
+    lowered = set_parameter(switched_on, 2, _WHITE, 3000)
+    assert find_device(lowered, 2).scenes[3].tc_value == 3000
+
+
+# -- a copy of the configuration for another gateway --------------------------------------
+
+
+def test_for_another_gateway_leaves_out_what_was_found_on_the_bus() -> None:
+    project = bind_device_number(set_location(_lamps(2), 1, "Hall"), 1, 3)
+    project = set_parameter(set_group(project, 1, 4, True), 1, _MAX_LEVEL, 70)
+    found = replace(
+        find_device(project, 1),
+        short_address=12,
+        serial0=1234,
+        serial1=5678,
+        random_h=1,
+        random_m=2,
+        random_l=3,
+        virtual=False,
+        fields={**find_device(project, 1).fields, "serial_number": "1234:5678"},
+    )
+    gateway = replace(
+        project.gateways[0],
+        address="1.1.1",
+        version="1.3",
+        mac="AA:BB",
+        devices=(found, find_device(project, 2)),
+    )
+    project = replace(project, gateways=(gateway,))
+
+    copied, was_found = for_another_gateway(project, "1.1.9")
+
+    assert was_found
+    loaded = parse_blob(serialize_blob(copied))
+    other = loaded.gateways[0]
+    assert (other.address, other.version, other.mac) == ("1.1.9", "", "")
+    lamp = find_device(loaded, 1)
+    assert (lamp.short_address, lamp.serial0, lamp.serial1, lamp.virtual) == (
+        255,
+        0,
+        0,
+        True,
+    )
+    assert (lamp.random_h, lamp.random_m, lamp.random_l) == (0, 0, 0)
+    assert lamp.fields["serial_number"] == ""
+    assert "A255" in str(lamp.fields["DisplayName"])
+    # What was set up stays.
+    assert (lamp.location, lamp.device_number, lamp.group_text) == ("Hall", 3, "4")
+    assert loaded_rows(lamp)[_MAX_LEVEL].value == 70
+    assert for_another_gateway(_lamps(1), "1.1.9")[1] is False

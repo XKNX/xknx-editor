@@ -128,3 +128,28 @@ msgstr "Apparaatnummer {number} is al gekoppeld aan {device}."
 
 msgid "Change DALI device number"
 msgstr "Apparaatnummer van DALI-apparaat wijzigen"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} dag"
+msgstr[1] "{count} dagen"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} week"
+msgstr[1] "{count} weken"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} uur"
+msgstr[1] "{count} uur"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minuut"
+msgstr[1] "{count} minuten"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} seconde"
+msgstr[1] "{count} seconden"

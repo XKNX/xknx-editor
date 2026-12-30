@@ -129,3 +129,33 @@ msgstr "Номер пристрою {number} уже призначено при�
 
 msgid "Change DALI device number"
 msgstr "Змінити номер пристрою DALI"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} день"
+msgstr[1] "{count} дні"
+msgstr[2] "{count} днів"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} тиждень"
+msgstr[1] "{count} тижні"
+msgstr[2] "{count} тижнів"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} година"
+msgstr[1] "{count} години"
+msgstr[2] "{count} годин"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} хвилина"
+msgstr[1] "{count} хвилини"
+msgstr[2] "{count} хвилин"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} секунда"
+msgstr[1] "{count} секунди"
+msgstr[2] "{count} секунд"

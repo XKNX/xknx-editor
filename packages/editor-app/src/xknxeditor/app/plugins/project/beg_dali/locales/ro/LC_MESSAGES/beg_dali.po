@@ -129,3 +129,33 @@ msgstr "Numărul dispozitivului {number} este deja atribuit dispozitivului {devi
 
 msgid "Change DALI device number"
 msgstr "Modificare număr dispozitiv DALI"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} zi"
+msgstr[1] "{count} zile"
+msgstr[2] "{count} de zile"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} săptămână"
+msgstr[1] "{count} săptămâni"
+msgstr[2] "{count} de săptămâni"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} oră"
+msgstr[1] "{count} ore"
+msgstr[2] "{count} de ore"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minut"
+msgstr[1] "{count} minute"
+msgstr[2] "{count} de minute"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} secundă"
+msgstr[1] "{count} secunde"
+msgstr[2] "{count} de secunde"
