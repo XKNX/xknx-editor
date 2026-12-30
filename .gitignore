@@ -87,3 +87,6 @@ packages/vendor/tests/fixtures/smarttouch/
 packages/vendor/tests/fixtures/carel/
 # Griesser actuator product data is optional local test data.
 packages/vendor/tests/fixtures/griesser/
+# B.E.G. DALI gateway and Griesser JAX plug-in data are optional local test data.
+packages/dali/tests/fixtures/beg/
+packages/vendor/tests/fixtures/griesser_jax/

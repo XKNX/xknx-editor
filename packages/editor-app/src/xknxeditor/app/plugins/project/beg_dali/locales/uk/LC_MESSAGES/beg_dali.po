@@ -1,0 +1,131 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg_dali 1.0\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This gateway is set up with B.E.G.'s DALI app, which XKNX Editor can't run. The configuration the app stores in the project is shown in the {tab} tab and can be changed there, but only the app programs it into the gateway and its DALI devices."
+msgstr "Цей шлюз налаштовано в застосунку DALI від B.E.G., який XKNX Editor не може запустити. Конфігурацію, яку застосунок зберігає в проєкті, показано на вкладці {tab}, і її можна там змінити, але запрограмувати її в шлюз і його пристрої DALI може лише цей застосунок."
+
+msgid "The device is not a B.E.G. DALI KNX gateway."
+msgstr "Пристрій не є шлюзом B.E.G. DALI KNX."
+
+msgid "B.E.G.'s DALI app has stored no configuration for this gateway yet."
+msgstr "Застосунок DALI від B.E.G. ще не зберіг конфігурацію для цього шлюзу."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Не вдається прочитати збережену конфігурацію: {error}"
+
+msgid "Gateway"
+msgstr "Шлюз"
+
+msgid "Model"
+msgstr "Модель"
+
+msgid "Name"
+msgstr "Ім'я"
+
+msgid "Description"
+msgstr "Опис"
+
+msgid "Hardware Version"
+msgstr "Версія апаратного забезпечення"
+
+msgid "The editor does not know this version of the application, so its parameters “Device” and “Device Type” are not compared with the binding."
+msgstr "Редактор не знає цієї версії прикладної програми, тому її параметри «Device» і «Device Type» не порівнюються з прив'язкою."
+
+msgid "DALI Devices"
+msgstr "Пристрої DALI"
+
+msgid "The configuration has no DALI devices."
+msgstr "У конфігурації немає пристроїв DALI."
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Short Address"
+msgstr "Коротка адреса"
+
+msgid "Device Number"
+msgstr "Номер пристрою"
+
+msgid "Location"
+msgstr "Розташування"
+
+msgid "Groups"
+msgstr "Групи"
+
+msgid "Scenes"
+msgstr "Сцени"
+
+msgid "None"
+msgstr "Немає"
+
+msgid "Select a DALI device to see and change its settings."
+msgstr "Виберіть пристрій DALI, щоб переглянути та змінити його налаштування."
+
+msgid "Group {number}"
+msgstr "Група {number}"
+
+msgid "The device sends to one group, without one to all DALI devices."
+msgstr "Пристрій надсилає команди одній групі, а якщо групу не вибрано, то всім пристроям DALI."
+
+msgid "Each channel chooses the group it sends to in the parameters below."
+msgstr "Групу, якій надсилає команди кожен канал, вибирають у параметрах нижче."
+
+msgid "Scene"
+msgstr "Сцена"
+
+msgid "In Scene"
+msgstr "У сцені"
+
+msgid "Level"
+msgstr "Рівень"
+
+msgid "Parameters"
+msgstr "Параметри"
+
+msgid "Parameter"
+msgstr "Параметр"
+
+msgid "Value"
+msgstr "Значення"
+
+msgid "Change DALI parameter"
+msgstr "Змінити параметр DALI"
+
+msgid "Change DALI group"
+msgstr "Змінити групу DALI"
+
+msgid "Change DALI scene"
+msgstr "Змінити сцену DALI"
+
+msgid "Change DALI location"
+msgstr "Змінити розташування пристрою DALI"
+
+msgid "Change DALI gateway"
+msgstr "Змінити налаштування шлюзу DALI"
+
+msgid "The application's parameters of device number {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgid_plural "The application's parameters of device numbers {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgstr[0] "Параметри прикладної програми для пристрою з номером {numbers} не відповідають збереженій тут прив'язці. Задайте «Device» і «Device Type» на сторінках параметрів."
+msgstr[1] "Параметри прикладної програми для пристроїв з номерами {numbers} не відповідають збереженій тут прив'язці. Задайте «Device» і «Device Type» на сторінках параметрів."
+msgstr[2] "Параметри прикладної програми для пристроїв з номерами {numbers} не відповідають збереженій тут прив'язці. Задайте «Device» і «Device Type» на сторінках параметрів."
+
+msgid "Not bound"
+msgstr "Не призначено"
+
+msgid "Device {number}"
+msgstr "Пристрій {number}"
+
+msgid "The device number must be from 0 to {maximum}."
+msgstr "Номер пристрою має бути від 0 до {maximum}."
+
+msgid "Device number {number} is already bound to {device}."
+msgstr "Номер пристрою {number} уже призначено пристрою {device}."
+
+msgid "Change DALI device number"
+msgstr "Змінити номер пристрою DALI"

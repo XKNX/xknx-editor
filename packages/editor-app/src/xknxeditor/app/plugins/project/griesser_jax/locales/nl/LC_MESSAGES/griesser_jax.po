@@ -1,0 +1,625 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Dit apparaat wordt geconfigureerd met de JAX-app van Griesser, die XKNX Editor niet kan uitvoeren. De configuratie die daarmee is gemaakt, wordt weergegeven op het tabblad {tab} en met de normale download geprogrammeerd, maar kan alleen met die app worden gewijzigd."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "Het apparaat is geen Griesser-JAX-actor."
+
+msgid "Mode"
+msgstr "Modus"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Geconfigureerd met de app van de fabrikant"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Klassieke modus: de parameters vormen de configuratie, een door de app opgeslagen configuratie wordt niet gebruikt"
+
+msgid "Stored Configuration"
+msgstr "Opgeslagen configuratie"
+
+msgid "None"
+msgstr "Geen"
+
+msgid "Stored with the device"
+msgstr "Bij het apparaat opgeslagen"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Gemaakt met een andere app van de fabrikant ({app})"
+
+msgid "Storage Version"
+msgstr "Opslagversie"
+
+msgid "App Version"
+msgstr "App-versie"
+
+msgid "Parameters"
+msgstr "Parameters"
+
+msgid "They hold the stored configuration"
+msgstr "Ze bevatten de opgeslagen configuratie"
+
+msgid "They do not hold the stored configuration"
+msgstr "Ze bevatten de opgeslagen configuratie niet"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "De parameters bevatten de opgeslagen configuratie niet. Een download programmeert de parameters zoals ze zijn; open het apparaat in de app van de fabrikant om de configuratie er opnieuw in te schrijven."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "De configuratie in de parameters kan niet worden gelezen: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "De opgeslagen configuratie is opgeslagen door een oudere versie van de app van de fabrikant (opslagversie {version}). Open het apparaat één keer in de app om deze bij te werken."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "De opgeslagen configuratie is opgeslagen door een nieuwere versie van de app van de fabrikant (opslagversie {version}); XKNX Editor kan deze nog niet lezen."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "De opgeslagen configuratie kan niet worden gelezen: {error}"
+
+msgid "Device"
+msgstr "Apparaat"
+
+msgid "Channel {number}"
+msgstr "Kanaal {number}"
+
+msgid "Inactive"
+msgstr "Inactief"
+
+msgid "No functions"
+msgstr "Geen functies"
+
+msgid "High priority"
+msgstr "Hoge prioriteit"
+
+msgid "Low priority"
+msgstr "Lage prioriteit"
+
+msgid "Local Inputs"
+msgstr "Lokale ingangen"
+
+msgid "LEDs"
+msgstr "LED's"
+
+msgid "Inputs"
+msgstr "Ingangen"
+
+msgid "Outputs"
+msgstr "Uitgangen"
+
+msgid "Group Objects"
+msgstr "Groepsobjecten"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "De groepsobjecten die de configuratie gebruikt, zoals de parameters ze opgeven. Klik op een rij om het object op het tabblad Groepsobjecten weer te geven."
+
+msgid "Firmware Modules"
+msgstr "Firmwaremodules"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "De modules van de firmware van het apparaat die de configuratie nodig heeft."
+
+msgid "Setting"
+msgstr "Instelling"
+
+msgid "Value"
+msgstr "Waarde"
+
+msgid "Kind"
+msgstr "Soort"
+
+msgid "Number"
+msgstr "Nummer"
+
+msgid "Group Object"
+msgstr "Groepsobject"
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Size"
+msgstr "Grootte"
+
+msgid "Function"
+msgstr "Functie"
+
+msgid "Channels"
+msgstr "Kanalen"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Toont het groepsobject op het tabblad Groepsobjecten."
+
+msgid "The device has no group object with this number."
+msgstr "Het apparaat heeft geen groepsobject met dit nummer."
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "No"
+msgstr "Nee"
+
+msgid "Stack"
+msgstr "Stapel"
+
+msgid "Functions of Equal Priority"
+msgstr "Functies met gelijke prioriteit"
+
+msgid "Path"
+msgstr "Pad"
+
+msgid "Channel Settings"
+msgstr "Kanaalinstellingen"
+
+msgid "Operation"
+msgstr "Bediening"
+
+msgid "Automatic Mode"
+msgstr "Automatische modus"
+
+msgid "Command Input"
+msgstr "Commando-ingang"
+
+msgid "Safety Command Input"
+msgstr "Veiligheidscommando-ingang"
+
+msgid "BMS Control"
+msgstr "GBS-aansturing"
+
+msgid "Safety BMS Control"
+msgstr "GBS-veiligheidsaansturing"
+
+msgid "Scene"
+msgstr "Scène"
+
+msgid "Switch 2-Fold"
+msgstr "Schakelaar 2-voudig"
+
+msgid "Switch 4-Fold"
+msgstr "Schakelaar 4-voudig"
+
+msgid "Griesser Object: Operation"
+msgstr "Griesser-object: bediening"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Griesser-object: automatische modus"
+
+msgid "Griesser Object: Time"
+msgstr "Griesser-object: tijd"
+
+msgid "Griesser Object: Safety"
+msgstr "Griesser-object: veiligheid"
+
+msgid "Room Template"
+msgstr "Ruimtesjabloon"
+
+msgid "Group object (input)"
+msgstr "Groepsobject (ingang)"
+
+msgid "Local input"
+msgstr "Lokale ingang"
+
+msgid "Radio input"
+msgstr "Radio-ingang"
+
+msgid "Group object (output)"
+msgstr "Groepsobject (uitgang)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Blokkering"
+
+msgid "Limitation"
+msgstr "Begrenzing"
+
+msgid "Command Behaviour"
+msgstr "Commandogedrag"
+
+msgid "Facade Product"
+msgstr "Gevelproduct"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "Shading Positions"
+msgstr "Zonweringsposities"
+
+msgid "Initial Behaviour"
+msgstr "Initieel gedrag"
+
+msgid "Feedback"
+msgstr "Terugmelding"
+
+msgid "Status Feedback"
+msgstr "Statusterugmelding"
+
+msgid "Operating Data"
+msgstr "Bedrijfsgegevens"
+
+msgid "Building Management"
+msgstr "Gebouwbeheer"
+
+msgid "Description"
+msgstr "Beschrijving"
+
+msgid "Device LED"
+msgstr "Apparaat-LED"
+
+msgid "Limitations of Lower Functions"
+msgstr "Begrenzingen van onderliggende functies"
+
+msgid "Operating Philosophy"
+msgstr "Bedieningsfilosofie"
+
+msgid "Diagnostic Logging"
+msgstr "Diagnoselogging"
+
+msgid "Debug Logging"
+msgstr "Debuglogging"
+
+msgid "Lock-Out Ends After"
+msgstr "Blokkering eindigt na"
+
+msgid "Limited To"
+msgstr "Begrensd tot"
+
+msgid "Free Positions"
+msgstr "Vrije posities"
+
+msgid "Free Height"
+msgstr "Vrije hoogte"
+
+msgid "Free Angle"
+msgstr "Vrije hoek"
+
+msgid "Commands For"
+msgstr "Commando's voor"
+
+msgid "Repeat After Lock-Out"
+msgstr "Herhalen na blokkering"
+
+msgid "Commands Reset"
+msgstr "Commando's resetten"
+
+msgid "Input"
+msgstr "Ingang"
+
+msgid "Contacts"
+msgstr "Contacten"
+
+msgid "LED Display"
+msgstr "LED-weergave"
+
+msgid "Bus Objects"
+msgstr "Busobjecten"
+
+msgid "Product"
+msgstr "Product"
+
+msgid "Product Family"
+msgstr "Productfamilie"
+
+msgid "Product Type"
+msgstr "Producttype"
+
+msgid "Slat Turnover Time"
+msgstr "Kanteltijd lamellen"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Kanteltijd lamellen (open)"
+
+msgid "Step Time"
+msgstr "Staptijd"
+
+msgid "Step Behaviour"
+msgstr "Stapgedrag"
+
+msgid "Positioning"
+msgstr "Positionering"
+
+msgid "Play at Turnover"
+msgstr "Speling bij kantelen"
+
+msgid "Limit Switches"
+msgstr "Eindschakelaars"
+
+msgid "Edition"
+msgstr "Uitvoering"
+
+msgid "Relay Switch Time"
+msgstr "Schakeltijd relais"
+
+msgid "Transit Time Measurement"
+msgstr "Looptijdmeting"
+
+msgid "Transit Time Up"
+msgstr "Looptijd omhoog"
+
+msgid "Transit Time Down"
+msgstr "Looptijd omlaag"
+
+msgid "Follow-Up Time Up"
+msgstr "Nalooptijd omhoog"
+
+msgid "Follow-Up Time Down"
+msgstr "Nalooptijd omlaag"
+
+msgid "Start-Up Delay"
+msgstr "Aanloopvertraging"
+
+msgid "Swapped Inputs"
+msgstr "Verwisselde ingangen"
+
+msgid "Shading Position"
+msgstr "Zonweringspositie"
+
+msgid "Position Correction"
+msgstr "Positiecorrectie"
+
+msgid "On Bus Failure"
+msgstr "Bij busuitval"
+
+msgid "On Bus Return"
+msgstr "Bij busherstel"
+
+msgid "On Power Return"
+msgstr "Bij netherstel"
+
+msgid "After a Reset"
+msgstr "Na een reset"
+
+msgid "Send Position"
+msgstr "Positie verzenden"
+
+msgid "Position Feedback"
+msgstr "Positieterugmelding"
+
+msgid "Send Again"
+msgstr "Opnieuw verzenden"
+
+msgid "Sending Step"
+msgstr "Verzendstap"
+
+msgid "Motor Operating Hours"
+msgstr "Bedrijfsuren motor"
+
+msgid "Blind Operating Hours"
+msgstr "Bedrijfsuren zonwering"
+
+msgid "Motor Cycles"
+msgstr "Motorcycli"
+
+msgid "Relay Cycles"
+msgstr "Relaiscycli"
+
+msgid "Motor Overcurrent"
+msgstr "Overstroom motor"
+
+msgid "Motor Power"
+msgstr "Motorvermogen"
+
+msgid "Device Voltage"
+msgstr "Apparaatspanning"
+
+msgid "Send BMS Object"
+msgstr "GBS-object verzenden"
+
+msgid "BMS Coding"
+msgstr "GBS-codering"
+
+msgid "Upper End Position"
+msgstr "Eindpositie boven"
+
+msgid "Lower End Position"
+msgstr "Eindpositie onder"
+
+msgid "In the Shading Area"
+msgstr "In het zonweringsbereik"
+
+msgid "Target Reached"
+msgstr "Doel bereikt"
+
+msgid "Position Unknown"
+msgstr "Positie onbekend"
+
+msgid "Up Not Possible"
+msgstr "Omhoog niet mogelijk"
+
+msgid "Angle Not Possible"
+msgstr "Hoek niet mogelijk"
+
+msgid "Restricted Operation"
+msgstr "Beperkte werking"
+
+msgid "Check Motor"
+msgstr "Motor controleren"
+
+msgid "Check Installation"
+msgstr "Installatie controleren"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Blokkering automatische modus"
+
+msgid "Operation Lock-Out"
+msgstr "Bedieningsblokkering"
+
+msgid "Safety Lock-Out"
+msgstr "Veiligheidsblokkering"
+
+msgid "Channel Defect"
+msgstr "Kanaal defect"
+
+msgid "On"
+msgstr "Aan"
+
+msgid "Off"
+msgstr "Uit"
+
+msgid "Always on"
+msgstr "Altijd aan"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "30 minuten lang na een reset of het indrukken van een testknop"
+
+msgid "Always off"
+msgstr "Altijd uit"
+
+msgid "Taken into account"
+msgstr "Meegenomen"
+
+msgid "Not taken into account"
+msgstr "Niet meegenomen"
+
+msgid "KNX standard"
+msgstr "KNX-standaard"
+
+msgid "Off (eco mode)"
+msgstr "Uit (eco-modus)"
+
+msgid "Positions P1 to P4"
+msgstr "Posities P1 t/m P4"
+
+msgid "Height"
+msgstr "Hoogte"
+
+msgid "Angle"
+msgstr "Hoek"
+
+msgid "Height and angle"
+msgstr "Hoogte en hoek"
+
+msgid "Safety"
+msgstr "Veiligheid"
+
+msgid "Automatic mode"
+msgstr "Automatische modus"
+
+msgid "Those before the lock-out"
+msgstr "Die van vóór de blokkering"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Never"
+msgstr "Nooit"
+
+msgid "When a lock-out starts"
+msgstr "Als een blokkering begint"
+
+msgid "When a lock-out ends"
+msgstr "Als een blokkering eindigt"
+
+msgid "Bus"
+msgstr "Bus"
+
+msgid "Radio"
+msgstr "Radio"
+
+msgid "Up"
+msgstr "Omhoog"
+
+msgid "Down 1"
+msgstr "Omlaag 1"
+
+msgid "Down"
+msgstr "Omlaag"
+
+msgid "Status of the channel"
+msgstr "Status van het kanaal"
+
+msgid "From the bus"
+msgstr "Via de bus"
+
+msgid "Only 1-bit objects"
+msgstr "Alleen 1-bit-objecten"
+
+msgid "All objects"
+msgstr "Alle objecten"
+
+msgid "From the top"
+msgstr "Van boven"
+
+msgid "From the bottom"
+msgstr "Van onderen"
+
+msgid "From the top or the bottom"
+msgstr "Van boven of van onderen"
+
+msgid "2 limit switches"
+msgstr "2 eindschakelaars"
+
+msgid "3 limit switches"
+msgstr "3 eindschakelaars"
+
+msgid "Down 1 and Down 2"
+msgstr "Omlaag 1 en omlaag 2"
+
+msgid "Up and Down"
+msgstr "Omhoog en omlaag"
+
+msgid "Down 2"
+msgstr "Omlaag 2"
+
+msgid "Not active"
+msgstr "Niet actief"
+
+msgid "No positioning"
+msgstr "Geen positionering"
+
+msgid "Shading position"
+msgstr "Zonweringspositie"
+
+msgid "Position P1 to P4"
+msgstr "Positie P1 t/m P4"
+
+msgid "Only when read"
+msgstr "Alleen bij uitlezen"
+
+msgid "When the target is reached"
+msgstr "Als het doel is bereikt"
+
+msgid "When the position changes"
+msgstr "Als de positie verandert"
+
+msgid "Can be suppressed"
+msgstr "Kan worden onderdrukt"
+
+msgid "Always active"
+msgstr "Altijd actief"
+
+msgid "1-bit object"
+msgstr "1-bit-object"
+
+msgid "RGB object"
+msgstr "RGB-object"
+
+msgid "RGB and 1-bit objects"
+msgstr "RGB- en 1-bit-objecten"
+
+msgid "When the limit is exceeded"
+msgstr "Als de grenswaarde wordt overschreden"
+
+msgid "When a fault changes"
+msgstr "Als een storing verandert"
+
+msgid "On every change"
+msgstr "Bij elke wijziging"
+
+msgid "{position} Time"
+msgstr "Tijd {position}"
+
+msgid "{position} Measured From"
+msgstr "{position} gemeten vanaf"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "Gedeeld met kanaal {channels}"
+msgstr[1] "Gedeeld met kanalen {channels}"

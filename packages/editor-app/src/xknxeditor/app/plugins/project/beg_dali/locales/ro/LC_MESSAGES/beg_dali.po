@@ -1,0 +1,131 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg_dali 1.0\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This gateway is set up with B.E.G.'s DALI app, which XKNX Editor can't run. The configuration the app stores in the project is shown in the {tab} tab and can be changed there, but only the app programs it into the gateway and its DALI devices."
+msgstr "Acest gateway este configurat cu aplicația DALI de la B.E.G., pe care XKNX Editor nu o poate rula. Configurația pe care aplicația o stochează în proiect este afișată în fila {tab} și poate fi modificată acolo, dar numai aplicația o programează în gateway și în dispozitivele DALI ale acestuia."
+
+msgid "The device is not a B.E.G. DALI KNX gateway."
+msgstr "Dispozitivul nu este un gateway DALI KNX de la B.E.G."
+
+msgid "B.E.G.'s DALI app has stored no configuration for this gateway yet."
+msgstr "Aplicația DALI de la B.E.G. nu a stocat încă nicio configurație pentru acest gateway."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Configurația stocată nu poate fi citită: {error}"
+
+msgid "Gateway"
+msgstr "Gateway"
+
+msgid "Model"
+msgstr "Model"
+
+msgid "Name"
+msgstr "Nume"
+
+msgid "Description"
+msgstr "Descriere"
+
+msgid "Hardware Version"
+msgstr "Versiune hardware"
+
+msgid "The editor does not know this version of the application, so its parameters “Device” and “Device Type” are not compared with the binding."
+msgstr "Editorul nu cunoaște această versiune a programului de aplicație, așa că parametrii săi „Device” și „Device Type” nu sunt comparați cu asocierea."
+
+msgid "DALI Devices"
+msgstr "Dispozitive DALI"
+
+msgid "The configuration has no DALI devices."
+msgstr "Configurația nu conține dispozitive DALI."
+
+msgid "Type"
+msgstr "Tip"
+
+msgid "Short Address"
+msgstr "Adresă scurtă"
+
+msgid "Device Number"
+msgstr "Număr dispozitiv"
+
+msgid "Location"
+msgstr "Locație"
+
+msgid "Groups"
+msgstr "Grupuri"
+
+msgid "Scenes"
+msgstr "Scene"
+
+msgid "None"
+msgstr "Niciunul"
+
+msgid "Select a DALI device to see and change its settings."
+msgstr "Selectați un dispozitiv DALI pentru a-i vedea și modifica setările."
+
+msgid "Group {number}"
+msgstr "Grupul {number}"
+
+msgid "The device sends to one group, without one to all DALI devices."
+msgstr "Dispozitivul trimite către un grup; fără grup, către toate dispozitivele DALI."
+
+msgid "Each channel chooses the group it sends to in the parameters below."
+msgstr "Fiecare canal alege în parametrii de mai jos grupul către care trimite."
+
+msgid "Scene"
+msgstr "Scenă"
+
+msgid "In Scene"
+msgstr "În scenă"
+
+msgid "Level"
+msgstr "Nivel"
+
+msgid "Parameters"
+msgstr "Parametri"
+
+msgid "Parameter"
+msgstr "Parametru"
+
+msgid "Value"
+msgstr "Valoare"
+
+msgid "Change DALI parameter"
+msgstr "Modificare parametru DALI"
+
+msgid "Change DALI group"
+msgstr "Modificare grup DALI"
+
+msgid "Change DALI scene"
+msgstr "Modificare scenă DALI"
+
+msgid "Change DALI location"
+msgstr "Modificare locație DALI"
+
+msgid "Change DALI gateway"
+msgstr "Modificare gateway DALI"
+
+msgid "The application's parameters of device number {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgid_plural "The application's parameters of device numbers {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgstr[0] "Parametrii programului de aplicație pentru numărul de dispozitiv {numbers} nu corespund asocierii stocate aici. Setați „Device” și „Device Type” în paginile de parametri."
+msgstr[1] "Parametrii programului de aplicație pentru numerele de dispozitiv {numbers} nu corespund asocierii stocate aici. Setați „Device” și „Device Type” în paginile de parametri."
+msgstr[2] "Parametrii programului de aplicație pentru numerele de dispozitiv {numbers} nu corespund asocierii stocate aici. Setați „Device” și „Device Type” în paginile de parametri."
+
+msgid "Not bound"
+msgstr "Neatribuit"
+
+msgid "Device {number}"
+msgstr "Dispozitiv {number}"
+
+msgid "The device number must be from 0 to {maximum}."
+msgstr "Numărul dispozitivului trebuie să fie între 0 și {maximum}."
+
+msgid "Device number {number} is already bound to {device}."
+msgstr "Numărul dispozitivului {number} este deja atribuit dispozitivului {device}."
+
+msgid "Change DALI device number"
+msgstr "Modificare număr dispozitiv DALI"

@@ -1,0 +1,130 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg_dali 1.0\n"
+"Language: da\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This gateway is set up with B.E.G.'s DALI app, which XKNX Editor can't run. The configuration the app stores in the project is shown in the {tab} tab and can be changed there, but only the app programs it into the gateway and its DALI devices."
+msgstr "Denne gateway konfigureres med DALI-appen fra B.E.G., som XKNX Editor ikke kan køre. Den konfiguration, som appen gemmer i projektet, vises på fanen {tab} og kan ændres der, men kun appen programmerer den ind i gatewayen og dens DALI-enheder."
+
+msgid "The device is not a B.E.G. DALI KNX gateway."
+msgstr "Enheden er ikke en DALI-KNX-gateway fra B.E.G."
+
+msgid "B.E.G.'s DALI app has stored no configuration for this gateway yet."
+msgstr "DALI-appen fra B.E.G. har endnu ikke gemt nogen konfiguration for denne gateway."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Den gemte konfiguration kan ikke læses: {error}"
+
+msgid "Gateway"
+msgstr "Gateway"
+
+msgid "Model"
+msgstr "Model"
+
+msgid "Name"
+msgstr "Navn"
+
+msgid "Description"
+msgstr "Beskrivelse"
+
+msgid "Hardware Version"
+msgstr "Hardwareversion"
+
+msgid "The application's parameters of device number {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgid_plural "The application's parameters of device numbers {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgstr[0] "Applikationens parametre for enhedsnummer {numbers} stemmer ikke overens med den tilknytning, der er gemt her. Indstil “Device” og “Device Type” på parametersiderne."
+msgstr[1] "Applikationens parametre for enhedsnumrene {numbers} stemmer ikke overens med den tilknytning, der er gemt her. Indstil “Device” og “Device Type” på parametersiderne."
+
+msgid "The editor does not know this version of the application, so its parameters “Device” and “Device Type” are not compared with the binding."
+msgstr "Editoren kender ikke denne version af applikationen, så dens parametre “Device” og “Device Type” sammenlignes ikke med tilknytningen."
+
+msgid "DALI Devices"
+msgstr "DALI-enheder"
+
+msgid "The configuration has no DALI devices."
+msgstr "Konfigurationen indeholder ingen DALI-enheder."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Short Address"
+msgstr "Kort adresse"
+
+msgid "Device Number"
+msgstr "Enhedsnummer"
+
+msgid "Location"
+msgstr "Placering"
+
+msgid "Groups"
+msgstr "Grupper"
+
+msgid "Scenes"
+msgstr "Scener"
+
+msgid "None"
+msgstr "Ingen"
+
+msgid "Select a DALI device to see and change its settings."
+msgstr "Vælg en DALI-enhed for at se og ændre dens indstillinger."
+
+msgid "Group {number}"
+msgstr "Gruppe {number}"
+
+msgid "The device sends to one group, without one to all DALI devices."
+msgstr "Enheden sender til én gruppe, uden gruppe til alle DALI-enheder."
+
+msgid "Each channel chooses the group it sends to in the parameters below."
+msgstr "Hver kanal vælger i parametrene nedenfor den gruppe, den sender til."
+
+msgid "Scene"
+msgstr "Scene"
+
+msgid "In Scene"
+msgstr "I scene"
+
+msgid "Level"
+msgstr "Niveau"
+
+msgid "Parameters"
+msgstr "Parametre"
+
+msgid "Parameter"
+msgstr "Parameter"
+
+msgid "Value"
+msgstr "Værdi"
+
+msgid "Change DALI parameter"
+msgstr "Skift DALI-parameter"
+
+msgid "Change DALI group"
+msgstr "Skift DALI-gruppe"
+
+msgid "Change DALI scene"
+msgstr "Skift DALI-scene"
+
+msgid "Change DALI location"
+msgstr "Skift placering af DALI-enhed"
+
+msgid "Change DALI gateway"
+msgstr "Skift DALI-gateway"
+
+msgid "Not bound"
+msgstr "Ikke tildelt"
+
+msgid "Device {number}"
+msgstr "Enhed {number}"
+
+msgid "The device number must be from 0 to {maximum}."
+msgstr "Enhedsnummeret skal være fra 0 til {maximum}."
+
+msgid "Device number {number} is already bound to {device}."
+msgstr "Enhedsnummer {number} er allerede tildelt {device}."
+
+msgid "Change DALI device number"
+msgstr "Skift enhedsnummer for DALI-enhed"
