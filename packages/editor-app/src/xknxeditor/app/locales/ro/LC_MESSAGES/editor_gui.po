@@ -1399,6 +1399,9 @@ msgstr "Prea multe parole greșite. Încercați din nou peste câteva minute."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Portul {port} este deja folosit de alt program, așa că interfața din browser nu poate porni acolo. Porniți-o cu alt port (de ex. --web={example}) sau fără port pentru a lua unul liber."
 
+msgid "The browser UI could not start: {error}"
+msgstr "Interfața din browser nu a putut porni: {error}"
+
 msgid "Load Products from URL or Folder…"
 msgstr "Încărcare produse de la URL sau din folder…"
 
@@ -1488,6 +1491,15 @@ msgstr "Portul {port} este deja folosit de alt program, așa că serverul MCP nu
 
 msgid "The MCP server could not start: {error}"
 msgstr "Serverul MCP nu a putut porni: {error}"
+
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Acest computer nu are adresa {host}. Folosiți una dintre adresele sale, sau 127.0.0.1 doar pentru acest computer."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Adresa {host} nu a fost găsită. Verificați cum este scrisă, sau folosiți 127.0.0.1 doar pentru acest computer."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Sistemul nu permite editorului să folosească portul {port}. Alegeți alt port, de obicei peste 1023."
 
 msgid "Open in Browser"
 msgstr "Deschidere în browser"

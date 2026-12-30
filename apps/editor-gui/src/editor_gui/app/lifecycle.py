@@ -10,6 +10,7 @@ from imgui_bundle import portable_file_dialogs as pfd
 from editor_gui import file_dialogs, host, web
 from editor_gui.app._declared import Declared
 from editor_gui.portal_save import PortalSaveDialog
+from editor_gui.server_errors import bind_error_text
 from editor_gui.strings import S
 from editor_gui.widgets.dialog import (
     begin_dialog,
@@ -409,7 +410,7 @@ class LifecycleMixin(Declared):
             self._mcp_error = S.MCP_PORT_IN_USE.format(port=e.port)
         except Exception as e:
             self._log.error("MCP server start failed", error=f"{type(e).__name__}: {e}")
-            self._mcp_error = S.MCP_START_FAILED.format(error=str(e))
+            self._mcp_error = S.MCP_START_FAILED.format(error=bind_error_text(e))
         if self._mcp_error is not None:
             self._flash_toast(self._mcp_error)
         elif save:

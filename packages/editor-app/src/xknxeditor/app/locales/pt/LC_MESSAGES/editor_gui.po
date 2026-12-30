@@ -220,6 +220,15 @@ msgstr "A porta {port} já está a ser utilizada por outro programa, pelo que o 
 msgid "The MCP server could not start: {error}"
 msgstr "Não foi possível iniciar o servidor MCP: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Este computador não tem o endereço {host}. Utilize um dos seus próprios endereços, ou 127.0.0.1 apenas para este computador."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "O endereço {host} não foi encontrado. Verifique como está escrito, ou utilize 127.0.0.1 apenas para este computador."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "O sistema não permite que o editor utilize a porta {port}. Escolha outra porta, normalmente acima de 1023."
+
 msgid "Start Server"
 msgstr "Iniciar Servidor"
 
@@ -1419,6 +1428,9 @@ msgstr "Demasiadas senhas erradas. Tente novamente dentro de alguns minutos."
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "A porta {port} já está a ser utilizada por outro programa, pelo que a interface do navegador não pode iniciar nela. Inicie-a com outra porta (p. ex. --web={example}) ou sem porta para utilizar uma livre."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Não foi possível iniciar a interface do navegador: {error}"
 
 msgid "Open in Browser"
 msgstr "Abrir no Navegador"

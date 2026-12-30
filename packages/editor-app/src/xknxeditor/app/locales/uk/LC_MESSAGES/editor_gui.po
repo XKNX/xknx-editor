@@ -220,6 +220,15 @@ msgstr "Порт {port} уже використовується іншою пр�
 msgid "The MCP server could not start: {error}"
 msgstr "Не вдалося запустити сервер MCP: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Цей комп'ютер не має адреси {host}. Використайте одну з його власних адрес або 127.0.0.1 лише для цього комп'ютера."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Адресу {host} не знайдено. Перевірте, як її написано, або використайте 127.0.0.1 лише для цього комп'ютера."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Система не дозволяє редактору використовувати порт {port}. Виберіть інший порт, зазвичай вище 1023."
+
 msgid "Start Server"
 msgstr "Запустити сервер"
 
@@ -1419,6 +1428,9 @@ msgstr "Забагато неправильних паролів. Спробуй
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Порт {port} уже використовується іншою програмою, тому інтерфейс браузера не може там запуститися. Запустіть його з іншим портом (напр. --web={example}) або без порту, щоб використати вільний."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Не вдалося запустити інтерфейс браузера: {error}"
 
 msgid "Open in Browser"
 msgstr "Відкрити в браузері"

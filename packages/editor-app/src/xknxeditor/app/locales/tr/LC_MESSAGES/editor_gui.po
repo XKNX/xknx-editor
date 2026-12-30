@@ -220,6 +220,15 @@ msgstr "Port {port} başka bir program tarafından kullanılıyor, bu nedenle MC
 msgid "The MCP server could not start: {error}"
 msgstr "MCP sunucusu başlatılamadı: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Bu bilgisayarın {host} adresi yok. Kendi adreslerinden birini veya yalnızca bu bilgisayar için 127.0.0.1 adresini kullanın."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "{host} adresi bulunamadı. Nasıl yazıldığını kontrol edin veya yalnızca bu bilgisayar için 127.0.0.1 adresini kullanın."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Sistem, düzenleyicinin {port} numaralı portu kullanmasına izin vermiyor. Başka bir port seçin, genellikle 1023'ün üzerinde."
+
 msgid "Start Server"
 msgstr "Sunucuyu Başlat"
 
@@ -1414,6 +1423,9 @@ msgstr "Çok fazla yanlış parola girildi. Lütfen birkaç dakika sonra tekrar 
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} başka bir program tarafından kullanılıyor, bu nedenle tarayıcı arayüzü orada başlatılamıyor. Başka bir portla (ör. --web={example}) veya boş bir port alması için port belirtmeden başlatın."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Tarayıcı arayüzü başlatılamadı: {error}"
 
 msgid "Open in Browser"
 msgstr "Tarayıcıda Aç"

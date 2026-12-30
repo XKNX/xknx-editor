@@ -396,6 +396,25 @@ class MenuStrings:
     def MCP_START_FAILED(self) -> str:
         return _("The MCP server could not start: {error}")
 
+    # Why a server could not start, as {error} of MCP_START_FAILED and WEB_START_FAILED.
+    @property
+    def SERVER_ADDRESS_NOT_LOCAL(self) -> str:
+        return _(
+            "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+        )
+
+    @property
+    def SERVER_ADDRESS_NOT_FOUND(self) -> str:
+        return _(
+            "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+        )
+
+    @property
+    def SERVER_PORT_NOT_ALLOWED(self) -> str:
+        return _(
+            "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+        )
+
     @property
     def LANGUAGE_PRODUCT_TOO(self) -> str:
         # Asked when the interface language changes; {language}: the product language it has.
@@ -2914,6 +2933,10 @@ class _CombinedStrings(BaseStrings, MenuStrings):
         return _(
             "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
         )
+
+    @property
+    def WEB_START_FAILED(self) -> str:
+        return _("The browser UI could not start: {error}")
 
     @property
     def TRAY_OPEN_IN_BROWSER(self) -> str:

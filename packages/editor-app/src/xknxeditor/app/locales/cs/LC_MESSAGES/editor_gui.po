@@ -220,6 +220,15 @@ msgstr "Port {port} už používá jiný program, proto nelze spustit server MCP
 msgid "The MCP server could not start: {error}"
 msgstr "Server MCP se nepodařilo spustit: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Tento počítač nemá adresu {host}. Použijte některou z jeho vlastních adres, nebo 127.0.0.1 pouze pro tento počítač."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Adresa {host} nebyla nalezena. Zkontrolujte, jak je napsaná, nebo použijte 127.0.0.1 pouze pro tento počítač."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Systém nedovoluje editoru používat port {port}. Zvolte jiný port, obvykle vyšší než 1023."
+
 msgid "Start Server"
 msgstr "Spustit server"
 
@@ -1419,6 +1428,9 @@ msgstr "Příliš mnoho nesprávných hesel. Zkuste to prosím znovu za několik
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} už používá jiný program, proto tam nelze spustit rozhraní v prohlížeči. Spusťte ho s jiným portem (např. --web={example}) nebo bez portu, aby se použil volný."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Rozhraní v prohlížeči se nepodařilo spustit: {error}"
 
 msgid "Open in Browser"
 msgstr "Otevřít v prohlížeči"

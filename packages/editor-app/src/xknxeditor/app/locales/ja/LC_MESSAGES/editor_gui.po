@@ -220,6 +220,15 @@ msgstr "ポート{port}は別のプログラムで使用中のため、MCPサー
 msgid "The MCP server could not start: {error}"
 msgstr "MCPサーバーを起動できませんでした：{error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "このコンピューターにはアドレス{host}がありません。このコンピューター自身のアドレスを使用するか、このコンピューターだけで使う場合は127.0.0.1を使用してください。"
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "アドレス{host}が見つかりませんでした。表記を確認するか、このコンピューターだけで使う場合は127.0.0.1を使用してください。"
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "システムにより、エディターはポート{port}を使用できません。別のポート（通常は1023より大きい番号）を選択してください。"
+
 msgid "Start Server"
 msgstr "サーバーを起動"
 
@@ -1409,6 +1418,9 @@ msgstr "パスワードの誤入力が多すぎます。数分後にもう一度
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "ポート{port}は別のプログラムで使用中のため、そこでブラウザーUIを起動できません。別のポート（例：--web={example}）で起動するか、ポートを指定せずに起動して空きポートを使用してください。"
+
+msgid "The browser UI could not start: {error}"
+msgstr "ブラウザーUIを起動できませんでした：{error}"
 
 msgid "Open in Browser"
 msgstr "ブラウザーで開く"

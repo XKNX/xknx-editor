@@ -1476,6 +1476,9 @@ msgstr "Zu viele falsche Passwörter. Bitte in einigen Minuten erneut versuchen.
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} wird bereits von einem anderen Programm verwendet, daher kann die Browser-Oberfläche dort nicht starten. Mit einem anderen Port starten (z. B. --web={example}) oder ohne Port, um einen freien zu nehmen."
 
+msgid "The browser UI could not start: {error}"
+msgstr "Die Browser-Oberfläche konnte nicht starten: {error}"
+
 msgid "Load Products from URL or Folder…"
 msgstr "Produkte von URL oder Ordner laden…"
 
@@ -1565,6 +1568,15 @@ msgstr "Port {port} wird bereits von einem anderen Programm verwendet, daher kan
 
 msgid "The MCP server could not start: {error}"
 msgstr "Der MCP-Server konnte nicht starten: {error}"
+
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Dieser Computer hat die Adresse {host} nicht. Eine seiner eigenen Adressen verwenden oder 127.0.0.1 nur für diesen Computer."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Die Adresse {host} wurde nicht gefunden. Die Schreibweise prüfen oder 127.0.0.1 nur für diesen Computer verwenden."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Das System erlaubt dem Editor den Port {port} nicht. Einen anderen Port wählen, in der Regel über 1023."
 
 msgid "Open in Browser"
 msgstr "Im Browser öffnen"

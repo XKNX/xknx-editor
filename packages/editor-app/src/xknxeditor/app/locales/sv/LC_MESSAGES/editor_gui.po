@@ -220,6 +220,15 @@ msgstr "Port {port} används redan av ett annat program, så MCP-servern kan int
 msgid "The MCP server could not start: {error}"
 msgstr "MCP-servern kunde inte starta: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Den här datorn har inte adressen {host}. Använd en av dess egna adresser, eller 127.0.0.1 endast för den här datorn."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Adressen {host} hittades inte. Kontrollera hur den är skriven, eller använd 127.0.0.1 endast för den här datorn."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Systemet tillåter inte att redigeraren använder port {port}. Välj en annan port, vanligtvis över 1023."
+
 msgid "Start Server"
 msgstr "Starta server"
 
@@ -1414,6 +1423,9 @@ msgstr "För många felaktiga lösenord. Försök igen om några minuter."
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} används redan av ett annat program, så webbläsargränssnittet kan inte starta där. Starta det med en annan port (t.ex. --web={example}) eller utan port för att ta en ledig."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Webbläsargränssnittet kunde inte starta: {error}"
 
 msgid "Open in Browser"
 msgstr "Öppna i webbläsaren"

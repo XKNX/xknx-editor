@@ -1394,6 +1394,9 @@ msgstr "Of mörg röng aðgangsorð. Reyndu aftur eftir nokkrar mínútur."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} er þegar í notkun af öðru forriti svo vafraviðmótið getur ekki ræst þar. Ræstu það með öðru porti (t.d. --web={example}) eða án ports til að taka laust port."
 
+msgid "The browser UI could not start: {error}"
+msgstr "Vafraviðmótið gat ekki ræst: {error}"
+
 msgid "Load Products from URL or Folder…"
 msgstr "Hlaða vörum af URL-slóð eða úr möppu…"
 
@@ -1483,6 +1486,15 @@ msgstr "Port {port} er þegar í notkun af öðru forriti svo MCP-þjónninn get
 
 msgid "The MCP server could not start: {error}"
 msgstr "MCP-þjónninn gat ekki ræst: {error}"
+
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Þessi tölva er ekki með vistfangið {host}. Notaðu eitt af hennar eigin vistföngum, eða 127.0.0.1 aðeins fyrir þessa tölvu."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Vistfangið {host} fannst ekki. Athugaðu hvernig það er skrifað, eða notaðu 127.0.0.1 aðeins fyrir þessa tölvu."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Kerfið leyfir ritlinum ekki að nota port {port}. Veldu annað port, venjulega yfir 1023."
 
 msgid "Open in Browser"
 msgstr "Opna í vafra"

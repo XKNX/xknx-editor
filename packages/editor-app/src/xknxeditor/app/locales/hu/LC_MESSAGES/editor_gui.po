@@ -1394,6 +1394,9 @@ msgstr "Túl sok hibás jelszó. Próbálja újra néhány perc múlva."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "A port már használatban van egy másik programnál, ezért a böngészős felület nem indulhat el rajta: {port}. Indítsa más porttal (pl. --web={example}), vagy port nélkül, hogy szabad portot válasszon."
 
+msgid "The browser UI could not start: {error}"
+msgstr "A böngészős felület nem indulhatott el: {error}"
+
 msgid "Load Products from URL or Folder…"
 msgstr "Termékek betöltése URL-ről vagy mappából…"
 
@@ -1483,6 +1486,15 @@ msgstr "A port már használatban van egy másik programnál, ezért az MCP-kisz
 
 msgid "The MCP server could not start: {error}"
 msgstr "Az MCP-kiszolgáló nem indulhatott el: {error}"
+
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Ennek a számítógépnek nincs ilyen címe: {host}. Használja valamelyik saját címét, vagy a 127.0.0.1 címet csak ehhez a számítógéphez."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "A cím nem található: {host}. Ellenőrizze az írásmódját, vagy használja a 127.0.0.1 címet csak ehhez a számítógéphez."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "A rendszer nem engedi, hogy a szerkesztő ezt a portot használja: {port}. Válasszon másik portot, általában 1023 felett."
 
 msgid "Open in Browser"
 msgstr "Megnyitás böngészőben"
