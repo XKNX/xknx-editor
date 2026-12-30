@@ -56,7 +56,7 @@ from .ip_config import (
     with_ip_config_controls,
 )
 from .ip_config import applies as ip_config_applies
-from .ip_secure import IpSecureConfig, ip_secure_controls
+from .ip_secure import IpSecureConfig, ip_plain_controls, ip_secure_controls
 from .mask_check import DeviceMaskCheck, IncompatibleMaskVersion
 from .merge import (
     device_mask_version,
@@ -141,6 +141,9 @@ class DownloadResult:
     # Whether the device uses the Tool Key the download was given, at its end (secure
     # commissioning wrote it, or the device already had it).
     tool_key_loaded: bool = False
+    # Whether the device uses its FDSK again at the end of a download that switched it to plain
+    # communication: it holds no Tool Key of the project any more.
+    factory_key_restored: bool = False
     # The key the device answered to in a secured download. Not in the text of the result, which
     # may be logged.
     answered_key: bytes | None = field(default=None, repr=False)
@@ -229,14 +232,15 @@ def _resolve_controls(
     disable_security: bool = False,
     routing_blocking: bool | None = None,
     application2: Application | None = None,
+    factory_key: bytes | None = None,
 ) -> list[object]:
     """Select and materialize the scoped procedure before any device mutation.
 
     A secured download of a device with secured group addresses writes its security tables
     before the final restart; with ``tool_key`` it starts with the Security Mode and the Tool
     Key, and empties the tables of a device without secured group addresses; with
-    ``disable_security`` it ends with emptied tables and the Security Mode off (see
-    :mod:`.secure_config`). ``application2`` is the product's second application program.
+    ``disable_security`` it ends with emptied tables, the Security Mode off and the
+    ``factory_key`` as the Tool Key (see :mod:`.secure_config`). ``application2`` is the product's second application program.
     ``ip_config`` is written by a full or application download and by a partial one it is
     passed to (the medium configuration changed since the device was loaded)."""
     controls = _resolve_procedure(application, master, image, scope, application2)
@@ -257,7 +261,8 @@ def _resolve_controls(
         p2p = bool(application.program.max_security_p2_pkey_table_entries)
         return [
             *controls[:position],
-            *plain_controls(p2p=p2p),
+            *ip_plain_controls(application, factory_key),
+            *plain_controls(p2p=p2p, factory_key=factory_key),
             *controls[position:],
         ]
     if routing_blocking is not None:
@@ -1013,6 +1018,7 @@ async def download(
     tool_key: bytes | None = None,
     ip_secure: IpSecureConfig | None = None,
     disable_security: bool = False,
+    factory_key: bytes | None = None,
     routing_blocking: bool | None = None,
     memory_service_count: int | None = None,
     interface_max_apdu_length: int | None = None,
@@ -1092,6 +1098,8 @@ async def download(
 
     ``disable_security`` switches a device whose secure commissioning was deactivated to plain
     communication, over the secured connection with the key it still holds (``security``).
+    ``factory_key`` is its FDSK, when it is known: the device gets it back as its Tool Key then,
+    and the result tells whether it uses it at the end (``factory_key_restored``).
 
     ``routing_blocking`` blocks (``True``) or routes (``False``) point-to-point and broadcast
     messages on both sides of a coupler with the security extensions (KNX AN192); ``None``
@@ -1120,6 +1128,10 @@ async def download(
     if disable_security and (security is None or tool_key is not None):
         raise DownloadError(
             "switching a device to plain communication needs its key and no new Tool Key"
+        )
+    if factory_key is not None and not disable_security:
+        raise DownloadError(
+            "a device only gets its FDSK back when it is switched to plain communication"
         )
     prepared_steps: list[object] = []
     if prepared is not None:
@@ -1174,6 +1186,7 @@ async def download(
         disable_security,
         routing_blocking if security is not None else None,
         application2,
+        factory_key,
     )
     if prepared is not None:
         controls = prepared_steps
@@ -1312,6 +1325,7 @@ async def download(
             disable_security,
             routing_blocking if security is not None else None,
             application2,
+            factory_key,
         )
     adapted = (
         image
@@ -1332,6 +1346,7 @@ async def download(
             disable_security,
             routing_blocking if security is not None else None,
             application2,
+            factory_key,
         )
     logger.debug(
         "download: %s -> %d load controls, apdu=%s secure=%s",
@@ -1485,6 +1500,8 @@ async def download(
         else None,
         tool_key_loaded=tool_key is not None
         and getattr(manager, "active_key", None) == tool_key,
+        factory_key_restored=factory_key is not None
+        and getattr(manager, "active_key", None) == factory_key,
         answered_key=getattr(manager, "active_key", None),
         sequence_number=getattr(manager, "device_sequence_number", None),
         secured=security is not None,

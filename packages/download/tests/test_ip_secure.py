@@ -3,6 +3,11 @@
 from __future__ import annotations
 
 import base64
+import importlib
+from types import SimpleNamespace
+from typing import Any, cast
+
+import pytest
 
 from xknxeditor.download.ip_secure import (
     EMPTY_PASSWORD_HASH,
@@ -117,3 +122,94 @@ def test_a_partial_download_that_gets_the_settings_writes_them() -> None:
         DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION,
     ):
         assert scoped_controls(controls, scope) == controls
+
+
+_FDSK = bytes(range(48, 64))
+_OPEN = [(11, 94, None, bytes([0, 0, family, 0])) for family in (3, 4, 5)]
+_CODE = (11, 92, 1, _FDSK)
+_NO_USERS = (11, 97, 0, b"\x00\x00")
+# Only the management user is left, with the password of an unconfigured one.
+_NO_PASSWORDS = [(11, 93, 0, b"\x00\x01"), (11, 93, 1, EMPTY_PASSWORD_HASH)]
+
+
+@pytest.mark.parametrize(
+    ("users", "interfaces", "factory_key", "settings"),
+    [
+        # As ETS 6.4.1 does with the project of an interface.
+        (
+            15,
+            ["Tunneling", "Tunneling"],
+            _FDSK,
+            [*_OPEN, _CODE, _NO_USERS, *_NO_PASSWORDS],
+        ),
+        # Without its certificate the FDSK is not known.
+        (15, ["Tunneling"], None, [*_OPEN, _NO_USERS, *_NO_PASSWORDS]),
+        # It has no tunnels to open.
+        (15, ["Routing"], _FDSK, [_OPEN[0], _OPEN[2], _CODE, *_NO_PASSWORDS]),
+        (15, [], None, [_OPEN[0], _OPEN[2], *_NO_PASSWORDS]),
+        # It has no passwords.
+        (0, ["Tunneling"], _FDSK, []),
+    ],
+)
+def test_switching_to_plain_opens_the_interface(
+    monkeypatch: pytest.MonkeyPatch,
+    users: int,
+    interfaces: list[str],
+    factory_key: bytes | None,
+    settings: list[tuple[int, int, int | None, bytes]],
+) -> None:
+    """A device without its secure commissioning no longer gets passwords from the project, so it
+    must not go on asking for them."""
+    from xknx.telegram import IndividualAddress
+
+    from xknxeditor.download.data_secure import DeviceSecurity
+    from xknxeditor.download.image import DownloadImage
+    from xknxeditor.download.scope import DownloadScope
+    from xknxeditor.namespaces.intermediate import (
+        LdCtrlInvokeFunctionProp,
+        LdCtrlRestart,
+        LdCtrlWriteProp,
+    )
+
+    # The package's own ``download`` is the function.
+    dl = importlib.import_module("xknxeditor.download.download")
+    monkeypatch.setattr(dl, "_resolve_procedure", lambda *_a: [LdCtrlRestart()])
+    application = SimpleNamespace(
+        program=SimpleNamespace(
+            mask_version="MV-07B0",
+            max_user_entries=users,
+            max_security_p2_pkey_table_entries=0,
+            static=SimpleNamespace(
+                bus_interfaces=SimpleNamespace(
+                    bus_interface=[
+                        SimpleNamespace(access_type=SimpleNamespace(value=kind))
+                        for kind in interfaces
+                    ]
+                )
+                if interfaces
+                else None
+            ),
+        )
+    )
+    controls = dl._resolve_controls(
+        cast("Any", application),
+        None,
+        DownloadImage(segments=(), properties=()),
+        DownloadScope.GROUP_COMMUNICATION,
+        security=DeviceSecurity(IndividualAddress("1.1.5"), bytes(16)),
+        disable_security=True,
+        factory_key=factory_key,
+    )
+    steps = [
+        (c.obj_type, c.prop_id, getattr(c, "start_element", None), c.inline_data)
+        for c in controls
+        if isinstance(c, LdCtrlInvokeFunctionProp | LdCtrlWriteProp)
+    ]
+    assert [step for step in steps if step[0] == 11] == settings
+    # The Security Mode goes after them: in the clear the device lets nobody change them. The
+    # FDSK is the last thing written with the key the device had.
+    end = [(17, 51, None, bytes(3))]
+    if factory_key is not None:
+        end.append((17, 56, 1, factory_key))
+    assert steps[-len(end) :] == end
+    assert isinstance(controls[-1], LdCtrlRestart)

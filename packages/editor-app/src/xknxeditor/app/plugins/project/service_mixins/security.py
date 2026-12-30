@@ -1566,11 +1566,14 @@ class SecurityMixin(Declared):
         """Record what a secured download left in the device (its ``DownloadResult``): the Tool
         Key it uses now (``tool_key``, the one the download was given, else the one of those it
         may have that it answered to) and its next Sequence
-        Number Sending, or the FDSK again after an unload that reset it to its factory state. A
+        Number Sending, or the FDSK again after an unload that reset it to its factory state or a
+        download that switched it to plain communication. A
         reset the device did not confirm leaves the Tool Key, as in :meth:`record_master_reset`."""
         if self._pid is None:
             return
-        if getattr(result, "factory_reset", False):
+        if getattr(result, "factory_reset", False) or getattr(
+            result, "factory_key_restored", False
+        ):
             self.record_factory_reset(device)
             return
         if tool_key is not None and getattr(result, "tool_key_loaded", False):
