@@ -26,6 +26,7 @@ from xknxeditor.app.plugins.monitor.records import (
     TelegramLog,
 )
 from xknxeditor.app.plugins.monitor.tests.service_support import _raw
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import ValueType
 from xknxeditor.app.regional import RegionalFormat
 
 # The panel's points are checked where they are made, not in the drawn picture.
@@ -537,14 +538,18 @@ def test_ticked_addresses_have_colors_of_their_own_wherever_they_are(
 def test_the_group_addresses_are_prepared_once_until_the_project_changes() -> None:
     def address(raw: int, dpt: str | None) -> Any:
         return SimpleNamespace(
+            id=raw + 100,
             raw=raw,
             address=str(GroupAddress(raw)),
             name=f"Light {raw}",
             datapoint_type=dpt,
         )
 
+    types = {101: ValueType("DPST-1-1")}
     project = SimpleNamespace(
-        is_open=True, group_addresses=[address(1, "DPST-1-1"), address(2, None)]
+        is_open=True,
+        group_addresses=[address(1, "DPST-1-1"), address(2, None)],
+        value_types=lambda: types,
     )
     plugin = TimelinePlugin(
         cast(Any, SimpleNamespace(project=project)), TelegramLog().read_on, bool
@@ -552,6 +557,15 @@ def test_the_group_addresses_are_prepared_once_until_the_project_changes() -> No
     info = plugin._ga_info()
     assert info == [(1, "0/0/1  Light 1", "DPST-1-1")]
     assert plugin._ga_info() is info
+    types = dict(types)  # an edit that changes nothing of it
+    assert plugin._ga_info() is info
+    # The group objects linked with the other one have a type.
+    types = {**types, 102: ValueType("DPST-9-1", from_objects=True)}
+    assert plugin._ga_info() == [
+        (1, "0/0/1  Light 1", "DPST-1-1"),
+        (2, "0/0/2  Light 2  9.001 (from group objects)", "DPST-9-1"),
+    ]
+    types = {103: ValueType("DPST-9-1")}
     project.group_addresses = [address(3, "DPST-9-1")]
     project.group_addresses[0].name = "Light\nhall"
     assert plugin._ga_info() == [(3, "0/0/3  Light hall", "DPST-9-1")]

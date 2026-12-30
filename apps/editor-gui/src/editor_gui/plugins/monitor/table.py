@@ -118,6 +118,7 @@ _FILE_NAMES = {
 _WRAPPED_COLUMNS = {
     COLUMN_INDEX["source_name"],
     COLUMN_INDEX["destination_name"],
+    COLUMN_INDEX["dpt"],
     COLUMN_INDEX["info"],
     COLUMN_INDEX["raw_data"],
     COLUMN_INDEX["building_part"],
