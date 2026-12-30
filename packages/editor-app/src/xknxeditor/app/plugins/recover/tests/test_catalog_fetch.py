@@ -10,7 +10,9 @@ from typing import Any
 
 import pytest
 
+from xknxeditor.app.messages import S
 from xknxeditor.app.plugins.catalog.alternative import AlternativeCatalogError
+from xknxeditor.app.plugins.recover.matching import OnlineVersion
 from xknxeditor.app.plugins.recover.service import RecoverEntry, RecoverService
 from xknxeditor.app.plugins.recover.tests.catalog_fetch_support import (
     FetchCatalog,
@@ -22,6 +24,7 @@ from xknxeditor.app.plugins.recover.tests.matching_support import (
     master_data,
     product,
 )
+from xknxeditor.catalog import DifferingProgram
 from xknxeditor.recover import AppId
 
 
@@ -31,6 +34,45 @@ def test_a_product_database_is_converted_before_its_import() -> None:
     service._autofetch()
     assert catalog.alternative.downloads == ["db:one"]
     assert catalog.imports == [b"one"]
+
+
+def test_products_kept_from_a_project_are_told_until_the_next_fetch() -> None:
+    service, catalog = setup()
+    catalog.alternative.ids = ["one", "two"]
+    catalog.kept = ["HP-one", "HP-unlisted"]
+    service._autofetch()
+    # Both downloads have them, each is told once.
+    assert [p.program_id for p in service.kept_programs] == ["HP-one", "HP-unlisted"]
+    assert service.kept_products == f"{S.KNXPROD_IMPORT_DIFFERS}\none one\nHP-unlisted"
+    assert service.fetch_error == ""
+    service._forget_fetch_messages()
+    assert service.kept_programs == [] and service.kept_products == ""
+    # Another download without a difference says nothing.
+    catalog.kept = []
+    service._autofetch()
+    assert service.kept_products == ""
+
+
+@pytest.mark.parametrize("way", ["exact application", "other version"])
+def test_an_online_download_tells_the_product_kept(
+    monkeypatch: pytest.MonkeyPatch, way: str
+) -> None:
+    service, catalog = setup()
+
+    def download(
+        _ids: list[str], *, differing: Callable[[DifferingProgram], None], **_: Any
+    ) -> list[Any]:
+        differing(DifferingProgram("HP-one", kept=True))
+        return []
+
+    monkeypatch.setattr(catalog, "download_online_products", download, raising=False)
+    if way == "exact application":
+        service._download_online("M-0002", ["one"])
+    else:
+        option = OnlineVersion("v24", "Actuator", "ABC", 0x24)
+        service._load_other_version("1.1.5", option)
+    assert service.fetch_error == ""
+    assert service.kept_products == f"{S.KNXPROD_IMPORT_DIFFERS}\nHP-one"
 
 
 def test_download_dedup_and_complete_candidate_set() -> None:
@@ -130,7 +172,7 @@ def test_imported_metadata_is_rechecked_locally(
     monkeypatch.setattr(
         catalog,
         "import_knxprod_data",
-        lambda data: catalog.items.append(product(medium="MT-1")),
+        lambda data, **_: catalog.items.append(product(medium="MT-1")),
     )
     service._autofetch()
     assert not any(e.recoverable for e in service.entries)
@@ -294,7 +336,7 @@ def test_products_the_catalog_could_not_download_are_reported_once(
     service, catalog = _online_setup()
 
     def download(
-        item_ids: list[str], *, on_failure: Callable[[str, Exception], None]
+        item_ids: list[str], *, on_failure: Callable[[str, Exception], None], **_: Any
     ) -> list[Any]:
         catalog.requests.append(list(item_ids))
         for item_id in item_ids:

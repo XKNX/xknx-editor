@@ -2300,12 +2300,14 @@ version = "0.1.0"
 source = { editable = "packages/catalog" }
 dependencies = [
     { name = "sqlalchemy" },
+    { name = "xknxeditor-namespaces" },
     { name = "xknxeditor-prod" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "sqlalchemy", specifier = ">=2.0.0" },
+    { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
     { name = "xknxeditor-prod", editable = "packages/prod" },
 ]
 

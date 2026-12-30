@@ -84,6 +84,64 @@ def test_address_of_a_file(app: _App, server: _Server, content: bytes) -> None:
     assert app.refreshed == 1
 
 
+def _from_project() -> bytes:
+    """The product 1 as a project brings it, with an application program that differs."""
+    xml = product_xml(1).replace(b'PeiType="0"', b'PeiType="1"')
+    return monolithic_to_knxprod(xml, MASTER)
+
+
+def test_a_product_of_other_hardware_kept_from_a_project_is_named(
+    app: _App, tmp_path: Path
+) -> None:
+    # It has the application program of the file's product, with another content.
+    xml = product_xml(1).replace(b"demo1", b"other1")
+    xml = xml.replace(b'PeiType="0"', b'PeiType="1"')
+    app._catalog_service.import_project_archive(monolithic_to_knxprod(xml, MASTER))
+    file = tmp_path / "Demo.knxprod"
+    file.write_bytes(knxprod(1))
+    app._load_product(str(file))
+    app.finish()
+    assert app.listed == [("demo1", True)]
+    # Only what is true for it: the application program is the file's now, and the file cannot
+    # bring the product back once it is deleted.
+    assert (
+        app._knxprod_msg
+        == f"{S.KNXPROD_IMPORT_APPLICATION_DIFFERS}\nother1 Demo 1, text 0"
+    )
+    application = app._catalog_service.get_application("M-00FA_A-A001-01-0000")
+    assert application is not None and application.program.pei_type == 0
+
+
+@pytest.mark.parametrize("way", ["file", "files", "address"])
+def test_a_product_kept_from_a_project_is_told(
+    app: _App, server: _Server, tmp_path: Path, way: str
+) -> None:
+    catalog = app._catalog_service
+    catalog.import_project_archive(_from_project())
+    file = tmp_path / "Demo.knxprod"
+    file.write_bytes(knxprod(1))
+    server.answers["/file"] = _send(knxprod(1))
+
+    def load() -> None:
+        if way == "file":
+            app._load_product(str(file))
+        elif way == "files":
+            app._start_files_import([str(file)])
+        else:
+            app._start_url_import(f"{server.url}/file")
+        app.finish()
+
+    load()
+    assert app.listed == [("demo1", False)]
+    assert app._knxprod_msg == f"{S.KNXPROD_IMPORT_DIFFERS}\ndemo1 Demo 1, text 0"
+    # Deleted and loaded again, as the message says, the file's product is in the catalog.
+    for product in catalog.get_products():
+        catalog.delete_product(product.product_ref_id)
+    app._knxprod_msg = None
+    load()
+    assert app.listed == [("demo1", True)] and app._knxprod_msg is None
+
+
 def test_address_that_redirects(app: _App, server: _Server) -> None:
     server.answers["/old"] = _send(b"", 302, Location="/new")
     server.answers["/new"] = _send(knxprod(1))

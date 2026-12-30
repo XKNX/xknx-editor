@@ -1937,6 +1937,12 @@ msgstr[1] "{count} produktversioner fra {name}, alle allerede i kataloget:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{versions} importeret fra {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Disse produkter er i kataloget fra et projekt med andre produktdata end i denne fil. Kataloget beholder dataene fra projektet. Hvis du vil bruge filens data, skal du slette produkterne fra kataloget og indlæse filen igen:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Disse produkter er i kataloget fra et projekt og har et applikationsprogram til fælles med denne fil, men dets indhold er forskelligt. Enheder med dette applikationsprogram bruger enten versionen fra projektet eller den fra filen:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} produktversion"

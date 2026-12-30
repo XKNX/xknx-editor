@@ -301,7 +301,9 @@ def test_the_oldest_file_is_taken_over_first(
     db.unlink()
     service = CatalogService(db)
     order: list[bytes] = []
-    monkeypatch.setattr(service, "_take_in", lambda raw, _cancel: order.append(raw))
+    monkeypatch.setattr(
+        service, "_take_in", lambda file, _cancel: order.append(file.read_bytes())
+    )
     service.take_in_store()
     assert order == [b"b", b"c", b"a", _CONTENT]
 
