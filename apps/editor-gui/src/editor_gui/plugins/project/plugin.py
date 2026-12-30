@@ -49,6 +49,7 @@ from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.object_drop import GroupObjectDrop
+from editor_gui.plugins.project.ui.operation_device import show_device_action
 from editor_gui.plugins.project.ui.parameter_reset import ParameterResetDialog
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
@@ -236,6 +237,7 @@ class ProjectPlugin(ParamEdits):
             on_clear_history=self.operations.program_queue.clear_history,
             get_bus_operation=self.operations.unqueued_bus_operation,
             on_report=self._report_problem,
+            show_device=functools.partial(show_device_action, api, self.operations),
         )
         self._problem_report_dialog = ProblemReportDialog(self._open_bug_report)
         self._update_loss_dialog = UpdateLossDialog()

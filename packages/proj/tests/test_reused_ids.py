@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import datetime
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -174,3 +175,25 @@ def test_an_undone_step_and_the_one_made_instead(files: _Files) -> None:
     assert svc.create_trade(pid, 0, "Heating") == first
     assert svc.cursor(pid) == steps
     assert files.reused(copy) == {"Trade": {first}}
+
+
+def test_when_a_device_was_added(files: _Files) -> None:
+    svc, pid = files.svc, files.pid
+    before = datetime.datetime.now(datetime.UTC)
+    files.append(_device(files))
+    first = svc.devices_added(pid)
+    [node] = first
+    assert before <= first[node] <= datetime.datetime.now(datetime.UTC)
+    svc.undo(pid)
+    assert svc.devices_added(pid) == {}
+    svc.redo(pid)
+    assert svc.devices_added(pid) == first
+    # Deleted, and its id given to another one, by a step within a composite one.
+    svc.remove_device(pid, node)
+    files.append(ev.CompositeEvent([_device(files)]))
+    second = svc.devices_added(pid)
+    assert second.keys() == first.keys() and second[node] > first[node]
+    # The first one is back.
+    svc.undo(pid)
+    svc.undo(pid)
+    assert svc.devices_added(pid) == first

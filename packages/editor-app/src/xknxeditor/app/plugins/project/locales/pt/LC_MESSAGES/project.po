@@ -1811,6 +1811,18 @@ msgstr "Iniciado por um cliente MCP."
 msgid "failed"
 msgstr "falhou"
 
+msgid "Show Device"
+msgstr "Mostrar o Dispositivo"
+
+msgid "This is no operation on a device of the project"
+msgstr "Esta não é uma operação em um dispositivo do projeto"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Esta operação pertence a um projeto aberto anteriormente"
+
+msgid "The device was deleted from the project"
+msgstr "O dispositivo foi excluído do projeto"
+
 msgid "No details available"
 msgstr "Sem detalhes disponíveis"
 

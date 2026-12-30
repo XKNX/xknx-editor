@@ -1015,6 +1015,18 @@ msgstr "Megszakítva"
 msgid "failed"
 msgstr "sikertelen"
 
+msgid "Show Device"
+msgstr "Készülék megjelenítése"
+
+msgid "This is no operation on a device of the project"
+msgstr "Ez a művelet nem a projekt egyik készülékére vonatkozik"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Ez a művelet egy korábban megnyitott projekthez tartozik"
+
+msgid "The device was deleted from the project"
+msgstr "A készüléket törölték a projektből"
+
 msgid "No details available"
 msgstr "Nincsenek elérhető részletek"
 

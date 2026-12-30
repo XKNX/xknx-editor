@@ -1805,6 +1805,18 @@ msgstr "Bir MCP istemcisi tarafından başlatıldı."
 msgid "failed"
 msgstr "başarısız"
 
+msgid "Show Device"
+msgstr "Cihazı Göster"
+
+msgid "This is no operation on a device of the project"
+msgstr "Bu, projedeki bir cihaz üzerinde yapılan bir işlem değil"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Bu işlem daha önce açılmış bir projeye ait"
+
+msgid "The device was deleted from the project"
+msgstr "Cihaz projeden silindi"
+
 msgid "No details available"
 msgstr "Ayrıntı yok"
 

@@ -1020,6 +1020,18 @@ msgstr "Zrušené"
 msgid "failed"
 msgstr "zlyhalo"
 
+msgid "Show Device"
+msgstr "Zobraziť zariadenie"
+
+msgid "This is no operation on a device of the project"
+msgstr "Toto nie je operácia so zariadením projektu"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Táto operácia patrí k predtým otvorenému projektu"
+
+msgid "The device was deleted from the project"
+msgstr "Zariadenie bolo z projektu odstránené"
+
 msgid "No details available"
 msgstr "Nie sú dostupné žiadne podrobnosti"
 

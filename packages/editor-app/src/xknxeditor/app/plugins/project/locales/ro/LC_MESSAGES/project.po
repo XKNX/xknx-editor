@@ -1020,6 +1020,18 @@ msgstr "Revocată"
 msgid "failed"
 msgstr "eșuată"
 
+msgid "Show Device"
+msgstr "Afișează dispozitivul"
+
+msgid "This is no operation on a device of the project"
+msgstr "Aceasta nu este o operație pe un dispozitiv din proiect"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Această operație aparține unui proiect deschis anterior"
+
+msgid "The device was deleted from the project"
+msgstr "Dispozitivul a fost șters din proiect"
+
 msgid "No details available"
 msgstr "Nu sunt disponibile detalii"
 

@@ -653,6 +653,18 @@ msgstr "Geannuleerd"
 msgid "failed"
 msgstr "mislukt"
 
+msgid "Show Device"
+msgstr "Apparaat weergeven"
+
+msgid "This is no operation on a device of the project"
+msgstr "Dit is geen bewerking op een apparaat van het project"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Deze bewerking hoort bij een eerder geopend project"
+
+msgid "The device was deleted from the project"
+msgstr "Het apparaat is uit het project verwijderd"
+
 msgid "No details available"
 msgstr "Geen details beschikbaar"
 

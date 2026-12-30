@@ -1805,6 +1805,18 @@ msgstr "U nis nga një klient MCP."
 msgid "failed"
 msgstr "dështoi"
 
+msgid "Show Device"
+msgstr "Shfaq pajisjen"
+
+msgid "This is no operation on a device of the project"
+msgstr "Ky nuk është veprim në një pajisje të projektit"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Ky veprim i përket një projekti të hapur më parë"
+
+msgid "The device was deleted from the project"
+msgstr "Pajisja u fshi nga projekti"
+
 msgid "No details available"
 msgstr "Nuk ka detaje"
 

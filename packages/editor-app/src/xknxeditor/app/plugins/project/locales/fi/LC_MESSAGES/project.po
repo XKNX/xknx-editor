@@ -1805,6 +1805,18 @@ msgstr "MCP-asiakkaan käynnistämä."
 msgid "failed"
 msgstr "epäonnistui"
 
+msgid "Show Device"
+msgstr "Näytä laite"
+
+msgid "This is no operation on a device of the project"
+msgstr "Tämä toiminto ei koske projektin laitetta"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Tämä toiminto kuuluu aiemmin avattuun projektiin"
+
+msgid "The device was deleted from the project"
+msgstr "Laite on poistettu projektista"
+
 msgid "No details available"
 msgstr "Ei yksityiskohtia käytettävissä"
 

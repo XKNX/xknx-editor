@@ -312,7 +312,7 @@ from xknxeditor.proj.core.project_secrets import (
     seal_left_in_the_clear,
 )
 from xknxeditor.proj.core.puids import raise_last_used
-from xknxeditor.proj.core.reused_ids import reused_ids
+from xknxeditor.proj.core.reused_ids import devices_added, reused_ids
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import (
     CABINET,
@@ -8258,6 +8258,11 @@ class ProjectService:
         return reused_ids(
             self._state(project_id).session, other._state(other_id).session
         )
+
+    def devices_added(self, project_id: str) -> dict[int, datetime.datetime]:
+        """When each device was added by a step of the history, by its id (see
+        :func:`.reused_ids.devices_added`)."""
+        return devices_added(self._state(project_id).session)
 
     def project_traces(self, project_id: str) -> list[tuple[str, str, str]]:
         """The project log entries as ``(date, user_name, comment)``, in document order: a project

@@ -1797,6 +1797,18 @@ msgstr "由 MCP 客户端启动。"
 msgid "failed"
 msgstr "失败"
 
+msgid "Show Device"
+msgstr "显示设备"
+
+msgid "This is no operation on a device of the project"
+msgstr "这不是对项目中设备的操作"
+
+msgid "This operation belongs to a project opened before"
+msgstr "此操作属于之前打开的项目"
+
+msgid "The device was deleted from the project"
+msgstr "该设备已从项目中删除"
+
 msgid "No details available"
 msgstr "没有可用的详细信息"
 

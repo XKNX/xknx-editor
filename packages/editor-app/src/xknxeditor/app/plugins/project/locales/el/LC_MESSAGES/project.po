@@ -1805,6 +1805,18 @@ msgstr "Ξεκίνησε από πελάτη MCP."
 msgid "failed"
 msgstr "απέτυχε"
 
+msgid "Show Device"
+msgstr "Εμφάνιση Συσκευής"
+
+msgid "This is no operation on a device of the project"
+msgstr "Αυτή δεν είναι εργασία σε συσκευή του έργου"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Αυτή η εργασία ανήκει σε έργο που ήταν ανοιχτό προηγουμένως"
+
+msgid "The device was deleted from the project"
+msgstr "Η συσκευή διαγράφηκε από το έργο"
+
 msgid "No details available"
 msgstr "Δεν υπάρχουν λεπτομέρειες διαθέσιμες"
 
