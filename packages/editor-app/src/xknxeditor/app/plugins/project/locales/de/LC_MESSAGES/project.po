@@ -747,6 +747,9 @@ msgstr "Plugin-Daten {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Gefundene DALI-Geräte und ihre Zuordnungen"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Gespeicherte DALI-Szenen, Zeitsteuerung und Namen (Kanal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linie und physikalische Adresse"
 

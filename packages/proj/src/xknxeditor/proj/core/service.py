@@ -7614,7 +7614,7 @@ class ProjectService:
         parameters: list[tuple[str, str]] | None = None,
         com_object_data: list[dict[str, Any] | None] | None = None,
         additional_addresses: int = 0,
-        binary_data: Mapping[str, bytes] | None = None,
+        binary_data: Iterable[BinaryDataEntry] = (),
         bus_interfaces: Mapping[str, str] | None = None,
     ) -> None:
         """Switch a device to another application program of its hardware, starting from that
@@ -7643,8 +7643,14 @@ class ProjectService:
                 ),
                 additional_addresses,
                 *(
-                    UpsertDeviceBinaryData(device_id=device_id, name=name, data=data)
-                    for name, data in (binary_data or {}).items()
+                    UpsertDeviceBinaryData(
+                        device_id=device_id,
+                        name=entry.name,
+                        data=entry.data,
+                        ref_id=entry.ref_id,
+                        do_not_copy=entry.do_not_copy,
+                    )
+                    for entry in binary_data
                 ),
             )
         )

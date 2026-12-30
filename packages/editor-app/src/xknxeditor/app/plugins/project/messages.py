@@ -2454,6 +2454,12 @@ class ProjectMessages:
         return _("Found DALI devices and their assignments")
 
     @property
+    def DALI_SAVED_DATA(self) -> str:
+        # What the project keeps for one DALI channel of a gateway, when a device does not get it.
+        # {channel}: the number of the channel, from 1
+        return _("Saved DALI scenes, time control and names (channel {channel})")
+
+    @property
     def COPY_LOST_LINE(self) -> str:
         # What the copy of a device does not get when the medium of the line does not suit it.
         return _("Line and individual address")

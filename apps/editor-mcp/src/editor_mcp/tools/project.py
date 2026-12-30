@@ -2229,8 +2229,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         nothing was: {parameters: [{parameter, value}] (changed values the new version did not
         take; texts parameters had of their own), links: [{group_object, group_address}],
         group_objects (those that are gone or have another size and had flags, priority, datapoint
-        type or a description of their own), channels (names of channels), plugin_data (technical
-        names of a configuration plug-in's data)}.
+        type or a description of their own), channels (names of channels), plugin_data (what a
+        configuration plug-in saved, by its technical name; for a DALI gateway in words, with the
+        channel)}. The saved DALI scenes, time control and names of a gateway stay when they fit
+        the new version.
 
         With ``node_ids`` / ``device_addresses`` each device gets the version that replaces its
         own, and one that cannot be updated does not keep the others from it. Returns {updated,

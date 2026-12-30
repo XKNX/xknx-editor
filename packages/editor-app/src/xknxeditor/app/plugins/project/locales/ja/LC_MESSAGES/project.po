@@ -302,6 +302,9 @@ msgstr "プラグインデータ {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "検出された DALI デバイスとその割り当て"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "保存済みの DALI シーン、時間制御、名前（チャンネル {channel}）"
+
 msgid "Line and individual address"
 msgstr "ラインと個別アドレス"
 
