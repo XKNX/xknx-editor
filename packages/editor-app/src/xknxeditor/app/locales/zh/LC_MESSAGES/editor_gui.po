@@ -1832,6 +1832,14 @@ msgid "{count} group object is linked to group addresses that are not in the pro
 msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
 msgstr[0] "有 {count} 个组对象链接到项目中不存在的组地址，这些链接已略去：{objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "原始文件中有 {count} 个产品文件已损坏：{files}。因此无法导出该项目。请获取原始文件的完好副本并导入该副本。"
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "在导入此项目所用的文件中，已有 {count} 个产品文件损坏。请从该文件的完好副本重新导入项目："
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} 以及另外 {count} 个"

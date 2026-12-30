@@ -975,6 +975,16 @@ class MenuStrings:
             "hold. Enter the values again, then repeat the export:"
         )
 
+    def EXPORT_FAILED_DAMAGED_FILES(self, count: int) -> str:
+        # The names of the files follow.
+        return _.plural(
+            "{count} product file was already damaged in the file this project was imported "
+            "from. Import the project again from an undamaged copy of that file:",
+            "{count} product files were already damaged in the file this project was imported "
+            "from. Import the project again from an undamaged copy of that file:",
+            count,
+        ).format(count=count)
+
     @property
     def EXPORT_CANCELLED(self) -> str:
         return _("Export cancelled, no file was written")

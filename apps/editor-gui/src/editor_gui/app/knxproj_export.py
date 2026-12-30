@@ -61,6 +61,7 @@ from xknxeditor.proj import (
 )
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.control_characters import CleanedText, UnwritableText
+from xknxeditor.proj.core.damaged_files import DamagedProductFiles, imported_members
 from xknxeditor.proj.core.knxproj_export import ExportResult
 from xknxeditor.proj.core.missing_products import MissingProduct
 from xknxeditor.proj.core.packed_members import PackedMembers
@@ -69,7 +70,6 @@ from xknxeditor.proj.core.project_secrets import ProjectCipher
 from xknxeditor.proj.core.project_store_serialize import (
     next_free_pid,
     store_pid_exists,
-    unzip_members,
     write_project_store,
 )
 from xknxeditor.proj.db import make_engine, url_for
@@ -126,6 +126,11 @@ def _failure_reason(error: Exception) -> str:
         values = "\n".join(str(value) for value in error.values[:_TEXTS_NAMED])
         more = "\n…" if len(error.values) > _TEXTS_NAMED else ""
         return f"{S.EXPORT_FAILED_CONTROL_CHARACTERS}\n\n{values}{more}"
+    if isinstance(error, DamagedProductFiles):
+        files = "\n".join(error.files[:_TEXTS_NAMED])
+        more = "\n…" if len(error.files) > _TEXTS_NAMED else ""
+        reason = S.EXPORT_FAILED_DAMAGED_FILES(len(error.files))
+        return f"{reason}\n\n{files}{more}"
     return str(error) or type(error).__name__
 
 
@@ -637,7 +642,7 @@ class KnxprojExportMixin(Declared):
                         )
                         # Imported manufacturer data (ETS-reissued ids) wins; catalog members fill gaps
                         # for devices added from the catalog rather than imported.
-                        members = unzip_members(project.imported_product_members)
+                        members = imported_members(project)
                         # The product data the project stores for added devices before the catalog's.
                         members.add_missing(stored_members(session))
                         members.add_missing(catalog_members)
@@ -694,7 +699,8 @@ class KnxprojExportMixin(Declared):
                 self._log.info("export cancelled", path=str(store))
                 self._flash_toast(S.EXPORT_CANCELLED)
             except Exception as e:
-                reason = _failure_reason(e) if isinstance(e, UnwritableText) else None
+                known = isinstance(e, (UnwritableText, DamagedProductFiles))
+                reason = _failure_reason(e) if known else None
                 self._log.error(
                     "ProjectStore export failed",
                     error=f"{type(e).__name__}: {e}",

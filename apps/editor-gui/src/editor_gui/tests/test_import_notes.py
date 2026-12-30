@@ -24,6 +24,7 @@ from xknxeditor.app.import_note_texts import (
     notes_title,
 )
 from xknxeditor.proj.core.import_notes import (
+    DAMAGED_PRODUCT_FILES,
     DIFFERENT_COUNTS,
     IP_CONFIG,
     MISSING_FUNCTION_ADDRESSES,
@@ -275,6 +276,18 @@ def test_group_objects_without_some_links_are_counted_and_named() -> None:
     many = ImportLoss(MISSING_LINK_ADDRESSES, 12, "A (GA-8), B (GA-9)", more=10)
     assert note_text(many).startswith("12 group objects are linked to")
     assert note_text(many).endswith(": A (GA-8), B (GA-9) and 10 more")
+    assert notes_title([one]) == S.IMPORT_NOTES_TITLE_MISSING
+
+
+def test_damaged_product_files_are_counted_and_named() -> None:
+    one = ImportLoss(DAMAGED_PRODUCT_FILES, 1, "M-0002/Baggages/a.bin")
+    assert note_text(one).startswith(
+        "1 product file is damaged in the original file: M-0002/Baggages/a.bin. The project"
+    )
+    many = ImportLoss(DAMAGED_PRODUCT_FILES, 12, "a.bin, b.bin", more=10)
+    assert note_text(many).startswith(
+        "12 product files are damaged in the original file: a.bin, b.bin and 10 more. The"
+    )
     assert notes_title([one]) == S.IMPORT_NOTES_TITLE_MISSING
 
 

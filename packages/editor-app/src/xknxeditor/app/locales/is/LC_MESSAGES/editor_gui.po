@@ -1917,6 +1917,16 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} samskiptahlutur er tengdur hópvistföngum sem eru ekki í verkefninu. Þessum tengingum var sleppt: {objects}"
 msgstr[1] "{count} samskiptahlutir eru tengdir hópvistföngum sem eru ekki í verkefninu. Þessum tengingum var sleppt: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} vöruskrá er skemmd í upprunalegu skránni: {files}. Ekki er hægt að flytja verkefnið út vegna hennar. Útvegaðu óskemmt afrit af upprunalegu skránni og flyttu það inn."
+msgstr[1] "{count} vöruskrár eru skemmdar í upprunalegu skránni: {files}. Ekki er hægt að flytja verkefnið út vegna þeirra. Útvegaðu óskemmt afrit af upprunalegu skránni og flyttu það inn."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} vöruskrá var þegar skemmd í skránni sem þetta verkefni var flutt inn úr. Flyttu verkefnið aftur inn úr óskemmdu afriti af þeirri skrá:"
+msgstr[1] "{count} vöruskrár voru þegar skemmdar í skránni sem þetta verkefni var flutt inn úr. Flyttu verkefnið aftur inn úr óskemmdu afriti af þeirri skrá:"
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} og {count} í viðbót"

@@ -1848,6 +1848,16 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} αντικείμενο επικοινωνίας συνδέεται με διευθύνσεις ομάδας που δεν υπάρχουν στο έργο. Αυτές οι συνδέσεις παραλείφθηκαν: {objects}"
 msgstr[1] "{count} αντικείμενα επικοινωνίας συνδέονται με διευθύνσεις ομάδας που δεν υπάρχουν στο έργο. Αυτές οι συνδέσεις παραλείφθηκαν: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} αρχείο προϊόντος είναι κατεστραμμένο στο αρχικό αρχείο: {files}. Εξαιτίας του δεν είναι δυνατή η εξαγωγή του έργου. Βρείτε ένα άθικτο αντίγραφο του αρχικού αρχείου και εισαγάγετε εκείνο."
+msgstr[1] "{count} αρχεία προϊόντων είναι κατεστραμμένα στο αρχικό αρχείο: {files}. Εξαιτίας τους δεν είναι δυνατή η εξαγωγή του έργου. Βρείτε ένα άθικτο αντίγραφο του αρχικού αρχείου και εισαγάγετε εκείνο."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} αρχείο προϊόντος ήταν ήδη κατεστραμμένο στο αρχείο από το οποίο εισήχθη αυτό το έργο. Εισαγάγετε ξανά το έργο από ένα άθικτο αντίγραφο αυτού του αρχείου:"
+msgstr[1] "{count} αρχεία προϊόντων ήταν ήδη κατεστραμμένα στο αρχείο από το οποίο εισήχθη αυτό το έργο. Εισαγάγετε ξανά το έργο από ένα άθικτο αντίγραφο αυτού του αρχείου:"
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} και {count} ακόμη"
