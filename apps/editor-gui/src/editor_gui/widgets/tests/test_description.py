@@ -5,7 +5,10 @@ from imgui_bundle import imgui
 
 from editor_gui.widgets.description import (
     ICON_DOWNLOAD,
+    MAX_LEADING_LENGTH,
     MIN_DESCRIPTION_LENGTH,
+    described_row_label,
+    leading_description,
     render_device_marks,
     set_pending_downloads,
     shows_description_icon,
@@ -95,3 +98,52 @@ def test_pending_marker_shows_details_on_click_and_disappears_when_loaded(
     finally:
         set_pending_downloads(None)
         imgui.destroy_context(ctx)
+
+
+@pytest.mark.parametrize(
+    ("description", "shown", "rest"),
+    [
+        (None, "", None),
+        ("", "", None),
+        ("  \n ", "", None),
+        ("\n Window left \n", "Window left", None),
+        ("x" * MAX_LEADING_LENGTH, "x" * MAX_LEADING_LENGTH, None),
+        ("Left\r\nBeside the door", "Left", "Left\r\nBeside the door"),
+        ("Left\n\nx", "Left", "Left\n\nx"),
+    ],
+)
+def test_the_first_line_of_a_description_leads(
+    description: str | None, shown: str, rest: str | None
+) -> None:
+    assert leading_description(description) == (shown, rest)
+    # What is left gets the icon, never a second text on the row.
+    assert shows_description_icon(rest) is (rest is not None)
+
+
+def test_a_long_description_is_shortened_before_the_name() -> None:
+    long = "x" * (MAX_LEADING_LENGTH - 1) + " and more"
+    assert leading_description(long) == ("x" * (MAX_LEADING_LENGTH - 1) + "…", long)
+
+
+@pytest.mark.parametrize(
+    "description", [None, "Left", "A ## B", "###", "#", "a###b", "C#"]
+)
+def test_the_row_of_a_described_device_shows_all_and_keeps_its_id(
+    description: str | None,
+) -> None:
+    label = described_row_label("1.1.5", description, "Sensor #", "dev7")
+    context = imgui.create_context()
+    try:
+        io = imgui.get_io()
+        io.display_size = imgui.ImVec2(800, 600)
+        io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+        imgui.new_frame()
+        imgui.begin("Tree")
+        # imgui shows a label up to its first "##".
+        text = label.split("##", 1)[0].replace("\u2060", "").rstrip()
+        assert text == "  ".join(p for p in ("1.1.5", description, "Sensor #") if p)
+        assert imgui.get_id(label) == imgui.get_id("###dev7")
+        imgui.end()
+        imgui.end_frame()
+    finally:
+        imgui.destroy_context(context)

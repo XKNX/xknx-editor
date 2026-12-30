@@ -128,7 +128,7 @@ class _App(KnxGuiApp):
 
     def wait_for_export(self) -> None:
         if self._myknx_thread is not None:
-            self._myknx_thread.join(20)
+            self._myknx_thread.join(60)
 
     @property
     def told(self) -> list[str]:

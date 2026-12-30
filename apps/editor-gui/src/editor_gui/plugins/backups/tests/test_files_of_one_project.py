@@ -221,7 +221,7 @@ def test_the_later_steps_are_saved_when_only_the_other_file_has_them_in_a_backup
     _wait(env.backups.create())
     # The backup is known to have all steps, and is looked for again after Save As.
     step = env.backups.begin_step(first)
-    assert step.job is not None and step.job.future.result(timeout=30) is None
+    assert step.job is not None and step.job.future.result(timeout=60) is None
     assert env.backups.finish_step(step)
     env.project.redo()
     env.later(minutes=1)

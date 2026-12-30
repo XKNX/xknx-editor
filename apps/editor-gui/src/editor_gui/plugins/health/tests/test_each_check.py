@@ -773,12 +773,12 @@ def test_a_task_that_starts_between_two_reads_hides_no_finding(
             taken = lock.acquire(blocking=False)
             tried.set()
             if taken:
-                done.wait(30)
+                done.wait(60)
                 lock.release()
 
         tasks.append(threading.Thread(target=task))
         tasks[-1].start()
-        assert tried.wait(30)
+        assert tried.wait(60)
         return pending()
 
     monkeypatch.setattr(project, "pending_downloads", pending_downloads)

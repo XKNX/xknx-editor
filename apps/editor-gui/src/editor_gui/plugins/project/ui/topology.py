@@ -43,6 +43,8 @@ from editor_gui.plugins.project.ui.tree_rows import TreeRows
 from editor_gui.strings import S as APP_S
 from editor_gui.theme import status_color
 from editor_gui.widgets.description import (
+    described_row_label,
+    leading_description,
     render_description,
     render_device_marks,
     row_details_wanted,
@@ -301,6 +303,8 @@ class TopologyPanel:
         get_session: GetSession = one_session,
         reading: Reading = never_busy,
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
+        take_requested: Callable[[], tuple[str, int] | None] = lambda: None,
+        description_first: Callable[[], bool] = lambda: False,
         branches: TreeBranches | None = None,
     ) -> None:
         """``on_park_device`` clears a device's (by id) device number, keeping it on its line
@@ -314,11 +318,19 @@ class TopologyPanel:
         undo step; ``paste_dialog`` asks how to copy what is dropped with Ctrl held (no copies
         without it); ``on_unlink_device`` takes a device (by id) off its line ("Unlink");
         ``on_show_links`` shows a device (by id) in the Bus Diagram's Links view.
+        ``description_first``: whether a device's row shows its description before its name.
         ``notify`` tells why something was not added. ``why_no_pasted_links`` tells why a
         configuration is pasted without its links ("": with them). In another ``get_session``
         no dialog asks about a device of the project before. ``get_loaded_key_ids`` gives the
         devices (ids) that hold a KNX Secure key of the project: an area, line or segment with
-        one is only deleted after a question."""
+        one is only deleted after a question. ``take_requested`` gives, once, the "backbone",
+        "area", "line" or "segment" another view asked to show here (kind, id)."""
+        self._take_requested = take_requested
+        # What was asked for, until it is drawn: scrolled to, with the area and line (kind, id) it
+        # is in opened.
+        self._shown: tuple[str, int] | None = None
+        self._shown_in: set[tuple[str, int]] = set()
+        self._description_first = description_first
         self._session = SessionWatch(get_session)
         self._reading = reading
         self._get_devices = get_devices
@@ -425,6 +437,8 @@ class TopologyPanel:
         self._open_delete_element_popup = False
         self._press_in_selection = None
         self._last_selected = None
+        self._shown = None
+        self._shown_in = set()
         self._shortcut_row = None
         self._rows = TreeRows()
         self._marked = ()
@@ -446,12 +460,17 @@ class TopologyPanel:
             devices, areas, lines_of, segment_of
         )
 
+        requested = self._take_requested() if real else None
+        if requested is not None:
+            self._product_texts = self._get_product_texts()
+            self._adopt_request(requested, areas, lines_of, device_tree, segment_of)
+
         self._filter_text = filter_box(
             "##device_filter", S.TOPOLOGY_FILTER_HINT, self._filter_text
         )
         words = search_words(self._filter_text)
         self._product_texts = self._get_product_texts() if words else {}
-        begin_tree_area("##topology_tree", real=real)
+        drawn = begin_tree_area("##topology_tree", real=real)
         self._shortcut_row = None
         self._rows.begin()
         self._branches.begin(self._all_branches, filtering=bool(words))
@@ -493,6 +512,9 @@ class TopologyPanel:
             areas, rows, unassigned, ordered_ids, words, empty=not devices and not areas
         )
         self._reveal = frozenset()
+        if drawn:
+            self._shown = None
+            self._shown_in = set()
         self._rows.end(real=real)
         self._branches.end()
         if self._paste_dialog is not None:
@@ -500,6 +522,69 @@ class TopologyPanel:
         else:
             handle_row_keys(self._shortcut_row, self._rows)
         imgui.end_child()
+
+    def _adopt_request(
+        self,
+        requested: tuple[str, int],
+        areas: list[Area],
+        lines_of: dict[int, list[Line]],
+        device_tree: dict[int, dict[int, list[TreeDevice]]],
+        segment_of: dict[int, int],
+    ) -> None:
+        """Select what another view asked to show, and clear a filter that hides it. A main line
+        shows as its area, a main segment as its line."""
+        words = search_words(self._filter_text)
+        for area in areas:
+            top = ("backbone" if area.number == 0 else "area", area.id)
+            lines = lines_of[area.id]
+            path: list[tuple[str, int]] | None = (
+                [top] if requested[1] == area.id else None
+            )
+            if requested[0] not in ("backbone", "area"):
+                path = self._path_in_area(requested, top, lines)
+            if path is None:
+                continue
+            self._shown = path[-1]
+            self._shown_in = set(path[:-1])
+            self._select_element(*path[-1])
+            rows = [
+                self._filter_line(
+                    area,
+                    _LineRows(
+                        line,
+                        *_split_line(
+                            line,
+                            device_tree.get(area.number, {}).get(line.number, []),
+                            segment_of,
+                        ),
+                    ),
+                    words,
+                )
+                for line in lines
+            ]
+            left = {("line", row.line.id) for row in rows if row.shown}
+            if left or not _missing(area, words):
+                left.add(top)
+            left.update(("segment", s.id) for row in rows for s, _ in row.segments)
+            if words and not left.issuperset(path):
+                self._filter_text = ""
+            return
+
+    @staticmethod
+    def _path_in_area(
+        requested: tuple[str, int], area: tuple[str, int], lines: list[Line]
+    ) -> list[tuple[str, int]] | None:
+        """The nodes from the ``area`` down to the line or segment ``requested``; None when it is
+        not one of ``lines``."""
+        for line in lines:
+            node = [area] if line.number == 0 else [area, ("line", line.id)]
+            if requested in (("line", line.id), ("segment", line.main_segment_id)):
+                return node
+            if requested[0] == "segment" and any(
+                segment.id == requested[1] for segment in line.segments
+            ):
+                return [*node, requested]
+        return None
 
     def _all_branches(self) -> Branches:
         yield "unassigned", True
@@ -601,7 +686,11 @@ class TopologyPanel:
                         on_delete=lambda a=area, m=main: self._delete_area(a, m),
                     )
             branch = f"area_{area.id}"
-            reveal = bool(words) or any(self._reveals(row) for row in lines)
+            reveal = (
+                bool(words)
+                or any(self._reveals(row) for row in lines)
+                or (kind, area.id) in self._shown_in
+            )
             label = node_label(self._format_area_label(area, main), branch)
             # The context menu belongs to the node whether it is open or closed.
             self._rows.row(("area", area.id))
@@ -613,6 +702,8 @@ class TopologyPanel:
                 and self._branches.drawn.get(branch) != area_open
             ):
                 self._branches.after(branch, area_open, first=True, reveal=reveal)
+            if self._shown == (kind, area.id):
+                imgui.set_scroll_here_y()
             if row_chosen():
                 self._select_element(kind, area.id)
             self._render_area_context_menu(area, [row.line for row in lines], main)
@@ -688,7 +779,11 @@ class TopologyPanel:
             )
         label = self._format_line_label(area, line)
         branch = f"line_{line.id}"
-        reveal = bool(self._filter_text.strip()) or self._reveals(row)
+        reveal = (
+            bool(self._filter_text.strip())
+            or self._reveals(row)
+            or ("line", line.id) in self._shown_in
+        )
         self._rows.row(("line", line.id))
         if reveal or branch not in self._branches.drawn:
             self._branches.before(branch, first=True, reveal=reveal)
@@ -698,6 +793,8 @@ class TopologyPanel:
             and self._branches.drawn.get(branch) != opened
         ):
             self._branches.after(branch, opened, first=True, reveal=reveal)
+        if self._shown == ("line", line.id):
+            imgui.set_scroll_here_y()
         if row_chosen():
             self._select_element("line", line.id)
         self._render_line_context_menu(area, line, path)
@@ -772,6 +869,8 @@ class TopologyPanel:
             and self._branches.drawn.get(branch) != opened
         ):
             self._branches.after(branch, opened, first=True, reveal=reveal)
+        if self._shown == ("segment", segment.id):
+            imgui.set_scroll_here_y()
         if row_chosen():
             self._select_element("segment", segment.id)
         if context_menu(f"##segment_ctx_{segment.id}"):
@@ -823,11 +922,11 @@ class TopologyPanel:
         takes_keyboard = self._rows.row(row)
         if row_out_of_view(keep=takes_keyboard or device.node_id in self._always_drawn):
             return
-        device_path = self._join_path(path, device.name or self._device_label(device))
+        device_path = self._join_path(path, device.name or self._device_text(device))
         if isinstance(device, UnloadedDevice):
             # Shown like any device, but without an application there is nothing to configure.
             imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            tree_node(self._device_label(device), leaf(device))
+            tree_node(self._row_label(device), leaf(device))
             imgui.pop_style_color()
             keyboard_moved_here()
             hovered = row_details_wanted()
@@ -836,7 +935,7 @@ class TopologyPanel:
                 return
             imgui.set_tooltip(M.DEVICE_PRODUCT_DATA_MISSING)
             return
-        tree_node(self._device_label(device), leaf(device))
+        tree_node(self._row_label(device), leaf(device))
         hovered = row_details_wanted()  # capture before the context menu below
         if named:
             segment = self._get_device_segments().get(device.node_id)
@@ -877,12 +976,12 @@ class TopologyPanel:
         if lines:
             imgui.set_tooltip("\n".join(lines))
 
-    @staticmethod
-    def _render_description(device: TreeDevice) -> bool:
+    def _render_description(self, device: TreeDevice) -> bool:
         """Append security, pending download and description markers to the device's row."""
-        return render_device_marks(
-            device.node_id, device.description, show_pending=True
-        )
+        description: str | None = device.description
+        if self._description_first():
+            _shown, description = leading_description(description)
+        return render_device_marks(device.node_id, description, show_pending=True)
 
     def _render_unloaded_device_context_menu(
         self, device: UnloadedDevice, path: str
@@ -1312,13 +1411,32 @@ class TopologyPanel:
         )
         return has_words(words, search_text(texts))
 
-    def _device_label(self, device: TreeDevice) -> str:
+    def _device_text(self, device: TreeDevice) -> str:
         # Imported devices are often unnamed; fall back to the product/application name. One on
         # a line without a device number shows its line's address ("1.5.-").
         line = self._line_text.get(device.node_id)
         if not device.individual_address and line is not None:
-            return f"{line}.-  {device.display_name or '?'}##dev{device.node_id}"
-        return f"{device_label(device)}##dev{device.node_id}"
+            return f"{line}.-  {device.display_name or '?'}"
+        return device_label(device)
+
+    def _device_label(self, device: TreeDevice) -> str:
+        return f"{self._device_text(device)}##dev{device.node_id}"
+
+    def _row_label(self, device: TreeDevice) -> str:
+        """What the device's row shows: its label, with its description before its name when the
+        setting says so. Everything else that names the device takes :meth:`_device_label`."""
+        if not self._description_first():
+            return self._device_label(device)
+        address = device.individual_address
+        line = self._line_text.get(device.node_id)
+        if not address and line is not None:
+            address = f"{line}.-"
+        return described_row_label(
+            address or "",
+            device.description,
+            device.display_name or "?",
+            f"dev{device.node_id}",
+        )
 
     @staticmethod
     def _format_area_label(area: Area, main: Line | None) -> str:

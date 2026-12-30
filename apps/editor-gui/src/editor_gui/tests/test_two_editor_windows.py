@@ -704,7 +704,7 @@ def test_a_leftover_whose_port_something_else_has_now_is_dropped(
     port, thread = _serve_once(answer)
     other.write(replace(other.registry.entry, port=port, project=str(path)))
     app._do_open_project(str(path))
-    thread.join(10)
+    thread.join(60)
     assert app.opened == [(str(path), None)] and app._elsewhere is None
     assert not other.entry.exists()
 

@@ -58,7 +58,13 @@ def _device(app_id: str | None, *, ui_plugin: str | None = None) -> Any:
         ("M-019C_A-C02F-40-462D-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
         ("M-019C_A-C030-40-B402-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
         ("M-006C_A-C02F-40-06FB-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-0064_A-7311-21-35AD-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-006C_A-C031-21-DA28-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-019C_A-C031-21-9348-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-0077_A-DA11-21-A287-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
         ("M-019C_A-C02F-11-0000-O00EF", Coverage.NONE, None),
+        ("M-0064_A-7311-20-0000-O00EF", Coverage.NONE, None),
+        ("M-00B6_A-DA11-21-0000-O00EF", Coverage.NONE, None),
         # Only their saved DALI data is shown: the Merten gateway, and version 1.0 of the Pro64,
         # Theben P64 and IPAS e64 Pro.
         ("M-0083_A-0153-10-297A-O00EF", Coverage.READ_ONLY, ToolTab.PLUGIN_CONFIG),

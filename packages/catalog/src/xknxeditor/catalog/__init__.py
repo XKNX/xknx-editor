@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 _LAZY: dict[str, tuple[str, str]] = {
     "ApplicationSummary": (".core.applications", "ApplicationSummary"),
     "CatalogSectionNode": (".core.catalog_sections", "CatalogSectionNode"),
+    "DifferingProgram": (".core.project_products", "DifferingProgram"),
     "ProductDeletion": (".core.delete", "ProductDeletion"),
     "CatalogService": (".core.service", "CatalogService"),
     "CatalogUnusableError": (".damage", "CatalogUnusableError"),
@@ -55,6 +56,7 @@ __all__ = [
     "CatalogSectionNode",
     "CatalogService",
     "CatalogUnusableError",
+    "DifferingProgram",
     "HardwareFilters",
     "ProductDeletion",
     "ProductFacts",
@@ -117,6 +119,7 @@ if TYPE_CHECKING:
         product_facts,
         products_for_versions,
     )
+    from .core.project_products import DifferingProgram
     from .core.service import CatalogService, StoreTakenIn
     from .core.upload import upload_knxprod
     from .damage import CatalogUnusableError, take_damaged

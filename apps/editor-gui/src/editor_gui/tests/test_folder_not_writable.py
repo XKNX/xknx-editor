@@ -72,6 +72,7 @@ class _App:
             "_can_launch_file_dialog": lambda: True,
             "_start_import": lambda _password: self.ran.append("import"),
             "_run_bg": self._run_bg,
+            "_run_short": lambda _text, work: work(),
             "_prepare_views": lambda: None,
             "_add_recent": lambda _path: None,
             "_require_password_if_secure": lambda: None,

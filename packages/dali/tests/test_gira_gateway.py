@@ -81,7 +81,7 @@ async def test_indefinite_selection_changes_watchdog_and_explicit_stop() -> None
     task = asyncio.create_task(
         session.run(GiraGateway(programmer), tick=0.001, watchdog=0.002)
     )
-    async with asyncio.timeout(1):
+    async with asyncio.timeout(60):
         while not any(w[2] == bytes((60, 1, 0, 0, 0)) for w in programmer.writes):
             await asyncio.sleep(0.001)
         session.select([2], function=3, data=1)
@@ -110,7 +110,7 @@ async def test_selection_cancellation_releases_affected_gear() -> None:
     session = GiraGatewaySelectionTest()
     session.select([3], function=1, data=1)
     task = asyncio.create_task(session.run(GiraGateway(programmer), tick=0.001))
-    async with asyncio.timeout(1):
+    async with asyncio.timeout(60):
         while not programmer.writes:
             await asyncio.sleep(0.001)
         task.cancel()

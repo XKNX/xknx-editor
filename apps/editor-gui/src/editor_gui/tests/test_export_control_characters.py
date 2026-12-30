@@ -136,13 +136,12 @@ def test_a_parameter_value_stops_the_export_and_is_named(
 
     _export(app, mode, tmp_path)
 
+    _dest, reason = app._show_export_failure.call_args.args
     if mode == "store":
-        (reason,) = app._warn_toast.call_args.args
         assert not (tmp_path / "store").exists() or not list(
             (tmp_path / "store").iterdir()
         )
     else:
-        _dest, reason = app._show_export_failure.call_args.args
         assert not (tmp_path / "out.knxproj").exists()
     lines = reason.split("\n")
     assert lines[0] == S.EXPORT_FAILED_CONTROL_CHARACTERS

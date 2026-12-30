@@ -11,7 +11,7 @@ from concurrent.futures import Future
 from dataclasses import dataclass
 from typing import Protocol
 
-from xknx.exceptions import XKNXException
+from xknx.exceptions import ManagementConnectionTimeout, XKNXException
 
 from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.gira_gateway_model import (
@@ -65,6 +65,7 @@ class GiraGatewayProgrammer(Protocol):
         count: int = 1,
         start_index: int = 1,
         verify: bool = True,
+        resend: bool = True,
     ) -> bytes: ...
 
 
@@ -204,6 +205,7 @@ class GiraGateway:
         start: int = 1,
         count: int = 1,
         verify: bool = False,
+        resend: bool = True,
     ) -> None:
         await self.programmer.write_property(
             await self._object(),
@@ -212,15 +214,43 @@ class GiraGateway:
             start_index=start,
             count=count,
             verify=verify,
+            resend=resend,
         )
 
-    async def _send(self, function: int, *data: int) -> None:
+    async def _send(self, function: int, *data: int, resend: bool = True) -> None:
         size = self.profile.command_size - 1
         if len(data) > size:
             raise ValueError(f"A command has at most {size} data bytes")
         await self._write(
-            PID_COMMISSIONING, bytes((function, *data, *([0] * (size - len(data)))))
+            PID_COMMISSIONING,
+            bytes((function, *data, *([0] * (size - len(data))))),
+            resend=resend,
         )
+
+    async def _state(self) -> bytes:
+        return await self._read(PID_COMMISSIONING, self.profile.command_size)
+
+    async def _start(
+        self, function: int, *data: int, number: int | None = None
+    ) -> bytes:
+        """Send a command that starts something once, and return the first state after it.
+
+        A second one would start it again. When the answer got lost, the register tells whether
+        the gateway took the command: it shows the function, and with ``number`` that ECG, as it
+        keeps the result of the ECG before. A register at 0 can mean finished or never arrived,
+        so the lost answer stays an error."""
+        sent = (function,) if number is None else (function, number)
+        try:
+            await self._send(*sent, *data, resend=False)
+        except ManagementConnectionTimeout:
+            state = await self._state()
+            if state[0] == 100:
+                return state
+            if state[: len(sent)] != bytes(sent):
+                raise
+            # The late answer to the write can have been read here, and it repeats the data sent
+            # where the gateway puts its result. So the state is read again.
+        return await self._state()
 
     def _require_colour(self) -> None:
         if not self.profile.tunable_white:
@@ -232,7 +262,7 @@ class GiraGateway:
 
     async def _idle(self) -> None:
         for _ in range(5):
-            state = await self._read(PID_COMMISSIONING, self.profile.command_size)
+            state = await self._state()
             if state[0] == 0:
                 return
             await asyncio.sleep(self.poll_interval)
@@ -244,14 +274,18 @@ class GiraGateway:
         *data: int,
         timeout: float = 40,
         require_response: bool = False,
+        once: bool = False,
     ) -> bytes:
         async with asyncio.timeout(timeout):
             await self._idle()
-            await self._send(function, *data)
+            if once:
+                state = await self._start(function, *data)
+            else:
+                await self._send(function, *data)
+                state = await self._state()
             last = bytes((*data, *([0] * (self.profile.command_size - 1 - len(data)))))
             received = False
             while True:
-                state = await self._read(PID_COMMISSIONING, self.profile.command_size)
                 if state[0] == 0:
                     if require_response and not received:
                         raise DaliCommissioningError(
@@ -269,6 +303,7 @@ class GiraGateway:
                 last = state[1:]
                 received = True
                 await asyncio.sleep(self.poll_interval)
+                state = await self._state()
 
     async def _table(self, pid: int, size: int, batch: int) -> bytes:
         limit = min(batch, self.programmer.property_chunk_size(size))
@@ -331,15 +366,12 @@ class GiraGateway:
         sent = False
         try:
             sent = True
-            await self._send(1, int(compatibility) | (int(partial) << 1))
+            state = await self._start(1, int(compatibility) | (int(partial) << 1))
             loop = asyncio.get_running_loop()
             maximum = loop.time() + 600
             previous = b""
             async with asyncio.timeout(300) as deadline:
                 while True:
-                    state = await self._read(
-                        PID_COMMISSIONING, self.profile.command_size
-                    )
                     counts = state[1:3]
                     if counts != previous:
                         previous = counts
@@ -359,6 +391,7 @@ class GiraGateway:
                             f"DALI search failed: {state.hex()}"
                         )
                     await asyncio.sleep(self.poll_interval)
+                    state = await self._state()
             sent = False
             return await self.scan()
         finally:
@@ -502,9 +535,7 @@ class GiraGateway:
                     )
                     await self._send(32, entry.channel, entry.brightness, *colour)
                     while True:
-                        state = await self._read(
-                            PID_COMMISSIONING, self.profile.command_size
-                        )
+                        state = await self._state()
                         if state[0] == 0:
                             break
                         if state[0] == 100:
@@ -544,7 +575,7 @@ class GiraGateway:
         async with asyncio.timeout(300):
             await self._idle()
             await self._clear_table(PID_EVG_GROUP_ASSIGNMENTS, 4, 2)
-            await self._command(2, timeout=300)
+            await self._command(2, timeout=300, once=True)
 
     async def reset(self) -> None:
         if self.profile.classic:
@@ -556,7 +587,7 @@ class GiraGateway:
             await self._clear_table(PID_EVG_ADDRESSES, 3, 3)
             await self._clear_table(PID_EVG_GROUP_ASSIGNMENTS, 4, 2)
             await self._clear_table(PID_DEVICETYPES, 1, 8)
-            await self._command(5, timeout=300)
+            await self._command(5, timeout=300, once=True)
 
     async def identify(
         self, numbers: Sequence[int], *, seconds: int = 5, emergency: bool = False
@@ -630,11 +661,8 @@ class GiraGateway:
                 await self._idle()
                 for ecg in ecgs:
                     started = True
-                    await self._send(function, ecg.number, flags)
+                    state = await self._start(function, flags, number=ecg.number)
                     while True:
-                        state = await self._read(
-                            PID_COMMISSIONING, self.profile.command_size
-                        )
                         if state[:2] != bytes((function, ecg.number)):
                             raise self._failure(
                                 f"Unexpected assignment response: {state.hex()}",
@@ -645,6 +673,7 @@ class GiraGateway:
                                 failures.append((ecg, state[2]))
                             break
                         await asyncio.sleep(self.poll_interval)
+                        state = await self._state()
         finally:
             if started:
                 await self._send(255)

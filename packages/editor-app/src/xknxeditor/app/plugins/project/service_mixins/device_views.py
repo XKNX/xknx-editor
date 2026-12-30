@@ -1040,6 +1040,8 @@ class DeviceViewsMixin(Declared):
                     self._forget_replaced(old)
             self._unloaded_devices = unloaded
             self._devices_cache_version = self._version
+            if self._pid is not None:
+                self._deselect_deleted({d.node_id for d in (*devices, *unloaded)})
         return self._devices_cache
 
     @property

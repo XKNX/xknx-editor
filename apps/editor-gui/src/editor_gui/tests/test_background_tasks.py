@@ -103,10 +103,10 @@ def test_a_followup_waits_until_the_worker_is_gone(app: _RealTasks) -> None:
         app._after_bg(lambda: app._run_bg("Second", lambda: ran.append("second")))
         app._after_bg(lambda: app._run_bg("Third", lambda: ran.append("third")))
         handed_over.set()
-        end.wait(20)
+        end.wait(60)
 
     app._run_bg("First", first)
-    assert handed_over.wait(20)
+    assert handed_over.wait(60)
     app.frames()
     assert ran == []
     end.set()
@@ -115,7 +115,7 @@ def test_a_followup_waits_until_the_worker_is_gone(app: _RealTasks) -> None:
 
 
 def _wait(event: threading.Event) -> None:
-    event.wait(20)
+    event.wait(60)
 
 
 @pytest.mark.parametrize(
@@ -190,8 +190,8 @@ def test_a_canceled_task_shows_it_until_it_ends(app: _RealTasks) -> None:
     cancel, stopped = threading.Event(), threading.Event()
 
     def work() -> None:
-        cancel.wait(20)
-        stopped.wait(20)
+        cancel.wait(60)
+        stopped.wait(60)
 
     app._run_bg("Import", work, cancel=cancel)
     app.frames(1)

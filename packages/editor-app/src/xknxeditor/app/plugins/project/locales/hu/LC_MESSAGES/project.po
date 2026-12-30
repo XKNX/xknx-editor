@@ -76,6 +76,12 @@ msgstr "Projektazonosító"
 msgid "Original Project ID"
 msgstr "Eredeti projektazonosító"
 
+msgid "Project Number"
+msgstr "Projektszám"
+
+msgid "Contract Number"
+msgstr "Szerződésszám"
+
 msgid "Master Data (Signed)"
 msgstr "Törzsadatok (aláírt)"
 
@@ -892,6 +898,22 @@ msgstr "Mappa törlése"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Törli ezt a mappát és a benne lévő összes csoportcímet? Ez visszavonható."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Ez a mappa üres. Törli? Ez visszavonható."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "A benne lévő {count} csoport is törlődik."
+msgstr[1] "A benne lévő {count} csoport is törlődik."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} csoportcím törlődik."
+msgstr[1] "{count} csoportcím törlődik."
+
+msgid "There is no group address in it."
+msgstr "Nincs benne csoportcím."
+
 msgid "Apply changes to all channels"
 msgstr "Módosítások alkalmazása az összes csatornára"
 
@@ -1606,6 +1628,21 @@ msgstr "Összehasonlítva ezzel: {name}"
 msgid "Different"
 msgstr "Eltérő"
 
+msgid "All differences"
+msgstr "Minden eltérés"
+
+msgid "Filter differences…"
+msgstr "Eltérések szűrése…"
+
+msgid "No difference fits the filter."
+msgstr "Egyetlen eltérés sem felel meg a szűrőnek."
+
+msgid "This element was deleted since the comparison."
+msgstr "Ezt az elemet az összehasonlítás óta törölték."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "A projektet egy másik feladat használja. Próbálja újra egy pillanat múlva."
+
 msgid "Save…"
 msgstr "Mentés…"
 
@@ -1761,6 +1798,10 @@ msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készül�
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nem minden, ehhez a csoportcímhez kapcsolt készülék van biztonságosan üzembe helyezve, ezért a csoportcím nem tehető biztonságossá."
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: a(z) {object} kommunikációs objektum adattípusa {object_type}, a(z) {address} csoportcím típusa {type} marad"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -3860,6 +3901,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} csoport új leírást kapott."
 msgstr[1] "{count} csoport új leírást kapott."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} csoport új nevet kapott:"
+msgstr[1] "{count} csoport új nevet kapott:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} csoportcím új nevet kapott:"
+msgstr[1] "{count} csoportcím új nevet kapott:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7049,6 +7100,15 @@ msgstr "Csatorna-hozzárendelések"
 msgid "No channel assignments saved on this line."
 msgstr "Ezen a vonalon nincs mentett csatorna-hozzárendelés."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (a(z) {short_address} címhez mentve)"
+
+msgid "Saved for another device ({address})"
+msgstr "Másik készülékhez mentve ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "A „Hozzárendelés törlése” a(z) {short_address} címhez mentett hozzárendelést törli ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Az eszköz paramétereiben nincs engedélyezve ilyen típusú csatorna."
 
@@ -7149,6 +7209,17 @@ msgstr "Nem küld és nem fogad"
 
 msgid "The product data of the device is missing"
 msgstr "A készülék termékadatai hiányoznak"
+
+msgid "Not linked yet"
+msgstr "Még nincs összekapcsolva"
+
+msgid "Sender: {devices}"
+msgstr "Küldő: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} összekapcsolt kommunikációs objektum"
+msgstr[1] "{count} összekapcsolt kommunikációs objektum"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

@@ -201,6 +201,16 @@ class ConnectionController:
         return self._live.error_message if self.state == ConnectionState.ERROR else None
 
     @property
+    def secured(self) -> bool | None:
+        """Whether the open connection uses KNX IP Secure; None without one over KNXnet/IP."""
+        return self._live.secured
+
+    @property
+    def unsecured_refused(self) -> bool:
+        """Whether the last connect failed only because it would not be secured any more."""
+        return self._live.unsecured_refused
+
+    @property
     def controller_ip(self) -> str:
         return self._live.target_ip
 
@@ -679,11 +689,23 @@ class ConnectionController:
                 return
             if self.state != connect_from:
                 return
-            last_used = await self._last_used_gateway()
+            # Secured routing goes on as routing, not through a tunnel of an interface found.
+            routing = (
+                self._live.transport == ConnectionType.ROUTING
+                and self._live.last_secured
+            )
+            last_used = None if routing else await self._last_used_gateway()
             if self.discovery_context != context or self.state != connect_from:
                 return  # chosen while the host name was looked up
-            target = last_used or startup_gateway(
-                self._live.found_gateways, self._live.preferred_gateway_ip
+            # In place of a secured one no other interface is taken, which may not be secured.
+            only_last = last_used is None and self._live.last_secured
+            target = (
+                None
+                if only_last
+                else last_used
+                or startup_gateway(
+                    self._live.found_gateways, self._live.preferred_gateway_ip
+                )
             )
             if target is not None:
                 if not self._live.api.connection.busmonitor_active:
@@ -699,19 +721,30 @@ class ConnectionController:
                         self._live.start_gateway(target)
                 return
 
-            self._live.tell(
-                self._live.log.warning,
-                "no gateways found on the network",
-                S.NO_INTERFACE_FOUND,
-            )
             address = fallback_ip(
                 preferred_ip=self._live.last_interface,
                 controller_ip=self._live.target_ip,
             )
+            if not self._live.found_gateways:
+                self._live.tell(
+                    self._live.log.warning,
+                    "no gateways found on the network",
+                    S.NO_INTERFACE_FOUND,
+                )
             retry_from = ConnectionState.DISCONNECTED
-            if address and not self._live.api.connection.busmonitor_active:
+            connects = not self._live.api.connection.busmonitor_active
+            if routing and connects:
                 self._live.log.info(
-                    "no gateways discovered, trying configured IP",
+                    "connecting to the secured routing used last",
+                    multicast_group=self._live.routing_group,
+                )
+                self._live.start_ip()
+                retry_from = ConnectionState.ERROR
+            elif address and connects:
+                self._live.log.info(
+                    "the interface used last was not found, trying its address"
+                    if only_last
+                    else "no gateways discovered, trying configured IP",
                     ip=without_credentials(address),
                 )
                 self._live.target_ip = address
@@ -748,6 +781,13 @@ class ConnectionController:
         if gateway is None and found and last_used:
             addresses = await host_addresses(split_endpoint(last_used)[0])
             gateway = last_gateway(found, last_used, addresses)
+        if (
+            gateway is not None
+            and self._live.transport in TUNNEL_TYPES
+            and self._live.last_secured
+            and startup_transport(gateway, self._live.transport) not in TUNNEL_TYPES
+        ):
+            return None  # its tunnel was secured, routing is another connection
         return gateway
 
     def _start_last_used(self, gateway: GatewayDescriptor) -> None:
