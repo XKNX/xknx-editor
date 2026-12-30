@@ -1,5 +1,5 @@
-"""When no gateway is found on macOS, the editor names the permission "Local Network", without
-which macOS keeps every answer from it."""
+"""When no gateway is found, the editor names what may keep the answers from it: the network of a
+container, a firewall, or the permission "Local Network" of macOS."""
 
 from __future__ import annotations
 
@@ -14,33 +14,71 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.strings import S
+from xknxeditor.app import feedback
 from xknxeditor.app.plugins.connection.local_network import local_network_hint
 from xknxeditor.app.plugins.connection.messages import S as M
 
 from .operation_connection_support import _plugin
 
+_HINTS = (
+    M.LOCAL_NETWORK_HINT,
+    M.SEARCH_CONTAINER_HINT,
+    M.SEARCH_FIREWALL_HINT,
+    M.SEARCH_HOME_ASSISTANT_HINT,
+)
 
-def _system(monkeypatch: pytest.MonkeyPatch, name: str, version: str = "") -> None:
+
+def _system(
+    monkeypatch: pytest.MonkeyPatch,
+    name: str,
+    version: str = "",
+    *,
+    container: bool = False,
+    home_assistant: bool = False,
+) -> None:
     monkeypatch.setattr(sys, "platform", name)
     monkeypatch.setattr(platform, "mac_ver", lambda: (version, ("", "", ""), ""))
+    monkeypatch.setattr(feedback, "_in_container", lambda: container)
+    monkeypatch.setattr(
+        feedback, "context", feedback.ReportContext(home_assistant=home_assistant)
+    )
 
 
 @pytest.mark.parametrize(
-    ("name", "version", "told"),
+    ("name", "version", "hint"),
     [
-        ("darwin", "15.0", True),
-        ("darwin", "27.2", True),
+        ("darwin", "15.0", M.LOCAL_NETWORK_HINT),
+        ("darwin", "27.2", M.LOCAL_NETWORK_HINT),
         # Without the permission, which came with macOS 15.
-        ("darwin", "14.7.1", False),
-        ("linux", "", False),
-        ("win32", "", False),
+        ("darwin", "14.7.1", None),
+        ("linux", "", M.SEARCH_FIREWALL_HINT),
+        ("win32", "", M.SEARCH_FIREWALL_HINT),
+        ("freebsd14", "", None),
     ],
 )
-def test_only_a_macos_with_the_permission_is_told(
-    monkeypatch: pytest.MonkeyPatch, name: str, version: str, told: bool
+def test_the_hint_names_what_the_system_may_block(
+    monkeypatch: pytest.MonkeyPatch, name: str, version: str, hint: str | None
 ) -> None:
     _system(monkeypatch, name, version)
-    assert local_network_hint() == (M.LOCAL_NETWORK_HINT if told else None)
+    assert local_network_hint() == hint
+
+
+def test_in_a_container_its_network_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
+    _system(monkeypatch, "linux", container=True)
+    hint = local_network_hint()
+    assert hint == M.SEARCH_CONTAINER_HINT
+    assert "by hand" in hint and "host network" in hint
+
+
+@pytest.mark.parametrize("container", [True, False])
+def test_inside_home_assistant_nothing_is_said_about_the_container(
+    monkeypatch: pytest.MonkeyPatch, container: bool
+) -> None:
+    _system(monkeypatch, "linux", container=container, home_assistant=True)
+    hint = local_network_hint()
+    assert hint == M.SEARCH_HOME_ASSISTANT_HINT
+    assert "by hand" in hint
+    assert not any(word in hint.lower() for word in ("container", "docker", "host"))
 
 
 @pytest.fixture
@@ -75,22 +113,26 @@ def _dialog(plugin: Any) -> None:
 
 @pytest.mark.parametrize("render", [_picker, _dialog])
 @pytest.mark.parametrize(
-    ("name", "found", "scanning", "told"),
+    ("name", "container", "hint"),
     [
-        ("darwin", False, False, True),
-        ("darwin", True, False, False),
-        ("darwin", False, True, False),
-        ("linux", False, False, False),
+        ("darwin", False, M.LOCAL_NETWORK_HINT),
+        ("linux", False, M.SEARCH_FIREWALL_HINT),
+        ("linux", True, M.SEARCH_CONTAINER_HINT),
+        ("freebsd14", False, None),
     ],
+)
+@pytest.mark.parametrize(
+    ("found", "scanning"), [(False, False), (True, False), (False, True)]
 )
 def test_the_hint_follows_no_gateways_found(
     monkeypatch: pytest.MonkeyPatch,
     shown: list[str],
     render: Any,
     name: str,
+    container: bool,
+    hint: str | None,
     found: bool,
     scanning: bool,
-    told: bool,
 ) -> None:
     plugin = _plugin(None)
     plugin._scanning = scanning
@@ -110,15 +152,15 @@ def test_the_hint_follows_no_gateways_found(
                 supports_routing=False,
             )
         ]
-    _system(monkeypatch, name, "27.2")
+    _system(monkeypatch, name, "27.2", container=container)
     for _ in range(3):
         shown.clear()
         imgui.new_frame()
         render(plugin)
         imgui.end_frame()
-    assert (M.LOCAL_NETWORK_HINT in shown) is told
-    assert (S.NO_GATEWAYS_FOUND in shown) is (not found and not scanning)
-    if told:
-        assert shown.index(M.LOCAL_NETWORK_HINT) == (
-            shown.index(S.NO_GATEWAYS_FOUND) + 1
-        )
+    empty = not found and not scanning
+    assert (S.NO_GATEWAYS_FOUND in shown) is empty
+    hints = [text for text in shown if text in _HINTS]
+    assert hints == ([hint] if empty and hint is not None else [])
+    if hints:
+        assert shown.index(hints[0]) == shown.index(S.NO_GATEWAYS_FOUND) + 1
