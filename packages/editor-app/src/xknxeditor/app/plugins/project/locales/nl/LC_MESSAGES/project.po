@@ -3863,6 +3863,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} groep heeft een andere beschrijving gekregen."
 msgstr[1] "{count} groepen hebben een andere beschrijving gekregen."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} groep heeft een andere naam gekregen:"
+msgstr[1] "{count} groepen hebben een andere naam gekregen:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} groepsadres heeft een andere naam gekregen:"
+msgstr[1] "{count} groepsadressen hebben een andere naam gekregen:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} groepsadres kon niet in een groep worden geplaatst."

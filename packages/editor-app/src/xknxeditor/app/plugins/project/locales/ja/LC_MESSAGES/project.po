@@ -3770,6 +3770,14 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count}件のグループの説明が変更されました。"
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count}件のグループの名前が変更されました："
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count}件のグループ・アドレスの名前が変更されました："
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count}件のグループ・アドレスをグループに配置できませんでした。"

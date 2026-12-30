@@ -3896,6 +3896,18 @@ msgstr[0] "{count} группа получила другое описание."
 msgstr[1] "{count} группы получили другое описание."
 msgstr[2] "{count} групп получили другое описание."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} группа получила другое название:"
+msgstr[1] "{count} группы получили другое название:"
+msgstr[2] "{count} групп получили другое название:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} групповой адрес получил другое название:"
+msgstr[1] "{count} групповых адреса получили другое название:"
+msgstr[2] "{count} групповых адресов получили другое название:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Не удалось поместить в группу {count} групповой адрес."

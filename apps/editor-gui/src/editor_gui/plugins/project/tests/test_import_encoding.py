@@ -113,7 +113,12 @@ def test_another_encoding_replaces_the_import(
     for chosen in ("cp1250", "cp1251"):
         dialog.choose_code_page(chosen)
         assert dialog.code_page == chosen
-        assert dialog.message == "1 group address added, 1 updated."
+        # The name before is the project's, not the one read with the encoding before.
+        assert dialog.message == (
+            "1 group address added, 1 updated.\n"
+            "1 group address got another name:\n"
+            f'1/0/1: "Old" -> "{_names(project)[0]}"'
+        )
         assert _steps(project) == steps + 1
     assert _names(project) == [_RUSSIAN, "X"]
     project.undo()
