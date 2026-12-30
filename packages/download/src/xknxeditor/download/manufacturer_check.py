@@ -102,11 +102,17 @@ def accepted_manufacturers(
     return frozenset(accepted)
 
 
+def _turned_off(application: Application | None) -> bool:
+    """Whether the product data say not to compare the manufacturer for ``application``."""
+    options = application.program.static.options if application is not None else None
+    return options is not None and options.legacy_do_not_check_manufacturer_id
+
+
 class ManufacturerCheck:
     """Compares the manufacturer the device at ``address`` names with those of ``application``
     (see :func:`accepted_manufacturers`), once for a whole download. It reads nothing from a
-    device with mask 0701, or without ``property_services`` (a BCU 1 has no properties to read
-    it from)."""
+    device with mask 0701, without ``property_services`` (a BCU 1 has no properties to read
+    it from), or when one of the application programs has ``LegacyDoNotCheckManufacturerId``."""
 
     def __init__(
         self,
@@ -126,7 +132,10 @@ class ManufacturerCheck:
         self._master = master
         self._reads_left = (
             MANUFACTURER_READS
-            if property_services and device_mask_version(application) != _UNREAD_MASK
+            if property_services
+            and device_mask_version(application) != _UNREAD_MASK
+            and not _turned_off(application)
+            and not _turned_off(application2)
             else 0
         )
 

@@ -35,6 +35,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_base_choose_t import (
 from xknxeditor.namespaces.intermediate.ld_ctrl_compare_prop_t import LdCtrlCompareProp
 from xknxeditor.prod import Application
 
+from . import serial_number_support
 from .conftest import FakeDevice
 from .device_mask_support import _writes
 from .serial_number_support import (
@@ -204,6 +205,26 @@ async def test_it_is_not_read_from_a_device_without_properties(
     assert device.manufacturer_reads == 0
 
 
+@pytest.mark.parametrize("scope", _DOWNLOADS)
+async def test_an_application_can_turn_the_comparison_off(
+    monkeypatch: pytest.MonkeyPatch, scope: DownloadScope
+) -> None:
+    """``LegacyDoNotCheckManufacturerId``: a device of another manufacturer is loaded as if
+    nothing were compared."""
+    before = await _without_the_check(monkeypatch, scope)
+
+    def capture() -> tuple[Application, Any]:
+        app, image = capture_application()
+        assert app.program.static.options is not None
+        app.program.static.options.legacy_do_not_check_manufacturer_id = True
+        return app, image
+
+    monkeypatch.setattr(serial_number_support, "capture_application", capture)
+    device = _Made(_OTHER)
+    await _download(monkeypatch, device, scope)
+    assert [str(payload) for payload in device.sent] == before
+
+
 @pytest.mark.parametrize(
     "answer",
     [
@@ -309,6 +330,7 @@ def _application(
     manufacturer: str | None = None,
     original: str | None = None,
     patch: bool = False,
+    unchecked: bool = False,
     mask: str = "MV-07B0",
     controls: tuple[object, ...] = (),
 ) -> Application:
@@ -326,7 +348,8 @@ def _application(
                 linkable=False,
                 static=SimpleNamespace(
                     options=ApplicationProgramStaticOptions(
-                        legacy_patch_manufacturer_id_in_task_segment=patch
+                        legacy_patch_manufacturer_id_in_task_segment=patch,
+                        legacy_do_not_check_manufacturer_id=unchecked,
                     )
                 ),
             ),
@@ -380,9 +403,15 @@ def test_the_one_the_procedure_compares_itself_counts() -> None:
     assert accepted_manufacturers(application) == {0x64, 0x71, 0x72}
 
 
-async def _compared(application: Application, device: FakeDevice) -> int:
+async def _compared(
+    application: Application,
+    device: FakeDevice,
+    application2: Application | None = None,
+) -> int:
     mask_check = DeviceMaskCheck(application)
-    check = ManufacturerCheck(_ADDRESS, application, mask_check=mask_check)
+    check = ManufacturerCheck(
+        _ADDRESS, application, mask_check=mask_check, application2=application2
+    )
     programmer = DeviceProgrammer(cast(Any, device))
     await mask_check.read(programmer)
     assert await check.compare(programmer)
@@ -405,3 +434,31 @@ async def test_it_is_not_read_for_mask_0701() -> None:
     for mask in "MV-0701", "MV-0700":
         application = _application("M-0064_A-7311-21-35AD", mask=mask)
         assert await _compared(application, device) == 0
+
+
+@pytest.mark.parametrize(
+    ("first", "second"), [(True, None), (True, False), (False, True), (True, True)]
+)
+async def test_either_application_program_can_turn_the_comparison_off(
+    first: bool, second: bool | None
+) -> None:
+    device = FakeDevice(descriptor=0x07B0)
+    device.properties[0, 12] = _OTHER
+    application = _application("M-0064_A-7311-21-35AD", unchecked=first)
+    application2 = (
+        None
+        if second is None
+        else _application("M-0064_A-7312-21-35AD", unchecked=second)
+    )
+    assert await _compared(application, device, application2) == 0
+
+
+async def test_a_second_application_program_alone_does_not_turn_it_off() -> None:
+    device = FakeDevice(descriptor=0x07B0)
+    device.properties[0, 12] = _OTHER
+    with pytest.raises(OtherManufacturer):
+        await _compared(
+            _application("M-0064_A-7311-21-35AD"),
+            device,
+            _application("M-0064_A-7312-21-35AD"),
+        )

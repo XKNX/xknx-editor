@@ -1117,7 +1117,8 @@ async def download(
     A device of another manufacturer than the application's gets nothing of the application
     written: the download fails with :class:`~.errors.OtherManufacturer`. ``product_id``, the id
     of the product or its hardware, adds manufacturers the device may name (see
-    :func:`~.manufacturer_check.accepted_manufacturers`). An unload does not compare it.
+    :func:`~.manufacturer_check.accepted_manufacturers`). It is not compared for an unload, nor
+    when an application program has ``LegacyDoNotCheckManufacturerId``.
 
     When a device answers at the address with another serial number than
     ``project_serial_number``, ``confirm_other_device`` is asked with both before anything is
