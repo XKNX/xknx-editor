@@ -846,8 +846,11 @@ def test_save_as_over_the_file_in_its_place_makes_its_backup_on_close(
     env.backups.set_settings(BackupSettings(folder=str(env.root), on_close=True))
     state = _change_and_replace(env)
     env.project.save_as(env.path)
-    (backup,) = env.made()
-    assert backup.info.kind == KIND_CLOSE
+    made = {backup.info.kind: backup for backup in env.made()}
+    # The other file, which is replaced, is kept too.
+    assert _saved_name(made.pop(KIND_IMPORT), tmp_path) != "Changed"
+    ((kind, backup),) = made.items()
+    assert kind == KIND_CLOSE
     assert backup.info.state == state
     assert _saved_name(backup, tmp_path) == "Changed"
     assert _name(env) == "Changed"

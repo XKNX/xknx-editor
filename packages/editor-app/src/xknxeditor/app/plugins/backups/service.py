@@ -324,7 +324,7 @@ class BackupService:
 
     def folder_of(self, backups: list[Backup], guid: str) -> Path:
         """The folder with ``backups``, those listed for the project ``guid``: its own one when some
-        are in it, as those of a project an import replaced are in another one."""
+        are in it, as those of a project that was replaced are in another one."""
         own = [b for b in backups if b.info.project_guid == guid]
         return next((b.path.parent for b in own or backups), self.root)
 
@@ -395,7 +395,8 @@ class BackupService:
                 self._current = None
                 with self._lock:
                     self._unfinished.remove(job)
-                    # The import that waits for its backup tells the outcome.
+                    # What waits for that backup (an import, a new project, Save As) tells the
+                    # outcome.
                     if job.kind not in ("list", KIND_IMPORT):
                         self._finished.append(job)
                     self._pending -= 1
@@ -582,14 +583,14 @@ class BackupService:
             return False
         return not meta.undone or found[0].info.undone == meta.undone
 
-    # --- before an import replaces a project file --------------------------------------
+    # --- before a project file is replaced ---------------------------------------------
 
     def back_up_replaced(self, file: Path, source: Path, network: bool) -> Path | None:
-        """Save the project in ``file``, the content of the project file ``source`` that an import
-        is about to replace, as a backup, also when automatic backups are off, and return where it
-        is. Always a new one: the state alone does not tell whether an earlier backup has the undone
-        steps too. ``network``: ``file`` is on a network drive. The project need not be open, and a
-        password is not needed.
+        """Save the project in ``file``, the content of the project file ``source`` that an import,
+        a new project or Save As is about to replace, as a backup, also when automatic backups are
+        off, and return where it is. Always a new one: the state alone does not tell whether an
+        earlier backup has the undone steps too. ``network``: ``file`` is on a network drive. The
+        project need not be open, and a password is not needed.
 
         None when there is no intact project in ``file``. Raises ``ProjectStorageError`` with the
         reason for the user when the backup cannot be made. Waits for the backup, so it is not
@@ -640,7 +641,7 @@ class BackupService:
 
     def _on_closing(self) -> None:
         self._closing = self._closing_copy = None
-        # An import that replaces the project keeps it as a backup itself.
+        # What replaces the project's file (see _place_project) keeps it as a backup itself.
         if (
             self._restoring
             or self._project.being_replaced

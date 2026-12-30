@@ -969,6 +969,9 @@ msgstr "Wachtwoord herhalen"
 msgid "The passwords do not match."
 msgstr "De wachtwoorden komen niet overeen."
 
+msgid "Creating the project…"
+msgstr "Project wordt gemaakt…"
+
 msgid "Saving the project…"
 msgstr "Project wordt opgeslagen…"
 

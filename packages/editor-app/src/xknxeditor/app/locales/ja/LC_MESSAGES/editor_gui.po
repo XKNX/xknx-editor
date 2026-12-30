@@ -1094,6 +1094,9 @@ msgstr "パスワードを再入力"
 msgid "The passwords do not match."
 msgstr "パスワードが一致しません。"
 
+msgid "Creating the project…"
+msgstr "プロジェクトを作成中…"
+
 msgid "Saving the project…"
 msgstr "プロジェクトを保存中…"
 

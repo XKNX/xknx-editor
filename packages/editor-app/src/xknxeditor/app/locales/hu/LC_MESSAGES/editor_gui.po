@@ -978,6 +978,9 @@ msgstr "Jelszó megismétlése"
 msgid "The passwords do not match."
 msgstr "A jelszavak nem egyeznek."
 
+msgid "Creating the project…"
+msgstr "Projekt létrehozása…"
+
 msgid "Saving the project…"
 msgstr "Projekt mentése…"
 

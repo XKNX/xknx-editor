@@ -330,11 +330,11 @@ msgstr "Ekki er hægt að vista síðari skref sem öryggisafrit: {error}\n\nEnd
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Verkefnið breyttist á meðan öryggisafritið var búið til og því var skrefið ekki endurheimt. Reyndu aftur."
 
-msgid "Before import"
-msgstr "Fyrir innflutning"
+msgid "Before replacement"
+msgstr "Fyrir útskiptingu"
 
-msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
-msgstr "Verkefnið sem var í {name} fyrir innflutninginn var geymt sem öryggisafrit, sjá {menu}: {path}"
+msgid "The project that was in {name} before was kept as a backup, see {menu}: {path}"
+msgstr "Verkefnið sem var áður í {name} var geymt sem öryggisafrit, sjá {menu}: {path}"
 
 msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
 msgstr "Ekkert heilt verkefni var í {name}, svo ekkert öryggisafrit var gert af því. Skráin var geymd sem {path}."

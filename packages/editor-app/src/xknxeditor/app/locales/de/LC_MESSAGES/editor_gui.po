@@ -1056,6 +1056,9 @@ msgstr "Passwort wiederholen"
 msgid "The passwords do not match."
 msgstr "Die Passwörter stimmen nicht überein."
 
+msgid "Creating the project…"
+msgstr "Projekt wird erstellt…"
+
 msgid "Saving the project…"
 msgstr "Projekt wird gespeichert…"
 

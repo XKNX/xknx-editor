@@ -1102,6 +1102,9 @@ msgstr "Повторити пароль"
 msgid "The passwords do not match."
 msgstr "Паролі не збігаються."
 
+msgid "Creating the project…"
+msgstr "Створення проєкту…"
+
 msgid "Saving the project…"
 msgstr "Збереження проєкту…"
 

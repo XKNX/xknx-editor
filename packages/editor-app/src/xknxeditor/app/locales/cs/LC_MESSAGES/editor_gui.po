@@ -1102,6 +1102,9 @@ msgstr "Opakování hesla"
 msgid "The passwords do not match."
 msgstr "Hesla se neshodují."
 
+msgid "Creating the project…"
+msgstr "Projekt se vytváří…"
+
 msgid "Saving the project…"
 msgstr "Projekt se ukládá…"
 
