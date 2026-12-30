@@ -4,7 +4,6 @@ the other downloads when the project has one; an unload fails then without a que
 
 from __future__ import annotations
 
-import importlib
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -12,11 +11,10 @@ import pytest
 from xknx import XKNX
 from xknx.exceptions import ManagementConnectionRefused, ManagementConnectionTimeout
 from xknx.telegram import IndividualAddress
-from xknx.telegram.apci import DeviceDescriptorRead, PropertyValueRead
+from xknx.telegram.apci import DeviceDescriptorRead
 
 from xknxeditor.download import commissioning, unload
 from xknxeditor.download.data_secure import DeviceSecurity, SecureProgrammingError
-from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import (
     SerialNumberDeclined,
     SerialNumberDiffers,
@@ -29,72 +27,17 @@ from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod import MasterData
 
 from .device_mask_support import _writes
+from .serial_number_support import (
+    _KEY,
+    _SERIAL,
+    _STORED,
+    _Device,
+    _download,
+    _reads_serial_number,
+    _User,
+    dl,
+)
 from .wire_audit_support import CaptureDevice, capture_application, capture_master
-
-dl = importlib.import_module("xknxeditor.download.download")
-
-_SERIAL = bytes.fromhex("00FA12345678")
-
-
-def _reads_serial_number(payload: object) -> bool:
-    return isinstance(payload, PropertyValueRead) and (
-        payload.object_index,
-        payload.property_id,
-    ) == (0, 11)
-
-
-class _Device(CaptureDevice):
-    """Notes what it was sent before its serial number was read."""
-
-    def __init__(self, serial: bytes | None = _SERIAL) -> None:
-        super().__init__()
-        self.sent_before: list[object] | None = None
-        if serial is not None:
-            self.properties[0, 11] = serial
-
-    async def request(self, payload: Any, expected: Any) -> Any:
-        if _reads_serial_number(payload):
-            self.sent_before = list(self.sent)
-        return await super().request(payload, expected)
-
-    def connected(self) -> None:
-        """A new connection to the device was opened."""
-
-
-async def _download(
-    monkeypatch: pytest.MonkeyPatch,
-    device: _Device,
-    scope: DownloadScope = DownloadScope.FULL,
-    **options: Any,
-) -> DownloadResult:
-    app, image = capture_application()
-
-    async def open_() -> CaptureDevice:
-        device.connected()
-        return device
-
-    async def close() -> None:
-        return None
-
-    monkeypatch.setattr(
-        dl,
-        "_connection_manager",
-        lambda _xknx, _address, security: SimpleNamespace(
-            open=open_, close=close, active_key=security and security.tool_key
-        ),
-    )
-    return await dl.download(
-        cast(XKNX, SimpleNamespace(current_address=IndividualAddress("1.1.250"))),
-        "1.1.5",
-        app,
-        image=image,
-        master=cast(
-            MasterData, SimpleNamespace(raw=capture_master(), manufacturers={})
-        ),
-        scope=scope,
-        commission=True,
-        **{"max_apdu_length": 15, **options},
-    )
 
 
 @pytest.mark.usefixtures("no_programming_mode")
@@ -165,21 +108,6 @@ async def test_a_new_device_reports_the_one_read_in_programming_mode(
 
 
 # Another device than the project's
-
-_STORED = bytes.fromhex("00FA0A0B0C0D")
-_KEY = bytes(range(16))
-
-
-class _User:
-    """Answers the question whether to load the device that answered."""
-
-    def __init__(self, answer: bool) -> None:
-        self.answer = answer
-        self.asked: list[tuple[bytes, bytes]] = []
-
-    async def __call__(self, found: bytes, stored: bytes) -> bool:
-        self.asked.append((found, stored))
-        return self.answer
 
 
 @pytest.mark.parametrize("secured", [False, True])

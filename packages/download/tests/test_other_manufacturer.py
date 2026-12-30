@@ -35,13 +35,18 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_base_choose_t import (
 from xknxeditor.namespaces.intermediate.ld_ctrl_compare_prop_t import LdCtrlCompareProp
 from xknxeditor.prod import Application
 
-from . import test_answering_serial_number as serial_numbers
 from .conftest import FakeDevice
 from .device_mask_support import _writes
-from .test_answering_serial_number import _KEY, _SERIAL, _STORED, _Device, _User, dl
+from .serial_number_support import (
+    _KEY,
+    _SERIAL,
+    _STORED,
+    _Device,
+    _download,
+    _User,
+    dl,
+)
 from .wire_audit_support import CaptureDevice, capture_application, capture_master
-
-_download = serial_numbers._download  # pyright: ignore[reportPrivateUsage]
 
 _OWN = b"\x00\xfa"
 _OTHER = b"\x00\x08"
