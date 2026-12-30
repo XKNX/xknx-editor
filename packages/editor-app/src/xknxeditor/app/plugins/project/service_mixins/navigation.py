@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -63,9 +64,10 @@ class _NavigationState:
 class NavigationMixin(Declared):
     @property
     def selected_device(self) -> Device | None:
-        if self._selected_node_id is None:
-            return None
-        return self.find_device_by_node_id(self._selected_node_id)
+        if self._selected_node_id is not None:
+            _ = self.devices  # another selected one takes the place of a deleted one
+        node_id = self._selected_node_id
+        return self.find_device_by_node_id(node_id) if node_id is not None else None
 
     @selected_device.setter
     def selected_device(self, device: Device | None) -> None:
@@ -142,7 +144,9 @@ class NavigationMixin(Declared):
 
     @property
     def selected_node_ids(self) -> set[int]:
-        """The full multi-selection (device node ids); empty when a single/no device is selected."""
+        """All selected devices (their node ids); empty when none is."""
+        if self._selected_node_ids:
+            _ = self.devices  # those deleted meanwhile leave the selection
         return set(self._selected_node_ids)
 
     def set_multi_selection(self, primary_id: int | None, node_ids: list[int]) -> None:
@@ -159,6 +163,23 @@ class NavigationMixin(Declared):
             self.find_device_by_node_id(primary_id) if primary_id is not None else None
         )
         self._selected_node_ids = ids
+
+    def _deselect_deleted(self, existing: Collection[int]) -> None:
+        """Take the devices that are not among ``existing`` out of the selection; the others stay
+        selected, and one of them is shown when the one shown is gone."""
+        self._selected_node_ids = {
+            node_id for node_id in self._selected_node_ids if node_id in existing
+        }
+        shown = self._selected_node_id
+        if shown is None or shown in existing:
+            return
+        self._selected_node_id = min(self._selected_node_ids, default=None)
+        if self._comment_target == ("device", shown):
+            self._comment_target = (
+                ("device", self._selected_node_id)
+                if self._selected_node_id is not None
+                else None
+            )
 
     def request_group_address(self, ga_id: int) -> None:
         """Ask the Group Addresses panel to select ``ga_id`` (cross-panel navigation, e.g. Health)."""

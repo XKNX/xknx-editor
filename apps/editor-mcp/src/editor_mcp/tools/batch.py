@@ -741,8 +741,6 @@ def _operations(
     def _op_remove_device(p: dict[str, Any]) -> dict[str, Any]:
         node_id = _device(p, include_unloaded=True).node_id
         keys = removed_loaded_keys(project, lambda: project.remove_device(node_id))
-        if node_id in project.selected_node_ids:
-            project.set_multi_selection(None, [])
         return {"node_id": node_id, "devices_with_loaded_key": keys}
 
     def _op_set_comment(p: dict[str, Any]) -> dict[str, Any]:

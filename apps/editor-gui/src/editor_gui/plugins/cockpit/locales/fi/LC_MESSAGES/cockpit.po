@@ -83,3 +83,17 @@ msgstr "Sarjanumero"
 
 msgid "Show Room in Buildings"
 msgstr "Näytä huone rakennuksissa"
+
+msgid "{count} device selected"
+msgid_plural "{count} devices selected"
+msgstr[0] "{count} laite valittu"
+msgstr[1] "{count} laitetta valittu"
+
+msgid "Add to Selection"
+msgstr "Lisää valintaan"
+
+msgid "Remove from Selection"
+msgstr "Poista valinnasta"
+
+msgid "Select Up to Here"
+msgstr "Valitse tähän asti"
