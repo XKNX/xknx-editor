@@ -1224,6 +1224,12 @@ msgstr "Viltu taka upp raðnúmer þess og forrita þetta tæki? Forritunin hefs
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur með því."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Raðnúmer {serial} var ekki tekið upp og engin forritun hefst."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Verkefninu var lokað eða tækinu breytt á meðan."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur og hleður öllu í tækið ({scope})."
 

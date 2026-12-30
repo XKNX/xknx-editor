@@ -1769,6 +1769,12 @@ msgstr "Vil du overta serienummeret og programmere denne enheten? Programmeringe
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overtatt: programmeringen starter på nytt med det."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Serienummer {serial} ble ikke overtatt, og ingen programmering starter."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Prosjektet ble lukket, eller enheten ble endret i mellomtiden."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Serienummer {serial} overtatt: programmeringen starter på nytt og laster alt inn i enheten ({scope})."
 

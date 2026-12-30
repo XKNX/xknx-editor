@@ -223,6 +223,60 @@ def test_a_master_reset_knows_the_serial_number_of_the_project() -> None:
     project.record_master_reset.assert_not_called()
 
 
+def test_nothing_is_taken_over_when_another_download_waits_for_that_device() -> None:
+    service, project, connection = _setup()
+    first: Future[Any] = Future()
+    connection.program_device.side_effect = [first, Future[Any]()]
+    other = SimpleNamespace(
+        node_id=8, name="Dimmer 2", individual_address="1.1.8", app=None
+    )
+    (device,) = project.devices
+    project.devices.append(other)
+    project.find_device_by_node_id.side_effect = {7: device, 8: other}.get
+    item = service.enqueue_program(
+        7, DownloadScope.FULL, origin=ORIGIN_MCP, serial_number=b"123456"
+    )
+    waiting = service.enqueue_program(
+        8, DownloadScope.FULL, origin=ORIGIN_MCP, serial_number=b"654321"
+    )
+    assert item is not None and waiting is not None
+    first.set_exception(SerialNumberTakenOver(b"654321"))
+    service.tick()
+    project.set_device_commissioning.assert_not_called()
+    assert item.message == (
+        f"{S.SERIAL_NUMBER_NOT_TAKEN_OVER.format(serial=serial_text(b'654321'))} "
+        f"{waiting.conflict_message()}"
+    )
+    assert item.followed_by is None
+    assert service.program_queue.history == [item]
+    assert service.program_queue.active == [waiting]
+
+
+def test_a_takeover_does_not_look_for_the_device_in_another_project() -> None:
+    """A secured device of the project open now has the number, but the download is not its."""
+    service, project, connection = _setup()
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    project.get_device_info.return_value = None
+    item = service.enqueue_program(7, DownloadScope.PARAMETERS, origin=ORIGIN_MCP)
+    assert item is not None
+    project.download_generation = 2
+    project.devices.append(
+        SimpleNamespace(node_id=9, name="Other", individual_address="1.1.9", app=None)
+    )
+    project.get_device_info.side_effect = lambda _: SimpleNamespace(
+        serial_number=serial_to_project(b"654321")
+    )
+    future.set_exception(SerialNumberTakenOver(b"654321", has_address=True))
+    service.tick()
+    assert item.message == (
+        f"{S.TAKEOVER_DEVICE_CHANGED} "
+        f"{S.SERIAL_NUMBER_NOT_TAKEN_OVER.format(serial=serial_text(b'654321'))}"
+    )
+    project.set_device_commissioning.assert_not_called()
+    connection.program_device.assert_called_once()
+
+
 def test_a_cancel_after_the_takeover_starts_no_download_again() -> None:
     """The user answers Yes and cancels before the editor has started the download again."""
     service, project, connection = _setup()

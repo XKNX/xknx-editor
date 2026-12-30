@@ -1774,6 +1774,12 @@ msgstr "Chcete převzít jeho sériové číslo a naprogramovat toto zařízení
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sériové číslo {serial} převzato: programování začíná znovu s ním."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Sériové číslo {serial} nebylo převzato a žádné programování nezačíná."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Projekt byl mezitím zavřen nebo se zařízení změnilo."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Sériové číslo {serial} převzato: programování začíná znovu a nahraje do zařízení vše ({scope})."
 

@@ -1769,6 +1769,12 @@ msgstr "Seri numarasını devralıp bu cihazı programlamak istiyor musunuz? Pro
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "{serial} seri numarası devralındı: programlama bu numarayla yeniden başlıyor."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "{serial} seri numarası devralınmadı ve hiçbir programlama başlamıyor."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Bu sırada proje kapatıldı veya cihaz değiştirildi."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "{serial} seri numarası devralındı: programlama yeniden başlıyor ve cihaza her şeyi yüklüyor ({scope})."
 

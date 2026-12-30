@@ -1769,6 +1769,12 @@ msgstr "Θέλετε να υιοθετήσετε τον σειριακό της 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Ο σειριακός αριθμός {serial} υιοθετήθηκε: ο προγραμματισμός ξεκινά ξανά με αυτόν."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Ο σειριακός αριθμός {serial} δεν υιοθετήθηκε και δεν ξεκινά κανένας προγραμματισμός."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Στο μεταξύ το έργο έκλεισε ή η συσκευή άλλαξε."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Ο σειριακός αριθμός {serial} υιοθετήθηκε: ο προγραμματισμός ξεκινά ξανά και φορτώνει τα πάντα στη συσκευή ({scope})."
 

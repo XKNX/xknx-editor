@@ -1230,6 +1230,12 @@ msgstr "Doriți să preluați numărul său de serie și să programați acest d
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numărul de serie {serial} a fost preluat: programarea pornește din nou cu acesta."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Numărul de serie {serial} nu a fost preluat și nu pornește nicio programare."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Între timp, proiectul a fost închis sau dispozitivul a fost modificat."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Numărul de serie {serial} a fost preluat: programarea pornește din nou și încarcă totul în dispozitiv ({scope})."
 

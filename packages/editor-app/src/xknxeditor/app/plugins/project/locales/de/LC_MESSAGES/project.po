@@ -1317,6 +1317,12 @@ msgstr "Möchten Sie seine Seriennummer übernehmen und dieses Gerät programmie
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Seriennummer {serial} übernommen: Die Programmierung beginnt erneut mit ihr."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Seriennummer {serial} wurde nicht übernommen, und es beginnt keine Programmierung."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Das Projekt wurde inzwischen geschlossen oder das Gerät geändert."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Seriennummer {serial} übernommen: Die Programmierung beginnt erneut und lädt alles in das Gerät ({scope})."
 

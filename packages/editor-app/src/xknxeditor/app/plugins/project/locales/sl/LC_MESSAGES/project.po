@@ -1235,6 +1235,12 @@ msgstr "Ali želite prevzeti njeno serijsko številko in programirati to napravo
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serijska številka {serial} prevzeta: programiranje se znova začne z njo."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Serijska številka {serial} ni bila prevzeta in programiranje se ne začne."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Medtem je bil projekt zaprt ali pa se je naprava spremenila."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Serijska številka {serial} prevzeta: programiranje se začne znova in v napravo naloži vse ({scope})."
 

@@ -1761,6 +1761,12 @@ msgstr "要采用它的序列号并对该设备进行下载吗？下载将重新
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "已采用序列号 {serial}：下载将使用它重新开始。"
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "未采用序列号 {serial}，不会开始下载。"
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "在此期间项目已关闭或设备已更改。"
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "已采用序列号 {serial}：下载将重新开始，并将全部内容写入该设备（{scope}）。"
 

@@ -1774,6 +1774,12 @@ msgstr "Прийняти його серійний номер і запрогр�
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Серійний номер {serial} прийнято: програмування починається знову з ним."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Серійний номер {serial} не прийнято, і програмування не починається."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Тим часом проєкт було закрито або пристрій змінився."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Серійний номер {serial} прийнято: програмування починається знову й завантажує в пристрій усе ({scope})."
 
