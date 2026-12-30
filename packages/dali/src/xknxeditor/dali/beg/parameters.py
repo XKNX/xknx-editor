@@ -356,6 +356,10 @@ def _extras_apply(device_type: int, row: ParameterRow) -> bool:
     )
 
 
+# Stored rows the app does not load, and an older name of a parameter.
+_NOT_LOADED = frozenset({"LNG_PARAM_INSTANCE_TYPE", "LNG_PARAM_INSTANCE_NUMBER"})
+_OLD_BRIGHTNESS = "LNG_PARAM_SET_VALUE_BRIGHTNESS1"
+
 _MOTION_REPORT = "LNG_PARAM_MOTION_PARAMETERS0LNG_PARAM_INSTANCE_REPORT_TIME0"
 _MOTION_TARGETS = (
     "LNG_PARAM_ADVANCED1_PARAMETERSLNG_PARAM_MOTION_REPORT_TIME",
@@ -373,10 +377,10 @@ def apply_stored_rows(
     known parameters, colour and blind values only for scene and level rows of colour
     lamps and blind actuators (``extras``: the table has those columns)."""
     for row in stored:
-        if row.name in ("LNG_PARAM_INSTANCE_TYPE", "LNG_PARAM_INSTANCE_NUMBER"):
+        if row.name in _NOT_LOADED:
             continue
         name = row.name
-        if name == "LNG_PARAM_SET_VALUE_BRIGHTNESS1":
+        if name == _OLD_BRIGHTNESS:
             name = "LNG_PARAM_SET_VALUE_BRIGHTNESS"
         key = row.section + name
         current = rows.get(key)
@@ -617,7 +621,8 @@ def table_rows(
     device: DaliDevice, rows: Mapping[str, ParameterRow]
 ) -> tuple[ParameterRow, ...]:
     """The table to store for ``rows``: in table order, each row with its value text;
-    a row equal to the stored one keeps the stored text."""
+    a row equal to the stored one keeps the stored text. Stored rows of parameters that
+    are not known here (another version of the app may have them) stay."""
     definitions = {
         definition.key: definition for definition in device_definitions(device)
     }
@@ -631,6 +636,13 @@ def table_rows(
             out.append(before)
         else:
             out.append(replace(row, value_text=value_text(definitions[key], row.value)))
+    out.extend(
+        row
+        for key, row in stored.items()
+        if key not in rows
+        and row.name not in _NOT_LOADED
+        and row.name != _OLD_BRIGHTNESS
+    )
     return table_order(out)
 
 

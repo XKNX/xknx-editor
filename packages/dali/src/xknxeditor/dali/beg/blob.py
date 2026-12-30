@@ -3,14 +3,15 @@
 
 The app builds the project and gateway part of the blob by hand without escaping
 strings, so the reader also accepts quotes and backslashes inside those values. The
-writer escapes them and keeps the app's key order and value formatting. A device keeps
-every stored key; keys the model does not change are written back as they were read.
+writer escapes them and keeps the app's key order and value formatting. Keys the model
+does not know or change are written back as they were read.
 """
 
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping, Sequence
+import re
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import cast
 
@@ -138,6 +139,10 @@ class Gateway:
     from_ble: bool = False
     scene_names: tuple[str, ...] = DEFAULT_SCENE_NAMES
     devices: tuple[DaliDevice, ...] = ()
+    uuid: str | None = None
+    """None: the same as ``mac``, as the app writes it."""
+    extra: Mapping[str, JsonValue] = field(default_factory=dict[str, JsonValue])
+    """The stored keys this model does not know."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,6 +159,12 @@ class Project:
     programming_version: str = ""
     description: str = ""
     gateways: tuple[Gateway, ...] = ()
+    extra: Mapping[str, JsonValue] = field(default_factory=dict[str, JsonValue])
+    """The stored keys this model does not know."""
+    others: tuple[JsonValue, ...] = ()
+    """Further projects of the blob; the app uses the first."""
+    around: Mapping[str, JsonValue] = field(default_factory=dict[str, JsonValue])
+    """The keys of the blob beside its projects."""
 
 
 # Key order of a device object as the app writes it.
@@ -465,6 +476,8 @@ def _gateway_from_json(item: Mapping[str, JsonValue]) -> Gateway:
     if not isinstance(devices, list):
         raise BegBlobError("gateway without devices")
     names = item.get("SavedSceneName")
+    mac = _str(item.get("id"))
+    uuid = _str(item.get("uuid", mac))
     return Gateway(
         name=_str(item.get("name")),
         main_type=main_type,
@@ -474,7 +487,7 @@ def _gateway_from_json(item: Mapping[str, JsonValue]) -> Gateway:
         version=_str(item.get("version")),
         hw_version=_str(item.get("hwVersion")),
         address=_str(item.get("Ip")),
-        mac=_str(item.get("id")),
+        mac=mac,
         from_ble=_str(item.get("isFromBle")) == "t",
         scene_names=tuple(names.split(","))
         if isinstance(names, str)
@@ -486,7 +499,15 @@ def _gateway_from_json(item: Mapping[str, JsonValue]) -> Gateway:
                 if isinstance(device, dict)
             ]
         ),
+        uuid=None if uuid == mac else uuid,
+        extra=_without(item, (*_GATEWAY_KEYS, "devices")),
     )
+
+
+def _without(
+    item: Mapping[str, JsonValue], keys: Sequence[str]
+) -> dict[str, JsonValue]:
+    return {key: value for key, value in item.items() if key not in keys}
 
 
 def _with_unique_ids(devices: list[DaliDevice]) -> tuple[DaliDevice, ...]:
@@ -511,7 +532,11 @@ def _project_from_json(root: JsonValue) -> Project:
     if "DaliInfo" in root or "ItemMainEquipments" in root:
         raise BegBlobError("an older blob format, which is not supported")
     wrapped = root.get("Project")
+    others: tuple[JsonValue, ...] = ()
+    around: dict[str, JsonValue] = {}
     if isinstance(wrapped, list) and wrapped and isinstance(wrapped[0], dict):
+        others = tuple(wrapped[1:])
+        around = _without(root, ("Project",))
         root = cast("dict[str, JsonValue]", wrapped[0])
     gateways = root.get("Devices")
     if not isinstance(gateways, list):
@@ -530,7 +555,13 @@ def _project_from_json(root: JsonValue) -> Project:
             for item in cast("list[JsonValue]", gateways)
             if isinstance(item, dict)
         ),
+        extra=_without(root, (*_PROJECT_KEYS, "Devices")),
+        others=others,
+        around=around,
     )
+
+
+_KEY_INSIDE = re.compile(r'","\w+":"')
 
 
 def _read_fields(
@@ -548,7 +579,11 @@ def _read_fields(
         found = text.find(boundary, pos)
         if found < 0:
             raise BegBlobError(f"value of {key!r} has no end")
-        values[key] = text[pos:found]
+        value = text[pos:found]
+        if _KEY_INSIDE.search(value):
+            # A key not known here cannot be told from the text before it.
+            raise BegBlobError(f"unknown key after {key!r}")
+        values[key] = value
         pos = found + len(boundary)
     return values, pos
 
@@ -588,6 +623,10 @@ def parse_blob(data: bytes | str) -> Project:
     return _project_from_json(cast("JsonValue", root))
 
 
+def _members(pairs: Iterable[tuple[str, JsonValue]]) -> str:
+    return ",".join(f"{dumps(key)}:{dumps(value)}" for key, value in pairs)
+
+
 def _gateway_json(gateway: Gateway) -> str:
     devices = sorted(gateway.devices, key=lambda device: not is_cg(device.device_type))
     header: list[tuple[str, str]] = [
@@ -602,9 +641,9 @@ def _gateway_json(gateway: Gateway) -> str:
         ("id", gateway.mac),
         ("isFromBle", "t" if gateway.from_ble else "f"),
         ("SavedSceneName", ",".join(gateway.scene_names)),
-        ("uuid", gateway.mac),
+        ("uuid", gateway.mac if gateway.uuid is None else gateway.uuid),
     ]
-    body = ",".join(f"{dumps(key)}:{dumps(value)}" for key, value in header)
+    body = _members([*header, *gateway.extra.items()])
     listed = ",".join(dumps(device_to_json(device)) for device in devices)
     return f'{{{body},"devices":[{listed}]}}'
 
@@ -621,9 +660,13 @@ def serialize_blob(project: Project) -> bytes:
         ("ProgrammingVersion", project.programming_version),
         ("Description", project.description),
     ]
-    body = ",".join(f"{dumps(key)}:{dumps(value)}" for key, value in header)
+    body = _members([*header, *project.extra.items()])
     gateways = ",".join(_gateway_json(gateway) for gateway in project.gateways)
-    return f'{{"Project":[{{{body},"Devices":[{gateways}]}}]}}'.encode()
+    projects = ",".join(
+        [f'{{{body},"Devices":[{gateways}]}}', *map(dumps, project.others)]
+    )
+    around = "".join(f",{_members([pair])}" for pair in project.around.items())
+    return f'{{"Project":[{projects}]{around}}}'.encode()
 
 
 def parse_device_file(data: bytes | str) -> DaliDevice:

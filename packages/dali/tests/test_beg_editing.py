@@ -20,6 +20,7 @@ from xknxeditor.dali.beg.blob import (
     dumps,
     parse_blob,
     serialize_blob,
+    serialize_rows,
 )
 from xknxeditor.dali.beg.editing import (
     BegEditError,
@@ -562,3 +563,27 @@ def test_each_line_has_its_own_device_numbers() -> None:
     )
     project = bind_device_number(bind_device_number(project, 1, 5), 2, 5)
     assert [d.device_number for d in project.gateways[0].devices] == [5, 5]
+
+
+def test_a_change_keeps_rows_that_are_not_known() -> None:
+    project = set_group(add_virtual_devices(empty_project(), 101), 1, 2, True)
+    lamp = find_device(project, 1)
+    assert lamp.parameters is not None
+    unknown = replace(
+        lamp.parameters[0], section="LNG_NEW", name="LNG_NEW_1", value_text="new"
+    )
+    not_loaded = [
+        replace(unknown, name=name)
+        for name in ("LNG_PARAM_INSTANCE_TYPE", "LNG_PARAM_SET_VALUE_BRIGHTNESS1")
+    ]
+    rows = (*lamp.parameters, unknown, *not_loaded)
+    fields = {**lamp.fields, "parameters": serialize_rows(rows)}
+    gateway = replace(
+        project.gateways[0], devices=(replace(lamp, parameters=rows, fields=fields),)
+    )
+    project = parse_blob(serialize_blob(replace(project, gateways=(gateway,))))
+    changed = find_device(set_group(project, 1, 3, True), 1)
+    assert changed.parameters is not None
+    # The app does not load the others either.
+    assert [r for r in changed.parameters if r.section == "LNG_NEW"] == [unknown]
+    assert len(changed.parameters) == len(lamp.parameters) + 1
