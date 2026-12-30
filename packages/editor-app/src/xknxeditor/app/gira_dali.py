@@ -198,6 +198,8 @@ class _LineRefIndex:
     device_type_nodt8_by_md: dict[str, str] = field(default_factory=dict[str, str])
     # The short address of each single device (1..64) that is loaded into the gateway.
     single_sa_refs: dict[int, str] = field(default_factory=dict[int, str])
+    # The status loaded beside each of them.
+    single_status_refs: frozenset[str] = frozenset()
     addressing_mode_ref: str | None = None
     scene_enable_ref: str | None = None
     scene_count_ref: str | None = None
@@ -531,6 +533,7 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
     tables = {f"{ibn_prefix}{name}" for name in _LAMP_TABLES}
     lamp_refs: set[str] = set()
     calculated_sa_refs: set[str] = set()
+    single_status_refs: set[str] = set()
 
     for local, pref in indexer.parameter_refs.items():
         owner = indexer.ref_owner.get(local)
@@ -542,10 +545,11 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
         if pname in _CALCULATED_SA_TEXTS:
             calculated_sa_refs.add(local)
         if owner is None:
-            if pname in tables or _SINGLE_STATUS_PARAM.fullmatch(
-                pname.removeprefix(ibn_prefix)
-            ):
+            if pname in tables:
                 lamp_refs.add(local)
+            elif _SINGLE_STATUS_PARAM.fullmatch(pname.removeprefix(ibn_prefix)):
+                lamp_refs.add(local)
+                single_status_refs.add(local)
             if pname.startswith(ibn_prefix):
                 by_ibn_name.setdefault(pname, local)
                 if tag == compat_tag and compat_mode_ref is None:
@@ -648,6 +652,7 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
         multi_group_ref=multi_group_ref,
         lamp_refs=frozenset(lamp_refs),
         calculated_sa_refs=frozenset(calculated_sa_refs),
+        single_status_refs=frozenset(single_status_refs),
     )
 
 
@@ -1232,6 +1237,28 @@ def without_line_data(
     ]
 
 
+def single_device_values(
+    device: Device, params: Iterable[tuple[str, str]], lines: Iterable[int]
+) -> dict[str, str]:
+    """The short addresses of all single devices of the DALI ``lines``, each with its status, by
+    reference, as a gateway with the application of ``device`` and the stored values ``params``
+    has them: what is not stored there is at its default."""
+    dynamic = device.dynamic_ui
+    if dynamic is None:
+        return {}
+    stored = dict(params)
+    values: dict[str, str] = {}
+    for line in lines:
+        idx = _line_index(device, line)
+        if idx is None:
+            continue
+        for ref in (*idx.single_sa_refs.values(), *sorted(idx.single_status_refs)):
+            value = stored.get(ref, dynamic.indexer.default_value(ref))
+            if value is not None:
+                values[ref] = value
+    return values
+
+
 def build_line_edits(
     device: Device, line_data: GiraDaliLineData
 ) -> list[tuple[str, str]]:
@@ -1583,6 +1610,7 @@ __all__ = [
     "save_project_line",
     "save_sensor_name",
     "single_device_type_label",
+    "single_device_values",
     "sync_bus_to_project",
     "validate_group_assignment",
     "validate_single_device_assignment",
