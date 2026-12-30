@@ -9,11 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from packages.proj.tests.import_changes_support import changed_copy, without_address
 from packages.proj.tests.project_model_fixture import knxproj_fixture, knxproj_variant
-from packages.proj.tests.test_import_left_out import (
-    _changed,  # pyright: ignore[reportPrivateUsage]
-    _without_address,  # pyright: ignore[reportPrivateUsage]
-)
 from xknxeditor.proj import import_knxproj
 from xknxeditor.proj.core import import_notes
 from xknxeditor.proj.core.import_notes import DIFFERENT_COUNTS, MISSING_LINK_ADDRESSES
@@ -24,15 +21,15 @@ def _whole(tmp_path: Path) -> Path:
 
 
 def _missing_link(tmp_path: Path) -> Path:
-    return _changed(
+    return changed_copy(
         knxproj_fixture(),
         tmp_path / "links.knxproj",
-        lambda text: _without_address(text, 1),
+        lambda text: without_address(text, 1),
     )
 
 
 def _different_counts(tmp_path: Path) -> Path:
-    return _changed(
+    return changed_copy(
         knxproj_fixture(),
         tmp_path / "counts.knxproj",
         lambda text: text.replace(
