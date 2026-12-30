@@ -100,6 +100,10 @@ from xknxeditor.proj.core.control_characters import (
     xml_bytes,
 )
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
+from xknxeditor.proj.core.file_references import (
+    FILE_IDS_SINCE,
+    current_file_references,
+)
 from xknxeditor.proj.core.function_roles import function_roles
 from xknxeditor.proj.core.ga_security import exports_key, secured_group_addresses
 from xknxeditor.proj.core.import_notes import ImportLoss
@@ -607,13 +611,22 @@ def _heal_extra_files(
     extra_files: PackedMembers, schema: str, check_cancelled: Callable[[], None]
 ) -> None:
     """Heal every ``M-XXXX/*.xml`` in the export-owned map in place and hold it packed, as it is
-    written. One that needs no healing keeps the packed data it came with. Other members (e.g.
+    written. The paths older programs have for their files become ids (see
+    :func:`~xknxeditor.proj.core.file_references.current_file_references`). One that needs no
+    healing keeps the packed data it came with. Other members (e.g.
     ``M-XXXX.signature``) pass through unchanged; stale ones are recomputed by the signature audit
     after assembly."""
+
+    has_file_ids = schema.isdigit() and int(schema) >= FILE_IDS_SINCE
 
     def heal(name: str) -> PackedMember | None:
         data = extra_files[name]
         healed = _heal_manufacturer_member(data, schema)
+        if has_file_ids:
+            listing = f"{name.split('/', 1)[0]}/Baggages.xml"
+            healed = current_file_references(
+                healed, lambda: extra_files.get(listing, b"")
+            )
         if healed == data and isinstance(extra_files.held(name), PackedMember):
             return None
         del data
