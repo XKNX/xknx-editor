@@ -93,6 +93,17 @@ def _preferred_medium(media: set[str]) -> str:
     return next((medium for medium in MEDIUM_NAMES if medium in media), min(media))
 
 
+# How often in a row a paste sets values again although no further one was taken.
+_MAX_IDLE_PASSES = 5
+
+
+def _differing(device: Device, params: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Those of ``params`` (ref_id, value) the device has another value for."""
+    return [
+        (ref, value) for ref, value in params if device.get_param_value(ref) != value
+    ]
+
+
 class DevicesMixin(Declared):
     def find_or_create_segment_for_address(
         self, individual_address: str, hardware2program_ref_id: str | None = None
@@ -1166,24 +1177,65 @@ class DevicesMixin(Declared):
 
     def _apply_params(self, node_id: int, params: list[tuple[str, str]]) -> int:
         """Transfer (ref_id, value) overrides to a single device: calculations run, validations do
-        not, and values the device rejects are skipped. A Carel gateway, which shows the
-        parameters of at most one datapoint, gets them as they are. Returns the number of values
-        changed."""
+        not, and values the device rejects are skipped. One value can switch on the parameter of
+        another that comes before it, or take back one that was set: the values the device then
+        takes are set again, until none is left. Each time is an edit of its own, as the
+        parameters of a channel can count as shown only once its group objects are stored; the
+        caller makes them one undo step. A Carel gateway, which shows the parameters of at most
+        one datapoint, gets them as they are. Returns the number of values changed."""
+        from xknxeditor.app.native_pages import NativeConfirmationRequired
+
         device = self.find_device_by_node_id(node_id)
         if device is None:
             return 0
-        edits = [
-            (ref, value)
-            for ref, value in params
-            if device.get_param_value(ref) != value
-        ]
-        changes = self.edit_params(
-            device,
-            edits,
-            mode="raw" if self.is_carel(device) else "transfer",
-            skip_invalid=True,
+        if self.is_carel(device):
+            edits = _differing(device, params)
+            changes = self.edit_params(device, edits, mode="raw", skip_invalid=True)
+            return sum(1 for ref, _ in edits if ref in changes)
+        # All that was changed, calculated values too: the value before, and the one now.
+        changed: dict[str, tuple[str | None, str | None]] = {}
+        given: set[str] = set()
+        # Values that take each other back come round to those the device had at some time: it
+        # ends there, so that the same paste again ends with the same values.
+        seen: set[tuple[str | None, ...]] = set()
+        taken: set[str] = set()
+        idle = 0
+        while edits := _differing(device, params):
+            values = tuple(device.get_param_value(ref) for ref, _ in params)
+            if values in seen:
+                break
+            left = {ref for ref, _ in edits}
+            dyn = device.dynamic_ui
+            if seen and (
+                dyn is None or left.isdisjoint(dyn.active_parameter_ref_ids())
+            ):
+                break
+            # They need not come round: a calculation can go on counting.
+            new = {ref for ref, _ in params if ref not in left} - taken
+            idle = 0 if new else idle + 1
+            if idle > _MAX_IDLE_PASSES:
+                break
+            taken |= new
+            try:
+                changes = self.edit_params(
+                    device, edits, mode="transfer", skip_invalid=True
+                )
+            except NativeConfirmationRequired:
+                if not seen:
+                    raise
+                break  # cannot be asked here: left out like a value that is not taken
+            seen.add(values)
+            if not changes:
+                break
+            given |= left
+            for ref, (old, now) in changes.items():
+                changed[ref] = (changed[ref][0] if ref in changed else old, now)
+            device = self.find_device_by_node_id(node_id)
+            if device is None:
+                break
+        return sum(
+            1 for ref, (old, now) in changed.items() if ref in given and old != now
         )
-        return sum(1 for ref, _ in edits if ref in changes)
 
     def set_device_individual_address(
         self,

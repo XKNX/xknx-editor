@@ -6,6 +6,7 @@ configuration is pasted: with their groups and names, and the lamp each single d
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -459,3 +460,33 @@ def test_a_duplicate_has_the_lamps_as_before(project: ProjectService) -> None:
 def test_a_new_gateway_has_no_lamps(project: ProjectService) -> None:
     device = _device(project, _gateway(project, "New", {}))
     assert lines_with_devices(device) == lines_with_device_data(device) == set()
+
+
+@pytest.mark.parametrize("lamps", [False, True], ids=["new", "with lamps"])
+def test_one_paste_brings_the_single_devices(
+    project: ProjectService, lamps: bool
+) -> None:
+    """Also when the settings of the single devices come before their number. The lamps the target
+    has stay."""
+    source = _gateway(project, "Source", _lamps(0, 0x111100, {1: (1,)}))
+    _set(project, source, {1011: "3"})
+    app = _device(project, source).app
+    assert app is not None
+    names = {f"{app.id}_MD-1_M-{n}_MI-1_P-1_R-1": f"Channel {n}" for n in (1, 2, 3)}
+    for edit in names.items():
+        project.edit_params(_device(project, source), [edit], mode="transfer")
+    target = _gateway(
+        project, "Target", _lamps(0, 0x222200, {2: (1, 2)}) if lamps else {}
+    )
+    expected = _state(project, target if lamps else source, 0)
+    clip = project.copy_device_config(source)
+    assert clip is not None
+    clip = replace(clip, params=clip.params[::-1])
+
+    assert project.paste_device_config(target, clip)[0]
+    assert _state(project, target, 0) == expected
+    device = _device(project, target)
+    assert {ref: device.get_param_value(ref) for ref in names} == names
+    _check_pages(project, target, 0)
+    assert project.paste_device_config(target, clip) == (True, 0, 0)
+    assert _state(project, target, 0) == expected
