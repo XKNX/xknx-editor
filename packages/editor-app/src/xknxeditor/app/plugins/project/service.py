@@ -139,7 +139,10 @@ from xknxeditor.app.plugins.project.service_mixins.project_info import (
 from xknxeditor.app.plugins.project.service_mixins.security import (
     FACTORY_RESET as FACTORY_RESET,
 )
-from xknxeditor.app.plugins.project.service_mixins.security import SecurityMixin
+from xknxeditor.app.plugins.project.service_mixins.security import (
+    SecurityAnswers,
+    SecurityMixin,
+)
 from xknxeditor.app.plugins.project.service_mixins.security import (
     SecurityTablesFull as SecurityTablesFull,
 )
@@ -299,6 +302,8 @@ class ProjectService(
         self._refused: Callable[[str], None] | None = None
         # Whether the edits made now are checked together at their end (see whole_copy).
         self._tables_checked_later = False
+        # What the running linking step has asked about KNX Secure (see asking_security_once).
+        self._security_answers: SecurityAnswers | None = None
         self._svc = _ProjectService()
         # The main and middle groups made for a new group address are named in the UI language.
         self._svc.range_names = lambda: RangeNames(

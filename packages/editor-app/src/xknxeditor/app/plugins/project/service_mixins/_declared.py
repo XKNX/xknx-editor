@@ -86,7 +86,10 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service_mixins.project_info import (
         ProjectInfo,
     )
-    from xknxeditor.app.plugins.project.service_mixins.security import OutgrownTables
+    from xknxeditor.app.plugins.project.service_mixins.security import (
+        OutgrownTables,
+        SecurityAnswers,
+    )
     from xknxeditor.app.plugins.project.service_mixins.security_rules import (
         IpSecureSettings,
     )
@@ -242,6 +245,7 @@ class Declared:
         _svc: _ProjectService
         # Whether the edits made now are checked together (see ``ProjectService.whole_copy``).
         _tables_checked_later: bool
+        _security_answers: SecurityAnswers | None
         _told_unwritable: bool
         _topology_cache_version: int
         _unavailable_generation: int
@@ -557,6 +561,7 @@ class Declared:
         ) -> str | None: ...
         def _new_place_refused(self, error: "GroupAddressSecurityError") -> str: ...
         def _make_secured(self, step: Callable[[], object]) -> None: ...
+        def _bump_linked(self) -> None: ...
         def _link_would_unsecure(
             self, com_object_id: int, ga: "LinkAddress"
         ) -> bool: ...
