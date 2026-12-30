@@ -575,6 +575,16 @@ def test_a_change_to_what_is_there_changes_nothing() -> None:
         replace(row, tc_value=15, rgb_value=0xFF) if row.scene_active else row
         for row in lamp.parameters
     )
+    fields = {**lamp.fields, "parameters": serialize_rows(rows)}
+    gateway = replace(
+        project.gateways[0], devices=(replace(lamp, parameters=rows, fields=fields),)
+    )
+    project = replace(project, gateways=(gateway,))
+    assert set_group(project, 1, 3, False) == project
+    assert set_scene(project, 1, 0, 40) == project
+    assert set_group(project, 1, 3, True) != project
+
+
 def test_a_change_keeps_rows_that_are_not_known() -> None:
     project = set_group(add_virtual_devices(empty_project(), 101), 1, 2, True)
     lamp = find_device(project, 1)
@@ -591,10 +601,6 @@ def test_a_change_keeps_rows_that_are_not_known() -> None:
     gateway = replace(
         project.gateways[0], devices=(replace(lamp, parameters=rows, fields=fields),)
     )
-    project = replace(project, gateways=(gateway,))
-    assert set_group(project, 1, 3, False) == project
-    assert set_scene(project, 1, 0, 40) == project
-    assert set_group(project, 1, 3, True) != project
     project = parse_blob(serialize_blob(replace(project, gateways=(gateway,))))
     changed = find_device(set_group(project, 1, 3, True), 1)
     assert changed.parameters is not None
