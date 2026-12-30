@@ -249,6 +249,9 @@ msgstr "Lasting mislyktes: {error}"
 msgid "Printing failed: {error}"
 msgstr "Utskrift mislyktes: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Noen tegn vises som en firkant i PDF-filen fordi editoren ikke har en skrifttype for dem"
+
 msgid "Page {page}"
 msgstr "Side {page}"
 

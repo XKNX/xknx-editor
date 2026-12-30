@@ -250,6 +250,9 @@ msgstr "Načítání selhalo: {error}"
 msgid "Printing failed: {error}"
 msgstr "Tisk selhal: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Některé znaky jsou v PDF zobrazeny jako rámeček, protože pro ně editor nemá písmo"
+
 msgid "Page {page}"
 msgstr "Strana {page}"
 

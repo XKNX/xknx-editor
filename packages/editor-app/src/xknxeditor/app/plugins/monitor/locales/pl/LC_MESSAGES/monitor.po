@@ -250,6 +250,9 @@ msgstr "Ładowanie nie powiodło się: {error}"
 msgid "Printing failed: {error}"
 msgstr "Drukowanie nie powiodło się: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Niektóre znaki są w pliku PDF pokazane jako ramka, ponieważ edytor nie ma dla nich czcionki"
+
 msgid "Page {page}"
 msgstr "Strona {page}"
 

@@ -250,6 +250,9 @@ msgstr "Помилка завантаження: {error}"
 msgid "Printing failed: {error}"
 msgstr "Помилка друку: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Деякі символи показано в PDF у вигляді прямокутника, оскільки в редакторі немає шрифту для них"
+
 msgid "Page {page}"
 msgstr "Сторінка {page}"
 

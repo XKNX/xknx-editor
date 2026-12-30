@@ -249,6 +249,9 @@ msgstr "Η φόρτωση απέτυχε: {error}"
 msgid "Printing failed: {error}"
 msgstr "Η εκτύπωση απέτυχε: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Ορισμένοι χαρακτήρες εμφανίζονται ως πλαίσιο στο PDF, επειδή ο επεξεργαστής δεν διαθέτει γραμματοσειρά για αυτούς"
+
 msgid "Page {page}"
 msgstr "Σελίδα {page}"
 

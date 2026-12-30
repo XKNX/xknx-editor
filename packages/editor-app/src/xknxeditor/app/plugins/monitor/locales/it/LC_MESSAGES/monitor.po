@@ -250,6 +250,9 @@ msgstr "Caricamento non riuscito: {error}"
 msgid "Printing failed: {error}"
 msgstr "Stampa non riuscita: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Alcuni caratteri appaiono come un riquadro nel PDF, perché l'editor non ha un font per essi"
+
 msgid "Page {page}"
 msgstr "Pagina {page}"
 
