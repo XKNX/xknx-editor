@@ -248,9 +248,6 @@ msgstr "Nalaganje posnetka nadomesti telegrame, tudi tiste, shranjene za ta proj
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Shranjenih telegramov skupinskega monitorja ni bilo mogoče prebrati. Njihova datoteka je ohranjena kot {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Ni poslano: vklopljeno je »Blokiraj pisanje na vodilo« (Nastavitve > Povezava)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Nalaganje posnetka nadomesti telegrame in ustavi snemanje. Želite nadaljevati?"
 
@@ -535,9 +532,6 @@ msgstr "Koliko telegramov monitor vodila obdrži, preden zavrže najstarejše. 0
 
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Koliko telegramov dejavnost vodila obdrži, preden zavrže najstarejše. 0 = neomejeno."
-
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Ni poslano: med njimi je zaščiten skupinski naslov (Nastavitve > Povezava)"
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Zaščiten skupinski naslov: nanj se nič ne pošlje (Nastavitve > Povezava)"

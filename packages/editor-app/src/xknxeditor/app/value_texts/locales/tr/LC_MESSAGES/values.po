@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Kapalı"
+
+#. 1.001
+msgid "On"
+msgstr "Açık"
+
+msgid "False"
+msgstr "Yanlış"
+
+msgid "True"
+msgstr "Doğru"
+
+msgid "Disable"
+msgstr "Engelle"
+
+msgid "Enable"
+msgstr "İzin ver"
+
+msgid "No ramp"
+msgstr "Rampa yok"
+
+msgid "Ramp"
+msgstr "Rampa"
+
+msgid "No alarm"
+msgstr "Alarm yok"
+
+msgid "Alarm"
+msgstr "Alarm"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "Düşük"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "Yüksek"
+
+msgid "Decrease"
+msgstr "Azalt"
+
+msgid "Increase"
+msgstr "Artır"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "Yukarı"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "Aşağı"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Aç"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Kapat"
+
+msgid "Stop"
+msgstr "Durdur"
+
+msgid "Start"
+msgstr "Başlat"
+
+msgid "Inactive"
+msgstr "Etkin değil"
+
+msgid "Active"
+msgstr "Etkin"
+
+msgid "Not inverted"
+msgstr "Ters çevrilmemiş"
+
+msgid "Inverted"
+msgstr "Ters çevrilmiş"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Başlat/durdur"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Döngüsel"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Sabit"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "Hesaplanan"
+
+msgid "no action (dummy)"
+msgstr "İşlem yok"
+
+msgid "reset command (trigger)"
+msgstr "Sıfırlama komutu"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Onaylama komutu"
+
+msgid "trigger (0)"
+msgstr "Tetikleyici (0)"
+
+msgid "trigger (1)"
+msgstr "Tetikleyici (1)"
+
+msgid "not occupied"
+msgstr "Dolu değil"
+
+msgid "occupied"
+msgstr "Dolu"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Kapalı"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Açık"
+
+msgid "logical function OR"
+msgstr "Mantıksal işlev VEYA"
+
+msgid "logical function AND"
+msgstr "Mantıksal işlev VE"
+
+msgid "scene A"
+msgstr "Sahne A"
+
+msgid "scene B"
+msgstr "Sahne B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Yalnızca yukarı/aşağı hareket (panjur)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Yukarı/aşağı hareket + adım/durdurma (jaluzi)"
+
+msgid "Day"
+msgstr "Gündüz"
+
+msgid "Night"
+msgstr "Gece"
+
+msgid "cooling"
+msgstr "Soğutma"
+
+msgid "heating"
+msgstr "Isıtma"
+
+msgid "Auto"
+msgstr "Otomatik"
+
+msgid "Comfort"
+msgstr "Konfor"
+
+msgid "Standby"
+msgstr "Bekleme"
+
+msgid "Economy"
+msgstr "Ekonomi"
+
+msgid "Building Protection"
+msgstr "Bina koruması"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "Zorlanmış"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Değer"

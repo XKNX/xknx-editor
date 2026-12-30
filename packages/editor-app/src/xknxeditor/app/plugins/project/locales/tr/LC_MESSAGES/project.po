@@ -6464,8 +6464,17 @@ msgstr "Hatta boş bireysel adres olmadığı için cihaz taşınmadı."
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Programlama modunda cihaz yok. Cihazın programlama düğmesine basın, ardından işlemi yeniden başlatın."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Programlama modunda birden fazla cihaz var. Diğerlerinin programlama modunu sonlandırın, ardından işlemi yeniden başlatın."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Programlama modunda birden fazla cihaz var: {devices}. Diğerlerinin programlama modunu sonlandırın, ardından işlemi yeniden başlatın."
+
+msgid "a new device ({address})"
+msgstr "yeni bir cihaz ({address})"
+
+msgid "several new devices ({address})"
+msgstr "birden fazla yeni cihaz ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "{address} adresine sahip birden fazla cihaz"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Programlama modundaki cihazın adresi {found}, {expected} değil. Programlama modunu sonlandırın, ardından işlemi yeniden başlatın."

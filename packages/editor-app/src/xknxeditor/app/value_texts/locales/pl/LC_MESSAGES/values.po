@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Wył"
+
+#. 1.001
+msgid "On"
+msgstr "Wł"
+
+msgid "False"
+msgstr "Fałsz"
+
+msgid "True"
+msgstr "Prawda"
+
+msgid "Disable"
+msgstr "Zablokuj"
+
+msgid "Enable"
+msgstr "Odblokuj"
+
+msgid "No ramp"
+msgstr "Bez rampy"
+
+msgid "Ramp"
+msgstr "Rampa"
+
+msgid "No alarm"
+msgstr "Brak alarmu"
+
+msgid "Alarm"
+msgstr "Alarm"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "Niski"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "Wysoki"
+
+msgid "Decrease"
+msgstr "Zmniejsz"
+
+msgid "Increase"
+msgstr "Zwiększ"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "W górę"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "W dół"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Otwórz"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Zamknij"
+
+msgid "Stop"
+msgstr "Zatrzymaj"
+
+msgid "Start"
+msgstr "Uruchom"
+
+msgid "Inactive"
+msgstr "Nieaktywny"
+
+msgid "Active"
+msgstr "Aktywny"
+
+msgid "Not inverted"
+msgstr "Nieodwrócony"
+
+msgid "Inverted"
+msgstr "Odwrócony"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Start/stop"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Cyklicznie"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Stałe"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "Obliczone"
+
+msgid "no action (dummy)"
+msgstr "Brak działania"
+
+msgid "reset command (trigger)"
+msgstr "Polecenie resetu"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Polecenie potwierdzenia"
+
+msgid "trigger (0)"
+msgstr "Wyzwalacz (0)"
+
+msgid "trigger (1)"
+msgstr "Wyzwalacz (1)"
+
+msgid "not occupied"
+msgstr "Niezajęte"
+
+msgid "occupied"
+msgstr "Zajęte"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Zamknięte"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Otwarte"
+
+msgid "logical function OR"
+msgstr "Funkcja logiczna OR"
+
+msgid "logical function AND"
+msgstr "Funkcja logiczna AND"
+
+msgid "scene A"
+msgstr "Scena A"
+
+msgid "scene B"
+msgstr "Scena B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Tylko ruch w górę/w dół (roleta)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Ruch w górę/w dół + krok/stop (żaluzja)"
+
+msgid "Day"
+msgstr "Dzień"
+
+msgid "Night"
+msgstr "Noc"
+
+msgid "cooling"
+msgstr "Chłodzenie"
+
+msgid "heating"
+msgstr "Ogrzewanie"
+
+msgid "Auto"
+msgstr "Automatycznie"
+
+msgid "Comfort"
+msgstr "Komfort"
+
+msgid "Standby"
+msgstr "Czuwanie"
+
+msgid "Economy"
+msgstr "Ekonomiczny"
+
+msgid "Building Protection"
+msgstr "Ochrona budynku"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "Wymuszone"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Wartość"

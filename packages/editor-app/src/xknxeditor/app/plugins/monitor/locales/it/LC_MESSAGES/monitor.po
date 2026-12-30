@@ -199,9 +199,6 @@ msgstr "Il caricamento di una registrazione sostituisce i telegrammi, anche quel
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Impossibile leggere i telegrammi salvati del monitor di gruppo. Il loro file è stato conservato come {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Non inviato: «Blocca Scritture sul Bus» è attivo (Impostazioni > Connessione)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Il caricamento di una registrazione sostituisce i telegrammi e arresta la registrazione. Continuare?"
 
@@ -522,9 +519,6 @@ msgstr "Quanti telegrammi conserva il controllo bus prima di scartare i più vec
 
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Quanti telegrammi conserva l'attività bus prima di scartare i più vecchi. 0 = illimitati."
-
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Non inviato: tra questi c'è un indirizzo di gruppo protetto (Impostazioni > Connessione)"
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Indirizzo di gruppo protetto: non gli viene inviato nulla (Impostazioni > Connessione)"

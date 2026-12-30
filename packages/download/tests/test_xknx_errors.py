@@ -13,7 +13,6 @@ from xknxeditor.download.errors import (
     AddressNotTaken,
     NoDeviceInProgrammingMode,
     SeveralDevicesInProgrammingMode,
-    SeveralDevicesToAddress,
 )
 from xknxeditor.download.rf_commissioning import wait_for_rf_programming_mode
 
@@ -60,9 +59,6 @@ async def test_the_errors_of_xknx(
                     module, f"nm_individual_address_{name}", _raising(error)
                 )
 
-    fail(ManagementConnectionError("More than one"))
-    with pytest.raises(SeveralDevicesToAddress, match="More than one"):
-        await write(None)
     fail(ManagementConnectionError("No reply"))
     with pytest.raises(AddressNotTaken, match="No reply") as raised:
         await write(_SERIAL)
@@ -93,5 +89,6 @@ async def test_how_many_devices_are_in_programming_mode(
             await wait(_XKNX, None)
     found += [_ADDRESS, IndividualAddress("1.1.6")]
     for wait in waits:
-        with pytest.raises(SeveralDevicesInProgrammingMode):
+        with pytest.raises(SeveralDevicesInProgrammingMode) as raised:
             await wait(_XKNX, None)
+        assert raised.value.addresses == tuple(found)

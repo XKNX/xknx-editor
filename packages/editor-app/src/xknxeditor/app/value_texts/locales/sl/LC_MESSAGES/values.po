@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: sl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Izklopljeno"
+
+#. 1.001
+msgid "On"
+msgstr "Vklopljeno"
+
+msgid "False"
+msgstr "Neresnično"
+
+msgid "True"
+msgstr "Resnično"
+
+msgid "Disable"
+msgstr "Onemogoči"
+
+msgid "Enable"
+msgstr "Omogoči"
+
+msgid "No ramp"
+msgstr "Brez rampe"
+
+msgid "Ramp"
+msgstr "Rampa"
+
+msgid "No alarm"
+msgstr "Ni alarma"
+
+msgid "Alarm"
+msgstr "Alarm"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "Nizka"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "Visoka"
+
+msgid "Decrease"
+msgstr "Zmanjšaj"
+
+msgid "Increase"
+msgstr "Povečaj"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "Gor"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "Dol"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Odpri"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Zapri"
+
+msgid "Stop"
+msgstr "Ustavi"
+
+msgid "Start"
+msgstr "Zaženi"
+
+msgid "Inactive"
+msgstr "Neaktivno"
+
+msgid "Active"
+msgstr "Aktivno"
+
+msgid "Not inverted"
+msgstr "Ni obrnjeno"
+
+msgid "Inverted"
+msgstr "Obrnjeno"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Zagon/ustavitev"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Ciklično"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Fiksno"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "Izračunano"
+
+msgid "no action (dummy)"
+msgstr "Brez dejanja"
+
+msgid "reset command (trigger)"
+msgstr "Ukaz za ponastavitev"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Ukaz za potrditev"
+
+msgid "trigger (0)"
+msgstr "Sprožilec (0)"
+
+msgid "trigger (1)"
+msgstr "Sprožilec (1)"
+
+msgid "not occupied"
+msgstr "Ni zasedeno"
+
+msgid "occupied"
+msgstr "Zasedeno"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Zaprto"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Odprto"
+
+msgid "logical function OR"
+msgstr "Logična funkcija OR"
+
+msgid "logical function AND"
+msgstr "Logična funkcija AND"
+
+msgid "scene A"
+msgstr "Scena A"
+
+msgid "scene B"
+msgstr "Scena B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Samo premik gor/dol (roleta)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Premik gor/dol + korak/ustavitev (žaluzija)"
+
+msgid "Day"
+msgstr "Dan"
+
+msgid "Night"
+msgstr "Noč"
+
+msgid "cooling"
+msgstr "Hlajenje"
+
+msgid "heating"
+msgstr "Ogrevanje"
+
+msgid "Auto"
+msgstr "Samodejno"
+
+msgid "Comfort"
+msgstr "Udobje"
+
+msgid "Standby"
+msgstr "Pripravljenost"
+
+msgid "Economy"
+msgstr "Varčno"
+
+msgid "Building Protection"
+msgstr "Zaščita stavbe"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "Prisilno"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Vrednost"

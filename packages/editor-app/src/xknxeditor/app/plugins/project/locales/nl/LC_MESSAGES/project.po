@@ -6498,8 +6498,17 @@ msgstr "Het apparaat is niet verplaatst, omdat de lijn geen vrij individueel adr
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Er is geen apparaat in programmeermodus. Druk op de programmeerknop van het apparaat en start de bewerking opnieuw."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Er is meer dan één apparaat in programmeermodus. Beëindig de programmeermodus van de andere en start de bewerking opnieuw."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Er is meer dan één apparaat in programmeermodus: {devices}. Beëindig de programmeermodus van de andere en start de bewerking opnieuw."
+
+msgid "a new device ({address})"
+msgstr "een nieuw apparaat ({address})"
+
+msgid "several new devices ({address})"
+msgstr "meerdere nieuwe apparaten ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "meerdere apparaten met het adres {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Het apparaat in programmeermodus heeft het adres {found}, niet {expected}. Beëindig de programmeermodus ervan en start de bewerking opnieuw."

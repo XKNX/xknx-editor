@@ -80,6 +80,17 @@ class TableUI:
             text(value)
 
         monkeypatch.setattr(imgui, "text", record_text)
+        self._record_text("text_disabled", monkeypatch)
+        self._record_text("text_wrapped", monkeypatch)
+
+    def _record_text(self, name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+        original = getattr(imgui, name)
+
+        def record(value: str) -> None:
+            self.texts.append(value)
+            original(value)
+
+        monkeypatch.setattr(imgui, name, record)
 
     def frame(self) -> None:
         self.texts.clear()
@@ -134,6 +145,15 @@ class TableUI:
         # The list follows in the frame after the one that takes the text.
         self.frame()
         self.frame()
+
+    def show_links(self, choice: str) -> None:
+        """Choose in the drop-down beside the search."""
+        self.click("##link_filter")
+        self.click(choice)
+        self.frame()
+
+    def link(self, number: int) -> None:
+        self.links[number] = [(number, 1, "1/2/3  Kitchen", True)]
 
     def close_combo(self) -> None:
         io = imgui.get_io()
@@ -440,3 +460,152 @@ def test_another_device_starts_without_the_search(ui: TableUI) -> None:
     ui.device = Device(2, "Other", ui.device.app, "1.1.2")
     ui.frame()
     assert ui.numbers() == [254, 253, 262, 261]
+
+
+ALL, LINKED, WITHOUT_LINK = "All##0", "Linked##1", "Without link##2"
+
+
+@pytest.fixture
+def linked(ui: TableUI) -> TableUI:
+    """The objects 254, 253, 262 and 261; only 262 has a link."""
+    for co in ui.device.get_visible_com_objects():
+        co.db_id = co.number
+    ui.link(262)
+    ui.frame()
+    return ui
+
+
+def test_the_choice_shows_the_objects_with_or_without_a_link(linked: TableUI) -> None:
+    assert linked.numbers() == [254, 253, 262, 261]
+    assert "Shown: 4/4" in linked.texts
+    linked.show_links(LINKED)
+    assert linked.numbers() == [262]
+    assert "Shown: 1/4" in linked.texts
+    linked.show_links(WITHOUT_LINK)
+    assert linked.numbers() == [254, 253, 261]
+    assert "Shown: 3/4" in linked.texts
+    linked.show_links(ALL)
+    assert linked.numbers() == [254, 253, 262, 261]
+
+
+def test_the_choice_combines_with_the_search_and_the_module_filter(
+    linked: TableUI,
+) -> None:
+    linked.show_links(WITHOUT_LINK)
+    linked.search("26")
+    assert linked.numbers() == [261]
+    assert "Shown: 1/4" in linked.texts
+    linked.click("####object_search_clear")
+    linked.click("##module_filter")
+    linked.click("Channel 1 (...)")
+    linked.click_at(linked.width - 10, 640)
+    assert linked.numbers() == [261]
+    linked.search("25")
+    assert linked.numbers() == []
+    assert "Shown: 0/4" in linked.texts
+
+
+def test_an_object_linked_meanwhile_stays_until_the_choice_changes(
+    linked: TableUI,
+) -> None:
+    linked.show_links(WITHOUT_LINK)
+    linked.link(253)
+    linked.frame()
+    assert linked.numbers() == [254, 253, 261]
+    # Also after a search that hid it.
+    linked.search("261")
+    linked.click("####object_search_clear")
+    assert linked.numbers() == [254, 253, 261]
+    linked.show_links(LINKED)
+    assert linked.numbers() == [253, 262]
+    # The same the other way round.
+    linked.links.clear()
+    linked.frame()
+    assert linked.numbers() == [253, 262]
+    linked.show_links(WITHOUT_LINK)
+    assert linked.numbers() == [254, 253, 262, 261]
+
+
+def test_another_device_starts_with_all_objects(linked: TableUI) -> None:
+    linked.show_links(LINKED)
+    first = linked.device
+    linked.device = Device(2, "Other", first.app, "1.1.2")
+    linked.frame()
+    assert linked.numbers() == [254, 253, 262, 261]
+    linked.device = first
+    linked.frame()
+    assert linked.numbers() == [254, 253, 262, 261]
+
+
+def test_only_the_objects_shown_are_checked_and_get_addresses(linked: TableUI) -> None:
+    linked.click("##objects_all")
+    linked.show_links(WITHOUT_LINK)
+    # The one that is hidden now is not checked any more, also when it shows again.
+    assert "Create Group Addresses (3)" in linked.rects
+    linked.show_links(ALL)
+    assert "Create Group Addresses (3)" in linked.rects
+    linked.show_links(LINKED)
+    linked.click("##objects_all")
+    linked.click("Create Group Addresses (1)")
+    linked.click("Create Group Addresses (1)")
+    assert linked.created == [[262]]
+
+
+def test_only_the_objects_shown_are_copied_and_pasted_onto(linked: TableUI) -> None:
+    pasted: list[int] = []
+
+    def paste(db_id: int, *_args: Any) -> bool:
+        pasted.append(db_id)
+        return True
+
+    linked.table._on_paste_links = paste
+    linked.click("##objects_all")
+    linked.show_links(LINKED)
+    linked.click("Copy Links (1)")
+    assert [len(c.links) for c in linked.table._link_clipboard] == [1]
+    linked.table._link_clipboard *= 4
+    linked.show_links(WITHOUT_LINK)
+    linked.click("##objects_all")
+    linked.click("Paste Links (3)")
+    assert pasted == [254, 253, 261]
+
+
+def test_it_tells_which_objects_health_does_not_count(linked: TableUI) -> None:
+    def notes() -> list[str]:
+        return [text for text in linked.texts if "Health" in text]
+
+    objects = {co.number: co for co in linked.device.get_visible_com_objects()}
+    for co in objects.values():
+        co.flags.communication = True
+    linked.show_links(WITHOUT_LINK)
+    assert notes() == []
+    objects[254].flags.communication = objects[262].flags.communication = False
+    linked.frame()
+    one = "1 of them has the flag “Communication” off, so Health does not count it."
+    assert notes() == [one]
+    objects[253].flags.communication = False
+    linked.frame()
+    several = (
+        "2 of them have the flag “Communication” off, so Health does not count them."
+    )
+    assert notes() == [several]
+    # One that is linked now is none without a link, though it is still shown.
+    linked.link(253)
+    linked.frame()
+    assert notes() == [one]
+    linked.show_links(ALL)
+    assert notes() == []
+
+
+@pytest.mark.parametrize(("width", "beside"), [(950, True), (340, False)])
+def test_the_choice_is_beside_the_search_where_there_is_room(
+    linked: TableUI, width: int, beside: bool
+) -> None:
+    linked.width = width
+    linked.frame()
+    linked.frame()
+    search, choice = linked.rects["##object_search"], linked.rects["##link_filter"]
+    assert (abs(search[1] - choice[1]) < 1) == beside
+    assert choice[0] < width
+    linked.show_links(LINKED)
+    assert linked.numbers() == [262]

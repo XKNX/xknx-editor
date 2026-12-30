@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Ki"
+
+#. 1.001
+msgid "On"
+msgstr "Be"
+
+msgid "False"
+msgstr "Hamis"
+
+msgid "True"
+msgstr "Igaz"
+
+msgid "Disable"
+msgstr "Letiltás"
+
+msgid "Enable"
+msgstr "Engedélyezés"
+
+msgid "No ramp"
+msgstr "Nincs rámpa"
+
+msgid "Ramp"
+msgstr "Rámpa"
+
+msgid "No alarm"
+msgstr "Nincs riasztás"
+
+msgid "Alarm"
+msgstr "Riasztás"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "Alacsony"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "Magas"
+
+msgid "Decrease"
+msgstr "Csökkentés"
+
+msgid "Increase"
+msgstr "Növelés"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "Fel"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "Le"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Nyitás"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Zárás"
+
+msgid "Stop"
+msgstr "Leállítás"
+
+msgid "Start"
+msgstr "Indítás"
+
+msgid "Inactive"
+msgstr "Inaktív"
+
+msgid "Active"
+msgstr "Aktív"
+
+msgid "Not inverted"
+msgstr "Nem invertált"
+
+msgid "Inverted"
+msgstr "Invertált"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Indítás/leállítás"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Ciklikusan"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Rögzített"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "Számított"
+
+msgid "no action (dummy)"
+msgstr "Nincs művelet"
+
+msgid "reset command (trigger)"
+msgstr "Visszaállítási parancs"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Nyugtázási parancs"
+
+msgid "trigger (0)"
+msgstr "Trigger (0)"
+
+msgid "trigger (1)"
+msgstr "Trigger (1)"
+
+msgid "not occupied"
+msgstr "Nem foglalt"
+
+msgid "occupied"
+msgstr "Foglalt"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Zárva"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Nyitva"
+
+msgid "logical function OR"
+msgstr "OR logikai függvény"
+
+msgid "logical function AND"
+msgstr "AND logikai függvény"
+
+msgid "scene A"
+msgstr "A jelenet"
+
+msgid "scene B"
+msgstr "B jelenet"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Csak mozgatás fel/le (redőny)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Mozgatás fel/le + léptetés/leállítás (zsaluzia)"
+
+msgid "Day"
+msgstr "Nappal"
+
+msgid "Night"
+msgstr "Éjszaka"
+
+msgid "cooling"
+msgstr "Hűtés"
+
+msgid "heating"
+msgstr "Fűtés"
+
+msgid "Auto"
+msgstr "Automatikus"
+
+msgid "Comfort"
+msgstr "Komfort"
+
+msgid "Standby"
+msgstr "Készenlét"
+
+msgid "Economy"
+msgstr "Takarékos"
+
+msgid "Building Protection"
+msgstr "Épületvédelem"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "Kényszerítve"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Érték"

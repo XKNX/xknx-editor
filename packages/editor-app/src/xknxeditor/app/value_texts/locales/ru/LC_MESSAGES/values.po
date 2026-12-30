@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Выкл"
+
+#. 1.001
+msgid "On"
+msgstr "Вкл"
+
+msgid "False"
+msgstr "Ложь"
+
+msgid "True"
+msgstr "Истина"
+
+msgid "Disable"
+msgstr "Запретить"
+
+msgid "Enable"
+msgstr "Разрешить"
+
+msgid "No ramp"
+msgstr "Без рампы"
+
+msgid "Ramp"
+msgstr "Рампа"
+
+msgid "No alarm"
+msgstr "Нет тревоги"
+
+msgid "Alarm"
+msgstr "Тревога"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "Низкий"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "Высокий"
+
+msgid "Decrease"
+msgstr "Уменьшить"
+
+msgid "Increase"
+msgstr "Увеличить"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "Вверх"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "Вниз"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Открыть"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Stop"
+msgstr "Стоп"
+
+msgid "Start"
+msgstr "Старт"
+
+msgid "Inactive"
+msgstr "Неактивно"
+
+msgid "Active"
+msgstr "Активно"
+
+msgid "Not inverted"
+msgstr "Не инвертировано"
+
+msgid "Inverted"
+msgstr "Инвертировано"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Старт/стоп"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Циклически"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Фиксированный"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "Вычисленный"
+
+msgid "no action (dummy)"
+msgstr "Нет действия"
+
+msgid "reset command (trigger)"
+msgstr "Команда сброса"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Команда подтверждения"
+
+msgid "trigger (0)"
+msgstr "Триггер (0)"
+
+msgid "trigger (1)"
+msgstr "Триггер (1)"
+
+msgid "not occupied"
+msgstr "Не занято"
+
+msgid "occupied"
+msgstr "Занято"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Закрыто"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Открыто"
+
+msgid "logical function OR"
+msgstr "Логическая функция ИЛИ"
+
+msgid "logical function AND"
+msgstr "Логическая функция И"
+
+msgid "scene A"
+msgstr "Сцена A"
+
+msgid "scene B"
+msgstr "Сцена B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Только движение вверх/вниз (рольставни)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Движение вверх/вниз + шаг/стоп (жалюзи)"
+
+msgid "Day"
+msgstr "День"
+
+msgid "Night"
+msgstr "Ночь"
+
+msgid "cooling"
+msgstr "Охлаждение"
+
+msgid "heating"
+msgstr "Отопление"
+
+msgid "Auto"
+msgstr "Автоматически"
+
+msgid "Comfort"
+msgstr "Комфорт"
+
+msgid "Standby"
+msgstr "Ожидание"
+
+msgid "Economy"
+msgstr "Экономия"
+
+msgid "Building Protection"
+msgstr "Защита здания"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "Принудительно"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Значение"
