@@ -128,3 +128,28 @@ msgstr "Numri i pajisjes {number} është caktuar tashmë për {device}."
 
 msgid "Change DALI device number"
 msgstr "Ndrysho numrin e pajisjes DALI"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} ditë"
+msgstr[1] "{count} ditë"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} javë"
+msgstr[1] "{count} javë"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} orë"
+msgstr[1] "{count} orë"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minutë"
+msgstr[1] "{count} minuta"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} sekondë"
+msgstr[1] "{count} sekonda"

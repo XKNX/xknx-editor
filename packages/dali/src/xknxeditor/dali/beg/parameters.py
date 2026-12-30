@@ -356,6 +356,10 @@ def _extras_apply(device_type: int, row: ParameterRow) -> bool:
     )
 
 
+# Stored rows the app does not load, and an older name of a parameter.
+_NOT_LOADED = frozenset({"LNG_PARAM_INSTANCE_TYPE", "LNG_PARAM_INSTANCE_NUMBER"})
+_OLD_BRIGHTNESS = "LNG_PARAM_SET_VALUE_BRIGHTNESS1"
+
 _MOTION_REPORT = "LNG_PARAM_MOTION_PARAMETERS0LNG_PARAM_INSTANCE_REPORT_TIME0"
 _MOTION_TARGETS = (
     "LNG_PARAM_ADVANCED1_PARAMETERSLNG_PARAM_MOTION_REPORT_TIME",
@@ -373,10 +377,10 @@ def apply_stored_rows(
     known parameters, colour and blind values only for scene and level rows of colour
     lamps and blind actuators (``extras``: the table has those columns)."""
     for row in stored:
-        if row.name in ("LNG_PARAM_INSTANCE_TYPE", "LNG_PARAM_INSTANCE_NUMBER"):
+        if row.name in _NOT_LOADED:
             continue
         name = row.name
-        if name == "LNG_PARAM_SET_VALUE_BRIGHTNESS1":
+        if name == _OLD_BRIGHTNESS:
             name = "LNG_PARAM_SET_VALUE_BRIGHTNESS"
         key = row.section + name
         current = rows.get(key)
@@ -414,11 +418,30 @@ def apply_stored_rows(
             rows[target] = replace(rows[target], value=motion.value)
 
 
+_CHANNEL = "LNG_PARAM_ENABLE_CH1"
+_OPERATING_MODE = "LNG_PARAM_MASTER_OPERATING_MODE"
+# The value of the channel switch that turns channel 1 off; any other value is on.
+_CHANNEL_OFF = 3
 # Parameters the app keeps equal: editing one sets the other in the same section.
-_MIRRORED = {
-    "LNG_PARAM_ENABLE_CH1": "LNG_PARAM_MASTER_OPERATING_MODE",
-    "LNG_PARAM_MASTER_OPERATING_MODE": "LNG_PARAM_ENABLE_CH1",
-}
+_MIRRORED = {_CHANNEL: _OPERATING_MODE, _OPERATING_MODE: _CHANNEL}
+
+
+def shown_value(definition: ParameterDefinition, value: int) -> int:
+    """The value the app shows and selects for a stored one. Channel 1 of a sensor stores
+    its operating mode (0 to 2) while it is on, and shows that as on (0)."""
+    if definition.name == _CHANNEL and value != _CHANNEL_OFF:
+        return 0
+    return value
+
+
+def parameter_enabled(key: str, rows: Mapping[str, ParameterRow]) -> bool:
+    """Whether the app lets the parameter be changed: the operating mode not while
+    channel 1 is off."""
+    row = rows.get(key)
+    if row is None or row.name != _OPERATING_MODE:
+        return True
+    channel = rows.get(row.section + _CHANNEL)
+    return channel is None or channel.value != _CHANNEL_OFF
 
 
 def linked_keys(key: str, rows: Mapping[str, ParameterRow]) -> tuple[str, ...]:
@@ -475,6 +498,10 @@ def loaded_rows(device: DaliDevice) -> dict[str, ParameterRow]:
     return rows
 
 
+NO_TEMPERATURE = (0, 15)
+"""Colour temperatures a scene parameter stores for a scene without one."""
+
+
 def scene_key(number: int) -> str:
     """The key of a lamp's scene level parameter."""
     return f"LNG_PARAM_SCENELNG_PARAM_SCENE_{number}"
@@ -513,8 +540,8 @@ def scene_items(
                 tc = row.tc_value or 0
                 item = replace(
                     item,
-                    tc_enabled=tc not in (0, 15),
-                    tc_value=4000 if tc in (0, 15) else tc,
+                    tc_enabled=tc not in NO_TEMPERATURE,
+                    tc_value=4000 if tc in NO_TEMPERATURE else tc,
                     rgb_value=_rgb_text(row.rgb_value),
                     w_value=row.w_value,
                 )
@@ -617,7 +644,8 @@ def table_rows(
     device: DaliDevice, rows: Mapping[str, ParameterRow]
 ) -> tuple[ParameterRow, ...]:
     """The table to store for ``rows``: in table order, each row with its value text;
-    a row equal to the stored one keeps the stored text."""
+    a row equal to the stored one keeps the stored text. Stored rows of parameters that
+    are not known here (another version of the app may have them) stay."""
     definitions = {
         definition.key: definition for definition in device_definitions(device)
     }
@@ -631,6 +659,13 @@ def table_rows(
             out.append(before)
         else:
             out.append(replace(row, value_text=value_text(definitions[key], row.value)))
+    out.extend(
+        row
+        for key, row in stored.items()
+        if key not in rows
+        and row.name not in _NOT_LOADED
+        and row.name != _OLD_BRIGHTNESS
+    )
     return table_order(out)
 
 

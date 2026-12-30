@@ -129,3 +129,33 @@ msgstr "Číslo zariadenia {number} je už priradené k {device}."
 
 msgid "Change DALI device number"
 msgstr "Zmeniť číslo zariadenia DALI"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} deň"
+msgstr[1] "{count} dni"
+msgstr[2] "{count} dní"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} týždeň"
+msgstr[1] "{count} týždne"
+msgstr[2] "{count} týždňov"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} hodina"
+msgstr[1] "{count} hodiny"
+msgstr[2] "{count} hodín"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minúta"
+msgstr[1] "{count} minúty"
+msgstr[2] "{count} minút"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} sekunda"
+msgstr[1] "{count} sekundy"
+msgstr[2] "{count} sekúnd"
