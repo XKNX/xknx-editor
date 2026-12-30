@@ -7,9 +7,9 @@ import re
 from xknxeditor.dali.gira_model import is_gira_dali
 from xknxeditor.dali.profiles import is_gira_gateway
 
-# The Gira DALI Gateway Colour and its siblings keep each table in one parameter, the older
-# gateways one parameter per lamp.
-_COLOUR = re.compile(r"_IBN_S\d_.+")
+# The Gira DALI Gateway Colour and its siblings keep each table in one parameter, and beside them
+# the type of each single device. The older gateways have one parameter per lamp.
+_COLOUR = re.compile(r"_IBN_S\d_.+|_Allg_S\d_E\d+_Ger\u00e4tetyp( Sub)?")
 _OLDER = re.compile(
     r"EVG (Zufallszahl|Gruppenzugeh\u00f6rigkeit|Ger\u00e4tetyp gefunden|Ger\u00e4t projektiert)"
     r"|E\d+_(Ger\u00e4tetyp|Kurzadresse)"
