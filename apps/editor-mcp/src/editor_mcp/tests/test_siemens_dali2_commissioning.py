@@ -11,6 +11,7 @@ from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _data
 from editor_mcp.tests.siemens_dali2_commissioning_support import setup
 from xknxeditor.app.plugins.project.tests.siemens_dali2_support import inventory
+from xknxeditor.app.tests.waiting import until
 from xknxeditor.dali.siemens_dali2 import ColorTemperatureState
 
 
@@ -294,10 +295,7 @@ async def test_mcp_stop_waits_for_gui_session_cleanup_without_queuing_another_op
                 sensors=True,
             )
         )
-        for _ in range(200):
-            if session.stop.is_set():
-                break
-            await asyncio.sleep(0.005)
+        await until(session.stop.is_set, "the request to stop")
         assert session.stop.is_set() and not task.done() and not calls
         control.finish(target, session)
         result = await task
@@ -326,10 +324,7 @@ async def test_mcp_stop_names_a_session_that_ended_with_a_timeout(
                 },
             )
         )
-        for _ in range(200):
-            if session.stop.is_set():
-                break
-            await asyncio.sleep(0.005)
+        await until(session.stop.is_set, "the request to stop")
         control.finish(target, session, TimeoutError())
         with pytest.raises(ToolError, match="the identification ended with a timeout"):
             await task

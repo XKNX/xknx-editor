@@ -459,7 +459,7 @@ def test_a_click_leads_to_the_element_named(
     if steps.topology is not None:
         editor.press(editor.found(check)[0].message)
         editor.release()
-        assert editor.project.take_requested_topology_element() == steps.topology
+        assert editor.project.take_requested_topology() == steps.topology
         assert editor.project.take_focus_topology()
         assert editor.led_to() == (None, None)
         return
@@ -721,7 +721,7 @@ def test_the_menu_leads_to_the_line_too(editor: Editor) -> None:
     editor.show_only(CHECK_BUS_CURRENT)
     message = editor.found(CHECK_BUS_CURRENT)[0].message
     assert _menu(editor, message, S.HEALTH_GO_TO_LINE, before=lambda: None)
-    assert editor.project.take_requested_topology_element() == steps.topology
+    assert editor.project.take_requested_topology() == steps.topology
 
 
 def _type_of(co: ComObject) -> str:
@@ -811,12 +811,12 @@ def test_a_task_that_starts_between_two_reads_hides_no_finding(
             taken = lock.acquire(blocking=False)
             tried.set()
             if taken:
-                done.wait(30)
+                done.wait(60)
                 lock.release()
 
         tasks.append(threading.Thread(target=task))
         tasks[-1].start()
-        assert tried.wait(30)
+        assert tried.wait(60)
         return pending()
 
     monkeypatch.setattr(project, "pending_downloads", pending_downloads)

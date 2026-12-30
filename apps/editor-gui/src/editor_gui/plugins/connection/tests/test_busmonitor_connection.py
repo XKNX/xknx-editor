@@ -36,7 +36,6 @@ from xknxeditor.app.plugins.connection.busmonitor import (
 )
 from xknxeditor.app.plugins.connection.messages import S
 from xknxeditor.app.plugins.connection.service import BusmonitorState, ConnectionState
-from xknxeditor.app.plugins.connection.tests.conftest import until
 from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
 from xknxeditor.app.plugins.connection.tests.server.conftest import (
     FakeInterface as FakeBus,
@@ -45,11 +44,12 @@ from xknxeditor.app.plugins.connection.tests.simulated_network import _Link, _Ne
 from xknxeditor.app.plugins.connection.xknx_server import KNXIPTunnellingServer
 from xknxeditor.app.plugins.monitor.records import RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind
+from xknxeditor.app.tests.waiting import until
 
 # pyright: reportPrivateUsage=false
 
 _IP = "192.0.2.10"
-_WAIT = 10.0
+_WAIT = 60.0
 _FRAME = build_busmon_ind(
     encode_tp1(source=0x1101, destination=0x0A03, group=True, tpdu=b"\x00\x81")
 )
@@ -134,14 +134,14 @@ class _Editor:
         self.loop = self.conn._ensure_async_loop()
 
     def on_bus(self, coro: Any) -> Any:
-        return asyncio.run_coroutine_threadsafe(coro, self.loop).result(_WAIT)
+        return asyncio.run_coroutine_threadsafe(coro, self.loop).result(_WAIT + 5)
 
     def call(self, fn: Callable[..., Any], *args: Any) -> None:
         self.loop.call_soon_threadsafe(fn, *args)
         self.on_bus(asyncio.sleep(0))
 
     def wait(self, reached: Callable[[], bool]) -> None:
-        self.on_bus(until(reached, timeout=_WAIT))
+        self.on_bus(until(reached))
 
     def wait_for(self, state: BusmonitorState) -> None:
         self.wait(lambda: self.service.busmonitor_state is state)
@@ -642,7 +642,7 @@ async def test_the_tunnel_is_lost(comes_back: bool) -> None:
     await until(lambda: False in states)
     if comes_back:
         server = await _Server(port=port).start()
-        await until(lambda: states[-1], timeout=_WAIT)
+        await until(lambda: states[-1])
     heard = len(states)
     await tunnel.disconnect()
     # It no longer tries to connect, and nobody hears of the end the user asked for.

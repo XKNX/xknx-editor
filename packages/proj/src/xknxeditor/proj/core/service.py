@@ -312,7 +312,13 @@ from xknxeditor.proj.core.project_secrets import (
     seal_left_in_the_clear,
 )
 from xknxeditor.proj.core.puids import raise_last_used
-from xknxeditor.proj.core.reused_ids import reused_ids
+from xknxeditor.proj.core.reused_ids import (
+    HistoryMark,
+    devices_added,
+    history_mark,
+    is_same_element,
+    reused_ids,
+)
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import (
     CABINET,
@@ -2979,6 +2985,52 @@ class ProjectService:
             state.store.append(event)
         assert event.link_id is not None
         return event.link_id
+
+    def link_com_objects(
+        self, project_id: str, links: Sequence[tuple[int, int, bool]]
+    ) -> list[int | None]:
+        """Attach group objects to group addresses as one step, much faster than one after the
+        other. Each of ``links`` is a group object, a group address and whether the link is the
+        sending one, with the outcome of :meth:`link_com_object` for each in this order. The ids
+        of the links, None for one that is refused, which leaves the others."""
+        state = self._state(project_id)
+        session = state.session
+        objects = {com_object_id for com_object_id, _, _ in links}
+        # The check finds them in the session as long as they are held here.
+        read: list[ComObject | GroupAddress] = []
+        for ids in portions(objects):
+            read += session.query(ComObject).filter(ComObject.id.in_(ids))
+        for ids in portions({group_address_id for _, group_address_id, _ in links}):
+            read += session.query(GroupAddress).filter(GroupAddress.id.in_(ids))
+        sending = self._sending_objects(session, objects)
+        events: list[LinkComObject | None] = []
+        for com_object_id, group_address_id, sends in links:
+            try:
+                self._check_secure_link(state, com_object_id, group_address_id)
+            except GroupAddressSecurityError:
+                events.append(None)
+                continue
+            events.append(
+                LinkComObject(
+                    com_object_id=com_object_id,
+                    group_address_id=group_address_id,
+                    is_sending=sends or com_object_id not in sending,
+                )
+            )
+            sending.add(com_object_id)
+        self._append_together(state, [event for event in events if event is not None])
+        return [None if event is None else event.link_id for event in events]
+
+    @staticmethod
+    def _sending_objects(session: Session, com_object_ids: Collection[int]) -> set[int]:
+        """Those of the group objects that have a sending link."""
+        return {
+            com_object_id
+            for ids in portions(com_object_ids)
+            for (com_object_id,) in session.query(ComObjectLink.com_object_id)
+            .filter(ComObjectLink.com_object_id.in_(ids))
+            .filter(ComObjectLink.is_sending.is_(True))
+        }
 
     @staticmethod
     def _sends_nowhere(session: Session, com_object_id: int) -> bool:
@@ -6284,18 +6336,28 @@ class ProjectService:
         """The key of every group address that has one (raw address -> 16 octets), a secured
         one without a key yet getting one (see :meth:`secured_group_keys`)."""
         keys = self.secured_group_keys(project_id)
+        return {**self.stored_group_keys(project_id), **keys}
+
+    def stored_group_keys(
+        self, project_id: str, *, skip_damaged: bool = False
+    ) -> dict[int, bytes]:
+        """The key of every group address that has one stored (raw address -> 16 octets). Only
+        reads the project, unlike :meth:`group_keys`, which makes the keys that are missing.
+        A key that cannot be decrypted raises, or is left out with ``skip_damaged``."""
         state = self._state(project_id)
-        for ga in state.session.query(GroupAddress).filter(
-            GroupAddress.security_key.is_not(None)
-        ):
-            if ga.address in keys:
+        keys: dict[int, bytes] = {}
+        for address, stored in state.session.query(
+            GroupAddress.address, GroupAddress.security_key
+        ).filter(GroupAddress.security_key.is_not(None)):
+            try:
+                key = _key(state.cipher.value(stored) if state.cipher else stored)
+            # TypeError: a binary value in the file, which SQLite hands over as bytes.
+            except (ValueError, TypeError):
+                if not skip_damaged:
+                    raise
                 continue
-            value = ga.security_key
-            if state.cipher is not None:
-                value = state.cipher.value(value)
-            key = _key(value)
             if key is not None:
-                keys[ga.address] = key
+                keys[address] = key
         return keys
 
     def group_key_digests(self, project_id: str) -> dict[int, str]:
@@ -8261,6 +8323,22 @@ class ProjectService:
         return reused_ids(
             self._state(project_id).session, other._state(other_id).session
         )
+
+    def history_mark(self, project_id: str) -> HistoryMark:
+        """The history as it is now, for :meth:`is_same_element` later."""
+        return history_mark(self._state(project_id).session)
+
+    def is_same_element(
+        self, project_id: str, mark: HistoryMark, model: str, element_id: int
+    ) -> bool:
+        """Whether the element that had ``element_id`` at ``mark`` is still in the project, and
+        the id not that of another one (see :func:`.reused_ids.is_same_element`)."""
+        return is_same_element(self._state(project_id).session, mark, model, element_id)
+
+    def devices_added(self, project_id: str) -> dict[int, datetime.datetime]:
+        """When each device was added by a step of the history, by its id (see
+        :func:`.reused_ids.devices_added`)."""
+        return devices_added(self._state(project_id).session)
 
     def project_traces(self, project_id: str) -> list[tuple[str, str, str]]:
         """The project log entries as ``(date, user_name, comment)``, in document order: a project

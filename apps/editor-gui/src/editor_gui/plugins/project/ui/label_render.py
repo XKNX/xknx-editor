@@ -74,6 +74,15 @@ class LabelSheet:
     def per_page(self) -> int:
         return self.cols * self.rows
 
+    def label_in_range(self, number: int) -> int:
+        """``number`` as that of a label of this sheet, counted from 1."""
+        return max(1, min(number, self.per_page))
+
+    def place(self, number: int) -> tuple[int, int]:
+        """The row and the column of the label ``number``, all counted from 1."""
+        row, column = divmod(number - 1, self.cols)
+        return row + 1, column + 1
+
 
 # Geometry verified against Avery's own L7651 template (A4, 5x13 = 65 labels, 38.1x21.2 mm,
 # top margin 10.7 mm, left margin 4.75 mm, 2.5 mm horizontal gap, 0 mm vertical gap, r=1.95 mm).
@@ -189,16 +198,22 @@ _FIT_SCRIPT = """
 
 
 def render_labels_html(
-    rows: list[list[str]], sheet: LabelSheet, *, title: str, shortened: str
+    rows: list[list[str]],
+    sheet: LabelSheet,
+    *,
+    title: str,
+    shortened: str,
+    first: int = 1,
 ) -> str:
     """Render device ``rows`` (each a list of field values) onto ``sheet`` as printable HTML.
 
     The first value of each row is shown bold (the individual address); remaining non-empty values
     follow as lines. Rows are paginated ``sheet.per_page`` at a time, one absolutely-positioned grid
-    per A4 page. Text too long for its label is made smaller and then shortened by the page itself
-    (``_FIT_SCRIPT``), which tells on the screen how many labels it shortened: ``shortened`` with
-    the number at its ``{count}``. Without the script the text runs over the edge of its label
-    instead of disappearing.
+    per A4 page. The first page begins at its label ``first`` (counted from 1, row by row), as the
+    labels before it are used up already. Text too long for its label is made smaller and then
+    shortened by the page itself (``_FIT_SCRIPT``), which tells on the screen how many labels it
+    shortened: ``shortened`` with the number at its ``{count}``. Without the script the text runs
+    over the edge of its label instead of disappearing.
     """
     style = (
         f"@page {{ size: {_num(sheet.page_w_mm)}mm {_num(sheet.page_h_mm)}mm; margin: 0; }}\n"
@@ -225,9 +240,11 @@ def render_labels_html(
         f"<p id='notice' hidden>{html.escape(before)}<span></span>{html.escape(after)}</p>\n",
     ]
     per_page = sheet.per_page or 1
-    for start in range(0, len(rows), per_page):
+    used = sheet.label_in_range(first) - 1
+    for start in range(-used if rows else 0, len(rows), per_page):
         out.append("<div class='sheet'>\n")
-        for i, row in enumerate(rows[start : start + per_page]):
+        page = rows[max(start, 0) : start + per_page]
+        for i, row in enumerate(page, max(-start, 0)):
             col = i % sheet.cols
             r = i // sheet.cols
             left = sheet.margin_left_mm + col * (sheet.label_w_mm + sheet.gap_x_mm)

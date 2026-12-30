@@ -28,6 +28,15 @@ msgstr "Ni najdenih prehodov"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "macOS morda aplikaciji XKNX Editor ne dovoli dostopa do lokalnega omrežja. Dovolite ga v Nastavitve sistema > Zasebnost in varnost > Lokalno omrežje."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Omrežje vsebnika morda ne posreduje iskanja. Vnesite naslov IP vmesnika ročno ali zaženite vsebnik z omrežjem gostitelja."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Požarni zid morda zadržuje odgovore. V njem dovolite XKNX Editor ali ročno vnesite naslov IP vmesnika."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "Naslov IP vmesnika lahko vnesete tudi ročno."
+
 msgid "Manual Connection"
 msgstr "Ročna povezava"
 
@@ -199,6 +208,9 @@ msgstr "Neprogramirana naprava (tovarniški naslov 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Vmesnik zahteva KNX IP Secure, vendar njegovih gesel nima niti projekt niti naložena zbirka ključev."
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "Ta vmesnik je bil zaščiten s KNX IP Secure, zdaj pa tega ne sporoča ali se ne odziva. Urejevalnik se brez KNX IP Secure poveže samo, če to izberete."
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "Vmesnik ni dosegljiv ali ne odgovarja."
 
@@ -241,6 +253,15 @@ msgstr "Različica jedra: {version}"
 msgid "Services: {services}"
 msgstr "Storitve: {services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "Poveži brez KNX IP Secure"
+
+msgid "Secured with KNX IP Secure"
+msgstr "Zaščiteno s KNX IP Secure"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "Ni zaščiteno s KNX IP Secure"
+
 msgid "Retry: {target}"
 msgstr "Poskusi znova: {target}"
 
@@ -261,6 +282,9 @@ msgstr "XKNX Editor ni mogel najti razpoložljive povezave."
 
 msgid "The connection {name} is not available."
 msgstr "Povezava {name} ni na voljo."
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "Če želite vmesnik uporabiti brez KNX IP Secure, prekličite in se z njim povežite v meniju Prehod. Ko to ne uspe, meni ponudi »{action}«."
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "Namesto nje lahko uporabite katero koli od spodaj navedenih povezav."

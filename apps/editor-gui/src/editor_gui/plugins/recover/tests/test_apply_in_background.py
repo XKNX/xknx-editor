@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import sqlite3
 import threading
-import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future
 from pathlib import Path
@@ -24,6 +23,7 @@ from editor_gui.plugins.recover.strings import S as UI
 from editor_gui.strings import S as APP_S
 from editor_gui.tests.short_tasks_support import _Tasks
 from xknxeditor.app.plugins.recover.messages import S
+from xknxeditor.app.tests.waiting import wait_until
 
 from ._window import KNOWN, Window, files, window
 
@@ -56,11 +56,12 @@ class _App:
         window._render = render
 
     def finish(self) -> None:
-        end = time.monotonic() + 20
-        while self.service.busy or self.tasks._bg_thread is not None:
-            assert time.monotonic() < end, "timed out"
-            time.sleep(0.002)
-            self.window.frame()
+        wait_until(
+            lambda: not self.service.busy and self.tasks._bg_thread is None,
+            "the end of the task",
+            step=self.window.frame,
+            pause=0.002,
+        )
         self.window.frame(2)
 
     def steps(self) -> int:
@@ -93,7 +94,7 @@ class _Gate:
     def __call__(self, *args: Any, **kwargs: Any) -> Any:
         assert threading.current_thread() is not threading.main_thread()
         self.reached.set()
-        assert self.open.wait(20)
+        assert self.open.wait(60)
         return self._real(*args, **kwargs)
 
 

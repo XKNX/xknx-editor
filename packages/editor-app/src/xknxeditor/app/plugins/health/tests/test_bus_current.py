@@ -175,9 +175,9 @@ def test_show_segment_asks_for_the_row_the_topology_has(
         (segment_of(project, 0, 0), ("backbone", areas[0])),
     ):
         project.show_segment(segment)
-        assert project.take_requested_topology_element() == element
+        assert project.take_requested_topology() == element
         assert project.take_focus_topology()
     # Asked for once; one that is gone is left alone.
     project.show_segment(99999)
-    assert project.take_requested_topology_element() is None
+    assert project.take_requested_topology() is None
     assert not project.take_focus_topology()

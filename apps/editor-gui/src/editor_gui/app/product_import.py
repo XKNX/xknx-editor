@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 import threading
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -32,8 +32,9 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from xknxeditor.app.device_info import application_version_text
 from xknxeditor.app.error_text import error_text
+from xknxeditor.app.kept_products import kept_products_text
 from xknxeditor.app.local_time import date_text
-from xknxeditor.catalog import ProductSummary
+from xknxeditor.catalog import DifferingProgram, ProductSummary
 from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.prod.errors import (
     ArchiveError,
@@ -308,6 +309,8 @@ class _ProductImport:
     """The files not imported: name and reason."""
     locked: list[ProductFile] = field(default_factory=list["ProductFile"])
     """The product databases that wait for their password."""
+    differing: set[DifferingProgram] = field(default_factory=set[DifferingProgram])
+    """The hardware programs the catalog has from a project with other product data."""
 
     @property
     def names_files(self) -> bool:
@@ -441,6 +444,17 @@ class ProductImportMixin(Declared):
 
         self._run_bg(S.URL_DOWNLOADING, worker, cancel=cancel)
 
+    def _kept_text(
+        self, products: Sequence[ProductSummary], programs: Collection[DifferingProgram]
+    ) -> str | None:
+        """Which products from a project differ from the file (see :func:`kept_products_text`),
+        named by the imported ``products`` or, those of other hardware, by the catalog's."""
+        if not programs:
+            return None
+        return kept_products_text(
+            [*products, *self._catalog_service.get_products()], programs
+        )
+
     def _start_folder_import(self, folder: str) -> None:
         """Import every supported product file found under ``folder`` on a worker thread: a
         .knxprod, a .vd1-.vd5 product database, an OpenKNX release, a KNX product XML, or a ZIP
@@ -560,6 +574,7 @@ class ProductImportMixin(Declared):
         for product in imported.products:
             job.added.setdefault(_version_key(product), product)
         job.new |= imported.new
+        job.differing |= imported.differing
         job.left_out |= dict.fromkeys((file.name, part) for part in imported.left_out)
         if not imported.products and job.unrelated is None and job.names_files:
             job.skipped.append((file.name, S.KNXPROD_IMPORT_NONE_INSIDE))
@@ -653,6 +668,7 @@ class ProductImportMixin(Declared):
             added = list(job.added.values())
             new = len(job.new & job.added.keys())
             try:
+                message = _joined(message, self._kept_text(added, job.differing))
                 rows = self._product_import_rows(
                     added, job.new, [part for _name, part in job.left_out]
                 )

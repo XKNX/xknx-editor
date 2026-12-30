@@ -13,6 +13,9 @@ msgstr "Zariadenia"
 msgid "Configure"
 msgstr "Konfigurovať"
 
+msgid "First Label"
+msgstr "Prvý štítok"
+
 msgid "History"
 msgstr "História"
 
@@ -58,6 +61,12 @@ msgstr "Štýl skupinových adries"
 msgid "Created by"
 msgstr "Vytvoril"
 
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Riadok {row}, stĺpec {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Štítok, ktorým sa začína prvý hárok, pre už načatý hárok. Počíta sa po riadkoch zľava hore."
+
 msgid "Tool Version"
 msgstr "Verzia nástroja"
 
@@ -75,6 +84,12 @@ msgstr "ID projektu"
 
 msgid "Original Project ID"
 msgstr "Pôvodné ID projektu"
+
+msgid "Project Number"
+msgstr "Číslo projektu"
+
+msgid "Contract Number"
+msgstr "Číslo zmluvy"
 
 msgid "Master Data (Signed)"
 msgstr "Kmeňové údaje (podpísané)"
@@ -894,6 +909,24 @@ msgstr "Odstrániť priečinok"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Odstrániť tento priečinok a všetky skupinové adresy v ňom? Túto akciu je možné vrátiť späť."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Tento priečinok je prázdny. Odstrániť ho? Túto akciu je možné vrátiť späť."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Odstráni sa aj {count} skupina v ňom."
+msgstr[1] "Odstránia sa aj {count} skupiny v ňom."
+msgstr[2] "Odstráni sa aj {count} skupín v ňom."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Odstráni sa {count} skupinová adresa."
+msgstr[1] "Odstránia sa {count} skupinové adresy."
+msgstr[2] "Odstráni sa {count} skupinových adries."
+
+msgid "There is no group address in it."
+msgstr "Nie je v ňom žiadna skupinová adresa."
+
 msgid "Apply changes to all channels"
 msgstr "Použiť zmeny na všetky kanály"
 
@@ -1019,6 +1052,18 @@ msgstr "Zrušené"
 
 msgid "failed"
 msgstr "zlyhalo"
+
+msgid "Show Device"
+msgstr "Zobraziť zariadenie"
+
+msgid "This is no operation on a device of the project"
+msgstr "Toto nie je operácia so zariadením projektu"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Táto operácia patrí k predtým otvorenému projektu"
+
+msgid "The device was deleted from the project"
+msgstr "Zariadenie bolo z projektu odstránené"
 
 msgid "No details available"
 msgstr "Nie sú dostupné žiadne podrobnosti"
@@ -1224,11 +1269,14 @@ msgstr "Chcete prevziať jeho sériové číslo? Programovanie potom začne znov
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Zariadenie na adrese {address} má sériové číslo {found}, projekt má pre toto zariadenie {stored}."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Chcete prevziať jeho sériové číslo a naprogramovať toto zariadenie? Programovanie potom začne znova a zariadenie prepíše. Pri voľbe Nie sa nič nezapíše."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Chcete prevziať jeho sériové číslo a naprogramovať toto zariadenie? Programovanie potom začne znova a nahrá doň všetko: aplikačný program, parametre, skupinovú komunikáciu a prípadne konfiguráciu média (nastavenia IP). Pri voľbe Nie sa nič nezapíše."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sériové číslo {serial} prevzaté: programovanie začína znova s ním."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Sériové číslo {serial} prevzaté: programovanie začína znova a nahrá do zariadenia všetko ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Chcete prepísať aplikačný program (môže to trvať niekoľko minút)?"
@@ -1611,6 +1659,21 @@ msgstr "Porovnané s {name}:"
 msgid "Different"
 msgstr "Rozdielne"
 
+msgid "All differences"
+msgstr "Všetky rozdiely"
+
+msgid "Filter differences…"
+msgstr "Filtrovať rozdiely…"
+
+msgid "No difference fits the filter."
+msgstr "Filtru nezodpovedá žiadny rozdiel."
+
+msgid "This element was deleted since the comparison."
+msgstr "Tento prvok bol od porovnania odstránený."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt práve používa iná úloha. Skúste to o chvíľu znova."
+
 msgid "Save…"
 msgstr "Uložiť…"
 
@@ -1766,6 +1829,10 @@ msgstr "Zabezpečenú skupinovú adresu je možné priradiť len zabezpečenému
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nie všetky zariadenia prepojené s touto skupinovou adresou sa uvádzajú do prevádzky zabezpečene, preto ju nemožno zabezpečiť."
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: skupinový objekt {object} má dátový typ {object_type}, skupinová adresa {address} si ponecháva {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -3922,6 +3989,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} skupina dostala iný popis."
 msgstr[1] "{count} skupiny dostali iný popis."
 msgstr[2] "{count} skupín dostalo iný popis."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} skupina dostala iný názov:"
+msgstr[1] "{count} skupiny dostali iný názov:"
+msgstr[2] "{count} skupín dostalo iný názov:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} skupinová adresa dostala iný názov:"
+msgstr[1] "{count} skupinové adresy dostali iný názov:"
+msgstr[2] "{count} skupinových adries dostalo iný názov:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7145,6 +7224,15 @@ msgstr "Priradenia kanálov"
 msgid "No channel assignments saved on this line."
 msgstr "Na tejto linke nie sú uložené žiadne priradenia kanálov."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (uložené pre adresu {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Uložené pre iné zariadenie ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Zrušiť priradenie“ odstráni priradenie uložené pre adresu {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "V parametroch zariadenia nie sú povolené žiadne kanály tohto typu."
 
@@ -7249,6 +7337,18 @@ msgstr "Nevysiela ani neprijíma"
 
 msgid "The product data of the device is missing"
 msgstr "Chýbajú produktové údaje zariadenia"
+
+msgid "Not linked yet"
+msgstr "Zatiaľ neprepojené"
+
+msgid "Sender: {devices}"
+msgstr "Odosiela: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} prepojený skupinový objekt"
+msgstr[1] "{count} prepojené skupinové objekty"
+msgstr[2] "{count} prepojených skupinových objektov"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

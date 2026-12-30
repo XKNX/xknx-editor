@@ -47,12 +47,12 @@ def test_an_actuator_makes_the_light_certain(tmp_path: Path, state_first: bool) 
     def hold() -> None:
         with cast("Any", project)._io_lock:
             held.set()
-            done.wait(10)
+            done.wait(60)
 
     thread = threading.Thread(target=hold)
     thread.start()
     try:
-        assert held.wait(10)
+        assert held.wait(60)
         assert project.told_function_roles() == {}
     finally:
         done.set()

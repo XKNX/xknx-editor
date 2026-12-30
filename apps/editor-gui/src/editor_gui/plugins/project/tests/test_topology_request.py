@@ -1,5 +1,5 @@
 """A line or segment asked for elsewhere (Health) is selected in the Topology tree, with the
-branches it is in open and the filter cleared."""
+branches it is in open and a filter that hides it cleared."""
 
 from __future__ import annotations
 

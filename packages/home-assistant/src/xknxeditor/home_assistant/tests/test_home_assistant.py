@@ -193,6 +193,42 @@ async def test_the_question_about_an_older_copy(
         assert len(link.projects) == 1
 
 
+async def test_an_untitled_project_over_mcp(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.app.plugins.project.service_mixins import project_file
+
+    monkeypatch.setattr(project_file, "config_dir", lambda: tmp_path)
+    mcp, service, link = _server(tmp_path, monkeypatch)
+    project = service._project  # pyright: ignore[reportPrivateUsage]
+    async with Client(mcp) as client:
+        project.new_untitled()
+        assert project.is_untitled
+        status = await _data(client, "home_assistant_status")
+        assert (status["state"], status["decision_waiting"]) == ("not_linked", False)
+
+        # Editing it keeps decision_waiting false.
+        await _data(client, "project_create_group_address", address="1/2/3", name="G1")
+        status = await _data(client, "home_assistant_status")
+        assert (status["state"], status["decision_waiting"]) == ("not_linked", False)
+        with pytest.raises(Exception, match="nothing to decide now"):
+            await client.call_tool("home_assistant_decline_project", {})
+
+        # home_assistant_use_project still sends an untitled project on request.
+        status = await _data(client, "home_assistant_use_project")
+        assert (status["state"], status["linked"]) == ("up_to_date", True)
+        assert len(link.projects) == 1
+
+        # Another untitled project asks once saved under a name with Save As.
+        project.new_untitled()
+        status = await _data(client, "home_assistant_status")
+        assert (status["state"], status["decision_waiting"]) == ("not_linked", False)
+        project.save_as(tmp_path / "named.xknx")
+        assert not project.is_untitled
+        status = await _data(client, "home_assistant_status")
+        assert (status["state"], status["decision_waiting"]) == ("not_linked", True)
+
+
 async def test_nothing_is_sent_without_the_knx_integration(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

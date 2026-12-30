@@ -32,6 +32,7 @@ from editor_gui.plugins.project.ui.add_dialog import (
 from editor_gui.plugins.project.ui.group_address_dialogs import (
     DataTypeQuestion,
     DeleteQuestion,
+    range_contents,
 )
 from editor_gui.plugins.project.ui.group_address_selection import (
     GroupAddressSelection,
@@ -56,6 +57,7 @@ from editor_gui.plugins.project.ui.paste_special import (
     render_copy_name_path_items,
     render_delete_item,
 )
+from editor_gui.plugins.project.ui.tree_branches import Branches, TreeBranches
 from editor_gui.plugins.project.ui.tree_drag import (
     Dragged,
     drag_source,
@@ -126,6 +128,9 @@ from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.project.service import Assignment
+    from xknxeditor.app.plugins.project.service_mixins.group_addresses import (
+        GroupRangeContents,
+    )
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         GroupAddressUse,
     )
@@ -409,6 +414,7 @@ class GroupAddressesPanel:
         on_create_ga_in: Callable[[int, int, str], int | None],
         on_remove_ga: Callable[[int], None],
         take_requested_ga: Callable[[], int | None] | None = None,
+        take_requested_range: Callable[[], int | None] = lambda: None,
         on_create_range: Callable[[int | None, str, int | None], int | None]
         | None = None,
         on_remove_range: Callable[[int], None] | None = None,
@@ -444,6 +450,10 @@ class GroupAddressesPanel:
         get_uses: "Callable[[], Mapping[int, tuple[GroupAddressUse, ...]]]" = dict,
         integration_label: Callable[[str], str] = str,
         on_link_objects: LinkObjects | None = None,
+        get_range_contents: "Callable[[int], GroupRangeContents | None]" = lambda _r: (
+            None
+        ),
+        branches: TreeBranches | None = None,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -463,7 +473,8 @@ class GroupAddressesPanel:
         ``link_actions``: the menu of the linked objects listed below the tree.
         ``get_without_link`` gives the ids of the group addresses no group object is linked
         with, and ``get_uses`` what else uses one. ``on_link_objects`` links the group objects
-        chosen in "Link Group Objects…", which is not offered without it."""
+        chosen in "Link Group Objects…", which is not offered without it.
+        ``get_range_contents`` tells what goes with a group that is deleted (None: not known)."""
         self._session = SessionWatch(get_session)
         self._reading = reading
         self._is_open = is_open
@@ -509,7 +520,11 @@ class GroupAddressesPanel:
         self._get_latest_value = get_latest_value
         # External "select this GA" requests (e.g. clicking a Health finding).
         self._take_requested_ga = take_requested_ga
+        # Gives, once, the group (by id) another view asked to show here.
+        self._take_requested_range = take_requested_range
         self._filter_text: str = ""
+        # Which branches are open, also after a restart.
+        self._branches = branches or TreeBranches("group_addresses")
         self._filtered_tree: list[GroupRangeInfo] | None = None
         self._filtered_words: Words = ()
         # "Only without a link": whether it is on, and the group addresses it shows. The set is
@@ -569,6 +584,10 @@ class GroupAddressesPanel:
         self._next_read_at = 0.0
         # Group-range (folder) modal state.
         self._popup_range_id: int = 0
+        self._get_range_contents = get_range_contents
+        # What the group asked about holds, at this revision of the project: counting goes through
+        # all links.
+        self._range_contents: tuple[int, GroupRangeContents] | None = None
         self._open_delete_range = False
         self._on_move_gas = on_move_gas
         self._dpt_names = dpt_names
@@ -649,6 +668,14 @@ class GroupAddressesPanel:
                 self._reveal_ga_id = requested
                 self._on_select_element("group_address", requested)
 
+        requested_range = self._take_requested_range() if real else None
+        if requested_range is not None:
+            shown = ("group_range", requested_range)
+            if shown in _paths_to(tree, {shown}):
+                self._select_range(requested_range)
+                # Shown like one just added.
+                self._added = [shown]
+
         self._show_added(tree, real)
 
         if imgui.begin_popup_context_window("##ga_context"):
@@ -704,6 +731,9 @@ class GroupAddressesPanel:
 
         if not tree:
             self._update_matches(tree, ())
+            # The next group can get the id of one deleted before.
+            self._branches.begin(self._all_branches)
+            self._branches.end()
             imgui.text_disabled(
                 S.TOOLS_SHIFT_NO_GAS if self._is_open() else S.GA_NO_PROJECT
             )
@@ -721,10 +751,13 @@ class GroupAddressesPanel:
             # panel does (which has no child, so its menu just works everywhere).
             if imgui.begin_popup_context_window("##ga_tree_ctx"):
                 self._render_create_menu_items()
+                imgui.separator()
+                self._branches.render_menu_items()
                 imgui.end_popup()
             self._shortcut_row = None
             self._rows.begin()
             self._update_matches(tree, words)
+            self._branches.begin(self._all_branches, filtering=self._filtering)
             if self._only_without_link and not self._without_link:
                 imgui.text_wrapped(S.GA_ALL_LINKED)
             if self._only_without_type and not self._without_type:
@@ -732,6 +765,7 @@ class GroupAddressesPanel:
             for node in tree:
                 self._render_range(node, is_root=True)
             self._rows.end(real=real)
+            self._branches.end()
             if self._paste_dialog is not None:
                 self._paste_dialog.handle_shortcuts(self._shortcut_row, self._rows)
             else:
@@ -890,6 +924,13 @@ class GroupAddressesPanel:
         ):
             self._on_import()
 
+    def _all_branches(self) -> Branches:
+        left = list(self._get_range_tree())
+        while left:
+            node = left.pop()
+            left.extend(node.children)
+            yield f"gr{node.id}", False
+
     def _render_range(self, node: "GroupRangeInfo", is_root: bool = False) -> None:
         if self._filtering and node.id not in self._matches:
             return  # while filtering, hide ranges with no match in them
@@ -898,16 +939,18 @@ class GroupAddressesPanel:
         base = node.name or f"[{node.id}]"
         number = getattr(node, "address", "")
         shown = f"{number}  {base}" if number else base
-        label = node_label(shown, f"gr{node.id}")
-        if self._filtering:
-            imgui.set_next_item_open(True, imgui.Cond_.always)
-        elif node.id in self._open_ranges or (
-            self._reveal_ga_id is not None
-            and self._range_contains_ga(node, self._reveal_ga_id)
-        ):
-            # Force-open the folders on the path to a GA we were asked to reveal, and to what
-            # was added.
-            imgui.set_next_item_open(True, imgui.Cond_.always)
+        branch = f"gr{node.id}"
+        label = node_label(shown, branch)
+        # Force-open the folders on the path to a GA we were asked to reveal, and to what was
+        # added.
+        reveal = (
+            self._filtering
+            or node.id in self._open_ranges
+            or (
+                self._reveal_ga_id is not None
+                and self._range_contains_ga(node, self._reveal_ga_id)
+            )
+        )
         # Collapsed by default; a filter still force-opens matching ranges (above). A click selects
         # the range, the arrow and a double click open it.
         flags = (
@@ -930,14 +973,15 @@ class GroupAddressesPanel:
                 on_rename=lambda: self._on_select_element("group_range", node.id),
             )
         self._rows.row(("group_range", node.id))
+        if reveal or branch not in self._branches.drawn:
+            self._branches.before(branch, first=False, reveal=reveal)
         open_node = tree_node(label, flags)
+        if self._branches.drawn.get(branch) != open_node:
+            self._branches.after(branch, open_node, first=False, reveal=reveal)
         if self._scroll_to == ("group_range", node.id):
             _scroll_into_view()
         if row_chosen():
-            self._selected_range_id = node.id
-            if self._selection.lead is not None:
-                self._selection.choose(self._selection.lead)
-            self._on_select_element("group_range", node.id)
+            self._select_range(node.id)
         self._render_range_context_menu(node, is_root)
         self._drag_and_drop_range(node, is_root, shown)
         if _forced_on(node):
@@ -956,6 +1000,12 @@ class GroupAddressesPanel:
         with leaf_rows():
             self._render_group_addresses(node)
         imgui.tree_pop()
+
+    def _select_range(self, range_id: int) -> None:
+        self._selected_range_id = range_id
+        if self._selection.lead is not None:
+            self._selection.choose(self._selection.lead)
+        self._on_select_element("group_range", range_id)
 
     def _drag_and_drop_range(
         self, node: "GroupRangeInfo", is_root: bool, shown: str
@@ -1419,6 +1469,7 @@ class GroupAddressesPanel:
     def _ask_delete_range(self, range_id: int) -> None:
         """Ask before the group ``range_id`` is deleted with everything in it."""
         self._popup_range_id = range_id
+        self._range_contents = None
         self._open_delete_range = True
 
     def _render_move_ga_menu(self, ga_ids: tuple[int, ...]) -> None:
@@ -1573,6 +1624,8 @@ class GroupAddressesPanel:
             self._paste_dialog.render_paste_items(
                 lambda c: self._range_copy_target(node, is_root, c)
             )
+        imgui.separator()
+        self._branches.render_menu_items()
         if self._on_remove_range is not None:
             imgui.separator()
             if render_delete_item():
@@ -2001,6 +2054,16 @@ class GroupAddressesPanel:
         with self._reading() as real:
             return real and self._find_range(range_id) is None
 
+    def _contents_to_delete(self) -> "GroupRangeContents | None":
+        """What the group asked about holds, counted again only after a change of the project. The
+        last count while another thread holds the project."""
+        revision = self._get_revision()
+        if self._range_contents is None or self._range_contents[0] != revision:
+            contents = self._get_range_contents(self._popup_range_id)
+            if contents is not None:
+                self._range_contents = (revision, contents)
+        return self._range_contents[1] if self._range_contents is not None else None
+
     def _render_delete_range_popup(self) -> None:
         if self._on_remove_range is None:
             return
@@ -2011,7 +2074,7 @@ class GroupAddressesPanel:
             imgui.close_current_popup()
             end_dialog()
             return
-        imgui.text_wrapped(S.GA_FOLDER_DELETE_CONFIRM)
+        range_contents(self._contents_to_delete())
         clicked = dialog_buttons(S.CONTEXT_DELETE, S.BTN_CANCEL)
         if clicked == 0:
             self._on_remove_range(self._popup_range_id)

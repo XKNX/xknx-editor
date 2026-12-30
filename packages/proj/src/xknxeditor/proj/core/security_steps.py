@@ -13,6 +13,8 @@ secured group addresses. What they do not depend on:
 
 from __future__ import annotations
 
+from collections.abc import Collection
+
 from sqlalchemy import String, cast
 from sqlalchemy.orm import Session
 
@@ -39,7 +41,7 @@ from .events import (
     SetSegmentMedium,
     UnlinkComObject,
 )
-from .ga_security import secure_commissioned
+from .ga_security import portions, secure_commissioned
 
 # What ``SetFields`` sets that decides nothing about the tables. Any other field may.
 _OTHER_KINDS = frozenset({"space", "trade", "function", "function_group_address"})
@@ -70,7 +72,7 @@ def leaves_tables(session: Session, event: Event, *, undo: bool) -> bool:
     is. Asked before the step. Events that each do also do together: none of them changes what
     the answer for another one depends on."""
     if isinstance(event, LinkComObject):
-        return _in_no_table(session, event.com_object_id, event.group_address_id)
+        return links_leave_tables(session, [event])
     if isinstance(event, SetComObjectFlag):
         com_object = session.get(ComObject, event.com_object_id)
         return com_object is not None and _never_a_sender(session, com_object)
@@ -85,10 +87,10 @@ def leaves_tables(session: Session, event: Event, *, undo: bool) -> bool:
     if isinstance(event, UnlinkComObject):
         link = session.get(ComObjectLink, event.target_id)
         return link is not None and _in_no_table(
-            session, link.com_object_id, link.group_address_id
+            session, [(link.com_object_id, link.group_address_id)]
         )
     if isinstance(event, RemoveGroupAddress):
-        return _only_plain(session, event.target_id)
+        return _only_plain(session, {event.target_id})
     if isinstance(event, AddDevice):
         return _feeds_nothing(session, event)
     if isinstance(event, CreateLine):
@@ -118,6 +120,13 @@ def leaves_tables(session: Session, event: Event, *, undo: bool) -> bool:
     return False
 
 
+def links_leave_tables(session: Session, events: Collection[LinkComObject]) -> bool:
+    """:func:`leaves_tables` for links, which are looked up together."""
+    return _in_no_table(
+        session, [(event.com_object_id, event.group_address_id) for event in events]
+    )
+
+
 def _takes_part(device: Device) -> bool:
     """Whether the device sends and receives secured: commissioned securely, with an address."""
     return (
@@ -127,41 +136,60 @@ def _takes_part(device: Device) -> bool:
     )
 
 
-def _in_no_table(session: Session, com_object_id: int, group_address_id: int) -> bool:
-    """Whether a link between the two, there or not, is one no table depends on."""
-    com_object = session.get(ComObject, com_object_id)
-    if com_object is None:
+def _in_no_table(session: Session, links: Collection[tuple[int, int]]) -> bool:
+    """Whether a link between each of the group objects and its group address, there or not, is
+    one no table depends on."""
+    objects = {com_object_id for com_object_id, _ga_id in links}
+    devices: dict[int, Device] = {}
+    for ids in portions(objects):
+        for com_object_id, device in (
+            session.query(ComObject.id, Device)
+            .join(Device, Device.id == ComObject.device_id)
+            .filter(ComObject.id.in_(ids))
+        ):
+            devices[com_object_id] = device
+    if len(devices) < len(objects):
         return False
-    if secure_commissioned(com_object.device):
-        # One on a line without an address yet has a table of its own.
-        return com_object.device.segment_id is None
-    return _only_plain(session, group_address_id)
-
-
-def _only_plain(session: Session, group_address_id: int) -> bool:
-    """Whether no securely commissioned device is linked to the group address and no bus
-    interface is assigned to it."""
-    group_address = session.get(GroupAddress, group_address_id)
-    if group_address is None:
+    secure = {device for device in devices.values() if secure_commissioned(device)}
+    # One on a line without an address yet has a table of its own.
+    if any(device.segment_id is not None for device in secure):
         return False
-    subtrees = cast(Device.extra_subtrees, String)
-    linked = (
-        session.query(Device.id)
-        .join(ComObject, ComObject.device_id == Device.id)
-        .join(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
-        .filter(ComObjectLink.group_address_id == group_address_id)
-        .filter(subtrees.contains("ToolKey"))
+    return _only_plain(
+        session,
+        {
+            ga_id
+            for com_object_id, ga_id in links
+            if devices[com_object_id] not in secure
+        },
     )
-    if linked.first() is not None:
-        return False
-    if not group_address.source_id:
+
+
+def _only_plain(session: Session, group_address_ids: Collection[int]) -> bool:
+    """Whether no securely commissioned device is linked to the group addresses, and no bus
+    interface is assigned to them."""
+    subtrees = cast(Device.extra_subtrees, String)
+    sources: list[str] = []
+    for ids in portions(group_address_ids):
+        found = session.query(GroupAddress.source_id).filter(GroupAddress.id.in_(ids))
+        known = [source_id for (source_id,) in found]
+        if len(known) < len(ids):
+            return False
+        sources += filter(None, known)
+        linked = (
+            session.query(Device.id)
+            .join(ComObject, ComObject.device_id == Device.id)
+            .join(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
+            .filter(ComObjectLink.group_address_id.in_(ids))
+            .filter(subtrees.contains("ToolKey"))
+        )
+        if linked.first() is not None:
+            return False
+    if not sources:
         return True
     # The end of its id is enough to look for: one too many is only compared.
-    token = group_address.source_id.rsplit("_", 1)[-1]
-    assigned = session.query(Device.id).filter(
-        subtrees.contains("GroupAddressRefId"), subtrees.contains(token)
-    )
-    return assigned.first() is None
+    ends = {source_id.rsplit("_", 1)[-1] for source_id in sources}
+    assigned = session.query(subtrees).filter(subtrees.contains("GroupAddressRefId"))
+    return not any(end in text for (text,) in assigned for end in ends)
 
 
 def _never_a_sender(session: Session, com_object: ComObject) -> bool:

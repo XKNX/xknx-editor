@@ -17,10 +17,10 @@ from editor_gui.tests.web_support import (
     _Outage,
     _serve,
     _told,
-    _wait_until,
 )
 from editor_gui.web import server
 from editor_gui.web.server import WebHub
+from xknxeditor.app.tests.waiting import wait_until
 
 
 @pytest.fixture
@@ -61,7 +61,7 @@ def _in_control(hub: WebHub, page: str | None, *, tabs: int) -> None:
         controller = hub._controller
         return len(hub._clients) == tabs and page == (controller and controller.page)
 
-    _wait_until(reached, 3)
+    wait_until(reached)
 
 
 def _outage_with_two_tabs(client: TestClient, hub: WebHub) -> None:
@@ -117,7 +117,7 @@ def test_control_comes_back_from_a_tab_nobody_used_meanwhile(
         hub.take_input()
         _send(other, {"t": "size", "w": 640, "h": 480})
         _send(other, {"t": "focus", "f": True})
-        _wait_until(lambda: {"t": "focus", "f": True} in hub.take_input())
+        wait_until(lambda: {"t": "focus", "f": True} in hub.take_input())
         with _tab(client, "used", had=True):
             _in_control(hub, "used", tabs=2)
 
@@ -132,7 +132,7 @@ def test_control_stays_with_a_tab_used_meanwhile(
     with _tab(client, "other", had=False) as other:
         _in_control(hub, "other", tabs=1)
         _send(other, {"t": "text", "s": "x"})
-        _wait_until(lambda: any(e["t"] == "text" for e in hub.take_input()))
+        wait_until(lambda: any(e["t"] == "text" for e in hub.take_input()))
         with _tab(client, "used", had=True):
             _in_control(hub, "other", tabs=2)
 
@@ -225,10 +225,10 @@ def test_two_tabs_and_a_restarted_server(
         used, other = tabs.new_page(), tabs.new_page()
         for page in (used, other):  # the last one gets control
             page.goto(network.url)
-            _wait_until(lambda page=page: _told(page, True))
-        _wait_until(lambda: _told(used, False))
+            wait_until(lambda page=page: _told(page, True))
+        wait_until(lambda: _told(used, False))
         used.locator("#banner button").click()
-        _wait_until(lambda: _told(used, True) and _told(other, False))
+        wait_until(lambda: _told(used, True) and _told(other, False))
 
         for _ in range(3):
             if new_page_code:  # then each page loads itself again
@@ -237,10 +237,10 @@ def test_two_tabs_and_a_restarted_server(
             url = _serve(hub)
             used.evaluate("() => { window.before = true; }")
             network.restart(url)
-            _wait_until(lambda hub=hub: len(hub._clients) == 2 and hub._controller)
+            wait_until(lambda hub=hub: len(hub._clients) == 2 and hub._controller)
             used.wait_for_timeout(1500)
             assert used.evaluate("() => !window.before") == new_page_code
-            _wait_until(lambda: _told(used, True) and _told(other, False))
+            wait_until(lambda: _told(used, True) and _told(other, False))
             hub.take_input()
             used.keyboard.type("Living room")
             used.wait_for_timeout(200)
@@ -254,12 +254,12 @@ def test_a_reload_and_a_duplicated_tab_get_control(hub: WebHub) -> None:
         tabs = browser.new_context()
         first = tabs.new_page()
         first.goto(url)
-        _wait_until(lambda: _told(first, True))
+        wait_until(lambda: _told(first, True))
         # Opened by the page, a tab gets a copy of its sessionStorage, like a duplicated one.
         with tabs.expect_page() as opened:
             first.evaluate("() => { window.open(location.href); }")
         second = opened.value
-        _wait_until(lambda: _told(second, True) and _told(first, False))
+        wait_until(lambda: _told(second, True) and _told(first, False))
         assert len({client.page for client in hub._clients}) == 2
         first.reload()
-        _wait_until(lambda: _told(first, True) and _told(second, False))
+        wait_until(lambda: _told(first, True) and _told(second, False))
