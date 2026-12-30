@@ -228,9 +228,30 @@ def _copy_permissions(source: Path, target: Path) -> None:
         shutil.copymode(source, target)
 
 
-def exchange(project_dir: Path, new: Path) -> None:
-    """Put ``new`` in the place of ``project_dir``, which keeps its old state when this fails."""
+def _put_in_free_place(new: Path, target: Path) -> None:
+    taken = f"store folder already exists: {target}"
+    # Only Windows refuses to rename over an empty folder.
+    if os.path.lexists(target):
+        raise FileExistsError(taken)
+    try:
+        _rename(new, target)
+    except OSError as exc:
+        # Which error a taken place gives depends on the system.
+        if os.path.lexists(target):
+            raise FileExistsError(taken) from exc
+        raise
+
+
+def exchange(project_dir: Path, new: Path, *, replace: bool = True) -> None:
+    """Put ``new`` in the place of ``project_dir``, which keeps its old state when this fails.
+
+    With ``replace=False`` nothing may be there: a folder that another program has created in the
+    meantime stays, and :class:`FileExistsError` is raised.
+    """
     target = _real(project_dir)
+    if not replace:
+        _put_in_free_place(new, target)
+        return
     if not os.path.lexists(target):
         _rename(new, target)
         return

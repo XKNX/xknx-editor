@@ -241,6 +241,7 @@ def test_any_failing_step_leaves_the_project_as_it_was(
         shutil.rmtree(folder.parent)
     else:
         pytest.fail("the export never ran to its end")
+    steps.begin(0)
     # Everything up to the second rename.
     assert failures > 40
 
@@ -276,6 +277,7 @@ def test_an_editor_that_ends_at_any_step_loses_nothing(
         shutil.rmtree(folder.parent)
     else:
         pytest.fail("the export never ran to its end")
+    steps.begin(0)
     assert put_back == 1
 
 
@@ -302,6 +304,7 @@ def test_a_failed_new_copy_leaves_no_folder(
             shutil.rmtree(store / OTHER)
     else:
         pytest.fail("the export never ran to its end")
+    steps.begin(0)
     assert _tree(store / PID) == before
     assert (store / OTHER / "P").is_file()
 
@@ -313,6 +316,52 @@ def test_a_taken_slot_leaves_no_folder(
     with pytest.raises(FileExistsError):
         _export(tmp_path / PID, project, overwrite=False)
     assert _tree(tmp_path / PID) == before
+    assert os.listdir(tmp_path) == [PID]
+
+
+@pytest.mark.parametrize(
+    ("moment", "content"),
+    [
+        ("before the look", None),
+        ("before the look", b"of ETS"),
+        # An empty folder at this moment holds nothing to lose.
+        ("before the rename", b"of ETS"),
+    ],
+)
+def test_a_slot_taken_at_the_last_moment_stays(
+    tmp_path: Path,
+    project: tuple[Project, Installation],
+    monkeypatch: pytest.MonkeyPatch,
+    moment: str,
+    content: bytes | None,
+) -> None:
+    """ETS creates the folder after the export has seen that the place is free."""
+    folder = tmp_path / PID
+
+    def taken() -> None:
+        folder.mkdir()
+        if content is not None:
+            (folder / "P").write_bytes(content)
+
+    if moment == "before the look":
+        exchange = project_store_serialize.exchange
+
+        def late(*args: Any, **kwargs: Any) -> None:
+            taken()
+            exchange(*args, **kwargs)
+
+        monkeypatch.setattr(project_store_serialize, "exchange", late)
+    else:
+        rename = os.rename
+
+        def late_rename(source: Path, target: Path) -> None:
+            taken()
+            rename(source, target)
+
+        monkeypatch.setattr(os, "rename", late_rename)
+    with pytest.raises(FileExistsError):
+        _export(folder, project, overwrite=False)
+    assert _tree(folder) == ({} if content is None else {"P": content})
     assert os.listdir(tmp_path) == [PID]
 
 

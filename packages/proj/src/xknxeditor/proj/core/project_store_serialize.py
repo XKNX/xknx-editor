@@ -1062,5 +1062,5 @@ def write_project_store(
                 dropped=lambda name: area.match(name) is not None,
                 replaced=manufacturer_folders,
             )
-        exchange(dest_dir, new)
+        exchange(dest_dir, new, replace=overwrite)
     return built
