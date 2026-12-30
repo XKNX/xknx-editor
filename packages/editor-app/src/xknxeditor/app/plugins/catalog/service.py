@@ -25,9 +25,10 @@ logger = logging.getLogger(__name__)
 _CATALOG_SETTINGS = "catalog"
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Collection
+    from collections.abc import Callable, Collection, Iterable, Iterator
 
     from xknxeditor.app.plugins.catalog.alternative import AlternativeCatalogClient
+    from xknxeditor.app.plugins.catalog.import_ahead import ListedFile
     from xknxeditor.app.plugins.catalog.online_catalog import (
         OnlineCatalogClient,
         OnlineCatalogItem,
@@ -589,6 +590,23 @@ class CatalogService:
             unreadable=unreadable,
         )
 
+    def read_ahead(
+        self,
+        files: Iterable[ListedFile],
+        *,
+        cancel: threading.Event,
+        parsed_share: Callable[[float], None] | None = None,
+    ) -> Iterator[tuple[ListedFile, ParsedMembers]]:
+        """``files`` in their order, each with what :meth:`import_knxprod_contents` takes as
+        ``parsed``: the application programs of several are read at the same time in helper
+        processes (see :func:`.import_ahead.read_ahead`). The catalog does not change, and this
+        needs no IO lock."""
+        from xknxeditor.app.plugins.catalog.import_ahead import read_ahead
+
+        return read_ahead(
+            files, self._service, cancel=cancel, parsed_share=parsed_share
+        )
+
     def import_knxprod_contents(
         self,
         source: Path | ProductFile,
@@ -596,6 +614,7 @@ class CatalogService:
         cancel: threading.Event | None = None,
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
+        parsed: ParsedMembers | None = None,
     ) -> ImportedProducts:
         """Import one product file (see :meth:`import_product_source_contents`; the files inside a
         ZIP: ``product_files``) and return every product version it provides, new or already in
@@ -607,6 +626,7 @@ class CatalogService:
             cancel=cancel,
             progress=progress,
             parsed_share=parsed_share,
+            parsed=parsed,
         )
 
     def import_product_source_contents(
@@ -617,13 +637,14 @@ class CatalogService:
         cancel: threading.Event | None = None,
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
+        parsed: ParsedMembers | None = None,
     ) -> ImportedProducts:
         """Ingest product data from any supported source: a ``.knxprod``, an OpenKNX release ZIP, a
         ``.vd1``-``.vd5`` product database, or a raw monolithic KNX product XML (OpenKNXproducer
         output). ``master_xml`` supplies the ``knx_master.xml`` the others do not embed, else the
         app's own. Returns every product version the source provides (new or already present).
         ``progress`` hears the conversion, ``parsed_share`` the share (0 to 1) of the application
-        XML parsed."""
+        XML parsed. ``parsed`` is what :meth:`read_ahead` gave for the same file."""
         left_out: list[LeftOut] = []
         # Converted outside the lock (a product database takes long), stored under it.
         knxprod = _converted(
@@ -634,7 +655,7 @@ class CatalogService:
             left_out=left_out.append,
         )
         imported = self._import_contents(
-            knxprod, cancel=cancel, parsed_share=parsed_share
+            knxprod, cancel=cancel, parsed_share=parsed_share, parsed=parsed
         )
         return replace(imported, left_out=tuple(left_out))
 
@@ -644,6 +665,7 @@ class CatalogService:
         *,
         cancel: threading.Event | None,
         parsed_share: Callable[[float], None] | None = None,
+        parsed: ParsedMembers | None = None,
     ) -> ImportedProducts:
         """Store ``.knxprod`` bytes; every product version they provide (also the ones the catalog
         has from another file), and which are new."""
@@ -656,6 +678,7 @@ class CatalogService:
                     data,
                     cancel=cancel,
                     parsed_share=parsed_share,
+                    parsed=parsed,
                     differing=differing.add,
                 )
             finally:
