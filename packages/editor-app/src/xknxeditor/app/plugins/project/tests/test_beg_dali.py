@@ -526,6 +526,8 @@ def test_a_configuration_that_cannot_be_read_is_not_copied(gateway):
     copy = proj.clone_device(node_id, on_lost=lambda _name, what: lost.append(what))[0]
     assert lost == [M.COPY_LOST_PLUGIN_DATA.format(name="BegDaliKnxGateway")]
     assert not proj.beg_dali(copy).stored
+
+
 def test_the_channel_and_the_mode_a_sensor_keeps_in_one_value(configured):
     proj, node_id = configured
     section = "LNG_PARAM_COMMON_PARAMETERS"
