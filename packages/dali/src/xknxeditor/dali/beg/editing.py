@@ -78,6 +78,14 @@ VIRTUAL_DEVICE_TYPES: dict[int, tuple[int, int]] = {
     102: (0, 0),
 }
 
+# Stored keys of a device found on the line, as a planned device has them.
+_PLANNED: dict[str, JsonValue] = {
+    "UniqueId": "",
+    "Status": "",
+    "serial_number": "",
+    "isExisting": False,
+}
+
 _ICONS = "/BEGConfigTool;component/images/"
 
 
@@ -531,6 +539,47 @@ def delete_device(project: Project, device_id: int, *, gateway: int = 0) -> Proj
     current = _gateway(project, gateway)
     devices = tuple(d for d in current.devices if d.id != device_id)
     return _with_gateway(project, gateway, replace(current, devices=devices))
+
+
+def for_another_gateway(project: Project, address: str) -> tuple[Project, bool]:
+    """``project`` for a copy of its gateway at ``address``, and whether it named DALI
+    devices found on the line of the first one. Those stay as planned (virtual) devices with
+    their parameters, groups, scenes and device numbers, but without what tells one device
+    from another: the copy has others on its line. Further projects, which the app does not
+    use, are left out: they can name devices too."""
+    found = bool(project.others)
+    gateways: list[Gateway] = []
+    for gateway in project.gateways:
+        devices: list[DaliDevice] = []
+        for device in gateway.devices:
+            found |= not device.virtual or device.short_address < 64
+            fields: dict[str, JsonValue] = {
+                key: _PLANNED.get(key, value) for key, value in device.fields.items()
+            }
+            planned = replace(
+                device,
+                short_address=255,
+                virtual=True,
+                serial0=0,
+                serial1=0,
+                random_h=0,
+                random_m=0,
+                random_l=0,
+                fields=fields,
+            )
+            devices.append(_refresh_name(planned))
+        gateways.append(
+            replace(
+                gateway,
+                address=address,
+                mac="",
+                uuid=None,
+                version="",
+                from_ble=False,
+                devices=tuple(devices),
+            )
+        )
+    return replace(project, gateways=tuple(gateways), others=()), found
 
 
 def _separate_numbers(gateway: Gateway) -> bool:

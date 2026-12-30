@@ -4,6 +4,7 @@ application's "Device" parameters against the binding, and each change as one un
 
 import dataclasses
 import zipfile
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -12,6 +13,7 @@ import pytest
 from packages.dali.tests.beg_support import FIXTURES, fixture
 from xknxeditor.app.i18n import set_locale
 from xknxeditor.app.plugins.project.beg_dali.strings import S
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.service_mixins.beg_dali import (
     BLOB_NAME,
     is_beg_dali,
@@ -472,6 +474,58 @@ def test_a_real_configuration(tmp_path, monkeypatch):
         proj.close()
 
 
+def _found_lamp(proj, node_id) -> None:
+    """The first lamp of the configuration is on the line of the gateway."""
+    project = gateway_project()
+    gateway = project.gateways[0]
+    lamp = replace(gateway.devices[0], short_address=7, serial0=1234, virtual=False)
+    gateway = replace(gateway, mac="MAC", devices=(lamp, *gateway.devices[1:]))
+    store(proj, node_id, replace(project, gateways=(gateway,)))
+
+
+def test_a_copy_of_the_gateway_has_the_plan_but_not_the_lamps_found(gateway):
+    proj, node_id = gateway
+    _found_lamp(proj, node_id)
+    lost: list[str] = []
+    copy = proj.clone_device(node_id, on_lost=lambda _name, what: lost.append(what))[0]
+    assert lost == [M.COPY_LOST_DALI_DEVICES]
+    (copied,) = stored(proj, copy).gateways
+    assert copied.address == current(proj, copy).individual_address != "1.1.1"
+    assert copied.mac == ""
+    assert (copied.devices[0].short_address, copied.devices[0].serial0) == (255, 0)
+    assert copied.devices[0].device_number == 1
+    # The source keeps its own.
+    assert stored(proj, node_id).gateways[0].devices[0].short_address == 7
+
+
+def test_a_gateway_keeps_its_own_configuration_when_one_is_pasted(gateway):
+    proj, node_id = gateway
+    store(proj, node_id, gateway_project())
+    target = proj.clone_device(node_id)[0]
+    _found_lamp(proj, target)
+    # The source has its lamp on device number 0, the target on 1.
+    set_values(proj, node_id, {DEVICE_REFS[0]: "1", DEVICE_REFS[1]: "0"})
+    proj.beg_dali_set_device_number(target, 1, 1)
+    set_values(proj, target, {DEVICE_REFS[0]: "0", DEVICE_REFS[1]: "1"})
+    assert proj.beg_dali(target).mismatches == ()
+    before = stored(proj, target)
+    lost: list[str] = []
+    clip = proj.copy_device_config(node_id)
+    assert proj.paste_device_config(
+        target, clip, on_lost=lambda _name, what: lost.append(what)
+    )[0]
+    assert stored(proj, target) == before
+    assert proj.beg_dali(target).mismatches == ()
+    assert lost == [M.COPY_LOST_PLUGIN_DATA.format(name="BegDaliKnxGateway")]
+
+
+def test_a_configuration_that_cannot_be_read_is_not_copied(gateway):
+    proj, node_id = gateway
+    store(proj, node_id, b"{}")
+    lost: list[str] = []
+    copy = proj.clone_device(node_id, on_lost=lambda _name, what: lost.append(what))[0]
+    assert lost == [M.COPY_LOST_PLUGIN_DATA.format(name="BegDaliKnxGateway")]
+    assert not proj.beg_dali(copy).stored
 def test_the_channel_and_the_mode_a_sensor_keeps_in_one_value(configured):
     proj, node_id = configured
     section = "LNG_PARAM_COMMON_PARAMETERS"
