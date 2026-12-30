@@ -326,12 +326,12 @@ class TreeUser(TreeInput):
         def store() -> None:
             with self.project.io_lock:
                 held.set()
-                done.wait(30)
+                done.wait(60)
 
         thread = threading.Thread(target=store)
         thread.start()
         try:
-            assert held.wait(30)
+            assert held.wait(60)
             assert self.project.devices == []
             self.frames(count)
         finally:

@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import asyncio
 import threading
-import time
 from collections.abc import Callable
 from concurrent.futures import Future
 from types import SimpleNamespace
@@ -27,6 +26,7 @@ from xknxeditor.app.plugins.project.program_queue import (
     QueueItem,
 )
 from xknxeditor.app.runtime import RuntimeHooks, build_runtime
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod import MasterData
 
@@ -113,11 +113,12 @@ def _program_two_devices(
     try:
         for item in items:
             queue.enqueue(item)
-        until = time.monotonic() + 5
-        while not all(item.state is OperationState.FINISHED for item in items):
-            assert time.monotonic() < until
-            executor.drain()
-            time.sleep(0.001)
+        wait_until(
+            lambda: all(item.state is OperationState.FINISHED for item in items),
+            "the end of both downloads",
+            step=executor.drain,
+            pause=0.001,
+        )
     finally:
         loop.call_soon_threadsafe(loop.stop)
         thread.join()

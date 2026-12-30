@@ -92,7 +92,7 @@ msgid "Home Assistant has a newer version of \"{name}\" (last change: {held}). T
 msgstr "Home Assistant ka një version më të ri të “{name}” (ndryshimi i fundit: {held}). Kopja e hapur është më e vjetër (ndryshimi i fundit: {opened}). Të zëvendësohet versioni më i ri me të?"
 
 msgid "Home Assistant got \"{name}\" from an earlier version of the editor (sent: {held}), which did not say when the project was last changed. The copy you opened may be older (last change: {opened}). Replace the project in Home Assistant with it?"
-msgstr "Home Assistant e mori “{name}” nga një version i mëparshëm i redaktuesit (dërguar: {held}), i cili nuk tregonte kur u ndryshua projekti për herë të fundit. Kopja e hapur mund të jetë më e vjetër (ndryshimi i fundit: {opened}). Të zëvendësohet projekti në Home Assistant me të?"
+msgstr "Home Assistant e mori “{name}” nga një version i mëparshëm i editorit (dërguar: {held}), i cili nuk tregonte kur u ndryshua projekti për herë të fundit. Kopja e hapur mund të jetë më e vjetër (ndryshimi i fundit: {opened}). Të zëvendësohet projekti në Home Assistant me të?"
 
 msgid "With Not Now, Home Assistant keeps its version, and changes to this copy are not sent either."
 msgstr "Me “Jo tani”, Home Assistant e ruan versionin e vet dhe as ndryshimet e kësaj kopjeje nuk dërgohen."
@@ -311,7 +311,7 @@ msgid "Connect Like Home Assistant"
 msgstr "Lidhu si Home Assistant"
 
 msgid "The editor connects to the bus over the same interface or router as Home Assistant's KNX integration (with a tunnel of its own). Without a connection of its own it reads and sends group telegrams over Home Assistant's."
-msgstr "Editori lidhet me bus-in përmes së njëjtës ndërfaqe ose router-i si integrimi KNX i Home Assistant (me një tunel të vetin). Pa një lidhje të vetën, ai lexon dhe dërgon telegrame grupi përmes lidhjes së Home Assistant."
+msgstr "Editori lidhet me busin përmes së njëjtës ndërfaqe ose të njëjtit router si integrimi KNX i Home Assistant (me një tunel të vetin). Pa një lidhje të vetën, ai lexon dhe dërgon telegrame grupi përmes lidhjes së Home Assistant."
 
 msgid "Home Assistant's KNX integration connects with KNX Secure or finds its interface itself: connect the editor in the Gateway menu."
 msgstr "Integrimi KNX i Home Assistant lidhet me KNX Secure ose e gjen vetë ndërfaqen e tij: lidhni editorin te menyja Gateway."
@@ -381,7 +381,7 @@ msgid "What is unclear is not ticked: rooms and functions get new numbers when a
 msgstr "Ajo që është e paqartë nuk është e shënuar: dhomat dhe funksionet marrin numra të rinj kur një projekt lexohet përsëri dhe atëherë mund të jenë të lidhura me elementin e gabuar në Home Assistant. Shënojeni vetëm nëse është i duhuri."
 
 msgid "Linked to {entity}, which has other group addresses: unclear whether it belongs to this function"
-msgstr "Lidhur me {entity}, që ka adresa të tjera grupesh: e paqartë nëse i përket këtij funksioni"
+msgstr "Lidhur me {entity}, që ka adresa të tjera grupi: e paqartë nëse i përket këtij funksioni"
 
 msgid "Unclear which area it belongs in"
 msgstr "E paqartë në cilën zonë bën pjesë"

@@ -233,11 +233,16 @@ def _application(
     objects: tuple[int, ...] = (),
     memory_parameter: str | None = None,
     procedure: str = "",
+    style: str | None = None,
+    modules: str = "",
     shown: bool = False,
 ) -> Application:
     """An application with the group objects ``objects`` (1 bit each), one parameter in the
-    code segment ``memory_parameter`` and one in each octet of the property ``PROPERTY``. With
-    ``shown`` it has a dynamic section showing all of them, so their values are recovered."""
+    code segment ``memory_parameter`` and one in each octet of the property ``PROPERTY``.
+    Its load procedure is its own with a ``procedure``, else merged into the mask's, or of
+    the ``style`` given; ``modules`` are its module definitions. With ``shown`` it has a
+    dynamic section showing all of them, so their values are recovered."""
+    style = style or ("ProductProcedure" if procedure else "MergedProcedure")
     com_objects = "".join(
         f"""<ComObject Id="{APP}_O-{n}" Name="O{n}" Text="O{n}" Number="{n}"
           FunctionText="" ObjectSize="1 Bit" Priority="Low" ReadFlag="Enabled"
@@ -286,7 +291,7 @@ def _application(
   <ManufacturerData><Manufacturer RefId="M-00FA"><ApplicationPrograms>
     <ApplicationProgram Id="{APP}" ApplicationNumber="225" ApplicationVersion="1"
         ProgramType="ApplicationProgram" MaskVersion="{mask}" Name="Read"
-        LoadProcedureStyle="{"ProductProcedure" if procedure else "MergedProcedure"}"
+        LoadProcedureStyle="{style}"
         PeiType="0" DefaultLanguage="en-US" DynamicTableManagement="false"
         Linkable="false" MinEtsVersion="5.0">
       <Static>
@@ -296,7 +301,7 @@ def _application(
           /></ParameterType></ParameterTypes>
         <Parameters>{parameters}</Parameters>{parameter_refs}
         {tables}{com_object_table}{com_object_refs}{procedure}
-      </Static>{dynamic}
+      </Static>{modules}{dynamic}
     </ApplicationProgram>
   </ApplicationPrograms></Manufacturer></ManufacturerData>
 </KNX>"""

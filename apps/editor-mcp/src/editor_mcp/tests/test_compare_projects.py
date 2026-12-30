@@ -266,6 +266,8 @@ async def test_a_differing_key_is_reported_but_never_shown(
             "key": "1/1/1",
             "kind": "changed",
             "only_in": None,
+            "id": 1,
+            "name": "Lock",
             "detail": "security key differs",
         }
     ]

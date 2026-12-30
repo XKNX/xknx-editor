@@ -5,7 +5,6 @@ send are collected instead."""
 from __future__ import annotations
 
 import threading
-import time
 from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
@@ -20,6 +19,7 @@ from editor_gui.plugins.monitor import table
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.table import TelegramView
 from editor_gui.plugins.monitor.tests.telegram_view_support import Monitor, telegram
+from xknxeditor.app.plugins.connection.service import BusmonitorState
 from xknxeditor.app.plugins.connection.write_guard import set_protected
 from xknxeditor.app.plugins.monitor.formatting import (
     COLUMN_INDEX,
@@ -32,6 +32,7 @@ from xknxeditor.app.plugins.monitor.records import (
 )
 from xknxeditor.app.plugins.monitor.service import MonitorKind
 from xknxeditor.app.plugins.monitor.xmlio import import_xml
+from xknxeditor.app.tests.waiting import wait_until
 
 _SECURE = bytes.fromhex("2900BCE0110108010A03F1100000000000")
 
@@ -351,10 +352,7 @@ def test_each_replay_is_reported_also_one_that_ends_at_once(
 def test_a_canceled_replay_reports_what_it_sent(monitor: Monitor) -> None:
     monitor.record(telegram("1/2/3"), telegram("1/2/4"), telegram("1/2/5", seconds=600))
     monitor.replay()
-    end = time.monotonic() + 30
-    while len(monitor.sent) < 2:
-        assert time.monotonic() < end
-        time.sleep(0.001)
+    wait_until(lambda: len(monitor.sent) >= 2, "the first two telegrams")
     monitor.press(table.ICON_STOP_REPLAY, S.TOOL_STOP_REPLAY)
     monitor.replay_ended()
     assert monitor.sent_to == ["1/2/3", "1/2/4"]
@@ -485,6 +483,15 @@ def test_the_bus_monitor_starts_only_after_yes(
     monitor.press(table.ICON_START, S.TOOL_START)
     monitor.screen.click(S.BTN_YES)
     assert started == ["start"]
+
+
+def test_a_secured_connection_says_why_the_bus_monitor_does_not_replace_it(
+    bus_monitor: tuple[Monitor, list[str]],
+) -> None:
+    monitor, _started = bus_monitor
+    monitor.connection.set_busmonitor_state(BusmonitorState.OFF, error="secured")
+    monitor.screen.frame()
+    assert monitor.screen.shows(S.BUSMON_NOT_SECURED)
 
 
 def test_an_unsupported_connection_gets_the_reason_instead_of_the_question(

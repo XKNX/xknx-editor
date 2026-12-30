@@ -795,6 +795,18 @@ def test_tunnels_follow_a_new_address_of_their_interface(interface: _Interface) 
     assert interface.device.individual_address == old and _hosts(interface) == before
 
 
+def test_whether_the_tunnels_of_an_interface_are_secured(
+    interface: _Interface,
+) -> None:
+    project, address = interface.project, interface.device.individual_address
+    for secured in (False, True):
+        project.set_ip_secure_settings(interface.device, secure_tunnelling=secured)
+        assert project.secures_tunnels(address) is secured
+    project.set_secure_commissioning(interface.device, False)
+    assert not project.secures_tunnels(address)
+    assert project.secures_tunnels("1.1.99")  # not in the project
+
+
 def test_a_deleted_interface_comes_back_with_its_passwords(
     interface: _Interface,
 ) -> None:

@@ -15,7 +15,7 @@ from xknxeditor.app import running_tasks
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 
 if TYPE_CHECKING:
-    from xknxeditor.catalog import ProductSummary
+    from xknxeditor.catalog import DifferingProgram, ProductSummary
     from xknxeditor.prod.vd import LeftOut
 
 # How long a finished import waits for the open project, which another task may be using, and how
@@ -49,11 +49,15 @@ def import_products(
 
 
 def import_product_files(
-    ctx: McpContext, source: Path | bytes, name: str
+    ctx: McpContext,
+    source: Path | bytes,
+    name: str,
+    differing: Callable[[DifferingProgram], None],
 ) -> tuple[list[ProductSummary], list[LeftOut], list[dict[str, Any]]]:
     """Import ``source`` (known as ``name``), or each product file inside when it is a ZIP: the new
     product versions, what a product database lacks, and the files inside the ZIP that were not
-    imported, each {name, reason}. An error when nothing could be imported."""
+    imported, each {name, reason}. ``differing`` as in ``CatalogService.import_knxprod_data``. An
+    error when nothing could be imported."""
     from xknxeditor.app.plugins.catalog.product_files import product_files
 
     catalog = ctx.api.catalog
@@ -62,7 +66,9 @@ def import_product_files(
     if not files[0].in_zip:
         # Converted before it is this import's turn: that takes minutes for a big database.
         data = catalog.knxprod_bytes(files[0].read_bytes(), left_out=left_out.append)
-        added = import_products(ctx, lambda: catalog.import_knxprod_data(data))
+        added = import_products(
+            ctx, lambda: catalog.import_knxprod_data(data, differing=differing)
+        )
         return added, left_out, []
 
     skipped: list[dict[str, Any]] = []
@@ -75,7 +81,7 @@ def import_product_files(
                     data = catalog.knxprod_bytes(
                         file.read_bytes(), left_out=left_out.append
                     )
-                added += catalog.import_knxprod_data(data)
+                added += catalog.import_knxprod_data(data, differing=differing)
             except Exception as exc:
                 inside = file.name.removeprefix(f"{name}: ")
                 reason = str(exc) or type(exc).__name__

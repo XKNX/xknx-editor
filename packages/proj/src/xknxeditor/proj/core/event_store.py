@@ -86,7 +86,7 @@ from xknxeditor.proj.core.puids import (
     numbered_by_exports,
     raise_last_used,
 )
-from xknxeditor.proj.core.security_steps import leaves_tables
+from xknxeditor.proj.core.security_steps import leaves_tables, links_leave_tables
 from xknxeditor.proj.models import (
     Area,
     ComObject,
@@ -271,10 +271,13 @@ def _single(event: Event) -> list[Event]:
 
 
 def _leaves_tables(session: Session, event: Event, *, undo: bool) -> bool:
+    changing = [single for single in _single(event) if _changes_security(single)]
+    links = [single for single in changing if isinstance(single, LinkComObject)]
     return all(
-        not _changes_security(single) or leaves_tables(session, single, undo=undo)
-        for single in _single(event)
-    )
+        leaves_tables(session, single, undo=undo)
+        for single in changing
+        if not isinstance(single, LinkComObject)
+    ) and (not links or links_leave_tables(session, links))
 
 
 class StepRefused(Exception):

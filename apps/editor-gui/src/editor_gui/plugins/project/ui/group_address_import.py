@@ -28,6 +28,7 @@ from xknxeditor.app.plugins.project.code_page import (
 from xknxeditor.app.plugins.project.group_address_files import (
     GroupAddressFileError,
     GroupAddressImport,
+    Renamed,
     code_page_of,
 )
 
@@ -37,6 +38,8 @@ if TYPE_CHECKING:
 
 # How many addresses, columns or data types a line of the import's result lists.
 _IMPORT_LIST_LIMIT = 10
+# How many renamed groups or group addresses it lists, each in a line of its own.
+_RENAMED_LIMIT = 5
 
 
 class GroupAddressImportDialog:
@@ -257,6 +260,14 @@ def _attempt(
         f"{S.GA_IMPORT_ADDED(added).format(count=added)}, "
         f"{S.GA_IMPORT_UPDATED(updated).format(count=updated)}."
     )
+    if groups := result.groups_renamed:
+        text += "\n" + S.GA_IMPORT_GROUPS_RENAMED(len(groups)).format(count=len(groups))
+        text += _renamed_text(groups)
+    if addresses := result.addresses_renamed:
+        text += "\n" + S.GA_IMPORT_ADDRESSES_RENAMED(len(addresses)).format(
+            count=len(addresses)
+        )
+        text += _renamed_text(addresses)
     if described := result.groups_described:
         text += "\n" + S.GA_IMPORT_GROUPS_DESCRIBED(described).format(count=described)
     if skipped:
@@ -271,6 +282,18 @@ def _attempt(
     if result.size_mismatches:
         text += "\n" + size_mismatch_text(result.size_mismatches)
     return text, code_page_of(result.encoding), result.sample, True
+
+
+def _renamed_text(renamed: Sequence[Renamed]) -> str:
+    """A line with the old and the new name for each of the first ones, and how many more there
+    are."""
+    lines = [
+        f'{entry.address}: "{entry.old_name}" -> "{entry.new_name}"'
+        for entry in renamed[:_RENAMED_LIMIT]
+    ]
+    if (more := len(renamed) - _RENAMED_LIMIT) > 0:
+        lines.append(S.GA_IMPORT_MORE.format(count=more))
+    return "".join(f"\n{line}" for line in lines)
 
 
 def _style_text(style: GroupAddressStyle) -> str:

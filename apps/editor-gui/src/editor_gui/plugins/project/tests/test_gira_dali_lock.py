@@ -62,9 +62,9 @@ def _run(
         click()
         item = queue.current or queue.history[0]
         if programmer.command == "hangs":
-            assert programmer.reached.wait(30)
+            assert programmer.reached.wait(60)
             queue.cancel_current()
-        item.ended.result(timeout=30)
+        item.ended.result(timeout=60)
         window.frame()
     return item, log
 

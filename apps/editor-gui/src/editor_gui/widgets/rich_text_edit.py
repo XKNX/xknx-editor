@@ -150,6 +150,14 @@ class RichTextEdit:
 
     # --- drawing ---------------------------------------------------------------------------
 
+    def text_height(self) -> float:
+        """How high the field has to be to show the whole text, as it was wrapped when it was
+        drawn last (0 before)."""
+        if not self._rows:
+            return 0.0
+        padding = 2.0 * imgui.get_style().frame_padding.y
+        return math.ceil(len(self._rows) * self._line_height + padding)
+
     def render(
         self, key: Hashable, stored: str, height: float, title: str
     ) -> tuple[Hashable, str] | None:

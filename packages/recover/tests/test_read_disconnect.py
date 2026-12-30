@@ -50,6 +50,14 @@ async def test_memory_disconnect_propagates_but_unreadable_segment_is_skipped(
                     address_table=None
                     if relative
                     else SimpleNamespace(code_segment=segment),
+                    # The segment holds a parameter, else it would not be read.
+                    parameters=SimpleNamespace(
+                        choice=[
+                            SimpleNamespace(
+                                choice=SimpleNamespace(code_segment=segment)
+                            )
+                        ]
+                    ),
                     code=SimpleNamespace(
                         absolute_segment=[]
                         if relative

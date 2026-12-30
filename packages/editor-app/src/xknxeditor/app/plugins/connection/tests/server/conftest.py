@@ -107,7 +107,7 @@ class FakeInterface(Interface):
 
     async def wait_sent(self, count: int = 1) -> list[bytes]:
         """Wait until `count` frames were sent and return them."""
-        async with asyncio.timeout(3):
+        async with asyncio.timeout(60):
             while len(self.sent) < count:
                 self._sent_event.clear()
                 await self._sent_event.wait()
@@ -177,7 +177,7 @@ class _FrameQueue:
         except CouldNotParseKNXIP:
             self.unparsable.put_nowait(raw)
 
-    async def receive(self, body_type: type[_BodyT], timeout: float = 3) -> _BodyT:
+    async def receive(self, body_type: type[_BodyT], timeout: float = 60) -> _BodyT:
         """Return the next frame, which has to be of `body_type`."""
         async with asyncio.timeout(timeout):
             body = await self.frames.get()

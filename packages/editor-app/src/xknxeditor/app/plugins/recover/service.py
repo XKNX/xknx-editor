@@ -24,6 +24,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import IndividualAddress
 
+from xknxeditor.app.kept_products import kept_products_text
 from xknxeditor.app.plugins.connection.service import (
     SHOWN_IN_OPERATIONS,
     refusals_shown,
@@ -60,6 +61,7 @@ from xknxeditor.app.programming import (
     preflight_verdict,
 )
 from xknxeditor.prod.parser_v2.allocator import AllocatorOverflow
+from xknxeditor.proj import ProjectStorageError
 from xknxeditor.proj.core.event_store import history_from, history_origin
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.models import HistoryOrigin
@@ -89,6 +91,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.base import Logger, PluginAPI
     from xknxeditor.app.plugins.project.service import DeviceProduct
     from xknxeditor.app.plugins.project.service_mixins.carry_over import DevicePlace
+    from xknxeditor.catalog import DifferingProgram
     from xknxeditor.download.factory_image import FactoryImage
     from xknxeditor.download.preflight import PreflightReport
     from xknxeditor.prod import Application
@@ -99,9 +102,13 @@ if TYPE_CHECKING:
 
 # Pause between devices so the KNXnet/IP tunnel settles before the next connect.
 _SETTLE_SECONDS = 0.15
-# How many addresses a scan asks at a time whether a device is there. A silent one takes 12 s
-# where the interface does not tell that nobody took the telegram.
-_SEARCH_PARALLEL = 12
+# How many addresses a scan waits for at a time. A silent one takes about 6 s where the interface
+# does not tell that nobody took the telegram, and its four frames, each sent four times, keep a TP
+# line busy for about 0.3 s: 16 leave the line about a third of its time.
+_SEARCH_PARALLEL = 16
+# After how many addresses the devices found are read. The end of each block waits for its last
+# silent address.
+_SEARCH_BLOCK = 64
 
 
 @dataclass(frozen=True, slots=True)
@@ -380,6 +387,10 @@ class RecoverService:
         # Online-catalog auto-fetch for devices missing from the local catalog.
         self.fetch_status = ""
         self.fetch_error = ""
+        # The hardware programs the catalog has from a project with other product data than a
+        # download, and the text that tells it.
+        self.kept_programs: list[DifferingProgram] = []
+        self.kept_products = ""
         self._catalog_changed = False
         self._fetch_thread: threading.Thread | None = None
         # The state of the catalog (its ``generation``) the devices are matched against.
@@ -495,7 +506,7 @@ class RecoverService:
             len(addresses), project.download_generation if project.is_open else None
         )
         self.entries = []
-        self.fetch_error = ""
+        self._forget_fetch_messages()
         self.scan_done = 0
         self.scan_total = 0
         self.scan_current = ""
@@ -576,10 +587,10 @@ class RecoverService:
         link: LinkWatch,
     ) -> AsyncGenerator[tuple[IndividualAddress, bool]]:
         """The addresses to read a device at, in their order, and whether one answered there.
-        A few at a time are asked for that first, and the silent ones noted in ``report``, so
-        that the scan does not wait for each of them in turn. Nobody is asked while a device is
-        read."""
-        for block in batched(addresses, _SEARCH_PARALLEL, strict=False):
+        They are asked for that first, a block at a time and several at once, and the silent ones
+        noted in ``report``, so that the scan does not wait for each of them in turn. Nobody is
+        asked while a device is read."""
+        for block in batched(addresses, _SEARCH_BLOCK, strict=False):
             if self._cancel:
                 return
             if len(block) == 1:
@@ -610,7 +621,9 @@ class RecoverService:
                     own=address == xknx.current_address,
                 )
 
-            await probe_overlapping(xknx, block, asking=asking, done=done)
+            await probe_overlapping(
+                xknx, block, parallel=_SEARCH_PARALLEL, asking=asking, done=done
+            )
             if there:
                 await asyncio.sleep(_SETTLE_SECONDS)
             for address in block:
@@ -1627,7 +1640,7 @@ class RecoverService:
             return
         if not self._unresolved_manufacturers():
             return
-        self.fetch_error = ""
+        self._forget_fetch_messages()
         thread = threading.Thread(target=self._autofetch, daemon=True)
         self._fetch_thread = thread
         thread.start()
@@ -1662,6 +1675,22 @@ class RecoverService:
             self._log.error(
                 "recovery catalog fetch failed", source=source, error=str(error)
             )
+
+    def _forget_fetch_messages(self) -> None:
+        self.fetch_error = ""
+        self.kept_programs = []
+        self.kept_products = ""
+
+    def _tell_kept(self, programs: list[DifferingProgram]) -> None:
+        """Tell in the window which products from a project have other product data than a
+        download (see :func:`kept_products_text`)."""
+        if not programs:
+            return
+        self.kept_programs = list(dict.fromkeys([*self.kept_programs, *programs]))
+        self.kept_products = (
+            kept_products_text(self._api.catalog.get_products(), self.kept_programs)
+            or ""
+        )
 
     def _fetch_alternative(self) -> None:
         from xknxeditor.app.plugins.catalog.alternative import AlternativeCatalogError
@@ -1707,8 +1736,12 @@ class RecoverService:
                 with self._api.catalog.io_lock:
                     if self._cancel:
                         break
-                    self._api.catalog.import_knxprod_data(data)
+                    differing: list[DifferingProgram] = []
+                    self._api.catalog.import_knxprod_data(
+                        data, differing=differing.append
+                    )
                     self._catalog_changed = True
+                    self._tell_kept(differing)
             except AlternativeCatalogError as exc:
                 if exc.code == "NO_ACCOUNT":
                     self._catalog_error(
@@ -1830,12 +1863,15 @@ class RecoverService:
                 with self._api.catalog.io_lock:
                     if self._cancel:
                         break
+                    differing: list[DifferingProgram] = []
                     added = (added or 0) + len(
                         self._api.catalog.download_online_products(
                             batch,
                             on_failure=lambda item, exc: failures.append((item, exc)),
+                            differing=differing.append,
                         )
                     )
+                    self._tell_kept(differing)
             except Exception as exc:
                 if len(batch) == 1:
                     self._catalog_error(batch[0], exc)
@@ -1876,7 +1912,7 @@ class RecoverService:
         if option is None:
             raise ValueError("catalog item is not an offered application version")
         self._cancel = False
-        self.fetch_error = ""
+        self._forget_fetch_messages()
         thread = threading.Thread(
             target=self._load_other_version, args=(address, option), daemon=True
         )
@@ -1889,8 +1925,12 @@ class RecoverService:
             with self._api.catalog.io_lock:
                 if self._cancel:
                     return
-                self._api.catalog.download_online_products([option.catalog_item_id])
+                differing: list[DifferingProgram] = []
+                self._api.catalog.download_online_products(
+                    [option.catalog_item_id], differing=differing.append
+                )
                 self._catalog_changed = True
+                self._tell_kept(differing)
             self._reidentify_unresolved()
             entries: list[RecoverEntry] = []
             for entry in self.entries:
@@ -2011,7 +2051,8 @@ class RecoverService:
     def create_project_and_apply(self, path: Path, *, replace: bool = False) -> int:
         """Create a fresh project at ``path`` and add every selected recovered device to it.
         Raises ``FileExistsError`` for an existing file, unless ``replace`` is set, and always for
-        the open project."""
+        the open project. The project in a file that is replaced is saved as a backup before; when
+        that fails, nothing is replaced (``ProjectStorageError``)."""
         from xknxeditor.app.plugins.recover.messages import S
 
         # Imported here: the runtime imports this module.
@@ -2071,7 +2112,7 @@ class RecoverService:
                 self.create_project_and_apply(path, replace=replace)
                 if on_saved is not None:
                     on_saved(path, self._api.project.copy_to)
-            except (OSError, SQLAlchemyError) as exc:
+            except (OSError, SQLAlchemyError, ProjectStorageError) as exc:
                 self.apply_status = ""
                 self.apply_error = S.NEW_FAILED % {"error": exc}
 

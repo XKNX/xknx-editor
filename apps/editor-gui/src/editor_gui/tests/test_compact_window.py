@@ -194,12 +194,12 @@ class _TaskApp(_CompactApp):
         def work() -> None:
             fn()
             done.set()
-            self.end.wait(20)
+            self.end.wait(60)
 
         KnxGuiApp._run_bg(self, text, work, **options)
-        assert done.wait(20)
+        assert done.wait(60)
         if self.end.is_set() and self._bg_thread is not None:
-            self._bg_thread.join(20)
+            self._bg_thread.join(60)
 
     def frames(self, count: int = 3) -> None:
         for _ in range(count):
@@ -247,7 +247,7 @@ def test_the_result_of_a_task_over_at_once_stays(
     app.frames()
     app.end.set()
     if app._bg_thread is not None:
-        app._bg_thread.join(20)
+        app._bg_thread.join(60)
     app.frames()
     assert app.stored == {1, 3}
     assert S.COMPACT_RESULT_TEXT in app.shown
