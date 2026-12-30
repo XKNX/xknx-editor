@@ -11,6 +11,7 @@ from xknxeditor.app.device import Device
 from xknxeditor.app.gira_dali import (
     assign_single_device_sa,
     edit_ecg_groups,
+    edit_group_members,
     move_or_swap_project_ecg,
     read_line_config,
     read_project_line,
@@ -83,6 +84,15 @@ def _loaded(project: ProjectService) -> list[int]:
     """The short addresses in the memory the download writes, which counts from 1."""
     (memory,) = _device(project).encode_to_memory().values()
     return [(byte & 0x7F) - 1 for byte in memory[:2]]
+
+
+def _assigned(project: ProjectService) -> list[bool]:
+    """Which single devices are assigned, shown and in the memory the download writes."""
+    singles = read_line_config(_device(project), 0).single_devices
+    (memory,) = _device(project).encode_to_memory().values()
+    loaded = [bool(byte & 0x80) for byte in memory[:2]]
+    assert [single.assigned for single in singles] == loaded
+    return loaded
 
 
 def _on_the_module(project: ProjectService) -> list[str | None]:
@@ -164,23 +174,87 @@ def test_a_single_device_is_not_left_without_a_short_address(
 def test_a_removed_ecg_leaves_the_short_address_of_its_single_device(
     project: ProjectService,
 ) -> None:
+    """The next ECG at this address must not be switched by it unasked."""
+    _assign(project, 1, 0)
+    _assign(project, 2, 1)
     remove_project_ecg(project, _device(project), 0, 0, label="Remove")
     assert _ecgs(project) == []
     assert _shown(project) == _loaded(project) == [0, 1]
+    assert _assigned(project) == [False, True]
     assert _on_the_module(project) == ["1", "2"]
     assert project.undo()
-    assert _ecgs(project) == [0]
+    assert (_ecgs(project), _assigned(project)) == ([0], [True, True])
 
 
-def test_the_short_address_it_has_already_is_no_edit(project: ProjectService) -> None:
+@pytest.mark.parametrize(
+    "to_group",
+    [
+        lambda project: edit_ecg_groups(
+            project, _device(project), 0, 0, (3,), label="Groups"
+        ),
+        lambda project: edit_group_members(
+            project, _device(project), 0, 3, (0,), label="Groups"
+        ),
+    ],
+    ids=["groups of the ECG", "members of the group"],
+)
+def test_only_an_assigned_ecg_is_kept_out_of_the_groups(
+    project: ProjectService, to_group: Callable[[ProjectService], object]
+) -> None:
+    to_group(project)
+    assert _line(project).groups == {3: (0,)}
+    assert project.undo()
+    _assign(project, 1, 0)
+    with pytest.raises(ValueError):
+        to_group(project)
+    assert not _line(project).groups
+
+
+def test_the_short_address_it_has_by_default_is_assigned_once(
+    project: ProjectService,
+) -> None:
+    """The gateway leaves a lamp alone until its single device is assigned."""
+    assert _assigned(project) == [False, False]
+    assert _assign(project, 1, 0) == 1
+    assert (_shown(project), _assigned(project)) == ([0, 1], [True, False])
     assert _assign(project, 1, 0) == 0
-    assert _shown(project) == [0, 1]
+    assert project.undo()
+    assert (_shown(project), _assigned(project)) == ([0, 1], [False, False])
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        # Only the one that gets the ECG is assigned then.
+        ([], [True, False]),
+        # Its ECG goes to the other one, which gives up nothing for it.
+        ([2], [True, False]),
+        # The other one was not in use: the ECG given up goes to none.
+        ([1], [True, False]),
+        # Both keep an ECG.
+        ([1, 2], [True, True]),
+    ],
+)
+def test_who_is_assigned_after_an_address_in_use(
+    project: ProjectService, before: list[int], after: list[bool]
+) -> None:
+    for device_no in before:
+        _assign(project, device_no, device_no - 1)
+    _assign(project, 1, 1)
+    assert (_shown(project), _assigned(project)) == ([1, 0], after)
+
+
+def test_a_moved_ecg_stays_assigned(project: ProjectService) -> None:
+    _assign(project, 1, 0)
+    _move(project, 0, 1)
+    assert (_shown(project), _assigned(project)) == ([1, 0], [True, False])
 
 
 def test_change_places_only_where_the_other_device_may_take_the_ecg(
     project: ProjectService,
 ) -> None:
     """Single device 2 would get the ECG of single device 1, which is in a group."""
+    _assign(project, 2, 1)
     _assign(project, 1, 5)
     edit_ecg_groups(project, _device(project), 0, 0, (3,), label="Groups")
     # As a scan of the bus stores it: the ECG in the group is the one of single device 1.
