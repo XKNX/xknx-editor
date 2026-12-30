@@ -474,11 +474,10 @@ class ProductDataMixin(Declared):
             programs = set(self._svc.device_programs(self._pid).values())
             unknown = {p for p in programs if not self._catalog.has_product_file(p)}
             carried = unknown and unknown & self._svc.product_data_programs(self._pid)
-            products = {
-                d.product
-                for d in self._svc.device_products(self._pid)
-                if d.product and not self._catalog.has_product(d.product)
+            used = {
+                d.product for d in self._svc.device_products(self._pid) if d.product
             }
+            products = {p for p in used if not self._catalog.has_product(p)}
             carried_products = products and self._carried_products(self._pid, products)
             if not carried and not carried_products:
                 return

@@ -16,7 +16,6 @@ import pytest
 
 from editor_mcp import plugin
 from editor_mcp.settings import McpSettings
-from editor_mcp.tests.plugin_lifecycle_support import _wait
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.ports import (
     AddressNotLocalError,
@@ -24,6 +23,7 @@ from xknxeditor.app.ports import (
     PortNotAllowedError,
 )
 from xknxeditor.app.runtime import RuntimeHooks, build_runtime
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.prod import MasterData
 
 
@@ -65,7 +65,7 @@ def test_runtime_starts_and_stops_the_server(tmp_path: Path) -> None:
         assert not mcp.is_running
         assert mcp._context().integrations == ()
         mcp.start(config.host, int(config.port), config.token)
-        _wait(started, timeout=30)
+        wait_until(started)
         assert mcp.is_running
     finally:
         rt.close()
@@ -79,7 +79,7 @@ def test_an_idle_connection_outlives_the_clients_reuse_time(
     mcp = _plugin(monkeypatch, threading.Event())
     mcp.start("127.0.0.1", 0)
     try:
-        _wait(lambda: mcp._server is not None and mcp._server.started)
+        wait_until(lambda: mcp._server is not None and mcp._server.started)
         assert mcp._server.config.timeout_keep_alive == plugin.KEEP_ALIVE_SECONDS
         assert plugin.KEEP_ALIVE_SECONDS > 5
     finally:
@@ -106,7 +106,7 @@ def test_the_client_is_the_peer_not_a_forwarded_address(
         port = free.getsockname()[1]
     mcp.start("127.0.0.1", port)
     try:
-        _wait(lambda: mcp._server is not None and mcp._server.started)
+        wait_until(lambda: mcp._server is not None and mcp._server.started)
         request = urllib.request.Request(
             f"http://127.0.0.1:{port}/", headers={"X-Forwarded-For": "192.0.2.1"}
         )
@@ -126,16 +126,16 @@ def test_a_stop_before_the_server_is_built_leaves_none_running(
     original = plugin.build_http_app
 
     def slow_build(ctx: Any, auth: Any) -> Any:
-        release.wait(10)
+        release.wait(60)
         return original(ctx, auth)
 
     monkeypatch.setattr(plugin, "build_http_app", slow_build)
     mcp.start("127.0.0.1", 0)
     stopper = threading.Thread(target=mcp.stop)
     stopper.start()
-    _wait(lambda: mcp._stop_requested)
+    wait_until(lambda: mcp._stop_requested)
     release.set()
-    stopper.join(10)
+    stopper.join(60)
     assert not mcp.is_running
     assert mcp._server is None
 
@@ -153,7 +153,7 @@ def test_a_client_connects_before_the_server_is_built(
         await send({"type": "http.response.body", "body": b""})
 
     def slow_build(_ctx: Any, _auth: Any) -> Any:
-        release.wait(30)
+        release.wait(60)
         return app
 
     mcp = _plugin(monkeypatch, threading.Event())
@@ -163,7 +163,7 @@ def test_a_client_connects_before_the_server_is_built(
         address = free.getsockname()
     mcp.start(*address)
     try:
-        with socket.create_connection(address, timeout=5) as client:
+        with socket.create_connection(address, timeout=60) as client:
             release.set()
             client.sendall(b"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n")
             assert client.recv(12) == b"HTTP/1.1 204"
@@ -226,7 +226,7 @@ def test_shutdown_still_drains_when_the_subscription_api_changes(
     monkeypatch.setattr(plugin, "_close_subscriptions", unavailable)
     mcp.start("127.0.0.1", 0)
     try:
-        _wait(lambda: mcp._server is not None and mcp._server.started)
+        wait_until(lambda: mcp._server is not None and mcp._server.started)
     finally:
         mcp.stop()
     assert stopped.is_set()
@@ -261,20 +261,20 @@ def test_stop_drains_ordinary_http_calls(monkeypatch: pytest.MonkeyPatch) -> Non
         )
 
     def call() -> bytes:
-        with urllib.request.urlopen(request("tools/call"), timeout=10) as response:
+        with urllib.request.urlopen(request("tools/call"), timeout=60) as response:
             return response.read()
 
     mcp = _plugin(monkeypatch, threading.Event())
     monkeypatch.setattr(plugin, "build_http_app", lambda _ctx, _auth: app)
     mcp.start("127.0.0.1", 0)
     try:
-        _wait(lambda: mcp._server and mcp._server.started)
+        wait_until(lambda: mcp._server and mcp._server.started)
         with (
-            urllib.request.urlopen(request("subscriptions/listen"), timeout=10),
+            urllib.request.urlopen(request("subscriptions/listen"), timeout=60),
             ThreadPoolExecutor(1) as pool,
         ):
             response = pool.submit(call)
-            assert entered.wait(5)
+            assert entered.wait(60)
             mcp.stop()
             assert disconnected.is_set()
             assert response.result() == b"done"

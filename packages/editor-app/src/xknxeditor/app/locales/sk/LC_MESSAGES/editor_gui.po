@@ -982,6 +982,9 @@ msgstr "Zopakovať heslo"
 msgid "The passwords do not match."
 msgstr "Heslá sa nezhodujú."
 
+msgid "Creating the project…"
+msgstr "Projekt sa vytvára…"
+
 msgid "Saving the project…"
 msgstr "Projekt sa ukladá…"
 
@@ -1162,8 +1165,8 @@ msgstr "Kopírovať odkaz"
 msgid "Install Update"
 msgstr "Nainštalovať aktualizáciu"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "„Nainštalovať aktualizáciu“ stiahne inštalačný program, zatvorí XKNX Editor a znova ho spustí s otvoreným projektom."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "„Nainštalovať aktualizáciu“ stiahne aktualizáciu, zatvorí XKNX Editor a znova ho spustí s otvoreným projektom."
 
 msgid "Downloading the update…"
 msgstr "Sťahuje sa aktualizácia…"
@@ -2044,6 +2047,12 @@ msgstr[2] "{count} verzií produktov z {name}, všetky už sú v katalógu:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Z {name} importované: {versions}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Tieto produkty sú v katalógu z projektu a majú iné produktové údaje ako tento súbor. Katalóg si ponecháva údaje z projektu. Ak chcete použiť údaje zo súboru, odstráňte produkty z katalógu a načítajte súbor znova:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Tieto produkty sú v katalógu z projektu a majú s týmto súborom spoločný aplikačný program, jeho obsah sa však líši. Zariadenia s týmto aplikačným programom používajú buď verziu z projektu, alebo verziu zo súboru:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} verzia produktu"
@@ -2355,3 +2364,18 @@ msgstr "Klasické"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Používateľské rozhranie sa zmení pri ďalšom spustení editora."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} zariadenie nie je na žiadnej linke a chýba v exportovanom projekte ETS. Najprv ho umiestnite na linku a exportujte znova."
+msgstr[1] "{count} zariadenia nie sú na žiadnej linke a chýbajú v exportovanom projekte ETS. Najprv ich umiestnite na linku a exportujte znova."
+msgstr[2] "{count} zariadení nie je na žiadnej linke a chýbajú v exportovanom projekte ETS. Najprv ich umiestnite na linku a exportujte znova."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Pridajte chýbajúce údaje o produktoch do katalógu a zopakujte export: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Uložiť importovaný projekt ako"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nič sa neotvorilo. Import potrebuje umiestnenie pre nový súbor projektu."

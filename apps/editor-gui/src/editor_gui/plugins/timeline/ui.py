@@ -129,12 +129,18 @@ class TimelinePanel:
                             self._pinned.discard(raw)
                     imgui.same_line()
                     look = self._looks.get(raw)
+                    width = imgui.get_content_region_avail().x
                     if look is None:
                         imgui.text(label)
                     else:
                         if look.dashes:
                             line_sample(look)
                         imgui.text_colored(look.color, label)
+                    if (
+                        imgui.is_item_hovered()
+                        and imgui.calc_text_size(label).x > width
+                    ):
+                        imgui.set_tooltip(label)
         imgui.end_child()
 
     def _render_chart(self) -> None:

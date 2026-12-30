@@ -1453,6 +1453,24 @@ msgstr "Supprimer le répertoire"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Supprimer ce répertoire et toutes les adresses de groupe qu'il contient ? Cette action peut être annulée."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Ce répertoire est vide. Le supprimer ? Cette action peut être annulée."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} groupe qu'il contient est aussi supprimé."
+msgstr[1] "{count} de groupes qu'il contient sont aussi supprimés."
+msgstr[2] "{count} groupes qu'il contient sont aussi supprimés."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} adresse de groupe est supprimée."
+msgstr[1] "{count} d'adresses de groupe sont supprimées."
+msgstr[2] "{count} adresses de groupe sont supprimées."
+
+msgid "There is no group address in it."
+msgstr "Il ne contient aucune adresse de groupe."
+
 msgid "Invalid address or already in use."
 msgstr "Adresse invalide ou déjà utilisée."
 
@@ -2517,6 +2535,21 @@ msgstr "Uniquement dans {name}"
 
 msgid "Different"
 msgstr "Différent"
+
+msgid "All differences"
+msgstr "Toutes les différences"
+
+msgid "Filter differences…"
+msgstr "Filtrer les différences…"
+
+msgid "No difference fits the filter."
+msgstr "Aucune différence ne correspond au filtre."
+
+msgid "This element was deleted since the comparison."
+msgstr "Cet élément a été supprimé depuis la comparaison."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Le projet est utilisé par une autre tâche. Réessayez dans un instant."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3895,6 +3928,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} groupe a reçu une autre description."
 msgstr[1] "{count} de groupes ont reçu une autre description."
 msgstr[2] "{count} groupes ont reçu une autre description."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} groupe a reçu un autre nom :"
+msgstr[1] "{count} de groupes ont reçu un autre nom :"
+msgstr[2] "{count} groupes ont reçu un autre nom :"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} adresse de groupe a reçu un autre nom :"
+msgstr[1] "{count} d'adresses de groupe ont reçu un autre nom :"
+msgstr[2] "{count} adresses de groupe ont reçu un autre nom :"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7125,6 +7170,15 @@ msgstr "Affectations de canaux"
 msgid "No channel assignments saved on this line."
 msgstr "Aucune affectation de canal enregistrée sur cette ligne."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (enregistré pour l'adresse {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Enregistré pour un autre appareil ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "« Désaffecter » supprime l'affectation enregistrée pour l'adresse {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Aucun canal de ce type n'est activé dans les paramètres de l'appareil."
 
@@ -7229,6 +7283,18 @@ msgstr "N'envoie ni ne reçoit"
 
 msgid "The product data of the device is missing"
 msgstr "Les données produit du participant sont manquantes"
+
+msgid "Not linked yet"
+msgstr "Pas encore liée"
+
+msgid "Sender: {devices}"
+msgstr "Émetteur : {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} objet de groupe lié"
+msgstr[1] "{count} d'objets de groupe liés"
+msgstr[2] "{count} objets de groupe liés"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

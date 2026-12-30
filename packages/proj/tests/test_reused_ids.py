@@ -174,3 +174,88 @@ def test_an_undone_step_and_the_one_made_instead(files: _Files) -> None:
     assert svc.create_trade(pid, 0, "Heating") == first
     assert svc.cursor(pid) == steps
     assert files.reused(copy) == {"Trade": {first}}
+
+
+def _last(svc: ProjectService, pid: str, model: type[Any]) -> int:
+    session = svc._state(pid).session
+    return max(i for (i,) in session.query(model.id))
+
+
+# How the last element of each kind is made and removed; its number is given again.
+_AGAIN: dict[
+    type[Any], tuple[Callable[[_Files], Any], Callable[[_Files, int], Any]]
+] = {
+    Area: (
+        lambda f: f.svc.create_area(f.pid, 0, 5, "Yard"),
+        lambda f, i: f.svc.remove_area(f.pid, i),
+    ),
+    Line: (
+        lambda f: f.svc.create_line(f.pid, f.area.id, 5, "Shed"),
+        lambda f, i: f.svc.remove_line(f.pid, i),
+    ),
+    Segment: (
+        lambda f: f.svc.add_segment(f.pid, f.line, name="Part"),
+        lambda f, i: f.svc.remove_segment(f.pid, i),
+    ),
+    GroupRange: (
+        lambda f: f.svc.create_group_range(f.pid, 0, None, "Main", 5),
+        lambda f, i: f.svc.remove_group_range(f.pid, i),
+    ),
+    Trade: (
+        lambda f: f.svc.create_trade(f.pid, 0, "Blinds"),
+        lambda f, i: f.svc.remove_trade(f.pid, i),
+    ),
+}
+
+
+@pytest.mark.parametrize("model", _AGAIN, ids=lambda m: m.__name__)
+def test_an_element_is_the_same_until_it_is_deleted(
+    files: _Files, model: type[Any]
+) -> None:
+    make, remove = _AGAIN[model]
+    svc, pid = files.svc, files.pid
+    make(files)
+    ident = _last(svc, pid, model)
+    # Asked by another program's connection, as a comparison does.
+    other, other_pid = files.copy()
+    mark = other.history_mark(other_pid)
+
+    def same() -> bool:
+        return svc.is_same_element(pid, mark, model.__name__, ident)
+
+    assert same()
+    svc.create_group_address(pid, 0, 0x0902, "Later")
+    assert same()
+    remove(files, ident)
+    assert not same()
+    make(files)
+    assert _last(svc, pid, model) == ident
+    assert not same()
+    # Undone, it is the first one again.
+    svc.undo(pid)
+    svc.undo(pid)
+    assert same()
+    svc.redo(pid)
+    assert not same()
+
+
+def test_the_step_that_made_it_can_be_undone(files: _Files) -> None:
+    """The number stands for the older element again, or for one made instead."""
+    svc, pid = files.svc, files.pid
+    first = svc.create_trade(pid, 0, "Blinds")
+    old = svc.history_mark(pid)
+    svc.remove_trade(pid, first)
+    assert svc.create_trade(pid, 0, "Heating") == first
+    new = svc.history_mark(pid)
+    assert svc.is_same_element(pid, new, "Trade", first)
+    assert not svc.is_same_element(pid, old, "Trade", first)
+    svc.undo(pid)
+    assert svc.create_trade(pid, 0, "Water") == first
+    assert not svc.is_same_element(pid, new, "Trade", first)
+    svc.undo(pid)
+    svc.undo(pid)
+    assert svc.is_same_element(pid, old, "Trade", first)
+    assert not svc.is_same_element(pid, new, "Trade", first)
+    # What no step made (an imported element) is known by still being there.
+    assert svc.is_same_element(pid, new, "Area", files.area.id)
+    assert not svc.is_same_element(pid, new, "Area", 999)

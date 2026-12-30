@@ -37,6 +37,17 @@ def code_page_of(encoding: str | None) -> str | None:
     return encoding if encoding in ANSI_CODE_PAGES else None
 
 
+class Renamed(NamedTuple):
+    """A group or group address of the project that an import gave the name of the file.
+    ``address`` is its number as shown ("1", "1/0", "1/0/1"), or the first and last address of a
+    group without one (free style)."""
+
+    id: int
+    address: str
+    old_name: str
+    new_name: str
+
+
 class GroupAddressImport(NamedTuple):
     """What an import into the open project gave: three counts, the addresses left out because they
     are not valid, the addresses that are in the file more than once, the headings of the columns
@@ -44,7 +55,8 @@ class GroupAddressImport(NamedTuple):
     datapoint type, the addresses left out because of a stray quotation mark, how many groups
     that were in the project got another description, and the group objects that do not fit a
     datapoint type the file changed. ``encoding`` is the one a CSV was read with and ``sample`` a
-    name that shows whether it is right (see ``GaExport``)."""
+    name that shows whether it is right (see ``GaExport``). ``groups_renamed`` and
+    ``addresses_renamed`` are those that were in the project and got another name."""
 
     added: int
     updated: int
@@ -58,6 +70,8 @@ class GroupAddressImport(NamedTuple):
     size_mismatches: list[SizeMismatch]
     encoding: str | None
     sample: str | None
+    groups_renamed: list[Renamed]
+    addresses_renamed: list[Renamed]
 
 
 def _texts() -> dict[CsvColumn, tuple[str, ...]]:

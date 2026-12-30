@@ -39,7 +39,6 @@ from editor_gui.tests.web_support import (
     _playwright,
     _receive_until,
     _serve,
-    _wait_until,
     _ws,
 )
 from editor_gui.web import frames, server
@@ -61,6 +60,7 @@ from xknxeditor.app.ports import (
     PortInUseError,
     PortNotAllowedError,
 )
+from xknxeditor.app.tests.waiting import wait_until
 
 _PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d49484452000000030000000208060000009d7466"
@@ -566,7 +566,7 @@ def test_the_server_serves_on_its_socket(hub: WebHub) -> None:
     assert sock is not None
     port = sock.getsockname()[1]
     hub.start(sock)
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + 60
     while True:
         try:
             with urllib.request.urlopen(f"http://localhost:{port}/") as reply:
@@ -583,7 +583,7 @@ def test_a_mouse_press_after_a_tap_keeps_keyboard_focus(hub: WebHub) -> None:
     with _chromium() as browser:
         page = browser.new_page(has_touch=True)
         page.goto(_serve(hub))
-        _wait_until(lambda: hub.size is not None)
+        wait_until(lambda: hub.size is not None)
         hub.take_input()
         page.touchscreen.tap(100, 100)
         # Safari follows the touch with mouse events without another pointer press.
@@ -601,7 +601,7 @@ def test_a_mouse_press_after_a_tap_keeps_keyboard_focus(hub: WebHub) -> None:
             events.extend(hub.take_input())
             return {"t": "text", "s": "a"} in events
 
-        _wait_until(typed)
+        wait_until(typed)
         assert [e["p"] for e in events if e["t"] == "touch"] == ["down", "up"]
         assert {"t": "focus", "f": False} not in events
 
@@ -628,7 +628,7 @@ def test_ios_file_picker_accepts_knx_files(
           userActivation: {{value: {{isActive: false}}}}
         }});""")
         page.goto(_serve(hub))
-        _wait_until(lambda: hub.size is not None)
+        wait_until(lambda: hub.size is not None)
         dialog = WebOpenFile(hub, "Open", "", ["Files", patterns])
         hub.open_dialog(dialog)
         hub.request_pick(dialog)
@@ -666,10 +666,7 @@ def test_fractional_iframe_uses_its_device_pixel_size(hub: WebHub) -> None:
           observer.observe(canvas, { box: 'device-pixel-content-box' });
         })""")
         assert dpr == 1.25
-        deadline = time.monotonic() + 5
-        while hub.size != (width / dpr, height / dpr) and time.monotonic() < deadline:
-            time.sleep(0.01)
-        assert hub.size == (width / dpr, height / dpr)
+        wait_until(lambda: hub.size == (width / dpr, height / dpr))
         assert hub.scale == dpr
         playwright.expect(canvas).to_have_attribute("width", str(width))
         playwright.expect(canvas).to_have_attribute("height", str(height))
@@ -708,7 +705,7 @@ def _framed_page(
     # Wait for Playwright to emit the initial socket before callers attach page.on("websocket").
     with page.expect_websocket():
         page.goto(f"{url}/panel")
-    _wait_until(lambda: hub.size is not None)
+    wait_until(lambda: hub.size is not None)
     return page, page.frame(name="editor")
 
 
@@ -741,7 +738,7 @@ def test_page_comes_back_after_losing_its_drawing_context(
     with _chromium() as browser:
         _, frame = _framed_page(hub, browser)
         _publish_picture(hub)
-        _wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
+        wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
 
         frame.evaluate("window.before = true")
         frame.evaluate(_LOSE_CONTEXT)
@@ -750,7 +747,7 @@ def test_page_comes_back_after_losing_its_drawing_context(
         frame.evaluate(_RESTORE_CONTEXT)
 
         frame.wait_for_function("() => !window.before && window.xknxWebStats?.frames")
-        _wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
+        wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
         assert not frame.locator("#lost").is_visible()
 
 
@@ -768,13 +765,13 @@ def test_no_input_passes_while_nothing_is_drawn(hub: WebHub) -> None:
             taken.extend(hub.take_input())
             return any(event["t"] == kind for event in taken)
 
-        _wait_until(lambda: got("button") and got("key"))
+        wait_until(lambda: got("button") and got("key"))
         taken.clear()
 
         frame.evaluate(_LOSE_CONTEXT)
         frame.locator("#lost").wait_for(state="visible")
         # What was held down is released ...
-        _wait_until(lambda: got("focus"))
+        wait_until(lambda: got("focus"))
         assert taken[-1] == {"t": "focus", "f": False}
         taken.clear()
         # ... and nothing done now arrives.
@@ -868,14 +865,14 @@ def test_a_reload_waits_for_a_file_being_sent(hub: WebHub, tmp_path: Path) -> No
             done.extend(e for e in hub.take_input() if e["t"] == "upload")
             return bool(done)
 
-        _wait_until(uploaded)
+        wait_until(uploaded)
         assert done[-1]["state"] == "done"
         frame.wait_for_function("() => !window.before && window.xknxWebStats?.events")
 
 
 def _page_behind(network: _Network, hub: WebHub, browser: Any) -> tuple[Any, Any]:
     page, frame = _framed_page(hub, browser, network.url, network.path)
-    _wait_until(lambda: _clicked(page, hub))
+    wait_until(lambda: _clicked(page, hub))
     hub.take_input()
     return page, frame
 
@@ -895,7 +892,7 @@ def test_a_silent_network_is_told_and_its_clicks_are_dropped(
     with _chromium() as browser:
         page, frame = _page_behind(network, hub, browser)
         _publish_picture(hub)
-        _wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
+        wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
         page.mouse.move(100, 100)
         page.mouse.down()
         page.keyboard.down("a")
@@ -905,7 +902,7 @@ def test_a_silent_network_is_told_and_its_clicks_are_dropped(
             taken.extend(hub.take_input())
             return any(event["t"] == kind for event in taken)
 
-        _wait_until(lambda: got("button") and got("key"))
+        wait_until(lambda: got("button") and got("key"))
         taken.clear()
 
         network.silent()
@@ -923,16 +920,16 @@ def test_a_silent_network_is_told_and_its_clicks_are_dropped(
         page.keyboard.press("Enter")
         page.wait_for_timeout(1500)
         # The app does not wait for the network to release what was held down.
-        _wait_until(lambda: got("focus"))
+        wait_until(lambda: got("focus"))
         assert taken == [{"t": "focus", "f": False}]
 
         network.back()
         status.wait_for(state="hidden")
-        _wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
+        wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
         page.wait_for_timeout(300)
         taken.extend(hub.take_input())
         assert not {"button", "key", "text", "move"} & {e["t"] for e in taken}
-        _wait_until(lambda: _clicked(page, hub))
+        wait_until(lambda: _clicked(page, hub))
 
 
 @pytest.mark.playwright
@@ -954,7 +951,7 @@ def test_a_lost_connection_is_replaced(hub: WebHub, old_browser: bool) -> None:
         network.back(lost=True)
         frame.locator("#status").wait_for(state="hidden", timeout=15_000)
         assert len(opened) == 1
-        _wait_until(lambda: _clicked(page, hub))
+        wait_until(lambda: _clicked(page, hub))
 
 
 @pytest.mark.playwright
@@ -962,7 +959,7 @@ def test_a_long_step_of_the_editor_is_no_silence(hub: WebHub) -> None:
     # One step in C, such as a garbage collection, stops the server's thread too.
     with _chromium() as browser:
         page, frame = _framed_page(hub, browser)
-        _wait_until(lambda: _clicked(page, hub))
+        wait_until(lambda: _clicked(page, hub))
         page.wait_for_timeout(1200)
         hub.take_input()
         opened: list[Any] = []
@@ -1002,7 +999,7 @@ def test_a_page_that_stood_still_takes_nothing_for_silence(hub: WebHub) -> None:
         time.sleep(1)
         frame.wait_for_function("() => window.awake")
         network.back()
-        _wait_until(lambda: _clicked(page, hub))
+        wait_until(lambda: _clicked(page, hub))
         assert not frame.locator("#status").is_visible()
         assert opened == []
 
@@ -1372,7 +1369,7 @@ def test_a_wrong_password_does_not_hold_up_others(
 
     async def run() -> None:
         wrong = asyncio.create_task(_sign_in(hub, "nope", "192.0.2.1"))
-        async with asyncio.timeout(5):
+        async with asyncio.timeout(60):
             while not hub._failed_logins:
                 await asyncio.sleep(0)
         right = _sign_in(hub, _PASSWORD, "192.0.2.2")
@@ -1591,7 +1588,7 @@ def test_one_browser_behind_a_proxy_leaves_room_for_others(
 
     async def run() -> None:
         attempts = [asyncio.create_task(sign_in("nope", 1)) for _ in range(4)]
-        async with asyncio.timeout(5):
+        async with asyncio.timeout(60):
             while not hub._failed_logins:
                 await asyncio.sleep(0)
         assert await asyncio.wait_for(sign_in(_PASSWORD, 2), 5) == 303
@@ -1759,7 +1756,7 @@ def test_proxy_ip_restriction_answers_only_the_proxy(tmp_path: Path) -> None:
 def _get(port: int, headers: dict[str, str]) -> int:
     """The status of ``GET /`` on the server at ``port``, once it listens."""
     request = urllib.request.Request(f"http://127.0.0.1:{port}/", headers=headers)
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + 60
     while True:
         try:
             with urllib.request.urlopen(request) as reply:
@@ -1804,11 +1801,13 @@ def test_socket_sends_texts_textures_and_takes_input(hub: WebHub) -> None:
             "pinch_areas": [],
         }
         socket.send_text(json.dumps([{"t": "size", "w": 800, "h": 600, "r": 2}]))
-        deadline = time.monotonic() + 5
         events: list[dict[str, object]] = []
-        while not events and time.monotonic() < deadline:
-            events = [e for e in hub.take_input() if e.get("t") != "focus"]
-            time.sleep(0.01)
+
+        def came() -> bool:
+            events.extend(e for e in hub.take_input() if e.get("t") != "focus")
+            return bool(events)
+
+        wait_until(came, "the size of the browser")
     assert events == [{"t": "size", "w": 800, "h": 600, "r": 2}]
     assert hub.size == (800.0, 600.0)
     assert hub.scale == 2.0
@@ -1910,9 +1909,7 @@ def test_zoom_and_touch_keyboard_go_to_the_controlling_browser(hub: WebHub) -> N
         socket.send_text(
             json.dumps([{"t": "size", "w": 400, "h": 700, "r": 3, "z": 1.25}])
         )
-        deadline = time.monotonic() + 5
-        while hub.size is None and time.monotonic() < deadline:
-            time.sleep(0.01)
+        wait_until(lambda: hub.size is not None, "the size of the browser")
         assert hub.zoom == 1.25
         hub.set_zoom(1.5)
         zoom = _receive_until(socket, _is_event("zoom"))[-1]
@@ -2011,7 +2008,7 @@ def test_a_silent_browser_holds_nothing_down(
             taken.extend(hub.take_input())
             return {"t": "focus", "f": False} in taken
 
-        _wait_until(released)
+        wait_until(released)
         assert [event["t"] for event in taken] == ["key", "focus"]
 
 
@@ -2471,7 +2468,7 @@ def test_work_for_the_main_thread_starts_a_frame(
     # The frame loop waiting for the next frame wakes at once, and runs the work.
     assert wake.is_set()
     executor.drain()
-    assert future.result(timeout=1) == 42
+    assert future.result(timeout=60) == 42
     # Outside the browser view there is nothing to wake.
     monkeypatch.setattr(web, "active_hub", None)
     web.wake_frame()

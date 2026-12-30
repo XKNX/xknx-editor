@@ -39,6 +39,14 @@ def test_a_device_reads_its_products_second_application_once(tmp_path: Path) -> 
     assert catalog.second_application("HP-1") is pei
     assert catalog.second_application("HP-1") is pei
     assert reads == ["HP-1"]
+    # Not read from a catalog that is filled again after it was damaged.
+    cast(Any, catalog)._forget_products()
+    assert catalog.second_application("HP-1") is pei
+    assert reads == ["HP-1"]
+    # Another product file can bring another one.
+    catalog.refresh()
+    assert catalog.second_application("HP-1") is pei
+    assert reads == ["HP-1", "HP-1"]
 
 
 def test_a_device_without_a_source_has_no_second_application() -> None:

@@ -1456,6 +1456,21 @@ class MenuStrings:
         )
 
     @property
+    def PROJECTSTORE_MISSING(self) -> str:
+        return _(
+            "Add the missing product data to the catalog and export again: {references}"
+        )
+
+    def PROJECTSTORE_UNASSIGNED_OMITTED(self, count: int) -> str:
+        return _.plural(
+            "{count} device is not on a line and is missing in the exported ETS project. "
+            "Put it on a line first and export again.",
+            "{count} devices are not on a line and are missing in the exported ETS project. "
+            "Put them on a line first and export again.",
+            count,
+        )
+
+    @property
     def MYKNX_DONGLE_EXISTS_TITLE(self) -> str:
         return _("Project Already in the Store")
 
@@ -1986,6 +2001,10 @@ class MenuStrings:
         return _("Save XKNX Project")
 
     @property
+    def FILE_DIALOG_IMPORT_PROJECT_SAVE_TITLE(self) -> str:
+        return _("Save Imported Project As")
+
+    @property
     def FILE_DIALOG_SAVE_AS_TITLE(self) -> str:
         return _("Save Project As")
 
@@ -2005,7 +2024,7 @@ class MenuStrings:
 
     @property
     def OVERWRITE_PROJECT_PROMPT(self) -> str:
-        """For an import. ``menu``: the menu command that shows the backups."""
+        """Before a project file is replaced. ``menu``: the menu command that shows the backups."""
         return _(
             "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
         )
@@ -2129,6 +2148,12 @@ class MenuStrings:
     @property
     def IMPORT_CANCELLED(self) -> str:
         return _("Import cancelled, nothing was imported")
+
+    @property
+    def IMPORT_DEST_CANCELLED(self) -> str:
+        return _(
+            "Nothing was opened. Importing needs a location for the new project file."
+        )
 
     def KNXPROD_IMPORT_ALL_NEW(self, count: int) -> str:
         return _.plural(
@@ -2353,6 +2378,10 @@ class MenuStrings:
         return _("The passwords do not match.")
 
     @property
+    def PROGRESS_CREATE_PROJECT(self) -> str:
+        return _("Creating the project…")
+
+    @property
     def PROGRESS_SAVE_AS(self) -> str:
         return _("Saving the project…")
 
@@ -2435,7 +2464,7 @@ class MenuStrings:
     @property
     def UPDATE_INSTALL_HINT(self) -> str:
         return _(
-            "Install Update downloads the installer, closes XKNX Editor and starts it again "
+            "Install Update downloads the update, closes XKNX Editor and starts it again "
             "with the open project."
         )
 

@@ -56,6 +56,7 @@ async def test_import_into_the_open_project(
     server, project = built
     project.new(tmp_path / "p.xknx")
     project.create_group_address("1/0/1", "Old")
+    (old,) = project.group_addresses
     async with Client(server) as client:
         result = await _data(
             client, "project_import_group_addresses", source=_table(tmp_path, _ROOMS)
@@ -68,11 +69,54 @@ async def test_import_into_the_open_project(
             "size_mismatches": [],
             "encoding": "utf-8",
             "sample": None,
+            "groups_renamed": [],
+            "addresses_renamed": [
+                {
+                    "id": old.id,
+                    "address": "1/0/1",
+                    "old_name": "Old",
+                    "new_name": "Ceiling",
+                }
+            ],
             **_LEFT_OUT,
         }
         assert _names(project) == {"1/0/1": "Ceiling", "1/0/2": "Socket 2"}
         await _data(client, "project_undo")
         assert _names(project) == {"1/0/1": "Old"}
+
+
+async def test_every_renamed_group_and_address_is_returned(
+    tmp_path: Path, built: tuple[Any, ProjectService]
+) -> None:
+    def table(name: str) -> str:
+        rows = [f"1/-/-;{name}", f"1/0/-;{name} 0"]
+        rows += [f"1/0/{n};{name} {n}" for n in range(1, 13)]
+        return _table(tmp_path, "\n".join(["Address;Name", *rows, ""]))
+
+    server, project = built
+    project.new(tmp_path / "p.xknx")
+    async with Client(server) as client:
+        added = await _data(
+            client, "project_import_group_addresses", source=table("Light")
+        )
+        assert added["groups_renamed"] == added["addresses_renamed"] == []
+        result = await _data(
+            client, "project_import_group_addresses", source=table("Heating")
+        )
+    (main,) = project.get_group_range_tree()
+    assert result["groups_renamed"] == [
+        {"id": main.id, "address": "1", "old_name": "Light", "new_name": "Heating"},
+        {
+            "id": main.children[0].id,
+            "address": "1/0",
+            "old_name": "Light 0",
+            "new_name": "Heating 0",
+        },
+    ]
+    assert [
+        (r["address"], r["old_name"], r["new_name"])
+        for r in result["addresses_renamed"]
+    ] == [(f"1/0/{n}", f"Light {n}", f"Heating {n}") for n in range(1, 13)]
 
 
 async def test_a_refused_file_changes_nothing(

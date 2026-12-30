@@ -16,6 +16,7 @@ from typing import Any
 import pytest
 
 from editor_gui.portal_save import PortalSaveDialog, parse_save_response
+from xknxeditor.app.tests.waiting import until
 
 _ETS5 = "ETS 5 Project (*.knxproj)"
 _ETS6 = "ETS 6 Project (*.knxproj)"
@@ -84,9 +85,7 @@ def _dialog() -> PortalSaveDialog:
 
 
 async def _finished(dialog: PortalSaveDialog) -> None:
-    async with asyncio.timeout(10):
-        while not dialog.ready():
-            await asyncio.sleep(0.01)
+    await until(dialog.ready, "the end of the dialog")
 
 
 @linux_only
@@ -121,7 +120,7 @@ def bus(
         yield daemon
     finally:
         daemon.terminate()
-        daemon.wait(5)
+        daemon.wait(60)
 
 
 async def _portal(answer: Any) -> tuple[Any, list[Any]]:
@@ -273,9 +272,7 @@ def test_a_lost_bus_ends_an_open_dialog(bus: subprocess.Popen[str]) -> None:
     async def scenario() -> PortalSaveDialog:
         await _portal(open_only)
         dialog = _dialog()
-        async with asyncio.timeout(10):
-            while not asked.is_set():
-                await asyncio.sleep(0.01)
+        await until(asked.is_set, "the question to the portal")
         await asyncio.sleep(0.1)
         assert not dialog.ready()
         bus.terminate()

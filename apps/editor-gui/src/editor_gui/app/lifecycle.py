@@ -228,7 +228,7 @@ class LifecycleMixin(Declared):
             self._save_project_dialog = None
             if result:
                 result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_overwrite_then(
+                self._maybe_replace_project(
                     result,
                     lambda r=result: self._do_new_project(r),
                 )
@@ -242,7 +242,7 @@ class LifecycleMixin(Declared):
                 self._refuse_save_as(result)
             elif result:
                 result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_overwrite_then(
+                self._maybe_replace_project(
                     result,
                     lambda r=result, s=session: self._run_short(
                         S.PROGRESS_SAVE_AS, lambda: self._do_save_as(r, s)
@@ -376,10 +376,12 @@ class LifecycleMixin(Declared):
             self._import_knxproj_source = None
             if result and source is not None:
                 result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_replace_by_import(
+                self._maybe_replace_project(
                     result,
                     lambda r=result, s=source: self._do_import_knxproj(s, r),
                 )
+            elif source is not None:
+                self._warn_toast(S.IMPORT_DEST_CANCELLED)
 
         if (
             self._import_ga_export_save_dialog is not None
@@ -391,10 +393,12 @@ class LifecycleMixin(Declared):
             self._import_ga_export_source = None
             if result and source is not None:
                 result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_replace_by_import(
+                self._maybe_replace_project(
                     result,
                     lambda r=result, s=source: self._do_import_ga_export(s, r),
                 )
+            elif source is not None:
+                self._warn_toast(S.IMPORT_DEST_CANCELLED)
 
     def _start_mcp(self, *, save: bool = True) -> None:
         """Start the MCP server; when it cannot start, say why (a toast, and beside the status)."""

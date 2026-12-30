@@ -289,10 +289,28 @@ def test_each_product_is_exported_from_its_own_file(empty: CatalogWindow) -> Non
     assert _exported(empty, dest) == {(WHITE, NEW)}
 
 
-def test_a_file_without_the_product_shown_is_not_exported(empty: CatalogWindow) -> None:
-    # The program of both colours is read from the file it came with first.
+@pytest.mark.parametrize("row", [WHITE_ROW, BLACK_ROW])
+def test_a_variant_is_exported_from_its_own_file(
+    empty: CatalogWindow, row: str
+) -> None:
     empty.provide((WHITE, OLD))
     empty.provide((BLACK, OLD))
+    empty.click(GIRA)
+    dest = empty.folder / "out.knxprod"
+    empty.menu(row, S.CONTEXT_EXPORT_KNXPROD)
+    empty.save_as(dest)
+    assert _exported(empty, dest) == {ROWS[row]}
+    assert empty.told == []
+
+
+def test_a_product_without_its_file_is_not_exported(empty: CatalogWindow) -> None:
+    empty.provide((WHITE, OLD))
+    empty.provide((BLACK, OLD))
+    # The file of the program of both colors, the white one's, is still there.
+    source = empty.catalog.get_product_source(BLACK, OLD)
+    assert source is not None
+    Path(source[0]).unlink()
+    empty.catalog.refresh()
     empty.click(GIRA)
     dest = empty.folder / "out.knxprod"
     empty.menu(BLACK_ROW, S.CONTEXT_EXPORT_KNXPROD)

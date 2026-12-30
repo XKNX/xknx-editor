@@ -331,11 +331,11 @@ msgstr "Pașii ulteriori nu pot fi salvați ca o copie de rezervă: {error}\n\nR
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Proiectul s-a modificat în timpul creării copiei de rezervă, așa că pasul nu a fost restaurat. Încercați din nou."
 
-msgid "Before import"
-msgstr "Înainte de import"
+msgid "Before replacement"
+msgstr "Înainte de înlocuire"
 
-msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
-msgstr "Proiectul care era în {name} înainte de import a fost păstrat ca o copie de rezervă, consultați {menu}: {path}"
+msgid "The project that was in {name} before was kept as a backup, see {menu}: {path}"
+msgstr "Proiectul care era înainte în {name} a fost păstrat ca o copie de rezervă, consultați {menu}: {path}"
 
 msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
 msgstr "În {name} nu era niciun proiect intact, așa că nu s-a creat o copie de rezervă. Fișierul a fost păstrat ca {path}."

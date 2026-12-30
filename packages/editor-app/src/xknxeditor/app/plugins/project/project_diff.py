@@ -26,7 +26,7 @@ import json
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from concurrent.futures import Future
 from dataclasses import dataclass, field, replace
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from xknxeditor.app.float_format import same_number
 from xknxeditor.app.plugins.project.project_items import (
@@ -38,6 +38,9 @@ from xknxeditor.app.plugins.project.project_items import (
     match_items,
     natural_key,
 )
+
+if TYPE_CHECKING:
+    from xknxeditor.proj.core.reused_ids import HistoryMark
 
 # The start of the name of a group object's links in :class:`StoredSettings`.
 LINKS = "links "
@@ -300,11 +303,32 @@ class DiffEntry:
     # itself is area 0), "area", "line", "segment", the type of a part of the building ("Room")
     # or of a function ("FT-1").
     type: str = ""
+    # Its name, in the open project where it is in both; "" where ``key`` has it.
+    name: str = ""
+    # The element in the open project: its kind (a key of ``ELEMENT_MODELS``) and its id. None
+    # for one that is only in the other project, and for the project itself.
+    element: tuple[str, int] | None = None
 
     @property
     def only_in(self) -> Side | None:
         """The project it is only in, None for one in both."""
         return _only_in(self.kind)
+
+
+# The kinds of elements an entry can be about, with the name of their database model.
+ELEMENT_MODELS = {
+    "device": "Device",
+    "group_address": "GroupAddress",
+    "group_range": "GroupRange",
+    "space": "Space",
+    "function": "Function",
+    # The backbone is area 0.
+    "backbone": "Area",
+    "area": "Area",
+    "line": "Line",
+    "segment": "Segment",
+    "trade": "Trade",
+}
 
 
 @dataclass
@@ -321,24 +345,27 @@ class DiffResult:
     # The IP routing of the backbone, areas, lines and segments.
     topology: list[DiffEntry] = field(default_factory=list[DiffEntry])
     trades: list[DiffEntry] = field(default_factory=list[DiffEntry])
+    # The history of the open project when it was compared, which tells later whether an entry's
+    # element is still the same one (see ``ProjectService.still_compared``).
+    history: HistoryMark | None = field(default=None, repr=False, compare=False)
+
+    @property
+    def sections(self) -> tuple[list[DiffEntry], ...]:
+        """The entries by what they are about, in the order they are shown."""
+        return (
+            self.project,
+            self.devices,
+            self.group_addresses,
+            self.group_ranges,
+            self.spaces,
+            self.functions,
+            self.topology,
+            self.trades,
+        )
 
     @property
     def total(self) -> int:
-        return sum(
-            map(
-                len,
-                (
-                    self.project,
-                    self.devices,
-                    self.group_addresses,
-                    self.group_ranges,
-                    self.spaces,
-                    self.functions,
-                    self.topology,
-                    self.trades,
-                ),
-            )
-        )
+        return sum(map(len, self.sections))
 
 
 @dataclass(frozen=True)
@@ -422,9 +449,10 @@ def diff_projects(
                 other.group_ranges,
                 same_project,
                 reused=reused.get("GroupRange", ()),
-            )
+            ),
+            "group_range",
         ),
-        spaces=_diff_items(spaces, lines=lines),
+        spaces=_diff_items(spaces, "space", lines=lines),
         functions=_diff_items(
             _match(
                 base.functions,
@@ -433,6 +461,7 @@ def diff_projects(
                 rooms,
                 reused.get("Function", ()),
             ),
+            "function",
             above=rooms,
             members=("group_address", _ids(addresses.pairs)),
         ),
@@ -441,6 +470,7 @@ def diff_projects(
             _match(
                 base.trades, other.trades, same_project, reused=reused.get("Trade", ())
             ),
+            "trade",
             members=("device", device_ids),
         ),
     )
@@ -555,15 +585,30 @@ def _diff_info(base: Mapping[str, str], other: Mapping[str, str]) -> list[DiffEn
 
 def _diff_addresses(matcher: Matcher[GaSnap]) -> list[DiffEntry]:
     entries = [
-        DiffEntry(b.address, "changed", _changes_text(changes), changes=changes)
+        DiffEntry(
+            b.address,
+            "changed",
+            _changes_text(changes),
+            changes=changes,
+            name=b.name,
+            element=("group_address", b.id),
+        )
         for b, o in matcher.pairs
         if (changes := _ga_changes(b, o))
     ]
     entries += [
-        DiffEntry(g.address, "removed", _ga_label(g)) for g in matcher.left.values()
+        DiffEntry(
+            g.address,
+            "removed",
+            _ga_label(g),
+            name=g.name,
+            element=("group_address", g.id),
+        )
+        for g in matcher.left.values()
     ]
     entries += [
-        DiffEntry(g.address, "added", _ga_label(g)) for g in matcher.right.values()
+        DiffEntry(g.address, "added", _ga_label(g), name=g.name)
+        for g in matcher.right.values()
     ]
     return _sorted(entries)
 
@@ -621,9 +666,11 @@ def _diff_topology(
     return in_lines, _sorted(
         [
             *_diff_backbone(base, other),
-            *_diff_items(areas),
-            *_diff_items(lines, above=in_areas),
-            *_diff_items(segments, above=in_lines, same_project=same_project),
+            *_diff_items(areas, "area"),
+            *_diff_items(lines, "line", above=in_areas),
+            *_diff_items(
+                segments, "segment", above=in_lines, same_project=same_project
+            ),
         ]
     )
 
@@ -638,22 +685,34 @@ def _diff_backbone(base: ProjectSnapshot, other: ProjectSnapshot) -> list[DiffEn
         changes = (*changes, FieldChange("key"))
     if not changes:
         return []
+    area = next((a.id for a in base.areas if a.place == "0"), None)
     return [
         DiffEntry(
-            "0", "changed", _changes_text(changes), changes=changes, type="backbone"
+            "0",
+            "changed",
+            _changes_text(changes),
+            changes=changes,
+            type="backbone",
+            element=None if area is None else ("backbone", area),
         )
     ]
 
 
+def _element(kind: str, item: Item) -> tuple[str, int]:
+    """The element of an ``item`` of the open project."""
+    return ("backbone" if kind == "area" and item.place == "0" else kind), item.id
+
+
 def _diff_items(
     matcher: Matcher[Item],
+    kind: str,
     *,
     above: Mapping[int, int] | None = None,
     lines: Mapping[int, int] | None = None,
     members: tuple[str, Mapping[int, int]] = ("", {}),
     same_project: SameProject = True,
 ) -> list[DiffEntry]:
-    """What differs in the items of one tree. ``above`` are the pairs of what they are in (None:
+    """What differs in the items of one tree, elements of ``kind``. ``above`` are the pairs of what they are in (None:
     items of the same tree), ``lines`` the pairs of the lines a room can name, and ``members``
     the section of the rows an item has, with the pairs of what is listed there."""
     parents = _ids(matcher.pairs) if above is None else above
@@ -673,12 +732,32 @@ def _diff_items(
         if changes or rows:
             detail = _changes_text(changes)
             entries.append(
-                DiffEntry(b.key, "changed", detail, rows, tuple(changes), b.type)
+                DiffEntry(
+                    b.key,
+                    "changed",
+                    detail,
+                    rows,
+                    tuple(changes),
+                    b.type,
+                    b.label,
+                    _element(kind, b),
+                )
             )
-    for kind, items in (("removed", matcher.left), ("added", matcher.right)):
-        entries += [
-            DiffEntry(i.key, kind, i.label, type=i.type) for i in items.values()
-        ]
+    entries += [
+        DiffEntry(
+            i.key,
+            "removed",
+            i.label,
+            type=i.type,
+            name=i.label,
+            element=_element(kind, i),
+        )
+        for i in matcher.left.values()
+    ]
+    entries += [
+        DiffEntry(i.key, "added", i.label, type=i.type, name=i.label)
+        for i in matcher.right.values()
+    ]
     return _sorted(entries)
 
 
@@ -756,9 +835,19 @@ def _diff_devices(
     ):
         if b is None:
             assert o is not None
-            entries.append(DiffEntry(_device_key(o), "added", _device_label(o)))
+            label = _device_label(o)
+            entries.append(DiffEntry(_device_key(o), "added", label, name=label))
         elif o is None:
-            entries.append(DiffEntry(_device_key(b), "removed", _device_label(b)))
+            label = _device_label(b)
+            entries.append(
+                DiffEntry(
+                    _device_key(b),
+                    "removed",
+                    label,
+                    name=label,
+                    element=("device", b.id),
+                )
+            )
         else:
             changes = _device_changes(b, o, rooms)
             entry = _changed_device(b, changes, settings_differ, rows.get(index, ()))
@@ -797,7 +886,13 @@ def _changed_device(
         return None
     # Named by its address in the open project, where it is looked for.
     return DiffEntry(
-        _device_key(b), "changed", _changes_text(changes), rows, tuple(changes)
+        _device_key(b),
+        "changed",
+        _changes_text(changes),
+        rows,
+        tuple(changes),
+        name=_device_label(b),
+        element=("device", b.id),
     )
 
 

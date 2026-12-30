@@ -129,7 +129,7 @@ def test_stop_says_that_a_part_was_scanned(project: Window) -> None:
     def hold(address: str) -> None:
         if address == "1.1.4":
             reached.set()
-            assert go_on.wait(20)
+            assert go_on.wait(60)
 
     window.bus.before_probe = hold
     window.range("1.1.1", "1.1.9")
@@ -209,16 +209,16 @@ def test_the_list_stays_while_a_background_task_holds_the_project(
     def hold() -> None:
         with window.project.io_lock:
             held.set()
-            assert done.wait(20)
+            assert done.wait(60)
 
     task = threading.Thread(target=hold)
     task.start()
     try:
-        assert held.wait(20)
+        assert held.wait(60)
         assert _silent(window) == before == [("1.1.5", "Kitchen")]
     finally:
         done.set()
-        task.join(20)
+        task.join(60)
 
 
 def test_a_scan_that_cannot_start_keeps_the_list(

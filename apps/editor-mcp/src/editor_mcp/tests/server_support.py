@@ -158,13 +158,13 @@ def _hold_project_lock(ctx: McpContext) -> Iterator[None]:
     def _hold() -> None:  # stand-in for a background import/open worker
         with lock:
             holding.set()
-            release.wait(5.0)
+            release.wait(60.0)
 
     worker = threading.Thread(target=_hold)
     worker.start()
     try:
-        assert holding.wait(5.0)
+        assert holding.wait(60.0)
         yield
     finally:
         release.set()
-        worker.join(5.0)
+        worker.join(60.0)

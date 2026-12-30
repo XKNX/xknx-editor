@@ -982,6 +982,9 @@ msgstr "Repetare parolă"
 msgid "The passwords do not match."
 msgstr "Parolele nu coincid."
 
+msgid "Creating the project…"
+msgstr "Se creează proiectul…"
+
 msgid "Saving the project…"
 msgstr "Se salvează proiectul…"
 
@@ -1162,8 +1165,8 @@ msgstr "Copiere link"
 msgid "Install Update"
 msgstr "Instalare actualizare"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "„Instalare actualizare” descarcă programul de instalare, închide XKNX Editor și îl repornește cu proiectul deschis."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "„Instalare actualizare” descarcă actualizarea, închide XKNX Editor și îl repornește cu proiectul deschis."
 
 msgid "Downloading the update…"
 msgstr "Se descarcă actualizarea…"
@@ -2044,6 +2047,12 @@ msgstr[2] "{count} de versiuni de produs din {name}, toate deja în catalog:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "S-au importat {versions} din {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Aceste produse se află în catalog dintr-un proiect, cu alte date de produs decât cele din acest fișier. Catalogul păstrează datele din proiect. Pentru a folosi datele din fișier, ștergeți produsele din catalog și încărcați din nou fișierul:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Aceste produse se află în catalog dintr-un proiect și au un program de aplicație comun cu acest fișier, dar conținutul lui diferă. Dispozitivele cu acest program de aplicație folosesc fie versiunea din proiect, fie pe cea din fișier:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} versiune de produs"
@@ -2355,3 +2364,18 @@ msgstr "Clasică"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Interfața se va schimba la următoarea pornire a editorului."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} dispozitiv nu este pe nicio linie și lipsește din proiectul ETS exportat. Plasați-l mai întâi pe o linie și exportați din nou."
+msgstr[1] "{count} dispozitive nu sunt pe nicio linie și lipsesc din proiectul ETS exportat. Plasați-le mai întâi pe o linie și exportați din nou."
+msgstr[2] "{count} de dispozitive nu sunt pe nicio linie și lipsesc din proiectul ETS exportat. Plasați-le mai întâi pe o linie și exportați din nou."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Adăugați datele de produs lipsă în catalog și exportați din nou: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Salvare proiect importat ca"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nu s-a deschis nimic. Importul are nevoie de o locație pentru noul fișier de proiect."

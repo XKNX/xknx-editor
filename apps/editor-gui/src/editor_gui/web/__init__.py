@@ -61,6 +61,7 @@ from xknxeditor.app.ports import PortInUseError, PortNotAllowedError, bind_port
 if TYPE_CHECKING:
     from imgui_bundle import hello_imgui, imgui
 
+    from editor_gui.web.program_socket import SocketFactory
     from editor_gui.web.server import WebHub
     from editor_gui.web.tray import Tray
 
@@ -386,7 +387,9 @@ def frame_period(
 
 
 def enable_web_mode(
-    runner_params: hello_imgui.RunnerParams, options: WebOptions
+    runner_params: hello_imgui.RunnerParams,
+    options: WebOptions,
+    program_sockets: tuple[SocketFactory, ...] = (),
 ) -> WebHub:
     """Switch ``runner_params`` to the windowless web mode and start the server."""
     global active_hub, page_url
@@ -408,6 +411,7 @@ def enable_web_mode(
         # When given, answer only the proxy in front (e.g. Home Assistant Ingress), nobody else.
         proxy_ips=frozenset(options.proxy_ips) or None,
         idle_seconds=options.idle_minutes * 60.0,
+        program_sockets=program_sockets,
     )
     active_hub = hub
     # The web file dialogs are the app's own: nested in the topmost open dialog, else after the
