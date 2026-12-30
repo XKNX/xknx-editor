@@ -242,6 +242,14 @@ class HealthMessages:
     # --- what a check counts, where its name does not tell it all (its group's tooltip) ---
 
     @property
+    def CHECK_UNLINKED_OBJECTS_HINT(self) -> str:
+        return _(
+            "Group objects without a group address.\n"
+            "Those with the Communication flag off are not counted, as they neither send nor "
+            "receive."
+        )
+
+    @property
     def CHECK_NO_VALUE_SOURCE_HINT(self) -> str:
         return _(
             "Group addresses no device of the project sends to.\n"

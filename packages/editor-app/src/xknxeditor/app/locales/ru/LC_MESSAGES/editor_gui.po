@@ -2277,3 +2277,12 @@ msgstr "Классический"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Интерфейс изменится при следующем запуске редактора."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} устройство не находится ни на одной линии и отсутствует в экспортированном проекте ETS. Сначала разместите его на линии и экспортируйте снова."
+msgstr[1] "{count} устройства не находятся ни на одной линии и отсутствуют в экспортированном проекте ETS. Сначала разместите их на линии и экспортируйте снова."
+msgstr[2] "{count} устройств не находятся ни на одной линии и отсутствуют в экспортированном проекте ETS. Сначала разместите их на линии и экспортируйте снова."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Добавьте недостающие данные о продуктах в каталог и повторите экспорт: {references}"

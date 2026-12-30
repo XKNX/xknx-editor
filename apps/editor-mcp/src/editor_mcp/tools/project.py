@@ -5653,7 +5653,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Override a project com-object flag: communication/read/write/transmit/update/read_on_init.
+        """Override a project com-object flag: communication (connects the object to the bus; without it
+        the others have no effect), read (answers read requests with the object's value), write (takes over
+        the value when another device sends one), transmit (sends the value when the device changes it),
+        update (takes over the value from another device's answer to a read request) or read_on_init (asks
+        for the value on the bus when the device starts).
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. Pass ref_id from project_list_com_objects for that device as
         com_object_ref_id; the object must have linkable=true. Undoable with project_undo; program the device to apply

@@ -22,6 +22,7 @@ from editor_mcp.context import (
 from editor_mcp.simple_values import encode_simple_value
 from xknxeditor.app.dpt_fields import compound_type
 from xknxeditor.app.dpt_formats import DptFormat, cached_master_formats
+from xknxeditor.app.i18n import in_english
 from xknxeditor.app.plugins.connection.write_guard import protected_reason
 from xknxeditor.app.plugins.monitor.address_filter import (
     AddressFilter,
@@ -105,10 +106,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _shown(
         payload: Any, dpt: str | None, formats: dict[str, DptFormat]
     ) -> dict[str, str | None]:
-        """The value as the Group Monitor shows it."""
+        """The value as the Group Monitor shows it in English."""
         if payload is None:
             return {"text": None, "unit": None}
-        text, unit = decoded_value(payload, dpt, formats, regional_format().decimal)
+        decimal = regional_format().decimal
+        with in_english():
+            text, unit = decoded_value(payload, dpt, formats, decimal)
         return {
             "text": with_unit(text, unit) or raw_value_text(payload),
             "unit": unit or None,
@@ -136,9 +139,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         monitor_send_write takes as its value; a field that is not valid is null. It is decoded
         with dpt, or the address's project DPT when omitted, and null for other types.
         text is the value as the Group Monitor shows it, e.g. "21.00 °C", "Increase 25%" or
-        "Monday, 13:30:05": in the language and the regional formats of the editor, with its unit,
-        and the raw octets in hex when there is no type or the value has another length. unit is
-        that unit alone, null for none and for a type of several fields. Raises if
+        "Monday, 13:30:05", with its unit: in the regional formats of the editor, but always in
+        English, whatever the language of the window. It is the raw octets in hex when there is no
+        type or the value has another length. unit is that unit alone, null for none and for a type of several fields. Raises if
         no value was seen; a cached value may be stale."""
         value = monitor.latest(address)
         if value is None:
@@ -163,7 +166,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         destination, service, payload, fields, text, unit}. timestamp is ISO-formatted; service is "Read",
         "Write" or "Response"; payload is a raw payload string or null for reads. fields is the
         value as an object when the destination has a compound DPT in the project (see
-        monitor_latest), else null. text and unit are the value as the window shows it (see
+        monitor_latest), else null. text and unit are the value in English (see
         monitor_latest), null for reads. count is the returned count. missing tells how many of its oldest
         entries the monitor no longer has because of its limit, whatever was asked for: {count,
         complete_from} (see monitor_missing_entries). With a count above 0, a telegram that is not
@@ -235,8 +238,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Response seen on that address since the request can satisfy the wait, including unrelated
         traffic. Returns {address, service, timestamp, payload, fields, text, unit}; timestamp is
         ISO-formatted, payload is a raw payload string, fields is the value of a compound type
-        as an object, and text and unit are the value as the Group Monitor shows it, decoded with
-        dpt or the address's project DPT (see monitor_latest). This
+        as an object, and text and unit are the value as the Group Monitor shows it in English,
+        decoded with dpt or the address's project DPT (see monitor_latest). This
         sends a bus read without editing the project. A protected group address (Settings > Connection) and the
         broadcast address 0/0/0 are refused at once, in any spelling. On a group
         address secured where the connection is, a device commissioned securely that sends on it

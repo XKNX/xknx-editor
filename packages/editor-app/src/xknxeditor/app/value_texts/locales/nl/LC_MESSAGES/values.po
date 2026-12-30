@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Uit"
+
+#. 1.001
+msgid "On"
+msgstr "Aan"
+
+msgid "False"
+msgstr "Onwaar"
+
+msgid "True"
+msgstr "Waar"
+
+msgid "Disable"
+msgstr "Blokkeren"
+
+msgid "Enable"
+msgstr "Vrijgeven"
+
+msgid "No ramp"
+msgstr "Geen ramp"
+
+msgid "Ramp"
+msgstr "Ramp"
+
+msgid "No alarm"
+msgstr "Geen alarm"
+
+msgid "Alarm"
+msgstr "Alarm"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "Laag"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "Hoog"
+
+msgid "Decrease"
+msgstr "Verlagen"
+
+msgid "Increase"
+msgstr "Verhogen"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "Omhoog"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "Omlaag"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Openen"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Sluiten"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Inactive"
+msgstr "Inactief"
+
+msgid "Active"
+msgstr "Actief"
+
+msgid "Not inverted"
+msgstr "Niet geïnverteerd"
+
+msgid "Inverted"
+msgstr "Geïnverteerd"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Start/stop"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Cyclisch"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Vast"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "Berekend"
+
+msgid "no action (dummy)"
+msgstr "Geen actie"
+
+msgid "reset command (trigger)"
+msgstr "Resetopdracht"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Bevestigingsopdracht"
+
+msgid "trigger (0)"
+msgstr "Trigger (0)"
+
+msgid "trigger (1)"
+msgstr "Trigger (1)"
+
+msgid "not occupied"
+msgstr "Niet bezet"
+
+msgid "occupied"
+msgstr "Bezet"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Gesloten"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Geopend"
+
+msgid "logical function OR"
+msgstr "Logische functie OF"
+
+msgid "logical function AND"
+msgstr "Logische functie EN"
+
+msgid "scene A"
+msgstr "Scène A"
+
+msgid "scene B"
+msgstr "Scène B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Alleen omhoog/omlaag bewegen (rolluik)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Omhoog/omlaag bewegen + stap/stop (jaloezie)"
+
+msgid "Day"
+msgstr "Dag"
+
+msgid "Night"
+msgstr "Nacht"
+
+msgid "cooling"
+msgstr "Koelen"
+
+msgid "heating"
+msgstr "Verwarmen"
+
+msgid "Auto"
+msgstr "Automatisch"
+
+msgid "Comfort"
+msgstr "Comfort"
+
+msgid "Standby"
+msgstr "Stand-by"
+
+msgid "Economy"
+msgstr "Economy"
+
+msgid "Building Protection"
+msgstr "Gebouwbescherming"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "Geforceerd"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Waarde"

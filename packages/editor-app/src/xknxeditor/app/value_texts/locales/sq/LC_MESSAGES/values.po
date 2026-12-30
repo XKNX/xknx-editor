@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: sq\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Fikur"
+
+#. 1.001
+msgid "On"
+msgstr "Ndezur"
+
+msgid "False"
+msgstr "E gabuar"
+
+msgid "True"
+msgstr "E vërtetë"
+
+msgid "Disable"
+msgstr "Blloko"
+
+msgid "Enable"
+msgstr "Lejo"
+
+msgid "No ramp"
+msgstr "Pa rampë"
+
+msgid "Ramp"
+msgstr "Rampë"
+
+msgid "No alarm"
+msgstr "Pa alarm"
+
+msgid "Alarm"
+msgstr "Alarm"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "I ulët"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "I lartë"
+
+msgid "Decrease"
+msgstr "Ul"
+
+msgid "Increase"
+msgstr "Rrit"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "Lart"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "Poshtë"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Hap"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Mbyll"
+
+msgid "Stop"
+msgstr "Ndalo"
+
+msgid "Start"
+msgstr "Nis"
+
+msgid "Inactive"
+msgstr "Joaktiv"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Not inverted"
+msgstr "Jo i përmbysur"
+
+msgid "Inverted"
+msgstr "I përmbysur"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Nisje/ndalim"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Ciklikisht"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Fikse"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "E llogaritur"
+
+msgid "no action (dummy)"
+msgstr "Asnjë veprim"
+
+msgid "reset command (trigger)"
+msgstr "Komandë rivendosjeje"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Komandë konfirmimi"
+
+msgid "trigger (0)"
+msgstr "Shkas (0)"
+
+msgid "trigger (1)"
+msgstr "Shkas (1)"
+
+msgid "not occupied"
+msgstr "I pazënë"
+
+msgid "occupied"
+msgstr "I zënë"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Mbyllur"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Hapur"
+
+msgid "logical function OR"
+msgstr "Funksioni logjik OR"
+
+msgid "logical function AND"
+msgstr "Funksioni logjik AND"
+
+msgid "scene A"
+msgstr "Skena A"
+
+msgid "scene B"
+msgstr "Skena B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Vetëm lëvizje lart/poshtë (grilë rul)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Lëvizje lart/poshtë + hap/ndalim (grilë)"
+
+msgid "Day"
+msgstr "Ditë"
+
+msgid "Night"
+msgstr "Natë"
+
+msgid "cooling"
+msgstr "Ftohje"
+
+msgid "heating"
+msgstr "Ngrohje"
+
+msgid "Auto"
+msgstr "Automatike"
+
+msgid "Comfort"
+msgstr "Komfort"
+
+msgid "Standby"
+msgstr "Në pritje"
+
+msgid "Economy"
+msgstr "Ekonomike"
+
+msgid "Building Protection"
+msgstr "Mbrojtja e ndërtesës"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "E detyruar"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Vlera"
