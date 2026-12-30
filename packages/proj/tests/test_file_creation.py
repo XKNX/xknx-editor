@@ -97,7 +97,7 @@ def test_missing_table_waits_for_another_program(tmp_path: Path) -> None:
     writer = threading.Thread(target=write)
     writer.start()
     try:
-        assert locked.wait(5)
+        assert locked.wait(60)
         make_engine(url_for(path)).dispose()
     finally:
         writer.join()

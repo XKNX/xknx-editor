@@ -678,6 +678,12 @@ msgstr "ID Έργου"
 msgid "Original Project ID"
 msgstr "Αρχικό ID Έργου"
 
+msgid "Project Number"
+msgstr "Αριθμός Έργου"
+
+msgid "Contract Number"
+msgstr "Αριθμός Σύμβασης"
+
 msgid "Master Data (Signed)"
 msgstr "Βασικά Δεδομένα (Υπογεγραμμένα)"
 
@@ -1447,6 +1453,22 @@ msgstr "Διαγραφή Φακέλου"
 
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Να διαγραφεί αυτός ο φάκελος και κάθε διεύθυνση ομάδας που περιέχει; Η ενέργεια μπορεί να αναιρεθεί."
+
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Αυτός ο φάκελος είναι κενός. Να διαγραφεί; Η ενέργεια μπορεί να αναιρεθεί."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Διαγράφεται επίσης {count} ομάδα που περιέχει."
+msgstr[1] "Διαγράφονται επίσης {count} ομάδες που περιέχει."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Διαγράφεται {count} διεύθυνση ομάδας."
+msgstr[1] "Διαγράφονται {count} διευθύνσεις ομάδας."
+
+msgid "There is no group address in it."
+msgstr "Δεν περιέχει καμία διεύθυνση ομάδας."
 
 msgid "Invalid address or already in use."
 msgstr "Μη έγκυρη διεύθυνση ή χρησιμοποιείται ήδη."
@@ -2514,6 +2536,21 @@ msgstr "Μόνο σε: {name}"
 
 msgid "Different"
 msgstr "Διαφορετικό"
+
+msgid "All differences"
+msgstr "Όλες οι διαφορές"
+
+msgid "Filter differences…"
+msgstr "Φιλτράρισμα διαφορών…"
+
+msgid "No difference fits the filter."
+msgstr "Καμία διαφορά δεν ταιριάζει με το φίλτρο."
+
+msgid "This element was deleted since the comparison."
+msgstr "Αυτό το στοιχείο διαγράφηκε μετά τη σύγκριση."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Το έργο χρησιμοποιείται από άλλη εργασία. Δοκιμάστε ξανά σε λίγο."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3837,6 +3874,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} ομάδα απέκτησε άλλη περιγραφή."
 msgstr[1] "{count} ομάδες απέκτησαν άλλη περιγραφή."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} ομάδα απέκτησε άλλο όνομα:"
+msgstr[1] "{count} ομάδες απέκτησαν άλλο όνομα:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} διεύθυνση ομάδας απέκτησε άλλο όνομα:"
+msgstr[1] "{count} διευθύνσεις ομάδων απέκτησαν άλλο όνομα:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7028,6 +7075,15 @@ msgstr "Αντιστοιχίσεις καναλιών"
 msgid "No channel assignments saved on this line."
 msgstr "Δεν υπάρχουν αποθηκευμένες αντιστοιχίσεις καναλιών σε αυτή τη γραμμή."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (αποθηκευμένο για τη διεύθυνση {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Αποθηκευμένο για άλλη συσκευή ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "Η «Αναίρεση ανάθεσης» καταργεί την αντιστοίχιση που είναι αποθηκευμένη για τη διεύθυνση {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Δεν υπάρχουν ενεργοποιημένα κανάλια αυτού του τύπου στις παραμέτρους συσκευής."
 
@@ -7128,6 +7184,17 @@ msgstr "Ούτε στέλνει ούτε λαμβάνει"
 
 msgid "The product data of the device is missing"
 msgstr "Λείπουν τα δεδομένα προϊόντος της συσκευής"
+
+msgid "Not linked yet"
+msgstr "Δεν έχει συνδεθεί ακόμη"
+
+msgid "Sender: {devices}"
+msgstr "Αποστολέας: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} συνδεδεμένο αντικείμενο επικοινωνίας"
+msgstr[1] "{count} συνδεδεμένα αντικείμενα επικοινωνίας"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

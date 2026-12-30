@@ -676,6 +676,12 @@ msgstr "项目 ID"
 msgid "Original Project ID"
 msgstr "原始项目 ID"
 
+msgid "Project Number"
+msgstr "项目编号"
+
+msgid "Contract Number"
+msgstr "合同编号"
+
 msgid "Master Data (Signed)"
 msgstr "主数据（已签名）"
 
@@ -1439,6 +1445,20 @@ msgstr "删除文件夹"
 
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "删除此文件夹及其中的所有组地址？此操作可以撤消。"
+
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "此文件夹为空。要删除它吗？此操作可以撤消。"
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "还将删除其中的 {count} 个组。"
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "将删除 {count} 个组地址。"
+
+msgid "There is no group address in it."
+msgstr "其中没有组地址。"
 
 msgid "Invalid address or already in use."
 msgstr "地址无效或已被使用。"
@@ -2504,6 +2524,21 @@ msgstr "仅在 {name} 中"
 
 msgid "Different"
 msgstr "不同"
+
+msgid "All differences"
+msgstr "所有差异"
+
+msgid "Filter differences…"
+msgstr "过滤差异…"
+
+msgid "No difference fits the filter."
+msgstr "没有符合过滤器的差异。"
+
+msgid "This element was deleted since the comparison."
+msgstr "此元素在比较之后已被删除。"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "项目正被另一个任务使用。请稍后重试。"
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3772,6 +3807,14 @@ msgstr[0] "已更新 {count} 个"
 msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} 个组的说明已更改。"
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} 个组的名称已更改："
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} 个组地址的名称已更改："
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6923,6 +6966,15 @@ msgstr "通道分配"
 msgid "No channel assignments saved on this line."
 msgstr "此线路上未保存任何通道分配。"
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel}（为地址 {short_address} 保存）"
+
+msgid "Saved for another device ({address})"
+msgstr "为其他设备保存（{address}）"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "“取消分配”会移除为地址 {short_address} 保存的分配（{address}）。"
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "设备参数中未启用此类型的通道。"
 
@@ -7019,6 +7071,16 @@ msgstr "既不发送也不接收"
 
 msgid "The product data of the device is missing"
 msgstr "缺少设备的产品数据"
+
+msgid "Not linked yet"
+msgstr "尚未链接"
+
+msgid "Sender: {devices}"
+msgstr "发送者：{devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} 个已链接的组对象"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

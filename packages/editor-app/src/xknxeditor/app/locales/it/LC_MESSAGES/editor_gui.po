@@ -220,6 +220,15 @@ msgstr "La porta {port} è già usata da un altro programma, quindi il server MC
 msgid "The MCP server could not start: {error}"
 msgstr "Impossibile avviare il server MCP: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Questo computer non ha l'indirizzo {host}. Usare uno dei suoi indirizzi, oppure 127.0.0.1 solo per questo computer."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "L'indirizzo {host} non è stato trovato. Controllare come è scritto, oppure usare 127.0.0.1 solo per questo computer."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Il sistema non consente all'editor di usare la porta {port}. Scegliere un'altra porta, di solito superiore a 1023."
+
 msgid "Start Server"
 msgstr "Avvia server"
 
@@ -1102,6 +1111,9 @@ msgstr "Ripetere la password"
 msgid "The passwords do not match."
 msgstr "Le password non corrispondono."
 
+msgid "Creating the project…"
+msgstr "Creazione del progetto…"
+
 msgid "Saving the project…"
 msgstr "Salvataggio del progetto…"
 
@@ -1132,8 +1144,8 @@ msgstr "Download"
 msgid "Install Update"
 msgstr "Installa Aggiornamento"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "“Installa Aggiornamento” scarica il programma di installazione, chiude XKNX Editor e lo riavvia con il progetto aperto."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "“Installa Aggiornamento” scarica l'aggiornamento, chiude XKNX Editor e lo riavvia con il progetto aperto."
 
 msgid "Downloading the update…"
 msgstr "Download dell'aggiornamento…"
@@ -1416,6 +1428,9 @@ msgstr "Troppe password errate. Riprovare tra qualche minuto."
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "La porta {port} è già usata da un altro programma, quindi l'interfaccia browser non può avviarsi su di essa. Avviarla con un'altra porta (ad es. --web={example}) o senza porta per usarne una libera."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Impossibile avviare l'interfaccia browser: {error}"
 
 msgid "Open in Browser"
 msgstr "Apri nel browser"
@@ -1963,6 +1978,12 @@ msgstr[2] "{count} versioni di prodotto da {name}, tutte già nel catalogo:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Importate {versions} da {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Questi prodotti sono nel catalogo da un progetto, con dati di prodotto diversi da quelli di questo file. Il catalogo mantiene i dati del progetto. Per usare quelli del file, eliminare i prodotti dal catalogo e caricare di nuovo il file:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Questi prodotti sono nel catalogo da un progetto e hanno un programma applicativo in comune con questo file, ma il suo contenuto è diverso. I dispositivi con questo programma applicativo usano la versione del progetto o quella del file:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} versione di prodotto"
@@ -2274,3 +2295,18 @@ msgstr "Classica"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "L’interfaccia utente cambierà al prossimo avvio dell’editor."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} dispositivo non è su alcuna linea e manca nel progetto ETS esportato. Posizionalo prima su una linea ed esporta di nuovo."
+msgstr[1] "{count} dispositivi non sono su alcuna linea e mancano nel progetto ETS esportato. Posizionali prima su una linea ed esporta di nuovo."
+msgstr[2] "{count} dispositivi non sono su alcuna linea e mancano nel progetto ETS esportato. Posizionali prima su una linea ed esporta di nuovo."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Aggiungi i dati dei prodotti mancanti al catalogo ed esporta di nuovo: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Salva progetto importato con nome"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Non è stato aperto nulla. L’importazione richiede una posizione per il nuovo file di progetto."

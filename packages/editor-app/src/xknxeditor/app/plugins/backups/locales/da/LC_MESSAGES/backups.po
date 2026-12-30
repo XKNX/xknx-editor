@@ -330,11 +330,11 @@ msgstr "De senere trin kan ikke gemmes som sikkerhedskopi: {error}\n\nGendan det
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projektet blev ændret, mens sikkerhedskopien blev oprettet, så trinnet blev ikke gendannet. Prøv igen."
 
-msgid "Before import"
-msgstr "Før import"
+msgid "Before replacement"
+msgstr "Før erstatning"
 
-msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
-msgstr "Projektet, der var i {name} før importen, blev gemt som sikkerhedskopi, se {menu}: {path}"
+msgid "The project that was in {name} before was kept as a backup, see {menu}: {path}"
+msgstr "Projektet, der før var i {name}, blev gemt som sikkerhedskopi, se {menu}: {path}"
 
 msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
 msgstr "Der var intet intakt projekt i {name}, så der blev ikke lavet en sikkerhedskopi af det. Filen blev bevaret som {path}."

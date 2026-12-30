@@ -220,6 +220,15 @@ msgstr "端口 {port} 已被其他程序占用，因此 MCP 服务器无法启�
 msgid "The MCP server could not start: {error}"
 msgstr "MCP 服务器无法启动：{error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "此计算机没有地址 {host}。请使用它自己的某个地址，或使用 127.0.0.1（仅限此计算机）。"
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "未找到地址 {host}。请检查其写法，或使用 127.0.0.1（仅限此计算机）。"
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "系统不允许编辑器使用端口 {port}。请选择其他端口，通常大于 1023。"
+
 msgid "Start Server"
 msgstr "启动服务器"
 
@@ -1094,6 +1103,9 @@ msgstr "重复密码"
 msgid "The passwords do not match."
 msgstr "密码不匹配。"
 
+msgid "Creating the project…"
+msgstr "正在创建项目…"
+
 msgid "Saving the project…"
 msgstr "正在保存项目…"
 
@@ -1124,8 +1136,8 @@ msgstr "下载"
 msgid "Install Update"
 msgstr "安装更新"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "“安装更新”会下载安装程序，关闭 XKNX Editor，然后使用打开的项目重新启动它。"
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "“安装更新”会下载更新，关闭 XKNX Editor，然后使用打开的项目重新启动它。"
 
 msgid "Downloading the update…"
 msgstr "正在下载更新…"
@@ -1406,6 +1418,9 @@ msgstr "密码错误次数过多。请几分钟后重试。"
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "端口 {port} 已被其他程序占用，因此浏览器界面无法在该端口启动。请使用其他端口（例如 --web={example}）启动，或不指定端口以自动选择空闲端口。"
+
+msgid "The browser UI could not start: {error}"
+msgstr "浏览器界面无法启动：{error}"
 
 msgid "Open in Browser"
 msgstr "在浏览器中打开"
@@ -1905,6 +1920,12 @@ msgstr[0] "{name} 中的 {count} 个产品版本已在产品目录中："
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "已从 {name} 导入 {versions}，{new}："
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "这些产品是随项目进入产品目录的，其产品数据与此文件不同。产品目录保留项目中的数据。如要使用文件中的数据，请从产品目录中删除这些产品，然后重新加载该文件："
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "这些产品是随项目进入产品目录的，与此文件有相同的应用程序，但其内容不同。使用此应用程序的设备会采用项目中的版本或文件中的版本："
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} 个产品版本"
@@ -2212,3 +2233,16 @@ msgstr "经典"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "下次启动编辑器时，用户界面将会更改。"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} 台设备未分配到任何线路，因此在导出的 ETS 项目中缺失。请先将其分配到线路后再重新导出。"
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "请将缺失的产品数据添加到目录中，然后重新导出: {references}"
+
+msgid "Save Imported Project As"
+msgstr "将导入的项目另存为"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "未打开任何文件。导入需要为新项目文件指定保存位置。"

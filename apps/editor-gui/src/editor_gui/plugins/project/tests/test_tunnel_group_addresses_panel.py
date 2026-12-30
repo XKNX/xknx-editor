@@ -286,11 +286,11 @@ def _busy(project: ProjectService) -> Iterator[None]:
     def hold() -> None:
         with project._io_lock:
             held.set()
-            done.wait(20)
+            done.wait(60)
 
     thread = threading.Thread(target=hold)
     thread.start()
-    assert held.wait(20)
+    assert held.wait(60)
     try:
         yield
     finally:

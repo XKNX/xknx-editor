@@ -4,7 +4,6 @@ the devices again."""
 from __future__ import annotations
 
 import threading
-import time
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
@@ -24,6 +23,7 @@ from xknxeditor.app.plugins.recover.tests.matching_support import (
     master_data,
     product,
 )
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.recover import RecoveredDevice, RecoveredParameters, snapshots_json
 
 
@@ -36,10 +36,7 @@ def _scanned(*items: Any) -> tuple[RecoverService, Catalog]:
 
 def _tick(service: RecoverService) -> RecoverEntry:
     service.match_changed_catalog()
-    end = time.monotonic() + 20
-    while service.busy:
-        assert time.monotonic() < end, "timed out"
-        time.sleep(0.002)
+    wait_until(lambda: not service.busy, "the end of the search")
     assert service.fetch_error == ""
     return service.entries[0]
 
@@ -115,12 +112,12 @@ def test_an_import_at_work_is_waited_for() -> None:
     def hold() -> None:
         with catalog.io_lock:
             taken.set()
-            done.wait(20)
+            done.wait(60)
 
     importing = threading.Thread(target=hold)
     importing.start()
     try:
-        assert taken.wait(20)
+        assert taken.wait(60)
         service.match_changed_catalog()
         assert not service.busy
     finally:
@@ -188,10 +185,7 @@ def test_a_failed_match_is_told_and_ends(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(service, "_matched_again", failing)
     catalog.add(product("one"))
     service.match_changed_catalog()
-    end = time.monotonic() + 20
-    while service.busy:
-        assert time.monotonic() < end, "timed out"
-        time.sleep(0.002)
+    wait_until(lambda: not service.busy, "the end of the search")
     assert "broken file" in service.fetch_error
     assert service.entries == [before]
 

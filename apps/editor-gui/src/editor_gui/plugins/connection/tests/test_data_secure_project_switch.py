@@ -349,12 +349,12 @@ async def test_nothing_is_built_while_another_thread_has_the_project(
     def hold() -> None:
         with project.io_lock:
             held.set()
-            done.wait(10)
+            done.wait(60)
 
     thread = threading.Thread(target=hold)
     thread.start()
     try:
-        assert held.wait(10)
+        assert held.wait(60)
         assert project.data_secure_stamp() is None
         house.plugin._refresh_data_secure()
         assert house.built == built

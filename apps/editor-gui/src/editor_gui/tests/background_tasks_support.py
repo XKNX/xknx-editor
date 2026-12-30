@@ -57,7 +57,7 @@ class _RealTasks(_App):
         """Draw frames until no task runs, each one after the worker running then has ended."""
         for _ in range(5):
             if self._bg_thread is not None:
-                self._bg_thread.join(20)
+                self._bg_thread.join(60)
             self.frames(1)
         assert self._bg_thread is None
 

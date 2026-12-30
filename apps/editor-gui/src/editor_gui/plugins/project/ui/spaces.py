@@ -263,7 +263,7 @@ class SpacesPanel:
         KNX Secure key of the project, which the question before deleting one mentions.
         ``suggestions`` is the dialog of "Suggest Functions…", ``light`` that of "Function from
         Group Objects…". ``take_requested`` gives, once, the
-        building part ("space") or function another view asked to show here (kind, id).
+        building part ("space"), function or trade another view asked to show here (kind, id).
         ``on_show_group_address`` shows a group address (by id) in the Group Addresses tree."""
         self._on_show_group_address = on_show_group_address
         self._take_requested = take_requested
@@ -412,6 +412,9 @@ class SpacesPanel:
         if requested is None:
             return
         kind, ident = requested
+        if kind == "trade":
+            self._adopt_trade(ident)
+            return
         path = self._path_to(self._view.spaces, kind, ident)
         if path is None:
             return  # deleted meanwhile
@@ -433,6 +436,23 @@ class SpacesPanel:
                 found.has_function(f) for f in path[-1].functions if f.id == ident
             )
         if not shown:
+            self._filter_text = ""
+
+    def _adopt_trade(self, trade_id: int) -> None:
+        """Select a trade another view asked to show, and clear a filter that hides it."""
+        if _find_node(self._view.trades, trade_id) is None:
+            return  # deleted meanwhile
+        self._clear_selection()
+        self._selected_trade = trade_id
+        self._on_select_element("trade", trade_id)
+        self._reveal = ("trade", trade_id)
+        self._reveal_in = set()
+        above = _parent_id(self._view.trades, trade_id)
+        while above is not None:
+            self._reveal_in.add(above)
+            above = _parent_id(self._view.trades, above)
+        found = self._search.find(self._view, self._filter_text)
+        if found is not None and trade_id not in found.shown_trades:
             self._filter_text = ""
 
     def _path_to(
@@ -529,7 +549,7 @@ class SpacesPanel:
         what the filter ``found`` (None: everything)."""
         # "Buildings" holds the buildings, "Trades" the trades: both open by default.
         flags = imgui.TreeNodeFlags_.default_open
-        if self._reveal is not None:
+        if self._reveal is not None and self._reveal[0] != "trade":
             imgui.set_next_item_open(True, imgui.Cond_.always)
         self._rows.row(("buildings",))
         buildings_open = tree_node(
@@ -751,7 +771,9 @@ class SpacesPanel:
         # otherwise only the devices and functions found (and child spaces with some).
         show_all = found is None or space.id in found.spaces
         if found is not None or (
-            self._reveal is not None and space.id in self._reveal_in
+            self._reveal is not None
+            and self._reveal[0] != "trade"
+            and space.id in self._reveal_in
         ):
             imgui.set_next_item_open(True, imgui.Cond_.always)
         # A click selects the space (its details show in place of the device's), the arrow and
@@ -1289,6 +1311,8 @@ class SpacesPanel:
     def _render_trades(self, found: Found | None) -> None:
         """The "Trades" root: the trades, each with its sub-trades and devices."""
         trades = self._view.trades
+        if self._reveal is not None and self._reveal[0] == "trade":
+            imgui.set_next_item_open(True, imgui.Cond_.always)
         self._rows.row(("trades",))
         open_root = tree_node(
             node_label(M.SPACES_ROOT_TRADES, "trades_root"),
@@ -1312,7 +1336,11 @@ class SpacesPanel:
             return
         # As a space: one found itself shows all its devices.
         show_all = found is None or trade.id in found.trades
-        if found is not None:
+        if found is not None or (
+            self._reveal is not None
+            and self._reveal[0] == "trade"
+            and trade.id in self._reveal_in
+        ):
             imgui.set_next_item_open(True, imgui.Cond_.always)
         # A click selects the trade (its details show in place of the device's), the arrow and
         # a double click open it.
@@ -1333,6 +1361,8 @@ class SpacesPanel:
         label = trade_label(trade)
         self._rows.row(("trade", trade.id))
         open_node = tree_node(node_label(label, f"trade{trade.id}"), flags)
+        if self._reveal == ("trade", trade.id):
+            imgui.set_scroll_here_y()
         if row_chosen():
             self._clear_selection()
             self._selected_trade = trade.id

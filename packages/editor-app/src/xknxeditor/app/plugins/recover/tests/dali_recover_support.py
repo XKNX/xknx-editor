@@ -76,7 +76,8 @@ def _application(app_id, count=1, *, sensors=None, modes=None):
         if sensors is not None
         else []
     )
-    extras += (modes or {}).items()  # parameters of the time control templates
+    # Parameters of the time control templates; pairs where two have the same name.
+    extras += modes.items() if isinstance(modes, dict) else modes or ()
     extra_parameters = "".join(
         f'<Parameter Id="{app_id}_P-{i}" Name="{name}" Text="{name}" ParameterType="{app_id}_PT-1" Value="{value}" />'
         for i, (name, value) in enumerate(extras, 2)

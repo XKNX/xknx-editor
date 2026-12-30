@@ -130,6 +130,15 @@ msgstr "ゲートウェイが見つかりません"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "macOS が XKNX Editor のローカルネットワークへのアクセスを許可していない可能性があります。「システム設定 > プライバシーとセキュリティ > ローカルネットワーク」で許可してください。"
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "コンテナのネットワークが検索を中継していない可能性があります。インターフェースの IP アドレスを手動で入力するか、ホストネットワークでコンテナを実行してください。"
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "ファイアウォールが応答をブロックしている可能性があります。ファイアウォールで XKNX Editor を許可するか、インターフェースの IP アドレスを手動で入力してください。"
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "インターフェースの IP アドレスを手動で入力することもできます。"
+
 msgid "Manual Connection"
 msgstr "手動接続"
 
@@ -199,6 +208,9 @@ msgstr "バス・モニターを停止"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "インターフェイスには KNX IP Secure が必要ですが、プロジェクトにも読み込まれたキーリングにもそのパスワードがありません。"
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "このインターフェイスは KNX IP Secure で保護されていましたが、現在はそれを通知しないか、応答しません。KNX IP Secure なしでの接続は、選択した場合にのみ行われます。"
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "インターフェイスに到達できないか、応答がありません。"
 
@@ -241,6 +253,15 @@ msgstr "コア・バージョン：{version}"
 msgid "Services: {services}"
 msgstr "サービス：{services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "KNX IP Secure なしで接続"
+
+msgid "Secured with KNX IP Secure"
+msgstr "KNX IP Secure で保護"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "KNX IP Secure で保護されていません"
+
 msgid "Retry: {target}"
 msgstr "再試行：{target}"
 
@@ -261,6 +282,9 @@ msgstr "XKNX Editorは利用可能な接続を決定できませんでした。"
 
 msgid "The connection {name} is not available."
 msgstr "接続 {name} は利用できません。"
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "KNX IP Secure なしでインターフェイスを使用するには、キャンセルして「ゲートウェイ」メニューで接続してください。接続に失敗すると、メニューに「{action}」が表示されます。"
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "代わりに、下記のいずれかの接続を使用することができます。"

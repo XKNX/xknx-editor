@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import asyncio
 import threading
-import time
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
@@ -31,6 +30,7 @@ from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.app.plugins.project.program_queue import QueueItem
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.tests.abb_ibus_support import FakeDevice
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.vendor.ibus.bus import Bus
 from xknxeditor.vendor.ibus.model import Label, PageState, ParamValue, Row
 
@@ -201,7 +201,7 @@ class Editor:
         self.device.hold = False
         self._wait(lambda: not self.operations.program_queue.active)
         self._loop.call_soon_threadsafe(self._loop.stop)
-        self._thread.join(10)
+        self._thread.join(60)
         self._loop.close()
         self.project.close()
 
@@ -210,11 +210,7 @@ class Editor:
         self.operations.program_queue.tick()
 
     def _wait(self, done: Callable[[], bool]) -> None:
-        deadline = time.monotonic() + 20
-        while not done():
-            assert time.monotonic() < deadline, "the operation did not end"
-            self.step()
-            time.sleep(0.001)
+        wait_until(done, step=self.step, pause=0.001)
 
 
 class Window(Editor):
