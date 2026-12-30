@@ -22,6 +22,7 @@ from xknxeditor.namespaces.ids import unpadded_id
 from xknxeditor.proj.core import ip_secure
 from xknxeditor.proj.core.addressing import numbered_start
 from xknxeditor.proj.core.ga_security import (
+    commissioned_device_on,
     effective_mode,
     effective_modes,
     portions,
@@ -1926,14 +1927,10 @@ def _may_be_secured(
         return False
     if mode == "On" or group_address.security_key:
         return True
-    devices = _devices_on(session, group_address.id)
-    if device_id is not None:
-        devices.add(device_id)
-    return any(
-        (device := session.get(Device, other)) is not None
-        and secure_commissioned(device)
-        for other in devices
-    )
+    joining = session.get(Device, device_id) if device_id is not None else None
+    if joining is not None and secure_commissioned(joining):
+        return True
+    return commissioned_device_on(session, group_address.id)
 
 
 def _devices_on(session: Session, group_address_id: int) -> set[int]:

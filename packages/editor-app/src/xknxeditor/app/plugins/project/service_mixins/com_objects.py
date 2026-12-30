@@ -388,7 +388,7 @@ class ComObjectsMixin(Declared):
             except GroupAddressSecurityError:
                 refuse(S.GA_SECURE_LINK_REFUSED)
                 return None
-        self._bump(structural=False)
+        self._bump_linked()
         return link_id
 
     def set_com_object_sending(self, com_object_id: int, group_address_id: int) -> bool:
