@@ -716,8 +716,9 @@ class MonitorService:
         """Send an already encoded value as a GroupValueWrite; False when it was refused."""
         return self._send(address, GroupValueWrite(payload))
 
-    def send_read(self, address: str) -> None:
-        self._send(address, GroupValueRead())
+    def send_read(self, address: str) -> bool:
+        """Send a GroupValueRead; False when it was refused."""
+        return self._send(address, GroupValueRead())
 
     def _send(self, address: str, payload: GroupValueWrite | GroupValueRead) -> bool:
         """Send ``payload`` to ``address``; False when it was refused."""

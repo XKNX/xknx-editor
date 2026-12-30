@@ -143,6 +143,10 @@ class MonitorStrings:
         return _("e.g. 1/2/3")
 
     @property
+    def MONITOR_HISTORY_KEYS(self) -> str:
+        return _("Up and Down keys: bring back what was sent before")
+
+    @property
     def MONITOR_TYPE_LABEL(self) -> str:
         return _("Data Type:")
 
