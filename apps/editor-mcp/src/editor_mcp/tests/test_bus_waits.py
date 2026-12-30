@@ -411,7 +411,7 @@ def test_queued_timeout_rechecks_completion_before_canceling(
             "devices_to_forget",
             "it was waiting for an answer: whether the DALI gateway may forget 2 lamps and "
             "sensors the project does not know (connection_answer_overwrite; to keep them, "
-            "answer false and use connection_gira_dali_sync first)",
+            "answer false and use connection_gira_dali_sync for each DALI line first)",
         ),
         ("answered", None),
         (None, None),

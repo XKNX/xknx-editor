@@ -315,6 +315,9 @@ msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Yhdyskäytävän valaisimet ja anturit, joita projekti ei tunne: {count}. Tämä lataus saa yhdyskäytävän unohtamaan ne. Jos haluat säilyttää ne, lue ensin DALI-linja välilehdellä \"{tab}\" ja ota tulos projektiin."
 
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Yhdyskäytävä ei ilmoittanut kaikkia tuntemiaan valaisimia ja antureita. Tämä lataus saa sen unohtamaan ne, joita projekti ei tunne."
+
 msgid "Download anyway?"
 msgstr "Ladataanko silti?"
 

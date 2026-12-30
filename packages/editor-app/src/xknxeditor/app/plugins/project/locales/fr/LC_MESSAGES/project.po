@@ -316,6 +316,9 @@ msgstr "Appareils DALI trouvés et leurs affectations"
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Lampes et capteurs de la passerelle que le projet ne connaît pas : {count}. Avec ce téléchargement, la passerelle les oubliera. Pour les conserver, lisez d'abord la ligne DALI dans l'onglet « {tab} » et reprenez le résultat dans le projet."
 
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "La passerelle n'a pas indiqué toutes les lampes et tous les capteurs qu'elle connaît. Avec ce téléchargement, elle oubliera ceux que le projet ne connaît pas."
+
 msgid "Download anyway?"
 msgstr "Télécharger quand même ?"
 

@@ -687,6 +687,9 @@ msgstr "Dispozitivele DALI găsite și alocările lor"
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Lămpi și senzori din gateway pe care proiectul nu îi cunoaște: {count}. Prin această descărcare, gateway-ul îi uită. Pentru a-i păstra, citiți mai întâi linia DALI în fila „{tab}” și preluați rezultatul în proiect."
 
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Gateway-ul nu a indicat toate lămpile și toți senzorii pe care îi cunoaște. Prin această descărcare, îi uită pe cei pe care proiectul nu îi cunoaște."
+
 msgid "Download anyway?"
 msgstr "Descărcați totuși?"
 

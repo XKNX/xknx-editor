@@ -1056,9 +1056,9 @@ class OperationsService:
         finally:
             item.full_download_question = None
 
-    async def _confirm_forget(self, item: QueueItem, devices: int) -> bool:
+    async def _confirm_forget(self, item: QueueItem, devices: int | None) -> bool:
         """Ask in the Operations panel whether a DALI gateway may forget so many lamps and
-        sensors the project does not know."""
+        sensors the project does not know, None when it did not tell all."""
         item.devices_to_forget = devices
         try:
             return await self._confirm_full_download(item, "lamps not in the project")

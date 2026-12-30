@@ -253,11 +253,12 @@ async def devices_to_forget(
     security: DeviceSecurity | None,
     *,
     interface_max_apdu_length: int | None = None,
-) -> int:
+) -> int | None:
     """How many lamps and sensors the DALI gateway ``device`` knows on its lines and the project
     does not: a download of the parameters writes the project's tables over the gateway's, so it
-    would forget them. 0 for another device, one that runs another application (a new one) or
-    does not tell: the download itself says what is wrong then."""
+    would forget them. 0 for another device, one that does not answer or runs another application
+    (a new one): the download itself says what is wrong then. None when a table cannot be
+    read: the download connects anew, so it may well overwrite it."""
     from xknxeditor.app.gira_dali import read_project_line
     from xknxeditor.dali.gira_commissioning import read_long_addresses
 
@@ -271,8 +272,11 @@ async def devices_to_forget(
         return 0
     sensors = supports_dali2_sensors(app_id)
 
-    async def count(programmer: DeviceProgrammer) -> int:
-        unknown = 0
+    unknown: int | None = None
+
+    async def count(programmer: DeviceProgrammer) -> None:
+        nonlocal unknown
+        unknown = 0  # the gateway answers and runs the application
         for project in lines:
             known = {ecg.long_address for ecg in project.ecgs}
             known.update(sensor.long_address for sensor in project.control_devices)
@@ -280,10 +284,9 @@ async def devices_to_forget(
                 programmer, project.line, include_sensors=sensors
             )
             unknown += len(held - known)
-        return unknown
 
     try:
-        return await run_gira_dali_operation(
+        await run_gira_dali_operation(
             xknx,
             device.individual_address,
             security,
@@ -293,7 +296,8 @@ async def devices_to_forget(
         )
     except Exception as exc:
         logger.info("lamps the gateway knows not read before the download: %s", exc)
-        return 0
+        return 0 if unknown is None else None
+    return unknown
 
 
 __all__ = [

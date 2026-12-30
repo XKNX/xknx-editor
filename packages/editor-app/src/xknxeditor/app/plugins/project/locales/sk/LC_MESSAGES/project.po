@@ -687,6 +687,9 @@ msgstr "Nájdené zariadenia DALI a ich priradenia"
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Svietidlá a senzory v bráne, ktoré projekt nepozná: {count}. Týmto stiahnutím ich brána zabudne. Ak ich chcete zachovať, najprv načítajte linku DALI na karte „{tab}“ a prevezmite výsledok do projektu."
 
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Brána neoznámila všetky svietidlá a senzory, ktoré pozná. Týmto stiahnutím zabudne tie, ktoré projekt nepozná."
+
 msgid "Download anyway?"
 msgstr "Napriek tomu stiahnuť?"
 

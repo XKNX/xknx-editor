@@ -268,6 +268,10 @@ def test_the_question_about_forgotten_lamps_says_how_many(
     window.frame()
     assert M.download_forgets(4) in texts and M.DOWNLOAD_ANYWAY in texts
     assert S.FULL_DOWNLOAD_QUESTION not in texts
+    texts.clear()
+    item.devices_to_forget = None
+    window.frame()
+    assert M.download_forgets(None) in texts and M.DOWNLOAD_ANYWAY in texts
 
 
 @pytest.mark.parametrize("serial", [True, False])

@@ -243,6 +243,9 @@ async def test_a_question_about_forgotten_lamps_tells_their_number(
         item.devices_to_forget = 2
         entry = (await _data(client, "connection_operations"))["active"][0]
         assert entry["awaiting_overwrite_answer"] and entry["devices_to_forget"] == 2
+        item.devices_to_forget = None
+        entry = (await _data(client, "connection_operations"))["active"][0]
+        assert entry["devices_to_forget"] is None
         await _data(
             client, "connection_answer_overwrite", overwrite=False, node_id=node_id
         )

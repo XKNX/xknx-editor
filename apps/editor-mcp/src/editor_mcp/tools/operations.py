@@ -69,7 +69,7 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
         "canceled_by_user": item.canceled_by_user,
         "awaiting_overwrite_answer": item.open_overwrite_question is not None,
     }
-    if item.open_overwrite_question is not None and item.devices_to_forget:
+    if item.open_overwrite_question is not None and item.devices_to_forget != 0:
         entry["devices_to_forget"] = item.devices_to_forget
     if (
         item.open_serial_number_question is not None
@@ -230,7 +230,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
         canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the
         application in the device, or with devices_to_forget whether a DALI gateway may forget so
-        many lamps and sensors: answer with connection_answer_overwrite), when asked
+        many lamps and sensors, null when it did not tell all: answer with connection_answer_overwrite), when asked
         awaiting_serial_number_answer {found, stored, at_address, scope_after_yes, other_device} (the secured device
         in programming mode, or with at_address the device that answers at the address, has another
         serial number; scope_after_yes is the scope of the download a yes starts: that of this one,

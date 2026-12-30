@@ -686,6 +686,9 @@ msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Az átjáróban lévő lámpák és érzékelők, amelyeket a projekt nem ismer: {count}. Ettől a letöltéstől az átjáró elfelejti őket. A megtartásukhoz először olvassa be a DALI-vonalat a „{tab}” lapon, és vegye át az eredményt a projektbe."
 
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Az átjáró nem közölte az összes általa ismert lámpát és érzékelőt. Ettől a letöltéstől elfelejti azokat, amelyeket a projekt nem ismer."
+
 msgid "Download anyway?"
 msgstr "Mégis letölti?"
 

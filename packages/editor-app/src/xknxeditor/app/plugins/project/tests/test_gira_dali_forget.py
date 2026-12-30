@@ -111,6 +111,19 @@ async def test_a_gateway_that_does_not_tell_is_left_to_the_download(
     assert await devices_to_forget(_XKNX, gateway, None) == 0
 
 
+async def test_a_table_that_cannot_be_read_does_not_count_as_empty(
+    gateway: Device, bus: _Bus
+) -> None:
+    del bus.gateway._tables[11, PID_CONTROL_DEVICE_ADDRESSES]
+    assert await devices_to_forget(_XKNX, gateway, None) is None
+    with pytest.raises(DeviceProgrammingError, match="did not tell all"):
+        await download_device(_XKNX, gateway, DownloadScope.PARAMETERS)
+    assert not bus.downloads
+    # A number from the other tables would be too low.
+    bus.knows(0, PID_EVG_ADDRESSES, 0x111111, 0x222222)
+    assert await devices_to_forget(_XKNX, gateway, None) is None
+
+
 @pytest.mark.parametrize(
     "scope",
     [
@@ -124,10 +137,10 @@ async def test_the_download_asks_first(
     gateway: Device, bus: _Bus, scope: DownloadScope
 ) -> None:
     bus.knows(0, PID_EVG_ADDRESSES, 0x0BB930, 0x111111)
-    asked: list[int] = []
+    asked: list[int | None] = []
 
-    def answer(yes: bool) -> Callable[[int], Awaitable[bool]]:
-        async def confirm(count: int) -> bool:
+    def answer(yes: bool) -> Callable[[int | None], Awaitable[bool]]:
+        async def confirm(count: int | None) -> bool:
             assert not bus.downloads
             asked.append(count)
             return yes

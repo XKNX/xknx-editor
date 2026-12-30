@@ -316,6 +316,9 @@ msgstr "Знайдені пристрої DALI та їхні призначен�
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Світильники та датчики у шлюзі, яких немає у проєкті: {count}. Після цього завантаження шлюз їх забуде. Щоб зберегти їх, спочатку прочитайте лінію DALI на вкладці «{tab}» і перенесіть результат у проєкт."
 
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Шлюз повідомив не про всі відомі йому світильники та датчики. Після цього завантаження він забуде ті, яких немає у проєкті."
+
 msgid "Download anyway?"
 msgstr "Усе одно завантажити?"
 

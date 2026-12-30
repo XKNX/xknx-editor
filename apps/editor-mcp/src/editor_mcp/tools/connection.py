@@ -335,11 +335,16 @@ def _open_question(ctx: McpContext, item: QueueItem) -> str | None:
         )
     overwrite = item.full_download_question
     if overwrite is not None and not overwrite.done():
-        if item.devices_to_forget:
+        if item.devices_to_forget != 0:
+            number = (
+                "an unknown number of"
+                if item.devices_to_forget is None
+                else item.devices_to_forget
+            )
             return (
-                f"whether the DALI gateway may forget {item.devices_to_forget} lamps and "
-                "sensors the project does not know (connection_answer_overwrite; to keep them, "
-                "answer false and use connection_gira_dali_sync first)"
+                f"whether the DALI gateway may forget {number} lamps and sensors the project "
+                "does not know (connection_answer_overwrite; to keep them, answer false and "
+                "use connection_gira_dali_sync for each DALI line first)"
             )
         return (
             "whether to overwrite the application in the device "
@@ -1522,7 +1527,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         A download of the parameters of a Gira / Insta DALI gateway asks before the gateway would
         forget lamps or sensors the project does not know (awaiting_overwrite_answer with
         devices_to_forget in connection_operations, answered with connection_answer_overwrite);
-        connection_gira_dali_sync takes them over into the project first. Without the editor's
+        connection_gira_dali_sync takes those of one DALI line over into the project first. Without the editor's
         operations queue the download fails then.
 
         A FULL download gives the address to a new device only when no device answers there. It

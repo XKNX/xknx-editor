@@ -832,11 +832,11 @@ async def _ask_to_forget(
     device: Device,
     security: DeviceSecurity | None,
     interface_max_apdu_length: int | None,
-    confirm: Callable[[int], Awaitable[bool]] | None,
+    confirm: Callable[[int | None], Awaitable[bool]] | None,
 ) -> None:
     """Before a DALI gateway gets the project's tables: ask ``confirm`` when it would forget
-    lamps or sensors the project does not know, with their number. Without ``confirm`` the
-    download fails then."""
+    lamps or sensors the project does not know, with their number, or None when it did not tell
+    all. Without ``confirm`` the download fails then."""
     from xknxeditor.app.plugins.project.messages import S
     from xknxeditor.app.programming_dali import devices_to_forget
     from xknxeditor.download.partial import FullDownloadDeclined
@@ -844,7 +844,7 @@ async def _ask_to_forget(
     forgotten = await devices_to_forget(
         xknx, device, security, interface_max_apdu_length=interface_max_apdu_length
     )
-    if not forgotten:
+    if forgotten == 0:
         return
     if confirm is None:
         raise DeviceProgrammingError(S.download_forgets(forgotten))
@@ -885,7 +885,7 @@ async def download_device(
     confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     project_serial_number: bytes | None = None,
     confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
-    confirm_forget: Callable[[int], Awaitable[bool]] | None = None,
+    confirm_forget: Callable[[int | None], Awaitable[bool]] | None = None,
     *,
     native_required: bool = False,
 ) -> DownloadResult:

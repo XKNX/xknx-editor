@@ -315,6 +315,9 @@ msgstr "Fundne DALI-enheder og deres tildelinger"
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Lamper og sensorer i gatewayen, som projektet ikke kender: {count}. Denne download får gatewayen til at glemme dem. Hvis de skal bevares, så læs først DALI-linjen på fanen \"{tab}\", og overtag resultatet i projektet."
 
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Gatewayen oplyste ikke alle de lamper og sensorer, den kender. Denne download får den til at glemme dem, som projektet ikke kender."
+
 msgid "Download anyway?"
 msgstr "Download alligevel?"
 

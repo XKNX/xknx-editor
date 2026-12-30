@@ -2453,7 +2453,12 @@ class ProjectMessages:
         # What a copy of a DALI gateway does not get: the ballasts and sensors on its DALI line.
         return _("Found DALI devices and their assignments")
 
-    def download_forgets(self, count: int) -> str:
+    def download_forgets(self, count: int | None) -> str:
+        if count is None:
+            return _(
+                "The gateway did not tell all lamps and sensors it knows. This download makes "
+                "it forget those the project does not know."
+            )
         return _(
             "Lamps and sensors in the gateway that the project does not know: {count}. This "
             "download makes the gateway forget them. To keep them, read the DALI line in the "

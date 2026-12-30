@@ -314,6 +314,9 @@ msgstr "找到的 DALI 设备及其分配"
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "网关中有而项目中没有的灯具和传感器：{count}。此次下载会使网关忘记它们。若要保留，请先在“{tab}”选项卡中读取 DALI 线路，并将结果导入项目。"
 
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "网关未报告其已知的全部灯具和传感器。此次下载会使网关忘记项目中没有的灯具和传感器。"
+
 msgid "Download anyway?"
 msgstr "仍要下载吗？"
 

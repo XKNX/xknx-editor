@@ -351,7 +351,7 @@ def _render_full_download_question(item: QueueItem) -> None:
     question = item.open_overwrite_question
     if question is None:
         return
-    if item.devices_to_forget:
+    if item.devices_to_forget != 0:
         imgui.text_wrapped(M.download_forgets(item.devices_to_forget))
         imgui.text_wrapped(M.DOWNLOAD_ANYWAY)
     else:

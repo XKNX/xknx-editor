@@ -2274,7 +2274,7 @@ class ConnectionService(ConnectionStateMonitor):
         confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
         project_serial_number: bytes | None = None,
         confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
-        confirm_forget: Callable[[int], Awaitable[bool]] | None = None,
+        confirm_forget: Callable[[int | None], Awaitable[bool]] | None = None,
     ) -> Future[Any] | None:
         """Download the device's configured application/parameters onto the bus.
 

@@ -27,6 +27,7 @@ DOMAIN_ADDRESS = bytes.fromhex("00fa12345678")
 _DEVICE = SimpleNamespace(
     individual_address="1.2.20",
     name="Sensor",
+    app=None,
     download_plugin_required=False,
     factory_image=None,
     second_application=None,
