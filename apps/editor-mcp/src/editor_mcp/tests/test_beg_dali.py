@@ -171,6 +171,9 @@ async def test_each_change_is_one_undo_step(gateway_server) -> None:
         ({"action": "set_scene", "dali_device": 3, "scene": 1, "level": 5}, "has no scenes"),
         ({"action": "set_device_number", "dali_device": 2, "device_number": 0}, "already bound"),
         ({"action": "set_location", "dali_device": 1}, "location is a text"),
+        ({"action": "set_scene", "dali_device": 1, "scene": 1, "value": 5}, "either level or remove=true"),
+        ({"action": "set_scene", "dali_device": 1, "scene": 1, "level": 5, "remove": True}, "either level or remove=true"),
+        ({"action": "set_device_number", "dali_device": 1, "value": 5}, "either device_number or remove=true"),
         ({"action": "set_gateway"}, "needs a name or a description"),
     ],
 )  # fmt: skip
@@ -185,6 +188,28 @@ async def test_a_refused_change_changes_nothing(
                 "project_beg_dali_edit", {"node_id": node_id, **arguments}
             )
     assert len(project.history()) == before
+
+
+async def test_a_scene_and_a_device_number_are_removed_when_asked(
+    gateway_server,
+) -> None:
+    server, project, node_id = gateway_server
+    project.beg_dali_set_scene(node_id, 1, 5, 60)
+    async with Client(server) as client:
+        for arguments in (
+            {"action": "set_scene", "scene": 5},
+            {"action": "set_device_number"},
+        ):
+            read = await _data(
+                client,
+                "project_beg_dali_edit",
+                node_id=node_id,
+                dali_device=1,
+                remove=True,
+                **arguments,
+            )
+    lamp = _lamp(read)
+    assert lamp["scenes"][5] is None and lamp["device_number"] is None
 
 
 async def test_the_batch_op_changes_and_rolls_back(gateway_server) -> None:

@@ -20,6 +20,7 @@ from xknxeditor.dali.beg.blob import (
     dumps,
     parse_blob,
     serialize_blob,
+    serialize_rows,
 )
 from xknxeditor.dali.beg.editing import (
     BegEditError,
@@ -562,3 +563,22 @@ def test_each_line_has_its_own_device_numbers() -> None:
     )
     project = bind_device_number(bind_device_number(project, 1, 5), 2, 5)
     assert [d.device_number for d in project.gateways[0].devices] == [5, 5]
+
+
+def test_a_change_to_what_is_there_changes_nothing() -> None:
+    """The colour of a scene is stored in another way when the table is written again."""
+    project = set_scene(add_virtual_devices(empty_project(), 8), 1, 0, 40)
+    lamp = find_device(project, 1)
+    assert lamp.parameters is not None
+    rows = tuple(
+        replace(row, tc_value=15, rgb_value=0xFF) if row.scene_active else row
+        for row in lamp.parameters
+    )
+    fields = {**lamp.fields, "parameters": serialize_rows(rows)}
+    gateway = replace(
+        project.gateways[0], devices=(replace(lamp, parameters=rows, fields=fields),)
+    )
+    project = replace(project, gateways=(gateway,))
+    assert set_group(project, 1, 3, False) == project
+    assert set_scene(project, 1, 0, 40) == project
+    assert set_group(project, 1, 3, True) != project
