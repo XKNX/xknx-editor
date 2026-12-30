@@ -32,6 +32,7 @@ from editor_gui.plugins.project.ui.paste_special import (
     render_copy_name_path_items,
     render_delete_item,
 )
+from editor_gui.plugins.project.ui.tree_branches import Branches, TreeBranches
 from editor_gui.plugins.project.ui.tree_drag import (
     Dragged,
     drag_source,
@@ -300,6 +301,7 @@ class TopologyPanel:
         get_session: GetSession = one_session,
         reading: Reading = never_busy,
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
+        branches: TreeBranches | None = None,
     ) -> None:
         """``on_park_device`` clears a device's (by id) device number, keeping it on its line
         ("Park"). ``on_add_devices`` opens the catalog to add devices to a segment (by id; None:
@@ -381,6 +383,8 @@ class TopologyPanel:
         self._on_create_line = on_create_line
         self._on_remove_line = on_remove_line
         self._filter_text: str = ""
+        # Which branches are open, also after a restart.
+        self._branches = branches or TreeBranches("topology")
         # The selected row as Ctrl+C/X/V take it, and the devices selected, found each frame.
         self._shortcut_row: ShortcutRow | None = None
         self._rows = TreeRows()
@@ -450,6 +454,7 @@ class TopologyPanel:
         begin_tree_area("##topology_tree", real=real)
         self._shortcut_row = None
         self._rows.begin()
+        self._branches.begin(self._all_branches, filtering=bool(words))
         rows: dict[int, list[_LineRows]] = {}
         ordered_ids: list[int] = []
         # The Shift range includes matching devices in collapsed branches, in tree order.
@@ -489,11 +494,21 @@ class TopologyPanel:
         )
         self._reveal = frozenset()
         self._rows.end(real=real)
+        self._branches.end()
         if self._paste_dialog is not None:
             self._paste_dialog.handle_shortcuts(self._shortcut_row, self._rows)
         else:
             handle_row_keys(self._shortcut_row, self._rows)
         imgui.end_child()
+
+    def _all_branches(self) -> Branches:
+        yield "unassigned", True
+        for area in self._get_areas():
+            yield f"area_{area.id}", True
+            for line in self._get_lines(area.id):
+                yield f"line_{line.id}", True
+                for segment in line.segments:
+                    yield f"segment_{segment.id}", True
 
     def _render_tree(
         self,
@@ -516,6 +531,8 @@ class TopologyPanel:
                 S.TOPOLOGY_ADD_AREAS_ITEM, no_room(_MAX_AREAS - len(self._get_areas()))
             ):
                 self._start_add_areas()
+            imgui.separator()
+            self._branches.render_menu_items()
             imgui.end_popup()
 
         if self._open_delete_device_popup:
@@ -583,12 +600,19 @@ class TopologyPanel:
                         ),
                         on_delete=lambda a=area, m=main: self._delete_area(a, m),
                     )
-            if words or any(self._reveals(row) for row in lines):
-                imgui.set_next_item_open(True, imgui.Cond_.always)
-            label = node_label(self._format_area_label(area, main), f"area_{area.id}")
+            branch = f"area_{area.id}"
+            reveal = bool(words) or any(self._reveals(row) for row in lines)
+            label = node_label(self._format_area_label(area, main), branch)
             # The context menu belongs to the node whether it is open or closed.
             self._rows.row(("area", area.id))
+            if reveal or branch not in self._branches.drawn:
+                self._branches.before(branch, first=True, reveal=reveal)
             area_open = tree_node(label, area_flags)
+            if (
+                not area_flags & imgui.TreeNodeFlags_.leaf
+                and self._branches.drawn.get(branch) != area_open
+            ):
+                self._branches.after(branch, area_open, first=True, reveal=reveal)
             if row_chosen():
                 self._select_element(kind, area.id)
             self._render_area_context_menu(area, [row.line for row in lines], main)
@@ -611,8 +635,7 @@ class TopologyPanel:
                 imgui.TreeNodeFlags_.default_open
                 | imgui.TreeNodeFlags_.span_avail_width
             )
-            if words or any(device.node_id in self._reveal for device in unassigned):
-                imgui.set_next_item_open(True, imgui.Cond_.always)
+            reveal = any(device.node_id in self._reveal for device in unassigned)
             # An id of its own while filtering: it is open or closed as before once the filter is
             # cleared.
             label = node_label(
@@ -620,7 +643,15 @@ class TopologyPanel:
                 "found##unassigned" if words else "unassigned",
             )
             self._rows.row(("unassigned",))
+            if words:
+                imgui.set_next_item_open(True, imgui.Cond_.always)
+            elif reveal or "unassigned" not in self._branches.drawn:
+                self._branches.before("unassigned", first=True, reveal=reveal)
             unassigned_open = tree_node(label, unassigned_flags)
+            if not words and self._branches.drawn.get("unassigned") != unassigned_open:
+                self._branches.after(
+                    "unassigned", unassigned_open, first=True, reveal=reveal
+                )
             keyboard_moved_here()
             if unassigned_open:
                 with leaf_rows(nodes=True):
@@ -656,10 +687,17 @@ class TopologyPanel:
                 on_delete=lambda: self._delete_line(area, line),
             )
         label = self._format_line_label(area, line)
-        if self._filter_text.strip() or self._reveals(row):
-            imgui.set_next_item_open(True, imgui.Cond_.always)
+        branch = f"line_{line.id}"
+        reveal = bool(self._filter_text.strip()) or self._reveals(row)
         self._rows.row(("line", line.id))
-        opened = tree_node(node_label(label, f"line_{line.id}"), flags)
+        if reveal or branch not in self._branches.drawn:
+            self._branches.before(branch, first=True, reveal=reveal)
+        opened = tree_node(node_label(label, branch), flags)
+        if (
+            not flags & imgui.TreeNodeFlags_.leaf
+            and self._branches.drawn.get(branch) != opened
+        ):
+            self._branches.after(branch, opened, first=True, reveal=reveal)
         if row_chosen():
             self._select_element("line", line.id)
         self._render_line_context_menu(area, line, path)
@@ -721,12 +759,19 @@ class TopologyPanel:
                 on_delete=lambda: self._delete_segment(area, line, segment),
             )
         label = self._format_segment_label(area, line, segment)
-        if self._filter_text.strip() or any(
+        branch = f"segment_{segment.id}"
+        reveal = bool(self._filter_text.strip()) or any(
             device.node_id in self._reveal for device in devices
-        ):
-            imgui.set_next_item_open(True, imgui.Cond_.always)
+        )
         self._rows.row(("segment", segment.id))
-        opened = tree_node(node_label(label, f"segment_{segment.id}"), flags)
+        if reveal or branch not in self._branches.drawn:
+            self._branches.before(branch, first=True, reveal=reveal)
+        opened = tree_node(node_label(label, branch), flags)
+        if (
+            not flags & imgui.TreeNodeFlags_.leaf
+            and self._branches.drawn.get(branch) != opened
+        ):
+            self._branches.after(branch, opened, first=True, reveal=reveal)
         if row_chosen():
             self._select_element("segment", segment.id)
         if context_menu(f"##segment_ctx_{segment.id}"):
@@ -743,6 +788,8 @@ class TopologyPanel:
                     PasteTarget("segment", segment.id) if c.kind == "device" else None
                 ),
             )
+            imgui.separator()
+            self._branches.render_menu_items()
             imgui.separator()
             if render_delete_item():
                 self._delete_segment(area, line, segment)
@@ -1333,6 +1380,8 @@ class TopologyPanel:
                     lambda c: self._line_copy_target(area, main, c, area_node=True),
                 )
             imgui.separator()
+            self._branches.render_menu_items()
+            imgui.separator()
             if render_delete_item():
                 self._delete_area(area, main)
             imgui.end_popup()
@@ -1352,6 +1401,8 @@ class TopologyPanel:
                 Dragged("line", (line.id,)) if line.number != 0 else None,
                 lambda c: self._line_copy_target(area, line, c),
             )
+            imgui.separator()
+            self._branches.render_menu_items()
             imgui.separator()
             if render_delete_item():
                 self._delete_line(area, line)
