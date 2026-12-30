@@ -6,6 +6,7 @@ from datetime import datetime
 from types import SimpleNamespace
 from typing import Any, cast
 
+import pytest
 from xknx.cemi import CEMIFrame, CEMILData, CEMIMessageCode
 from xknx.dpt import DPTBinary
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
@@ -503,6 +504,33 @@ def test_nothing_is_sent_or_replayed_to_a_protected_group_address() -> None:
         assert plan.refused == "7/0/1 is in the protected group 7/0/"
         assert not plan.items
         assert not service.replaying
+        assert connection.sent == []
+    finally:
+        set_protected([])
+
+
+@pytest.mark.parametrize("address", ["0/0/0", "0/0/1", "0/1/5"])
+def test_nothing_is_sent_or_replayed_to_a_protected_main_group_0(address: str) -> None:
+    from xknxeditor.app.plugins.connection.write_guard import set_protected
+
+    service, connection = _connected()
+    set_protected(["0/"])
+    try:
+        assert service.protected_reason(address)
+        service.send_read(address)
+        assert not service.send_payload(address, DPTBinary(1))
+        for payload in (GroupValueRead(), GroupValueWrite(DPTBinary(1))):
+            plan = service.start_replay(
+                [
+                    MonitorRecord(
+                        kind=RecordKind.TELEGRAM, ticks=0, raw=_raw(address, payload)
+                    )
+                ]
+            )
+            assert not plan.items
+            # A replay leaves out what was sent to the broadcast address in any case.
+            refused = f"{address} is in the protected group 0/"
+            assert plan.refused == ("" if address == "0/0/0" else refused)
         assert connection.sent == []
     finally:
         set_protected([])
