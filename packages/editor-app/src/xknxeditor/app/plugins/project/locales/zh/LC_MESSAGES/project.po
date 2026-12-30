@@ -3769,6 +3769,14 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} 个组的说明已更改。"
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} 个组的名称已更改："
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} 个组地址的名称已更改："
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "有 {count} 个组地址无法放入组中。"
@@ -7015,6 +7023,16 @@ msgstr "既不发送也不接收"
 
 msgid "The product data of the device is missing"
 msgstr "缺少设备的产品数据"
+
+msgid "Not linked yet"
+msgstr "尚未链接"
+
+msgid "Sender: {devices}"
+msgstr "发送者：{devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} 个已链接的组对象"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

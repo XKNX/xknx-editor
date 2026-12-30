@@ -226,6 +226,26 @@ def test_a_supporting_provider_replaces_the_plugin_points(
             S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
             "DALI (Bus)",
         ),
+        (
+            "M-0064_A-7311-21-35AD-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-006C_A-C031-21-DA28-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-019C_A-C031-21-9348-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-0077_A-DA11-21-A287-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
         ("M-0001_A-9A1B-03-0000", S.PLUGIN_CONFIGURATION_APP_PARTIAL, "DALI (Siemens)"),
         ("M-0083_A-0054-10-0000", S.PLUGIN_CONFIGURATION_APP_FULL, "Plugin Config"),
         ("M-0008_A-9999-10-0000", S.PLUGIN_CONFIGURATION_APP, ""),

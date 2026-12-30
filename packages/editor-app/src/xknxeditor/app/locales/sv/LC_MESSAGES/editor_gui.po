@@ -1098,6 +1098,9 @@ msgstr "Upprepa lösenord"
 msgid "The passwords do not match."
 msgstr "Lösenorden överensstämmer inte."
 
+msgid "Creating the project…"
+msgstr "Skapar projektet…"
+
 msgid "Saving the project…"
 msgstr "Sparar projektet…"
 
@@ -2249,3 +2252,11 @@ msgstr "Spara importerat projekt som"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Inget öppnades. Importen behöver en plats för den nya projektfilen."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} enhet finns inte på någon linje och saknas i det exporterade ETS-projektet. Placera den på en linje först och exportera igen."
+msgstr[1] "{count} enheter finns inte på någon linje och saknas i det exporterade ETS-projektet. Placera dem på en linje först och exportera igen."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Lägg till produktdata som saknas i katalogen och exportera igen: {references}"

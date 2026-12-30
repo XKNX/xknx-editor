@@ -982,6 +982,9 @@ msgstr "Zopakovať heslo"
 msgid "The passwords do not match."
 msgstr "Heslá sa nezhodujú."
 
+msgid "Creating the project…"
+msgstr "Projekt sa vytvára…"
+
 msgid "Saving the project…"
 msgstr "Projekt sa ukladá…"
 
@@ -2349,3 +2352,12 @@ msgstr "Uložiť importovaný projekt ako"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nič sa neotvorilo. Import potrebuje umiestnenie pre nový súbor projektu."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} zariadenie nie je na žiadnej linke a chýba v exportovanom projekte ETS. Najprv ho umiestnite na linku a exportujte znova."
+msgstr[1] "{count} zariadenia nie sú na žiadnej linke a chýbajú v exportovanom projekte ETS. Najprv ich umiestnite na linku a exportujte znova."
+msgstr[2] "{count} zariadení nie je na žiadnej linke a chýbajú v exportovanom projekte ETS. Najprv ich umiestnite na linku a exportujte znova."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Pridajte chýbajúce údaje o produktoch do katalógu a zopakujte export: {references}"

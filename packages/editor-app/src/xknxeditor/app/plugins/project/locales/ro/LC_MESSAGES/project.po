@@ -3923,6 +3923,18 @@ msgstr[0] "{count} grup a primit altă descriere."
 msgstr[1] "{count} grupuri au primit altă descriere."
 msgstr[2] "{count} de grupuri au primit altă descriere."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grup a primit alt nume:"
+msgstr[1] "{count} grupuri au primit alt nume:"
+msgstr[2] "{count} de grupuri au primit alt nume:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} adresă de grup a primit alt nume:"
+msgstr[1] "{count} adrese de grup au primit alt nume:"
+msgstr[2] "{count} de adrese de grup au primit alt nume:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} adresă de grup nu a putut fi plasată într-un grup."
@@ -7249,6 +7261,18 @@ msgstr "Nici nu transmite, nici nu recepționează"
 
 msgid "The product data of the device is missing"
 msgstr "Lipsesc datele de produs ale dispozitivului"
+
+msgid "Not linked yet"
+msgstr "Încă nelegată"
+
+msgid "Sender: {devices}"
+msgstr "Emițător: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} obiect de comunicare legat"
+msgstr[1] "{count} obiecte de comunicare legate"
+msgstr[2] "{count} de obiecte de comunicare legate"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

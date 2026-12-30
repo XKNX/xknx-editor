@@ -978,6 +978,9 @@ msgstr "Jelszó megismétlése"
 msgid "The passwords do not match."
 msgstr "A jelszavak nem egyeznek."
 
+msgid "Creating the project…"
+msgstr "Projekt létrehozása…"
+
 msgid "Saving the project…"
 msgstr "Projekt mentése…"
 
@@ -2318,3 +2321,11 @@ msgstr "Importált projekt mentése másként"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Semmi sem lett megnyitva. Az importáláshoz meg kell adni az új projektfájl helyét."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} eszköz nincs vonalhoz rendelve, ezért hiányzik az exportált ETS-projektből. Először helyezze egy vonalra, majd exportálja újra."
+msgstr[1] "{count} eszköz nincs vonalhoz rendelve, ezért hiányoznak az exportált ETS-projektből. Először helyezze őket egy vonalra, majd exportálja újra."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Adja hozzá a hiányzó termékadatokat a katalógushoz, majd exportáljon újra: {references}"

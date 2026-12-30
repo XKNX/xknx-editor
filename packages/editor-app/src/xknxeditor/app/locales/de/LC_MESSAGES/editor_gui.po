@@ -1056,6 +1056,9 @@ msgstr "Passwort wiederholen"
 msgid "The passwords do not match."
 msgstr "Die Passwörter stimmen nicht überein."
 
+msgid "Creating the project…"
+msgstr "Projekt wird erstellt…"
+
 msgid "Saving the project…"
 msgstr "Projekt wird gespeichert…"
 
@@ -2400,3 +2403,11 @@ msgstr "Importiertes Projekt speichern unter"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Es wurde nichts geöffnet. Für den Import wird ein Speicherort für die neue Projektdatei benötigt."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} Gerät liegt auf keiner Linie und fehlt im exportierten ETS-Projekt. Ordnen Sie es zuerst einer Linie zu und exportieren Sie erneut."
+msgstr[1] "{count} Geräte liegen auf keiner Linie und fehlen im exportierten ETS-Projekt. Ordnen Sie sie zuerst einer Linie zu und exportieren Sie erneut."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Fügen Sie die fehlenden Produktdaten zum Katalog hinzu und exportieren Sie erneut: {references}"

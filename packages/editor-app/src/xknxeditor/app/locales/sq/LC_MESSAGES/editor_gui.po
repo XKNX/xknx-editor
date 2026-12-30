@@ -1098,6 +1098,9 @@ msgstr "Përsërit fjalëkalimin"
 msgid "The passwords do not match."
 msgstr "Fjalëkalimet nuk përputhen."
 
+msgid "Creating the project…"
+msgstr "Po krijohet projekti…"
+
 msgid "Saving the project…"
 msgstr "Po ruhet projekti…"
 
@@ -2249,3 +2252,11 @@ msgstr "Ruaj projektin e importuar si"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nuk u hap asgjë. Importimi ka nevojë për një vendndodhje për skedarin e ri të projektit."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} pajisje nuk është në asnjë linjë dhe mungon në projektin e eksportuar ETS. Vendoseni fillimisht në një linjë dhe eksportojeni përsëri."
+msgstr[1] "{count} pajisje nuk janë në asnjë linjë dhe mungojnë në projektin e eksportuar ETS. Vendosini fillimisht në një linjë dhe eksportojeni përsëri."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Shtoni të dhënat e produkteve që mungojnë në katalog dhe eksportoni përsëri: {references}"
