@@ -1098,6 +1098,9 @@ msgstr "Gentag adgangskode"
 msgid "The passwords do not match."
 msgstr "Adgangskoderne stemmer ikke overens."
 
+msgid "Creating the project…"
+msgstr "Opretter projektet…"
+
 msgid "Saving the project…"
 msgstr "Gemmer projektet…"
 
@@ -2243,3 +2246,11 @@ msgstr "Klassisk"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Brugerfladen ændres, næste gang du starter editoren."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} enhed er ikke på nogen linje og mangler i det eksporterede ETS-projekt. Placer den på en linje først, og eksporter igen."
+msgstr[1] "{count} enheder er ikke på nogen linje og mangler i det eksporterede ETS-projekt. Placer dem på en linje først, og eksporter igen."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Føj de manglende produktdata til kataloget, og eksportér igen: {references}"

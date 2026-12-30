@@ -1094,6 +1094,9 @@ msgstr "パスワードを再入力"
 msgid "The passwords do not match."
 msgstr "パスワードが一致しません。"
 
+msgid "Creating the project…"
+msgstr "プロジェクトを作成中…"
+
 msgid "Saving the project…"
 msgstr "プロジェクトを保存中…"
 
@@ -2212,3 +2215,10 @@ msgstr "クラシック"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "次回エディターを起動すると、ユーザーインターフェースが切り替わります。"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count}台のデバイスがラインに配置されていないため、エクスポートされたETSプロジェクトに含まれていません。先にラインへ配置してから再度エクスポートしてください。"
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "不足している製品データをカタログに追加し、再度エクスポートしてください: {references}"

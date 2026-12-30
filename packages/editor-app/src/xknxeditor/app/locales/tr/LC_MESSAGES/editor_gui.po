@@ -1098,6 +1098,9 @@ msgstr "Parolayı Tekrarla"
 msgid "The passwords do not match."
 msgstr "Parola uyuşmuyor."
 
+msgid "Creating the project…"
+msgstr "Proje oluşturuluyor…"
+
 msgid "Saving the project…"
 msgstr "Proje kaydediliyor…"
 
@@ -2243,3 +2246,11 @@ msgstr "Klasik"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Düzenleyiciyi bir sonraki başlatışınızda kullanıcı arayüzü değişecek."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} cihaz hiçbir hatta değil ve dışa aktarılan ETS projesinde eksik. Önce bir hatta yerleştirip tekrar dışa aktarın."
+msgstr[1] "{count} cihaz hiçbir hatta değil ve dışa aktarılan ETS projesinde eksik. Önce bir hatta yerleştirip tekrar dışa aktarın."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Eksik ürün verilerini kataloğa ekleyin ve yeniden dışa aktarın: {references}"

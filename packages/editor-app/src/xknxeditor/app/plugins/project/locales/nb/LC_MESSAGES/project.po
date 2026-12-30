@@ -3834,6 +3834,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} gruppe fikk en annen beskrivelse."
 msgstr[1] "{count} grupper fikk en annen beskrivelse."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} gruppe fikk et annet navn:"
+msgstr[1] "{count} grupper fikk et annet navn:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} gruppeadresse fikk et annet navn:"
+msgstr[1] "{count} gruppeadresser fikk et annet navn:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} gruppeadresse kunne ikke plasseres i en gruppe."
@@ -7121,6 +7131,17 @@ msgstr "Verken sender eller mottar"
 
 msgid "The product data of the device is missing"
 msgstr "Enhetens produktdata mangler"
+
+msgid "Not linked yet"
+msgstr "Ikke koblet ennå"
+
+msgid "Sender: {devices}"
+msgstr "Avsender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} koblet gruppeobjekt"
+msgstr[1] "{count} koblede gruppeobjekter"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

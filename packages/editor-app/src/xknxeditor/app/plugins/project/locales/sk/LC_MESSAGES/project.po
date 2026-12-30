@@ -3923,6 +3923,18 @@ msgstr[0] "{count} skupina dostala iný popis."
 msgstr[1] "{count} skupiny dostali iný popis."
 msgstr[2] "{count} skupín dostalo iný popis."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} skupina dostala iný názov:"
+msgstr[1] "{count} skupiny dostali iný názov:"
+msgstr[2] "{count} skupín dostalo iný názov:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} skupinová adresa dostala iný názov:"
+msgstr[1] "{count} skupinové adresy dostali iný názov:"
+msgstr[2] "{count} skupinových adries dostalo iný názov:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} skupinovú adresu sa nepodarilo zaradiť do skupiny."
@@ -7249,6 +7261,18 @@ msgstr "Nevysiela ani neprijíma"
 
 msgid "The product data of the device is missing"
 msgstr "Chýbajú produktové údaje zariadenia"
+
+msgid "Not linked yet"
+msgstr "Zatiaľ neprepojené"
+
+msgid "Sender: {devices}"
+msgstr "Odosiela: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} prepojený skupinový objekt"
+msgstr[1] "{count} prepojené skupinové objekty"
+msgstr[2] "{count} prepojených skupinových objektov"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
