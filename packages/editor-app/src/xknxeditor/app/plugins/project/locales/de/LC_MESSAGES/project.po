@@ -7263,6 +7263,17 @@ msgstr "Sendet nicht und empfängt nicht"
 msgid "The product data of the device is missing"
 msgstr "Die Produktdaten des Geräts fehlen"
 
+msgid "Not linked yet"
+msgstr "Noch nicht verbunden"
+
+msgid "Sender: {devices}"
+msgstr "Sender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} verbundenes Kommunikationsobjekt"
+msgstr[1] "{count} verbundene Kommunikationsobjekte"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} weiteres Kommunikationsobjekt in den Gruppenadressen"

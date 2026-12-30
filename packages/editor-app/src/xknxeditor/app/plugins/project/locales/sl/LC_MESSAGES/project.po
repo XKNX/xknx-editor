@@ -7365,6 +7365,19 @@ msgstr "Ne pošilja in ne prejema"
 msgid "The product data of the device is missing"
 msgstr "Manjkajo podatki o izdelku naprave"
 
+msgid "Not linked yet"
+msgstr "Še ni povezano"
+
+msgid "Sender: {devices}"
+msgstr "Pošilja: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} povezan komunikacijski objekt"
+msgstr[1] "{count} povezana komunikacijska objekta"
+msgstr[2] "{count} povezani komunikacijski objekti"
+msgstr[3] "{count} povezanih komunikacijskih objektov"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Še {count} komunikacijski objekt v skupinskih naslovih"

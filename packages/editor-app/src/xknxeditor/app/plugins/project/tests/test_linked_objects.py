@@ -125,6 +125,31 @@ def test_the_objects_follow_the_links_and_are_read_once(
     assert count() == 0
 
 
+def test_the_links_are_read_once_for_all_addresses(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    addresses = [
+        _made(project.create_group_address(f"1/0/{n}", "Switch")) for n in range(1, 6)
+    ]
+    reads: list[int] = []
+    links = ProjectService.device_links
+
+    def device_links(self: ProjectService) -> object:
+        reads.append(self.revision)
+        return links(self)
+
+    monkeypatch.setattr(ProjectService, "device_links", device_links)
+    for _ in range(3):
+        for address in addresses:
+            project.linked_group_objects(address)
+    assert len(reads) == 1
+    project.link_com_object_to_ga(_object(project, 253), addresses[0])
+    reads.clear()
+    assert len(project.linked_group_objects(addresses[0]) or ()) == 1
+    assert project.linked_group_objects(addresses[1]) == ()
+    assert len(reads) == 1
+
+
 def test_a_device_without_product_data_is_named(tmp_path: Path) -> None:
     lines = _two_lines(tmp_path)
     _lose_product(lines.path, lines.inside)

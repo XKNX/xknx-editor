@@ -7024,6 +7024,16 @@ msgstr "既不发送也不接收"
 msgid "The product data of the device is missing"
 msgstr "缺少设备的产品数据"
 
+msgid "Not linked yet"
+msgstr "尚未链接"
+
+msgid "Sender: {devices}"
+msgstr "发送者：{devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} 个已链接的组对象"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "组地址中还有 {count} 个组对象"
