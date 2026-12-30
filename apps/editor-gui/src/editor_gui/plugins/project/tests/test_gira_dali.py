@@ -374,6 +374,8 @@ def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
         _render_abb_ibus=None,
         _render_carel=None,
         _render_griesser=None,
+        _render_griesser_jax=None,
+        _render_beg_dali=None,
         _render_gira_dali=rendered.append,
         _render_plugin_params=None,
     )

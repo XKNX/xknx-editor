@@ -60,8 +60,10 @@ from xknxeditor.app.local_time import stamp_text
 from xknxeditor.app.native_pages import native_pages
 from xknxeditor.app.plugins.health.type_sizes import datapoint_type_size
 from xknxeditor.app.plugins.project.abb_ibus.strings import S as IBUS
+from xknxeditor.app.plugins.project.beg_dali.strings import S as BEG_DALI
 from xknxeditor.app.plugins.project.carel.strings import S as CAREL
 from xknxeditor.app.plugins.project.griesser.strings import S as GRIESSER
+from xknxeditor.app.plugins.project.griesser_jax.strings import S as GRIESSER_JAX
 from xknxeditor.app.plugins.project.manufacturer_tool import (
     Coverage,
     ManufacturerTool,
@@ -70,8 +72,12 @@ from xknxeditor.app.plugins.project.manufacturer_tool import (
 )
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.operation_text import reset_presets
+from xknxeditor.app.plugins.project.service_mixins.beg_dali import is_beg_dali
 from xknxeditor.app.plugins.project.service_mixins.carel import is_carel
 from xknxeditor.app.plugins.project.service_mixins.griesser import is_griesser
+from xknxeditor.app.plugins.project.service_mixins.griesser_jax import (
+    is_griesser_jax,
+)
 from xknxeditor.app.plugins.project.smarttouch import is_smarttouch
 from xknxeditor.app.programming_abb_ibus import ibus_device
 from xknxeditor.dali.gira_model import line_count as gira_dali_line_count
@@ -176,6 +182,21 @@ def _tool_tab_label(tab: ToolTab) -> str:
             return CAREL.TAB
         case ToolTab.GRIESSER:
             return GRIESSER.TAB
+        case ToolTab.GRIESSER_JAX:
+            return GRIESSER_JAX.TAB
+        case ToolTab.BEG_DALI:
+            return BEG_DALI.TAB
+
+
+def _own_note(tab: ToolTab | None) -> str | None:
+    """The note of a tab whose manufacturer's tool is no plug-in of the product data."""
+    match tab:
+        case ToolTab.GRIESSER_JAX:
+            return GRIESSER_JAX.NOTE
+        case ToolTab.BEG_DALI:
+            return BEG_DALI.NOTE
+        case _:
+            return None
 
 
 def _move_cursor_up(distance: float) -> None:
@@ -457,6 +478,8 @@ class ConfigurePanel:
         render_abb_ibus: Callable[[Device], None] | None = None,
         render_carel: Callable[[Device], None] | None = None,
         render_griesser: Callable[[Device], None] | None = None,
+        render_griesser_jax: Callable[[Device], None] | None = None,
+        render_beg_dali: Callable[[Device], None] | None = None,
         render_plugin_params: Callable[[Device], None] | None = None,
         has_plugin_params: Callable[[Device], bool] | None = None,
         plugin_capabilities: Callable[[Device], PluginCapabilities | None]
@@ -731,6 +754,8 @@ class ConfigurePanel:
         self._render_abb_ibus = render_abb_ibus
         self._render_carel = render_carel
         self._render_griesser = render_griesser
+        self._render_griesser_jax = render_griesser_jax
+        self._render_beg_dali = render_beg_dali
         self._render_plugin_params = render_plugin_params
         self._has_plugin_params = has_plugin_params
         self._plugin_capabilities = plugin_capabilities
@@ -1085,7 +1110,10 @@ class ConfigurePanel:
         if len(plugin_points) == 1:
             notices.append(plugin_points[0][0])
         tab = _tool_tab_label(tool.tab) if tool.tab is not None else ""
-        if (
+        own_note = _own_note(tool.tab)
+        if own_note is not None:
+            notices.append(own_note.format(tab=tab))
+        elif (
             covered
             and plugins.configuration_app is None
             and (
@@ -1103,7 +1131,7 @@ class ConfigurePanel:
             notices.append(template.format(tab=tab))
         if plugins.external_software:
             notices.append(S.PLUGIN_EXTERNAL_SOFTWARE)
-        if plugins.configuration_app is not None:
+        if plugins.configuration_app is not None and own_note is None:
             template = {
                 Coverage.FULL: S.PLUGIN_CONFIGURATION_APP_FULL,
                 Coverage.PARTIAL: S.PLUGIN_CONFIGURATION_APP_PARTIAL,
@@ -1800,6 +1828,24 @@ class ConfigurePanel:
                 and imgui.begin_tab_item(f"{GRIESSER.TAB}###editor_tab_griesser")[0]
             ):
                 self._render_griesser(device)
+                imgui.end_tab_item()
+
+            if (
+                self._render_griesser_jax is not None
+                and is_griesser_jax(device)
+                and imgui.begin_tab_item(
+                    f"{GRIESSER_JAX.TAB}###editor_tab_griesser_jax"
+                )[0]
+            ):
+                self._render_griesser_jax(device)
+                imgui.end_tab_item()
+
+            if (
+                self._render_beg_dali is not None
+                and is_beg_dali(device)
+                and imgui.begin_tab_item(f"{BEG_DALI.TAB}###editor_tab_beg_dali")[0]
+            ):
+                self._render_beg_dali(device)
                 imgui.end_tab_item()
 
             if (

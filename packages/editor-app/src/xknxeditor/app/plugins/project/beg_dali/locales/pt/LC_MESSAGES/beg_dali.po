@@ -1,0 +1,131 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg_dali 1.0\n"
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This gateway is set up with B.E.G.'s DALI app, which XKNX Editor can't run. The configuration the app stores in the project is shown in the {tab} tab and can be changed there, but only the app programs it into the gateway and its DALI devices."
+msgstr "Este gateway é configurado com a aplicação DALI da B.E.G., que o XKNX Editor não consegue executar. A configuração que a aplicação armazena no projeto é mostrada no separador {tab} e pode ser alterada aí, mas só a aplicação a programa no gateway e nos seus dispositivos DALI."
+
+msgid "The device is not a B.E.G. DALI KNX gateway."
+msgstr "O dispositivo não é um gateway DALI KNX da B.E.G."
+
+msgid "B.E.G.'s DALI app has stored no configuration for this gateway yet."
+msgstr "A aplicação DALI da B.E.G. ainda não armazenou nenhuma configuração para este gateway."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Não é possível ler a configuração armazenada: {error}"
+
+msgid "Gateway"
+msgstr "Gateway"
+
+msgid "Model"
+msgstr "Modelo"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Description"
+msgstr "Descrição"
+
+msgid "Hardware Version"
+msgstr "Versão de hardware"
+
+msgid "The editor does not know this version of the application, so its parameters “Device” and “Device Type” are not compared with the binding."
+msgstr "O editor não conhece esta versão do programa de aplicação, pelo que os seus parâmetros “Device” e “Device Type” não são comparados com a associação."
+
+msgid "DALI Devices"
+msgstr "Dispositivos DALI"
+
+msgid "The configuration has no DALI devices."
+msgstr "A configuração não tem dispositivos DALI."
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Short Address"
+msgstr "Endereço curto"
+
+msgid "Device Number"
+msgstr "Número de dispositivo"
+
+msgid "Location"
+msgstr "Localização"
+
+msgid "Groups"
+msgstr "Grupos"
+
+msgid "Scenes"
+msgstr "Cenas"
+
+msgid "None"
+msgstr "Nenhum"
+
+msgid "Select a DALI device to see and change its settings."
+msgstr "Selecione um dispositivo DALI para ver e alterar as suas definições."
+
+msgid "Group {number}"
+msgstr "Grupo {number}"
+
+msgid "The device sends to one group, without one to all DALI devices."
+msgstr "O dispositivo envia para um grupo; sem grupo, para todos os dispositivos DALI."
+
+msgid "Each channel chooses the group it sends to in the parameters below."
+msgstr "Cada canal escolhe nos parâmetros abaixo o grupo para o qual envia."
+
+msgid "Scene"
+msgstr "Cena"
+
+msgid "In Scene"
+msgstr "Na cena"
+
+msgid "Level"
+msgstr "Nível"
+
+msgid "Parameters"
+msgstr "Parâmetros"
+
+msgid "Parameter"
+msgstr "Parâmetro"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "Change DALI parameter"
+msgstr "Alterar parâmetro DALI"
+
+msgid "Change DALI group"
+msgstr "Alterar grupo DALI"
+
+msgid "Change DALI scene"
+msgstr "Alterar cena DALI"
+
+msgid "Change DALI location"
+msgstr "Alterar localização DALI"
+
+msgid "Change DALI gateway"
+msgstr "Alterar gateway DALI"
+
+msgid "The application's parameters of device number {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgid_plural "The application's parameters of device numbers {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgstr[0] "Os parâmetros do programa de aplicação para o número de dispositivo {numbers} não correspondem à associação armazenada aqui. Defina “Device” e “Device Type” nas páginas de parâmetros."
+msgstr[1] "Os parâmetros do programa de aplicação para os números de dispositivo {numbers} não correspondem à associação armazenada aqui. Defina “Device” e “Device Type” nas páginas de parâmetros."
+msgstr[2] "Os parâmetros do programa de aplicação para os números de dispositivo {numbers} não correspondem à associação armazenada aqui. Defina “Device” e “Device Type” nas páginas de parâmetros."
+
+msgid "Not bound"
+msgstr "Não atribuído"
+
+msgid "Device {number}"
+msgstr "Dispositivo {number}"
+
+msgid "The device number must be from 0 to {maximum}."
+msgstr "O número de dispositivo tem de estar entre 0 e {maximum}."
+
+msgid "Device number {number} is already bound to {device}."
+msgstr "O número de dispositivo {number} já está atribuído a {device}."
+
+msgid "Change DALI device number"
+msgstr "Alterar número de dispositivo DALI"

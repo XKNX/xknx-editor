@@ -25,6 +25,9 @@ from typing import TYPE_CHECKING, Any, cast
 from xknxeditor.app.device import ComObject, Device
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
+from xknxeditor.app.plugins.project.service_mixins.beg_dali import (
+    BLOB_NAME as BEG_DALI,
+)
 from xknxeditor.app.plugins.project.service_mixins.carry_over import (
     ObjectSettings,
     matching_object,
@@ -35,6 +38,8 @@ from xknxeditor.app.siemens_dali2_assignments import (
     mapping_parameter_ref_ids,
 )
 from xknxeditor.dali.backup_copy import for_another_gateway
+from xknxeditor.dali.beg import editing as beg
+from xknxeditor.dali.beg.blob import parse_blob, serialize_blob
 from xknxeditor.dali.profiles import PROFILES, siemens_dali2_line_count
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.events import COM_OBJECT_FLAGS
@@ -113,7 +118,7 @@ def _is_dali_backup(name: str) -> bool:
 
 def _of_installation(name: str) -> bool:
     """Whether the entry tells which DALI devices are on the line of its gateway."""
-    return _is_dali_backup(name) or name in _SIEMENS_DALI
+    return _is_dali_backup(name) or name in (*_SIEMENS_DALI, BEG_DALI)
 
 
 @dataclass(frozen=True)
@@ -571,6 +576,11 @@ class PluginCopyMixin(Declared):
             if found:
                 lost(S.COPY_LOST_DALI_DEVICES)
             return payload, {}
+        if entry.name == BEG_DALI:
+            project, found = beg.for_another_gateway(parse_blob(entry.data), address)
+            if found:
+                lost(S.COPY_LOST_DALI_DEVICES)
+            return serialize_blob(project), {}
         if entry.name == TRITON_LCD:
             from xknxeditor.vendor.triton import from_json_bytes, to_json_bytes
 

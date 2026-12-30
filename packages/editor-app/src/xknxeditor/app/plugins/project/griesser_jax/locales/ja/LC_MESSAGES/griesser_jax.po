@@ -1,0 +1,624 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "このデバイスは Griesser の JAX アプリで設定されていますが、XKNX Editor ではこのアプリを実行できません。このアプリで作成された構成は {tab} タブに表示され、通常のダウンロードでプログラムされますが、変更できるのはこのアプリだけです。"
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "このデバイスは Griesser JAX アクチュエーターではありません。"
+
+msgid "Mode"
+msgstr "モード"
+
+msgid "Configured with the manufacturer's app"
+msgstr "メーカーのアプリで設定"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "クラシック・モード：パラメータが構成そのものであり、アプリが保存した構成は使用されません"
+
+msgid "Stored Configuration"
+msgstr "保存された構成"
+
+msgid "None"
+msgstr "なし"
+
+msgid "Stored with the device"
+msgstr "デバイスとともに保存"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "メーカーの別のアプリで作成（{app}）"
+
+msgid "Storage Version"
+msgstr "保存形式バージョン"
+
+msgid "App Version"
+msgstr "アプリ・バージョン"
+
+msgid "Parameters"
+msgstr "パラメータ"
+
+msgid "They hold the stored configuration"
+msgstr "保存された構成を含んでいます"
+
+msgid "They do not hold the stored configuration"
+msgstr "保存された構成を含んでいません"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "パラメータには保存された構成が含まれていません。ダウンロードではパラメータが現在のままプログラムされます。構成をパラメータに再度書き込むには、メーカーのアプリでデバイスを開いてください。"
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "パラメータ内の構成を読み取れません：{error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "保存された構成は、メーカーのアプリの古いバージョンで保存されています（保存形式バージョン {version}）。更新するには、アプリでデバイスを一度開いてください。"
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "保存された構成は、メーカーのアプリの新しいバージョンで保存されています（保存形式バージョン {version}）。XKNX Editor ではまだ読み取れません。"
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "保存された構成を読み取れません：{error}"
+
+msgid "Device"
+msgstr "デバイス"
+
+msgid "Channel {number}"
+msgstr "チャンネル {number}"
+
+msgid "Inactive"
+msgstr "無効"
+
+msgid "No functions"
+msgstr "機能なし"
+
+msgid "High priority"
+msgstr "高優先度"
+
+msgid "Low priority"
+msgstr "低優先度"
+
+msgid "Local Inputs"
+msgstr "ローカル入力"
+
+msgid "LEDs"
+msgstr "LED"
+
+msgid "Inputs"
+msgstr "入力"
+
+msgid "Outputs"
+msgstr "出力"
+
+msgid "Group Objects"
+msgstr "グループ・オブジェクト"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "構成が使用するグループ・オブジェクトを、パラメータで指定されたとおりに表示します。行をクリックすると、そのオブジェクトが「グループ・オブジェクト」タブに表示されます。"
+
+msgid "Firmware Modules"
+msgstr "ファームウェア・モジュール"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "構成に必要な、デバイスのファームウェアのモジュールです。"
+
+msgid "Setting"
+msgstr "設定"
+
+msgid "Value"
+msgstr "値"
+
+msgid "Kind"
+msgstr "種類"
+
+msgid "Number"
+msgstr "番号"
+
+msgid "Group Object"
+msgstr "グループ・オブジェクト"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "Size"
+msgstr "サイズ"
+
+msgid "Function"
+msgstr "機能"
+
+msgid "Channels"
+msgstr "チャンネル"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "「グループ・オブジェクト」タブにグループ・オブジェクトを表示します。"
+
+msgid "The device has no group object with this number."
+msgstr "このデバイスには、この番号のグループ・オブジェクトがありません。"
+
+msgid "Yes"
+msgstr "はい"
+
+msgid "No"
+msgstr "いいえ"
+
+msgid "Stack"
+msgstr "スタック"
+
+msgid "Functions of Equal Priority"
+msgstr "同じ優先度の機能"
+
+msgid "Path"
+msgstr "パス"
+
+msgid "Channel Settings"
+msgstr "チャンネル設定"
+
+msgid "Operation"
+msgstr "操作"
+
+msgid "Automatic Mode"
+msgstr "自動モード"
+
+msgid "Command Input"
+msgstr "コマンド入力"
+
+msgid "Safety Command Input"
+msgstr "安全コマンド入力"
+
+msgid "BMS Control"
+msgstr "BMS 制御"
+
+msgid "Safety BMS Control"
+msgstr "安全 BMS 制御"
+
+msgid "Scene"
+msgstr "シーン"
+
+msgid "Switch 2-Fold"
+msgstr "2連スイッチ"
+
+msgid "Switch 4-Fold"
+msgstr "4連スイッチ"
+
+msgid "Griesser Object: Operation"
+msgstr "Griesser オブジェクト：操作"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Griesser オブジェクト：自動モード"
+
+msgid "Griesser Object: Time"
+msgstr "Griesser オブジェクト：時間"
+
+msgid "Griesser Object: Safety"
+msgstr "Griesser オブジェクト：安全"
+
+msgid "Room Template"
+msgstr "部屋テンプレート"
+
+msgid "Group object (input)"
+msgstr "グループ・オブジェクト（入力）"
+
+msgid "Local input"
+msgstr "ローカル入力"
+
+msgid "Radio input"
+msgstr "無線入力"
+
+msgid "Group object (output)"
+msgstr "グループ・オブジェクト（出力）"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "ロック"
+
+msgid "Limitation"
+msgstr "制限"
+
+msgid "Command Behaviour"
+msgstr "コマンドの動作"
+
+msgid "Facade Product"
+msgstr "ファサード製品"
+
+msgid "Motor"
+msgstr "モーター"
+
+msgid "Shading Positions"
+msgstr "遮光位置"
+
+msgid "Initial Behaviour"
+msgstr "初期動作"
+
+msgid "Feedback"
+msgstr "フィードバック"
+
+msgid "Status Feedback"
+msgstr "ステータス・フィードバック"
+
+msgid "Operating Data"
+msgstr "運転データ"
+
+msgid "Building Management"
+msgstr "ビル管理"
+
+msgid "Description"
+msgstr "説明"
+
+msgid "Device LED"
+msgstr "デバイス LED"
+
+msgid "Limitations of Lower Functions"
+msgstr "下位機能の制限"
+
+msgid "Operating Philosophy"
+msgstr "操作方式"
+
+msgid "Diagnostic Logging"
+msgstr "診断ログ"
+
+msgid "Debug Logging"
+msgstr "デバッグ・ログ"
+
+msgid "Lock-Out Ends After"
+msgstr "ロック解除までの時間"
+
+msgid "Limited To"
+msgstr "制限対象"
+
+msgid "Free Positions"
+msgstr "許可される位置"
+
+msgid "Free Height"
+msgstr "許可される高さ"
+
+msgid "Free Angle"
+msgstr "許可される角度"
+
+msgid "Commands For"
+msgstr "コマンドの用途"
+
+msgid "Repeat After Lock-Out"
+msgstr "ロック後の繰り返し"
+
+msgid "Commands Reset"
+msgstr "コマンドのリセット"
+
+msgid "Input"
+msgstr "入力"
+
+msgid "Contacts"
+msgstr "接点"
+
+msgid "LED Display"
+msgstr "LED 表示"
+
+msgid "Bus Objects"
+msgstr "バス・オブジェクト"
+
+msgid "Product"
+msgstr "製品"
+
+msgid "Product Family"
+msgstr "製品ファミリー"
+
+msgid "Product Type"
+msgstr "製品タイプ"
+
+msgid "Slat Turnover Time"
+msgstr "スラット反転時間"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "スラット反転時間（開）"
+
+msgid "Step Time"
+msgstr "ステップ時間"
+
+msgid "Step Behaviour"
+msgstr "ステップ動作"
+
+msgid "Positioning"
+msgstr "位置決め"
+
+msgid "Play at Turnover"
+msgstr "反転時の遊び"
+
+msgid "Limit Switches"
+msgstr "リミットスイッチ"
+
+msgid "Edition"
+msgstr "仕様"
+
+msgid "Relay Switch Time"
+msgstr "リレー切替時間"
+
+msgid "Transit Time Measurement"
+msgstr "走行時間の測定"
+
+msgid "Transit Time Up"
+msgstr "上昇走行時間"
+
+msgid "Transit Time Down"
+msgstr "下降走行時間"
+
+msgid "Follow-Up Time Up"
+msgstr "上昇時の追加走行時間"
+
+msgid "Follow-Up Time Down"
+msgstr "下降時の追加走行時間"
+
+msgid "Start-Up Delay"
+msgstr "起動遅延"
+
+msgid "Swapped Inputs"
+msgstr "入れ替えた入力"
+
+msgid "Shading Position"
+msgstr "遮光位置"
+
+msgid "Position Correction"
+msgstr "位置補正"
+
+msgid "On Bus Failure"
+msgstr "バス障害時"
+
+msgid "On Bus Return"
+msgstr "バス復帰時"
+
+msgid "On Power Return"
+msgstr "電源復帰時"
+
+msgid "After a Reset"
+msgstr "リセット後"
+
+msgid "Send Position"
+msgstr "位置の送信"
+
+msgid "Position Feedback"
+msgstr "位置フィードバック"
+
+msgid "Send Again"
+msgstr "再送信"
+
+msgid "Sending Step"
+msgstr "送信ステップ"
+
+msgid "Motor Operating Hours"
+msgstr "モーター稼働時間"
+
+msgid "Blind Operating Hours"
+msgstr "ブラインド稼働時間"
+
+msgid "Motor Cycles"
+msgstr "モーター・サイクル数"
+
+msgid "Relay Cycles"
+msgstr "リレー・サイクル数"
+
+msgid "Motor Overcurrent"
+msgstr "モーター過電流"
+
+msgid "Motor Power"
+msgstr "モーター電力"
+
+msgid "Device Voltage"
+msgstr "デバイス電圧"
+
+msgid "Send BMS Object"
+msgstr "BMS オブジェクトの送信"
+
+msgid "BMS Coding"
+msgstr "BMS コーディング"
+
+msgid "Upper End Position"
+msgstr "上端位置"
+
+msgid "Lower End Position"
+msgstr "下端位置"
+
+msgid "In the Shading Area"
+msgstr "遮光範囲内"
+
+msgid "Target Reached"
+msgstr "目標位置に到達"
+
+msgid "Position Unknown"
+msgstr "位置不明"
+
+msgid "Up Not Possible"
+msgstr "上昇不可"
+
+msgid "Angle Not Possible"
+msgstr "角度調整不可"
+
+msgid "Restricted Operation"
+msgstr "制限運転"
+
+msgid "Check Motor"
+msgstr "モーター要点検"
+
+msgid "Check Installation"
+msgstr "設置要点検"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "自動モードのロック"
+
+msgid "Operation Lock-Out"
+msgstr "操作のロック"
+
+msgid "Safety Lock-Out"
+msgstr "安全ロック"
+
+msgid "Channel Defect"
+msgstr "チャンネル故障"
+
+msgid "On"
+msgstr "オン"
+
+msgid "Off"
+msgstr "オフ"
+
+msgid "Always on"
+msgstr "常にオン"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "リセット後またはテスト・ボタン操作後の30分間"
+
+msgid "Always off"
+msgstr "常にオフ"
+
+msgid "Taken into account"
+msgstr "考慮する"
+
+msgid "Not taken into account"
+msgstr "考慮しない"
+
+msgid "KNX standard"
+msgstr "KNX 標準"
+
+msgid "Off (eco mode)"
+msgstr "オフ（エコモード）"
+
+msgid "Positions P1 to P4"
+msgstr "位置 P1～P4"
+
+msgid "Height"
+msgstr "高さ"
+
+msgid "Angle"
+msgstr "角度"
+
+msgid "Height and angle"
+msgstr "高さと角度"
+
+msgid "Safety"
+msgstr "安全"
+
+msgid "Automatic mode"
+msgstr "自動モード"
+
+msgid "Those before the lock-out"
+msgstr "ロック前に受信したもの"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "Never"
+msgstr "しない"
+
+msgid "When a lock-out starts"
+msgstr "ロック開始時"
+
+msgid "When a lock-out ends"
+msgstr "ロック終了時"
+
+msgid "Bus"
+msgstr "バス"
+
+msgid "Radio"
+msgstr "無線"
+
+msgid "Up"
+msgstr "上昇"
+
+msgid "Down 1"
+msgstr "下降 1"
+
+msgid "Down"
+msgstr "下降"
+
+msgid "Status of the channel"
+msgstr "チャンネルの状態"
+
+msgid "From the bus"
+msgstr "バスから"
+
+msgid "Only 1-bit objects"
+msgstr "1ビット・オブジェクトのみ"
+
+msgid "All objects"
+msgstr "すべてのオブジェクト"
+
+msgid "From the top"
+msgstr "上から"
+
+msgid "From the bottom"
+msgstr "下から"
+
+msgid "From the top or the bottom"
+msgstr "上または下から"
+
+msgid "2 limit switches"
+msgstr "リミットスイッチ2個"
+
+msgid "3 limit switches"
+msgstr "リミットスイッチ3個"
+
+msgid "Down 1 and Down 2"
+msgstr "下降 1 と下降 2"
+
+msgid "Up and Down"
+msgstr "上昇と下降"
+
+msgid "Down 2"
+msgstr "下降 2"
+
+msgid "Not active"
+msgstr "無効"
+
+msgid "No positioning"
+msgstr "位置決めなし"
+
+msgid "Shading position"
+msgstr "遮光位置"
+
+msgid "Position P1 to P4"
+msgstr "位置 P1～P4"
+
+msgid "Only when read"
+msgstr "読み取り時のみ"
+
+msgid "When the target is reached"
+msgstr "目標位置到達時"
+
+msgid "When the position changes"
+msgstr "位置変化時"
+
+msgid "Can be suppressed"
+msgstr "抑制可能"
+
+msgid "Always active"
+msgstr "常に有効"
+
+msgid "1-bit object"
+msgstr "1ビット・オブジェクト"
+
+msgid "RGB object"
+msgstr "RGB オブジェクト"
+
+msgid "RGB and 1-bit objects"
+msgstr "RGB および1ビット・オブジェクト"
+
+msgid "When the limit is exceeded"
+msgstr "限度超過時"
+
+msgid "When a fault changes"
+msgstr "故障状態の変化時"
+
+msgid "On every change"
+msgstr "変化するたび"
+
+msgid "{position} Time"
+msgstr "{position} 時間"
+
+msgid "{position} Measured From"
+msgstr "{position} の測定起点"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "チャンネル {channels} と共有"

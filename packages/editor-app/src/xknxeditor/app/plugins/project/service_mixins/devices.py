@@ -834,7 +834,8 @@ class DevicesMixin(Declared):
         A DALI line of a Gira / Insta gateway that has lamps or sensors keeps them all, with their
         names, groups and single devices.
         The links of a configuration copied in another project are left out: their ids are other
-        group addresses here."""
+        group addresses here. A B.E.G. DALI gateway that has a configuration keeps it, with the
+        parameters that follow its device numbers."""
         from xknxeditor.app.gira_dali import lines_with_devices, without_line_data
 
         if self._pid is None or self._edit_blocked(node_id):
@@ -842,6 +843,7 @@ class DevicesMixin(Declared):
         device = self.find_device_by_node_id(node_id)
         if device is None or getattr(device.app, "id", None) != clip.app_id:
             return (False, 0, 0)
+        clip = replace(clip, params=self.without_beg_binding(device, clip.params))
         include_links = include_links and clip.session == self.download_generation
         pid = self._pid
         kept: list[ObjectSettings] = []

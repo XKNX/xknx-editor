@@ -1,0 +1,131 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg_dali 1.0\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This gateway is set up with B.E.G.'s DALI app, which XKNX Editor can't run. The configuration the app stores in the project is shown in the {tab} tab and can be changed there, but only the app programs it into the gateway and its DALI devices."
+msgstr "Cette passerelle est configurée avec l'application DALI de B.E.G., que XKNX Editor ne peut pas exécuter. La configuration que l'application enregistre dans le projet est affichée dans l'onglet {tab} et peut y être modifiée, mais seule l'application la programme dans la passerelle et ses appareils DALI."
+
+msgid "The device is not a B.E.G. DALI KNX gateway."
+msgstr "L'appareil n'est pas une passerelle DALI KNX de B.E.G."
+
+msgid "B.E.G.'s DALI app has stored no configuration for this gateway yet."
+msgstr "L'application DALI de B.E.G. n'a encore enregistré aucune configuration pour cette passerelle."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "La configuration enregistrée ne peut pas être lue : {error}"
+
+msgid "Gateway"
+msgstr "Passerelle"
+
+msgid "Model"
+msgstr "Modèle"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Hardware Version"
+msgstr "Version du matériel"
+
+msgid "The editor does not know this version of the application, so its parameters “Device” and “Device Type” are not compared with the binding."
+msgstr "L'éditeur ne connaît pas cette version du programme d'application, ses paramètres « Device » et « Device Type » ne sont donc pas comparés à l'affectation."
+
+msgid "DALI Devices"
+msgstr "Appareils DALI"
+
+msgid "The configuration has no DALI devices."
+msgstr "La configuration ne contient aucun appareil DALI."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Short Address"
+msgstr "Adresse courte"
+
+msgid "Device Number"
+msgstr "Numéro d'appareil"
+
+msgid "Location"
+msgstr "Emplacement"
+
+msgid "Groups"
+msgstr "Groupes"
+
+msgid "Scenes"
+msgstr "Scènes"
+
+msgid "None"
+msgstr "Aucun"
+
+msgid "Select a DALI device to see and change its settings."
+msgstr "Sélectionnez un appareil DALI pour voir et modifier ses réglages."
+
+msgid "Group {number}"
+msgstr "Groupe {number}"
+
+msgid "The device sends to one group, without one to all DALI devices."
+msgstr "L'appareil envoie à un seul groupe, ou à tous les appareils DALI si aucun groupe n'est choisi."
+
+msgid "Each channel chooses the group it sends to in the parameters below."
+msgstr "Chaque canal choisit dans les paramètres ci-dessous le groupe auquel il envoie."
+
+msgid "Scene"
+msgstr "Scène"
+
+msgid "In Scene"
+msgstr "Dans la scène"
+
+msgid "Level"
+msgstr "Niveau"
+
+msgid "Parameters"
+msgstr "Paramètres"
+
+msgid "Parameter"
+msgstr "Paramètre"
+
+msgid "Value"
+msgstr "Valeur"
+
+msgid "Change DALI parameter"
+msgstr "Modifier un paramètre DALI"
+
+msgid "Change DALI group"
+msgstr "Modifier un groupe DALI"
+
+msgid "Change DALI scene"
+msgstr "Modifier une scène DALI"
+
+msgid "Change DALI location"
+msgstr "Modifier un emplacement DALI"
+
+msgid "Change DALI gateway"
+msgstr "Modifier la passerelle DALI"
+
+msgid "The application's parameters of device number {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgid_plural "The application's parameters of device numbers {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgstr[0] "Les paramètres du programme d'application pour le numéro d'appareil {numbers} ne correspondent pas à l'affectation enregistrée ici. Réglez « Device » et « Device Type » dans les pages de paramètres."
+msgstr[1] "Les paramètres du programme d'application pour les numéros d'appareil {numbers} ne correspondent pas à l'affectation enregistrée ici. Réglez « Device » et « Device Type » dans les pages de paramètres."
+msgstr[2] "Les paramètres du programme d'application pour les numéros d'appareil {numbers} ne correspondent pas à l'affectation enregistrée ici. Réglez « Device » et « Device Type » dans les pages de paramètres."
+
+msgid "Not bound"
+msgstr "Non attribué"
+
+msgid "Device {number}"
+msgstr "Appareil {number}"
+
+msgid "The device number must be from 0 to {maximum}."
+msgstr "Le numéro d'appareil doit être compris entre 0 et {maximum}."
+
+msgid "Device number {number} is already bound to {device}."
+msgstr "Le numéro d'appareil {number} est déjà attribué à {device}."
+
+msgid "Change DALI device number"
+msgstr "Modifier un numéro d'appareil DALI"

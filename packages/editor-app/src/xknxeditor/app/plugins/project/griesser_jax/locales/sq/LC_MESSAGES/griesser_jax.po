@@ -1,0 +1,625 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: sq\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Kjo pajisje është konfiguruar me aplikacionin JAX të Griesser, të cilin XKNX Editor nuk mund ta ekzekutojë. Konfigurimi i bërë me të shfaqet në skedën {tab} dhe shkruhet në pajisje me programimin e zakonshëm, por mund të ndryshohet vetëm me atë aplikacion."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "Pajisja nuk është aktuator Griesser JAX."
+
+msgid "Mode"
+msgstr "Modaliteti"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Konfiguruar me aplikacionin e prodhuesit"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Modaliteti klasik: parametrat janë konfigurimi, një konfigurim i ruajtur nga aplikacioni nuk përdoret"
+
+msgid "Stored Configuration"
+msgstr "Konfigurimi i ruajtur"
+
+msgid "None"
+msgstr "Asnjë"
+
+msgid "Stored with the device"
+msgstr "Ruajtur bashkë me pajisjen"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Bërë me një aplikacion tjetër të prodhuesit ({app})"
+
+msgid "Storage Version"
+msgstr "Versioni i ruajtjes"
+
+msgid "App Version"
+msgstr "Versioni i aplikacionit"
+
+msgid "Parameters"
+msgstr "Parametrat"
+
+msgid "They hold the stored configuration"
+msgstr "Përmbajnë konfigurimin e ruajtur"
+
+msgid "They do not hold the stored configuration"
+msgstr "Nuk përmbajnë konfigurimin e ruajtur"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "Parametrat nuk përmbajnë konfigurimin e ruajtur. Programimi i shkruan parametrat ashtu siç janë; hapni pajisjen në aplikacionin e prodhuesit për të shkruar përsëri konfigurimin në to."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "Konfigurimi në parametra nuk mund të lexohet: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "Konfigurimi i ruajtur u ruajt nga një version më i vjetër i aplikacionit të prodhuesit (versioni i ruajtjes {version}). Hapni pajisjen një herë në aplikacion për ta përditësuar."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "Konfigurimi i ruajtur u ruajt nga një version më i ri i aplikacionit të prodhuesit (versioni i ruajtjes {version}), të cilin XKNX Editor nuk mund ta lexojë ende."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Konfigurimi i ruajtur nuk mund të lexohet: {error}"
+
+msgid "Device"
+msgstr "Pajisja"
+
+msgid "Channel {number}"
+msgstr "Kanali {number}"
+
+msgid "Inactive"
+msgstr "Joaktiv"
+
+msgid "No functions"
+msgstr "Asnjë funksion"
+
+msgid "High priority"
+msgstr "Prioritet i lartë"
+
+msgid "Low priority"
+msgstr "Prioritet i ulët"
+
+msgid "Local Inputs"
+msgstr "Hyrjet lokale"
+
+msgid "LEDs"
+msgstr "LED-et"
+
+msgid "Inputs"
+msgstr "Hyrjet"
+
+msgid "Outputs"
+msgstr "Daljet"
+
+msgid "Group Objects"
+msgstr "Objektet e grupit"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "Objektet e grupit që përdor konfigurimi, siç i japin parametrat. Klikoni një rresht për të shfaqur objektin në skedën \"Objektet e grupit\"."
+
+msgid "Firmware Modules"
+msgstr "Modulet e firmuerit"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "Modulet e firmuerit të pajisjes që i nevojiten konfigurimit."
+
+msgid "Setting"
+msgstr "Cilësimi"
+
+msgid "Value"
+msgstr "Vlera"
+
+msgid "Kind"
+msgstr "Lloji"
+
+msgid "Number"
+msgstr "Numri"
+
+msgid "Group Object"
+msgstr "Objekti i grupit"
+
+msgid "Name"
+msgstr "Emri"
+
+msgid "Size"
+msgstr "Madhësia"
+
+msgid "Function"
+msgstr "Funksioni"
+
+msgid "Channels"
+msgstr "Kanalet"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Shfaq objektin e grupit në skedën \"Objektet e grupit\"."
+
+msgid "The device has no group object with this number."
+msgstr "Pajisja nuk ka objekt grupi me këtë numër."
+
+msgid "Yes"
+msgstr "Po"
+
+msgid "No"
+msgstr "Jo"
+
+msgid "Stack"
+msgstr "Stiva"
+
+msgid "Functions of Equal Priority"
+msgstr "Funksione me prioritet të barabartë"
+
+msgid "Path"
+msgstr "Shtegu"
+
+msgid "Channel Settings"
+msgstr "Cilësimet e kanalit"
+
+msgid "Operation"
+msgstr "Komandimi"
+
+msgid "Automatic Mode"
+msgstr "Modaliteti automatik"
+
+msgid "Command Input"
+msgstr "Hyrja e komandave"
+
+msgid "Safety Command Input"
+msgstr "Hyrja e komandave të sigurisë"
+
+msgid "BMS Control"
+msgstr "Kontrolli BMS"
+
+msgid "Safety BMS Control"
+msgstr "Kontrolli BMS i sigurisë"
+
+msgid "Scene"
+msgstr "Skena"
+
+msgid "Switch 2-Fold"
+msgstr "Çelës i dyfishtë"
+
+msgid "Switch 4-Fold"
+msgstr "Çelës i katërfishtë"
+
+msgid "Griesser Object: Operation"
+msgstr "Objekt Griesser: komandimi"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Objekt Griesser: modaliteti automatik"
+
+msgid "Griesser Object: Time"
+msgstr "Objekt Griesser: koha"
+
+msgid "Griesser Object: Safety"
+msgstr "Objekt Griesser: siguria"
+
+msgid "Room Template"
+msgstr "Shablloni i dhomës"
+
+msgid "Group object (input)"
+msgstr "Objekt grupi (hyrje)"
+
+msgid "Local input"
+msgstr "Hyrje lokale"
+
+msgid "Radio input"
+msgstr "Hyrje radio"
+
+msgid "Group object (output)"
+msgstr "Objekt grupi (dalje)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Bllokimi"
+
+msgid "Limitation"
+msgstr "Kufizimi"
+
+msgid "Command Behaviour"
+msgstr "Sjellja e komandave"
+
+msgid "Facade Product"
+msgstr "Produkti i fasadës"
+
+msgid "Motor"
+msgstr "Motori"
+
+msgid "Shading Positions"
+msgstr "Pozicionet e hijëzimit"
+
+msgid "Initial Behaviour"
+msgstr "Sjellja fillestare"
+
+msgid "Feedback"
+msgstr "Raportimi"
+
+msgid "Status Feedback"
+msgstr "Raportimi i gjendjes"
+
+msgid "Operating Data"
+msgstr "Të dhënat e punës"
+
+msgid "Building Management"
+msgstr "Menaxhimi i ndërtesës"
+
+msgid "Description"
+msgstr "Përshkrimi"
+
+msgid "Device LED"
+msgstr "LED-i i pajisjes"
+
+msgid "Limitations of Lower Functions"
+msgstr "Kufizimet e funksioneve më të ulëta"
+
+msgid "Operating Philosophy"
+msgstr "Filozofia e komandimit"
+
+msgid "Diagnostic Logging"
+msgstr "Regjistrimi diagnostikues"
+
+msgid "Debug Logging"
+msgstr "Regjistrimi për korrigjimin e gabimeve"
+
+msgid "Lock-Out Ends After"
+msgstr "Bllokimi përfundon pas"
+
+msgid "Limited To"
+msgstr "Kufizuar te"
+
+msgid "Free Positions"
+msgstr "Pozicionet e lira"
+
+msgid "Free Height"
+msgstr "Lartësia e lirë"
+
+msgid "Free Angle"
+msgstr "Këndi i lirë"
+
+msgid "Commands For"
+msgstr "Komandat për"
+
+msgid "Repeat After Lock-Out"
+msgstr "Përsëritja pas bllokimit"
+
+msgid "Commands Reset"
+msgstr "Rivendosja e komandave"
+
+msgid "Input"
+msgstr "Hyrja"
+
+msgid "Contacts"
+msgstr "Kontaktet"
+
+msgid "LED Display"
+msgstr "Treguesi LED"
+
+msgid "Bus Objects"
+msgstr "Objektet e busit"
+
+msgid "Product"
+msgstr "Produkti"
+
+msgid "Product Family"
+msgstr "Familja e produktit"
+
+msgid "Product Type"
+msgstr "Lloji i produktit"
+
+msgid "Slat Turnover Time"
+msgstr "Koha e rrotullimit të lamelave"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Koha e rrotullimit të lamelave (të hapura)"
+
+msgid "Step Time"
+msgstr "Koha e hapit"
+
+msgid "Step Behaviour"
+msgstr "Sjellja e hapit"
+
+msgid "Positioning"
+msgstr "Pozicionimi"
+
+msgid "Play at Turnover"
+msgstr "Loja mekanike gjatë rrotullimit"
+
+msgid "Limit Switches"
+msgstr "Çelësat fundorë"
+
+msgid "Edition"
+msgstr "Edicioni"
+
+msgid "Relay Switch Time"
+msgstr "Koha e ndërrimit të relesë"
+
+msgid "Transit Time Measurement"
+msgstr "Matja e kohës së lëvizjes"
+
+msgid "Transit Time Up"
+msgstr "Koha e lëvizjes lart"
+
+msgid "Transit Time Down"
+msgstr "Koha e lëvizjes poshtë"
+
+msgid "Follow-Up Time Up"
+msgstr "Koha shtesë lart"
+
+msgid "Follow-Up Time Down"
+msgstr "Koha shtesë poshtë"
+
+msgid "Start-Up Delay"
+msgstr "Vonesa e nisjes"
+
+msgid "Swapped Inputs"
+msgstr "Hyrjet e këmbyera"
+
+msgid "Shading Position"
+msgstr "Pozicioni i hijëzimit"
+
+msgid "Position Correction"
+msgstr "Korrigjimi i pozicionit"
+
+msgid "On Bus Failure"
+msgstr "Në rënien e busit"
+
+msgid "On Bus Return"
+msgstr "Në rikthimin e busit"
+
+msgid "On Power Return"
+msgstr "Në rikthimin e energjisë"
+
+msgid "After a Reset"
+msgstr "Pas një rinisjeje"
+
+msgid "Send Position"
+msgstr "Dërgimi i pozicionit"
+
+msgid "Position Feedback"
+msgstr "Raportimi i pozicionit"
+
+msgid "Send Again"
+msgstr "Ridërgimi"
+
+msgid "Sending Step"
+msgstr "Hapi i dërgimit"
+
+msgid "Motor Operating Hours"
+msgstr "Orët e punës së motorit"
+
+msgid "Blind Operating Hours"
+msgstr "Orët e punës së grilës"
+
+msgid "Motor Cycles"
+msgstr "Ciklet e motorit"
+
+msgid "Relay Cycles"
+msgstr "Ciklet e relesë"
+
+msgid "Motor Overcurrent"
+msgstr "Mbirryma e motorit"
+
+msgid "Motor Power"
+msgstr "Fuqia e motorit"
+
+msgid "Device Voltage"
+msgstr "Tensioni i pajisjes"
+
+msgid "Send BMS Object"
+msgstr "Dërgimi i objektit BMS"
+
+msgid "BMS Coding"
+msgstr "Kodimi BMS"
+
+msgid "Upper End Position"
+msgstr "Pozicioni fundor i sipërm"
+
+msgid "Lower End Position"
+msgstr "Pozicioni fundor i poshtëm"
+
+msgid "In the Shading Area"
+msgstr "Në zonën e hijëzimit"
+
+msgid "Target Reached"
+msgstr "Objektivi u arrit"
+
+msgid "Position Unknown"
+msgstr "Pozicion i panjohur"
+
+msgid "Up Not Possible"
+msgstr "Lëvizja lart e pamundur"
+
+msgid "Angle Not Possible"
+msgstr "Rregullimi i këndit i pamundur"
+
+msgid "Restricted Operation"
+msgstr "Funksionim i kufizuar"
+
+msgid "Check Motor"
+msgstr "Kontrolloni motorin"
+
+msgid "Check Installation"
+msgstr "Kontrolloni instalimin"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Bllokimi i modalitetit automatik"
+
+msgid "Operation Lock-Out"
+msgstr "Bllokimi i komandimit"
+
+msgid "Safety Lock-Out"
+msgstr "Bllokimi i sigurisë"
+
+msgid "Channel Defect"
+msgstr "Defekt i kanalit"
+
+msgid "On"
+msgstr "Ndezur"
+
+msgid "Off"
+msgstr "Fikur"
+
+msgid "Always on"
+msgstr "Gjithmonë ndezur"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "Për 30 minuta pas një rinisjeje ose shtypjes së butonit të testimit"
+
+msgid "Always off"
+msgstr "Gjithmonë fikur"
+
+msgid "Taken into account"
+msgstr "Merren parasysh"
+
+msgid "Not taken into account"
+msgstr "Nuk merren parasysh"
+
+msgid "KNX standard"
+msgstr "Standardi KNX"
+
+msgid "Off (eco mode)"
+msgstr "Fikur (modaliteti eco)"
+
+msgid "Positions P1 to P4"
+msgstr "Pozicionet P1 deri P4"
+
+msgid "Height"
+msgstr "Lartësia"
+
+msgid "Angle"
+msgstr "Këndi"
+
+msgid "Height and angle"
+msgstr "Lartësia dhe këndi"
+
+msgid "Safety"
+msgstr "Siguria"
+
+msgid "Automatic mode"
+msgstr "Modaliteti automatik"
+
+msgid "Those before the lock-out"
+msgstr "Ato para bllokimit"
+
+msgid "All"
+msgstr "Të gjitha"
+
+msgid "Never"
+msgstr "Kurrë"
+
+msgid "When a lock-out starts"
+msgstr "Kur fillon një bllokim"
+
+msgid "When a lock-out ends"
+msgstr "Kur përfundon një bllokim"
+
+msgid "Bus"
+msgstr "Busi"
+
+msgid "Radio"
+msgstr "Radio"
+
+msgid "Up"
+msgstr "Lart"
+
+msgid "Down 1"
+msgstr "Poshtë 1"
+
+msgid "Down"
+msgstr "Poshtë"
+
+msgid "Status of the channel"
+msgstr "Gjendja e kanalit"
+
+msgid "From the bus"
+msgstr "Nga busi"
+
+msgid "Only 1-bit objects"
+msgstr "Vetëm objekte 1-bit"
+
+msgid "All objects"
+msgstr "Të gjitha objektet"
+
+msgid "From the top"
+msgstr "Nga lart"
+
+msgid "From the bottom"
+msgstr "Nga poshtë"
+
+msgid "From the top or the bottom"
+msgstr "Nga lart ose nga poshtë"
+
+msgid "2 limit switches"
+msgstr "2 çelësa fundorë"
+
+msgid "3 limit switches"
+msgstr "3 çelësa fundorë"
+
+msgid "Down 1 and Down 2"
+msgstr "Poshtë 1 dhe Poshtë 2"
+
+msgid "Up and Down"
+msgstr "Lart dhe Poshtë"
+
+msgid "Down 2"
+msgstr "Poshtë 2"
+
+msgid "Not active"
+msgstr "Jo aktiv"
+
+msgid "No positioning"
+msgstr "Pa pozicionim"
+
+msgid "Shading position"
+msgstr "Pozicioni i hijëzimit"
+
+msgid "Position P1 to P4"
+msgstr "Pozicioni P1 deri P4"
+
+msgid "Only when read"
+msgstr "Vetëm kur lexohet"
+
+msgid "When the target is reached"
+msgstr "Kur arrihet objektivi"
+
+msgid "When the position changes"
+msgstr "Kur ndryshon pozicioni"
+
+msgid "Can be suppressed"
+msgstr "Mund të çaktivizohet"
+
+msgid "Always active"
+msgstr "Gjithmonë aktiv"
+
+msgid "1-bit object"
+msgstr "Objekt 1-bit"
+
+msgid "RGB object"
+msgstr "Objekt RGB"
+
+msgid "RGB and 1-bit objects"
+msgstr "Objekte RGB dhe 1-bit"
+
+msgid "When the limit is exceeded"
+msgstr "Kur tejkalohet kufiri"
+
+msgid "When a fault changes"
+msgstr "Kur ndryshon një defekt"
+
+msgid "On every change"
+msgstr "Në çdo ndryshim"
+
+msgid "{position} Time"
+msgstr "Koha për {position}"
+
+msgid "{position} Measured From"
+msgstr "Fillimi i matjes për {position}"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "E përbashkët me kanalin {channels}"
+msgstr[1] "E përbashkët me kanalet {channels}"

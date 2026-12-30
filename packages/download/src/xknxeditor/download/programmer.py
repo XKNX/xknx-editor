@@ -82,6 +82,7 @@ from .errors import (
     DownloadError,
     ImageError,
     InsufficientApduLength,
+    InterfaceObjectNotFound,
     LoadStateError,
     LoadStateMachineInError,
     ManagementAckTimeout,
@@ -342,6 +343,8 @@ class DeviceProgrammer:
         self._object_index_cache: dict[tuple[int, int], int] = {}
         # Object type per interface object index as read so far; None past the last object.
         self._object_types: dict[int, int | None] = {}
+        # Indexes whose type read failed with an error rather than an empty answer.
+        self._unclear_objects: dict[int, Exception] = {}
         self._io_list_read = False
         # Some devices cap an A_Memory_Read reply below the negotiated APDU. Once a
         # short reply reveals that cap, later reads request no more than it, so a
@@ -2003,9 +2006,15 @@ class DeviceProgrammer:
         if index is None and self._object_types.get(_MAX_OBJECT_INDEX) is not None:
             index = await self._locate_extended_object(object_type, occurrence + 1)
         if index is None:
-            raise LoadStateError(
+            missing = (
                 f"interface object type {object_type} occurrence {occurrence} not found"
             )
+            for unclear, error in self._unclear_objects.items():
+                if self._object_types.get(unclear) is None:
+                    raise LoadStateError(
+                        f"{missing}: the type of object {unclear} could not be read ({error})"
+                    ) from error
+            raise InterfaceObjectNotFound(missing)
         self._object_index_cache[(object_type, occurrence)] = index
         return index
 
@@ -2019,8 +2028,11 @@ class DeviceProgrammer:
             return None
         try:
             data = await self.read_property_ext(object_type, instance, PID_OBJECT_TYPE)
-        except (VerificationError, DownloadError):
-            return None
+        except (VerificationError, DownloadError) as error:
+            raise LoadStateError(
+                f"interface object type {object_type} instance {instance} could not be "
+                f"looked for ({error})"
+            ) from error
         if len(data) < 2 or int.from_bytes(data[:2], "big") != object_type:
             return None
         return extended_object_index(object_type, instance)
@@ -2058,7 +2070,8 @@ class DeviceProgrammer:
         """Read the type of the object at ``index``; ``False`` when it tells none."""
         try:
             data = await self.read_property(index, PID_OBJECT_TYPE)
-        except (VerificationError, DownloadError):
+        except (VerificationError, DownloadError) as error:
+            self._unclear_objects[index] = error
             return False
         if len(data) < 2:
             return False
