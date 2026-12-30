@@ -133,7 +133,13 @@ def record_without_key(record: MonitorRecord) -> MonitorRecord:
     if raw is record.raw:
         return record
     return replace(
-        record, raw=raw, _frame=None, _decoded=False, cells=None, cells_key=None
+        record,
+        raw=raw,
+        _frame=None,
+        _decoded=False,
+        _tried=None,
+        cells=None,
+        cells_key=None,
     )
 
 
