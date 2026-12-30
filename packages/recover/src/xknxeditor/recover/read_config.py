@@ -71,6 +71,23 @@ if TYPE_CHECKING:
     )
 
     from xknxeditor.download import DeviceProgrammer
+    from xknxeditor.namespaces.intermediate.application_program_static_t import (
+        ApplicationProgramStatic,
+    )
+    from xknxeditor.namespaces.intermediate.application_program_static_t_code_relative_segment import (
+        ApplicationProgramStaticCodeRelativeSegment,
+    )
+    from xknxeditor.namespaces.intermediate.application_program_t_module_defs import (
+        ApplicationProgramModuleDefs,
+    )
+    from xknxeditor.namespaces.intermediate.ld_ctrl_write_rel_mem_t import (
+        LdCtrlWriteRelMem,
+    )
+    from xknxeditor.namespaces.intermediate.module_def_static_t import ModuleDefStatic
+    from xknxeditor.namespaces.intermediate.module_def_t import (
+        ModuleDef,
+        ModuleDefSubModuleDefs,
+    )
     from xknxeditor.prod import Application, MasterData
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
     from xknxeditor.prod.parser_v2.encode import PropWrite, TypedPropertyKey
@@ -632,7 +649,9 @@ async def read_parameter_memory(
     the user memory services, and only where a step of the load procedure writes it in the
     user memory (see :func:`_written_in_user_memory`): the download writes nothing else
     there. Segments whose location cannot be resolved are skipped, and so are the segments
-    the application's own load procedure writes nothing of (see :func:`_never_written`).
+    the application's own load procedure writes nothing of (see :func:`_never_written`)
+    and the relative segments that hold no parameter and get no data (see
+    :func:`_holds_no_configuration`).
     This is the raw material parameter recovery matches against, keyed by segment id like
     the download image's segments (the user memory's included). ``read_segment`` reads the
     segments outside the user memory instead of a read of each as a whole. ``unread`` gets
@@ -698,6 +717,11 @@ async def read_parameter_memory(
         segment.id: segment.offset or 0
         for segment in (code.relative_segment if code is not None else [])
     }
+    skipped = {
+        segment.id
+        for segment in (code.relative_segment if code is not None else [])
+        if _holds_no_configuration(application, segment)
+    }
     for segment_id, size in sizes.items():
         if not size:
             continue
@@ -705,6 +729,8 @@ async def read_parameter_memory(
         match = _RELATIVE_SEGMENT.search(segment_id)
         if match is None:
             unread.append(name)
+            continue
+        if segment_id in skipped:
             continue
         object_index = int(match.group(1))
         try:
@@ -1048,6 +1074,93 @@ def _never_written(application: Application, address: int, size: int) -> bool:
             ):
                 return False
     return placing
+
+
+def _holds_no_configuration(
+    application: Application, segment: ApplicationProgramStaticCodeRelativeSegment
+) -> bool:
+    """Whether the relative ``segment`` tells nothing of the device's configuration: no
+    parameter is stored in it, and a download writes no data of it. The device may hold
+    less there than the product declares (a group object table only as long as it needs),
+    so reading the segment whole can fail with nothing missing.
+
+    No step of the application's own procedure, or of its fragments merged into the mask's,
+    may write to it. Where the mask's procedure takes part, whose steps are not
+    known here, the segment has no data either that a step could write, or it is that of a
+    group communication table: a download writes the table there, built from the links and
+    the objects, which is read on its own (see :func:`read_group_communication`)."""
+    from xknxeditor.namespaces.intermediate.load_procedure_style_t import (
+        LoadProcedureStyle,
+    )
+
+    if _stores_parameters(application, segment.id):
+        return False
+    writes = list(_relative_writes(application))
+    start = segment.offset or 0
+    size = max(segment.size or 0, len(segment.data or b""))
+    match = _RELATIVE_SEGMENT.search(segment.id)
+    if any(
+        # A step for an object by its type can mean the object of any segment.
+        (write.obj_idx is None or match is None or write.obj_idx == int(match.group(1)))
+        and write.offset < start + size
+        and start < write.offset + write.size
+        for write in writes
+    ):
+        return False
+    if application.load_procedure_style == LoadProcedureStyle.PRODUCT_PROCEDURE:
+        # Without any such step its procedure does not tell how the memory is written.
+        return bool(writes)
+    static = application.program.static
+    return segment.data is None or any(
+        table is not None and table.code_segment == segment.id
+        for table in (
+            static.address_table,
+            static.association_table,
+            static.com_object_table,
+        )
+    )
+
+
+def _statics(
+    application: Application,
+) -> Iterator[ApplicationProgramStatic | ModuleDefStatic]:
+    """The static sections of the application and of its module definitions, nested too."""
+
+    def nested(
+        modules: ApplicationProgramModuleDefs | ModuleDefSubModuleDefs | None,
+    ) -> Iterator[ModuleDef]:
+        for module_def in modules.module_def if modules is not None else ():
+            yield module_def
+            yield from nested(module_def.sub_module_defs)
+
+    yield application.program.static
+    for module_def in nested(application.program.module_defs):
+        yield module_def.static
+
+
+def _stores_parameters(application: Application, segment_id: str) -> bool:
+    """Whether a parameter or union of the application or of one of its module definitions,
+    shown or not, is stored in the code segment ``segment_id``."""
+    return any(
+        getattr(item.choice, "code_segment", None) == segment_id
+        for static in _statics(application)
+        for item in (static.parameters.choice if static.parameters is not None else ())
+    )
+
+
+def _relative_writes(application: Application) -> Iterator[LdCtrlWriteRelMem]:
+    """The steps writing relative memory in the application's load procedures, those in
+    every branch of their chooses too (a module definition can have none)."""
+    from xknxeditor.download.merge import iter_load_controls
+    from xknxeditor.namespaces.intermediate.ld_ctrl_write_rel_mem_t import (
+        LdCtrlWriteRelMem,
+    )
+
+    procedures = application.load_procedures
+    for procedure in procedures.load_procedure if procedures is not None else ():
+        for control in iter_load_controls(procedure.choice):
+            if isinstance(control, LdCtrlWriteRelMem):
+                yield control
 
 
 def _written_in_user_memory(application: Application, address: int, size: int) -> bool:
