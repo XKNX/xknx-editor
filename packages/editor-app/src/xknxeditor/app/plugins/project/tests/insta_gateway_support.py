@@ -40,8 +40,9 @@ def group_members(groups: dict[int, tuple[int, ...]] | None = None) -> str:
     return encode_ibn_b64(encode_group_assignments(groups or {}))
 
 
-def _line(app_id: str, line: int) -> tuple[str, str, str, str, str]:
-    """Parameters, references, module definition, shown parameters and modules of a DALI line."""
+def _line(app_id: str, line: int, *, switched: bool) -> tuple[str, str, str, str, str]:
+    """Parameters, references, module definition, shown parameters and modules of a DALI line. With
+    ``switched`` the short address of a single device is only shown while the device is on."""
     s = f"S{line + 1}"
     base = 1000 * (line + 1)
     parameters: list[str] = []
@@ -94,12 +95,18 @@ def _line(app_id: str, line: int) -> tuple[str, str, str, str, str]:
             f"{sensor}{slot:02}05",
         )
     for device in range(1, SINGLES + 1):
+        before = len(shown)
         name = f"_Allg_{s}_E{device}_Kurzadresse"
         add(base + 40 + device, name, "SA", str(device))
         add(base + 50 + device, f"{name} (Adr. 0)", "SA0", "0")
         # The highest bit of the octet with the short address.
         status = f"_IBN_{s}_E{device}_Status Zuordnung"
         add(base + 60 + device, status, "Num", "0", access='Access="None" ')
+        if switched:
+            shown[before:] = [
+                f'<choose ParamRefId="{singles}"><when test="&gt;={device}">'
+                f"{''.join(shown[before:])}</when></choose>"
+            ]
 
     md = f"{app_id}_MD-{line + 1}"
     assigns = "".join(
@@ -207,12 +214,13 @@ def _scene_module(app_id: str) -> str:
     </ModuleDef>"""
 
 
-def insta_gateway_app(lines: int) -> Any:
-    """The application of the Gira 2111 (one DALI line) or 2112 (two)."""
+def insta_gateway_app(lines: int, *, switched: bool = False) -> Any:
+    """The application of the Gira 2111 (one DALI line) or 2112 (two), ``switched`` as in
+    :func:`_line`."""
     from xknxeditor.prod.application import parse_application_xml
 
     app_id = f"M-0008_A-{'C031' if lines == 1 else 'C030'}-22-0000"
-    parts = [_line(app_id, line) for line in range(lines)]
+    parts = [_line(app_id, line, switched=switched) for line in range(lines)]
     parameters, refs, modules, shown, instances = map("".join, zip(*parts, strict=True))
     ex_parameters, ex_refs, calculation, ex_shown = _exchange(app_id)
 

@@ -490,3 +490,47 @@ def test_one_paste_brings_the_single_devices(
     _check_pages(project, target, 0)
     assert project.paste_device_config(target, clip) == (True, 0, 0)
     assert _state(project, target, 0) == expected
+
+
+@pytest.mark.parametrize("backwards", [False, True], ids=["stored order", "backwards"])
+@pytest.mark.parametrize("own", [None, 0, 1], ids=["new", "lamps on 1", "lamps on 2"])
+def test_one_paste_brings_short_addresses_shown_only_with_their_device(
+    project: ProjectService,
+    monkeypatch: pytest.MonkeyPatch,
+    own: int | None,
+    backwards: bool,
+) -> None:
+    """The lamps of the source are pasted before the short addresses of its single devices are
+    shown: they still are no lamps of the target, whose lines are decided before the paste."""
+    app = insta_gateway_app(2, switched=True)
+    monkeypatch.setattr(project, "_resolve_app", lambda *_args: app)
+    source = _gateway(project, "Source", _all_lamps(2, 0x111100, {1: (1,)}))
+    _set(project, source, {1011: "3", 2011: "3"})
+    # The single devices control the lamps 3, 2 and 1.
+    _set(project, source, {1041: "3", 1043: "1", 2041: "3", 2043: "1"})
+    _set(project, source, {1061: "1", 1063: "1", 2061: "1", 2063: "1"})
+    target = _gateway(project, "Target", {1011: "0", 2011: "0"})
+    if own is not None:
+        _set(project, target, _lamps(own, 0x222200, {2: (1, 2)}))
+    before = [_state(project, target, line) for line in range(2)]
+    clip = project.copy_device_config(source)
+    assert clip is not None
+    if backwards:
+        clip = replace(clip, params=clip.params[::-1])
+
+    assert project.paste_device_config(target, clip)[0]
+
+    after = [_state(project, target, line) for line in range(2)]
+    for line in range(2):
+        if line == own:
+            assert after[line] == before[line]
+        else:
+            assert after[line] == _state(project, source, line)
+            assert _loaded(project, target, line) == ["3", "2", "1"]
+            assert _status(project, target, line) == ["1", "0", "1"]
+        assert len(_pages(project, target, line)) == 3
+        _check_pages(project, target, line)
+    assert project.undo()
+    assert [_state(project, target, line) for line in range(2)] == before
+    assert project.redo()
+    assert [_state(project, target, line) for line in range(2)] == after
