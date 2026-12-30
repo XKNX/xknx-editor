@@ -203,7 +203,7 @@ written. **Programming Mode** lights the programming LED of the selected device,
 **DALI** — for DALI gateways (MDT, Eelectron, and the shared MDT/Theben/IPAS platform), read and edit the
 gateway's DALI configuration — control gear, groups, scenes, time control and effects — in a table
 view, and, over the bus, scan, address and commission the connected control gear from a **DALI
-(Bus)** tab, including, for some gateways, automatic ECG replacement with updated project inventory. The tab also assigns the lamps found to the ECGs planned in the project. The scenes and the time control of some MDT, Eelectron and Schneider gateways are planned without the bus, with a color picker, also when the project has no DALI data yet. **Read Time Control** reads the gateway's templates and compares them with the project, **Program Time Control…** sends the saved ones. **Program Saved Scenes…** sends the scenes saved in the project. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 is supported with application version 4.0 (of the writing, only the time control was tried on a real device). Other versions can only be read. Some Theben, Schneider, IPAS, Ekinex, Johnson Controls and Eelectron gateways can only be read and recovered (not yet tested on a real device). IPAS e64 Pro, Theben P64 V2 and the MDT DALI Control Pro64 (SCN-DA641P.04S, application version 2.1, not yet tested on a real device) also support offline input assignments, bulk
+(Bus)** tab, including, for some gateways, automatic ECG replacement with updated project inventory. The tab also assigns the lamps found to the ECGs planned in the project. The scenes and the time control of some MDT, Eelectron and Schneider gateways are planned without the bus, with a color picker, also when the project has no DALI data yet. **Read Time Control** reads the gateway's templates and compares them with the project, **Program Time Control…** sends the saved ones. **Program Saved Scenes…** sends the scenes saved in the project. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 is supported with application version 4.0 (of the writing, only the time control was tried on a real device). Other versions can only be read. Some Theben, Schneider, IPAS, Ekinex, Johnson Controls, Eelectron and Intesis gateways can only be read and recovered (not yet tested on a real device). IPAS e64 Pro, Theben P64 V2 and the MDT DALI Control Pro64 (SCN-DA641P.04S, application version 2.1, not yet tested on a real device) also support offline input assignments, bulk
 descriptions, individual scene/effect/template XML exchange and read-only diagnostic reports.
 Siemens N141/03 and N141/21 support DCA recovery and parameter downloads; supported N141/14 and N141/32 applications provide cached inventory, discovery, identification, physical address changes, live ECG status, brightness tests, and line 1 channel assignments for ECGs and DALI-2 sensors (untested on a real device; line 2 stays read-only until its channel numbering is confirmed from a project). Versions 02/03/30 also support color-temperature and RGBW tests.
 Gira / Insta DALI gateways (C030/C031 v2.1/v2.2) and their siblings Jung 30064 and 30128 1S DA2 R, Hager TYFS671D and TYFS672D, Steinel DALI64 and DALI128 KNX-S, Feller 36163-01-A.REG and 36163-02-A.REG (all v2.1/v2.2), Elsner KNX DALI L1 (70584) and L2 (70583, v1.0/v1.1), and the ones of Insta, Stiliger, Blumotix and Casambi add a **DALI (Gira)** tab and MCP tools for live bus scan and sync, test/identify (brightness, color temperature, RGBW, scenes), offline `IBN.*` editing, and commissioning. The siblings are not yet tested on a real device.
@@ -239,10 +239,11 @@ unverified. Initial Powerline domain commissioning is not supported.
 
 **Griesser actuators** (MSX-2, MSX-2F, MSX-6 and MGX-9): the **Griesser** tab and MCP choose each channel's facade product and motor from Griesser's library, which sets their settings as the manufacturer's plug-in does, and copy them to the other channels. Not yet tested on a real device.
 
-**Cockpit and health checks** — a site-wide device table with room and live status, plus a panel that flags
-issues (missing or duplicate addresses, applications missing from the catalog, unlinked objects,
-group addresses without a type or sender), grouped by check with counts; hide checks per project,
-export the list as CSV, and click a finding to jump to the device.
+**Cockpit and health checks** — a site-wide device table with room and live status, where several
+devices can be selected at once, plus a panel that flags issues (missing or duplicate addresses,
+applications missing from the catalog, unlinked objects, group addresses without a type or sender),
+grouped by check with counts; hide checks per project, export the list as CSV, and click a finding
+to jump to the device.
 
 Devices with pending downloads have a download marker in the topology and building trees.
 Hover or click it to see the missing parts. Health and the cockpit's needs-attention filter
@@ -269,9 +270,10 @@ securely commissioned device that sends on it.
 
 **Backups** — a backup of a project is one ZIP file with the complete project, made on request,
 when the project is closed or at an interval, into a folder of your choice (a network drive or a
-cloud folder keeps them off the computer). Compare a backup with the project in Project Diff, or
-restore it; the state before a restore, also of an older step in the history, and before an import
-replaces the project file is kept as a backup too.
+cloud folder keeps them off the computer). Compare a backup with the project in Project Diff,
+where a filter finds a difference and a click opens it, or restore it; the state before a
+restore, also of an older step in the history, and before an import, a new project or Save As
+replaces a project file is kept as a backup too.
 
 **Bus Diagram** — the installation drawn by its topology or by its buildings, and as links: which
 devices send on each group address and which receive from it, for the whole project, a room, a

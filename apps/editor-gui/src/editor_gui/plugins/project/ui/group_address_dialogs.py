@@ -22,6 +22,9 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpt_select import dpt_combo
 
 if TYPE_CHECKING:
+    from xknxeditor.app.plugins.project.service_mixins.group_addresses import (
+        GroupRangeContents,
+    )
     from xknxeditor.proj.core.service import GroupRangeInfo
 
 
@@ -75,6 +78,37 @@ class Question:
         imgui.close_current_popup()
 
 
+def links_and_uses(links: int, used: int) -> None:
+    """Tells how many links go with some group addresses, and how many of these something other
+    than a group object uses."""
+    imgui.text_wrapped(
+        S.GA_DELETE_SEVERAL_LINKS(links).format(count=links)
+        if links
+        else S.GA_DELETE_SEVERAL_NO_LINKS
+    )
+    if used:
+        imgui.text_wrapped(S.GA_DELETE_SEVERAL_USED(used).format(count=used))
+
+
+def range_contents(contents: GroupRangeContents | None) -> None:
+    """Asks whether a group is deleted, telling what goes with it (None: not known yet)."""
+    if contents is None:
+        imgui.text_wrapped(S.GA_FOLDER_DELETE_CONFIRM)
+        return
+    groups, count = contents.groups, len(contents.group_address_ids)
+    if not groups and not count:
+        imgui.text_wrapped(S.GA_FOLDER_DELETE_EMPTY)
+        return
+    imgui.text_wrapped(S.GA_FOLDER_DELETE_CONFIRM)
+    if groups:
+        imgui.text_wrapped(S.GA_FOLDER_DELETE_GROUPS(groups).format(count=groups))
+    if not count:
+        imgui.text_wrapped(S.GA_FOLDER_DELETE_NO_ADDRESSES)
+        return
+    imgui.text_wrapped(S.GA_FOLDER_DELETE_ADDRESSES(count).format(count=count))
+    links_and_uses(contents.links, contents.used)
+
+
 class DeleteQuestion(Question):
     """Asks before several group addresses are deleted, telling how many links go with them and
     how many something other than a group object uses."""
@@ -103,13 +137,7 @@ class DeleteQuestion(Question):
         count = len(ga_ids)
         imgui.text_wrapped(S.GA_DELETE_SEVERAL_CONFIRM(count).format(count=count))
         _, links, used = self._counts or (None, 0, 0)
-        imgui.text_wrapped(
-            S.GA_DELETE_SEVERAL_LINKS(links).format(count=links)
-            if links
-            else S.GA_DELETE_SEVERAL_NO_LINKS
-        )
-        if used:
-            imgui.text_wrapped(S.GA_DELETE_SEVERAL_USED(used).format(count=used))
+        links_and_uses(links, used)
         clicked = dialog_buttons(S.CONTEXT_DELETE, S.BTN_CANCEL)
         if clicked == 0:
             self._on_delete(ga_ids)

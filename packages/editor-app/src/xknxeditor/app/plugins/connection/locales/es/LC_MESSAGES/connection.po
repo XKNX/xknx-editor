@@ -130,6 +130,15 @@ msgstr "No se encontraron pasarelas"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "Es posible que macOS no permita a XKNX Editor acceder a la red local. Permítalo en Ajustes del Sistema > Privacidad y seguridad > Red local."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Es posible que la red del contenedor no transmita la búsqueda. Introduzca a mano la dirección IP de la interfaz o ejecute el contenedor con la red del host."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Es posible que un cortafuegos retenga las respuestas. Permita XKNX Editor en él o introduzca a mano la dirección IP de la interfaz."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "También puede introducir a mano la dirección IP de la interfaz."
+
 msgid "Manual Connection"
 msgstr "Conexión Manual"
 

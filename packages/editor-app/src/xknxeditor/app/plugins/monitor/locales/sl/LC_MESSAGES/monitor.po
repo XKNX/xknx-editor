@@ -628,3 +628,6 @@ msgstr "Sobota"
 
 msgid "Sunday"
 msgstr "Nedelja"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (iz komunikacijskih objektov)"

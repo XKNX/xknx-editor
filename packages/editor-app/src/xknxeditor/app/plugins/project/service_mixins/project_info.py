@@ -33,6 +33,7 @@ if TYPE_CHECKING:
         DiffResult,
     )
     from xknxeditor.proj.core.import_notes import ImportLoss
+    from xknxeditor.proj.core.reused_ids import HistoryMark
     from xknxeditor.proj.core.service import (
         DeviceInfo,
         GroupRangeInfo,
@@ -154,6 +155,7 @@ class ProjectInfoMixin(Declared):
         from xknxeditor.app.plugins.project.project_snapshot import read_project
 
         resolve = resolve_app or self._resolve_app
+        history = None if later_state else mine.history_mark(mine_pid)
         base = read_project(mine, mine_pid, "current")
         theirs = read_project(other, other_pid, name)
         if later_state:
@@ -183,7 +185,25 @@ class ProjectInfoMixin(Declared):
                 )
                 return []
 
-        return diff_projects(base.snapshot, theirs.snapshot, details, progress, reused)
+        result = diff_projects(
+            base.snapshot, theirs.snapshot, details, progress, reused
+        )
+        result.history = history
+        return result
+
+    @io_guarded(lambda: None)
+    def still_compared(
+        self, history: "HistoryMark", kind: str, element_id: int
+    ) -> bool | None:
+        """Whether the element an entry of a comparison is about (``DiffEntry.element``) is still
+        in the open project, whose history was ``history`` when it was compared: not when it was
+        deleted, even if its id is another element's by now. None while a background task holds
+        the project."""
+        from xknxeditor.app.plugins.project.project_diff import ELEMENT_MODELS
+
+        return self._pid is not None and self._svc.is_same_element(
+            self._pid, history, ELEMENT_MODELS[kind], element_id
+        )
 
     def keep_ids_unique(self) -> None:
         """For a copy that is compared with its earlier state: nothing created from now on gets

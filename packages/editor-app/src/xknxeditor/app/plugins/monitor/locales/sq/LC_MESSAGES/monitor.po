@@ -605,3 +605,6 @@ msgstr "E shtunë"
 
 msgid "Sunday"
 msgstr "E diel"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (nga objektet e grupit)"

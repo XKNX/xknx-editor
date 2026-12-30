@@ -605,3 +605,6 @@ msgstr "Cumartesi"
 
 msgid "Sunday"
 msgstr "Pazar"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (grup nesnelerinden)"

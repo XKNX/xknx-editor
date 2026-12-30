@@ -239,14 +239,72 @@ def products_for_versions(
     (product data without ``Catalog.xml`` and without the application program it names) is taken
     from its hardware program, with the name the catalog keeps for its hardware and the product's
     own order number."""
+    listed, unlisted = _products_for_versions(db, versions)
+    return listed + unlisted
+
+
+def _products_for_versions(
+    db: Session, versions: Collection[tuple[str, str]]
+) -> tuple[list[ProductSummary], list[ProductSummary]]:
+    """:func:`products_for_versions`: those the catalog lists, and the others."""
     wanted = set(versions)
-    found = [
+    listed = [
         product
         for product in _list_products(db)
         if (product.product_ref_id, product.hardware2program_ref_id) in wanted
     ]
-    missing = wanted - {(p.product_ref_id, p.hardware2program_ref_id) for p in found}
-    return found + _uncataloged_versions(db, missing)
+    missing = wanted - {(p.product_ref_id, p.hardware2program_ref_id) for p in listed}
+    return listed, _uncataloged_versions(db, missing)
+
+
+@dataclass(frozen=True)
+class KnownVersions:
+    """What the catalog has of the product versions of a file before its import: those it lists,
+    and those whose product and hardware program it has."""
+
+    listed: frozenset[tuple[str, str]]
+    complete: frozenset[tuple[str, str]]
+
+
+def known_versions(db: Session, versions: Collection[tuple[str, str]]) -> KnownVersions:
+    """What the catalog has of ``versions`` now, for :func:`imported_versions`."""
+    wanted = set(versions)
+    listed = {(p.product_ref_id, p.hardware2program_ref_id) for p in _list_products(db)}
+    products = _present(db, HardwareProduct.id, {product for product, _ in wanted})
+    programs = _present(db, HardwareProgram.id, {program for _, program in wanted})
+    return KnownVersions(
+        frozenset(wanted & listed),
+        frozenset(v for v in wanted if v[0] in products and v[1] in programs),
+    )
+
+
+def _present(
+    db: Session, column: InstrumentedAttribute[str], ids: Collection[str]
+) -> set[str]:
+    """Those of ``ids`` that ``column`` has."""
+    ordered = sorted(ids)
+    found: set[str] = set()
+    # asked for in parts, well below SQLite's limit of parameters
+    for start in range(0, len(ordered), 500):
+        chunk = ordered[start : start + 500]
+        found.update(db.scalars(select(column).where(column.in_(chunk))))
+    return found
+
+
+def imported_versions(
+    db: Session, versions: Collection[tuple[str, str]], before: KnownVersions
+) -> tuple[list[ProductSummary], frozenset[tuple[str, str]]]:
+    """After the import of a file that provides ``versions``: :func:`products_for_versions`, and
+    which of them are new since ``before``. New is one the catalog lists only now, even when it
+    had the hardware program from the file of a variant (e.g. another color). One it does not list
+    is new when it lacked the product or the hardware program."""
+    listed, unlisted = _products_for_versions(db, versions)
+    new = {(p.product_ref_id, p.hardware2program_ref_id) for p in listed}
+    new -= before.listed
+    new |= {
+        (p.product_ref_id, p.hardware2program_ref_id) for p in unlisted
+    } - before.complete
+    return listed + unlisted, frozenset(new)
 
 
 def _uncataloged_versions(

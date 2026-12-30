@@ -47,6 +47,25 @@ class CockpitStrings:
     def COCKPIT_SHOW_ROOM(self) -> str:
         return _("Show Room in Buildings")
 
+    def COCKPIT_SELECTED(self, count: int) -> str:
+        return _.plural(
+            "{count} device selected",
+            "{count} devices selected",
+            count,
+        )
+
+    @property
+    def COCKPIT_ADD_TO_SELECTION(self) -> str:
+        return _("Add to Selection")
+
+    @property
+    def COCKPIT_REMOVE_FROM_SELECTION(self) -> str:
+        return _("Remove from Selection")
+
+    @property
+    def COCKPIT_SELECT_UP_TO_HERE(self) -> str:
+        return _("Select Up to Here")
+
     @property
     def COCKPIT_COL_PRODUCT(self) -> str:
         return _("Product")
