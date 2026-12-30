@@ -137,6 +137,12 @@ def test_scene_names_default_when_missing() -> None:
             "time switch",
         ),
         ("[1, 2]", "not a JSON object"),
+        # An entry that is no object would be lost at the next save.
+        ('{"Project":[{"Devices":["gateway"]}]}', "gateway 0 is not an object"),
+        (
+            '{"Project":[{"Devices":[{"devices":[{"device_type":0},"lamp"]}]}]}',
+            "device 1 is not an object",
+        ),
     ],
 )
 def test_unsupported_blobs_are_refused(text: str, message: str) -> None:

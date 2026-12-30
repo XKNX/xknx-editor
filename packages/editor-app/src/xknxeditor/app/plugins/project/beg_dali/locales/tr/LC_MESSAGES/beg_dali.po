@@ -128,3 +128,28 @@ msgstr "Cihaz numarası {number} zaten {device} cihazına atanmış."
 
 msgid "Change DALI device number"
 msgstr "DALI cihaz numarasını değiştir"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} gün"
+msgstr[1] "{count} gün"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} hafta"
+msgstr[1] "{count} hafta"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} saat"
+msgstr[1] "{count} saat"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} dakika"
+msgstr[1] "{count} dakika"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} saniye"
+msgstr[1] "{count} saniye"

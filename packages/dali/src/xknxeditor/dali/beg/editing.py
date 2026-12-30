@@ -31,11 +31,12 @@ from xknxeditor.dali.beg.blob import (
     serialize_rows,
     table_has_extras,
 )
-from xknxeditor.dali.beg.catalog import ParameterDefinition
+from xknxeditor.dali.beg.catalog import GatewayModel, ParameterDefinition
 from xknxeditor.dali.beg.data.gateways import GATEWAY_MODELS
 from xknxeditor.dali.beg.parameters import (
     BROADCAST,
     MASK,
+    NO_TEMPERATURE,
     TARGET_GROUP_KEY,
     apply_light_limits,
     apply_scene_items,
@@ -51,12 +52,14 @@ from xknxeditor.dali.beg.parameters import (
     loaded_rows,
     opened_rows,
     parameter_categories,
+    parameter_enabled,
     pb_target_key,
     refresh_scene_flags,
     reset_out_of_range,
     scene_items,
     scene_key,
     scene_text,
+    shown_value,
     table_rows,
     validate,
 )
@@ -79,13 +82,6 @@ VIRTUAL_DEVICE_TYPES: dict[int, tuple[int, int]] = {
 }
 
 # Stored keys of a device found on the line, as a planned device has them.
-_PLANNED: dict[str, JsonValue] = {
-    "UniqueId": "",
-    "Status": "",
-    "serial_number": "",
-    "isExisting": False,
-}
-
 _ICONS = "/BEGConfigTool;component/images/"
 
 
@@ -128,13 +124,33 @@ def _with_device(project: Project, gateway: int, new: DaliDevice) -> Project:
 # --- project and gateway ---------------------------------------------------------
 
 
+def _model(application_id: str) -> GatewayModel | None:
+    return next(
+        (m for m in GATEWAY_MODELS if f"-{m.program_id}-" in application_id), None
+    )
+
+
+def for_application(project: Project, application_id: str) -> Project:
+    """The project with the hardware version of the application's gateway (an
+    application or hardware-to-program id), which the app takes over the stored one when
+    it loads a project."""
+    model = _model(application_id)
+    if model is None:
+        return project
+    return replace(
+        project,
+        gateways=tuple(
+            replace(gateway, hw_version=model.hw_version)
+            for gateway in project.gateways
+        ),
+    )
+
+
 def new_project(application_id: str, address: str, date: datetime) -> Project:
     """The configuration the app starts with for a gateway that has none: an empty
     project with the gateway of the application (an application or hardware-to-program
     id such as ``M-00C8_A-7405-12-10BC``) at its individual address."""
-    model = next(
-        (m for m in GATEWAY_MODELS if f"-{m.program_id}-" in application_id), None
-    )
+    model = _model(application_id)
     if model is None:
         raise BegEditError(f"no B.E.G. DALI gateway for {application_id}")
     gateway = Gateway(
@@ -255,6 +271,22 @@ def _with_table(device: DaliDevice, rows: dict[str, ParameterRow]) -> DaliDevice
     return replace(device, parameters=table, fields=fields)
 
 
+def _fit_scene_colours(rows: dict[str, ParameterRow], warm: int, cool: int) -> None:
+    """Keeps the colour of each scene a colour lamp is in within the lamp: its colour
+    temperature within ``warm``..``cool``, its white level within 0..255. A scene that is
+    off keeps what it stores and gets fitted once it is switched on."""
+    for number in range(SCENE_COUNT):
+        key = scene_key(number)
+        row = rows.get(key)
+        if row is None or row.value in (MASK, 255):
+            continue
+        temperature = row.tc_value
+        if temperature is not None and temperature not in NO_TEMPERATURE:
+            temperature = min(max(temperature, warm), cool)
+        white = min(max(row.w_value, 0), 0xFF)
+        rows[key] = replace(row, tc_value=temperature, w_value=white)
+
+
 def _with_rows(
     device: DaliDevice,
     rows: dict[str, ParameterRow],
@@ -265,6 +297,8 @@ def _with_rows(
     if is_light(device.device_type):
         min_level, tc_min, tc_max = apply_light_limits(rows)
         device = replace(device, min_level=min_level, tc_min=tc_min, tc_max=tc_max)
+        if is_colour(device.device_type):
+            _fit_scene_colours(rows, tc_min, tc_max)
     refresh_scene_flags(device, rows)
     items = scene_items(device.device_type, rows, scenes or device.scenes)
     active = [index for index, item in enumerate(items) if item.active]
@@ -313,16 +347,20 @@ def _edit_rows(
 def set_parameter(
     project: Project, device_id: int, key: str, value: int, *, gateway: int = 0
 ) -> Project:
-    """Sets a visible parameter (``key`` is section and name joined)."""
-
-    def change(device: DaliDevice, rows: dict[str, ParameterRow]) -> None:
-        definition = _definition(device, key)
-        problem = validate(definition, value)
-        if problem is not None:
-            raise BegEditError(problem)
-        _set_value(rows, definition, value)
-
-    return _edit_rows(project, device_id, gateway, change)
+    """Sets a visible parameter (``key`` is section and name joined). Choosing the value
+    shown gives ``project`` itself: nothing changes (channel 1 on keeps its mode)."""
+    device = find_device(project, device_id, gateway)
+    rows = opened_rows(device)
+    definition = _definition(device, key)
+    problem = validate(definition, value)
+    if problem is not None:
+        raise BegEditError(problem)
+    if not parameter_enabled(key, rows):
+        raise BegEditError(f"{key} cannot be changed while channel 1 is off")
+    if shown_value(definition, rows[key].value) == value:
+        return project
+    _set_value(rows, definition, value)
+    return _with_device(project, gateway, _with_rows(device, rows))
 
 
 def set_group(
@@ -533,6 +571,73 @@ def add_virtual_devices(
     return _with_gateway(project, gateway, replace(current, devices=tuple(devices)))
 
 
+# What a device found on the bus holds of itself (beside its type, product and firmware,
+# which decide on its parameters), as a virtual device the app adds has it.
+_NOT_FOUND: dict[str, JsonValue] = {
+    "short_address": 255,
+    "DevSerialNum0": 0,
+    "DevSerialNum1": 0,
+    "serial_number": "",
+    "randomH": 0,
+    "randomM": 0,
+    "randomL": 0,
+    "transferDeviceType": 0,
+    "transferNextType1": 0,
+    "transferNextType2": 0,
+    "CdAddrInfo": 0,
+    "HardwareVersion": "",
+    "UniqueId": "",
+    "Status": "",
+    "IsFlashed": False,
+    "IsFlashing": False,
+    "IsReplacedSuccess": False,
+    "DevFailStatus": False,
+    "isVirtual": True,
+    "isExisting": False,
+}
+# The state an emergency light reports of itself, not its settings.
+_EMERGENCY_STATE: dict[str, JsonValue] = {
+    "Mode": 0,
+    "Status": 0,
+    "FailureStatus": 0,
+    "EmergencyTime": 0,
+    "TotalOpTime": 0,
+    "ChargeLevel": 0,
+    "DtResult": 0,
+}
+
+
+def _was_found(device: DaliDevice) -> bool:
+    return (
+        not device.virtual
+        or device.short_address < 64
+        or any((device.serial0, device.serial1))
+        or any((device.random_h, device.random_m, device.random_l))
+    )
+
+
+def _not_found(device: DaliDevice) -> DaliDevice:
+    fields = {key: _NOT_FOUND.get(key, value) for key, value in device.fields.items()}
+    emergency = fields.get("CgEmLightInfo")
+    if isinstance(emergency, dict):
+        fields["CgEmLightInfo"] = {**emergency, **_EMERGENCY_STATE}
+    return _refresh_name(
+        replace(
+            device,
+            short_address=255,
+            serial0=0,
+            serial1=0,
+            random_h=0,
+            random_m=0,
+            random_l=0,
+            next_type1=0,
+            next_type2=0,
+            virtual=True,
+            fields=fields,
+        )
+    )
+
+
 def delete_device(project: Project, device_id: int, *, gateway: int = 0) -> Project:
     """Removes a device (its binding goes with it)."""
     find_device(project, device_id, gateway)
@@ -544,30 +649,15 @@ def delete_device(project: Project, device_id: int, *, gateway: int = 0) -> Proj
 def for_another_gateway(project: Project, address: str) -> tuple[Project, bool]:
     """``project`` for a copy of its gateway at ``address``, and whether it named DALI
     devices found on the line of the first one. Those stay as planned (virtual) devices with
-    their parameters, groups, scenes and device numbers, but without what tells one device
-    from another: the copy has others on its line. Further projects, which the app does not
-    use, are left out: they can name devices too."""
+    their parameters, groups, scenes, location and device numbers, but without what tells one
+    device from another (short address, serial number, random address) and without the
+    state an emergency light reported: the copy has others on its line. The gateway's
+    firmware version, MAC address and id are left out, and so are further projects, which
+    the app does not use: they can name devices too."""
     found = bool(project.others)
     gateways: list[Gateway] = []
     for gateway in project.gateways:
-        devices: list[DaliDevice] = []
-        for device in gateway.devices:
-            found |= not device.virtual or device.short_address < 64
-            fields: dict[str, JsonValue] = {
-                key: _PLANNED.get(key, value) for key, value in device.fields.items()
-            }
-            planned = replace(
-                device,
-                short_address=255,
-                virtual=True,
-                serial0=0,
-                serial1=0,
-                random_h=0,
-                random_m=0,
-                random_l=0,
-                fields=fields,
-            )
-            devices.append(_refresh_name(planned))
+        found |= any(_was_found(device) for device in gateway.devices)
         gateways.append(
             replace(
                 gateway,
@@ -576,7 +666,7 @@ def for_another_gateway(project: Project, address: str) -> tuple[Project, bool]:
                 uuid=None,
                 version="",
                 from_ble=False,
-                devices=tuple(devices),
+                devices=tuple(_not_found(device) for device in gateway.devices),
             )
         )
     return replace(project, gateways=tuple(gateways), others=()), found
@@ -649,7 +739,9 @@ def copy_parameters(
     """Copies the parameter values and scenes of a device to devices of the same
     type; with ``groups`` False the group and target parameters stay as they are.
     A value the target does not allow (another firmware version may have another
-    range) leaves the target's value as it is."""
+    range) leaves the target's value as it is. Parameters the app keeps equal (channel
+    1 and the operating mode of a sensor) are copied together, when the target allows
+    the value for one of them, as the app would set it there."""
     source = find_device(project, source_id, gateway)
     source_rows = opened_rows(source)
     source_scenes = scene_items(source.device_type, source_rows, source.scenes)
@@ -661,13 +753,17 @@ def copy_parameters(
             )
         rows = opened_rows(target)
         definitions = {d.key: d for d in device_definitions(target)}
+        done: set[str] = set()
         for key, row in source_rows.items():
-            if (
-                key in rows
-                and (groups or not _is_group_key(target.device_type, key))
-                and validate(definitions[key], row.value) is None
-            ):
-                rows[key] = replace(rows[key], value=row.value)
+            if key in done or key not in rows:
+                continue
+            unit = (key, *linked_keys(key, rows))
+            done.update(unit)
+            if not groups and _is_group_key(target.device_type, key):
+                continue
+            if any(validate(definitions[k], row.value) is None for k in unit):
+                for linked in unit:
+                    rows[linked] = replace(rows[linked], value=row.value)
         scenes = tuple(
             replace(
                 mine,
@@ -714,9 +810,35 @@ _SCENE_FIELDS: dict[str, type] = {
 _RGB = re.compile(r"#[0-9A-Fa-f]{8}")
 
 
+def _colour_problem(
+    item: dict[str, JsonValue], temperatures: tuple[int, int]
+) -> str | None:
+    """What is wrong with the colour of a colour lamp's scene: one that is on has to be
+    within the lamp's colour temperatures ``temperatures``, one that is off only within
+    what can be stored."""
+    temperature = cast("int", item["SceneTcValue"])
+    if item["IsActive"] and item["IsTcEnabled"]:
+        if temperature in NO_TEMPERATURE:
+            return f"has the colour temperature {temperature}, which stands for none"
+        warm, cool = temperatures
+        if not warm <= temperature <= cool:
+            return (
+                f"has the colour temperature {temperature} K, outside the lamp's "
+                f"{warm}..{cool} K"
+            )
+    elif not 0 <= temperature <= 0xFFFF:
+        return "has a colour temperature outside 0..65535"
+    if not 0 <= cast("int", item["SceneWValue"]) <= 0xFF:
+        return "has a white level outside 0..255"
+    if not _RGB.fullmatch(cast("str", item["SceneRgbValue"])):
+        return "has no valid colour"
+    return None
+
+
 def _scene_problem(
     device: DaliDevice,
     definitions: dict[str, ParameterDefinition],
+    temperatures: tuple[int, int],
     number: int,
     item: JsonValue,
 ) -> str | None:
@@ -728,30 +850,37 @@ def _scene_problem(
             return f"has no valid {key}"
     if item["Num"] != number:
         return f"has the number {item['Num']}"
-    if not item["IsActive"] or not is_light(device.device_type):
+    if not is_light(device.device_type):
         return None
-    level = cast("int", item["SceneValue"])
+    scene = cast("dict[str, JsonValue]", item)
+    if is_colour(device.device_type):
+        problem = _colour_problem(scene, temperatures)
+        if problem is not None:
+            return problem
+    level = cast("int", scene["SceneValue"])
     definition = definitions.get(scene_key(number))
-    if definition is not None and not definition.minimum <= level <= definition.maximum:
+    if (
+        scene["IsActive"]
+        and definition is not None
+        and not definition.minimum <= level <= definition.maximum
+    ):
         return (
             f"has the level {level}, outside {definition.minimum}..{definition.maximum}"
         )
-    if is_colour(device.device_type):
-        if not 0 <= cast("int", item["SceneTcValue"]) <= 0xFFFF:
-            return "has a colour temperature outside 0..65535"
-        if not 0 <= cast("int", item["SceneWValue"]) <= 0xFF:
-            return "has a white level outside 0..255"
-        if not _RGB.fullmatch(cast("str", item["SceneRgbValue"])):
-            return "has no valid colour"
     return None
 
 
-def _check_scene_list(device: DaliDevice, items: JsonValue) -> None:
+def _check_scene_list(
+    device: DaliDevice, rows: dict[str, ParameterRow], items: JsonValue
+) -> None:
+    """Refuses a scene list that is not complete and valid for the device with the
+    parameters ``rows`` (its colour temperature range), whose values are in range."""
     if not isinstance(items, list) or len(items) != SCENE_COUNT:
         raise BegEditError(f"the device file has no list of {SCENE_COUNT} scenes")
     definitions = {d.key: d for d in device_definitions(device)}
+    _min_level, warm, cool = apply_light_limits(dict(rows))
     for number, item in enumerate(cast("list[JsonValue]", items)):
-        problem = _scene_problem(device, definitions, number, item)
+        problem = _scene_problem(device, definitions, (warm, cool), number, item)
         if problem is not None:
             raise BegEditError(f"scene {number} of the device file {problem}")
 
@@ -765,12 +894,13 @@ def apply_device_file(
     device = find_device(project, device_id, gateway)
     if loaded.device_type != device.device_type:
         raise BegEditError(text("LNG_DLG_DEVICE_TYPE_NOT_MATCH"))
-    _check_scene_list(device, loaded.fields.get("SceneItems"))
     rows = opened_rows(device)
     if loaded.parameters:
         raw = loaded.fields.get("parameters")
         extras = table_has_extras(raw if isinstance(raw, str) else None)
         apply_stored_rows(device.device_type, rows, loaded.parameters, extras)
-    apply_scene_items(device.device_type, rows, loaded.scenes)
+    # The scenes are checked against the lamp's limits as they are taken.
     reset_out_of_range(device, rows)
+    _check_scene_list(device, rows, loaded.fields.get("SceneItems"))
+    apply_scene_items(device.device_type, rows, loaded.scenes)
     return _with_device(project, gateway, _with_rows(device, rows, loaded.scenes))

@@ -127,3 +127,23 @@ msgstr "设备号 {number} 已分配给 {device}。"
 
 msgid "Change DALI device number"
 msgstr "更改 DALI 设备号"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} 天"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} 周"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} 小时"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} 分钟"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} 秒"
