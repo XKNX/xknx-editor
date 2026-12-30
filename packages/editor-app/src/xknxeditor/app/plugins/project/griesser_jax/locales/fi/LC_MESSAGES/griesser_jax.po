@@ -1,0 +1,625 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Tämä laite on konfiguroitu Griesserin JAX-sovelluksella, jota XKNX Editor ei voi suorittaa. Sillä tehty konfiguraatio näytetään välilehdellä {tab} ja ohjelmoidaan tavallisella latauksella, mutta sitä voi muuttaa vain kyseisellä sovelluksella."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "Laite ei ole Griesser JAX -toimilaite."
+
+msgid "Mode"
+msgstr "Toimintatila"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Konfiguroitu valmistajan sovelluksella"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Perinteinen tila: parametrit ovat konfiguraatio, sovelluksen tallentamaa konfiguraatiota ei käytetä"
+
+msgid "Stored Configuration"
+msgstr "Tallennettu konfiguraatio"
+
+msgid "None"
+msgstr "Ei mitään"
+
+msgid "Stored with the device"
+msgstr "Tallennettu laitteen mukana"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Tehty valmistajan toisella sovelluksella ({app})"
+
+msgid "Storage Version"
+msgstr "Tallennusversio"
+
+msgid "App Version"
+msgstr "Sovelluksen versio"
+
+msgid "Parameters"
+msgstr "Parametrit"
+
+msgid "They hold the stored configuration"
+msgstr "Ne sisältävät tallennetun konfiguraation"
+
+msgid "They do not hold the stored configuration"
+msgstr "Ne eivät sisällä tallennettua konfiguraatiota"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "Parametrit eivät sisällä tallennettua konfiguraatiota. Lataus ohjelmoi parametrit sellaisinaan; avaa laite valmistajan sovelluksessa kirjoittaaksesi konfiguraation niihin uudelleen."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "Parametrien konfiguraatiota ei voi lukea: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "Tallennettu konfiguraatio on tallennettu valmistajan sovelluksen vanhemmalla versiolla (tallennusversio {version}). Avaa laite kerran sovelluksessa päivittääksesi sen."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "Tallennettu konfiguraatio on tallennettu valmistajan sovelluksen uudemmalla versiolla (tallennusversio {version}), eikä XKNX Editor osaa vielä lukea sitä."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Tallennettua konfiguraatiota ei voi lukea: {error}"
+
+msgid "Device"
+msgstr "Laite"
+
+msgid "Channel {number}"
+msgstr "Kanava {number}"
+
+msgid "Inactive"
+msgstr "Ei käytössä"
+
+msgid "No functions"
+msgstr "Ei toimintoja"
+
+msgid "High priority"
+msgstr "Korkea prioriteetti"
+
+msgid "Low priority"
+msgstr "Matala prioriteetti"
+
+msgid "Local Inputs"
+msgstr "Paikalliset tulot"
+
+msgid "LEDs"
+msgstr "LEDit"
+
+msgid "Inputs"
+msgstr "Tulot"
+
+msgid "Outputs"
+msgstr "Lähdöt"
+
+msgid "Group Objects"
+msgstr "Ryhmäobjektit"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "Konfiguraation käyttämät ryhmäobjektit parametrien mukaisina. Napsauta riviä näyttääksesi objektin välilehdellä Ryhmäobjektit."
+
+msgid "Firmware Modules"
+msgstr "Laiteohjelmiston moduulit"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "Laitteen laiteohjelmiston moduulit, joita konfiguraatio tarvitsee."
+
+msgid "Setting"
+msgstr "Asetus"
+
+msgid "Value"
+msgstr "Arvo"
+
+msgid "Kind"
+msgstr "Laji"
+
+msgid "Number"
+msgstr "Numero"
+
+msgid "Group Object"
+msgstr "Ryhmäobjekti"
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "Size"
+msgstr "Koko"
+
+msgid "Function"
+msgstr "Toiminto"
+
+msgid "Channels"
+msgstr "Kanavat"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Näyttää ryhmäobjektin välilehdellä Ryhmäobjektit."
+
+msgid "The device has no group object with this number."
+msgstr "Laitteella ei ole ryhmäobjektia tällä numerolla."
+
+msgid "Yes"
+msgstr "Kyllä"
+
+msgid "No"
+msgstr "Ei"
+
+msgid "Stack"
+msgstr "Pino"
+
+msgid "Functions of Equal Priority"
+msgstr "Saman prioriteetin toiminnot"
+
+msgid "Path"
+msgstr "Polku"
+
+msgid "Channel Settings"
+msgstr "Kanava-asetukset"
+
+msgid "Operation"
+msgstr "Käyttö"
+
+msgid "Automatic Mode"
+msgstr "Automaattitila"
+
+msgid "Command Input"
+msgstr "Komentotulo"
+
+msgid "Safety Command Input"
+msgstr "Turvakomentotulo"
+
+msgid "BMS Control"
+msgstr "BMS-ohjaus"
+
+msgid "Safety BMS Control"
+msgstr "BMS-turvaohjaus"
+
+msgid "Scene"
+msgstr "Tilanne"
+
+msgid "Switch 2-Fold"
+msgstr "2-kertainen kytkin"
+
+msgid "Switch 4-Fold"
+msgstr "4-kertainen kytkin"
+
+msgid "Griesser Object: Operation"
+msgstr "Griesser-objekti: käyttö"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Griesser-objekti: automaattitila"
+
+msgid "Griesser Object: Time"
+msgstr "Griesser-objekti: aika"
+
+msgid "Griesser Object: Safety"
+msgstr "Griesser-objekti: turvallisuus"
+
+msgid "Room Template"
+msgstr "Huonemalli"
+
+msgid "Group object (input)"
+msgstr "Ryhmäobjekti (tulo)"
+
+msgid "Local input"
+msgstr "Paikallinen tulo"
+
+msgid "Radio input"
+msgstr "Radiotulo"
+
+msgid "Group object (output)"
+msgstr "Ryhmäobjekti (lähtö)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Esto"
+
+msgid "Limitation"
+msgstr "Rajoitus"
+
+msgid "Command Behaviour"
+msgstr "Komentojen käyttäytyminen"
+
+msgid "Facade Product"
+msgstr "Julkisivutuote"
+
+msgid "Motor"
+msgstr "Moottori"
+
+msgid "Shading Positions"
+msgstr "Varjostusasennot"
+
+msgid "Initial Behaviour"
+msgstr "Alkukäyttäytyminen"
+
+msgid "Feedback"
+msgstr "Palaute"
+
+msgid "Status Feedback"
+msgstr "Tilapalaute"
+
+msgid "Operating Data"
+msgstr "Käyttötiedot"
+
+msgid "Building Management"
+msgstr "Rakennusautomaatio"
+
+msgid "Description"
+msgstr "Kuvaus"
+
+msgid "Device LED"
+msgstr "Laitteen LED"
+
+msgid "Limitations of Lower Functions"
+msgstr "Alempien toimintojen rajoitukset"
+
+msgid "Operating Philosophy"
+msgstr "Käyttöfilosofia"
+
+msgid "Diagnostic Logging"
+msgstr "Diagnostiikkaloki"
+
+msgid "Debug Logging"
+msgstr "Vianetsintäloki"
+
+msgid "Lock-Out Ends After"
+msgstr "Eston päättyminen"
+
+msgid "Limited To"
+msgstr "Rajoitus koskee"
+
+msgid "Free Positions"
+msgstr "Vapaat asennot"
+
+msgid "Free Height"
+msgstr "Vapaa korkeus"
+
+msgid "Free Angle"
+msgstr "Vapaa kulma"
+
+msgid "Commands For"
+msgstr "Komentojen käyttö"
+
+msgid "Repeat After Lock-Out"
+msgstr "Toisto eston jälkeen"
+
+msgid "Commands Reset"
+msgstr "Komentojen nollaus"
+
+msgid "Input"
+msgstr "Tulo"
+
+msgid "Contacts"
+msgstr "Koskettimet"
+
+msgid "LED Display"
+msgstr "LED-ilmaisu"
+
+msgid "Bus Objects"
+msgstr "Väyläobjektit"
+
+msgid "Product"
+msgstr "Tuote"
+
+msgid "Product Family"
+msgstr "Tuoteperhe"
+
+msgid "Product Type"
+msgstr "Tuotetyyppi"
+
+msgid "Slat Turnover Time"
+msgstr "Lamellien kääntöaika"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Lamellien kääntöaika (auki)"
+
+msgid "Step Time"
+msgstr "Askelaika"
+
+msgid "Step Behaviour"
+msgstr "Askelkäyttäytyminen"
+
+msgid "Positioning"
+msgstr "Asemointi"
+
+msgid "Play at Turnover"
+msgstr "Välys käännössä"
+
+msgid "Limit Switches"
+msgstr "Rajakytkimet"
+
+msgid "Edition"
+msgstr "Versio"
+
+msgid "Relay Switch Time"
+msgstr "Releen kytkentäaika"
+
+msgid "Transit Time Measurement"
+msgstr "Ajoajan mittaus"
+
+msgid "Transit Time Up"
+msgstr "Ajoaika ylös"
+
+msgid "Transit Time Down"
+msgstr "Ajoaika alas"
+
+msgid "Follow-Up Time Up"
+msgstr "Jälkiajoaika ylös"
+
+msgid "Follow-Up Time Down"
+msgstr "Jälkiajoaika alas"
+
+msgid "Start-Up Delay"
+msgstr "Käynnistysviive"
+
+msgid "Swapped Inputs"
+msgstr "Vaihdetut tulot"
+
+msgid "Shading Position"
+msgstr "Varjostusasento"
+
+msgid "Position Correction"
+msgstr "Asennon korjaus"
+
+msgid "On Bus Failure"
+msgstr "Väylän katketessa"
+
+msgid "On Bus Return"
+msgstr "Väylän palatessa"
+
+msgid "On Power Return"
+msgstr "Sähkön palatessa"
+
+msgid "After a Reset"
+msgstr "Nollauksen jälkeen"
+
+msgid "Send Position"
+msgstr "Asennon lähetys"
+
+msgid "Position Feedback"
+msgstr "Asentopalaute"
+
+msgid "Send Again"
+msgstr "Uudelleenlähetys"
+
+msgid "Sending Step"
+msgstr "Lähetysaskel"
+
+msgid "Motor Operating Hours"
+msgstr "Moottorin käyttötunnit"
+
+msgid "Blind Operating Hours"
+msgstr "Kaihtimen käyttötunnit"
+
+msgid "Motor Cycles"
+msgstr "Moottorin syklit"
+
+msgid "Relay Cycles"
+msgstr "Releen syklit"
+
+msgid "Motor Overcurrent"
+msgstr "Moottorin ylivirta"
+
+msgid "Motor Power"
+msgstr "Moottorin teho"
+
+msgid "Device Voltage"
+msgstr "Laitteen jännite"
+
+msgid "Send BMS Object"
+msgstr "BMS-objektin lähetys"
+
+msgid "BMS Coding"
+msgstr "BMS-koodaus"
+
+msgid "Upper End Position"
+msgstr "Yläpääteasento"
+
+msgid "Lower End Position"
+msgstr "Alapääteasento"
+
+msgid "In the Shading Area"
+msgstr "Varjostusalueella"
+
+msgid "Target Reached"
+msgstr "Kohde saavutettu"
+
+msgid "Position Unknown"
+msgstr "Asento tuntematon"
+
+msgid "Up Not Possible"
+msgstr "Ylös ei mahdollista"
+
+msgid "Angle Not Possible"
+msgstr "Kulma ei mahdollinen"
+
+msgid "Restricted Operation"
+msgstr "Rajoitettu käyttö"
+
+msgid "Check Motor"
+msgstr "Tarkista moottori"
+
+msgid "Check Installation"
+msgstr "Tarkista asennus"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Automaattitilan esto"
+
+msgid "Operation Lock-Out"
+msgstr "Käytön esto"
+
+msgid "Safety Lock-Out"
+msgstr "Turvaesto"
+
+msgid "Channel Defect"
+msgstr "Kanavavika"
+
+msgid "On"
+msgstr "Päällä"
+
+msgid "Off"
+msgstr "Pois päältä"
+
+msgid "Always on"
+msgstr "Aina päällä"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "30 minuutin ajan nollauksen tai testipainikkeen painalluksen jälkeen"
+
+msgid "Always off"
+msgstr "Aina pois päältä"
+
+msgid "Taken into account"
+msgstr "Otetaan huomioon"
+
+msgid "Not taken into account"
+msgstr "Ei oteta huomioon"
+
+msgid "KNX standard"
+msgstr "KNX-standardi"
+
+msgid "Off (eco mode)"
+msgstr "Pois päältä (säästötila)"
+
+msgid "Positions P1 to P4"
+msgstr "Asennot P1, P2, P3 ja P4"
+
+msgid "Height"
+msgstr "Korkeus"
+
+msgid "Angle"
+msgstr "Kulma"
+
+msgid "Height and angle"
+msgstr "Korkeus ja kulma"
+
+msgid "Safety"
+msgstr "Turvallisuus"
+
+msgid "Automatic mode"
+msgstr "Automaattitila"
+
+msgid "Those before the lock-out"
+msgstr "Estoa edeltäneet"
+
+msgid "All"
+msgstr "Kaikki"
+
+msgid "Never"
+msgstr "Ei koskaan"
+
+msgid "When a lock-out starts"
+msgstr "Kun esto alkaa"
+
+msgid "When a lock-out ends"
+msgstr "Kun esto päättyy"
+
+msgid "Bus"
+msgstr "Väylä"
+
+msgid "Radio"
+msgstr "Radio"
+
+msgid "Up"
+msgstr "Ylös"
+
+msgid "Down 1"
+msgstr "Alas 1"
+
+msgid "Down"
+msgstr "Alas"
+
+msgid "Status of the channel"
+msgstr "Kanavan tila"
+
+msgid "From the bus"
+msgstr "Väylältä"
+
+msgid "Only 1-bit objects"
+msgstr "Vain 1-bittiset objektit"
+
+msgid "All objects"
+msgstr "Kaikki objektit"
+
+msgid "From the top"
+msgstr "Ylhäältä"
+
+msgid "From the bottom"
+msgstr "Alhaalta"
+
+msgid "From the top or the bottom"
+msgstr "Ylhäältä tai alhaalta"
+
+msgid "2 limit switches"
+msgstr "2 rajakytkintä"
+
+msgid "3 limit switches"
+msgstr "3 rajakytkintä"
+
+msgid "Down 1 and Down 2"
+msgstr "Alas 1 ja alas 2"
+
+msgid "Up and Down"
+msgstr "Ylös ja alas"
+
+msgid "Down 2"
+msgstr "Alas 2"
+
+msgid "Not active"
+msgstr "Ei aktiivinen"
+
+msgid "No positioning"
+msgstr "Ei asemointia"
+
+msgid "Shading position"
+msgstr "Varjostusasento"
+
+msgid "Position P1 to P4"
+msgstr "Asento P1, P2, P3 tai P4"
+
+msgid "Only when read"
+msgstr "Vain luettaessa"
+
+msgid "When the target is reached"
+msgstr "Kun kohde on saavutettu"
+
+msgid "When the position changes"
+msgstr "Kun asento muuttuu"
+
+msgid "Can be suppressed"
+msgstr "Voidaan estää"
+
+msgid "Always active"
+msgstr "Aina aktiivinen"
+
+msgid "1-bit object"
+msgstr "1-bittinen objekti"
+
+msgid "RGB object"
+msgstr "RGB-objekti"
+
+msgid "RGB and 1-bit objects"
+msgstr "RGB- ja 1-bittiset objektit"
+
+msgid "When the limit is exceeded"
+msgstr "Kun raja ylittyy"
+
+msgid "When a fault changes"
+msgstr "Kun vika muuttuu"
+
+msgid "On every change"
+msgstr "Jokaisella muutoksella"
+
+msgid "{position} Time"
+msgstr "{position}-aika"
+
+msgid "{position} Measured From"
+msgstr "{position}: mittauksen lähtökohta"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "Jaettu kanavan {channels} kanssa"
+msgstr[1] "Jaettu kanavien {channels} kanssa"

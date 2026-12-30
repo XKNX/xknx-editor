@@ -12,6 +12,8 @@ from xknx.telegram.apci import (
 
 from xknxeditor.download.errors import (
     CompareMismatch,
+    InterfaceObjectNotFound,
+    LoadStateError,
     PropertyAccessRejected,
     VerificationError,
     product_message,
@@ -225,3 +227,86 @@ def test_product_message_is_marked_and_quoted():
         'zusammen".'
     )
     assert product_message("Not loaded") == 'Product message: "Not loaded".'
+
+
+@pytest.mark.parametrize("preview", [False, True])
+async def test_an_object_whose_type_could_not_be_read_is_not_missing(preview):
+    # Object 2 is the one compared, but its type read is answered for another object.
+    class MisaddressedAnswer(FakeDevice):
+        async def request(self, payload, expected):
+            if isinstance(payload, PropertyValueRead) and payload.object_index == 2:
+                return self._telegram(
+                    PropertyValueResponse(
+                        object_index=3,
+                        property_id=payload.property_id,
+                        start_index=payload.start_index,
+                        count=1,
+                        data=b"\xc3\x5d",
+                    )
+                )
+            return await super().request(payload, expected)
+
+    app, _ = seeded_application()
+    runner = LoadProcedureRunner(
+        app,
+        DownloadImage((), ()),
+        DeviceProgrammer(MisaddressedAnswer({0: 0, 1: 1, 2: 50013})),
+        controls=[
+            LdCtrlCompareProp(
+                obj_type=50013,
+                occurrence=0,
+                prop_id=67,
+                inline_data=b"\x02",
+                on_error=[
+                    IGNORE,
+                    LdCtrlBaseOnError(
+                        cause=LdCtrlErrorCause.RESOURCE_NOT_FOUND, ignore=True
+                    ),
+                ],
+            )
+        ],
+    )
+    with pytest.raises(
+        LoadStateError, match="type of object 2 could not be read"
+    ) as error:
+        await (runner.preflight() if preview else runner.run())
+    assert not isinstance(error.value, InterfaceObjectNotFound)
+
+
+@pytest.mark.parametrize("preview", [False, True])
+@pytest.mark.parametrize("handled", ["ignore", "none", "fail"])
+async def test_a_missing_object_goes_to_the_resource_not_found_handler(
+    preview, handled
+):
+    app, _ = seeded_application()
+    on_error = {
+        "ignore": [
+            IGNORE,
+            LdCtrlBaseOnError(cause=LdCtrlErrorCause.RESOURCE_NOT_FOUND, ignore=True),
+        ],
+        "none": [IGNORE],
+        "fail": [LdCtrlBaseOnError(cause=LdCtrlErrorCause.RESOURCE_NOT_FOUND)],
+    }[handled]
+    mapping = {0: 0, 1: 1}
+    runner = LoadProcedureRunner(
+        app,
+        DownloadImage((), ()),
+        DeviceProgrammer(FakeDevice(mapping)),
+        controls=[
+            LdCtrlCompareProp(
+                obj_type=50013,
+                occurrence=0,
+                prop_id=67,
+                inline_data=b"\x02",
+                on_error=on_error,
+            )
+        ],
+        object_types=mapping,
+    )
+    if handled == "ignore":
+        await (runner.preflight() if preview else runner.run())
+    else:
+        with pytest.raises(
+            InterfaceObjectNotFound, match="type 50013 occurrence 0 not found"
+        ):
+            await (runner.preflight() if preview else runner.run())

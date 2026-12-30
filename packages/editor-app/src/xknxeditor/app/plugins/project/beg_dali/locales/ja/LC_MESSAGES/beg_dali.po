@@ -1,0 +1,129 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg_dali 1.0\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This gateway is set up with B.E.G.'s DALI app, which XKNX Editor can't run. The configuration the app stores in the project is shown in the {tab} tab and can be changed there, but only the app programs it into the gateway and its DALI devices."
+msgstr "このゲートウェイは B.E.G. の DALI アプリで設定されていますが、XKNX Editor ではこのアプリを実行できません。アプリがプロジェクトに保存した構成は {tab} タブに表示され、そこで変更できますが、ゲートウェイとその DALI デバイスにプログラムできるのはこのアプリだけです。"
+
+msgid "The device is not a B.E.G. DALI KNX gateway."
+msgstr "このデバイスは B.E.G. DALI KNX ゲートウェイではありません。"
+
+msgid "B.E.G.'s DALI app has stored no configuration for this gateway yet."
+msgstr "B.E.G. の DALI アプリは、このゲートウェイの構成をまだ保存していません。"
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "保存された構成を読み取れません：{error}"
+
+msgid "Gateway"
+msgstr "ゲートウェイ"
+
+msgid "Model"
+msgstr "モデル"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "Description"
+msgstr "説明"
+
+msgid "Hardware Version"
+msgstr "ハードウェア・バージョン"
+
+msgid "The editor does not know this version of the application, so its parameters “Device” and “Device Type” are not compared with the binding."
+msgstr "エディターはこのバージョンのアプリケーションプログラムを認識できないため、そのパラメータ「Device」と「Device Type」は紐付けと比較されません。"
+
+msgid "DALI Devices"
+msgstr "DALI デバイス"
+
+msgid "The configuration has no DALI devices."
+msgstr "構成に DALI デバイスがありません。"
+
+msgid "Type"
+msgstr "タイプ"
+
+msgid "Short Address"
+msgstr "ショートアドレス"
+
+msgid "Device Number"
+msgstr "デバイス番号"
+
+msgid "Location"
+msgstr "場所"
+
+msgid "Groups"
+msgstr "グループ"
+
+msgid "Scenes"
+msgstr "シーン"
+
+msgid "None"
+msgstr "なし"
+
+msgid "Select a DALI device to see and change its settings."
+msgstr "設定を表示・変更する DALI デバイスを選択してください。"
+
+msgid "Group {number}"
+msgstr "グループ {number}"
+
+msgid "The device sends to one group, without one to all DALI devices."
+msgstr "このデバイスは 1 つのグループに送信します。グループがない場合は、すべての DALI デバイスに送信します。"
+
+msgid "Each channel chooses the group it sends to in the parameters below."
+msgstr "各チャンネルの送信先グループは、下のパラメータで選択します。"
+
+msgid "Scene"
+msgstr "シーン"
+
+msgid "In Scene"
+msgstr "シーンに含める"
+
+msgid "Level"
+msgstr "レベル"
+
+msgid "Parameters"
+msgstr "パラメータ"
+
+msgid "Parameter"
+msgstr "パラメータ"
+
+msgid "Value"
+msgstr "値"
+
+msgid "Change DALI parameter"
+msgstr "DALI パラメータを変更"
+
+msgid "Change DALI group"
+msgstr "DALI グループを変更"
+
+msgid "Change DALI scene"
+msgstr "DALI シーンを変更"
+
+msgid "Change DALI location"
+msgstr "DALI デバイスの場所を変更"
+
+msgid "Change DALI gateway"
+msgstr "DALI ゲートウェイの設定を変更"
+
+msgid "The application's parameters of device number {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgid_plural "The application's parameters of device numbers {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgstr[0] "デバイス番号 {numbers} のアプリケーションプログラムのパラメータが、ここに保存されている紐付けと一致しません。パラメータのページで「Device」と「Device Type」を設定してください。"
+
+msgid "Not bound"
+msgstr "未割り当て"
+
+msgid "Device {number}"
+msgstr "デバイス {number}"
+
+msgid "The device number must be from 0 to {maximum}."
+msgstr "デバイス番号は 0 から {maximum} の範囲で指定してください。"
+
+msgid "Device number {number} is already bound to {device}."
+msgstr "デバイス番号 {number} はすでに {device} に割り当てられています。"
+
+msgid "Change DALI device number"
+msgstr "DALI デバイス番号を変更"

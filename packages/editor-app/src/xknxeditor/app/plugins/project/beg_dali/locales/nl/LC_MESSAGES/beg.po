@@ -1,0 +1,917 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg 1.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "%-value down"
+msgstr "%-waarde omlaag"
+
+msgid "%-value up"
+msgstr "%-waarde omhoog"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-10V mode active"
+msgstr "0-10V-modus actief"
+
+msgid "1"
+msgstr "1"
+
+msgid "10 s (at 10%)"
+msgstr "10 s (bij 10%)"
+
+msgid "2"
+msgstr "2"
+
+msgid "3"
+msgstr "3"
+
+msgid "4"
+msgstr "4"
+
+msgid "Activated"
+msgstr "Geactiveerd"
+
+msgid "Activated | Master mode"
+msgstr "Geactiveerd | Master mode"
+
+msgid "Active LED stripes"
+msgstr "Actieve LED-strips"
+
+msgid "Alarm 0"
+msgstr "Alarm 0"
+
+msgid "Alarm 0 Enable"
+msgstr "Alarm 0 inschakelen"
+
+msgid "Alarm 0 hystersis"
+msgstr "Alarm 0 hysterese"
+
+msgid "Alarm 0 type"
+msgstr "Alarm 0 type"
+
+msgid "Alarm 1"
+msgstr "Alarm 1"
+
+msgid "Alarm 1 Enable"
+msgstr "Alarm 1 inschakelen"
+
+msgid "Alarm 1 hystersis"
+msgstr "Alarm 1 hysterese"
+
+msgid "Alarm 1 type"
+msgstr "Alarm 1 type"
+
+msgid "Alarm 2"
+msgstr "Alarm 2"
+
+msgid "Alarm 2 Enable"
+msgstr "Alarm 2 inschakelen"
+
+msgid "Alarm 2 hystersis"
+msgstr "Alarm 2 hysterese"
+
+msgid "Alarm 2 type"
+msgstr "Alarm 2 type"
+
+msgid "Alarm 3"
+msgstr "Alarm 3"
+
+msgid "Alarm 3 Enable"
+msgstr "Alarm 3 inschakelen"
+
+msgid "Alarm 3 hystersis"
+msgstr "Alarm 3 hysterese"
+
+msgid "Alarm 3 type"
+msgstr "Alarm 3 type"
+
+msgid "Alarm Report Enable"
+msgstr "Alarmrapport inschakelen"
+
+msgid "Alarm report time"
+msgstr "Alarmrapportagetijd"
+
+msgid "Ambient light measurement"
+msgstr "Omgevingslichtmeting"
+
+msgid "Application controller"
+msgstr "Toepassingscontroller"
+
+msgid "B.E.G. Relay"
+msgstr "B.E.G. relais"
+
+msgid "Back LED"
+msgstr "Achterste LED"
+
+msgid "Basic settings"
+msgstr "Basisinstellingen"
+
+msgid "Behaviour upon voltage loss"
+msgstr "Gedrag bij spanningsverlies"
+
+msgid "Behaviour when locking"
+msgstr "Gedrag bij lock"
+
+msgid "Behaviour when unlocking"
+msgstr "Gedrag bij unlock"
+
+msgid "Blackboard light"
+msgstr "Krijtbordverlichting"
+
+msgid "Brightness set value 2"
+msgstr "Helderheidsinstelling 2"
+
+msgid "Brightness set value 3"
+msgstr "Helderheidsinstelling 3"
+
+msgid "Brightness set value 4"
+msgstr "Helderheidsinstelling 4"
+
+msgid "Brightness set-value"
+msgstr "Ingestelde waarde helderheid"
+
+msgid "Brightness-dependent switch-off"
+msgstr "Helderheidsafhankelijke uitschakeling"
+
+msgid "Brightness-dependent switch-on"
+msgstr "Helderheidsafhankelijke inschakeling"
+
+msgid "Broadcast"
+msgstr "Broadcast"
+
+msgid "Burn-in time (hours)"
+msgstr "Inbrandtijd (uren)"
+
+msgid "Button Press Enable"
+msgstr "Knop indrukken inschakelen"
+
+msgid "Button Release Enable"
+msgstr "Knop loslaten inschakelen"
+
+msgid "Button lock detection active"
+msgstr "Knopvergrendeling detectie actief"
+
+msgid "Calculated"
+msgstr "Berekend"
+
+msgid "Celsius:"
+msgstr "Celsius:"
+
+msgid "Central-off"
+msgstr "Centraal uit"
+
+msgid "Central-off delay"
+msgstr "Vertraging centrale uitschakeling"
+
+msgid "Channel 1"
+msgstr "Kanaal 1"
+
+msgid "Channel 2"
+msgstr "Kanaal 2"
+
+msgid "Channel 3"
+msgstr "Kanaal 3"
+
+msgid "Colour Sensor"
+msgstr "Kleursensor"
+
+msgid "Colour control"
+msgstr "Kleurregeling"
+
+msgid "Control Device General"
+msgstr "Bedieningsapparaat Algemeen"
+
+msgid "Control type"
+msgstr "Type bediening"
+
+msgid "Coolest colour temperature"
+msgstr "Koudste kleurtemperatuur"
+
+msgid "Current monitor Active"
+msgstr "Stroommonitor actief"
+
+msgid "Cut-Off"
+msgstr "Afsnijding"
+
+msgid "DA-BMS-230/KNX REG DALI-2"
+msgstr "DA-BMS-230/KNX REG DALI-2"
+
+msgid "DA-MM-230/KNX REG DALI-2"
+msgstr "DA-MM-230/KNX REG DALI-2"
+
+msgid "DA-SM-DUO-230/KNX REG DALI-2"
+msgstr "DA-SM-DUO-230/KNX REG DALI-2"
+
+msgid "DA64-230/KNX REG"
+msgstr "DA64-230/KNX REG"
+
+msgid "DISABLE"
+msgstr "UIT"
+
+msgid "DT Delay"
+msgstr "DT-vertraging"
+
+msgid "DT Interval"
+msgstr "DT-interval"
+
+msgid "Days:"
+msgstr "Dagen:"
+
+msgid "Deactivated"
+msgstr "Gedeactiveerd"
+
+msgid "Deactivated | Slave mode"
+msgstr "Gedeactiveerd | Slave mode"
+
+msgid "Dead Time"
+msgstr "Dode tijd"
+
+msgid "Delayed off (min)"
+msgstr "Vertraagd uitschakelen (min)"
+
+msgid "Delayed off (s)"
+msgstr "Uitgestelde uitschakeling (s)"
+
+msgid "Delayed off time"
+msgstr "Vertraagde uitschakeltijd"
+
+msgid "Delayed on"
+msgstr "Vertraagd aan"
+
+msgid "Device Type does not match!"
+msgstr "Apparaattype komt niet overeen!"
+
+msgid "Dimming speed"
+msgstr "Dim snelheid"
+
+msgid "Double Press Enable"
+msgstr "Dubbel indrukken inschakelen"
+
+msgid "Double Time"
+msgstr "Dubbele tijd"
+
+msgid "EM Level"
+msgstr "EM-niveau"
+
+msgid "Emergency Light Control"
+msgstr "Noodverlichtingsregeling"
+
+msgid "Emergency light"
+msgstr "Noodverlichting"
+
+msgid "Emergency light (B.E.G.)"
+msgstr "Noodverlichting (B.E.G.)"
+
+msgid "Event Priority 2"
+msgstr "Gebeurtenisprioriteit 2"
+
+msgid "Event Priority 3"
+msgstr "Gebeurtenisprioriteit 3"
+
+msgid "Event Priority 4"
+msgstr "Gebeurtenisprioriteit 4"
+
+msgid "Event Priority 5"
+msgstr "Gebeurtenisprioriteit 5"
+
+msgid "Event Scheme 0 (Instant Type and Instance Number)"
+msgstr "Gebeurtenissenschema 0 (direct type en instantienummer)"
+
+msgid "Event Scheme 1 (Short Address and Instant Type)"
+msgstr "Gebeurtenissenschema 1 (kort adres en instanttype)"
+
+msgid "Event Scheme 2 (Short Address and Instant Number)"
+msgstr "Gebeurtenisschema 2 (kort adres en instantnummer)"
+
+msgid "Event Scheme 3 (Device Group and Instance Type)"
+msgstr "Gebeurtenisschema 3 (apparaatgroep en instantietype)"
+
+msgid "Event Scheme 4 (Instant Group and Instance Type)"
+msgstr "Gebeurtenisschema 4 (instantgroep en instanttype)"
+
+msgid "Extended settings (1)"
+msgstr "Uitgebreide instellingen (1)"
+
+msgid "Extended settings (2)"
+msgstr "Uitgebreide instellingen (2)"
+
+msgid "FT Delay"
+msgstr "FT Vertraging"
+
+msgid "FT Interval"
+msgstr "FT-interval"
+
+msgid "Fade rate"
+msgstr "Fade-snelheid"
+
+msgid "Fade time"
+msgstr "Fade-tijd"
+
+msgid "Falling edge"
+msgstr "Dalende flank"
+
+msgid "Falling edge OFF"
+msgstr "Dalende flank UIT"
+
+msgid "Falling edge ON"
+msgstr "Dalende flank AAN"
+
+msgid "Fast"
+msgstr "Snel"
+
+msgid "Fast Fade Time"
+msgstr "Snelle fade-tijd"
+
+msgid "Fluorescent lamp"
+msgstr "Fluorescentielamp"
+
+msgid "Follow-up time"
+msgstr "Follow-up tijd"
+
+msgid "Follow-up time Active"
+msgstr "Nalooptijd actief"
+
+msgid "Front LED"
+msgstr "LED aan de voorkant"
+
+msgid "Front and back LED"
+msgstr "LED voor en achter"
+
+msgid "Full automatic"
+msgstr "Volautomatisch"
+
+msgid "Go to brightness set value 1"
+msgstr "Ga naar helderheidsinstelling 1"
+
+msgid "Go to brightness set value 2"
+msgstr "Ga naar helderheidsinstelling 2"
+
+msgid "Go to brightness set value 3"
+msgstr "Ga naar helderheidsinstelling 3"
+
+msgid "Go to brightness set value 4"
+msgstr "Ga naar helderheidsinstelling 4"
+
+msgid "Group"
+msgstr "Groep"
+
+msgid "Group 0"
+msgstr "Groep 0"
+
+msgid "Group 1"
+msgstr "Groep 1"
+
+msgid "Group 10"
+msgstr "Groep 10"
+
+msgid "Group 11"
+msgstr "Groep 11"
+
+msgid "Group 12"
+msgstr "Groep 12"
+
+msgid "Group 13"
+msgstr "Groep 13"
+
+msgid "Group 14"
+msgstr "Groep 14"
+
+msgid "Group 15"
+msgstr "Groep 15"
+
+msgid "Group 2"
+msgstr "Groep 2"
+
+msgid "Group 3"
+msgstr "Groep 3"
+
+msgid "Group 4"
+msgstr "Groep 4"
+
+msgid "Group 5"
+msgstr "Groep 5"
+
+msgid "Group 6"
+msgstr "Groep 6"
+
+msgid "Group 7"
+msgstr "Groep 7"
+
+msgid "Group 8"
+msgstr "Groep 8"
+
+msgid "Group 9"
+msgstr "Groep 9"
+
+msgid "Guided Light"
+msgstr "Guided Light"
+
+msgid "HVAC"
+msgstr "HVAC"
+
+msgid "High"
+msgstr "Hoog"
+
+msgid "High limit"
+msgstr "Bovenste limiet"
+
+msgid "Hold Time"
+msgstr "Wachttijd"
+
+msgid "Humidity Sensor"
+msgstr "Vochtigheidssensor"
+
+msgid "Hystersis"
+msgstr "Hysterese"
+
+msgid "Hystersis Min"
+msgstr "Hysterese min."
+
+msgid "Ignore"
+msgstr "Negeren"
+
+msgid "Instance Active"
+msgstr "Instantie actief"
+
+msgid "Instance Filter"
+msgstr "Instancefilter"
+
+msgid "Instance Priority"
+msgstr "Instantieprioriteit"
+
+msgid "Instance Scheme"
+msgstr "Instance Scheme"
+
+msgid "Internal pull-up on"
+msgstr "Interne pull-up aan"
+
+msgid "Joint control group for channels 1-3"
+msgstr "Gezamenlijke bedieningsgroep voor kanalen 1-3"
+
+msgid "Kelvin:"
+msgstr "Kelvin:"
+
+msgid "LED Module"
+msgstr "LED-module"
+
+msgid "LED indication"
+msgstr "LED-indicatie"
+
+msgid "LED module"
+msgstr "LED-module"
+
+msgid "Lamp"
+msgstr "Lamp"
+
+msgid "Light Sensor"
+msgstr "Lichtsensor"
+
+msgid "Linear Dim Curve Active"
+msgstr "Lineaire dimcurve actief"
+
+msgid "Listen to group"
+msgstr "Luister naar groep"
+
+msgid "Lock"
+msgstr "Vergrendelen"
+
+msgid "Lockable"
+msgstr "Vergrendelbaar"
+
+msgid "Long Press"
+msgstr "Lang indrukken"
+
+msgid "Long Press Duration"
+msgstr "Duur lang indrukken"
+
+msgid "Long Press Repeat Enable"
+msgstr "Lang indrukken herhalen inschakelen"
+
+msgid "Long Press Start Enable"
+msgstr "Lang indrukken starten inschakelen"
+
+msgid "Long Press Stop Enable"
+msgstr "Lang indrukken stoppen inschakelen"
+
+msgid "Low"
+msgstr "Laag"
+
+msgid "Low limit"
+msgstr "Ondergrens"
+
+msgid "Lux Event Enable"
+msgstr "Lux-gebeurtenis inschakelen"
+
+msgid "Main Light"
+msgstr "Hoofdlicht"
+
+msgid "Master Operation mode"
+msgstr "Master Bedrijfsmodus"
+
+msgid "Max Level"
+msgstr "Maximale waarde"
+
+msgid "Maximum level"
+msgstr "Maximaal niveau"
+
+msgid "Maximum regulation value"
+msgstr "Maximale regelwaarde"
+
+msgid "Medium"
+msgstr "Gemiddeld"
+
+msgid "Min Level"
+msgstr "Minimale waarde"
+
+msgid "Minimum regulation value"
+msgstr "Minimale regelwaarde"
+
+msgid "Motion Sensor"
+msgstr "Bewegingssensor"
+
+msgid "Motion in BC behaviour:"
+msgstr "Beweging in BC-gedrag:"
+
+msgid "Motion in G0 behaviour:"
+msgstr "Beweging in G0-gedrag:"
+
+msgid "Motion in G1 behaviour:"
+msgstr "Beweging in G1-gedrag:"
+
+msgid "Motion in G10 behaviour:"
+msgstr "Beweging in G10-gedrag:"
+
+msgid "Motion in G11 behaviour:"
+msgstr "Beweging in G11-gedrag:"
+
+msgid "Motion in G12 behaviour:"
+msgstr "Beweging in G12-gedrag:"
+
+msgid "Motion in G13 behaviour:"
+msgstr "Beweging in G13-gedrag:"
+
+msgid "Motion in G14 behaviour:"
+msgstr "Beweging in G14-gedrag:"
+
+msgid "Motion in G15 behaviour:"
+msgstr "Beweging in G15-gedrag:"
+
+msgid "Motion in G2 behaviour:"
+msgstr "Beweging in G2-gedrag:"
+
+msgid "Motion in G3 behaviour:"
+msgstr "Beweging in G3-gedrag:"
+
+msgid "Motion in G4 behaviour:"
+msgstr "Beweging in G4-gedrag:"
+
+msgid "Motion in G5 behaviour:"
+msgstr "Beweging in G5-gedrag:"
+
+msgid "Motion in G6 behaviour:"
+msgstr "Beweging in G6-gedrag:"
+
+msgid "Motion in G7 behaviour:"
+msgstr "Beweging in G7-gedrag:"
+
+msgid "Motion in G8 behaviour:"
+msgstr "Beweging in G8-gedrag:"
+
+msgid "Motion in G9 behaviour:"
+msgstr "Beweging in G9-gedrag:"
+
+msgid "Motion-independent"
+msgstr "Bewegingonafhankelijk"
+
+msgid "Movement Trigger Enable"
+msgstr "Bewegingstrigger inschakelen"
+
+msgid "Multi-Channel control"
+msgstr "Meerkanaalsbediening"
+
+msgid "No Action"
+msgstr "Geen actie"
+
+msgid "No Movement Trigger Enable"
+msgstr "Geen beweging trigger inschakelen"
+
+msgid "Occupied Trigger Enable"
+msgstr "Bezet Trigger inschakelen"
+
+msgid "Off"
+msgstr "Uit"
+
+msgid "Offset Channel 2"
+msgstr "Offset kanaal 2"
+
+msgid "Offset Channel 3"
+msgstr "Offset kanaal 3"
+
+msgid "On"
+msgstr "Aan"
+
+msgid "Operation mode"
+msgstr "Bedrijfsmodus"
+
+msgid "Operation mode (Blackboard light)"
+msgstr "Bedrijfsmodus (schoolbordverlichting)"
+
+msgid "Orien.Light"
+msgstr "Orien.Licht"
+
+msgid "Orientation light"
+msgstr "Oriëntatielicht"
+
+msgid "Orientation light follow-up time"
+msgstr "Nalooptijd oriëntatielicht"
+
+msgid "Orientation light value"
+msgstr "Waarde oriëntatielicht"
+
+msgid "Percentage:"
+msgstr "Percentage:"
+
+msgid "Permanent"
+msgstr "Permanent"
+
+msgid "Physical min level"
+msgstr "Fysiek minimumniveau"
+
+msgid "Position Event Enable"
+msgstr "Positiegebeurtenis inschakelen"
+
+msgid "Power LED"
+msgstr "Voedings-LED"
+
+msgid "Power-on behaviour"
+msgstr "Gedrag bij inschakelen"
+
+msgid "PowerOn Level"
+msgstr "PowerOn-niveau"
+
+msgid "Project"
+msgstr "Project"
+
+msgid "Prolong Time"
+msgstr "Verlengingstijd"
+
+msgid "Pulse"
+msgstr "Puls"
+
+msgid "Push-button"
+msgstr "Drukknop"
+
+msgid "Push-button (normally open)"
+msgstr "Drukknop (normaal open)"
+
+msgid "Recall Max Level"
+msgstr "Maximaal niveau oproepen"
+
+msgid "Reflection factor"
+msgstr "Reflectiefactor"
+
+msgid "Regulation"
+msgstr "Regeling"
+
+msgid "Regulation (blackboard light)"
+msgstr "Regeling (schoolbordverlichting)"
+
+msgid "Regulation lag time"
+msgstr "Regelvertragingstijd"
+
+msgid "Regulation speed"
+msgstr "Regelsnelheid"
+
+msgid "Relay (DT7)"
+msgstr "Relais (DT7)"
+
+msgid "Repeat Time"
+msgstr "Herhalingstijd"
+
+msgid "Repeat Trigger Enable"
+msgstr "Herhalingstrigger inschakelen"
+
+msgid "Repeater function"
+msgstr "Repeaterfunctie"
+
+msgid "Report Time"
+msgstr "Rapportagetijd"
+
+msgid "Rising edge"
+msgstr "Stijgende flank"
+
+msgid "Rising edge OFF"
+msgstr "Stijgende flank UIT"
+
+msgid "Rising edge ON"
+msgstr "Stijgende flank AAN"
+
+msgid "Scene"
+msgstr "Scène"
+
+msgid "Scene 0"
+msgstr "Scène 0"
+
+msgid "Scene 1"
+msgstr "Scène 1"
+
+msgid "Scene 10"
+msgstr "Scène 10"
+
+msgid "Scene 11"
+msgstr "Scène 11"
+
+msgid "Scene 12"
+msgstr "Scène 12"
+
+msgid "Scene 13"
+msgstr "Scène 13"
+
+msgid "Scene 14"
+msgstr "Scène 14"
+
+msgid "Scene 15"
+msgstr "Scène 15"
+
+msgid "Scene 2"
+msgstr "Scène 2"
+
+msgid "Scene 3"
+msgstr "Scène 3"
+
+msgid "Scene 4"
+msgstr "Scène 4"
+
+msgid "Scene 5"
+msgstr "Scène 5"
+
+msgid "Scene 6"
+msgstr "Scène 6"
+
+msgid "Scene 7"
+msgstr "Scène 7"
+
+msgid "Scene 8"
+msgstr "Scène 8"
+
+msgid "Scene 9"
+msgstr "Scène 9"
+
+msgid "Scene behaviour"
+msgstr "Scène gedrag"
+
+msgid "Second:"
+msgstr "Seconde:"
+
+msgid "Semi-automatic"
+msgstr "Halfautomatisch"
+
+msgid "Send motion"
+msgstr "Beweging verzenden"
+
+msgid "Sensitivity motion sensor 1"
+msgstr "Gevoeligheid bewegingssensor 1"
+
+msgid "Sensitivity motion sensor 2"
+msgstr "Gevoeligheid bewegingssensor 2"
+
+msgid "Sensitivity motion sensor 3"
+msgstr "Gevoeligheid bewegingssensor 3"
+
+msgid "Sensitivity motion sensor 4"
+msgstr "Gevoeligheid bewegingssensor 4"
+
+msgid "Short Press"
+msgstr "Kort indrukken"
+
+msgid "Short Press Enable"
+msgstr "Korte druk inschakelen"
+
+msgid "Short Time"
+msgstr "Korte tijd"
+
+msgid "Slow"
+msgstr "Langzaam"
+
+msgid "Step down"
+msgstr "Stap omlaag"
+
+msgid "Step up"
+msgstr "Stap omhoog"
+
+msgid "Suspend regulation"
+msgstr "Regeling uitschakelen"
+
+msgid "Switch"
+msgstr "Schakelaar"
+
+msgid "Switch-off delay (brightness)"
+msgstr "Uitschakelvertraging (helderheid)"
+
+msgid "Switch-off hysteresis (brightness)"
+msgstr "Uitschakelhysterese (helderheid)"
+
+msgid "Switch-on delay (brightness)"
+msgstr "Inschakelvertraging (helderheid)"
+
+msgid "Switch-on value"
+msgstr "Inschakelwaarde"
+
+msgid "Sytem Failure Level"
+msgstr "Systeemstoringsniveau"
+
+msgid "Target address"
+msgstr "Doeladres"
+
+msgid "Target group"
+msgstr "Doel groep"
+
+msgid "Temperature Sensor"
+msgstr "Temperatuursensor"
+
+msgid "Test TimeOut"
+msgstr "Testtime-out"
+
+msgid "Time button lock detection"
+msgstr "Detectie van tijdknopvergrendeling"
+
+msgid "Time-limited"
+msgstr "Tijdelijk"
+
+msgid "Toggle (%-value up/down)"
+msgstr "Schakelaar (%-waarde omhoog/omlaag)"
+
+msgid "Toggle (%-value/Off)"
+msgstr "Schakelaar (%-waarde/Uit)"
+
+msgid "Toggle (%-value/Soft Off)"
+msgstr "Schakelaar (%-waarde/Soft Off)"
+
+msgid "Toggle (Max/Off)"
+msgstr "Schakelen (Max/Uit)"
+
+msgid "Toggle (Max/Soft Off)"
+msgstr "Omschakelen (Max/Soft Off)"
+
+msgid "Toggle (Scene/Off)"
+msgstr "Omschakelen (Scène/Uit)"
+
+msgid "Toggle (Scene/Soft Off)"
+msgstr "Schakelaar (Scène/Zacht uit)"
+
+msgid "Toggle (lock/unlock)"
+msgstr "Schakelaar (vergrendelen/ontgrendelen)"
+
+msgid "Toggle (step up/down)"
+msgstr "Schakelaar (stap omhoog/omlaag)"
+
+msgid "Toggle (up/down)"
+msgstr "Omschakelen (omhoog/omlaag)"
+
+msgid "Unknown"
+msgstr "Onbekend"
+
+msgid "Unlock"
+msgstr "Ontgrendelen"
+
+msgid "VOC Sensor"
+msgstr "VOC-sensor"
+
+msgid "Vacant Trigger Enable"
+msgstr "Trigger vrij inschakelen"
+
+msgid "Value"
+msgstr "Waarde"
+
+msgid "Value (%)"
+msgstr "Waarde (%)"
+
+msgid "Value Dead Time"
+msgstr "Waarde dode tijd"
+
+msgid "Value Hystersis"
+msgstr "Waarde hysterese"
+
+msgid "Value Hystersis Min"
+msgstr "Waarde hysterese min"
+
+msgid "Value Report Enable"
+msgstr "Waarde rapportage inschakelen"
+
+msgid "Value Report Time"
+msgstr "Waarde rapportagetijd"
+
+msgid "Warmest colour temperature"
+msgstr "Warmste kleurtemperatuur"
+
+msgid "Week:"
+msgstr "Week:"
+
+msgid "with Channel 1"
+msgstr "met kanaal 1"
