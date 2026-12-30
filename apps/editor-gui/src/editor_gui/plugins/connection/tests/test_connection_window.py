@@ -504,6 +504,356 @@ async def test_without_the_password_it_connects_once_a_keyring_has_it(
     _assert_no_secret(window, caplog)
 
 
+async def test_an_interface_secured_before_connects_without_it_only_when_chosen(
+    window: _Window,
+) -> None:
+    window.service.project_tunnels = _tunnels(_PASSWORD)
+    window.network.gateways = [_gateway(_A, secure=True)]
+    await window.open_menu()
+    await window.connect(_A)
+    assert S.GATEWAY_SECURED in window.draw()
+    # The link is lost, and the interface no longer reports KNX IP Secure.
+    window.network.gateways = [_gateway(_A)]
+    window.network.links[-1].set_link(False)
+    await until(lambda: window.conn.unsecured_refused)
+    assert M.CONNECT_SECURED_BEFORE in window.draw()
+    assert f"'error': '{M.CONNECT_SECURED_BEFORE}'" in window.logged("error")
+    window.conn.disconnect()
+    await window.settled()
+
+    # Also after a new start, and when it does not answer.
+    window.conn = window.start()
+    window.conn.load_settings()
+    window.network.gateways = []
+    window.conn.connect()
+    await window.settled()
+    assert window.conn.connect_error == M.CONNECT_SECURED_BEFORE
+    assert len(window.network.links) == 1
+    async with Client(build_server(window.ctx)) as client:
+        status = await _data(client, "connection_status")
+        assert status["retry"]["unsecured_refused"] is True
+        assert status["secured"] is None
+        with pytest.raises(ToolError, match="only if you choose so"):
+            await client.call_tool("connection_retry", {})
+        assert len(window.network.links) == 1
+
+        window.click(S.MENU_CONNECT_UNSECURED)
+        await window.settled()
+        assert window.network.open == [_A]
+        assert S.GATEWAY_NOT_SECURED in window.draw()
+        status = await _data(client, "connection_status")
+        assert (status["secured"], status["retry"]) == (False, None)
+
+        # Allowed from now on, until it is connected with KNX IP Secure again.
+        window.network.gateways = [_gateway(_A, secure=True)]
+        window.conn.disconnect()
+        await window.settled()
+        window.conn.connect()
+        await window.settled()
+        assert (await _data(client, "connection_status"))["secured"] is True
+        window.network.gateways = [_gateway(_A)]
+        window.conn.disconnect()
+        await window.settled()
+        window.conn.connect()
+        await window.settled()
+        assert window.conn.unsecured_refused
+        # Allowed only in the window: an MCP client has nothing to choose there.
+        tools = {tool.name: tool for tool in await client.list_tools()}
+        schema = tools["connection_retry"].input_schema
+        assert list(schema["properties"]) == ["timeout"]
+
+
+def _only_routing(ip: str) -> GatewayDescriptor:
+    gateway = _gateway(ip)
+    gateway.supports_tunnelling = gateway.supports_tunnelling_tcp = False
+    return gateway
+
+
+@pytest.mark.parametrize("found", ["another one", "none", "it only routes"])
+async def test_the_start_takes_no_other_interface_in_place_of_a_secured_one(
+    window: _Window, found: str
+) -> None:
+    window.service.project_tunnels = _tunnels(_PASSWORD)
+    window.network.gateways = [_gateway(_A, secure=True), _gateway(_B)]
+    await window.open_menu()
+    await window.connect(_A)
+    await window.close()
+    window.network.gateways = {
+        "another one": [_gateway(_B)],
+        "none": [],
+        "it only routes": [_only_routing(_A), _gateway(_B)],
+    }[found]
+    window.conn = window.start()
+    window.conn._connect_at_startup = True
+    window.conn.autostart()
+    await until(lambda: window.conn.unsecured_refused)
+    assert window.conn.connect_error == M.CONNECT_SECURED_BEFORE
+    assert window.conn.controller_ip == _A
+    assert len(window.network.links) == 1 and window.network.open == []
+    if found == "another one":
+        # The user can choose it.
+        await window.open_menu()
+        await window.connect(_B)
+        assert window.network.open == [_B]
+        return
+    # Back again, the next start connects to it.
+    window.network.gateways = [_gateway(_B), _gateway(_A, secure=True)]
+    config = await _next_start(window)
+    assert _where(config) == (_A, 3671, ConnectionType.TUNNELING_TCP_SECURE)
+
+
+def _backbone(window: _Window, *keys: bytes) -> list[bytes]:
+    """The backbone key of the project, the first of the list; none when it is empty."""
+    known = list(keys)
+    window.service.project_backbone = lambda: (known[0], 1000) if known else None
+    return known
+
+
+@pytest.mark.parametrize("found", [_A, _B, None])
+@pytest.mark.parametrize("key", ["the key", "no key yet", "a project without the key"])
+async def test_the_start_goes_on_with_secured_routing_only_secured(
+    window: _Window,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    found: str | None,
+    key: str,
+) -> None:
+    monkeypatch.setattr(session_module, "_CREDENTIALS_CHECK_SECONDS", 0)
+    known = _backbone(window, bytes(range(16)))
+    window.network.gateways = [_gateway(_A)]
+    await window.open_menu()
+    window.pick(_A, ConnectionType.ROUTING)
+    await window.settled()
+    assert window.conn.secured
+    await window.close()
+    window.network.gateways = [_gateway(found)] if found is not None else []
+    if key != "the key":
+        known.clear()
+    if key == "a project without the key":
+        window.ctx.api.project.new(tmp_path / "other.xknx")
+    window.conn = window.start()
+    window.conn._connect_at_startup = True
+    window.conn.autostart()
+    ended = (ConnectionState.CONNECTED, ConnectionState.ERROR)
+    await until(lambda: not window.conn.scanning and window.conn.state in ended)
+    if key != "the key":
+        # No tunnel in its place, neither used nor saved: the user can choose.
+        assert window.conn.unsecured_refused
+        assert len(window.network.links) == 1
+        saved = app_settings.load_settings("connection")
+        assert saved["connection_type"] == ConnectionType.ROUTING.value
+    if key == "no key yet":
+        known.append(bytes(range(16)))
+        window.conn.tick()
+        await until(lambda: len(window.network.links) == 2)
+        await window.settled()
+    if key == "a project without the key":
+        window.click(S.MENU_CONNECT_UNSECURED)
+        await window.settled()
+    _first, link = window.network.links
+    assert window.conn.state is ConnectionState.CONNECTED
+    assert link.target == "224.0.23.12"
+    assert window.conn.secured is (key != "a project without the key")
+
+
+async def test_after_routing_connected_by_choice_the_start_tunnels_as_usual(
+    window: _Window,
+) -> None:
+    known = _backbone(window, bytes(range(16)))
+    other = _gateway(_B)
+    other.routing_requires_secure = False
+    window.network.gateways = [_gateway(_A), other]
+    await window.open_menu()
+    window.pick(_A, ConnectionType.ROUTING)
+    await window.settled()
+    window.conn.disconnect()
+    await window.settled()
+    # Another installation in the same group, whose interface does not secure the routing.
+    known[:] = [bytes(range(16, 32))]
+    window.pick(_B, ConnectionType.ROUTING)
+    await window.settled()
+    assert window.conn.unsecured_refused
+    window.click(S.MENU_CONNECT_UNSECURED)
+    await window.settled()
+    assert window.conn.secured is False
+    assert _where(await _next_start(window))[2] is ConnectionType.TUNNELING_TCP
+
+
+@pytest.mark.parametrize("goes_on", ["another project", "the key", "the choice"])
+async def test_routing_without_the_key_waits_for_the_project_or_the_choice(
+    window: _Window, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, goes_on: str
+) -> None:
+    monkeypatch.setattr(session_module, "_CREDENTIALS_CHECK_SECONDS", 0)
+    key = bytes(range(16))
+    known = _backbone(window, key)
+    window.network.gateways = [_gateway(_A)]
+    await window.open_menu()
+    window.pick(_A, ConnectionType.ROUTING)
+    await window.settled()
+    (link,) = window.network.links
+    assert link.config.connection_type is ConnectionType.ROUTING_SECURE
+    saved = app_settings.settings_file("connection").read_text(encoding="utf-8")
+    assert "routing 224.0.23.12" in saved and key.hex() not in saved.lower()
+    window.conn.disconnect()
+    await window.settled()
+
+    known.clear()
+    window.conn.connect()
+    await window.settled()
+    assert window.conn.connect_error == M.CONNECT_SECURE_NO_CREDENTIALS
+    window.conn.tick()
+    assert window.conn.state is ConnectionState.ERROR
+    expected = ConnectionType.ROUTING
+    if goes_on == "another project":
+        # Many installations use the same multicast group: this one has no key. Only the user
+        # connects to it.
+        window.ctx.api.project.new(tmp_path / "other.xknx")
+        window.conn.tick()
+        await asyncio.sleep(0.05)
+        assert window.conn.state is ConnectionState.ERROR
+        window.retry()
+        await window.settled()
+        assert window.conn.connect_error == M.CONNECT_SECURED_BEFORE
+        assert len(window.network.links) == 1
+        window.click(S.MENU_CONNECT_UNSECURED)
+    elif goes_on == "the key":
+        known.append(key)
+        window.conn.tick()
+        expected = ConnectionType.ROUTING_SECURE
+    else:
+        window.click(S.MENU_CONNECT_UNSECURED)
+    await until(lambda: len(window.network.links) == 2)
+    await window.settled()
+    assert window.network.links[-1].config.connection_type is expected
+    assert window.conn.secured is (goes_on == "the key")
+
+
+@pytest.mark.parametrize(
+    "other_key", [None, bytes(range(16, 32))], ids=["no key", "its own key"]
+)
+async def test_secured_routing_that_was_lost_goes_on_only_secured(
+    window: _Window,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    other_key: bytes | None,
+) -> None:
+    monkeypatch.setattr(session_module, "_CREDENTIALS_CHECK_SECONDS", 0)
+    key = bytes(range(16))
+    known = _backbone(window, key)
+    gateway = _gateway(_A)
+    window.network.gateways = [gateway]
+    await window.open_menu()
+    window.pick(_A, ConnectionType.ROUTING)
+    await window.settled()
+    # Meanwhile a project of another installation is open, without the key or with its own.
+    window.ctx.api.project.new(tmp_path / "other.xknx")
+    known[:] = [other_key] if other_key is not None else []
+    gateway.routing_requires_secure = False
+    window.network.links[0].set_link(False)
+    await until(lambda: window.conn.unsecured_refused)
+    assert window.conn.connect_error == M.CONNECT_SECURED_BEFORE
+    window.conn.tick()
+    await asyncio.sleep(0.05)
+    assert len(window.network.links) == 1 and window.network.open == []
+    await until(lambda: window.conn.unsecured_refused)
+    window.click(S.MENU_CONNECT_UNSECURED)
+    await until(lambda: len(window.network.links) == 2)
+    await window.settled()
+    assert window.conn.secured is False
+
+
+async def test_the_wait_for_the_password_ends_only_in_a_secured_connection(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(session_module, "_CREDENTIALS_CHECK_SECONDS", 0)
+    window.network.gateways = [_gateway(_A, secure=True)]
+    await window.open_menu()
+    await window.connect(_A)
+    assert window.conn.connect_error == M.CONNECT_SECURE_NO_CREDENTIALS
+    # Another connection set meanwhile is not opened either.
+    window.conn.configure(_B, "224.0.23.12", True)
+    window.conn.tick()
+    assert window.conn.state is ConnectionState.ERROR
+    window.conn.configure(_A, "224.0.23.12", False)
+    # The interface no longer requires it when the password is there.
+    window.network.gateways = [_gateway(_A)]
+    window.service.project_tunnels = _tunnels(_PASSWORD)
+    window.conn.tick()
+    await window.settled()
+    assert window.conn.unsecured_refused
+    assert window.network.links == []
+
+
+@pytest.mark.parametrize("set_by", ["address", "settings", "routing", "project"])
+async def test_the_password_of_one_interface_does_not_connect_to_another(
+    window: _Window, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, set_by: str
+) -> None:
+    monkeypatch.setattr(session_module, "_CREDENTIALS_CHECK_SECONDS", 0)
+    project = window.ctx.api.project
+    if set_by == "project":
+        project.new(tmp_path / "site.xknx")
+        window.conn.set_project_connection(
+            ConfiguredConnection("Site", _B, 3671, "Tcp")
+        )
+        project.close()
+        window.conn.set_use_project_bus(True)
+        window.conn.tick()
+    _backbone(window, bytes(range(16)))
+    window.network.gateways = [_gateway(_A, secure=True), _gateway(_B)]
+    await window.open_menu()
+    await window.connect(_A)
+    assert window.conn.connect_error == M.CONNECT_SECURE_NO_CREDENTIALS
+    if set_by == "address":
+        window.conn.set_controller_ip(_B)
+    elif set_by == "project":
+        # Only a click connects to another interface, but for the project's own.
+        project.open(tmp_path / "site.xknx")
+        window.conn.tick()
+        await window.settled()
+        assert window.network.open == [_B] and window.conn.secured is False
+        assert window.conn._secured_interfaces == {}
+        return
+    else:
+        window.conn.configure(_B, "224.0.23.12", set_by == "routing")
+    # The password of the first interface is there: the one set now is left to the user.
+    window.service.keyring = _keyring("1.1.10")
+    window.conn.tick()
+    await asyncio.sleep(0.05)
+    assert window.conn.state is ConnectionState.ERROR
+    assert window.network.links == []
+    assert window.conn._secured_interfaces == {}
+    if set_by == "routing":
+        window.conn.configure(_A, "224.0.23.12", False)
+        window.conn.tick()
+        await window.settled()
+        assert window.network.open == [_A] and window.conn.secured
+        return
+    window.conn.connect()
+    await window.settled()
+    assert window.network.open == [_B] and window.conn.secured is False
+    assert window.conn._secured_interfaces == {}
+
+
+async def test_an_attempt_to_another_interface_ends_the_wait_for_the_password(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(session_module, "_CREDENTIALS_CHECK_SECONDS", 0)
+    window.network.gateways = [_gateway(_A, secure=True), _gateway(_B)]
+    await window.open_menu()
+    await window.connect(_A)
+    assert window.conn.connect_error == M.CONNECT_SECURE_NO_CREDENTIALS
+    window.conn.set_controller_ip(_B)
+    window.network.fail(_B, _refused(OSError()))
+    # As after the bus monitor.
+    window.conn._busmonitor_restores = True
+    await window.conn._restore_connection()
+    window.service.keyring = _keyring("1.1.10")
+    window.conn.tick()
+    await window.settled()
+    assert window.conn.state is ConnectionState.ERROR
+    assert window.conn._secured_interfaces == {}
+
+
 async def test_another_choice_ends_the_wait_for_the_password(
     window: _Window, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -773,6 +1123,7 @@ async def test_retry_says_when_the_configured_connection_is_gone(
         assert status["retry"] == {
             "target": f"Office ({_A}:3700 UDP)",
             "refused": M.RETRY_CONFIGURED_GONE,
+            "unsecured_refused": False,
         }
         with pytest.raises(ToolError, match="was deleted or its address"):
             await client.call_tool("connection_retry", {})
@@ -1066,6 +1417,7 @@ async def test_retry_over_mcp(window: _Window) -> None:
         assert (await _data(client, "connection_status"))["retry"] == {
             "target": f"{_USB_NAME} ({_DEVICE.serial_number})",
             "refused": None,
+            "unsecured_refused": False,
         }
         with pytest.raises(ToolError, match="still broken"):
             await client.call_tool("connection_retry", {})
@@ -1373,6 +1725,38 @@ async def test_without_the_password_the_operation_asks_until_it_is_there(
     _assert_only(window, _A)
 
 
+async def test_the_dialog_says_where_to_connect_without_knx_ip_secure(
+    window: _Window, tmp_path: Path
+) -> None:
+    window.service.project_tunnels = _tunnels(_PASSWORD)
+    window.network.gateways = [_gateway(_A, secure=True)]
+    await window.open_menu()
+    await window.connect(_A)
+    window.conn.disconnect()
+    await window.settled()
+    window.network.gateways = [_gateway(_A)]
+    _project_with_connection(window, tmp_path, _A)
+    operation = _Operation(window)
+    await window.frames_until(lambda: window.conn.select_open)
+    window.shown.clear()
+    await window.frames()
+    hint = S.SELECT_CONNECTION_UNSECURED.format(action=S.MENU_CONNECT_UNSECURED)
+    assert hint in window.shown
+    assert len(window.network.links) == 1
+    window.conn.cancel_select_connection()
+    assert operation.result.cancelled()
+
+    # Not for a connection that failed for another reason.
+    window.conn.set_project_connection(ConfiguredConnection("Site", _B, 3671, "Tcp"))
+    window.network.fail(_B, _refused(OSError()))
+    operation = _Operation(window)
+    await window.frames_until(lambda: window.conn.select_open)
+    window.shown.clear()
+    await window.frames()
+    assert S.SELECT_CONNECTION_INSTEAD in window.shown and hint not in window.shown
+    window.conn.cancel_select_connection()
+
+
 async def test_nobody_is_asked_for_an_operation_canceled_while_it_waited(
     window: _Window, tmp_path: Path
 ) -> None:
@@ -1651,6 +2035,31 @@ async def test_the_dialog_opens_no_connection_beside_the_bus_monitor(
 
 
 @pytest.mark.usefixtures("bus_monitor")
+async def test_the_bus_monitor_does_not_replace_a_secured_connection(
+    window: _Window,
+) -> None:
+    window.service.project_tunnels = _tunnels(_PASSWORD)
+    window.network.gateways = [_gateway(_A, secure=True), _gateway(_B)]
+    await window.open_menu()
+    await window.connect(_A)
+    window.service.start_busmonitor()
+    await window.frames()
+    assert window.service.busmonitor_error == "secured"
+    assert not window.service.busmonitor_active
+    assert window.conn.secured and window.network.open == [_A]
+    assert len(window.network.links) == 1
+    # Nor does it open one while nothing is connected.
+    window.conn.disconnect()
+    await window.settled()
+    window.service.start_busmonitor()
+    assert not window.service.busmonitor_active
+    # On another interface it starts.
+    await window.connect(_B)
+    window.service.start_busmonitor()
+    await until(lambda: window.conn._busmonitor is not None)
+
+
+@pytest.mark.usefixtures("bus_monitor")
 async def test_the_bus_monitor_replaces_a_connect_that_just_began(
     window: _Window,
 ) -> None:
@@ -1793,6 +2202,49 @@ async def started(
     window: _Window, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> _Start:
     return _Start(window, tmp_path, monkeypatch)
+
+
+@pytest.mark.parametrize("check_seconds", [0, 60])
+async def test_the_projects_connection_replaces_a_start_that_waits_for_a_password(
+    started: _Start, monkeypatch: pytest.MonkeyPatch, check_seconds: int
+) -> None:
+    monkeypatch.setattr(session_module, "_CREDENTIALS_CHECK_SECONDS", check_seconds)
+    started.network.gateways = [_gateway(_A, secure=True), _gateway(_B)]
+    await started.begin()
+    await started.end_search()
+    assert started.conn.state is ConnectionState.ERROR
+    assert started.conn.connect_error == M.CONNECT_SECURE_NO_CREDENTIALS
+    started.open_project()
+    await until(lambda: started.network.open == [_B])
+    await started.window.settled()
+    started.conn.tick()
+    assert started.conn.state is ConnectionState.CONNECTED
+    assert started.network.starting == [_B]
+    assert started.conn._secured_interfaces == {}
+
+
+async def test_a_password_that_comes_between_two_attempts_opens_one_connection(
+    started: _Start, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(session_module, "_CREDENTIALS_CHECK_SECONDS", 0)
+    monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 0.2)
+    started.network.gateways = [_gateway(_A, secure=True), _gateway(_B, secure=True)]
+    await started.begin()
+    await started.end_search()
+    started.open_project()
+    await until(
+        lambda: (
+            started.conn.state is ConnectionState.ERROR
+            and started.conn.connection_target.startswith(_B)
+        )
+    )
+    # The project's connection is tried again and again, the password comes in the pause.
+    started.window.service.keyring = _keyring("1.1.10")
+    started.conn.tick()
+    await until(lambda: started.network.open == [_B])
+    await asyncio.sleep(0.4)
+    assert started.conn.state is ConnectionState.CONNECTED and started.conn.secured
+    assert started.network.starting == [_B]
 
 
 @pytest.mark.parametrize("found", [True, False], ids=["found", "nothing found"])

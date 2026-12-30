@@ -2187,15 +2187,15 @@ wheels = [
 
 [[package]]
 name = "xknx"
-version = "4.1.1"
+version = "4.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
     { name = "ifaddr" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bb/c7/691076942dcea5173ffa785edfde050f53648cb1c1765dae8683c5dfc884/xknx-4.1.1.tar.gz", hash = "sha256:8e1e5e084adca05a0008f6dcf9b4ba6ab966616d4ecf343288a5a3c50662b619", size = 270782, upload-time = "2026-11-05T21:41:10.735Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b9/84/5b57d70df68409dd8d53905dd7c41dff2e7b72114ef4506e57285928236f/xknx-4.2.0.tar.gz", hash = "sha256:e079a81e9459c7df094aa9f766334640fa351ffd4ac7d123a62036ae5c90fe40", size = 277325, upload-time = "2026-12-26T19:38:04.745Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c9/f1/3ec1e4896747e56b036140a3004bd6ecd3131607f8ccbd0c710d61088982/xknx-4.1.1-py3-none-any.whl", hash = "sha256:a7169fed67d08637b907a8a5ccb0e49164307ce129a0fafd2e97071b9bae44c5", size = 405278, upload-time = "2026-11-05T21:41:09.321Z" },
+    { url = "https://files.pythonhosted.org/packages/30/3f/965463d11a434620413b6e1e229dd1f63e170800dd6c4fd104e8b4f8e1e8/xknx-4.2.0-py3-none-any.whl", hash = "sha256:1f6e109eafabe49fdad14abcfb8c63bb920372f3ca20df2d59a485177fe68388", size = 413867, upload-time = "2026-12-26T19:38:03.192Z" },
 ]
 
 [[package]]
@@ -2235,7 +2235,7 @@ requires-dist = [
     { name = "pypdf", specifier = ">=7.4.2" },
     { name = "sqlalchemy", specifier = ">=2.1.9" },
     { name = "structlog", specifier = ">=26.1.0" },
-    { name = "xknx", specifier = ">=4.1.1,<5" },
+    { name = "xknx", specifier = ">=4.2.0,<5" },
     { name = "xknxeditor-catalog", editable = "packages/catalog" },
     { name = "xknxeditor-dali", editable = "packages/dali" },
     { name = "xknxeditor-datasecure", editable = "packages/datasecure" },
@@ -2281,7 +2281,7 @@ requires-dist = [
     { name = "pydantic" },
     { name = "pypdf", specifier = ">=7.4.2" },
     { name = "uvicorn", specifier = ">=0.54.0" },
-    { name = "xknx", specifier = ">=4.1.1,<5" },
+    { name = "xknx", specifier = ">=4.2.0,<5" },
     { name = "xknx-editor-app", editable = "packages/editor-app" },
     { name = "xknxeditor-catalog", editable = "packages/catalog" },
     { name = "xknxeditor-dali", editable = "packages/dali" },
@@ -2324,7 +2324,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "xknx", specifier = ">=4.1.1,<5" },
+    { name = "xknx", specifier = ">=4.2.0,<5" },
     { name = "xknxeditor-download", editable = "packages/download" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
     { name = "xknxeditor-prod", editable = "packages/prod" },
@@ -2359,7 +2359,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "xknx", specifier = ">=4.1.1,<5" },
+    { name = "xknx", specifier = ">=4.2.0,<5" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
     { name = "xknxeditor-prod", editable = "packages/prod" },
 ]
@@ -2440,7 +2440,7 @@ requires-dist = [
     { name = "structlog", specifier = ">=26.1.0" },
     { name = "uvicorn", specifier = ">=0.54.0" },
     { name = "websockets", specifier = ">=17.3" },
-    { name = "xknx", specifier = ">=4.1.1,<5" },
+    { name = "xknx", specifier = ">=4.2.0,<5" },
     { name = "xknx-editor-app", editable = "packages/editor-app" },
     { name = "xknx-editor-mcp", editable = "apps/editor-mcp" },
     { name = "xknxeditor-catalog", editable = "packages/catalog" },
@@ -2479,7 +2479,7 @@ dependencies = [
 requires-dist = [
     { name = "fastmcp", specifier = ">=4.2.6" },
     { name = "starlette", specifier = ">=1.11.2" },
-    { name = "xknx", specifier = ">=4.1.1,<5" },
+    { name = "xknx", specifier = ">=4.2.0,<5" },
     { name = "xknx-editor-app", editable = "packages/editor-app" },
     { name = "xknx-editor-mcp", editable = "apps/editor-mcp" },
     { name = "xknxeditor-proj", editable = "packages/proj" },
@@ -2634,7 +2634,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "xknx", specifier = ">=4.1.1,<5" },
+    { name = "xknx", specifier = ">=4.2.0,<5" },
     { name = "xknxeditor-catalog", editable = "packages/catalog" },
     { name = "xknxeditor-download", editable = "packages/download" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
@@ -2658,7 +2658,7 @@ dependencies = [
 requires-dist = [
     { name = "dnfile", specifier = ">=0.18.0" },
     { name = "pillow", specifier = ">=13.0" },
-    { name = "xknx", specifier = ">=4.1.1,<5" },
+    { name = "xknx", specifier = ">=4.2.0,<5" },
     { name = "xknxeditor-download", editable = "packages/download" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
     { name = "xknxeditor-prod", editable = "packages/prod" },

@@ -775,15 +775,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Save a local catalog product version as a .knxprod to the file ``dest`` (a path on the
         editor's machine), using hardware2program_ref_id and product_ref_id from the same
-        catalog_list_products item. The archive is the one the catalog reads the hardware program
+        catalog_list_products item. The archive is the product file the catalog has the product
         from, with only the manufacturer of the product and that of its application program (a
         product imported from a project comes without the project), so it can hold other products
         too.
 
-        Several products can share a hardware program (e.g. the colours of a push button), and the
-        catalog keeps one file per program, so that file may lack some of them. A product it lacks
-        is refused and nothing is written. Without product_ref_id, the file has to hold every
-        product the catalog lists for the program; otherwise the error names those it holds.
+        Several products can share a hardware program (e.g. the colours of a push button), each
+        from a product file of its own. Without product_ref_id, every product the catalog lists for
+        the program is exported; when no product file holds them all, they are joined in one, with
+        the application program the catalog uses. A product whose file is missing is refused and
+        nothing is written; without product_ref_id the error names those that can be exported.
         Product data from a project without a Catalog.xml cannot be exported: the error then says
         so, as the editor does.
 
@@ -816,7 +817,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             try:
                 export = export_products(catalog, program, asked)
             except ExportRefused as exc:
-                # Only what can be asked for: the file may also hold a product deleted since.
+                # Only what can be asked for: a file may also hold a product deleted since.
                 held = [
                     p.product_ref_id
                     for p in asked
@@ -824,7 +825,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ]
                 if product_ref_id is None and held:
                     raise ToolError(
-                        f"{exc}. The stored file of {program!r} holds {', '.join(held)}; pass "
+                        f"{exc}. The stored files of {program!r} hold {', '.join(held)}; pass "
                         "product_ref_id to export one of them"
                     ) from exc
                 raise ToolError(str(exc)) from exc

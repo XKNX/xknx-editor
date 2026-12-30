@@ -1094,6 +1094,9 @@ msgstr "重复密码"
 msgid "The passwords do not match."
 msgstr "密码不匹配。"
 
+msgid "Creating the project…"
+msgstr "正在创建项目…"
+
 msgid "Saving the project…"
 msgstr "正在保存项目…"
 
@@ -2218,3 +2221,10 @@ msgstr "经典"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "下次启动编辑器时，用户界面将会更改。"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} 台设备未分配到任何线路，因此在导出的 ETS 项目中缺失。请先将其分配到线路后再重新导出。"
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "请将缺失的产品数据添加到目录中，然后重新导出: {references}"

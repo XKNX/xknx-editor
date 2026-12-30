@@ -155,8 +155,8 @@ def test_an_import_that_finds_the_damage_goes_on(db: Path) -> None:
     service.close()
     raw = db.read_bytes()
     db.write_bytes(raw[:4096] + b"\xa5" * (len(raw) - 4096))
-    before, after = service.import_knxprod_contents(_CONTENT)
-    assert (len(before), len(after)) == (0, 1)
+    products, new = service.import_knxprod_contents(_CONTENT)
+    assert (len(products), len(new)) == (1, 1)
     assert len(take_damaged()) == 1
 
 

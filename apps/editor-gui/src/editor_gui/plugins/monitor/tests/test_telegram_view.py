@@ -20,6 +20,7 @@ from editor_gui.plugins.monitor import table
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.table import TelegramView
 from editor_gui.plugins.monitor.tests.telegram_view_support import Monitor, telegram
+from xknxeditor.app.plugins.connection.service import BusmonitorState
 from xknxeditor.app.plugins.connection.write_guard import set_protected
 from xknxeditor.app.plugins.monitor.formatting import (
     COLUMN_INDEX,
@@ -485,6 +486,15 @@ def test_the_bus_monitor_starts_only_after_yes(
     monitor.press(table.ICON_START, S.TOOL_START)
     monitor.screen.click(S.BTN_YES)
     assert started == ["start"]
+
+
+def test_a_secured_connection_says_why_the_bus_monitor_does_not_replace_it(
+    bus_monitor: tuple[Monitor, list[str]],
+) -> None:
+    monitor, _started = bus_monitor
+    monitor.connection.set_busmonitor_state(BusmonitorState.OFF, error="secured")
+    monitor.screen.frame()
+    assert monitor.screen.shows(S.BUSMON_NOT_SECURED)
 
 
 def test_an_unsupported_connection_gets_the_reason_instead_of_the_question(

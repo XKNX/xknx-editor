@@ -385,11 +385,14 @@ def test_the_first_blob_leaves_the_planned_template_modes(
     )
 
 
-async def test_a_replacement_without_a_blob_saves_what_can_be_programmed(new_gateway):
+async def test_a_replacement_without_a_blob_saves_what_can_be_programmed(
+    tmp_path, monkeypatch
+):
     from xknxeditor.dali.configuration import compile_configuration
 
-    project, node = new_gateway
-    device, _ = _plan_mode(project, node, "2")
+    schneider = "M-0064_A-7313-40-94C6"
+    with _gateway(tmp_path, monkeypatch, app_id=schneider) as (project, node):
+        device, _ = _plan_mode(project, node, "2")
     read = _templates()
     read[1] = Template(1, 1, groups=(1,), ecgs=(3, 4), commands=[ACTION])
     lamps = [

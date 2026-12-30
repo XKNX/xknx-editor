@@ -894,6 +894,24 @@ msgstr "Ștergere folder"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Ștergeți acest folder și toate adresele de grup din el? Operația poate fi anulată."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Acest folder este gol. Îl ștergeți? Operația poate fi anulată."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Se șterge și {count} grup din el."
+msgstr[1] "Se șterg și {count} grupuri din el."
+msgstr[2] "Se șterg și {count} de grupuri din el."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Se șterge {count} adresă de grup."
+msgstr[1] "Se șterg {count} adrese de grup."
+msgstr[2] "Se șterg {count} de adrese de grup."
+
+msgid "There is no group address in it."
+msgstr "Nu conține nicio adresă de grup."
+
 msgid "Apply changes to all channels"
 msgstr "Aplicare modificări la toate canalele"
 
@@ -1610,6 +1628,21 @@ msgstr "Comparat cu {name}:"
 
 msgid "Different"
 msgstr "Diferit"
+
+msgid "All differences"
+msgstr "Toate diferențele"
+
+msgid "Filter differences…"
+msgstr "Filtrare diferențe…"
+
+msgid "No difference fits the filter."
+msgstr "Nicio diferență nu corespunde filtrului."
+
+msgid "This element was deleted since the comparison."
+msgstr "Acest element a fost șters după comparare."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Proiectul este folosit de altă operație. Încercați din nou peste câteva momente."
 
 msgid "Save…"
 msgstr "Salvare…"
@@ -3922,6 +3955,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grup a primit altă descriere."
 msgstr[1] "{count} grupuri au primit altă descriere."
 msgstr[2] "{count} de grupuri au primit altă descriere."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grup a primit alt nume:"
+msgstr[1] "{count} grupuri au primit alt nume:"
+msgstr[2] "{count} de grupuri au primit alt nume:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} adresă de grup a primit alt nume:"
+msgstr[1] "{count} adrese de grup au primit alt nume:"
+msgstr[2] "{count} de adrese de grup au primit alt nume:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7145,6 +7190,15 @@ msgstr "Atribuiri de canale"
 msgid "No channel assignments saved on this line."
 msgstr "Nu există atribuiri de canale salvate pe această linie."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (salvat pentru adresa {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Salvat pentru alt dispozitiv ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Elimină atribuirea” elimină atribuirea salvată pentru adresa {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Nu există canale de acest tip activate în parametrii dispozitivului."
 
@@ -7249,6 +7303,18 @@ msgstr "Nici nu transmite, nici nu recepționează"
 
 msgid "The product data of the device is missing"
 msgstr "Lipsesc datele de produs ale dispozitivului"
+
+msgid "Not linked yet"
+msgstr "Încă nelegată"
+
+msgid "Sender: {devices}"
+msgstr "Emițător: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} obiect de comunicare legat"
+msgstr[1] "{count} obiecte de comunicare legate"
+msgstr[2] "{count} de obiecte de comunicare legate"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
