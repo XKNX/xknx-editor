@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 import re
 from collections.abc import Awaitable, Callable
 from copy import deepcopy
@@ -25,7 +26,11 @@ from xknxeditor.app.canceled_operation import CanceledWithHint, gira_lock_hint
 from xknxeditor.app.identifying import Identifies
 from xknxeditor.dali import MdtDaliCommissioner, MdtDaliConnection, profile_for
 from xknxeditor.dali.connection import Programmer
-from xknxeditor.dali.gira_model import is_gira_dali
+from xknxeditor.dali.gira_model import (
+    is_gira_dali,
+    line_count,
+    supports_dali2_sensors,
+)
 from xknxeditor.dali.profiles import is_dali_dca_app, is_read_only
 from xknxeditor.dali.siemens import is_siemens_n141_03
 from xknxeditor.download import DeviceProgrammer, DeviceSecurity, negotiated_apdu_length
@@ -41,6 +46,9 @@ if TYPE_CHECKING:
     from xknxeditor.dali.configuration import Configuration
     from xknxeditor.dali.model import Template
     from xknxeditor.dali.template_comparison import TemplateComparison
+
+
+logger = logging.getLogger(__name__)
 
 
 def dali_object_index_base(app_id: str | None) -> int:
@@ -239,9 +247,59 @@ async def run_gira_dali_operation[T](
         raise
 
 
+async def devices_to_forget(
+    xknx: XKNX,
+    device: Device,
+    security: DeviceSecurity | None,
+    *,
+    interface_max_apdu_length: int | None = None,
+) -> int:
+    """How many lamps and sensors the DALI gateway ``device`` knows on its lines and the project
+    does not: a download of the parameters writes the project's tables over the gateway's, so it
+    would forget them. 0 for another device, one that runs another application (a new one) or
+    does not tell: the download itself says what is wrong then."""
+    from xknxeditor.app.gira_dali import read_project_line
+    from xknxeditor.dali.gira_commissioning import read_long_addresses
+
+    app_id = device.app.id if device.app is not None else None
+    lines = [
+        found
+        for line in range(line_count(app_id))
+        if (found := read_project_line(device, line)) is not None
+    ]
+    if not lines or not device.individual_address:
+        return 0
+    sensors = supports_dali2_sensors(app_id)
+
+    async def count(programmer: DeviceProgrammer) -> int:
+        unknown = 0
+        for project in lines:
+            known = {ecg.long_address for ecg in project.ecgs}
+            known.update(sensor.long_address for sensor in project.control_devices)
+            held = await read_long_addresses(
+                programmer, project.line, include_sensors=sensors
+            )
+            unknown += len(held - known)
+        return unknown
+
+    try:
+        return await run_gira_dali_operation(
+            xknx,
+            device.individual_address,
+            security,
+            count,
+            app_id=app_id,
+            interface_max_apdu_length=interface_max_apdu_length,
+        )
+    except Exception as exc:
+        logger.info("lamps the gateway knows not read before the download: %s", exc)
+        return 0
+
+
 __all__ = [
     "dali_channel_count",
     "dali_object_index_base",
+    "devices_to_forget",
     "is_dali_dca_app",
     "is_gira_dali",
     "is_siemens_n141_03",

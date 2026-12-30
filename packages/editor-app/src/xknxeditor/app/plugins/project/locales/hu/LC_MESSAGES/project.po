@@ -683,6 +683,12 @@ msgstr "Beépülőmodul-adatok: {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Az átjáróban lévő lámpák és érzékelők, amelyeket a projekt nem ismer: {count}. Ettől a letöltéstől az átjáró elfelejti őket. A megtartásukhoz először olvassa be a DALI-vonalat a „{tab}” lapon, és vegye át az eredményt a projektbe."
+
+msgid "Download anyway?"
+msgstr "Mégis letölti?"
+
 msgid "Line and individual address"
 msgstr "Vonal és fizikai cím"
 

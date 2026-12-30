@@ -762,6 +762,12 @@ msgstr "Plugin-Daten {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Gefundene DALI-Geräte und ihre Zuordnungen"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lampen und Sensoren im Gateway, die das Projekt nicht kennt: {count}. Durch diesen Download vergisst das Gateway sie. Um sie zu behalten, lesen Sie zuerst die DALI-Linie im Tab „{tab}“ ein und übernehmen Sie das Ergebnis ins Projekt."
+
+msgid "Download anyway?"
+msgstr "Trotzdem herunterladen?"
+
 msgid "Line and individual address"
 msgstr "Linie und physikalische Adresse"
 

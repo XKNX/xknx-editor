@@ -684,6 +684,12 @@ msgstr "Údaje pluginu {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Nájdené zariadenia DALI a ich priradenia"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Svietidlá a senzory v bráne, ktoré projekt nepozná: {count}. Týmto stiahnutím ich brána zabudne. Ak ich chcete zachovať, najprv načítajte linku DALI na karte „{tab}“ a prevezmite výsledok do projektu."
+
+msgid "Download anyway?"
+msgstr "Napriek tomu stiahnuť?"
+
 msgid "Line and individual address"
 msgstr "Línia a individuálna adresa"
 

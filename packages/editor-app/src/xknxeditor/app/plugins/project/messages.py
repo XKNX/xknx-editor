@@ -2453,6 +2453,17 @@ class ProjectMessages:
         # What a copy of a DALI gateway does not get: the ballasts and sensors on its DALI line.
         return _("Found DALI devices and their assignments")
 
+    def download_forgets(self, count: int) -> str:
+        return _(
+            "Lamps and sensors in the gateway that the project does not know: {count}. This "
+            "download makes the gateway forget them. To keep them, read the DALI line in the "
+            '"{tab}" tab first and take the result over into the project.'
+        ).format(count=count, tab=self.EDITOR_TAB_GIRA_DALI)
+
+    @property
+    def DOWNLOAD_ANYWAY(self) -> str:
+        return _("Download anyway?")
+
     @property
     def COPY_LOST_LINE(self) -> str:
         # What the copy of a device does not get when the medium of the line does not suit it.

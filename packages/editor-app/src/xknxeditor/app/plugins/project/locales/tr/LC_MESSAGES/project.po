@@ -312,6 +312,12 @@ msgstr "Eklenti verisi {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Bulunan DALI cihazları ve atamaları"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Ağ geçidinde bulunan ve projenin bilmediği lambalar ve sensörler: {count}. Bu indirme, ağ geçidinin bunları unutmasına neden olur. Korumak için önce \"{tab}\" sekmesinde DALI hattını okuyun ve sonucu projeye aktarın."
+
+msgid "Download anyway?"
+msgstr "Yine de indirilsin mi?"
+
 msgid "Line and individual address"
 msgstr "Linye ve bireysel adres"
 

@@ -313,6 +313,12 @@ msgstr "Дані плагіна {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Знайдені пристрої DALI та їхні призначення"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Світильники та датчики у шлюзі, яких немає у проєкті: {count}. Після цього завантаження шлюз їх забуде. Щоб зберегти їх, спочатку прочитайте лінію DALI на вкладці «{tab}» і перенесіть результат у проєкт."
+
+msgid "Download anyway?"
+msgstr "Усе одно завантажити?"
+
 msgid "Line and individual address"
 msgstr "Лінія та індивідуальна адреса"
 

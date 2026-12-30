@@ -682,6 +682,12 @@ msgstr "Gögn viðbótar {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "DALI-tæki sem fundust og úthlutanir þeirra"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lampar og skynjarar í gáttinni sem verkefnið þekkir ekki: {count}. Með þessu niðurhali gleymir gáttin þeim. Til að halda þeim skaltu fyrst lesa DALI-línuna í flipanum „{tab}“ og taka niðurstöðuna inn í verkefnið."
+
+msgid "Download anyway?"
+msgstr "Hlaða niður samt?"
+
 msgid "Line and individual address"
 msgstr "Lína og einstaklingsvistfang"
 

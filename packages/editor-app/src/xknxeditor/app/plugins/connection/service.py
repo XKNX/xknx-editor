@@ -2274,6 +2274,7 @@ class ConnectionService(ConnectionStateMonitor):
         confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
         project_serial_number: bytes | None = None,
         confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
+        confirm_forget: Callable[[int], Awaitable[bool]] | None = None,
     ) -> Future[Any] | None:
         """Download the device's configured application/parameters onto the bus.
 
@@ -2292,7 +2293,9 @@ class ConnectionService(ConnectionStateMonitor):
         is not the project's secured device; ``confirm_serial_number``
         (found, stored) is asked when the secured device in programming mode has another serial
         number, ``confirm_other_device`` when the device at the address has another one than
-        ``project_serial_number``; an unload then fails without a question.
+        ``project_serial_number``; an unload then fails without a question. ``confirm_forget``
+        is asked when a DALI gateway would forget so many lamps and sensors, which the project
+        does not know; without it the download fails then.
         """
         if self.writes_refused("program_device") or self.not_connected(
             "program_device"
@@ -2403,6 +2406,7 @@ class ConnectionService(ConnectionStateMonitor):
                 confirm_serial_number=confirm_serial_number,
                 project_serial_number=project_serial_number,
                 confirm_other_device=confirm_other_device,
+                confirm_forget=confirm_forget,
             )
         )
         if future is not None:

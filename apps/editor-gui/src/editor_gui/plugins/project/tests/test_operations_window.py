@@ -16,6 +16,7 @@ from editor_gui.plugins.project.ui.program_queue import ProgramQueuePanel
 from editor_gui.widgets.menu_action import MenuAction
 from editor_gui.widgets.tabs import forget_shown_tab_bars
 from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.program_queue import (
     OperationState,
     ProgramQueue,
@@ -248,6 +249,25 @@ def test_the_question_is_answered_by_its_buttons(
     text, end = (S.BTN_YES, "yes") if answer else (S.BTN_NO, "no")
     window.click(item, f"{text}##{name}_{end}")
     assert question.result(timeout=0) is answer
+
+
+def test_the_question_about_forgotten_lamps_says_how_many(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    texts: list[str] = []
+    text_wrapped = imgui.text_wrapped
+    monkeypatch.setattr(
+        imgui, "text_wrapped", lambda text: texts.append(text) or text_wrapped(text)
+    )
+    item = window.add(1)
+    item.full_download_question = Future()
+    window.frame(3)
+    assert S.FULL_DOWNLOAD_QUESTION in texts
+    texts.clear()
+    item.devices_to_forget = 4
+    window.frame()
+    assert M.download_forgets(4) in texts and M.DOWNLOAD_ANYWAY in texts
+    assert S.FULL_DOWNLOAD_QUESTION not in texts
 
 
 @pytest.mark.parametrize("serial", [True, False])
