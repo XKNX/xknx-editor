@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import logging
 import time
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -146,6 +147,28 @@ def _mark_failed(connection: P2PConnection) -> None:
     asyncio.get_running_loop().call_later(
         _RECONNECT_DELAY, _expire_failure, key, failed_at
     )
+
+
+# How often a frame without a T_ACK is sent again in this task, when not as often as KNX says.
+_FEWER_REPETITIONS: ContextVar[int | None] = ContextVar(
+    "fewer_repetitions", default=None
+)
+
+
+def _repetitions() -> int:
+    fewer = _FEWER_REPETITIONS.get()
+    return management.MANAGEMENT_MAX_REPETITIONS if fewer is None else fewer
+
+
+@contextlib.contextmanager
+def repeating(times: int) -> Generator[None]:
+    """Send a frame nobody acknowledges only ``times`` more, in the task that enters this. For
+    asking whether a device is there at all, never for a download."""
+    token = _FEWER_REPETITIONS.set(times)
+    try:
+        yield
+    finally:
+        _FEWER_REPETITIONS.reset(token)
 
 
 def hold_connections(address: IndividualAddress, seconds: float) -> None:
@@ -516,7 +539,8 @@ class _TransportP2PConnection(P2PConnection):
                 return
             # the last transmission's, when the interface did not confirm it
             unconfirmed: ConfirmationError | None = None
-            for repetition in range(management.MANAGEMENT_MAX_REPETITIONS + 1):
+            repetitions = _repetitions()
+            for repetition in range(repetitions + 1):
                 if repetition:
                     if not self._connected:
                         # The peer disconnected in the moment the wait ended.
@@ -529,7 +553,7 @@ class _TransportP2PConnection(P2PConnection):
                         self.address,
                         sequence,
                         repetition,
-                        management.MANAGEMENT_MAX_REPETITIONS,
+                        repetitions,
                     )
                 self._ack_waiter = asyncio.get_running_loop().create_future()
                 unconfirmed = None
@@ -573,7 +597,7 @@ class _TransportP2PConnection(P2PConnection):
                         f"for {payload_text(payload)}"
                     )
                 if isinstance(ack, TNak):
-                    if repetition < management.MANAGEMENT_MAX_REPETITIONS:
+                    if repetition < repetitions:
                         continue
                     raise ConnectionDisturbed(
                         f"{self.address}: repeated NAK for sequence {sequence} for {payload_text(payload)}"
@@ -586,7 +610,7 @@ class _TransportP2PConnection(P2PConnection):
                 ) from unconfirmed
             raise ManagementAckTimeout(
                 f"{self.address}: no ACK received for sequence {sequence} "
-                f"after {management.MANAGEMENT_MAX_REPETITIONS + 1} transmissions of "
+                f"after {repetitions + 1} transmissions of "
                 f"{payload_text(payload)}"
             )
         except (ConfirmationError, CommunicationError) as exc:
@@ -630,7 +654,8 @@ class _TransportP2PConnection(P2PConnection):
         self: P2PConnection, payload: APCI, wait_for_ack: bool = True
     ) -> None:
         """Send once the device got the acknowledgement of its last answer, and clean up a failed
-        exchange before allowing another connection."""
+        exchange before allowing another connection. Where no device took the T_Connect there is
+        nothing to close on the bus, and an address without a device repeats every frame."""
         try:
             await _answer_acknowledged(self)
             if isinstance(payload, Restart) and not wait_for_ack:
@@ -639,7 +664,7 @@ class _TransportP2PConnection(P2PConnection):
                 await _TransportP2PConnection.checked_send_data(
                     self, payload, wait_for_ack
                 )
-        except (ManagementConnectionError, asyncio.CancelledError):
+        except (ManagementConnectionError, asyncio.CancelledError) as exc:
             self._response_waiter.cancel()
             if not self._response_waiter.cancelled():
                 self._response_waiter.exception()
@@ -647,6 +672,8 @@ class _TransportP2PConnection(P2PConnection):
                 _mark_failed(self)
                 self._connected = False
                 _CLOSED_HERE[id(self)] = self
+                if isinstance(exc, ConnectionNotTaken):
+                    raise
                 with contextlib.suppress(ConfirmationError, CommunicationError):
                     await self.xknx.cemi_handler.send_telegram(
                         Telegram(

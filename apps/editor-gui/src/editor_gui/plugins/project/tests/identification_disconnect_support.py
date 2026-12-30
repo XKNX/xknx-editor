@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import threading
-import time
 from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
@@ -27,6 +26,7 @@ from xknxeditor.app.plugins.project.tests.identification_stop_support import (
     _WAIT,
     _Editor,
 )
+from xknxeditor.app.tests.waiting import wait_until
 
 _CLOSED = "closed"
 
@@ -97,10 +97,7 @@ class _Online(_Editor):
         return _CLOSED in self.events
 
     def wait_closed_without_a_frame(self) -> None:
-        deadline = time.monotonic() + _WAIT
-        while not self.closed:
-            assert time.monotonic() < deadline
-            time.sleep(0.002)
+        wait_until(lambda: self.closed, "the closed connection")
 
 
 def _through_mcp(editor: _Online) -> None:

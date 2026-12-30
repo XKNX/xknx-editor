@@ -22,6 +22,7 @@ from editor_gui.plugins.project.ui import (
     TopologyPanel,
     name_focus,
 )
+from editor_gui.plugins.project.ui.address_users import LinkedAddressUsers
 from editor_gui.plugins.project.ui.button_progress import render_button_progress
 from editor_gui.plugins.project.ui.comment import CommentPanel, ProjectCommentField
 from editor_gui.plugins.project.ui.configure import (
@@ -120,6 +121,7 @@ from xknxeditor.app.plugins.project.program_queue import (
     QueueItem,
     operation_progress,
 )
+from xknxeditor.app.plugins.project.project_diff import DiffEntry, DiffResult
 from xknxeditor.app.plugins.project.project_file_diff import start_project_diff
 from xknxeditor.app.plugins.project.service import (
     DeviceConfigClipboard,
@@ -299,6 +301,7 @@ class ProjectPlugin(ParamEdits):
             on_show_links=api.project.show_in_bus_diagram,
             on_select_element=api.project.select_element,
             get_selected_topology=lambda: api.project.selected_topology,
+            take_requested=api.project.take_requested_topology,
             get_device_segments=api.project.device_segments,
             get_device_product=api.project.device_product,
             get_product_texts=api.project.product_texts,
@@ -428,6 +431,7 @@ class ProjectPlugin(ParamEdits):
             set_name_template=self._set_ga_name_template,
             get_keep_link_window=self._keep_link_window,
             set_keep_link_window=self._set_keep_link_window,
+            get_address_users=self._address_users,
             get_latest_value=get_latest_value,
             on_create_and_link=self._create_and_link_ga,
             group_style=lambda: api.project.group_address_style,
@@ -553,10 +557,12 @@ class ProjectPlugin(ParamEdits):
             get_devices=lambda: api.project.devices,
             on_remove_ga=api.project.remove_group_address,
             take_requested_ga=api.project.take_requested_group_address,
+            take_requested_range=api.project.take_requested_group_range,
             on_create_range=api.project.create_group_range,
             on_create_free_range=api.project.create_free_group_range,
             on_create_ga_in=api.project.create_group_address_in,
             on_remove_range=api.project.remove_group_range,
+            get_range_contents=api.project.group_range_contents,
             group_style=lambda: api.project.group_address_style,
             on_select_device_id=self._select_device_by_id,
             bus=group_bus,
@@ -813,6 +819,7 @@ class ProjectPlugin(ParamEdits):
             get_differing_links=lambda: self.replaced_differing,
             get_revision=lambda: api.project.revision,
             application_ready=api.project.application_ready,
+            on_show_compared=self._show_compared,
         )
 
         self._panels = [
@@ -1171,12 +1178,7 @@ class ProjectPlugin(ParamEdits):
 
     def _delete_device(self, node_id: int) -> None:
         """Delete a device from the project (undoable); it is no longer selected."""
-        was_selected = self._selected_node_id() == node_id or (
-            node_id in self._api.project.selected_node_ids
-        )
         self._api.project.remove_device(node_id)
-        if was_selected:
-            self._api.project.set_multi_selection(None, [])
 
     def _on_create_area(self, area_number: int, name: str, medium: str) -> str | None:
         """Add an area with its main line of ``medium``; the reason it cannot be added, or
@@ -1343,6 +1345,10 @@ class ProjectPlugin(ParamEdits):
         data = load_settings("app")
         data["ga_name_template"] = template
         save_settings("app", data)
+
+    def _address_users(self, ga_id: int) -> LinkedAddressUsers | None:
+        objects = self._api.project.linked_group_objects(ga_id)
+        return LinkedAddressUsers(objects) if objects is not None else None
 
     def _keep_link_window(self) -> bool:
         """Whether the window for linking a group object stays open after a link
@@ -2020,6 +2026,21 @@ class ProjectPlugin(ParamEdits):
         file ``path`` (named ``name`` there; ``password`` opens a protected one)."""
         self._tools_panel.open_diff(path, name, password)
         self._focus_tools = True
+
+    def _show_compared(self, result: DiffResult, entry: DiffEntry) -> None:
+        """Show the element of an entry of Project Diff, or say that it is gone."""
+        if entry.element is None or result.history is None:
+            return
+        kind, element_id = entry.element
+        there = self._api.project.still_compared(result.history, kind, element_id)
+        if there is None:
+            self._api.tell_refused(S.TOOLS_DIFF_BUSY)
+        elif not there:
+            self._api.tell_refused(S.TOOLS_DIFF_GONE)
+        elif kind == "device":
+            self._api.open_device(element_id)
+        else:
+            self._api.project.show_in_tree(kind, element_id)
 
     def set_show_backups(self, show: Callable[[], None]) -> None:
         """Let Project Diff show the project's backups with ``show`` (to compare with one of

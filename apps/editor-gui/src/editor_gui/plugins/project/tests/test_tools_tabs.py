@@ -7,7 +7,6 @@ import csv
 import io
 import re
 import shutil
-import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
@@ -21,6 +20,7 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import tools
 from xknxeditor.app import csv_file
 from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.tests.waiting import wait_until
 
 from ._tree_user import TreeUser, build_project, tree_user
 
@@ -102,11 +102,11 @@ class Tools:
 
     def compared(self) -> str:
         """What the panel says once the comparison ended."""
-        deadline = time.monotonic() + 60
-        while S.BTN_CANCEL in self.user.drawn:
-            assert time.monotonic() < deadline
-            time.sleep(0.01)
-            self.user.frames()
+        wait_until(
+            lambda: S.BTN_CANCEL not in self.user.drawn,
+            "the end of the comparison",
+            step=self.user.frames,
+        )
         return self.tells()
 
 

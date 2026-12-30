@@ -9,12 +9,14 @@ and any pre-change values ``revert`` needs — through the ``events`` JSON colum
 from __future__ import annotations
 
 import base64
+import itertools
 import xml.etree.ElementTree as ET
 from abc import ABC, abstractmethod
 from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from typing import Any, ClassVar, cast
 
+from sqlalchemy import func
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session, selectinload
 
@@ -1751,7 +1753,8 @@ class CompositeEvent(Event):
     parameter (:class:`SetParameter`) plus the com-object re-instantiation it triggers
     (:class:`SyncDeviceComObjects`) — so one undo/redo reverts/re-applies the whole action instead of
     leaving an inconsistent half-state. Sub-events apply in order and revert in reverse; each captures
-    its own reversal state on apply (so re-serialising after apply persists it for reopen)."""
+    its own reversal state on apply (so re-serialising after apply persists it for reopen). Links
+    that follow each other are written together (see :class:`_LinkRun`)."""
 
     event_type: ClassVar[str] = "Composite"
 
@@ -1762,13 +1765,15 @@ class CompositeEvent(Event):
     label_as: dict[str, Any] | None = None
 
     def apply(self, session: Session) -> None:
+        # What the event store noted when this was a step of its own does not count again.
+        self.cleared = {}
         with share_group_address_style(session):
-            for event in self.events:
+            for event in _links_together(self.events):
                 event.apply(session)
                 _reread(session)
 
     def revert(self, session: Session) -> None:
-        for event in reversed(self.events):
+        for event in reversed(_links_together(self.events)):
             event.revert(session)
             # Here, not after the whole step: an event before it can bring back what was loaded
             # before it cleared that itself.
@@ -1946,6 +1951,32 @@ def _devices_on(session: Session, group_address_id: int) -> set[int]:
     }
 
 
+def _devices_on_each(
+    session: Session, group_address_ids: Collection[int]
+) -> dict[int, set[int]]:
+    """:func:`_devices_on` for several group addresses."""
+    on: dict[int, set[int]] = {ga_id: set() for ga_id in group_address_ids}
+    for ids in portions(group_address_ids):
+        for ga_id, device_id in (
+            session.query(ComObjectLink.group_address_id, ComObject.device_id)
+            .join(ComObject, ComObjectLink.com_object_id == ComObject.id)
+            .filter(ComObjectLink.group_address_id.in_(ids))
+            .distinct()
+        ):
+            on[ga_id].add(device_id)
+    return on
+
+
+def _rows_of[T: (ComObjectLink, Device, GroupAddress)](
+    session: Session, model: type[T], ids: Collection[int]
+) -> dict[int, T]:
+    return {
+        row.id: row
+        for some in portions(ids)
+        for row in session.query(model).filter(model.id.in_(some))
+    }
+
+
 def devices_affected_by_link(
     session: Session, com_object_id: int, group_address_id: int
 ) -> set[int]:
@@ -1975,9 +2006,24 @@ def mark_not_loaded(
     """Mark ``part`` (a "loaded" field of :class:`Device`) of the devices as not loaded. What
     :func:`restore_loaded` needs, by device id: whether it was loaded, also for one where it was
     not, and the device's ``loaded_revision``."""
+    return _mark_part(_devices_of(session, device_ids), device_ids, part)
+
+
+def _devices_of(session: Session, device_ids: Iterable[int]) -> dict[int, Device]:
+    return {
+        device_id: device
+        for device_id in device_ids
+        if (device := session.get(Device, device_id)) is not None
+    }
+
+
+def _mark_part(
+    devices: Mapping[int, Device], device_ids: Collection[int], part: str
+) -> dict[str, Any]:
+    """:func:`mark_not_loaded` with the ``devices`` read already."""
     saved: dict[str, Any] = {}
     for device_id in sorted(device_ids):
-        device = session.get(Device, device_id)
+        device = devices.get(device_id)
         if device is not None:
             saved[str(device_id)] = [getattr(device, part), device.loaded_revision]
             setattr(device, part, False)
@@ -1996,8 +2042,20 @@ def restore_loaded(
     brought back, and the part is not loaded. So it is too where that cannot be told: for the
     devices ``also`` when ``saved`` lacks them, and for a step stored by an earlier version,
     whose ``saved`` holds no revision."""
+    also = set(also)
+    devices = _devices_of(session, {*map(int, saved), *also})
+    _restore_part(devices, saved, part, also)
+
+
+def _restore_part(
+    devices: Mapping[int, Device],
+    saved: dict[str, Any],
+    part: str,
+    also: Collection[int],
+) -> None:
+    """:func:`restore_loaded` with the ``devices`` read already."""
     for device_id in {*map(int, saved), *also}:
-        device = session.get(Device, device_id)
+        device = devices.get(device_id)
         if device is None:
             continue
         before = saved.get(str(device_id))
@@ -2055,46 +2113,10 @@ class LinkComObject(Event):
     previous_senders: list[int] = field(default_factory=list[int])
 
     def apply(self, session: Session) -> None:
-        self.cleared = mark_not_loaded(
-            session,
-            devices_affected_by_link(
-                session, self.com_object_id, self.group_address_id
-            ),
-        )
-        group_address = session.get(GroupAddress, self.group_address_id)
-        if group_address is not None:
-            self.detail = group_address_text(session, group_address)
-        if self.is_sending:
-            senders = (
-                session.query(ComObjectLink)
-                .filter_by(com_object_id=self.com_object_id, is_sending=True)
-                .all()
-            )
-            self.previous_senders = [sender.id for sender in senders]
-            for sender in senders:
-                sender.is_sending = False
-        link = ComObjectLink(
-            com_object_id=self.com_object_id,
-            group_address_id=self.group_address_id,
-            is_sending=self.is_sending,
-        )
-        if self.link_id is not None:
-            link.id = self.link_id
-        session.add(link)
-        session.flush()
-        self.link_id = link.id
+        _LinkRun([self]).apply(session)
 
     def revert(self, session: Session) -> None:
-        link = session.get(ComObjectLink, self.link_id)
-        if link is not None:
-            session.delete(link)
-        for sender_id in self.previous_senders:
-            sender = session.get(ComObjectLink, sender_id)
-            if sender is not None:
-                sender.is_sending = True
-        restore_loaded(
-            session, self.cleared, also=_device_of(session, self.com_object_id)
-        )
+        _LinkRun([self]).revert(session)
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {
@@ -2112,6 +2134,134 @@ class LinkComObject(Event):
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> LinkComObject:
         return cls(**data)
+
+
+class _LinkRun:
+    """Links that are made, or taken back, one after the other. What that needs is read once for
+    all of them and followed in memory; each event keeps what it would alone."""
+
+    def __init__(self, events: Sequence[LinkComObject]) -> None:
+        self._events = events
+
+    def apply(self, session: Session) -> None:
+        events = self._events
+        own = self._own_devices(session)
+        addresses = _rows_of(
+            session, GroupAddress, {event.group_address_id for event in events}
+        )
+        modes = {ga_id: effective_mode(ga) for ga_id, ga in addresses.items()}
+        # Never secured: who is on it does not matter.
+        on = _devices_on_each(
+            session, {ga_id for ga_id in modes if modes[ga_id] != "Off"}
+        )
+        devices = _rows_of(
+            session, Device, {*own.values(), *(d for ids in on.values() for d in ids)}
+        )
+        secure = {d for d, device in devices.items() if secure_commissioned(device)}
+        senders = self._senders(session)
+        # The ids SQLite gives.
+        highest = session.query(func.max(ComObjectLink.id)).scalar() or 0
+        for event in events:
+            device_id = own.get(event.com_object_id)
+            affected = set[int]() if device_id is None else {device_id}
+            address = addresses.get(event.group_address_id)
+            if address is not None:
+                event.detail = group_address_text(session, address)
+                linked = on.get(address.id)
+                if linked is not None:
+                    if device_id is not None:
+                        linked.add(device_id)
+                    if (
+                        modes[address.id] == "On"
+                        or address.security_key
+                        or linked & secure
+                    ):
+                        affected |= linked
+            event.cleared = _mark_part(devices, affected, _COMMUNICATION)
+            if event.link_id is None:
+                event.link_id = highest + 1
+            highest = max(highest, event.link_id)
+            link = ComObjectLink(
+                id=event.link_id,
+                com_object_id=event.com_object_id,
+                group_address_id=event.group_address_id,
+                is_sending=event.is_sending,
+            )
+            if event.is_sending:
+                previous = senders.get(event.com_object_id, [])
+                event.previous_senders = [sender.id for sender in previous]
+                for sender in previous:
+                    sender.is_sending = False
+                senders[event.com_object_id] = [link]
+            session.add(link)
+        session.flush()
+
+    def revert(self, session: Session) -> None:
+        events = self._events
+        own = self._own_devices(session)
+        links = _rows_of(
+            session,
+            ComObjectLink,
+            {event.link_id for event in events if event.link_id is not None}.union(
+                *(event.previous_senders for event in events)
+            ),
+        )
+        devices = _rows_of(
+            session,
+            Device,
+            {*own.values(), *(int(d) for event in events for d in event.cleared)},
+        )
+        for event in reversed(events):
+            if event.link_id is not None and event.link_id in links:
+                session.delete(links.pop(event.link_id))
+            for sender_id in event.previous_senders:
+                if sender_id in links:
+                    links[sender_id].is_sending = True
+            device_id = own.get(event.com_object_id)
+            _restore_part(
+                devices,
+                event.cleared,
+                _COMMUNICATION,
+                () if device_id is None else (device_id,),
+            )
+
+    def _own_devices(self, session: Session) -> dict[int, int]:
+        """The device of each group object."""
+        found: dict[int, int] = {}
+        for ids in portions({event.com_object_id for event in self._events}):
+            for com_object_id, device_id in session.query(
+                ComObject.id, ComObject.device_id
+            ).filter(ComObject.id.in_(ids)):
+                found[com_object_id] = device_id
+        return found
+
+    def _senders(self, session: Session) -> dict[int, list[ComObjectLink]]:
+        """The sending links of the objects that get another one."""
+        found: dict[int, list[ComObjectLink]] = {}
+        objects = {event.com_object_id for event in self._events if event.is_sending}
+        for ids in portions(objects):
+            for link in (
+                session.query(ComObjectLink)
+                .filter(ComObjectLink.com_object_id.in_(ids))
+                .filter(ComObjectLink.is_sending.is_(True))
+                .order_by(ComObjectLink.id)
+            ):
+                found.setdefault(link.com_object_id, []).append(link)
+        return found
+
+
+def _links_together(events: Iterable[Event]) -> list[Event | _LinkRun]:
+    """The events in their order, several links that follow each other as one."""
+    found: list[Event | _LinkRun] = []
+    for are_links, some in itertools.groupby(
+        events, lambda event: isinstance(event, LinkComObject)
+    ):
+        run = list(some)
+        if are_links and len(run) > 1:
+            found.append(_LinkRun(cast("list[LinkComObject]", run)))
+        else:
+            found += run
+    return found
 
 
 COM_OBJECT_FLAGS = frozenset(
@@ -6036,6 +6186,31 @@ class ImportGroupAddresses(Event):
     @property
     def skipped(self) -> int:
         return sum(1 for ga_id in self.ga_ids if not ga_id)
+
+    @property
+    def old_range_names(self) -> dict[int, str]:
+        """The name each folder of the project that was renamed had before, by its id."""
+        created = {
+            r for r, new in zip(self.range_ids, self.created_ranges, strict=True) if new
+        }
+        names: dict[int, str] = {}
+        for range_id, name in self.renamed:
+            if range_id not in created:
+                names.setdefault(range_id, name or "")
+        return names
+
+    @property
+    def old_address_names(self) -> dict[int, str]:
+        """The name each group address of the project that was renamed had before, by its id. One
+        that is in the file more than once is renamed several times, the last time maybe back."""
+        created = {
+            g for g, new in zip(self.ga_ids, self.created_gas, strict=True) if new
+        }
+        names: dict[int, str] = {}
+        for ga_id, old in zip(self.ga_ids, self.old_values, strict=True):
+            if "name" in old and ga_id not in created:
+                names.setdefault(ga_id, old["name"] or "")
+        return names
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {

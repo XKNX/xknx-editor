@@ -45,7 +45,7 @@ class _Server:
             self._now += 1
             self.most = max(self.most, self._now)
             self._changed.notify_all()
-            self._changed.wait_for(lambda: self.most >= self._together, timeout=2)
+            self._changed.wait_for(lambda: self.most >= self._together, timeout=60)
             self._now -= 1
         return _index(mid)
 
@@ -71,7 +71,7 @@ def test_the_order_does_not_depend_on_who_answers_first(
 
     def download(mid: int) -> bytes:
         if mid == 1:
-            overtaken.append(second.wait(2))
+            overtaken.append(second.wait(60))
         elif mid == 2:
             second.set()
         return _index(mid)

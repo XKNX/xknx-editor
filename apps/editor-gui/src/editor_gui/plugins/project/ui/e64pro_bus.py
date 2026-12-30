@@ -26,6 +26,7 @@ from xknxeditor.app.programming_dali import (
     GuardedDaliOperation,
     finish_workspace_operation,
     prepare_workspace_operation,
+    workspace_action_offered,
 )
 from xknxeditor.dali.service_operations import CALIBRATION_LEVELS
 
@@ -40,6 +41,30 @@ _WITHOUT_INDEX = (
     "read_motion",
     "inhibit",
 )
+
+_ACTIONS = {
+    "scenes": ("read", "write", "test"),
+    "effects": ("read", "write", "start", "stop"),
+    "templates": ("read", "write", "test"),
+    "inputs": ("read", "write", "discover", "identify", "stop_identify"),
+    "ecgs": (
+        "read_names",
+        "write_names",
+        "function",
+        "duration",
+        "battery",
+        "inhibit",
+        "replace",
+        "restore",
+    ),
+    "groups": ("read_names", "write_names"),
+}
+_MOTION_ACTIONS = {
+    "names": ("read_names", "write_names"),
+    "motion": ("read_motion",),
+    "calibration": ("read_calibration", "set_calibration", "save_calibration"),
+    "memory": ("read_memory", "write_memory"),
+}
 
 if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.dali_commissioning import DaliRunner
@@ -184,6 +209,34 @@ class BusView:
             "groups": S.E64_GROUPS,
             "mds": S.E64_MOTION_BRIGHTNESS,
         }
+        motion_sections = {
+            "names": S.E64_DESCRIPTIONS,
+            "motion": M.E64_STATUS,
+            "calibration": S.E64_CALIBRATION,
+            "memory": S.E64_MEMORY_BANK,
+        }
+        app_id = device.app.id if device.app is not None else None
+
+        def offered(actions: tuple[str, ...], section: str) -> tuple[str, ...]:
+            return tuple(
+                a for a in actions if workspace_action_offered(app_id, a, section)
+            )
+
+        # A gateway that is only read has no action for some of them.
+        motion_sections = {
+            key: label
+            for key, label in motion_sections.items()
+            if offered(_MOTION_ACTIONS[key], "mds")
+        }
+        sections = {
+            key: label
+            for key, label in sections.items()
+            if key == "mds" or offered(_ACTIONS[key], key)
+        }
+        if self.section not in sections:
+            self.section = next(iter(sections))
+        if self.motion_section not in motion_sections:
+            self.motion_section = next(iter(motion_sections))
         if not self.busy and (reason := failure(self.operation)):
             self.error = self.error or reason
             self.operation = None
@@ -224,12 +277,7 @@ class BusView:
             self.motion_section = pick(
                 S.E64_SERVICE,
                 self.motion_section,
-                {
-                    "names": S.E64_DESCRIPTIONS,
-                    "motion": M.E64_STATUS,
-                    "calibration": S.E64_CALIBRATION,
-                    "memory": S.E64_MEMORY_BANK,
-                },
+                motion_sections,
             )
             if self.motion_section in ("calibration", "memory"):
                 calibration = self.motion_section == "calibration"
@@ -250,44 +298,12 @@ class BusView:
             if self.motion_section == "memory":
                 self.bank = self._number(S.E64_MEMORY_BANK, "bank", self.bank, 2, 199)
                 _, self.lock = checkbox(S.E64_MEMORY_LOCK, self.lock)
-        actions = {
-            "scenes": ("read", "write", "test"),
-            "effects": ("read", "write", "start", "stop"),
-            "templates": ("read", "write", "test"),
-            "inputs": ("read", "write", "discover", "identify", "stop_identify"),
-            "ecgs": (
-                "read_names",
-                "write_names",
-                "function",
-                "duration",
-                "battery",
-                "inhibit",
-                "replace",
-                "restore",
-            ),
-            "groups": ("read_names", "write_names"),
-            "mds": (
-                "read_names",
-                "write_names",
-                "read_motion",
-                "read_calibration",
-                "set_calibration",
-                "save_calibration",
-                "read_memory",
-                "write_memory",
-            ),
-        }[self.section]
-        if self.section == "mds":
-            actions = {
-                "names": ("read_names", "write_names"),
-                "motion": ("read_motion",),
-                "calibration": (
-                    "read_calibration",
-                    "set_calibration",
-                    "save_calibration",
-                ),
-                "memory": ("read_memory", "write_memory"),
-            }[self.motion_section]
+        actions = offered(
+            _MOTION_ACTIONS[self.motion_section]
+            if self.section == "mds"
+            else _ACTIONS[self.section],
+            self.section,
+        )
         for i, action in enumerate(actions):
             label = M.E64_BUS_ACTIONS[action]
             if i:

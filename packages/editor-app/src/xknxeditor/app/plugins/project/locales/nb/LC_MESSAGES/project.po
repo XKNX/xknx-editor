@@ -1454,6 +1454,22 @@ msgstr "Slett mappe"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Slette denne mappen og alle gruppeadressene i den? Dette kan angres."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Denne mappen er tom. Slette den? Dette kan angres."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} gruppe i den slettes også."
+msgstr[1] "{count} grupper i den slettes også."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} gruppeadresse slettes."
+msgstr[1] "{count} gruppeadresser slettes."
+
+msgid "There is no group address in it."
+msgstr "Det er ingen gruppeadresser i den."
+
 msgid "Invalid address or already in use."
 msgstr "Ugyldig adresse eller allerede i bruk."
 
@@ -2516,6 +2532,21 @@ msgstr "Bare i {name}"
 
 msgid "Different"
 msgstr "Forskjellig"
+
+msgid "All differences"
+msgstr "Alle forskjeller"
+
+msgid "Filter differences…"
+msgstr "Filtrer forskjeller…"
+
+msgid "No difference fits the filter."
+msgstr "Ingen forskjell passer til filteret."
+
+msgid "This element was deleted since the comparison."
+msgstr "Dette elementet er slettet etter sammenligningen."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Prosjektet er i bruk av en annen oppgave. Prøv igjen om et øyeblikk."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3839,6 +3870,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} gruppe fikk en annen beskrivelse."
 msgstr[1] "{count} grupper fikk en annen beskrivelse."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} gruppe fikk et annet navn:"
+msgstr[1] "{count} grupper fikk et annet navn:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} gruppeadresse fikk et annet navn:"
+msgstr[1] "{count} gruppeadresser fikk et annet navn:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7027,6 +7068,15 @@ msgstr "Kanaltilordninger"
 msgid "No channel assignments saved on this line."
 msgstr "Ingen kanaltilordninger lagret på denne linjen."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (lagret for adresse {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Lagret for en annen enhet ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "«Fjern tildeling» fjerner tilordningen som er lagret for adresse {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Ingen kanaler av denne typen er aktivert i enhetsparametrene."
 
@@ -7127,6 +7177,17 @@ msgstr "Verken sender eller mottar"
 
 msgid "The product data of the device is missing"
 msgstr "Enhetens produktdata mangler"
+
+msgid "Not linked yet"
+msgstr "Ikke koblet ennå"
+
+msgid "Sender: {devices}"
+msgstr "Avsender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} koblet gruppeobjekt"
+msgstr[1] "{count} koblede gruppeobjekter"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

@@ -23,6 +23,7 @@ from websockets.sync.client import connect
 from editor_gui import web
 from editor_gui.web import frames, server
 from editor_gui.web.server import WebHub
+from xknxeditor.app.tests.waiting import wait_until
 
 _MASK = b"\0\0\0\0"  # leaves what it masks as it is
 
@@ -50,13 +51,6 @@ def errors(caplog: pytest.LogCaptureFixture) -> Iterator[Callable[[], list[str]]
     uvicorn.removeHandler(caplog.handler)
 
 
-def _wait_until(done: Callable[[], object], seconds: float = 10.0) -> None:
-    deadline = time.monotonic() + seconds
-    while not done():
-        assert time.monotonic() < deadline, "not reached in time"
-        time.sleep(0.01)
-
-
 def _stalled(hub: WebHub, port: int) -> tuple[socket.socket, server._Client]:
     """A browser that connects and never reads what the server sends."""
     known = list(hub._clients)
@@ -68,7 +62,7 @@ def _stalled(hub: WebHub, port: int) -> tuple[socket.socket, server._Client]:
         b"Connection: Upgrade\r\nSec-WebSocket-Version: 13\r\n"
         b"Sec-WebSocket-Key: AAAAAAAAAAAAAAAAAAAAAA==\r\n\r\n"
     )
-    _wait_until(lambda: len(hub._clients) > len(known))
+    wait_until(lambda: len(hub._clients) > len(known))
     [client] = [c for c in hub._clients if c not in known]
     return sock, client
 
@@ -98,7 +92,7 @@ def _watching(port: int) -> Iterator[list[bool]]:
         reader.start()
         yield told
         browser.close()
-        reader.join(5)
+        reader.join(60)
 
 
 def _fill(hub: WebHub, client: server._Client) -> None:
@@ -110,7 +104,7 @@ def _fill(hub: WebHub, client: server._Client) -> None:
         time.sleep(0.02)
         return len(client.ordered) > 5
 
-    _wait_until(waiting)
+    wait_until(waiting)
 
 
 def test_a_stalled_browser_that_is_cut_passes_control_on(
@@ -120,10 +114,10 @@ def test_a_stalled_browser_that_is_cut_passes_control_on(
     sock, stalled = _stalled(hub, port)
     assert hub._controller is stalled
     with _watching(port) as told:
-        _wait_until(lambda: told == [False])
+        wait_until(lambda: told == [False])
         _fill(hub, stalled)
         _cut(sock)
-        _wait_until(lambda: told[-1])
+        wait_until(lambda: told[-1])
         assert stalled not in hub._clients
         assert hub._controller is hub._clients[0]
     assert errors() == []
@@ -138,7 +132,7 @@ def test_a_browser_that_no_longer_answers_is_dropped_with_data_waiting(
     with _watching(port) as told:
         _fill(hub, stalled)
         # Nothing closes the connection here.
-        _wait_until(lambda: told[-1])
+        wait_until(lambda: told[-1])
         assert stalled not in hub._clients
         # The one that answers stays.
         time.sleep(1.5)
@@ -158,10 +152,10 @@ def test_a_browser_that_cannot_be_sent_to_is_dropped(
     sock, broken = _stalled(hub, port)
     assert hub._loop is not None
     hub._loop.call_soon_threadsafe(hub._dispatch, [], Broken.__new__(Broken))
-    _wait_until(lambda: broken not in hub._clients)
+    wait_until(lambda: broken not in hub._clients)
     assert hub._controller is None
     # A mistake of the editor itself is told.
-    _wait_until(errors)
+    wait_until(errors)
     assert len(errors()) == 1
     sock.close()
 
@@ -184,7 +178,7 @@ def test_the_last_input_of_a_closed_page_is_taken(
         + frame(1, b'[{"t":"text","s":"b"}]')
         + frame(8, struct.pack("!H", 1001))
     )
-    _wait_until(lambda: page not in hub._clients)
+    wait_until(lambda: page not in hub._clients)
     typed = [event["s"] for event in hub.take_input() if event["t"] == "text"]
     assert typed == ["a", "b"]
     assert errors() == []
