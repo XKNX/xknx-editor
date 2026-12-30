@@ -71,6 +71,12 @@ from xknxeditor.proj.core.missing_products import MissingProduct
 from xknxeditor.proj.core.packed_members import PackedMembers
 from xknxeditor.proj.core.product_data import stored_members
 from xknxeditor.proj.core.project_secrets import ProjectCipher
+from xknxeditor.proj.core.project_store_exchange import (
+    ProjectFolderInUse,
+    ProjectInTwoPlaces,
+    ProjectNotPutBack,
+    restore_interrupted_exports,
+)
 from xknxeditor.proj.core.project_store_serialize import (
     MissingStoreReferences,
     next_free_pid,
@@ -132,6 +138,12 @@ def _failure_reason(error: Exception) -> str:
         values = "\n".join(str(value) for value in error.values[:_TEXTS_NAMED])
         more = "\n…" if len(error.values) > _TEXTS_NAMED else ""
         return f"{S.EXPORT_FAILED_CONTROL_CHARACTERS}\n\n{values}{more}"
+    if isinstance(error, ProjectFolderInUse):
+        return S.PROJECTSTORE_IN_USE.format(folder=error.folder)
+    if isinstance(error, ProjectNotPutBack):
+        return S.PROJECTSTORE_NOT_PUT_BACK.format(folder=error.folder)
+    if isinstance(error, ProjectInTwoPlaces):
+        return S.PROJECTSTORE_IN_TWO_PLACES.format(folder=error.folder)
     return str(error) or type(error).__name__
 
 
@@ -543,6 +555,15 @@ class KnxprojExportMixin(Declared):
         self, store: Path, installer_guid: str, session: int
     ) -> None:
         """Export now, or ask the user when a folder for this project id already exists."""
+        try:
+            # Before the question, as a project that an interrupted export left aside exists too.
+            restore_interrupted_exports(store)
+        except OSError as e:
+            self._log.error(
+                "ProjectStore export preparation failed", error=str(e), shown="dialog"
+            )
+            self._show_export_failure(str(store), _failure_reason(e))
+            return
         pid = self._project_service.pid
         if pid is not None and store_pid_exists(store, pid):
             # Let the user decide: replace that folder or write a separate, renamed copy.

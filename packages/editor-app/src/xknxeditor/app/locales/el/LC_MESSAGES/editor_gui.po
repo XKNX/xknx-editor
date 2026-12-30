@@ -2279,6 +2279,15 @@ msgstr[1] "{count} συσκευές δεν βρίσκονται σε γραμμ�
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Προσθέστε τα δεδομένα προϊόντων που λείπουν στον κατάλογο και επαναλάβετε την εξαγωγή: {references}"
 
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Το έργο σε αυτόν τον φάκελο δεν μπορεί να αντικατασταθεί. Δεν άλλαξε τίποτα. Κλείστε το στο ETS και σε άλλα προγράμματα και επαναλάβετε την εξαγωγή: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Δεν ήταν δυνατή η επαναφορά του έργου στη θέση του. Βρίσκεται ολόκληρο σε αυτόν τον φάκελο και η επόμενη εξαγωγή θα το επαναφέρει: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Μια προηγούμενη εξαγωγή διακόπηκε και στη θέση της υπάρχει έργο με τον ίδιο αριθμό. Το προηγούμενο έργο βρίσκεται ακόμη σε αυτόν τον φάκελο. Μετακινήστε τον φάκελο αλλού και επαναλάβετε την εξαγωγή: {folder}"
+
 msgid "Save Imported Project As"
 msgstr "Αποθήκευση Εισαγόμενου Έργου ως"
 

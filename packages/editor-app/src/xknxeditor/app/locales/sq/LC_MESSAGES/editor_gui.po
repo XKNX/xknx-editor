@@ -2279,6 +2279,15 @@ msgstr[1] "{count} pajisje nuk janë në asnjë linjë dhe mungojnë në projekt
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Shtoni të dhënat e produkteve që mungojnë në katalog dhe eksportoni përsëri: {references}"
 
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Projekti në këtë dosje nuk mund të zëvendësohet. Asgjë nuk u ndryshua. Mbylleni në ETS dhe në programe të tjera, pastaj eksportoni përsëri: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Projekti nuk u kthye dot në vendin e tij. Ai është i plotë në këtë dosje dhe eksporti i ardhshëm do ta kthejë: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Një eksport i mëparshëm u ndërpre dhe vendin e tij e ka zënë një projekt me të njëjtin numër. Projekti i mëparshëm është ende në këtë dosje. Zhvendoseni dosjen diku tjetër, pastaj eksportoni përsëri: {folder}"
+
 msgid "Save Imported Project As"
 msgstr "Ruaj projektin e importuar si"
 

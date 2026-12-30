@@ -2311,6 +2311,15 @@ msgstr[2] "{count} dispositivos no están en ninguna línea y faltan en el proye
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Añada los datos de producto que faltan al catálogo y vuelva a exportar: {references}"
 
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "El proyecto de esta carpeta no se puede reemplazar. No se ha cambiado nada. Ciérrelo en ETS y en otros programas y vuelva a exportar: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "No se pudo devolver el proyecto a su lugar. Está completo en esta carpeta y la próxima exportación lo devolverá: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Una exportación anterior se interrumpió y su lugar lo ocupa un proyecto con el mismo número. El proyecto anterior sigue en esta carpeta. Mueva la carpeta a otro lugar y vuelva a exportar: {folder}"
+
 msgid "Save Imported Project As"
 msgstr "Guardar Proyecto Importado Como"
 
