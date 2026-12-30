@@ -574,6 +574,18 @@ def test_a_change_to_what_is_there_changes_nothing() -> None:
         replace(row, tc_value=15, rgb_value=0xFF) if row.scene_active else row
         for row in lamp.parameters
     )
+def test_a_change_keeps_rows_that_are_not_known() -> None:
+    project = set_group(add_virtual_devices(empty_project(), 101), 1, 2, True)
+    lamp = find_device(project, 1)
+    assert lamp.parameters is not None
+    unknown = replace(
+        lamp.parameters[0], section="LNG_NEW", name="LNG_NEW_1", value_text="new"
+    )
+    not_loaded = [
+        replace(unknown, name=name)
+        for name in ("LNG_PARAM_INSTANCE_TYPE", "LNG_PARAM_SET_VALUE_BRIGHTNESS1")
+    ]
+    rows = (*lamp.parameters, unknown, *not_loaded)
     fields = {**lamp.fields, "parameters": serialize_rows(rows)}
     gateway = replace(
         project.gateways[0], devices=(replace(lamp, parameters=rows, fields=fields),)
@@ -582,3 +594,9 @@ def test_a_change_to_what_is_there_changes_nothing() -> None:
     assert set_group(project, 1, 3, False) == project
     assert set_scene(project, 1, 0, 40) == project
     assert set_group(project, 1, 3, True) != project
+    project = parse_blob(serialize_blob(replace(project, gateways=(gateway,))))
+    changed = find_device(set_group(project, 1, 3, True), 1)
+    assert changed.parameters is not None
+    # The app does not load the others either.
+    assert [r for r in changed.parameters if r.section == "LNG_NEW"] == [unknown]
+    assert len(changed.parameters) == len(lamp.parameters) + 1
