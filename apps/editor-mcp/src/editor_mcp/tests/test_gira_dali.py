@@ -421,7 +421,7 @@ async def test_mcp_connection_gira_dali_commissioning_tools(tmp_path: Path) -> N
     ctx = _build_ctx(tmp_path)
     _dev, _values, recorded = _attach_fake_gira_device(ctx)
     programmer = _FakeGiraProgrammer()
-    _bind_programmer(ctx, programmer, expected_writes=True)
+    seen_writes = _bind_programmer(ctx, programmer)
     mcp = build_server(ctx)
 
     async with Client(mcp) as client:
@@ -482,6 +482,22 @@ async def test_mcp_connection_gira_dali_commissioning_tools(tmp_path: Path) -> N
         saved = read_project_line(_dev, 0)
         assert saved is not None and saved.ecgs[0].device_types == (8,)
         assert dp["diff"]["in_sync"] is False
+        # Also when the line is taken over again, or nothing is saved after programming.
+        for tool, arguments in (
+            ("connection_gira_dali_sync", {}),
+            ("connection_gira_dali_search", {"sync_to_project": True}),
+            (
+                "connection_gira_dali_program",
+                {"mode": "short_addresses", "sync_to_project": False},
+            ),
+        ):
+            again = await client.call_tool(tool, {"node_id": 30, **arguments})
+            data = json.loads(again.content[0].text)  # type: ignore[union-attr]
+            assert data["download_for_types"] == [7], tool
+            saved = read_project_line(_dev, 0)
+            assert saved is not None and saved.ecgs[0].device_types == (8,), tool
+        assert seen_writes[-3:] == [False, True, True]
+        assert all(seen_writes[:-3])
 
         # Reset targets
         for target in ("groups", "evgs", "control_devices"):

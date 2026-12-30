@@ -121,6 +121,30 @@ async def test_an_ecg_keeps_its_types_at_its_new_short_address(
     assert line.device_types_raw == planned.device_types_raw
     assert S.GIRA_DALI_DIFFERS in window.messages
     assert S.GIRA_DALI_DOWNLOAD_NEEDED in window.messages
+    # Taking the scan over by hand does not bring in the types of the other ECG either.
+    window.frame(S.GIRA_DALI_SYNC_TO_PROJECT)
+    line = read_project_line(window.device, 0)
+    assert line is not None and line.ecgs == planned.ecgs
+    window.messages.clear()
+    window.frame()
+    assert S.GIRA_DALI_DOWNLOAD_NEEDED in window.messages
+
+
+async def test_an_ecg_keeps_its_types_when_the_move_was_undone_meanwhile(
+    window: GiraWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ui, "dialog_buttons", lambda *_, **__: 0)
+    before = dict(window.values)
+    window.inputs[f"{S.GIRA_DALI_TARGET_SA} (0..63)"] = 63
+    window.frame(S.GIRA_DALI_MOVE_OR_SWAP)
+    planned = read_project_line(window.device, 0)
+    assert planned is not None
+    window.frame(M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES)
+    window.values.update(before)
+    await window.execute(writes=True)
+    window.frame()
+    line = read_project_line(window.device, 0)
+    assert line is not None and line.ecgs == planned.ecgs
 
 
 async def test_switches_target_selected_channel_and_broadcast(

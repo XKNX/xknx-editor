@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 import binascii
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 
@@ -546,31 +546,50 @@ def move_or_swap_ecg(
 
 
 def with_project_types(
-    scan: GiraDaliLineData, project_line: GiraDaliLineData
+    scan: GiraDaliLineData,
+    project_line: GiraDaliLineData,
+    *,
+    only: Collection[int] | None = None,
 ) -> tuple[GiraDaliProjectLine, tuple[int, ...]]:
     """``scan``, read after the project's short addresses or groups were programmed, for the
-    project: each ECG at the short address the project has it at keeps its types from there, and
-    a short address that is free in both stays without types. Also returns the short addresses
-    of the ECGs for which the gateway tells other types.
+    project: each ECG keeps the types the project has for its long address (with ``only``, just
+    those ECGs do), and a free short address has none. Also returns the short addresses of the
+    ECGs for which the gateway tells other types.
 
     When ECGs change their short addresses, the gateway leaves its types where they were (seen on
     a Gira DALI Gateway Colour), so afterwards it names those of the ECG that was there before.
     The next download writes the project's."""
     types = bytearray(scan.device_types_raw)
     subinfo = bytearray(scan.device_subinfo_raw)
+    addresses = decode_long_addresses(scan.long_addresses_raw)
+    own_address = {
+        ecg.long_address: ecg.short_address
+        for ecg in project_line.ecgs
+        if ecg.device_types and (only is None or ecg.long_address in only)
+    }
     kept: list[int] = []
-    for sa in range(MAX_ECG_PER_LINE):
-        address = slice(sa * LONG_ADDRESS_BYTES, (sa + 1) * LONG_ADDRESS_BYTES)
-        long_address = project_line.long_addresses_raw[address]
-        if long_address != scan.long_addresses_raw[address]:
-            continue  # another ECG
-        free = long_address == b"\xff" * LONG_ADDRESS_BYTES
-        ecg = project_line.ecg_by_short_address(sa)
-        if not free and (ecg is None or not ecg.device_types):
+
+    def types_row(sa: int) -> slice:
+        return slice(sa * DEVICE_TYPES_ENTRY_BYTES, (sa + 1) * DEVICE_TYPES_ENTRY_BYTES)
+
+    for sa, long_address in enumerate(addresses):
+        row = types_row(sa)
+        if long_address == UNASSIGNED_LONG_ADDRESS:
+            if project_line.ecg_by_short_address(sa) is None:
+                types[row] = project_line.device_types_raw[row]
+                subinfo[row] = project_line.device_subinfo_raw[row]
+            else:
+                types[row] = subinfo[row] = b"\xff" * DEVICE_TYPES_ENTRY_BYTES
+            continue
+        own_sa = own_address.get(long_address)
+        if own_sa is None:
             continue  # only the gateway knows its types
-        row = slice(sa * DEVICE_TYPES_ENTRY_BYTES, (sa + 1) * DEVICE_TYPES_ENTRY_BYTES)
-        own = project_line.device_types_raw[row], project_line.device_subinfo_raw[row]
-        if not free and own != (bytes(types[row]), bytes(subinfo[row])):
+        own_row = types_row(own_sa)
+        own = (
+            project_line.device_types_raw[own_row],
+            project_line.device_subinfo_raw[own_row],
+        )
+        if own != (bytes(types[row]), bytes(subinfo[row])):
             kept.append(sa)
         types[row], subinfo[row] = own
     return (

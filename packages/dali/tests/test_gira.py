@@ -1180,6 +1180,12 @@ def test_ecgs_keep_their_types_when_the_gateway_leaves_them_behind() -> None:
         device_subinfo_raw=project.device_subinfo_raw,
     )
     assert with_project_types(scan, moved) == (moved, (10,))
+    # The project still has it at the old one, as after an undo.
+    line, kept = with_project_types(scan, project)
+    assert (line.ecgs, kept) == (moved.ecgs, (10,))
+    # Only the ECGs asked for.
+    line, kept = with_project_types(scan, moved, only=())
+    assert (line.device_types_raw[100:110], kept) == (b"\xff" * 10, ())
     # Nothing differs.
     assert with_project_types(swapped, swapped) == (swapped, ())
 
