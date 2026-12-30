@@ -30,6 +30,7 @@ from xknxeditor.app.local_time import RecentText
 from xknxeditor.app.plugins.connection.busmonitor import TP1Acknowledgement
 from xknxeditor.app.plugins.connection.messages import S as CONNECTION_S
 from xknxeditor.app.plugins.connection.service import (
+    SECURED_OPERATION_RUNS,
     SHOWN_BY_CALLER,
     BusmonitorState,
     send_failure_text,
@@ -755,7 +756,9 @@ class MonitorService:
         write = isinstance(payload, GroupValueWrite)
         if reason := self.secure_sender_refusal(address, write=write):
             text = (
-                CONNECTION_S.NO_SECURE_SENDER_WRITE
+                CONNECTION_S.REFUSED_BUSY
+                if reason == SECURED_OPERATION_RUNS
+                else CONNECTION_S.NO_SECURE_SENDER_WRITE
                 if write
                 else CONNECTION_S.NO_SECURE_SENDER_READ
             )
@@ -798,8 +801,8 @@ class MonitorService:
 
     def start_replay(self, records: Iterable[MonitorRecord]) -> ReplayPlan:
         """Send the group telegrams of ``records`` again with their timing, on a worker thread.
-        Data Secure telegrams are skipped."""
-        plan = build_plan(records)
+        Data Secure telegrams and those to a secured group address are skipped."""
+        plan = build_plan(records, self._connection.is_secured)
         if plan.skipped_secure:
             # The window tells how many, in the user's language.
             self._warn(
