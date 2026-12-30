@@ -638,6 +638,7 @@ async def read_parameter_memory(
     *,
     read_segment: SegmentReader | None = None,
     unread: list[str] | None = None,
+    master: MasterData | None = None,
 ) -> dict[str, bytes]:
     """Read every non-empty code segment's current bytes off the device.
 
@@ -651,7 +652,7 @@ async def read_parameter_memory(
     there. Segments whose location cannot be resolved are skipped, and so are the segments
     the application's own load procedure writes nothing of (see :func:`_never_written`)
     and the relative segments that hold no parameter and get no data (see
-    :func:`_holds_no_configuration`).
+    :func:`_holds_no_configuration`, which tells more of them with ``master``).
     This is the raw material parameter recovery matches against, keyed by segment id like
     the download image's segments (the user memory's included). ``read_segment`` reads the
     segments outside the user memory instead of a read of each as a whole. ``unread`` gets
@@ -717,10 +718,11 @@ async def read_parameter_memory(
         segment.id: segment.offset or 0
         for segment in (code.relative_segment if code is not None else [])
     }
+    object_types = _mask_object_types(application, master)
     skipped = {
         segment.id
         for segment in (code.relative_segment if code is not None else [])
-        if _holds_no_configuration(application, segment)
+        if _holds_no_configuration(application, segment, object_types)
     }
     for segment_id, size in sizes.items():
         if not size:
@@ -1076,8 +1078,31 @@ def _never_written(application: Application, address: int, size: int) -> bool:
     return placing
 
 
+def _mask_object_types(
+    application: Application, master: MasterData | None
+) -> dict[int, int]:
+    """The type of each object of the application's mask by its index, as a download takes
+    them from the master data; empty without ``master`` or when it contradicts itself."""
+    from xknxeditor.download.errors import UnsupportedProcedureError
+    from xknxeditor.download.merge import legacy_configuration
+    from xknxeditor.download.scope import mask_object_types
+
+    if master is None:
+        return {}
+    try:
+        return mask_object_types(
+            master.raw,
+            device_mask_version(application),
+            legacy=legacy_configuration(application),
+        )
+    except UnsupportedProcedureError:
+        return {}
+
+
 def _holds_no_configuration(
-    application: Application, segment: ApplicationProgramStaticCodeRelativeSegment
+    application: Application,
+    segment: ApplicationProgramStaticCodeRelativeSegment,
+    object_types: Mapping[int, int],
 ) -> bool:
     """Whether the relative ``segment`` tells nothing of the device's configuration: no
     parameter is stored in it, and a download writes no data of it. The device may hold
@@ -1087,8 +1112,10 @@ def _holds_no_configuration(
     No step of the application's own procedure, or of its fragments merged into the mask's,
     may write to it. Where the mask's procedure takes part, whose steps are not
     known here, the segment has no data either that a step could write, or it is that of a
-    group communication table: a download writes the table there, built from the links and
+    group communication table, which the product names or ``object_types`` (the mask's, by
+    object index) tells: a download writes only the table there, built from the links and
     the objects, which is read on its own (see :func:`read_group_communication`)."""
+    from xknxeditor.download.scope import GROUP_COMMUNICATION_OBJECTS
     from xknxeditor.namespaces.intermediate.load_procedure_style_t import (
         LoadProcedureStyle,
     )
@@ -1111,7 +1138,12 @@ def _holds_no_configuration(
         # Without any such step its procedure does not tell how the memory is written.
         return bool(writes)
     static = application.program.static
-    return segment.data is None or any(
+    if (
+        segment.data is None
+        or object_types.get(segment.load_state_machine) in GROUP_COMMUNICATION_OBJECTS
+    ):
+        return True
+    return any(
         table is not None and table.code_segment == segment.id
         for table in (
             static.address_table,

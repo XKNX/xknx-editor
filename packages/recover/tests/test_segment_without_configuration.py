@@ -4,11 +4,20 @@ is only as long as the device needs), and was named as partly read with nothing 
 
 from __future__ import annotations
 
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, cast
+
 import pytest
 from _read_device import APP, RELATIVE, Contents, Device, _application, system_b
-from xknx.telegram.apci import MemoryRead
+from xknx.telegram.apci import MemoryRead, PropertyValueRead
+from xsdata.formats.dataclass.parsers import XmlParser
 
 from xknxeditor.download import DeviceProgrammer
+from xknxeditor.namespaces.intermediate.hawk_configuration_data_t import (
+    HawkConfigurationData,
+)
+from xknxeditor.prod import MasterData
 from xknxeditor.recover.read_config import read_parameter_memory
 from xknxeditor.recover.recover import RecoveredDevice, recover_device
 
@@ -20,6 +29,21 @@ _WRITES_PARAMETERS = (
     '<LdCtrlWriteRelMem ObjIdx="4" Offset="0" Size="16" Verify="true" />'
 )
 _DATA = "<Data>AAECAw==</Data>"
+_MASTER = (
+    Path(__file__).parents[2] / "download" / "tests" / "fixtures" / "systemb_master.xml"
+)
+
+
+def _master() -> MasterData:
+    """Master data with the objects and the load procedure of the mask 07B0, whose object 3
+    is the group object table and object 4 the application."""
+    mask = SimpleNamespace(
+        id="MV-07B0",
+        hawk_configuration_data=[XmlParser().from_path(_MASTER, HawkConfigurationData)],
+        downward_compatible_masks=None,
+    )
+    versions = SimpleNamespace(mask_version=[mask])
+    return MasterData(cast(Any, SimpleNamespace(mask_versions=versions)))
 
 
 def _write(*, target: str = 'ObjIdx="3"', offset: int = 0) -> str:
@@ -56,13 +80,15 @@ def _contents(
     tables: str = "",
     modules: str = "",
     declared: bool = True,
+    segment: str = _TABLE,
 ) -> Contents:
     """The recorded System B device, whose group object table (object 3) ends before the
-    segment declared for it does (none is with ``declared`` false)."""
+    segment declared for it does (none is with ``declared`` false). ``segment`` declares
+    the segment for another object."""
     contents = system_b()
     table = (
-        f'<RelativeSegment Id="{_TABLE}" Offset="0" Size="{_TABLE_SIZE}"'
-        f' LoadStateMachine="3">{data}</RelativeSegment>'
+        f'<RelativeSegment Id="{segment}" Offset="0" Size="{_TABLE_SIZE}"'
+        f' LoadStateMachine="{int(segment.split("_RS-")[1][:2])}">{data}</RelativeSegment>'
     )
     contents.application = _application(
         "MV-07B0",
@@ -87,14 +113,16 @@ def _table_block(contents: Contents) -> tuple[int, int]:
     return base, size
 
 
-async def _read(contents: Contents) -> tuple[dict[str, bytes], list[str], bool]:
+async def _read(
+    contents: Contents, master: MasterData | None = None
+) -> tuple[dict[str, bytes], list[str], bool]:
     """The segments read, the parts named as unread, and whether the group object table's
     segment was asked for."""
     device = Device(contents)
     unread: list[str] = []
     assert contents.application is not None
     segments = await read_parameter_memory(
-        DeviceProgrammer(device), contents.application, unread=unread
+        DeviceProgrammer(device), contents.application, unread=unread, master=master
     )
     base, size = _table_block(contents)
     asked = any(
@@ -104,10 +132,15 @@ async def _read(contents: Contents) -> tuple[dict[str, bytes], list[str], bool]:
     return segments, unread, asked
 
 
-async def _recovered(contents: Contents) -> RecoveredDevice:
+async def _recovered(
+    contents: Contents, master: MasterData | None = None
+) -> RecoveredDevice:
     assert contents.application is not None
     return await recover_device(
-        DeviceProgrammer(Device(contents)), contents.application, address="1.1.5"
+        DeviceProgrammer(Device(contents)),
+        contents.application,
+        address="1.1.5",
+        master=master,
     )
 
 
@@ -207,12 +240,76 @@ async def test_a_step_behind_the_segment_does_not_write_it() -> None:
     assert await _read(contents) == ({RELATIVE: _PARAMETERS}, [], False)
 
 
-@pytest.mark.parametrize("style", ["MergedProcedure", "DefaultProcedure"])
-async def test_data_a_step_of_the_mask_may_write_is_read(style: str) -> None:
-    _segments, _unread, asked = await _read(
-        _contents(style=style, procedure="", data=_DATA)
-    )
+_MASK_STYLES: dict[str, dict[str, str]] = {
+    "merged": _STYLES["merged"],
+    "standard": _STYLES["standard"],
+}
+
+
+@pytest.mark.parametrize("kind", _MASK_STYLES)
+async def test_the_data_of_a_table_object_of_the_mask_is_not_read(kind: str) -> None:
+    # The product names no segment for its tables, only the mask tells what object 3 is.
+    contents = _contents(**_MASK_STYLES[kind], data=_DATA)
+    assert await _read(contents, _master()) == ({RELATIVE: _PARAMETERS}, [], False)
+
+
+@pytest.mark.parametrize("kind", _MASK_STYLES)
+async def test_a_device_with_data_for_its_table_is_recovered_whole(kind: str) -> None:
+    style = _MASK_STYLES[kind]
+    recovered = await _recovered(_contents(**style, data=_DATA), _master())
+    without = await _recovered(_contents(**style, declared=False), _master())
+    assert recovered.unread == ()
+    assert recovered.parameters == without.parameters
+    assert recovered.parameters.values == {f"{APP}_P-9_R-9": str(_PARAMETERS[0])}
+    assert recovered.group_addresses == without.group_addresses
+    assert recovered.links == without.links
+    assert recovered.group_objects == without.group_objects
+    assert len(recovered.links) == 44
+
+
+@pytest.mark.parametrize("kind", _MASK_STYLES)
+async def test_without_master_data_a_table_object_is_not_known(kind: str) -> None:
+    _segments, unread, asked = await _read(_contents(**_MASK_STYLES[kind], data=_DATA))
     assert asked
+    assert unread == [f"memory segment {_TABLE}"]
+
+
+async def test_a_parameter_in_a_table_object_of_the_mask_is_read() -> None:
+    contents = _contents(**_MASK_STYLES["merged"], data=_DATA, memory_parameter=_TABLE)
+    _segments, unread, asked = await _read(contents, _master())
+    assert asked
+    assert unread == [f"memory segment {_TABLE}"]
+
+
+async def test_a_step_of_the_product_for_a_table_object_of_the_mask_counts() -> None:
+    contents = _contents(
+        style="MergedProcedure",
+        procedure=_fragment(_WRITES_PARAMETERS, _write()),
+        data=_DATA,
+    )
+    _segments, _unread, asked = await _read(contents, _master())
+    assert asked
+
+
+@pytest.mark.parametrize("kind", _MASK_STYLES)
+async def test_data_a_step_of_the_mask_may_write_is_read(kind: str) -> None:
+    # Object 5 is the second program, which has no table.
+    segment = f"{APP}_RS-05-00000"
+    contents = _contents(**_MASK_STYLES[kind], data=_DATA, segment=segment)
+    device = Device(contents)
+    unread: list[str] = []
+    assert contents.application is not None
+    await read_parameter_memory(
+        DeviceProgrammer(device),
+        contents.application,
+        unread=unread,
+        master=_master(),
+    )
+    assert unread == [f"memory segment {segment}"]
+    assert any(
+        isinstance(request, PropertyValueRead) and request.object_index == 5
+        for request in device.requests
+    )
 
 
 @pytest.mark.parametrize("style", ["MergedProcedure", "DefaultProcedure"])
