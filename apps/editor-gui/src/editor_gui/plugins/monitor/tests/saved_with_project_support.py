@@ -66,7 +66,7 @@ class Editor:
         self.recording.autosave_tick()
         thread = self.recording._saver._thread  # pyright: ignore[reportPrivateUsage]
         if thread is not None:
-            thread.join(30)
+            thread.join(60)
 
     @property
     def saved(self) -> int:

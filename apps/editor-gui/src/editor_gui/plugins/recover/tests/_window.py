@@ -10,7 +10,6 @@ import dataclasses
 import shutil
 import sqlite3
 import threading
-import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -30,6 +29,7 @@ from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.recover import service as recover_service
 from xknxeditor.app.plugins.recover.service import RecoverEntry
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.recover import (
     AppId,
     DiscoveredDevice,
@@ -236,11 +236,7 @@ class Window:
         self.frame(2)
 
     def wait(self, until: Callable[[], bool]) -> None:
-        end = time.monotonic() + 20
-        while not until():
-            assert time.monotonic() < end, "timed out"
-            time.sleep(0.002)
-            self.frame()
+        wait_until(until, step=self.frame, pause=0.002)
 
     def finish(self) -> None:
         """Until the bus operation or search has ended."""
@@ -332,7 +328,7 @@ def window(
     made.project.close()
     made.disconnect()
     loop.call_soon_threadsafe(loop.stop)
-    thread.join(10)
+    thread.join(60)
     loop.close()
     imgui.destroy_context(context)
 

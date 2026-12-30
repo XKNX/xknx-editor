@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import threading
-import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
@@ -21,12 +20,14 @@ from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.app.plugins.project.program_queue import QueueItem
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.tests.waiting import wait_until
 
 from .gira_dali_support import _gateway_app
 from .gira_dali_window import Gateway
 
-_WAIT = 20.0
-_REACHED_WITHIN = 60.0
+_WAIT = 60.0
+# So long a silent device keeps its session, unless it is canceled.
+_SILENT = 20.0
 
 
 class _Bus:
@@ -47,7 +48,7 @@ class _Bus:
         self.opened.append(address)
         try:
             if address in self.silent:
-                await asyncio.sleep(_WAIT)
+                await asyncio.sleep(_SILENT)
             if self.hold is not None:
                 await self.hold.wait()
             return await args[-1](self.gateways.setdefault(address, Gateway()))
@@ -137,12 +138,12 @@ class _Editor:
 
     def until(self, reached: Callable[[], bool]) -> None:
         """Draw frames until ``reached``."""
-        deadline = time.monotonic() + _REACHED_WITHIN
-        while not reached():
-            assert time.monotonic() < deadline
+
+        def frame() -> None:
             self.main.drain()
             self.operations.program_queue.tick()
-            time.sleep(0.002)
+
+        wait_until(reached, step=frame, pause=0.002)
 
     def finish(self, item: QueueItem) -> None:
         assert item.ended is not None

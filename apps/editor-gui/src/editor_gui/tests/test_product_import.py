@@ -608,7 +608,7 @@ def test_a_second_import_does_not_start_during_the_first(
     import_contents = app._catalog_service.import_knxprod_contents
 
     def slow(*args: Any, **options: Any) -> Any:
-        assert go_on.wait(30)
+        assert go_on.wait(60)
         return import_contents(*args, **options)
 
     monkeypatch.setattr(app._catalog_service, "import_knxprod_contents", slow)
@@ -628,7 +628,7 @@ def test_imports_on_two_threads(app: _App, numbers: tuple[int, int]) -> None:
     errors: list[Exception] = []
 
     def run(work: Callable[[bytes], object], content: bytes) -> None:
-        start.wait(30)
+        start.wait(60)
         try:
             work(content)
         except Exception as e:

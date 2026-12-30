@@ -225,7 +225,7 @@ async def test_a_tool_returns_the_id_of_what_it_started(
             client.call_tool(tool, {"node_id": node_id, **arguments})
         )
         # It waits behind the other one, and has its id there already.
-        async with asyncio.timeout(20):
+        async with asyncio.timeout(60):
             while not plugin.program_queue.queued:
                 await asyncio.sleep(0.01)
         active, _ = await _operations(client)

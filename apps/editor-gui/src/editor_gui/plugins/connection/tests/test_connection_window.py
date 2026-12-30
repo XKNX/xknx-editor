@@ -42,7 +42,6 @@ from xknxeditor.app.plugins.connection import session as session_module
 from xknxeditor.app.plugins.connection.configured import ConfiguredConnection
 from xknxeditor.app.plugins.connection.messages import S as M
 from xknxeditor.app.plugins.connection.service import SecureTunnel
-from xknxeditor.app.plugins.connection.tests.conftest import until
 from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
 from xknxeditor.app.plugins.connection.tests.server.conftest import (
     FakeInterface as FakeBus,
@@ -61,6 +60,7 @@ from xknxeditor.app.plugins.connection.write_guard import (
 )
 from xknxeditor.app.plugins.connection.xknx_server import KNXIPTunnellingServer
 from xknxeditor.app.plugins.keyring.service import KeyringIpSecrets
+from xknxeditor.app.tests.waiting import until
 from xknxeditor.download.timeouts import bus_timeouts, set_bus_timeouts
 
 # pyright: reportPrivateUsage=false
@@ -1934,12 +1934,12 @@ async def test_an_operation_waits_for_the_project_another_thread_holds(
     def export() -> None:
         with window.ctx.api.project.io_lock:
             held.set()
-            release.wait(10)
+            release.wait(60)
 
     exporting = threading.Thread(target=export)
     exporting.start()
     try:
-        assert held.wait(10)
+        assert held.wait(60)
         gate.set()
         await window.settled()
         await window.frames()

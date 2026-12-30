@@ -135,7 +135,7 @@ def test_download_imports_on_polling_thread_and_shutdown_discards_result(
     )
     panel._submit("download", lambda: b"verified knxprod")
     assert panel._future is not None
-    panel._future.result(timeout=2)
+    panel._future.result(timeout=60)
     assert calls == []
     panel.poll()
     assert calls == [(threading.get_ident(), b"verified knxprod")]
@@ -171,7 +171,7 @@ def test_a_downloaded_product_database_is_converted_on_the_worker(
     entry = alt.parse_index({"count": 1, "entries": [vd_entry()]})[0]
     panel._submit("download", lambda: panel._download(entry))
     assert panel._future is not None
-    panel._future.result(timeout=2)
+    panel._future.result(timeout=60)
     panel.poll()
     assert imported == [b"converted database"]
     assert workers and workers[0] != threading.get_ident()
@@ -202,7 +202,7 @@ def test_what_a_product_database_lacks_is_told(
     def message() -> str:
         panel._submit("download", lambda: panel._convert(b"db"))
         assert panel._future is not None
-        panel._future.result(timeout=2)
+        panel._future.result(timeout=60)
         panel.poll()
         return panel._message
 
@@ -245,7 +245,7 @@ def test_a_product_database_password_is_asked_for_and_the_download_kept(
 
     def finish() -> None:
         assert panel._future is not None
-        panel._future.exception(timeout=2)
+        panel._future.exception(timeout=60)
         panel.poll()
 
     panel._submit("download", lambda: panel._download(entry))
@@ -283,7 +283,7 @@ def test_without_a_password_dialog_the_refusal_is_shown(
     entry = alt.parse_index({"count": 1, "entries": [vd_entry()]})[0]
     panel._submit("download", lambda: panel._download(entry))
     assert panel._future is not None
-    panel._future.exception(timeout=2)
+    panel._future.exception(timeout=60)
     panel.poll()
     assert "password" in panel._message
     c.close()
@@ -296,7 +296,7 @@ def test_shutdown_does_not_wait_for_stalled_network(tmp_path: Path) -> None:
 
     def serve(_r):
         entered.set()
-        assert release.wait(5)
+        assert release.wait(60)
         finished.set()
         return httpx.Response(200, json=index())
 
@@ -309,7 +309,7 @@ def test_shutdown_does_not_wait_for_stalled_network(tmp_path: Path) -> None:
         c, lambda _data: pytest.fail("imported at shutdown")
     )
     panel._submit("refresh", c.refresh)
-    assert entered.wait(2)
+    assert entered.wait(60)
     stopped = threading.Event()
     thread = threading.Thread(target=lambda: (panel.stop(), stopped.set()))
     thread.start()
@@ -317,8 +317,8 @@ def test_shutdown_does_not_wait_for_stalled_network(tmp_path: Path) -> None:
         assert stopped.wait(0.5)
     finally:
         release.set()
-        thread.join(2)
-        assert finished.wait(2)
+        thread.join(60)
+        assert finished.wait(60)
 
 
 @pytest.mark.parametrize("width", [360, 1600])

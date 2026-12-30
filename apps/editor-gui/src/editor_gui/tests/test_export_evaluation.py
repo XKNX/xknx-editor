@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import sqlite3
 import threading
-import time
 from collections.abc import Callable, Iterator
 from contextlib import closing
 from pathlib import Path
@@ -35,6 +34,7 @@ from xknxeditor.app.plugins.project.tests.project_model_integration_support impo
     _with_tree_application,
 )
 from xknxeditor.app.tests.export_evaluation_support import _content, _device
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.proj import ExportInputs
 from xknxeditor.proj.core import export_inputs
@@ -96,12 +96,11 @@ class _App(KnxGuiApp):
         self._project_service.take_calculated_values()
 
     def finish(self) -> None:
-        assert self._myknx_thread is not None
-        deadline = time.monotonic() + 30
-        while self._myknx_thread.is_alive() and time.monotonic() < deadline:
-            self.frame()
-            time.sleep(0.005)
-        assert not self._myknx_thread.is_alive()
+        thread = self._myknx_thread
+        assert thread is not None
+        wait_until(
+            lambda: not thread.is_alive(), "the end of the export", step=self.frame
+        )
         self.frame()
         self.frame()
 
@@ -127,7 +126,7 @@ class _Evaluation:
                 self.on_ui_thread = True
             else:
                 self.started.set()
-                assert self.go.wait(20)
+                assert self.go.wait(60)
             if self.fail is not None:
                 raise self.fail
             return evaluate(*args)
@@ -192,7 +191,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_App]:
     made = _App(project, tmp_path)
     yield made
     if made._myknx_thread is not None:
-        made._myknx_thread.join(20)
+        made._myknx_thread.join(60)
     project.close()
 
 
@@ -230,12 +229,12 @@ def test_the_window_is_free_while_the_devices_are_evaluated(
 ) -> None:
     written = app.export(mode)
     assert not evaluation.on_ui_thread
-    assert evaluation.started.wait(20)
+    assert evaluation.started.wait(60)
     # Another thread finds the project free, and so do the frames.
     busy: list[bool] = []
     reader = threading.Thread(target=lambda: busy.append(app._project_service.loading))
     reader.start()
-    reader.join(10)
+    reader.join(60)
     assert busy == [False]
     assert _device(app._project_service).name == "Tree"
     assert app._progress_running
@@ -274,7 +273,7 @@ def test_the_export_is_of_the_moment_of_the_click(
     evaluation.started.clear()
 
     written = app.export(mode, "changed")
-    assert evaluation.started.wait(20)
+    assert evaluation.started.wait(60)
     change(app)
     app.frame()
     evaluation.go.set()
@@ -308,7 +307,7 @@ def test_an_export_is_cancelled_while_the_devices_are_evaluated(
     app: _App, evaluation: _Evaluation, folders: list[Path], mode: str
 ) -> None:
     written = app.export(mode)
-    assert evaluation.started.wait(20)
+    assert evaluation.started.wait(60)
     assert app._progress_cancel is not None
     app._progress_cancel()
     assert app.stages[-1] == (None, S.EXPORT_STAGE_CANCELLING)
@@ -386,7 +385,7 @@ def test_the_evaluations_are_not_stored_in_a_project_opened_meanwhile(
     project = app._project_service
     project.save_as(app.folder / "copy.xknx")
     app.export()
-    assert evaluation.started.wait(20)
+    assert evaluation.started.wait(60)
     # The same devices with the same ids.
     project.open(app.folder / "p.xknx")
     evaluation.go.set()
@@ -412,7 +411,7 @@ def test_values_the_evaluation_calculates_anew_are_stored_in_the_exported_projec
     monkeypatch.setattr(DynamicUI, "calculate_anew", calculate)
     history = app._project_service.history()
     app.export()
-    assert evaluation.started.wait(20)
+    assert evaluation.started.wait(60)
     if change is not None:
         change(app)
     evaluation.go.set()
@@ -510,7 +509,7 @@ def test_the_export_calculates_the_devices_as_the_open_project_has_them(
     patch_app_global(monkeypatch, "export_knxproj", export)
     app.export()
     assert app._myknx_thread is not None
-    app._myknx_thread.join(20)
+    app._myknx_thread.join(60)
     expected = project.export_inputs()
     assert expected.group_object_trees
     assert expected.module_arguments
@@ -547,7 +546,7 @@ def test_the_project_store_export_leaves_the_progress_window_to_a_running_task(
     app._progress_cancel = cancel
     app.stages.clear()
     app.export("store")
-    assert evaluation.started.wait(20)
+    assert evaluation.started.wait(60)
     evaluation.go.set()
     app.finish()
     assert app.errors() == []

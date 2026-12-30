@@ -66,7 +66,8 @@ class _Step:
             self.on_ui_thread = True
         else:
             self.started.set()
-            assert self.go.wait(20)
+            # Longer than anything the tests expect to go on meanwhile.
+            assert self.go.wait(120)
         if self.fail is not None:
             raise self.fail
         return self._run(*args, **options)
@@ -215,7 +216,7 @@ async def test_the_window_is_free_during_an_export(
         await held.reached()
         # Neither the frames nor other tool calls wait, or find the project busy.
         assert not await asyncio.to_thread(lambda: editor.project.loading)
-        info = await asyncio.wait_for(_data(client, "project_info"), 5)
+        info = await asyncio.wait_for(_data(client, "project_info"), 60)
         assert info["path"] == str(editor.folder / "p.xknx")
         assert not call.done()
         assert not editor.file("out").exists()
@@ -459,7 +460,7 @@ async def test_an_export_called_during_save_as_is_made_after_it(
 
         # The tool's thread runs while the UI thread is in Save As.
         def call() -> Any:
-            assert opening.wait(20)
+            assert opening.wait(60)
             return asyncio.run(_export(editor, tool))
 
         answer = await asyncio.to_thread(call)

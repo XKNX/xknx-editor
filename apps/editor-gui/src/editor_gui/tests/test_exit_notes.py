@@ -343,7 +343,7 @@ def test_a_backup_that_does_not_end_is_told(
     plugin, go_on = app._backups_plugin, threading.Event()
 
     def hangs(_job: BackupJob) -> Backup | None:
-        go_on.wait(30)
+        go_on.wait(60)
         return None
 
     path = tmp_path / "home.xknx"

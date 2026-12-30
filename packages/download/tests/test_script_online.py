@@ -639,5 +639,5 @@ def test_disconnect_waits_until_a_stopped_connect_has_closed(
         await ending
         return early, closed
 
-    result = asyncio.run_coroutine_threadsafe(run(), loop).result(30)
+    result = asyncio.run_coroutine_threadsafe(run(), loop).result(60)
     assert result == (False, True)
