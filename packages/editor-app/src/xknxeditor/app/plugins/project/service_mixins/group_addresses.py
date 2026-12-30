@@ -19,6 +19,7 @@ from xknxeditor.app.plugins.project.code_page import (
 )
 from xknxeditor.app.plugins.project.group_address_files import (
     GroupAddressImport,
+    Renamed,
     csv_headings,
     explaining_csv,
 )
@@ -620,6 +621,7 @@ class GroupAddressesMixin(Declared):
         self._bump(structural=False)
         self._address_import = path, self._import_place()
         self._log_left_out(path, export)
+        old_names = event.old_address_names
         return GroupAddressImport(
             event.added,
             event.updated,
@@ -641,7 +643,27 @@ class GroupAddressesMixin(Declared):
             ),
             export.encoding,
             export.sample,
+            self._renamed_groups(event.old_range_names),
+            [
+                Renamed(ga.id, ga.address, old_names[ga.id], ga.name)
+                for ga in sorted(self.group_addresses, key=lambda ga: ga.raw)
+                if ga.id in old_names and ga.name != old_names[ga.id]
+            ],
         )
+
+    def _renamed_groups(self, old_names: dict[int, str]) -> list[Renamed]:
+        """The groups that are called otherwise than in ``old_names`` (by id) now, each before
+        those in it."""
+        renamed: list[Renamed] = []
+        pending = self.get_group_range_tree()[::-1]
+        while pending:
+            group = pending.pop()
+            pending += group.children[::-1]
+            old = old_names.get(group.id)
+            if old is not None and old != group.name:
+                number = group.address or f"{group.range_start}-{group.range_end}"
+                renamed.append(Renamed(group.id, number, old, group.name))
+        return renamed
 
     def remove_group_range(self, range_id: int) -> None:
         if self._range_blocked(range_id):

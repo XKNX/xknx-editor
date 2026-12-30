@@ -3770,6 +3770,14 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count}件のグループの説明が変更されました。"
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count}件のグループの名前が変更されました："
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count}件のグループ・アドレスの名前が変更されました："
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count}件のグループ・アドレスをグループに配置できませんでした。"
@@ -7025,6 +7033,16 @@ msgstr "送信も受信もしません"
 
 msgid "The product data of the device is missing"
 msgstr "デバイスの製品データがありません"
+
+msgid "Not linked yet"
+msgstr "まだリンクされていません"
+
+msgid "Sender: {devices}"
+msgstr "送信元: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "リンク済みのグループ・オブジェクト: {count}件"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

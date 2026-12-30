@@ -199,9 +199,6 @@ msgstr "Загрузка записи заменит телеграммы, в т
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Не удалось прочитать сохранённые телеграммы группового мониторинга. Их файл сохранён как {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Не отправлено: включено «Блокировать запись на шину» (Установки > Подключение)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Загрузка записи заменит телеграммы и остановит запись. Продолжить?"
 
@@ -523,9 +520,6 @@ msgstr "Сколько телеграмм хранит мониторинг ши
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Сколько телеграмм хранит активность шины, прежде чем удалить самые старые. 0 = без ограничений."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Не отправлено: среди них есть защищённый групповой адрес (Установки > Подключение)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Защищённый групповой адрес: на него ничего не отправляется (Установки > Подключение)"
 
@@ -621,3 +615,6 @@ msgstr "Суббота"
 
 msgid "Sunday"
 msgstr "Воскресенье"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (из групповых объектов)"

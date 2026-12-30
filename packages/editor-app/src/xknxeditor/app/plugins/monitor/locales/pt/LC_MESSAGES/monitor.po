@@ -199,9 +199,6 @@ msgstr "Carregar uma gravação substitui os telegramas, também os guardados pa
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Não foi possível ler os telegramas guardados do monitor de grupos. O ficheiro foi mantido como {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Não enviado: «Bloquear Escritas no Barramento» está ativado (Configurações > Ligação)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Carregar uma gravação substitui os telegramas e para a gravação. Continuar?"
 
@@ -523,9 +520,6 @@ msgstr "Quantos telegramas o Monitor de Bus guarda antes de descartar os mais an
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Quantos telegramas a Atividade do Bus guarda antes de descartar os mais antigos. 0 = ilimitado."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Não enviado: há um endereço de grupo protegido entre eles (Configurações > Ligação)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Endereço de grupo protegido: nada lhe é enviado (Configurações > Ligação)"
 
@@ -621,3 +615,6 @@ msgstr "Sábado"
 
 msgid "Sunday"
 msgstr "Domingo"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (dos objetos de grupo)"

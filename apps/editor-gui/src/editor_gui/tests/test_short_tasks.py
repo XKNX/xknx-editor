@@ -33,7 +33,8 @@ from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.service import ProjectService, _write_error_text
-from xknxeditor.proj import ProjectWriteError, WriteProblem
+from xknxeditor.proj import ProjectStorageError, ProjectWriteError, WriteProblem
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import PasteOptions
 
 from .background_tasks_support import _toasts
@@ -213,6 +214,31 @@ def test_an_unexpected_error_names_the_action_and_is_in_the_log(
     assert record.event == "background task failed"
     assert "in fails" in record.traceback and "RuntimeError: broken" in record.traceback
     assert _toasts(app) == [("error", f"“{name}” failed: RuntimeError: broken")]
+
+
+def test_a_new_project_over_another_one_waits_for_its_backup_on_a_worker(
+    app: _Tasks,
+) -> None:
+    project, house = app._project_service, app.file("B")
+    before = house.read_bytes()
+    threads: list[threading.Thread] = []
+
+    def refuse(_file: Path, source: Path, _network: bool) -> Path:
+        threads.append(threading.current_thread())
+        raise ProjectStorageError(f"{source} was not replaced")
+
+    project.back_up_replaced = refuse
+    app._new_project_name = "New"
+    app._new_project_style = GroupAddressStyle.THREE_LEVEL
+    app._maybe_consent_then = lambda _path, then, _again=None: then()  # type: ignore[method-assign]
+    app._do_new_project(str(house))
+    assert app.toasts() == [APP.PROGRESS_CREATE_PROJECT]
+    app.frames(4)
+    app.finish_tasks()
+    assert len(threads) == 1 and threads[0] is not threading.main_thread()
+    # The reason is told, and nothing has changed.
+    assert any("was not replaced" in text for text in app.toasts())
+    assert app.open_project == "A" and house.read_bytes() == before
 
 
 @contextmanager

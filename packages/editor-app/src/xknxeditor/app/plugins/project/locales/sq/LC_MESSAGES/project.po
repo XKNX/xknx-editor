@@ -3834,6 +3834,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grup mori një përshkrim tjetër."
 msgstr[1] "{count} grupe morën një përshkrim tjetër."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grup mori një emër tjetër:"
+msgstr[1] "{count} grupe morën një emër tjetër:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} adresë grupi mori një emër tjetër:"
+msgstr[1] "{count} adresa grupi morën një emër tjetër:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} adresë grupi nuk u vendos dot në një grup."
@@ -7133,6 +7143,17 @@ msgstr "As nuk dërgon, as nuk merr"
 
 msgid "The product data of the device is missing"
 msgstr "Mungojnë të dhënat e produktit të pajisjes"
+
+msgid "Not linked yet"
+msgstr "Ende i palidhur"
+
+msgid "Sender: {devices}"
+msgstr "Dërguesi: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} objekt grupi i lidhur"
+msgstr[1] "{count} objekte grupi të lidhura"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

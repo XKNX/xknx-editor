@@ -3896,6 +3896,18 @@ msgstr[0] "{count} группа получила другое описание."
 msgstr[1] "{count} группы получили другое описание."
 msgstr[2] "{count} групп получили другое описание."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} группа получила другое название:"
+msgstr[1] "{count} группы получили другое название:"
+msgstr[2] "{count} групп получили другое название:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} групповой адрес получил другое название:"
+msgstr[1] "{count} групповых адреса получили другое название:"
+msgstr[2] "{count} групповых адресов получили другое название:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Не удалось поместить в группу {count} групповой адрес."
@@ -7232,6 +7244,18 @@ msgstr "Не отправляет и не принимает"
 
 msgid "The product data of the device is missing"
 msgstr "Отсутствуют данные продукта устройства"
+
+msgid "Not linked yet"
+msgstr "Ещё не связан"
+
+msgid "Sender: {devices}"
+msgstr "Отправитель: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} связанный групповой объект"
+msgstr[1] "{count} связанных групповых объекта"
+msgstr[2] "{count} связанных групповых объектов"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Pois"
+
+#. 1.001
+msgid "On"
+msgstr "Päällä"
+
+msgid "False"
+msgstr "Epätosi"
+
+msgid "True"
+msgstr "Tosi"
+
+msgid "Disable"
+msgstr "Estä"
+
+msgid "Enable"
+msgstr "Salli"
+
+msgid "No ramp"
+msgstr "Ei ramppia"
+
+msgid "Ramp"
+msgstr "Ramppi"
+
+msgid "No alarm"
+msgstr "Ei hälytystä"
+
+msgid "Alarm"
+msgstr "Hälytys"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "Matala"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "Korkea"
+
+msgid "Decrease"
+msgstr "Vähennä"
+
+msgid "Increase"
+msgstr "Lisää"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "Ylös"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "Alas"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Avaa"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Sulje"
+
+msgid "Stop"
+msgstr "Pysäytä"
+
+msgid "Start"
+msgstr "Käynnistä"
+
+msgid "Inactive"
+msgstr "Ei aktiivinen"
+
+msgid "Active"
+msgstr "Aktiivinen"
+
+msgid "Not inverted"
+msgstr "Ei käännetty"
+
+msgid "Inverted"
+msgstr "Käännetty"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Käynnistys/pysäytys"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Syklisesti"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Kiinteä"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "Laskettu"
+
+msgid "no action (dummy)"
+msgstr "Ei toimintoa"
+
+msgid "reset command (trigger)"
+msgstr "Nollauskomento"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Kuittauskomento"
+
+msgid "trigger (0)"
+msgstr "Liipaisu (0)"
+
+msgid "trigger (1)"
+msgstr "Liipaisu (1)"
+
+msgid "not occupied"
+msgstr "Ei varattu"
+
+msgid "occupied"
+msgstr "Varattu"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Kiinni"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Auki"
+
+msgid "logical function OR"
+msgstr "Looginen funktio OR"
+
+msgid "logical function AND"
+msgstr "Looginen funktio AND"
+
+msgid "scene A"
+msgstr "Tilanne A"
+
+msgid "scene B"
+msgstr "Tilanne B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Vain ajo ylös/alas (rullakaihdin)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Ajo ylös/alas + askel/pysäytys (sälekaihdin)"
+
+msgid "Day"
+msgstr "Päivä"
+
+msgid "Night"
+msgstr "Yö"
+
+msgid "cooling"
+msgstr "Jäähdytys"
+
+msgid "heating"
+msgstr "Lämmitys"
+
+msgid "Auto"
+msgstr "Automaattinen"
+
+msgid "Comfort"
+msgstr "Mukavuus"
+
+msgid "Standby"
+msgstr "Valmiustila"
+
+msgid "Economy"
+msgstr "Säästö"
+
+msgid "Building Protection"
+msgstr "Rakennuksen suojaus"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "Pakko-ohjattu"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Arvo"

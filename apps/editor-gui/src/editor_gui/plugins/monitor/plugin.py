@@ -223,6 +223,7 @@ class MonitorPlugin:
             formats=self._formats[1],
             decimal=decimal,
             type_names=shown_master_names(master),
+            value_types=project.value_types(),
         )
         return self._index
 

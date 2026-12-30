@@ -29,9 +29,10 @@ class ReplayPlan:
     # Data Secure telegrams, which are not sent.
     skipped_secure: int
     # Why the replay did not start ("" when it did or had nothing to send), e.g. a telegram to a
-    # protected group address among them.
+    # protected group address among them. The user was told.
     refused: str = ""
-    # It did not start because Block Bus Writes is on and a telegram among them writes.
+    # It did not start because Block Bus Writes is on and a telegram among them writes. The user
+    # was told.
     blocked: bool = False
 
 

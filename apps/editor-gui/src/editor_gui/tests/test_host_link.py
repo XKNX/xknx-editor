@@ -27,8 +27,10 @@ from editor_gui.plugins.home_assistant.tests.integration import (
     Server,
     wait_until,
 )
+from editor_gui.plugins.home_assistant.tests.integration import (
+    HostHub as WebHub,
+)
 from editor_gui.web import server as server_module
-from editor_gui.web.server import WebHub
 from xknxeditor.app import __version__
 from xknxeditor.home_assistant.host_link import PROTOCOL, HostLink
 
@@ -546,3 +548,85 @@ def test_without_a_password_nobody_can_sign_in(tmp_path: Path) -> None:
     _refused(server, None)
     _refused(server, "made-up")
     assert not server.link.connected
+
+
+def test_two_hubs_keep_their_peers_and_wakeups_separate(
+    hub: WebHub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui import web
+    from editor_gui.plugins.home_assistant.plugin import active_host_link
+
+    other = WebHub(tmp_path / "other", password=_PASSWORD)
+    monkeypatch.setattr(web, "active_hub", None)
+    assert active_host_link() is None
+    with (
+        TestClient(hub.app(), base_url="http://127.0.0.1") as a,
+        TestClient(other.app(), base_url="http://127.0.0.1") as b,
+        a.websocket_connect("/host", headers=_sign_in(a)) as first,
+        b.websocket_connect("/host", headers=_sign_in(b)) as second,
+    ):
+        assert first.receive_json()["type"] == second.receive_json()["type"] == "hello"
+        hub.wake.clear()
+        other.wake.clear()
+        first.send_json({"type": "knx", "id": 1})
+        assert hub.wake.wait(5)
+        assert not other.wake.is_set()
+        assert other.host_link.receive() == []
+        second.send_json({"type": "knx", "id": 2})
+        assert other.wake.wait(5)
+        for index, (current, peer) in enumerate(((hub, first), (other, second)), 1):
+            web.active_hub = current
+            link = active_host_link()
+            assert link is current.host_link
+            assert link.receive() == [{"type": "knx", "id": index}]
+            assert link.send({"type": "set_project", "id": index})
+            assert peer.receive_json() == {"type": "set_project", "id": index}
+        web.active_hub = server_module.WebHub(tmp_path)
+        assert active_host_link() is None
+        web.active_hub = None
+        assert active_host_link() is None
+
+
+def test_the_link_exists_before_start_even_when_disabled(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from imgui_bundle import hello_imgui
+
+    from editor_gui import web
+    from editor_gui.app.integrations import program_sockets
+    from editor_gui.plugins.home_assistant.plugin import active_host_link
+    from editor_gui.widgets import dialog
+
+    host.set_current(HostOptions())
+    monkeypatch.setattr(web, "active_hub", None)
+    monkeypatch.setattr(web, "page_url", "")
+    monkeypatch.setattr(dialog, "nested_content", None)
+    monkeypatch.setattr("signal.signal", lambda *_: None)
+    monkeypatch.setenv("XKNX_WEB_PASSWORD", _PASSWORD)
+    links: list[HostLink] = []
+
+    def start(hub: server_module.WebHub, sock: Any, **kwargs: Any) -> None:
+        sock.close()
+        link = active_host_link()
+        assert link is not None
+        links.append(link)
+        with TestClient(hub.app(), base_url="http://127.0.0.1") as client:
+            headers = _sign_in(client)
+            with (
+                pytest.raises(WebSocketDisconnect) as refused,
+                client.websocket_connect("/host", headers=headers),
+            ):
+                pytest.fail("accepted while disabled")
+            assert refused.value.code == 4403
+            host.set_current(HostOptions(home_assistant=True))
+            with client.websocket_connect("/host", headers=headers) as peer:
+                assert peer.receive_json()["type"] == "hello"
+                assert link.connected
+
+    monkeypatch.setattr(server_module.WebHub, "start", start)
+    web.enable_web_mode(
+        hello_imgui.RunnerParams(),
+        web.WebOptions(files=str(tmp_path), port=0, open_browser=False, tray=False),
+        program_sockets(),
+    )
+    assert links == [active_host_link()]

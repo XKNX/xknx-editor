@@ -3860,6 +3860,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} hópur fékk aðra lýsingu."
 msgstr[1] "{count} hópar fengu aðra lýsingu."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} hópur fékk annað heiti:"
+msgstr[1] "{count} hópar fengu annað heiti:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} hópvistfang fékk annað heiti:"
+msgstr[1] "{count} hópvistföng fengu annað heiti:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Ekki var hægt að setja {count} hópvistfang í hóp."
@@ -7156,6 +7166,17 @@ msgstr "Hvorki sendir né tekur við"
 
 msgid "The product data of the device is missing"
 msgstr "Vörugögn tækisins vantar"
+
+msgid "Not linked yet"
+msgstr "Ekki tengt enn"
+
+msgid "Sender: {devices}"
+msgstr "Sendandi: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} tengdur samskiptahlutur"
+msgstr[1] "{count} tengdir samskiptahlutir"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
