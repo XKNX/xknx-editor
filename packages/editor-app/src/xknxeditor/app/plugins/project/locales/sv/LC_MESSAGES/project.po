@@ -1448,6 +1448,22 @@ msgstr "Ta bort mapp"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Ta bort den här mappen och alla gruppadresser i den? Detta kan ångras."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Den här mappen är tom. Ta bort den? Detta kan ångras."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} grupp i den tas också bort."
+msgstr[1] "{count} grupper i den tas också bort."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} gruppadress tas bort."
+msgstr[1] "{count} gruppadresser tas bort."
+
+msgid "There is no group address in it."
+msgstr "Det finns ingen gruppadress i den."
+
 msgid "Invalid address or already in use."
 msgstr "Ogiltig adress eller används redan."
 
@@ -2510,6 +2526,21 @@ msgstr "Bara i {name}"
 
 msgid "Different"
 msgstr "Olika"
+
+msgid "All differences"
+msgstr "Alla skillnader"
+
+msgid "Filter differences…"
+msgstr "Filtrera skillnader…"
+
+msgid "No difference fits the filter."
+msgstr "Ingen skillnad matchar filtret."
+
+msgid "This element was deleted since the comparison."
+msgstr "Det här elementet har tagits bort sedan jämförelsen."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projektet används av en annan uppgift. Försök igen om en stund."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -7030,6 +7061,15 @@ msgstr "Kanaltilldelningar"
 
 msgid "No channel assignments saved on this line."
 msgstr "Inga kanaltilldelningar sparade på denna linje."
+
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (sparad för adress {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Sparad för en annan enhet ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "”Ta bort tilldelning” tar bort tilldelningen som är sparad för adress {short_address} ({address})."
 
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Inga kanaler av denna typ är aktiverade i enhetsparametrarna."

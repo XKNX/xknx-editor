@@ -1441,6 +1441,20 @@ msgstr "フォルダーを削除"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "このフォルダーとその中のすべてのグループ・アドレスを削除しますか？この操作は元に戻せます。"
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "このフォルダーは空です。削除しますか？この操作は元に戻せます。"
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "その中のグループ{count}件も削除されます。"
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "グループ・アドレス{count}件が削除されます。"
+
+msgid "There is no group address in it."
+msgstr "この中にグループ・アドレスはありません。"
+
 msgid "Invalid address or already in use."
 msgstr "無効なアドレスか、すでに使用されています。"
 
@@ -2501,6 +2515,21 @@ msgstr "{name} のみ"
 
 msgid "Different"
 msgstr "相違あり"
+
+msgid "All differences"
+msgstr "すべての差異"
+
+msgid "Filter differences…"
+msgstr "差異をフィルター…"
+
+msgid "No difference fits the filter."
+msgstr "フィルターに一致する差異はありません。"
+
+msgid "This element was deleted since the comparison."
+msgstr "この要素は比較後に削除されました。"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "別の処理がプロジェクトを使用しています。しばらくしてからもう一度お試しください。"
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -6927,6 +6956,15 @@ msgstr "チャンネル割り当て"
 
 msgid "No channel assignments saved on this line."
 msgstr "このラインに保存されたチャンネル割り当てはありません。"
+
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel}（アドレス {short_address} 用に保存済み）"
+
+msgid "Saved for another device ({address})"
+msgstr "別のデバイス用に保存済み（{address}）"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "「割り当て解除」は、アドレス {short_address} 用に保存された割り当て（{address}）を削除します。"
 
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "この種類のチャンネルはデバイスパラメータで有効になっていません。"

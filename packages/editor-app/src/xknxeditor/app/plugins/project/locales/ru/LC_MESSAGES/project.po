@@ -1453,6 +1453,24 @@ msgstr "Удалить папку"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Удалить эту папку и все групповые адреса в ней? Это действие можно отменить."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Эта папка пуста. Удалить её? Это действие можно отменить."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Также будет удалена {count} группа в ней."
+msgstr[1] "Также будут удалены {count} группы в ней."
+msgstr[2] "Также будет удалено {count} групп в ней."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Будет удалён {count} групповой адрес."
+msgstr[1] "Будут удалены {count} групповых адреса."
+msgstr[2] "Будет удалено {count} групповых адресов."
+
+msgid "There is no group address in it."
+msgstr "В ней нет групповых адресов."
+
 msgid "Invalid address or already in use."
 msgstr "Недопустимый адрес или он уже используется."
 
@@ -2517,6 +2535,21 @@ msgstr "Только в: {name}"
 
 msgid "Different"
 msgstr "Различается"
+
+msgid "All differences"
+msgstr "Все различия"
+
+msgid "Filter differences…"
+msgstr "Фильтр различий…"
+
+msgid "No difference fits the filter."
+msgstr "Нет различий, соответствующих фильтру."
+
+msgid "This element was deleted since the comparison."
+msgstr "Этот элемент был удалён после сравнения."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Проект используется другой задачей. Повторите попытку чуть позже."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -7130,6 +7163,15 @@ msgstr "Назначения каналов"
 
 msgid "No channel assignments saved on this line."
 msgstr "На этой линии нет сохранённых назначений каналов."
+
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (сохранено для адреса {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Сохранено для другого устройства ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "«Снять назначение» удаляет назначение, сохранённое для адреса {short_address} ({address})."
 
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Каналы этого типа не включены в параметрах устройства."

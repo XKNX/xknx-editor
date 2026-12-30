@@ -1966,6 +1966,12 @@ msgstr[2] "{count} versões de produto de {name}, todas já estão no catálogo:
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Importadas {versions} de {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Estes produtos estão no catálogo a partir de um projeto, com dados de produto diferentes dos deste ficheiro. O catálogo mantém os dados do projeto. Para usar os do ficheiro, elimine os produtos do catálogo e carregue o ficheiro novamente:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Estes produtos estão no catálogo a partir de um projeto e têm um programa de aplicação em comum com este ficheiro, mas o conteúdo deste programa é diferente. Os dispositivos com este programa de aplicação usam a versão do projeto ou a do ficheiro:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} versão de produto"
@@ -2278,12 +2284,6 @@ msgstr "Clássica"
 msgid "The user interface will change the next time you start the editor."
 msgstr "A interface de utilizador será alterada da próxima vez que iniciar o editor."
 
-msgid "Save Imported Project As"
-msgstr "Guardar Projeto Importado Como"
-
-msgid "Nothing was opened. Importing needs a location for the new project file."
-msgstr "Nada foi aberto. A importação precisa de uma localização para o novo ficheiro de projeto."
-
 msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
 msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
 msgstr[0] "{count} dispositivo não está em nenhuma linha e está em falta no projeto ETS exportado. Coloque-o primeiro numa linha e volte a exportar."
@@ -2292,3 +2292,9 @@ msgstr[2] "{count} dispositivos não estão em nenhuma linha e estão em falta n
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Adicione os dados de produto em falta ao catálogo e exporte novamente: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Guardar Projeto Importado Como"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nada foi aberto. A importação precisa de uma localização para o novo ficheiro de projeto."

@@ -101,6 +101,27 @@ async def test_failed_fallback_discovers_gateway_on_retry(
     plugin._log.error.assert_not_called()
 
 
+async def test_a_secured_interface_is_searched_again_and_no_other_taken(
+    plugin: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    other = GatewayDescriptor("10.0.0.6", 3671)
+    own = GatewayDescriptor("10.0.0.5", 3671, supports_tunnelling=True)
+    search = AsyncMock(side_effect=[[other], [other, own]])
+    monkeypatch.setattr(controller, "search_gateways", search)
+    plugin._last_interface = "10.0.0.5"
+    plugin._secured_interfaces = {"10.0.0.5:3671": True}
+    await plugin._scan_async(auto_connect=True)
+    # Its address is tried, as when nothing was found.
+    plugin.connect.assert_called_once_with(startup=True)
+    assert plugin._controller_ip == "10.0.0.5"
+    plugin.connect_to_gateway.assert_not_called()
+    await plugin.pending.pop(0)
+    plugin._state = ConnectionState.ERROR
+    await plugin.pending.pop()
+    plugin.connect_to_gateway.assert_called_once_with(own, startup=True)
+    assert not plugin.pending
+
+
 async def test_fallback_after_routing_tries_the_address(plugin: Any) -> None:
     """Routing opens without any router there, so the repeated search would be skipped."""
     plugin._connection_type = ConnectionType.ROUTING

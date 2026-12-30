@@ -30,6 +30,7 @@ from editor_mcp.tools.connection import (
     not_started,
     preflight_not_compared,
 )
+from xknxeditor.app.kept_products import kept_and_shared
 from xknxeditor.proj.core.event_store import history_from
 
 if TYPE_CHECKING:
@@ -216,6 +217,7 @@ def _state(
             "total": service.recover_total,
             "address": service.recover_current,
         }
+    kept, shared = kept_and_shared(service.kept_programs)
     return {
         "connected": connected,
         "interrupted": interrupted,
@@ -227,6 +229,8 @@ def _state(
         "search_effort": service.effort.value,
         "catalog_fetch": service.fetch_status or None,
         "catalog_fetch_error": service.fetch_error or None,
+        "differs_from_project": kept,
+        "application_differs_from_project": shared,
         "apply_status": service.apply_status or None,
         "apply_error": service.apply_error or None,
         "apply_warning": service.apply_warning() or None,
@@ -364,6 +368,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         hardware2program_ref_id, product_mask_version, compatibility_checked (master declaration
         available), match_reason (exact | compatible_mask | different_version |
         different_version_compatible_mask). catalog_fetch_error retains download/import errors.
+        differs_from_project and application_differs_from_project list the hardware programs the
+        catalog has from a project with other product data than a download (as in
+        catalog_import_product).
         version_mismatch and version_warning identify a different decoding version even after
         verification. online_versions [{catalog_item_id, product_name, order_number,
         application_version (raw byte)}] lists other versions offered for manual product loading.

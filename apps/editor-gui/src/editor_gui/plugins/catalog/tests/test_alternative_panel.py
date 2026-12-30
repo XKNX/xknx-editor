@@ -7,7 +7,7 @@ from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import ANY, MagicMock
 
 import httpx
 import pytest
@@ -639,5 +639,7 @@ def test_download_imported_with_catalog_hidden() -> None:
 
     plugin.poll()
 
-    api.catalog.import_alternative_product.assert_called_once_with(b"product")
+    api.catalog.import_alternative_product.assert_called_once_with(
+        b"product", differing=ANY
+    )
     api.project.refresh_catalog_resolution.assert_called_once_with()
