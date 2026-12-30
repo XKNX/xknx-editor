@@ -1813,6 +1813,10 @@ msgstr "Zaščiten skupinski naslov je mogoče dodeliti samo zaščitenemu tunel
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Vse naprave, povezane s tem skupinskim naslovom, niso zagnane varno, zato ga ni mogoče zaščititi."
 
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: komunikacijski objekt {object} ima podatkovni tip {object_type}, skupinski naslov {address} ohrani {type}"
+
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
 msgstr[0] "{count} skupinski naslov zdaj komunicira nešifrirano:"

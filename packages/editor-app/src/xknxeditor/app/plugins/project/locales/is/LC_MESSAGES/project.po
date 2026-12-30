@@ -1798,6 +1798,10 @@ msgstr "Aðeins er hægt að úthluta öruggu hópvistfangi á örugg göng tæk
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ekki eru öll tæki sem tengd eru þessu hópvistfangi gangsett á öruggan hátt, svo ekki er hægt að gera það öruggt."
 
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: samskiptahluturinn {object} hefur gagnagerðina {object_type}, hópvistfangið {address} heldur {type}"
+
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
 msgstr[0] "{count} hópvistfang á nú ódulrituð samskipti:"

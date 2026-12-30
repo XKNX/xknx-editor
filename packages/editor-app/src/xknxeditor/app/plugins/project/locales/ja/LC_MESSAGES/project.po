@@ -1938,6 +1938,10 @@ msgstr "有効"
 msgid "Deactivated"
 msgstr "無効"
 
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}：グループ・オブジェクト {object} のデータ・タイプは {object_type} ですが、グループ・アドレス {address} は {type} のままです"
+
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
 msgstr[0] "{count} 件のグループ・アドレスが暗号化されずに通信するようになりました："

@@ -1891,6 +1891,10 @@ msgstr "Eine gesicherte Gruppenadresse kann nur einem gesicherten Tunnel eines G
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nicht alle mit dieser Gruppenadresse verbundenen Geräte werden sicher in Betrieb genommen, daher kann sie nicht gesichert werden."
 
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: Kommunikationsobjekt {object} hat den Datentyp {object_type}, die Gruppenadresse {address} behält {type}"
+
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
 msgstr[0] "{count} Gruppenadresse kommuniziert jetzt unverschlüsselt:"

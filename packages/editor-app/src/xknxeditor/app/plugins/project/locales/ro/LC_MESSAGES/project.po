@@ -1806,6 +1806,10 @@ msgstr "O adresă de grup securizată poate fi atribuită numai unui tunel secur
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nu toate dispozitivele legate de această adresă de grup sunt puse în funcțiune securizat, așa că ea nu poate fi securizată."
 
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: obiectul de comunicare {object} are tipul de date {object_type}, adresa de grup {address} păstrează {type}"
+
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
 msgstr[0] "{count} adresă de grup comunică acum necriptat:"

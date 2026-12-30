@@ -1947,6 +1947,10 @@ msgstr "Aktiverad"
 msgid "Deactivated"
 msgstr "Inaktiverad"
 
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: gruppobjekt {object} har datatypen {object_type}, gruppadressen {address} behåller {type}"
+
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
 msgstr[0] "{count} gruppadress kommunicerar nu okrypterat:"

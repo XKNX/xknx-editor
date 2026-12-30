@@ -1937,6 +1937,10 @@ msgstr "已激活"
 msgid "Deactivated"
 msgstr "已停用"
 
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}：组对象 {object} 的数据类型为 {object_type}，组地址 {address} 保留 {type}"
+
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
 msgstr[0] "{count} 个组地址现在以明文通信："

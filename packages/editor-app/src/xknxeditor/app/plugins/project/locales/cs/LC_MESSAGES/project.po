@@ -1954,6 +1954,10 @@ msgstr "Aktivováno"
 msgid "Deactivated"
 msgstr "Deaktivováno"
 
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: skupinový objekt {object} má datový typ {object_type}, skupinová adresa {address} si ponechává {type}"
+
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
 msgstr[0] "{count} skupinová adresa nyní komunikuje nešifrovaně:"
