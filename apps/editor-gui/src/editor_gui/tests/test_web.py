@@ -16,7 +16,7 @@ import zipfile
 from collections.abc import Callable, Coroutine, Iterator
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlencode
 
 import httpx
@@ -55,6 +55,12 @@ from editor_gui.web.files import FileFolder, safe_name, zip_folder
 from editor_gui.web.keys import imgui_key
 from editor_gui.web.server import WebHub
 from editor_gui.widgets import dialog as app_dialog
+from xknxeditor.app.ports import (
+    AddressNotFoundError,
+    AddressNotLocalError,
+    PortInUseError,
+    PortNotAllowedError,
+)
 
 _PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d49484452000000030000000208060000009d7466"
@@ -432,11 +438,107 @@ def test_without_a_port_a_free_one_is_taken() -> None:
         taken.listen()
         port = taken.getsockname()[1]
         sock = web.server_socket(web.WebOptions(port=port))
-        assert sock is not None
         with sock:
             assert sock.getsockname()[1] != port
         # A port given is not replaced by another one.
-        assert web.server_socket(web.WebOptions(port=port, port_given=True)) is None
+        with pytest.raises(PortInUseError):
+            web.server_socket(web.WebOptions(port=port, port_given=True))
+
+
+def _binding(
+    monkeypatch: pytest.MonkeyPatch, errors: dict[int, OSError], other: OSError | None
+) -> list[int]:
+    """Taking a port fails with its error (``other`` for the rest); the ports tried."""
+    tried: list[int] = []
+
+    def bind_port(_host: str, port: int) -> socket.socket:
+        tried.append(port)
+        error = errors.get(port, other)
+        if error is not None:
+            raise error
+        return cast(socket.socket, SimpleNamespace(port=port))
+
+    monkeypatch.setattr(web, "bind_port", bind_port)
+    return tried
+
+
+def test_without_a_port_another_one_replaces_one_in_use_or_not_allowed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    errors: dict[int, OSError] = {
+        8080: PortNotAllowedError(8080),
+        8081: PortInUseError(8081),
+    }
+    tried = _binding(monkeypatch, errors, None)
+    sock = web.server_socket(web.WebOptions())
+    assert cast(Any, sock).port == 8082
+    assert tried == [8080, 8081, 8082]
+
+
+def test_when_no_port_can_be_used_the_first_one_is_told(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tried = _binding(monkeypatch, {8080: PortInUseError(8080)}, PortNotAllowedError(1))
+    with pytest.raises(PortInUseError) as raised:
+        web.server_socket(web.WebOptions())
+    assert raised.value.port == 8080
+    assert tried == [*range(8080, 8100), 0]
+
+
+@pytest.mark.parametrize("port_given", [True, False])
+@pytest.mark.parametrize(
+    "error",
+    [
+        AddressNotLocalError("192.0.2.7"),
+        AddressNotFoundError("192.0.2.7"),
+        OSError("made up"),
+    ],
+)
+def test_a_wrong_address_is_not_tried_with_other_ports(
+    monkeypatch: pytest.MonkeyPatch, error: OSError, port_given: bool
+) -> None:
+    tried = _binding(monkeypatch, {}, error)
+    with pytest.raises(OSError) as raised:
+        web.server_socket(web.WebOptions(host="192.0.2.7", port_given=port_given))
+    assert raised.value is error
+    assert tried == [8080]
+
+
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        (
+            AddressNotLocalError("192.0.2.7"),
+            S.SERVER_ADDRESS_NOT_LOCAL.format(host="192.0.2.7"),
+        ),
+        (
+            AddressNotFoundError("192.0.2.7"),
+            S.SERVER_ADDRESS_NOT_FOUND.format(host="192.0.2.7"),
+        ),
+        (PortNotAllowedError(80), S.SERVER_PORT_NOT_ALLOWED.format(port=80)),
+        (OSError("made up"), "made up"),
+    ],
+)
+def test_the_reason_the_server_cannot_listen_is_told(
+    boxes: list[str],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    error: OSError,
+    reason: str,
+) -> None:
+    _binding(monkeypatch, {}, error)
+    monkeypatch.setattr(web, "active_hub", None)
+    monkeypatch.setattr(app_dialog, "nested_content", None)
+    options = web.WebOptions(
+        host="192.0.2.7", port=80, files=str(tmp_path), trust_proxy=True
+    )
+    with pytest.raises(SystemExit) as ended:
+        web.enable_web_mode(hello_imgui.RunnerParams(), options)
+    assert ended.value.code == 2
+    text = S.WEB_START_FAILED.format(error=reason)
+    assert boxes == [text]
+    assert text in capsys.readouterr().err
 
 
 def test_a_port_given_in_use_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -444,13 +546,17 @@ def test_a_port_given_in_use_is_reported(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.delenv("DISPLAY", raising=False)
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
     with pytest.raises(SystemExit) as ended:
-        web._port_in_use(web.WebOptions(port=8080, port_given=True))
+        web._cannot_listen(
+            web.WebOptions(port=8080, port_given=True), PortInUseError(8080)
+        )
     assert ended.value.code == 2
 
 
 def test_a_port_given_in_use_shows_in_a_message_box(boxes: list[str]) -> None:
     with pytest.raises(SystemExit):
-        web._port_in_use(web.WebOptions(port=8080, port_given=True))
+        web._cannot_listen(
+            web.WebOptions(port=8080, port_given=True), PortInUseError(8080)
+        )
     (box,) = boxes
     assert "8080" in box
 

@@ -1379,6 +1379,9 @@ msgstr "Te veel verkeerde wachtwoorden. Probeer het over een paar minuten opnieu
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Poort {port} wordt al door een ander programma gebruikt, daarom kan de browserinterface daar niet starten. Start met een andere poort (bijv. --web={example}) of zonder poort om een vrije te nemen."
 
+msgid "The browser UI could not start: {error}"
+msgstr "De browserinterface kon niet starten: {error}"
+
 msgid "Load Products from URL or Folder…"
 msgstr "Producten van URL of map laden…"
 
@@ -1468,6 +1471,15 @@ msgstr "Poort {port} wordt al door een ander programma gebruikt, daarom kan de M
 
 msgid "The MCP server could not start: {error}"
 msgstr "De MCP-server kon niet starten: {error}"
+
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Deze computer heeft het adres {host} niet. Gebruik een van zijn eigen adressen, of 127.0.0.1 alleen voor deze computer."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Het adres {host} is niet gevonden. Controleer hoe het is geschreven, of gebruik 127.0.0.1 alleen voor deze computer."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Het systeem staat de editor niet toe poort {port} te gebruiken. Kies een andere poort, meestal boven 1023."
 
 msgid "Open in Browser"
 msgstr "In browser openen"

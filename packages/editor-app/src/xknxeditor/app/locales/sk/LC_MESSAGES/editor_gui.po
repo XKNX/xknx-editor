@@ -1396,6 +1396,9 @@ msgstr "Príliš veľa nesprávnych hesiel. Skúste to znova o niekoľko minút.
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} už používa iný program, preto tam nemožno spustiť rozhranie v prehliadači. Spustite ho s iným portom (napr. --web={example}) alebo bez portu, aby sa použil voľný."
 
+msgid "The browser UI could not start: {error}"
+msgstr "Rozhranie v prehliadači sa nepodarilo spustiť: {error}"
+
 msgid "Load Products from URL or Folder…"
 msgstr "Načítať produkty z URL alebo priečinka…"
 
@@ -1485,6 +1488,15 @@ msgstr "Port {port} už používa iný program, preto nemožno spustiť server M
 
 msgid "The MCP server could not start: {error}"
 msgstr "Server MCP sa nepodarilo spustiť: {error}"
+
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Tento počítač nemá adresu {host}. Použite niektorú z jeho vlastných adries alebo 127.0.0.1 iba pre tento počítač."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Adresa {host} sa nenašla. Skontrolujte, ako je napísaná, alebo použite 127.0.0.1 iba pre tento počítač."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Systém nedovoľuje editoru používať port {port}. Zvoľte iný port, zvyčajne vyšší ako 1023."
 
 msgid "Open in Browser"
 msgstr "Otvoriť v prehliadači"

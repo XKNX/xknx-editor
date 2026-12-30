@@ -220,6 +220,15 @@ msgstr "Porta {port} përdoret tashmë nga një program tjetër, prandaj serveri
 msgid "The MCP server could not start: {error}"
 msgstr "Serveri MCP nuk u nis dot: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Ky kompjuter nuk e ka adresën {host}. Përdorni një nga adresat e tij, ose 127.0.0.1 vetëm për këtë kompjuter."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Adresa {host} nuk u gjet. Kontrolloni si është shkruar, ose përdorni 127.0.0.1 vetëm për këtë kompjuter."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Sistemi nuk e lejon redaktuesin të përdorë portën {port}. Zgjidhni një portë tjetër, zakonisht mbi 1023."
+
 msgid "Start Server"
 msgstr "Nis serverin"
 
@@ -1411,6 +1420,9 @@ msgstr "Shumë fjalëkalime të gabuara. Ju lutemi provoni përsëri pas disa mi
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Porta {port} përdoret tashmë nga një program tjetër, prandaj ndërfaqja në shfletues nuk mund të niset aty. Niseni me një portë tjetër (p.sh. --web={example}) ose pa portë për të marrë një të lirë."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Ndërfaqja në shfletues nuk u nis dot: {error}"
 
 msgid "Open in Browser"
 msgstr "Hap në shfletues"

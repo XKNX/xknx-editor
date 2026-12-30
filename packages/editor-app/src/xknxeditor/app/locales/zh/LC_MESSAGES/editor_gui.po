@@ -220,6 +220,15 @@ msgstr "端口 {port} 已被其他程序占用，因此 MCP 服务器无法启�
 msgid "The MCP server could not start: {error}"
 msgstr "MCP 服务器无法启动：{error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "此计算机没有地址 {host}。请使用它自己的某个地址，或使用 127.0.0.1（仅限此计算机）。"
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "未找到地址 {host}。请检查其写法，或使用 127.0.0.1（仅限此计算机）。"
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "系统不允许编辑器使用端口 {port}。请选择其他端口，通常大于 1023。"
+
 msgid "Start Server"
 msgstr "启动服务器"
 
@@ -1406,6 +1415,9 @@ msgstr "密码错误次数过多。请几分钟后重试。"
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "端口 {port} 已被其他程序占用，因此浏览器界面无法在该端口启动。请使用其他端口（例如 --web={example}）启动，或不指定端口以自动选择空闲端口。"
+
+msgid "The browser UI could not start: {error}"
+msgstr "浏览器界面无法启动：{error}"
 
 msgid "Open in Browser"
 msgstr "在浏览器中打开"

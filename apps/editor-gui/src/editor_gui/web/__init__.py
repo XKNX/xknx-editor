@@ -9,9 +9,9 @@ part is imported only when the web mode starts.
 Options:
 
 - ``--web[=[host:]port]``: serve the browser UI (default ``127.0.0.1:8080``, this computer only).
-  Without a port, a free one is taken when 8080 is in use (8081, 8082, ...); a port given that is
-  in use is reported and the app does not start, nor does it with a port that is none (0 takes any
-  free one).
+  Without a port, a free one is taken when 8080 is in use or not allowed (8081, 8082, ...); a port
+  given that cannot be used is reported and the app does not start, nor does it with a port that
+  is none (0 takes any free one) or an address this computer does not have.
 - ``--web-cert=FILE``, ``--web-key=FILE``: HTTPS.
 - ``--web-files=DIR``: the folder the browser's files go to (default: ``files`` in the app's data
   folder).
@@ -39,6 +39,7 @@ like File > Exit."""
 from __future__ import annotations
 
 import atexit
+import contextlib
 import logging
 import math
 import os
@@ -55,7 +56,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, NoReturn, cast
 
 from editor_gui.web.wake import wake_frame as wake_frame
-from xknxeditor.app.ports import bind_port
+from xknxeditor.app.ports import PortInUseError, PortNotAllowedError, bind_port
 
 if TYPE_CHECKING:
     from imgui_bundle import hello_imgui, imgui
@@ -295,28 +296,34 @@ def sign_in_password(options: WebOptions) -> str | None:
     return None
 
 
-def server_socket(options: WebOptions) -> socket.socket | None:
+def server_socket(options: WebOptions) -> socket.socket:
     """The listening socket of the server: the port given, or without one the default port
-    and when that is in use the next free one (then one the system picks). None when the port
-    given is in use."""
-    if options.port_given:
+    and when that cannot be used the next free one (then one the system picks). Raises as
+    :func:`~xknxeditor.app.ports.bind_port` does; a wrong address is wrong with every port."""
+    try:
         return bind_port(options.host, options.port)
-    for port in (*range(options.port, options.port + _MORE_PORTS + 1), 0):
-        sock = bind_port(options.host, port)
-        if sock is not None:
-            return sock
-    return None
+    except (PortInUseError, PortNotAllowedError):
+        if options.port_given:
+            raise
+        for port in (*range(options.port + 1, options.port + _MORE_PORTS + 1), 0):
+            with contextlib.suppress(PortInUseError, PortNotAllowedError):
+                return bind_port(options.host, port)
+        raise
 
 
-def _port_in_use(options: WebOptions) -> None:
-    """Tell that the port given is in use (the terminal, and a message box when started from the
+def _cannot_listen(options: WebOptions, exc: OSError) -> NoReturn:
+    """Tell why the server cannot listen (the terminal, and a message box when started from the
     desktop), and end."""
+    from editor_gui.server_errors import bind_error_text
     from editor_gui.strings import S
 
-    example = f"{options.host}:{options.port + 1}"
-    text = S.WEB_PORT_IN_USE.format(port=options.port, example=example)
+    if isinstance(exc, PortInUseError):
+        example = f"{options.host}:{options.port + 1}"
+        text = S.WEB_PORT_IN_USE.format(port=options.port, example=example)
+    else:
+        text = S.WEB_START_FAILED.format(error=bind_error_text(exc))
     print(f"XKNX Editor web UI: {text}", file=sys.stderr, flush=True)
-    logger.error("web UI port %d in use", options.port)
+    logger.error("web UI cannot listen on %s:%d: %s", options.host, options.port, exc)
     _show_box(options, text)
     raise SystemExit(2)
 
@@ -657,10 +664,10 @@ def enable_web_mode(
     callbacks.post_render_dockable_windows = web_after_windows
     callbacks.before_imgui_render = web_before_render
 
-    sock = server_socket(options)
-    if sock is None:
-        _port_in_use(options)
-        raise AssertionError("unreachable")
+    try:
+        sock = server_socket(options)
+    except OSError as exc:
+        _cannot_listen(options, exc)
     port = sock.getsockname()[1]
     hub.start(sock, certfile=options.certfile, keyfile=options.keyfile)
     scheme = "https" if options.certfile else "http"

@@ -1401,6 +1401,9 @@ msgstr "Preveč napačnih gesel. Poskusite znova čez nekaj minut."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Vrata {port} že uporablja drug program, zato se brskalniški vmesnik tam ne more zagnati. Zaženite ga z drugimi vrati (npr. --web={example}) ali brez vrat, da se izberejo prosta."
 
+msgid "The browser UI could not start: {error}"
+msgstr "Brskalniškega vmesnika ni bilo mogoče zagnati: {error}"
+
 msgid "Load Products from URL or Folder…"
 msgstr "Naloži izdelke z URL-ja ali iz mape…"
 
@@ -1490,6 +1493,15 @@ msgstr "Vrata {port} že uporablja drug program, zato se strežnik MCP ne more z
 
 msgid "The MCP server could not start: {error}"
 msgstr "Strežnika MCP ni bilo mogoče zagnati: {error}"
+
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Ta računalnik nima naslova {host}. Uporabite enega od njegovih naslovov ali 127.0.0.1 samo za ta računalnik."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Naslova {host} ni bilo mogoče najti. Preverite, kako je zapisan, ali uporabite 127.0.0.1 samo za ta računalnik."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Sistem urejevalniku ne dovoli uporabe vrat {port}. Izberite druga vrata, običajno nad 1023."
 
 msgid "Open in Browser"
 msgstr "Odpri v brskalniku"

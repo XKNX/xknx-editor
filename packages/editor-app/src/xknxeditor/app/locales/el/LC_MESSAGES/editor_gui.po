@@ -220,6 +220,15 @@ msgstr "Η θύρα {port} χρησιμοποιείται ήδη από άλλο
 msgid "The MCP server could not start: {error}"
 msgstr "Ο διακομιστής MCP δεν μπόρεσε να ξεκινήσει: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Αυτός ο υπολογιστής δεν έχει τη διεύθυνση {host}. Χρησιμοποιήστε μία από τις δικές του διευθύνσεις ή 127.0.0.1 μόνο για αυτόν τον υπολογιστή."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Η διεύθυνση {host} δεν βρέθηκε. Ελέγξτε πώς είναι γραμμένη ή χρησιμοποιήστε 127.0.0.1 μόνο για αυτόν τον υπολογιστή."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Το σύστημα δεν επιτρέπει στον επεξεργαστή να χρησιμοποιήσει τη θύρα {port}. Επιλέξτε άλλη θύρα, συνήθως πάνω από 1023."
+
 msgid "Start Server"
 msgstr "Εκκίνηση Διακομιστή"
 
@@ -1411,6 +1420,9 @@ msgstr "Πάρα πολλοί λανθασμένοι κωδικοί. Δοκιμ�
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Η θύρα {port} χρησιμοποιείται ήδη από άλλο πρόγραμμα, οπότε το περιβάλλον browser δεν μπορεί να ξεκινήσει εκεί. Εκκινήστε το με άλλη θύρα (π.χ. --web={example}) ή χωρίς θύρα για να χρησιμοποιηθεί μια ελεύθερη."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Το περιβάλλον browser δεν μπόρεσε να ξεκινήσει: {error}"
 
 msgid "Open in Browser"
 msgstr "Άνοιγμα στο Πρόγραμμα Περιήγησης"

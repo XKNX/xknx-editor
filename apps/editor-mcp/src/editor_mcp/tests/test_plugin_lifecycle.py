@@ -18,7 +18,11 @@ from editor_mcp import plugin
 from editor_mcp.settings import McpSettings
 from editor_mcp.tests.plugin_lifecycle_support import _wait
 from xknxeditor.app.plugins.logger.service import LogService
-from xknxeditor.app.ports import PortInUseError
+from xknxeditor.app.ports import (
+    AddressNotLocalError,
+    PortInUseError,
+    PortNotAllowedError,
+)
 from xknxeditor.app.runtime import RuntimeHooks, build_runtime
 from xknxeditor.prod import MasterData
 
@@ -180,6 +184,26 @@ def test_a_port_in_use_is_reported_and_starts_nothing(
         with pytest.raises(PortInUseError) as raised:
             mcp.start("127.0.0.1", port)
     assert raised.value.port == port
+    assert not mcp.is_running
+    assert not built.is_set()
+
+
+@pytest.mark.parametrize(
+    "error", [AddressNotLocalError("192.0.2.7"), PortNotAllowedError(80)]
+)
+def test_an_address_or_port_that_cannot_be_used_starts_nothing(
+    monkeypatch: pytest.MonkeyPatch, error: OSError
+) -> None:
+    built = threading.Event()
+    mcp = _plugin(monkeypatch, built)
+
+    def bind_port(_host: str, _port: int) -> socket.socket:
+        raise error
+
+    monkeypatch.setattr(plugin, "bind_port", bind_port)
+    with pytest.raises(OSError) as raised:
+        mcp.start("192.0.2.7", 80)
+    assert raised.value is error
     assert not mcp.is_running
     assert not built.is_set()
 
