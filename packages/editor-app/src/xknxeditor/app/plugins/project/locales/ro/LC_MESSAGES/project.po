@@ -76,6 +76,12 @@ msgstr "ID proiect"
 msgid "Original Project ID"
 msgstr "ID proiect original"
 
+msgid "Project Number"
+msgstr "Număr proiect"
+
+msgid "Contract Number"
+msgstr "Număr contract"
+
 msgid "Master Data (Signed)"
 msgstr "Date master (semnate)"
 

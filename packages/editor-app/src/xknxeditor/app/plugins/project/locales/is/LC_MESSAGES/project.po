@@ -76,6 +76,12 @@ msgstr "Auðkenni verkefnis"
 msgid "Original Project ID"
 msgstr "Upprunalegt auðkenni verkefnis"
 
+msgid "Project Number"
+msgstr "Verkefnisnúmer"
+
+msgid "Contract Number"
+msgstr "Samningsnúmer"
+
 msgid "Master Data (Signed)"
 msgstr "Grunngögn (undirrituð)"
 

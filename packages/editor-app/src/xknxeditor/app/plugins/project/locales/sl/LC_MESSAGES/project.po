@@ -76,6 +76,12 @@ msgstr "ID projekta"
 msgid "Original Project ID"
 msgstr "Izvirni ID projekta"
 
+msgid "Project Number"
+msgstr "Številka projekta"
+
+msgid "Contract Number"
+msgstr "Številka pogodbe"
+
 msgid "Master Data (Signed)"
 msgstr "Matični podatki (podpisani)"
 

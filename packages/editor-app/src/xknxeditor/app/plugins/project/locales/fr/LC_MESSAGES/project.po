@@ -680,6 +680,12 @@ msgstr "ID du projet"
 msgid "Original Project ID"
 msgstr "ID du projet d'origine"
 
+msgid "Project Number"
+msgstr "Numéro de projet"
+
+msgid "Contract Number"
+msgstr "Numéro de contrat"
+
 msgid "Master Data (Signed)"
 msgstr "Données de base (signées)"
 

@@ -678,6 +678,12 @@ msgstr "Projektin tunnus"
 msgid "Original Project ID"
 msgstr "Alkuperäinen projektin tunnus"
 
+msgid "Project Number"
+msgstr "Projektin numero"
+
+msgid "Contract Number"
+msgstr "Sopimusnumero"
+
 msgid "Master Data (Signed)"
 msgstr "Perustiedot (allekirjoitettu)"
 

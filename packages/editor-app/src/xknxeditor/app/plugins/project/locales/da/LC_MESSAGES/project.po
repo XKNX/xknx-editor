@@ -678,6 +678,12 @@ msgstr "Projekt-id"
 msgid "Original Project ID"
 msgstr "Oprindeligt projekt-id"
 
+msgid "Project Number"
+msgstr "Projektnummer"
+
+msgid "Contract Number"
+msgstr "Kontraktnummer"
+
 msgid "Master Data (Signed)"
 msgstr "Stamdata (signeret)"
 

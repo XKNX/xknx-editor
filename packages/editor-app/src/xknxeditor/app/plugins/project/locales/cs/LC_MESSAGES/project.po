@@ -680,6 +680,12 @@ msgstr "ID projektu"
 msgid "Original Project ID"
 msgstr "Původní ID projektu"
 
+msgid "Project Number"
+msgstr "Číslo projektu"
+
+msgid "Contract Number"
+msgstr "Číslo smlouvy"
+
 msgid "Master Data (Signed)"
 msgstr "Kmenová data (podepsaná)"
 

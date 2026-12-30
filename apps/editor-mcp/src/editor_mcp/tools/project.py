@@ -3549,9 +3549,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_info() -> dict[str, Any]:
-        """Project metadata. Returns {id, name, path, untitled, group_address_style, guid,
-        created_by, last_modified, schema_version, tool_version, code_page, code_page_name,
-        import_notes}. ``path`` is the
+        """Project metadata. Returns {id, name, project_number, contract_number, path, untitled,
+        group_address_style, guid, created_by, last_modified, schema_version, tool_version,
+        code_page, code_page_name, import_notes}. ``project_number`` and ``contract_number`` are
+        those of a project imported from ETS ("" without one) and cannot be changed; the comment
+        of the project is read with project_get_comment (kind="project"). ``path`` is the
         project's .xknx file on the editor host, ``untitled`` as in project_status.
         ``group_address_style`` (ThreeLevel/TwoLevel/Free)
         governs how group-address strings parse. ``code_page`` is the codepage the project texts
@@ -3571,6 +3573,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {
             "id": info.id,
             "name": info.name,
+            "project_number": info.project_number,
+            "contract_number": info.contract_number,
             "path": str(path) if path is not None else None,
             "untitled": untitled,
             "group_address_style": info.group_address_style,

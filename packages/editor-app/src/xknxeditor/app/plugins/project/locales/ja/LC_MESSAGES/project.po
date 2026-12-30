@@ -676,6 +676,12 @@ msgstr "プロジェクトID"
 msgid "Original Project ID"
 msgstr "元のプロジェクトID"
 
+msgid "Project Number"
+msgstr "プロジェクト番号"
+
+msgid "Contract Number"
+msgstr "契約番号"
+
 msgid "Master Data (Signed)"
 msgstr "マスター・データ（署名付き）"
 

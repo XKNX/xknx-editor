@@ -106,6 +106,7 @@ class ProjectInfoMixin(Declared):
             return None
         p = self._svc.project(self._pid)
         installations = self._svc.installations(self._pid)
+        attributes = p.extra_attributes or {}
         return ProjectInfo(
             id=p.id,
             name=p.name,
@@ -123,6 +124,8 @@ class ProjectInfoMixin(Declared):
             password_protected=self._svc.is_password_protected(self._pid),
             code_page=self._code_page,
             import_notes=tuple(self.get_import_notes()),
+            project_number=attributes.get("ProjectNumber", ""),
+            contract_number=attributes.get("ContractNumber", ""),
         )
 
     def compare_projects(

@@ -1408,6 +1408,12 @@ msgstr "Bestelinfo"
 msgid "Original Project ID"
 msgstr "Oorspronkelijke project-ID"
 
+msgid "Project Number"
+msgstr "Projectnummer"
+
+msgid "Contract Number"
+msgstr "Contractnummer"
+
 msgid "Output"
 msgstr "Uitvoer"
 

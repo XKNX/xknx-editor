@@ -678,6 +678,12 @@ msgstr "ID Έργου"
 msgid "Original Project ID"
 msgstr "Αρχικό ID Έργου"
 
+msgid "Project Number"
+msgstr "Αριθμός Έργου"
+
+msgid "Contract Number"
+msgstr "Αριθμός Σύμβασης"
+
 msgid "Master Data (Signed)"
 msgstr "Βασικά Δεδομένα (Υπογεγραμμένα)"
 

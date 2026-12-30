@@ -76,6 +76,12 @@ msgstr "Projektazonosító"
 msgid "Original Project ID"
 msgstr "Eredeti projektazonosító"
 
+msgid "Project Number"
+msgstr "Projektszám"
+
+msgid "Contract Number"
+msgstr "Szerződésszám"
+
 msgid "Master Data (Signed)"
 msgstr "Törzsadatok (aláírt)"
 
