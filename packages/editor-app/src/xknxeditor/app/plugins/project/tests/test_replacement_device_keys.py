@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 
@@ -40,7 +41,7 @@ class _Bench:
         self.project.set_secure_commissioning(self.device, True)
         self.queued: list[QueueItem] = []
         operations: Any = OperationsService.__new__(OperationsService)
-        operations._api = SimpleNamespace(project=self.project)
+        operations._api = SimpleNamespace(project=self.project, log=Mock())
         operations.program_queue = SimpleNamespace(enqueue=self.queued.append)
         self.operations: Any = operations
         connection: Any = ConnectionService.__new__(ConnectionService)

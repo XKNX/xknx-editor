@@ -515,6 +515,9 @@ class CatalogPanel:
         # What kept it from being downloaded (see _download_failure).
         self._download_failure = ""
         self._open_download_error = False
+        # What the catalog keeps from a project although a download has other product data (see
+        # tell_kept_products), shown in the same window.
+        self._kept_products: list[str] = []
         # Delete a local product: the planner returns the number of project devices that would
         # lose their product data (None when the product is gone); the delete runs on a worker.
         self._plan_delete_product = plan_delete_product
@@ -905,7 +908,8 @@ class CatalogPanel:
 
     def _render_download_error_modal(self) -> None:
         """A modal window shown when an online download failed (e.g. the server refuses a
-        plugin-gated product), instead of failing silently."""
+        plugin-gated product), instead of failing silently, and when the catalog keeps other
+        product data than the download has."""
         title = S.ONLINE_DOWNLOAD
         with self._online_lock:
             if self._open_download_error:
@@ -913,6 +917,7 @@ class CatalogPanel:
                 self._open_download_error = False
             message = self._download_error
             failure = self._download_failure
+            kept = "\n\n".join(self._kept_products)
         if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         if failure:
@@ -922,7 +927,15 @@ class CatalogPanel:
             imgui.push_text_wrap_pos(0.0)
             imgui.text_disabled(message)
             imgui.pop_text_wrap_pos()
+        if kept:
+            imgui.text_wrapped(kept)
         if dialog_buttons(WIDGET_S.OK) == 0:
+            with self._online_lock:
+                # Not what came up in this moment: the window opens again for it.
+                if not self._open_download_error:
+                    self._download_error = None
+                    self._download_failure = ""
+                    self._kept_products.clear()
             imgui.close_current_popup()
         end_dialog()
 
@@ -1475,6 +1488,14 @@ class CatalogPanel:
         with self._online_lock:
             self._download_error = str(error) or type(error).__name__
             self._download_failure = _download_failure(error)
+            self._open_download_error = True
+
+    def tell_kept_products(self, text: str) -> None:
+        """Have the next frame show ``text``: which products of a download the catalog keeps from
+        a project (called on any thread)."""
+        with self._online_lock:
+            if text not in self._kept_products:
+                self._kept_products.append(text)
             self._open_download_error = True
 
     def add_downloaded(self) -> None:

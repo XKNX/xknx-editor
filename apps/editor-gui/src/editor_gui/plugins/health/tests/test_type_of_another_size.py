@@ -197,7 +197,10 @@ def test_an_import_names_those_whose_type_it_changed(
     )
     (expected,) = (line for line in _health(editor) if "1/1/1" in line)
     assert text.splitlines()[-1] == expected
-    assert "1/1/2" not in text
+    # Only its new name is told.
+    assert [line for line in text.splitlines() if "1/1/2" in line] == [
+        '1/1/2: "Light 1/1/2" -> "Two"'
+    ]
     # The result says it, so no message beside it.
     assert _told(editor) == []
 

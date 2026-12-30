@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import time
 from pathlib import Path
 
 import pytest
@@ -15,6 +14,7 @@ from xknxeditor.app.plugins.project.button_runner import ButtonRunner
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.service_mixins.history_labels import _history_label
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.prod import Application
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.ui import UiButton
@@ -205,11 +205,7 @@ def _run_button(
         id=f"{APP}_B-1", text="Run", handler=handler, handler_parameters=params or None
     )
     runner.start(device, button)
-    deadline = time.monotonic() + 10
-    while runner.busy and time.monotonic() < deadline:
-        time.sleep(0.01)
-        runner.poll()
-    assert not runner.busy
+    wait_until(lambda: not runner.busy, "the script", step=runner.poll)
     assert not device.script_running
     return device
 

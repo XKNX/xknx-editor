@@ -124,6 +124,17 @@ def _linker(
         security_mode=mode, effective_security_mode=mode, links=linked
     )
     service.com_object_requires_security = required.__contains__
+    # Outside of a linking step: each link asks anew.
+    service._security_answers = None
+    for name in (
+        "_current_answers",
+        "_link_needs_security",
+        "_link_device_secure",
+        "secure_commissioning_of",
+    ):
+        setattr(
+            service, name, functools.partial(getattr(ProjectService, name), service)
+        )
     return service
 
 

@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Apparat"
 
+msgid "First Label"
+msgstr "Första etiketten"
+
 msgid "Manufacturer"
 msgstr "Tillverkare"
 
@@ -63,6 +66,12 @@ msgstr "Lägg till objekt med \"{add_device}\" eller \"{add_objects}\"."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Välj en gruppadress per rad, eller fyll alla med \"{match}\" eller \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Rad {row}, kolumn {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Etiketten som det första arket börjar med, för ett ark som redan är påbörjat. Räknas rad för rad uppifrån till vänster."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\" förbinder varje rad som har en."
@@ -677,6 +686,12 @@ msgstr "Projekt-ID"
 
 msgid "Original Project ID"
 msgstr "Ursprungligt projekt-ID"
+
+msgid "Project Number"
+msgstr "Projektnummer"
+
+msgid "Contract Number"
+msgstr "Avtalsnummer"
 
 msgid "Master Data (Signed)"
 msgstr "Masterdata (signerade)"
@@ -1448,6 +1463,22 @@ msgstr "Ta bort mapp"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Ta bort den här mappen och alla gruppadresser i den? Detta kan ångras."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Den här mappen är tom. Ta bort den? Detta kan ångras."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} grupp i den tas också bort."
+msgstr[1] "{count} grupper i den tas också bort."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} gruppadress tas bort."
+msgstr[1] "{count} gruppadresser tas bort."
+
+msgid "There is no group address in it."
+msgstr "Det finns ingen gruppadress i den."
+
 msgid "Invalid address or already in use."
 msgstr "Ogiltig adress eller används redan."
 
@@ -1763,11 +1794,14 @@ msgstr "Vill du ta över dess serienummer? Programmeringen börjar då om med de
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Enheten på adressen {address} har serienumret {found}, projektet har {stored} för den här enheten."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Vill du ta över dess serienummer och programmera den här enheten? Programmeringen börjar då om och skriver över den. Med Nej skrivs ingenting."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Vill du ta över dess serienummer och programmera den här enheten? Programmeringen börjar då om och laddar allt i den: applikationsprogram, parametrar, gruppkommunikation och, om den har en, mediekonfigurationen (IP-inställningar). Med Nej skrivs ingenting."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} övertaget: programmeringen börjar om med det."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Serienummer {serial} övertaget: programmeringen börjar om och laddar allt i enheten ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Vill du skriva över applikationsprogrammet (det kan ta flera minuter)?"
@@ -1804,6 +1838,18 @@ msgstr "Startad av en MCP-klient."
 
 msgid "failed"
 msgstr "misslyckad"
+
+msgid "Show Device"
+msgstr "Visa apparat"
+
+msgid "This is no operation on a device of the project"
+msgstr "Detta är ingen åtgärd på en apparat i projektet"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Den här åtgärden hör till ett projekt som var öppet tidigare"
+
+msgid "The device was deleted from the project"
+msgstr "Apparaten har tagits bort från projektet"
 
 msgid "No details available"
 msgstr "Inga detaljer tillgängliga"
@@ -2514,6 +2560,21 @@ msgstr "Bara i {name}"
 
 msgid "Different"
 msgstr "Olika"
+
+msgid "All differences"
+msgstr "Alla skillnader"
+
+msgid "Filter differences…"
+msgstr "Filtrera skillnader…"
+
+msgid "No difference fits the filter."
+msgstr "Ingen skillnad matchar filtret."
+
+msgid "This element was deleted since the comparison."
+msgstr "Det här elementet har tagits bort sedan jämförelsen."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projektet används av en annan uppgift. Försök igen om en stund."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3837,6 +3898,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grupp fick en annan beskrivning."
 msgstr[1] "{count} grupper fick en annan beskrivning."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grupp fick ett annat namn:"
+msgstr[1] "{count} grupper fick ett annat namn:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} gruppadress fick ett annat namn:"
+msgstr[1] "{count} gruppadresser fick ett annat namn:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7025,6 +7096,15 @@ msgstr "Kanaltilldelningar"
 msgid "No channel assignments saved on this line."
 msgstr "Inga kanaltilldelningar sparade på denna linje."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (sparad för adress {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Sparad för en annan enhet ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "”Ta bort tilldelning” tar bort tilldelningen som är sparad för adress {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Inga kanaler av denna typ är aktiverade i enhetsparametrarna."
 
@@ -7125,6 +7205,17 @@ msgstr "Varken sänder eller tar emot"
 
 msgid "The product data of the device is missing"
 msgstr "Apparatens produktdata saknas"
+
+msgid "Not linked yet"
+msgstr "Inte förbunden än"
+
+msgid "Sender: {devices}"
+msgstr "Sändare: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} förbundet gruppobjekt"
+msgstr[1] "{count} förbundna gruppobjekt"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

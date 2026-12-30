@@ -4,6 +4,7 @@ without a confirmation; in the clear and secured with the Tool Key alike."""
 from __future__ import annotations
 
 import asyncio
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -20,6 +21,7 @@ from xknxeditor.app.plugins.connection.service import (
 )
 from xknxeditor.app.plugins.connection.tests.simulated_device import (
     Answer,
+    SerialFault,
     SimulatedDevice,
 )
 from xknxeditor.download import management_transport, secure_session
@@ -29,6 +31,7 @@ from xknxeditor.download.errors import (
     ConnectionNotTaken,
     FrameNotSent,
     MasterResetRefused,
+    SerialNumberDiffers,
 )
 from xknxeditor.download.master_reset import MasterResetResult
 
@@ -60,6 +63,8 @@ class _Setup:
         self.device = SimulatedDevice(
             self.xknx, _ADDRESS, tool_key=_TOOL_KEY if secured else None, **device
         )
+        # The serial number the project has for the device.
+        self.stored: bytes | None = None
         self.log = MagicMock()
         self.service = ConnectionService()
         self.service.set_logger(self.log)
@@ -70,7 +75,9 @@ class _Setup:
         self.service._security_for = lambda device: security  # type: ignore[method-assign]
 
     def start(self) -> Any:
-        future = self.service.master_reset_device(_DEVICE, _FACTORY_RESET)
+        future = self.service.master_reset_device(
+            _DEVICE, _FACTORY_RESET, project_serial_number=self.stored
+        )
         assert future is not None
         return future
 
@@ -91,6 +98,95 @@ async def test_a_confirmed_reset(secured: bool) -> None:
     setup.log.info.assert_called_with(
         "Master reset confirmed by the device", address=_ADDRESS, process_time=7
     )
+
+
+_SERIAL = bytes.fromhex("00FA12345678")
+_STORED = bytes.fromhex("00FA0A0B0C0D")
+
+
+def _application_payloads(setup: _Setup) -> int:
+    """How many frames with a payload the device was sent."""
+    return sum(frame.payload is not None for frame in setup.device.frames)
+
+
+async def test_another_device_is_not_reset(secured: bool) -> None:
+    setup = _Setup(secured, serial=_SERIAL)
+    setup.stored = _STORED
+    with pytest.raises(SerialNumberDiffers) as error:
+        await setup.reset()
+    assert (error.value.found, error.value.stored) == (_SERIAL, _STORED)
+    assert setup.device.resets == []
+    # It did not restart: the next connection need not wait.
+    assert not management_transport._RESTARTED_AT  # pyright: ignore[reportPrivateUsage]
+
+
+async def test_the_project_s_device_is_reset_after_one_more_read(secured: bool) -> None:
+    before, setup = _Setup(secured), _Setup(secured, serial=_SERIAL)
+    await before.reset()
+    management_transport._RESTARTED_AT.clear()  # pyright: ignore[reportPrivateUsage]
+    setup.stored = _SERIAL
+    assert await setup.reset() == MasterResetResult(confirmed=True, process_time=0)
+    assert setup.device.resets == [_FACTORY_RESET]
+    assert before.device.serial_reads == 0 and setup.device.serial_reads == 1
+    assert setup.device.connections == before.device.connections
+    assert _application_payloads(setup) == _application_payloads(before) + 1
+
+
+@pytest.mark.parametrize("fault", ["lost", "disconnect"])
+@pytest.mark.parametrize("stored", [_SERIAL, _STORED], ids=["right", "other"])
+async def test_a_serial_number_that_got_lost_once_is_read_again(
+    secured: bool, monkeypatch: pytest.MonkeyPatch, fault: SerialFault, stored: bytes
+) -> None:
+    monkeypatch.setattr(management, "MANAGEMENT_ACK_TIMEOUT", 0.1)
+    monkeypatch.setattr(management, "MANAGEMENT_CONNECTION_TIMEOUT", 0.5)
+    setup = _Setup(secured, serial=_SERIAL, serial_fault=fault)
+    setup.stored = stored
+    if stored == _SERIAL:
+        assert (await setup.reset()).confirmed
+        assert setup.device.resets == [_FACTORY_RESET]
+    else:
+        with pytest.raises(SerialNumberDiffers):
+            await setup.reset()
+        assert setup.device.resets == []
+    assert setup.device.serial_reads == 2
+
+
+async def test_a_device_that_does_not_tell_its_serial_number_is_reset(
+    secured: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(management, "MANAGEMENT_ACK_TIMEOUT", 0.1)
+    monkeypatch.setattr(management, "MANAGEMENT_CONNECTION_TIMEOUT", 0.5)
+    setup = _Setup(secured)
+    setup.stored = _STORED
+    assert await setup.reset() == MasterResetResult(confirmed=True, process_time=0)
+    assert setup.device.serial_reads > 0
+    assert setup.device.resets == [_FACTORY_RESET]
+
+
+async def test_a_bcu_1_is_reset_without_asking_for_its_serial_number(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from xknxeditor.download import merge
+
+    asked: list[str] = []
+
+    def none(_master: object, mask: str) -> bool:
+        asked.append(mask)
+        return False
+
+    monkeypatch.setattr(merge, "mask_has_property_services", none)
+    setup = _Setup(False, serial=_SERIAL)
+    app: Any = SimpleNamespace(
+        program=SimpleNamespace(mask_version="MV-0012", dynamic=None)
+    )
+    device = Device(node_id=1, name="Old", app=app, individual_address=_ADDRESS)
+    future = setup.service.master_reset_device(
+        device, _FACTORY_RESET, project_serial_number=_STORED
+    )
+    assert future is not None
+    assert (await asyncio.wrap_future(future)).confirmed
+    assert asked == ["MV-0012"]
+    assert setup.device.serial_reads == 0
 
 
 @pytest.mark.parametrize(

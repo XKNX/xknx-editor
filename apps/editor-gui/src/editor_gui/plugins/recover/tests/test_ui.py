@@ -35,7 +35,7 @@ __all__ = ["recovery"]
 @pytest.mark.parametrize("width", [400, 1100])
 @pytest.mark.parametrize("variants", [1, 2])
 def test_results_render_candidates_without_changing_selection(
-    width: int, variants: int
+    width: int, variants: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     context = imgui.create_context()
     try:
@@ -48,6 +48,14 @@ def test_results_render_candidates_without_changing_selection(
         )
         service._api.project = SimpleNamespace(is_open=False)
         service.fetch_error = "alternative catalog: offline"
+        service.kept_products = "Kept from a project: Actuator"
+        wrapped: list[str] = []
+        text_wrapped = imgui.text_wrapped
+        monkeypatch.setattr(
+            ui.imgui,
+            "text_wrapped",
+            lambda text: (wrapped.append(text), text_wrapped(text)),
+        )
         panel = RecoverPanel(service)
         for _ in range(3):
             imgui.new_frame()
@@ -57,6 +65,7 @@ def test_results_render_candidates_without_changing_selection(
             panel._render_results()
             imgui.end()
             imgui.end_frame()
+        assert {service.fetch_error, service.kept_products} <= set(wrapped)
         assert entry.selected == (variants == 1)
         assert len(entry.catalog_candidates) == variants
     finally:

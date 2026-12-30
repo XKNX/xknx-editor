@@ -16,6 +16,10 @@ from editor_gui.plugins.recover.strings import S
 from editor_gui.plugins.recover.ui import RecoverPanel
 from editor_gui.strings import S as APP_S
 from editor_gui.widgets import replace_file
+from xknxeditor.app.plugins.backups.service import BackupService
+from xknxeditor.app.plugins.backups.settings import BackupSettings
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.logger.service import LogService
 
 from .project_switch_support import Recovery, files
 
@@ -55,6 +59,8 @@ class _Window:
         self.house = recovery.folder / "Haus.xknx"
         (recovery.folder / "B.xknx").rename(self.house)
         assert _devices(self.house) == 1
+        # What the question of the last frames said.
+        self.texts: list[str] = []
 
     def choose(self, name: str) -> None:
         """Close the save dialog of Create New Project… with ``name``."""
@@ -93,6 +99,13 @@ def window(
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
     io.set_ini_filename("")
     made = _Window(Recovery(files, tmp_path), Clicks(monkeypatch, replace_file))
+    wrapped = imgui.text_wrapped
+
+    def text_wrapped(text: str) -> None:
+        made.texts.append(text)
+        wrapped(text)
+
+    monkeypatch.setattr(imgui, "text_wrapped", text_wrapped)
     yield made
     made.recovery.project.close()
     imgui.destroy_context(context)
@@ -109,6 +122,7 @@ def test_an_existing_project_is_kept_until_the_user_confirms(
     assert not window.press(APP_S.BTN_OVERWRITE)
 
     window.choose(name)
+    assert any("File > Backups" in text for text in window.texts)
     assert window.press(APP_S.BTN_OVERWRITE)
     assert window.open_name() == "Haus.xknx"
     assert [name for _id, name, _value in window.recovery.devices()] == ["Recovered"]
@@ -157,6 +171,29 @@ def test_a_failure_is_shown_and_keeps_the_file(
     assert window.press(APP_S.BTN_OVERWRITE)
     assert "No space left" in window.service.apply_error
     assert window.open_name() == "A.xknx" and _devices(window.house) == 1
+
+
+def test_the_project_replaced_is_a_backup_that_can_be_restored(
+    window: _Window, tmp_path: Path
+) -> None:
+    project = window.recovery.project
+    backups = BackupService(project, project.io_lock, Logger(LogService(), "backups"))
+    blocked = tmp_path / "blocked"
+    blocked.write_text("a file, not a folder", encoding="utf-8")
+    backups.set_settings(BackupSettings(str(blocked)))
+    window.choose("Haus")
+    assert window.press(APP_S.BTN_OVERWRITE)
+    assert "was not replaced" in window.service.apply_error
+    assert window.open_name() == "A.xknx" and _devices(window.house) == 1
+
+    backups.set_settings(BackupSettings(str(tmp_path / "backups")))
+    window.choose("Haus")
+    assert window.press(APP_S.BTN_OVERWRITE)
+    assert [name for _id, name, _value in window.recovery.devices()] == ["Recovered"]
+    [path] = project.replaced_backups
+    assert any(str(path) in text for _level, text in project.take_notices())
+    backups.restore(backups.find(str(path)))
+    assert [name for _id, name, _value in window.recovery.devices()] == ["B device"]
 
 
 def test_a_snapshot_never_lands_on_a_file_nobody_was_asked_about(

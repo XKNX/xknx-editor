@@ -2852,6 +2852,13 @@ class ProjectMessages:
         )
 
     @property
+    def SERIAL_NUMBER_TAKEN_OVER_LOADS_ALL(self) -> str:
+        return _(
+            "Serial number {serial} taken over: the download starts again and loads "
+            "everything into the device ({scope})."
+        )
+
+    @property
     def OTHER_APPLICATION_LOADED(self) -> str:
         return _(
             "The application program currently loaded in the device is different from "
@@ -3329,6 +3336,19 @@ class ProjectMessages:
             "The device was programmed. Saving the result to the project is still pending. "
             "Do not retry. Another call writes to the bus again."
         )
+
+    @property
+    def OPERATION_NOT_ON_A_DEVICE(self) -> str:
+        # Why an entry in Operations leads to no device (this and the next two).
+        return _("This is no operation on a device of the project")
+
+    @property
+    def OPERATION_OF_EARLIER_PROJECT(self) -> str:
+        return _("This operation belongs to a project opened before")
+
+    @property
+    def OPERATION_DEVICE_DELETED(self) -> str:
+        return _("The device was deleted from the project")
 
     @property
     def OPERATION_FAILED(self) -> str:

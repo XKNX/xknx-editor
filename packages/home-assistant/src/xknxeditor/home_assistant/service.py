@@ -542,13 +542,14 @@ class HomeAssistantService(Integration):
     def question(self) -> tuple[str, ...] | None:
         """What the user has to decide about the open project, answered or not: whether to use it
         in Home Assistant, as the KNX integration does not hold it, or whether it replaces a
-        newer version. None: nothing. Another project or version is another question."""
+        newer version. None: nothing (also for an untitled project not linked yet: it is only
+        used when the user chooses it). Another project or version is another question."""
         guid = self.project_guid()
         state = self.state
         if guid is None:
             return None
         if state is LinkState.NOT_LINKED:
-            return (guid,)
+            return None if self._project.is_untitled else (guid,)
         opened = self.opened_last_modified
         if state is LinkState.OLDER_COPY and opened is not None:
             return (guid, self.held_last_modified, opened)

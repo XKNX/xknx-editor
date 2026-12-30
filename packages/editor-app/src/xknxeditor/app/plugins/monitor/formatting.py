@@ -49,6 +49,7 @@ from xknxeditor.app.value_texts import translated_forced_value, translated_value
 from xknxeditor.app.word_search import search_text
 
 if TYPE_CHECKING:
+    from xknxeditor.app.plugins.project.service_mixins.linked_objects import ValueType
     from xknxeditor.proj.core.service import SpaceInfo
 
 
@@ -128,10 +129,18 @@ PRINT_WEIGHTS = (
 class GroupAddressEntry:
     address: str
     name: str
+    # The type the address itself has: only this one is taken for sending.
     dpt: str | None = None
     building_part: str = ""
     building_function: str = ""
     description: str = ""
+    # Without one, the type all linked group objects have: for showing values.
+    object_dpt: str | None = None
+
+    @property
+    def value_dpt(self) -> str | None:
+        """The type the values of the address are shown in."""
+        return self.dpt or self.object_dpt
 
 
 @dataclass(frozen=True, slots=True)
@@ -249,8 +258,10 @@ def build_index(
     formats: dict[str, DptFormat] | None = None,
     decimal: str = ",",
     type_names: Mapping[str, str] | None = None,
+    value_types: Mapping[int, ValueType] | None = None,
 ) -> ProjectIndex:
     """Index the project's group addresses and devices with their building part and function.
+    ``value_types``: see ``ProjectService.value_types``.
     ``type_names`` are those of ``shown_master_names``; without them the types are in English."""
     ga_place: dict[int, tuple[str, str]] = {}
     device_place: dict[int, str] = {}
@@ -270,6 +281,7 @@ def build_index(
     gas: dict[int, GroupAddressEntry] = {}
     for ga in group_addresses:
         part, function = ga_place.get(ga.id, ("", ""))
+        shown = value_types.get(ga.id) if value_types else None
         gas[ga.raw] = GroupAddressEntry(
             address=ga.address,
             name=ga.name,
@@ -277,6 +289,7 @@ def build_index(
             building_part=part,
             building_function=function,
             description=ga.description,
+            object_dpt=shown.token if shown and shown.from_objects else None,
         )
     entries: dict[int, DeviceEntry] = {}
     for device in devices:
@@ -350,6 +363,11 @@ def dpt_text(token: str | None, names: Mapping[str, str] | None = None) -> str:
         return f"{dpt_code(token)} {type_name(dpt, names or {})}".strip()
     dpt = lookup_or_make_dpt(f"{main}.{sub}")
     return f"{dpt.code} {type_name(dpt, names or {})}".strip()
+
+
+def type_origin_text(text: str, *, from_objects: bool) -> str:
+    """The type ``text`` as it is, or marked as that of the linked group objects."""
+    return S.TYPE_FROM_OBJECTS.format(type=text) if from_objects and text else text
 
 
 def raw_value_text(payload: Any) -> str:
@@ -899,6 +917,7 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
         cells[idx["source_description"]] = device.description
     destination = frame.destination or 0
     dpt: str | None = None
+    from_objects = False
     if frame.group:
         cells[idx["destination_address"]] = index.group_address_text(destination)
         entry = index.group_addresses.get(destination)
@@ -907,7 +926,8 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
             cells[idx["building_function"]] = entry.building_function
             cells[idx["building_part"]] = entry.building_part
             cells[idx["destination_description"]] = entry.description
-            dpt = entry.dpt
+            dpt = entry.value_dpt
+            from_objects = not entry.dpt
     else:
         cells[idx["destination_address"]] = individual_address_text(destination)
         target = index.devices.get(destination)
@@ -917,7 +937,9 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
             cells[idx["destination_description"]] = target.description
     cells[idx["hop_count"]] = str(frame.hop_count)
     if frame.value_payload is not None:
-        cells[idx["dpt"]] = dpt_text(dpt, index.type_names)
+        cells[idx["dpt"]] = type_origin_text(
+            dpt_text(dpt, index.type_names), from_objects=from_objects
+        )
         cells[idx["raw_value"]] = raw_value_text(frame.value_payload)
     info = info_text(frame, dpt, index)
     cells[idx["info"]] = (
@@ -946,7 +968,7 @@ def _english_type(
     entry = index.group_addresses.get(frame.destination or 0)
     names = index.type_names
     english = names.english if isinstance(names, TypeNames) else names
-    return dpt_text(entry.dpt, english) if entry is not None else ""
+    return dpt_text(entry.value_dpt, english) if entry is not None else ""
 
 
 def _english_value(record: MonitorRecord, index: ProjectIndex) -> str:
@@ -956,10 +978,10 @@ def _english_value(record: MonitorRecord, index: ProjectIndex) -> str:
     if shown_locale() == "en" or frame is None or frame.value_payload is None:
         return ""
     entry = index.group_addresses.get(frame.destination or 0) if frame.group else None
-    if entry is None or not entry.dpt:
+    if entry is None or not entry.value_dpt:
         return ""
     with in_english():
-        return info_text(frame, entry.dpt, index)
+        return info_text(frame, entry.value_dpt, index)
 
 
 def record_cells(

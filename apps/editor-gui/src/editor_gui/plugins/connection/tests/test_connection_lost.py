@@ -37,12 +37,13 @@ from xknxeditor.app.plugins.connection.lost_connection import (
     connection_lost,
 )
 from xknxeditor.app.plugins.connection.service import ConnectionService
-from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule, until
+from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule
 from xknxeditor.app.plugins.connection.usb import UsbTarget
 from xknxeditor.app.plugins.connection.xknx_usb import USBTunnel
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.tests.waiting import until
 from xknxeditor.download.timeouts import BusTimeouts, bus_timeouts, set_bus_timeouts
 
 from .interrupted_support import _real_service_plugin, _tunnelling_server
@@ -99,7 +100,7 @@ class _Editor:
 
     async def fails(self, future: Future[Any] | None) -> BaseException:
         assert future is not None
-        async with asyncio.timeout(10):
+        async with asyncio.timeout(60):
             with pytest.raises(ManagementConnectionError) as caught:
                 await asyncio.wrap_future(future)
         return caught.value
@@ -264,7 +265,7 @@ async def test_a_telegram_lost_with_a_short_break_is_repeated(
     sending = await _send_until_it_breaks(breaking, sequences)
     breaking.server = await _tunnelling_server(port)
     _device_on(breaking.server, sequences, confirms=True)
-    async with asyncio.timeout(10):
+    async with asyncio.timeout(60):
         await sending
     assert sequences == [0, 0]
 

@@ -50,16 +50,16 @@ msgid "General"
 msgstr "Të përgjithshme"
 
 msgid "Venetian blind open"
-msgstr "Grila venedikase e hapur"
+msgstr "Grilë veneciane e hapur"
 
 msgid "Venetian blind closed"
-msgstr "Grila venedikase e mbyllur"
+msgstr "Grilë veneciane e mbyllur"
 
 msgid "Roller shutter"
-msgstr "Grilë me rrotullim"
+msgstr "Roletë"
 
 msgid "Projection awning"
-msgstr "Tendë me projeksion"
+msgstr "Tendë me krahë që dalin përpara"
 
 msgid "Patio awning"
 msgstr "Tendë verande"

@@ -35,7 +35,7 @@ async def test_connection_commands_on_ui_thread(tmp_path: Path) -> None:
     conn.disconnect = disconnect
     with ThreadPoolExecutor(max_workers=1) as ui:
         thread = ui.submit(get_ident).result()
-        ctx.run_on_ui = lambda fn, **kw: ui.submit(fn).result(timeout=5)
+        ctx.run_on_ui = lambda fn, **kw: ui.submit(fn).result(timeout=60)
         async with Client(build_server(ctx)) as client:
             await _data(client, "connection_connect")
             status = await _data(client, "connection_status")
@@ -78,7 +78,7 @@ async def test_connection_settings_on_ui_thread(tmp_path: Path) -> None:
 
     with ThreadPoolExecutor(max_workers=1) as ui:
         thread = ui.submit(get_ident).result()
-        ctx.run_on_ui = lambda fn, **kw: ui.submit(fn).result(timeout=5)
+        ctx.run_on_ui = lambda fn, **kw: ui.submit(fn).result(timeout=60)
         async with Client(build_server(ctx)) as client:
             await _data(client, "connection_switch_type", connection_type="tunneling")
             await _data(

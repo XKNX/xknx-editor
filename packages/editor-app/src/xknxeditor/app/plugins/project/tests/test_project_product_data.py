@@ -7,7 +7,6 @@ from __future__ import annotations
 import io
 import shutil
 import sqlite3
-import time
 import zipfile
 from pathlib import Path
 
@@ -18,6 +17,7 @@ from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.proj.core.manufacturer_xml import merge_members
 from xknxeditor.proj.core.product_data import unzip_members, zip_members
 from xknxeditor.proj.core.service import ProjectService as CoreProjectService
@@ -102,10 +102,12 @@ def test_product_data_is_stored_while_the_project_is_open(tmp_path: Path) -> Non
     proj.add_device(
         product.product_ref_id, product.hardware2program_ref_id, "Button", app
     )
-    deadline = time.monotonic() + 30
-    while not _members(path) and time.monotonic() < deadline:
-        proj.take_product_data()
-        time.sleep(0.05)
+    wait_until(
+        lambda: _members(path),
+        "the product data in the project file",
+        step=proj.take_product_data,
+        pause=0.05,
+    )
     assert f"M-0008/{_APP_ID}.xml" in _members(path)
     proj.close()
 

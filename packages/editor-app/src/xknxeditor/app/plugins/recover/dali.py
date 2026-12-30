@@ -8,6 +8,7 @@ from dataclasses import asdict, replace
 from typing import TYPE_CHECKING, Any, cast
 from xml.etree import ElementTree as ET
 
+from xknxeditor.app.plugin_blob_readers.dali_backup.gc16 import template_mode_refs
 from xknxeditor.dali import MdtDaliCommissioner, MdtDaliConnection
 from xknxeditor.dali.configuration import compile_configuration
 from xknxeditor.dali.configuration_readback import (
@@ -339,11 +340,17 @@ def _logical_parameters(
             item = _slot(root, "pbs", "BtnInput", index)
             item.set("description", _value(ui, prefix + "Description") or "")
             _button_layout(item, int(fold), int(count))
-    # A gc16 application has the modes of each channel, named by its number.
-    prefix = str(channel + 1) if root.get("type") == "gc16" else ""
-    for template in root.findall("templates/Tpl"):
-        number = int(template.get("index", "0")) + 1
-        mode = _value(ui, f"{prefix}PROP-TEMPLATE_MODE.{number}")
+    templates = root.findall("templates/Tpl")
+    # A gc16 application has the modes of each channel.
+    gc16 = root.get("type") == "gc16"
+    refs = template_mode_refs(ui, channel) if gc16 and templates else {}
+    for template in templates:
+        index = int(template.get("index", "0"))
+        if gc16:
+            ref = refs.get(index)
+            mode = ui.get_value(ref) if ref is not None else None
+        else:
+            mode = _value(ui, f"PROP-TEMPLATE_MODE.{index + 1}")
         if mode is not None:
             template.set(
                 "mode", {"0": "Disabled", "1": "Enabled", "2": "Controlled"}[mode]

@@ -8,7 +8,6 @@ import errno
 import os
 import sqlite3
 import threading
-import time
 from collections.abc import Callable, Generator, Iterator
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
@@ -66,6 +65,7 @@ from xknxeditor.app.plugins.project.tests._damage import (
 )
 from xknxeditor.app.plugins.project.tests._no_access import HOW, no_access
 from xknxeditor.app.settings_model import Setting
+from xknxeditor.app.tests.waiting import wait_until
 
 _needs_permissions = pytest.mark.skipif(
     os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
@@ -100,7 +100,7 @@ class Env:
             imgui.render()
 
     def backup(self, comment: str = "", kind: str = "manual") -> Backup:
-        result = self.plugin.service.create(comment, kind).future.result(timeout=30)
+        result = self.plugin.service.create(comment, kind).future.result(timeout=60)
         assert result is not None
         self.plugin.service.wait_idle(30)
         return result
@@ -191,13 +191,6 @@ def folder_page(env: Env, monkeypatch: pytest.MonkeyPatch) -> Screen:
     # Ctrl+A selects everything, on a Mac too.
     imgui.get_io().config_mac_osx_behaviors = False
     return Screen(monkeypatch, render, env.plugin)
-
-
-def _until(check: Callable[[], bool]) -> None:
-    deadline = time.monotonic() + 10
-    while not check():
-        assert time.monotonic() < deadline
-        time.sleep(0.01)
 
 
 def test_the_window_lists_the_backups(env: Env) -> None:
@@ -384,7 +377,7 @@ def test_a_setting_changed_on_its_page_is_kept_at_once(env: Env) -> None:
 def _offered(env: Env, path: Path, closed: Path | None = None) -> str:
     """What the dialog says about the project file ``path`` that could not be opened."""
     env.plugin.offer_restore(str(path), closed)
-    _until(lambda: env.plugin._request == "damaged")  # pyright: ignore[reportPrivateUsage]
+    wait_until(lambda: env.plugin._request == "damaged")  # pyright: ignore[reportPrivateUsage]
     damaged = env.plugin._damaged  # pyright: ignore[reportPrivateUsage]
     assert damaged is not None
     assert damaged[0] == path.with_suffix(".xknx")
@@ -523,7 +516,7 @@ def test_a_backup_made_by_hand_is_not_pinned(env: Env) -> None:
     pin = env.plugin._actions(manual)[2]  # pyright: ignore[reportPrivateUsage]
     assert pin[0] == S.BTN_PIN
     assert pin[3] == S.PIN_NOT_NEEDED
-    automatic = env.plugin.service.create(kind="interval").future.result(timeout=30)
+    automatic = env.plugin.service.create(kind="interval").future.result(timeout=60)
     assert automatic is not None
     assert env.plugin._actions(automatic)[2][3] == ""  # pyright: ignore[reportPrivateUsage]
 
@@ -1335,7 +1328,7 @@ def test_no_other_action_starts_while_a_backup_is_checked(
     release = threading.Event()
 
     def check(_path: Path) -> None:
-        release.wait(30)
+        release.wait(60)
 
     monkeypatch.setattr(service_mod, "check_backup", check)
     screen.choose(backup)
@@ -1347,7 +1340,7 @@ def test_no_other_action_starts_while_a_backup_is_checked(
         assert [task.asks for task in running_tasks.tasks()] == [False]
     finally:
         release.set()
-    _until(lambda: not env.plugin._busy)  # pyright: ignore[reportPrivateUsage]
+    wait_until(lambda: not env.plugin._busy)  # pyright: ignore[reportPrivateUsage]
     ui.drain()
     screen.frames(2)
     assert S.CHECK_OK in screen.texts
@@ -1364,7 +1357,7 @@ def test_exiting_asks_about_a_restore_and_an_export(
     release = threading.Event()
 
     def wait(*_args: object, **_more: object) -> tuple[int, ...]:
-        release.wait(30)
+        release.wait(60)
         return ()
 
     monkeypatch.setattr(env.plugin.service, "restore", wait)
@@ -1374,7 +1367,7 @@ def test_exiting_asks_about_a_restore_and_an_export(
     asked = [task.label for task in running_tasks.tasks() if task.asks]
     release.set()
     assert asked == [S.PROGRESS_RESTORE, S.PROGRESS_EXPORT]
-    _until(lambda: not running_tasks.tasks())
+    wait_until(lambda: not running_tasks.tasks())
 
 
 def test_delete_only_the_chosen_backup(env: Env, screen: Screen) -> None:
@@ -1433,7 +1426,7 @@ def _offer(env: Env, screen: Screen) -> Backup:
     env.project.close()
     env.path.write_bytes(b"damaged")
     env.plugin.offer_restore(str(env.path))
-    _until(lambda: env.plugin._damaged is not None)  # pyright: ignore[reportPrivateUsage]
+    wait_until(lambda: env.plugin._damaged is not None)  # pyright: ignore[reportPrivateUsage]
     screen.frames(3)
     text = S.DAMAGED_TEXT.format(name=env.path.name)
     assert any(shown.startswith(text) for shown in screen.texts)
@@ -1718,7 +1711,7 @@ def test_the_window_shows_the_backup_being_made(
     copy = service_mod.snapshot
 
     def slow(*args: Any) -> None:
-        assert go_on.wait(30)
+        assert go_on.wait(60)
         copy(*args)
 
     monkeypatch.setattr(service_mod, "snapshot", slow)

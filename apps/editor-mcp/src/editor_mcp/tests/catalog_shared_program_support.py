@@ -29,6 +29,14 @@ def _provide(ctx: McpContext, *files: tuple[Version, ...]) -> None:
         ctx.api.catalog.import_knxprod_data(knxprod(*versions))
 
 
+def _lose_file(ctx: McpContext, product: str, program: str) -> None:
+    """The stored product file that has ``product`` is gone."""
+    source = ctx.api.catalog.get_product_source(product, program)
+    assert source is not None
+    Path(source[0]).unlink()
+    ctx.api.catalog.refresh()
+
+
 async def _refusal(client: Client, tool: str, **args: Any) -> str:
     result = await client.call_tool(tool, args, raise_on_error=False)
     assert result.is_error

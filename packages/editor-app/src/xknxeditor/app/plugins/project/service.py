@@ -139,7 +139,10 @@ from xknxeditor.app.plugins.project.service_mixins.project_info import (
 from xknxeditor.app.plugins.project.service_mixins.security import (
     FACTORY_RESET as FACTORY_RESET,
 )
-from xknxeditor.app.plugins.project.service_mixins.security import SecurityMixin
+from xknxeditor.app.plugins.project.service_mixins.security import (
+    SecurityAnswers,
+    SecurityMixin,
+)
 from xknxeditor.app.plugins.project.service_mixins.security import (
     SecurityTablesFull as SecurityTablesFull,
 )
@@ -299,6 +302,8 @@ class ProjectService(
         self._refused: Callable[[str], None] | None = None
         # Whether the edits made now are checked together at their end (see whole_copy).
         self._tables_checked_later = False
+        # What the running linking step has asked about KNX Secure (see asking_security_once).
+        self._security_answers: SecurityAnswers | None = None
         self._svc = _ProjectService()
         # The main and middle groups made for a new group address are named in the UI language.
         self._svc.range_names = lambda: RangeNames(
@@ -344,11 +349,11 @@ class ProjectService(
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         # Messages about the local copy of a project on a network drive: (level, text).
         self._notices: list[tuple[str, str]] = []
-        # Saves the project in a file as a backup before an import replaces it (see
-        # BackupService.back_up_replaced, which sets it), and where the last import saved it.
+        # Saves the project in a file as a backup before another one takes its place (see
+        # BackupService.back_up_replaced, which sets it), and where the last one was saved.
         self.back_up_replaced: Callable[[Path, Path, bool], Path | None] | None = None
         self.replaced_backups: tuple[Path, ...] = ()
-        # Whether the open project is closing because an import replaces it.
+        # Whether the open project is closing because an import or a new project replaces it.
         self.being_replaced = False
         # The group addresses edits put in the clear, not told yet (see noticing_unsecured), and
         # whether the running edit looks for them.
