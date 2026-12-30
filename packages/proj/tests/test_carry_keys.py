@@ -6,10 +6,10 @@ from __future__ import annotations
 import itertools
 import shutil
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from contextlib import closing
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import pytest
 from sqlalchemy.exc import OperationalError
@@ -18,14 +18,16 @@ from xknxeditor.proj import ProjectService, ProjectWriteError
 from xknxeditor.proj.core.carry_loaded import Carried, LostKey
 from xknxeditor.proj.core.events import LOADED_FIELDS
 from xknxeditor.proj.core.fdsk import Fdsk
+from xknxeditor.proj.core.knxproj_export import export_knxproj
+from xknxeditor.proj.core.knxproj_import import import_knxproj
 from xknxeditor.proj.core.loaded_keys import LOADED_KEYS
-from xknxeditor.proj.models import Device
+from xknxeditor.proj.models import Device, Event
 
 _PASSWORD = "Projekt-Passwort-9"
 _NEW_PASSWORD = "Anderes-Passwort-7"
-# The serial numbers of three devices, as the project stores them, and Tool Keys.
-_S1, _S2, _S3 = "APoSNFZ4", "APqHZUMh", "APoRIjNE"
-_K1, _K2, _K3 = (bytes([n]) * 16 for n in (0x11, 0x22, 0x33))
+# The serial numbers of four devices, as the project stores them, and Tool Keys.
+_S1, _S2, _S3, _S4 = "APoSNFZ4", "APqHZUMh", "APoRIjNE", "APoRIjNF"
+_K1, _K2, _K3, _K4 = (bytes([n]) * 16 for n in (0x11, 0x22, 0x33, 0x44))
 _EARLY, _LATE, _LATER = (f"2026-0{month}-01T10:00:00Z" for month in (3, 4, 5))
 
 
@@ -627,6 +629,17 @@ def _certificate(serial: str, key: bytes) -> str:
     return Fdsk(base64.b64decode(serial), key).label
 
 
+def _serial_number(serial: str) -> bytes:
+    import base64
+
+    return base64.b64decode(serial)
+
+
+def _codes(site: Site) -> dict[str, bytes]:
+    found = site.svc.device_certificates(site.pid)
+    return {serial: fdsk.key for serial, fdsk in found.items()}
+
+
 def test_the_certificate_of_a_device(site: Site) -> None:
     site.svc.add_device_certificate(site.pid, _certificate(_S1, _K1))
     backup = site.backup()
@@ -637,17 +650,42 @@ def test_the_certificate_of_a_device(site: Site) -> None:
     site.restore(backup)
     keys = site.svc.device_keys(site.pid, site.dev)
     assert keys is not None and keys.fdsk == _K2
-    # The one no device has is an edit like any other.
-    assert set(site.svc.device_certificates(site.pid)) == {_S1, _S2}
+    # Also the one no device has yet.
+    assert set(site.svc.device_certificates(site.pid)) == {_S1, _S2, _S3}
 
 
-def test_undo_and_redo_keep_the_certificate(site: Site) -> None:
+def test_a_certificate_the_backup_has_stays_as_it_is(site: Site) -> None:
+    site.svc.add_device_certificate(site.pid, _certificate(_S1, _K1))
     backup = site.backup()
+    site.svc.add_device_certificate(site.pid, _certificate(_S1, _K2))
+    site.svc.add_device_certificate(site.pid, _certificate(_S2, _K3))
+    site.restore(backup)
+    assert _codes(site) == {_S1: _K1, _S2: _K3}
+    assert site.carried.lost_keys == ()
+
+
+def test_certificates_scanned_since_are_kept_on_the_way_back(site: Site) -> None:
+    """The labels are scanned first, the devices get their serial numbers later."""
+    backup = site.backup()
+    scanned = {_S1: _K1, _S2: _K2, _S3: _K3}
+    for serial, key in scanned.items():
+        site.svc.add_device_certificate(site.pid, _certificate(serial, key))
+    kept = site.restore(backup)
+    assert _codes(site) == scanned
+    assert site.carried.lost_keys == ()
+    site.svc.add_device_certificate(site.pid, _certificate(_S4, _K4))
+    site.restore(kept)
+    assert _codes(site) == {**scanned, _S4: _K4}
+
+
+@pytest.mark.parametrize("assigned", [True, False], ids=["at a device", "at none"])
+def test_undo_and_redo_keep_the_certificate(site: Site, assigned: bool) -> None:
     site.svc.add_device_certificate(site.pid, _certificate(_S2, _K2))
     site.svc.add_device_certificate(site.pid, _certificate(_S3, _K3))
     backup = site.backup()
     site.svc.add_device_certificate(site.pid, _certificate(_S1, _K1))
-    site.load(_K3, _S1)
+    if assigned:
+        site.load(_K3, _S1)
     site.restore(backup)
     assert set(site.svc.device_certificates(site.pid)) == {_S1, _S2, _S3}
     assert site.svc.undo(site.pid)
@@ -657,6 +695,19 @@ def test_undo_and_redo_keep_the_certificate(site: Site) -> None:
     while site.svc.redo(site.pid):
         pass
     assert set(site.svc.device_certificates(site.pid)) == {_S1, _S2, _S3}
+
+
+def test_undone_steps_of_the_list_keep_the_certificate(site: Site) -> None:
+    site.svc.add_device_certificate(site.pid, _certificate(_S2, _K2))
+    site.svc.remove_device_certificate(site.pid, _serial_number(_S2))
+    assert site.svc.undo(site.pid) and site.svc.undo(site.pid)
+    backup = site.backup()
+    site.svc.add_device_certificate(site.pid, _certificate(_S1, _K1))
+    site.restore(backup)
+    found = [set(site.svc.device_certificates(site.pid))]
+    while site.svc.redo(site.pid):
+        found.append(set(site.svc.device_certificates(site.pid)))
+    assert found == [{_S1}, {_S1, _S2}, {_S1}]
 
 
 # --- passwords ---------------------------------------------------------------
@@ -708,6 +759,19 @@ def test_a_backup_without_a_password(tmp_path: Path) -> None:
     assert site.carried.protected
     assert site.svc.project_password(site.pid) == _PASSWORD
     assert site.held() == (_K1,)
+
+
+def test_a_backup_without_a_password_given_a_certificate(tmp_path: Path) -> None:
+    site = Site(tmp_path, None)
+    backup = site.backup()
+    site.svc.set_project_password(site.pid, _PASSWORD)
+    site.password = _PASSWORD
+    site.svc.add_device_certificate(site.pid, _certificate(_S1, _K1))
+    site.restore(backup, None)
+    assert site.carried.protected
+    assert site.svc.project_password(site.pid) == _PASSWORD
+    assert _codes(site) == {_S1: _K1}
+    assert _certificate(_S1, _K1) not in _strings(site.backup())
 
 
 @pytest.mark.parametrize("number", ["read since", "forgotten since"])
@@ -825,3 +889,474 @@ def test_a_later_restore_sees_no_difference_in_the_keys(site: Site) -> None:
     site.load(at=_LATER)
     site.restore(backup)
     assert site.carried.parts == {}
+
+
+# --- another project, imported over the one of the backup --------------------
+
+
+@pytest.fixture
+def imported(tmp_path: Path) -> Iterator[Site]:
+    """The project that was imported over the one of the backup. Its device has the same id."""
+    folder = tmp_path / "imported"
+    folder.mkdir()
+    site = Site(folder, _NEW_PASSWORD)
+    yield site
+    for pid in site.svc.list():
+        site.svc.close(pid)
+
+
+def _as_imported(site: Site, source_id: str) -> None:
+    """No step added the device, as after the import of a .knxproj."""
+    site.row().source_id = source_id
+    site.session().query(Event).delete()
+    site.session().commit()
+    path = site.backup()
+    site.svc.close(site.pid)
+    site.pid = site.svc.open(path, site.password)
+
+
+# Another project, and another export of the same one, where the id has gone to another device.
+@pytest.mark.parametrize("source_id", ["P-0C09-0_DI-1", "P-0C02-0_DI-2"])
+@pytest.mark.parametrize("password", [_PASSWORD, None], ids=["password", "no password"])
+@pytest.mark.parametrize("removed", [False, True])
+def test_a_device_of_another_import_gives_nothing(
+    tmp_path: Path, imported: Site, source_id: str, password: str | None, removed: bool
+) -> None:
+    site = Site(tmp_path, password)
+    if password:
+        site.load(_K1, _S1, at=_EARLY)
+    else:
+        site.load(serial=_S1, at=_EARLY)
+    _as_imported(site, "P-0C02-0_DI-1")
+    backup = site.backup()
+    held = site.held()
+    site.svc.close(site.pid)
+
+    imported.load(_K2, _S2, mac_address="00:00:00:00:00:02")
+    imported.svc.set_device_sequence_number(imported.pid, imported.dev, 200)
+    imported.svc.add_device_certificate(imported.pid, _certificate(_S2, _K3))
+    _as_imported(imported, source_id)
+    assert imported.dev == site.dev
+    if removed:
+        imported.svc.remove_device(imported.pid, imported.dev)
+    imported.restore(backup, password)
+
+    assert (imported.held(), imported.serial()) == (held, _S1)
+    assert imported.svc.device_sequence_number(imported.pid, imported.dev) is None
+    assert "MACAddress" not in (imported.row().ip_config or {})
+    # The restored project keeps its own password, or none, and the other key is told as lost.
+    assert not imported.carried.protected
+    assert imported.svc.is_password_protected(imported.pid) is bool(password)
+    lost = imported.carried.lost_keys
+    assert [key.device_id for key in lost] == [site.dev, None]
+    assert lost[-1] == LostKey(None, "", _S2)
+    assert _codes(imported) == {}
+
+
+@pytest.mark.parametrize("password", [_PASSWORD, None], ids=["password", "no password"])
+@pytest.mark.parametrize("known", [True, False], ids=["one known", "none known"])
+def test_certificates_of_another_import(
+    tmp_path: Path, imported: Site, password: str | None, known: bool
+) -> None:
+    """Only those of the devices of the backup are its own. The other house has no key at all."""
+    site = Site(tmp_path, password)
+    site.load(serial=_S1 if known else _S4, at=_EARLY)
+    _as_imported(site, "P-0C02-0_DI-1")
+    backup = site.backup()
+    site.svc.close(site.pid)
+    for serial, key in ((_S1, _K1), (_S2, _K2), (_S3, _K3)):
+        imported.svc.add_device_certificate(imported.pid, _certificate(serial, key))
+    _as_imported(imported, "P-0C09-0_DI-1")
+    kept = imported.restore(backup, password)
+    left_out = (_S2, _S3) if known else (_S1, _S2, _S3)
+    assert imported.carried.lost_keys == tuple(
+        LostKey(None, "", serial) for serial in left_out
+    )
+    assert _codes(imported) == ({_S1: _K1} if known else {})
+    # The password of the other house comes only with a certificate that needs it.
+    assert imported.carried.protected is (known and password is None)
+    assert imported.svc.is_password_protected(imported.pid) is (
+        known or password is not None
+    )
+    imported.restore(kept, _NEW_PASSWORD)
+    assert _codes(imported) == {_S1: _K1, _S2: _K2, _S3: _K3}
+
+
+def test_the_same_device_of_another_import(tmp_path: Path, imported: Site) -> None:
+    """It has another id in the other project, but the same serial number."""
+    site = Site(tmp_path)
+    other = site.add(6)
+    site.load(_K1, _S1, at=_EARLY)
+    site.load(_K3, _S3, at=_EARLY, device=other)
+    _as_imported(site, "P-0C02-0_DI-1")
+    backup = site.backup()
+    site.svc.close(site.pid)
+    imported.load(_K2, _S3)
+    _as_imported(imported, "P-0C09-0_DI-1")
+    imported.restore(backup)
+    assert (imported.held(), imported.serial()) == ((_K1,), _S1)
+    assert (imported.held(other), imported.serial(other)) == ((_K2, _K3), _S3)
+    assert imported.carried.lost_keys == ()
+
+
+def test_a_newer_export_of_the_same_project(tmp_path: Path, imported: Site) -> None:
+    """The id in the file tells that it is the same device, also without a serial number."""
+    site = Site(tmp_path)
+    site.load(at=_EARLY)
+    _as_imported(site, "P-0C02-0_DI-1")
+    backup = site.backup()
+    site.svc.close(site.pid)
+    imported.load(_K2, _S2)
+    _as_imported(imported, "P-0C02-0_DI-1")
+    imported.restore(backup)
+    assert (imported.held(), imported.serial()) == ((_K2,), _S2)
+
+
+# --- another export of the same project, imported over the one of the backup --
+
+
+class _House:
+    """The project that is exported. Its devices were made in the editor, so each export counts them
+    anew. The device at an address holds the same in every project it is imported into."""
+
+    # By the address of the device.
+    HOLDS: ClassVar = {4: (_S4, _K4), 5: (_S1, _K1), 6: (_S2, _K2), 7: (_S3, _K3)}
+
+    def __init__(self, folder: Path, lines: int = 1) -> None:
+        folder.mkdir()
+        self.site = Site(folder, None)
+        self.first = self.site.segment
+        if lines > 1:
+            self.site.svc.remove_device(self.site.pid, self.site.dev)
+            area = self.site.svc.topology(self.site.pid, 0).areas[0].id
+            self.site.svc.create_line(
+                self.site.pid, area, 9, "Last", medium_type="MT-0"
+            )
+            last = self.site.svc.topology(self.site.pid, 0).areas[0].lines[-1]
+            self.site.segment = last.segments[0].id
+            self.site.dev = self.site.add(5)
+        self.devices = {5: self.site.dev, 6: self.site.add(6), 7: self.site.add(7)}
+
+    def imported(self, name: str) -> Site:
+        """The project as it is now, exported and imported."""
+        folder = self.site.folder / name
+        folder.mkdir()
+        file = folder / "out.knxproj"
+        export_knxproj(self.site.backup(), file, schema="23")
+        path = folder / "p.xknx"
+        import_knxproj(file, path, project_password=_PASSWORD)
+        site = Site.__new__(Site)
+        site.folder, site.password, site.svc = folder, _PASSWORD, ProjectService()
+        site._numbers = itertools.count()  # type: ignore[attr-defined]
+        site.pid = site.svc.open(path, _PASSWORD)
+        site.carried = Carried({}, frozenset())
+        return site
+
+    @classmethod
+    def load(cls, site: Site, at: str = _LATE) -> None:
+        for address, device in _by_address(site).items():
+            serial, key = cls.HOLDS[address]
+            mac_address = f"00:00:00:00:00:0{address}"
+            site.load(key, serial, device=device, at=at, mac_address=mac_address)
+            site.svc.set_device_sequence_number(site.pid, device, address * 100)
+
+
+def _by_address(site: Site) -> dict[int, int]:
+    rows = site.session().query(Device)
+    return {row.address: row.id for row in rows}
+
+
+def _assert_own(site: Site, addresses: Collection[int]) -> None:
+    """Every device has what is its own, and nothing of another one."""
+    devices = _by_address(site)
+    assert devices.keys() == set(addresses)
+    for address, device in devices.items():
+        serial, key = _House.HOLDS[address]
+        assert (site.held(device), site.serial(device)) == ((key,), serial)
+        config = site.row(device).ip_config or {}
+        assert config["MACAddress"] == f"00:00:00:00:00:0{address}"
+        number = site.svc.device_sequence_number(site.pid, device)
+        assert number == address * 100
+
+
+@pytest.fixture
+def house(tmp_path: Path) -> _House:
+    return _House(tmp_path / "house")
+
+
+@pytest.mark.parametrize("gone", [5, 6, 7])
+@pytest.mark.parametrize("removed", [False, True], ids=["there", "removed since"])
+def test_an_export_after_a_device_was_deleted(
+    house: _House, gone: int, removed: bool
+) -> None:
+    """The ones behind it have the ids of their neighbors then."""
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    backup = old.backup()
+    house.site.svc.remove_device(house.site.pid, house.devices[gone])
+    new = house.imported("new")
+    house.load(new)
+    if removed:
+        for device in _by_address(new).values():
+            new.svc.remove_device(new.pid, device)
+    new.restore(backup)
+    _assert_own(new, (5, 6, 7))
+    assert new.carried.lost_keys == ()
+
+
+def test_an_export_after_a_device_was_added(tmp_path: Path) -> None:
+    house = _House(tmp_path / "house", lines=2)
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    backup = old.backup()
+    house.site.add(4, house.first)
+    new = house.imported("new")
+    house.load(new)
+    added = _by_address(new)[4]
+    assert added == _by_address(old)[5]
+    new.restore(backup)
+    _assert_own(new, (5, 6, 7))
+    # The backup does not have it.
+    assert new.carried.lost_keys == (LostKey(added, "Device 4"),)
+
+
+def test_a_loaded_part_of_another_device_does_not_count(house: _House) -> None:
+    """At its place in the file is its neighbor, loaded with the same."""
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    backup = old.backup()
+    house.site.svc.remove_device(house.site.pid, house.devices[5])
+    new = house.imported("new")
+    house.load(new)
+    new.restore(backup)
+    # As the open project knows no load of them under their ids.
+    assert all(row.last_download is None for row in new.session().query(Device))
+    _assert_own(new, (5, 6, 7))
+
+
+@pytest.mark.parametrize("changed", [False, True], ids=["same file", "newer export"])
+def test_a_replaced_device_of_an_export(house: _House, changed: bool) -> None:
+    """Its serial number is no other device's, so it is the same place in the project."""
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    backup = old.backup()
+    if changed:
+        house.site.svc.set_device_name(house.site.pid, house.devices[7], "Other")
+    new = house.imported("new")
+    house.load(new)
+    device = _by_address(new)[6]
+    new.load(_K4, _S4, device=device, at=_LATER)
+    new.restore(backup)
+    assert (new.held(device), new.serial(device)) == ((_K4,), _S4)
+    assert new.carried.lost_keys == ()
+    # The key of the one before is still there.
+    new.svc.set_device_commissioning(new.pid, device, serial_number=_S2)
+    assert new.held(device) == (_K2,)
+
+
+def test_two_devices_exchanged_in_the_project_of_the_backup(house: _House) -> None:
+    """Without an import an id is always the same device, also with the number of another one."""
+    site = house.imported("old")
+    house.load(site, _EARLY)
+    backup = site.backup()
+    devices = _by_address(site)
+    one, two = devices[5], devices[6]
+    site.load(_K2, _S2, device=one)
+    site.load(_K1, _S1, device=two)
+    site.restore(backup)
+    assert (site.held(one)[0], site.serial(one)) == (_K2, _S2)
+    assert (site.held(two)[0], site.serial(two)) == (_K1, _S1)
+    assert site.carried.lost_keys == ()
+
+
+def test_the_key_of_a_device_removed_in_the_imported_project(house: _House) -> None:
+    """The backup is of the project the export was made from, whose device has no serial number."""
+    backup = house.site.backup()
+    new = house.imported("new")
+    device = _by_address(new)[6]
+    new.load(_K2, _S2, device=device)
+    new.svc.remove_device(new.pid, device)
+    lost = [LostKey(device, "Device 6")]
+    assert new.lost(backup, None) == lost
+    kept = new.restore(backup, None)
+    assert list(new.carried.lost_keys) == lost
+    # The state before still has it, and going back to it loses nothing.
+    assert new.lost(kept) == []
+
+
+def test_a_removed_device_is_found_by_its_serial_number(house: _House) -> None:
+    house.site.load(serial=_S2, device=house.devices[6], at=_EARLY)
+    backup = house.site.backup()
+    new = house.imported("new")
+    device = _by_address(new)[6]
+    new.load(_K2, _S2, device=device)
+    new.svc.remove_device(new.pid, device)
+    assert new.lost(backup, None) == []
+    new.restore(backup, None)
+    assert new.carried.protected
+    assert new.held(house.devices[6]) == (_K2,)
+
+
+def test_a_removed_device_whose_id_another_one_has(house: _House) -> None:
+    backup = house.site.backup()
+    new = house.imported("new")
+    device = _by_address(new)[7]
+    new.load(_K3, _S3, device=device)
+    new.svc.remove_device(new.pid, device)
+    segment = new.svc.topology(new.pid, 0).areas[0].lines[0].segments[0].id
+    new.segment = segment
+    assert new.add(8) == device
+    # Its serial number tells that it is not the one that has the id now.
+    assert new.lost(backup, None) == [LostKey(device, "Device 7", _S3, True)]
+
+
+def test_a_device_added_and_removed_since_is_not_asked_about(site: Site) -> None:
+    """Without an import, as before: the state with it is one of the project itself."""
+    backup = site.backup()
+    device = site.add(6)
+    site.load(_K2, _S2, device=device)
+    site.svc.remove_device(site.pid, device)
+    assert site.lost(backup) == []
+
+
+@pytest.mark.parametrize("puid", [7, 8])
+def test_the_puid_tells_that_an_id_means_another_device(
+    tmp_path: Path, imported: Site, puid: int
+) -> None:
+    """Neither serial number is that of any other device."""
+    site = Site(tmp_path)
+    site.load(_K1, _S1, at=_EARLY)
+    site.row().puid = 7
+    _as_imported(site, "P-0C02-0_DI-1")
+    backup = site.backup()
+    site.svc.close(site.pid)
+    imported.load(_K2, _S2)
+    imported.row().puid = puid
+    _as_imported(imported, "P-0C02-0_DI-1")
+    imported.restore(backup)
+    if puid == 7:
+        # Replaced, as far as the two tell.
+        assert (imported.held(), imported.serial()) == ((_K2,), _S2)
+        assert imported.carried.lost_keys == ()
+    else:
+        assert (imported.held(), imported.serial()) == ((_K1,), _S1)
+        assert imported.carried.lost_keys == (LostKey(imported.dev, "Device 5"),)
+
+
+@pytest.mark.parametrize("serial", [_S1, _S2])
+def test_a_project_of_a_version_that_did_not_keep_the_id_in_the_file(
+    tmp_path: Path, imported: Site, serial: str
+) -> None:
+    """The serial number tells that it is the same device, so its parts stay loaded."""
+    site = Site(tmp_path)
+    site.load(_K1, _S1, at=_EARLY)
+    _as_imported(site, "")
+    backup = site.backup()
+    site.svc.close(site.pid)
+    imported.load(_K1, serial)
+    _as_imported(imported, "P-0C02-0_DI-1")
+    imported.restore(backup)
+    assert imported.row().application_program_loaded is (serial == _S1)
+
+
+@pytest.mark.parametrize("named", [True, False], ids=["names", "no names"])
+def test_a_new_device_with_the_id_of_a_deleted_one(house: _House, named: bool) -> None:
+    """Its serial number is no other device's, so only the name and the address tell."""
+    source = house.site
+    if not named:
+        for device in house.devices.values():
+            source.svc.set_device_name(source.pid, device, "")
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    backup = old.backup()
+    source.svc.remove_device(source.pid, house.devices[7])
+    added = source.add(4)
+    if not named:
+        source.svc.set_device_name(source.pid, added, "")
+    new = house.imported("new")
+    house.load(new)
+    device = _by_address(new)[4]
+    assert device == _by_address(old)[7]
+    assert new.row(device).source_id == old.row(device).source_id
+    new.restore(backup)
+    _assert_own(new, (5, 6, 7))
+    assert new.carried.lost_keys == (LostKey(device, "Device 4" if named else ""),)
+
+
+def test_a_name_given_twice_does_not_tell_a_device(house: _House) -> None:
+    source = house.site
+    for device in house.devices.values():
+        source.svc.set_device_name(source.pid, device, "Actuator")
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    backup = old.backup()
+    source.svc.remove_device(source.pid, house.devices[7])
+    source.svc.set_device_name(source.pid, source.add(4), "Actuator")
+    new = house.imported("new")
+    house.load(new)
+    device = _by_address(new)[4]
+    assert device == _by_address(old)[7]
+    new.restore(backup)
+    _assert_own(new, (5, 6, 7))
+    assert new.carried.lost_keys == (LostKey(device, "Actuator"),)
+
+
+@pytest.mark.parametrize("change", ["address", "name"])
+def test_a_replaced_device_with_another_name_or_address(
+    house: _House, change: str
+) -> None:
+    """One of the two is enough while its serial number is no other device's."""
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    backup = old.backup()
+    source = house.site
+    if change == "name":
+        source.svc.set_device_name(source.pid, house.devices[7], "Other")
+    else:
+        source.svc.move_device(source.pid, house.devices[7], source.segment, 4)
+    new = house.imported("new")
+    device = _by_address(new)[7 if change == "name" else 4]
+    assert device == _by_address(old)[7]
+    new.load(_K4, _S4, device=device)
+    new.restore(backup)
+    assert (new.held(device), new.serial(device)) == ((_K4,), _S4)
+    assert new.carried.lost_keys == ()
+
+
+def test_the_address_a_device_was_moved_away_from_does_not_tell(house: _House) -> None:
+    """A new device has the address the one with its id was loaded with, and moved away from."""
+    source = house.site
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    moved = _by_address(old)[7]
+    segment = old.svc.topology(old.pid, 0).areas[0].lines[0].segments[0].id
+    old.svc.move_device(old.pid, moved, segment, 9)
+    backup = old.backup()
+    source.svc.remove_device(source.pid, house.devices[7])
+    added = source.add(7)
+    source.svc.set_device_name(source.pid, added, "New")
+    new = house.imported("new")
+    device = _by_address(new)[7]
+    assert device == moved
+    assert new.row(device).source_id == old.row(moved).source_id
+    new.load(_K4, _S4, device=device)
+    new.restore(backup)
+    assert (new.held(moved), new.serial(moved)) == ((_K3,), _S3)
+    assert new.carried.lost_keys == (LostKey(device, "New"),)
+
+
+def test_two_devices_exchanged_after_a_newer_export(house: _House) -> None:
+    """On the wall: name and address tell the place in the project, whatever hangs there."""
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    backup = old.backup()
+    house.site.svc.set_device_name(house.site.pid, house.devices[7], "Other")
+    new = house.imported("new")
+    devices = _by_address(new)
+    one, two = devices[5], devices[6]
+    new.load(_K2, _S2, device=one)
+    new.load(_K1, _S1, device=two)
+    new.restore(backup)
+    assert (new.held(one)[0], new.serial(one)) == (_K2, _S2)
+    assert (new.held(two)[0], new.serial(two)) == (_K1, _S1)
+    assert new.carried.lost_keys == ()

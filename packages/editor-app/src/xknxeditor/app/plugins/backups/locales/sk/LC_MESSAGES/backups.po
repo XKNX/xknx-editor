@@ -289,8 +289,17 @@ msgstr "Táto záloha bola vytvorená z iného súboru projektu:\n{backup_path}\
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Zariadenia s kľúčom KNX Secure, ktorý táto záloha neobsahuje:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Bez svojho kľúča sa zariadenie dá znova použiť až po ručnom resete.\n\nAktuálny stav projektu aj s kľúčmi zostane uložený ako záloha, ktorá sa nikdy neodstráni automaticky. Kľúče získate späť obnovením zálohy aktuálneho stavu."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Bez svojho kľúča sa zariadenie dá znova použiť až po ručnom resete."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Sériové čísla naskenovaných certifikátov zariadení, ktoré táto záloha neobsahuje:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Bez svojho certifikátu sa zariadenie dá uviesť do prevádzky s KNX Secure až po opätovnom naskenovaní jeho štítka."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Aktuálny stav projektu zostane uložený ako záloha, ktorá sa nikdy neodstráni automaticky. Chýbajúce údaje získate späť obnovením tejto zálohy."
 
 msgid "Restore Anyway"
 msgstr "Napriek tomu obnoviť"
@@ -301,8 +310,8 @@ msgstr "Otvorený súbor projektu {name} je poškodený, takže aktuálny stav p
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "Kľúče KNX Secure v poškodenom súbore sa nedajú úplne prečítať. Novšie kľúče než v zálohe môžu byť len v tomto súbore a bez svojho kľúča sa zariadenie nedá naprogramovať."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Bez svojho kľúča sa zariadenie dá znova použiť až po ručnom resete. Po obnovení bude mať tieto kľúče len poškodený súbor."
+msgid "After the restore, only the damaged file has this data."
+msgstr "Po obnovení bude mať tieto údaje len poškodený súbor."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Poškodený súbor spoľahlivo neuvádza, čo sa do zariadení nahralo od vytvorenia tejto zálohy. Naprogramovať môže byť potrebné viac zariadení, než projekt ukazuje."
@@ -321,6 +330,18 @@ msgstr "Neskoršie kroky nemožno uložiť ako zálohu: {error}\n\nNapriek tomu 
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekt sa počas vytvárania zálohy zmenil, preto krok nebol obnovený. Skúste to znova."
+
+msgid "Before import"
+msgstr "Pred importom"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekt, ktorý bol v {name} pred importom, bol uchovaný ako záloha, pozrite {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "V {name} nebol neporušený projekt, preto nebola vytvorená jeho záloha. Súbor bol uchovaný ako {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} nebol nahradený, pretože jeho zálohu nebolo možné vytvoriť v priečinku záloh {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} nie je úplná cesta. Priečinok záloh je naďalej {current}.\nZadajte úplnú cestu k priečinku. ~ znamená váš domovský priečinok."

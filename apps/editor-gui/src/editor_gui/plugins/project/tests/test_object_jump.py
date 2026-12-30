@@ -16,6 +16,7 @@ from editor_gui.plugins.project.tests._tree_user import (
     tree_user,
 )
 from editor_gui.widgets import icons
+from editor_gui.widgets.group_objects_widgets import LinkFilter
 from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.app.device import Device
 
@@ -258,3 +259,62 @@ def test_another_project_does_not_jump(editor: _Editor, tmp_path: Path) -> None:
     assert project.requested_group_object is None
     editor.user.frames(3)
     assert editor.scrolls == 0
+
+
+def test_a_choice_that_hides_the_object_is_cleared(editor: _Editor) -> None:
+    editor.show()
+    editor.table._choose_links(LinkFilter.LINKED)
+    editor.user.frames(2)
+    editor.show()
+    # It has a link: the choice stays.
+    assert editor.highlighted()
+    assert editor.table._link_filter is LinkFilter.LINKED
+    editor.table._choose_links(LinkFilter.WITHOUT_LINK)
+    editor.now += 10
+    editor.user.frames(2)
+    assert not editor.highlighted()
+    editor.show()
+    assert editor.highlighted()
+    assert editor.table._link_filter is LinkFilter.ALL
+
+
+def test_the_objects_without_a_link_are_shown_on_request(editor: _Editor) -> None:
+    project, table = editor.user.project, editor.table
+    beta = editor.device("Beta")
+    assert project.request_objects_without_link(beta.node_id)
+    editor.user.frames(4)
+    assert project.selected_device is not None
+    assert project.selected_device.node_id == beta.node_id
+    assert project.take_focus_editor()
+    assert editor.shows_objects() and editor.scrolls == 0
+    assert project.requested_group_object is None
+    assert table._link_filter is LinkFilter.WITHOUT_LINK
+    assert table._link_shown == {
+        co.id for co in beta.get_visible_com_objects() if co.db_id != editor.wanted
+    }
+    # Asked for again: what was searched for meanwhile hides none of them.
+    table._object_search, table._module_ids = "nothing has this text", set()
+    assert project.request_objects_without_link(beta.node_id)
+    editor.user.frames(2)
+    assert (table._object_search, table._module_ids) == ("", None)
+    # Not kept for the next device.
+    project.selected_device = editor.device("Alpha")
+    editor.user.frames(4)
+    assert table._link_filter is LinkFilter.ALL
+    assert not project.request_objects_without_link(9999)
+
+
+def test_the_objects_without_a_link_wait_until_there_are_objects(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    beta = editor.device("Beta")
+    listed = beta.get_visible_com_objects
+    monkeypatch.setattr(beta, "get_visible_com_objects", list)
+    project = editor.user.project
+    assert project.request_objects_without_link(beta.node_id)
+    editor.user.frames(4)
+    assert project.requested_group_object is not None
+    monkeypatch.setattr(beta, "get_visible_com_objects", listed)
+    editor.user.frames(3)
+    assert project.requested_group_object is None
+    assert editor.table._link_filter is LinkFilter.WITHOUT_LINK

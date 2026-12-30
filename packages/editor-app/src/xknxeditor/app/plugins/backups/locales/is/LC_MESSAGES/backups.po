@@ -288,8 +288,17 @@ msgstr "Þetta öryggisafrit var búið til úr annarri verkefnisskrá:\n{backup
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Tæki með KNX Secure-lykil sem er ekki í þessu öryggisafriti:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Án lykilsins er aðeins hægt að nota tæki aftur eftir handvirka endurstillingu.\n\nVerkefnið eins og það er núna, með lyklunum, er geymt sem öryggisafrit sem er aldrei eytt sjálfkrafa. Endurheimtu það öryggisafrit til að fá lyklana aftur."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Án lykilsins er aðeins hægt að nota tæki aftur eftir handvirka endurstillingu."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Raðnúmer skannaðra tækjavottorða sem eru ekki í þessu öryggisafriti:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Án vottorðsins er aðeins hægt að gangsetja tæki með KNX Secure eftir að merkimiði þess hefur verið skannaður aftur."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Verkefnið eins og það er núna er geymt sem öryggisafrit sem er aldrei eytt sjálfkrafa. Endurheimtu það öryggisafrit til að fá gögnin sem vantar aftur."
 
 msgid "Restore Anyway"
 msgstr "Endurheimta samt"
@@ -300,8 +309,8 @@ msgstr "Opna verkefnisskráin {name} er skemmd og því er ekki hægt að vista 
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "Ekki er hægt að lesa alla KNX Secure-lyklana í skemmdu skránni. Nýrri lyklar en þeir sem eru í öryggisafritinu eru hugsanlega aðeins í þeirri skrá og ekki er hægt að forrita tæki án lykilsins."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Án lykilsins er aðeins hægt að nota tæki aftur eftir handvirka endurstillingu. Eftir endurheimtina eru þessir lyklar aðeins í skemmdu skránni."
+msgid "After the restore, only the damaged file has this data."
+msgstr "Eftir endurheimtina eru þessi gögn aðeins í skemmdu skránni."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Skemmda skráin sýnir ekki með vissu hverju var hlaðið í tækin eftir að þetta öryggisafrit var gert. Hugsanlega þarf að forrita fleiri tæki en verkefnið sýnir."
@@ -320,6 +329,18 @@ msgstr "Ekki er hægt að vista síðari skref sem öryggisafrit: {error}\n\nEnd
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Verkefnið breyttist á meðan öryggisafritið var búið til og því var skrefið ekki endurheimt. Reyndu aftur."
+
+msgid "Before import"
+msgstr "Fyrir innflutning"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Verkefnið sem var í {name} fyrir innflutninginn var geymt sem öryggisafrit, sjá {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Ekkert heilt verkefni var í {name}, svo ekkert öryggisafrit var gert af því. Skráin var geymd sem {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} var ekki skipt út, þar sem ekki tókst að gera öryggisafrit af henni í öryggisafritamöppunni {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} er ekki full slóð. Mappa öryggisafrita er áfram {current}.\nSláðu inn fulla slóð möppunnar. ~ stendur fyrir heimamöppuna þína."

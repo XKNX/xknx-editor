@@ -157,6 +157,54 @@ class EditorMessages:
             count,
         )
 
+    def IMPORT_NOTE_MISSING_FUNCTION_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "{count} function refers to group addresses that are missing in the original "
+            "file. It was imported without them: {functions}",
+            "{count} functions refer to group addresses that are missing in the original "
+            "file. They were imported without them: {functions}",
+            count,
+        )
+
+    def IMPORT_NOTE_UNKNOWN_SPACE_TYPES(self, count: int) -> str:
+        return _.plural(
+            "{count} building part has a type this editor does not know. It was imported as "
+            "a general building part: {parts}",
+            "{count} building parts have a type this editor does not know. They were "
+            "imported as general building parts: {parts}",
+            count,
+        )
+
+    def IMPORT_NOTE_MISSING_LINK_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "{count} group object is linked to group addresses that are not in the "
+            "project. These links were left out: {objects}",
+            "{count} group objects are linked to group addresses that are not in the "
+            "project. These links were left out: {objects}",
+            count,
+        )
+
+    def IMPORT_NOTE_AND_MORE(self, count: int) -> str:
+        return _.plural("{items} and {count} more", "{items} and {count} more", count)
+
+    @property
+    def IMPORT_NOTE_DIFFERENT_COUNTS(self) -> str:
+        return _(
+            "The numbers in the original file and in the project differ for an unknown "
+            "reason. {kind}: {in_file} in the file, {stored} in the project. Keep the "
+            "original file."
+        )
+
+    @property
+    def IMPORT_NOTE_COUNTED_KINDS(self) -> dict[str, str]:
+        return {
+            "devices": _("Devices"),
+            "group_addresses": _("Group Addresses"),
+            "links": _("Links"),
+            "building_parts": _("Building Parts"),
+            "functions": _("Functions"),
+        }
+
     def IMPORT_NOTE_MULTIPLE_INSTALLATIONS(self, count: int) -> str:
         return _.plural(
             "The original file had {count} installation. It was combined into one.",
@@ -251,6 +299,10 @@ class EditorMessages:
         return _(
             "The signature may be invalid, as some file names contain special characters."
         )
+
+    @property
+    def EXPORT_REASON_MISSING_PRODUCT(self) -> str:
+        return _("The product of a device is missing in the file.")
 
     @property
     def EXPORT_REASON_LONG_NAMES(self) -> str:

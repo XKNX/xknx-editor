@@ -196,8 +196,8 @@ msgstr "Automat"
 msgid "Add to"
 msgstr "Adăugare la"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automat: dispozitivul ajunge pe linia curentă a camerei alese, iar fără aceasta pe prima linie TP."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automat: dispozitivul ajunge pe linia curentă a camerei alese, iar fără aceasta pe prima linie TP de sub o linie principală. Numai dacă nu există niciuna, ajunge pe o linie principală sau pe backbone."
 
 msgid "Download to Local Catalog"
 msgstr "Descărcare în catalogul local"
@@ -402,3 +402,9 @@ msgstr "Afișează produsele ascunse"
 
 msgid "Nothing found for this search"
 msgstr "Nu s-a găsit nimic pentru această căutare"
+
+msgid "(name of the product)"
+msgstr "(numele produsului)"
+
+msgid "The name is too long with its number."
+msgstr "Numele este prea lung împreună cu numărul."

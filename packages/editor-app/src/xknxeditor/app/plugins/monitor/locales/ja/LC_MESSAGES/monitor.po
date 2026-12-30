@@ -65,8 +65,11 @@ msgstr "グループ・アドレス："
 msgid "e.g. 1/2/3"
 msgstr "例：1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "送信先のグループ・アドレス（プロジェクト内のもの）を入力してください。"
+msgid "Data Type:"
+msgstr "データ・タイプ："
+
+msgid "Enter a group address to send to it."
+msgstr "送信先のグループ・アドレスを入力してください。"
 
 msgid "Not a valid group address"
 msgstr "無効なグループ・アドレスです"
@@ -194,9 +197,6 @@ msgstr "記録を読み込むと、このプロジェクト用に保存された
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "グループ・モニターの保存されたテレグラムを読み取れませんでした。ファイルは {path} として保存されました。"
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "送信されませんでした: 「バスへの書き込みをブロック」がオンです（設定 > 接続）"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "記録を読み込むとテレグラムが置き換えられ、記録が停止します。続行しますか？"
 
@@ -236,6 +236,9 @@ msgstr "テレグラム記録"
 msgid "All files"
 msgstr "全てのファイル"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "テレグラム内のキーはゼロに置き換えられました"
+
 msgid "Export failed: {error}"
 msgstr "エクスポートに失敗しました：{error}"
 
@@ -274,6 +277,9 @@ msgstr "記録が停止しました"
 
 msgid "Connection was established"
 msgstr "接続が確立されました"
+
+msgid "Key removed: {data}"
+msgstr "キーを削除しました: {data}"
 
 msgid "Connection was lost"
 msgstr "接続が切断されました"
@@ -494,9 +500,6 @@ msgstr "バス・モニターが最も古いものを破棄するまでに保持
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "バス・アクティビティが最も古いものを破棄するまでに保持するテレグラムの数。0 = 無制限。"
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "送信されませんでした: 保護されたグループアドレスが含まれています（設定 > 接続）"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "保護されたグループアドレス: 何も送信されません (設定 > 接続)"
 
@@ -511,6 +514,24 @@ msgstr "グループ・アドレス {address} を非表示"
 
 msgid "Hide Device {address}"
 msgstr "デバイス {address} を非表示"
+
+msgid "Show Group Address {address}"
+msgstr "グループ・アドレス {address} を表示"
+
+msgid "Show Device {address}"
+msgstr "デバイス {address} を表示"
+
+msgid "This group address is not in the project"
+msgstr "このグループ・アドレスはプロジェクトにありません"
+
+msgid "No device in the project has this address"
+msgstr "このアドレスのデバイスはプロジェクトにありません"
+
+msgid "Several devices in the project have this address"
+msgstr "プロジェクト内の複数のデバイスがこのアドレスを使用しています"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "プロジェクトは別の処理で使用中です。しばらくしてからもう一度お試しください。"
 
 msgid "Only: {address}"
 msgstr "のみ: {address}"

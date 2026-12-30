@@ -67,8 +67,11 @@ msgstr "Групповой адрес:"
 msgid "e.g. 1/2/3"
 msgstr "напр. 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Введите групповой адрес проекта, чтобы отправить на него."
+msgid "Data Type:"
+msgstr "Тип данных:"
+
+msgid "Enter a group address to send to it."
+msgstr "Введите групповой адрес, чтобы отправить на него."
 
 msgid "Not a valid group address"
 msgstr "Недопустимый групповой адрес"
@@ -196,9 +199,6 @@ msgstr "Загрузка записи заменит телеграммы, в т
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Не удалось прочитать сохранённые телеграммы группового мониторинга. Их файл сохранён как {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Не отправлено: включено «Блокировать запись на шину» (Установки > Подключение)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Загрузка записи заменит телеграммы и остановит запись. Продолжить?"
 
@@ -238,6 +238,9 @@ msgstr "Записи телеграмм"
 msgid "All files"
 msgstr "Все файлы"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Ключи в телеграммах заменены нулями"
+
 msgid "Export failed: {error}"
 msgstr "Ошибка экспорта: {error}"
 
@@ -276,6 +279,9 @@ msgstr "Запись была остановлена"
 
 msgid "Connection was established"
 msgstr "Соединение установлено"
+
+msgid "Key removed: {data}"
+msgstr "Ключ удалён: {data}"
 
 msgid "Connection was lost"
 msgstr "Соединение потеряно"
@@ -514,9 +520,6 @@ msgstr "Сколько телеграмм хранит мониторинг ши
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Сколько телеграмм хранит активность шины, прежде чем удалить самые старые. 0 = без ограничений."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Не отправлено: среди них есть защищённый групповой адрес (Установки > Подключение)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Защищённый групповой адрес: на него ничего не отправляется (Установки > Подключение)"
 
@@ -531,6 +534,24 @@ msgstr "Скрыть групповой адрес {address}"
 
 msgid "Hide Device {address}"
 msgstr "Скрыть устройство {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Показать групповой адрес {address}"
+
+msgid "Show Device {address}"
+msgstr "Показать устройство {address}"
+
+msgid "This group address is not in the project"
+msgstr "Этого группового адреса нет в проекте"
+
+msgid "No device in the project has this address"
+msgstr "Ни у одного устройства в проекте нет этого адреса"
+
+msgid "Several devices in the project have this address"
+msgstr "Этот адрес есть у нескольких устройств в проекте"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Проект используется другой задачей. Повторите попытку чуть позже."
 
 msgid "Only: {address}"
 msgstr "Только: {address}"

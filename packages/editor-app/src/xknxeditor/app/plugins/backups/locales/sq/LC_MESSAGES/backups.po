@@ -288,8 +288,17 @@ msgstr "Kjo kopje rezervë u krijua nga një skedar tjetër projekti:\n{backup_p
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Pajisje me një çelës KNX Secure që kjo kopje rezervë nuk e ka:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Pa çelësin e saj, një pajisje mund të përdoret sërish vetëm pas një rivendosjeje me dorë.\n\nProjekti ashtu siç është tani, me çelësat, mbahet si kopje rezervë që nuk fshihet kurrë automatikisht. Riktheni atë kopje rezervë për t'i marrë çelësat përsëri."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Pa çelësin e saj, një pajisje mund të përdoret sërish vetëm pas një rivendosjeje me dorë."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Numrat serialë të certifikatave të skanuara të pajisjeve që kjo kopje rezervë nuk i ka:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Pa certifikatën e saj, një pajisje mund të vihet në punë me KNX Secure vetëm pasi etiketa e saj të skanohet përsëri."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Projekti ashtu siç është tani mbahet si kopje rezervë që nuk fshihet kurrë automatikisht. Riktheni atë kopje rezervë për t'i marrë përsëri të dhënat që mungojnë."
 
 msgid "Restore Anyway"
 msgstr "Rikthe gjithsesi"
@@ -300,8 +309,8 @@ msgstr "Skedari i hapur i projektit {name} është i dëmtuar, prandaj projekti 
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "Çelësat KNX Secure në skedarin e dëmtuar nuk mund të lexohen plotësisht. Çelësa më të rinj se ata në kopjen rezervë mund të jenë vetëm në atë skedar, dhe një pajisje nuk mund të programohet pa çelësin e saj."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Pa çelësin e saj, një pajisje mund të përdoret sërish vetëm pas një rivendosjeje me dorë. Pas rikthimit, këta çelësa i ka vetëm skedari i dëmtuar."
+msgid "After the restore, only the damaged file has this data."
+msgstr "Pas rikthimit, këto të dhëna i ka vetëm skedari i dëmtuar."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Skedari i dëmtuar nuk tregon me siguri se çfarë është ngarkuar në pajisje që kur u krijua kjo kopje rezervë. Mund të duhet të programohen më shumë pajisje sesa tregon projekti."
@@ -320,6 +329,18 @@ msgstr "Hapat e mëvonshëm nuk mund të ruhen si kopje rezervë: {error}\n\nTë
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekti ndryshoi ndërsa po bëhej kopja rezervë, ndaj hapi nuk u rikthye. Provoni përsëri."
+
+msgid "Before import"
+msgstr "Para importit"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekti që ishte në {name} para importit u ruajt si kopje rezervë, shihni {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Nuk kishte projekt të padëmtuar në {name}, prandaj nuk u krijua kopje rezervë e tij. Skedari u ruajt si {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} nuk u zëvendësua, sepse nuk mund të krijohej një kopje rezervë e tij në dosjen e kopjeve rezervë {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} nuk është shteg i plotë. Dosja e kopjeve rezervë është ende {current}.\nShkruani shtegun e plotë të dosjes. ~ tregon dosjen tuaj personale."

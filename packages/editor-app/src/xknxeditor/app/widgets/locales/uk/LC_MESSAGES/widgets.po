@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(зображення)"
 
+msgid "Copy All"
+msgstr "Копіювати все"
+
 msgid "Search…"
 msgstr "Пошук…"
 
-msgid "{name} (locked)"
-msgstr "{name} (заблоковано)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (заблоковано продуктом)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Підключає об'єкт до шини. Без нього інші прапорці не діють."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Відповідає значенням об'єкта на запити читання від інших пристроїв."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Приймає значення, коли його надсилає інший пристрій."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Надсилає значення на шину, коли пристрій його змінює."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Приймає значення з відповіді іншого пристрою на запит читання."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Запитує значення на шині під час запуску пристрою."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Створити групові адреси ({count})"
@@ -196,6 +217,12 @@ msgstr "Пн Вт Ср Чт Пт Сб Нд"
 msgid "General"
 msgstr "Загальне"
 
+msgid "Found by an Option ({count})"
+msgstr "Знайдено за варіантом ({count})"
+
+msgid "Option: {option}"
+msgstr "Варіант: {option}"
+
 msgid "Enter a number."
 msgstr "Введіть число."
 
@@ -213,6 +240,15 @@ msgstr "Це значення неможливо надіслати з цим т
 
 msgid "No value can be entered for this data type."
 msgstr "Для цього типу даних неможливо ввести значення."
+
+msgid "Choose a data type to write a value."
+msgstr "Щоб записати значення, виберіть тип даних."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Немає типів даних для вибору: майстер-дані KNX не завантажено."
+
+msgid "Filter data types…"
+msgstr "Фільтр типів даних…"
 
 msgid "Edit…"
 msgstr "Редагувати…"
@@ -267,6 +303,9 @@ msgstr "Hex великими літерами"
 
 msgid "Show ASCII"
 msgstr "Показати ASCII"
+
+msgid "Show in Log"
+msgstr "Показати в журналі"
 
 msgid "Copy"
 msgstr "Копіювати"
@@ -447,3 +486,24 @@ msgstr "Параметри пристрою наразі приховують ц
 
 msgid "“{task}” failed: {error}"
 msgstr "Помилка під час виконання «{task}»: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Керівні параметри"
+
+msgid "No visible parameter controls this group object"
+msgstr "Жоден видимий параметр не керує цим груповим об'єктом"
+
+msgid "Linked"
+msgstr "Зі зв'язком"
+
+msgid "Without link"
+msgstr "Без зв'язку"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Показано: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "У {count} з них вимкнено прапорець «{flag}», тому Перевірка стану його не враховує."
+msgstr[1] "У {count} з них вимкнено прапорець «{flag}», тому Перевірка стану їх не враховує."
+msgstr[2] "У {count} з них вимкнено прапорець «{flag}», тому Перевірка стану їх не враховує."

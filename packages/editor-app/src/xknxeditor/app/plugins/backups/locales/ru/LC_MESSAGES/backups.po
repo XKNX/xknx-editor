@@ -289,8 +289,17 @@ msgstr "Эта резервная копия создана из другого 
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Устройства с ключом KNX Secure, которого нет в этой резервной копии:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Без своего ключа устройство можно снова использовать только после сброса вручную.\n\nТекущее состояние проекта вместе с ключами сохранится как резервная копия, которая никогда не удаляется автоматически. Чтобы вернуть ключи, восстановите копию текущего состояния."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Без своего ключа устройство можно снова использовать только после сброса вручную."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Серийные номера отсканированных сертификатов устройств, которых нет в этой резервной копии:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Без своего сертификата устройство можно ввести в эксплуатацию с KNX Secure только после повторного сканирования его этикетки."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Текущее состояние проекта сохранится как резервная копия, которая никогда не удаляется автоматически. Чтобы вернуть недостающие данные, восстановите эту копию."
 
 msgid "Restore Anyway"
 msgstr "Всё равно восстановить"
@@ -301,8 +310,8 @@ msgstr "Открытый файл проекта {name} повреждён, по
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "Ключи KNX Secure в повреждённом файле нельзя прочитать полностью. Более новые ключи, чем в резервной копии, могут быть только в этом файле, а без своего ключа устройство нельзя запрограммировать."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Без своего ключа устройство можно снова использовать только после сброса вручную. После восстановления эти ключи останутся только в повреждённом файле."
+msgid "After the restore, only the damaged file has this data."
+msgstr "После восстановления эти данные останутся только в повреждённом файле."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "По повреждённому файлу нельзя надёжно определить, что было загружено в устройства после создания этой резервной копии. Возможно, запрограммировать нужно больше устройств, чем показывает проект."
@@ -321,6 +330,18 @@ msgstr "Более поздние шаги не удаётся сохранит�
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Проект изменился, пока создавалась резервная копия, поэтому шаг не восстановлен. Повторите попытку."
+
+msgid "Before import"
+msgstr "Перед импортом"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Проект, который был в {name} до импорта, сохранён как резервная копия, см. {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "В {name} не было неповреждённого проекта, поэтому его резервная копия не создана. Файл сохранён как {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "Файл {name} не заменён, так как не удалось создать его резервную копию в папке резервных копий {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} — не полный путь. Папка резервных копий по-прежнему {current}.\nВведите полный путь к папке. ~ обозначает вашу домашнюю папку."

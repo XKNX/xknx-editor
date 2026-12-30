@@ -78,7 +78,7 @@ def _entry(proj: ProjectService, number: int, name: str = "Kitchen") -> str:
     from editor_gui.plugins.project.ui import mass_linker
 
     co = _object(proj, number, name)
-    return f"{mass_linker._co_text(co)}##c{co.db_id}"  # pyright: ignore[reportPrivateUsage]
+    return f"{mass_linker.object_text(co)}##c{co.db_id}"
 
 
 def _addresses(proj: ProjectService, *addresses: tuple[str, str, str]) -> list[int]:
@@ -567,6 +567,91 @@ def test_too_little_room_from_the_start_address_is_told(
     assert window.shows(S.ML_START_HINT)
     window.link_all(2)
     assert {ga.address for ga in proj.group_addresses} == {"31/7/254", "31/7/255"}
+
+
+def test_find_free_range_takes_the_next_gap_for_all_rows(
+    proj: ProjectService, window: MassLinkerWindow
+) -> None:
+    _second_device(proj)
+    # Free are 1/1/2 and 1/1/3, then 1/1/5 and 1/1/6, then all from 1/1/8 on.
+    linked, *_ = _addresses(
+        proj, ("1/1/1", "A", ""), ("1/1/4", "B", ""), ("1/1/7", "C", "")
+    )
+    for device in ("Kitchen", "Hall"):
+        proj.link_com_object_to_ga(_object_id(proj, SWITCH_2, device), linked)
+    window.click(S.ML_TAB_CO_CO)
+    window.add_device(_node(proj))
+    window.pick(0, _entry(proj, SWITCH_1, "Hall"))
+    window.pick(1, _entry(proj, STATUS_1, "Hall"))
+    window.pick(2, _entry(proj, STATUS_2, "Hall"))
+    window.pick(3, _entry(proj, SWITCH_2, "Hall"))
+    window.enter("1:4", "1/1/8")
+    window.enter(S.ML_START_ADDRESS, "1/1/1")
+    before = len(proj.history())
+    # The row with an address of its own and the pair that is linked need none.
+    window.click(S.ML_FIND_RANGE)
+    assert window.panel._co_start == "1/1/2"  # pyright: ignore[reportPrivateUsage]
+    assert window.shows(S.ML_START_HINT)
+    assert [row[1] for row in _pairs(window)] == ["1/1/2", "1/1/8", "1/1/3", ""]
+    # With the typed one gone three are needed, and 1/1/8 is free.
+    window.enter("1:4", "")
+    window.click(S.ML_FIND_RANGE)
+    assert window.panel._co_start == "1/1/8"  # pyright: ignore[reportPrivateUsage]
+    # Typed in the table, it counts as used.
+    window.enter(S.ML_START_ADDRESS, "1/1/7")
+    window.enter("1:4", "1/1/9")
+    window.click(S.ML_FIND_RANGE)
+    assert window.panel._co_start == "1/1/10"  # pyright: ignore[reportPrivateUsage]
+    assert len(proj.history()) == before  # nothing is created or reserved
+    window.link_all(3)
+    assert {ga.address for ga in proj.group_addresses} == {
+        *("1/1/1", "1/1/4", "1/1/7"),
+        *("1/1/9", "1/1/10", "1/1/11"),
+    }
+
+
+def test_find_free_range_tells_when_it_leaves_the_group_or_finds_nothing(
+    proj: ProjectService, window: MassLinkerWindow
+) -> None:
+    window.click(S.ML_TAB_CO_CO)
+    window.add_device(_node(proj))
+    window.pick(0, _entry(proj, SWITCH_1))
+    window.pick(3, _entry(proj, STATUS_2))
+    window.enter(S.ML_START_ADDRESS, "1/1/255")
+    window.click(S.ML_FIND_RANGE)
+    assert window.panel._co_start == "1/2/0"  # pyright: ignore[reportPrivateUsage]
+    told = S.ML_RANGE_ELSEWHERE.format(start="1/1/255", found="1/2/0")
+    assert window.shows(told)
+    # It stands until something is changed.
+    window.enter(S.ML_START_ADDRESS, "31/7/255")
+    assert not window.shows(told)
+    window.click(S.ML_FIND_RANGE)
+    assert window.panel._co_start == "31/7/255"  # pyright: ignore[reportPrivateUsage]
+    nothing = S.ML_RANGE_NONE.format(start="31/7/255")
+    assert window.shows(nothing)
+    window.enter("0:4", "2/0/1")
+    assert not window.shows(nothing)
+    # Without a start address it looks from the first one on.
+    window.enter(S.ML_START_ADDRESS, "")
+    window.click(S.ML_FIND_RANGE)
+    assert window.panel._co_start == "0/0/1"  # pyright: ignore[reportPrivateUsage]
+
+
+def test_find_free_range_stays_in_view_in_a_narrow_window(
+    proj: ProjectService, window: MassLinkerWindow
+) -> None:
+    window.click(S.ML_TAB_CO_CO)
+    window.add_device(_node(proj))
+    window.pick(0, _entry(proj, SWITCH_1))
+    beside = window.place(S.ML_FIND_RANGE), window.place(S.ML_START_ADDRESS)
+    assert beside[0][0] > beside[1][0] and abs(beside[0][1] - beside[1][1]) < 2
+    window.width = 330.0
+    below = window.place(S.ML_FIND_RANGE), window.place(S.ML_START_ADDRESS)
+    assert below[0][1] > below[1][1] and below[0][0] < window.width / 2
+    link_all = window.place(S.ML_LINK_ALL.format(count=1))
+    assert below[0][1] < link_all[1] < 1100
+    window.click(S.ML_FIND_RANGE)
+    assert window.panel._co_start == "0/0/1"  # pyright: ignore[reportPrivateUsage]
 
 
 def test_pairs_get_the_address_and_name_shown_in_one_undo_step(

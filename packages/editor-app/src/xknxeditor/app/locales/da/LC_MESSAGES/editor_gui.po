@@ -1833,6 +1833,35 @@ msgid_plural "{count} groups"
 msgstr[0] "{count} gruppe"
 msgstr[1] "{count} grupper"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} funktion henviser til gruppeadresser, der mangler i den oprindelige fil. Den blev importeret uden dem: {functions}"
+msgstr[1] "{count} funktioner henviser til gruppeadresser, der mangler i den oprindelige fil. De blev importeret uden dem: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} bygningsafsnit har en type, som denne editor ikke kender. Det blev importeret som et generelt bygningsafsnit: {parts}"
+msgstr[1] "{count} bygningsafsnit har en type, som denne editor ikke kender. De blev importeret som generelle bygningsafsnit: {parts}"
+
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} gruppeobjekt er forbundet med gruppeadresser, der ikke er i projektet. Disse forbindelser blev udeladt: {objects}"
+msgstr[1] "{count} gruppeobjekter er forbundet med gruppeadresser, der ikke er i projektet. Disse forbindelser blev udeladt: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} og {count} mere"
+msgstr[1] "{items} og {count} mere"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Antallene i den oprindelige fil og i projektet er forskellige af en ukendt årsag. {kind}: {in_file} i filen, {stored} i projektet. Behold den oprindelige fil."
+
+msgid "Links"
+msgstr "Forbindelser"
+
+msgid "Building Parts"
+msgstr "Bygningsdele"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Den oprindelige fil havde {count} installation. Den blev slået sammen til én."
@@ -1872,6 +1901,11 @@ msgid "This device is missing in the file, as the chosen ETS version cannot read
 msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
 msgstr[0] "Denne enhed mangler i filen, da den valgte ETS-version ikke kan læse dens produktdata. Projektet har den stadig:"
 msgstr[1] "Disse enheder mangler i filen, da den valgte ETS-version ikke kan læse deres produktdata. Projektet har dem stadig:"
+
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importer det manglende produkt til kataloget, og eksporter igen. Filen har ikke produktet til denne enhed:"
+msgstr[1] "Importer de manglende produkter til kataloget, og eksporter igen. Filen har ikke produkterne til disse enheder:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Signaturen for denne eksport kan være ugyldig, så ETS afviser muligvis importen: filnavnene nedenfor indeholder specialtegn, hvis sorteringsrækkefølge er ukendt (f.eks. kyrilliske eller japanske). Omdøb disse filer i det oprindelige projekt, og importér det igen."
@@ -2018,6 +2052,9 @@ msgstr "{device} bekræftede ikke, at dens programmerings-LED er slukket. Hvis d
 msgid "Problems at the Last Exit"
 msgstr "Problemer ved sidste afslutning"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Den ligger i {dir}. Projektet i den gemmes som sikkerhedskopi, før den erstattes. Bagefter kan du gendanne det her: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} kan åbne filen."
 
@@ -2041,6 +2078,9 @@ msgstr "Produktdata for nogle enheder findes kun til en nyere ETS."
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Signaturen er måske ugyldig, da nogle filnavne indeholder specialtegn."
+
+msgid "The product of a device is missing in the file."
+msgstr "Produktet til en enhed mangler i filen."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Nogle navne er længere, end et KNX-projekt tillader."

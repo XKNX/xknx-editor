@@ -228,7 +228,10 @@ def test_buildings_take_copies_where_they_may_go(
         (f"##sp{room}", Dragged("device", (device,)), PasteTarget("space", room)),
         ("##trades_root", Dragged("trade", (trade,)), PasteTarget("trade", None)),
         (f"##trade{trade}", Dragged("device", (device,)), PasteTarget("trade", trade)),
-        # Not: a room to the top, a floor into its own room, a trade into itself.
+        # Not: a device to the top of the buildings or trades, a room to the top, a floor into
+        # its own room, a trade into itself.
+        ("##spaces_root", Dragged("device", (device,)), None),
+        ("##trades_root", Dragged("device", (device,)), None),
         ("##spaces_root", Dragged("space", (room,)), None),
         (f"##sp{room}", Dragged("space", (ground,)), None),
         (f"##trade{trade}", Dragged("trade", (trade,)), None),

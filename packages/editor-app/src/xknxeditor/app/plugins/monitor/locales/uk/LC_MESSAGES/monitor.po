@@ -67,8 +67,11 @@ msgstr "Групова адреса:"
 msgid "e.g. 1/2/3"
 msgstr "напр. 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Введіть групову адресу проєкту, щоб надіслати на неї."
+msgid "Data Type:"
+msgstr "Тип даних:"
+
+msgid "Enter a group address to send to it."
+msgstr "Введіть групову адресу, щоб надіслати на неї."
 
 msgid "Not a valid group address"
 msgstr "Неприпустима групова адреса"
@@ -196,9 +199,6 @@ msgstr "Завантаження запису замінить телеграм�
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Не вдалося прочитати збережені телеграми монітора груп. Їхній файл збережено як {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Не надіслано: увімкнено «Блокувати запис на шину» (Налаштування > Підключення)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Завантаження запису замінить телеграми й зупинить запис. Продовжити?"
 
@@ -238,6 +238,9 @@ msgstr "Записи телеграм"
 msgid "All files"
 msgstr "Всі файли"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Ключі в телеграмах замінено нулями"
+
 msgid "Export failed: {error}"
 msgstr "Помилка експорту: {error}"
 
@@ -276,6 +279,9 @@ msgstr "Запис було зупинено"
 
 msgid "Connection was established"
 msgstr "З'єднання встановлено"
+
+msgid "Key removed: {data}"
+msgstr "Ключ видалено: {data}"
 
 msgid "Connection was lost"
 msgstr "З'єднання втрачено"
@@ -514,9 +520,6 @@ msgstr "Скільки телеграм зберігає монітор шини
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Скільки телеграм зберігає активність шини, перш ніж видалити найстаріші. 0 = без обмежень."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Не надіслано: серед них є захищена групова адреса (Налаштування > Підключення)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Захищена групова адреса: на неї нічого не надсилається (Налаштування > Підключення)"
 
@@ -531,6 +534,24 @@ msgstr "Приховати групову адресу {address}"
 
 msgid "Hide Device {address}"
 msgstr "Приховати пристрій {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Показати групову адресу {address}"
+
+msgid "Show Device {address}"
+msgstr "Показати пристрій {address}"
+
+msgid "This group address is not in the project"
+msgstr "Цієї групової адреси немає в проєкті"
+
+msgid "No device in the project has this address"
+msgstr "Жоден пристрій у проєкті не має цієї адреси"
+
+msgid "Several devices in the project have this address"
+msgstr "Кілька пристроїв у проєкті мають цю адресу"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Проєкт використовується іншим завданням. Спробуйте ще раз за мить."
 
 msgid "Only: {address}"
 msgstr "Лише: {address}"

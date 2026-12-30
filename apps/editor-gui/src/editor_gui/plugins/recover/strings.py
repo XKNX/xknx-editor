@@ -251,5 +251,41 @@ class RecoverStrings:
             "did not answer from then on are not listed."
         )
 
+    @property
+    def COL_PROJECT(self) -> str:
+        return _("Project")
+
+    @property
+    def NOT_IN_PROJECT(self) -> str:
+        return _("Not in the project")
+
+    @property
+    def OTHER_VERSION(self) -> str:
+        return _("%(name)s: Other version (project %(project)s, device %(device)s)")
+
+    @property
+    def OTHER_APPLICATION(self) -> str:
+        return _("%(name)s: Other application")
+
+    @property
+    def NO_APPLICATION_REPORTED(self) -> str:
+        return _("%(name)s: No application reported")
+
+    @property
+    def NOTHING_TO_COMPARE(self) -> str:
+        return _("%(name)s: Nothing to compare")
+
+    @property
+    def HIDE_SAME(self) -> str:
+        return _("Hide devices with the same application and version")
+
+    def DEVICES_HIDDEN(self, count: int) -> str:
+        return _.plural("%(count)d device hidden", "%(count)d devices hidden", count)
+
+    def HIDDEN_SELECTED(self, count: int) -> str:
+        return _.plural(
+            "%(count)d of them selected", "%(count)d of them selected", count
+        )
+
 
 S = RecoverStrings()

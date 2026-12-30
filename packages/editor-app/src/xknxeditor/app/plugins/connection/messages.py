@@ -339,6 +339,28 @@ class ConnectionMessages:
         return _("All tunnels of the interface are in use.")
 
     @property
+    def CONNECT_NO_UNIQUE_ADDRESS(self) -> str:
+        return _(
+            "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+        )
+
+    @property
+    def CONNECT_TUNNEL_IN_USE(self) -> str:
+        return _("The requested tunnel of the interface is already in use.")
+
+    @property
+    def CONNECT_TUNNEL_NOT_ALLOWED(self) -> str:
+        return _(
+            "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+        )
+
+    @property
+    def CONNECT_NO_TUNNEL_ADDRESS(self) -> str:
+        return _(
+            "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+        )
+
+    @property
     def CONNECT_REFUSED(self) -> str:
         return _("The interface refused the connection ({code}).")
 

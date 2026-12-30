@@ -600,8 +600,8 @@ msgstr "(øverste niveau)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Vil du slette denne placering og alt i den? Enheder fjernes kun fra den, de slettes ikke."
 
-msgid "Assign a Device to This Space"
-msgstr "Tildel en enhed til denne placering"
+msgid "Assign Devices to This Space"
+msgstr "Tildel enheder til denne placering"
 
 msgid "No unassigned devices"
 msgstr "Ingen ikke-tildelte enheder"
@@ -1301,8 +1301,8 @@ msgstr "Ingen enheder. Åbn eller importer et projekt (menuen {menu}), eller hø
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrer gruppeadresser (adresse, navn)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Filtrer gruppeadresser efter adresse, navn eller beskrivelse…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Filtrer gruppeadresser efter adresse, navn, beskrivelse eller datatype…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Filtrer rum, enheder, funktioner, beskrivelser…"
@@ -1859,9 +1859,6 @@ msgstr "Datatype"
 msgid "Value"
 msgstr "Værdi"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Angiv gruppeadressens datatype for at skrive en værdi."
-
 msgid "Write"
 msgstr "Skriv"
 
@@ -2012,6 +2009,9 @@ msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
 "configuration."
 msgstr "XKNX Editor læser indtil videre kun denne gateway. Brug ETS til at ændre dens DALI-konfiguration."
+
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Projektet har endnu ingen DALI-data for denne kanal; den første ændring her gemmer dem. Det, som gatewayen allerede indeholder, vises ikke og erstattes, når denne plan senere programmeres."
 
 msgid "Read Time Control"
 msgstr "Læs tidsstyring"
@@ -2461,6 +2461,12 @@ msgstr "Omdøb funktion til {name}"
 
 msgid "Set function type"
 msgstr "Angiv funktionstype"
+
+msgid "Set use of group address {address}"
+msgstr "Angiv anvendelse af gruppeadresse {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatisk)"
 
 msgid "Add group address to function"
 msgstr "Tilføj gruppeadresse til funktion"
@@ -3428,6 +3434,57 @@ msgstr "Baltisk (ISO 8859-13)"
 msgid "Western European (ISO 8859-15)"
 msgstr "Vesteuropæisk (ISO 8859-15)"
 
+msgid "Central European (Windows-1250)"
+msgstr "Centraleuropæisk (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Kyrillisk (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Vesteuropæisk (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Græsk (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Tyrkisk (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Hebraisk (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arabisk (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Baltisk (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Vietnamesisk (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Thai (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japansk (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Forenklet kinesisk (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Koreansk (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Traditionelt kinesisk (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Filen angiver ikke, hvilken tegnkodning teksten har. Den blev læst med denne; vælg en anden, hvis navnene ser forkerte ud:"
+
+msgid "Example from the file: {name}"
+msgstr "Eksempel fra filen: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Projektet blev ændret efter importen, så filen læses ikke igen."
+
 msgid "Set codepage to {code_page}"
 msgstr "Sæt tegntabel til {code_page}"
 
@@ -4092,14 +4149,20 @@ msgstr "Dette symbol er fast og kan ikke ændres."
 msgid "No symbol preview is available in this project."
 msgstr "Der er ingen symbolforhåndsvisning i dette projekt."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Import: PNG/BMP, præcis 64 x 64 pixels, eller MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Import: PNG/BMP i enhver størrelse eller MDT .data."
 
 msgid "Format Details"
 msgstr "Formatdetaljer"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Billeder skaleres ikke. Brug sort og hvid med en uigennemsigtig hvid baggrund. Gennemsigtighed ignoreres."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Billeder skaleres, så de passer i 64 x 64 pixels, centreret på hvidt. Gennemsigtighed bliver hvid, så brug et mørkt symbol."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Det importerede billede har intet, der er mørkt nok til at blive vist sort, så symbolet er helt hvidt. Brug et billede med et mørkt symbol."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Billedet er for stort. Det må højst have lige så mange pixels som 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Farver omregnes til gennemsnittet af rød, grøn og blå. Værdier under 128 vises sorte på enheden; fra 128 og op vises de hvide."
@@ -6395,8 +6458,17 @@ msgstr "Enheden blev ikke flyttet, fordi linjen ikke har nogen ledig individuel 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Ingen enhed er i programmeringstilstand. Tryk på enhedens programmeringsknap, og start handlingen igen."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Mere end én enhed er i programmeringstilstand. Afslut programmeringstilstanden på de andre, og start handlingen igen."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Mere end én enhed er i programmeringstilstand: {devices}. Afslut programmeringstilstanden på de andre, og start handlingen igen."
+
+msgid "a new device ({address})"
+msgstr "en ny enhed ({address})"
+
+msgid "several new devices ({address})"
+msgstr "flere nye enheder ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "flere enheder med adressen {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Enheden i programmeringstilstand har adressen {found}, ikke {expected}. Afslut dens programmeringstilstand, og start handlingen igen."
@@ -6488,6 +6560,37 @@ msgstr "Meddelelse fra producenten: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Den kan også være sikret med KNX Secure: så svarer den kun med sin nøgle. Føj i så fald dens enhedscertifikat til projektet, eller indlæs den nøglering, der har dens Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Sammenkæd gruppeobjekter…"
+
+msgid "Link Group Objects"
+msgstr "Sammenkæd gruppeobjekter"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Sammenkæd {count} objekt"
+msgstr[1] "Sammenkæd {count} objekter"
+
+msgid "Already linked"
+msgstr "Allerede sammenkædet"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, gruppeadressen har {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projektet har ingen gruppeobjekter."
+
+msgid "No group object matches the search."
+msgstr "Intet gruppeobjekt passer til søgningen."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Det blev slettet eller skjult i mellemtiden."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Der blev ikke sammenkædet noget, da projektet bruges af en anden opgave. Prøv igen om et øjeblik."
+
 msgid "Show Group Object"
 msgstr "Vis gruppeobjekt"
 
@@ -6520,6 +6623,12 @@ msgstr "Kun uden forbindelse"
 
 msgid "Every group address is linked with a group object."
 msgstr "Hver gruppeadresse er forbundet med et gruppeobjekt."
+
+msgid "Only without a data type"
+msgstr "Kun uden datatype"
+
+msgid "Every group address has a data type."
+msgstr "Hver gruppeadresse har en datatype."
 
 msgid "Used elsewhere"
 msgstr "Bruges andetsteds"
@@ -6799,6 +6908,18 @@ msgstr "Der er ikke plads nok til dem alle fra {start}."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Uden startadresse bruges den laveste ledige."
 
+msgid "Find Free Range"
+msgstr "Find ledigt område"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Gruppen for {start} har intet hul, der er stort nok. Det næste begynder ved {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Der er intet hul, der er stort nok, fra {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "For mange rækker til én gruppe: {count} (maksimum: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Vindalarm"
 
@@ -6858,6 +6979,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "Opdater applikationsprogram for {count} enhed"
 msgstr[1] "Opdater applikationsprogram for {count} enheder"
 
+msgid "Update Results"
+msgstr "Opdateringsresultater"
+
+msgid "Update Results…"
+msgstr "Opdateringsresultater…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Intet applikationsprogram er opdateret, siden projektet blev åbnet"
+
+msgid "{time} (undone)"
+msgstr "{time} (fortrudt)"
+
+msgid "Removed by the update:"
+msgstr "Fjernet af opdateringen:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Opdateret, intet blev fjernet:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Opdatering annulleret, intet blev ændret"
 
@@ -6869,6 +7008,33 @@ msgstr "Den nyere version kan ikke læses fra kataloget"
 
 msgid "The update failed: {error}"
 msgstr "Opdateringen mislykkedes: {error}"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Rediger Siemens DALI-2-kanaltildeling"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Kanaltildelinger på linje 2 er skrivebeskyttede, indtil et Siemens N 141/32-projekt bekræfter nummereringen af kanaler på linje 2."
+
+msgid "Channel Assignments"
+msgstr "Kanaltildelinger"
+
+msgid "No channel assignments saved on this line."
+msgstr "Ingen kanaltildelinger gemt på denne linje."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Ingen kanaler af denne type er aktiveret i enhedsparametrene."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Indstil denne DALI-linje til normal busdrift i enhedsparametrene for at tildele kanaler."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Læs eller scan DALI-linjen for at tildele nyfundne enheder."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Trykknaptildelinger understøttes ikke af denne applikationsversion."
+
+msgid "Resolution"
+msgstr "Opløsning"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "“{name}” kan ikke være på det valgte sted. Vælg som mål: {places}"
@@ -6904,6 +7070,37 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} kopi"
 msgstr[1] "{count} kopier"
 
+msgid "Reset all parameters of {target}"
+msgstr "Nulstil alle parametre for {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Denne enhed indstilles på sine egne sider, som en nulstilling af parametrene ikke ville omfatte."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Denne enhed har gemte data fra et producentværktøj, som en nulstilling af parametrene ikke ville ændre."
+
+msgid "All parameters already have their default values."
+msgstr "Alle parametre har allerede deres standardværdier."
+
+msgid "Reset All Parameters…"
+msgstr "Nulstil alle parametre…"
+
+msgid "Reset All Parameters"
+msgstr "Nulstil alle parametre"
+
+msgid "Resetting the parameters…"
+msgstr "Nulstiller parametrene…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parameter for '{name}' får produktets standardværdi igen. Dette kan fortrydes."
+msgstr[1] "{count} parametre for '{name}' får produktets standardværdier igen. Dette kan fortrydes."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "{count} tekst er iblandt dem, f.eks. et navn, du har indtastet."
+msgstr[1] "{count} tekster er iblandt dem, f.eks. navne, du har indtastet."
+
 msgid "Not linked with a group object"
 msgstr "Ikke forbundet med et gruppeobjekt"
 
@@ -6929,3 +7126,69 @@ msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} gruppeobjekt mere i gruppeadresser"
 msgstr[1] "{count} gruppeobjekter mere i gruppeadresser"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linje 1 skal være sat til normal busdrift (DaliLine.0.LineConfig = 1), før kanaler tildeles."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Der er ingen ledig tilknytningsplads på linje 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Der er ingen ECG-kanaler aktiveret på linje 1 (forøg DaliLine.0.ChannelCount først)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Der kræves en tilfældig adresse for at tildele en nyfundet ECG."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Tilfældig adresse {address} er allerede tildelt ECG {short_address}; fjern tildelingen først."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} er ikke tildelt på linje {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "En opløsning gælder kun for lyssensorer."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Kanaltypen understøttes ikke af denne applikationsversion: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Der er ingen kanaler af denne type aktiveret på linje 1 (forøg {parameter} først)."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Inputenheden {short_address} instans {instance_number} er allerede tildelt som {kind}; fjern tildelingen først."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Inputenheden {short_address} er allerede tilknyttet med tilfældig adresse {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Tilfældig adresse {address} er allerede tildelt inputenheden {short_address}; fjern tildelingen først."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Der kræves en tilfældig adresse for at tildele en inputenhed, der ikke findes i den gemte oversigt."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Inputenheden {short_address} instans {instance_number} har DALI-type {actual}, men denne kanaltype kræver type {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} er allerede tildelt inputenheden {short_address} instans {instance_number}; fjern tildelingen først."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Lyssensorer kræver en opløsning fra 0 til 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Inputenheden {short_address} instans {instance_number} er ikke tildelt på linje {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Tilføj {count} enhed"
+msgstr[1] "Tilføj {count} enheder"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} enhed tildelt til '{target}'."
+msgstr[1] "{count} enheder tildelt til '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} enhed blev udeladt: den er blevet flyttet eller slettet i mellemtiden."
+msgstr[1] "{count} enheder blev udeladt: de er blevet flyttet eller slettet i mellemtiden."

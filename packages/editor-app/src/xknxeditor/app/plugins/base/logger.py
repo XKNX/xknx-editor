@@ -22,3 +22,7 @@ class Logger:
 
     def error(self, event: str, **kwargs: Any) -> None:
         self._service.error(event, self._plugin, **kwargs)
+
+    def told_as(self, event: str, text: str) -> None:
+        """See :meth:`LogService.told_as`."""
+        self._service.told_as(event, text)

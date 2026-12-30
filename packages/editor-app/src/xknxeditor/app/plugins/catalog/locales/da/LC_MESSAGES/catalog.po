@@ -193,8 +193,8 @@ msgstr "Automatisk"
 msgid "Add to"
 msgstr "Tilføj til"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automatisk: enheden placeres på den valgte rums aktuelle linje, ellers på den første TP-linje."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automatisk: enheden placeres på det valgte rums aktuelle linje, ellers på den første TP-linje under en hovedlinje. Kun hvis der ingen er, placeres den på en hovedlinje eller rygraden."
 
 msgid "Download to Local Catalog"
 msgstr "Download til lokalt katalog"
@@ -384,3 +384,9 @@ msgstr "Vis skjulte produkter"
 
 msgid "Nothing found for this search"
 msgstr "Intet fundet for denne søgning"
+
+msgid "(name of the product)"
+msgstr "(produktets navn)"
+
+msgid "The name is too long with its number."
+msgstr "Navnet er for langt med sit nummer."

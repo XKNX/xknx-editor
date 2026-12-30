@@ -66,8 +66,11 @@ msgstr "Adresa e grupit:"
 msgid "e.g. 1/2/3"
 msgstr "p.sh. 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Vendosni një adresë grupi të projektit për t'i dërguar një vlerë."
+msgid "Data Type:"
+msgstr "Lloji i të dhënave:"
+
+msgid "Enter a group address to send to it."
+msgstr "Vendosni një adresë grupi për t'i dërguar një vlerë."
 
 msgid "Not a valid group address"
 msgstr "Adresë grupi e pavlefshme"
@@ -195,9 +198,6 @@ msgstr "Ngarkimi i një regjistrimi zëvendëson telegramet, edhe ato të ruajtu
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Telegramet e ruajtura të Monitorit të grupeve nuk mund të lexoheshin. Skedari i tyre u ruajt si {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Nuk u dërgua: “Blloko shkrimet në bus” është aktiv (Cilësimet > Lidhja)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Ngarkimi i një regjistrimi zëvendëson telegramet dhe ndalon regjistrimin. Të vazhdohet?"
 
@@ -237,6 +237,9 @@ msgstr "Regjistrime telegramesh"
 msgid "All files"
 msgstr "Të gjithë skedarët"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Çelësat në telegrame u zëvendësuan me zero"
+
 msgid "Export failed: {error}"
 msgstr "Eksportimi dështoi: {error}"
 
@@ -275,6 +278,9 @@ msgstr "Regjistrimi u ndal"
 
 msgid "Connection was established"
 msgstr "Lidhja u vendos"
+
+msgid "Key removed: {data}"
+msgstr "Çelësi u hoq: {data}"
 
 msgid "Connection was lost"
 msgstr "Lidhja u ndërpre"
@@ -504,9 +510,6 @@ msgstr "Sa telegrame ruan Monitori i busit përpara se të heqë telegramet më 
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Sa telegrame ruan Aktiviteti i busit përpara se të heqë telegramet më të vjetra. 0 = pa kufi."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Nuk u dërgua: ndër to është një adresë grupi e mbrojtur (Cilësimet > Lidhja)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Adresë grupi e mbrojtur: nuk i dërgohet asgjë (Cilësimet > Lidhja)"
 
@@ -521,6 +524,24 @@ msgstr "Fshih adresën e grupit {address}"
 
 msgid "Hide Device {address}"
 msgstr "Fshih pajisjen {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Shfaq adresën e grupit {address}"
+
+msgid "Show Device {address}"
+msgstr "Shfaq pajisjen {address}"
+
+msgid "This group address is not in the project"
+msgstr "Kjo adresë grupi nuk është në projekt"
+
+msgid "No device in the project has this address"
+msgstr "Asnjë pajisje në projekt nuk e ka këtë adresë"
+
+msgid "Several devices in the project have this address"
+msgstr "Disa pajisje në projekt e kanë këtë adresë"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekti po përdoret nga një detyrë tjetër. Provoni përsëri pas pak."
 
 msgid "Only: {address}"
 msgstr "Vetëm: {address}"

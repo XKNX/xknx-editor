@@ -66,8 +66,11 @@ msgstr "Gruppeadresse:"
 msgid "e.g. 1/2/3"
 msgstr "f.eks. 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Skriv inn en gruppeadresse fra prosjektet for å sende til den."
+msgid "Data Type:"
+msgstr "Datatype:"
+
+msgid "Enter a group address to send to it."
+msgstr "Skriv inn en gruppeadresse for å sende til den."
 
 msgid "Not a valid group address"
 msgstr "Ikke en gyldig gruppeadresse"
@@ -195,9 +198,6 @@ msgstr "Hvis du laster inn et opptak, erstattes telegrammene, også de som er la
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "De lagrede telegrammene i gruppemonitoren kunne ikke leses. Filen ble beholdt som {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Ikke sendt: «Blokker skriving til bussen» er slått på (Innstillinger > Tilkobling)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Hvis du laster inn et opptak, erstattes telegrammene, og opptaket stoppes. Fortsette?"
 
@@ -237,6 +237,9 @@ msgstr "Telegramopptak"
 msgid "All files"
 msgstr "Alle filer"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Nøkler i telegrammene ble erstattet med nuller"
+
 msgid "Export failed: {error}"
 msgstr "Eksporten mislyktes: {error}"
 
@@ -275,6 +278,9 @@ msgstr "Opptak ble stoppet"
 
 msgid "Connection was established"
 msgstr "Tilkobling ble opprettet"
+
+msgid "Key removed: {data}"
+msgstr "Nøkkel fjernet: {data}"
 
 msgid "Connection was lost"
 msgstr "Tilkobling ble brutt"
@@ -504,9 +510,6 @@ msgstr "Hvor mange telegrammer busmonitoren beholder før de eldste forkastes. 0
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Hvor mange telegrammer busaktiviteten beholder før de eldste forkastes. 0 = ubegrenset."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Ikke sendt: en beskyttet gruppeadresse er blant dem (Innstillinger > Tilkobling)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Beskyttet gruppeadresse: ingenting sendes til den (Innstillinger > Tilkobling)"
 
@@ -521,6 +524,24 @@ msgstr "Skjul gruppeadresse {address}"
 
 msgid "Hide Device {address}"
 msgstr "Skjul enhet {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Vis gruppeadresse {address}"
+
+msgid "Show Device {address}"
+msgstr "Vis enhet {address}"
+
+msgid "This group address is not in the project"
+msgstr "Denne gruppeadressen er ikke i prosjektet"
+
+msgid "No device in the project has this address"
+msgstr "Ingen enhet i prosjektet har denne adressen"
+
+msgid "Several devices in the project have this address"
+msgstr "Flere enheter i prosjektet har denne adressen"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Prosjektet brukes av en annen oppgave. Prøv igjen om et øyeblikk."
 
 msgid "Only: {address}"
 msgstr "Bare: {address}"

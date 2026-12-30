@@ -598,8 +598,8 @@ msgstr "（最上位）"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "このスペースとその中のすべてを削除しますか？デバイスは割り当てが解除されるだけで、削除はされません。"
 
-msgid "Assign a Device to This Space"
-msgstr "このスペースにデバイスを割り当て"
+msgid "Assign Devices to This Space"
+msgstr "このスペースに複数のデバイスを割り当て"
 
 msgid "No unassigned devices"
 msgstr "未割り当てのデバイスはありません"
@@ -1294,8 +1294,8 @@ msgstr "デバイスがありません。プロジェクトを開くかインポ
 msgid "Filter group addresses (address, name)…"
 msgstr "グループ・アドレスをフィルター（アドレス、名前）…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "アドレス、名前、説明でグループ・アドレスをフィルター…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "アドレス、名前、説明、データ・タイプでグループ・アドレスをフィルター…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "部屋、デバイス、機能、説明をフィルター…"
@@ -1852,9 +1852,6 @@ msgstr "データ・タイプ"
 msgid "Value"
 msgstr "値"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "値を書き込むには、グループ・アドレスのデータ・タイプを設定してください。"
-
 msgid "Write"
 msgstr "書き込み"
 
@@ -2004,6 +2001,9 @@ msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
 "configuration."
 msgstr "XKNX Editorは現在、このゲートウェイの読み取りのみに対応しています。DALI設定の変更にはETSを使用してください。"
+
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "このチャンネルの DALI データはまだプロジェクトにありません。ここで最初に変更すると保存されます。ゲートウェイにすでにある内容は表示されず、後でこの計画をプログラムすると置き換えられます。"
 
 msgid "Read Time Control"
 msgstr "時間制御を読み取る"
@@ -2452,6 +2452,12 @@ msgstr "機能名を{name}に変更"
 
 msgid "Set function type"
 msgstr "機能タイプを設定"
+
+msgid "Set use of group address {address}"
+msgstr "グループ・アドレス {address} の用途を設定"
+
+msgid "{role} (automatic)"
+msgstr "{role} (自動)"
 
 msgid "Add group address to function"
 msgstr "機能にグループ・アドレスを追加"
@@ -3417,6 +3423,57 @@ msgstr "バルトリム (ISO 8859-13)"
 msgid "Western European (ISO 8859-15)"
 msgstr "西ヨーロッパ語(ISO 8859-15)"
 
+msgid "Central European (Windows-1250)"
+msgstr "中央ヨーロッパ語 (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "キリル文字 (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "西ヨーロッパ語 (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "ギリシャ語 (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "トルコ語 (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "ヘブライ (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "アラビア語 (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "バルトリム (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "ベトナム語 (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "タイ語 (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "日本語 (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "簡体字中国語 (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "韓国語 (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "繁体字中国語 (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "ファイルには文字コードが示されていません。次の文字コードで読み込みました。名前が正しく表示されない場合は、別のものを選択してください:"
+
+msgid "Example from the file: {name}"
+msgstr "ファイル内の例: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "インポート後にプロジェクトが変更されたため、ファイルは再度読み込まれません。"
+
 msgid "Set codepage to {code_page}"
 msgstr "コード・ページを{code_page}に設定"
 
@@ -4022,14 +4079,20 @@ msgstr "このシンボルは固定されており、変更できません。"
 msgid "No symbol preview is available in this project."
 msgstr "このプロジェクトにはシンボルのプレビューがありません。"
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "インポート：64 x 64 ピクセルの PNG/BMP、または MDT .data。"
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "インポート：任意のサイズの PNG/BMP、または MDT .data。"
 
 msgid "Format Details"
 msgstr "形式の詳細"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "画像はリサイズされません。不透明な白い背景の白黒画像を使用してください。透明度は無視されます。"
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "画像は 64 x 64 ピクセルに収まるように拡大・縮小され、白い背景の中央に配置されます。透明な部分は白になるため、暗い色のシンボルを使用してください。"
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "インポートした画像には黒で表示されるほど暗い部分がないため、シンボル全体が白になっています。暗い色のシンボルの画像を使用してください。"
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "画像が大きすぎます。ピクセル数の上限は 4096 x 4096 の画像と同じです。"
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "色は赤・緑・青の平均値に変換されます。128 未満はデバイス上で黒、128 以上は白で表示されます。"
@@ -6312,8 +6375,17 @@ msgstr "ラインに空きの個別アドレスがないため、デバイスは
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "プログラミングモードのデバイスがありません。デバイスのプログラミングボタンを押してから、操作をもう一度開始してください。"
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "複数のデバイスがプログラミングモードになっています。他のデバイスのプログラミングモードを終了してから、操作をもう一度開始してください。"
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "複数のデバイスがプログラミングモードになっています：{devices}。他のデバイスのプログラミングモードを終了してから、操作をもう一度開始してください。"
+
+msgid "a new device ({address})"
+msgstr "新しいデバイス（{address}）"
+
+msgid "several new devices ({address})"
+msgstr "複数の新しいデバイス（{address}）"
+
+msgid "several devices with the address {address}"
+msgstr "アドレス {address} の複数のデバイス"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "プログラミングモードのデバイスのアドレスは {found} で、{expected} ではありません。そのプログラミングモードを終了してから、操作をもう一度開始してください。"
@@ -6405,6 +6477,36 @@ msgstr "メーカーからのメッセージ: 「{text}」"
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure で保護されている可能性もあります。その場合、デバイスは自身のキーを使ったときにのみ応答します。デバイス証明書をプロジェクトに追加するか、その Tool Key を含むキーリングを読み込んでください。"
 
+msgid "Link Group Objects…"
+msgstr "グループオブジェクトをリンク…"
+
+msgid "Link Group Objects"
+msgstr "グループオブジェクトをリンク"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "{count} 個のオブジェクトをリンク"
+
+msgid "Already linked"
+msgstr "リンク済み"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}（グループ・アドレスは {address_size}）"
+
+msgid "The project has no group objects."
+msgstr "プロジェクトにグループオブジェクトがありません。"
+
+msgid "No group object matches the search."
+msgstr "検索に一致するグループオブジェクトはありません。"
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "その間に削除されたか、非表示になりました。"
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "別の処理がプロジェクトを使用しているため、何もリンクされませんでした。しばらくしてからもう一度お試しください。"
+
 msgid "Show Group Object"
 msgstr "グループオブジェクトを表示"
 
@@ -6434,6 +6536,12 @@ msgstr "リンクなしのみ"
 
 msgid "Every group address is linked with a group object."
 msgstr "すべてのグループ・アドレスがグループオブジェクトにリンクされています。"
+
+msgid "Only without a data type"
+msgstr "データ・タイプなしのみ"
+
+msgid "Every group address has a data type."
+msgstr "すべてのグループ・アドレスにデータ・タイプがあります。"
 
 msgid "Used elsewhere"
 msgstr "他で使用中"
@@ -6706,6 +6814,18 @@ msgstr "{start} 以降にはすべてを追加できる空きがありません�
 msgid "Without a start address, the lowest free one is used."
 msgstr "開始アドレスがない場合は、最小の空きアドレスが使用されます。"
 
+msgid "Find Free Range"
+msgstr "空き範囲を検索"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "{start} のグループには十分な大きさの空きがありません。次の空きは {found} から始まります。"
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "{start} 以降に十分な大きさの空きがありません。"
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "1 つのグループに対して行が多すぎます: {count} (最大: {limit})"
+
 msgid "Wind Alarm"
 msgstr "風アラーム"
 
@@ -6758,6 +6878,24 @@ msgid "Update application program of {count} device"
 msgid_plural "Update application program of {count} devices"
 msgstr[0] "{count} 台のデバイスのアプリケーションプログラムを更新"
 
+msgid "Update Results"
+msgstr "更新結果"
+
+msgid "Update Results…"
+msgstr "更新結果…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "プロジェクトを開いてから更新されたアプリケーションプログラムはありません"
+
+msgid "{time} (undone)"
+msgstr "{time}（取り消し済み）"
+
+msgid "Removed by the update:"
+msgstr "更新により削除された項目："
+
+msgid "Updated, with nothing removed:"
+msgstr "更新済み、削除された項目なし："
+
 msgid "Update canceled, nothing was changed"
 msgstr "更新をキャンセルしました。何も変更されていません"
 
@@ -6769,6 +6907,33 @@ msgstr "新しいバージョンをカタログから読み取れません"
 
 msgid "The update failed: {error}"
 msgstr "更新に失敗しました: {error}"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Siemens DALI-2 チャンネル割り当てを編集"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "ライン2のチャンネル番号付けが Siemens N 141/32 プロジェクトで確認されるまで、ライン2のチャンネル割り当ては読み取り専用です。"
+
+msgid "Channel Assignments"
+msgstr "チャンネル割り当て"
+
+msgid "No channel assignments saved on this line."
+msgstr "このラインに保存されたチャンネル割り当てはありません。"
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "この種類のチャンネルはデバイスパラメータで有効になっていません。"
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "チャンネルを割り当てるには、デバイスパラメータでこの DALI ラインを通常バス動作に設定してください。"
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "新しく検出されたデバイスを割り当てるには、DALI ラインを読み取るかスキャンしてください。"
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "プッシュボタンの割り当てはこのアプリケーションバージョンではサポートされていません。"
+
+msgid "Resolution"
+msgstr "分解能"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "「{name}」は選択した場所に置けません。コピー先として選択してください: {places}"
@@ -6802,6 +6967,35 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} 個のコピー"
 
+msgid "Reset all parameters of {target}"
+msgstr "{target} のすべてのパラメータをリセット"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "このデバイスは専用のページで設定されており、パラメータのリセットの対象になりません。"
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "このデバイスにはメーカーツールの保存データがあり、パラメータをリセットしても変更されません。"
+
+msgid "All parameters already have their default values."
+msgstr "すべてのパラメータはすでにデフォルト値です。"
+
+msgid "Reset All Parameters…"
+msgstr "すべてのパラメータをリセット…"
+
+msgid "Reset All Parameters"
+msgstr "すべてのパラメータをリセット"
+
+msgid "Resetting the parameters…"
+msgstr "パラメータをリセット中…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "'{name}' の {count} 個のパラメータが製品のデフォルト値に戻ります。この操作は元に戻せます。"
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "そのうち {count} 個は、入力した名前などのテキストです。"
+
 msgid "Not linked with a group object"
 msgstr "グループ・オブジェクトにリンクされていません"
 
@@ -6826,3 +7020,66 @@ msgstr "デバイスの製品データがありません"
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "グループ・アドレスにあと{count}件のグループ・オブジェクト"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "チャンネルを割り当てる前に、ライン 1 を通常のバス動作に設定してください（DaliLine.0.LineConfig = 1）。"
+
+msgid "No free mapping slot is available on line 1."
+msgstr "ライン 1 に空きの割り当てスロットがありません。"
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "ライン 1 で有効な ECG チャンネルがありません（先に DaliLine.0.ChannelCount を増やしてください）。"
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "新しく見つかった ECG を割り当てるには、ランダムアドレスが必要です。"
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "ランダムアドレス {address} は ECG {short_address} に割り当て済みです。先に割り当てを解除してください。"
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} はライン {line} に割り当てられていません。"
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "分解能は明るさセンサーにのみ適用されます。"
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "このアプリケーションバージョンではチャンネルの種類に対応していません：{kind}。"
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "ライン 1 でこの種類のチャンネルは有効になっていません（先に {parameter} を増やしてください）。"
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "入力機器 {short_address} のインスタンス {instance_number} は {kind} として割り当て済みです。先に割り当てを解除してください。"
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "入力機器 {short_address} は既にランダムアドレス {address} で割り当てられています。"
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "ランダムアドレス {address} は入力機器 {short_address} に割り当て済みです。先に割り当てを解除してください。"
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "保存された一覧にない入力機器を割り当てるには、ランダムアドレスが必要です。"
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "入力機器 {short_address} のインスタンス {instance_number} の DALI タイプは {actual} ですが、このチャンネルの種類では {expected} が必要です。"
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} は入力機器 {short_address} のインスタンス {instance_number} に割り当て済みです。先に割り当てを解除してください。"
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "明るさセンサーには 0 から 254 までの分解能が必要です。"
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "入力機器 {short_address} のインスタンス {instance_number} はライン {line} に割り当てられていません。"
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} 台のデバイスを追加"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} 台のデバイスを '{target}' に割り当てました。"
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} 台のデバイスを除外しました。その間に移動または削除されています。"

@@ -114,6 +114,33 @@ def test_parameters_of_every_kind_are_changed_and_undone(tmp_path: Path) -> None
     _run(tmp_path, _change_parameters)
 
 
+def _type_in_a_drop_down(phone: Phone) -> Steps:
+    """With a keyboard connected to the phone."""
+    yield from _open_project(phone)
+    yield from _find_kitchen(phone)
+    field = f"##2_{ref('Choice')}"
+    yield from phone.scroll_to(field)
+    yield from phone.tap(field)
+    yield from phone.wait("Blue")
+    # The phone's own keyboard stays away: it would cover the list.
+    assert not phone.hub.text_input
+    phone.send(t="key", code="KeyB", d=True)
+    phone.send(t="text", s="b")
+    yield 3
+    phone.send(t="key", code="KeyB", d=False)
+    yield 3
+    assert _values(phone, "Kitchen") == VALUES
+    phone.send(t="key", code="Enter", d=True)
+    yield 2
+    phone.send(t="key", code="Enter", d=False)
+    yield 8
+    assert _values(phone, "Kitchen") == {**VALUES, "Choice": "2"}
+
+
+def test_typing_in_a_drop_down_finds_its_entry(tmp_path: Path) -> None:
+    _run(tmp_path, _type_in_a_drop_down)
+
+
 def _links(phone: Phone) -> list[str]:
     """The group addresses the group object of the device is linked with."""
     project = phone.project

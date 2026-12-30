@@ -289,8 +289,17 @@ msgstr "Цю резервну копію створено з іншого фай
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Пристрої з ключем KNX Secure, якого немає в цій резервній копії:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Без свого ключа пристрій можна знову використовувати лише після скидання вручну.\n\nПоточний стан проєкту разом із ключами збережеться як резервна копія, яка ніколи не видаляється автоматично. Щоб повернути ключі, відновіть копію поточного стану."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Без свого ключа пристрій можна знову використовувати лише після скидання вручну."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Серійні номери відсканованих сертифікатів пристроїв, яких немає в цій резервній копії:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Без свого сертифіката пристрій можна ввести в експлуатацію з KNX Secure лише після повторного сканування його етикетки."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Поточний стан проєкту збережеться як резервна копія, яка ніколи не видаляється автоматично. Щоб повернути відсутні дані, відновіть цю копію."
 
 msgid "Restore Anyway"
 msgstr "Усе одно відновити"
@@ -301,8 +310,8 @@ msgstr "Відкритий файл проєкту {name} пошкоджено, 
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "Ключі KNX Secure у пошкодженому файлі неможливо прочитати повністю. Новіші ключі, ніж у резервній копії, можуть бути лише в цьому файлі, а без свого ключа пристрій не можна запрограмувати."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Без свого ключа пристрій можна знову використовувати лише після скидання вручну. Після відновлення ці ключі залишаться тільки в пошкодженому файлі."
+msgid "After the restore, only the damaged file has this data."
+msgstr "Після відновлення ці дані залишаться тільки в пошкодженому файлі."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "За пошкодженим файлом не можна надійно визначити, що було завантажено в пристрої після створення цієї резервної копії. Можливо, запрограмувати потрібно більше пристроїв, ніж показує проєкт."
@@ -321,6 +330,18 @@ msgstr "Пізніші кроки не вдається зберегти як р
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Проєкт змінився, поки створювалася резервна копія, тому крок не відновлено. Спробуйте ще раз."
+
+msgid "Before import"
+msgstr "Перед імпортом"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Проєкт, який був у {name} до імпорту, збережено як резервну копію, див. {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "У {name} не було непошкодженого проєкту, тому його резервну копію не створено. Файл збережено як {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "Файл {name} не замінено, оскільки не вдалося створити його резервну копію в папці резервних копій {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} — не повний шлях. Папка резервних копій і далі {current}.\nВведіть повний шлях до папки. ~ позначає вашу домашню папку."

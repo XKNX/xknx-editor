@@ -66,8 +66,11 @@ msgstr "Grup Adresi:"
 msgid "e.g. 1/2/3"
 msgstr "ör. 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Göndermek için projedeki bir grup adresini girin."
+msgid "Data Type:"
+msgstr "Veri Tipi:"
+
+msgid "Enter a group address to send to it."
+msgstr "Göndermek için bir grup adresi girin."
 
 msgid "Not a valid group address"
 msgstr "Geçersiz grup adresi"
@@ -195,9 +198,6 @@ msgstr "Bir kaydın yüklenmesi, bu proje için kaydedilenler dahil telegramlar�
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Grup İzleme için kaydedilen telegramlar okunamadı. Dosyaları {path} olarak saklandı."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Gönderilmedi: “Hatta Yazmayı Engelle” açık (Ayarlar > Bağlantı)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Bir kaydın yüklenmesi telegramların yerini alır ve kaydı durdurur. Devam edilsin mi?"
 
@@ -237,6 +237,9 @@ msgstr "Telegram kayıtları"
 msgid "All files"
 msgstr "Tüm Dosyalar"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Telegramlardaki anahtarlar sıfırlarla değiştirildi"
+
 msgid "Export failed: {error}"
 msgstr "Dışa aktarma başarısız: {error}"
 
@@ -275,6 +278,9 @@ msgstr "Kayıt durduruldu"
 
 msgid "Connection was established"
 msgstr "Bağlantı kuruldu"
+
+msgid "Key removed: {data}"
+msgstr "Anahtar kaldırıldı: {data}"
 
 msgid "Connection was lost"
 msgstr "Bağlantı kesildi"
@@ -504,9 +510,6 @@ msgstr "Bus İzleme'nin en eskileri atmadan önce tuttuğu telegram sayısı. 0 
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Bus Etkinliği'nin en eskileri atmadan önce tuttuğu telegram sayısı. 0 = sınırsız."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Gönderilmedi: aralarında korumalı bir grup adresi var (Ayarlar > Bağlantı)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Korumalı grup adresi: ona hiçbir şey gönderilmez (Ayarlar > Bağlantı)"
 
@@ -521,6 +524,24 @@ msgstr "{address} Grup Adresini Gizle"
 
 msgid "Hide Device {address}"
 msgstr "{address} Cihazını Gizle"
+
+msgid "Show Group Address {address}"
+msgstr "{address} Grup Adresini Göster"
+
+msgid "Show Device {address}"
+msgstr "{address} Cihazını Göster"
+
+msgid "This group address is not in the project"
+msgstr "Bu grup adresi projede yok"
+
+msgid "No device in the project has this address"
+msgstr "Projede bu adrese sahip cihaz yok"
+
+msgid "Several devices in the project have this address"
+msgstr "Projede birden fazla cihaz bu adrese sahip"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Proje başka bir görev tarafından kullanılıyor. Birazdan yeniden deneyin."
 
 msgid "Only: {address}"
 msgstr "Yalnızca: {address}"

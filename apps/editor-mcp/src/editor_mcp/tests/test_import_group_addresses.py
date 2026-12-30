@@ -11,8 +11,10 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from editor_mcp.tests.server_support import _build, _data
+from xknxeditor.app.plugins.project import code_page
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.settings import load_settings
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 _ROOMS = (
     "No.;Name;Room;Address;Data type\n"
@@ -63,6 +65,9 @@ async def test_import_into_the_open_project(
             "updated": 1,
             "skipped": 0,
             "groups_described": 0,
+            "size_mismatches": [],
+            "encoding": "utf-8",
+            "sample": None,
             **_LEFT_OUT,
         }
         assert _names(project) == {"1/0/1": "Ceiling", "1/0/2": "Socket 2"}
@@ -109,6 +114,9 @@ async def test_a_new_project_from_a_file(
         "open": True,
         "path": str(dest),
         "notices": [],
+        "replaced_backups": [],
+        "encoding": "utf-8",
+        "sample": None,
         "added": 2,
         **_LEFT_OUT,
     }
@@ -217,3 +225,73 @@ async def test_descriptions_of_groups_are_taken_over(
         assert descriptions() == ["All lamps", "Upstairs"]
         await _data(client, "project_undo")
         assert descriptions() == ["All lamps", "Downstairs"]
+
+
+async def test_the_encoding_of_a_table_that_is_not_unicode(
+    tmp_path: Path, built: tuple[Any, ProjectService], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    server, project = built
+    monkeypatch.setattr(code_page, "system_code_page", lambda: "cp1250")
+    project.new(tmp_path / "p.xknx")
+    path = tmp_path / "table.csv"
+    path.write_bytes("Свет;1/0/1\n".encode("cp1251"))
+    source = {"source": str(path)}
+    async with Client(server) as client:
+        result = await _data(client, "project_import_group_addresses", **source)
+        assert result["encoding"] == "cp1250"
+        await _data(client, "project_undo")
+        with pytest.raises(ToolError, match=r"unknown encoding 'klingon'.*cp1250"):
+            await _data(
+                client, "project_import_group_addresses", **source, encoding="klingon"
+            )
+        assert _names(project) == {}
+        result = await _data(
+            client, "project_import_group_addresses", **source, encoding="windows-1251"
+        )
+        assert (result["encoding"], result["sample"]) == ("cp1251", "Свет")
+        assert _names(project) == {"1/0/1": "Свет"}
+        new = {**source, "dest": str(tmp_path / "new.xknx")}
+        with pytest.raises(ToolError, match="unknown encoding"):
+            await _data(
+                client, "project_new_from_group_addresses", **new, encoding="klingon"
+            )
+        result = await _data(client, "project_new_from_group_addresses", **new)
+        assert result["encoding"] == "cp1250"
+        result = await _data(
+            client, "project_new_from_group_addresses", **new, encoding="cp1251"
+        )
+        assert (result["encoding"], result["sample"]) == ("cp1251", "Свет")
+        assert _names(project) == {"1/0/1": "Свет"}
+
+
+async def test_free_addresses_make_no_groups_that_overlap(
+    tmp_path: Path, built: tuple[Any, ProjectService]
+) -> None:
+    server, project = built
+    project.new(tmp_path / "p.xknx", group_address_style=GroupAddressStyle.FREE)
+    project.create_free_group_range(None, "Light", 1, 100)
+    project.create_free_group_range(None, "Heating", 101, 200)
+    source = _table(tmp_path, "Name;Address\nA;50\nB;150\nC;300\n")
+
+    def groups() -> dict[tuple[int, int], list[int]]:
+        return {
+            (group.range_start, group.range_end): [
+                ga.address for ga in group.group_addresses
+            ]
+            for group in project.get_group_range_tree()
+        }
+
+    async with Client(server) as client:
+        await _data(client, "project_import_group_addresses", source=source)
+        assert groups() == {
+            (1, 100): [50],
+            (101, 200): [150],
+            (201, 65535): [300],
+        }
+        await _data(
+            client,
+            "project_new_from_group_addresses",
+            source=source,
+            dest=str(tmp_path / "new.xknx"),
+        )
+        assert groups() == {(1, 65535): [50, 150, 300]}

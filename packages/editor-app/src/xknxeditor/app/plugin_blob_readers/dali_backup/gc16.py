@@ -27,6 +27,7 @@ from xknxeditor.dali.backup_store import (
     BackupStore,
     backup_store_element,
 )
+from xknxeditor.dali.model import GROUP_SINGLE
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
@@ -99,6 +100,35 @@ def planned_modes(device: Device, channel: int) -> dict[int, int]:
         if value in _TEMPLATE_MODE_NAMES:
             modes[int(index)] = int(value)
     return modes
+
+
+def new_backup(device: Device, channel: int, project: str, version: str) -> bytes:
+    """The data the planning of ``channel`` starts with while the project has none: no scenes, no
+    time control and no lamps found, with the names, groups, types and template modes that the
+    parameters of ``device`` hold, and each scene on the KNX scene of its number. A template
+    without a parameter for its mode is enabled."""
+    store = BackupStore.defaults(
+        individual_address=device.individual_address, project=project, version=version
+    )
+    for scene in store.scenes:
+        scene.knx_scene = scene.index + 1
+    for template in store.templates:
+        template.mode = (
+            "Enabled"  # as the apps save an empty one, so what is added runs
+        )
+    root = backup_store_element(store)
+    for (container, index, attribute), ref in bindings(device, channel).items():
+        value = device.get_param_value(ref) or ""
+        if attribute == "mode":
+            value = _TEMPLATE_MODE_NAMES.get(value, "")
+        elif attribute == "groupindex" and not (
+            value.isascii() and value.isdecimal() and int(value) <= GROUP_SINGLE
+        ):
+            value = ""  # in no group, which a new row says already
+        row = root.find(f"{container}/*[@index='{index}']")
+        if row is not None and value:
+            row.set(attribute, value)
+    return ET.tostring(root, encoding="unicode").encode("utf-16-le")
 
 
 def _fields(root: ET.Element) -> dict[Field, str]:
@@ -203,6 +233,7 @@ def sync_parameters(
 __all__ = [
     "bindings",
     "channel_of",
+    "new_backup",
     "parameter_edits",
     "planned_modes",
     "sync_parameters",

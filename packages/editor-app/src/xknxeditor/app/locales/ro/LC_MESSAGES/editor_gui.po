@@ -1915,6 +1915,39 @@ msgstr[0] "{count} grupă"
 msgstr[1] "{count} grupe"
 msgstr[2] "{count} de grupe"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} funcție face referire la adrese de grup care lipsesc din fișierul original. A fost importată fără ele: {functions}"
+msgstr[1] "{count} funcții fac referire la adrese de grup care lipsesc din fișierul original. Au fost importate fără ele: {functions}"
+msgstr[2] "{count} de funcții fac referire la adrese de grup care lipsesc din fișierul original. Au fost importate fără ele: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} parte de clădire are un tip pe care acest editor nu îl cunoaște. A fost importată ca parte de clădire generală: {parts}"
+msgstr[1] "{count} părți de clădire au un tip pe care acest editor nu îl cunoaște. Au fost importate ca părți de clădire generale: {parts}"
+msgstr[2] "{count} de părți de clădire au un tip pe care acest editor nu îl cunoaște. Au fost importate ca părți de clădire generale: {parts}"
+
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} obiect de comunicare este legat la adrese de grup care nu sunt în proiect. Aceste legături au fost omise: {objects}"
+msgstr[1] "{count} obiecte de comunicare sunt legate la adrese de grup care nu sunt în proiect. Aceste legături au fost omise: {objects}"
+msgstr[2] "{count} de obiecte de comunicare sunt legate la adrese de grup care nu sunt în proiect. Aceste legături au fost omise: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} și încă {count}"
+msgstr[1] "{items} și încă {count}"
+msgstr[2] "{items} și încă {count}"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Numerele din fișierul original și din proiect diferă dintr-un motiv necunoscut. {kind}: {in_file} în fișier, {stored} în proiect. Păstrați fișierul original."
+
+msgid "Links"
+msgstr "Legături"
+
+msgid "Building Parts"
+msgstr "Părți de clădire"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Fișierul original avea {count} instalație. A fost combinată într-una singură."
@@ -1962,6 +1995,12 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Acest dispozitiv lipsește din fișier, deoarece versiunea ETS aleasă nu îi poate citi datele de produs. Proiectul îl conține în continuare:"
 msgstr[1] "Aceste dispozitive lipsesc din fișier, deoarece versiunea ETS aleasă nu le poate citi datele de produs. Proiectul le conține în continuare:"
 msgstr[2] "Aceste dispozitive lipsesc din fișier, deoarece versiunea ETS aleasă nu le poate citi datele de produs. Proiectul le conține în continuare:"
+
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importați produsul lipsă în catalog și exportați din nou. Din fișier lipsește produsul acestui dispozitiv:"
+msgstr[1] "Importați produsele lipsă în catalog și exportați din nou. Din fișier lipsesc produsele acestor dispozitive:"
+msgstr[2] "Importați produsele lipsă în catalog și exportați din nou. Din fișier lipsesc produsele acestor dispozitive:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Este posibil ca semnătura acestui export să nu fie validă, așa că ETS poate respinge importul: numele de fișiere de mai jos conțin caractere speciale a căror ordine de sortare nu este cunoscută (de ex. chirilice sau japoneze). Redenumiți aceste fișiere în proiectul original și importați-l din nou."
@@ -2113,6 +2152,9 @@ msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă 
 msgid "Problems at the Last Exit"
 msgstr "Probleme la ultima închidere"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Se află în {dir}. Proiectul din el este păstrat ca o copie de rezervă înainte de a fi înlocuit. După aceea îl puteți restaura aici: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} poate deschide fișierul."
 
@@ -2136,6 +2178,9 @@ msgstr "Datele de produs ale unor dispozitive există doar pentru un ETS mai nou
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Semnătura poate fi nevalidă, deoarece unele nume de fișiere conțin caractere speciale."
+
+msgid "The product of a device is missing in the file."
+msgstr "Din fișier lipsește produsul unui dispozitiv."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Unele nume sunt mai lungi decât permite un proiect KNX."

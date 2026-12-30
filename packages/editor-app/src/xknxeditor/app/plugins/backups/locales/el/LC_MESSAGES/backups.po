@@ -288,8 +288,17 @@ msgstr "Αυτό το αντίγραφο ασφαλείας δημιουργήθ
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Συσκευές με κλειδί KNX Secure που δεν περιέχεται σε αυτό το αντίγραφο ασφαλείας:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Χωρίς το κλειδί της, μια συσκευή μπορεί να χρησιμοποιηθεί ξανά μόνο μετά από χειροκίνητη επαναφορά.\n\nΤο έργο όπως είναι τώρα, μαζί με τα κλειδιά, διατηρείται ως αντίγραφο ασφαλείας που δεν διαγράφεται ποτέ αυτόματα. Επαναφέρετε εκείνο το αντίγραφο ασφαλείας για να πάρετε πίσω τα κλειδιά."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Χωρίς το κλειδί της, μια συσκευή μπορεί να χρησιμοποιηθεί ξανά μόνο μετά από χειροκίνητη επαναφορά."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Σειριακοί αριθμοί σαρωμένων πιστοποιητικών συσκευών που δεν περιέχονται σε αυτό το αντίγραφο ασφαλείας:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Χωρίς το πιστοποιητικό της, μια συσκευή μπορεί να τεθεί σε λειτουργία με KNX Secure μόνο αφού σαρωθεί ξανά η ετικέτα της."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Το έργο όπως είναι τώρα διατηρείται ως αντίγραφο ασφαλείας που δεν διαγράφεται ποτέ αυτόματα. Επαναφέρετε εκείνο το αντίγραφο ασφαλείας για να πάρετε πίσω τα δεδομένα που λείπουν."
 
 msgid "Restore Anyway"
 msgstr "Επαναφορά παρ' όλα αυτά"
@@ -300,8 +309,8 @@ msgstr "Το ανοιχτό αρχείο έργου {name} είναι κατεσ
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "Τα κλειδιά KNX Secure στο κατεστραμμένο αρχείο δεν μπορούν να διαβαστούν πλήρως. Νεότερα κλειδιά από αυτά του αντιγράφου ασφαλείας μπορεί να υπάρχουν μόνο σε εκείνο το αρχείο, και μια συσκευή δεν μπορεί να προγραμματιστεί χωρίς το κλειδί της."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Χωρίς το κλειδί της, μια συσκευή μπορεί να χρησιμοποιηθεί ξανά μόνο μετά από χειροκίνητη επαναφορά. Μετά την επαναφορά του αντιγράφου, μόνο το κατεστραμμένο αρχείο έχει αυτά τα κλειδιά."
+msgid "After the restore, only the damaged file has this data."
+msgstr "Μετά την επαναφορά του αντιγράφου, μόνο το κατεστραμμένο αρχείο έχει αυτά τα δεδομένα."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Το κατεστραμμένο αρχείο δεν δείχνει αξιόπιστα τι φορτώθηκε στις συσκευές από τότε που δημιουργήθηκε αυτό το αντίγραφο ασφαλείας. Ίσως πρέπει να προγραμματιστούν περισσότερες συσκευές από όσες δείχνει το έργο."
@@ -320,6 +329,18 @@ msgstr "Τα μεταγενέστερα βήματα δεν μπορούν να 
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Το έργο άλλαξε κατά τη δημιουργία του αντιγράφου ασφαλείας, γι' αυτό δεν έγινε επαναφορά του βήματος. Δοκιμάστε ξανά."
+
+msgid "Before import"
+msgstr "Πριν από εισαγωγή"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Το έργο που υπήρχε στο {name} πριν από την εισαγωγή διατηρήθηκε ως αντίγραφο ασφαλείας, δείτε {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Δεν υπήρχε άθικτο έργο στο {name}, οπότε δεν δημιουργήθηκε αντίγραφο ασφαλείας του. Το αρχείο διατηρήθηκε ως {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "Το {name} δεν αντικαταστάθηκε, επειδή δεν ήταν δυνατή η δημιουργία αντιγράφου ασφαλείας του στον φάκελο αντιγράφων ασφαλείας {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "Το {folder} δεν είναι πλήρης διαδρομή. Ο φάκελος αντιγράφων ασφαλείας παραμένει ο {current}.\nΕισαγάγετε την πλήρη διαδρομή του φακέλου. Το ~ σημαίνει τον προσωπικό σας φάκελο."

@@ -20,9 +20,6 @@ from typing import TYPE_CHECKING
 
 from xknx.exceptions import CommunicationError, ManagementConnectionError
 from xknx.management.procedures.device.dm_restart_r_co import dm_restart_r_co
-from xknx.management.procedures.network.nm_individual_address_read import (
-    nm_individual_address_read,
-)
 from xknx.management.procedures.network.nm_individual_address_serial_number_write import (
     nm_individual_address_serial_number_write,
 )
@@ -42,7 +39,7 @@ from .errors import (
 )
 from .partial import read_resource
 from .serial_numbers import SERIAL_NUMBER_LENGTH, suspicious_serial_number
-from .xknx_errors import address_by_serial_number, one_device_to_address
+from .xknx_errors import address_by_serial_number, nm_individual_address_read
 
 if TYPE_CHECKING:
     from xknx import XKNX
@@ -283,8 +280,7 @@ async def write_unloaded_address(
         with address_by_serial_number(serial, address):
             await nm_individual_address_serial_number_write(xknx, serial, address)
         return
-    with one_device_to_address():
-        devices = await nm_individual_address_read(xknx, raise_if_multiple=True)
+    devices = await nm_individual_address_read(xknx, raise_if_multiple=True)
     if not devices:
         raise NoDeviceInProgrammingMode
     # One that has the unloaded address already keeps it.

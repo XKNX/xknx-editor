@@ -4,11 +4,16 @@ have a command bar to write/read a group address (values decoded via the GA's DP
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui.plugins.monitor.address_menu import (
+    Address,
+    ProjectPlaces,
+    RowMenu,
+)
 from editor_gui.plugins.monitor.statistics_view import StatisticsView
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.table import TelegramView
@@ -17,6 +22,8 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import DptValueInput
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
+from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
+from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tab_request import Tab, TabRequest
 from editor_gui.widgets.tables import (
     begin_data_table,
@@ -25,6 +32,8 @@ from editor_gui.widgets.tables import (
 )
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from editor_gui.widgets.type_choice import TypeChoice
+from xknxeditor.app.plugins.monitor.address_filter import AddressKind
 from xknxeditor.app.plugins.monitor.formatting import (
     ProjectIndex,
     dpt_code,
@@ -42,6 +51,8 @@ if TYPE_CHECKING:
 
 # Room kept for a value field beside its label before both go to the next line, at 100 % scaling.
 _VALUE_ROOM = 90.0
+# The drop-down of the data point types, at 100 % scaling; narrower where the panel is.
+_TYPE_WIDTH = 220.0
 
 
 class MonitorPanel:
@@ -52,9 +63,10 @@ class MonitorPanel:
         get_group_addresses: Callable[[], list[GroupAddressInfo]],
         get_index: Callable[[], ProjectIndex],
         notify: Callable[[str], None] | None = None,
-        on_select_device: Callable[[int], None] | None = None,
+        places: ProjectPlaces | None = None,
         saved_with_project: Callable[[], bool] | None = None,
         get_current_index: Callable[[], ProjectIndex] | None = None,
+        get_session: GetSession = one_session,
     ) -> None:
         """``saved_with_project``: whether the Group Monitor's telegrams are kept in a file of the
         project. ``get_index`` can be a few frames behind an edit, ``get_current_index`` is not."""
@@ -69,7 +81,7 @@ class MonitorPanel:
                 service,
                 connection,
                 notify,
-                on_select_device,
+                places,
                 saved_with_project if kind is MonitorKind.GROUP else None,
                 self._get_current_index,
             )
@@ -77,15 +89,19 @@ class MonitorPanel:
         }
         # Group Objects tab.
         self._selected: str | None = None
+        self._row_menu = RowMenu(places, "##mon_objects_menu")
         self._write_value = DptValueInput("mon_value")
+        self._write_type = TypeChoice("mon_type")
         self._filter = ""
         # Group Monitor command bar.
         self._cmd_address = ""
         self._cmd_value = DptValueInput("mon_cmd_value")
+        self._cmd_type = TypeChoice("mon_cmd_type")
         self._cmd_focused: MonitorRecord | None = None
         # Statistics tab (Group Monitor telegrams aggregated).
-        self._statistics = StatisticsView(service)
+        self._statistics = StatisticsView(service, places)
         self._tab_request = TabRequest()
+        self._session = SessionWatch(get_session)
 
     def _is_connected(self) -> bool:
         """Whether the command bars can send (also through Home Assistant's connection)."""
@@ -146,9 +162,32 @@ class MonitorPanel:
             )
             self._views[kind].render(index, bar)
 
+    # --- both command bars --------------------------------------------------
+
+    def _drop_types_of_another_project(self) -> None:
+        if self._session.switched():
+            self._cmd_type.clear()
+            self._write_type.clear()
+
+    @staticmethod
+    def _render_type(
+        choice: TypeChoice, value: DptValueInput, names: Mapping[str, str]
+    ) -> None:
+        """The drop-down of the type to send as, before the value of that type."""
+        label = S.MONITOR_TYPE_LABEL
+        same_line_if_fits(text_width(label) + px(_TYPE_WIDTH))
+        imgui.align_text_to_frame_padding()
+        imgui.text_disabled(label)
+        imgui.same_line()
+        width = min(px(_TYPE_WIDTH), imgui.get_content_region_avail().x)
+        if choice.render(names, width):
+            # Nothing entered for another address or type is left.
+            value.reset()
+
     # --- Group Monitor command bar -----------------------------------------
 
     def _render_group_command_bar(self, index: ProjectIndex) -> None:
+        self._drop_types_of_another_project()
         self._prefill_from_selection(index)
         connected = self._is_connected()
         imgui.align_text_to_frame_padding()
@@ -171,12 +210,18 @@ class MonitorPanel:
         elif invalid:
             same_line_if_fits(text_width(S.MONITOR_INVALID_ADDRESS))
             imgui.text_colored(status_color("error"), S.MONITOR_INVALID_ADDRESS)
+        given = (entry.dpt or None) if entry is not None else None
+        token = None
+        if raw is not None:
+            token = self._cmd_type.follow(raw, given)
+            if given is None:
+                self._render_type(self._cmd_type, self._cmd_value, index.type_names)
+                token = self._cmd_type.of(raw)
         # The value with its label; in the next line where the panel is narrow.
         same_line_if_fits(text_width(S.MONITOR_VALUE_LABEL) + px(_VALUE_ROOM))
         imgui.align_text_to_frame_padding()
         imgui.text_disabled(S.MONITOR_VALUE_LABEL)
         imgui.same_line()
-        token = entry.dpt if entry is not None else None
         submitted = False
         if token:
             submitted = self._cmd_value.render(token, index.formats, inline=True)
@@ -187,8 +232,9 @@ class MonitorPanel:
         same_line_if_fits(button_width(S.MONITOR_WRITE))
         can_write = (
             connected
-            and entry is not None
+            and token is not None
             and not protected
+            and not self._cmd_type.replaced
             and self._cmd_value.can_write(token, index.formats)
         )
         imgui.begin_disabled(not can_write)
@@ -200,8 +246,10 @@ class MonitorPanel:
             imgui.set_item_tooltip(protected)
         elif invalid:
             imgui.set_item_tooltip(S.MONITOR_INVALID_ADDRESS)
-        elif not can_write and connected:
+        elif raw is None and connected:
             imgui.set_item_tooltip(S.MONITOR_UNKNOWN_ADDRESS)
+        elif token is None and connected:
+            imgui.set_item_tooltip(WIDGET_S.DPT_CHOOSE_TYPE)
         same_line_if_fits(button_width(S.MONITOR_READ))
         imgui.begin_disabled(not connected or raw is None or bool(protected))
         read = imgui.button(f"{S.MONITOR_READ}##mon_cmd_read")
@@ -220,12 +268,12 @@ class MonitorPanel:
             imgui.text_colored(status_color("error"), self._cmd_value.error)
         if raw is None or not connected or protected:
             return
-        if write and entry is not None:
-            # The index can be a few frames behind an edit: not with the data point type of before.
+        if write:
+            # The index can be a few frames behind an edit: not with the data point type of before,
+            # nor with a chosen one where the project has one by now.
             current = self._get_current_index().group_addresses.get(raw)
-            if current is None or current.dpt != entry.dpt:
+            if ((current.dpt or None) if current is not None else None) != given:
                 return
-        if write and entry is not None:
             payload = self._cmd_value.payload()
             if payload is not None:
                 self._service.send_payload(address, payload)
@@ -245,9 +293,12 @@ class MonitorPanel:
         self._cmd_address = index.group_address_text(frame.destination)
         payload = frame.value_payload
         entry = index.group_addresses.get(frame.destination)
-        if payload is None or entry is None or not entry.dpt:
+        token = (entry.dpt if entry is not None else None) or self._cmd_type.of(
+            frame.destination
+        )
+        if payload is None or not token:
             return
-        self._cmd_value.set_payload(entry.dpt, index.formats, payload)
+        self._cmd_value.set_payload(token, index.formats, payload)
 
     # --- Group Objects tab --------------------------------------------------
 
@@ -265,16 +316,27 @@ class MonitorPanel:
         ]
         imgui.separator()
         self._render_table(shown)
+        self._row_menu.render(self._get_index())
 
     def _render_command_bar(self) -> None:
+        self._drop_types_of_another_project()
         connected = self._is_connected()
-        formats = self._get_index().formats
-        token = self._dpt_for(self._selected) if self._selected is not None else None
+        index = self._get_index()
+        formats = index.formats
+        # The selected group address while the project has it, and its type there.
+        selected = self._group_address(self._selected)
+        given = (selected.datapoint_type or None) if selected is not None else None
+        token = None
+        if selected is not None:
+            token = self._write_type.follow(selected.address, given)
         protected = self._refusal(self._selected) if self._selected is not None else ""
         imgui.begin_disabled(not connected or self._selected is None)
         # The selected group address (set by clicking a table row), then the value to send.
         imgui.align_text_to_frame_padding()
         imgui.text(self._selected or "-")
+        if selected is not None and given is None:
+            self._render_type(self._write_type, self._write_value, index.type_names)
+            token = self._write_type.of(selected.address)
         same_line_if_fits(text_width(S.MONITOR_VALUE_LABEL) + px(_VALUE_ROOM))
         imgui.align_text_to_frame_padding()
         imgui.text_disabled(S.MONITOR_VALUE_LABEL)
@@ -285,13 +347,18 @@ class MonitorPanel:
         else:
             imgui.text_disabled("-")
         same_line_if_fits(button_width(S.MONITOR_WRITE))
-        imgui.begin_disabled(
-            bool(protected) or not self._write_value.can_write(token, formats)
+        can_write = (
+            not protected
+            and not self._write_type.replaced
+            and self._write_value.can_write(token, formats)
         )
-        write = imgui.button(S.MONITOR_WRITE) or (submitted and not protected)
+        imgui.begin_disabled(not can_write)
+        write = imgui.button(S.MONITOR_WRITE) or (submitted and can_write)
         imgui.end_disabled()
         if protected:
             imgui.set_item_tooltip(protected)
+        elif selected is not None and token is None and connected:
+            imgui.set_item_tooltip(WIDGET_S.DPT_CHOOSE_TYPE)
         same_line_if_fits(button_width(S.MONITOR_READ))
         imgui.begin_disabled(bool(protected))
         read = imgui.button(S.MONITOR_READ)
@@ -350,6 +417,7 @@ class MonitorPanel:
                     imgui.SelectableFlags_.span_all_columns,
                 )[0]:
                     self._selected = ga.address
+                self._row_menu.note_row(Address(AddressKind.GROUP_ADDRESS, ga.raw))
                 imgui.table_set_column_index(1)
                 text_clipped_tooltip(ga.name)
                 imgui.table_set_column_index(2)
@@ -358,7 +426,7 @@ class MonitorPanel:
                 imgui.table_set_column_index(3)
                 text_clipped_tooltip(latest[0] if latest else "")
                 imgui.table_set_column_index(4)
-                imgui.text_disabled(latest[1] if latest else "")
+                text_clipped_tooltip(latest[1] if latest else "", disabled=True)
 
         imgui.end_table()
 
@@ -369,8 +437,9 @@ class MonitorPanel:
             return local
         return S.MONITOR_PROTECTED if self._service.protected_reason(address) else ""
 
-    def _dpt_for(self, address: str) -> str | None:
-        for ga in self._get_group_addresses():
-            if ga.address == address:
-                return ga.datapoint_type
-        return None
+    def _group_address(self, address: str | None) -> GroupAddressInfo | None:
+        if address is None:
+            return None
+        return next(
+            (ga for ga in self._get_group_addresses() if ga.address == address), None
+        )

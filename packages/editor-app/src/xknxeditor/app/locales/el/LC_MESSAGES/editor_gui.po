@@ -1833,6 +1833,35 @@ msgid_plural "{count} groups"
 msgstr[0] "{count} ομάδα"
 msgstr[1] "{count} ομάδες"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} λειτουργία παραπέμπει σε διευθύνσεις ομάδας που λείπουν από το αρχικό αρχείο. Εισήχθη χωρίς αυτές: {functions}"
+msgstr[1] "{count} λειτουργίες παραπέμπουν σε διευθύνσεις ομάδας που λείπουν από το αρχικό αρχείο. Εισήχθησαν χωρίς αυτές: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} τμήμα κτιρίου έχει τύπο που δεν γνωρίζει αυτός ο επεξεργαστής. Εισήχθη ως γενικό τμήμα κτιρίου: {parts}"
+msgstr[1] "{count} τμήματα κτιρίου έχουν τύπο που δεν γνωρίζει αυτός ο επεξεργαστής. Εισήχθησαν ως γενικά τμήματα κτιρίου: {parts}"
+
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} αντικείμενο επικοινωνίας συνδέεται με διευθύνσεις ομάδας που δεν υπάρχουν στο έργο. Αυτές οι συνδέσεις παραλείφθηκαν: {objects}"
+msgstr[1] "{count} αντικείμενα επικοινωνίας συνδέονται με διευθύνσεις ομάδας που δεν υπάρχουν στο έργο. Αυτές οι συνδέσεις παραλείφθηκαν: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} και {count} ακόμη"
+msgstr[1] "{items} και {count} ακόμη"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Οι αριθμοί στο αρχικό αρχείο και στο έργο διαφέρουν για άγνωστο λόγο. {kind}: {in_file} στο αρχείο, {stored} στο έργο. Κρατήστε το αρχικό αρχείο."
+
+msgid "Links"
+msgstr "Συνδέσεις"
+
+msgid "Building Parts"
+msgstr "Τμήματα κτιρίου"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Το αρχικό αρχείο είχε {count} εγκατάσταση. Συνδυάστηκε σε μία."
@@ -1872,6 +1901,11 @@ msgid "This device is missing in the file, as the chosen ETS version cannot read
 msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
 msgstr[0] "Αυτή η συσκευή λείπει από το αρχείο, επειδή η επιλεγμένη έκδοση ETS δεν μπορεί να διαβάσει τα δεδομένα προϊόντος της. Το έργο εξακολουθεί να την περιέχει:"
 msgstr[1] "Αυτές οι συσκευές λείπουν από το αρχείο, επειδή η επιλεγμένη έκδοση ETS δεν μπορεί να διαβάσει τα δεδομένα προϊόντων τους. Το έργο εξακολουθεί να τις περιέχει:"
+
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Εισαγάγετε το προϊόν που λείπει στον κατάλογο και κάντε ξανά εξαγωγή. Από το αρχείο λείπει το προϊόν αυτής της συσκευής:"
+msgstr[1] "Εισαγάγετε τα προϊόντα που λείπουν στον κατάλογο και κάντε ξανά εξαγωγή. Από το αρχείο λείπουν τα προϊόντα αυτών των συσκευών:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Η υπογραφή αυτής της εξαγωγής ενδέχεται να μην είναι έγκυρη, οπότε το ETS μπορεί να απορρίψει την εισαγωγή: τα παρακάτω ονόματα αρχείων περιέχουν ειδικούς χαρακτήρες με άγνωστη σειρά ταξινόμησης (π.χ. κυριλλικούς ή ιαπωνικούς). Μετονομάστε αυτά τα αρχεία στο αρχικό έργο και εισαγάγετέ το ξανά."
@@ -2018,6 +2052,9 @@ msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED
 msgid "Problems at the Last Exit"
 msgstr "Προβλήματα κατά τον Τελευταίο Τερματισμό"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Βρίσκεται στο {dir}. Το έργο που περιέχει διατηρείται ως αντίγραφο ασφαλείας πριν αντικατασταθεί. Έπειτα μπορείτε να το επαναφέρετε εδώ: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "Το {ets} μπορεί να ανοίξει το αρχείο."
 
@@ -2041,6 +2078,9 @@ msgstr "Τα δεδομένα προϊόντων ορισμένων συσκευ
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Η υπογραφή μπορεί να μην είναι έγκυρη, επειδή ορισμένα ονόματα αρχείων περιέχουν ειδικούς χαρακτήρες."
+
+msgid "The product of a device is missing in the file."
+msgstr "Από το αρχείο λείπει το προϊόν μιας συσκευής."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Ορισμένα ονόματα είναι μεγαλύτερα από όσο επιτρέπει ένα έργο KNX."

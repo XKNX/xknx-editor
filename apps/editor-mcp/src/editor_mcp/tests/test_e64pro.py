@@ -801,7 +801,14 @@ _GC16 = ("DaliGC16-Backup-Store", "DaliGC16-Backup-Store.1")
 
 @pytest.mark.parametrize(
     ("app_id", "editable"),
-    [("M-0083_A-0154-40-0000", True), ("M-0064_A-7313-11-A4B6", False)],
+    [
+        ("M-0083_A-0154-40-0000", True),
+        ("M-0064_A-7313-11-A4B6", False),
+        ("M-00EF_A-DA23-11-6593", False),
+        ("M-00B6_A-DA23-11-18C6-O00EF", False),
+        ("M-019C_A-C030-11-DF04-O00EF", False),
+        ("M-019C_A-C030-40-B402-O00EF", False),
+    ],
 )
 async def test_scenes_of_a_gateway_with_two_channels_are_planned(
     tmp_path, monkeypatch, app_id, editable
@@ -958,5 +965,61 @@ async def test_the_time_control_of_a_gateway_with_two_channels_is_planned(
                 "weekdays": "1111111",
             }
         ]
+    finally:
+        project.close()
+
+
+@pytest.mark.parametrize("batch", [False, True])
+async def test_a_gateway_without_saved_data_is_planned(tmp_path, monkeypatch, batch):
+    from xknxeditor.app.plugins.recover.tests.dali_recover_support import _application
+
+    app = _application("M-0083_A-0154-40-0000", 2)
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "project.xknx")
+    # Of the class, as a preview works on a copy of the project.
+    monkeypatch.setattr(type(project), "_resolve_app", lambda *args: app)
+    monkeypatch.setattr(type(project), "_application_source", lambda *args: None)
+    try:
+        node_id = project.add_device("P-1", "HP-1", "Gateway", app)
+        gateway = {"node_id": node_id, "channel": 1}
+        cursor = project.cursor
+        async with Client(build_server(ctx)) as client:
+            state: Any = await _data(client, "project_e64pro_read", **gateway)
+            assert (state["saved"], state["channels"]) == (False, [0, 1])
+            assert state["editable"] and state["group_colours"]["0"] == ["2"]
+            assert "<SceneItem" not in state["xml"] and "<TplCmd" not in state["xml"]
+            assert project.cursor == cursor
+            assert not project.devices[0].binary_data
+            with pytest.raises(Exception, match="No saved DALI"):
+                await _data(
+                    client,
+                    "connection_dali_program_configuration",
+                    revision=state["revision"],
+                    node_id=node_id,
+                )
+            edit = {"section": "templates", "slot": "0", "action": "add"}
+            call = {**gateway, "revision": state["revision"]}
+            if batch:
+                params = {**call, "edits": [edit]}
+                operations = [{"op": "edit_e64pro", "params": params}]
+                # The preview starts from the same data, on its own copy of the project.
+                shown: Any = await _data(
+                    client, "project_batch", operations=operations, dry_run=True
+                )
+                assert shown["valid"], shown
+                assert project.cursor == cursor
+                assert not project.devices[0].binary_data
+                await _data(client, "project_batch", operations=operations)
+            else:
+                await _data(client, "project_e64pro_edit", **call, **edit)
+            assert project.cursor == cursor + 1
+            state = await _data(client, "project_e64pro_read", **gateway)
+            assert state["saved"] and state["xml"].count("<TplCmd") == 1
+            other: Any = await _data(client, "project_e64pro_read", node_id=node_id)
+            assert other["saved"] is False
+            assert [e.name for e in project.devices[0].binary_data] == [_GC16[1]]
+            with pytest.raises(Exception, match="revision changed"):
+                await _data(client, "project_e64pro_edit", **call, **edit)
     finally:
         project.close()

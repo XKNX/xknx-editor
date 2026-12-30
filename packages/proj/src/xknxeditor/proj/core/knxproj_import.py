@@ -61,10 +61,23 @@ from xknxeditor.namespaces import VersionError, detect_version
 from xknxeditor.proj.core import schema_attributes
 from xknxeditor.proj.core.addressing import GroupAddressStyle, is_group_address
 from xknxeditor.proj.core.application_flags import only_flags_read
+from xknxeditor.proj.core.broken_buildings import (
+    BrokenBuildings,
+    broken_buildings_read,
+)
 from xknxeditor.proj.core.group_range_search import GroupRangeSearch
+from xknxeditor.proj.core.import_counts import (
+    DEVICES,
+    LINKS,
+    count_in_file,
+    count_stored,
+    links_of_device,
+    unexplained,
+)
 from xknxeditor.proj.core.import_notes import (
     DROPPED_DUPLICATE_LINES,
     INCOMPLETE_DEVICES,
+    MISSING_LINK_ADDRESSES,
     MULTI_SEGMENT,
     MULTIPLE_INSTALLATIONS,
     NEWER_PRODUCT_SCHEMA,
@@ -661,6 +674,8 @@ class _RawExtras:
         self.losses: list[ImportLoss] = []
         # @Id of the devices some of these extras could not be read of.
         self.incomplete_devices: list[str] = []
+        # How many of each kind the file has (see core.import_counts); empty when not counted.
+        self.counts: dict[str, int] = {}
 
 
 # Placeholder addresses of the devices without one while xknxproject reads them, far outside the
@@ -753,16 +768,18 @@ class _ProjectParser(XMLParser):
 
 def _parse_project(
     contents: Any, language: str | None
-) -> tuple[XMLParser, _WithoutAddress]:
+) -> tuple[XMLParser, _WithoutAddress, BrokenBuildings]:
     """Parse with xknxproject, the devices without an individual address and those on no line
     included (see :class:`_WithoutAddress`); when that fails, without them, which then come from
     the raw XML only. Of the application programs only the flags are read that the project needs
-    (see :mod:`application_flags`)."""
+    (see :mod:`application_flags`). What was broken in the buildings comes with the result (see
+    :mod:`broken_buildings`)."""
     read = _WithoutAddress()
     parser = _ProjectParser(contents)
     try:
         with (
             only_flags_read(),
+            broken_buildings_read() as broken,
             _read_devices_without_address(read.found, read.unassigned),
         ):
             parser.parse(language)
@@ -776,9 +793,9 @@ def _parse_project(
             e,
         )
         parser = _ProjectParser(contents)
-        with only_flags_read():
+        with only_flags_read(), broken_buildings_read() as broken:
             parser.parse(language)
-        return parser, _WithoutAddress()
+        return parser, _WithoutAddress(), broken
     parser.areas = [a for a in parser.areas if a.address != _PLACEHOLDER_AREA]
     for device in parser.devices:
         if device.identifier in read.found:
@@ -786,7 +803,7 @@ def _parse_project(
             unaddressed = cast("Any", device)
             unaddressed.address = None
             unaddressed.individual_address = ""
-    return parser, read
+    return parser, read, broken
 
 
 def _parse(
@@ -794,7 +811,7 @@ def _parse(
 ) -> tuple[XMLParser, _RawExtras]:
     with extract(Path(source), password) as contents:
         # populates parser.*
-        parser, without_address = _parse_project(contents, language)
+        parser, without_address, broken = _parse_project(contents, language)
         read_without_address = without_address.found
         # xknxproject exposes neither per-device <BinaryData> (where DCAs persist state, e.g. the MDT
         # DALI "DaliGC16-Backup-Store") nor the <ModuleInstances> Arguments/RepeatIndex needed to
@@ -805,6 +822,7 @@ def _parse(
         extras.losses[:0] = _best_effort(
             "missing data", lambda: _detect_missing_data(contents), []
         )
+        extras.losses.extend(broken.losses())
         _populate_project_metadata(contents, extras)
         extras.project_files = _best_effort(
             "project files", lambda: _capture_project_files(contents), None
@@ -931,6 +949,7 @@ def _read_device_extras(contents: _ProjectContents) -> _RawExtras:
                 type(e).__name__,
                 e,
             )
+    extras.counts = _best_effort("numbers", lambda: count_in_file(root), {})
     extras.unassigned_devices = _best_effort(
         "unassigned devices", lambda: _read_unassigned_devices(root), []
     )
@@ -1936,10 +1955,14 @@ def _build(
     _build_trades(installation, state)
     logger.debug("build: trades done (%d)", len(extras.trades))
     _note_device_losses(parser, state)
-    # Import-loss notes (raw-XML detection + any build-time dropped lines), echoed at export.
-    project.import_notes = dumps(state.extras.losses)
     _insert_links(session, state)
     logger.debug("build: links done")
+    _note_missing_links(state)
+    _best_effort(
+        "numbers of the project", lambda: _note_different_counts(session, state), None
+    )
+    # Import-loss notes (raw-XML detection + what was left out while building), echoed at export.
+    project.import_notes = dumps(state.extras.losses)
     logger.info(
         "built project %s: %d/%d devices placed (%d skipped), %d areas, %d lines, "
         "%d group addresses, %d unassigned, %d losses",
@@ -1981,6 +2004,74 @@ def _note_device_losses(parser: XMLParser, state: _ImportState) -> None:
     ):
         if devices:
             extras.losses.append(ImportLoss(code, len(devices), ", ".join(devices)))
+
+
+# How many of the group objects without some of their links are named.
+_NAMED_OBJECTS = 10
+
+
+def _note_missing_links(state: _ImportState) -> None:
+    """Note the group objects whose links to group addresses that are not in the project were
+    left out."""
+    if not state.missing_links:
+        return
+    named = [
+        f"{_device_label(device)} / {_object_label(coir)} ({', '.join(missing)})"
+        for device, coir, missing in state.missing_links[:_NAMED_OBJECTS]
+    ]
+    count = len(state.missing_links)
+    logger.warning(
+        "%d group objects are linked to group addresses that are not in the project: %s",
+        count,
+        ", ".join(named),
+    )
+    state.extras.losses.append(
+        ImportLoss(
+            MISSING_LINK_ADDRESSES, count, ", ".join(named), more=count - len(named)
+        )
+    )
+
+
+# A parameter value in the text of a group object: ``{{0}}``, or with a default ``{{0:Channel A}}``.
+_TEXT_PARAMETER = re.compile(r"\{\{[^{}:]*:?([^{}]*)\}\}")
+
+
+def _object_label(coir: ComObjectInstanceRef) -> str:
+    """The number and text of a group object, by which the user finds it."""
+    number = coir.number
+    text = " ".join(_TEXT_PARAMETER.sub(r"\1", coir.text or "").split())
+    return (
+        " ".join(filter(None, (None if number is None else str(number), text)))
+        or coir.ref_id
+    )
+
+
+def _note_different_counts(session: Session, state: _ImportState) -> None:
+    """Note each kind of which the project has another number than the file, unless the other
+    notes say what is missing."""
+    extras = state.extras
+    if not extras.counts:
+        return
+    links = [
+        *(
+            len(list(filter(None, coir.links or [])))
+            for device in state.skipped_devices
+            for coir in device.com_object_instance_refs
+        ),
+        *(links_of_device(ET.fromstring(raw)) for raw in extras.unassigned_devices),
+        *(len(missing) for _device, _coir, missing in state.missing_links),
+    ]
+    explained = {
+        DEVICES: len(state.skipped_devices) + len(extras.unassigned_devices),
+        LINKS: sum(links),
+    }
+    differences = unexplained(extras.counts, count_stored(session), explained)
+    for difference in differences:
+        logger.warning(
+            "the project has another number than the file (kind, file, project): %s",
+            difference.detail,
+        )
+    extras.losses.extend(differences)
 
 
 def _style(value: str) -> GroupAddressStyle:
@@ -2170,7 +2261,7 @@ def _build_device(
         )
         row = _build_com_object(coir, override)
         com_objects.append(row)
-        state.register_com_object(coir, row)
+        state.register_com_object(xdevice, coir, row)
     group_object_tree = state.extras.group_object_trees.get(xdevice.identifier, "")
     com_objects.extend(
         _unlinked_com_objects_from_tree(
@@ -2487,14 +2578,18 @@ def _insert_links(session: Session, state: _ImportState) -> None:
     # Assign the generated parent IDs in the import transaction before writing links.
     session.flush()
     rows: list[dict[str, int | bool]] = []
-    for coir, com_object in state.com_objects:
+    for xdevice, coir, com_object in state.com_objects:
         if com_object not in session:
             continue  # registered while building a device that was subsequently skipped
+        missing: list[str] = []
         # Use the original slot, even when an unresolved target is skipped.
         for i, link in enumerate(coir.links or []):
             ga = state.group_addresses.get(link)
             if ga is None:
-                continue  # link to a group address not present in the project; drop it
+                # Not in the project; ``Links`` with an extra space has an empty one.
+                if link:
+                    missing.append(link)
+                continue
             rows.append(
                 {
                     "com_object_id": com_object.id,
@@ -2502,6 +2597,8 @@ def _insert_links(session: Session, state: _ImportState) -> None:
                     "is_sending": i == 0,
                 }
             )
+        if missing:
+            state.missing_links.append((xdevice, coir, missing))
     # Neither import nor its security pass uses the ORM link collections.
     if rows:
         session.connection().execute(insert(ComObjectLink), rows)
@@ -2663,7 +2760,14 @@ class _ImportState:
     """Cross-references built while walking devices, used to wire links once addresses exist."""
 
     def __init__(self, extras: _RawExtras | None = None) -> None:
-        self.com_objects: list[tuple[ComObjectInstanceRef, ComObject]] = []
+        self.com_objects: list[
+            tuple[DeviceInstance | _AddresslessDevice, ComObjectInstanceRef, ComObject]
+        ] = []
+        # The group objects with the ids of the group addresses they are linked to that are not in
+        # the project.
+        self.missing_links: list[
+            tuple[DeviceInstance | _AddresslessDevice, ComObjectInstanceRef, list[str]]
+        ] = []
         self.group_addresses: dict[str, GroupAddress] = {}
         self.device_by_ia: dict[str, Device] = {}
         self.device_by_identifier: dict[str, Device] = {}
@@ -2676,8 +2780,13 @@ class _ImportState:
         # Devices of the source that are not in the project.
         self.skipped_devices: list[DeviceInstance | _AddresslessDevice] = []
 
-    def register_com_object(self, coir: ComObjectInstanceRef, row: ComObject) -> None:
-        self.com_objects.append((coir, row))
+    def register_com_object(
+        self,
+        xdevice: DeviceInstance | _AddresslessDevice,
+        coir: ComObjectInstanceRef,
+        row: ComObject,
+    ) -> None:
+        self.com_objects.append((xdevice, coir, row))
 
     def register_group_address(self, identifier: str, row: GroupAddress) -> None:
         self.group_addresses[identifier] = row

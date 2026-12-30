@@ -44,7 +44,7 @@ from xknxeditor.proj.core.addressing import (
 )
 from xknxeditor.proj.core.control_characters import CleanedText, log_cleaned, xml_bytes
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
-from xknxeditor.proj.core.group_range_search import GroupRangeSearch
+from xknxeditor.proj.core.group_range_search import GroupRangeSearch, innermost_search
 from xknxeditor.proj.core.import_folders import ImportFolders
 from xknxeditor.proj.core.skeleton import DEFAULT_INSTALLATION, seed_new_project
 from xknxeditor.proj.core.whole_file import write_whole
@@ -52,6 +52,9 @@ from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import GroupAddress, GroupRange, Installation, Project
 
 logger = logging.getLogger(__name__)
+
+# The encoding of a CSV that is not Unicode, as the exports have it on a Western European Windows.
+DEFAULT_CSV_ENCODING = "cp1252"
 
 _NS = "http://knx.org/xml/ga-export/01"
 _ROOT_TAG = f"{{{_NS}}}GroupAddress-Export"
@@ -86,11 +89,17 @@ CsvColumn = Literal[
 CsvHeadings = Mapping[CsvColumn, Collection[str]]
 
 
-class GaCsvNoAddresses(ValueError):
+class GaCsvError(ValueError):
+    """A CSV that could not be read. ``encoding`` as in :class:`GaExport`."""
+
+    encoding: str | None = None
+
+
+class GaCsvNoAddresses(GaCsvError):
     """A CSV without any group address where the file should have them."""
 
 
-class GaCsvMisfit(ValueError):
+class GaCsvMisfit(GaCsvError):
     """A CSV read by the position of its columns has something else in the place of ``column``:
     ``value``, the first cell that does not fit."""
 
@@ -139,7 +148,10 @@ class GaExport:
     ``left_out`` are the headings of the columns of a CSV that were not taken over (``#5`` for
     the fifth column when it has none), ``unknown_types`` the texts that are no datapoint type,
     so that their addresses have none from the file. ``swallowed`` are the addresses of the
-    entries left out because a stray quotation mark in a CSV made them part of another cell."""
+    entries left out because a stray quotation mark in a CSV made them part of another cell.
+    ``encoding`` is the one a CSV was read with: ``utf-8`` (also for plain ASCII), ``utf-16`` or
+    a code page such as ``cp1250``, which a file does not name; ``None`` for an XML. ``sample``
+    is then a name in which a wrong code page shows: the first with a character beyond ASCII."""
 
     style: GroupAddressStyle
     ranges: tuple[GaRange, ...] = ()
@@ -148,6 +160,8 @@ class GaExport:
     left_out: tuple[str, ...] = ()
     unknown_types: tuple[str, ...] = ()
     swallowed: tuple[str, ...] = ()
+    encoding: str | None = None
+    sample: str | None = None
 
     @property
     def has_security(self) -> bool:
@@ -162,8 +176,8 @@ class GaExport:
 class NewGaProject:
     """What :func:`import_ga_export` made: the project's id and its number of group addresses,
     the addresses as written in the file that were left out because they are not valid, and those
-    that are in the file more than once. ``left_out``, ``unknown_types`` and ``swallowed`` as in
-    :class:`GaExport`."""
+    that are in the file more than once. ``left_out``, ``unknown_types``, ``swallowed``,
+    ``encoding`` and ``sample`` as in :class:`GaExport`."""
 
     project_id: str
     added: int
@@ -172,6 +186,8 @@ class NewGaProject:
     left_out: tuple[str, ...] = ()
     unknown_types: tuple[str, ...] = ()
     swallowed: tuple[str, ...] = ()
+    encoding: str | None = None
+    sample: str | None = None
 
 
 def repeated_addresses(export: GaExport) -> list[str]:
@@ -221,16 +237,28 @@ def read_ga_export(path: Path | str) -> GaExport:
 
 
 def read_group_address_file(
-    path: Path | str, headings: CsvHeadings | None = None
+    path: Path | str,
+    headings: CsvHeadings | None = None,
+    *,
+    encoding: str | None = None,
+    assumed_encoding: str = DEFAULT_CSV_ENCODING,
 ) -> GaExport:
     """Read a group address export, XML or CSV, into its style, range tree and addresses.
-    ``headings`` as for :func:`read_ga_csv`."""
+    ``headings`` and the encodings, which only a CSV needs, as for :func:`read_ga_csv`."""
     if is_ga_export(path):
         return read_ga_export(path)
-    return read_ga_csv(path, headings)
+    return read_ga_csv(
+        path, headings, encoding=encoding, assumed_encoding=assumed_encoding
+    )
 
 
-def read_ga_csv(path: Path | str, headings: CsvHeadings | None = None) -> GaExport:
+def read_ga_csv(
+    path: Path | str,
+    headings: CsvHeadings | None = None,
+    *,
+    encoding: str | None = None,
+    assumed_encoding: str = DEFAULT_CSV_ENCODING,
+) -> GaExport:
     """Parse a CSV group address export in any of its layouts (see :data:`CSV_LAYOUTS`).
 
     A row whose address ends in ``-`` is a main (``1/-/-``) or middle group (``1/2/-``);
@@ -246,10 +274,40 @@ def read_ga_csv(path: Path | str, headings: CsvHeadings | None = None) -> GaExpo
     A quotation mark without its partner takes the text after it into its cell, up to the next
     mark or the end of the file: the addresses in it are in ``swallowed``.
 
+    A file that is not Unicode does not say which encoding it has: it is read with
+    ``assumed_encoding``. One read wrongly can be read again with ``encoding``, which then counts
+    for every file without a byte order mark.
+
     Raises :class:`GaCsvNoAddresses` for a file without any group address, and
     :class:`GaCsvMisfit` when it is read by position and the content does not fit.
     """
-    table, torn = _csv_rows(Path(path).read_bytes())
+    text, used = _csv_text(Path(path).read_bytes(), encoding, assumed_encoding)
+    try:
+        export = _read_csv_text(path, text, headings)
+    except GaCsvError as exc:
+        # Without a text, such as of a workbook, no other encoding helps.
+        exc.encoding = used if text else None
+        raise
+    export.encoding = used
+    if not used.startswith("utf"):
+        export.sample = _first_beyond_ascii(export)
+    return export
+
+
+def _first_beyond_ascii(export: GaExport) -> str | None:
+    names = [address.name for address in export.addresses]
+    ranges = list(export.ranges)
+    for group_range in ranges:
+        names.append(group_range.name)
+        ranges += group_range.children
+    return next((name for name in names if not name.isascii()), None)
+
+
+def _read_csv_text(
+    path: Path | str, text: str, headings: CsvHeadings | None
+) -> GaExport:
+    """:func:`read_ga_csv` with the decoded content of the file ``path``."""
+    table, torn = _csv_rows(text)
     layouts, layout = _csv_layouts(table)
     header = _csv_header(table, headings or {})
     if header.is_clear and not header.fits(layout):
@@ -748,24 +806,30 @@ class _CsvTorn:
     lines: list[tuple[list[str], list[str]]]
 
 
-def _csv_rows(data: bytes) -> tuple[list[list[str]], dict[int, _CsvTorn]]:
-    """Decode (UTF-8 with or without BOM, UTF-16 with BOM, else Windows-1252) and split a CSV
-    export. No rows for a file that is not text, such as a workbook.
+def _csv_text(data: bytes, encoding: str | None, assumed: str) -> tuple[str, str]:
+    """Decode a CSV export, and tell the encoding used: UTF-8 or UTF-16 with a byte order mark,
+    else ``encoding`` when given, else UTF-8, else ``assumed``. An empty text for a file that is
+    not text, such as a workbook."""
+    if data.startswith(b"\xef\xbb\xbf"):
+        text, used = data[3:].decode("utf-8"), "utf-8"
+    elif data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text, used = data.decode("utf-16", errors="replace"), "utf-16"
+    elif encoding is not None:
+        text, used = data.decode(encoding, errors="replace"), encoding
+    else:
+        try:
+            text, used = data.decode("utf-8"), "utf-8"
+        except UnicodeDecodeError:
+            text, used = data.decode(assumed, errors="replace"), assumed
+    text = text.rstrip("\0")
+    return ("" if "\0" in text else text), used
+
+
+def _csv_rows(text: str) -> tuple[list[list[str]], dict[int, _CsvTorn]]:
+    """Split the text of a CSV export into its rows.
 
     Also the rows, by their index, that a stray quotation mark may have joined with others: they
     have a line break or a separator in a cell, or an odd number of quotation marks."""
-    if data.startswith(b"\xef\xbb\xbf"):
-        text = data[3:].decode("utf-8")
-    elif data.startswith((b"\xff\xfe", b"\xfe\xff")):
-        text = data.decode("utf-16", errors="replace")
-    else:
-        try:
-            text = data.decode("utf-8")
-        except UnicodeDecodeError:
-            text = data.decode("cp1252", errors="replace")
-    text = text.rstrip("\0")
-    if "\0" in text:
-        return [], {}
     outside = re.sub(r'"[^"]*"', "", text)
     if "\r" in outside and "\n" not in outside:
         text = re.sub(r"\r\n?", "\n", text)  # the line ends of old Macs
@@ -928,6 +992,8 @@ def import_ga_export(
     project_name: str | None = None,
     range_names: RangeNames | None = None,
     headings: CsvHeadings | None = None,
+    encoding: str | None = None,
+    assumed_encoding: str = DEFAULT_CSV_ENCODING,
 ) -> NewGaProject:
     """Parse ``source`` (a GA export) and write it as a new project at ``dest``.
 
@@ -938,10 +1004,12 @@ def import_ga_export(
 
     The groups are the ones the import into an open project makes: an address the file has no
     group for gets the default ones, named by ``range_names``. Of an address that is in the file
-    more than once, later entries overwrite the values of earlier ones. ``headings`` as for
-    :func:`read_ga_csv`.
+    more than once, later entries overwrite the values of earlier ones. ``headings`` and the
+    encodings as for :func:`read_ga_csv`.
     """
-    export = read_group_address_file(source, headings)
+    export = read_group_address_file(
+        source, headings, encoding=encoding, assumed_encoding=assumed_encoding
+    )
     pid = project_id or f"P-{uuid4().hex[:4].upper()}"
     dest_path = Path(dest)
     dest_path.unlink(missing_ok=True)
@@ -962,7 +1030,11 @@ def import_ga_export(
             )
             ranges = _new_ranges(installation, folders)
             # A folder with the same start and end as its parent takes the addresses.
-            search = GroupRangeSearch(ranges, last_of_equal=True)
+            search = (
+                innermost_search(ranges, [entry[5] for entry in folders.entries])
+                if export.style is GroupAddressStyle.FREE
+                else GroupRangeSearch(ranges, last_of_equal=True)
+            )
             added: dict[int, GroupAddress] = {}
             for addr in export.addresses:
                 group_address = added.get(addr.address)
@@ -992,6 +1064,8 @@ def import_ga_export(
         export.left_out,
         export.unknown_types,
         export.swallowed,
+        export.encoding,
+        export.sample,
     )
 
 

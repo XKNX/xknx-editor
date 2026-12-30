@@ -205,6 +205,18 @@ msgstr "Ndërfaqja nuk mund të arrihet ose nuk përgjigjet."
 msgid "All tunnels of the interface are in use."
 msgstr "Të gjithë tunelet e ndërfaqes janë në përdorim."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Ndërfaqja nuk ka tunel të lirë me adresë individuale unike. Kontrolloni adresat e tuneleve të ndërfaqes."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Tuneli i kërkuar i ndërfaqes është tashmë në përdorim."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Fjalëkalimet e përdorura nuk lejojnë qasjen në tunelin e kërkuar. Kontrolloni nëse projekti ose keyring-u i përshtatet ndërfaqes."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "Adresa e kërkuar nuk është adresë tuneli e ndërfaqes. Kontrolloni nëse projekti ose keyring-u i përshtatet ndërfaqes."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Ndërfaqja e refuzoi lidhjen ({code})."
 

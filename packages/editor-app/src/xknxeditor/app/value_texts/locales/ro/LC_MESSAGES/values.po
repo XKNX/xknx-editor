@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Oprit"
+
+#. 1.001
+msgid "On"
+msgstr "Pornit"
+
+msgid "False"
+msgstr "Fals"
+
+msgid "True"
+msgstr "Adevărat"
+
+msgid "Disable"
+msgstr "Blocare"
+
+msgid "Enable"
+msgstr "Permitere"
+
+msgid "No ramp"
+msgstr "Fără rampă"
+
+msgid "Ramp"
+msgstr "Rampă"
+
+msgid "No alarm"
+msgstr "Fără alarmă"
+
+msgid "Alarm"
+msgstr "Alarmă"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "Scăzut"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "Ridicat"
+
+msgid "Decrease"
+msgstr "Reducere"
+
+msgid "Increase"
+msgstr "Creștere"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "Sus"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "Jos"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Deschidere"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Închidere"
+
+msgid "Stop"
+msgstr "Oprire"
+
+msgid "Start"
+msgstr "Pornire"
+
+msgid "Inactive"
+msgstr "Inactiv"
+
+msgid "Active"
+msgstr "Activ"
+
+msgid "Not inverted"
+msgstr "Neinversat"
+
+msgid "Inverted"
+msgstr "Inversat"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Pornire/oprire"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Ciclic"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Fix"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "Calculat"
+
+msgid "no action (dummy)"
+msgstr "Nicio acțiune"
+
+msgid "reset command (trigger)"
+msgstr "Comandă de resetare"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Comandă de confirmare"
+
+msgid "trigger (0)"
+msgstr "Declanșator (0)"
+
+msgid "trigger (1)"
+msgstr "Declanșator (1)"
+
+msgid "not occupied"
+msgstr "Neocupat"
+
+msgid "occupied"
+msgstr "Ocupat"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Închis"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Deschis"
+
+msgid "logical function OR"
+msgstr "Funcție logică OR"
+
+msgid "logical function AND"
+msgstr "Funcție logică AND"
+
+msgid "scene A"
+msgstr "Scena A"
+
+msgid "scene B"
+msgstr "Scena B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Doar mișcare sus/jos (rulou)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Mișcare sus/jos + pas/oprire (jaluzea)"
+
+msgid "Day"
+msgstr "Zi"
+
+msgid "Night"
+msgstr "Noapte"
+
+msgid "cooling"
+msgstr "Răcire"
+
+msgid "heating"
+msgstr "Încălzire"
+
+msgid "Auto"
+msgstr "Automat"
+
+msgid "Comfort"
+msgstr "Confort"
+
+msgid "Standby"
+msgstr "Așteptare"
+
+msgid "Economy"
+msgstr "Economic"
+
+msgid "Building Protection"
+msgstr "Protecția clădirii"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "Forțat"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Valoare"

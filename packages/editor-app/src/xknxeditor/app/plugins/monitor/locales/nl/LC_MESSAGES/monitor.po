@@ -118,6 +118,9 @@ msgstr "Uitgebreide informatie tonen"
 msgid "Hide Extended Information"
 msgstr "Uitgebreide informatie verbergen"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Sleutels in de telegrammen zijn vervangen door nullen"
+
 msgid "Export failed: {error}"
 msgstr "Exporteren mislukt: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Laden mislukt: {error}"
 
 msgid "Connection was established"
 msgstr "Verbinding is tot stand gebracht"
+
+msgid "Key removed: {data}"
+msgstr "Sleutel verwijderd: {data}"
 
 msgid "Connection was lost"
 msgstr "Verbinding is verbroken"
@@ -189,8 +195,11 @@ msgid_plural "{count} telg."
 msgstr[0] "{count} telg."
 msgstr[1] "{count} telg."
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Voer een groepsadres van het project in om ernaar te verzenden."
+msgid "Data Type:"
+msgstr "Datatype:"
+
+msgid "Enter a group address to send to it."
+msgstr "Voer een groepsadres in om ernaar te verzenden."
 
 msgid "Not a valid group address"
 msgstr "Geen geldig groepsadres"
@@ -236,9 +245,6 @@ msgstr "Het laden van een opname vervangt de telegrammen, ook die voor dit proje
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "De opgeslagen telegrammen van de groepsmonitor konden niet worden gelezen. Het bestand is bewaard als {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Niet verzonden: ‘Schrijven naar de bus blokkeren’ is ingeschakeld (Instellingen > Verbinding)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Het laden van een opname vervangt de telegrammen en stopt de opname. Doorgaan?"
@@ -507,9 +513,6 @@ msgstr "Hoeveel telegrammen de busmonitor bewaart voordat de oudste worden verwi
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Hoeveel telegrammen de busactiviteit bewaart voordat de oudste worden verwijderd. 0 = onbeperkt."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Niet verzonden: er zit een beschermd groepsadres tussen (Instellingen > Verbinding)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Beschermd groepsadres: er wordt niets naartoe gestuurd (Instellingen > Verbinding)"
 
@@ -524,6 +527,24 @@ msgstr "Groepsadres {address} verbergen"
 
 msgid "Hide Device {address}"
 msgstr "Apparaat {address} verbergen"
+
+msgid "Show Group Address {address}"
+msgstr "Groepsadres {address} weergeven"
+
+msgid "Show Device {address}"
+msgstr "Apparaat {address} weergeven"
+
+msgid "This group address is not in the project"
+msgstr "Dit groepsadres staat niet in het project"
+
+msgid "No device in the project has this address"
+msgstr "Geen apparaat in het project heeft dit adres"
+
+msgid "Several devices in the project have this address"
+msgstr "Meerdere apparaten in het project hebben dit adres"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Het project wordt door een andere taak gebruikt. Probeer het zo meteen opnieuw."
 
 msgid "Only: {address}"
 msgstr "Alleen: {address}"

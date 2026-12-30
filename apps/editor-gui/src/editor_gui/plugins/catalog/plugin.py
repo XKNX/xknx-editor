@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING, Any
 
 from editor_gui import file_dialogs
@@ -29,6 +29,21 @@ if TYPE_CHECKING:
 def _still_there(chosen: int | None, choices: list[tuple[int, str]]) -> int | None:
     """``chosen``, or None when it is not one of the ``choices`` (id, text) any more."""
     return chosen if any(chosen == one for one, _text in choices) else None
+
+
+def address_ranges(addresses: Iterable[str | None]) -> str:
+    """Individual addresses for the user, in their order, consecutive ones of a line as a range:
+    "1.1.3-1.1.5, 1.1.9"."""
+    runs: list[list[tuple[str, int]]] = []
+    for address in filter(None, addresses):
+        line, _, number = address.rpartition(".")
+        place = (line, int(number))
+        if runs and runs[-1][-1] == (line, place[1] - 1):
+            runs[-1].append(place)
+        else:
+            runs.append([place])
+    ends = ([run[0], run[-1]] if len(run) > 1 else run for run in runs)
+    return ", ".join("-".join(f"{line}.{n}" for line, n in run) for run in ends)
 
 
 def _of_program(item_id: str, program: str) -> bool:
@@ -141,15 +156,19 @@ class CatalogPlugin:
         space_id: int | None = None,
         segment_id: int | None = None,
         count: int = 1,
+        device_name: str = "",
     ) -> None:
         """Add ``product`` to the project (in the space ``space_id``), on the line (segment)
-        ``segment_id``, else ("Automatic") on the space's Current Line or the first TP line;
-        ``count`` devices of it."""
+        ``segment_id``, else ("Automatic") on the space's Current Line or the first TP line
+        below a main line; ``count`` devices of it, named ``device_name`` (several with a
+        running number)."""
         # "Add device" needs a project to add into; without one add_device is a silent no-op, so give
         # explicit feedback instead of the button appearing to do nothing.
         if not self._api.project.is_open:
             self._log.warning(
-                "cannot add device: no project open", product=product.product_ref_id
+                "cannot add device: no project open",
+                product=product.product_ref_id,
+                told=S.CATALOG_ADD_NEEDS_PROJECT,
             )
             self._api.tell_refused(S.CATALOG_ADD_NEEDS_PROJECT)
             return
@@ -157,7 +176,9 @@ class CatalogPlugin:
         # progress dialog, not in the user interface's frames.
         session = self._api.project.download_generation
         self._in_background(
-            lambda: self._load_and_add(product, space_id, segment_id, session, count),
+            lambda: self._load_and_add(
+                product, space_id, segment_id, session, count, device_name
+            ),
             count,
         )
 
@@ -167,8 +188,9 @@ class CatalogPlugin:
         segment_id: int | None,
         space_id: int | None,
         count: int,
+        device_name: str = "",
     ) -> None:
-        self._on_select(product, space_id, segment_id, count)
+        self._on_select(product, space_id, segment_id, count, device_name)
 
     def _in_background(self, work: Callable[[], None], count: int) -> None:
         """Run ``work``, which adds ``count`` devices, behind the progress dialog, or directly
@@ -197,6 +219,7 @@ class CatalogPlugin:
         segment_id: int | None,
         session: int,
         count: int = 1,
+        device_name: str = "",
     ) -> None:
         """Load the application program of ``product`` and add the device, or ``count`` of them
         (see _on_select), to the project of ``session``, not to one opened meanwhile."""
@@ -212,6 +235,7 @@ class CatalogPlugin:
                         segment_id,
                         secure_commissioning=secure,
                         count=count,
+                        device_name=device_name,
                     )
 
         if product.application_id is None:
@@ -226,7 +250,9 @@ class CatalogPlugin:
                 app = self._api.catalog.get_application(product.application_id)
         if app is None:
             self._log.warning(
-                "application not found", application_id=product.application_id
+                "application not found",
+                application_id=product.application_id,
+                told=S.CATALOG_ADD_NO_APP,
             )
             self._api.tell_refused(S.CATALOG_ADD_NO_APP)
             return
@@ -256,7 +282,10 @@ class CatalogPlugin:
         """Whether the project a device is added to is still open. Tells the user if not."""
         if self._api.project.download_generation == session:
             return True
-        self._log.warning("device not added: another project is open", shown=True)
+        self._log.warning(
+            "device not added: another project is open",
+            told=S.CATALOG_ADD_OTHER_PROJECT,
+        )
         self._api.tell_refused(S.CATALOG_ADD_OTHER_PROJECT)
         return False
 
@@ -269,8 +298,9 @@ class CatalogPlugin:
         *,
         secure_commissioning: bool | None = None,
         count: int = 1,
+        device_name: str = "",
     ) -> None:
-        # A new device has no name of its own; it shows its product's name until renamed. It
+        # Without a name of its own a device shows its product's name until renamed. It
         # goes on the line given, else (added to a space) on the space's Current Line; its hardware
         # must support the line's medium. A line or a space that is gone since it was chosen is
         # none, as in the pickers.
@@ -290,6 +320,7 @@ class CatalogPlugin:
                     hardware2program_ref_id=product.hardware2program_ref_id,
                     app=app,
                     product=DeviceProduct.of(product, product_name),
+                    name=device_name,
                     secure_commissioning=secure_commissioning,
                     space_id=space_id,
                     segment_id=segment_id,
@@ -299,7 +330,7 @@ class CatalogPlugin:
             device_id = self._api.project.add_device(
                 product_ref_id=product.product_ref_id,
                 hardware2program_ref_id=product.hardware2program_ref_id,
-                name="",
+                name=device_name,
                 app=app,
                 product=DeviceProduct.of(product, product_name),
                 secure_commissioning=secure_commissioning,
@@ -307,12 +338,15 @@ class CatalogPlugin:
                 segment_id=segment_id,
             )
         except MediumError as error:
-            self._log.warning("device not added", error=str(error))
-            self._api.tell_refused(medium_error_text(error))
+            text = medium_error_text(error)
+            self._log.warning("device not added", error=str(error), told=text)
+            self._api.tell_refused(text)
             return
         except ParseError as error:
             # Product data the KNX schema does not allow (a value outside an enumeration).
-            self._log.warning("device not added", error=str(error))
+            self._log.warning(
+                "device not added", error=str(error), told=S.CATALOG_ADD_NO_APP
+            )
             self._api.tell_refused(S.CATALOG_ADD_NO_APP)
             return
         if device_id:
@@ -327,16 +361,26 @@ class CatalogPlugin:
 
                 self._on_main(ask_certificate)
             self._log.info("device added", name=name, id=device_id)
-            self._notify(S.CATALOG_ADD_OK.format(name=name))
+            self._notify(
+                S.CATALOG_ADD_OK.format(name=self._with_addresses(name, [device_id]))
+            )
+
+    def _with_addresses(self, name: str, node_ids: list[int]) -> str:
+        """The product ``name`` with the individual addresses its new devices got: "Dimmer
+        (1.1.3-1.1.5, 1.1.9)"; without the ones that have none."""
+        devices = map(self._api.project.find_device_by_node_id, node_ids)
+        addresses = address_ranges(d.individual_address for d in devices if d)
+        return f"{name} ({addresses})" if addresses else name
 
     def _tell_added(self, added: AddedDevices, wanted: int, name: str) -> None:
         """One message for ``wanted`` devices: how many were added and, when it is not all of
         them, why not. Their certificates are not asked for here, one dialog after the other, but
         when each device is downloaded."""
         number = len(added.node_ids)
+        shown = self._with_addresses(name, added.node_ids)
         if number == wanted:
             self._log.info("devices added", name=name, ids=added.node_ids)
-            text = S.CATALOG_ADDED(number).format(count=number, name=name)
+            text = S.CATALOG_ADDED(number).format(count=number, name=shown)
             secure = self._api.project.secure_commissioning_of
             if self._api.ask_device_certificate is not None and any(
                 secure(node_id) for node_id in added.node_ids
@@ -345,17 +389,19 @@ class CatalogPlugin:
             self._notify(text)
             return
         reason = S.CATALOG_ADD_LINE_FULL if added.line_full else added.refused
+        text = S.CATALOG_ADDED_SOME(wanted).format(
+            added=number, count=wanted, name=shown
+        )
+        text = f"{text}\n{reason}".strip()
         self._log.warning(
             "not all devices added",
             name=name,
             ids=added.node_ids,
             wanted=wanted,
             error=reason,
+            told=text,
         )
-        text = S.CATALOG_ADDED_SOME(wanted).format(
-            added=number, count=wanted, name=name
-        )
-        self._api.tell_refused(f"{text}\n{reason}".strip())
+        self._api.tell_refused(text)
 
     def _plan_delete_product(self, product: ProductSummary) -> int | None:
         """Number of open-project devices that deleting ``product`` leaves unloadable, or ``None``
@@ -413,18 +459,20 @@ class CatalogPlugin:
             )
             write_whole(dest, export.data)
         except ExportRefused as exc:
-            self._log.warning("knxprod export refused", product=name, error=str(exc))
+            self._log.warning(
+                "knxprod export refused", product=name, error=str(exc), told=str(exc)
+            )
             self._api.tell_refused(str(exc))
             return
         except (OSError, ArchiveError) as exc:
+            text = S.EXPORT_KNXPROD_FAILED.format(name=name, error=str(exc))
             self._log.error(
                 "knxprod export failed",
                 product=name,
                 error=f"{type(exc).__name__}: {exc}",
+                told=text,
             )
-            self._api.tell_refused(
-                S.EXPORT_KNXPROD_FAILED.format(name=name, error=str(exc))
-            )
+            self._api.tell_refused(text)
             return
         file_dialogs.saved(dest)
         self._log.info("exported knxprod", product=name, dest=dest)

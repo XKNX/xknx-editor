@@ -129,6 +129,7 @@ def _parameter_devices(event_type: str, data: dict[str, Any]) -> set[int]:
     undone/redone event sets: also those whose application it updates or changes."""
     if event_type in (
         "SetParameter",
+        "ResetDeviceParameters",
         "SyncDeviceModuleInstances",
         "UpdateDeviceApplication",
         "ChangeDeviceApplication",
@@ -270,6 +271,9 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
     "SetParameter": lambda d: S.HISTORY_EV_SET_PARAMETER.format(
         ref=d.get("target") or d.get("ref_id", ""),
         value=_quoted(d, "detail" if d.get("detail") else "value"),
+    ),
+    "ResetDeviceParameters": lambda d: S.HISTORY_EV_RESET_PARAMETERS_OF.format(
+        target=d.get("target", "")
     ),
     "CreateArea": lambda d: S.HISTORY_EV_CREATE_AREA.format(address=d.get("address")),
     "CreateLine": lambda d: S.HISTORY_EV_CREATE_LINE.format(address=d.get("address")),
@@ -423,6 +427,9 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
     ),
     "SetFunctionType": lambda d: S.HISTORY_EV_SET_FUNCTION_TYPE,
     "AddFunctionGroupAddress": lambda d: S.HISTORY_EV_ADD_FUNCTION_GA,
+    "SetFunctionGroupAddressRole": lambda d: S.HISTORY_EV_SET_FUNCTION_ROLE.format(
+        address=d.get("target", "")
+    ),
     "CreateSpace": lambda d: S.HISTORY_EV_CREATE_SPACE.format(name=_quoted(d, "name")),
     "RenameSpace": _renamed("HISTORY_EV_RENAME_SPACE", "HISTORY_EV_RENAME_SPACE_OF"),
     "SetSpaceNumber": lambda d: S.HISTORY_EV_SET_SPACE_NUMBER,

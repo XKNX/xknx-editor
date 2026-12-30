@@ -146,6 +146,7 @@ class BackupStrings:
             "interval": _("Interval"),
             "restore": _("Before restore"),
             "history": _("Before going back in the history"),
+            "import": _("Before import"),
         }
 
     @property
@@ -243,11 +244,29 @@ class BackupStrings:
         return _("Devices with a KNX Secure key that this backup does not have:")
 
     @property
-    def KEYS_MISSING_HINT(self) -> str:
+    def KEYS_NEEDED(self) -> str:
         return _(
-            "Without its key, a device can only be used again after a reset by hand.\n\nThe "
-            "project as it is now, with the keys, is kept as a backup that is never deleted "
-            "automatically. Restore that backup to get the keys back."
+            "Without its key, a device can only be used again after a reset by hand."
+        )
+
+    @property
+    def CERTIFICATES_MISSING_TEXT(self) -> str:
+        return _(
+            "Serial numbers of scanned device certificates that this backup does not have:"
+        )
+
+    @property
+    def CERTIFICATES_NEEDED(self) -> str:
+        return _(
+            "Without its certificate, a device can only be commissioned with KNX Secure after its "
+            "label has been scanned again."
+        )
+
+    @property
+    def MISSING_KEPT(self) -> str:
+        return _(
+            "The project as it is now is kept as a backup that is never deleted automatically. "
+            "Restore that backup to get the missing data back."
         )
 
     @property
@@ -267,11 +286,8 @@ class BackupStrings:
         )
 
     @property
-    def KEYS_ONLY_IN_DAMAGED(self) -> str:
-        return _(
-            "Without its key, a device can only be used again after a reset by hand. After the "
-            "restore, only the damaged file has these keys."
-        )
+    def MISSING_ONLY_IN_DAMAGED(self) -> str:
+        return _("After the restore, only the damaged file has this data.")
 
     @property
     def DOWNLOADS_NOT_KNOWN(self) -> str:

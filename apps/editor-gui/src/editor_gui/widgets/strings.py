@@ -28,6 +28,11 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     def NODE_IMAGE_PLACEHOLDER(self) -> str:
         return _("(image)")
 
+    # Copies all texts of a window.
+    @property
+    def COPY_ALL(self) -> str:
+        return _("Copy All")
+
     @property
     def SEARCH_HINT(self) -> str:
         return _("Search…")
@@ -51,7 +56,34 @@ class WidgetStrings(BaseStrings, WidgetMessages):
 
     @property
     def TOOLTIP_LOCKED(self) -> str:
-        return _("{name} (locked)")
+        return _("{name} (locked by the product)")
+
+    # What each flag of a group object does, below its name in a tooltip: also on a phone, so short.
+    @property
+    def FLAG_HELP_COMMUNICATION(self) -> str:
+        return _(
+            "Connects the object to the bus. Without it, the other flags have no effect."
+        )
+
+    @property
+    def FLAG_HELP_READ(self) -> str:
+        return _("Answers read requests from other devices with the object's value.")
+
+    @property
+    def FLAG_HELP_WRITE(self) -> str:
+        return _("Takes over the value when another device sends one.")
+
+    @property
+    def FLAG_HELP_TRANSMIT(self) -> str:
+        return _("Sends the value to the bus when the device changes it.")
+
+    @property
+    def FLAG_HELP_UPDATE(self) -> str:
+        return _("Takes over the value from another device's answer to a read request.")
+
+    @property
+    def FLAG_HELP_READ_ON_INIT(self) -> str:
+        return _("Asks for the value on the bus when the device starts.")
 
     @property
     def GROUP_OBJECTS_AUTO_CREATE(self) -> str:
@@ -64,6 +96,29 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def GROUP_OBJECTS_SELECT_NONE(self) -> str:
         return _("None")
+
+    # The choice beside the search field above the group objects, after "All".
+    @property
+    def GROUP_OBJECTS_LINKED(self) -> str:
+        return _("Linked")
+
+    @property
+    def GROUP_OBJECTS_WITHOUT_LINK(self) -> str:
+        return _("Without link")
+
+    # Beside it: how many of all group objects of the device the table shows.
+    @property
+    def GROUP_OBJECTS_SHOWN(self) -> str:
+        return _("Shown: {shown}/{total}")
+
+    def GROUP_OBJECTS_NOT_IN_HEALTH(self, count: int) -> str:
+        # Below it with "Without link". {flag}: the name of the flag, "Communication". Health is
+        # the panel with the checks of the project.
+        return _.plural(
+            "{count} of them has the flag “{flag}” off, so Health does not count it.",
+            "{count} of them have the flag “{flag}” off, so Health does not count them.",
+            count,
+        )
 
     @property
     def GROUP_OBJECTS_COPY_LINKS(self) -> str:
@@ -217,6 +272,14 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def GROUP_OBJECTS_CTX_COPY_TEXT(self) -> str:
         return _("Copy Addresses as Text")
+
+    @property
+    def GROUP_OBJECTS_CTX_CONTROLLED_BY(self) -> str:
+        return _("Controlled by Parameters")
+
+    @property
+    def GROUP_OBJECTS_NOT_CONTROLLED(self) -> str:
+        return _("No visible parameter controls this group object")
 
     @property
     def GROUP_OBJECTS_BATCH_TITLE(self) -> str:
@@ -402,6 +465,16 @@ class WidgetStrings(BaseStrings, WidgetMessages):
         """Abbreviated weekday names, Monday first, separated by spaces."""
         return _("Mo Tu We Th Fr Sa Su")
 
+    # The line in the page tree with the parameters a search finds only by an option that is not
+    # chosen, and what each of them is found by.
+    @property
+    def PAGES_BY_OPTION(self) -> str:
+        return _("Found by an Option ({count})")
+
+    @property
+    def PARAM_FOUND_BY_OPTION(self) -> str:
+        return _("Option: {option}")
+
     @property
     def PAGE_GENERAL(self) -> str:
         """Page for parameters that belong to no channel or parameter page."""
@@ -437,6 +510,18 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def DPT_VALUE_UNSUPPORTED(self) -> str:
         return _("No value can be entered for this data type.")
+
+    @property
+    def DPT_CHOOSE_TYPE(self) -> str:
+        return _("Choose a data type to write a value.")
+
+    @property
+    def DPT_TYPES_MISSING(self) -> str:
+        return _("No data types to choose from: the KNX master data is not loaded.")
+
+    @property
+    def DPT_TYPE_FILTER_HINT(self) -> str:
+        return _("Filter data types…")
 
     @property
     def DPT_VALUE_EDIT(self) -> str:
@@ -528,6 +613,10 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def COPY(self) -> str:
         return _("Copy")
+
+    @property
+    def TOAST_SHOW_IN_LOG(self) -> str:
+        return _("Show in Log")
 
     @property
     def HEX_COPY_BYTES(self) -> str:

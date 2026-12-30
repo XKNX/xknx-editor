@@ -931,6 +931,22 @@ class ProjectMessages:
             count,
         )
 
+    def HISTORY_EV_ASSIGNED_DEVICES(self, count: int) -> str:
+        # {target}: a room or another building part.
+        return _.plural(
+            "Assigned {count} device to '{target}'.",
+            "Assigned {count} devices to '{target}'.",
+            count,
+        )
+
+    def SPACES_ASSIGN_LEFT_OUT(self, count: int) -> str:
+        # Devices ticked to go into a room, which another window changed before the click.
+        return _.plural(
+            "{count} device was left out: it was moved or deleted in the meantime.",
+            "{count} devices were left out: they were moved or deleted in the meantime.",
+            count,
+        )
+
     def HISTORY_EV_COPIED_SPACES(self, count: int) -> str:
         return _.plural(
             "Copied {count} building part to '{target}'.",
@@ -1456,6 +1472,62 @@ class ProjectMessages:
         return _("Western European (ISO 8859-15)")
 
     @property
+    def CODE_PAGE_WINDOWS_1250(self) -> str:
+        return _("Central European (Windows-1250)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1251(self) -> str:
+        return _("Cyrillic (Windows-1251)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1252(self) -> str:
+        return _("Western European (Windows-1252)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1253(self) -> str:
+        return _("Greek (Windows-1253)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1254(self) -> str:
+        return _("Turkish (Windows-1254)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1255(self) -> str:
+        return _("Hebrew (Windows-1255)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1256(self) -> str:
+        return _("Arabic (Windows-1256)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1257(self) -> str:
+        return _("Baltic Rim (Windows-1257)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1258(self) -> str:
+        return _("Vietnamese (Windows-1258)")
+
+    @property
+    def CODE_PAGE_WINDOWS_874(self) -> str:
+        return _("Thai (Windows-874)")
+
+    @property
+    def CODE_PAGE_WINDOWS_932(self) -> str:
+        return _("Japanese (Windows-932)")
+
+    @property
+    def CODE_PAGE_WINDOWS_936(self) -> str:
+        return _("Simplified Chinese (Windows-936)")
+
+    @property
+    def CODE_PAGE_WINDOWS_949(self) -> str:
+        return _("Korean (Windows-949)")
+
+    @property
+    def CODE_PAGE_WINDOWS_950(self) -> str:
+        return _("Traditional Chinese (Windows-950)")
+
+    @property
     def RECOVERED_GROUP_OBJECTS(self) -> str:
         return _("Group Objects")
 
@@ -1490,6 +1562,106 @@ class ProjectMessages:
     @property
     def SIEMENS_DALI2_OUTDATED(self) -> str:
         return _("The DALI devices may have other addresses now. Read them again.")
+
+    @property
+    def SIEMENS_DALI2_EDIT_LABEL(self) -> str:
+        return _("Edit Siemens DALI-2 channel assignment")
+
+    @property
+    def SIEMENS_DALI2_LINE2_READ_ONLY(self) -> str:
+        return _(
+            "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_LINE_CONFIG(self) -> str:
+        return _(
+            "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_NO_FREE_SLOT(self) -> str:
+        return _("No free mapping slot is available on line 1.")
+
+    @property
+    def SIEMENS_DALI2_ERR_NO_ECG_CHANNELS(self) -> str:
+        return _(
+            "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_ECG_RANDOM_REQUIRED(self) -> str:
+        return _("A random address is required to assign a newly discovered ECG.")
+
+    @property
+    def SIEMENS_DALI2_ERR_ECG_RANDOM_TAKEN(self) -> str:
+        return _(
+            "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_ECG_NOT_ASSIGNED(self) -> str:
+        return _("ECG {short_address} is not assigned on line {line}.")
+
+    @property
+    def SIEMENS_DALI2_ERR_RESOLUTION_BRIGHTNESS_ONLY(self) -> str:
+        return _("A resolution only applies to brightness sensors.")
+
+    @property
+    def SIEMENS_DALI2_ERR_KIND_UNSUPPORTED(self) -> str:
+        return _("Channel type not supported by this application version: {kind}.")
+
+    @property
+    def SIEMENS_DALI2_ERR_NO_CHANNELS_OF_TYPE(self) -> str:
+        return _(
+            "No channels of this type are enabled on line 1 (increase {parameter} first)."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_KIND_TAKEN(self) -> str:
+        return _(
+            "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_MAPPED(self) -> str:
+        return _(
+            "Input device {short_address} is already mapped with random address {address}."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_RANDOM_TAKEN(self) -> str:
+        return _(
+            "Random address {address} is already assigned to input device {short_address}; unassign it first."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_RANDOM_REQUIRED(self) -> str:
+        return _(
+            "A random address is required to assign an input device that is not in the cached inventory."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_TYPE(self) -> str:
+        return _(
+            "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_CHANNEL_TAKEN(self) -> str:
+        return _(
+            "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_RESOLUTION_REQUIRED(self) -> str:
+        return _("A resolution from 0 to 254 is required for brightness sensors.")
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_NOT_ASSIGNED(self) -> str:
+        return _(
+            "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+        )
 
     @property
     def GIRA_DALI_SYNC_LABEL(self) -> str:
@@ -2772,10 +2944,27 @@ class ProjectMessages:
 
     @property
     def SEVERAL_IN_PROGRAMMING_MODE(self) -> str:
+        # {devices}: a list of addresses with names, and of the three texts below
         return _(
-            "More than one device is in programming mode. End the programming mode of the "
-            "others, then start the operation again."
+            "More than one device is in programming mode: {devices}. End the programming "
+            "mode of the others, then start the operation again."
         )
+
+    @property
+    def ONE_NEW_DEVICE(self) -> str:
+        # Part of a list. {address}: the individual address new devices share
+        return _("a new device ({address})")
+
+    @property
+    def SEVERAL_NEW_DEVICES(self) -> str:
+        # Part of a list. {address}: the individual address new devices share
+        return _("several new devices ({address})")
+
+    @property
+    def SEVERAL_DEVICES_AT_ADDRESS(self) -> str:
+        # Part of a list. {address}: their individual address, with the name and room of the
+        # project's device
+        return _("several devices with the address {address}")
 
     @property
     def OTHER_IN_PROGRAMMING_MODE(self) -> str:
@@ -3177,6 +3366,12 @@ class ProjectMessages:
             "columns in this order: {columns}."
         )
 
+    @property
+    def GA_IMPORT_CHANGED_SINCE(self) -> str:
+        return _(
+            "The project was changed after the import, so the file is not read again."
+        )
+
     # The columns of a table with group addresses; also words an import looks for.
     @property
     def GA_CSV_NAME(self) -> str:
@@ -3436,6 +3631,30 @@ class ProjectMessages:
     @property
     def HISTORY_EV_SET_PARAMETER(self) -> str:
         return _("Set {ref} = {value}")
+
+    @property
+    def HISTORY_EV_RESET_PARAMETERS_OF(self) -> str:
+        return _("Reset all parameters of {target}")
+
+    @property
+    def RESET_PARAMETERS_NONE(self) -> str:
+        return _("This item has no parameters.")
+
+    @property
+    def RESET_PARAMETERS_OWN_PAGES(self) -> str:
+        return _(
+            "This device is set up in pages of its own, which a reset of its parameters would not cover."
+        )
+
+    @property
+    def RESET_PARAMETERS_PLUGIN_DATA(self) -> str:
+        return _(
+            "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+        )
+
+    @property
+    def RESET_PARAMETERS_UNCHANGED(self) -> str:
+        return _("All parameters already have their default values.")
 
     @property
     def HISTORY_EV_CHANGE(self) -> str:
@@ -3898,6 +4117,11 @@ class ProjectMessages:
     @property
     def HISTORY_EV_ADD_FUNCTION_GA(self) -> str:
         return _("Add group address to function")
+
+    @property
+    def HISTORY_EV_SET_FUNCTION_ROLE(self) -> str:
+        # What the group address is for in a building function, like switching or the state.
+        return _("Set use of group address {address}")
 
     @property
     def HISTORY_EV_CREATE_SPACE(self) -> str:

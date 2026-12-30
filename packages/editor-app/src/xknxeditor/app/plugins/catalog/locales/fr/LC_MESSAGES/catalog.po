@@ -193,8 +193,8 @@ msgstr "Automatique"
 msgid "Add to"
 msgstr "Ajouter à"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Automatique : l'appareil va sur la ligne courante de la pièce choisie, sinon sur la première ligne TP."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Automatique : l'appareil va sur la ligne courante de la pièce choisie, sinon sur la première ligne TP sous une ligne principale. Seulement s'il n'y en a aucune, il va sur une ligne principale ou la ligne réseau."
 
 msgid "Download to Local Catalog"
 msgstr "Télécharger dans le catalogue local"
@@ -399,3 +399,9 @@ msgstr "Afficher les produits masqués"
 
 msgid "Nothing found for this search"
 msgstr "Aucun résultat pour cette recherche"
+
+msgid "(name of the product)"
+msgstr "(nom du produit)"
+
+msgid "The name is too long with its number."
+msgstr "Le nom est trop long avec son numéro."

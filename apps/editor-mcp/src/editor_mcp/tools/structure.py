@@ -69,12 +69,14 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.function_search import FunctionSearch
     from xknxeditor.app.plugins.project.service import (
         MissingLinks,
+        ParameterReset,
         ProjectService,
         RemovedLink,
     )
     from xknxeditor.proj.core.function_preview import FunctionPreview
     from xknxeditor.proj.core.service import (
         FunctionCandidate,
+        FunctionGroupAddressInfo,
         FunctionInfo,
         GroupRangeInfo,
     )
@@ -285,6 +287,32 @@ def add_function_group_address(
     }
 
 
+def set_function_group_address_role(
+    project: ProjectService, link_id: int, role: str
+) -> dict[str, Any]:
+    """project_set_function_group_address_role, also as an operation of project_batch."""
+
+    def find() -> tuple[FunctionInfo, FunctionGroupAddressInfo]:
+        for function in _functions(project).values():
+            for ref in function.group_addresses:
+                if ref.id == link_id:
+                    return function, ref
+        raise ToolError(f"no function group address with id {link_id}")
+
+    function, ref = find()
+    if role != ref.role:
+        _role_type(function.function_type, role)
+        project.set_function_group_address_role(link_id, role)
+        function, ref = find()
+    return {
+        "link_id": link_id,
+        "function_id": function.id,
+        "group_address_id": ref.group_address_id,
+        "role": ref.role,
+        "effective_role": ref.effective_role,
+    }
+
+
 def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, Any]:
     """A previewed function as project_preview_function returns it."""
     objects = {
@@ -431,6 +459,15 @@ def new_ip_addresses(project: ProjectService, before: set[int]) -> list[dict[str
     ]
 
 
+def _parameter_reset(node_id: int, reset: ParameterReset) -> dict[str, Any]:
+    return {
+        "node_id": node_id,
+        "parameters": reset.parameters,
+        "texts": reset.texts,
+        "removed_links": [asdict(link) for link in reset.links],
+    }
+
+
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
     project = ctx.api.project
@@ -442,7 +479,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Delete (remove) a device from the project, with its group objects and their links, as
-        "Delete" in the device's menu does. Identify
+        "Delete" in the device's menu does, also one whose product data is missing. Identify
         it by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
         exactly one. Undoable with project_undo; the device on the bus is unchanged. Returns
         {status: "removed", node_id, devices_with_loaded_key}. devices_with_loaded_key is
@@ -457,7 +494,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
-            nid = require_device(project, node_id, device_address).node_id
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
             with project.noticing_outgrown() as outgrown:
                 keys = removed_loaded_keys(project, lambda: project.remove_device(nid))
             if nid in project.selected_node_ids:
@@ -498,7 +537,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``new_ip_addresses`` ({node_id, ip_address}): check that it is free in the network, which
         the editor does not know. KNX Secure keys and passwords are
         never copied. The copy is in no building part and no trade (project_paste_special copies
-        into one). The copies go on the first TP line, or beside the device when its hardware may not
+        into one). The copies go on the line project_add_device takes without a space or segment
+        (the first TP line below a main line), or beside the device when its hardware may not
         go there (e.g. an RF device), with the next free individual addresses. Refused, with
         nothing changed, when a KNX Secure table of a device would outgrow what its application
         allows (the error names the device). Undoable with project_undo (one step). Returns
@@ -604,7 +644,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             targets = list(dict.fromkeys(targets))
             with (
                 project.noticing_unsecured() as unsecured,
-                project.one_undo_step(PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True),
+                project.one_undo_step(
+                    PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True, structural=False
+                ),
             ):
                 for target in targets:
                     refused: list[str] = []
@@ -642,6 +684,69 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_paste)
 
+    @tool("read")
+    def project_preview_reset_parameters(
+        node_id: int | None = None, device_address: str | None = None
+    ) -> dict[str, Any]:
+        """What project_reset_parameters would change on a device, changing nothing: read it
+        before, as the reset asks no question. Identify the device by ``node_id`` OR
+        ``device_address`` (an individual address like "1.0.30"); pass exactly one.
+
+        Returns {node_id, parameters, texts, removed_links}: ``parameters`` is how many parameters
+        get another value, hidden and calculated ones too, and those saved of modules that are
+        switched off; ``texts`` how many of these are texts a user can enter; ``removed_links``
+        the group address links that go with their group objects ({group_object,
+        group_address}). An error with the reason when the device cannot be reset, see
+        project_reset_parameters."""
+        require_project(ctx)
+
+        def _preview() -> dict[str, Any]:
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
+            reset = project.parameter_reset(nid)
+            if reset.refusal is not None:
+                raise ToolError(reset.refusal.text)
+            return _parameter_reset(nid, reset)
+
+        return ctx.run_locked(_preview)
+
+    @tool("destructive", edits_project=True)
+    def project_reset_parameters(
+        node_id: int | None = None, device_address: str | None = None
+    ) -> dict[str, Any]:
+        """Set all parameters of a device back to their defaults, like Reset All Parameters in
+        the device tree: each gets the value it has in a device added new from the same product,
+        also hidden and calculated ones and those of modules. The change is made at once, without
+        a question: read what it would change with project_preview_reset_parameters before.
+        Identify the device by ``node_id`` OR ``device_address`` (an individual address like
+        "1.0.30"); pass exactly one.
+
+        Group objects that are still there keep their links, flags, texts and datapoint types;
+        the links of those the defaults do not have are removed. Address, name, room, serial
+        number, keys and IP settings stay. One undo step (project_undo brings back the links
+        too). Program the device afterwards to apply it on the bus.
+
+        Refused with the reason, with nothing changed, when all parameters have their defaults
+        already, while the device is being programmed, without its product data, and for a device
+        that is set up in pages of its own or with a manufacturer's tool (such as DALI gateways,
+        SMARTtouch, MDT symbols) or has saved data of one, which a reset would not change.
+
+        Returns {node_id, parameters, texts, removed_links}, as project_preview_reset_parameters
+        does."""
+        require_project(ctx)
+
+        def _reset() -> dict[str, Any]:
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
+            reset = project.reset_parameters(nid)
+            if reset is None:
+                raise ToolError(f"the parameters of device {nid} cannot be reset now")
+            return _parameter_reset(nid, reset)
+
+        return ctx.run_locked(_reset)
+
     @tool("write", edits_project=True)
     def project_paste_special(
         kind: PasteKind,
@@ -672,7 +777,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         parts into a "space" (``target_id`` none: the top, for buildings); trades into a
         "trade" (none: the top); functions into a "space"; group addresses into a
         "group_range" that holds them; middle groups into a main "group_range", main groups to
-        the top ("group_range", none); lines into an "area"; segments onto a "line".
+        the top ("group_range", none); lines into an "area"; segments onto a "line". Where no
+        top is named, a missing ``target_id`` is refused, with nothing changed.
 
         A copy keeps its source's name and texts. Device copies keep their device number in
         the target's line when it is free there, else get the lowest free one; the devices of a
@@ -692,7 +798,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``new_group_range_id``). ``allocation`` places new group addresses, and copied group
         addresses and groups, in their group: "fill_up" the lowest free, "append" after the
         highest used, "start_with" the first free from ``start_with`` on, "offset" at the
-        source's own place plus ``offset``.
+        source's own place plus ``offset``. A group whose first group address would become 0/0/0
+        does not get the number 0; when no other is free, the paste is refused.
 
         Device copies have the data of configuration plug-ins (Plugin Config, DALI) too, with
         the group addresses the copy links, and the IP settings (with a new address for a fixed
@@ -846,13 +953,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in the
         project's style); pass exactly one. Undoable with project_undo. Returns {link_id,
         function_id, group_address_id, role}; pass link_id to
-        project_remove_function_group_address."""
+        project_set_function_group_address_role or project_remove_function_group_address."""
         require_project(ctx)
 
         return ctx.run_locked(
             lambda: add_function_group_address(
                 project, function_id, group_address_id, group_address, role
             )
+        )
+
+    @tool("write", edits_project=True)
+    def project_set_function_group_address_role(
+        link_id: int, role: Name = ""
+    ) -> dict[str, Any]:
+        """Set what a group address is for in its building function, as "Used For" in its menu in
+        the Buildings view does; it keeps its place in the function. link_id is the ``id`` of the
+        entry in the function's group_addresses (project_spaces) or a returned link_id. ``role``
+        as for project_add_function_group_address; several group addresses can have the same one.
+        Without a role a chosen one is taken away, and it is derived again. Undoable with
+        project_undo. Returns {link_id, function_id, group_address_id, role, effective_role}:
+        role is the chosen one ("" for none), effective_role the one an export writes, chosen or
+        derived ("" when none is left)."""
+        require_project(ctx)
+        return ctx.run_locked(
+            lambda: set_function_group_address_role(project, link_id, role)
         )
 
     @tool("destructive", edits_project=True)

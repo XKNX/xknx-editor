@@ -53,6 +53,14 @@ def test_object_index_uses_base_and_channel() -> None:
         ("M-0048_A-DA22-21-9D41-O00EF", "theben-s", 6, 8, 212, False, True),
         ("M-0048_A-DA23-21-174E-O00EF", "theben-s", 6, 8, 212, False, True),
         ("M-00EF_A-DA11-22-A545", "ipas", 7, 10, 213, True, False),
+        ("M-00EF_A-DA22-11-9CCD", "ipas-gc16", 6, 8, 212, False, True),
+        ("M-00EF_A-DA23-11-6593", "ipas-gc16", 6, 8, 212, False, True),
+        ("M-00B6_A-DA22-11-489B-O00EF", "ekinex", 6, 8, 212, False, True),
+        ("M-00B6_A-DA23-11-18C6-O00EF", "ekinex", 6, 8, 212, False, True),
+        ("M-019C_A-C030-11-DF04-O00EF", "johnson-controls-11", 6, 8, 212, False, True),
+        ("M-019C_A-C02F-40-462D-O00EF", "johnson-controls", 6, 8, 212, False, True),
+        ("M-019C_A-C030-40-B402-O00EF", "johnson-controls", 6, 8, 212, False, True),
+        ("M-006C_A-C02F-40-06FB-O00EF", "eelectron-1ch", 6, 8, 212, False, True),
     ],
 )
 @pytest.mark.parametrize("xml", [LOAD_PROCEDURES, LOAD_PROCEDURES.encode()])
@@ -74,12 +82,26 @@ def test_shared_load_procedures_preserve_vendor_protocol(
         None,
         "M-0083_A-9999-21-1234",
         "M-0083_A-0153-10-297A-O00EF",  # MDT Pro64 version 1: layout unknown
+        "M-0048_A-DA11-10-B6C0-O00EF",  # Theben P64 version 1: layout unknown
+        "M-00EF_A-DA11-10-9E77",  # IPAS e64 Pro version 1: layout unknown
         "M-0048_A-DA20-10-C573-O00EF",  # Theben S64 v1: older non-modular layout
         "M-0048_A-DA21-10-AEB3-O00EF",  # Theben S128 v1: older non-modular layout
         "M-0048_A-DA23-10-0000-O00EF",  # Theben S128 V2 v1.0: unverified
         "M-0064_A-7308-10-08B9-O00EF",  # Schneider 7308 v1.0: older non-modular layout
         "M-0064_A-7312-10-5233-O00EF",  # Schneider 7312 v1.0: unverified
         "M-0064_A-7312-41-0000-O00EF",  # Schneider 7312 future version: unverified
+        "M-00EF_A-DA22-10-0000-O00EF",  # IPAS and Ekinex version 1.0: unverified
+        "M-00EF_A-DA23-10-0000-O00EF",
+        "M-00EF_A-DA20-10-0000-O00EF",
+        "M-00EF_A-DA21-10-0000-O00EF",
+        "M-00B6_A-DA22-10-0000-O00EF",
+        "M-00B6_A-DA23-10-0000-O00EF",
+        "M-00B6_A-DA20-10-0000-O00EF",
+        "M-00B6_A-DA21-10-0000-O00EF",
+        "M-019C_A-C02F-11-0000-O00EF",  # Johnson Controls, one line, version 1.1: unverified
+        "M-019C_A-C031-21-9348-O00EF",  # other families
+        "M-006C_A-C031-21-DA28-O00EF",
+        "M-006C_A-C02F-41-0000-O00EF",  # a version to come
         "M-0008_A-C030-21-AA50-O000A",
     ],
 )
@@ -97,6 +119,23 @@ def test_load_procedures_alone_do_not_enable_an_unverified_protocol(app_id):
         ("M-0064_A-7312-11-E511-O00EF", "3.9.2.0"),  # Schneider 1-ch v1.1
         ("M-0048_A-DA22-21-9D41-O00EF", "3.9.2.0"),  # Theben S64 V2
         ("M-0048_A-DA23-21-174E-O00EF", "3.9.2.0"),  # Theben S128 V2
+        ("M-00EF_A-DA22-11-9CCD", "3.9.2.0"),  # IPAS, one line: assumed
+        ("M-00EF_A-DA23-11-6593", "3.9.2.0"),  # IPAS, two lines: assumed
+        ("M-00B6_A-DA22-11-489B-O00EF", "3.9.2.0"),  # Ekinex, one line: assumed
+        ("M-00B6_A-DA23-11-18C6-O00EF", "3.9.2.0"),  # Ekinex, two lines: assumed
+        (
+            "M-019C_A-C030-11-DF04-O00EF",
+            "3.9.2.0",
+        ),  # Johnson Controls, two lines, v1.1: assumed
+        (
+            "M-019C_A-C02F-40-462D-O00EF",
+            "4.0.1.0",
+        ),  # Johnson Controls, one line: assumed
+        (
+            "M-019C_A-C030-40-B402-O00EF",
+            "4.0.1.0",
+        ),  # Johnson Controls, two lines: assumed
+        ("M-006C_A-C02F-40-06FB-O00EF", "4.0.0.0"),  # Eelectron, one line: assumed
     ],
 )
 def test_a_new_gc16_blob_takes_the_vendor_app_version(app_id, version):
@@ -107,11 +146,18 @@ def test_a_new_gc16_blob_takes_the_vendor_app_version(app_id, version):
 
 def test_only_gateways_with_another_layout_in_an_older_version_are_asked_for_it():
     assert [p.key for p in PROFILES if p.check_application] == [
+        "theben",
+        "ipas",
         "schneider",
         "mdt-pro64",
         "theben-s",
         "schneider-1ch",
         "schneider-1ch-11",
+        "ipas-gc16",
+        "ekinex",
+        "johnson-controls-11",
+        "johnson-controls",
+        "eelectron-1ch",
     ]
 
 
@@ -123,6 +169,11 @@ def test_the_schneider_gateway_is_written_only_with_the_verified_version(version
         "theben-s",
         "schneider-1ch",
         "schneider-1ch-11",
+        "ipas-gc16",
+        "ekinex",
+        "johnson-controls-11",
+        "johnson-controls",
+        "eelectron-1ch",
     ]
     assert [p.key for p in PROFILES if not p.supports_recovery] == ["schneider-old"]
     assert not is_read_only("M-0064_A-7313-40-94C6-O00EF")
@@ -137,6 +188,14 @@ def test_the_schneider_gateway_is_written_only_with_the_verified_version(version
         "M-0048_A-DA23-21-174E-O00EF",
         "M-0064_A-7312-40-C823-O00EF",
         "M-0064_A-7312-11-E511-O00EF",
+        "M-00EF_A-DA22-11-9CCD",
+        "M-00EF_A-DA23-11-6593",
+        "M-00B6_A-DA22-11-489B-O00EF",
+        "M-00B6_A-DA23-11-18C6-O00EF",
+        "M-019C_A-C030-11-DF04-O00EF",
+        "M-019C_A-C02F-40-462D-O00EF",
+        "M-019C_A-C030-40-B402-O00EF",
+        "M-006C_A-C02F-40-06FB-O00EF",
     ):
         assert is_read_only(app_id)
         profile = profile_for(app_id)

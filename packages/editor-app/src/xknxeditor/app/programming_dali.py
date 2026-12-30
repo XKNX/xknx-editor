@@ -49,12 +49,18 @@ def dali_object_index_base(app_id: str | None) -> int:
     return profile.object_index_base if profile is not None else 6
 
 
-_TWO_CHANNEL_ORDERS = frozenset({"MTN6725-0004", "4940302"})
+_TWO_CHANNEL_ORDERS = frozenset(
+    {"MTN6725-0004", "4940302", "4101-145-21", "EK-BF1-TP-D2", "GRDALI-TW02-KNX"}
+)
 _TWO_CHANNEL_APP_PREFIXES = (
     "M-0083_A-0154",
     "M-006C_A-C030",
     "M-0064_A-7313",
     "M-0048_A-DA23",
+    "M-00EF_A-DA23-11",
+    "M-00B6_A-DA23-11",
+    "M-019C_A-C030-11",
+    "M-019C_A-C030-40",
 )
 
 
@@ -63,10 +69,9 @@ def dali_channel_count(order_number: str | None, *, app_id: str | None = None) -
 
     MDT encodes it in the order number: ``SCN-DA641`` is a 1x64 gateway (one bus), ``SCN-DA642``
     a 2x64 (two buses). The digit right after ``DA64`` is the channel count. Eelectron does the
-    same with ``IC02D01DAL``, its two-channel gateway: the digits after ``IC``. Schneider's and
-    Theben's numbers do not tell it: ``MTN6725-0004`` and ``4940302`` (S128) are the two-channel
-    gateways. When the order number is absent, ``app_id`` identifies the known two-channel
-    applications.
+    same with ``IC02D01DAL``, its two-channel gateway: the digits after ``IC``. The numbers of
+    the other brands do not tell it: ``_TWO_CHANNEL_ORDERS`` lists their two-channel gateways.
+    When the order number is absent, ``app_id`` identifies the known two-channel applications.
     """
     if order_number in _TWO_CHANNEL_ORDERS:
         return 2

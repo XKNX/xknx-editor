@@ -1984,6 +1984,35 @@ msgid_plural "{count} groups"
 msgstr[0] "{count} Gruppe"
 msgstr[1] "{count} Gruppen"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} Funktion verweist auf Gruppenadressen, die in der Originaldatei fehlen. Sie wurde ohne diese importiert: {functions}"
+msgstr[1] "{count} Funktionen verweisen auf Gruppenadressen, die in der Originaldatei fehlen. Sie wurden ohne diese importiert: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} Gebäudeteil hat einen Typ, den dieser Editor nicht kennt. Er wurde als allgemeiner Gebäudeteil importiert: {parts}"
+msgstr[1] "{count} Gebäudeteile haben einen Typ, den dieser Editor nicht kennt. Sie wurden als allgemeine Gebäudeteile importiert: {parts}"
+
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} Kommunikationsobjekt ist mit Gruppenadressen verknüpft, die nicht im Projekt sind. Diese Verknüpfungen wurden weggelassen: {objects}"
+msgstr[1] "{count} Kommunikationsobjekte sind mit Gruppenadressen verknüpft, die nicht im Projekt sind. Diese Verknüpfungen wurden weggelassen: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} und {count} weiteres"
+msgstr[1] "{items} und {count} weitere"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Die Anzahlen in der Originaldatei und im Projekt unterscheiden sich aus unbekanntem Grund. {kind}: {in_file} in der Datei, {stored} im Projekt. Bewahren Sie die Originaldatei auf."
+
+msgid "Links"
+msgstr "Verknüpfungen"
+
+msgid "Building Parts"
+msgstr "Gebäudeteile"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Die Originaldatei hatte {count} Anlage. Sie wurde zu einer zusammengefasst."
@@ -2023,6 +2052,11 @@ msgid "This device is missing in the file, as the chosen ETS version cannot read
 msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
 msgstr[0] "Dieses Gerät fehlt in der Datei, da die gewählte ETS-Version seine Produktdaten nicht lesen kann. Im Projekt ist es weiterhin vorhanden:"
 msgstr[1] "Diese Geräte fehlen in der Datei, da die gewählte ETS-Version ihre Produktdaten nicht lesen kann. Im Projekt sind sie weiterhin vorhanden:"
+
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importieren Sie das fehlende Produkt in den Katalog und exportieren Sie erneut. In der Datei fehlt das Produkt dieses Geräts:"
+msgstr[1] "Importieren Sie die fehlenden Produkte in den Katalog und exportieren Sie erneut. In der Datei fehlen die Produkte dieser Geräte:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Die Signatur dieses Exports ist möglicherweise ungültig, daher lehnt ETS den Import eventuell ab: Die folgenden Dateinamen enthalten Sonderzeichen, deren Sortierreihenfolge nicht bekannt ist (z. B. kyrillische oder japanische). Benennen Sie diese Dateien im ursprünglichen Projekt um und importieren Sie es erneut."
@@ -2169,6 +2203,9 @@ msgstr "{device} hat nicht bestätigt, dass die Programmier-LED aus ist. Wenn Si
 msgid "Problems at the Last Exit"
 msgstr "Probleme beim letzten Beenden"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Sie liegt in {dir}. Das Projekt darin wird vor dem Ersetzen als Sicherung aufbewahrt. Danach können Sie es hier wiederherstellen: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} kann die Datei öffnen."
 
@@ -2192,6 +2229,9 @@ msgstr "Die Produktdaten einiger Geräte gibt es nur für eine neuere ETS."
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Die Signatur ist möglicherweise ungültig, da einige Dateinamen Sonderzeichen enthalten."
+
+msgid "The product of a device is missing in the file."
+msgstr "In der Datei fehlt das Produkt eines Geräts."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Einige Namen sind länger, als ein KNX-Projekt erlaubt."

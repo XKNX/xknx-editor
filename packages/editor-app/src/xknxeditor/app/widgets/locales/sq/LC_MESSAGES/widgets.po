@@ -10,11 +10,32 @@ msgstr ""
 msgid "(image)"
 msgstr "(imazh)"
 
+msgid "Copy All"
+msgstr "Kopjo të gjitha"
+
 msgid "Search…"
 msgstr "Kërko…"
 
-msgid "{name} (locked)"
-msgstr "{name} (i kyçur)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (i kyçur nga produkti)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "E lidh objektin me busin. Pa të, flamujt e tjerë nuk kanë efekt."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "U përgjigjet kërkesave të leximit nga pajisjet e tjera me vlerën e objektit."
+
+msgid "Takes over the value when another device sends one."
+msgstr "E merr vlerën kur një pajisje tjetër dërgon një të tillë."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "E dërgon vlerën në bus kur pajisja e ndryshon atë."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "E merr vlerën nga përgjigjja e një pajisjeje tjetër ndaj një kërkese leximi."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "E kërkon vlerën në bus kur pajisja niset."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Krijo adresa grupi ({count})"
@@ -195,6 +216,12 @@ msgstr "Hë Ma Më En Pr Sh Di"
 msgid "General"
 msgstr "Të përgjithshme"
 
+msgid "Found by an Option ({count})"
+msgstr "Gjetur sipas një opsioni ({count})"
+
+msgid "Option: {option}"
+msgstr "Opsioni: {option}"
+
 msgid "Enter a number."
 msgstr "Vendosni një numër."
 
@@ -212,6 +239,15 @@ msgstr "Kjo vlerë nuk mund të dërgohet me këtë lloj të dhënash."
 
 msgid "No value can be entered for this data type."
 msgstr "Ky lloj të dhënash nuk lejon vendosjen e vlerës."
+
+msgid "Choose a data type to write a value."
+msgstr "Zgjidhni një lloj të dhënash për të shkruar një vlerë."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Nuk ka lloje të dhënash për të zgjedhur: të dhënat master KNX nuk janë ngarkuar."
+
+msgid "Filter data types…"
+msgstr "Filtro llojet e të dhënave…"
 
 msgid "Edit…"
 msgstr "Ndrysho…"
@@ -266,6 +302,9 @@ msgstr "Hex me shkronja të mëdha"
 
 msgid "Show ASCII"
 msgstr "Shfaq ASCII"
+
+msgid "Show in Log"
+msgstr "Shfaq në regjistër"
 
 msgid "Copy"
 msgstr "Kopjo"
@@ -438,3 +477,23 @@ msgstr "Parametrat e pajisjes e fshehin aktualisht këtë objekt grupi."
 
 msgid "“{task}” failed: {error}"
 msgstr "Gabim te “{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Kontrollohet nga parametrat"
+
+msgid "No visible parameter controls this group object"
+msgstr "Asnjë parametër i dukshëm nuk e kontrollon këtë objekt grupi"
+
+msgid "Linked"
+msgstr "Me lidhje"
+
+msgid "Without link"
+msgstr "Pa lidhje"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Shfaqen: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} prej tyre e ka flamurin “{flag}” të çaktivizuar, prandaj Shëndeti nuk e numëron."
+msgstr[1] "{count} prej tyre e kanë flamurin “{flag}” të çaktivizuar, prandaj Shëndeti nuk i numëron."

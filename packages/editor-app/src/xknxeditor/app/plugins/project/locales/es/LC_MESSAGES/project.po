@@ -602,8 +602,8 @@ msgstr "(Nivel Superior)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "¿Eliminar este espacio y todo su contenido? Los dispositivos solo se desasignan, no se eliminan."
 
-msgid "Assign a Device to This Space"
-msgstr "Asignar un Dispositivo a Este Espacio"
+msgid "Assign Devices to This Space"
+msgstr "Asignar Dispositivos a Este Espacio"
 
 msgid "No unassigned devices"
 msgstr "No hay dispositivos sin asignar"
@@ -1306,8 +1306,8 @@ msgstr "No hay dispositivos. Abra o importe un proyecto (menú {menu}), o haga c
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrar direcciones de grupo (dirección, nombre)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Filtrar direcciones de grupo por dirección, nombre o descripción…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Filtrar direcciones de grupo por dirección, nombre, descripción o tipo de datos…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Filtrar estancias, dispositivos, funciones, descripciones…"
@@ -1864,9 +1864,6 @@ msgstr "Tipo de Datos"
 msgid "Value"
 msgstr "Valor"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Establezca el tipo de datos de la dirección de grupo para escribir un valor."
-
 msgid "Write"
 msgstr "Escribir"
 
@@ -2018,6 +2015,9 @@ msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
 "configuration."
 msgstr "Por ahora, XKNX Editor solo lee esta pasarela. Use ETS para cambiar su configuración DALI."
+
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "El proyecto aún no tiene datos DALI de este canal; el primer cambio aquí los guarda. Lo que la pasarela ya contiene no se muestra y se sustituirá cuando se programe más adelante esta planificación."
 
 msgid "Read Time Control"
 msgstr "Leer programación horaria"
@@ -2468,6 +2468,12 @@ msgstr "Renombrar función a {name}"
 
 msgid "Set function type"
 msgstr "Establecer tipo de función"
+
+msgid "Set use of group address {address}"
+msgstr "Establecer uso de la dirección de grupo {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automático)"
 
 msgid "Add group address to function"
 msgstr "Añadir dirección de grupo a la función"
@@ -3437,6 +3443,57 @@ msgstr "Cuenca del Báltico (ISO 8859-13)"
 msgid "Western European (ISO 8859-15)"
 msgstr "Europeo Occidental (ISO 8859-15)"
 
+msgid "Central European (Windows-1250)"
+msgstr "Europa Central (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Cirílico (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Europeo Occidental (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Griego (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Turco (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Hebreo (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Árabe (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Báltico (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Vietnamita (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Tailandés (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japonés (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Chino simplificado (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Coreano (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Chino tradicional (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "El archivo no indica qué codificación tiene su texto. Se ha leído con esta; si los nombres no se ven bien, elija otra:"
+
+msgid "Example from the file: {name}"
+msgstr "Ejemplo del archivo: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "El proyecto se modificó después de la importación, por lo que el archivo no se vuelve a leer."
+
 msgid "Set codepage to {code_page}"
 msgstr "Establecer la página de códigos en {code_page}"
 
@@ -4162,14 +4219,20 @@ msgstr "Este símbolo es fijo y no se puede cambiar."
 msgid "No symbol preview is available in this project."
 msgstr "No hay una vista previa del símbolo en este proyecto."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Importación: PNG/BMP de exactamente 64 x 64 píxeles o MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Importación: PNG/BMP de cualquier tamaño o MDT .data."
 
 msgid "Format Details"
 msgstr "Detalles del formato"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Las imágenes no se redimensionan. Usa blanco y negro con un fondo blanco opaco. La transparencia se ignora."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Las imágenes se ajustan a 64 x 64 píxeles y se centran sobre blanco. La transparencia pasa a ser blanca, así que usa un símbolo oscuro."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "La imagen importada no tiene nada lo bastante oscuro para aparecer en negro, así que el símbolo es completamente blanco. Usa una imagen con un símbolo oscuro."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "La imagen es demasiado grande. Puede tener como máximo tantos píxeles como una de 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Los colores se convierten al promedio de rojo, verde y azul. Los valores inferiores a 128 aparecen negros en el dispositivo; a partir de 128, blancos."
@@ -6479,8 +6542,17 @@ msgstr "El dispositivo no se ha movido porque la línea no tiene ninguna direcci
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Ningún dispositivo está en modo de programación. Pulse el botón de programación del dispositivo y vuelva a iniciar la operación."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Hay más de un dispositivo en modo de programación. Termine el modo de programación de los demás y vuelva a iniciar la operación."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Hay más de un dispositivo en modo de programación: {devices}. Termine el modo de programación de los demás y vuelva a iniciar la operación."
+
+msgid "a new device ({address})"
+msgstr "un dispositivo nuevo ({address})"
+
+msgid "several new devices ({address})"
+msgstr "varios dispositivos nuevos ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "varios dispositivos con la dirección {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "El dispositivo en modo de programación tiene la dirección {found}, no {expected}. Termine su modo de programación y vuelva a iniciar la operación."
@@ -6572,6 +6644,38 @@ msgstr "Mensaje del fabricante: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "También puede estar protegido con KNX Secure: entonces solo responde con su clave. En ese caso, añada su certificado de dispositivo al proyecto o cargue el keyring que contiene su Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Enlazar objetos de grupo…"
+
+msgid "Link Group Objects"
+msgstr "Enlazar objetos de grupo"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Enlazar {count} objeto"
+msgstr[1] "Enlazar {count} de objetos"
+msgstr[2] "Enlazar {count} objetos"
+
+msgid "Already linked"
+msgstr "Ya enlazado"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, la dirección de grupo tiene {address_size}"
+
+msgid "The project has no group objects."
+msgstr "El proyecto no tiene objetos de grupo."
+
+msgid "No group object matches the search."
+msgstr "Ningún objeto de grupo coincide con la búsqueda."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Se ha eliminado u ocultado entretanto."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "No se ha enlazado nada porque otra tarea está usando el proyecto. Inténtelo de nuevo en un momento."
+
 msgid "Show Group Object"
 msgstr "Mostrar objeto de grupo"
 
@@ -6607,6 +6711,12 @@ msgstr "Solo sin vínculo"
 
 msgid "Every group address is linked with a group object."
 msgstr "Todas las direcciones de grupo están vinculadas con un objeto de grupo."
+
+msgid "Only without a data type"
+msgstr "Solo sin tipo de datos"
+
+msgid "Every group address has a data type."
+msgstr "Todas las direcciones de grupo tienen un tipo de datos."
 
 msgid "Used elsewhere"
 msgstr "Usada en otro lugar"
@@ -6893,6 +7003,18 @@ msgstr "No hay espacio suficiente para todos a partir de {start}."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Sin dirección de inicio se usa la más baja libre."
 
+msgid "Find Free Range"
+msgstr "Buscar Rango Libre"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "El grupo de {start} no tiene ningún hueco lo bastante grande. El siguiente empieza en {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "No hay ningún hueco lo bastante grande a partir de {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Demasiadas filas para un grupo: {count} (máximo: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Alarma de viento"
 
@@ -6959,6 +7081,24 @@ msgstr[0] "Actualizar programa de aplicación de {count} dispositivo"
 msgstr[1] "Actualizar programa de aplicación de {count} de dispositivos"
 msgstr[2] "Actualizar programa de aplicación de {count} dispositivos"
 
+msgid "Update Results"
+msgstr "Resultados de la Actualización"
+
+msgid "Update Results…"
+msgstr "Resultados de la Actualización…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "No se ha actualizado ningún programa de aplicación desde que se abrió el proyecto"
+
+msgid "{time} (undone)"
+msgstr "{time} (deshecha)"
+
+msgid "Removed by the update:"
+msgstr "Eliminado por la actualización:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Actualizados, sin eliminar nada:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Actualización cancelada, no se cambió nada"
 
@@ -6970,6 +7110,33 @@ msgstr "La versión más reciente no se puede leer del catálogo"
 
 msgid "The update failed: {error}"
 msgstr "Error en la actualización: {error}"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Editar asignación de canal Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Las asignaciones de canal en la línea 2 son de solo lectura hasta que un proyecto Siemens N 141/32 confirme cómo se numeran los canales en la línea 2."
+
+msgid "Channel Assignments"
+msgstr "Asignaciones de canales"
+
+msgid "No channel assignments saved on this line."
+msgstr "No hay asignaciones de canales guardadas en esta línea."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "No hay canales de este tipo habilitados en los parámetros del dispositivo."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Configure esta línea DALI en funcionamiento normal de bus en los parámetros del dispositivo para asignar canales."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lea o escanee la línea DALI para asignar dispositivos recién descubiertos."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Las asignaciones de pulsadores no son compatibles con esta versión de la aplicación."
+
+msgid "Resolution"
+msgstr "Resolución"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "«{name}» no puede estar en el lugar elegido. Elija como destino: {places}"
@@ -7007,6 +7174,39 @@ msgstr[0] "{count} copia"
 msgstr[1] "{count} de copias"
 msgstr[2] "{count} copias"
 
+msgid "Reset all parameters of {target}"
+msgstr "Restablecer todos los parámetros de {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Este dispositivo se configura en páginas propias, que un restablecimiento de sus parámetros no abarcaría."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Este dispositivo tiene datos guardados de una herramienta del fabricante, que un restablecimiento de sus parámetros no cambiaría."
+
+msgid "All parameters already have their default values."
+msgstr "Todos los parámetros ya tienen sus valores predeterminados."
+
+msgid "Reset All Parameters…"
+msgstr "Restablecer Todos los Parámetros…"
+
+msgid "Reset All Parameters"
+msgstr "Restablecer Todos los Parámetros"
+
+msgid "Resetting the parameters…"
+msgstr "Restableciendo los parámetros…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parámetro de '{name}' recupera el valor predeterminado del producto. Esto se puede deshacer."
+msgstr[1] "{count} de parámetros de '{name}' recuperan los valores predeterminados del producto. Esto se puede deshacer."
+msgstr[2] "{count} parámetros de '{name}' recuperan los valores predeterminados del producto. Esto se puede deshacer."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Entre ellos hay {count} texto, como un nombre introducido."
+msgstr[1] "Entre ellos hay {count} de textos, como nombres introducidos."
+msgstr[2] "Entre ellos hay {count} textos, como nombres introducidos."
+
 msgid "Not linked with a group object"
 msgstr "No enlazada con ningún objeto de grupo"
 
@@ -7033,3 +7233,72 @@ msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} objeto de grupo más en direcciones de grupo"
 msgstr[1] "{count} de objetos de grupo más en direcciones de grupo"
 msgstr[2] "{count} objetos de grupo más en direcciones de grupo"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "La línea 1 debe estar configurada en funcionamiento normal del bus (DaliLine.0.LineConfig = 1) antes de asignar canales."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "No hay ninguna posición de asignación libre en la línea 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "No hay canales ECG habilitados en la línea 1 (aumente primero DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Para asignar un ECG recién detectado se necesita una dirección aleatoria."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "La dirección aleatoria {address} ya está asignada al ECG {short_address}; quítela primero."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "El ECG {short_address} no está asignado en la línea {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "La resolución solo se aplica a los sensores de brillo."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Tipo de canal no compatible con esta versión de la aplicación: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "No hay canales de este tipo habilitados en la línea 1 (aumente primero {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "El dispositivo de entrada {short_address}, instancia {instance_number}, ya está asignado como {kind}; quítelo primero."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "El dispositivo de entrada {short_address} ya está asignado con la dirección aleatoria {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "La dirección aleatoria {address} ya está asignada al dispositivo de entrada {short_address}; quítela primero."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Para asignar un dispositivo de entrada que no está en el inventario guardado se necesita una dirección aleatoria."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "El dispositivo de entrada {short_address}, instancia {instance_number}, tiene el tipo DALI {actual}, pero este tipo de canal necesita el tipo {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} ya está asignado al dispositivo de entrada {short_address}, instancia {instance_number}; quítelo primero."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Los sensores de brillo requieren una resolución de 0 a 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "El dispositivo de entrada {short_address}, instancia {instance_number}, no está asignado en la línea {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Añadir {count} dispositivo"
+msgstr[1] "Añadir {count} de dispositivos"
+msgstr[2] "Añadir {count} dispositivos"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} dispositivo asignado a '{target}'."
+msgstr[1] "{count} de dispositivos asignados a '{target}'."
+msgstr[2] "{count} dispositivos asignados a '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "Se ha omitido {count} dispositivo: entretanto se ha movido o eliminado."
+msgstr[1] "Se han omitido {count} de dispositivos: entretanto se han movido o eliminado."
+msgstr[2] "Se han omitido {count} dispositivos: entretanto se han movido o eliminado."

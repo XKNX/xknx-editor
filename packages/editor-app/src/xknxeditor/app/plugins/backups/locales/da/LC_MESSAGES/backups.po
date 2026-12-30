@@ -288,8 +288,17 @@ msgstr "Denne sikkerhedskopi blev oprettet fra en anden projektfil:\n{backup_pat
 msgid "Devices with a KNX Secure key that this backup does not have:"
 msgstr "Enheder med en KNX Secure-nøgle, som denne sikkerhedskopi ikke har:"
 
-msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
-msgstr "Uden sin nøgle kan en enhed først bruges igen efter en manuel nulstilling.\n\nProjektet, som det er nu, med nøglerne, bevares som en sikkerhedskopi, der aldrig slettes automatisk. Gendan den sikkerhedskopi for at få nøglerne tilbage."
+msgid "Without its key, a device can only be used again after a reset by hand."
+msgstr "Uden sin nøgle kan en enhed først bruges igen efter en manuel nulstilling."
+
+msgid "Serial numbers of scanned device certificates that this backup does not have:"
+msgstr "Serienumre på scannede enhedscertifikater, som denne sikkerhedskopi ikke har:"
+
+msgid "Without its certificate, a device can only be commissioned with KNX Secure after its label has been scanned again."
+msgstr "Uden sit certifikat kan en enhed først idriftsættes med KNX Secure, når dens etiket er scannet igen."
+
+msgid "The project as it is now is kept as a backup that is never deleted automatically. Restore that backup to get the missing data back."
+msgstr "Projektet, som det er nu, bevares som en sikkerhedskopi, der aldrig slettes automatisk. Gendan den sikkerhedskopi for at få de manglende data tilbage."
 
 msgid "Restore Anyway"
 msgstr "Gendan alligevel"
@@ -300,8 +309,8 @@ msgstr "Den åbne projektfil {name} er beskadiget, så projektet, som det er nu,
 msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
 msgstr "KNX Secure-nøglerne i den beskadigede fil kan ikke læses fuldstændigt. Nyere nøgler end dem i sikkerhedskopien findes måske kun i den fil, og en enhed kan ikke programmeres uden sin nøgle."
 
-msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
-msgstr "Uden sin nøgle kan en enhed først bruges igen efter en manuel nulstilling. Efter gendannelsen er disse nøgler kun i den beskadigede fil."
+msgid "After the restore, only the damaged file has this data."
+msgstr "Efter gendannelsen er disse data kun i den beskadigede fil."
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Den beskadigede fil viser ikke pålideligt, hvad der er indlæst i enhederne, siden denne sikkerhedskopi blev lavet. Flere enheder, end projektet viser, skal måske programmeres."
@@ -320,6 +329,18 @@ msgstr "De senere trin kan ikke gemmes som sikkerhedskopi: {error}\n\nGendan det
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projektet blev ændret, mens sikkerhedskopien blev oprettet, så trinnet blev ikke gendannet. Prøv igen."
+
+msgid "Before import"
+msgstr "Før import"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projektet, der var i {name} før importen, blev gemt som sikkerhedskopi, se {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Der var intet intakt projekt i {name}, så der blev ikke lavet en sikkerhedskopi af det. Filen blev bevaret som {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} blev ikke erstattet, da der ikke kunne laves en sikkerhedskopi af den i mappen til sikkerhedskopier {folder}: {error}"
 
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} er ikke en fuld sti. Mappen til sikkerhedskopier er stadig {current}.\nAngiv mappens fulde sti. ~ står for din hjemmemappe."

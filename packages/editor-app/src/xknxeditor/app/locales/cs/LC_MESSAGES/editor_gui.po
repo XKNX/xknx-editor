@@ -1846,6 +1846,39 @@ msgstr[0] "{count} skupina"
 msgstr[1] "{count} skupiny"
 msgstr[2] "{count} skupin"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} funkce odkazuje na skupinové adresy, které v původním souboru chybí. Byla importována bez nich: {functions}"
+msgstr[1] "{count} funkce odkazují na skupinové adresy, které v původním souboru chybí. Byly importovány bez nich: {functions}"
+msgstr[2] "{count} funkcí odkazuje na skupinové adresy, které v původním souboru chybí. Byly importovány bez nich: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} část budovy má typ, který tento editor nezná. Byla importována jako obecná část budovy: {parts}"
+msgstr[1] "{count} části budovy mají typ, který tento editor nezná. Byly importovány jako obecné části budovy: {parts}"
+msgstr[2] "{count} částí budovy má typ, který tento editor nezná. Byly importovány jako obecné části budovy: {parts}"
+
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} skupinový objekt je propojen se skupinovými adresami, které v projektu nejsou. Tato propojení byla vynechána: {objects}"
+msgstr[1] "{count} skupinové objekty jsou propojeny se skupinovými adresami, které v projektu nejsou. Tato propojení byla vynechána: {objects}"
+msgstr[2] "{count} skupinových objektů je propojeno se skupinovými adresami, které v projektu nejsou. Tato propojení byla vynechána: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} a {count} další"
+msgstr[1] "{items} a {count} další"
+msgstr[2] "{items} a {count} dalších"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Počty v původním souboru a v projektu se z neznámého důvodu liší. {kind}: {in_file} v souboru, {stored} v projektu. Původní soubor si ponechte."
+
+msgid "Links"
+msgstr "Propojení"
+
+msgid "Building Parts"
+msgstr "Části budovy"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Původní soubor obsahoval {count} instalaci. Byla sloučena do jedné."
@@ -1893,6 +1926,12 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Toto zařízení v souboru chybí, protože zvolená verze ETS nedokáže číst jeho produktová data. V projektu zůstává:"
 msgstr[1] "Tato zařízení v souboru chybí, protože zvolená verze ETS nedokáže číst jejich produktová data. V projektu zůstávají:"
 msgstr[2] "Tato zařízení v souboru chybí, protože zvolená verze ETS nedokáže číst jejich produktová data. V projektu zůstávají:"
+
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importujte chybějící produkt do katalogu a exportujte znovu. V souboru chybí produkt tohoto zařízení:"
+msgstr[1] "Importujte chybějící produkty do katalogu a exportujte znovu. V souboru chybí produkty těchto zařízení:"
+msgstr[2] "Importujte chybějící produkty do katalogu a exportujte znovu. V souboru chybí produkty těchto zařízení:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Podpis tohoto exportu může být neplatný, takže ETS může import odmítnout: níže uvedené názvy souborů obsahují zvláštní znaky, jejichž pořadí řazení není známo (např. cyrilici nebo japonštinu). Přejmenujte tyto soubory v původním projektu a znovu jej importujte."
@@ -2044,6 +2083,9 @@ msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá. Pokud nyn�
 msgid "Problems at the Last Exit"
 msgstr "Problémy při posledním ukončení"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Nachází se v {dir}. Projekt v něm se před nahrazením uloží jako záloha. Poté jej můžete obnovit zde: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} může soubor otevřít."
 
@@ -2067,6 +2109,9 @@ msgstr "Produktová data některých zařízení existují jen pro novější ET
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Podpis může být neplatný, protože některé názvy souborů obsahují zvláštní znaky."
+
+msgid "The product of a device is missing in the file."
+msgstr "V souboru chybí produkt některého zařízení."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Některé názvy jsou delší, než projekt KNX dovoluje."

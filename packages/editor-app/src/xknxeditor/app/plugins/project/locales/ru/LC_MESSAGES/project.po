@@ -602,8 +602,8 @@ msgstr "(верхний уровень)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Удалить эту зону и всё её содержимое? Устройства только отвязываются, но не удаляются."
 
-msgid "Assign a Device to This Space"
-msgstr "Назначить устройство этой зоне"
+msgid "Assign Devices to This Space"
+msgstr "Назначить устройства этой зоне"
 
 msgid "No unassigned devices"
 msgstr "Нет неназначенных устройств"
@@ -1306,8 +1306,8 @@ msgstr "Нет устройств. Откройте или импортируй�
 msgid "Filter group addresses (address, name)…"
 msgstr "Фильтр групповых адресов (адрес, имя)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Фильтр групповых адресов по адресу, имени или описанию…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Фильтр групповых адресов по адресу, имени, описанию или типу данных…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Фильтр комнат, устройств, функций, описаний…"
@@ -1864,9 +1864,6 @@ msgstr "Тип данных"
 msgid "Value"
 msgstr "Значение"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Задайте тип данных группового адреса, чтобы записать значение."
-
 msgid "Write"
 msgstr "Записать"
 
@@ -2018,6 +2015,9 @@ msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
 "configuration."
 msgstr "Пока XKNX Editor только считывает данные этого шлюза. Изменить его конфигурацию DALI можно в ETS."
+
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "В проекте ещё нет данных DALI этого канала; первое изменение здесь сохранит их. То, что уже есть в шлюзе, не показано и будет заменено при последующем программировании этого плана."
 
 msgid "Read Time Control"
 msgstr "Считать управление по времени"
@@ -2468,6 +2468,12 @@ msgstr "Переименовать функцию в {name}"
 
 msgid "Set function type"
 msgstr "Задать тип функции"
+
+msgid "Set use of group address {address}"
+msgstr "Задать назначение группового адреса {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (автоматически)"
 
 msgid "Add group address to function"
 msgstr "Добавить групповой адрес в функцию"
@@ -3437,6 +3443,57 @@ msgstr "Балтийский (ISO 8859-13)"
 msgid "Western European (ISO 8859-15)"
 msgstr "Западно-Европейский (ISO 8859-15)"
 
+msgid "Central European (Windows-1250)"
+msgstr "Центрально-Европейский (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Кириллица (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Западно-Европейский (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Греческий (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Турецкий (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Иврит (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Арабский (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Балтийский (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Вьетнамский (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Тайский (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Японский (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Китайский (упрощённый) (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Корейский (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Китайский (традиционный) (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "В файле не указано, в какой кодировке его текст. Он прочитан в этой кодировке; если названия выглядят неправильно, выберите другую:"
+
+msgid "Example from the file: {name}"
+msgstr "Пример из файла: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Проект был изменён после импорта, поэтому файл не читается повторно."
+
 msgid "Set codepage to {code_page}"
 msgstr "Установить кодировку {code_page}"
 
@@ -4160,14 +4217,20 @@ msgstr "Этот символ фиксирован и не может быть �
 msgid "No symbol preview is available in this project."
 msgstr "В этом проекте нет предварительного просмотра символа."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Импорт: PNG/BMP размером ровно 64 x 64 пикселя или MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Импорт: PNG/BMP любого размера или MDT .data."
 
 msgid "Format Details"
 msgstr "Сведения о формате"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Размер изображений не изменяется. Используйте чёрно-белое изображение с непрозрачным белым фоном. Прозрачность игнорируется."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Изображения масштабируются до 64 x 64 пикселей с сохранением пропорций и размещаются по центру на белом фоне. Прозрачность становится белой, поэтому используйте тёмный символ."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "В импортированном изображении нет ничего достаточно тёмного, чтобы отображаться чёрным, поэтому символ полностью белый. Используйте изображение с тёмным символом."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Изображение слишком большое. В нём может быть не больше пикселей, чем в изображении 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Цвета преобразуются в среднее значение красного, зелёного и синего. Значения ниже 128 отображаются на устройстве чёрным, от 128 — белым."
@@ -6475,8 +6538,17 @@ msgstr "Устройство не перемещено, так как на ли�
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Ни одно устройство не находится в режиме программирования. Нажмите кнопку программирования устройства и запустите операцию снова."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "В режиме программирования находится более одного устройства. Завершите режим программирования остальных и запустите операцию снова."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "В режиме программирования находится более одного устройства: {devices}. Завершите режим программирования остальных и запустите операцию снова."
+
+msgid "a new device ({address})"
+msgstr "новое устройство ({address})"
+
+msgid "several new devices ({address})"
+msgstr "несколько новых устройств ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "несколько устройств с адресом {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "У устройства в режиме программирования адрес {found}, а не {expected}. Завершите его режим программирования и запустите операцию снова."
@@ -6568,6 +6640,38 @@ msgstr "Сообщение производителя: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Возможно также, что оно защищено с помощью KNX Secure: тогда оно отвечает только со своим ключом. В этом случае добавьте сертификат устройства в проект или загрузите связку ключей, в которой есть его Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Связать групповые объекты…"
+
+msgid "Link Group Objects"
+msgstr "Связать групповые объекты"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Связать {count} объект"
+msgstr[1] "Связать {count} объекта"
+msgstr[2] "Связать {count} объектов"
+
+msgid "Already linked"
+msgstr "Уже связан"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, размер группового адреса: {address_size}"
+
+msgid "The project has no group objects."
+msgstr "В проекте нет групповых объектов."
+
+msgid "No group object matches the search."
+msgstr "Нет групповых объектов, соответствующих поиску."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Тем временем он был удалён или скрыт."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Ничего не связано, так как проект используется другой задачей. Повторите попытку чуть позже."
+
 msgid "Show Group Object"
 msgstr "Показать групповой объект"
 
@@ -6603,6 +6707,12 @@ msgstr "Только без связи"
 
 msgid "Every group address is linked with a group object."
 msgstr "Каждый групповой адрес связан с групповым объектом."
+
+msgid "Only without a data type"
+msgstr "Только без типа данных"
+
+msgid "Every group address has a data type."
+msgstr "У каждого группового адреса есть тип данных."
 
 msgid "Used elsewhere"
 msgstr "Используется в другом месте"
@@ -6889,6 +6999,18 @@ msgstr "Начиная с {start} недостаточно места для в�
 msgid "Without a start address, the lowest free one is used."
 msgstr "Без начального адреса используется наименьший свободный."
 
+msgid "Find Free Range"
+msgstr "Найти свободный диапазон"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "В группе адреса {start} нет достаточно большого промежутка. Следующий начинается с {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Начиная с {start} нет достаточно большого промежутка."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Слишком много строк для одной группы: {count} (максимум: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Тревога по ветру"
 
@@ -6955,6 +7077,24 @@ msgstr[0] "Обновить прикладную программу {count} ус
 msgstr[1] "Обновить прикладную программу {count} устройств"
 msgstr[2] "Обновить прикладную программу {count} устройств"
 
+msgid "Update Results"
+msgstr "Результаты обновления"
+
+msgid "Update Results…"
+msgstr "Результаты обновления…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "С момента открытия проекта прикладные программы не обновлялись"
+
+msgid "{time} (undone)"
+msgstr "{time} (отменено)"
+
+msgid "Removed by the update:"
+msgstr "Удалено при обновлении:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Обновлено, ничего не удалено:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Обновление отменено, ничего не изменено"
 
@@ -6966,6 +7106,33 @@ msgstr "Не удаётся прочитать более новую верси�
 
 msgid "The update failed: {error}"
 msgstr "Не удалось выполнить обновление: {error}"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Изменить назначение канала Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Назначения каналов на линии 2 доступны только для чтения, пока проект Siemens N 141/32 не подтвердит нумерацию каналов на линии 2."
+
+msgid "Channel Assignments"
+msgstr "Назначения каналов"
+
+msgid "No channel assignments saved on this line."
+msgstr "На этой линии нет сохранённых назначений каналов."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Каналы этого типа не включены в параметрах устройства."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Переключите эту линию DALI в обычный режим шины в параметрах устройства, чтобы назначать каналы."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Считайте или просканируйте линию DALI, чтобы назначить вновь найденные устройства."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Назначения кнопок не поддерживаются этой версией приложения."
+
+msgid "Resolution"
+msgstr "Разрешение"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "«{name}» не может находиться в выбранном месте. Выберите в качестве цели: {places}"
@@ -7003,6 +7170,39 @@ msgstr[0] "{count} копия"
 msgstr[1] "{count} копии"
 msgstr[2] "{count} копий"
 
+msgid "Reset all parameters of {target}"
+msgstr "Сбросить все параметры: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Это устройство настраивается на собственных страницах, которые сброс параметров не затронул бы."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "У этого устройства есть сохранённые данные инструмента производителя, которые сброс параметров не изменил бы."
+
+msgid "All parameters already have their default values."
+msgstr "Все параметры уже имеют значения по умолчанию."
+
+msgid "Reset All Parameters…"
+msgstr "Сбросить все параметры…"
+
+msgid "Reset All Parameters"
+msgstr "Сбросить все параметры"
+
+msgid "Resetting the parameters…"
+msgstr "Сброс параметров…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} параметр устройства '{name}' получит значение по умолчанию из продукта. Это можно отменить."
+msgstr[1] "{count} параметра устройства '{name}' получат значения по умолчанию из продукта. Это можно отменить."
+msgstr[2] "{count} параметров устройства '{name}' получат значения по умолчанию из продукта. Это можно отменить."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Среди них {count} текст, например введённое имя."
+msgstr[1] "Среди них {count} текста, например введённые имена."
+msgstr[2] "Среди них {count} текстов, например введённые имена."
+
 msgid "Not linked with a group object"
 msgstr "Не связан с групповым объектом"
 
@@ -7029,3 +7229,72 @@ msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Ещё {count} групповой объект в групповых адресах"
 msgstr[1] "Ещё {count} групповых объекта в групповых адресах"
 msgstr[2] "Ещё {count} групповых объектов в групповых адресах"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Линия 1 должна быть настроена на обычную работу шины (DaliLine.0.LineConfig = 1) до назначения каналов."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "На линии 1 нет свободного места для назначения."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "На линии 1 не включено ни одного канала ECG (сначала увеличьте DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Для назначения нового найденного ECG нужен случайный адрес."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Случайный адрес {address} уже назначен ECG {short_address}; сначала снимите назначение."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} не назначен на линии {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Разрешение применяется только к датчикам яркости."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Тип канала не поддерживается этой версией приложения: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "На линии 1 не включено ни одного канала этого типа (сначала увеличьте {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Устройство ввода {short_address}, экземпляр {instance_number}, уже назначено как {kind}; сначала снимите назначение."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Устройство ввода {short_address} уже сопоставлено со случайным адресом {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Случайный адрес {address} уже назначен устройству ввода {short_address}; сначала снимите назначение."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Для назначения устройства ввода, которого нет в сохранённом списке, нужен случайный адрес."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Устройство ввода {short_address}, экземпляр {instance_number}, имеет тип DALI {actual}, а этот тип канала требует тип {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} уже назначен устройству ввода {short_address}, экземпляр {instance_number}; сначала снимите назначение."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Для датчиков яркости требуется разрешение от 0 до 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Устройство ввода {short_address}, экземпляр {instance_number}, не назначено на линии {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Добавить {count} устройство"
+msgstr[1] "Добавить {count} устройства"
+msgstr[2] "Добавить {count} устройств"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} устройство назначено '{target}'."
+msgstr[1] "{count} устройства назначены '{target}'."
+msgstr[2] "{count} устройств назначено '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} устройство пропущено: тем временем оно было перемещено или удалено."
+msgstr[1] "{count} устройства пропущены: тем временем они были перемещены или удалены."
+msgstr[2] "{count} устройств пропущено: тем временем они были перемещены или удалены."

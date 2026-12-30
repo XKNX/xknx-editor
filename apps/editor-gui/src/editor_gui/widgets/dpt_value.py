@@ -14,7 +14,7 @@ import math
 import struct
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Future
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, cast
 
 from imgui_bundle import imgui
@@ -25,7 +25,7 @@ from xknx.dpt.payload import DPTArray, DPTBinary
 from xknx.exceptions import ConversionError
 
 from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.strings import S
@@ -57,10 +57,13 @@ from xknxeditor.app.dpt_values import (
     number_limits,
 )
 from xknxeditor.app.float_format import general_float, plain_number
+from xknxeditor.app.i18n import get_locale
 from xknxeditor.app.regional import regional_format
 from xknxeditor.app.title_case import field_title, option_text
 from xknxeditor.app.title_case import title_case as title_case
 from xknxeditor.app.title_case import value_text as value_text
+from xknxeditor.app.value_texts import translated_forced_value, translated_value
+from xknxeditor.app.value_texts.messages import S as VALUE_S
 
 Payload = DPTBinary | DPTArray
 
@@ -74,6 +77,10 @@ class GroupValueBus:
     write: Callable[[str, Payload], object]
     formats: Callable[[], Mapping[str, DptFormat]]
     names: Callable[[], Mapping[str, str]] = dict
+    # The type the project gives a group address (by its printed address) now.
+    project_type: Callable[[str], str | None] = lambda _address: None
+    # The session of the open project (see ``project_session``).
+    session: Callable[[], int] = lambda: 0
     cancel_read: Callable[[Future[Any]], object] = lambda future: future.cancel()
 
 
@@ -140,6 +147,11 @@ def _raw_payload(transcoder: type[DPTBase] | None, main: int, raw: int) -> Paylo
     return DPTArray(raw.to_bytes(max(1, (raw.bit_length() + 7) // 8), "big"))
 
 
+def _raw_value(payload: Payload) -> int:
+    value = payload.value
+    return value if isinstance(value, int) else int.from_bytes(bytes(value), "big")
+
+
 def _index_of(value: object, options: Sequence[object]) -> int:
     """The place of ``value`` in ``options``, -1 when it is none of them."""
     return options.index(value) if value in options else -1
@@ -175,7 +187,7 @@ class _Choice(_Editor):
         current = self.options[self.selected][0] if self.selected >= 0 else ""
         if begin_combo(f"##{widget_id}", current):
             for index, (label, _) in enumerate(self.options):
-                if imgui.selectable(f"{label}##{index}", self.selected == index)[0]:
+                if combo_entry(f"{label}##{index}", self.selected == index):
                     self.selected = index
             end_combo()
         return False
@@ -312,6 +324,13 @@ class _Field(CompoundField):
     text: str = ""
     selected: int = 0  # -1: a value from the bus that is none of the options
     checked: bool = False
+    # Instead of the texts made from the English names, where there are translated ones.
+    label: str = ""
+    option_labels: list[str] = field(default_factory=list[str])
+
+    @property
+    def title(self) -> str:
+        return self.label or field_title(self.name)
 
     @property
     def choices(self) -> list[str | None]:
@@ -334,7 +353,7 @@ class _Field(CompoundField):
         return self.text if number is None else number
 
 
-def _field_error_text(error: FieldError, fields: Sequence[CompoundField]) -> str:
+def _field_error_text(error: FieldError, fields: Sequence[_Field]) -> str:
     """What the user reads when a value of ``fields`` is refused."""
     item = next((item for item in fields if item.name == error.name), None)
     if error.problem is FieldProblem.OUT_OF_RANGE and item is not None:
@@ -350,14 +369,14 @@ def _field_error_text(error: FieldError, fields: Sequence[CompoundField]) -> str
         text = S.DPT_VALUE_REQUIRED
     else:
         return S.DPT_VALUE_INVALID
-    return f"{field_title(error.name)}: {text}"
+    return f"{item.title if item is not None else field_title(error.name)}: {text}"
 
 
 def _option_texts(item: _Field) -> list[str]:
     """The texts of the drop-down of ``item``; "-" leaves the value out."""
     if item.kind == "switch":
         return ["-", S.PARAM_OFF, S.PARAM_ON]
-    options = [option_text(option) for option in item.options]
+    options = item.option_labels or [option_text(option) for option in item.options]
     return options if item.required else ["-", *options]
 
 
@@ -368,7 +387,7 @@ class _Fields(_Editor):
 
     @property
     def labels(self) -> list[str]:
-        return [field_title(f.name) for f in self.fields]
+        return [f.title for f in self.fields]
 
     def render(
         self, widget_id: str, *, inline: bool, column: float | None = None
@@ -387,7 +406,7 @@ class _Fields(_Editor):
             if inline and index:
                 imgui.same_line()
             imgui.align_text_to_frame_padding()
-            imgui.text_disabled(field_title(item.name))
+            imgui.text_disabled(item.title)
             imgui.same_line(
                 0.0 if inline else column if column is not None else label_w + px(16.0)
             )
@@ -398,7 +417,7 @@ class _Fields(_Editor):
                 current = options[item.selected] if item.selected >= 0 else ""
                 if begin_combo(item_id, current):
                     for option_index, option in enumerate(options):
-                        if imgui.selectable(option, item.selected == option_index)[0]:
+                        if combo_entry(option, item.selected == option_index):
                             item.selected = option_index
                     end_combo()
             elif item.kind == "boolean":
@@ -533,9 +552,9 @@ class _MasterField:
             imgui.set_next_item_width(px(170.0 if inline else 260.0))
             if begin_combo(f"##{widget_id}", current):
                 for index, (_, text) in enumerate(texts):
-                    if imgui.selectable(
+                    if combo_entry(
                         f"{value_text(text)}##{index}", self.selected == index
-                    )[0]:
+                    ):
                         self.selected = index
                 end_combo()
             return False
@@ -730,6 +749,17 @@ def _complex_fields(transcoder: type[DPTComplex[Any]]) -> list[_Field] | None:
     return fields
 
 
+def _translate_forced(fields: Sequence[_Field], sub: int) -> None:
+    """The fields of a value with priority (2.x) with the words the monitor shows for it."""
+    texts = [translated_forced_value(sub, on) for on in (False, True)]
+    for item in fields:
+        if item.name == "control":
+            item.label = VALUE_S.FIELD_CONTROL
+        elif item.name == "value":
+            item.label = VALUE_S.FIELD_VALUE
+            item.option_labels = [text for text in texts if text is not None]
+
+
 def _enum_label(member: enum.Enum) -> str:
     return member.name.replace("_", " ").title()
 
@@ -746,17 +776,22 @@ def _editor_for(token: str | None, formats: Mapping[str, DptFormat]) -> _Editor 
         fmt = formats.get(f"DPT-{dpt.major}")
         if transcoder is None and isinstance(fmt, CompositeFormat):
             return _Master(_master_fields(fmt))
+    sub = dpt.minor if dpt.has_subtype else None
+
+    def label(raw: int, english: str) -> str:
+        return value_text(translated_value(dpt.major, sub, raw) or english)
+
     if isinstance(fmt, BitFormat):
         return _Choice(
             [
-                (value_text(fmt.cleared), _raw_payload(transcoder, dpt.major, 0)),
-                (value_text(fmt.set), _raw_payload(transcoder, dpt.major, 1)),
+                (label(0, fmt.cleared), _raw_payload(transcoder, dpt.major, 0)),
+                (label(1, fmt.set), _raw_payload(transcoder, dpt.major, 1)),
             ]
         )
     if isinstance(fmt, EnumFormat) and fmt.texts:
         return _Choice(
             [
-                (value_text(text), _raw_payload(transcoder, dpt.major, raw))
+                (label(raw, text), _raw_payload(transcoder, dpt.major, raw))
                 for raw, text in sorted(fmt.texts.items())
             ]
         )
@@ -767,7 +802,8 @@ def _editor_for(token: str | None, formats: Mapping[str, DptFormat]) -> _Editor 
     if issubclass(transcoder, DPTEnum):
         enum_transcoder = cast("type[DPTEnum[Any]]", transcoder)
         members = cast("list[enum.Enum]", enum_transcoder.get_valid_values())
-        return _Choice([(_enum_label(m), enum_transcoder.to_knx(m)) for m in members])
+        payloads = [(m, enum_transcoder.to_knx(m)) for m in members]
+        return _Choice([(label(_raw_value(p), _enum_label(m)), p) for m, p in payloads])
     if issubclass(transcoder, DPTNumeric):
         unit = (
             (fmt.unit if isinstance(fmt, NumberFormat) else "") or transcoder.unit or ""
@@ -781,10 +817,22 @@ def _editor_for(token: str | None, formats: Mapping[str, DptFormat]) -> _Editor 
         complex_transcoder = cast("type[DPTComplex[Any]]", transcoder)
         fields = _complex_fields(complex_transcoder)
         if fields:
+            if dpt.major == 2:
+                _translate_forced(fields, sub or 1)
             return _Fields(complex_transcoder, fields)
     if isinstance(fmt, CompositeFormat):
         return _Master(_master_fields(fmt))
     return _Free(cast("type[DPTBase]", transcoder))
+
+
+def _translate_again(editor: _Editor | None, new: _Editor | None) -> None:
+    """Give ``editor`` the texts of ``new``, the same one in the language chosen now. What is
+    entered stays."""
+    if isinstance(editor, _Choice) and isinstance(new, _Choice):
+        editor.options = new.options
+    elif isinstance(editor, _Fields) and isinstance(new, _Fields):
+        for item, other in zip(editor.fields, new.fields, strict=True):
+            item.label, item.option_labels = other.label, other.option_labels
 
 
 @dataclass
@@ -794,13 +842,23 @@ class DptValueInput:
     widget_id: str
     _key: tuple[str | None, int] | None = None
     _editor: _Editor | None = None
+    # Counts the editors: imgui keeps the text being typed by the field's id, so the field of a
+    # new editor has another id. Otherwise text typed for one type would be sent as the next.
+    _made: int = 0
     error: str = ""
+    _locale: str = ""
 
     def _sync(self, token: str | None, formats: Mapping[str, DptFormat]) -> None:
         key = (token, id(formats))
-        if key != self._key:
+        locale = get_locale()
+        if key == self._key and locale != self._locale:
+            self._locale = locale
+            _translate_again(self._editor, _editor_for(token, formats))
+        elif key != self._key:
             self._key = key
+            self._locale = locale
             self._editor = _editor_for(token, formats)
+            self._made += 1
             self.error = ""
 
     def reset(self) -> None:
@@ -838,9 +896,13 @@ class DptValueInput:
         if self._editor is None:
             imgui.text_disabled(S.DPT_VALUE_UNSUPPORTED)
             return False
+        imgui.push_id(self._made)
         if column is not None and isinstance(self._editor, (_Fields, _Master)):
-            return self._editor.render(self.widget_id, inline=False, column=column)
-        return self._editor.render(self.widget_id, inline=inline)
+            submitted = self._editor.render(self.widget_id, inline=False, column=column)
+        else:
+            submitted = self._editor.render(self.widget_id, inline=inline)
+        imgui.pop_id()
+        return submitted
 
     def payload(self) -> Payload | None:
         """The entered value encoded, or ``None`` with :attr:`error` set."""

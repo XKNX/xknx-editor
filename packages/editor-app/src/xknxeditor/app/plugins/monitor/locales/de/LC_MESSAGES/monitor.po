@@ -118,6 +118,9 @@ msgstr "Erweiterte Informationen anzeigen"
 msgid "Hide Extended Information"
 msgstr "Erweiterte Informationen ausblenden"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Schlüssel in den Telegrammen wurden durch Nullen ersetzt"
+
 msgid "Export failed: {error}"
 msgstr "Export fehlgeschlagen: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Laden fehlgeschlagen: {error}"
 
 msgid "Connection was established"
 msgstr "Verbindung wurde aufgebaut"
+
+msgid "Key removed: {data}"
+msgstr "Schlüssel entfernt: {data}"
 
 msgid "Connection was lost"
 msgstr "Verbindung wurde unterbrochen"
@@ -189,8 +195,11 @@ msgid_plural "{count} telg."
 msgstr[0] "{count} Telg."
 msgstr[1] "{count} Telg."
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Geben Sie eine Gruppenadresse des Projekts ein, um an sie zu senden."
+msgid "Data Type:"
+msgstr "Datentyp:"
+
+msgid "Enter a group address to send to it."
+msgstr "Geben Sie eine Gruppenadresse ein, um an sie zu senden."
 
 msgid "Not a valid group address"
 msgstr "Keine gültige Gruppenadresse"
@@ -236,9 +245,6 @@ msgstr "Das Laden einer Aufzeichnung ersetzt die Telegramme, auch die für diese
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Die gespeicherten Telegramme des Gruppenmonitors konnten nicht gelesen werden. Ihre Datei wurde als {path} aufbewahrt."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Nicht gesendet: „Schreiben auf den Bus sperren“ ist eingeschaltet (Einstellungen > Verbindung)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Das Laden einer Aufzeichnung ersetzt die Telegramme und beendet die Aufzeichnung. Fortfahren?"
@@ -507,9 +513,6 @@ msgstr "Wie viele Telegramme der Busmonitor behält, bevor die ältesten verworf
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Wie viele Telegramme die Busaktivität behält, bevor die ältesten verworfen werden. 0 = unbegrenzt."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Nicht gesendet: Eine geschützte Gruppenadresse ist darunter (Einstellungen > Verbindung)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Geschützte Gruppenadresse: An sie wird nichts gesendet (Einstellungen > Verbindung)"
 
@@ -524,6 +527,24 @@ msgstr "Gruppenadresse {address} ausblenden"
 
 msgid "Hide Device {address}"
 msgstr "Gerät {address} ausblenden"
+
+msgid "Show Group Address {address}"
+msgstr "Gruppenadresse {address} anzeigen"
+
+msgid "Show Device {address}"
+msgstr "Gerät {address} anzeigen"
+
+msgid "This group address is not in the project"
+msgstr "Diese Gruppenadresse ist nicht im Projekt"
+
+msgid "No device in the project has this address"
+msgstr "Kein Gerät im Projekt hat diese Adresse"
+
+msgid "Several devices in the project have this address"
+msgstr "Mehrere Geräte im Projekt haben diese Adresse"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Das Projekt wird gerade von einer anderen Aufgabe verwendet. Bitte gleich noch einmal versuchen."
 
 msgid "Only: {address}"
 msgstr "Nur: {address}"

@@ -193,8 +193,8 @@ msgstr "Автоматично"
 msgid "Add to"
 msgstr "Додати до"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Автоматично: пристрій потрапляє на поточну лінію вибраного приміщення, інакше на першу лінію TP."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Автоматично: пристрій потрапляє на поточну лінію вибраного приміщення, інакше на першу лінію TP під головною лінією. Лише якщо такої немає, він потрапляє на головну лінію або магістраль."
 
 msgid "Download to Local Catalog"
 msgstr "Завантажити до локального каталогу"
@@ -399,3 +399,9 @@ msgstr "Показати приховані продукти"
 
 msgid "Nothing found for this search"
 msgstr "За цим запитом нічого не знайдено"
+
+msgid "(name of the product)"
+msgstr "(назва продукту)"
+
+msgid "The name is too long with its number."
+msgstr "Назва разом із номером задовга."

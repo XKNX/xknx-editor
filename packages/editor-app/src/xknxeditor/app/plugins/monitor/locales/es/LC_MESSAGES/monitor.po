@@ -67,8 +67,11 @@ msgstr "Dirección de Grupo:"
 msgid "e.g. 1/2/3"
 msgstr "p. ej. 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Introduzca una dirección de grupo del proyecto para enviar a ella."
+msgid "Data Type:"
+msgstr "Tipo de Datos:"
+
+msgid "Enter a group address to send to it."
+msgstr "Introduzca una dirección de grupo para enviar a ella."
 
 msgid "Not a valid group address"
 msgstr "Dirección de grupo no válida"
@@ -196,9 +199,6 @@ msgstr "Cargar una grabación reemplaza los telegramas, también los guardados p
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "No se pudieron leer los telegramas guardados del monitor de grupos. Su archivo se ha conservado como {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "No enviado: «Bloquear Escrituras en el Bus» está activado (Configuración > Conexión)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Cargar una grabación reemplaza los telegramas y detiene la grabación. ¿Continuar?"
 
@@ -238,6 +238,9 @@ msgstr "Grabaciones de telegramas"
 msgid "All files"
 msgstr "Todos los Archivos"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Las claves de los telegramas se han sustituido por ceros"
+
 msgid "Export failed: {error}"
 msgstr "Error al exportar: {error}"
 
@@ -276,6 +279,9 @@ msgstr "La grabación se detuvo"
 
 msgid "Connection was established"
 msgstr "Se estableció la conexión"
+
+msgid "Key removed: {data}"
+msgstr "Clave eliminada: {data}"
 
 msgid "Connection was lost"
 msgstr "Se perdió la conexión"
@@ -514,9 +520,6 @@ msgstr "Cuántos telegramas conserva el Monitor del Bus antes de descartar los m
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Cuántos telegramas conserva la Actividad del Bus antes de descartar los más antiguos. 0 = ilimitado."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "No enviado: entre ellas hay una dirección de grupo protegida (Configuración > Conexión)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Dirección de grupo protegida: no se le envía nada (Configuración > Conexión)"
 
@@ -531,6 +534,24 @@ msgstr "Ocultar la Dirección de Grupo {address}"
 
 msgid "Hide Device {address}"
 msgstr "Ocultar el Dispositivo {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Mostrar la Dirección de Grupo {address}"
+
+msgid "Show Device {address}"
+msgstr "Mostrar el Dispositivo {address}"
+
+msgid "This group address is not in the project"
+msgstr "Esta dirección de grupo no está en el proyecto"
+
+msgid "No device in the project has this address"
+msgstr "Ningún dispositivo del proyecto tiene esta dirección"
+
+msgid "Several devices in the project have this address"
+msgstr "Varios dispositivos del proyecto tienen esta dirección"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Otra tarea está usando el proyecto. Vuelva a intentarlo en un momento."
 
 msgid "Only: {address}"
 msgstr "Solo: {address}"

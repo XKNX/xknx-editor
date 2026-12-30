@@ -193,8 +193,8 @@ msgstr "Otomatik"
 msgid "Add to"
 msgstr "Şuraya Ekle"
 
-msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line."
-msgstr "Otomatik: cihaz seçilen odanın geçerli linyesine, yoksa ilk TP linyesine eklenir."
+msgid "Automatic: the device goes on the Current Line of the room chosen, without one on the first TP line below a main line. Only if there is none, it goes on a main line or the backbone."
+msgstr "Otomatik: cihaz seçilen odanın geçerli linyesine, yoksa bir ana linyenin altındaki ilk TP linyesine eklenir. Yalnızca böyle bir linye yoksa ana linyeye veya omurgaya eklenir."
 
 msgid "Download to Local Catalog"
 msgstr "Yerel Kataloğa İndir"
@@ -384,3 +384,9 @@ msgstr "Gizli Ürünleri Göster"
 
 msgid "Nothing found for this search"
 msgstr "Bu arama için hiçbir şey bulunamadı"
+
+msgid "(name of the product)"
+msgstr "(ürünün adı)"
+
+msgid "The name is too long with its number."
+msgstr "Ad, numarasıyla birlikte çok uzun."

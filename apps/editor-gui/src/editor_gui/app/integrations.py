@@ -11,13 +11,12 @@ from editor_gui.plugins.home_assistant.plugin import (
     HomeAssistantPlugin,
     active_host_link,
 )
-from xknxeditor.app.integrations.home_assistant.wiring import build_home_assistant
+from xknxeditor.home_assistant.wiring import build_home_assistant, register_tools
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from editor_mcp.context import McpContext, RegisterTools
-    from fastmcp import FastMCP
+    from editor_mcp.context import RegisterTools
 
     from editor_gui.integration_plugin import IntegrationPlugin
     from xknxeditor.app.integrations import BuildIntegration
@@ -32,17 +31,11 @@ class GuiIntegration:
     register_tools: RegisterTools
 
 
-def _home_assistant_tools(mcp: FastMCP, ctx: McpContext) -> None:
-    from editor_mcp.tools.home_assistant import register
-
-    register(mcp, ctx)
-
-
 INTEGRATIONS: tuple[GuiIntegration, ...] = (
     GuiIntegration(
         host.home_assistant,
         partial(build_home_assistant, host_link=active_host_link),
         HomeAssistantPlugin.attach,
-        _home_assistant_tools,
+        register_tools,
     ),
 )

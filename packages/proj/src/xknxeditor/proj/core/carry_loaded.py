@@ -19,6 +19,10 @@ that was open before knows. :func:`carry_loaded` tells the restored project, by 
    coupler needs a download when the restored project has another table. A digest that is not known
    counts as outdated.
 
+The open project can be another one than that of the backup, when it was imported over it. Both count
+their devices from 1, so an id alone tells nothing: see ``Load.origin`` and
+:meth:`Knowledge.tell_apart`.
+
 What is unclear counts as not loaded, which only takes another download. Three things are not seen,
 all about another device at the address: a load before its line or area was given another number or
 removed, a load whose adding was undone and dropped by another edit, and a new address it was given
@@ -30,12 +34,13 @@ from __future__ import annotations
 import datetime
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from collections.abc import Collection, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, cast
 
 from sqlalchemy import String, delete, inspect, or_
+from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import Session
 
 from xknxeditor.proj.core import ip_secure
@@ -51,6 +56,7 @@ from xknxeditor.proj.core.ga_security import (
 )
 from xknxeditor.proj.core.ip_settings import ASSIGN_AUTO, ASSIGN_FIXED
 from xknxeditor.proj.core.medium import MEDIUM_IP, MEDIUM_PL
+from xknxeditor.proj.core.origin import read_origin
 from xknxeditor.proj.models import (
     Area,
     Base,
@@ -62,6 +68,7 @@ from xknxeditor.proj.models import (
     GroupAddress,
     Installation,
     Line,
+    Project,
     Segment,
 )
 
@@ -75,12 +82,17 @@ _LOAD_DATA = ("LoadedImage", "CheckSums")
 _OUTDATED_TABLE = ""
 
 
+# See ``Load.origin``; a tuple for a device that is not the one the backup has with the same id.
+_Origin = datetime.datetime | str | tuple[str, int]
+_UNLIKE = "unlike the backup"
+
+
 @dataclass(frozen=True)
 class Carried:
     """What :func:`carry_loaded` changed. ``parts``: by device id, the parts (names of
     ``LOADED_FIELDS``) that no longer count as loaded. ``tables``: the devices that got another
     ``filter_table_digest``, which only means something for couplers. ``lost_keys``: the devices
-    whose KNX Secure key the restored project does not have. ``protected``: it had no password and
+    whose KNX Secure key the restored project does not have, and the certificates left out. ``protected``: it had no password and
     was given that of the open project, as it holds a key now (see :mod:`.carry_keys`)."""
 
     parts: dict[int, tuple[str, ...]]
@@ -93,11 +105,14 @@ class Carried:
 class LostKey:
     """A device of the open project that holds a KNX Secure key the restored one does not have.
     ``serial_number`` (as the project stores it) is set when the key is that of another device,
-    which it was before or after a replacement."""
+    which it was before or after a replacement. ``id_reused``: the device was removed, and another
+    one has its id by now. ``device_id`` None: not a key a device holds, but the scanned certificate
+    (FDSK) for the device with this serial number."""
 
-    device_id: int
+    device_id: int | None
     name: str
     serial_number: str = ""
+    id_reused: bool = False
 
 
 class Load:
@@ -122,15 +137,21 @@ class Load:
         self.revision: int = values.get("loaded_revision") or 0
         # Noted for a device the restored project had too (see :class:`DeviceLoad`).
         self.shared = bool(values.get("shared"))
-        # The step that added the device, None for an imported one. The id alone does not tell the
-        # device: SQLite gives that of a removed one to the next.
-        self.added = added
         self.time: str | None = values.get("last_download")
         self.key = self.device_id, self.revision, self.time
         # The individual address it was loaded with, empty when that is not known.
         self.address = address
         self.serial_number: str = values.get("serial_number") or ""
         self.source_id: str = values.get("source_id") or ""
+        # Tells the device together with its id: the time of the step that added it, for an imported
+        # one its id in the file it came from. The id alone is not enough: SQLite gives that of a
+        # removed device to the next, and the devices of every project count from 1. Two houses made
+        # from the same .knxproj cannot be told apart, nor can an export that gives the id to a new
+        # device with the address or the name of the one before, as long as no Puid or serial number
+        # shows it (see :meth:`Knowledge.tell_apart`).
+        self.added = added
+        self.origin: _Origin = added or self.source_id
+        self.puid: int | None = values.get("puid")
         self.program: str | None = values.get("application_program_ref_id")
         self.digest: str | None = values.get("filter_table_digest")
         self.parts = {part for part in LOADED_FIELDS if values.get(part)}
@@ -195,6 +216,42 @@ def _unloaded(
     ]
 
 
+def _other_import(load: Load, other: Load) -> bool:
+    """Whether two loads are of different imported devices, although their ids are the same."""
+    imported = not (load.noted or other.noted or load.added or other.added)
+    return imported and load.origin != other.origin
+
+
+def _same_history(one: Session, other: Session) -> bool:
+    """Whether two project files are states of the same one. Either their histories start from the
+    same state, or they share a step: a state of an earlier version tells no start, and can have been
+    given another one later."""
+    start = _start(one)
+    if start and start == _start(other):
+        return True
+    steps = [
+        {(step.id, step.timestamp) for step in session.query(Event.id, Event.timestamp)}
+        for session in (one, other)
+    ]
+    return not steps[0].isdisjoint(steps[1])
+
+
+def _start(session: Session) -> str:
+    """The state a project's history starts from, empty when that is not known."""
+    try:
+        return read_origin(session, session.query(Project.id).scalar() or "")
+    except DatabaseError:
+        # Of a damaged project: what can still be read of the rest tells enough.
+        return ""
+
+
+def _other_puid(loads: Sequence[Load], others: Sequence[Load]) -> bool:
+    """Whether the devices of two projects had another ``Puid`` each in the files they came from. A
+    device made in an earlier version, or in no file, has none."""
+    mine, theirs = ({x.puid for x in each if x.puid} for each in (loads, others))
+    return bool(mine and theirs and mine.isdisjoint(theirs))
+
+
 def _undone_moves(moves: _Added, devices: _Added) -> _Added:
     """The places devices were moved to by steps undone now. They can have been loaded there: the
     undo only leaves their revision."""
@@ -220,6 +277,10 @@ class Knowledge:
     def __init__(self, session: Session, *, noted: bool = True) -> None:
         """``noted`` False: without those an earlier restore noted, which only tell what was
         loaded."""
+        self._session = session
+        # Whether it goes on from the state of the backup, or from an earlier one of the same
+        # project file: no project was imported over it. See :meth:`tell_apart`.
+        self.continues = False
         text = Event.data.cast(String)
         needed = "__model__", AddDevice.event_type, MoveDevice.event_type
         # The steps that brought a device here, moved it or can bring it back.
@@ -297,9 +358,17 @@ class Knowledge:
         known = [*present, *devices]
         past += _unloaded(known, past, self.raised)
         past += _undone_moves(undone, [*present, *past])
+        # A step that moved an imported device does not tell its id in the file.
+        sources = {row["id"]: row.get("source_id") for row, by in known if by is None}
+        past = [
+            (row if by else {**row, "source_id": sources.get(row["id"])}, by)
+            for row, by in past
+        ]
         self.past = [self.load(row, step, past=True) for row, step in past]
-        # The devices the project has, had or gets by a redo, by id and the step that added them.
-        self.present = {(load.device_id, load.added) for load in self.loads + self.past}
+        # The devices the project has, had or gets by a redo: their origins by id.
+        self.present: dict[int, set[_Origin]] = defaultdict(set)
+        for load in (*self.loads, *self.past):
+            self.present[load.device_id].add(load.origin)
         self.loads += [
             Load(row, row["address"], noted=True) for row in table if not row["raised"]
         ]
@@ -312,6 +381,116 @@ class Knowledge:
             if load.used:
                 self.near["address", load.address].append(load)
                 self.near["serial", load.serial_number].append(load)
+
+    def tell_apart(self, backup: Knowledge) -> None:
+        """Before this project, the open one, is compared with ``backup``: find the imported devices
+        that have the id of another one there, and give them an origin of their own.
+
+        An export of the editor counts the devices made in it anew each time, so after one was added
+        or removed, the next ones have the ids their neighbors had in the export before. With the same
+        serial number it is the same device, also when an earlier version did not keep its id in the
+        file. Without one in common, the first of these that fits tells:
+
+        1. The Puids differ: another device.
+        2. The same address and the same name of its own (see :meth:`_names`): the same device. Two
+           that changed places on the wall have the number of each other.
+        3. The serial number of one is that of a device with another id in the other project: another
+           device.
+        4. Neither the address nor a name of its own in common: another device. So for a device
+           without a name a new address is enough to count as another one.
+        5. Otherwise the same device: a replaced one has a new number, which no other one has.
+
+        What is left: a new device with the id of a removed one that also has its address, or its
+        name, counts as the same one when the Puids do not tell and no other device has its number.
+        The other way round, a device given a new number, a new address and a new name counts as
+        another one, so its key is asked about.
+
+        In a project that was not imported again an id stays with its device, so there the numbers of
+        two devices can have been exchanged."""
+        self.continues = _same_history(self._session, backup._session)
+        if self.continues:
+            return
+        mine, theirs = self._imported(), backup._imported()
+        my_numbers, their_numbers = self._numbers(), backup._numbers()
+        my_names, their_names = self._names(), backup._names()
+        origins: dict[tuple[int, _Origin], _Origin] = {}
+        for (device_id, origin), loads in mine.items():
+            numbers = {load.serial_number for load in loads} - {""}
+            for (other_id, before), others in theirs.items():
+                if other_id != device_id or (before != origin and before and origin):
+                    continue
+                known = {load.serial_number for load in others} - {""}
+                if numbers & known:
+                    origins[device_id, origin] = before
+                    continue
+                if before != origin:
+                    continue
+                device = device_id, origin
+                same_name = bool(my_names[device] & their_names[device])
+                same_address = bool(self._places(loads) & backup._places(others))
+                if not _other_puid(loads, others):
+                    if same_name and same_address:
+                        continue
+                    if (same_name or same_address) and not (
+                        any(their_numbers[n] - {device_id} for n in numbers)
+                        or any(my_numbers[n] - {device_id} for n in known)
+                    ):
+                        continue
+                origins[device] = (_UNLIKE, device_id)
+        if not origins:
+            return
+        for load in {id(x): x for x in self._own_loads()}.values():
+            load.origin = origins.get((load.device_id, load.origin), load.origin)
+        for device_id in {device_id for device_id, _origin in origins}:
+            self.present[device_id] = {
+                origins.get((device_id, origin), origin)
+                for origin in self.present[device_id]
+            }
+
+    def _own_loads(self) -> Iterator[Load]:
+        """The loads of the devices the project has, had or gets by a redo."""
+        for load in (*self.loads, *self.past, *self.kept.values()):
+            if not load.noted:
+                yield load
+
+    def _imported(self) -> dict[tuple[int, _Origin], list[Load]]:
+        """The loads of the devices no step added, by their ids and origins."""
+        found: dict[tuple[int, _Origin], list[Load]] = defaultdict(list)
+        for load in self._own_loads():
+            if load.added is None:
+                found[load.device_id, load.origin].append(load)
+        return found
+
+    def _numbers(self) -> dict[str, set[int]]:
+        """The ids of the devices that have or had each serial number."""
+        found: dict[str, set[int]] = defaultdict(set)
+        for load in self._own_loads():
+            if load.serial_number:
+                found[load.serial_number].add(load.device_id)
+        return found
+
+    def _names(self) -> dict[tuple[int, _Origin], set[str]]:
+        """The names of their own the devices have, or had when removed: not empty, and of no other device. One
+        added from the catalog has no name, and a name given twice does not tell which it is."""
+        devices: dict[str, set[tuple[int, _Origin]]] = defaultdict(set)
+        for load in self._own_loads():
+            if name := (load.values.get("name") or "").strip():
+                devices[name].add((load.device_id, load.origin))
+        found: dict[tuple[int, _Origin], set[str]] = defaultdict(set)
+        for name, those in devices.items():
+            if len(those) == 1:
+                found[next(iter(those))].add(name)
+        return found
+
+    def _places(self, loads: Iterable[Load]) -> set[str]:
+        """The individual address a device has, or had when it was removed, whether it was loaded
+        there or not. Not one it was moved away from: another device can have that by now."""
+        places = {
+            self.place(load.values)
+            for load in loads
+            if not load.past and load.values.get("address") is not None
+        }
+        return places - {""}
 
     def load(
         self,
@@ -327,9 +506,13 @@ class Knowledge:
     def has(self, load: Load) -> bool:
         """Whether the project has the device of a load, had it or gets it by a redo. Of a noted
         load only the id is known."""
-        if load.noted:
-            return any(device_id == load.device_id for device_id, _ in self.present)
-        return (load.device_id, load.added) in self.present
+        origins = self.present.get(load.device_id, ())
+        return bool(origins) if load.noted else load.origin in origins
+
+    def other(self, before: Knowledge, device_id: int) -> bool:
+        """Whether the two projects mean different devices by an id, as far as they tell."""
+        mine, theirs = self.present.get(device_id), before.present.get(device_id)
+        return bool(mine and theirs and mine.isdisjoint(theirs))
 
     def place(self, device: Mapping[str, Any]) -> str:
         """The individual address of a device, with its installation: each has its own bus. Empty
@@ -349,11 +532,16 @@ class Knowledge:
         if load.past and load.noted:
             return any(own.key == load.key for own in known)
         if load.past:
-            rows = (own for own in known if not own.noted and own.added == load.added)
+            rows = (own for own in known if not own.noted and own.origin == load.origin)
             return any(load.revision <= own.revision for own in rows)
         # A restore counts one up without a load, so only two more tell of an unload since.
         return any(
-            own.time == load.time and load.revision <= own.revision + 1 for own in known
+            own.time == load.time and load.revision <= own.revision + 1
+            for own in known
+            # Without a time only the same device has the same load.
+            if own.noted
+            or own.origin == load.origin
+            or (load.time and not _other_import(own, load))
         )
 
     def same(self, was: Load) -> Load | None:
@@ -365,6 +553,7 @@ class Knowledge:
             for load in known
             if load.key == was.key
             and not load.past
+            and not _other_import(was, load)
             and (was.time or (was.source_id and load.source_id == was.source_id))
         ]
         own = next((load for load in same if not load.noted), None)
@@ -382,7 +571,7 @@ class Knowledge:
         """The last load of a device the project removed."""
         loads = self.kept.values()
         mine = (
-            x for x in loads if (x.device_id, x.added) == (was.device_id, was.added)
+            x for x in loads if (x.device_id, x.origin) == (was.device_id, was.origin)
         )
         return next(mine, None)
 
@@ -611,8 +800,9 @@ class _Carry:
         if load.device_id != was.device_id:
             return False
         if load.noted:
-            return load.shared or load.key == was.key
-        return load.added == was.added
+            shared = load.shared and not self.now.other(self.backup, load.device_id)
+            return shared or load.key == was.key
+        return load.origin == was.origin
 
     def device(self, device: Device) -> tuple[str, ...]:
         """Carry over one device of the restored project. Returns the parts that are not loaded
@@ -620,7 +810,7 @@ class _Carry:
         was = self.backup.rows[device.id]
         same = self.now.same(was)
         now = self.now.rows.get(device.id)
-        if now and now.added != was.added:
+        if now and now.origin != was.origin:
             now = None
         held = same or now
         # Of a device removed since, only the time is taken over.
@@ -718,7 +908,9 @@ class _Carry:
                     or load.key in (there if unloaded else with_application)
                 )
             if not known:
-                noted[self._entry(load, load.shared or self.backup.has(load))] = None
+                other = self.now.other(self.backup, load.device_id)
+                shared = load.shared or self.backup.has(load)
+                noted[self._entry(load, shared and not other)] = None
         before = [
             self._entry(load, load.shared) for load in self.backup.loads if load.noted
         ]
