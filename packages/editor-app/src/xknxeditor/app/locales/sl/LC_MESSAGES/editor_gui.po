@@ -2168,6 +2168,12 @@ msgstr "Ob zagonu odpri zadnji projekt"
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Če ob zagonu ni podan noben projekt, odpre nazadnje odprti projekt. Zaščiten projekt vpraša za geslo, razen če ga poda --password-file."
 
+msgid "Show the description of a device before its name"
+msgstr "Prikaži opis naprave pred njenim imenom"
+
+msgid "In Topology and Buildings."
+msgstr "V pogledih Topologija in Stavbe."
+
 msgid "Tool catalog"
 msgstr "Katalog orodij"
 

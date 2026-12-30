@@ -2037,6 +2037,12 @@ msgstr "Hap projektin e fundit në nisje"
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Kur në nisje nuk jepet asnjë projekt, hapet projekti që ishte hapur i fundit. Një projekt i mbrojtur kërkon fjalëkalimin e tij, përveç rastit kur fjalëkalimi jepet përmes --password-file."
 
+msgid "Show the description of a device before its name"
+msgstr "Shfaq përshkrimin e një pajisjeje para emrit të saj"
+
+msgid "In Topology and Buildings."
+msgstr "Te Topologjia dhe Ndërtesat."
+
 msgid "Tool catalog"
 msgstr "Katalogu i mjeteve"
 

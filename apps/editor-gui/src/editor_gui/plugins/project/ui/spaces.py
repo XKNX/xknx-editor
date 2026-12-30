@@ -56,6 +56,8 @@ from editor_gui.plugins.project.ui.tree_drag import (
 from editor_gui.plugins.project.ui.tree_rows import TreeRows
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.description import (
+    described_row_label,
+    leading_description,
     render_description,
     render_device_marks,
     row_details_wanted,
@@ -248,6 +250,7 @@ class SpacesPanel:
         suggestions: FunctionSuggestions | None = None,
         light: LightFromObjects | None = None,
         on_show_group_address: Callable[[int], None] | None = None,
+        description_first: Callable[[], bool] = lambda: False,
     ) -> None:
         """``on_add_devices`` opens the catalog to add new devices into a space (by id);
         ``notify`` shows the reason an edit was refused; ``one_undo_step`` makes the edits of
@@ -264,7 +267,9 @@ class SpacesPanel:
         ``suggestions`` is the dialog of "Suggest Functions…", ``light`` that of "Function from
         Group Objects…". ``take_requested`` gives, once, the
         building part ("space"), function or trade another view asked to show here (kind, id).
-        ``on_show_group_address`` shows a group address (by id) in the Group Addresses tree."""
+        ``on_show_group_address`` shows a group address (by id) in the Group Addresses tree.
+        ``description_first``: whether a device's row shows its description before its name."""
+        self._description_first = description_first
         self._on_show_group_address = on_show_group_address
         self._take_requested = take_requested
         # What was asked for, until it is drawn: scrolled to, with the building parts it is in
@@ -1143,12 +1148,17 @@ class SpacesPanel:
         imgui.tree_pop()
 
     def _device_label(self, device: "SpaceDeviceInfo") -> str:
+        address, name = self._device_texts(device)
+        ia = f"{address}  " if address else ""
+        return f"{ia}{name}".strip()
+
+    def _device_texts(self, device: "SpaceDeviceInfo") -> tuple[str, str]:
+        """The address and the name a device is shown with."""
         # On a line without a device number: its line ("1.5.-").
         address = device.individual_address or self._get_parked_address(device.id)
-        ia = f"{address}  " if address else ""
-        # Unnamed: the product/hardware name; the description shows behind its icon only.
-        primary = device.name or device.product_name or device.hardware_name or "?"
-        return f"{ia}{primary}".strip()
+        # Unnamed: the product/hardware name; the description never stands in for it.
+        name = device.name or device.product_name or device.hardware_name or "?"
+        return address, name
 
     def _render_device(
         self,
@@ -1157,7 +1167,7 @@ class SpacesPanel:
         trade_id: int | None = None,
         path: str = "",
     ) -> None:
-        detail = device.description
+        detail: str | None = device.description
         leaf = self._device_label(device)
         # A building part, trade, function or another element selected after the device takes
         # the highlight (the device stays the one the editor shows).
@@ -1168,6 +1178,12 @@ class SpacesPanel:
         )
         # The same device can be in a space and in trades: the ids stay apart per place.
         where = f"t{trade_id}" if trade_id is not None else ""
+        ident = f"spdev{where}{device.id}"
+        label = f"{leaf}##{ident}"
+        if self._description_first():
+            address, name = self._device_texts(device)
+            label = described_row_label(address, detail, name, ident)
+            _shown, detail = leading_description(detail)
         place = (device.id, space_id, trade_id)
         named = selected and (self._shortcut_row is None or self._device_place == place)
         row = ("device", *place)
@@ -1188,10 +1204,7 @@ class SpacesPanel:
                     else None
                 ),
             )
-        if (
-            row_selectable(f"{leaf}##spdev{where}{device.id}", selected)[0]
-            or keyboard_moved_here()
-        ):
+        if row_selectable(label, selected)[0] or keyboard_moved_here():
             self._clear_selection()
             self._device_place = place
             self._on_select_device_id(device.id)

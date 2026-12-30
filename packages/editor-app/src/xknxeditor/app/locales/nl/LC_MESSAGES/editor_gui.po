@@ -2091,6 +2091,12 @@ msgstr "Laatste project openen bij opstarten"
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Als bij het opstarten geen project wordt opgegeven, wordt het laatst geopende project geopend. Een beveiligd project vraagt om zijn wachtwoord, tenzij --password-file het opgeeft."
 
+msgid "Show the description of a device before its name"
+msgstr "Beschrijving van een apparaat vóór de naam tonen"
+
+msgid "In Topology and Buildings."
+msgstr "In Topologie en Gebouwen."
+
 msgid "Tool catalog"
 msgstr "Hulpmiddelencatalogus"
 

@@ -2037,6 +2037,12 @@ msgstr "Åbn seneste projekt ved opstart"
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Når der ikke angives et projekt ved start, åbnes det projekt, der sidst var åbent. Et beskyttet projekt beder om sin adgangskode, medmindre --password-file angiver den."
 
+msgid "Show the description of a device before its name"
+msgstr "Vis beskrivelsen af en enhed før dens navn"
+
+msgid "In Topology and Buildings."
+msgstr "I Topologi og Bygninger."
+
 msgid "Tool catalog"
 msgstr "Værktøjskatalog"
 

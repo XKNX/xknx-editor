@@ -637,6 +637,9 @@ class WiringMixin(Declared):
         self._project_plugin.show_context_help = bool(
             load_settings("app").get("show_context_help", True)
         )
+        self._project_plugin.description_first = bool(
+            load_settings("app").get("description_first", False)
+        )
         self._highlight_changes = bool(
             load_settings("app").get("highlight_changes", True)
         )

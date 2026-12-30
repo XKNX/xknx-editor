@@ -2106,6 +2106,12 @@ msgstr "Utolsó projekt megnyitása indításkor"
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Ha indításkor nincs megadva projekt, megnyitja a legutóbb megnyitott projektet. A védett projekt kéri a jelszavát, hacsak a --password-file meg nem adja."
 
+msgid "Show the description of a device before its name"
+msgstr "A készülék leírásának megjelenítése a neve előtt"
+
+msgid "In Topology and Buildings."
+msgstr "A Topológia és az Épületek nézetben."
+
 msgid "Tool catalog"
 msgstr "Eszközkatalógus"
 
