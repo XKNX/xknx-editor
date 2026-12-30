@@ -433,3 +433,24 @@ def test_the_type_is_shown_translated_and_found_in_both_languages() -> None:
     # A type without a translation, and one with the main type only.
     assert dpt_text("DPST-5-1", index.type_names) == dpt_text("DPST-5-1")
     assert dpt_text("DPT-1", TypeNames({}, {"DPT-1": "1-Bit"})) == "1.xxx 1-Bit"
+
+
+def test_a_type_xknx_does_not_know_is_shown_and_found_by_its_names() -> None:
+    english = {"DPST-20-111": "fan mode", "DPT-20": "1-byte"}
+    assert dpt_text("DPST-20-111") == "20.111 DPT 20.111"
+    assert dpt_text("DPST-20-111", english) == "20.111 Fan Mode"
+    assert dpt_text("DPT-20", english) == "20.xxx 1-byte"
+    german = TypeNames(english, {"DPST-20-111": "Lüfterbetriebsart"})
+    assert dpt_text("DPST-20-111", german) == "20.111 Lüfterbetriebsart"
+
+    raw = bytes.fromhex("2900BCE0102F1820010081")
+    record = MonitorRecord(kind=RecordKind.TELEGRAM, ticks=0, raw=raw)
+    index = ProjectIndex()
+    index.group_addresses[0x1820] = GroupAddressEntry("3/0/32", "", "DPST-20-111")
+    shown: dict[str, str] = {}
+    for key, names in (("en", english), ("de", german)):
+        index.type_names = names
+        shown[key] = record_cells(record, index, key)[COLUMN_INDEX["dpt"]]
+        assert "20.111 fan mode" in record.haystack, key
+    assert shown == {"en": "20.111 Fan Mode", "de": "20.111 Lüfterbetriebsart"}
+    assert "lüfterbetriebsart" in record.haystack

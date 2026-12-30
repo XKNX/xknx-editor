@@ -18,7 +18,12 @@ from xknx.dpt.payload import DPTArray, DPTBinary
 from xknxeditor.app import local_time
 from xknxeditor.app.dpt import lookup_or_make_dpt, transcoder_for
 from xknxeditor.app.dpt_formats import BitFormat as BitFormat
-from xknxeditor.app.dpt_formats import CompositeFormat, SubtypeFormat, type_name
+from xknxeditor.app.dpt_formats import (
+    CompositeFormat,
+    SubtypeFormat,
+    TypeNames,
+    type_name,
+)
 from xknxeditor.app.dpt_formats import DptFormat as DptFormat
 from xknxeditor.app.dpt_formats import EnumFormat as EnumFormat
 from xknxeditor.app.dpt_formats import NumberFormat as NumberFormat
@@ -335,7 +340,7 @@ def dpt_code(token: str | None) -> str:
 
 def dpt_text(token: str | None, names: Mapping[str, str] | None = None) -> str:
     """Number and name of a DPT, e.g. ``1.001 Switch``; in the language of ``names`` where they
-    have a translation."""
+    have a translation, and with their English name for a type xknx does not know."""
     numbers = dpt_numbers(token)
     if numbers is None:
         return ""
@@ -939,7 +944,9 @@ def _english_type(
     if not index.type_names or frame is None or not cells[COLUMN_INDEX["dpt"]]:
         return ""
     entry = index.group_addresses.get(frame.destination or 0)
-    return dpt_text(entry.dpt) if entry is not None else ""
+    names = index.type_names
+    english = names.english if isinstance(names, TypeNames) else names
+    return dpt_text(entry.dpt, english) if entry is not None else ""
 
 
 def _english_value(record: MonitorRecord, index: ProjectIndex) -> str:
