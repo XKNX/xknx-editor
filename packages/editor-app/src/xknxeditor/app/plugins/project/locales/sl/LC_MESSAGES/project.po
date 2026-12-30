@@ -1636,6 +1636,21 @@ msgstr "V primerjavi z {name}:"
 msgid "Different"
 msgstr "Različno"
 
+msgid "All differences"
+msgstr "Vse razlike"
+
+msgid "Filter differences…"
+msgstr "Filtriraj razlike…"
+
+msgid "No difference fits the filter."
+msgstr "Nobena razlika ne ustreza filtru."
+
+msgid "This element was deleted since the comparison."
+msgstr "Ta element je bil po primerjavi izbrisan."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt uporablja drugo opravilo. Poskusite znova čez trenutek."
+
 msgid "Save…"
 msgstr "Shrani…"
 

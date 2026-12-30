@@ -1621,6 +1621,21 @@ msgstr "Borið saman við {name}:"
 msgid "Different"
 msgstr "Ólíkt"
 
+msgid "All differences"
+msgstr "Allur munur"
+
+msgid "Filter differences…"
+msgstr "Sía mun…"
+
+msgid "No difference fits the filter."
+msgstr "Enginn munur passar við síuna."
+
+msgid "This element was deleted since the comparison."
+msgstr "Þessu atriði var eytt eftir samanburðinn."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Annað verk er að nota verkefnið. Reyndu aftur eftir augnablik."
+
 msgid "Save…"
 msgstr "Vista…"
 

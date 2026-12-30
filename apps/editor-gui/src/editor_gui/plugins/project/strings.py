@@ -1676,6 +1676,27 @@ class ProjectStrings:
     def TOOLS_DIFF_DIFFERENT(self) -> str:
         return _("Different")
 
+    # The choice of which entries are shown, before the three texts above.
+    @property
+    def TOOLS_DIFF_ALL(self) -> str:
+        return _("All differences")
+
+    @property
+    def TOOLS_DIFF_FILTER_HINT(self) -> str:
+        return _("Filter differences…")
+
+    @property
+    def TOOLS_DIFF_NOTHING_FITS(self) -> str:
+        return _("No difference fits the filter.")
+
+    @property
+    def TOOLS_DIFF_GONE(self) -> str:
+        return _("This element was deleted since the comparison.")
+
+    @property
+    def TOOLS_DIFF_BUSY(self) -> str:
+        return _("The project is in use by another task. Try again in a moment.")
+
     # The values of a field that differs; {name} is the other project.
     @property
     def TOOLS_DIFF_VALUES(self) -> str:

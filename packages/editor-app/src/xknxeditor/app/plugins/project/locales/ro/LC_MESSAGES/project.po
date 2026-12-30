@@ -1629,6 +1629,21 @@ msgstr "Comparat cu {name}:"
 msgid "Different"
 msgstr "Diferit"
 
+msgid "All differences"
+msgstr "Toate diferențele"
+
+msgid "Filter differences…"
+msgstr "Filtrare diferențe…"
+
+msgid "No difference fits the filter."
+msgstr "Nicio diferență nu corespunde filtrului."
+
+msgid "This element was deleted since the comparison."
+msgstr "Acest element a fost șters după comparare."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Proiectul este folosit de altă operație. Încercați din nou peste câteva momente."
+
 msgid "Save…"
 msgstr "Salvare…"
 

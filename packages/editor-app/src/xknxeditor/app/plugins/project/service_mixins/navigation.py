@@ -49,6 +49,9 @@ class _NavigationState:
     """One-shot panel requests and persistent catalog targets for the current project."""
 
     requested_ga_id: int | None = None
+    requested_range_id: int | None = None
+    requested_topology: tuple[str, int] | None = None
+    focus_topology_requested: bool = False
     requested_object: "ObjectRequest | None" = None
     focus_editor_requested: bool = False
     focus_group_addresses_requested: bool = False
@@ -191,6 +194,56 @@ class NavigationMixin(Declared):
         self._navigation.requested_ga_id = None
         return ga_id
 
+    def request_group_range(self, range_id: int) -> None:
+        """Ask the Group Addresses panel to show and select the main or middle group (in the Free
+        style: the group) ``range_id``."""
+        self._navigation.requested_range_id = range_id
+
+    def take_requested_group_range(self) -> int | None:
+        """One-shot: the group the Group Addresses panel was asked to show, then cleared."""
+        range_id = self._navigation.requested_range_id
+        self._navigation.requested_range_id = None
+        return range_id
+
+    def request_topology(self, kind: str, element_id: int) -> None:
+        """Ask the Topology panel to show and select the "backbone", an "area", a "line" or a
+        "segment"."""
+        self._navigation.requested_topology = (kind, element_id)
+
+    def take_requested_topology(self) -> tuple[str, int] | None:
+        """One-shot: the kind and id of the element the Topology panel was asked to show, then
+        cleared."""
+        requested = self._navigation.requested_topology
+        self._navigation.requested_topology = None
+        return requested
+
+    def focus_topology(self) -> None:
+        """Ask the Topology tab to come to the front."""
+        self._navigation.focus_topology_requested = True
+
+    def take_focus_topology(self) -> bool:
+        """One-shot: whether the Topology tab was asked to focus, then cleared."""
+        requested = self._navigation.focus_topology_requested
+        self._navigation.focus_topology_requested = False
+        return requested
+
+    def show_in_tree(self, kind: str, element_id: int) -> None:
+        """Show and select an element in its tree, which comes to the front: a "group_address" or
+        "group_range", a "space", "function" or "trade", the "backbone", an "area", a "line" or a
+        "segment"."""
+        if kind == "group_address":
+            self.request_group_address(element_id)
+            self.focus_group_addresses()
+        elif kind == "group_range":
+            self.request_group_range(element_id)
+            self.focus_group_addresses()
+        elif kind in ("space", "function", "trade"):
+            self.request_building_element(kind, element_id)
+            self.focus_buildings()
+        else:
+            self.request_topology(kind, element_id)
+            self.focus_topology()
+
     def request_group_object(self, com_object_id: int) -> bool:
         """Select the device of a group object and ask the editor to show the object in the Group
         Objects tab, as soon as it lists it. Whether there is such an object."""
@@ -244,8 +297,8 @@ class NavigationMixin(Declared):
         return requested
 
     def request_building_element(self, kind: str, element_id: int) -> None:
-        """Ask the Buildings panel to show and select a building part (``kind`` "space") or a
-        function ("function")."""
+        """Ask the Buildings panel to show and select a building part (``kind`` "space"), a
+        function ("function") or a trade ("trade")."""
         self._navigation.requested_building_element = (kind, element_id)
 
     def take_requested_building_element(self) -> tuple[str, int] | None:

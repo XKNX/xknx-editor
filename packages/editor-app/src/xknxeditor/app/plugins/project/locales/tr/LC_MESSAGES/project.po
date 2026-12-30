@@ -2527,6 +2527,21 @@ msgstr "Yalnızca şurada: {name}"
 msgid "Different"
 msgstr "Farklı"
 
+msgid "All differences"
+msgstr "Tüm farklar"
+
+msgid "Filter differences…"
+msgstr "Farkları filtrele…"
+
+msgid "No difference fits the filter."
+msgstr "Filtreye uyan fark yok."
+
+msgid "This element was deleted since the comparison."
+msgstr "Bu öğe karşılaştırmadan sonra silindi."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Proje başka bir görev tarafından kullanılıyor. Biraz sonra yeniden deneyin."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: açık projede '{current}', şurada '{other}': {name}"

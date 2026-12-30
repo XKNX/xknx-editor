@@ -2515,6 +2515,21 @@ msgstr "仅在 {name} 中"
 msgid "Different"
 msgstr "不同"
 
+msgid "All differences"
+msgstr "所有差异"
+
+msgid "Filter differences…"
+msgstr "过滤差异…"
+
+msgid "No difference fits the filter."
+msgstr "没有符合过滤器的差异。"
+
+msgid "This element was deleted since the comparison."
+msgstr "此元素在比较之后已被删除。"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "项目正被另一个任务使用。请稍后重试。"
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}：打开的项目中为 '{current}'，{name} 中为 '{other}'"

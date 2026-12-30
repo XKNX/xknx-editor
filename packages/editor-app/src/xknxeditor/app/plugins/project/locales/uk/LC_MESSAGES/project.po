@@ -2536,6 +2536,21 @@ msgstr "Лише в: {name}"
 msgid "Different"
 msgstr "Відрізняється"
 
+msgid "All differences"
+msgstr "Усі відмінності"
+
+msgid "Filter differences…"
+msgstr "Фільтр відмінностей…"
+
+msgid "No difference fits the filter."
+msgstr "Жодна відмінність не відповідає фільтру."
+
+msgid "This element was deleted since the comparison."
+msgstr "Цей елемент видалено після порівняння."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Проєкт використовує інше завдання. Спробуйте ще раз за мить."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' у відкритому проєкті, '{other}' в: {name}"

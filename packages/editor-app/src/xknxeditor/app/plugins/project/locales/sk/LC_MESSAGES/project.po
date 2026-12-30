@@ -1629,6 +1629,21 @@ msgstr "Porovnané s {name}:"
 msgid "Different"
 msgstr "Rozdielne"
 
+msgid "All differences"
+msgstr "Všetky rozdiely"
+
+msgid "Filter differences…"
+msgstr "Filtrovať rozdiely…"
+
+msgid "No difference fits the filter."
+msgstr "Filtru nezodpovedá žiadny rozdiel."
+
+msgid "This element was deleted since the comparison."
+msgstr "Tento prvok bol od porovnania odstránený."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt práve používa iná úloha. Skúste to o chvíľu znova."
+
 msgid "Save…"
 msgstr "Uložiť…"
 
