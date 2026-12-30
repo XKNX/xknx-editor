@@ -321,3 +321,29 @@ def test_a_described_row_is_selected_dragged_and_renamed(
     assert any("Sensor" in text for text in shown.said)
     assert not any("Left" in text for text in shown.said)
     tree.input.button(False)
+
+
+@pytest.mark.parametrize("first", [False, True])
+@pytest.mark.parametrize("where", ["topology", "topology without product data"])
+@pytest.mark.parametrize(
+    ("address", "end"), [("1.1.5", "1.1.5  Product"), ("", "1.1.-  Product")]
+)
+def test_the_path_of_a_device_without_a_name_ends_in_what_its_row_shows(
+    monkeypatch: pytest.MonkeyPatch, where: str, address: str, end: str, first: bool
+) -> None:
+    clicks = Clicks(monkeypatch, topology, add_dialog)
+    device = (
+        Device(7, "", None, address, product_name="Product", description="Left")
+        if where == "topology"
+        else UnloadedDevice(7, "", "Product", address, None, "Left")
+    )
+    shown = _Shown(monkeypatch)
+    tree = _Tree(where, device, lambda: first)
+    assert shown.texts() == {end.replace("  ", "  Left  ") if first else end}
+    imgui.set_clipboard_text("")
+    clicks.context = "##dev_ctx_7"
+    clicks.items.add(S.CONTEXT_COPY_PATH)
+    tree.input.frames(3)
+    assert not clicks.items
+    # Without the id of the row, and without the description also when the row shows it.
+    assert imgui.get_clipboard_text() == f"House/Office/{end}"

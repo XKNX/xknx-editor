@@ -781,7 +781,7 @@ class TopologyPanel:
         takes_keyboard = self._rows.row(row)
         if row_out_of_view(keep=takes_keyboard or device.node_id in self._always_drawn):
             return
-        device_path = self._join_path(path, device.name or self._device_label(device))
+        device_path = self._join_path(path, device.name or self._device_text(device))
         if isinstance(device, UnloadedDevice):
             # Shown like any device, but without an application there is nothing to configure.
             imgui.push_style_color(imgui.Col_.text, status_color("warning"))
@@ -1270,13 +1270,16 @@ class TopologyPanel:
         )
         return has_words(words, search_text(texts))
 
-    def _device_label(self, device: TreeDevice) -> str:
+    def _device_text(self, device: TreeDevice) -> str:
         # Imported devices are often unnamed; fall back to the product/application name. One on
         # a line without a device number shows its line's address ("1.5.-").
         line = self._line_text.get(device.node_id)
         if not device.individual_address and line is not None:
-            return f"{line}.-  {device.display_name or '?'}##dev{device.node_id}"
-        return f"{device_label(device)}##dev{device.node_id}"
+            return f"{line}.-  {device.display_name or '?'}"
+        return device_label(device)
+
+    def _device_label(self, device: TreeDevice) -> str:
+        return f"{self._device_text(device)}##dev{device.node_id}"
 
     def _row_label(self, device: TreeDevice) -> str:
         """What the device's row shows: its label, with its description before its name when the
