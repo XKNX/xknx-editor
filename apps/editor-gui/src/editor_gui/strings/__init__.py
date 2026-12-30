@@ -396,6 +396,25 @@ class MenuStrings:
     def MCP_START_FAILED(self) -> str:
         return _("The MCP server could not start: {error}")
 
+    # Why a server could not start, as {error} of MCP_START_FAILED and WEB_START_FAILED.
+    @property
+    def SERVER_ADDRESS_NOT_LOCAL(self) -> str:
+        return _(
+            "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+        )
+
+    @property
+    def SERVER_ADDRESS_NOT_FOUND(self) -> str:
+        return _(
+            "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+        )
+
+    @property
+    def SERVER_PORT_NOT_ALLOWED(self) -> str:
+        return _(
+            "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+        )
+
     @property
     def LANGUAGE_PRODUCT_TOO(self) -> str:
         # Asked when the interface language changes; {language}: the product language it has.
@@ -1437,6 +1456,21 @@ class MenuStrings:
         )
 
     @property
+    def PROJECTSTORE_MISSING(self) -> str:
+        return _(
+            "Add the missing product data to the catalog and export again: {references}"
+        )
+
+    def PROJECTSTORE_UNASSIGNED_OMITTED(self, count: int) -> str:
+        return _.plural(
+            "{count} device is not on a line and is missing in the exported ETS project. "
+            "Put it on a line first and export again.",
+            "{count} devices are not on a line and are missing in the exported ETS project. "
+            "Put them on a line first and export again.",
+            count,
+        )
+
+    @property
     def MYKNX_DONGLE_EXISTS_TITLE(self) -> str:
         return _("Project Already in the Store")
 
@@ -1967,6 +2001,10 @@ class MenuStrings:
         return _("Save XKNX Project")
 
     @property
+    def FILE_DIALOG_IMPORT_PROJECT_SAVE_TITLE(self) -> str:
+        return _("Save Imported Project As")
+
+    @property
     def FILE_DIALOG_SAVE_AS_TITLE(self) -> str:
         return _("Save Project As")
 
@@ -2110,6 +2148,12 @@ class MenuStrings:
     @property
     def IMPORT_CANCELLED(self) -> str:
         return _("Import cancelled, nothing was imported")
+
+    @property
+    def IMPORT_DEST_CANCELLED(self) -> str:
+        return _(
+            "Nothing was opened. Importing needs a location for the new project file."
+        )
 
     def KNXPROD_IMPORT_ALL_NEW(self, count: int) -> str:
         return _.plural(
@@ -2398,6 +2442,14 @@ class MenuStrings:
         )
 
     @property
+    def SETTING_DESCRIPTION_FIRST(self) -> str:
+        return _("Show the description of a device before its name")
+
+    @property
+    def SETTING_DESCRIPTION_FIRST_HINT(self) -> str:
+        return _("In Topology and Buildings.")
+
+    @property
     def UPDATE_TITLE(self) -> str:
         return _("Update Available")
 
@@ -2420,7 +2472,7 @@ class MenuStrings:
     @property
     def UPDATE_INSTALL_HINT(self) -> str:
         return _(
-            "Install Update downloads the installer, closes XKNX Editor and starts it again "
+            "Install Update downloads the update, closes XKNX Editor and starts it again "
             "with the open project."
         )
 
@@ -2889,6 +2941,10 @@ class _CombinedStrings(BaseStrings, MenuStrings):
         return _(
             "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
         )
+
+    @property
+    def WEB_START_FAILED(self) -> str:
+        return _("The browser UI could not start: {error}")
 
     @property
     def TRAY_OPEN_IN_BROWSER(self) -> str:

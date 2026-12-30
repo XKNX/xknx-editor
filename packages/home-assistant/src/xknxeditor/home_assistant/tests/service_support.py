@@ -19,6 +19,7 @@ class _Meta:
 @dataclass
 class _Project:
     is_open: bool = True
+    is_untitled: bool = False
     loading: bool = False
     model_catalog_stamp: tuple[int, str] = (1, "en-US")
     io_lock: threading.RLock = field(default_factory=threading.RLock)

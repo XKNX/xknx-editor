@@ -228,13 +228,15 @@ class McpServerPlugin:
 
     def start(self, host: str, port: int, token: str = "") -> None:
         """Start the server on ``host``:``port``. The port is taken here, before the server thread
-        starts, so a port another program uses raises :class:`PortInUseError` to the caller."""
+        starts, so a port or an address that cannot be used raises to the caller (see
+        :func:`~xknxeditor.app.ports.bind_port`)."""
         if self.is_running:
             return
-        sock = bind_port(host, port)
-        if sock is None:
+        try:
+            sock = bind_port(host, port)
+        except PortInUseError:
             self._log.error("MCP server port in use", host=host, port=port)
-            raise PortInUseError(port)
+            raise
         token = (token or os.environ.get("XKNX_MCP_AUTH_TOKEN", "")).strip()
         if not token and host not in ("127.0.0.1", "::1", "localhost"):
             # No token on a non-loopback bind means anyone who can reach this host can read/edit the

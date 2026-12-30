@@ -10,6 +10,7 @@ from collections.abc import (
     Callable,
     Collection,
     Generator,
+    Mapping,
 )
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -138,7 +139,10 @@ from xknxeditor.app.plugins.project.service_mixins.project_info import (
 from xknxeditor.app.plugins.project.service_mixins.security import (
     FACTORY_RESET as FACTORY_RESET,
 )
-from xknxeditor.app.plugins.project.service_mixins.security import SecurityMixin
+from xknxeditor.app.plugins.project.service_mixins.security import (
+    SecurityAnswers,
+    SecurityMixin,
+)
 from xknxeditor.app.plugins.project.service_mixins.security import (
     SecurityTablesFull as SecurityTablesFull,
 )
@@ -298,6 +302,8 @@ class ProjectService(
         self._refused: Callable[[str], None] | None = None
         # Whether the edits made now are checked together at their end (see whole_copy).
         self._tables_checked_later = False
+        # What the running linking step has asked about KNX Secure (see asking_security_once).
+        self._security_answers: SecurityAnswers | None = None
         self._svc = _ProjectService()
         # The main and middle groups made for a new group address are named in the UI language.
         self._svc.range_names = lambda: RangeNames(
@@ -368,7 +374,14 @@ class ProjectService(
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
         # The warnings about the edits tried in as_one_event, while it runs.
-        self._warnings_of_attempt: list[tuple[str, dict[str, Any]]] | None = None
+        self._warnings_of_attempt: list[Callable[[], None]] | None = None
+        # The links made to a group address of another data point type, not told yet, by the ids of
+        # the group object and the group address: whether the object was made to send on it. Told
+        # once no action that makes several is running (see _other_types_notice).
+        self._other_types: dict[tuple[int, int], bool] = {}
+        self._linking_actions: list[None] = []
+        # The names of the data point types in the language of the user interface, by token.
+        self.type_names: Callable[[], Mapping[str, str]] = dict
         # Whether the user was told that the changes of the open project stay in the local copy.
         self._told_unwritable = False
         # What became of the local copy of the project closed last; None without one.
@@ -1095,6 +1108,7 @@ class ProjectService(
         self._unsecured.clear()
         self._outgrown_before.clear()
         self._types_set.clear()
+        self._other_types.clear()
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None

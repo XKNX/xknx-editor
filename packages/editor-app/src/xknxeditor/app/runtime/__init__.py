@@ -7,6 +7,7 @@ from typing import NamedTuple
 
 from xknxeditor.app.cache import product_cache_dir
 from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.dpt_formats import shown_master_names
 from xknxeditor.app.integrations import BuildIntegration, Integration
 from xknxeditor.app.master_data import MasterDataInfo, MasterDataLoader, load_master
 from xknxeditor.app.plugins.backups.service import BackupService
@@ -116,7 +117,7 @@ class Runtime:
             self._poll_integrations,
             self._apply_project_results,
             self.connection_session.tick,
-            self.monitor_log.autosave_tick,
+            self._follow_monitor,
             self.backups.tick,
             self._advance_operations,
         )
@@ -128,6 +129,10 @@ class Runtime:
     def _poll_integrations(self) -> None:
         for integration in self.integrations:
             integration.poll()
+
+    def _follow_monitor(self) -> None:
+        self.monitor.refresh_group_keys()
+        self.monitor_log.autosave_tick()
 
     def _apply_project_results(self) -> None:
         self.project.take_rechecked_devices()
@@ -171,6 +176,7 @@ def build_runtime(
     logger = Logger(log, "app")
     project.set_logger(Logger(log, "project"))
     connection.set_logger(Logger(log, "connection"))
+    project.type_names = lambda: shown_master_names(connection.master)
     keyring = KeyringService()
     keyring.set_logger(Logger(log, "keyring"))
     use_project_lookups(connection, project, keyring)

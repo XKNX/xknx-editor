@@ -40,6 +40,9 @@ msgstr "Es ist keine Gateway-Adresse eingestellt."
 msgid "The interface does not support bus monitor mode."
 msgstr "Die Schnittstelle unterstützt den Busmonitor-Modus nicht."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Der Busmonitor unterstützt KNX IP Secure nicht, mit dem diese Schnittstelle zuletzt verbunden war."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Der Busmonitor wird für diesen Verbindungstyp nicht unterstützt. Er benötigt eine Tunneling-Verbindung."
 
@@ -245,9 +248,6 @@ msgstr "Das Laden einer Aufzeichnung ersetzt die Telegramme, auch die für diese
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Die gespeicherten Telegramme des Gruppenmonitors konnten nicht gelesen werden. Ihre Datei wurde als {path} aufbewahrt."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Nicht gesendet: „Schreiben auf den Bus sperren“ ist eingeschaltet (Einstellungen > Verbindung)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Das Laden einer Aufzeichnung ersetzt die Telegramme und beendet die Aufzeichnung. Fortfahren?"
@@ -516,9 +516,6 @@ msgstr "Wie viele Telegramme der Busmonitor behält, bevor die ältesten verworf
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Wie viele Telegramme die Busaktivität behält, bevor die ältesten verworfen werden. 0 = unbegrenzt."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Nicht gesendet: Eine geschützte Gruppenadresse ist darunter (Einstellungen > Verbindung)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Geschützte Gruppenadresse: An sie wird nichts gesendet (Einstellungen > Verbindung)"
 
@@ -614,3 +611,6 @@ msgstr "Samstag"
 
 msgid "Sunday"
 msgstr "Sonntag"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (aus Kommunikationsobjekten)"

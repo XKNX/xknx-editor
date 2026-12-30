@@ -163,6 +163,9 @@ msgstr "Spustit sběrnicový monitor"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Sběrnicový monitor připojí rozhraní v režimu sběrnicového monitoru. Po dobu běhu sběrnicového monitoru je normální připojení ukončeno: v této době nelze nic odesílat ani nahrávat. Zastavením sběrnicového monitoru se normální připojení obnoví.\n\nSpustit sběrnicový monitor?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Sběrnicový monitor nepodporuje KNX IP Secure, se kterým bylo toto rozhraní naposledy připojeno."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Sběrnicový monitor není pro tento typ připojení podporován. Vyžaduje tunelovací připojení."
 
@@ -198,9 +201,6 @@ msgstr "Načtení záznamu nahradí telegramy, i ty uložené pro tento projekt,
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Uložené telegramy skupinového monitoru nelze přečíst. Jejich soubor byl uchován jako {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Neodesláno: je zapnuto „Blokovat zápisy na sběrnici“ (Nastavení > Připojení)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Načtení záznamu nahradí telegramy a zastaví záznam. Pokračovat?"
@@ -523,9 +523,6 @@ msgstr "Kolik telegramů sběrnicový monitor uchová, než zahodí nejstarší.
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Kolik telegramů aktivita sběrnice uchová, než zahodí nejstarší. 0 = neomezeně."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Neodesláno: je mezi nimi chráněná skupinová adresa (Nastavení > Připojení)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Chráněná skupinová adresa: nic se na ni neodesílá (Nastavení > Připojení)"
 
@@ -621,3 +618,6 @@ msgstr "Sobota"
 
 msgid "Sunday"
 msgstr "Neděle"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (ze skupinových objektů)"

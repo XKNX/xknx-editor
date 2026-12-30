@@ -16,8 +16,26 @@ msgstr "Copia tutto"
 msgid "Search…"
 msgstr "Cerca…"
 
-msgid "{name} (locked)"
-msgstr "{name} (bloccato)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (bloccato dal prodotto)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Collega l'oggetto al bus. Senza di esso gli altri flag non hanno effetto."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Risponde alle richieste di lettura di altri dispositivi con il valore dell'oggetto."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Acquisisce il valore quando un altro dispositivo ne invia uno."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Invia il valore sul bus quando il dispositivo lo modifica."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Acquisisce il valore dalla risposta di un altro dispositivo a una richiesta di lettura."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Richiede il valore sul bus all'avvio del dispositivo."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Crea indirizzi di gruppo ({count})"
@@ -474,3 +492,18 @@ msgstr "Controllato dai parametri"
 
 msgid "No visible parameter controls this group object"
 msgstr "Nessun parametro visibile controlla questo oggetto di gruppo"
+
+msgid "Linked"
+msgstr "Collegati"
+
+msgid "Without link"
+msgstr "Senza collegamento"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Mostrati: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} di questi ha il flag «{flag}» disattivato, quindi Controllo integrità non lo conta."
+msgstr[1] "{count} di questi hanno il flag «{flag}» disattivato, quindi Controllo integrità non li conta."
+msgstr[2] "{count} di questi hanno il flag «{flag}» disattivato, quindi Controllo integrità non li conta."

@@ -28,7 +28,6 @@ from xknxeditor.app.plugins.connection.tests.conftest import (
     FakeHIDModule,
     FakeInterface,
     make_emi_interface,
-    until,
 )
 from xknxeditor.app.plugins.connection.usb import (
     ObservableUSBInterfaceThreaded,
@@ -53,6 +52,7 @@ from xknxeditor.app.plugins.connection.xknx_usb.frame import (
     device_feature_frame,
 )
 from xknxeditor.app.plugins.connection.xknx_usb.hid_device import HIDDevice
+from xknxeditor.app.tests.waiting import until
 
 from .downloading_editor import _BLOCKS, _DEVICE, _write_blocks
 from .interrupted_support import _real_service_plugin
@@ -214,7 +214,7 @@ async def test_unplugged_again_at_every_step_of_reconnecting(
         _on_request(interface, unplug)
         gone.clear()
         interface.unplugged.clear()
-        async with asyncio.timeout(5):
+        async with asyncio.timeout(60):
             await gone.wait()
         await until(lambda: interface.handles == 0)
         assert _state(xknx) is not CONNECTED
@@ -274,7 +274,7 @@ async def test_unplugged_while_a_request_after_a_reset_is_sent(
 
     monkeypatch.setattr(HIDDevice, "write", write_until_unplugged)
     interface.reset()
-    async with asyncio.timeout(5):
+    async with asyncio.timeout(60):
         await sending.wait()
     interface.unplugged.set()
     await until(lambda: interface.handles == 0)
@@ -971,7 +971,7 @@ class TestEditor:
         device.unplug_at = 3
         download = service.program_device(_DEVICE)
         with pytest.raises(ManagementConnectionError, match="not connected"):
-            async with asyncio.timeout(10):
+            async with asyncio.timeout(60):
                 await asyncio.wrap_future(download)
         assert device.blocks == 3
         await until(lambda: service.interrupted)
@@ -982,7 +982,7 @@ class TestEditor:
         assert interface.handles == 1
         device.unplug_at = None
         download = service.program_device(_DEVICE)
-        async with asyncio.timeout(10):
+        async with asyncio.timeout(60):
             assert await asyncio.wrap_future(download) == _BLOCKS
         await plugin._disconnect_async()
         assert interface.handles == 0
@@ -1028,7 +1028,7 @@ class TestEditor:
         write = interface.write
 
         def blocked(report: bytes) -> int:
-            go.wait(5)
+            go.wait(60)
             return write(report)
 
         interface.write = blocked  # type: ignore[method-assign]

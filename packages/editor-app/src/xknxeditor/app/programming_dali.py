@@ -26,7 +26,7 @@ from xknxeditor.app.identifying import Identifies
 from xknxeditor.dali import MdtDaliCommissioner, MdtDaliConnection, profile_for
 from xknxeditor.dali.connection import Programmer
 from xknxeditor.dali.gira_model import is_gira_dali
-from xknxeditor.dali.profiles import is_dali_dca_app
+from xknxeditor.dali.profiles import is_dali_dca_app, is_read_only
 from xknxeditor.dali.siemens import is_siemens_n141_03
 from xknxeditor.download import DeviceProgrammer, DeviceSecurity, negotiated_apdu_length
 
@@ -575,6 +575,7 @@ def prepare_dali_replacement(
 ) -> PreparedDaliReplacement:
     """Prepare replacement and refresh physical records without changing planned settings."""
     from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+    from xknxeditor.app.plugins.connection.messages import S as connection_messages
     from xknxeditor.app.plugins.project.messages import S
     from xknxeditor.app.plugins.recover.dali import color_types
     from xknxeditor.dali.backup_store import backup_store_element
@@ -586,7 +587,9 @@ def prepare_dali_replacement(
     from xknxeditor.dali.properties import PropertyType
 
     profile = profile_for(device.app.id if device.app else None)
-    if profile is None or channel < 0:
+    if profile is not None and profile.read_only:
+        raise ValueError(connection_messages.REFUSED_READ_ONLY)
+    if profile is None or not profile.supports_replacement or channel < 0:
         raise ValueError(S.E64_UNSUPPORTED_OPERATION)
     name = backup_blob_name(profile.backup_blob_base, channel)
     expected = next((bytes(b.data) for b in device.binary_data if b.name == name), None)
@@ -682,6 +685,20 @@ def finish_dali_replacement(
     project.persist_dali_backup(current, plan.name, data, label=S.DALI_PERSIST_LABEL)
 
 
+# What the e64 Pro workspace reads without changing the gateway.
+_WORKSPACE_READS = ("read", "read_calibration", "read_names", "read_motion")
+
+
+def workspace_action_offered(app_id: str | None, action: str, section: str) -> bool:
+    """Whether the e64 Pro workspace has ``action`` on ``section`` for the application. A gateway
+    that is only read keeps its saved data too, so what is read is only shown: reading scenes,
+    effects or time control, which shows nothing, is left out."""
+    return not is_read_only(app_id) or (
+        action in _WORKSPACE_READS
+        and (action != "read" or section not in ("scenes", "effects", "templates"))
+    )
+
+
 def prepare_workspace_operation(
     device: Device,
     action: str,
@@ -695,7 +712,8 @@ def prepare_workspace_operation(
     *,
     test_group: int | None = None,
 ) -> PreparedDaliOperation:
-    """Use one validated operation plan for the GUI and MCP workspace."""
+    """Use one validated operation plan for the GUI and MCP workspace. For a gateway that is only
+    read, a plan that writes is refused by the connection, and what is read is not saved."""
     from dataclasses import asdict
 
     from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
@@ -732,6 +750,12 @@ def prepare_workspace_operation(
         action != "test" or section != "templates" or not 0 <= test_group < 16
     ):
         raise ValueError(S.E64_INVALID_SELECTION)
+    app_id = device.app.id if device.app is not None else None
+    read_only = is_read_only(app_id)
+    if action in _WORKSPACE_READS and not workspace_action_offered(
+        app_id, action, section
+    ):
+        raise ValueError(S.E64_UNSUPPORTED_OPERATION)
     if action == "replace":
         replacement = prepare_dali_replacement(device)
 
@@ -946,14 +970,14 @@ def prepare_workspace_operation(
                         if e.get("index") == str(i)
                     ).set("description", name)
                 data = ET.tostring(updated, encoding="utf-16le")
-        if data is not None:
+        if data is not None and not read_only:
             result["configuration"] = data
         return result
 
     return PreparedDaliOperation(
         expected,
         execute,
-        action not in ("read", "read_calibration", "read_names", "read_motion"),
+        action not in _WORKSPACE_READS,
         _input_identifies(index, action),
     )
 

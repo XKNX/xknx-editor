@@ -163,6 +163,9 @@ msgstr "Démarrer le moniteur de bus"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Le moniteur de bus connecte l'interface en mode moniteur de bus. La connexion normale est fermée tant que le moniteur de bus est actif : rien ne peut être envoyé ni téléchargé pendant ce temps. L'arrêt du moniteur de bus rétablit la connexion normale.\n\nDémarrer le moniteur de bus ?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Le moniteur de bus ne prend pas en charge KNX IP Secure, avec lequel cette interface a été connectée en dernier."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Le moniteur de bus n'est pas pris en charge pour ce type de connexion. Il nécessite une connexion en tunnel."
 
@@ -198,9 +201,6 @@ msgstr "Le chargement d'un enregistrement remplace les télégrammes, y compris 
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Les télégrammes enregistrés du Moniteur de groupes n'ont pas pu être lus. Leur fichier a été conservé sous le nom {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Non envoyé : « Bloquer les écritures sur le bus » est activé (Réglages > Connexion)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Le chargement d'un enregistrement remplace les télégrammes et arrête l'enregistrement. Continuer ?"
@@ -523,9 +523,6 @@ msgstr "Nombre de télégrammes que le moniteur de bus conserve avant de supprim
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Nombre de télégrammes que l'activité du bus conserve avant de supprimer les plus anciens. 0 = illimité."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Non envoyé : une adresse de groupe protégée en fait partie (Réglages > Connexion)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Adresse de groupe protégée : rien ne lui est envoyé (Réglages > Connexion)"
 
@@ -621,3 +618,6 @@ msgstr "Samedi"
 
 msgid "Sunday"
 msgstr "Dimanche"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (des objets de groupe)"

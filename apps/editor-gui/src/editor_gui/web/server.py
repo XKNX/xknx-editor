@@ -88,10 +88,10 @@ from editor_gui.web.frames import (
 )
 from editor_gui.zoom import STEPS as ZOOM_STEPS
 from xknxeditor.app.browser_files import BrowserFile
-from xknxeditor.home_assistant.host_link import PROTOCOL, HostLink
 
 if TYPE_CHECKING:
     from editor_gui.web.dialogs import WebDialog
+    from editor_gui.web.program_socket import ProgramSocket, SocketFactory
 
 logger = logging.getLogger(__name__)
 
@@ -318,6 +318,7 @@ class WebHub:
         local_only: bool = True,
         proxy_ips: frozenset[str] | None = None,
         idle_seconds: float = 600.0,
+        program_sockets: tuple[SocketFactory, ...] = (),
     ) -> None:
         """``password``: browsers sign in with it (None: no sign-in). ``local_only``: answer only
         requests made to ``localhost``. ``proxy_ips``: when set, answer only connections whose peer
@@ -405,8 +406,12 @@ class WebHub:
         self.exit_request = ""
         # Shows the page in a browser on this computer, for a question asked there.
         self.show_page: Callable[[], object] | None = None
-        # The connection of the program that started the editor (Home Assistant's integration).
-        self.host_link = HostLink(self.wake.set)
+        self.program_sockets: dict[str, ProgramSocket] = {}
+        for factory in program_sockets:
+            program = factory(self.wake.set)
+            if program.path in self.program_sockets:
+                raise ValueError(f"Duplicate program websocket path: {program.path}")
+            self.program_sockets[program.path] = program
         # The app's theme colours for the page's own elements.
         self.theme: dict[str, Any] = {}
 
@@ -1089,34 +1094,28 @@ class WebHub:
                 task.cancel()
             await asyncio.wait(tasks)
 
-    async def _host_socket(self, socket: WebSocket) -> None:
-        """The integration that started the editor (see :mod:`xknxeditor.home_assistant.host_link`). It signs
-        in like its proxy; other programs and browsers are not let in."""
-        from editor_gui import host
-        from xknxeditor.app import __version__
-        from xknxeditor.proj.core.xknxproject_formats import (
-            SUPPORTED_VERSIONS,
-        )
+    def _program_route(self, program: ProgramSocket) -> WebSocketRoute:
+        async def connect(socket: WebSocket) -> None:
+            # Programs must sign in themselves. Refuse browsers even from our own origin.
+            if (
+                not program.enabled()
+                or not self.sign_in
+                or not self._authorized(socket)
+                or socket.headers.get("origin") is not None
+            ):
+                await socket.close(code=4403)
+                return
+            await socket.accept()
+            try:
+                await program.serve(socket)
+            except WebSocketDisconnect:
+                return
+            except Exception:
+                logger.exception("Error serving websocket %s", program.path)
+                with contextlib.suppress(RuntimeError, WebSocketDisconnect):
+                    await socket.close(code=1011)
 
-        if (
-            not host.home_assistant()
-            # Without a password (or with a proxy that signs users in) nobody can sign in here.
-            or not self.sign_in
-            or not self._authorized(socket)
-            or socket.headers.get("origin") is not None
-        ):
-            await socket.close(code=4403)
-            return
-        await socket.accept()
-        await self.host_link.serve(
-            socket,
-            {
-                "type": "hello",
-                "protocol": PROTOCOL,
-                "editor": __version__,
-                "xknxproject_versions": list(SUPPORTED_VERSIONS),
-            },
-        )
+        return WebSocketRoute(program.path, connect)
 
     async def _listen(self, client: _Client) -> None:
         """Take what the page sends until it is gone."""
@@ -1231,7 +1230,7 @@ class WebHub:
                 Route("/files/{key}/{name}", self._file),
                 Route("/upload", self._upload, methods=["POST"]),
                 WebSocketRoute("/ws", self._socket),
-                WebSocketRoute("/host", self._host_socket),
+                *(self._program_route(p) for p in self.program_sockets.values()),
             ]
         )
 

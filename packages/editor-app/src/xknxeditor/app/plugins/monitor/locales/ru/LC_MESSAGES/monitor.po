@@ -163,6 +163,9 @@ msgstr "Запустить мониторинг шин"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Мониторинг шин подключает интерфейс в режиме мониторинга шин. Пока он работает, обычное соединение закрыто: в это время ничего нельзя отправить или загрузить. После остановки мониторинга шин обычное соединение восстанавливается.\n\nЗапустить мониторинг шин?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Мониторинг шин не поддерживает KNX IP Secure, с которым этот интерфейс был подключён в последний раз."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Мониторинг шин не поддерживается для этого типа подключения. Для него требуется туннельное подключение."
 
@@ -198,9 +201,6 @@ msgstr "Загрузка записи заменит телеграммы, в т
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Не удалось прочитать сохранённые телеграммы группового мониторинга. Их файл сохранён как {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Не отправлено: включено «Блокировать запись на шину» (Установки > Подключение)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Загрузка записи заменит телеграммы и остановит запись. Продолжить?"
@@ -523,9 +523,6 @@ msgstr "Сколько телеграмм хранит мониторинг ши
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Сколько телеграмм хранит активность шины, прежде чем удалить самые старые. 0 = без ограничений."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Не отправлено: среди них есть защищённый групповой адрес (Установки > Подключение)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Защищённый групповой адрес: на него ничего не отправляется (Установки > Подключение)"
 
@@ -621,3 +618,6 @@ msgstr "Суббота"
 
 msgid "Sunday"
 msgstr "Воскресенье"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (из групповых объектов)"

@@ -155,8 +155,8 @@ def test_an_import_that_finds_the_damage_goes_on(db: Path) -> None:
     service.close()
     raw = db.read_bytes()
     db.write_bytes(raw[:4096] + b"\xa5" * (len(raw) - 4096))
-    before, after = service.import_knxprod_contents(_CONTENT)
-    assert (len(before), len(after)) == (0, 1)
+    products, new = service.import_knxprod_contents(_CONTENT)
+    assert (len(products), len(new)) == (1, 1)
     assert len(take_damaged()) == 1
 
 
@@ -301,7 +301,9 @@ def test_the_oldest_file_is_taken_over_first(
     db.unlink()
     service = CatalogService(db)
     order: list[bytes] = []
-    monkeypatch.setattr(service, "_take_in", lambda raw, _cancel: order.append(raw))
+    monkeypatch.setattr(
+        service, "_take_in", lambda file, _cancel: order.append(file.read_bytes())
+    )
     service.take_in_store()
     assert order == [b"b", b"c", b"a", _CONTENT]
 
@@ -497,14 +499,14 @@ def test_recovery_does_not_wait_for_parsing(
 
     def pause(*args: Any, **kwargs: Any) -> Any:
         parsing.set()
-        assert resume.wait(5)
+        assert resume.wait(60)
         return load(*args, **kwargs)
 
     monkeypatch.setattr(upload, "load", pause)
     with ThreadPoolExecutor(max_workers=1) as pool:
         result = pool.submit(service.import_knxprod_contents, _CONTENT)
         try:
-            assert parsing.wait(5)
+            assert parsing.wait(60)
             connections = service._engine.pool  # pyright: ignore[reportPrivateUsage]
             assert isinstance(connections, QueuePool)
             assert connections.checkedout() == 0

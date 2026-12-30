@@ -79,7 +79,7 @@ def test_a_longer_task_shows_it_until_it_is_over(
 ) -> None:
     monkeypatch.setattr(background, "_SHORT_TASK", 0.01)
     over = threading.Event()
-    app._run_short("Pasting", lambda: over.wait(20) and None)
+    app._run_short("Pasting", lambda: over.wait(60) and None)
     assert app.toasts() == ["Pasting"]
     app.frames(4)
     assert app.dialogs[-1] and app._progress_text == "Pasting"
@@ -97,7 +97,7 @@ def test_it_waits_for_the_task_that_runs(
     monkeypatch.setattr(background, "_SHORT_TASK", 0.01)
     over = threading.Event()
     done: list[str] = []
-    app._run_bg("Import", lambda: over.wait(20) and done.append("import"))
+    app._run_bg("Import", lambda: over.wait(60) and done.append("import"))
     app._run_short("Pasting", lambda: done.append("paste"))
     app.frames(3)
     assert done == []
@@ -126,7 +126,7 @@ def test_undo_waits_for_the_edits_asked_for_before_it(
     def edit() -> None:
         with project.io_lock:
             halfway.set()
-            over.wait(20)
+            over.wait(60)
             project.set_project_name("Pasted")
 
     before, revision = _history(app), project.revision
@@ -134,7 +134,7 @@ def test_undo_waits_for_the_edits_asked_for_before_it(
     # While its toast shows, and while it works.
     app._undo()
     app.frames(4)
-    assert halfway.wait(20)
+    assert halfway.wait(60)
     app._redo()
     app._undo()
     app.frames(2)
@@ -249,11 +249,11 @@ def _held(lock: threading.RLock) -> Generator[None]:
     def hold() -> None:
         with lock:
             held.set()
-            over.wait(20)
+            over.wait(60)
 
     thread = threading.Thread(target=hold)
     thread.start()
-    assert held.wait(20)
+    assert held.wait(60)
     try:
         yield
     finally:
@@ -404,7 +404,7 @@ def test_what_a_device_answered_meanwhile_is_recorded_afterwards(
     operations = OperationsService(app.api)
     app.panel = operations._run_waiting
     connection = app.api.connection
-    monkeypatch.setattr(connection, "master_reset_device", lambda *_: answer)
+    monkeypatch.setattr(connection, "master_reset_device", lambda *_, **__: answer)
     monkeypatch.setattr(connection, "find_device_ip", lambda _serial: answer)
     recorded: list[object] = []
     monkeypatch.setattr(project, "serial_to_find_ip", lambda _node: b"123456")

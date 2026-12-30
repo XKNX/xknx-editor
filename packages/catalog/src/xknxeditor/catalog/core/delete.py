@@ -18,6 +18,7 @@ from xknxeditor.catalog.core.stored_files import (
     store_dir,
     stored_name,
     stored_paths,
+    unmark_project_file,
 )
 from xknxeditor.catalog.models import (
     Application,
@@ -376,6 +377,7 @@ def delete_product(
     for path in deletion.removed_files:
         try:
             Path(path).unlink(missing_ok=True)
+            unmark_project_file(Path(path))
         except OSError as exc:
             logger.warning("could not delete archive %s: %s", path, exc)
     if cache_dir is not None:

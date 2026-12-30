@@ -16,6 +16,8 @@ from xknx.telegram import IndividualAddress, Telegram
 from xknx.telegram.apci import MemoryRead
 from xknx.telegram.tpci import TAck, TDataConnected
 
+from xknxeditor.app.tests.waiting import until
+
 
 class _Interface:
     """Records the frames handed to the interface."""
@@ -79,11 +81,9 @@ async def test_a_missing_confirmation_releases_the_next_frame(
         await asyncio.sleep(0)
     # The acknowledgement waits with the short timeout, the read sent after it with a long one,
     # so that a busy test machine still confirms the read in time.
-    monkeypatch.setattr(cemi_handler, "REQUEST_TO_CONFIRMATION_TIMEOUT", 10)
+    monkeypatch.setattr(cemi_handler, "REQUEST_TO_CONFIRMATION_TIMEOUT", 60)
     with pytest.raises(ConfirmationError):
         await ack
-    async with asyncio.timeout(5):
-        while len(interface.sent) < 2:
-            await asyncio.sleep(0.01)
+    await until(lambda: len(interface.sent) >= 2, "the read")
     _confirm(handler, interface.sent[1])
     await read

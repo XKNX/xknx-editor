@@ -245,3 +245,65 @@ def test_every_column_of_the_legend_is_on_the_page(font: str, tmp_path: Path) ->
     )
     assert wide[0] <= wide[1]
     assert wide[2] <= wide[1]
+
+
+def _printed(first: int, count: int) -> list[list[tuple[str, str, str]]]:
+    """Left, top and address of the labels on each sheet."""
+    page = lr.render_labels_html(
+        [[f"1.1.{i}"] for i in range(1, count + 1)],
+        lr.SHEET_L7651,
+        title="",
+        shortened="",
+        first=first,
+    )
+    return [
+        re.findall(r"left:([\d.]+)mm;top:([\d.]+)mm;.*?class='ia'>(.*?)<", sheet)
+        for sheet in page.split("<div class='sheet'>")[1:]
+    ]
+
+
+@pytest.mark.parametrize(
+    ("first", "left", "top"),
+    [
+        (1, "4.75", "10.7"),
+        (5, "167.15", "10.7"),  # the last one of the first row
+        (6, "4.75", "31.9"),
+        (33, "85.95", "137.9"),  # row 7, column 3
+        (65, "167.15", "265.1"),
+    ],
+)
+def test_the_first_sheet_begins_at_the_label_chosen(
+    first: int, left: str, top: str
+) -> None:
+    sheets = _printed(first, 1)
+    assert sheets == [[(left, top, "1.1.1")]]
+
+
+@pytest.mark.parametrize("first", [2, 33, 65])
+def test_the_next_sheets_begin_at_the_top_left(first: int) -> None:
+    free = 65 - first + 1
+    sheets = _printed(first, free + 65 + 1)
+    assert [len(sheet) for sheet in sheets] == [free, 65, 1]
+    # Each address once and in order, the first one of a sheet at its top left.
+    addresses = [address for sheet in sheets for _left, _top, address in sheet]
+    assert addresses == [f"1.1.{i}" for i in range(1, free + 65 + 2)]
+    for sheet in sheets[1:]:
+        assert sheet[0][:2] == ("4.75", "10.7")
+    # No sheet more than needed.
+    assert [len(sheet) for sheet in _printed(first, free)] == [free]
+
+
+def test_a_first_label_the_sheet_does_not_have_is_brought_into_it() -> None:
+    assert _printed(66, 2) == _printed(65, 2)
+    assert _printed(0, 2) == _printed(-7, 2) == _printed(1, 2)
+
+
+def test_no_devices_give_no_sheet_wherever_it_begins() -> None:
+    assert _printed(1, 0) == _printed(9, 0) == []
+
+
+@pytest.mark.parametrize(
+    ("number", "place"), [(1, (1, 1)), (5, (1, 5)), (6, (2, 1)), (65, (13, 5))]
+)
+def test_the_place_of_a_label(number: int, place: tuple[int, int]) -> None:
+    assert lr.SHEET_L7651.place(number) == place

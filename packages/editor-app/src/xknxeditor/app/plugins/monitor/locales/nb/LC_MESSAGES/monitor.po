@@ -162,6 +162,9 @@ msgstr "Start busmonitor"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Busmonitoren kobler til grensesnittet i busmonitormodus. Den normale tilkoblingen er lukket mens busmonitoren kjører: ingenting kan sendes eller lastes ned i den tiden. Når busmonitoren stoppes, gjenopprettes den normale tilkoblingen.\n\nStarte busmonitoren?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Busmonitoren støtter ikke KNX IP Secure, som dette grensesnittet sist var tilkoblet med."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Busmonitoren støttes ikke for denne tilkoblingstypen. Den krever en tunneling-tilkobling."
 
@@ -197,9 +200,6 @@ msgstr "Hvis du laster inn et opptak, erstattes telegrammene, også de som er la
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "De lagrede telegrammene i gruppemonitoren kunne ikke leses. Filen ble beholdt som {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Ikke sendt: «Blokker skriving til bussen» er slått på (Innstillinger > Tilkobling)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Hvis du laster inn et opptak, erstattes telegrammene, og opptaket stoppes. Fortsette?"
@@ -513,9 +513,6 @@ msgstr "Hvor mange telegrammer busmonitoren beholder før de eldste forkastes. 0
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Hvor mange telegrammer busaktiviteten beholder før de eldste forkastes. 0 = ubegrenset."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Ikke sendt: en beskyttet gruppeadresse er blant dem (Innstillinger > Tilkobling)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Beskyttet gruppeadresse: ingenting sendes til den (Innstillinger > Tilkobling)"
 
@@ -611,3 +608,6 @@ msgstr "Lørdag"
 
 msgid "Sunday"
 msgstr "Søndag"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (fra gruppeobjekter)"

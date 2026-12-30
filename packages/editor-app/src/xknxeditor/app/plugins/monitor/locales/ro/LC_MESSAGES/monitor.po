@@ -40,6 +40,9 @@ msgstr "Nu este setată nicio adresă de gateway."
 msgid "The interface does not support bus monitor mode."
 msgstr "Interfața nu acceptă modul monitor de magistrală."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Monitorul de magistrală nu acceptă KNX IP Secure, cu care această interfață a fost conectată ultima dată."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Monitorul de magistrală nu este acceptat pentru acest tip de conexiune. Necesită o conexiune prin tunelare."
 
@@ -246,9 +249,6 @@ msgstr "Încărcarea unei înregistrări înlocuiește telegramele, și pe cele 
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Telegramele salvate ale monitorului de grup nu au putut fi citite. Fișierul lor a fost păstrat ca {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Netrimis: „Blocare scrieri pe magistrală” este activată (Setări > Conexiune)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Încărcarea unei înregistrări înlocuiește telegramele și oprește înregistrarea. Continuați?"
@@ -526,9 +526,6 @@ msgstr "Câte telegrame păstrează monitorul de magistrală înainte de a le el
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Câte telegrame păstrează activitatea magistralei înainte de a le elimina pe cele mai vechi. 0 = nelimitat."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Netrimis: printre ele se află o adresă de grup protejată (Setări > Conexiune)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Adresă de grup protejată: nu i se trimite nimic (Setări > Conexiune)"
 
@@ -624,3 +621,6 @@ msgstr "Sâmbătă"
 
 msgid "Sunday"
 msgstr "Duminică"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (din obiectele de comunicare)"

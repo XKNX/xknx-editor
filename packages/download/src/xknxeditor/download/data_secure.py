@@ -153,6 +153,15 @@ def remove_securer(handler: object, securer: object) -> None:
         current = before
 
 
+def connection_securer(handler: object) -> object | None:
+    """The connection's own securer on ``handler.data_secure``, below those of the sessions
+    installed over it (see :func:`remove_securer`)."""
+    current = getattr(handler, "data_secure", None)
+    while (previous := getattr(current, "_previous", None)) is not None:
+        current = previous
+    return current
+
+
 class DeviceSecurity:
     """Tool Key security material for programming one device.
 

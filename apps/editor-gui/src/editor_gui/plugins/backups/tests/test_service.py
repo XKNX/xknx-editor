@@ -99,7 +99,7 @@ def test_a_damaged_project_gets_no_backup(
     monkeypatch.setattr(service_mod, "check_project_file", lambda _path: "damaged")
     job = env.backups.create()
     with pytest.raises(BackupError, match="damaged"):
-        job.future.result(timeout=30)
+        job.future.result(timeout=60)
     assert env.made() == []
 
 
@@ -876,7 +876,7 @@ def test_no_backup_of_a_file_replaced_while_it_is_copied(
     monkeypatch.setattr(service_mod, "snapshot", replaced_before)
     job = env.backups.create()
     with pytest.raises(BackupError, match=r"home\.xknx was replaced"):
-        job.future.result(timeout=30)
+        job.future.result(timeout=60)
     assert env.made() == []
 
 

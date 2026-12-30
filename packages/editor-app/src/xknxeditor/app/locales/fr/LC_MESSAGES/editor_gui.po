@@ -220,6 +220,15 @@ msgstr "Le port {port} est déjà utilisé par un autre programme ; le serveur 
 msgid "The MCP server could not start: {error}"
 msgstr "Le serveur MCP n'a pas pu démarrer : {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Cet ordinateur n'a pas l'adresse {host}. Utilisez l'une de ses propres adresses, ou 127.0.0.1 pour cet ordinateur uniquement."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "L'adresse {host} est introuvable. Vérifiez comment elle est écrite, ou utilisez 127.0.0.1 pour cet ordinateur uniquement."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Le système n'autorise pas l'éditeur à utiliser le port {port}. Choisissez un autre port, généralement supérieur à 1023."
+
 msgid "Start Server"
 msgstr "Démarrer le serveur"
 
@@ -1135,8 +1144,8 @@ msgstr "Télécharger"
 msgid "Install Update"
 msgstr "Installer la mise à jour"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "« Installer la mise à jour » télécharge le programme d'installation, ferme XKNX Editor et le redémarre avec le projet ouvert."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "« Installer la mise à jour » télécharge la mise à jour, ferme XKNX Editor et le redémarre avec le projet ouvert."
 
 msgid "Downloading the update…"
 msgstr "Téléchargement de la mise à jour…"
@@ -1419,6 +1428,9 @@ msgstr "Trop de mots de passe erronés. Veuillez réessayer dans quelques minute
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Le port {port} est déjà utilisé par un autre programme ; l'interface navigateur ne peut donc pas y démarrer. Démarrez-la avec un autre port (p. ex. --web={example}) ou sans port pour en prendre un libre."
+
+msgid "The browser UI could not start: {error}"
+msgstr "L'interface navigateur n'a pas pu démarrer : {error}"
 
 msgid "Open in Browser"
 msgstr "Ouvrir dans le navigateur"
@@ -1966,6 +1978,12 @@ msgstr[2] "{count} versions de produit de {name}, toutes déjà dans le catalogu
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{versions} importées depuis {name}, {new} :"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Ces produits du catalogue proviennent d'un projet et ont d'autres données produit que ce fichier. Le catalogue conserve les données du projet. Pour utiliser celles du fichier, supprimez les produits du catalogue et chargez à nouveau le fichier :"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Ces produits du catalogue proviennent d'un projet et ont un programme d'application en commun avec ce fichier, mais son contenu est différent. Les appareils avec ce programme d'application utilisent soit la version du projet, soit celle du fichier :"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} version de produit"
@@ -2049,6 +2067,12 @@ msgstr "Ouvrir le dernier projet au démarrage"
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Si aucun projet n'est indiqué au démarrage, ouvre le dernier projet ouvert. Un projet protégé demande son mot de passe, sauf si --password-file le fournit."
+
+msgid "Show the description of a device before its name"
+msgstr "Afficher la description d'un participant avant son nom"
+
+msgid "In Topology and Buildings."
+msgstr "Dans Topologie et Bâtiments."
 
 msgid "Tool catalog"
 msgstr "Catalogue des outils"
@@ -2277,3 +2301,18 @@ msgstr "Classique"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "L’interface utilisateur changera au prochain démarrage de l’éditeur."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} appareil n'est sur aucune ligne et manque dans le projet ETS exporté. Placez-le d'abord sur une ligne puis exportez à nouveau."
+msgstr[1] "{count} d'appareils ne sont sur aucune ligne et manquent dans le projet ETS exporté. Placez-les d'abord sur une ligne puis exportez à nouveau."
+msgstr[2] "{count} appareils ne sont sur aucune ligne et manquent dans le projet ETS exporté. Placez-les d'abord sur une ligne puis exportez à nouveau."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Ajoutez les données produit manquantes au catalogue et relancez l’exportation: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Sauvegarder le projet importé sous"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Rien n’a été ouvert. L’importation a besoin d’un emplacement pour le nouveau fichier de projet."

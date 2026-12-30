@@ -13,6 +13,9 @@ msgstr "Tæki"
 msgid "Configure"
 msgstr "Stilla"
 
+msgid "First Label"
+msgstr "Fyrsti merkimiði"
+
 msgid "History"
 msgstr "Saga"
 
@@ -58,6 +61,12 @@ msgstr "Framsetning hópvistfanga"
 msgid "Created by"
 msgstr "Búið til af"
 
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Röð {row}, dálkur {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Merkimiðinn sem fyrsta örkin byrjar á, fyrir örk sem þegar er byrjað á. Talið er röð fyrir röð frá efra horni til vinstri."
+
 msgid "Tool Version"
 msgstr "Útgáfa tóls"
 
@@ -75,6 +84,12 @@ msgstr "Auðkenni verkefnis"
 
 msgid "Original Project ID"
 msgstr "Upprunalegt auðkenni verkefnis"
+
+msgid "Project Number"
+msgstr "Verkefnisnúmer"
+
+msgid "Contract Number"
+msgstr "Samningsnúmer"
 
 msgid "Master Data (Signed)"
 msgstr "Grunngögn (undirrituð)"
@@ -891,6 +906,22 @@ msgstr "Eyða möppu"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Eyða þessari möppu og öllum hópvistföngum í henni? Hægt er að afturkalla þetta."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Þessi mappa er tóm. Eyða henni? Hægt er að afturkalla þetta."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} hópi í henni er einnig eytt."
+msgstr[1] "{count} hópum í henni er einnig eytt."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} hópvistfangi er eytt."
+msgstr[1] "{count} hópvistföngum er eytt."
+
+msgid "There is no group address in it."
+msgstr "Ekkert hópvistfang er í henni."
+
 msgid "Apply changes to all channels"
 msgstr "Nota breytingar á allar rásir"
 
@@ -1013,6 +1044,18 @@ msgstr "Hætt við"
 
 msgid "failed"
 msgstr "mistókst"
+
+msgid "Show Device"
+msgstr "Sýna tæki"
+
+msgid "This is no operation on a device of the project"
+msgstr "Þetta er ekki aðgerð á tæki í verkefninu"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Þessi aðgerð tilheyrir verkefni sem var opið áður"
+
+msgid "The device was deleted from the project"
+msgstr "Tækinu var eytt úr verkefninu"
 
 msgid "No details available"
 msgstr "Engar nánari upplýsingar tiltækar"
@@ -1218,11 +1261,14 @@ msgstr "Viltu taka upp raðnúmer þess? Forritunin hefst þá aftur með því 
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Tækið á vistfanginu {address} hefur raðnúmerið {found}, verkefnið hefur {stored} fyrir þetta tæki."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Viltu taka upp raðnúmer þess og forrita þetta tæki? Forritunin hefst þá aftur og skrifar yfir það. Með Nei er ekkert skrifað."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Viltu taka upp raðnúmer þess og forrita þetta tæki? Forritunin hefst þá aftur og hleður öllu í það: verkforriti, færibreytum, hópsamskiptum og, ef við á, stillingum miðils (IP-stillingum). Með Nei er ekkert skrifað."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur með því."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur og hleður öllu í tækið ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Viltu skrifa yfir verkforritið (þetta getur tekið nokkrar mínútur)?"
@@ -1605,6 +1651,21 @@ msgstr "Borið saman við {name}:"
 msgid "Different"
 msgstr "Ólíkt"
 
+msgid "All differences"
+msgstr "Allur munur"
+
+msgid "Filter differences…"
+msgstr "Sía mun…"
+
+msgid "No difference fits the filter."
+msgstr "Enginn munur passar við síuna."
+
+msgid "This element was deleted since the comparison."
+msgstr "Þessu atriði var eytt eftir samanburðinn."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Annað verk er að nota verkefnið. Reyndu aftur eftir augnablik."
+
 msgid "Save…"
 msgstr "Vista…"
 
@@ -1760,6 +1821,10 @@ msgstr "Aðeins er hægt að úthluta öruggu hópvistfangi á örugg göng tæk
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ekki eru öll tæki sem tengd eru þessu hópvistfangi gangsett á öruggan hátt, svo ekki er hægt að gera það öruggt."
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: samskiptahluturinn {object} hefur gagnagerðina {object_type}, hópvistfangið {address} heldur {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -3859,6 +3924,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} hópur fékk aðra lýsingu."
 msgstr[1] "{count} hópar fengu aðra lýsingu."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} hópur fékk annað heiti:"
+msgstr[1] "{count} hópar fengu annað heiti:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} hópvistfang fékk annað heiti:"
+msgstr[1] "{count} hópvistföng fengu annað heiti:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7047,6 +7122,15 @@ msgstr "Rásarúthlutanir"
 msgid "No channel assignments saved on this line."
 msgstr "Engar rásarúthlutanir vistaðar á þessari línu."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (vistað fyrir vistfang {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Vistað fyrir annað tæki ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Fjarlægja úthlutun“ fjarlægir úthlutunina sem er vistuð fyrir vistfang {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Engar rásir af þessari gerð eru virkar í færibreytum tækisins."
 
@@ -7147,6 +7231,17 @@ msgstr "Hvorki sendir né tekur við"
 
 msgid "The product data of the device is missing"
 msgstr "Vörugögn tækisins vantar"
+
+msgid "Not linked yet"
+msgstr "Ekki tengt enn"
+
+msgid "Sender: {devices}"
+msgstr "Sendandi: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} tengdur samskiptahlutur"
+msgstr[1] "{count} tengdir samskiptahlutir"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

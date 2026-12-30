@@ -530,14 +530,16 @@ class ProjectFileMixin(Declared):
     def take_notices(self) -> list[tuple[str, str]]:
         """The messages since the last call, as (level, text): about local copies, about projects
         that were replaced, about group addresses edits put in the clear, about devices whose
-        security tables are too small after an edit, and about group addresses whose data point
-        type an edit made one of another size than their group objects."""
+        security tables are too small after an edit, about group addresses whose data point type
+        an edit made one of another size than their group objects, and about group objects linked
+        to a group address of another data point type."""
         taken = self.notices
         del self._notices[: len(taken)]
         for text in (
             self._unsecured_notice(),
             self._outgrown_notice(),
             self._size_mismatch_notice(),
+            self._other_types_notice(),
         ):
             if text is not None:
                 taken.append(("warning", text))

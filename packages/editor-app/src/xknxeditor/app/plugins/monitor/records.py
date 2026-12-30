@@ -17,6 +17,7 @@ from xknxeditor.app.plugins.connection.busmonitor import (
     L_BUSMON_IND,
     TP1Acknowledgement,
 )
+from xknxeditor.app.plugins.monitor import frames
 from xknxeditor.app.plugins.monitor.frames import (
     L_DATA_IND,
     FrameInfo,
@@ -114,19 +115,48 @@ class MonitorRecord:
     _frame: FrameInfo | None = field(default=None, repr=False)
     _sample: StatisticsSample | None = field(default=None, init=False, repr=False)
     _decoded: bool = field(default=False, repr=False)
+    # With which version of the group keys it could not be decrypted; None for a telegram that
+    # needs none, or was decrypted: that one stays as it is.
+    _tried: int | None = field(default=None, repr=False)
     cells: tuple[str, ...] | None = field(default=None, repr=False)
     cells_key: object = field(default=None, repr=False)
     haystack: str = field(default="", repr=False)
 
     @property
     def frame(self) -> FrameInfo | None:
+        """The decoded frame. A secured telegram whose key was not there is tried again once
+        there are other keys. The cells follow when their key has ``frames.group_keys_version``."""
         if not self._decoded:
-            self._frame = decode_cemi(self.raw) if self.raw else None
+            # Before the keys are used: newer ones cost no more than another try.
+            version = frames.group_keys_version()
+            frame = decode_cemi(self.raw) if self.raw else None
+            if frame is not None and frame.undecrypted:
+                self._tried = version
+            self._frame = frame
             # Materialize alongside the frame so the first statistics request
             # never allocates one tuple per decoded telegram on the UI thread.
             self._sample = group_sample(self.ticks, self._frame)
             self._decoded = True
+        elif (
+            self._tried is not None
+            and (version := frames.group_keys_version()) != self._tried
+        ):
+            self._decrypt(version)
         return self._frame
+
+    def _decrypt(self, version: int) -> None:
+        """Try again with the keys of ``version``."""
+        known = self._frame
+        keys = frames.secure_group_keys
+        if known is None or keys is None or known.destination not in keys():
+            self._tried = version
+            return
+        frame = decode_cemi(self.raw)
+        if frame is not None and frame.decrypted:
+            self._frame = frame
+            self._tried = None
+        else:
+            self._tried = version
 
     @property
     def is_telegram(self) -> bool:
@@ -187,6 +217,9 @@ class LogPart(NamedTuple):
     continued: bool
     # The number of the oldest record the log still has (of its next one while it is empty).
     first: int
+    # The version of the group keys its secured telegrams are decrypted with: with another one,
+    # those read before can be readable now.
+    keys_version: int = 0
 
 
 class TelegramLog:

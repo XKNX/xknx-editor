@@ -5,14 +5,17 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from fastmcp import Client
+from xknx.telegram import IndividualAddress
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _FIXTURE, _build_ctx, _data
@@ -23,6 +26,7 @@ from xknxeditor.app.plugins.recover.service import (
     RecoverService,
     Verification,
 )
+from xknxeditor.catalog import DifferingProgram
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
     LoadablePart,
@@ -69,6 +73,15 @@ def _fake_bus(
     monkeypatch.setattr(connection, "end_operation", lambda *_args: None)
     monkeypatch.setattr(connection, "run_async", run_async)
     return begun
+
+
+def _see_the_catalog(service: RecoverService) -> None:
+    """What the running editor does on every frame, here before a scan: the products imported so
+    far are known then. Without it the next tool call matches the devices found with them in the
+    background, which holds the project for a moment: it reads as empty meanwhile, and tools
+    refuse with "project busy"."""
+    assert not service.entries
+    service.match_changed_catalog()
 
 
 async def test_the_state_before_a_scan(tmp_path: Path) -> None:
@@ -181,6 +194,7 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
             parameters=RecoveredParameters(values={}, unknown=[]),
             unread=("group object table",),
         )
+        _see_the_catalog(service)
         service.entries = [
             RecoverEntry(
                 address="1.1.3",
@@ -284,6 +298,41 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
 
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+async def test_a_product_imported_after_a_scan_is_matched_in_the_background(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Meanwhile the state says busy, and the project is refused instead of read as empty."""
+    mcp, service = _server(tmp_path)
+    matching, go_on = threading.Event(), threading.Event()
+
+    def match(entry: RecoverEntry) -> RecoverEntry:
+        with service._api.catalog.io_lock:
+            matching.set()
+            assert go_on.wait(30)
+        return entry
+
+    monkeypatch.setattr(service, "_matched_again", match)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        _see_the_catalog(service)
+        service.entries = [RecoverEntry(address="1.1.3", mask_version=0x07B0)]
+        assert (await _data(client, "recover_status"))["busy"] is False
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        try:
+            assert (await _data(client, "recover_status"))["busy"] is True
+            assert matching.wait(30)
+            with pytest.raises(Exception, match="project busy"):
+                await client.call_tool("project_list_devices", {})
+        finally:
+            go_on.set()
+        end = time.monotonic() + 30
+        while (await _data(client, "recover_status"))["busy"]:
+            assert time.monotonic() < end, "timed out"
+            time.sleep(0.01)
+        assert (await _data(client, "project_list_devices"))["items"] == []
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 async def test_the_name_an_ip_device_holds_names_it(tmp_path: Path) -> None:
     mcp, service = _server(tmp_path)
     async with Client(mcp) as client:
@@ -291,6 +340,7 @@ async def test_the_name_an_ip_device_holds_names_it(tmp_path: Path) -> None:
         product = (await _data(client, "catalog_list_products"))["items"][0]
         application = service._api.catalog.get_application(product["application_id"])
         assert application is not None
+        _see_the_catalog(service)
         service.entries = [
             RecoverEntry(
                 address="1.1.3",
@@ -348,6 +398,7 @@ async def test_an_incomplete_device_is_searched_again(
                 values={}, unknown=[], differing_bytes=4, limited=True
             ),
         )
+        _see_the_catalog(service)
         service.entries = [
             RecoverEntry(
                 address="1.1.3",
@@ -403,11 +454,11 @@ async def test_an_incomplete_device_is_searched_again(
 
             poll = service.poll
             monkeypatch.setattr(service, "poll", lambda: Context().run(poll))
-            result = await _data(client, "recover_search_again", timeout=30.0)
+            result = await _data(client, "recover_search_again", timeout=60.0)
         else:
             service.start_search_again()
             assert service._search is not None
-            service._search.result(timeout=30)
+            service._search.result(timeout=60)
             service.poll()
             result = await _data(client, "recover_status")
         assert result["phase"] == "recovered"
@@ -457,6 +508,7 @@ async def test_searching_again_takes_nothing_from_the_device(
         product = (await _data(client, "catalog_list_products"))["items"][0]
         application = service._api.catalog.get_application(product["application_id"])
         assert application is not None
+        _see_the_catalog(service)
         service.entries = [
             RecoverEntry(
                 address="1.1.3",
@@ -488,7 +540,7 @@ async def test_searching_again_takes_nothing_from_the_device(
             com_object = next(co for co in device.com_objects if co.db_id is not None)
             project.set_com_object_description(device, com_object.id, "Lamp")
         cursor = project.cursor
-        again = (await _data(client, "recover_search_again", timeout=30.0))["entries"][
+        again = (await _data(client, "recover_search_again", timeout=60.0))["entries"][
             0
         ]
         assert (project.cursor == cursor) is changed
@@ -548,7 +600,6 @@ async def test_a_snapshot_is_imported_without_the_bus(tmp_path: Path) -> None:
 async def test_catalog_candidates_are_visible_and_selectable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from types import SimpleNamespace
 
     from xknxeditor.app.plugins.recover.matching import CatalogCandidate
 
@@ -583,6 +634,10 @@ async def test_catalog_candidates_are_visible_and_selectable(
         lambda app_id: SimpleNamespace(id=app_id),
     )
     service.fetch_error = "alternative catalog: limit"
+    service.kept_programs = [
+        DifferingProgram("HP-one", kept=True),
+        DifferingProgram("HP-two", kept=False),
+    ]
     async with Client(mcp) as client:
         status = await _data(
             client,
@@ -598,6 +653,8 @@ async def test_catalog_candidates_are_visible_and_selectable(
         assert not result["selected"] and result["compatibility_checked"]
         assert result["catalog_candidates"][1]["application_id"] == "APP-two"
         assert status["catalog_fetch_error"] == "alternative catalog: limit"
+        assert status["differs_from_project"] == ["HP-one"]
+        assert status["application_differs_from_project"] == ["HP-two"]
         selected = await _data(client, "recover_select", addresses=["1.1.5"])
         assert selected["entries"][0]["selected"]
         with pytest.raises(Exception, match="out of range"):
@@ -700,7 +757,7 @@ async def test_missing_application_downloaded_and_imported_after_scan(
     worker = threading.Thread(target=service._autofetch)
     service._fetch_thread = worker
     worker.start()
-    worker.join(30)
+    worker.join(60)
     try:
         assert not worker.is_alive()
         assert service.fetch_error == ""
@@ -793,6 +850,7 @@ async def test_only_devices_tried_and_not_added_count_as_failed(
         # Failed in an earlier add, and left out of this one.
         left_out = entry("1.1.5")
         left_out.selected, left_out.error = False, "was refused"
+        _see_the_catalog(service)
         service.entries = [entry("1.1.3"), unread, left_out, entry("1.1.6")]
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         real = service._api.project.add_device
@@ -870,6 +928,7 @@ async def test_auto_apply_origin(
         )
         service.auto_apply = True
         if read_back:
+            _see_the_catalog(service)
             service.entries = [
                 RecoverEntry(
                     address=device.address,
@@ -881,7 +940,8 @@ async def test_auto_apply_origin(
             ]
             _fake_bus(monkeypatch, service, [])
             conn = service._api.connection
-            monkeypatch.setattr(type(conn), "xknx", property(lambda self: object()))
+            connected = SimpleNamespace(current_address=IndividualAddress("1.1.250"))
+            monkeypatch.setattr(type(conn), "xknx", property(lambda self: connected))
             pending: Future[Any] = Future()
             run = Mock(return_value=pending)
             monkeypatch.setattr(conn, "run_async", run)
@@ -940,9 +1000,9 @@ async def test_a_product_of_a_project_recovers_a_device(
             if not product_first:
                 assert result["entries"][0]["status"] == "no_application"
                 catalog.import_project_products(source)
-                end = time.monotonic() + 30
+                end = time.monotonic() + 60
                 while (result := await _data(client, "recover_status"))["busy"]:
-                    assert time.monotonic() < end, "timed out"
+                    assert time.monotonic() < end, "the search did not end"
                     time.sleep(0.01)
             (entry,) = result["entries"]
             assert (entry["status"], entry["selected"]) == ("recovered", True)

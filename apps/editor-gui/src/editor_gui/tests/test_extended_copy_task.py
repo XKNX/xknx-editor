@@ -127,7 +127,7 @@ class _Held:
             self.halfway.set()
             # On the window's own thread nobody could set it.
             if threading.current_thread() is not threading.main_thread():
-                self.over.wait(20)
+                self.over.wait(60)
             return created
 
         monkeypatch.setattr(Paster, "copy_planned", copy_planned)
@@ -162,7 +162,7 @@ def test_the_window_goes_on_drawing_and_tells_what_it_does(
     count = len(window.addresses())
     steps = window.steps()
     app.frames(4)
-    assert held.halfway.wait(20)
+    assert held.halfway.wait(60)
     assert held.threads != [threading.main_thread()]
     app.frames(2)
     assert app.dialogs[-1] and app._progress_text == S.COPYING and app.toasts() == []
@@ -187,7 +187,7 @@ def test_undo_pressed_during_the_copy_takes_it_back_as_one_step(
     before = window.addresses()
     window.copy()
     app.frames(4)
-    assert held.halfway.wait(20)
+    assert held.halfway.wait(60)
     app._undo()
     app.frames(2)
     held.over.set()

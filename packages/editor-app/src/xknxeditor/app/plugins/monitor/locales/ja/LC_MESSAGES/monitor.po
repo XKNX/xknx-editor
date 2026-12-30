@@ -161,6 +161,9 @@ msgstr "バス・モニターを開始"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "バス・モニターは、インターフェイスをバス・モニター・モードで接続します。バス・モニターの実行中は通常の接続が閉じられ、その間は送信もダウンロードもできません。バス・モニターを停止すると、通常の接続に戻ります。\n\nバス・モニターを開始しますか？"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "バス・モニターは、このインターフェイスの前回の接続で使用された KNX IP Secure をサポートしていません。"
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "この接続タイプではバス・モニターはサポートされていません。トンネリング接続が必要です。"
 
@@ -196,9 +199,6 @@ msgstr "記録を読み込むと、このプロジェクト用に保存された
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "グループ・モニターの保存されたテレグラムを読み取れませんでした。ファイルは {path} として保存されました。"
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "送信されませんでした: 「バスへの書き込みをブロック」がオンです（設定 > 接続）"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "記録を読み込むとテレグラムが置き換えられ、記録が停止します。続行しますか？"
@@ -503,9 +503,6 @@ msgstr "バス・モニターが最も古いものを破棄するまでに保持
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "バス・アクティビティが最も古いものを破棄するまでに保持するテレグラムの数。0 = 無制限。"
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "送信されませんでした: 保護されたグループアドレスが含まれています（設定 > 接続）"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "保護されたグループアドレス: 何も送信されません (設定 > 接続)"
 
@@ -601,3 +598,6 @@ msgstr "土曜日"
 
 msgid "Sunday"
 msgstr "日曜日"
+
+msgid "{type} (from group objects)"
+msgstr "{type}(グループ・オブジェクトから)"

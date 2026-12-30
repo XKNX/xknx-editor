@@ -302,6 +302,13 @@ class MonitorStrings:
         )
 
     @property
+    def BUSMON_NOT_SECURED(self) -> str:
+        return _(
+            "The bus monitor does not support KNX IP Secure, which this interface was last connected "
+            "with."
+        )
+
+    @property
     def BUSMON_NO_ADDRESS(self) -> str:
         return _("No gateway address is set.")
 
@@ -594,16 +601,6 @@ class MonitorStrings:
         return _(
             "Protected group address: nothing is sent to it (Settings > Connection)"
         )
-
-    @property
-    def REPLAY_PROTECTED(self) -> str:
-        return _(
-            "Not sent: a protected group address is among them (Settings > Connection)"
-        )
-
-    @property
-    def REPLAY_BLOCKED(self) -> str:
-        return _("Not sent: Block Bus Writes is on (Settings > Connection)")
 
     @property
     def REPLAY_NOTHING(self) -> str:

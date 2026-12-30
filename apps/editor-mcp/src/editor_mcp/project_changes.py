@@ -55,6 +55,8 @@ def _entry(entry: DiffEntry, names: tuple[str, str], *, sides: bool) -> dict[str
     item: dict[str, Any] = {"key": entry.key, "kind": entry.kind}
     if sides:
         item["only_in"] = entry.only_in
+        item["id"] = None if entry.element is None else entry.element[1]
+        item["name"] = entry.name
     item["detail"] = entry.detail
     if entry.type:
         item["type"] = entry.type

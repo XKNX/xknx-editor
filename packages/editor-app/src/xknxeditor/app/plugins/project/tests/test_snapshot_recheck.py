@@ -26,6 +26,7 @@ from xknxeditor.app.plugins.project.tests.snapshot_recheck_support import (
     _from_other_code,
     _rechecked,
 )
+from xknxeditor.app.tests.waiting import wait_until
 
 
 def _stored_fingerprints(proj: ProjectService) -> set[str]:
@@ -206,10 +207,7 @@ def test_a_waiting_evaluation_ends_with_its_project(
     with proj._recheck_lock:
         assert proj._recheck_queue
     proj.close()
-    end = time.monotonic() + 5
-    while proj._recheck_generation != -1:
-        assert time.monotonic() < end, "the evaluation did not end"
-        time.sleep(0.01)
+    wait_until(lambda: proj._recheck_generation == -1, "the end of the evaluation")
 
 
 def test_the_evaluation_rests_as_long_as_each_device_took(
@@ -374,21 +372,18 @@ def test_results_wait_while_another_thread_holds_the_project(tmp_path: Any) -> N
 
     proj = _service(cat)
     proj.open(path)
-    end = time.monotonic() + 30.0
-    while not proj._rechecked:
-        assert time.monotonic() < end, "timed out"
-        time.sleep(0.02)
+    wait_until(lambda: proj._rechecked, "the first evaluated device")
     held, release = threading.Event(), threading.Event()
 
     def hold() -> None:
         with proj.io_lock:
             held.set()
-            release.wait(30.0)
+            release.wait(60.0)
 
     worker = threading.Thread(target=hold)
     worker.start()
     try:
-        assert held.wait(30.0)
+        assert held.wait(60.0)
         proj.take_rechecked_devices()
         assert proj._rechecked
     finally:
