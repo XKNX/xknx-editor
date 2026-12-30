@@ -24,11 +24,11 @@ from editor_gui.tests.web_support import (
     _parse_frame,
     _receive_until,
     _serve,
-    _wait_until,
     _ws,
 )
 from editor_gui.web import frames, server
 from editor_gui.web.server import WebHub
+from xknxeditor.app.tests.waiting import wait_until
 
 _COMMAND = struct.pack("<ffffIIII", 0, 0, 640, 480, 7, 0, 0, 3)
 
@@ -287,7 +287,7 @@ def test_the_page_has_the_arrays_of_the_server(hub: WebHub) -> None:
         page = browser.new_page()
         page.add_init_script(_KEEP_ARRAYS)
         page.goto(_serve(hub))
-        _wait_until(lambda: hub.size is not None)
+        wait_until(lambda: hub.size is not None)
         for index_size, array in ((2, "Uint16Array"), (4, "Uint32Array")):
             frame = _made_up_frame(index_size)
             page.evaluate("window.given = []")
@@ -347,7 +347,7 @@ def test_a_page_from_before_an_update_draws_nothing_of_the_new_layout(
             times=1,
         )
         page.goto(network.url + network.path)
-        _wait_until(lambda: hub.size is not None)
+        wait_until(lambda: hub.size is not None)
         page.wait_for_function("() => window.xknxWebStats.events > 0")
 
         updated = WebHub(tmp_path / "updated")

@@ -9,7 +9,10 @@ An entry is copied as it is stored, like ETS does, except for what belongs to on
 - a configuration read off a panel (RCP) and the Siemens DALI plug-ins' data, which is mostly the
   devices found, so it is not copied.
 
-An entry its plug-in marked with ``DoNotCopy`` is not copied either. What is not copied is told."""
+An entry its plug-in marked with ``DoNotCopy`` is not copied either. What is not copied is told.
+
+The lamps and sensors assigned in a Siemens DALI-2 gateway are parameters, and left out of those a
+copy gets (:meth:`PluginCopyMixin.parameters_to_copy`)."""
 
 import contextlib
 from collections import Counter
@@ -27,7 +30,12 @@ from xknxeditor.app.plugins.project.service_mixins.carry_over import (
     matching_object,
     shortfall_text,
 )
+from xknxeditor.app.siemens_dali2_assignments import (
+    has_assignments,
+    mapping_parameter_ref_ids,
+)
 from xknxeditor.dali.backup_copy import for_another_gateway
+from xknxeditor.dali.profiles import siemens_dali2_line_count
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.events import COM_OBJECT_FLAGS
 from xknxeditor.proj.core.service import BinaryDataEntry, ComObjectRef
@@ -42,7 +50,14 @@ if TYPE_CHECKING:
     )
     from xknxeditor.app.plugins.project.paste import Shortfall
 
-__all__ = ["OnLost", "OwnSettings", "PluginCopyMixin", "PluginData", "not_copied_text"]
+__all__ = [
+    "CopiedParameters",
+    "OnLost",
+    "OwnSettings",
+    "PluginCopyMixin",
+    "PluginData",
+    "not_copied_text",
+]
 
 # Told what a copy does not get: the name of its source, and what it is.
 OnLost = Callable[[str, str], None]
@@ -116,6 +131,21 @@ class PluginData:
     def holds_links(self) -> bool:
         """Whether a download wants the links in the data to be those in the project."""
         return getattr(self.provider, "holds_links", False)
+
+
+@dataclass(frozen=True)
+class CopiedParameters:
+    """The parameter values a copy of the device ``label`` gets, by reference. ``dali_devices``
+    tells that the device has assigned DALI devices, which are not among them."""
+
+    label: str = ""
+    values: tuple[tuple[str, str], ...] = ()
+    dali_devices: bool = False
+
+    def tell_lost(self, on_lost: OnLost | None) -> None:
+        """Tell ``on_lost`` what a copy does not get; to call once per copy."""
+        if self.dali_devices and on_lost is not None:
+            on_lost(self.label, S.COPY_LOST_DALI_DEVICES)
 
 
 @dataclass(frozen=True)
@@ -207,6 +237,31 @@ class PluginCopyMixin(Declared):
         row = self._device_row(node_id)
         rows = row.binary_data if row is not None else ()
         return {entry.name: BinaryDataEntry.of(entry) for entry in rows}
+
+    def parameters_to_copy(self, node_id: int) -> CopiedParameters | None:
+        """The parameter values of the device for a copy of it, without the lamps and sensors
+        assigned in a Siemens DALI-2 gateway: a copy is on another DALI line. None when the
+        device does not exist, or is such a gateway whose assignments cannot be told apart."""
+        row = self._device_row(node_id)
+        if row is None:
+            return None
+        values = tuple((p.ref_id, p.value) for p in row.parameters)
+        label = self._source_label(row)
+        app = self._resolve_app(
+            row.hardware2program_ref_id, row.application_program_ref_id
+        )
+        # Asked first: the device of any other application need not be built.
+        if app is None or not siemens_dali2_line_count(app.id):
+            return CopiedParameters(label, values)
+        device = self.find_device_by_node_id(node_id)
+        if device is None or device.dynamic_ui is None:
+            return None
+        excluded = mapping_parameter_ref_ids(device)
+        return CopiedParameters(
+            label,
+            tuple((ref, value) for ref, value in values if ref not in excluded),
+            has_assignments(device),
+        )
 
     def plugin_data(self, node_id: int) -> PluginData:
         """The plug-in data of the device, for :meth:`copy_plugin_data`."""

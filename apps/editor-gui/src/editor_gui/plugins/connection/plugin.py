@@ -350,6 +350,10 @@ class ConnectionPlugin:
                 S.SELECT_CONNECTION_FAILED.format(name=name, error=error)
             )
             imgui.pop_style_color()
+        if self.session.select_unsecured_refused:
+            imgui.text_wrapped(
+                S.SELECT_CONNECTION_UNSECURED.format(action=S.MENU_CONNECT_UNSECURED)
+            )
         imgui.text_wrapped(S.SELECT_CONNECTION_INSTEAD)
         imgui.separator()
         connecting = self.session.state in (
@@ -1319,6 +1323,11 @@ class ConnectionPlugin:
             self.session.retry()
         if refusal is not None:
             imgui.text_wrapped(refusal)
+        elif (
+            self.session.unsecured_refused
+            and imgui.menu_item(S.MENU_CONNECT_UNSECURED, "", False)[0]
+        ):
+            self.session.connect_unsecured()
 
     def _render_gateway_details(self) -> None:
         """The connected gateway's name, individual address, KNXnet/IP version and services; for
@@ -1341,6 +1350,9 @@ class ConnectionPlugin:
                 imgui.text_colored(status_color("error"), error)
                 imgui.pop_text_wrap_pos()
             return
+        secured = self.session.secured
+        if secured is not None:
+            imgui.text(S.GATEWAY_SECURED if secured else S.GATEWAY_NOT_SECURED)
         gateway = self.session.gateway_description
         if gateway is None:
             return

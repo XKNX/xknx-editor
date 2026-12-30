@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 
 import pytest
 from xknx.exceptions import ManagementConnectionTimeout
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
@@ -35,7 +36,13 @@ from xknxeditor.recover import (
 )
 
 # Profiles with an application per number of lines, and the applications with two.
-_SEVERAL_APPLICATIONS = ("theben-s", "ipas-gc16", "ekinex", "johnson-controls")
+_SEVERAL_APPLICATIONS = (
+    "theben-s",
+    "ipas-gc16",
+    "ekinex",
+    "johnson-controls",
+    "p64-siblings",
+)
 _TWO_LINES = (
     "M-0048_A-DA23-21",
     "M-00EF_A-DA23-11",
@@ -324,7 +331,9 @@ async def test_recovery_service_selects_dali_reader_before_connection_closes(
     api = SimpleNamespace(
         project=project,
         connection=SimpleNamespace(
-            xknx=object(), interface_max_apdu_length=None, master=None
+            xknx=SimpleNamespace(current_address=IndividualAddress("1.1.250")),
+            interface_max_apdu_length=None,
+            master=None,
         ),
     )
     service = RecoverService(api)
@@ -459,6 +468,9 @@ def test_a_read_only_gateway_is_recovered_without_its_dali_configuration():
     assert dali.addin_reader(_application("M-00EF_A-DA22-10-0000", 1)) is None
     assert dali.addin_reader(_application("M-00B6_A-DA23-10-0000", 2)) is None
     assert dali.addin_reader(_application("M-019C_A-C02F-11-0000", 1)) is None
+    assert dali.addin_reader(_application("M-0064_A-7311-20-0000", 1)) is None
+    assert dali.addin_reader(_application("M-006C_A-C031-22-0000", 1)) is None
+    assert dali.addin_reader(_application("M-00B6_A-DA11-21-0000", 1)) is None
     # Verified layouts are recovered, including read-only profiles with application checks.
     assert dali.addin_reader(_application("M-0064_A-7313-40-94C6", 2)) is not None
     assert dali.addin_reader(_application("M-0064_A-7312-40-C823", 1)) is not None
@@ -503,6 +515,14 @@ def test_a_read_only_gateway_is_recovered_without_its_dali_configuration():
         ("M-006C_A-C02F-40-06FB-O00EF", 1, "006CC02F40", True),
         ("M-006C_A-C02F-40-06FB-O00EF", 1, "006CC03040", False),
         ("M-006C_A-C02F-40-06FB-O00EF", 1, "019CC02F40", False),
+        ("M-0064_A-7311-21-35AD-O00EF", 1, "0064731121", True),
+        ("M-0064_A-7311-21-35AD-O00EF", 1, "0064731120", False),
+        ("M-006C_A-C031-21-DA28-O00EF", 1, "006CC03121", True),
+        ("M-006C_A-C031-21-DA28-O00EF", 1, "006CC03122", False),
+        ("M-019C_A-C031-21-9348-O00EF", 1, "019CC03121", True),
+        ("M-019C_A-C031-21-9348-O00EF", 1, "006CC03121", False),
+        ("M-0077_A-DA11-21-A287-O00EF", 1, "0077DA1121", True),
+        ("M-0077_A-DA11-21-A287-O00EF", 1, "0048DA1121", False),
     ],
 )
 async def test_read_only_recoverable_gateways_check_their_application(
@@ -514,7 +534,8 @@ async def test_read_only_recoverable_gateways_check_their_application(
     programmer = _Programmer(profile, count, application=running)
     captured = await dali.addin_reader(app)(programmer)
     assert list(captured) == ([app.id] if fits else [])
-    assert any(index == 6 for index, *_ in programmer.reads) is fits
+    base = profile.object_index_base
+    assert any(index == base for index, *_ in programmer.reads) is fits
     if count == 2:
         assert any(index == 7 for index, *_ in programmer.reads) is fits
 

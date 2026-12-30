@@ -6,11 +6,14 @@ from xknx.exceptions import IPSecureError, RequestResponseError
 from xknx.knxip.error_code import ErrorCode
 
 from xknxeditor.app.plugins.connection.messages import S
+from xknxeditor.app.plugins.connection.secured import UnsecuredConnectionError
 
 
 def connect_failure_reason(error: BaseException) -> str | None:
     """Why the connect failed with ``error``, None when that error says it itself. xknx raises
     the same error for every tunnel that could not be opened; what went wrong is its cause."""
+    if isinstance(error, UnsecuredConnectionError):
+        return str(error)
     cause = error.__cause__
     if isinstance(cause, IPSecureError):
         return S.CONNECT_SECURE_REFUSED

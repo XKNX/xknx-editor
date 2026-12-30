@@ -13,6 +13,9 @@ msgstr "Dispozitive"
 msgid "Configure"
 msgstr "Configurare"
 
+msgid "First Label"
+msgstr "Prima etichetă"
+
 msgid "History"
 msgstr "Istoric"
 
@@ -58,6 +61,12 @@ msgstr "Stil adrese de grup"
 msgid "Created by"
 msgstr "Creat de"
 
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Rândul {row}, coloana {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Eticheta de la care începe prima coală, pentru o coală deja începută. Se numără rând cu rând din stânga sus."
+
 msgid "Tool Version"
 msgstr "Versiune instrument"
 
@@ -75,6 +84,12 @@ msgstr "ID proiect"
 
 msgid "Original Project ID"
 msgstr "ID proiect original"
+
+msgid "Project Number"
+msgstr "Număr proiect"
+
+msgid "Contract Number"
+msgstr "Număr contract"
 
 msgid "Master Data (Signed)"
 msgstr "Date master (semnate)"
@@ -897,6 +912,24 @@ msgstr "Ștergere folder"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Ștergeți acest folder și toate adresele de grup din el? Operația poate fi anulată."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Acest folder este gol. Îl ștergeți? Operația poate fi anulată."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Se șterge și {count} grup din el."
+msgstr[1] "Se șterg și {count} grupuri din el."
+msgstr[2] "Se șterg și {count} de grupuri din el."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Se șterge {count} adresă de grup."
+msgstr[1] "Se șterg {count} adrese de grup."
+msgstr[2] "Se șterg {count} de adrese de grup."
+
+msgid "There is no group address in it."
+msgstr "Nu conține nicio adresă de grup."
+
 msgid "Apply changes to all channels"
 msgstr "Aplicare modificări la toate canalele"
 
@@ -1022,6 +1055,18 @@ msgstr "Revocată"
 
 msgid "failed"
 msgstr "eșuată"
+
+msgid "Show Device"
+msgstr "Afișează dispozitivul"
+
+msgid "This is no operation on a device of the project"
+msgstr "Aceasta nu este o operație pe un dispozitiv din proiect"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Această operație aparține unui proiect deschis anterior"
+
+msgid "The device was deleted from the project"
+msgstr "Dispozitivul a fost șters din proiect"
 
 msgid "No details available"
 msgstr "Nu sunt disponibile detalii"
@@ -1227,11 +1272,14 @@ msgstr "Doriți să preluați numărul său de serie? Programarea pornește atun
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Dispozitivul de la adresa {address} are numărul de serie {found}, proiectul are {stored} pentru acest dispozitiv."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Doriți să preluați numărul său de serie și să programați acest dispozitiv? Programarea pornește atunci din nou și îl suprascrie. Cu Nu, nu se scrie nimic."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Doriți să preluați numărul său de serie și să programați acest dispozitiv? Programarea pornește atunci din nou și încarcă totul în el: programul de aplicație, parametrii, comunicarea de grup și, dacă există, configurarea mediului (setări IP). Cu Nu, nu se scrie nimic."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numărul de serie {serial} a fost preluat: programarea pornește din nou cu acesta."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Numărul de serie {serial} a fost preluat: programarea pornește din nou și încarcă totul în dispozitiv ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Doriți să suprascrieți programul de aplicație (poate dura câteva minute)?"
@@ -1614,6 +1662,21 @@ msgstr "Comparat cu {name}:"
 msgid "Different"
 msgstr "Diferit"
 
+msgid "All differences"
+msgstr "Toate diferențele"
+
+msgid "Filter differences…"
+msgstr "Filtrare diferențe…"
+
+msgid "No difference fits the filter."
+msgstr "Nicio diferență nu corespunde filtrului."
+
+msgid "This element was deleted since the comparison."
+msgstr "Acest element a fost șters după comparare."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Proiectul este folosit de altă operație. Încercați din nou peste câteva momente."
+
 msgid "Save…"
 msgstr "Salvare…"
 
@@ -1769,6 +1832,10 @@ msgstr "O adresă de grup securizată poate fi atribuită numai unui tunel secur
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nu toate dispozitivele legate de această adresă de grup sunt puse în funcțiune securizat, așa că ea nu poate fi securizată."
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: obiectul de comunicare {object} are tipul de date {object_type}, adresa de grup {address} păstrează {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -3925,6 +3992,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grup a primit altă descriere."
 msgstr[1] "{count} grupuri au primit altă descriere."
 msgstr[2] "{count} de grupuri au primit altă descriere."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grup a primit alt nume:"
+msgstr[1] "{count} grupuri au primit alt nume:"
+msgstr[2] "{count} de grupuri au primit alt nume:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} adresă de grup a primit alt nume:"
+msgstr[1] "{count} adrese de grup au primit alt nume:"
+msgstr[2] "{count} de adrese de grup au primit alt nume:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7148,6 +7227,15 @@ msgstr "Atribuiri de canale"
 msgid "No channel assignments saved on this line."
 msgstr "Nu există atribuiri de canale salvate pe această linie."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (salvat pentru adresa {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Salvat pentru alt dispozitiv ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Elimină atribuirea” elimină atribuirea salvată pentru adresa {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Nu există canale de acest tip activate în parametrii dispozitivului."
 
@@ -7252,6 +7340,18 @@ msgstr "Nici nu transmite, nici nu recepționează"
 
 msgid "The product data of the device is missing"
 msgstr "Lipsesc datele de produs ale dispozitivului"
+
+msgid "Not linked yet"
+msgstr "Încă nelegată"
+
+msgid "Sender: {devices}"
+msgstr "Emițător: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} obiect de comunicare legat"
+msgstr[1] "{count} obiecte de comunicare legate"
+msgstr[2] "{count} de obiecte de comunicare legate"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

@@ -339,7 +339,7 @@ class ProjectImportMixin(Declared):
         # dialog's name field gets mangled into ":"-separated segments.
         self._log.debug("opening knxproj import destination dialog", source=source)
         self._import_knxproj_save_dialog = file_dialogs.save_file(
-            S.FILE_DIALOG_PROJECT_SAVE_TITLE,
+            S.FILE_DIALOG_IMPORT_PROJECT_SAVE_TITLE,
             Path(source).with_suffix(".xknx").name,
             [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
             pfd.opt.force_overwrite,

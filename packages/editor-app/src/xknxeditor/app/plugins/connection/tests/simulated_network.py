@@ -136,7 +136,8 @@ class _Network:
         config = connection_config
         target = (
             config.multicast_group
-            if config.connection_type is ConnectionType.ROUTING
+            if config.connection_type
+            in (ConnectionType.ROUTING, ConnectionType.ROUTING_SECURE)
             else config.gateway_ip
         )
         link = _Link(self, xknx, target, config)

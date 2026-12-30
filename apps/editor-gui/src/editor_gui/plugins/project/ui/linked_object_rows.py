@@ -80,7 +80,7 @@ class LinkedObjectRows:
         if not linked.loaded:
             # Such a device cannot be opened.
             _wrapped(linked.device_text)
-            _wrapped(_object_text(linked), disabled=True)
+            _wrapped(object_text(linked), disabled=True)
             return
         ident = f"linked{linked.com_object_id}"
         if _link(linked.device_text, ident):
@@ -92,7 +92,7 @@ class LinkedObjectRows:
             if imgui.menu_item(S.GA_LINK_SHOW_OBJECT, "", False, known)[0]:
                 self.show_object(linked.com_object_id)
             imgui.end_popup()
-        _wrapped(_object_text(linked), disabled=True)
+        _wrapped(object_text(linked), disabled=True)
 
 
 def _address_text(address: FunctionAddress) -> str:
@@ -100,7 +100,7 @@ def _address_text(address: FunctionAddress) -> str:
     return f"{text}  ({M.FUNCTION_ROLE(address.role)})" if address.role else text
 
 
-def _object_text(linked: LinkedGroupObject) -> str:
+def object_text(linked: LinkedGroupObject) -> str:
     """The number and name of a group object, and below them whether it sends and receives."""
     if linked.number is None:
         # Without the product data, flags the project does not store are not known either.
@@ -109,10 +109,10 @@ def _object_text(linked: LinkedGroupObject) -> str:
             return lines[0]
     else:
         lines = [f"{linked.number}  {linked.name}".strip()]
-    return "\n".join([*lines, _direction(linked)])
+    return "\n".join([*lines, linked_direction(linked)])
 
 
-def _direction(linked: LinkedGroupObject) -> str:
+def linked_direction(linked: LinkedGroupObject) -> str:
     if linked.sends:
         return S.LINKED_SENDS_AND_RECEIVES if linked.receives else S.LINKED_SENDS
     return S.LINKED_RECEIVES if linked.receives else S.LINKED_NO_DIRECTION

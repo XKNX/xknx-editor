@@ -924,3 +924,264 @@ def test_panel_preserves_saved_rnd_over_stale_cache_and_does_not_fallback_on_uns
     finally:
         imgui.destroy_context(context)
         project.close()
+
+
+LAMP, NEW = 0x112233, 0xABCDEF
+
+
+class _AssignmentTab:
+    """The tab of a gateway in a real project, with a scan; records what it draws."""
+
+    def __init__(self, tmp_path, monkeypatch, *, sensors=False):
+        from xknxeditor.app.plugins.base import Logger
+        from xknxeditor.app.plugins.catalog.service import CatalogService
+        from xknxeditor.app.plugins.logger.service import LogService
+        from xknxeditor.app.plugins.project.service import ProjectService
+        from xknxeditor.app.plugins.project.tests.siemens_dali2_support import (
+            build_siemens_dali2_app,
+        )
+
+        app = build_siemens_dali2_app()
+        self.project = ProjectService(CatalogService(tmp_path / "catalog.db"))
+        self.project.set_logger(Logger(LogService(), "project"))
+        self.project.new(tmp_path / "moved.xknx")
+        monkeypatch.setattr(self.project, "_resolve_app", lambda *args: app)
+        monkeypatch.setattr(self.project, "_application_source", lambda *args: None)
+        self.node_id = self.project.add_device("P-1", "HP-1", "DALI-2", app)
+        self.panel = SiemensDali2Panel(
+            lambda *args: None,
+            _generation=lambda: self.project.generation,
+            _project=self.project,
+        )
+        self.sensors = sensors
+        self.state = self.panel._state(self.gateway)
+        self.state.sensors = sensors
+        self.press = ""
+        self.pick: str | None = None
+        self.buttons: list[str] = []
+        self.texts: list[str] = []
+        self.entries: list[str] = []
+
+        def button(label, *_size):
+            self.buttons.append(label)
+            return label == self.press
+
+        def combo(label, index, items):
+            if "_pick" not in label:
+                return False, index
+            self.entries = items
+            if self.pick is None:
+                return False, index
+            return True, next(
+                i for i, entry in enumerate(items) if entry.startswith(self.pick)
+            )
+
+        monkeypatch.setattr(imgui, "button", button)
+        monkeypatch.setattr("editor_gui.plugins.project.ui.siemens_dali2.combo", combo)
+        for name in ("text_unformatted", "text_wrapped"):
+            monkeypatch.setattr(imgui, name, self.texts.append)
+
+    @property
+    def gateway(self):
+        gateway = self.project.find_device_by_node_id(self.node_id)
+        assert gateway is not None
+        return gateway
+
+    @property
+    def assigned(self):
+        """(short address, random address, channel) of what the project has."""
+        saved = self.project.siemens_dali2_assignments(self.gateway, 0)
+        items = saved.brightness if self.sensors else saved.ecgs
+        return [(i.short_address, i.random_address, i.channel) for i in items]
+
+    def assign(self, short_address, random_address, channel=1):
+        self.project.edit_siemens_dali2_assignment(
+            self.gateway,
+            "assign_sensor" if self.sensors else "assign_ecg",
+            short_address=short_address,
+            channel=channel,
+            random_address=random_address,
+            **(
+                {"kind": "brightness", "instance_number": 1, "resolution": 12}
+                if self.sensors
+                else {}
+            ),
+        )
+
+    def scan(self, devices):
+        from xknxeditor.dali.siemens_dali2 import Device, Instance, Scan
+
+        instances = (Instance(1, 4, 12),) if self.sensors else ()
+        self.panel._store(
+            self.state,
+            prepare_operation(self.gateway.app.id, "read", sensors=self.sensors),
+            Scan(
+                0,
+                self.sensors,
+                1,
+                tuple(
+                    Device(short, random, 0, 2, instances=instances)
+                    for short, random in devices.items()
+                ),
+                b"",
+            ),
+        )
+
+    def draw(self, pick=None, press=""):
+        self.pick, self.press = pick, press
+        for shown in (self.buttons, self.texts):
+            shown.clear()
+        gateway = self.gateway
+        context = imgui.create_context()
+        try:
+            io = imgui.get_io()
+            io.display_size = imgui.ImVec2(1000, 900)
+            io.set_ini_filename("")
+            io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+            imgui.new_frame()
+            imgui.set_next_window_size(imgui.ImVec2(1000, 900))
+            imgui.begin("DALI-2")
+            self.panel.render(gateway, connected=False)
+            imgui.end()
+            imgui.end_frame()
+        finally:
+            imgui.destroy_context(context)
+
+    @property
+    def rows(self):
+        """The channel column of the scan, by short address. A row has eight cells, of which the
+        first is no text here."""
+        scan = self.state.scans[(0, self.sensors)]
+        assert scan is not None
+        return {
+            device.short_address: self.texts[7 * row + 6]
+            for row, device in enumerate(scan.devices)
+        }
+
+
+_KIND = {False: "ecg", True: "sensor"}
+
+
+@pytest.fixture(params=[False, True], ids=["lamps", "sensors"])
+def tab(request, tmp_path, monkeypatch):
+    shown = _AssignmentTab(tmp_path, monkeypatch, sensors=request.param)
+    yield shown
+    shown.project.close()
+
+
+def _names(tab):
+    """The first two channels as the scan and as the drop-down show them."""
+    if tab.sensors:
+        return ("1: A BS 1", "1: A BS 2"), ("A BS 1", "A BS 2")
+    return ("A1", "A2"), ("A1", "A2")
+
+
+def _entry(tab, short_address, random_address):
+    from xknxeditor.app.plugins.project.messages import S as M
+
+    return (
+        f"{short_address} / 1 ({M.GIRA_DALI_INSTANCE_TYPES[4]})"
+        if tab.sensors
+        else f"{short_address} ({random_address:06X})"
+    )
+
+
+def test_an_unchanged_scan_shows_the_channel_beside_its_device(tab):
+    (first, _), (entry, _) = _names(tab)
+    tab.assign(2, LAMP)
+    tab.scan({2: LAMP, 5: NEW})
+    tab.draw(pick="2 ")
+    assert tab.rows == {2: first, 5: ""}
+    assert tab.entries == [f"{_entry(tab, 2, LAMP)} -> {entry}", _entry(tab, 5, NEW)]
+    assert not any("112233)." in text for text in tab.texts)
+
+
+def test_a_moved_device_keeps_its_channel_and_says_the_old_address(tab):
+    from editor_gui.plugins.project.strings import S
+
+    (first, _), (entry, _) = _names(tab)
+    tab.assign(2, LAMP)
+    tab.scan({9: LAMP})
+    tab.draw(pick="9 ")
+    assert tab.rows == {9: S.SIEMENS_DALI2_MOVED.format(channel=first, short_address=2)}
+    moved = S.SIEMENS_DALI2_MOVED.format(channel=entry, short_address=2)
+    assert tab.entries == [
+        f"{_entry(tab, 2, LAMP)} -> {entry}",
+        f"{_entry(tab, 9, LAMP)} -> {moved}",
+    ]
+    # Nothing is changed by itself.
+    assert tab.assigned == [(2, LAMP, 1)]
+
+
+@pytest.mark.parametrize("unassign_at", [2, 9])
+def test_a_new_device_at_the_old_address_has_no_channel(tab, unassign_at):
+    from editor_gui.plugins.project.strings import S
+
+    (first, second), (entry, _) = _names(tab)
+    kind = _KIND[tab.sensors]
+    tab.assign(2, LAMP)
+    tab.scan({2: NEW, 9: LAMP})
+    tab.draw(pick=f"{unassign_at} ")
+    other = S.SIEMENS_DALI2_OTHER_DEVICE.format(address="112233")
+    moved = S.SIEMENS_DALI2_MOVED
+    assert tab.rows == {2: other, 9: moved.format(channel=first, short_address=2)}
+    assert tab.entries == [
+        f"{_entry(tab, 2, NEW)} -> {other}",
+        f"{_entry(tab, 9, LAMP)} -> {moved.format(channel=entry, short_address=2)}",
+    ]
+    hint = S.SIEMENS_DALI2_UNASSIGN_HINT.format(short_address=2, address="112233")
+    assert hint in tab.texts
+
+    # The moved one is refused until the old assignment is taken away, at either address.
+    assign = f"{S.GIRA_DALI_ASSIGN}##siemens_dali2_{kind}_assign"
+    tab.draw(pick="9 ", press=assign)
+    assert "112233" in tab.state.assign_error
+    unassign = f"{S.GIRA_DALI_UNASSIGN}##siemens_dali2_{kind}_unassign"
+    tab.draw(pick=f"{unassign_at} ", press=unassign)
+    assert tab.assigned == []
+    tab.draw(pick="9 ")
+    assert tab.rows == {2: "", 9: ""}
+    assert unassign not in tab.buttons and hint not in tab.texts
+    tab.state.assign_channel = 2
+    tab.draw(press=assign)
+    assert tab.assigned == [(9, LAMP, 2)]
+    tab.draw()
+    assert tab.rows == {2: "", 9: second}
+
+
+def test_a_new_lamp_at_the_old_address_replaces_the_assignment(tmp_path, monkeypatch):
+    from editor_gui.plugins.project.strings import S
+
+    tab = _AssignmentTab(tmp_path, monkeypatch)
+    try:
+        tab.assign(2, LAMP)
+        tab.scan({2: NEW, 9: LAMP})
+        tab.state.assign_channel = 2
+        tab.draw(pick="2 ", press=f"{S.GIRA_DALI_ASSIGN}##siemens_dali2_ecg_assign")
+        assert tab.assigned == [(2, NEW, 2)]
+        tab.draw()
+        assert tab.rows == {2: "A2", 9: ""}
+    finally:
+        tab.project.close()
+
+
+def test_picking_another_devices_address_does_not_take_over_its_channel(tab):
+    tab.assign(2, LAMP, channel=2)
+    tab.scan({2: NEW, 9: LAMP})
+    tab.draw(pick="2 ")
+    assert tab.state.assign_channel == 1
+    tab.draw(pick="9 ")
+    assert tab.state.assign_channel == 2
+
+
+def test_without_a_scan_the_saved_assignment_is_offered_as_before(tab):
+    from editor_gui.plugins.project.strings import S
+
+    _, (entry, _) = _names(tab)
+    tab.assign(2, LAMP)
+    tab.draw(
+        pick="2 ",
+        press=f"{S.GIRA_DALI_UNASSIGN}##siemens_dali2_{_KIND[tab.sensors]}_unassign",
+    )
+    assert tab.entries == [f"{_entry(tab, 2, LAMP)} -> {entry}"]
+    assert tab.assigned == []

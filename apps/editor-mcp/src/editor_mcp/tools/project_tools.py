@@ -1199,8 +1199,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``path`` (an .xknx or .knxproj file on the editor's machine, opened read-only; the open
         project is not changed), ``password`` for a protected one. Returns {devices,
         group_addresses, project, group_ranges, spaces, functions, topology, trades}, each a list
-        of {key, kind, only_in, detail} with kind added, removed or changed (key: the individual
-        or group address, "-" for a device without one; the others see below); or {error,
+        of {key, kind, only_in, id, name, detail} with kind added, removed or changed (key: the
+        individual or group address, "-" for a device without one; the others see below; id: that
+        of the element in the open project, as the other tools take it (a device's node_id,
+        group_address_id, group_range_id, space_id, function_id, trade_id, or the element_id of an
+        area, line or segment, the area 0 for the backbone), null for one that is only in the other
+        project and for the project itself; name: the element's, "" where key has it); or {error,
         needs_password} when the other project cannot be opened (needs_password: it needs a
         (different) password).
 

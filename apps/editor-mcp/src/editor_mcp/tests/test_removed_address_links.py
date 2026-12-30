@@ -13,7 +13,7 @@ import pytest
 from fastmcp import Client
 
 from editor_mcp.tests.project_tools_support import _device, _server
-from editor_mcp.tests.server_support import _FIXTURE, _data
+from editor_mcp.tests.server_support import _FIXTURE, SendingIntegration, _data
 from xknxeditor.app.plugins.project.service import ProjectService
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
@@ -287,3 +287,107 @@ async def test_the_acknowledging_object_of_powerline_is_told(tmp_path: Path) -> 
             }
             assert told[site.nodes[0]] is enabled
             await _data(site.client, "project_undo")
+
+
+async def _group_id(client: Client, address: str) -> int:
+    ranges = (await _data(client, "project_list_group_ranges"))["items"]
+    return next(row["id"] for row in ranges if row["address"] == address)
+
+
+async def test_a_group_tells_what_goes_with_it(tmp_path: Path) -> None:
+    async with _site(tmp_path) as site:
+        # The groups below count too, and what a building function uses.
+        await _data(
+            site.client, "project_create_group_address", address="1/2/1", name="Used"
+        )
+        house = await _data(
+            site.client, "project_create_space", space_type="Building", name="House"
+        )
+        function = await _data(
+            site.client, "project_create_function", space_id=house["space_id"]
+        )
+        await _data(
+            site.client,
+            "project_add_function_group_address",
+            function_id=function["function_id"],
+            group_address="1/2/1",
+        )
+        # Home Assistant uses another one, which the preview on a copy has to know too.
+        raw = next(
+            ga.raw for ga in site.project.group_addresses if ga.address == "1/1/4"
+        )
+        site.project.integrations = (SendingIntegration(raw),)
+        before, group = site.links(), await _group_id(site.client, "1")
+        several = await _data(
+            site.client,
+            "project_remove_group_addresses",
+            group_addresses=list(_ADDRESSES),
+        )
+        await _data(site.client, "project_undo")
+
+        numbers = {
+            "group_range_id": group,
+            "removed_groups": 2,
+            "removed_group_addresses": 5,
+            "removed_links": 6,
+            "used_elsewhere": 2,
+            "lost_links": several["lost_links"],
+        }
+        operations = [{"op": "remove_group_range", "params": {"group_range_id": group}}]
+        preview = await _data(
+            site.client, "project_batch", operations=operations, dry_run=True
+        )
+        assert preview["valid"] and site.links() == before
+        told = preview["results"][0]
+        assert {key: told[key] for key in numbers if key != "group_range_id"} == {
+            key: value for key, value in numbers.items() if key != "group_range_id"
+        }
+        done = await _data(site.client, "project_batch", operations=operations)
+        assert done["results"][0]["result"] == numbers
+        assert not site.links()
+        await _data(site.client, "project_undo")
+        assert site.links() == before
+
+        result = await _data(
+            site.client, "project_remove_group_range", group_range_id=group
+        )
+        assert result == {"status": "removed", **numbers}
+        await site.link_again(result["lost_links"])
+        assert site.links() == before
+
+
+async def test_an_empty_group_loses_nothing(tmp_path: Path) -> None:
+    async with _site(tmp_path) as site:
+        made = await _data(site.client, "project_create_group_range", name="Empty")
+        group = made["group_range_id"]
+        expected = {
+            "group_range_id": group,
+            "removed_groups": 0,
+            "removed_group_addresses": 0,
+            "removed_links": 0,
+            "used_elsewhere": 0,
+        }
+        operations = [{"op": "remove_group_range", "params": {"group_range_id": group}}]
+        done = await _data(site.client, "project_batch", operations=operations)
+        assert done["results"][0]["result"] == expected
+        again = await _data(site.client, "project_batch", operations=operations)
+        assert not again["applied"]
+        assert again["results"][0]["error"] == f"no group range with id {group}"
+
+
+async def test_a_group_with_a_device_being_programmed_stays(tmp_path: Path) -> None:
+    async with _site(tmp_path) as site:
+        before, busy = site.links(), site.nodes[1]
+        group = await _group_id(site.client, "1")
+        site.project.set_programming_guard(
+            lambda node: "it is being programmed" if node in (None, busy) else None
+        )
+        with pytest.raises(Exception, match="it is being programmed"):
+            await site.client.call_tool(
+                "project_remove_group_range", {"group_range_id": group}
+            )
+        operations = [{"op": "remove_group_range", "params": {"group_range_id": group}}]
+        done = await _data(site.client, "project_batch", operations=operations)
+        assert not done["applied"]
+        assert "it is being programmed" in done["results"][0]["error"]
+        assert site.links() == before

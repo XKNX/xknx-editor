@@ -21,6 +21,9 @@ from xknxeditor.catalog.models import HardwareProgram, ProductFile
 
 # The store names a file by the SHA3-256 of its content, so the same name is the same content.
 _CONTENT_NAME = re.compile(r"[0-9a-f]{64}\.knxprod")
+# The ending of the empty file next to a stored file that is product data a project carried. Kept
+# there and not in the database, so that it is still known when the database is made again.
+PROJECT_MARK = ".project"
 
 
 def stored_name(stored: str) -> str:
@@ -45,6 +48,28 @@ def is_available(stored: str, store: Path) -> bool:
     """Whether the product file a stored path means is there. A folder that must not be read
     (of another user) counts as missing."""
     return os.path.exists(resolve_stored(stored, store))
+
+
+def mark_project_file(path: Path) -> None:
+    """Note that the stored file ``path`` came with a project."""
+    path.with_suffix(PROJECT_MARK).touch()
+
+
+def unmark_project_file(path: Path) -> None:
+    """Forget that the stored file ``path`` came with a project."""
+    path.with_suffix(PROJECT_MARK).unlink(missing_ok=True)
+
+
+def is_project_file(path: Path) -> bool:
+    """Whether the stored file ``path`` came with a project."""
+    return path.with_suffix(PROJECT_MARK).exists()
+
+
+def project_files(store: Path) -> set[str]:
+    """The names of the files in ``store`` that came with a project."""
+    return {
+        mark.with_suffix(".knxprod").name for mark in store.glob(f"*{PROJECT_MARK}")
+    }
 
 
 def stored_paths(db: Session) -> set[str]:

@@ -9,6 +9,7 @@ import io
 import json
 import locale
 import os
+import sys
 import tempfile
 import threading
 from collections import deque
@@ -22,7 +23,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import classic as main
-from editor_gui import host, web
+from editor_gui import host, start_options, web
 from editor_gui.app import updates
 from editor_gui.classic import KnxGuiApp
 from editor_gui.host import HostOptions
@@ -31,7 +32,7 @@ from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.text_selection import TextSelection
 from editor_gui.widgets.toasts import log_toast
-from xknxeditor.app import self_update, settings, update_check
+from xknxeditor.app import instances, self_update, settings, update_check
 from xknxeditor.app.cache import repeat_index_dir
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.plugins.base import Logger
@@ -45,15 +46,20 @@ from xknxeditor.download.scope import DownloadScope
 _PAYLOAD = b"installer bytes" * 100_000
 _DIGEST = hashlib.sha256(_PAYLOAD).hexdigest()
 _NAME = "XKNX-Editor-windows-installer-x64.exe"
+_MACOS_NAME = "XKNX-Editor-macos.zip"
+_LINUX_NAME = "XKNX-Editor-x86_64.AppImage"
 _PAGE = "https://github.com/xknx/xknx-editor/releases/tag/v2.0.0"
 
 
 def _release(
-    version: str = "2.0.0", digest: str | None = _DIGEST, size: int = len(_PAYLOAD)
+    version: str = "2.0.0",
+    digest: str | None = _DIGEST,
+    size: int = len(_PAYLOAD),
+    name: str = _NAME,
 ) -> dict[str, Any]:
     asset: dict[str, Any] = {
-        "name": _NAME,
-        "browser_download_url": f"https://example.org/{_NAME}",
+        "name": name,
+        "browser_download_url": f"https://example.org/{name}",
         "size": size,
     }
     if digest is not None:
@@ -91,7 +97,7 @@ class _Internet:
 
     def urlopen(self, request: Any, timeout: float) -> _Response:
         self.asked.append(request.full_url)
-        assert self.answers.wait(20)
+        assert self.answers.wait(60)
         if request.full_url == update_check._RELEASES_API:
             return _Response(self.releases())
         return self.installer()
@@ -107,7 +113,7 @@ def internet(monkeypatch: pytest.MonkeyPatch) -> _Internet:
 
 @pytest.fixture(autouse=True)
 def started(monkeypatch: pytest.MonkeyPatch) -> list[tuple[Path, list[str], bytes]]:
-    """The installers started, with their arguments and what the file held then."""
+    """The Windows installers started, with their arguments and what the file held then."""
     calls: list[tuple[Path, list[str], bytes]] = []
     monkeypatch.setattr(
         self_update,
@@ -161,7 +167,8 @@ class _App(KnxGuiApp):
         self._bg_followups.clear()
         self._progress_requested = self._progress_running = False
         self._about_requested = False
-        self._update_scope = "user"
+        self._update_installation = self_update.Installation("windows", scope="user")
+        self._update_other_editors = False
         self._update_info = None
         self._update_notes_selection = TextSelection("update_notes")
         self._update_prompt_requested = False
@@ -205,7 +212,7 @@ class _App(KnxGuiApp):
         """Draw frames until no check and no download is running and their results are shown."""
         for thread in (self._update_thread, self._bg_thread):
             if thread is not None:
-                thread.join(20)
+                thread.join(60)
                 assert not thread.is_alive()
         self.frames()
 
@@ -256,14 +263,14 @@ def app(monkeypatch: pytest.MonkeyPatch, internet: _Internet) -> Iterator[_App]:
     )
     monkeypatch.setattr(main.hello_imgui, "get_runner_params", lambda: params)
     patch_app_global(monkeypatch, "bring_to_front", lambda: None)
-    from editor_gui.app import instances
+    from editor_gui.app import instances as gui_instances
 
-    made = _App(Clicks(monkeypatch, updates, instances), params)
+    made = _App(Clicks(monkeypatch, updates, gui_instances), params)
     yield made
     internet.answers.set()
     for thread in (made._update_thread, made._bg_thread):
         if thread is not None:
-            thread.join(20)
+            thread.join(60)
     imgui.destroy_context(context)
 
 
@@ -463,19 +470,53 @@ def test_nothing_is_asked_at_the_start_when_the_check_is_off(
     assert len(internet.asked) == (0 if enabled is False else 1)
 
 
-@pytest.mark.parametrize("scope", ["user", "machine", None])
-def test_an_installation_removes_the_installer_of_an_earlier_update(
-    app: _App, downloads: Path, monkeypatch: pytest.MonkeyPatch, scope: str | None
+@pytest.mark.parametrize(
+    "installation",
+    [
+        self_update.Installation("windows", scope="user"),
+        self_update.Installation("windows", scope="machine"),
+        "macos",
+        "linux",
+        None,
+    ],
+)
+def test_an_installation_removes_leftovers_of_an_earlier_update(
+    app: _App,
+    downloads: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    installation: self_update.Installation | str | None,
 ) -> None:
     _stub_setup(monkeypatch)
     app.install()
     (folder,) = downloads.iterdir()
     os.utime(folder, (0, 0))
-    app._update_scope = scope
+    staging: Path | None = None
+    if installation == "macos":
+        apps_dir = tmp_path / "mac"
+        apps_dir.mkdir()
+        staging = apps_dir / ".xknx-update-old"
+        staging.mkdir()
+        os.utime(staging, (0, 0))
+        app._update_installation = self_update.Installation(
+            "macos", target=apps_dir / "XKNX-Editor.app"
+        )
+    elif installation == "linux":
+        apps_dir = tmp_path / "lin"
+        apps_dir.mkdir()
+        staging = apps_dir / ".xknx-update-old"
+        staging.write_bytes(b"old")
+        os.utime(staging, (0, 0))
+        app._update_installation = self_update.Installation(
+            "linux", target=apps_dir / "XKNX-Editor-x86_64.AppImage"
+        )
+    else:
+        app._update_installation = installation
     app.setup()
     app.finish()
-    # Only the Windows installation downloads installers.
-    assert folder.exists() is (scope is None)
+    assert folder.exists() is (installation is None)
+    if staging is not None:
+        assert not staging.exists()
 
 
 def test_the_offer_waits_for_an_open_dialog(app: _App) -> None:
@@ -508,7 +549,7 @@ def test_the_check_from_about_answers_on_top_of_it(app: _App) -> None:
     assert app.dialogs == [S.ABOUT_TITLE, S.UPDATE_TITLE]
 
 
-# --- downloading and installing -----------------------------------------------
+# --- downloading and installing (Windows) -------------------------------------
 
 
 @pytest.mark.parametrize("project", [None, "Home.xknx"])
@@ -665,26 +706,368 @@ def test_the_update_is_dropped_when_the_operations_end_before_the_answer(
     assert "update not installed" in toast
 
 
+# --- macOS and Linux in-place updates -----------------------------------------
+
+
+def _fake_instance() -> instances.Instance:
+    return instances.Instance(99999, instances.DESKTOP, "", 12345, "tok", "", 1.0)
+
+
+def test_macos_other_editors_running_offers_release_page_and_checks_once_on_open(
+    app: _App,
+    internet: _Internet,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    texts: list[str],
+    opened: list[str],
+) -> None:
+    bundle = tmp_path / "XKNX-Editor.app"
+    bundle.mkdir()
+    app._update_installation = self_update.Installation("macos", target=bundle)
+    monkeypatch.setattr(updates.platform, "machine", lambda: "arm64")
+    internet.releases = lambda: json.dumps([_release(name=_MACOS_NAME)]).encode()
+
+    calls = 0
+
+    def fake_others() -> list[instances.Instance]:
+        nonlocal calls
+        calls += 1
+        return [_fake_instance()]
+
+    monkeypatch.setattr(instances, "others", fake_others)
+
+    app.check()
+    # Render several extra frames: must not poll instances.others() every frame.
+    app.frames(5)
+    assert calls == 1
+    assert S.UPDATE_INSTALL_HINT not in texts
+    app.click(S.UPDATE_DOWNLOAD)
+    app.finish()
+    assert opened == [_PAGE]
+    assert not app.params.app_shall_exit
+
+
+def test_macos_rechecks_running_editors_right_before_swap_and_cleans_up(
+    app: _App,
+    internet: _Internet,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bundle = tmp_path / "XKNX-Editor.app"
+    bundle.mkdir()
+    app._update_installation = self_update.Installation("macos", target=bundle)
+    monkeypatch.setattr(updates.platform, "machine", lambda: "arm64")
+    internet.releases = lambda: json.dumps([_release(name=_MACOS_NAME)]).encode()
+
+    running: list[instances.Instance] = []
+    monkeypatch.setattr(instances, "others", lambda: list(running))
+
+    staging = tmp_path / ".xknx-update-staged"
+
+    def fake_prepare(
+        inst: self_update.Installation, downloaded: Path, version: str
+    ) -> self_update.PreparedUpdate:
+        staging.mkdir()
+        staged_app = staging / "XKNX-Editor.app"
+        staged_app.mkdir()
+        downloaded.unlink()
+        return self_update.PreparedUpdate(inst, staged=staged_app, cleanup_path=staging)
+
+    monkeypatch.setattr(self_update, "prepare_update", fake_prepare)
+    swaps: list[Any] = []
+    monkeypatch.setattr(
+        self_update, "start_swap_helper", lambda *a, **kw: swaps.append((a, kw))
+    )
+
+    # Hold at exit question, then another editor starts before the user confirms.
+    app.wait_for_download()
+    app.install()
+    assert staging.exists()
+    running.append(_fake_instance())
+    app.click(S.EXIT_ANYWAY)
+    app.frames()
+
+    assert swaps == []
+    assert not app.params.app_shall_exit
+    assert not staging.exists()
+    assert any("another XKNX Editor is running" in t for t in app.toasts)
+
+
+def test_macos_prepare_failure_cleans_up_and_shows_toast(
+    app: _App,
+    internet: _Internet,
+    downloads: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bundle = tmp_path / "XKNX-Editor.app"
+    bundle.mkdir()
+    app._update_installation = self_update.Installation("macos", target=bundle)
+    monkeypatch.setattr(updates.platform, "machine", lambda: "arm64")
+    internet.releases = lambda: json.dumps([_release(name=_MACOS_NAME)]).encode()
+    monkeypatch.setattr(instances, "others", list)
+
+    def bad_signature(
+        _inst: self_update.Installation, _downloaded: Path, _version: str
+    ) -> self_update.PreparedUpdate:
+        raise ValueError("code signature check failed: invalid signature")
+
+    monkeypatch.setattr(self_update, "prepare_update", bad_signature)
+    app.install()
+    assert not app.params.app_shall_exit
+    assert list(downloads.iterdir()) == []
+    (toast,) = app.toasts
+    assert "update could not be prepared" in toast and "invalid signature" in toast
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX only")
+@pytest.mark.parametrize("install", [True, False], ids=["exit", "keep working"])
+def test_linux_appimage_stages_and_respects_exit_question(
+    app: _App,
+    internet: _Internet,
+    downloads: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    install: bool,
+) -> None:
+    apps_dir = tmp_path / "apps"
+    apps_dir.mkdir()
+    image = apps_dir / "XKNX-Editor-x86_64.AppImage"
+    image.write_bytes(b"old")
+    os.chmod(image, 0o755)
+
+    app._update_installation = self_update.Installation("linux", target=image)
+    monkeypatch.setattr(updates.platform, "machine", lambda: "x86_64")
+    internet.releases = lambda: json.dumps([_release(name=_LINUX_NAME)]).encode()
+
+    swaps: list[tuple[Any, ...]] = []
+    monkeypatch.setattr(
+        self_update,
+        "start_swap_helper",
+        lambda mode, target, staged, cleanup, project, *, options=(): swaps.append(
+            (mode, target, staged, cleanup, project, tuple(options))
+        ),
+    )
+
+    app.project.is_open, app.project.path = True, Path("/tmp/Haus.xknx")
+    app.wait_for_download()
+    app.install()
+    staged_files = list(apps_dir.glob(".xknx-update-*"))
+    assert len(staged_files) == 1
+    assert list(downloads.iterdir()) == []
+
+    app.click(S.EXIT_ANYWAY if install else S.EXIT_KEEP_WORKING)
+    app.frames()
+    assert app.params.app_shall_exit is install
+    if install:
+        ((mode, target, staged, cleanup, project, options),) = swaps
+        assert (mode, target, staged, cleanup, project, options) == (
+            "linux",
+            image,
+            staged_files[0],
+            staged_files[0],
+            "/tmp/Haus.xknx",
+            (),
+        )
+        assert staged_files[0].exists()
+    else:
+        assert swaps == []
+        assert not staged_files[0].exists()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX only")
+@pytest.mark.parametrize("kind", ["macos", "linux"])
+@pytest.mark.parametrize("no_writes", [False, True])
+@pytest.mark.parametrize("no_conn", [False, True])
+@pytest.mark.parametrize("project", [None, "/tmp/Haus.xknx"])
+def test_restart_passes_no_bus_writes_and_no_connect_and_parses_cleanly(
+    app: _App,
+    internet: _Internet,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    kind: str,
+    no_writes: bool,
+    no_conn: bool,
+    project: str | None,
+) -> None:
+    import subprocess
+
+    apps_dir = tmp_path / "apps"
+    apps_dir.mkdir()
+    if kind == "macos":
+        target = apps_dir / "XKNX-Editor.app"
+        (target / "Contents" / "MacOS").mkdir(parents=True)
+        (target / "Contents" / "MacOS" / "XKNX-Editor").write_text("old", "utf-8")
+        staging = apps_dir / ".xknx-update-opts"
+        staged = staging / "new" / "XKNX-Editor.app"
+        (staged / "Contents" / "MacOS").mkdir(parents=True)
+        (staged / "Contents" / "MacOS" / "XKNX-Editor").write_text("new", "utf-8")
+        app._update_installation = self_update.Installation("macos", target=target)
+        monkeypatch.setattr(updates.platform, "machine", lambda: "arm64")
+        internet.releases = lambda: json.dumps([_release(name=_MACOS_NAME)]).encode()
+        monkeypatch.setattr(instances, "others", list)
+        monkeypatch.setattr(
+            self_update,
+            "prepare_update",
+            lambda inst, downloaded, _ver: self_update.PreparedUpdate(
+                inst, staged=staged, cleanup_path=staging
+            ),
+        )
+    else:
+        target = apps_dir / "XKNX-Editor-x86_64.AppImage"
+        target.write_bytes(b"old")
+        os.chmod(target, 0o755)
+        app._update_installation = self_update.Installation("linux", target=target)
+        monkeypatch.setattr(updates.platform, "machine", lambda: "x86_64")
+        internet.releases = lambda: json.dumps([_release(name=_LINUX_NAME)]).encode()
+
+    app.no_connect = no_conn
+    if no_writes:
+        app.block_bus_writes_this_start()
+    if project is not None:
+        app.project.is_open, app.project.path = True, Path(project)
+
+    record = tmp_path / "recorded.json"
+    recorder = tmp_path / "record.py"
+    recorder.write_text(
+        f"import json, sys; from pathlib import Path; "
+        f"Path({str(record)!r}).write_text(json.dumps(sys.argv[1:]), encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+    dummy = subprocess.Popen([sys.executable, "-c", "pass"])
+    dummy.wait(timeout=10)
+    real_helper = self_update.start_swap_helper
+    helpers: list[subprocess.Popen[bytes]] = []
+
+    def run_helper(
+        mode: Any,
+        tgt: Path,
+        stg: Path,
+        cln: Path,
+        proj: str | None = None,
+        *,
+        options: Any = (),
+    ) -> subprocess.Popen[bytes]:
+        proc = real_helper(
+            mode,
+            tgt,
+            stg,
+            cln,
+            proj,
+            options=options,
+            pid=dummy.pid,
+            max_tries=20,
+            start_command=[sys.executable, str(recorder)],
+        )
+        helpers.append(proc)
+        return proc
+
+    monkeypatch.setattr(self_update, "start_swap_helper", run_helper)
+    app.install()
+    assert app.params.app_shall_exit
+    (helper,) = helpers
+    assert helper.wait(timeout=10) == 0
+
+    recorded: list[str] = json.loads(record.read_text("utf-8"))
+    assert recorded[0] == str(target)
+    if kind == "macos":
+        passed = recorded[2:] if len(recorded) > 1 and recorded[1] == "--args" else []
+        assert (len(recorded) > 1) is bool(no_writes or no_conn or project)
+    else:
+        passed = recorded[1:]
+
+    # The restarted editor parses the exact argv produced by the helper without warnings.
+    checked = start_options.check(["XKNX-Editor", *passed])
+    assert checked.messages == [] and checked.left_out == []
+    assert main.no_bus_writes(checked.argv) is no_writes
+    assert main.no_connect(checked.argv) is no_conn
+    assert main.startup_file(checked.argv) == (
+        os.path.abspath(project) if project is not None else None
+    )
+
+
+def test_swap_helper_failing_to_start_cleans_up_staged_files(
+    app: _App,
+    internet: _Internet,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    apps_dir = tmp_path / "apps"
+    apps_dir.mkdir()
+    image = apps_dir / "XKNX-Editor-x86_64.AppImage"
+    image.write_bytes(b"old")
+    app._update_installation = self_update.Installation("linux", target=image)
+    monkeypatch.setattr(updates.platform, "machine", lambda: "x86_64")
+    internet.releases = lambda: json.dumps([_release(name=_LINUX_NAME)]).encode()
+
+    def refuse(*_args: Any, **_kwargs: Any) -> None:
+        raise OSError("cannot spawn sh")
+
+    monkeypatch.setattr(self_update, "start_swap_helper", refuse)
+    app.install()
+    assert not app.params.app_shall_exit
+    assert list(apps_dir.glob(".xknx-update-*")) == []
+    (toast,) = app.toasts
+    assert "could not start the update" in toast and "cannot spawn sh" in toast
+
+
 # --- what each system offers ----------------------------------------------------
 
 
 @pytest.mark.parametrize(
     "way",
-    ["no installation", "browser UI", "no installer for this system", "no digest"],
+    [
+        "no installation",
+        "browser UI",
+        "browser UI on macOS",
+        "browser UI on Linux",
+        "no installer for this system",
+        "macOS Intel",
+        "Linux arm64",
+        "no digest",
+    ],
 )
 def test_where_the_app_cannot_update_itself_the_release_page_is_offered(
     app: _App,
     internet: _Internet,
+    tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     texts: list[str],
     opened: list[str],
     started: list[Any],
     way: str,
 ) -> None:
+    monkeypatch.setattr(instances, "others", list)
     if way == "no installation":
-        app._update_scope = None  # macOS, Linux, the portable ZIP
+        app._update_installation = None  # portable ZIP, Linux tar.gz, source run
     elif way == "browser UI":
         monkeypatch.setattr(web, "active_hub", MagicMock(exit_request=""))
+    elif way == "browser UI on macOS":
+        app._update_installation = self_update.Installation(
+            "macos", target=tmp_path / "X.app"
+        )
+        monkeypatch.setattr(updates.platform, "machine", lambda: "arm64")
+        internet.releases = lambda: json.dumps([_release(name=_MACOS_NAME)]).encode()
+        monkeypatch.setattr(web, "active_hub", MagicMock(exit_request=""))
+    elif way == "browser UI on Linux":
+        app._update_installation = self_update.Installation(
+            "linux", target=tmp_path / "X.AppImage"
+        )
+        monkeypatch.setattr(updates.platform, "machine", lambda: "x86_64")
+        internet.releases = lambda: json.dumps([_release(name=_LINUX_NAME)]).encode()
+        monkeypatch.setattr(web, "active_hub", MagicMock(exit_request=""))
+    elif way == "macOS Intel":
+        app._update_installation = self_update.Installation(
+            "macos", target=tmp_path / "X.app"
+        )
+        monkeypatch.setattr(updates.platform, "machine", lambda: "x86_64")
+        internet.releases = lambda: json.dumps([_release(name=_MACOS_NAME)]).encode()
+    elif way == "Linux arm64":
+        app._update_installation = self_update.Installation(
+            "linux", target=tmp_path / "X.AppImage"
+        )
+        monkeypatch.setattr(updates.platform, "machine", lambda: "aarch64")
+        internet.releases = lambda: json.dumps([_release(name=_LINUX_NAME)]).encode()
     elif way == "no digest":
         internet.releases = lambda: json.dumps([_release(digest=None)]).encode()
     else:

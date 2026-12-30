@@ -100,6 +100,10 @@ from xknxeditor.proj.core.control_characters import (
     xml_bytes,
 )
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
+from xknxeditor.proj.core.file_references import (
+    FILE_IDS_SINCE,
+    current_file_references,
+)
 from xknxeditor.proj.core.function_roles import function_roles
 from xknxeditor.proj.core.ga_security import exports_key, secured_group_addresses
 from xknxeditor.proj.core.import_notes import ImportLoss
@@ -165,6 +169,7 @@ from xknxeditor.proj.models import (
     Trade,
     installation_hints,
 )
+from xknxeditor.proj.models import Event as EventModel
 from xknxeditor.proj.space_usage import master_data_usage
 
 logger = logging.getLogger(__name__)
@@ -303,8 +308,10 @@ class ExportResult:
         return self.schema
 
 
-def _audit_installation_refs(members: Mapping[str, bytes]) -> list[str]:
-    """Return references in the installation that point outside the bundled manufacturer data.
+def _audit_xml_refs(
+    documents: Iterable[bytes], members: Mapping[str, bytes]
+) -> list[str]:
+    """Return references in ``documents`` that point outside ``members``.
 
     Mirrors the two dictionaries the importer builds: every
     application-program id (``M-XXXX_A-...``) an instance ref names must have its program XML in the
@@ -312,12 +319,9 @@ def _audit_installation_refs(members: Mapping[str, bytes]) -> list[str]:
     ``Hardware.xml``. A miss is what makes the importer abort with "The given key was not present in
     the dictionary", so we flag it here instead of letting the import fail opaquely.
     """
-    installations = [members[path] for path in members if path.endswith("/0.xml")]
-    if not installations:
-        return []
     missing: set[str] = set()
     programs: dict[str, set[str]] = {}
-    for data in installations:
+    for data in documents:
         text = data.decode("utf-8", "replace")
         for value in re.findall(r'="([^"]+)"', text):
             parts = value.split("_")
@@ -337,6 +341,14 @@ def _audit_installation_refs(members: Mapping[str, bytes]) -> list[str]:
             f"hardware2program {ref}" for ref in refs if f'Id="{ref}"' not in hardware
         }
     return sorted(missing)
+
+
+def _audit_installation_refs(members: Mapping[str, bytes]) -> list[str]:
+    """Return references in the installation that point outside the bundled manufacturer data."""
+    installations = [members[path] for path in members if path.endswith("/0.xml")]
+    if not installations:
+        return []
+    return _audit_xml_refs(installations, members)
 
 
 # Supported target schemas mapped to (CreatedBy, ToolVersion) — the tool identity validated on
@@ -607,13 +619,22 @@ def _heal_extra_files(
     extra_files: PackedMembers, schema: str, check_cancelled: Callable[[], None]
 ) -> None:
     """Heal every ``M-XXXX/*.xml`` in the export-owned map in place and hold it packed, as it is
-    written. One that needs no healing keeps the packed data it came with. Other members (e.g.
+    written. The paths older programs have for their files become ids (see
+    :func:`~xknxeditor.proj.core.file_references.current_file_references`). One that needs no
+    healing keeps the packed data it came with. Other members (e.g.
     ``M-XXXX.signature``) pass through unchanged; stale ones are recomputed by the signature audit
     after assembly."""
+
+    has_file_ids = schema.isdigit() and int(schema) >= FILE_IDS_SINCE
 
     def heal(name: str) -> PackedMember | None:
         data = extra_files[name]
         healed = _heal_manufacturer_member(data, schema)
+        if has_file_ids:
+            listing = f"{name.split('/', 1)[0]}/Baggages.xml"
+            healed = current_file_references(
+                healed, lambda: extra_files.get(listing, b"")
+            )
         if healed == data and isinstance(extra_files.held(name), PackedMember):
             return None
         del data
@@ -966,6 +987,7 @@ def export_knxproj(
     outdated_couplers: Collection[int] = (),
     binary_data_transform: Callable[[Device, Mapping[int, str]], Mapping[str, bytes]]
     | None = None,
+    editor_version: str | None = None,
 ) -> ExportResult:
     """Read the project at ``source`` (a ``.xknx``) and write a ``.knxproj`` archive to ``dest``.
 
@@ -1041,6 +1063,10 @@ def export_knxproj(
       outdated_couplers: The couplers, by device id, whose filter table changed since they were
         loaded. Their group communication is written as not loaded: the archive has no other mark
         for it, and an importer takes the table of a coupler marked as loaded to be the current one.
+      editor_version: The version of the editor. With it, an imported project with an applied step
+        in its edit history gets one more entry in the project history of the archive, "Edited with
+        XKNX Editor <version>", dated with the project's last change. The source ``.xknx`` does not
+        get it. Without a version, no entry is written.
     """
 
     def check_cancelled() -> None:
@@ -1174,6 +1200,11 @@ def export_knxproj(
                     certificate_signer,
                     cipher=cipher,
                     password=password if cipher is not None else None,
+                    history_text=(
+                        f"Edited with XKNX Editor {editor_version}"
+                        if editor_version and _edited_after_import(session, project)
+                        else None
+                    ),
                     check_cancelled=check_cancelled,
                 )
             except UnwritableText as exc:
@@ -1280,6 +1311,14 @@ def export_knxproj(
         long_texts=too_long,
         cleaned_texts=writer.cleaned_texts,
     )
+
+
+def _edited_after_import(session: Session, project: Project) -> bool:
+    """Whether ``project`` was imported and has a step in its edit history that is not undone."""
+    if not project.original_project_id:
+        return False
+    applied = select(EventModel.id).where(EventModel.reverted.is_(False)).limit(1)
+    return session.scalar(applied) is not None
 
 
 def _enable(value: bool | None) -> str | None:
@@ -2052,6 +2091,7 @@ class _Writer:
         *,
         cipher: ProjectCipher | None = None,
         password: str | None = None,
+        history_text: str | None = None,
         check_cancelled: Callable[[], None],
     ) -> tuple[SignatureAudit, list[str], bool, bool]:
         check_cancelled()
@@ -2092,6 +2132,7 @@ class _Writer:
         # Bind the Guid once: {pid}.info repeats it, and a second `uuid4()` there would disagree
         # with project.xml.
         project_guid = project.guid or str(uuid4())
+        last_modified = project.last_modified or now
         info = self._el(
             p,
             "ProjectInformation",
@@ -2101,7 +2142,7 @@ class _Writer:
             CompletionStatus=_status(project.completion_status),
             LastUsedPuid=self._ids.last_used_puid,
             Guid=project_guid,
-            LastModified=project.last_modified or now,
+            LastModified=last_modified,
         )
         # ProjectInformation attributes captured on import, as far as the target schema has them.
         for key, value in (project.extra_attributes or {}).items():
@@ -2116,8 +2157,17 @@ class _Writer:
         for name in ("Tags", "HistoryEntries", "ToDoItems"):
             if name == "Tags" and int(self._schema) < 21:
                 continue
-            if raw := info_subtrees.get(name):
+            collection = (
                 self._graft(info, ET.fromstring(raw))
+                if (raw := info_subtrees.get(name))
+                else None
+            )
+            if name == "HistoryEntries" and history_text:
+                if collection is None:
+                    collection = self._el(info, name)
+                self._el(
+                    collection, "HistoryEntry", Date=last_modified, Text=history_text
+                )
         # Re-emit the project log verbatim so a round-trip preserves the history. The Comment is
         # written exactly as imported (stored encrypted); Date/UserName are plaintext. Skipped when the
         # project carries no traces, keeping ProjectTraces (minOccurs=0) absent.
@@ -3005,59 +3055,14 @@ class _Writer:
             self._graft(container, src)
 
     def _repeat_index(self, device: Device, instance_id: str) -> str:
-        """The ``RepeatIndex`` of the module instance ``instance_id`` of ``device``, from its
-        application program in the export (see :func:`module_repeat_indexes`); "" when that is
-        not there."""
-        parts = instance_id.split("_")
-        app_id = (
-            f"{parts[0]}_{parts[1]}"
-            if len(parts) >= 3 and parts[0].startswith("M-")
-            else device.application_program_ref_id or ""
+        return device_repeat_index(
+            device, instance_id, self._product_members, self._repeat_indexes
         )
-        if not app_id:
-            return ""
-        indexes = self._repeat_indexes.get(app_id)
-        if indexes is None:
-            data = self._product_members.get(f"{app_id.split('_', 1)[0]}/{app_id}.xml")
-            try:
-                indexes = (
-                    repeat_index_cache.get(data, module_repeat_indexes) if data else {}
-                )
-            except ET.ParseError:
-                indexes = {}
-            self._repeat_indexes[app_id] = indexes
-        return indexes.get(_relidref(instance_id), "")
 
     def _device_module_instances(
         self, device: Device
     ) -> list[tuple[str, str, ModuleInstance | None]]:
-        """The module instances the export writes for ``device``, each as ``(relative id, id as
-        stored or evaluated, stored row or None)``: the stored ones and those of its evaluated
-        application (``module_arguments``) the stored ones lack. A project file has a
-        ``<ModuleInstance>`` for every instance the application reaches, so a device saved before
-        its module instances were stored, or with one missing, still has the values and group
-        objects of each instance written with it, all instances in the order of a project file
-        (see :func:`_instance_order`); a device whose stored instances are complete, each
-        submodule instance before the instance it is in, is written as stored."""
-        instances: list[tuple[str, str, ModuleInstance | None]] = [
-            (_relidref(mi.instance_id), mi.instance_id, mi)
-            for mi in device.module_instances
-        ]
-        known = {instance_id for instance_id, _, _ in instances}
-        complete = True
-        for instance_id in self._module_arguments.get(device.id, {}):
-            relative = _relidref(instance_id)
-            if relative not in known:
-                instances.append((relative, instance_id, None))
-                known.add(relative)
-                complete = False
-        if not complete or not _submodule_instances_first(
-            instance_id for instance_id, _, _ in instances
-        ):
-            # In the order of a project file (see _instance_order); a device added in the
-            # editor stores its submodule instances after the instance they are in.
-            instances.sort(key=lambda instance: _instance_order(instance[0]))
-        return instances
+        return device_module_instances(device, self._module_arguments)
 
     def _build_module_instances(
         self,
@@ -3191,14 +3196,80 @@ class _Writer:
             )
 
 
+def device_repeat_index(
+    device: Device,
+    instance_id: str,
+    product_members: Mapping[str, bytes],
+    cache: dict[str, dict[str, str]],
+) -> str:
+    """The ``RepeatIndex`` of the module instance ``instance_id`` of ``device``, from its
+    application program in ``product_members`` (see :func:`module_repeat_indexes`); ``""`` when
+    that is not there. ``cache`` holds parsed maps per application id for the export."""
+    parts = instance_id.split("_")
+    app_id = (
+        f"{parts[0]}_{parts[1]}"
+        if len(parts) >= 3 and parts[0].startswith("M-")
+        else device.application_program_ref_id or ""
+    )
+    if not app_id:
+        return ""
+    indexes = cache.get(app_id)
+    if indexes is None:
+        data = product_members.get(f"{app_id.split('_', 1)[0]}/{app_id}.xml")
+        try:
+            indexes = (
+                repeat_index_cache.get(data, module_repeat_indexes) if data else {}
+            )
+        except ET.ParseError:
+            indexes = {}
+        cache[app_id] = indexes
+    return indexes.get(_relidref(instance_id), "")
+
+
+def device_module_instances(
+    device: Device,
+    module_arguments: Mapping[int, Mapping[str, Sequence[tuple[str, str]]]],
+) -> list[tuple[str, str, ModuleInstance | None]]:
+    """The module instances an export writes for ``device``, each as ``(relative id, id as stored
+    or evaluated, stored row or None)``: the stored ones and those of its evaluated application
+    (``module_arguments``) the stored ones lack. A project file has a ``<ModuleInstance>`` for
+    every instance the application reaches, so a device saved before its module instances were
+    stored, or with one missing, still has the values and group objects of each instance written
+    with it, all instances in the order of a project file (see :func:`_instance_order`); a device
+    whose stored instances are complete, each submodule instance before the instance it is in, is
+    written as stored."""
+    instances: list[tuple[str, str, ModuleInstance | None]] = [
+        (_relidref(mi.instance_id), mi.instance_id, mi)
+        for mi in device.module_instances
+    ]
+    known = {instance_id for instance_id, _, _ in instances}
+    complete = True
+    for instance_id in module_arguments.get(device.id, {}):
+        relative = _relidref(instance_id)
+        if relative not in known:
+            instances.append((relative, instance_id, None))
+            known.add(relative)
+            complete = False
+    if not complete or not _submodule_instances_first(
+        instance_id for instance_id, _, _ in instances
+    ):
+        # In the order of a project file (see _instance_order); a device added in the
+        # editor stores its submodule instances after the instance they are in.
+        instances.sort(key=lambda instance: _instance_order(instance[0]))
+    return instances
+
+
 # Object-model id/ref helpers shared with the ETS project-store serializer
 # (:mod:`project_store_serialize`), which emits the same model in a different stream shape.
 assign_ids = _assign_ids
+audit_xml_refs = _audit_xml_refs
 encode_binary_name = _encode_binary_name
 enable = _enable
 group_object_tree_instances = _group_object_tree_instances
 has_override = _has_override
+heal_extra_files = _heal_extra_files
 localname = _localname
+loose_devices = _loose_devices
 module_instance_of = _module_instance_of
 module_instances_in = _module_instances_in
 relidref = _relidref

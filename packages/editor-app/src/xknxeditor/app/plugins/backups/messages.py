@@ -42,7 +42,7 @@ class BackupMessages:
     def REPLACED_KEPT(self) -> str:
         """``menu``: the menu command that shows the backups."""
         return _(
-            "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+            "The project that was in {name} before was kept as a backup, see {menu}: {path}"
         )
 
     @property

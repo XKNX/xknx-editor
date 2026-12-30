@@ -62,10 +62,12 @@ _OBJECT = (
     'ReadOnInitFlag="Disabled" DatapointType="DPST-1-1"'
 )
 # With mode 1 the page is called "Dimmer", and has the delay and the second object.
+# Its help file does not come with the product data.
 _APPLICATION = _product_data(
     f'<ApplicationPrograms><ApplicationProgram Id="{_APP}" ApplicationNumber="17" '
     'ApplicationVersion="1" ProgramType="ApplicationProgram" MaskVersion="MV-0701" '
     'Name="Push Button" LoadProcedureStyle="DefaultProcedure" PeiType="0" '
+    r'HelpFile="250\info\button.hlp" '
     'DefaultLanguage="en-US" DynamicTableManagement="false" Linkable="false">'
     '<Static><Code /><ParameterTypes><ParameterType Id="'
     f'{_APP}_PT-N" Name="N"><TypeNumber SizeInBit="8" Type="unsignedInt" '
@@ -297,6 +299,8 @@ def test_the_exported_project_opens_completely_with_an_empty_catalog(
     assert f"project/{schema}".encode() in application
     assert b"<Rename " in application
     assert b"ParameterBlockRename" not in application
+    # A path in schema 14, the id of a file of the product data from schema 20 on.
+    assert (b"HelpFile" in application) == (schema == "14")
     if exported != "now":
         # As the editor wrote it before.
         members[f"{_MID}/{_APP}.xml"] = application.replace(

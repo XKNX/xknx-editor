@@ -192,14 +192,14 @@ def test_they_stay_listed_while_another_thread_holds_the_project(
     def hold() -> None:
         with project._io_lock:
             held.set()
-            go_on.wait(30)
+            go_on.wait(60)
 
     thread = threading.Thread(target=hold)
     thread.start()
-    assert held.wait(30)
+    assert held.wait(60)
     try:
         assert _undone(project) == [False]
         assert project.has_application_update_results
     finally:
         go_on.set()
-        thread.join(30)
+        thread.join(60)

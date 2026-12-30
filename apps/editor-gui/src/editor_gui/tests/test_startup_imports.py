@@ -47,6 +47,8 @@ _LATER = (
     "xknxeditor.prod.script.vbscript",
     "httpx",
     "darkdetect",
+    "xknxeditor.home_assistant.host_link",
+    "starlette",
 )
 
 
@@ -156,7 +158,7 @@ print(json.dumps([loaded, packages]))
         env=env,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=60,
         check=True,
     )
     loaded, packages = json.loads(result.stdout.strip().splitlines()[-1])

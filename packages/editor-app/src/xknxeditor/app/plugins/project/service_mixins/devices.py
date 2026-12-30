@@ -39,6 +39,7 @@ from xknxeditor.app.plugins.project.service_mixins.device_compute import (
     _parameter_instance_refs,
 )
 from xknxeditor.app.plugins.project.service_mixins.plugin_copy import (
+    CopiedParameters,
     OnLost,
     PluginData,
 )
@@ -597,19 +598,13 @@ class DevicesMixin(Declared):
             self._refuse_edit(S.DEVICE_PRODUCT_DATA_MISSING)
             return []
         source = self.find_device_by_node_id(node_id)
-        if include_params:
-            from xknxeditor.app.siemens_dali2_assignments import (
-                mapping_parameter_ref_ids,
-            )
-
-            excluded: set[str] = (
-                mapping_parameter_ref_ids(source) if source is not None else set()
-            )
-            params: list[tuple[str, str]] | None = [
-                (p.ref_id, p.value) for p in row.parameters if p.ref_id not in excluded
-            ]
-        else:
-            params = None
+        parameters = (
+            self.parameters_to_copy(node_id) if include_params else CopiedParameters()
+        )
+        if parameters is None:
+            self._log.warning("cannot clone: device not loaded", device=node_id)
+            self._refuse_edit(S.DEVICE_PRODUCT_DATA_MISSING)
+            return []
         source_links = (
             self._capture_links(source) if include_links and source is not None else []
         )
@@ -648,7 +643,7 @@ class DevicesMixin(Declared):
                 unassigned=target is None,
                 require_additional_addresses=require_additional_addresses,
                 check_medium=segment_id is None,
-                parameters=params,
+                parameters=list(parameters.values) if include_params else None,
                 addin_data=tuple(
                     (r.app_id, r.suffix, r.data, r.metadata_xml) for r in row.addin_data
                 )
@@ -668,6 +663,7 @@ class DevicesMixin(Declared):
                 return None
             if on_lost is not None:
                 self.tell_not_copied(row, new_row, copied, on_lost)
+            parameters.tell_lost(on_lost)
             self.copy_plugin_data(new_id, plugin_data, on_lost)
             fields = [device_row(new_row, device_texts(row), device_attributes(row))]
             if include_objects:
@@ -766,15 +762,11 @@ class DevicesMixin(Declared):
         app_id = getattr(device.app, "id", None)
         if not app_id:
             return None
-        from xknxeditor.app.siemens_dali2_assignments import mapping_parameter_ref_ids
-
+        copied = self.parameters_to_copy(node_id)
+        if copied is None:
+            return None
         row = self._svc.device_row(self._pid, node_id)
-        excluded = mapping_parameter_ref_ids(device)
-        params = (
-            {p.ref_id: p.value for p in row.parameters if p.ref_id not in excluded}
-            if row
-            else {}
-        )
+        params = dict(copied.values)
         if self.is_carel(device):
             params |= self.carel_values(device)
         links = self._capture_links(device)
@@ -798,6 +790,7 @@ class DevicesMixin(Declared):
                 ga_id: self._group_address_text(ga_id)
                 for ga_id in dict.fromkeys(ga_id for _, _, ga_id, _ in links)
             },
+            copied=copied,
         )
 
     def paste_device_config(
@@ -854,6 +847,8 @@ class DevicesMixin(Declared):
                 if carel:
                     self.keep_resized_objects(node_id, carel_objects)
                     self.apply_carel_objects(node_id, clip.carel_types)
+                if include_params:
+                    clip.copied.tell_lost(on_lost)
                 plugin_copied = include_params and self.copy_plugin_data(
                     node_id, clip.plugin_data, on_lost, links=include_links
                 )
@@ -1162,16 +1157,13 @@ class DevicesMixin(Declared):
         not, and values the device rejects are skipped. A Carel gateway, which shows the
         parameters of at most one datapoint, gets them as they are. Returns the number of values
         changed."""
-        from xknxeditor.app.siemens_dali2_assignments import mapping_parameter_ref_ids
-
         device = self.find_device_by_node_id(node_id)
         if device is None:
             return 0
-        excluded = mapping_parameter_ref_ids(device)
         edits = [
             (ref, value)
             for ref, value in params
-            if ref not in excluded and device.get_param_value(ref) != value
+            if device.get_param_value(ref) != value
         ]
         changes = self.edit_params(
             device,

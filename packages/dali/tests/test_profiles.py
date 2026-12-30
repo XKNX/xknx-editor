@@ -61,6 +61,10 @@ def test_object_index_uses_base_and_channel() -> None:
         ("M-019C_A-C02F-40-462D-O00EF", "johnson-controls", 6, 8, 212, False, True),
         ("M-019C_A-C030-40-B402-O00EF", "johnson-controls", 6, 8, 212, False, True),
         ("M-006C_A-C02F-40-06FB-O00EF", "eelectron-1ch", 6, 8, 212, False, True),
+        ("M-0064_A-7311-21-35AD-O00EF", "p64-siblings", 7, 10, 213, True, False),
+        ("M-006C_A-C031-21-DA28-O00EF", "p64-siblings", 7, 10, 213, True, False),
+        ("M-019C_A-C031-21-9348-O00EF", "p64-siblings", 7, 10, 213, True, False),
+        ("M-0077_A-DA11-21-A287-O00EF", "p64-siblings", 7, 10, 213, True, False),
     ],
 )
 @pytest.mark.parametrize("xml", [LOAD_PROCEDURES, LOAD_PROCEDURES.encode()])
@@ -99,8 +103,14 @@ def test_shared_load_procedures_preserve_vendor_protocol(
         "M-00B6_A-DA20-10-0000-O00EF",
         "M-00B6_A-DA21-10-0000-O00EF",
         "M-019C_A-C02F-11-0000-O00EF",  # Johnson Controls, one line, version 1.1: unverified
-        "M-019C_A-C031-21-9348-O00EF",  # other families
-        "M-006C_A-C031-21-DA28-O00EF",
+        "M-0064_A-7311-10-0000-O00EF",  # other versions of the siblings of the Theben P64
+        "M-0064_A-7311-20-0000-O00EF",
+        "M-006C_A-C031-20-0000-O00EF",
+        "M-006C_A-C031-22-0000-O00EF",
+        "M-006C_A-C031-2B-0000-O00EF",
+        "M-019C_A-C031-22-0000-O00EF",
+        "M-0077_A-DA11-22-0000-O00EF",
+        "M-00B6_A-DA11-21-0000-O00EF",  # Ekinex: another company makes it
         "M-006C_A-C02F-41-0000-O00EF",  # a version to come
         "M-0008_A-C030-21-AA50-O000A",
     ],
@@ -158,6 +168,7 @@ def test_only_gateways_with_another_layout_in_an_older_version_are_asked_for_it(
         "johnson-controls-11",
         "johnson-controls",
         "eelectron-1ch",
+        "p64-siblings",
     ]
 
 
@@ -174,6 +185,7 @@ def test_the_schneider_gateway_is_written_only_with_the_verified_version(version
         "johnson-controls-11",
         "johnson-controls",
         "eelectron-1ch",
+        "p64-siblings",
     ]
     assert [p.key for p in PROFILES if not p.supports_recovery] == ["schneider-old"]
     assert not is_read_only("M-0064_A-7313-40-94C6-O00EF")
@@ -196,6 +208,10 @@ def test_the_schneider_gateway_is_written_only_with_the_verified_version(version
         "M-019C_A-C02F-40-462D-O00EF",
         "M-019C_A-C030-40-B402-O00EF",
         "M-006C_A-C02F-40-06FB-O00EF",
+        "M-0064_A-7311-21-35AD-O00EF",
+        "M-006C_A-C031-21-DA28-O00EF",
+        "M-019C_A-C031-21-9348-O00EF",
+        "M-0077_A-DA11-21-A287-O00EF",
     ):
         assert is_read_only(app_id)
         profile = profile_for(app_id)
