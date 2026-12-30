@@ -28,7 +28,7 @@ from xknxeditor.dali.beg.blob import (
     serialize_rows,
     table_has_extras,
 )
-from xknxeditor.dali.beg.editing import add_virtual_devices
+from xknxeditor.dali.beg.editing import add_virtual_devices, set_location
 from xknxeditor.dali.beg.parameters import loaded_rows, table_rows
 
 _HAND_BUILT = (
@@ -188,3 +188,37 @@ def test_truncated_hand_built_blob_is_refused(cut: str) -> None:
     truncated = _HAND_BUILT[: _HAND_BUILT.index(cut) + len(cut)]
     with pytest.raises(BegBlobError):
         parse_blob(truncated)
+
+
+def test_unknown_keys_are_kept() -> None:
+    """What another version of the app stores beside the known keys."""
+    stored = json.loads(serialize_blob(add_virtual_devices(empty_project(), 0)))
+    first = stored["Project"][0]
+    first["Culture"] = {"name": "de"}
+    first["Devices"][0] |= {"id": "MAC", "uuid": "UUID", "Firmware": [1, 2]}
+    stored["Project"].append({"Name": "Second", "Devices": []})
+    stored["Rooms"] = ["Hall"]
+    project = parse_blob(json.dumps(stored))
+    assert json.loads(serialize_blob(project)) == stored
+    changed = json.loads(serialize_blob(set_location(project, 1, "Hall")))
+    assert changed["Project"][0]["Devices"][0]["devices"][0]["location"] == "Hall"
+    for key in ("Culture", "Name"):
+        assert changed["Project"][0][key] == first[key]
+    assert changed["Project"][0]["Devices"][0]["Firmware"] == [1, 2]
+    assert changed["Project"][0]["Devices"][0]["uuid"] == "UUID"
+    assert changed["Project"][1:] == stored["Project"][1:]
+    assert changed["Rooms"] == ["Hall"]
+
+
+def test_the_uuid_follows_the_id_when_they_are_the_same() -> None:
+    project = parse_blob(serialize_blob(empty_project()))
+    gateway = replace(project.gateways[0], mac="MAC")
+    written = json.loads(serialize_blob(replace(project, gateways=(gateway,))))
+    assert written["Project"][0]["Devices"][0]["uuid"] == "MAC"
+
+
+def test_an_unknown_key_among_unescaped_values_is_refused() -> None:
+    """It would become part of the address, and be lost when that changes."""
+    data = _HAND_BUILT.replace('"id":""', '"Firmware":"3.1","id":""')
+    with pytest.raises(BegBlobError, match="unknown key after 'Ip'"):
+        parse_blob(data)
