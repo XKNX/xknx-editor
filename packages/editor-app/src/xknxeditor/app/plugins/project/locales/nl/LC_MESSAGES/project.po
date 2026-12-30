@@ -533,6 +533,22 @@ msgstr "Map verwijderen"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Deze map en alle groepsadressen erin verwijderen? Dit kan ongedaan worden gemaakt."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Deze map is leeg. Verwijderen? Dit kan ongedaan worden gemaakt."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} groep erin wordt ook verwijderd."
+msgstr[1] "{count} groepen erin worden ook verwijderd."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} groepsadres wordt verwijderd."
+msgstr[1] "{count} groepsadressen worden verwijderd."
+
+msgid "There is no group address in it."
+msgstr "Er staat geen groepsadres in."
+
 msgid "Apply changes to all channels"
 msgstr "Wijzigingen op alle kanalen toepassen"
 

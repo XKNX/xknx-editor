@@ -894,6 +894,24 @@ msgstr "Odstrániť priečinok"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Odstrániť tento priečinok a všetky skupinové adresy v ňom? Túto akciu je možné vrátiť späť."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Tento priečinok je prázdny. Odstrániť ho? Túto akciu je možné vrátiť späť."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Odstráni sa aj {count} skupina v ňom."
+msgstr[1] "Odstránia sa aj {count} skupiny v ňom."
+msgstr[2] "Odstráni sa aj {count} skupín v ňom."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Odstráni sa {count} skupinová adresa."
+msgstr[1] "Odstránia sa {count} skupinové adresy."
+msgstr[2] "Odstráni sa {count} skupinových adries."
+
+msgid "There is no group address in it."
+msgstr "Nie je v ňom žiadna skupinová adresa."
+
 msgid "Apply changes to all channels"
 msgstr "Použiť zmeny na všetky kanály"
 

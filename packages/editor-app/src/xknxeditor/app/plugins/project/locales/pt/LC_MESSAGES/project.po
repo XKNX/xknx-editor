@@ -1454,6 +1454,24 @@ msgstr "Apagar Pasta"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Apagar esta pasta e todos os endereços de grupo que contém? Esta ação pode ser anulada."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Esta pasta está vazia. Apagá-la? Esta ação pode ser anulada."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Também é apagado {count} grupo que contém."
+msgstr[1] "Também são apagados {count} de grupos que contém."
+msgstr[2] "Também são apagados {count} grupos que contém."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "É apagado {count} endereço de grupo."
+msgstr[1] "São apagados {count} de endereços de grupo."
+msgstr[2] "São apagados {count} endereços de grupo."
+
+msgid "There is no group address in it."
+msgstr "Não contém nenhum endereço de grupo."
+
 msgid "Invalid address or already in use."
 msgstr "Endereço inválido ou já em uso."
 

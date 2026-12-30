@@ -1453,6 +1453,24 @@ msgstr "Удалить папку"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Удалить эту папку и все групповые адреса в ней? Это действие можно отменить."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Эта папка пуста. Удалить её? Это действие можно отменить."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Также будет удалена {count} группа в ней."
+msgstr[1] "Также будут удалены {count} группы в ней."
+msgstr[2] "Также будет удалено {count} групп в ней."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Будет удалён {count} групповой адрес."
+msgstr[1] "Будут удалены {count} групповых адреса."
+msgstr[2] "Будет удалено {count} групповых адресов."
+
+msgid "There is no group address in it."
+msgstr "В ней нет групповых адресов."
+
 msgid "Invalid address or already in use."
 msgstr "Недопустимый адрес или он уже используется."
 

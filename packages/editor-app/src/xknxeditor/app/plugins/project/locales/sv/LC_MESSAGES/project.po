@@ -1448,6 +1448,22 @@ msgstr "Ta bort mapp"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Ta bort den här mappen och alla gruppadresser i den? Detta kan ångras."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Den här mappen är tom. Ta bort den? Detta kan ångras."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} grupp i den tas också bort."
+msgstr[1] "{count} grupper i den tas också bort."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} gruppadress tas bort."
+msgstr[1] "{count} gruppadresser tas bort."
+
+msgid "There is no group address in it."
+msgstr "Det finns ingen gruppadress i den."
+
 msgid "Invalid address or already in use."
 msgstr "Ogiltig adress eller används redan."
 

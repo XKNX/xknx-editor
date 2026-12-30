@@ -1441,6 +1441,20 @@ msgstr "フォルダーを削除"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "このフォルダーとその中のすべてのグループ・アドレスを削除しますか？この操作は元に戻せます。"
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "このフォルダーは空です。削除しますか？この操作は元に戻せます。"
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "その中のグループ{count}件も削除されます。"
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "グループ・アドレス{count}件が削除されます。"
+
+msgid "There is no group address in it."
+msgstr "この中にグループ・アドレスはありません。"
+
 msgid "Invalid address or already in use."
 msgstr "無効なアドレスか、すでに使用されています。"
 

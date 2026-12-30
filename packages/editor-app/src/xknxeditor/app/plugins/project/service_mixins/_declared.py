@@ -64,6 +64,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         Assignment,
         GroupAddressInfo,
+        GroupAddressUse,
         OutgrownGroupTables,
         PassThrough,
     )
@@ -615,6 +616,10 @@ class Declared:
         @io_guarded(list)
         @revision_cached_by_args
         def get_assignments_for_ga(self, ga_id: int) -> list[Assignment]: ...
+        def group_address_link_count(self, ga_ids: Collection[int]) -> int: ...
+        def group_address_uses(
+            self,
+        ) -> Mapping[int, tuple[GroupAddressUse, ...]]: ...
         @io_guarded(list)
         @revision_cached
         def device_links(self) -> list["DeviceLinkInfo"]: ...

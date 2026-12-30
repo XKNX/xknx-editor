@@ -892,6 +892,22 @@ msgstr "Mappa törlése"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Törli ezt a mappát és a benne lévő összes csoportcímet? Ez visszavonható."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Ez a mappa üres. Törli? Ez visszavonható."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "A benne lévő {count} csoport is törlődik."
+msgstr[1] "A benne lévő {count} csoport is törlődik."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} csoportcím törlődik."
+msgstr[1] "{count} csoportcím törlődik."
+
+msgid "There is no group address in it."
+msgstr "Nincs benne csoportcím."
+
 msgid "Apply changes to all channels"
 msgstr "Módosítások alkalmazása az összes csatornára"
 

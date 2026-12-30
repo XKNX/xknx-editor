@@ -1453,6 +1453,24 @@ msgstr "Odstranit složku"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Odstranit tuto složku a všechny skupinové adresy v ní? Tuto akci lze vrátit zpět."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Tato složka je prázdná. Odstranit ji? Tuto akci lze vrátit zpět."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Odstraní se také {count} skupina v ní."
+msgstr[1] "Odstraní se také {count} skupiny v ní."
+msgstr[2] "Odstraní se také {count} skupin v ní."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Odstraní se {count} skupinová adresa."
+msgstr[1] "Odstraní se {count} skupinové adresy."
+msgstr[2] "Odstraní se {count} skupinových adres."
+
+msgid "There is no group address in it."
+msgstr "Není v ní žádná skupinová adresa."
+
 msgid "Invalid address or already in use."
 msgstr "Neplatná adresa nebo už je použita."
 
