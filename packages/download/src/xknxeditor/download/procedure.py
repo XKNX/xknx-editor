@@ -204,6 +204,7 @@ if TYPE_CHECKING:
     from .image import DownloadImage, PackedGroupTables, PropertyValue
     from .mask_check import DeviceMaskCheck
     from .programmer import ConnectionManager
+    from .serial_check import SerialNumberCheck
 
 logger = logging.getLogger(__name__)
 
@@ -631,6 +632,7 @@ class LoadProcedureRunner:
         object_types: Mapping[int, int] | None = None,
         expected_descriptor: int | None = None,
         mask_check: DeviceMaskCheck | None = None,
+        serial_check: SerialNumberCheck | None = None,
         negotiate_apdu: bool = False,
         apdu_overhead: int = 0,
         authorize_levels: int = 0,
@@ -656,7 +658,8 @@ class LoadProcedureRunner:
         device's mask version (device descriptor type 0) is read once on the first
         connection and must match, guarding against programming the wrong device;
         ``mask_check`` compares it with the application's mask, unless it has read it
-        before; when ``negotiate_apdu`` is set the device's maximum APDU length is read
+        before; ``serial_check`` then compares the serial number with the project's, unless it has
+        done so before; when ``negotiate_apdu`` is set the device's maximum APDU length is read
         once and used for the rest of the run (chunked writes then use larger
         telegrams). All are skipped for a fixed ``programmer``.
 
@@ -752,6 +755,7 @@ class LoadProcedureRunner:
         self._pending_cooldown: float | None = None
         self._expected_descriptor = expected_descriptor
         self._mask_check = mask_check
+        self._serial_check = serial_check
         self._negotiate_apdu = negotiate_apdu
         self._descriptor_checked = False
         self._negotiated_apdu: int | None = None
@@ -1524,7 +1528,8 @@ class LoadProcedureRunner:
 
         Runs on the first opened connection: reads the device descriptor to
         confirm the mask matches ``expected_descriptor`` or fits the application
-        (``mask_check``, guarding against programming the wrong device) and reads the device's maximum APDU length
+        (``mask_check``, guarding against programming the wrong device), compares the serial
+        number (``serial_check``) and reads the device's maximum APDU length
         to use larger telegrams. The negotiated length is remembered and reapplied
         after a reconnect, so it is read only once. When the mask uses access
         protection (``authorize_levels`` greater than zero) an A_Authorize
@@ -1545,6 +1550,13 @@ class LoadProcedureRunner:
                 self._mask_check.check(actual)
         if self._mask_check is not None:
             await self._mask_check.read(programmer)
+        if self._serial_check is not None and not await self._serial_check.compare(
+            programmer
+        ):
+            # Prepares the new connection, which takes the place of this one, and reads the
+            # number there once more.
+            await self._reconnect()
+            return
         if self._negotiate_apdu:
             if self._negotiated_apdu is None:
                 if self._property_services:
@@ -2252,8 +2264,9 @@ class LoadProcedureRunner:
         (data ``00 01``) and return whether it did. A coupler that does not (no answer, or a
         return code other than success) keeps its table, which the write that follows then
         covers whole."""
+        # Outside: a new connection may find that this is not the project's device.
+        programmer = await self._bus()
         try:
-            programmer = await self._bus()
             index = await programmer.locate_object(_ROUTER_OBJECT_TYPE, 0)
             await programmer.invoke_function_property(
                 index, _PID_FILTER_TABLE_CLEAR, bytes((0, 1))

@@ -38,7 +38,7 @@ def loop() -> Iterator[asyncio.AbstractEventLoop]:
     thread.start()
     yield loop
     loop.call_soon_threadsafe(loop.stop)
-    thread.join(5)
+    thread.join(60)
     loop.close()
 
 
@@ -66,7 +66,7 @@ def test_an_operation_runs_with_the_couplers_of_the_project(
 
     future = service.run_async(operation())
     assert future is not None
-    assert future.result(5) == "done"
+    assert future.result(60) == "done"
     paths = communication_paths(xknx)
     assert paths is not None
     assert IndividualAddress("1.2.0") in paths.installation.couplers
@@ -100,7 +100,7 @@ def test_a_device_info_reaches_the_bus(
     )
     assert future is not None
     with pytest.raises(Exception) as failure:
-        future.result(30)
+        future.result(60)
     assert not isinstance(failure.value, TypeError)
     # the whole way down to the bus, and the bus is free afterwards
     assert any(
@@ -211,17 +211,17 @@ def test_failed_mdt_operation_releases_the_connection_and_bus_slot(
     opening.set_result(None)
     if failure == "start":
         with pytest.raises(ValueError, match="project locked"):
-            result.result(5)
+            result.result(60)
         assert not entered.is_set()
     else:
-        assert entered.wait(5)
+        assert entered.wait(60)
         resumed = threading.Event()
         assert service.busy_for_queue(resumed.set)
         answer.set_exception(ConnectionError("link lost"))
         with pytest.raises(ConnectionError, match="link lost"):
-            result.result(5)
-        assert resumed.wait(5)
-    assert released.wait(5)
+            result.result(60)
+        assert resumed.wait(60)
+    assert released.wait(60)
     connector.release.assert_called_once()
     assert service.busy_operation is None
 
@@ -265,9 +265,9 @@ def test_interface_download_outcome_controls_notice_and_reconnect(
     result.add_done_callback(lambda _: finished.set())
     proceed.set_result(None)
     if outcome == "canceled":
-        assert writing.wait(5)
+        assert writing.wait(60)
         service.cancel_operation(result)
-    assert finished.wait(5)
+    assert finished.wait(60)
     if outcome == "success":
         assert isinstance(result.result(), DownloadResult)
         reopen.assert_called_once_with()

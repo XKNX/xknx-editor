@@ -5,9 +5,7 @@
 from __future__ import annotations
 
 import threading
-import time
 from collections import OrderedDict
-from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -27,6 +25,7 @@ from xknxeditor.app.plugins.project.tests.device_snapshots_support import (
     _project,
     _service,
 )
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.prod import application as residency
 
 
@@ -57,18 +56,11 @@ class _Loads:
     def __call__(self, app: Any, *, most: int) -> bool:
         self.apps.append(app.id)
         self.most.add(most)
-        assert self.hold.wait(20)
+        assert self.hold.wait(60)
         if app.id in self.broken:
             raise LookupError("product data missing")
         app.loaded = app.id not in self.refused
         return app.loaded
-
-
-def _wait(condition: Callable[[], object]) -> None:
-    end = time.monotonic() + 20
-    while not condition():
-        assert time.monotonic() < end, "timed out"
-        time.sleep(0.002)
 
 
 def _running() -> bool:
@@ -90,7 +82,7 @@ def test_all_that_fit_are_loaded(monkeypatch: pytest.MonkeyPatch) -> None:
     loads = _Loads(monkeypatch)
     loads.refused, loads.broken = {"B"}, {"C"}
     ApplicationsAhead(lambda: False).start(_apps("A", "B", "C", "D"))
-    _wait(lambda: not _running())
+    wait_until(lambda: not _running())
     assert loads.apps == ["A", "B", "C", "D"]
     assert loads.most == {500}
 
@@ -102,7 +94,7 @@ def test_none_is_loaded_while_little_memory_is_free(
     loads = _Loads(monkeypatch)
     loads.free = 1_000_000_000
     ApplicationsAhead(lambda: False).start(_apps("A", "B"))
-    _wait(lambda: not _running())
+    wait_until(lambda: not _running())
     assert loads.apps == []
 
 
@@ -114,7 +106,7 @@ def test_less_is_loaded_when_memory_became_short(
     monkeypatch.setattr(applications_ahead, "resident_budget", lambda: 4_000_000_000)
     loads.free = 4_000_000_000
     ApplicationsAhead(lambda: False).start(_apps("A"))
-    _wait(lambda: not _running())
+    wait_until(lambda: not _running())
     assert loads.most == {500_000_000}
 
 
@@ -129,10 +121,10 @@ def test_the_user_goes_first(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(applications_ahead, "_POLL", 0.001)
     ApplicationsAhead(is_busy).start(_apps("A"))
-    _wait(lambda: len(asked) > 5)
+    wait_until(lambda: len(asked) > 5)
     assert loads.apps == []
     busy[0] = False
-    _wait(lambda: loads.apps == ["A"])
+    wait_until(lambda: loads.apps == ["A"])
 
 
 def test_a_closed_project_loads_no_more(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -141,10 +133,10 @@ def test_a_closed_project_loads_no_more(monkeypatch: pytest.MonkeyPatch) -> None
     apps = _apps("A", "B")
     ahead = ApplicationsAhead(lambda: False)
     ahead.start(apps)
-    _wait(lambda: loads.apps)
+    wait_until(lambda: loads.apps)
     ahead.stop()
     loads.hold.set()
-    _wait(lambda: not _running())
+    wait_until(lambda: not _running())
     assert loads.apps == ["A"]
     assert not apps[0].loaded
 

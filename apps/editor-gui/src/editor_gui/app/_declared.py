@@ -46,6 +46,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
     from xknxeditor.app.plugins.project.operations_service import OperationsService
     from xknxeditor.app.runtime import FrameWork, Runtime
+    from xknxeditor.app.self_update import Installation
     from xknxeditor.app.settings_model import SettingsPage
     from xknxeditor.app.update_check import UpdateInfo
     from xknxeditor.proj import (
@@ -285,10 +286,11 @@ class Declared:
         _update_check_open_requested: bool
         _update_check_state: str | None
         _update_info: UpdateInfo | None
+        _update_installation: Installation | None
         _update_manual: bool
         _update_notes_selection: TextSelection
+        _update_other_editors: bool
         _update_prompt_requested: bool
-        _update_scope: str | None
         _update_thread: threading.Thread | None
         _url_files_dialog: file_dialogs.OpenFileDialog | None
         _url_folder_dialog: file_dialogs.SelectFolderDialog | None
@@ -304,6 +306,7 @@ class Declared:
         _wide_measured: float
         _wide_ratios: dict[str, float]
         bottom_expanded: bool
+        no_bus_writes: bool
         no_connect: bool
         running_editors: list[Instance]
         startup_file: str | None
@@ -398,8 +401,12 @@ class Declared:
             confirmed: bool = False,
             prompt: str | None = None,
         ) -> None: ...
-        def _maybe_replace_by_import(
-            self, path: str, action: Callable[[], None]
+        def _maybe_replace_project(
+            self,
+            path: str,
+            action: Callable[[], None],
+            *,
+            save_in_place_ok: bool = False,
         ) -> None: ...
         @staticmethod
         def _mcp_managed_text() -> str: ...

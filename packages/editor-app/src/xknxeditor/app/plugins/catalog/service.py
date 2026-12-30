@@ -37,6 +37,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.catalog.product_files import ProductFile
     from xknxeditor.catalog import (
         CatalogUnusableError,
+        DifferingProgram,
         ProductDeletion,
         ProductFacts,
         ProductSummary,
@@ -63,6 +64,8 @@ class ImportedProducts:
     new: frozenset[tuple[str, str]]
     # what the conversion of a product database could not convert
     left_out: tuple[LeftOut, ...] = ()
+    # the hardware programs the catalog has from a project with other product data than the file
+    differing: frozenset[DifferingProgram] = frozenset()
 
     def is_new(self, product: ProductSummary) -> bool:
         """Whether ``product`` was added by the import."""
@@ -389,13 +392,19 @@ class CatalogService:
 
         return AlternativeCatalogClient(self._catalog_path.parent)
 
-    def import_alternative_product(self, data: bytes) -> list[ProductSummary]:
+    def import_alternative_product(
+        self,
+        data: bytes,
+        *,
+        differing: Callable[[DifferingProgram], None] | None = None,
+    ) -> list[ProductSummary]:
         """Import verified download bytes on the UI thread; returns new product versions.
+        ``differing`` as in :meth:`import_knxprod_data`.
         Refuse while a background project open/import is using the shared session."""
         if not self._io_lock.acquire(blocking=False):
             raise ValueError("catalog busy; an import or project open is in progress")
         try:
-            return self.import_knxprod_data(data)
+            return self.import_knxprod_data(data, differing=differing)
         finally:
             self._io_lock.release()
 
@@ -501,10 +510,16 @@ class CatalogService:
         return _as_knxprod(data, cancel=cancel, progress=progress, left_out=left_out)
 
     def import_knxprod_data(
-        self, data: bytes, *, cancel: threading.Event | None = None
+        self,
+        data: bytes,
+        *,
+        cancel: threading.Event | None = None,
+        differing: Callable[[DifferingProgram], None] | None = None,
     ) -> list[ProductSummary]:
-        """Import ``.knxprod`` bytes; returns the newly added product versions."""
-        return self._import_knxprod_bytes(data, cancel=cancel)
+        """Import ``.knxprod`` bytes; returns the newly added product versions. ``differing``
+        hears the hardware programs the catalog has from a project with other product data than
+        ``data``."""
+        return self._import_knxprod_bytes(data, cancel=cancel, differing=differing)
 
     def import_project_products(
         self,
@@ -632,24 +647,24 @@ class CatalogService:
     ) -> ImportedProducts:
         """Store ``.knxprod`` bytes; every product version they provide (also the ones the catalog
         has from another file), and which are new."""
+        differing: set[DifferingProgram] = set()
         with self._io_lock:
             # Asked of the file, not of the catalog's list: a version without a catalog item
             # (a product database converted without catalog entries) is in no list.
             try:
-                before, products = self._service.import_knxprod_contents(
-                    data, cancel=cancel, parsed_share=parsed_share
+                products, new = self._service.import_knxprod_contents(
+                    data,
+                    cancel=cancel,
+                    parsed_share=parsed_share,
+                    differing=differing.add,
                 )
             finally:
                 # Also after an error: it can come when the products are stored already.
-                self._forget_products()
+                self._catalog_changed()
         # A version several catalog items name (each with its own text) is one version.
         products = list({_version_key(p): p for p in reversed(products)}.values())[::-1]
         products = self._in_language(products)
-        return ImportedProducts(
-            products,
-            frozenset(_version_key(p) for p in products)
-            - {_version_key(p) for p in before},
-        )
+        return ImportedProducts(products, new, differing=frozenset(differing))
 
     def _import_knxprod_bytes(
         self,
@@ -661,6 +676,7 @@ class CatalogService:
         parsed_share: Callable[[float], None] | None = None,
         parsed: ParsedMembers | None = None,
         unreadable: Callable[[str], None] | None = None,
+        differing: Callable[[DifferingProgram], None] | None = None,
     ) -> list[ProductSummary]:
         """Each product version (product and hardware program) new in the catalog."""
         if require_catalog:
@@ -668,14 +684,18 @@ class CatalogService:
             # holds the lock, has what is imported beside this, and lacks a version without a
             # catalog item (a product database converted without catalog entries).
             try:
-                known, products = self._service.import_knxprod_contents(
-                    data, cancel=cancel, progress=progress, parsed_share=parsed_share
+                products, new = self._service.import_knxprod_contents(
+                    data,
+                    cancel=cancel,
+                    progress=progress,
+                    parsed_share=parsed_share,
+                    differing=differing,
                 )
             finally:
                 # Also after an error: it can come when the products are stored already.
-                self._forget_products()
-            return self._new_versions(self._in_language(products), known)
-        known = self.get_products()
+                self._catalog_changed()
+            return self._new_versions(self._in_language(products), new)
+        known = {_version_key(p) for p in self.get_products()}
         try:
             self._service.import_knxprod(
                 data,
@@ -687,18 +707,18 @@ class CatalogService:
                 unreadable=unreadable,
             )
         finally:
-            self._forget_products()
-        return self._new_versions(self.get_products(), known)
+            self._catalog_changed()
+        products = self.get_products()
+        return self._new_versions(products, {_version_key(p) for p in products} - known)
 
     @staticmethod
     def _new_versions(
-        products: list[ProductSummary], known: list[ProductSummary]
+        products: list[ProductSummary], new: Collection[tuple[str, str]]
     ) -> list[ProductSummary]:
-        """``products`` without the versions ``known`` has, each version once."""
-        before = {_version_key(p) for p in known}
+        """Those of ``products`` whose version is among ``new``, each version once."""
         added: dict[tuple[str, str], ProductSummary] = {}
         for product in products:
-            if (key := _version_key(product)) not in before:
+            if (key := _version_key(product)) in new:
                 added.setdefault(key, product)
         return [added[key] for key in sorted(added)]
 
@@ -731,7 +751,7 @@ class CatalogService:
             deletion = self._service.delete_product(
                 product_ref_id, hardware_program_id, needed=needed
             )
-            self._forget_products()
+            self._catalog_changed()
         return deletion
 
     def online_catalog_items(self, manufacturer_id: int) -> list[OnlineCatalogItem]:
@@ -789,6 +809,7 @@ class CatalogService:
         requesting: Callable[
             [], contextlib.AbstractContextManager[None]
         ] = contextlib.nullcontext,
+        differing: Callable[[DifferingProgram], None] | None = None,
     ) -> list[ProductSummary]:
         """Download a ``.knxprod`` for the given catalog items and import it; returns the new
         product versions.
@@ -802,7 +823,8 @@ class CatalogService:
         item that fails on its own, in the download or in the import, is logged with its id, given
         to ``on_failure`` and skipped, so the others still arrive; the error is raised only when
         none of the items arrived. Each request to the service is made in a ``requesting``
-        block, so a caller can let go of a lock meanwhile."""
+        block, so a caller can let go of a lock meanwhile. ``differing`` as in
+        :meth:`import_knxprod_data`."""
         from xknxeditor.app.plugins.catalog.online_catalog import (
             OnlineCatalogHTTPError,
             with_variants,
@@ -821,9 +843,9 @@ class CatalogService:
             if exc.http_status != 400 or len(catalog_item_ids) < 2:
                 raise
             return self._download_item_by_item(
-                catalog_item_ids, language_ids, on_failure, requesting
+                catalog_item_ids, language_ids, on_failure, requesting, differing
             )
-        return self._import_knxprod_bytes(data)
+        return self._import_knxprod_bytes(data, differing=differing)
 
     def _download_item_by_item(
         self,
@@ -831,6 +853,7 @@ class CatalogService:
         language_ids: list[str],
         on_failure: Callable[[str, Exception], None] | None,
         requesting: Callable[[], contextlib.AbstractContextManager[None]],
+        differing: Callable[[DifferingProgram], None] | None,
     ) -> list[ProductSummary]:
         """Download and import each item on its own, skipping (and logging) the ones that fail."""
         added: list[ProductSummary] = []
@@ -840,7 +863,7 @@ class CatalogService:
             try:
                 with requesting():
                     data = self._online_client.download_product([item_id], language_ids)
-                added += self._import_knxprod_bytes(data)
+                added += self._import_knxprod_bytes(data, differing=differing)
             except Exception as exc:  # a broken archive raises errors of many kinds
                 logger.warning(
                     "Online catalog item %s could not be downloaded: %s", item_id, exc
@@ -1051,21 +1074,23 @@ class CatalogService:
         """The image devices of a hardware program leave the factory with (its
         ``LoadedImage``) and its stamp, or ``None`` when the product has no image. Not skipped while an import
         runs: a download must not go without it."""
-        if hardware2program_id not in self._factory_images:
-            self._factory_images[hardware2program_id] = self._service.get_factory_image(
+        images = self._factory_images  # an import puts a new dict in its place
+        if hardware2program_id not in images:
+            images[hardware2program_id] = self._service.get_factory_image(
                 hardware2program_id
             )
-        return self._factory_images[hardware2program_id]
+        return images[hardware2program_id]
 
     def second_application(self, hardware2program_id: str) -> Application | None:
         """The second application program of a hardware program (its PEI program, loaded with
         the application), or ``None`` when it has none. Not skipped while an import runs: a
         download must not go without it."""
-        if hardware2program_id not in self._second_applications:
-            self._second_applications[hardware2program_id] = (
-                self._service.get_second_application(hardware2program_id)
+        applications = self._second_applications  # as in factory_image
+        if hardware2program_id not in applications:
+            applications[hardware2program_id] = self._service.get_second_application(
+                hardware2program_id
             )
-        return self._second_applications[hardware2program_id]
+        return applications[hardware2program_id]
 
     @io_guarded(lambda: False)
     def hardware_is_ip_enabled(self, hardware2program_id: str) -> bool:
@@ -1217,18 +1242,36 @@ class CatalogService:
         return source is not None and os.path.exists(source[0])
 
     @io_guarded(lambda: None)
-    def product_archive(self, program_id: str) -> bytes | None:
+    def product_archive(
+        self, program_id: str, product_id: str | None = None
+    ) -> bytes | None:
         """A ``.knxprod`` with the product data of a hardware program (its manufacturer's and its
-        application program's), ``None`` for an unknown program. Raises :class:`OSError` or
+        application program's), ``None`` for an unknown program; with ``product_id`` from the
+        file that has this product. Raises :class:`OSError` or
         :class:`~xknxeditor.prod.errors.ArchiveError` when none can be made, a
         :class:`~xknxeditor.catalog.core.product_members.NoCatalogError` when the product data
         comes from a project without ``Catalog.xml``."""
-        return self._service.product_archive(program_id)
+        return self._service.product_archive(program_id, product_id)
 
     def refresh(self) -> None:
+        self._catalog_changed()
+
+    def _catalog_changed(self) -> None:
+        """Products were added, replaced or deleted."""
+        self._factory_images = {}
+        self._second_applications = {}
         self._forget_products()
 
     def _forget_products(self) -> None:
+        """Read the products anew. What a download was given stays while a damaged catalog is
+        filled again, which lacks the product meanwhile."""
+        # (copies: a download on another thread may add to them meanwhile)
+        images, applications = (
+            self._factory_images.copy(),
+            self._second_applications.copy(),
+        )
+        self._factory_images = {k: v for k, v in images.items() if v}
+        self._second_applications = {k: v for k, v in applications.items() if v}
         self._products = None
         self._shown = None
         self._product_index = None

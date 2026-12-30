@@ -1,5 +1,5 @@
 """Project information view: the project metadata carried over on import, with the project name,
-status, codepage and password editable."""
+status, codepage, password and comment editable."""
 
 from collections.abc import Callable
 from typing import TYPE_CHECKING
@@ -42,6 +42,7 @@ from xknxeditor.proj.core.text_limits import MAX_PROJECT_NAME
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from editor_gui.plugins.project.ui.comment import ProjectCommentField
     from xknxeditor.app.plugins.project.service import ProjectInfo
 
 
@@ -80,7 +81,9 @@ class ProjectInfoPanel:
         get_path: "Callable[[], Path | None]" = lambda: None,
         on_set_code_page: Callable[[str | None], None] | None = None,
         get_session: GetSession = one_session,
+        comment: "ProjectCommentField | None" = None,
     ) -> None:
+        self._comment = comment
         self._session = SessionWatch(get_session)
         self._get_project_info = get_project_info
         self._on_set_code_page = on_set_code_page
@@ -119,6 +122,8 @@ class ProjectInfoPanel:
             return
         path = self._get_path()
         rows = [
+            (S.PROJECT_INFO_PROJECT_NUMBER, info.project_number),
+            (S.PROJECT_INFO_CONTRACT_NUMBER, info.contract_number),
             (S.PROJECT_INFO_FILE, str(path) if path is not None else None),
             (S.PROJECT_INFO_INSTALLATION, info.installation_name),
             (S.PROJECT_INFO_GA_STYLE, _style_text(info.group_address_style)),
@@ -141,6 +146,7 @@ class ProjectInfoPanel:
             S.PROJECT_INFO_CODE_PAGE,
             S.PROJECT_INFO_PASSWORD,
             S.PROJECT_INFO_CERTIFICATES,
+            S.GA_COMMENT,
             *(label for label, _value in rows),
         ]
         label_w = max(imgui.calc_text_size(label).x for label in labels) + px(12)
@@ -166,6 +172,7 @@ class ProjectInfoPanel:
         self._render_code_page(info)
         self._render_password(info)
         self._render_certificates_row()
+        self._render_comment()
         for label, value in rows:
             imgui.table_next_row()
             imgui.table_set_column_index(0)
@@ -248,6 +255,21 @@ class ProjectInfoPanel:
             imgui.set_tooltip(S.PROJECT_INFO_CODE_PAGE_HINT)
         if chosen is not None:
             self._on_set_code_page(chosen or None)
+
+    def _render_comment(self) -> None:
+        if self._comment is None:
+            return
+        imgui.table_next_row()
+        imgui.table_set_column_index(0)
+        imgui.align_text_to_frame_padding()
+        _label(S.GA_COMMENT)
+        imgui.table_set_column_index(1)
+        self._comment.render()
+
+    def tick(self) -> None:
+        """Every frame: store a comment whose tab was left."""
+        if self._comment is not None:
+            self._comment.tick()
 
     def _render_certificates_row(self) -> None:
         """The number of device certificates, with the dialog that manages them."""

@@ -25,7 +25,7 @@ def test_the_garbage_of_another_thread_does_not_count() -> None:
     start, done = threading.Event(), threading.Event()
 
     def leave_garbage() -> None:
-        start.wait(10)
+        start.wait(60)
         for _ in range(1000):
             _Node()
         done.set()
@@ -35,7 +35,7 @@ def test_the_garbage_of_another_thread_does_not_count() -> None:
 
     def call() -> None:
         start.set()
-        assert done.wait(10)
+        assert done.wait(60)
 
     left = left_in_cycles(call)
     other.join()

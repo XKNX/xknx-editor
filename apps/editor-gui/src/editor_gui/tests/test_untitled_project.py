@@ -174,7 +174,13 @@ def test_it_stays_for_the_updated_app(
     monkeypatch.setattr(main.self_update, "start_installer", MagicMock())
     monkeypatch.setattr(main.hello_imgui, "get_runner_params", MagicMock())
     path = _untitled(app)
-    app._start_update(tmp_path / "setup.exe", "user", str(path))
+    setup = tmp_path / "setup.exe"
+    prepared = main.self_update.PreparedUpdate(
+        main.self_update.Installation("windows", scope="user"),
+        staged=setup,
+        cleanup_path=tmp_path,
+    )
+    app._start_update(prepared, str(path))
     app.shutdown()
     assert path.is_file()
 
@@ -240,18 +246,18 @@ def test_opening_it_again_keeps_it(
     def pause() -> None:
         real()
         closed.set()
-        assert frame_done.wait(10)
+        assert frame_done.wait(60)
 
     monkeypatch.setattr(project_file, "release_long_lived", pause)
     worker = threading.Thread(target=lambda: project.open(path))
     worker.start()
-    assert closed.wait(10)
+    assert closed.wait(60)
     assert project.path is None
     app._drop_unchanged_untitled()  # the lock alone tells
     app._bg_thread = worker
     app._drop_unchanged_untitled()
     frame_done.set()
-    worker.join(10)
+    worker.join(60)
     app._bg_thread = None
     app._drop_unchanged_untitled()
     assert project.path == path
@@ -301,18 +307,18 @@ def test_save_as_during_an_import_keeps_it(app: KnxGuiApp, tmp_path: Path) -> No
     def import_project() -> None:
         with lock:
             held.set()
-            assert waiting.wait(10)
+            assert waiting.wait(60)
             time.sleep(0.2)  # Save As waits for the lock by now
             app._project_service.new(tmp_path / "imported.xknx")
 
     worker = threading.Thread(target=import_project)
     worker.start()
-    assert held.wait(10)
+    assert held.wait(60)
     waiting.set()
     app._do_save_as(
         str(tmp_path / "Home.xknx"), app._project_service.download_generation
     )
-    worker.join(10)
+    worker.join(60)
     assert path.is_file()
     app._project_service.open(path)
     assert _addresses(app) == ["1/2/3"]

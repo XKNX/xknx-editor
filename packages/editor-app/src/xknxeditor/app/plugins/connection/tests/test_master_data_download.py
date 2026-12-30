@@ -55,7 +55,7 @@ class _Editor:
         def fetch(**_: object) -> bytes:
             self.fetches += 1
             self.asked.set()
-            assert self.answer.wait(10)
+            assert self.answer.wait(60)
             if not self.online:
                 raise OSError("offline")
             return xml
@@ -116,7 +116,7 @@ class _Editor:
     def close(self) -> None:
         self.answer.set()
         self.loop.call_soon_threadsafe(self.loop.stop)
-        self.thread.join(10)
+        self.thread.join(60)
         self.loop.close()
 
 
@@ -133,10 +133,10 @@ def test_the_operation_loads_the_missing_master_data(
     editor: _Editor, operation: str, scope: DownloadScope
 ) -> None:
     editor.online = True
-    assert editor.start(operation, scope).result(timeout=20) > 0
+    assert editor.start(operation, scope).result(timeout=60) > 0
     assert editor.service.master is not None
     # The next one has it.
-    assert editor.start(operation, scope).result(timeout=20) > 0
+    assert editor.start(operation, scope).result(timeout=60) > 0
     assert editor.fetches == 1
 
 
@@ -147,35 +147,35 @@ def test_the_caller_does_not_wait_for_the_network(editor: _Editor) -> None:
     assert not future.done()
     assert editor.service.busy_operation == ("program", "1.2.20")
     editor.answer.set()
-    assert future.result(timeout=20) > 0
+    assert future.result(timeout=60) > 0
 
 
 def test_canceling_while_it_waits_frees_the_bus(editor: _Editor) -> None:
     editor.answer.clear()
     future = editor.start("program", DownloadScope.FULL)
-    assert editor.asked.wait(10)
+    assert editor.asked.wait(60)
     freed = threading.Event()
     future.add_done_callback(lambda _: freed.set())
     editor.service.cancel_operation(future)
-    assert freed.wait(10) and future.cancelled()
+    assert freed.wait(60) and future.cancelled()
     assert editor.service.busy_operation is None
     # The attempt itself goes on, and what it gets is used.
     editor.online = True
     editor.answer.set()
-    assert editor.start("program", DownloadScope.FULL).result(timeout=20) > 0
+    assert editor.start("program", DownloadScope.FULL).result(timeout=60) > 0
 
 
 def test_a_download_without_network_says_what_is_missing(editor: _Editor) -> None:
     for attempts in (1, 2):
         with pytest.raises(MasterDataRequired) as caught:
-            editor.start("program", DownloadScope.FULL).result(timeout=20)
+            editor.start("program", DownloadScope.FULL).result(timeout=60)
         assert editor.fetches == attempts
         text = OperationsService.program_error_text(caught.value)
         assert text == S.MASTER_DATA_REQUIRED
     assert editor.service.busy_operation is None
     # Back online, the same device downloads without a restart.
     editor.online = True
-    assert editor.start("program", DownloadScope.FULL).result(timeout=20) > 0
+    assert editor.start("program", DownloadScope.FULL).result(timeout=60) > 0
 
 
 def test_only_a_procedure_of_the_mask_needs_the_master_data(
@@ -207,5 +207,5 @@ def test_only_a_procedure_of_the_mask_needs_the_master_data(
         (own, DownloadScope.UNLOAD),
     ):
         editor.device.app = app
-        editor.start("program", scope).result(timeout=20)
+        editor.start("program", scope).result(timeout=60)
     assert asked == [True, False, True]

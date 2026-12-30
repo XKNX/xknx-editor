@@ -874,6 +874,7 @@ async def download_device(
     tool_key: bytes | None = None,
     ip_secure: IpSecureConfig | None = None,
     disable_security: bool = False,
+    factory_key: bytes | None = None,
     routing_blocking: bool | None = None,
     memory_service_count: int | None = None,
     interface_max_apdu_length: int | None = None,
@@ -917,7 +918,7 @@ async def download_device(
     ``tool_key`` is the device's Tool Key for a secured download: a device still using its FDSK
     gets it written (secure commissioning); see :func:`xknxeditor.download.download`.
     ``disable_security`` switches a device whose secure commissioning was deactivated to plain
-    communication. ``interface_max_apdu_length`` (the connected interface's maximum)
+    communication and gives it its ``factory_key`` (FDSK) back. ``interface_max_apdu_length`` (the connected interface's maximum)
     limits the frames. ``factory_image`` is the product's ``LoadedImage`` (see
     ``Device.factory_image``), ``second_application`` its second application program, loaded
     with the application (see ``Device.second_application``). ``access_key`` is the project's
@@ -936,7 +937,8 @@ async def download_device(
     ``serial_number``, unless ``serial_number_known`` or it is a new one that is not the
     project's secured device; ``confirm_serial_number`` is asked when the
     secured device in programming mode has another serial number, ``confirm_other_device`` when
-    the device that answers at the address has another one than ``project_serial_number``.
+    the device that answers at the address has another one than ``project_serial_number`` (an
+    unload fails then without a question).
     """
     from xknxeditor.app.plugin_providers import prepared_for
     from xknxeditor.app.plugins.connection.usb import ensure_rf_domain_address
@@ -978,6 +980,7 @@ async def download_device(
             tool_key=tool_key,
             ip_secure=ip_secure,
             disable_security=disable_security,
+            factory_key=factory_key,
             routing_blocking=routing_blocking,
             confirm_full_download=confirm_full_download,
             ip_config=ip_config,

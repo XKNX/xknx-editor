@@ -5,7 +5,6 @@ left by selecting others in a tree."""
 
 from __future__ import annotations
 
-import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -13,6 +12,7 @@ import pytest
 from imgui_bundle import imgui
 
 from xknxeditor.app.plugins.project import device_loading
+from xknxeditor.app.tests.waiting import wait_until
 
 from ._parameter_window import (
     MODE,
@@ -201,11 +201,7 @@ def test_with_little_memory_the_value_reaches_all(
     trees.click("Kitchen", _CTRL)
     # The simulated frames in click() can all finish before the loader runs.
     field = window.field(trees.nodes[1], OTHER)
-    deadline = time.monotonic() + 5
-    while field not in window.rects:
-        assert time.monotonic() < deadline, "Kitchen's parameter did not appear"
-        time.sleep(0.001)
-        window.frames()
+    wait_until(lambda: field in window.rects, "Kitchen's parameter", step=window.frames)
     window.type(field, "7")
     trees.click("Bath")
     assert window.values(OTHER) == ["7", "7", "0", "0"]

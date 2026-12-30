@@ -16,11 +16,7 @@ import pytest
 
 from editor_gui import host
 from editor_gui.host import HostOptions
-from editor_gui.plugins.home_assistant.tests.integration import (
-    Integration,
-    Server,
-    wait_until,
-)
+from editor_gui.plugins.home_assistant.tests.integration import Integration, Server
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
     _project_with_device,
@@ -29,6 +25,7 @@ from xknxeditor.app.plugins.keyring.tests.rings import secrets_in
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.project_model import BuiltProjectModel
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.datasecure import load_and_decrypt
 from xknxeditor.home_assistant.areas import (
     AreaRow,

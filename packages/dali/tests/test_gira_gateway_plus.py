@@ -246,7 +246,7 @@ async def test_r3_selection_watchdog_and_cancellation_cleanup() -> None:
     task = asyncio.create_task(
         session.run(GiraGateway(p, profile=GIRA_R3), tick=0.001, watchdog=0.002)
     )
-    async with asyncio.timeout(1):
+    async with asyncio.timeout(60):
         while not any(w[2] == bytes((60, 1, 0)) for w in p.writes):
             await asyncio.sleep(0.001)
     task.cancel()

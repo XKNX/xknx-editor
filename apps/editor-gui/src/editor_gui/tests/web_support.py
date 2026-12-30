@@ -6,7 +6,6 @@ import os
 import socket
 import struct
 import threading
-import time
 import zlib
 from collections.abc import Callable, Iterator
 from importlib import import_module
@@ -124,13 +123,6 @@ def _serve(hub: WebHub) -> str:
     assert sock is not None
     hub.start(sock)
     return f"http://127.0.0.1:{sock.getsockname()[1]}"
-
-
-def _wait_until(done: Callable[[], object], seconds: float = 10.0) -> None:
-    deadline = time.monotonic() + seconds
-    while not done():
-        assert time.monotonic() < deadline, "not reached in time"
-        time.sleep(0.01)
 
 
 class _Network:

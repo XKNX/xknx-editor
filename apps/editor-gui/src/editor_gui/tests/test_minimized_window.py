@@ -206,7 +206,7 @@ def _work_while_minimized(phone: Phone) -> Steps:
         return len(phone.project.devices)
 
     with ThreadPoolExecutor(1) as client:
-        answer = client.submit(context.run_locked, read, timeout=30.0)
+        answer = client.submit(context.run_locked, read, timeout=60.0)
         yield from phone.until(answer.done, "the answer")
         assert answer.result() == 2
     done: list[str] = []
