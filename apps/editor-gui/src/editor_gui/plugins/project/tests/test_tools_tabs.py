@@ -18,7 +18,7 @@ from imgui_bundle import imgui
 from editor_gui import file_dialogs
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import tools
-from xknxeditor.app import csv_file
+from xknxeditor.app import csv_file, settings
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.tests.waiting import wait_until
 
@@ -114,6 +114,10 @@ class Tools:
 def panel(
     files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> Iterator[Tools]:
+    # What the Labels tab remembers stays within one test.
+    config = tmp_path / "config"
+    config.mkdir()
+    monkeypatch.setattr(settings, "config_dir", lambda: config)
     with tree_user(monkeypatch, files, tmp_path, "tools") as user:
         yield Tools(user, tmp_path, monkeypatch)
 
@@ -244,6 +248,115 @@ def test_a_label_sheet_has_the_grid_asked_for(
         "1.1.2",
         "1.1.3",
     ]
+
+
+def _addresses_at(page: str) -> dict[tuple[str, str], str]:
+    found = re.findall(r"left:([\d.]+)mm;top:([\d.]+)mm;.*?class='ia'>(.*?)<", page)
+    return {(left, top): address for left, top, address in found}
+
+
+def test_a_started_sheet_goes_on_at_the_label_chosen(panel: Tools) -> None:
+    panel.open("labels")
+    panel.check("Alpha", "Beta")
+    panel.user.press(S.TOOLS_LABELS_MODE_SHEET)
+    assert _place(1, 1, 1, 65) in panel.tells()
+    panel.user.type(S.TOOLS_LABELS_FIRST, "10")
+    assert _place(2, 5, 10, 65) in panel.tells()
+    # Not saved: nothing was printed.
+    panel.path = ""
+    panel.user.press(S.TOOLS_LABELS_EXPORT_HTML)
+    assert _place(2, 5, 10, 65) in panel.tells()
+    panel.path = str(panel.folder / "sheet.html")
+    panel.user.press(S.TOOLS_LABELS_EXPORT_HTML)
+    assert _addresses_at(Path(panel.path).read_text("utf-8")) == {
+        ("167.15", "31.9"): "1.1.1",
+        ("4.75", "53.1"): "1.1.2",
+    }
+    # The next sheet can be a full one.
+    assert _place(1, 1, 1, 65) in panel.tells()
+
+
+def _place(row: int, column: int, number: int, last: int) -> str:
+    return S.TOOLS_LABELS_FIRST_PLACE.format(
+        row=row, column=column, number=number, last=last
+    )
+
+
+def test_the_first_label_is_one_of_the_sheet(panel: Tools) -> None:
+    panel.open("labels")
+    panel.user.press(S.TOOLS_LABELS_MODE_SHEET)
+    panel.user.type(S.TOOLS_LABELS_FIRST, "66")
+    assert _place(13, 5, 65, 65) in panel.tells()
+    panel.user.type(S.TOOLS_LABELS_FIRST, "-2")
+    assert _place(1, 1, 1, 65) in panel.tells()
+    # A smaller sheet (3 x 8) does not have the label chosen before.
+    panel.user.type(S.TOOLS_LABELS_FIRST, "40")
+    panel.user.press(S.TOOLS_LABELS_SHEET_CUSTOM)
+    assert _place(8, 3, 24, 24) in panel.tells()
+    panel.check("Alpha")
+    panel.path = str(panel.folder / "sheet.html")
+    panel.user.press(S.TOOLS_LABELS_EXPORT_HTML)
+    page = Path(panel.path).read_text("utf-8")
+    assert _addresses_at(page) == {("139.2", "250.2"): "1.1.1"}
+
+
+def test_the_legend_does_not_use_up_a_sheet(panel: Tools) -> None:
+    panel.open("labels")
+    panel.check("Alpha")
+    panel.user.press(S.TOOLS_LABELS_MODE_SHEET)
+    panel.user.type(S.TOOLS_LABELS_FIRST, "4")
+    panel.user.press(S.TOOLS_LABELS_MODE_LEGEND)
+    panel.path = str(panel.folder / "legend.html")
+    panel.user.press(S.TOOLS_LABELS_EXPORT_HTML)
+    assert panel.saved == [panel.path]
+    panel.user.press(S.TOOLS_LABELS_MODE_SHEET)
+    assert _place(1, 4, 4, 65) in panel.tells()
+
+
+def test_the_settings_of_the_labels_are_there_after_a_restart(
+    panel: Tools, files: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    saved: list[dict[str, Any]] = []
+    real = settings.save_settings
+
+    def save(name: str, data: dict[str, Any]) -> bool:
+        if name == "labels":
+            saved.append(data)
+        return real(name, data)
+
+    monkeypatch.setattr(settings, "save_settings", save)
+    panel.open("labels")
+    panel.user.press(S.TOOLS_LABELS_MODE_SHEET)
+    saved.clear()
+    panel.user.press(S.TOOLS_LABELS_SHEET_CUSTOM)
+    # Only what was changed is written, and once: the measures are shown now, not changed.
+    assert len(saved) == 1
+    panel.fields("ia", "gas")
+    panel.user.type(S.TOOLS_LABELS_GRID_COLS, "4")
+    panel.user.type(S.TOOLS_LABELS_GRID_ROWS, "9")
+    panel.user.type(S.TOOLS_LABELS_FIRST, "7")
+    # As a field gives back what was typed as 48.7.
+    panel.user.panel("tools")._label_grid.label_w_mm = 48.70000076293945
+    panel.user.frames()
+    assert saved[-1]["label_w_mm"] == 48.7
+    written = len(saved)
+    panel.user.frames(5)
+    assert len(saved) == written
+
+    folder = panel.folder / "again"
+    folder.mkdir()
+    with tree_user(monkeypatch, files, folder, "tools") as user:
+        again = Tools(user, folder, monkeypatch)
+        again.open("labels")
+        # The first label belongs to the sheet that was in the printer.
+        assert _place(1, 1, 1, 36) in again.tells()
+        again.check("Alpha")
+        again.path = str(folder / "sheet.html")
+        user.press(S.TOOLS_LABELS_EXPORT_HTML)
+        page = Path(again.path).read_text("utf-8")
+    assert "width:48.7mm;height:33.9mm" in page
+    assert _addresses_at(page) == {("7.2", "12.9"): "1.1.1"}
+    assert user.panel("tools")._label_fields == {"ia", "gas"}
 
 
 # -- Shift Addresses ---------------------------------------------------------------------------

@@ -13,6 +13,9 @@ msgstr "Dispozitive"
 msgid "Configure"
 msgstr "Configurare"
 
+msgid "First Label"
+msgstr "Prima etichetă"
+
 msgid "History"
 msgstr "Istoric"
 
@@ -57,6 +60,12 @@ msgstr "Stil adrese de grup"
 
 msgid "Created by"
 msgstr "Creat de"
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Rândul {row}, coloana {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Eticheta de la care începe prima coală, pentru o coală deja începută. Se numără rând cu rând din stânga sus."
 
 msgid "Tool Version"
 msgstr "Versiune instrument"

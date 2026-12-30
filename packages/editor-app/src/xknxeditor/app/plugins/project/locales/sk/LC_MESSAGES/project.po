@@ -13,6 +13,9 @@ msgstr "Zariadenia"
 msgid "Configure"
 msgstr "Konfigurovať"
 
+msgid "First Label"
+msgstr "Prvý štítok"
+
 msgid "History"
 msgstr "História"
 
@@ -57,6 +60,12 @@ msgstr "Štýl skupinových adries"
 
 msgid "Created by"
 msgstr "Vytvoril"
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Riadok {row}, stĺpec {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Štítok, ktorým sa začína prvý hárok, pre už načatý hárok. Počíta sa po riadkoch zľava hore."
 
 msgid "Tool Version"
 msgstr "Verzia nástroja"

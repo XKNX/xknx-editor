@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Συσκευή"
 
+msgid "First Label"
+msgstr "Πρώτη Ετικέτα"
+
 msgid "Manufacturer"
 msgstr "Κατασκευαστής"
 
@@ -63,6 +66,12 @@ msgstr "Προσθέστε αντικείμενα με \"{add_device}\" ή \"{ad
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Επιλέξτε μια διεύθυνση ομάδας ανά γραμμή ή συμπληρώστε όλες με \"{match}\" ή \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Γραμμή {row}, στήλη {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Η ετικέτα από την οποία αρχίζει το πρώτο φύλλο, για φύλλο που έχει ήδη χρησιμοποιηθεί εν μέρει. Η μέτρηση γίνεται ανά γραμμή από επάνω αριστερά."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "Το \"{link_all}\" συνδέει κάθε γραμμή που έχει διεύθυνση."

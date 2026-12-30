@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Pajisja"
 
+msgid "First Label"
+msgstr "Etiketa e parë"
+
 msgid "Manufacturer"
 msgstr "Prodhuesi"
 
@@ -63,6 +66,12 @@ msgstr "Shtoni objekte me \"{add_device}\" ose \"{add_objects}\"."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Zgjidhni një adresë grupi për çdo rresht, ose plotësojini të gjitha me \"{match}\" ose \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Rreshti {row}, kolona {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Etiketa me të cilën fillon fleta e parë, për një fletë të filluar tashmë. Numërohet rresht pas rreshti nga lart majtas."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\" lidh çdo rresht që ka një të tillë."

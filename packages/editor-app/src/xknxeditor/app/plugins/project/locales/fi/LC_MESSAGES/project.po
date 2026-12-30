@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Laite"
 
+msgid "First Label"
+msgstr "Ensimmäinen tarra"
+
 msgid "Manufacturer"
 msgstr "Valmistaja"
 
@@ -63,6 +66,12 @@ msgstr "Lisää objekteja toiminnolla \"{add_device}\" tai \"{add_objects}\"."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Valitse ryhmäosoite riveittäin tai täytä kaikki toiminnolla \"{match}\" tai \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Rivi {row}, sarake {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Tarra, josta ensimmäinen arkki alkaa, kun arkki on jo osittain käytetty. Lasketaan riveittäin vasemmasta yläkulmasta."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\" linkittää jokaisen rivin, jolla sellainen on."

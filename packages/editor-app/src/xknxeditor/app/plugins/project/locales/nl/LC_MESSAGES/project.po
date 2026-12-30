@@ -10,6 +10,9 @@ msgstr "Apparaten"
 msgid "Configure"
 msgstr "Configureren"
 
+msgid "First Label"
+msgstr "Eerste label"
+
 msgid "History"
 msgstr "Geschiedenis"
 
@@ -18,6 +21,12 @@ msgstr "Geen apparaten"
 
 msgid "Loading application program…"
 msgstr "Applicatieprogramma wordt geladen…"
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Rij {row}, kolom {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Het label waarmee het eerste vel begint, voor een vel dat al deels gebruikt is. Er wordt rij voor rij geteld vanaf linksboven."
 
 msgid "This product has no application program."
 msgstr "Dit product heeft geen applicatieprogramma."

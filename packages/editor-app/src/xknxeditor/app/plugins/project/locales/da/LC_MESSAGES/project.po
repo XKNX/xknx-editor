@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Enhed"
 
+msgid "First Label"
+msgstr "Første etiket"
+
 msgid "Manufacturer"
 msgstr "Producent"
 
@@ -63,6 +66,12 @@ msgstr "Tilføj objekter med \"{add_device}\" eller \"{add_objects}\"."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Vælg en gruppeadresse pr. række, eller udfyld alle med \"{match}\" eller \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Række {row}, kolonne {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Den etiket, som det første ark begynder med, til et ark, der allerede er taget hul på. Tælles række for række fra øverst til venstre."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\" sammenkæder hver række, der har en."
