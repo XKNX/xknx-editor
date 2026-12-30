@@ -2274,3 +2274,12 @@ msgstr "Classique"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "L’interface utilisateur changera au prochain démarrage de l’éditeur."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} appareil n'est sur aucune ligne et manque dans le projet ETS exporté. Placez-le d'abord sur une ligne puis exportez à nouveau."
+msgstr[1] "{count} d'appareils ne sont sur aucune ligne et manquent dans le projet ETS exporté. Placez-les d'abord sur une ligne puis exportez à nouveau."
+msgstr[2] "{count} appareils ne sont sur aucune ligne et manquent dans le projet ETS exporté. Placez-les d'abord sur une ligne puis exportez à nouveau."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Ajoutez les données produit manquantes au catalogue et relancez l’exportation: {references}"
