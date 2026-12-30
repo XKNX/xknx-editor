@@ -884,14 +884,14 @@ class DeviceProgrammer:
         return bytes(result)
 
     async def _read_block(
-        self, address: int, count: int, *, user: bool = False
+        self, address: int, count: int, *, user: bool = False, repeat: bool = True
     ) -> bytes:
         """Read one block via A_Memory_Read or A_UserMemory_Read by address, always via
         A_UserMemory_Read in the user memory (``user``).
 
         Returns the response octets, which may be fewer than ``count`` (a valid
         short reply); the caller handles that. Only more octets than requested is
-        a protocol violation.
+        a protocol violation. ``repeat`` asks again when no response came.
         """
         if user or address >= _USER_MEMORY_BOUNDARY:
             request: APCI = UserMemoryRead(address=address, count=count)
@@ -899,10 +899,12 @@ class DeviceProgrammer:
         else:
             request = MemoryRead(address=address, count=count)
             expected = MemoryResponse
+
+        def send() -> Awaitable[Telegram]:
+            return self.connection.request(request, expected)
+
         try:
-            telegram = await self._retry_transient(
-                lambda: self.connection.request(request, expected)
-            )
+            telegram = await (self._retry_transient(send) if repeat else send())
         except ManagementConnectionError as exc:
             # A response longer than a standard frame can be dropped by the interface or a
             # coupler; the caller retries with standard-size blocks then.
@@ -2243,10 +2245,14 @@ class DeviceProgrammer:
             )
 
     async def read_memory_load_state(
-        self, address: int, object_index: int
+        self, address: int, object_index: int, *, once: bool = False
     ) -> load_state.LoadState:
-        """Read a memory-mapped Load State Machine status byte."""
-        data = await self.read_memory(address, 1)
+        """Read a memory-mapped Load State Machine status byte; with ``once`` in a single
+        telegram, not asked again when no response comes."""
+        if once:
+            data = await self._read_block(address, 1, repeat=False)
+        else:
+            data = await self.read_memory(address, 1)
         if not data:
             raise LoadStateError(
                 f"empty load state at {address:#06x} for object {object_index}"

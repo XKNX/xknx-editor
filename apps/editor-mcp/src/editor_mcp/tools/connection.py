@@ -1798,7 +1798,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         filter_table of a coupler: until that is loaded, the coupler may pass on no group
         telegrams between the lines): "loaded",
         "unloaded", "loading", "error", "unloading", "load_completing", or "unknown" when the device
-        does not tell it (no answer, or mask 0700/0701; no sign of a problem). ``not_loaded`` lists
+        does not tell it (no answer, or mask 0700; no sign of a problem). ``not_loaded`` lists
         the parts with a known state other than "loaded". Both are empty for an unload scope and a
         device without load states, such as an older coupler. changed_segments/
         changed_properties are counts and do not describe unload/restart or address-reset effects.

@@ -242,6 +242,9 @@ _LOADABLE_PARTS: dict[int, LoadablePart] = {
     ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE: LoadablePart.GROUP_OBJECT_TABLE,
     _ROUTER_OBJECT_TYPE: LoadablePart.FILTER_TABLE,
 }
+# The mask whose load states are read from memory (0xB6EA to 0xB6EC): real devices answer that
+# read. Mask 0700 lists the same addresses, but was not tried on a device.
+_MEMORY_LOAD_STATES_MASK = "MV-0701"
 # The Router object's function property that clears the filter table (data 00 01).
 _PID_FILTER_TABLE_CLEAR = 56
 
@@ -1136,14 +1139,18 @@ class LoadProcedureRunner:
 
     async def _read_load_states(self) -> tuple[PartLoadState, ...]:
         """The load states of the parts the full download loads, read where it checks them
-        itself: at the object of each part's load completion. Only read, and only when the
-        mask keeps them in a property; what the device does not tell is unknown."""
+        itself: at the object of each part's load completion, on mask 0701 in memory. Only
+        read, and only from these masks; what the device does not tell is unknown."""
         if self.scope in (DownloadScope.UNLOAD, DownloadScope.UNLOAD_ALL):
             return ()
         controls = (
             self._controls if self._full_controls is None else self._full_controls
         )
-        asking = property_mapped_lsms(device_mask_version(self.application))
+        mask = device_mask_version(self.application)
+        in_memory = (
+            bundled_mask_resources(mask) if mask == _MEMORY_LOAD_STATES_MASK else None
+        )
+        asking = in_memory is not None or property_mapped_lsms(mask)
         parts = dict(_LOADABLE_PARTS)
         if not any(writes_filter_table(control) for control in controls):
             # An interface with the mask of a coupler, or a repeater.
@@ -1154,16 +1161,32 @@ class LoadProcedureRunner:
                 continue
             object_type = target_object_type(control, self._object_types)
             state: load_state.LoadState | None = None
+            if in_memory is not None:
+                # The load state machines have the numbers of the types of their objects.
+                if object_type is None:
+                    object_type = control.lsm_idx
+                if object_type not in parts or parts[object_type] in states:
+                    continue
             if asking and (object_type is None or object_type in parts):
                 try:
-                    index = await self._resolve_index(control)
-                    programmer = await self._bus()
-                    if object_type is None:
-                        # No master data: the device tells what the object is.
-                        data = await programmer.read_property(index, PID_OBJECT_TYPE)
-                        object_type = int.from_bytes(data[:2], "big")
-                    if object_type in parts:
-                        state = await programmer.read_load_state(index)
+                    if in_memory is not None and object_type is not None:
+                        address = in_memory.memory_mapped_lsm_status(object_type)
+                        if address is not None:
+                            programmer = await self._bus()
+                            state = await programmer.read_memory_load_state(
+                                address, object_type, once=True
+                            )
+                    else:
+                        index = await self._resolve_index(control)
+                        programmer = await self._bus()
+                        if object_type is None:
+                            # No master data: the device tells what the object is.
+                            data = await programmer.read_property(
+                                index, PID_OBJECT_TYPE
+                            )
+                            object_type = int.from_bytes(data[:2], "big")
+                        if object_type in parts:
+                            state = await programmer.read_load_state(index)
                 except DownloadError as exc:
                     logger.debug("preflight: load state not told: %s", exc)
                 except XKNXException as exc:
