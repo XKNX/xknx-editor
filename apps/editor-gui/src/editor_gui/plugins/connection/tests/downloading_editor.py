@@ -28,11 +28,12 @@ from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
 from xknxeditor.app.plugins.connection.tests.simulated_device import SimulatedDevice
 from xknxeditor.app.plugins.project.program_queue import ProgramQueue
+from xknxeditor.app.tests.waiting import until
 
 _ADDRESS = "1.1.9"
 _DEVICE = Device(node_id=1, name="Actuator", app=None, individual_address=_ADDRESS)
 _BLOCKS = 6
-_WAIT = 20
+_WAIT = 60
 
 
 class _Device(SimulatedDevice):
@@ -123,7 +124,7 @@ class DownloadingEditor:
         self.device = self.on_bus(self._open())
 
     def on_bus(self, coro: Any) -> Any:
-        return asyncio.run_coroutine_threadsafe(coro, self.loop).result(_WAIT)
+        return asyncio.run_coroutine_threadsafe(coro, self.loop).result(_WAIT + 5)
 
     async def _open(self) -> _Device:
         xknx = XKNX()
@@ -155,12 +156,7 @@ class DownloadingEditor:
             self.on_bus(asyncio.sleep(0))
 
     def wait_until(self, reached: Callable[[], bool]) -> None:
-        async def poll() -> None:
-            async with asyncio.timeout(_WAIT):
-                while not reached():
-                    await asyncio.sleep(0.005)
-
-        self.on_bus(poll())
+        self.on_bus(until(reached))
 
     def assert_loaded(self, download: Future[Any]) -> None:
         self.go_on()

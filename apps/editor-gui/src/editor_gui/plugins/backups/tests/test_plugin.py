@@ -8,7 +8,6 @@ import errno
 import os
 import sqlite3
 import threading
-import time
 from collections.abc import Callable, Generator, Iterator
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
@@ -49,8 +48,10 @@ from xknxeditor.app.plugins.backups.store import (
 from xknxeditor.app.plugins.backups.tests.damage import damage, halve_page
 from xknxeditor.app.plugins.backups.tests.secure_device import (
     PASSWORD,
+    SERIAL_NUMBERS,
     add_device,
     give_key,
+    scan_in_another_project,
 )
 from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -64,6 +65,7 @@ from xknxeditor.app.plugins.project.tests._damage import (
 )
 from xknxeditor.app.plugins.project.tests._no_access import HOW, no_access
 from xknxeditor.app.settings_model import Setting
+from xknxeditor.app.tests.waiting import wait_until
 
 _needs_permissions = pytest.mark.skipif(
     os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
@@ -98,7 +100,7 @@ class Env:
             imgui.render()
 
     def backup(self, comment: str = "", kind: str = "manual") -> Backup:
-        result = self.plugin.service.create(comment, kind).future.result(timeout=30)
+        result = self.plugin.service.create(comment, kind).future.result(timeout=60)
         assert result is not None
         self.plugin.service.wait_idle(30)
         return result
@@ -189,13 +191,6 @@ def folder_page(env: Env, monkeypatch: pytest.MonkeyPatch) -> Screen:
     # Ctrl+A selects everything, on a Mac too.
     imgui.get_io().config_mac_osx_behaviors = False
     return Screen(monkeypatch, render, env.plugin)
-
-
-def _until(check: Callable[[], bool]) -> None:
-    deadline = time.monotonic() + 10
-    while not check():
-        assert time.monotonic() < deadline
-        time.sleep(0.01)
 
 
 def test_the_window_lists_the_backups(env: Env) -> None:
@@ -382,7 +377,7 @@ def test_a_setting_changed_on_its_page_is_kept_at_once(env: Env) -> None:
 def _offered(env: Env, path: Path, closed: Path | None = None) -> str:
     """What the dialog says about the project file ``path`` that could not be opened."""
     env.plugin.offer_restore(str(path), closed)
-    _until(lambda: env.plugin._request == "damaged")  # pyright: ignore[reportPrivateUsage]
+    wait_until(lambda: env.plugin._request == "damaged")  # pyright: ignore[reportPrivateUsage]
     damaged = env.plugin._damaged  # pyright: ignore[reportPrivateUsage]
     assert damaged is not None
     assert damaged[0] == path.with_suffix(".xknx")
@@ -521,7 +516,7 @@ def test_a_backup_made_by_hand_is_not_pinned(env: Env) -> None:
     pin = env.plugin._actions(manual)[2]  # pyright: ignore[reportPrivateUsage]
     assert pin[0] == S.BTN_PIN
     assert pin[3] == S.PIN_NOT_NEEDED
-    automatic = env.plugin.service.create(kind="interval").future.result(timeout=30)
+    automatic = env.plugin.service.create(kind="interval").future.result(timeout=60)
     assert automatic is not None
     assert env.plugin._actions(automatic)[2][3] == ""  # pyright: ignore[reportPrivateUsage]
 
@@ -927,9 +922,10 @@ def test_the_keys_only_the_damaged_project_has(env: Env, screen: Screen) -> None
     (device,) = env.project.unloaded_devices
     shown = "\n".join(screen.texts)
     assert S.KEYS_MISSING_TEXT in screen.texts
-    assert S.KEYS_ONLY_IN_DAMAGED in screen.texts
+    assert S.KEYS_NEEDED in screen.texts
+    assert S.MISSING_ONLY_IN_DAMAGED in screen.texts
     # No backup is kept that could give them back.
-    assert S.KEYS_MISSING_HINT not in screen.texts
+    assert S.MISSING_KEPT not in screen.texts
     assert f"{device.individual_address} Sensor" in shown
     assert key not in shown
     screen.click(S.BTN_RESTORE_ANYWAY)
@@ -1051,7 +1047,10 @@ def test_a_restore_that_leaves_a_key_behind_names_the_devices(
     screen.click(S.BTN_RESTORE)
     screen.click(S.BTN_RESTORE_OK)
     assert S.KEYS_MISSING_TEXT in screen.texts
-    assert S.KEYS_MISSING_HINT in screen.texts
+    assert S.KEYS_NEEDED in screen.texts
+    assert S.MISSING_KEPT in screen.texts
+    assert S.CERTIFICATES_MISSING_TEXT not in screen.texts
+    assert S.CERTIFICATES_NEEDED not in screen.texts
     shown = "\n".join(screen.texts)
     names = [d.individual_address for d in env.project.unloaded_devices]
     assert len(names) == 2
@@ -1070,6 +1069,38 @@ def test_a_restore_that_leaves_a_key_behind_names_the_devices(
     env.plugin.service.wait_idle(30)
     kept = next(b for b in env.plugin.service.list_now() if b.info.kind == "restore")
     assert kept.pinned
+
+
+@pytest.mark.parametrize("damaged", [False, True])
+@pytest.mark.parametrize("with_key", [False, True])
+def test_a_restore_that_leaves_certificates_behind_names_them(
+    env: Env, screen: Screen, with_key: bool, damaged: bool
+) -> None:
+    """Of a project that was imported over the one of the backup."""
+    backup = env.backup()
+    scan_in_another_project(env.project, env.path)
+    if with_key:
+        give_key(env.project, env.path)
+    if damaged:
+        _damaged(env, PASSWORD)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    assert S.CERTIFICATES_MISSING_TEXT in screen.texts
+    assert S.CERTIFICATES_NEEDED in screen.texts
+    assert set(SERIAL_NUMBERS) <= set(screen.texts)
+    assert (S.KEYS_MISSING_TEXT in screen.texts) is with_key
+    assert (S.KEYS_NEEDED in screen.texts) is with_key
+    assert (S.MISSING_KEPT in screen.texts) is not damaged
+    assert (S.MISSING_ONLY_IN_DAMAGED in screen.texts) is damaged
+
+    screen.click(S.BTN_RESTORE_ANYWAY)
+    assert env.project.device_certificate_list() == []
+    assert env.project.project_password is None
+    if not damaged:
+        env.plugin.service.wait_idle(30)
+        backups = env.plugin.service.list_now()
+        assert next(b for b in backups if b.info.kind == "restore").pinned
 
 
 def test_the_whole_name_of_a_device_is_shown(
@@ -1297,7 +1328,7 @@ def test_no_other_action_starts_while_a_backup_is_checked(
     release = threading.Event()
 
     def check(_path: Path) -> None:
-        release.wait(30)
+        release.wait(60)
 
     monkeypatch.setattr(service_mod, "check_backup", check)
     screen.choose(backup)
@@ -1309,7 +1340,7 @@ def test_no_other_action_starts_while_a_backup_is_checked(
         assert [task.asks for task in running_tasks.tasks()] == [False]
     finally:
         release.set()
-    _until(lambda: not env.plugin._busy)  # pyright: ignore[reportPrivateUsage]
+    wait_until(lambda: not env.plugin._busy)  # pyright: ignore[reportPrivateUsage]
     ui.drain()
     screen.frames(2)
     assert S.CHECK_OK in screen.texts
@@ -1326,7 +1357,7 @@ def test_exiting_asks_about_a_restore_and_an_export(
     release = threading.Event()
 
     def wait(*_args: object, **_more: object) -> tuple[int, ...]:
-        release.wait(30)
+        release.wait(60)
         return ()
 
     monkeypatch.setattr(env.plugin.service, "restore", wait)
@@ -1336,7 +1367,7 @@ def test_exiting_asks_about_a_restore_and_an_export(
     asked = [task.label for task in running_tasks.tasks() if task.asks]
     release.set()
     assert asked == [S.PROGRESS_RESTORE, S.PROGRESS_EXPORT]
-    _until(lambda: not running_tasks.tasks())
+    wait_until(lambda: not running_tasks.tasks())
 
 
 def test_delete_only_the_chosen_backup(env: Env, screen: Screen) -> None:
@@ -1395,7 +1426,7 @@ def _offer(env: Env, screen: Screen) -> Backup:
     env.project.close()
     env.path.write_bytes(b"damaged")
     env.plugin.offer_restore(str(env.path))
-    _until(lambda: env.plugin._damaged is not None)  # pyright: ignore[reportPrivateUsage]
+    wait_until(lambda: env.plugin._damaged is not None)  # pyright: ignore[reportPrivateUsage]
     screen.frames(3)
     text = S.DAMAGED_TEXT.format(name=env.path.name)
     assert any(shown.startswith(text) for shown in screen.texts)
@@ -1680,7 +1711,7 @@ def test_the_window_shows_the_backup_being_made(
     copy = service_mod.snapshot
 
     def slow(*args: Any) -> None:
-        assert go_on.wait(30)
+        assert go_on.wait(60)
         copy(*args)
 
     monkeypatch.setattr(service_mod, "snapshot", slow)

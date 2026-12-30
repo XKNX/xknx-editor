@@ -350,6 +350,14 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 hint=lambda: S.SETTING_OPEN_LAST_PROJECT_HINT,
             ),
             Setting(
+                "description_first",
+                lambda: S.SETTING_DESCRIPTION_FIRST,
+                "bool",
+                get=lambda: self._project_plugin.description_first,
+                set=lambda enabled: self._set_description_first(bool(enabled)),
+                hint=lambda: S.SETTING_DESCRIPTION_FIRST_HINT,
+            ),
+            Setting(
                 "export_format",
                 lambda: S.SETTING_EXPORT_FORMAT,
                 "choice",

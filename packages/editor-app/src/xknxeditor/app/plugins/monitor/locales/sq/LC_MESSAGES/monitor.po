@@ -162,6 +162,9 @@ msgstr "Nis monitorin e busit"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Monitori i busit e lidh ndërfaqen në modalitetin e monitorit të busit. Lidhja normale mbyllet sa kohë që monitori i busit është në punë: gjatë kësaj kohe asgjë nuk mund të dërgohet ose programohet. Ndalimi i monitorit të busit e rikthen lidhjen normale.\n\nTë niset monitori i busit?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Monitori i busit nuk e mbështet KNX IP Secure, me të cilin kjo ndërfaqe u lidh herën e fundit."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Monitori i busit nuk mbështetet për këtë lloj lidhjeje. Ai kërkon një lidhje tunneling."
 
@@ -197,9 +200,6 @@ msgstr "Ngarkimi i një regjistrimi zëvendëson telegramet, edhe ato të ruajtu
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Telegramet e ruajtura të Monitorit të grupeve nuk mund të lexoheshin. Skedari i tyre u ruajt si {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Nuk u dërgua: “Blloko shkrimet në bus” është aktiv (Cilësimet > Lidhja)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Ngarkimi i një regjistrimi zëvendëson telegramet dhe ndalon regjistrimin. Të vazhdohet?"
@@ -513,9 +513,6 @@ msgstr "Sa telegrame ruan Monitori i busit përpara se të heqë telegramet më 
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Sa telegrame ruan Aktiviteti i busit përpara se të heqë telegramet më të vjetra. 0 = pa kufi."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Nuk u dërgua: ndër to është një adresë grupi e mbrojtur (Cilësimet > Lidhja)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Adresë grupi e mbrojtur: nuk i dërgohet asgjë (Cilësimet > Lidhja)"
 
@@ -556,7 +553,7 @@ msgid "Hidden: {address}"
 msgstr "E fshehur: {address}"
 
 msgid "Click to remove this filter"
-msgstr "Kliko për të hequr këtë filtër"
+msgstr "Klikoni për ta hequr këtë filtër"
 
 msgid "Remove Address Filters"
 msgstr "Hiq filtrat e adresave"
@@ -611,3 +608,6 @@ msgstr "E shtunë"
 
 msgid "Sunday"
 msgstr "E diel"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (nga objektet e grupit)"

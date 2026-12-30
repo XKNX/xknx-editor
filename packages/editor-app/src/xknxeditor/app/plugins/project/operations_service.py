@@ -51,15 +51,19 @@ from xknxeditor.app.plugins.project.program_queue import (
     ScriptRun,
     TestView,
 )
+from xknxeditor.app.plugins.project.space_text import device_place
 from xknxeditor.proj import ProjectWriteError
 
 if TYPE_CHECKING:
     from concurrent.futures import Future
     from pathlib import Path
 
+    from xknx.telegram import IndividualAddress
+
     from xknxeditor.app.device import Device, UnloadedDevice
     from xknxeditor.app.device_info import DeviceInfo
     from xknxeditor.app.identifying import Gateway, OnMainThread
+    from xknxeditor.app.plugins.project.download_error_text import DeviceText
     from xknxeditor.app.plugins.project.preflight_names import TestedProject
     from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.app.programming_led import Led
@@ -69,6 +73,7 @@ if TYPE_CHECKING:
     from xknxeditor.download.scope import DownloadScope
     from xknxeditor.prod import Application
     from xknxeditor.prod.parser_v2.ui import UiButton
+    from xknxeditor.proj.core.service import SpaceInfo
     from xknxeditor.recover import AppId
     from xknxeditor.vendor.siemens_generic import GenericView
 
@@ -120,6 +125,16 @@ def _path_names(path: "Path | None") -> list[str]:
 def _project_name(project: "ProjectService") -> list[str]:
     info = project.get_project_metadata()
     return [] if info is None else [info.name]
+
+
+def _space_names(spaces: "Iterable[SpaceInfo]") -> list[str]:
+    """The names and numbers given to the building parts, as an error message can name them."""
+    return [
+        text
+        for space in spaces
+        for text in (space.name, space.number, *_space_names(space.children))
+        if text
+    ]
 
 
 def _action_text(
@@ -221,7 +236,7 @@ class OperationsService:
             connection=self._connection_label,
             on_finished=self._on_operation_finished,
             describe_error=self._describe_error,
-            error_text=self.program_error_text,
+            error_text=self._error_text,
         )
         api.project.set_programming_guard(
             lambda node: self.program_queue.programming(node),
@@ -272,9 +287,33 @@ class OperationsService:
             return read()
         except Exception as exc:
             self._api.log.debug(
-                "problem report: project not read", plugin="project", error=str(exc)
+                "report of an operation: project not read",
+                plugin="project",
+                error=str(exc),
             )
             return unknown
+
+    def device_of(
+        self, item: QueueItem
+    ) -> "tuple[Device | UnloadedDevice | None, str]":
+        """The device ``item`` works on, with product data or without, else why the open project
+        has none. By its id, as its address may be another device's by now. So may the id, once the
+        device was deleted. Without a reason while another task holds the project, as nothing is
+        known then."""
+        project = self._api.project
+        if item.bus_operation is not None or not item.node_id:
+            return None, S.OPERATION_NOT_ON_A_DEVICE
+        with project.reading() as real:
+            if item.generation != project.download_generation:
+                return None, S.OPERATION_OF_EARLIER_PROJECT
+            if not real:
+                return None, ""
+            added = project.devices_added().get(item.node_id)
+            if added is None or added <= item.requested_at:
+                for device in self._all_devices():
+                    if device.node_id == item.node_id:
+                        return device, ""
+        return None, S.OPERATION_DEVICE_DELETED
 
     def _report_device(self, item: QueueItem) -> str:
         """The product of ``item``'s device ("MDT Dimmer, AKD-0401.02, M-0083_A-…"), as far as it
@@ -304,13 +343,13 @@ class OperationsService:
             *self._read_for_report(lambda: _path_names(project.working_path), []),
             *self._read_for_report(lambda: _project_name(project), []),
             *self._read_for_report(lambda: self._device_names(item), [item.name]),
+            *self._read_for_report(lambda: _space_names(project.get_space_tree()), []),
         ]
 
     def _device_names(self, item: QueueItem) -> list[str]:
         """The names given to the project's devices and to ``item``'s. A device named as its
         product is left out: the report has the product."""
-        project = self._api.project
-        devices = [*project.devices, *project.unloaded_devices]
+        devices = self._all_devices()
         names = [d.name for d in devices if d.name != d.product_name]
         products = {d.node_id: d.product_name for d in devices}
         if item.name != products.get(item.node_id):
@@ -754,7 +793,11 @@ class OperationsService:
         reset with its address (erase code 2) also gives a secure device its FDSK back."""
         self._api.project.require_unchanged()
         generation = self._api.project.generation
-        future = self._api.connection.master_reset_device(device, erase_code)
+        future = self._api.connection.master_reset_device(
+            device,
+            erase_code,
+            project_serial_number=self.project_serial(device.node_id),
+        )
         if future is None:
             return None
 
@@ -1083,7 +1126,8 @@ class OperationsService:
         key: bytes | None = None,
     ) -> None:
         """The serial number of the secured device in programming mode, or of the one at the
-        address (``has_address``), was taken over: record it and queue the download again, which
+        address (``has_address``), was taken over: record it and queue the download again, one of
+        a part as one of the whole application (``scope_after_takeover``). It
         then asks for that device's certificate unless the project has it or the device was
         reached with the Tool Key of the project's device (``key``)."""
         if item.generation != self._api.project.download_generation:
@@ -1107,13 +1151,21 @@ class OperationsService:
             and key in (keys.tool_key, *keys.unconfirmed)
         ):
             self._api.project.set_tool_key_loaded(device, key)
+        scope = item.scope_after_takeover
+        self._api.log.info(
+            "serial number taken over, the download starts again",
+            plugin="project",
+            device=item.address or item.name,
+            scope=getattr(scope, "value", "full"),
+            before=getattr(item.scope, "value", "full"),
+        )
         self.program_queue.enqueue(
             QueueItem(
                 node_id=item.node_id,
                 download_target=DownloadTarget.capture(self._api.project, device),
                 address=item.address,
                 name=item.name,
-                scope=item.scope,
+                scope=scope,
                 medium_config=item.medium_config,
                 without_plugin=item.without_plugin,
                 current_address=item.current_address,
@@ -1123,9 +1175,45 @@ class OperationsService:
             )
         )
 
+    def _all_devices(self) -> "list[Device | UnloadedDevice]":
+        project = self._api.project
+        return [*project.devices, *project.unloaded_devices]
+
+    def _error_text(self, error: BaseException) -> str | None:
+        # A project that cannot be read must not keep the queue from ending the operation.
+        return self.program_error_text(
+            error,
+            lambda address: self._read_for_report(
+                lambda: self._device_text(address), None
+            ),
+        )
+
+    def _device_text(self, address: "IndividualAddress") -> str | None:
+        """The device the project has at ``address``, with its name and the way to its room, for
+        somebody who has to find it; None when there is none, or when the running operation is
+        of a project that was closed meanwhile."""
+        running = self.program_queue.current
+        if (
+            running is not None
+            and running.generation != self._api.project.download_generation
+        ):
+            return None
+        device = next(
+            (d for d in self._all_devices() if d.individual_address == str(address)),
+            None,
+        )
+        if device is None:
+            return None
+        text = f"{address} {device.display_name}".strip()
+        place = device_place(self._api.project.get_space_tree(), device.node_id)
+        return f"{text} ({place})" if place else text
+
     @staticmethod
-    def program_error_text(error: BaseException) -> str | None:
-        """Translated text of the errors the editor explains itself."""
+    def program_error_text(
+        error: BaseException, device_text: "DeviceText | None" = None
+    ) -> str | None:
+        """Translated text of the errors the editor explains itself. ``device_text``: see
+        :func:`.download_error_text.download_error_text`."""
         from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.app.plugins.project.download_error_text import (
             download_error_text,
@@ -1149,7 +1237,7 @@ class OperationsService:
             return S.PROGRAMMING_LED_UNKNOWN_TYPE.format(
                 address=error.address, mask=error.mask_id
             )
-        return download_error_text(error)
+        return download_error_text(error, device_text)
 
     def _describe_error(self, item: QueueItem, error: BaseException) -> str | None:
         """What to add to the message of a failed operation: what to check, and what it may
@@ -1568,8 +1656,14 @@ class OperationsService:
                         device=self.serial_owner(item.node_id, error.serial_number)
                     )
                 else:
-                    item.message = S.SERIAL_NUMBER_TAKEN_OVER.format(
-                        serial=serial_text(error.serial_number)
+                    serial = serial_text(error.serial_number)
+                    again = item.scope_after_takeover
+                    item.message = (
+                        S.SERIAL_NUMBER_TAKEN_OVER.format(serial=serial)
+                        if again is item.scope
+                        else S.SERIAL_NUMBER_TAKEN_OVER_LOADS_ALL.format(
+                            serial=serial, scope=scope_label(again)
+                        )
                     )
                     self._program_again_with(
                         item,

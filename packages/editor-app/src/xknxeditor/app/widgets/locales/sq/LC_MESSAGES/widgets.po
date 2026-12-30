@@ -16,8 +16,26 @@ msgstr "Kopjo të gjitha"
 msgid "Search…"
 msgstr "Kërko…"
 
-msgid "{name} (locked)"
-msgstr "{name} (i kyçur)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (i kyçur nga produkti)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "E lidh objektin me busin. Pa të, flamujt e tjerë nuk kanë efekt."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "U përgjigjet kërkesave të leximit nga pajisjet e tjera me vlerën e objektit."
+
+msgid "Takes over the value when another device sends one."
+msgstr "E merr vlerën kur një pajisje tjetër dërgon një të tillë."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "E dërgon vlerën në bus kur pajisja e ndryshon atë."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "E merr vlerën nga përgjigjja e një pajisjeje tjetër ndaj një kërkese leximi."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "E kërkon vlerën në bus kur pajisja niset."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Krijo adresa grupi ({count})"
@@ -118,7 +136,7 @@ msgid "Link Group Address"
 msgstr "Lidh adresë grupi"
 
 msgid "Only fitting group addresses"
-msgstr "Vetëm adresat e grupit që përputhen"
+msgstr "Vetëm adresat e përshtatshme të grupeve"
 
 msgid "Keep open after linking"
 msgstr "Mbaje hapur pas lidhjes"
@@ -352,8 +370,8 @@ msgstr[1] "{count} objekte grupi duhej të dërgonin në një adresë grupi të 
 
 msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
 msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
-msgstr[0] "Asnjë nga adresat e kopjuara të grupit nuk ka mbetur për {count} objekt grupi, i cili i ruan lidhjet e veta:"
-msgstr[1] "Asnjë nga adresat e kopjuara të grupit nuk ka mbetur për {count} objekte grupi, të cilat i ruajnë lidhjet e veta:"
+msgstr[0] "Asnjë nga adresat e kopjuara të grupeve nuk ka mbetur për {count} objekt grupi, i cili i ruan lidhjet e veta:"
+msgstr[1] "Asnjë nga adresat e kopjuara të grupeve nuk ka mbetur për {count} objekte grupi, të cilat i ruajnë lidhjet e veta:"
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
@@ -446,7 +464,7 @@ msgid "Remove Links"
 msgstr "Hiq lidhjet"
 
 msgid "Remove all links of the checked group objects with group addresses? This can be undone."
-msgstr "Të hiqen të gjitha lidhjet e objekteve të shënuara të grupit me adresat e grupit? Kjo mund të zhbëhet."
+msgstr "Të hiqen të gjitha lidhjet e objekteve të shënuara të grupit me adresat e grupeve? Ky veprim mund të zhbëhet."
 
 msgid "Links: {count}"
 msgstr "Lidhje: {count}"
@@ -465,3 +483,17 @@ msgstr "Kontrollohet nga parametrat"
 
 msgid "No visible parameter controls this group object"
 msgstr "Asnjë parametër i dukshëm nuk e kontrollon këtë objekt grupi"
+
+msgid "Linked"
+msgstr "Me lidhje"
+
+msgid "Without link"
+msgstr "Pa lidhje"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Shfaqen: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} prej tyre e ka flamurin “{flag}” të çaktivizuar, prandaj Shëndeti nuk e numëron."
+msgstr[1] "{count} prej tyre e kanë flamurin “{flag}” të çaktivizuar, prandaj Shëndeti nuk i numëron."

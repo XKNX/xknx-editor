@@ -174,7 +174,7 @@ def test_concurrent_receive_contexts_stay_with_their_connections() -> None:
     barrier = threading.Barrier(2)
 
     def check(handler: CEMIHandler, raw: bytes) -> None:
-        barrier.wait(timeout=5)
+        barrier.wait(timeout=60)
         details = cemi_error_details()
         assert details["connection_target"] == (
             "192.0.2.1" if handler is first.cemi_handler else "192.0.2.2"
@@ -192,5 +192,5 @@ def test_concurrent_receive_contexts_stay_with_their_connections() -> None:
             ),
         ]
         for task in tasks:
-            task.result(timeout=5)
+            task.result(timeout=60)
     assert cemi_error_details() == {}

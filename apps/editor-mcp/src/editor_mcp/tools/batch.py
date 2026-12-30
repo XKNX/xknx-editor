@@ -54,6 +54,7 @@ from editor_mcp.tools.project import (
     line_medium,
     link_id_between,
     locked_flag_error,
+    lost_with_group_addresses,
     move_space,
     no_com_object,
     park_device,
@@ -76,6 +77,7 @@ from editor_mcp.tools.structure import (
     add_function_group_address,
     check_new_functions,
     create_function,
+    remove_group_range,
     set_function_group_address_role,
     set_function_type,
 )
@@ -114,6 +116,10 @@ _STATUSES: tuple[str, ...] = get_args(Status)
 # What an op's result says beside the ids, which a preview has from its copy of the project.
 _PREVIEWED = (
     "lost_links",
+    "removed_groups",
+    "removed_group_addresses",
+    "removed_links",
+    "used_elsewhere",
     "devices_with_loaded_key",
     "dpt_mismatch",
     "hidden",
@@ -290,6 +296,13 @@ class _RenameLine(_ToolOp):
         return rename_line(project, self.line_id, self.name)
 
 
+class _RemoveGroupRange(_ToolOp):
+    group_range_id: int
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return remove_group_range(project, self.group_range_id)
+
+
 _TOOL_OPS: dict[str, type[_ToolOp]] = {
     "create_space": _CreateSpace,
     "rename_space": _RenameSpace,
@@ -303,6 +316,7 @@ _TOOL_OPS: dict[str, type[_ToolOp]] = {
     "set_function_group_address_role": _SetFunctionGroupAddressRole,
     "rename_area": _RenameArea,
     "rename_line": _RenameLine,
+    "remove_group_range": _RemoveGroupRange,
 }
 
 
@@ -425,6 +439,8 @@ def _try_operations(
     """Make the operations that passed the ``checks`` on ``copy``, a copy of the project, each
     also after one that failed: the check of each, now with what only making it tells."""
     give_session(copy)
+    # What they use counts in the copy too ("used_elsewhere").
+    copy.integrations = ctx.api.project.integrations
     handlers = _operations(ctx, copy, copy.catalog)
     # Which operation created a group address: its id only means something in the copy.
     created: dict[int, int] = {}
@@ -535,7 +551,7 @@ def _operations(
     def _on_group_address(
         apply: Callable[[int, dict[str, Any]], object],
     ) -> Callable[[dict[str, Any]], dict[str, Any]]:
-        """An op on one group address: resolved once, before ``apply`` changes or removes it."""
+        """An op on one group address: resolved once, before ``apply`` changes it."""
 
         def run(p: dict[str, Any]) -> dict[str, Any]:
             ga_id = _group_address_id(p)
@@ -543,6 +559,12 @@ def _operations(
             return {"group_address_id": ga_id}
 
         return run
+
+    def _op_remove_group_address(p: dict[str, Any]) -> dict[str, Any]:
+        ga_id = _group_address_id(p)
+        lost = lost_with_group_addresses(project, [ga_id])
+        project.remove_group_address(ga_id)
+        return {"group_address_id": ga_id, **lost}
 
     def _parameters_device(p: dict[str, Any]) -> Any:
         device = _device(p)
@@ -719,8 +741,6 @@ def _operations(
     def _op_remove_device(p: dict[str, Any]) -> dict[str, Any]:
         node_id = _device(p, include_unloaded=True).node_id
         keys = removed_loaded_keys(project, lambda: project.remove_device(node_id))
-        if node_id in project.selected_node_ids:
-            project.set_multi_selection(None, [])
         return {"node_id": node_id, "devices_with_loaded_key": keys}
 
     def _op_set_comment(p: dict[str, Any]) -> dict[str, Any]:
@@ -1162,10 +1182,7 @@ def _operations(
             ("group_range_id",),
             _on_group_address(_move_group_address),
         ),
-        "remove_group_address": (
-            (),
-            _on_group_address(lambda ga_id, _p: project.remove_group_address(ga_id)),
-        ),
+        "remove_group_address": ((), _op_remove_group_address),
         "link_com_object": (
             ("com_object_ref_id",),
             _op_link_com_object,
@@ -1416,7 +1433,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           project_move_group_address. For the same change of several group addresses use
           project_move_group_addresses, project_remove_group_addresses and
           project_set_group_addresses_dpt.
-        - remove_group_address: ga -> {group_address_id}.
+        - remove_group_address: ga -> {group_address_id, lost_links?}; lost_links as for
+          project_remove_group_address.
         - link_com_object: device, com_object_ref_id, ga [is_sending] ->
           {link_id, node_id, com_object_ref_id, com_object_db_id, group_address_id, is_sending,
           already_linked, dpt_mismatch?, replaced_sending_group_address_ids?, hidden?} (same feedback
@@ -1435,7 +1453,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           made only with a medium (TP, PL, RF, IP or IoT), else medium is null.
         - create_line: area_id, line_number (0-15) [name, medium] -> {line_id, medium}; medium as
           for project_create_line, the result names the one the line got.
-        The next twelve are the tools of the same name (project_create_space, ...), with their
+        The next thirteen are the tools of the same name (project_create_space, ...), with their
         params, results and refusals; an unknown param is refused:
         - create_space: space_type [name, parent_id, usage, count] -> {space_id, space_ids, ...}
         - rename_space: space_id, name
@@ -1449,6 +1467,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - set_function_group_address_role: link_id [role; omitted: derived] -> {link_id, ...}
         - rename_area: area_id, name
         - rename_line: line_id, name
+        - remove_group_range: group_range_id -> {group_range_id, removed_groups,
+          removed_group_addresses, removed_links, used_elsewhere, lost_links?}
         - set_comment: kind [element_id] [field="comment"], text | paragraphs -> {kind, element_id,
           field}; kind, field, text and paragraphs as for project_set_comment.
         - set_description: kind, element_id, description -> {kind, element_id}; kind is area, line,
@@ -1473,8 +1493,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         problem at once, as each operation is also made after one that failed (one that needs what
         the failed one was to create fails too). Returns {dry_run, valid, results, changes}: each
         result has {index, op, valid}, plus issue when invalid, else what the operation would also
-        do, when it does: lost_links, devices_with_loaded_key (as for project_remove_device: tell
-        the user), dpt_mismatch, hidden, already_linked,
+        do, when it does: lost_links, removed_groups, removed_group_addresses, removed_links and
+        used_elsewhere (of remove_group_range, those above 0), devices_with_loaded_key (as for
+        project_remove_device: tell the user), dpt_mismatch, hidden, already_linked,
         replaced_sending_group_address_ids, unsecured_group_address_ids,
         security_tables_too_small, size_mismatches, and rejected_associations with message for an import into a
         Gira gateway. index is zero-based. ``changes`` is what all valid operations

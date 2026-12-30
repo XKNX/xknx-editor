@@ -23,6 +23,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+from contextvars import ContextVar
 from typing import TYPE_CHECKING
 
 from xknx.cemi import cemi_handler
@@ -65,6 +66,10 @@ _SERIAL_NUMBER_ATTEMPTS = 2
 _PID_SERIAL_NUMBER = 11
 # The operand of a read of the serial number that only devices in programming mode answer.
 _IN_PROGRAMMING_MODE = b"\x01"
+# The secured broadcast being sent (see :func:`is_own_secured_broadcast`).
+_own_secured_broadcast: ContextVar[CEMILData | None] = ContextVar(
+    "own_secured_broadcast", default=None
+)
 
 
 def _system_broadcast_frame(
@@ -108,6 +113,22 @@ async def _send_frame(xknx: XKNX, data: CEMILData) -> None:
             ) from None
 
 
+async def _send_secured(xknx: XKNX, data: CEMILData) -> None:
+    """Send ``data``, a broadcast service or its synchronisation that was secured here."""
+    token = _own_secured_broadcast.set(data)
+    try:
+        await _send_frame(xknx, data)
+    finally:
+        _own_secured_broadcast.reset(token)
+
+
+def is_own_secured_broadcast(data: CEMILData) -> bool:
+    """Whether ``data`` is the very frame this module secured and is sending now: a broadcast
+    that writes an address, or the synchronisation before it. An interface that checks what it
+    sends cannot look into the frame, and one from elsewhere can carry anything."""
+    return _own_secured_broadcast.get() is data
+
+
 async def _send(xknx: XKNX, payload: APCI, system_broadcast: bool) -> None:
     """Send ``payload`` as system broadcast, or as broadcast for a coupler of the tool's own RF
     domain that routes it on (03.05.03 §2.3.1.4)."""
@@ -134,8 +155,9 @@ async def rf_devices_in_programming_mode(
 
 async def serial_numbers_in_programming_mode(
     xknx: XKNX, system_broadcast: bool = True
-) -> set[bytes]:
-    """The serial numbers of the devices in programming mode, which tell them by themselves
+) -> dict[bytes, IndividualAddress]:
+    """The serial numbers of the devices in programming mode, which tell them by themselves, each
+    with the address the device answered with
     (NM_Read_SerialNumber_By_ProgrammingMode: a system broadcast
     A_SystemNetworkParameter_Read of PID_SERIAL_NUMBER of the Device Object with the operand
     01h), collected for one poll interval. Not every device has the service."""
@@ -150,7 +172,7 @@ async def serial_numbers_in_programming_mode(
             system_broadcast,
         )
         return {
-            telegram.payload.test_info_and_result[1:]
+            telegram.payload.test_info_and_result[1:]: telegram.source_address
             async for telegram in context.receive(
                 apci.SystemNetworkParameterResponse, timeout=_PROGRAMMING_MODE_POLL_S
             )
@@ -181,7 +203,7 @@ async def wait_for_rf_programming_mode(
             multi = not multi
         devices = await rf_devices_in_programming_mode(xknx, system_broadcast)
         if len(devices) > 1:
-            raise SeveralDevicesInProgrammingMode
+            raise SeveralDevicesInProgrammingMode(devices)
         if devices:
             return devices[0]
         if waiting is None:
@@ -521,7 +543,7 @@ async def secure_addresses_by_serial_number(
         await _secure_sync(xknx, management, security, serial_number, system_broadcast)
         ip = domain_address is not None and len(domain_address) in _IP_DOMAIN_LENGTHS
         if domain_address is not None:
-            await _send_frame(
+            await _send_secured(
                 xknx,
                 management.wrap_cemi(
                     _system_broadcast_frame(
@@ -551,7 +573,7 @@ async def secure_addresses_by_serial_number(
         occupied = await in_use() if in_use is not None else None
         if occupied is not None:
             raise occupied
-        await _send_frame(
+        await _send_secured(
             xknx,
             management.wrap_cemi(
                 _system_broadcast_frame(
@@ -593,7 +615,7 @@ async def _secure_sync(
     for key in security.keys:
         management.use_key(key)
         management.arm_sync()
-        await _send_frame(
+        await _send_secured(
             xknx,
             management.build_sync_request_cemi(
                 _system_broadcast_frame(

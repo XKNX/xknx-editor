@@ -1,4 +1,4 @@
-"""An import that replaces a project file saves the project in it as a backup first."""
+"""An import or a new project that replaces a project file saves the project in it as a backup first."""
 
 from __future__ import annotations
 
@@ -29,6 +29,10 @@ from xknxeditor.app.plugins.backups.store import (
     list_backups,
 )
 from xknxeditor.app.plugins.backups.tests.damage import damage
+from xknxeditor.app.plugins.backups.tests.secure_device import (
+    SERIAL_NUMBERS,
+    scan_certificates,
+)
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.service_mixins.project_file import KeysLost
 from xknxeditor.prod.errors import ImportCancelled
@@ -39,7 +43,7 @@ _KNXPROJ = (
     / "packages/proj/tests/fixtures/xknx_test_project_no_password.knxproj"
 )
 
-# Imports into the project file it is given.
+# Puts another project into the file it is given.
 Import = Callable[[Env, Path], None]
 
 
@@ -53,7 +57,11 @@ def _ga_table(env: Env, dest: Path) -> None:
     env.project.import_ga_export(source, dest)
 
 
-@pytest.fixture(params=[_knxproj, _ga_table])
+def _new(env: Env, dest: Path) -> None:
+    env.project.new(dest)
+
+
+@pytest.fixture(params=[_knxproj, _ga_table, _new])
 def do_import(request: pytest.FixtureRequest) -> Import:
     return request.param
 
@@ -169,7 +177,7 @@ def test_without_a_backup_nothing_is_replaced(
         assert _mine(env.project) == 1
         env.project.close()
     assert env.path.read_bytes() == before
-    assert not [name for name in _files(tmp_path) if ".import-" in name]
+    assert not [name for name in _files(tmp_path) if ".tmp" in name]
     assert env.project.replaced_backups == ()
     assert env.project.take_notices() == []
     # The import tells it, not a second message about a failed backup.
@@ -271,6 +279,27 @@ def test_the_key_of_a_device_removed_since_the_import_is_asked_about(env: Env) -
     assert before.pinned
 
 
+def test_the_certificates_of_an_imported_project_are_asked_about(env: Env) -> None:
+    env.project.close()
+    env.path.unlink()
+    _knxproj(env, env.path)
+    other = _other_knxproj(env.path.with_name("other.knxproj"), "P-01D2", "P-01D3")
+    env.project.import_knxproj(other, env.path)
+    scan_certificates(env.project)
+
+    [backup] = _replaced(env)
+    env.later(minutes=1)
+    with pytest.raises(KeysLost) as asked:
+        env.backups.restore(backup)
+    assert [lost.label for lost in asked.value.devices] == list(SERIAL_NUMBERS)
+    env.backups.restore(backup, without_keys=asked.value.devices)
+    # Nothing of the other project, not its password either.
+    assert env.project.device_certificate_list() == []
+    assert env.project.project_password is None
+    [before] = [b for b in env.backups.list_now() if b.info.kind == KIND_RESTORE]
+    assert before.pinned
+
+
 def test_the_question_does_not_name_the_device_that_has_the_id_now(env: Env) -> None:
     env.project.close()
     env.path.unlink()
@@ -292,6 +321,7 @@ def test_the_question_does_not_name_the_device_that_has_the_id_now(env: Env) -> 
     [lost] = asked.value.devices
     assert (lost.name, lost.individual_address) == ("", "")
     assert lost.serial_number
+    assert lost.id_reused
 
 
 @pytest.mark.parametrize("older", [False, True], ids=["no number", "older version"])
@@ -338,7 +368,7 @@ def test_a_file_without_an_intact_project_stays_beside_the_new_one(
     spoil(env.path)
     before = env.path.read_bytes()
     do_import(env, env.path)
-    assert env.project.group_addresses
+    assert env.project.path == env.path
     assert _replaced(env) == []
     [kept] = env.path.parent.glob("home (damaged *).xknx")
     assert kept.read_bytes() == before
@@ -431,7 +461,7 @@ def test_a_project_whose_file_was_deleted_is_kept(env: Env, do_import: Import) -
     [backup] = _replaced(env)
     env.backups.restore(backup)
     assert _mine(env.project) == 3
-    assert not [name for name in _files(env.path.parent) if ".import-" in name]
+    assert not [name for name in _files(env.path.parent) if ".tmp" in name]
 
 
 def test_a_deleted_project_is_told_about_when_the_import_fails(

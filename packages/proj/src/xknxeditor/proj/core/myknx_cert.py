@@ -10,7 +10,8 @@ Protocol:
     ``POST /v1/workset`` -> ``.../claim`` -> ``.../product/{productId}``
     -> ``.../product/{productId}/certificate`` (body ``{"projectHash", "projectName"}``) -> ``.../release``.
     A license stays in its workset after the release; once it is in one (``worksetId`` in
-    ``GET /v1/product/getAll``), that workset is claimed instead of creating and filling a new one.
+    ``GET /v1/product/getAll``), the certificate is requested in that workset directly, without
+    creating, claiming or releasing one.
   * Requires a cloud-enabled product license; others fail add-product with HTTP 422.
 """
 
@@ -604,8 +605,9 @@ def obtain_certificate(
 ) -> bytes:
     """End-to-end: log in with the user's MyKnx credentials, then request the project certificate.
 
-    NOTE: login is verified live; the certificate request itself still hits the unresolved
-    data-route auth (see the module docstring) and will fail until that is captured.
+    Needs a cloud-enabled product license. A license already in a workset gets the certificate in
+    that workset, without claiming or releasing it; otherwise a new workset is created, claimed and
+    released around the request.
     """
     session = MyKnxSession(access_token="")
     session.login(username, password)
@@ -712,16 +714,25 @@ def session_certificate_signer(
 # --- knxproj archive helpers (two-phase flow: export -> read signature -> cert -> add) ---
 
 
+# Top level only; a project created in the editor may have an id other than four hex digits.
+_PROJECT_SIGNATURE = re.compile(r"P-[^/]+\.signature")
+
+
 def read_folder_signature(knxproj: Path | str) -> tuple[str, bytes]:
     """Return ``(pid, {pid}.signature bytes)`` from an exported ``.knxproj`` archive.
 
-    The ``pid`` (project id, e.g. ``P-XXXX``) is the name of the ``.signature`` member; its bytes
-    are the converter-key folder signature the certificate binds to (see :func:`project_hash`).
+    The ``pid`` (project id, e.g. ``P-XXXX``) is the name of the project's ``.signature`` member;
+    its bytes are the converter-key folder signature the certificate binds to (see
+    :func:`project_hash`). The manufacturer folders' ``M-XXXX.signature`` members, which archives
+    often list first, are not the project's.
     """
     with zipfile.ZipFile(knxproj) as zf:
-        names = [n for n in zf.namelist() if n.endswith(".signature") and "/" not in n]
-        if not names:
-            raise RuntimeError(f"{knxproj} has no top-level .signature member")
+        names = [n for n in zf.namelist() if _PROJECT_SIGNATURE.fullmatch(n)]
+        if len(names) != 1:
+            raise RuntimeError(
+                f"{knxproj} has {len(names)} project signatures (P-XXXX.signature); "
+                "exactly one is needed"
+            )
         name = names[0]
         return name[: -len(".signature")], zf.read(name)
 
@@ -736,14 +747,15 @@ def add_certificate_to_archive(knxproj: Path | str, certificate: bytes) -> None:
 
     knxproj = Path(knxproj)
     pid, sig = read_folder_signature(knxproj)
+    # Each member keeps its compression: an encrypted P-XXXX.zip stays stored.
     with zipfile.ZipFile(knxproj) as zf:
-        members = {n: zf.read(n) for n in zf.namelist()}
-    members[f"{pid}.certificate"] = certificate
-    members[".validation"] = validation_record(certificate, sig)
+        members = {i.filename: (zf.read(i), i.compress_type) for i in zf.infolist()}
+    members[f"{pid}.certificate"] = (certificate, zipfile.ZIP_DEFLATED)
+    members[".validation"] = (validation_record(certificate, sig), zipfile.ZIP_DEFLATED)
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        for n, data in members.items():
-            zf.writestr(n, data)
+    with zipfile.ZipFile(buf, "w") as zf:
+        for n, (data, compression) in members.items():
+            zf.writestr(n, data, compress_type=compression)
     write_whole(knxproj, buf.getvalue())
 
 

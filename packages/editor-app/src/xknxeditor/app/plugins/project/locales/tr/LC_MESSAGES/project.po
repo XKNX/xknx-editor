@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Cihaz"
 
+msgid "First Label"
+msgstr "İlk Etiket"
+
 msgid "Manufacturer"
 msgstr "Üretici"
 
@@ -63,6 +66,12 @@ msgstr "Nesneleri \"{add_device}\" veya \"{add_objects}\" ile ekleyin."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Her satır için bir grup adresi seçin veya tümünü \"{match}\" ya da \"{sequential}\" ile doldurun."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Satır {row}, kolon {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Daha önce kullanılmaya başlanmış bir sayfa için ilk sayfanın başladığı etiket. Sol üstten satır satır sayılır."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\", grup adresi olan her satırı bağlar."
@@ -677,6 +686,12 @@ msgstr "Proje ID'si"
 
 msgid "Original Project ID"
 msgstr "Orijinal Proje ID'si"
+
+msgid "Project Number"
+msgstr "Proje Numarası"
+
+msgid "Contract Number"
+msgstr "Sözleşme Numarası"
 
 msgid "Master Data (Signed)"
 msgstr "Ana Veriler (İmzalı)"
@@ -1448,6 +1463,22 @@ msgstr "Klasörü Sil"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Bu klasör ve içindeki tüm grup adresleri silinsin mi? Bu işlem geri alınabilir."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Bu klasör boş. Silinsin mi? Bu işlem geri alınabilir."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "İçindeki {count} grup da silinir."
+msgstr[1] "İçindeki {count} grup da silinir."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} grup adresi silinir."
+msgstr[1] "{count} grup adresi silinir."
+
+msgid "There is no group address in it."
+msgstr "İçinde grup adresi yok."
+
 msgid "Invalid address or already in use."
 msgstr "Geçersiz adres veya zaten kullanılıyor."
 
@@ -1763,11 +1794,14 @@ msgstr "Seri numarasını devralmak istiyor musunuz? Programlama bu numarayla ye
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "{address} adresindeki cihazın seri numarası {found}, projede bu cihaz için {stored} var."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Seri numarasını devralıp bu cihazı programlamak istiyor musunuz? Programlama yeniden başlar ve cihazın üzerine yazar. Hayır derseniz hiçbir şey yazılmaz."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Seri numarasını devralıp bu cihazı programlamak istiyor musunuz? Programlama yeniden başlar ve cihaza her şeyi yükler: uygulama programı, parametreler, grup iletişimi ve varsa ortam yapılandırması (IP ayarları). Hayır derseniz hiçbir şey yazılmaz."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "{serial} seri numarası devralındı: programlama bu numarayla yeniden başlıyor."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "{serial} seri numarası devralındı: programlama yeniden başlıyor ve cihaza her şeyi yüklüyor ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Uygulama programının üzerine yazmak istiyor musunuz (bu işlem birkaç dakika sürecektir)?"
@@ -1804,6 +1838,18 @@ msgstr "Bir MCP istemcisi tarafından başlatıldı."
 
 msgid "failed"
 msgstr "başarısız"
+
+msgid "Show Device"
+msgstr "Cihazı Göster"
+
+msgid "This is no operation on a device of the project"
+msgstr "Bu, projedeki bir cihaz üzerinde yapılan bir işlem değil"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Bu işlem daha önce açılmış bir projeye ait"
+
+msgid "The device was deleted from the project"
+msgstr "Cihaz projeden silindi"
 
 msgid "No details available"
 msgstr "Ayrıntı yok"
@@ -1924,6 +1970,10 @@ msgstr "Etkinleştirildi"
 
 msgid "Deactivated"
 msgstr "Devre dışı bırakıldı"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: {object} grup nesnesinin veri tipi {object_type}, {address} grup adresi {type} tipini koruyor"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2510,6 +2560,21 @@ msgstr "Yalnızca şurada: {name}"
 
 msgid "Different"
 msgstr "Farklı"
+
+msgid "All differences"
+msgstr "Tüm farklar"
+
+msgid "Filter differences…"
+msgstr "Farkları filtrele…"
+
+msgid "No difference fits the filter."
+msgstr "Filtreye uyan fark yok."
+
+msgid "This element was deleted since the comparison."
+msgstr "Bu öğe karşılaştırmadan sonra silindi."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Proje başka bir görev tarafından kullanılıyor. Biraz sonra yeniden deneyin."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3833,6 +3898,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grubun tanımı değişti."
 msgstr[1] "{count} grubun tanımı değişti."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grubun adı değişti:"
+msgstr[1] "{count} grubun adı değişti:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} grup adresinin adı değişti:"
+msgstr[1] "{count} grup adresinin adı değişti:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6458,8 +6533,17 @@ msgstr "Hatta boş bireysel adres olmadığı için cihaz taşınmadı."
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Programlama modunda cihaz yok. Cihazın programlama düğmesine basın, ardından işlemi yeniden başlatın."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Programlama modunda birden fazla cihaz var. Diğerlerinin programlama modunu sonlandırın, ardından işlemi yeniden başlatın."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Programlama modunda birden fazla cihaz var: {devices}. Diğerlerinin programlama modunu sonlandırın, ardından işlemi yeniden başlatın."
+
+msgid "a new device ({address})"
+msgstr "yeni bir cihaz ({address})"
+
+msgid "several new devices ({address})"
+msgstr "birden fazla yeni cihaz ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "{address} adresine sahip birden fazla cihaz"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Programlama modundaki cihazın adresi {found}, {expected} değil. Programlama modunu sonlandırın, ardından işlemi yeniden başlatın."
@@ -7012,6 +7096,15 @@ msgstr "Kanal Atamaları"
 msgid "No channel assignments saved on this line."
 msgstr "Bu hatta kayıtlı kanal ataması yok."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} ({short_address} adresi için kayıtlı)"
+
+msgid "Saved for another device ({address})"
+msgstr "Başka bir cihaz için kayıtlı ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Atamayı kaldır\", {short_address} adresi için kayıtlı atamayı ({address}) kaldırır."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Cihaz parametrelerinde bu türde etkin kanal yok."
 
@@ -7112,6 +7205,17 @@ msgstr "Ne gönderir ne alır"
 
 msgid "The product data of the device is missing"
 msgstr "Cihazın ürün verileri eksik"
+
+msgid "Not linked yet"
+msgstr "Henüz bağlı değil"
+
+msgid "Sender: {devices}"
+msgstr "Gönderen: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} bağlı grup nesnesi"
+msgstr[1] "{count} bağlı grup nesnesi"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

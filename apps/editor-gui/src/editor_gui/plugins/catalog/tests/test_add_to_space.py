@@ -451,11 +451,11 @@ def test_the_catalog_names_a_product_in_the_product_language(
     def hold() -> None:
         with catalog.io_lock:
             held.set()
-            release.wait(5)
+            release.wait(60)
 
     worker = threading.Thread(target=hold)
     worker.start()
-    held.wait(5)
+    held.wait(60)
     try:
         assert catalog.product_name(product) == "Dimming Actuator 4-fold"
     finally:

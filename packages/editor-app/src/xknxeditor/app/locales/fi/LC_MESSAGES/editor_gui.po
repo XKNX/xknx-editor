@@ -220,6 +220,15 @@ msgstr "Portti {port} on jo toisen ohjelman käytössä, joten MCP-palvelin ei v
 msgid "The MCP server could not start: {error}"
 msgstr "MCP-palvelin ei voinut käynnistyä: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Tällä tietokoneella ei ole osoitetta {host}. Käytä jotakin sen omista osoitteista tai osoitetta 127.0.0.1 vain tätä tietokonetta varten."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Osoitetta {host} ei löytynyt. Tarkista sen kirjoitusasu tai käytä osoitetta 127.0.0.1 vain tätä tietokonetta varten."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Järjestelmä ei salli editorin käyttää porttia {port}. Valitse toinen portti, yleensä yli 1023."
+
 msgid "Start Server"
 msgstr "Käynnistä palvelin"
 
@@ -1101,6 +1110,9 @@ msgstr "Toista salasana"
 msgid "The passwords do not match."
 msgstr "Salasanat eivät täsmää."
 
+msgid "Creating the project…"
+msgstr "Luodaan projektia…"
+
 msgid "Saving the project…"
 msgstr "Tallennetaan projektia…"
 
@@ -1131,8 +1143,8 @@ msgstr "Lataa"
 msgid "Install Update"
 msgstr "Asenna päivitys"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "Asenna päivitys lataa asennusohjelman, sulkee XKNX Editorin ja käynnistää sen uudelleen avoimen projektin kanssa."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "Asenna päivitys lataa päivityksen, sulkee XKNX Editorin ja käynnistää sen uudelleen avoimen projektin kanssa."
 
 msgid "Downloading the update…"
 msgstr "Ladataan päivitystä…"
@@ -1414,6 +1426,9 @@ msgstr "Liian monta väärää salasanaa. Yritä uudelleen muutaman minuutin kul
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Portti {port} on jo toisen ohjelman käytössä, joten selainkäyttöliittymä ei voi käynnistyä siinä. Käynnistä se toisella portilla (esim. --web={example}) tai ilman porttia, jolloin valitaan vapaa portti."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Selainkäyttöliittymä ei voinut käynnistyä: {error}"
 
 msgid "Open in Browser"
 msgstr "Avaa selaimessa"
@@ -1937,6 +1952,12 @@ msgstr[1] "{count} tuoteversiota tiedostosta {name}, kaikki jo luettelossa:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Tiedostosta {name} tuotiin {versions}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Nämä tuotteet ovat luettelossa projektista, ja niiden tuotetiedot poikkeavat tämän tiedoston tiedoista. Luettelo säilyttää projektin tiedot. Jos haluat käyttää tiedoston tietoja, poista tuotteet luettelosta ja lataa tiedosto uudelleen:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Nämä tuotteet ovat luettelossa projektista, ja niillä on yhteinen sovellusohjelma tämän tiedoston kanssa, mutta sen sisältö poikkeaa. Laitteet, joissa on tämä sovellusohjelma, käyttävät joko projektin tai tiedoston versiota:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} tuoteversio"
@@ -2018,6 +2039,12 @@ msgstr "Avaa viimeisin projekti käynnistyksessä"
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Kun käynnistyksessä ei anneta projektia, avaa viimeksi avoinna olleen projektin. Suojattu projekti kysyy salasanaansa, ellei --password-file anna sitä."
+
+msgid "Show the description of a device before its name"
+msgstr "Näytä laitteen kuvaus ennen sen nimeä"
+
+msgid "In Topology and Buildings."
+msgstr "Näkymissä Topologia ja Rakennukset."
 
 msgid "Tool catalog"
 msgstr "Työkaluluettelo"
@@ -2246,3 +2273,17 @@ msgstr "Perinteinen"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Käyttöliittymä vaihtuu, kun käynnistät editorin seuraavan kerran."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} laite ei ole millään linjalla ja puuttuu viedystä ETS-projektista. Sijoita se ensin linjalle ja vie uudelleen."
+msgstr[1] "{count} laitetta ei ole millään linjalla ja ne puuttuvat viedystä ETS-projektista. Sijoita ne ensin linjalle ja vie uudelleen."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Lisää puuttuvat tuotetiedot luetteloon ja vie uudelleen: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Talleta tuotu projekti nimellä"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Mitään ei avattu. Tuonti tarvitsee sijainnin uudelle projektitiedostolle."

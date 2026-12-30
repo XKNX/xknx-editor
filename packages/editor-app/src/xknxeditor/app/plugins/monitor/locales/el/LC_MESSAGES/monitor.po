@@ -162,6 +162,9 @@ msgstr "Έναρξη Παρακολούθησης Bus"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Η παρακολούθηση bus συνδέει τη θύρα επικοινωνίας σε λειτουργία παρακολούθησης bus. Η κανονική σύνδεση κλείνει όσο εκτελείται η παρακολούθηση bus: σε αυτό το διάστημα δεν είναι δυνατή η αποστολή ή η φόρτιση. Με τη διακοπή της παρακολούθησης bus αποκαθίσταται η κανονική σύνδεση.\n\nΈναρξη παρακολούθησης bus;"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Η παρακολούθηση bus δεν υποστηρίζει το KNX IP Secure, με το οποίο συνδέθηκε τελευταία αυτή η θύρα επικοινωνίας."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Η παρακολούθηση bus δεν υποστηρίζεται για αυτόν τον τύπο σύνδεσης. Απαιτεί σύνδεση tunnelling."
 
@@ -197,9 +200,6 @@ msgstr "Η φόρτωση μιας καταγραφής αντικαθιστά �
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων τηλεγραφημάτων της παρακολούθησης ομάδων. Το αρχείο τους διατηρήθηκε ως {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Δεν στάλθηκε: η επιλογή «Αποκλεισμός Εγγραφών στο Bus» είναι ενεργή (Ρυθμίσεις > Σύνδεση)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Η φόρτωση μιας καταγραφής αντικαθιστά τα τηλεγραφήματα και διακόπτει την καταγραφή. Συνέχεια;"
@@ -513,9 +513,6 @@ msgstr "Πόσα τηλεγραφήματα κρατά η Παρακολούθη
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Πόσα τηλεγραφήματα κρατά η Δραστηριότητα Bus πριν απορρίψει τα παλαιότερα. 0 = απεριόριστα."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Δεν στάλθηκε: ανάμεσά τους υπάρχει προστατευμένη διεύθυνση ομάδας (Ρυθμίσεις > Σύνδεση)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Προστατευμένη διεύθυνση ομάδας: δεν στέλνεται τίποτα σε αυτήν (Ρυθμίσεις > Σύνδεση)"
 
@@ -611,3 +608,6 @@ msgstr "Σάββατο"
 
 msgid "Sunday"
 msgstr "Κυριακή"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (από αντικείμενα επικοινωνίας)"

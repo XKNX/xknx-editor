@@ -220,6 +220,15 @@ msgstr "ポート{port}は別のプログラムで使用中のため、MCPサー
 msgid "The MCP server could not start: {error}"
 msgstr "MCPサーバーを起動できませんでした：{error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "このコンピューターにはアドレス{host}がありません。このコンピューター自身のアドレスを使用するか、このコンピューターだけで使う場合は127.0.0.1を使用してください。"
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "アドレス{host}が見つかりませんでした。表記を確認するか、このコンピューターだけで使う場合は127.0.0.1を使用してください。"
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "システムにより、エディターはポート{port}を使用できません。別のポート（通常は1023より大きい番号）を選択してください。"
+
 msgid "Start Server"
 msgstr "サーバーを起動"
 
@@ -1097,6 +1106,9 @@ msgstr "パスワードを再入力"
 msgid "The passwords do not match."
 msgstr "パスワードが一致しません。"
 
+msgid "Creating the project…"
+msgstr "プロジェクトを作成中…"
+
 msgid "Saving the project…"
 msgstr "プロジェクトを保存中…"
 
@@ -1127,8 +1139,8 @@ msgstr "ダウンロード"
 msgid "Install Update"
 msgstr "アップデートをインストール"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "「アップデートをインストール」はインストーラーをダウンロードし、XKNX Editorを閉じて、開いているプロジェクトで再起動します。"
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "「アップデートをインストール」はアップデートをダウンロードし、XKNX Editorを閉じて、開いているプロジェクトで再起動します。"
 
 msgid "Downloading the update…"
 msgstr "アップデートをダウンロード中…"
@@ -1409,6 +1421,9 @@ msgstr "パスワードの誤入力が多すぎます。数分後にもう一度
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "ポート{port}は別のプログラムで使用中のため、そこでブラウザーUIを起動できません。別のポート（例：--web={example}）で起動するか、ポートを指定せずに起動して空きポートを使用してください。"
+
+msgid "The browser UI could not start: {error}"
+msgstr "ブラウザーUIを起動できませんでした：{error}"
 
 msgid "Open in Browser"
 msgstr "ブラウザーで開く"
@@ -1908,6 +1923,12 @@ msgstr[0] "{name}の製品バージョン{count}個は、すでにカタログ�
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{name}から{versions}をインポートしました（{new}）："
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "次の製品はプロジェクトからカタログに追加されたもので、製品データがこのファイルと異なります。カタログにはプロジェクトのデータが残ります。ファイルのデータを使うには、カタログから製品を削除してからファイルをもう一度読み込んでください："
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "次の製品はプロジェクトからカタログに追加されたもので、このファイルと共通のアプリケーションプログラムがありますが、その内容が異なります。このアプリケーションプログラムのデバイスは、プロジェクトの版とファイルの版のどちらかを使います："
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count}個の製品バージョン"
@@ -1987,6 +2008,12 @@ msgstr "起動時に最後のプロジェクトを開く"
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "起動時にプロジェクトが指定されていない場合、最後に開いていたプロジェクトを開きます。保護されたプロジェクトは、--password-file で指定されていない限りパスワードを求めます。"
+
+msgid "Show the description of a device before its name"
+msgstr "デバイスの説明を名前の前に表示する"
+
+msgid "In Topology and Buildings."
+msgstr "「トポロジー」と「構造」に適用されます。"
 
 msgid "Tool catalog"
 msgstr "ツールカタログ"
@@ -2215,3 +2242,16 @@ msgstr "クラシック"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "次回エディターを起動すると、ユーザーインターフェースが切り替わります。"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count}台のデバイスがラインに配置されていないため、エクスポートされたETSプロジェクトに含まれていません。先にラインへ配置してから再度エクスポートしてください。"
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "不足している製品データをカタログに追加し、再度エクスポートしてください: {references}"
+
+msgid "Save Imported Project As"
+msgstr "インポートしたプロジェクトに名前を付けて保存"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "何も開かれませんでした。インポートには新しいプロジェクトファイルの保存先が必要です。"

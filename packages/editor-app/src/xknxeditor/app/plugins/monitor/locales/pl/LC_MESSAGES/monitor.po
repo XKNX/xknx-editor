@@ -163,6 +163,9 @@ msgstr "Uruchom monitor magistrali"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Monitor magistrali łączy interfejs w trybie monitora magistrali. Gdy monitor magistrali działa, normalne połączenie jest zamknięte: w tym czasie nie można niczego wysyłać ani programować. Zatrzymanie monitora magistrali przywraca normalne połączenie.\n\nUruchomić monitor magistrali?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Monitor magistrali nie obsługuje KNX IP Secure, z którym ten interfejs był ostatnio połączony."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Monitor magistrali nie jest obsługiwany dla tego typu połączenia. Wymaga połączenia tunelowego."
 
@@ -198,9 +201,6 @@ msgstr "Załadowanie zapisu zastąpi telegramy, także te zapisane dla tego proj
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Nie udało się odczytać zapisanych telegramów monitora grup. Ich plik zachowano jako {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Nie wysłano: włączono „Blokuj zapisy na magistralę” (Ustawienia > Połączenie)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Załadowanie zapisu zastąpi telegramy i zatrzyma rejestrowanie. Kontynuować?"
@@ -523,9 +523,6 @@ msgstr "Ile telegramów przechowuje monitor magistrali, zanim usunie najstarsze.
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Ile telegramów przechowuje aktywność magistrali, zanim usunie najstarsze. 0 = bez limitu."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Nie wysłano: jest wśród nich chroniony adres grupowy (Ustawienia > Połączenie)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Chroniony adres grupowy: nic nie jest do niego wysyłane (Ustawienia > Połączenie)"
 
@@ -621,3 +618,6 @@ msgstr "Sobota"
 
 msgid "Sunday"
 msgstr "Niedziela"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (z obiektów grupy)"

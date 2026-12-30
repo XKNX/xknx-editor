@@ -629,6 +629,17 @@ def _certificate(serial: str, key: bytes) -> str:
     return Fdsk(base64.b64decode(serial), key).label
 
 
+def _serial_number(serial: str) -> bytes:
+    import base64
+
+    return base64.b64decode(serial)
+
+
+def _codes(site: Site) -> dict[str, bytes]:
+    found = site.svc.device_certificates(site.pid)
+    return {serial: fdsk.key for serial, fdsk in found.items()}
+
+
 def test_the_certificate_of_a_device(site: Site) -> None:
     site.svc.add_device_certificate(site.pid, _certificate(_S1, _K1))
     backup = site.backup()
@@ -639,17 +650,42 @@ def test_the_certificate_of_a_device(site: Site) -> None:
     site.restore(backup)
     keys = site.svc.device_keys(site.pid, site.dev)
     assert keys is not None and keys.fdsk == _K2
-    # The one no device has is an edit like any other.
-    assert set(site.svc.device_certificates(site.pid)) == {_S1, _S2}
+    # Also the one no device has yet.
+    assert set(site.svc.device_certificates(site.pid)) == {_S1, _S2, _S3}
 
 
-def test_undo_and_redo_keep_the_certificate(site: Site) -> None:
+def test_a_certificate_the_backup_has_stays_as_it_is(site: Site) -> None:
+    site.svc.add_device_certificate(site.pid, _certificate(_S1, _K1))
     backup = site.backup()
+    site.svc.add_device_certificate(site.pid, _certificate(_S1, _K2))
+    site.svc.add_device_certificate(site.pid, _certificate(_S2, _K3))
+    site.restore(backup)
+    assert _codes(site) == {_S1: _K1, _S2: _K3}
+    assert site.carried.lost_keys == ()
+
+
+def test_certificates_scanned_since_are_kept_on_the_way_back(site: Site) -> None:
+    """The labels are scanned first, the devices get their serial numbers later."""
+    backup = site.backup()
+    scanned = {_S1: _K1, _S2: _K2, _S3: _K3}
+    for serial, key in scanned.items():
+        site.svc.add_device_certificate(site.pid, _certificate(serial, key))
+    kept = site.restore(backup)
+    assert _codes(site) == scanned
+    assert site.carried.lost_keys == ()
+    site.svc.add_device_certificate(site.pid, _certificate(_S4, _K4))
+    site.restore(kept)
+    assert _codes(site) == {**scanned, _S4: _K4}
+
+
+@pytest.mark.parametrize("assigned", [True, False], ids=["at a device", "at none"])
+def test_undo_and_redo_keep_the_certificate(site: Site, assigned: bool) -> None:
     site.svc.add_device_certificate(site.pid, _certificate(_S2, _K2))
     site.svc.add_device_certificate(site.pid, _certificate(_S3, _K3))
     backup = site.backup()
     site.svc.add_device_certificate(site.pid, _certificate(_S1, _K1))
-    site.load(_K3, _S1)
+    if assigned:
+        site.load(_K3, _S1)
     site.restore(backup)
     assert set(site.svc.device_certificates(site.pid)) == {_S1, _S2, _S3}
     assert site.svc.undo(site.pid)
@@ -659,6 +695,19 @@ def test_undo_and_redo_keep_the_certificate(site: Site) -> None:
     while site.svc.redo(site.pid):
         pass
     assert set(site.svc.device_certificates(site.pid)) == {_S1, _S2, _S3}
+
+
+def test_undone_steps_of_the_list_keep_the_certificate(site: Site) -> None:
+    site.svc.add_device_certificate(site.pid, _certificate(_S2, _K2))
+    site.svc.remove_device_certificate(site.pid, _serial_number(_S2))
+    assert site.svc.undo(site.pid) and site.svc.undo(site.pid)
+    backup = site.backup()
+    site.svc.add_device_certificate(site.pid, _certificate(_S1, _K1))
+    site.restore(backup)
+    found = [set(site.svc.device_certificates(site.pid))]
+    while site.svc.redo(site.pid):
+        found.append(set(site.svc.device_certificates(site.pid)))
+    assert found == [{_S1}, {_S1, _S2}, {_S1}]
 
 
 # --- passwords ---------------------------------------------------------------
@@ -710,6 +759,19 @@ def test_a_backup_without_a_password(tmp_path: Path) -> None:
     assert site.carried.protected
     assert site.svc.project_password(site.pid) == _PASSWORD
     assert site.held() == (_K1,)
+
+
+def test_a_backup_without_a_password_given_a_certificate(tmp_path: Path) -> None:
+    site = Site(tmp_path, None)
+    backup = site.backup()
+    site.svc.set_project_password(site.pid, _PASSWORD)
+    site.password = _PASSWORD
+    site.svc.add_device_certificate(site.pid, _certificate(_S1, _K1))
+    site.restore(backup, None)
+    assert site.carried.protected
+    assert site.svc.project_password(site.pid) == _PASSWORD
+    assert _codes(site) == {_S1: _K1}
+    assert _certificate(_S1, _K1) not in _strings(site.backup())
 
 
 @pytest.mark.parametrize("number", ["read since", "forgotten since"])
@@ -886,7 +948,38 @@ def test_a_device_of_another_import_gives_nothing(
     assert not imported.carried.protected
     assert imported.svc.is_password_protected(imported.pid) is bool(password)
     lost = imported.carried.lost_keys
-    assert [key.device_id for key in lost] == [site.dev]
+    assert [key.device_id for key in lost] == [site.dev, None]
+    assert lost[-1] == LostKey(None, "", _S2)
+    assert _codes(imported) == {}
+
+
+@pytest.mark.parametrize("password", [_PASSWORD, None], ids=["password", "no password"])
+@pytest.mark.parametrize("known", [True, False], ids=["one known", "none known"])
+def test_certificates_of_another_import(
+    tmp_path: Path, imported: Site, password: str | None, known: bool
+) -> None:
+    """Only those of the devices of the backup are its own. The other house has no key at all."""
+    site = Site(tmp_path, password)
+    site.load(serial=_S1 if known else _S4, at=_EARLY)
+    _as_imported(site, "P-0C02-0_DI-1")
+    backup = site.backup()
+    site.svc.close(site.pid)
+    for serial, key in ((_S1, _K1), (_S2, _K2), (_S3, _K3)):
+        imported.svc.add_device_certificate(imported.pid, _certificate(serial, key))
+    _as_imported(imported, "P-0C09-0_DI-1")
+    kept = imported.restore(backup, password)
+    left_out = (_S2, _S3) if known else (_S1, _S2, _S3)
+    assert imported.carried.lost_keys == tuple(
+        LostKey(None, "", serial) for serial in left_out
+    )
+    assert _codes(imported) == ({_S1: _K1} if known else {})
+    # The password of the other house comes only with a certificate that needs it.
+    assert imported.carried.protected is (known and password is None)
+    assert imported.svc.is_password_protected(imported.pid) is (
+        known or password is not None
+    )
+    imported.restore(kept, _NEW_PASSWORD)
+    assert _codes(imported) == {_S1: _K1, _S2: _K2, _S3: _K3}
 
 
 def test_the_same_device_of_another_import(tmp_path: Path, imported: Site) -> None:
@@ -1228,6 +1321,28 @@ def test_a_replaced_device_with_another_name_or_address(
     new.restore(backup)
     assert (new.held(device), new.serial(device)) == ((_K4,), _S4)
     assert new.carried.lost_keys == ()
+
+
+def test_the_address_a_device_was_moved_away_from_does_not_tell(house: _House) -> None:
+    """A new device has the address the one with its id was loaded with, and moved away from."""
+    source = house.site
+    old = house.imported("old")
+    house.load(old, _EARLY)
+    moved = _by_address(old)[7]
+    segment = old.svc.topology(old.pid, 0).areas[0].lines[0].segments[0].id
+    old.svc.move_device(old.pid, moved, segment, 9)
+    backup = old.backup()
+    source.svc.remove_device(source.pid, house.devices[7])
+    added = source.add(7)
+    source.svc.set_device_name(source.pid, added, "New")
+    new = house.imported("new")
+    device = _by_address(new)[7]
+    assert device == moved
+    assert new.row(device).source_id == old.row(moved).source_id
+    new.load(_K4, _S4, device=device)
+    new.restore(backup)
+    assert (new.held(moved), new.serial(moved)) == ((_K3,), _S3)
+    assert new.carried.lost_keys == (LostKey(device, "New"),)
 
 
 def test_two_devices_exchanged_after_a_newer_export(house: _House) -> None:

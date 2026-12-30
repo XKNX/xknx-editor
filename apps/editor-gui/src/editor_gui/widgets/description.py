@@ -4,13 +4,14 @@ shows a shield."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Collection
 
 from imgui_bundle import imgui
 
 from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.tree import same_row
+from editor_gui.widgets.tree import node_label, same_row
 
 # FontAwesome 4 "comment-o" (the icon font the app loads).
 ICON_DESCRIPTION = ""
@@ -22,6 +23,10 @@ _WRAP_WIDTH = 420.0
 # A description this short or shorter is shown inline; a longer one (or one of several lines)
 # goes behind the note icon.
 MIN_DESCRIPTION_LENGTH = 20
+# Shown before the name of a device, a description is cut off after this many characters.
+MAX_LEADING_LENGTH = 40
+# WORD JOINER: the bundled font draws nothing for it, in no width.
+_WORD_JOINER = "\u2060"
 
 
 # The devices commissioned with KNX Data Secure (node ids) and the shield's tooltip, from the
@@ -113,6 +118,28 @@ def shows_description_icon(description: str | None) -> bool:
     return len(text) > MIN_DESCRIPTION_LENGTH or "\n" in text
 
 
+def leading_description(description: str | None) -> tuple[str, str | None]:
+    """What of ``description`` is shown before the name of a device: its first line, shortened when
+    it is long; and what is still to be shown after the name: nothing when that is all of it, else
+    the whole description, which is then long enough for the icon."""
+    text = (description or "").strip()
+    shown = text.split("\n", 1)[0].rstrip()
+    if len(shown) > MAX_LEADING_LENGTH:
+        shown = f"{shown[:MAX_LEADING_LENGTH].rstrip()}…"
+    return shown, None if shown == text else text
+
+
+def described_row_label(
+    address: str, description: str | None, name: str, ident: str
+) -> str:
+    """The label of a device's row with its description before its name: "1.1.5  Window left
+    Presence Detector". The row is known by ``ident`` alone, whatever the texts are."""
+    shown, _rest = leading_description(description)
+    text = "  ".join(part for part in (address, shown, name) if part)
+    # imgui ends the text of a label at "##".
+    return node_label(re.sub("#(?=#)", f"#{_WORD_JOINER}", text), ident)
+
+
 def render_description(description: str | None) -> bool:
     """Append ``description`` after the previous item: a short one inline (dimmed), a longer or
     multi-line one behind a hover icon. Spaces and line breaks around it are left out. Returns
@@ -166,11 +193,37 @@ def description_tooltip(description: str) -> None:
     wrapped_tooltip(description)
 
 
+def tooltip_beside(text: str, low: imgui.ImVec2, high: imgui.ImVec2) -> None:
+    """A :func:`wrapped_tooltip` for the row from ``low`` to ``high`` instead of the mouse: right
+    of it, else left of it, so that the rows around it stay in sight; without room beside it below
+    or above it."""
+    padding, gap = imgui.get_style().window_padding, imgui.get_style().item_spacing.x
+    size = imgui.calc_text_size(text, wrap_width=px(_WRAP_WIDTH))
+    width, height = size.x + 2 * padding.x, size.y + 2 * padding.y
+    viewport = imgui.get_window_viewport()
+    left, top = viewport.work_pos.x, viewport.work_pos.y
+    right, bottom = left + viewport.work_size.x, top + viewport.work_size.y
+    y = max(top, min(low.y, bottom - height))
+    if high.x + gap + width <= right:
+        x = high.x + gap
+    elif low.x - gap - width >= left:
+        x = low.x - gap - width
+    else:
+        x = max(left, min(low.x, right - width))
+        y = high.y if high.y + height <= bottom else max(top, low.y - height)
+    imgui.set_next_window_pos(imgui.ImVec2(x, y))
+    wrapped_tooltip(text)
+
+
 def wrapped_tooltip(text: str) -> None:
     """A tooltip showing ``text`` wrapped at the description width (for texts that may hold a
-    long description)."""
+    long description), or at the width of the screen where that is narrower, as on a phone."""
+    style = imgui.get_style()
+    screen = imgui.get_main_viewport().size.x - style.window_padding.x
+    # imgui keeps a window this far from the edges and cuts off what does not fit then.
+    screen -= 2 * style.display_safe_area_padding.x
     imgui.begin_tooltip()
-    imgui.push_text_wrap_pos(px(_WRAP_WIDTH))
+    imgui.push_text_wrap_pos(min(px(_WRAP_WIDTH), screen))
     imgui.text_unformatted(text)
     imgui.pop_text_wrap_pos()
     imgui.end_tooltip()

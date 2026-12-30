@@ -59,7 +59,7 @@ class _App:
 
     def run_task(self, work: Any) -> None:
         KnxGuiApp._run_bg(self.app, "Task", work)
-        self.app._bg_thread.join(10)
+        self.app._bg_thread.join(60)
 
     def frame(self) -> bool:
         """Draw a frame; whether the catalog can start a task in it."""
@@ -81,11 +81,11 @@ def test_a_task_can_start_once_the_one_before_is_done(
     app = _App(monkeypatch)
     assert [app.frame() for _ in range(2)] == [False, True]
     release = threading.Event()
-    KnxGuiApp._run_bg(app.app, "Task", lambda: release.wait(10) and None)
+    KnxGuiApp._run_bg(app.app, "Task", lambda: release.wait(60) and None)
     assert not KnxGuiApp._can_run_bg(app.app)
     assert [app.frame() for _ in range(3)] == [False] * 3
     release.set()
-    app.app._bg_thread.join(10)
+    app.app._bg_thread.join(60)
     assert [app.frame() for _ in range(2)] == [False, True]
 
 

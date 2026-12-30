@@ -10,6 +10,7 @@ from imgui_bundle import portable_file_dialogs as pfd
 from editor_gui import file_dialogs, host, web
 from editor_gui.app._declared import Declared
 from editor_gui.portal_save import PortalSaveDialog
+from editor_gui.server_errors import bind_error_text
 from editor_gui.strings import S
 from editor_gui.widgets.dialog import (
     begin_dialog,
@@ -227,7 +228,7 @@ class LifecycleMixin(Declared):
             self._save_project_dialog = None
             if result:
                 result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_overwrite_then(
+                self._maybe_replace_project(
                     result,
                     lambda r=result: self._do_new_project(r),
                 )
@@ -241,7 +242,7 @@ class LifecycleMixin(Declared):
                 self._refuse_save_as(result)
             elif result:
                 result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_overwrite_then(
+                self._maybe_replace_project(
                     result,
                     lambda r=result, s=session: self._run_short(
                         S.PROGRESS_SAVE_AS, lambda: self._do_save_as(r, s)
@@ -375,10 +376,12 @@ class LifecycleMixin(Declared):
             self._import_knxproj_source = None
             if result and source is not None:
                 result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_replace_by_import(
+                self._maybe_replace_project(
                     result,
                     lambda r=result, s=source: self._do_import_knxproj(s, r),
                 )
+            elif source is not None:
+                self._warn_toast(S.IMPORT_DEST_CANCELLED)
 
         if (
             self._import_ga_export_save_dialog is not None
@@ -390,10 +393,12 @@ class LifecycleMixin(Declared):
             self._import_ga_export_source = None
             if result and source is not None:
                 result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_replace_by_import(
+                self._maybe_replace_project(
                     result,
                     lambda r=result, s=source: self._do_import_ga_export(s, r),
                 )
+            elif source is not None:
+                self._warn_toast(S.IMPORT_DEST_CANCELLED)
 
     def _start_mcp(self, *, save: bool = True) -> None:
         """Start the MCP server; when it cannot start, say why (a toast, and beside the status)."""
@@ -405,7 +410,7 @@ class LifecycleMixin(Declared):
             self._mcp_error = S.MCP_PORT_IN_USE.format(port=e.port)
         except Exception as e:
             self._log.error("MCP server start failed", error=f"{type(e).__name__}: {e}")
-            self._mcp_error = S.MCP_START_FAILED.format(error=str(e))
+            self._mcp_error = S.MCP_START_FAILED.format(error=bind_error_text(e))
         if self._mcp_error is not None:
             self._flash_toast(self._mcp_error)
         elif save:

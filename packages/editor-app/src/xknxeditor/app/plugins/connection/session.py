@@ -11,6 +11,7 @@ from collections.abc import Callable, Coroutine, Iterable
 from concurrent.futures import Future
 from dataclasses import replace
 from functools import cached_property
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 from xknx import XKNX
@@ -68,6 +69,15 @@ from xknxeditor.app.plugins.connection.ip_server import (
     valid_port,
 )
 from xknxeditor.app.plugins.connection.messages import S
+from xknxeditor.app.plugins.connection.secured import (
+    SECURED_TYPES,
+    SecuredInterfaces,
+    UnsecuredConnectionError,
+    check_unsecured,
+    routing_key,
+    secured_keys,
+    tunnel_key,
+)
 from xknxeditor.app.plugins.connection.service import (
     LOG_ONLY,
     SHOWN_IN_WINDOW,
@@ -120,11 +130,18 @@ _CREDENTIALS_CHECK_SECONDS = 2.0
 
 class MissingCredentialsError(ConnectionError):
     """The interface requires KNX IP Secure, and neither the project nor a keyring has the
-    credentials."""
+    credentials. ``interface`` is what the user can allow without it (see ``secured_keys``), None
+    when it cannot be connected otherwise."""
 
-    def __init__(self, gateway: GatewayDescriptor | None) -> None:
-        super().__init__(S.CONNECT_SECURE_NO_CREDENTIALS)
+    def __init__(
+        self,
+        gateway: GatewayDescriptor | None,
+        interface: str | None = None,
+        reason: str | None = None,
+    ) -> None:
+        super().__init__(reason or S.CONNECT_SECURE_NO_CREDENTIALS)
         self.gateway = gateway
+        self.interface = interface
 
 
 # The connection settings a connection through another interface replaces while it is open:
@@ -193,6 +210,14 @@ class ConnectionSession:
     _shutting_down = False
     _chosen_configured: ConfiguredConnection | None = None
     _project_configured: ConfiguredConnection | None = None
+    # The interfaces secured before (see secured.py), and the one the last connect was refused
+    # to because the connection would not be secured any more. Whether that is one of the
+    # ``select_failures`` of the waiting operations.
+    _secured_interfaces: SecuredInterfaces = MappingProxyType({})
+    _unsecured_refused: str | None = None
+    select_unsecured_refused = False
+    # The interface (its key) downloaded here without KNX IP Secure, see _note_downloaded.
+    _downloaded_unsecured: str | None = None
 
     def __init__(
         self,
@@ -409,6 +434,7 @@ class ConnectionSession:
             self._connect_at_startup = True
         self._use_project_bus = settings.use_project_bus
         self._configured = settings.configured
+        self._secured_interfaces = settings.secured_interfaces
         self._block_bus_writes_setting = settings.block_bus_writes
         self._apply_block_bus_writes()
         self._load_protected(settings.protected_group_addresses)
@@ -443,6 +469,7 @@ class ConnectionSession:
                 connect_at_startup=self._connect_at_startup,
                 use_project_bus=self._use_project_bus,
                 configured=self._configured,
+                secured_interfaces=dict(self._secured_interfaces),
                 block_bus_writes=self._block_bus_writes_setting,
                 protected_group_addresses=" ".join(protected_patterns()),
                 timeouts=bus_timeouts(),
@@ -1045,8 +1072,8 @@ class ConnectionSession:
         configured: ConfiguredConnection | None = None,
     ) -> None:
         """Connect over ``connection_type`` (UDP or TCP tunnelling); without one, over the type
-        set, routing included. ``startup``: the connection made at startup, always a tunnel:
-        routing opens without any router there, so the search would not be repeated.
+        set, routing included. ``startup``: the connection made at startup, a tunnel unless
+        routing was secured: it opens without any router there, so the search would not be repeated.
         ``configured``: the configured connection the address set is from. A tunnel to the address
         of the project's Bus Connection in use stays the project's."""
         if not self._state.can_connect:
@@ -1054,9 +1081,9 @@ class ConnectionSession:
         if self._busmonitor_blocks("connect"):
             return
         routing = (
-            not startup
-            and connection_type not in TUNNEL_TYPES
+            connection_type not in TUNNEL_TYPES
             and self._connection_type == ConnectionType.ROUTING
+            and (not startup or self.last_secured)
         )
         if not routing and not self._controller_ip.strip():
             self.tell(
@@ -1077,9 +1104,7 @@ class ConnectionSession:
             self._chosen_configured = configured
         if connection_type in TUNNEL_TYPES:
             self._connection_type = connection_type
-        elif self._connection_type not in TUNNEL_TYPES and (
-            startup or self._connection_type != ConnectionType.ROUTING
-        ):
+        elif self._connection_type not in TUNNEL_TYPES and not routing:
             self._connection_type = ConnectionType.TUNNELING
         if not (startup or of_project):
             self.note_chosen_interface()
@@ -1274,6 +1299,78 @@ class ConnectionSession:
             if attempt.usb_target is None
             else self._retry_usb(attempt.usb_target, self._session)
         )
+
+    @property
+    def secured(self) -> bool | None:
+        """Whether the open connection uses KNX IP Secure; None without one over KNXnet/IP."""
+        config = self._config
+        if config is None or self._usb_opened is not None or not self.connected:
+            return None
+        return config.connection_type in SECURED_TYPES
+
+    @property
+    def last_secured(self) -> bool:
+        """Whether the connection used last is only made with KNX IP Secure."""
+        key = (
+            routing_key(self._multicast_group)
+            if self._connection_type == ConnectionType.ROUTING
+            else tunnel_key(self._last_interface or "")
+        )
+        return self._secured_interfaces.get(key) is True
+
+    @property
+    def unsecured_refused(self) -> bool:
+        """Whether the last connect failed only because it would not be secured any more, which
+        ``connect_unsecured`` allows."""
+        return (
+            self._state == ConnectionState.ERROR and self._unsecured_refused is not None
+        )
+
+    def connect_unsecured(self) -> None:
+        """The user allows the connection that failed to be without KNX IP Secure from now on:
+        try it again."""
+        interface = self._unsecured_refused
+        if not self.unsecured_refused or interface is None:
+            return
+        self._log.info("connecting without KNX IP Secure allowed", interface=interface)
+        self._secured_interfaces = {**self._secured_interfaces, interface: False}
+        self.retry()
+
+    def _note_secured(self, config: ConnectionConfig) -> None:
+        """Keep that the interface is connected with KNX IP Secure, for routing also whether the
+        last connection in the multicast group was."""
+        noted = dict.fromkeys(secured_keys(config), True)
+        if self._downloaded_unsecured in noted:
+            self._downloaded_unsecured = None
+        group = routing_key(str(config.multicast_group))
+        if (
+            config.connection_type is ConnectionType.ROUTING
+            and group in self._secured_interfaces
+        ):
+            noted[group] = False
+        if any(self._secured_interfaces.get(key) is not v for key, v in noted.items()):
+            self._secured_interfaces = {**self._secured_interfaces, **noted}
+            self.save_settings()
+
+    def _note_downloaded(self, session: int) -> None:
+        """The interface connected to was downloaded. When neither the project nor the keyring
+        secures its tunnels, it counts as not secured as soon as it reports so."""
+        config, service = self._open_config(session), self._api.connection
+        self._downloaded_unsecured = (
+            secured_keys(config)[0]
+            if config is not None
+            and config.connection_type is ConnectionType.TUNNELING_TCP_SECURE
+            and service.interface_address is not None
+            and not service.tunnels_secured(service.interface_address)
+            else None
+        )
+
+    def _forget_secured(self, interface: str) -> None:
+        self._downloaded_unsecured = None
+        self._secured_interfaces = {
+            k: v for k, v in self._secured_interfaces.items() if k != interface
+        }
+        self.save_settings()
 
     def _found_again(
         self, gateway: GatewayDescriptor | None
@@ -1860,6 +1957,11 @@ class ConnectionSession:
         session = self._session
         usb = self._usb_opened = self._usb_target
         self._attempt = self._current_attempt()
+        self._unsecured_refused = None
+        # What an earlier attempt waited for, maybe to another interface.
+        self._retry_on_credentials = False
+        self._awaiting_credentials = None
+        self._credentials_error = None
         if not self._told_failures:
             self._log.info(
                 "connecting",
@@ -1972,6 +2074,7 @@ class ConnectionSession:
             self._data_secure_seen = seen
             self._gateway_info = gateway
             self._config = config
+            self._note_secured(config)
             self._link_up = True
             # A new connection: an outage of the one before it is over.
             self._lost_since = None
@@ -2107,6 +2210,8 @@ class ConnectionSession:
             if isinstance(e, MissingCredentialsError):
                 self._awaiting_credentials = e.gateway
                 self._retry_on_credentials = True
+            if isinstance(e, UnsecuredConnectionError | MissingCredentialsError):
+                self._unsecured_refused = e.interface
             if self._interface is not None:
                 # It may be open already.
                 with contextlib.suppress(Exception):
@@ -2277,7 +2382,8 @@ class ConnectionSession:
     ) -> ConnectionConfig:
         """The connection to open to ``gateway``: KNX IP Secure tunnelling (over TCP) when the
         interface requires it, KNX IP Secure routing when the backbone does, with the credentials
-        of the project or the loaded keyring; plain otherwise."""
+        of the project or the loaded keyring; plain otherwise, but not to an interface that was
+        secured before (see ``check_unsecured``)."""
 
         connection = self._api.connection
         if self._connection_type == ConnectionType.ROUTING:
@@ -2296,6 +2402,21 @@ class ConnectionSession:
                 )
             if gateway is not None and gateway.routing_requires_secure:
                 raise MissingCredentialsError(gateway)
+            # Another installation in the same group may not be secured: the user says so.
+            group = routing_key(self._multicast_group)
+            group_secured = self._secured_interfaces.get(group, False)
+            if backbone is not None:
+                check_unsecured(
+                    routing_key(self._multicast_group, backbone[0]),
+                    self._secured_interfaces,
+                    expected=group_secured or connection.backbone_must_be_secured(),
+                )
+            elif group_secured:
+                raise MissingCredentialsError(
+                    gateway,
+                    group,
+                    None if self._no_project_yet() else S.CONNECT_SECURED_BEFORE,
+                )
             return ConnectionConfig(
                 connection_type=ConnectionType.ROUTING,
                 multicast_group=self._multicast_group,
@@ -2349,6 +2470,10 @@ class ConnectionSession:
                 ),
                 threaded=True,
             )
+        interface = tunnel_key(self._controller_ip)
+        if gateway is not None and interface == self._downloaded_unsecured:
+            self._forget_secured(interface)
+        check_unsecured(interface, self._secured_interfaces)
         tcp = self._connection_type == ConnectionType.TUNNELING_TCP
         return ConnectionConfig(
             connection_type=(
@@ -2369,20 +2494,28 @@ class ConnectionSession:
             or self.busmonitor_active
         ):
             return
+        attempt = self._attempt
+        if attempt is None or not attempt.same_target(self._current_attempt()):
+            return  # set to another interface since: only the user connects to that
         now = time.monotonic()
         if now < self._credentials_check_at:
             return
         self._credentials_check_at = now + _CREDENTIALS_CHECK_SECONDS
         try:
-            self._connection_config(self._awaiting_credentials)
+            config = self._connection_config(self._awaiting_credentials)
         except ConnectionError:
             # The project opened at startup has no credentials either: now it is an error.
             if self._credentials_error is not None and not self._no_project_yet():
                 self._log_failure(self._credentials_error)
                 self._credentials_error = None
             return
+        if config.connection_type not in SECURED_TYPES:
+            return  # changed since to a connection only the user opens
+        # Not without them, should the interface no longer require them.
+        self._note_secured(config)
         self._credentials_error = None
         self._retry_on_credentials = False
+        self._session += 1  # ends the attempts of a connection that opens anew
         self._log.info("the credentials the interface requires are available now")
         self._state = ConnectionState.CONNECTING
         self._error_message = None
@@ -2466,6 +2599,7 @@ class ConnectionSession:
         self._operation_pending = pending
         self._operation_asked = False
         self.select_failures = []
+        self.select_unsecured_refused = False
         self._serve_waiting_operations()
         return pending
 
@@ -2636,6 +2770,7 @@ class ConnectionSession:
         self.select_failures.append(
             (self._operation_name, self._error_message or S.STATUS_CONNECTION_FAILED)
         )
+        self.select_unsecured_refused |= self.unsecured_refused
         self._restore_connection_settings()
         if self._state == ConnectionState.ERROR:
             self._state = ConnectionState.DISCONNECTED
@@ -2793,13 +2928,14 @@ class ConnectionSession:
             self._run_async(self._reopen_while_lost(self._session))
 
     def reopen(self) -> None:
-        """Open the connection anew when the interface now requires another one, e.g. secure
-        tunnelling after its download."""
+        """Open the connection anew when the interface, just downloaded, now requires another
+        one, e.g. secure tunnelling."""
         if self._state == ConnectionState.CONNECTED:
             self._run_async(self._reopen_when_answered(self._session))
 
     async def _reopen_when_answered(self, session: int) -> None:
         """Check the connection once the interface answers again (it may still restart)."""
+        await self._on_main_thread(lambda: self._note_downloaded(session))
         for _ in range(_REOPEN_ATTEMPTS):
             if await self._reopen_if_changed(session):
                 return
@@ -2808,7 +2944,8 @@ class ConnectionSession:
     async def _reopen_if_changed(self, session: int) -> bool:
         """Replace the open connection when the interface now requires another configuration
         (secure or plain, other credentials). Without the credentials it requires, the connection
-        is tried once and shows why it fails. ``False`` when the interface did not answer."""
+        is tried once and shows why it fails; one that would no longer be secured is kept while
+        its link is up. ``False`` when the interface did not answer."""
         current = self._open_config(session)
         if current is None:
             return True
@@ -2830,15 +2967,19 @@ class ConnectionSession:
             config = await self._on_main_thread(
                 lambda: self._connection_config(gateway, active_tunnel=active_tunnel)
             )
-        except ConnectionError:
+        except ConnectionError as err:
             config = None
+            unsecured = isinstance(err, UnsecuredConnectionError)
+        else:
+            unsecured = False
         current = self._open_config(session)
-        if current is None:
+        if current is None or (unsecured and self._link_up):
             return True
         if config is not None and _config_key(config) == _config_key(current):
             return True
         self._log.info("the interface requires another connection, reconnecting")
-        await self._reopen(session, retry=config is not None)
+        # The interface may be secured again later on.
+        await self._reopen(session, retry=config is not None or unsecured)
         return True
 
     def _open_config(self, session: int) -> ConnectionConfig | None:
@@ -2967,6 +3108,21 @@ class ConnectionSession:
             return
         if self._operation_blocks("start bus monitor"):
             return
+        if self._usb_target is None:
+            try:
+                check_unsecured(
+                    tunnel_key(self._controller_ip), self._secured_interfaces
+                )
+            except UnsecuredConnectionError:
+                self._log.error(
+                    "bus monitor refused",
+                    target=without_credentials(self.busmonitor_target),
+                    error="the bus monitor does not support KNX IP Secure",
+                    shown=SHOWN_IN_WINDOW,
+                )
+                service.busmonitor_error_detail = None
+                service.set_busmonitor_state(BusmonitorState.OFF, error="secured")
+                return
         # Asked for while the connection's state is still the one it had.
         stopping = self._stopping_identification()
         # Afterwards it is as it is now: a connection the user had closed is not opened.
@@ -3182,8 +3338,9 @@ class ConnectionSession:
 
     def tick(self) -> None:
         self._refresh_data_secure()
-        self._connect_with_credentials()
+        # First: the project's connection takes the place of one that waits for the project.
         self._follow_project_bus_connection()
+        self._connect_with_credentials()
         self._reopen_once_idle()
         self._serve_waiting_operations()
 
@@ -3249,7 +3406,8 @@ class ConnectionSession:
         changed (every frame); an open connection opens anew, not while a bus operation, the bus
         monitor or a connection opened for operations holds it, nor while another thread holds the
         project, which then seems to have none. While the start still searches for an interface,
-        the project's connection is opened in its place, unless the user connected meanwhile."""
+        or a connection waits for its credentials, the project's connection is opened in its place,
+        unless the user connected during the search."""
         project = self._api.project
         if project.loading:
             return
@@ -3276,7 +3434,8 @@ class ConnectionSession:
             self._chosen_during_startup = False
             self._project_bus = wanted
             return
-        starting = wanted is not None and self._startup_searching
+        waiting = self._state == ConnectionState.ERROR and self._retry_on_credentials
+        starting = wanted is not None and (self._startup_searching or waiting)
         self._discovery_session += 1
         if self._project_restore is None and wanted is not None:
             self._project_restore = (

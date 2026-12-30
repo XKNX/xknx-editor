@@ -78,6 +78,7 @@ def test_the_failed_download_explains_a_product_no_market_offers(
     panel._download_error = None
     panel._download_failure = ""
     panel._open_download_error = False
+    panel._kept_products = []
 
     def download(_item: str) -> None:
         raise OnlineCatalogHTTPError(

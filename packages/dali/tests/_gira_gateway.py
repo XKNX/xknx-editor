@@ -27,7 +27,6 @@ from xknx.telegram.apci import (
 from xknxeditor.dali import gira_commissioning, gira_test
 from xknxeditor.download import DeviceProgrammer
 from xknxeditor.download import programmer as download_programmer
-from xknxeditor.download.programmer import EmptyFunctionPropertyStateResponse
 
 # The element size of each property table, and how many elements it has.
 TABLES = {
@@ -203,7 +202,9 @@ async def empty(gateway: Gateway, payload: APCI) -> Telegram | None:
     """A function property answer without a return code."""
     assert isinstance(payload, FunctionPropertyCommand | FunctionPropertyStateRead)
     return telegram(
-        EmptyFunctionPropertyStateResponse(object_index=11, property_id=213)
+        FunctionPropertyStateResponse(
+            object_index=11, property_id=213, return_code=None
+        )
     )
 
 

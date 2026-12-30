@@ -13,7 +13,7 @@ dependencies = [
     "pypdf>=7.4.2",
     "sqlalchemy>=2.1.9",
     "structlog>=26.1.0",
-    "xknx>=4.1.1,<5",
+    "xknx>=4.2.0,<5",
     "xknxeditor-catalog",
     "xknxeditor-dali",
     "xknxeditor-datasecure",

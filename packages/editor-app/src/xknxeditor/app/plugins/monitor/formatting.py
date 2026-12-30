@@ -24,6 +24,7 @@ from xknxeditor.app.dpt_formats import EnumFormat as EnumFormat
 from xknxeditor.app.dpt_formats import NumberFormat as NumberFormat
 from xknxeditor.app.dpt_formats import master_formats as master_formats
 from xknxeditor.app.float_format import general_float
+from xknxeditor.app.i18n import in_english, shown_locale
 from xknxeditor.app.plugins.monitor.frames import (
     MESSAGE_CODE_NAMES,
     FrameInfo,
@@ -39,9 +40,11 @@ from xknxeditor.app.plugins.monitor.records import (
 )
 from xknxeditor.app.regional import regional_format
 from xknxeditor.app.title_case import field_title, option_text
+from xknxeditor.app.value_texts import translated_forced_value, translated_value
 from xknxeditor.app.word_search import search_text
 
 if TYPE_CHECKING:
+    from xknxeditor.app.plugins.project.service_mixins.linked_objects import ValueType
     from xknxeditor.proj.core.service import SpaceInfo
 
 
@@ -121,10 +124,18 @@ PRINT_WEIGHTS = (
 class GroupAddressEntry:
     address: str
     name: str
+    # The type the address itself has: only this one is taken for sending.
     dpt: str | None = None
     building_part: str = ""
     building_function: str = ""
     description: str = ""
+    # Without one, the type all linked group objects have: for showing values.
+    object_dpt: str | None = None
+
+    @property
+    def value_dpt(self) -> str | None:
+        """The type the values of the address are shown in."""
+        return self.dpt or self.object_dpt
 
 
 @dataclass(frozen=True, slots=True)
@@ -242,8 +253,10 @@ def build_index(
     formats: dict[str, DptFormat] | None = None,
     decimal: str = ",",
     type_names: Mapping[str, str] | None = None,
+    value_types: Mapping[int, ValueType] | None = None,
 ) -> ProjectIndex:
     """Index the project's group addresses and devices with their building part and function.
+    ``value_types``: see ``ProjectService.value_types``.
     ``type_names`` are those of ``shown_master_names``; without them the types are in English."""
     ga_place: dict[int, tuple[str, str]] = {}
     device_place: dict[int, str] = {}
@@ -263,6 +276,7 @@ def build_index(
     gas: dict[int, GroupAddressEntry] = {}
     for ga in group_addresses:
         part, function = ga_place.get(ga.id, ("", ""))
+        shown = value_types.get(ga.id) if value_types else None
         gas[ga.raw] = GroupAddressEntry(
             address=ga.address,
             name=ga.name,
@@ -270,6 +284,7 @@ def build_index(
             building_part=part,
             building_function=function,
             description=ga.description,
+            object_dpt=shown.token if shown and shown.from_objects else None,
         )
     entries: dict[int, DeviceEntry] = {}
     for device in devices:
@@ -345,6 +360,11 @@ def dpt_text(token: str | None, names: Mapping[str, str] | None = None) -> str:
     return f"{dpt.code} {type_name(dpt, names or {})}".strip()
 
 
+def type_origin_text(text: str, *, from_objects: bool) -> str:
+    """The type ``text`` as it is, or marked as that of the linked group objects."""
+    return S.TYPE_FROM_OBJECTS.format(type=text) if from_objects and text else text
+
+
 def raw_value_text(payload: Any) -> str:
     """``$XX`` for values of up to one octet, space-separated hex octets otherwise."""
     value = getattr(payload, "value", None)
@@ -410,7 +430,7 @@ def decoded_value(
         return "", ""
     main, sub = numbers
     if sub is None:
-        sub = _compound_subtype(main, formats)
+        sub = _written_subtype(main, formats)
     fmt = formats.get(f"DPST-{main}-{sub}") if sub is not None else None
     if fmt is None and sub is not None:
         fmt = _SCALED.get((main, sub))
@@ -425,6 +445,13 @@ def decoded_value(
         octets = bytes(cast("tuple[int, ...]", raw))
         return (str(IPv6Address(octets)) if len(octets) == 16 else ""), ""
     raw_int = _payload_int(raw)
+    if (
+        main in (1, 20)
+        and raw_int is not None
+        and (fmt is not None or transcoder is not None)
+        and (text := translated_value(main, sub, raw_int)) is not None
+    ):
+        return text, ""
     if isinstance(fmt, BitFormat) and raw_int is not None:
         return (fmt.set if raw_int & 0x01 else fmt.cleared), ""
     if isinstance(fmt, EnumFormat) and raw_int is not None:
@@ -475,11 +502,14 @@ def decoded_value(
     return (value if isinstance(value, str) else ""), ""
 
 
-def _compound_subtype(main: int, formats: Mapping[str, DptFormat]) -> int | None:
+def _written_subtype(main: int, formats: Mapping[str, DptFormat]) -> int | None:
     """The subtype the values of a compound main type (``DPT-10``) are written in, None for a
-    simple type and one with several layouts."""
+    simple type and one with several layouts. Main type 1 too has the one its values are entered
+    in (On and Off), so that both have the same words."""
     fmt = formats.get(f"DPT-{main}")
     numbers = dpt_numbers(fmt.subtype) if isinstance(fmt, SubtypeFormat) else None
+    if main == 1:
+        return numbers[1] if numbers is not None else None
     sub = numbers[1] if numbers is not None else _MAIN_SUBTYPES.get(main)
     if sub is None:
         return None
@@ -637,7 +667,10 @@ def _forced_text(
     """A value with priority (2.x); without control its value bit means nothing."""
     if not data["control"]:
         return S.VALUE_NOT_FORCED
-    if isinstance(fmt, CompositeFormat) and len(fmt.fields) == 2:
+    translated = translated_forced_value(sub, on)
+    if translated is not None:
+        text = translated
+    elif isinstance(fmt, CompositeFormat) and len(fmt.fields) == 2:
         text = fmt.fields[1].set if on else fmt.fields[1].cleared
     elif sub in _BIT_TEXTS:
         # 2.001 to 2.012 are 1.001 to 1.012 with priority.
@@ -879,6 +912,7 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
         cells[idx["source_description"]] = device.description
     destination = frame.destination or 0
     dpt: str | None = None
+    from_objects = False
     if frame.group:
         cells[idx["destination_address"]] = index.group_address_text(destination)
         entry = index.group_addresses.get(destination)
@@ -887,7 +921,8 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
             cells[idx["building_function"]] = entry.building_function
             cells[idx["building_part"]] = entry.building_part
             cells[idx["destination_description"]] = entry.description
-            dpt = entry.dpt
+            dpt = entry.value_dpt
+            from_objects = not entry.dpt
     else:
         cells[idx["destination_address"]] = individual_address_text(destination)
         target = index.devices.get(destination)
@@ -897,7 +932,9 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
             cells[idx["destination_description"]] = target.description
     cells[idx["hop_count"]] = str(frame.hop_count)
     if frame.value_payload is not None:
-        cells[idx["dpt"]] = dpt_text(dpt, index.type_names)
+        cells[idx["dpt"]] = type_origin_text(
+            dpt_text(dpt, index.type_names), from_objects=from_objects
+        )
         cells[idx["raw_value"]] = raw_value_text(frame.value_payload)
     info = info_text(frame, dpt, index)
     cells[idx["info"]] = (
@@ -924,7 +961,20 @@ def _english_type(
     if not index.type_names or frame is None or not cells[COLUMN_INDEX["dpt"]]:
         return ""
     entry = index.group_addresses.get(frame.destination or 0)
-    return dpt_text(entry.dpt) if entry is not None else ""
+    return dpt_text(entry.value_dpt) if entry is not None else ""
+
+
+def _english_value(record: MonitorRecord, index: ProjectIndex) -> str:
+    """The value of a telegram in English when the window shows another language, so that a
+    search finds it by both words."""
+    frame = record.frame
+    if shown_locale() == "en" or frame is None or frame.value_payload is None:
+        return ""
+    entry = index.group_addresses.get(frame.destination or 0) if frame.group else None
+    if entry is None or not entry.value_dpt:
+        return ""
+    with in_english():
+        return info_text(frame, entry.value_dpt, index)
 
 
 def record_cells(
@@ -936,7 +986,9 @@ def record_cells(
         cells = format_cells(record, index)
         record.cells = cells
         record.cells_key = key
-        record.haystack = search_text((*cells, _english_type(record, cells, index)))
+        record.haystack = search_text(
+            (*cells, _english_type(record, cells, index), _english_value(record, index))
+        )
     return cells
 
 

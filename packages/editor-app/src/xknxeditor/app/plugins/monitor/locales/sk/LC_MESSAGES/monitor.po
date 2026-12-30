@@ -40,6 +40,9 @@ msgstr "Nie je nastavená žiadna adresa brány."
 msgid "The interface does not support bus monitor mode."
 msgstr "Rozhranie nepodporuje režim monitora zbernice."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Monitor zbernice nepodporuje KNX IP Secure, s ktorým bolo toto rozhranie naposledy pripojené."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Monitor zbernice nie je pre tento typ pripojenia podporovaný. Vyžaduje tunelovacie pripojenie."
 
@@ -246,9 +249,6 @@ msgstr "Načítanie záznamu nahradí telegramy, aj tie uložené pre tento proj
 
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Uložené telegramy skupinového monitora sa nepodarilo prečítať. Ich súbor bol zachovaný ako {path}."
-
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Neodoslané: je zapnuté „Blokovať zápisy na zbernicu“ (Nastavenia > Pripojenie)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Načítanie záznamu nahradí telegramy a zastaví záznam. Pokračovať?"
@@ -526,9 +526,6 @@ msgstr "Koľko telegramov monitor zbernice uchová, kým zahodí najstaršie. 0 
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Koľko telegramov aktivita zbernice uchová, kým zahodí najstaršie. 0 = neobmedzene."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Neodoslané: je medzi nimi chránená skupinová adresa (Nastavenia > Pripojenie)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Chránená skupinová adresa: nič sa na ňu neposiela (Nastavenia > Pripojenie)"
 
@@ -624,3 +621,6 @@ msgstr "Sobota"
 
 msgid "Sunday"
 msgstr "Nedeľa"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (zo skupinových objektov)"

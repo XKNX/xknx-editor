@@ -831,7 +831,9 @@ def start(start: Start) -> None:
     # Browser UI (--web[=host:port]): no window, the browser draws the app.
     options = web_options(argv)
     if options is not None:
-        enable_web_mode(runner_params, options)
+        from editor_gui.app.integrations import program_sockets
+
+        enable_web_mode(runner_params, options, program_sockets())
     else:
         draw_while_minimized(runner_params)
     feedback.context = feedback.ReportContext(

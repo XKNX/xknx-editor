@@ -13,6 +13,9 @@ msgstr "Geräte"
 msgid "Configure"
 msgstr "Konfigurieren"
 
+msgid "First Label"
+msgstr "Erstes Etikett"
+
 msgid "History"
 msgstr "Historie"
 
@@ -58,6 +61,12 @@ msgstr "Gruppenadressansicht"
 msgid "Created by"
 msgstr "Erstellt von"
 
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Zeile {row}, Spalte {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Das Etikett, mit dem der erste Bogen beginnt, für einen bereits angebrochenen Bogen. Gezählt wird Zeile für Zeile von oben links."
+
 msgid "Tool Version"
 msgstr "Toolversion"
 
@@ -75,6 +84,12 @@ msgstr "Projekt-ID"
 
 msgid "Original Project ID"
 msgstr "Originale Projekt-ID"
+
+msgid "Project Number"
+msgstr "Projektnummer"
+
+msgid "Contract Number"
+msgstr "Vertragsnummer"
 
 msgid "Master Data (Signed)"
 msgstr "Masterdaten (signiert)"
@@ -980,6 +995,22 @@ msgstr "Ordner löschen"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Diesen Ordner und alle enthaltenen Gruppenadressen löschen? Kann rückgängig gemacht werden."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Dieser Ordner ist leer. Löschen? Kann rückgängig gemacht werden."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} enthaltene Gruppe wird ebenfalls gelöscht."
+msgstr[1] "{count} enthaltene Gruppen werden ebenfalls gelöscht."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} Gruppenadresse wird gelöscht."
+msgstr[1] "{count} Gruppenadressen werden gelöscht."
+
+msgid "There is no group address in it."
+msgstr "Er enthält keine Gruppenadresse."
+
 msgid "Apply changes to all channels"
 msgstr "Änderungen auf alle Kanäle anwenden"
 
@@ -1106,6 +1137,18 @@ msgstr "Abgebrochen"
 
 msgid "failed"
 msgstr "fehlgeschlagen"
+
+msgid "Show Device"
+msgstr "Gerät anzeigen"
+
+msgid "This is no operation on a device of the project"
+msgstr "Dies ist kein Vorgang an einem Gerät des Projekts"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Dieser Vorgang gehört zu einem zuvor geöffneten Projekt"
+
+msgid "The device was deleted from the project"
+msgstr "Das Gerät wurde aus dem Projekt gelöscht"
 
 msgid "No details available"
 msgstr "Keine Details verfügbar"
@@ -1311,11 +1354,14 @@ msgstr "Möchten Sie seine Seriennummer übernehmen? Die Programmierung beginnt 
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Das Gerät mit der Adresse {address} hat die Seriennummer {found}, das Projekt hat {stored} für dieses Gerät."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Möchten Sie seine Seriennummer übernehmen und dieses Gerät programmieren? Die Programmierung beginnt dann erneut und überschreibt es. Bei Nein wird nichts geschrieben."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Möchten Sie seine Seriennummer übernehmen und dieses Gerät programmieren? Die Programmierung beginnt dann erneut und lädt alles in das Gerät: Applikationsprogramm, Parameter, Gruppenkommunikation und, falls vorhanden, die Medienkonfiguration (IP-Einstellungen). Bei Nein wird nichts geschrieben."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Seriennummer {serial} übernommen: Die Programmierung beginnt erneut mit ihr."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Seriennummer {serial} übernommen: Die Programmierung beginnt erneut und lädt alles in das Gerät ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Möchten Sie das Applikationsprogramm überschreiben (dies kann einige Minuten dauern)?"
@@ -1698,6 +1744,21 @@ msgstr "Verglichen mit {name}:"
 msgid "Different"
 msgstr "Unterschiedlich"
 
+msgid "All differences"
+msgstr "Alle Unterschiede"
+
+msgid "Filter differences…"
+msgstr "Unterschiede filtern…"
+
+msgid "No difference fits the filter."
+msgstr "Kein Unterschied passt zum Filter."
+
+msgid "This element was deleted since the comparison."
+msgstr "Dieses Element wurde seit dem Vergleich gelöscht."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Das Projekt wird gerade von einer anderen Aufgabe verwendet. Bitte gleich erneut versuchen."
+
 msgid "Save…"
 msgstr "Speichern…"
 
@@ -1853,6 +1914,10 @@ msgstr "Eine gesicherte Gruppenadresse kann nur einem gesicherten Tunnel eines G
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nicht alle mit dieser Gruppenadresse verbundenen Geräte werden sicher in Betrieb genommen, daher kann sie nicht gesichert werden."
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: Kommunikationsobjekt {object} hat den Datentyp {object_type}, die Gruppenadresse {address} behält {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -3957,6 +4022,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} Gruppe hat eine andere Beschreibung bekommen."
 msgstr[1] "{count} Gruppen haben eine andere Beschreibung bekommen."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} Gruppe hat einen anderen Namen bekommen:"
+msgstr[1] "{count} Gruppen haben einen anderen Namen bekommen:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} Gruppenadresse hat einen anderen Namen bekommen:"
+msgstr[1] "{count} Gruppenadressen haben einen anderen Namen bekommen:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6589,8 +6664,17 @@ msgstr "Das Gerät wurde nicht verschoben, weil die Linie keine freie physikalis
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Kein Gerät ist im Programmiermodus. Drücken Sie die Programmiertaste des Geräts und starten Sie den Vorgang dann erneut."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Mehr als ein Gerät ist im Programmiermodus. Beenden Sie den Programmiermodus der anderen und starten Sie den Vorgang dann erneut."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Mehr als ein Gerät ist im Programmiermodus: {devices}. Beenden Sie den Programmiermodus der anderen und starten Sie den Vorgang dann erneut."
+
+msgid "a new device ({address})"
+msgstr "ein neues Gerät ({address})"
+
+msgid "several new devices ({address})"
+msgstr "mehrere neue Geräte ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "mehrere Geräte mit der Adresse {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Das Gerät im Programmiermodus hat die Adresse {found}, nicht {expected}. Beenden Sie seinen Programmiermodus und starten Sie den Vorgang dann erneut."
@@ -7143,6 +7227,15 @@ msgstr "Kanalzuordnungen"
 msgid "No channel assignments saved on this line."
 msgstr "Auf dieser Linie sind keine Kanalzuordnungen gespeichert."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (gespeichert für Adresse {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Für ein anderes Gerät gespeichert ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Zuordnung aufheben“ entfernt die für Adresse {short_address} gespeicherte Zuordnung ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "In den Geräteparametern sind keine Kanäle dieses Typs aktiviert."
 
@@ -7243,6 +7336,17 @@ msgstr "Sendet nicht und empfängt nicht"
 
 msgid "The product data of the device is missing"
 msgstr "Die Produktdaten des Geräts fehlen"
+
+msgid "Not linked yet"
+msgstr "Noch nicht verbunden"
+
+msgid "Sender: {devices}"
+msgstr "Sender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} verbundenes Kommunikationsobjekt"
+msgstr[1] "{count} verbundene Kommunikationsobjekte"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

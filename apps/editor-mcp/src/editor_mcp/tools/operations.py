@@ -79,6 +79,8 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
             "stored": stored.hex().upper(),
             "at_address": item.serial_number_at_address,
         }
+        if (again := item.scope_after_takeover) is not None:
+            asked["scope_after_yes"] = again.name
         if item.serial_number_owner_known:
             asked["other_device"] = item.serial_number_owner
         entry["awaiting_serial_number_answer"] = asked
@@ -178,12 +180,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     if memory is not None and memory[1] > 0:
                         bus["progress_bytes"] = list(memory)
             queue = service.program_queue
+
+            def entry(item: QueueItem) -> dict[str, Any]:
+                _device, missing = service.device_of(item)
+                shown = item_dict(item, connection)
+                return {**shown, "device_missing": missing} if missing else shown
+
             result: dict[str, Any] = {
                 "bus_operation": bus,
-                "active": [item_dict(i, connection) for i in queue.active],
+                "active": [entry(i) for i in queue.active],
             }
             if history:
-                result["history"] = [item_dict(i, connection) for i in queue.history]
+                result["history"] = [entry(i) for i in queue.history]
             return result
 
         return ctx.run_on_ui(_read)
@@ -204,7 +212,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         running operation followed by the waiting ones, ``history`` the ended ones, newest first
         (left out with history=false). Each entry: {operation_id (names this operation from waiting to
         the history; never given to another one while the editor runs, not kept over a restart of it), node_id, device_address, name, operation (e.g.
-        "Download (Parameters)"), state (waiting, running, finished, canceled, failed),
+        "Download (Parameters)"), device_missing (only when node_id is no device of the open project:
+        why, e.g. it was deleted, or the operation belongs to a project opened before, where the id
+        may be another device's now), state (waiting, running, finished, canceled, failed),
         state_text (e.g. "Connecting" while a running one waits for the connection opened for
         it through the backbone's Bus Connection), origin ("MCP" when an MCP client started it), message (the error, or
         the note of an unconfirmed one), unconfirmed (true for a finished master reset, or unload by
@@ -218,9 +228,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
         canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the
         application in the device: answer with connection_answer_overwrite), when asked
-        awaiting_serial_number_answer {found, stored, at_address, other_device} (the secured device
+        awaiting_serial_number_answer {found, stored, at_address, scope_after_yes, other_device} (the secured device
         in programming mode, or with at_address the device that answers at the address, has another
-        serial number; other_device is the project device that has it, so the two addresses may be
+        serial number; scope_after_yes is the scope of the download a yes starts: that of this one,
+        but APPLICATION (everything but the individual address) when only a part was started;
+        other_device is the project device that has it, so the two addresses may be
         swapped, null when none has it, left out while the project can't be read: answer with
         connection_answer_serial_number), and while running
         progress [done, total] (load controls) with progress_bytes [done, total] (octets the
@@ -508,9 +520,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         its device by ``node_id`` or ``device_address``) asks in the Operations panel when the secured device in programming
         mode, or the device that answers at the address, has another serial number than the one
         stored for it (awaiting_serial_number_answer in connection_operations: {found, stored,
-        at_address, other_device}): ``take_over`` true is its Yes (the serial number found is
+        at_address, scope_after_yes, other_device}): ``take_over`` true is its Yes (the serial number found is
         stored for the device and the download starts again with it, as a new operation with an
-        operation_id of its own, which overwrites that device),
+        operation_id of its own, which overwrites that device: a download of the parameters or the
+        group communication loads everything then, as scope APPLICATION: application program,
+        parameters, group communication and the medium configuration (IP settings) of a device
+        that has one, not the individual address; tell the user so before the answer),
         false its No (the download is canceled, nothing was written). Only take over a serial
         number the user confirmed: it may be the wrong device. For a secured device the project
         needs its certificate: a download started over MCP then fails with that message in

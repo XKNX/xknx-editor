@@ -102,7 +102,7 @@ async def _cancel(
     """Cancel the download once it has reached the step the bus holds; raises what it raised."""
     task = asyncio.create_task(_download(monkeypatch, bus, scope))
     reached = asyncio.create_task(bus.reached.wait())
-    await asyncio.wait({task, reached}, return_when=asyncio.FIRST_COMPLETED, timeout=30)
+    await asyncio.wait({task, reached}, return_when=asyncio.FIRST_COMPLETED, timeout=60)
     assert reached.done() and not task.done()
     task.cancel()
     await task

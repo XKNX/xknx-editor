@@ -28,7 +28,13 @@ from xknx.telegram.apci import GroupValueRead, GroupValueResponse, GroupValueWri
 
 from xknxeditor.app.local_time import RecentText
 from xknxeditor.app.plugins.connection.busmonitor import TP1Acknowledgement
-from xknxeditor.app.plugins.connection.service import BusmonitorState
+from xknxeditor.app.plugins.connection.messages import S as CONNECTION_S
+from xknxeditor.app.plugins.connection.service import (
+    SECURED_OPERATION_RUNS,
+    SHOWN_BY_CALLER,
+    BusmonitorState,
+    send_failure_text,
+)
 from xknxeditor.app.plugins.connection.write_guard import (
     BusWritesBlocked,
     check_frame,
@@ -36,6 +42,7 @@ from xknxeditor.app.plugins.connection.write_guard import (
     protected_allows,
     protected_reason,
 )
+from xknxeditor.app.plugins.monitor import frames
 from xknxeditor.app.plugins.monitor.address_filter import AddressFilters
 from xknxeditor.app.plugins.monitor.frames import (
     L_DATA_CON,
@@ -142,6 +149,8 @@ class MonitorService:
         # separate from the logs so clearing a log doesn't reset the load.
         self._load_stamps: deque[float] = deque(maxlen=8192)
         self._replayer: Replayer | None = None
+        # Why the running replay left telegrams out, each reason told once.
+        self._replay_told: set[str] = set()
         # Outcome of the last replay: (sent, cancelled).
         self.replay_result: tuple[int, bool] | None = None
         self.host = socket.gethostname()
@@ -159,6 +168,9 @@ class MonitorService:
         # every new writer.
         self._writers: dict[int, set[int]] = {}
         self._writers_read: tuple[int, int] = (-1, 0)
+        self._writers_keys = 0
+        # Brings the keys of secured telegrams up to date (see GroupKeys.refresh). Set by the host.
+        self.refresh_group_keys: Callable[[], None] = lambda: None
         self._writers_version = 0
         # The open connection (or the bus monitor's, while that is on) is lost at the moment.
         self._link_lost = False
@@ -569,7 +581,10 @@ class MonitorService:
     def read_group_log(self, last: MonitorRecord | None) -> LogPart:
         """The entries of the Group Monitor after ``last`` (see :meth:`TelegramLog.read_on`), so
         a caller can add new ones to what it derived from the others."""
-        return self.channels[MonitorKind.GROUP].log.read_on(last)
+        # The version first: what is decoded with newer keys is only read once more.
+        version = frames.group_keys_version()
+        part = self.channels[MonitorKind.GROUP].log.read_on(last)
+        return part._replace(keys_version=version)
 
     def is_group_recording(self) -> bool:
         """Whether the Group Monitor records now: it is started, and connected."""
@@ -623,7 +638,13 @@ class MonitorService:
         Group Monitor's log (both raw), received from the bus: the app's own telegrams are left
         out. Read incrementally, only the records added since the last call; the first value
         grows whenever a new pair was seen (or the log was cleared or trimmed), so a caller can
-        cache what it derives from the second. Call on the UI thread; do not change the dict."""
+        cache what it derives from the second. All are read again once there are other group keys.
+        Call on the UI thread; do not change the dict."""
+        self.refresh_group_keys()
+        version = frames.group_keys_version()
+        if version != self._writers_keys:
+            self._writers_keys = version
+            self._writers_read = (-1, 0)
         log = self.channels[MonitorKind.GROUP].log
         generation, seen = self._writers_read
         added = log.since(generation, seen)
@@ -717,7 +738,9 @@ class MonitorService:
         # Nothing is sent to a protected group address, not even a read; checked here, as the
         # way through Home Assistant's connection never passes the editor's interface.
         if reason := protected_reason(address):
-            self._warn("not sent", address=address, reason=reason)
+            self._tell_refused(
+                "not sent", CONNECTION_S.SEND_PROTECTED, address=address, reason=reason
+            )
             return False
         # Block Bus Writes holds also for a write sent through Home Assistant's connection,
         # which never passes the editor's interface.
@@ -730,10 +753,21 @@ class MonitorService:
             return False
         # One the connection sends secured goes through a device that sends on it; none is sent
         # when no device can.
-        if reason := self.secure_sender_refusal(
-            address, write=isinstance(payload, GroupValueWrite)
-        ):
-            self._warn("not sent", address=address, reason=reason)
+        write = isinstance(payload, GroupValueWrite)
+        if reason := self.secure_sender_refusal(address, write=write):
+            text = (
+                CONNECTION_S.REFUSED_BUSY
+                if reason == SECURED_OPERATION_RUNS
+                else CONNECTION_S.NO_SECURE_SENDER_WRITE
+                if write
+                else CONNECTION_S.NO_SECURE_SENDER_READ
+            )
+            self._tell_refused(
+                "not sent",
+                text.format(address=address),
+                address=address,
+                reason=reason,
+            )
             return False
         # Without a connection of its own: through another program's (Home Assistant's), which
         # shows the telegram as its own (see on_foreign_cemi).
@@ -750,6 +784,11 @@ class MonitorService:
         if self._log is not None:
             self._log.warning(event, **kwargs)
 
+    def _tell_refused(self, event: str, text: str, **fields: Any) -> None:
+        """Log ``event`` and tell the user ``text``, from any thread."""
+        if self._log is not None:
+            self._connection.log_and_tell(self._log.warning, event, text, **fields)
+
     # --- replay -----------------------------------------------------------
 
     @property
@@ -762,11 +801,14 @@ class MonitorService:
 
     def start_replay(self, records: Iterable[MonitorRecord]) -> ReplayPlan:
         """Send the group telegrams of ``records`` again with their timing, on a worker thread.
-        Data Secure telegrams are skipped."""
-        plan = build_plan(records)
+        Data Secure telegrams and those to a secured group address are skipped."""
+        plan = build_plan(records, self._connection.is_secured)
         if plan.skipped_secure:
+            # The window tells how many, in the user's language.
             self._warn(
-                "Data Secure telegrams are not replayed", count=plan.skipped_secure
+                "Data Secure telegrams are not replayed",
+                count=plan.skipped_secure,
+                shown=SHOWN_BY_CALLER,
             )
         if not plan.items or self._replayer is not None:
             return plan
@@ -783,16 +825,17 @@ class MonitorService:
             ),
             "",
         )
-        # Group telegrams don't reach the bus while only the USB interface's own device is.
-        refused = (
-            refused or self._connection.local_device_refusal(reaches="group") or ""
-        )
+        text = CONNECTION_S.SEND_PROTECTED
+        if not refused:
+            # Group telegrams don't reach the bus while only the USB interface's own device is.
+            refused = text = self.local_device_reason()
         if refused:
-            self._warn("replay not started", reason=refused)
+            self._tell_refused("replay not started", text, reason=refused)
             return replace(plan, items=[], refused=refused)
         replayer = Replayer(self._send_replayed)
         self._replayer = replayer
         self.replay_result = None
+        self._replay_told.clear()
 
         def run() -> None:
             sent = 0
@@ -813,7 +856,13 @@ class MonitorService:
                 lambda: self._connection.block_bus_writes, CEMIFrame.from_knx(raw)
             )
         except BusWritesBlocked as reason:
-            self._warn("replayed telegram not sent", reason=str(reason))
+            event, text = "replayed telegram not sent", send_failure_text(reason)
+            if text in self._replay_told:
+                # Told with the first telegram; the log has each one.
+                self._warn(event, reason=str(reason), shown=SHOWN_BY_CALLER)
+            else:
+                self._replay_told.add(text)
+                self._tell_refused(event, text, reason=str(reason))
             return False
         return self._connection.send_cemi(raw) is not None
 

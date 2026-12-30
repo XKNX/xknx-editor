@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Zařízení"
 
+msgid "First Label"
+msgstr "První štítek"
+
 msgid "Manufacturer"
 msgstr "Výrobce"
 
@@ -63,6 +66,12 @@ msgstr "Přidejte objekty pomocí \"{add_device}\" nebo \"{add_objects}\"."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Vyberte skupinovou adresu pro každý řádek, nebo vyplňte všechny pomocí \"{match}\" nebo \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Řádek {row}, sloupec {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Štítek, kterým začíná první arch, pro již načatý arch. Počítá se po řádcích zleva nahoře."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\" propojí každý řádek, který ji má."
@@ -679,6 +688,12 @@ msgstr "ID projektu"
 
 msgid "Original Project ID"
 msgstr "Původní ID projektu"
+
+msgid "Project Number"
+msgstr "Číslo projektu"
+
+msgid "Contract Number"
+msgstr "Číslo smlouvy"
 
 msgid "Master Data (Signed)"
 msgstr "Kmenová data (podepsaná)"
@@ -1453,6 +1468,24 @@ msgstr "Odstranit složku"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Odstranit tuto složku a všechny skupinové adresy v ní? Tuto akci lze vrátit zpět."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Tato složka je prázdná. Odstranit ji? Tuto akci lze vrátit zpět."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Odstraní se také {count} skupina v ní."
+msgstr[1] "Odstraní se také {count} skupiny v ní."
+msgstr[2] "Odstraní se také {count} skupin v ní."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Odstraní se {count} skupinová adresa."
+msgstr[1] "Odstraní se {count} skupinové adresy."
+msgstr[2] "Odstraní se {count} skupinových adres."
+
+msgid "There is no group address in it."
+msgstr "Není v ní žádná skupinová adresa."
+
 msgid "Invalid address or already in use."
 msgstr "Neplatná adresa nebo už je použita."
 
@@ -1768,11 +1801,14 @@ msgstr "Chcete převzít jeho sériové číslo? Programování pak začne znovu
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Zařízení na adrese {address} má sériové číslo {found}, projekt má pro toto zařízení {stored}."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Chcete převzít jeho sériové číslo a naprogramovat toto zařízení? Programování pak začne znovu a zařízení přepíše. Při volbě Ne se nic nezapíše."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Chcete převzít jeho sériové číslo a naprogramovat toto zařízení? Programování pak začne znovu a nahraje do něj vše: aplikační program, parametry, skupinovou komunikaci a případně konfiguraci média (nastavení IP). Při volbě Ne se nic nezapíše."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sériové číslo {serial} převzato: programování začíná znovu s ním."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Sériové číslo {serial} převzato: programování začíná znovu a nahraje do zařízení vše ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Přejete si přepsat aplikační program (tato akce může trvat několik minut)?"
@@ -1809,6 +1845,18 @@ msgstr "Spuštěno klientem MCP."
 
 msgid "failed"
 msgstr "selhalo"
+
+msgid "Show Device"
+msgstr "Zobrazit zařízení"
+
+msgid "This is no operation on a device of the project"
+msgstr "Toto není operace se zařízením projektu"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Tato operace patří k dříve otevřenému projektu"
+
+msgid "The device was deleted from the project"
+msgstr "Zařízení bylo z projektu smazáno"
 
 msgid "No details available"
 msgstr "Žádné dostupné podrobnosti"
@@ -1929,6 +1977,10 @@ msgstr "Aktivováno"
 
 msgid "Deactivated"
 msgstr "Deaktivováno"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: skupinový objekt {object} má datový typ {object_type}, skupinová adresa {address} si ponechává {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2517,6 +2569,21 @@ msgstr "Jen v: {name}"
 
 msgid "Different"
 msgstr "Rozdílné"
+
+msgid "All differences"
+msgstr "Všechny rozdíly"
+
+msgid "Filter differences…"
+msgstr "Filtrovat rozdíly…"
+
+msgid "No difference fits the filter."
+msgstr "Filtru neodpovídá žádný rozdíl."
+
+msgid "This element was deleted since the comparison."
+msgstr "Tento prvek byl od porovnání odstraněn."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt právě používá jiná úloha. Zkuste to za chvíli znovu."
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3895,6 +3962,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} skupina dostala jiný popis."
 msgstr[1] "{count} skupiny dostaly jiný popis."
 msgstr[2] "{count} skupin dostalo jiný popis."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} skupina dostala jiný název:"
+msgstr[1] "{count} skupiny dostaly jiný název:"
+msgstr[2] "{count} skupin dostalo jiný název:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} skupinová adresa dostala jiný název:"
+msgstr[1] "{count} skupinové adresy dostaly jiný název:"
+msgstr[2] "{count} skupinových adres dostalo jiný název:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6537,8 +6616,17 @@ msgstr "Zařízení nebylo přesunuto, protože linka nemá volnou individuáln�
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Žádné zařízení není v programovacím režimu. Stiskněte programovací tlačítko zařízení a spusťte operaci znovu."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "V programovacím režimu je více než jedno zařízení. Ukončete programovací režim ostatních a spusťte operaci znovu."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "V programovacím režimu je více než jedno zařízení: {devices}. Ukončete programovací režim ostatních a spusťte operaci znovu."
+
+msgid "a new device ({address})"
+msgstr "nové zařízení ({address})"
+
+msgid "several new devices ({address})"
+msgstr "několik nových zařízení ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "několik zařízení s adresou {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Zařízení v programovacím režimu má adresu {found}, ne {expected}. Ukončete jeho programovací režim a spusťte operaci znovu."
@@ -7109,6 +7197,15 @@ msgstr "Přiřazení kanálů"
 msgid "No channel assignments saved on this line."
 msgstr "Na této lince nejsou uložena žádná přiřazení kanálů."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (uloženo pro adresu {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Uloženo pro jiné zařízení ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Zrušit přiřazení“ odebere přiřazení uložené pro adresu {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "V parametrech zařízení nejsou povoleny žádné kanály tohoto typu."
 
@@ -7213,6 +7310,18 @@ msgstr "Neodesílá ani nepřijímá"
 
 msgid "The product data of the device is missing"
 msgstr "Chybí produktová data přístroje"
+
+msgid "Not linked yet"
+msgstr "Zatím nepropojeno"
+
+msgid "Sender: {devices}"
+msgstr "Odesílá: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} propojený skupinový objekt"
+msgstr[1] "{count} propojené skupinové objekty"
+msgstr[2] "{count} propojených skupinových objektů"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
