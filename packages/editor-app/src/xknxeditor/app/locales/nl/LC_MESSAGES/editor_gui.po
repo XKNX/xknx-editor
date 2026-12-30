@@ -2314,3 +2314,9 @@ msgstr[1] "{count} apparaten staan op geen enkele lijn en ontbreken in het geëx
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Voeg de ontbrekende productgegevens toe aan de catalogus en exporteer opnieuw: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Geïmporteerd project opslaan als"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Er is niets geopend. Voor het importeren is een locatie voor het nieuwe projectbestand nodig."

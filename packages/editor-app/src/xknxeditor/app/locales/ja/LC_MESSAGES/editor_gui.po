@@ -2228,3 +2228,9 @@ msgstr[0] "{count}台のデバイスがラインに配置されていないた�
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "不足している製品データをカタログに追加し、再度エクスポートしてください: {references}"
+
+msgid "Save Imported Project As"
+msgstr "インポートしたプロジェクトに名前を付けて保存"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "何も開かれませんでした。インポートには新しいプロジェクトファイルの保存先が必要です。"

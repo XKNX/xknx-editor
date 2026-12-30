@@ -2260,3 +2260,9 @@ msgstr[1] "{count} laitetta ei ole millään linjalla ja ne puuttuvat viedystä 
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Lisää puuttuvat tuotetiedot luetteloon ja vie uudelleen: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Talleta tuotu projekti nimellä"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Mitään ei avattu. Tuonti tarvitsee sijainnin uudelle projektitiedostolle."

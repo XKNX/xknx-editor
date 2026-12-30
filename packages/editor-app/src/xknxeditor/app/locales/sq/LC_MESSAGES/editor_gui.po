@@ -2260,3 +2260,9 @@ msgstr[1] "{count} pajisje nuk janë në asnjë linjë dhe mungojnë në projekt
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Shtoni të dhënat e produkteve që mungojnë në katalog dhe eksportoni përsëri: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Ruaj projektin e importuar si"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nuk u hap asgjë. Importimi ka nevojë për një vendndodhje për skedarin e ri të projektit."

@@ -2361,3 +2361,9 @@ msgstr[2] "{count} de dispozitive nu sunt pe nicio linie și lipsesc din proiect
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Adăugați datele de produs lipsă în catalog și exportați din nou: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Salvare proiect importat ca"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nu s-a deschis nimic. Importul are nevoie de o locație pentru noul fișier de proiect."

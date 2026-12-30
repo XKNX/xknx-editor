@@ -2292,3 +2292,9 @@ msgstr[2] "{count} appareils ne sont sur aucune ligne et manquent dans le projet
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Ajoutez les données produit manquantes au catalogue et relancez l’exportation: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Sauvegarder le projet importé sous"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Rien n’a été ouvert. L’importation a besoin d’un emplacement pour le nouveau fichier de projet."

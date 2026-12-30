@@ -2292,3 +2292,9 @@ msgstr[2] "{count} устройств не находятся ни на одно
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Добавьте недостающие данные о продуктах в каталог и повторите экспорт: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Сохранить импортированный проект как"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Ничего не открыто. Для импорта нужно указать расположение нового файла проекта."

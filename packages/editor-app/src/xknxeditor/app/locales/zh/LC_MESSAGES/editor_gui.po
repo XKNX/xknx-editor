@@ -2228,3 +2228,9 @@ msgstr[0] "{count} 台设备未分配到任何线路，因此在导出的 ETS �
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "请将缺失的产品数据添加到目录中，然后重新导出: {references}"
+
+msgid "Save Imported Project As"
+msgstr "将导入的项目另存为"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "未打开任何文件。导入需要为新项目文件指定保存位置。"

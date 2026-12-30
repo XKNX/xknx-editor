@@ -2260,3 +2260,9 @@ msgstr[1] "{count} enheder er ikke på nogen linje og mangler i det eksporterede
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Føj de manglende produktdata til kataloget, og eksportér igen: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Gem importeret projekt som"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Intet blev åbnet. Import kræver en placering til den nye projektfil."

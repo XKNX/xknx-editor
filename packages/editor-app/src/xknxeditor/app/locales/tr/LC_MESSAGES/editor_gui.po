@@ -2260,3 +2260,9 @@ msgstr[1] "{count} cihaz hiçbir hatta değil ve dışa aktarılan ETS projesind
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Eksik ürün verilerini kataloğa ekleyin ve yeniden dışa aktarın: {references}"
+
+msgid "Save Imported Project As"
+msgstr "İçe Aktarılan Projeyi Farklı Kaydet"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Hiçbir şey açılmadı. İçe aktarma için yeni proje dosyasının kaydedileceği bir konum gerekir."

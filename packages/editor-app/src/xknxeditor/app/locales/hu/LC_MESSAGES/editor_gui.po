@@ -2329,3 +2329,9 @@ msgstr[1] "{count} eszköz nincs vonalhoz rendelve, ezért hiányoznak az export
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Adja hozzá a hiányzó termékadatokat a katalógushoz, majd exportáljon újra: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Importált projekt mentése másként"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Semmi sem lett megnyitva. Az importáláshoz meg kell adni az új projektfájl helyét."

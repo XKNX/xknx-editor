@@ -2260,3 +2260,9 @@ msgstr[1] "{count} συσκευές δεν βρίσκονται σε γραμμ�
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Προσθέστε τα δεδομένα προϊόντων που λείπουν στον κατάλογο και επαναλάβετε την εξαγωγή: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Αποθήκευση Εισαγόμενου Έργου ως"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Δεν άνοιξε τίποτα. Η εισαγωγή χρειάζεται μια τοποθεσία για το νέο αρχείο έργου."

@@ -2361,3 +2361,9 @@ msgstr[2] "{count} zariadení nie je na žiadnej linke a chýbajú v exportovano
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Pridajte chýbajúce údaje o produktoch do katalógu a zopakujte export: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Uložiť importovaný projekt ako"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nič sa neotvorilo. Import potrebuje umiestnenie pre nový súbor projektu."

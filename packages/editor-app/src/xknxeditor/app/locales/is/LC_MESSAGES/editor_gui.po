@@ -2329,3 +2329,9 @@ msgstr[1] "{count} tæki eru ekki á neinni línu og vantar í útflutta ETS-ver
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Bættu vörugögnunum sem vantar við vörulistann og fluttu út aftur: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Vista innflutt verkefni sem"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Ekkert var opnað. Innflutningur þarf staðsetningu fyrir nýju verkefnaskrána."

@@ -172,8 +172,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "building" (preparing project data), "sending" or "failed" (error says why). auto_update
         is the setting home_assistant_auto_update (settings_get/settings_set, on by default).
         decision_waiting: true while the user is asked whether to use the open project
-        ("not_linked") or to replace the newer version with it ("older_copy"):
-        home_assistant_use_project says yes, home_assistant_decline_project not now.
+        ("not_linked", not for an untitled project that has not been saved under a name yet) or
+        to replace the newer version with it ("older_copy"): home_assistant_use_project says yes
+        (also for an untitled project), home_assistant_decline_project not now.
         opened_last_modified: when the open project was last changed before it was opened ("":
         never; null: none open).
         project_in_home_assistant: {name, guid, tool_version, created_by, last_modified} of the

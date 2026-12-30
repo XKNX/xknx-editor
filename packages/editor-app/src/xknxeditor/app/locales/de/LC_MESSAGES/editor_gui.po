@@ -2411,3 +2411,9 @@ msgstr[1] "{count} Geräte liegen auf keiner Linie und fehlen im exportierten ET
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Fügen Sie die fehlenden Produktdaten zum Katalog hinzu und exportieren Sie erneut: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Importiertes Projekt speichern unter"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Es wurde nichts geöffnet. Für den Import wird ein Speicherort für die neue Projektdatei benötigt."

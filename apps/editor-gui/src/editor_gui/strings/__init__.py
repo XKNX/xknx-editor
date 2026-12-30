@@ -1982,6 +1982,10 @@ class MenuStrings:
         return _("Save XKNX Project")
 
     @property
+    def FILE_DIALOG_IMPORT_PROJECT_SAVE_TITLE(self) -> str:
+        return _("Save Imported Project As")
+
+    @property
     def FILE_DIALOG_SAVE_AS_TITLE(self) -> str:
         return _("Save Project As")
 
@@ -2125,6 +2129,12 @@ class MenuStrings:
     @property
     def IMPORT_CANCELLED(self) -> str:
         return _("Import cancelled, nothing was imported")
+
+    @property
+    def IMPORT_DEST_CANCELLED(self) -> str:
+        return _(
+            "Nothing was opened. Importing needs a location for the new project file."
+        )
 
     def KNXPROD_IMPORT_ALL_NEW(self, count: int) -> str:
         return _.plural(

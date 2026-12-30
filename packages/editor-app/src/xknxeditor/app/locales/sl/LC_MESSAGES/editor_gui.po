@@ -2393,3 +2393,9 @@ msgstr[3] "{count} naprav ni na nobeni liniji in manjkajo v izvoženem projektu 
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Dodajte manjkajoče podatke o izdelkih v katalog in ponovite izvoz: {references}"
+
+msgid "Save Imported Project As"
+msgstr "Shranjevanje uvoženega projekta kot"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nič ni bilo odprto. Uvoz potrebuje mesto za novo datoteko projekta."
