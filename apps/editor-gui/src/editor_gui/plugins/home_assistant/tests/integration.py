@@ -17,7 +17,9 @@ from websockets.exceptions import ConnectionClosed
 from websockets.sync.client import connect
 
 from editor_gui import web
+from editor_gui.plugins.home_assistant.plugin import HostSocket, host_socket
 from editor_gui.web.server import WebHub
+from xknxeditor.home_assistant.host_link import HostLink
 
 PASSWORD = "integration-password"
 COOKIE = "xknx_web_session"
@@ -25,11 +27,22 @@ COOKIE = "xknx_web_session"
 _PATIENCE = 20.0
 
 
+class HostHub(WebHub):
+    def __init__(self, folder: Path, **options: Any) -> None:
+        super().__init__(folder, program_sockets=(host_socket,), **options)
+
+    @property
+    def host_link(self) -> HostLink:
+        program = self.program_sockets["/host"]
+        assert isinstance(program, HostSocket)
+        return program.link
+
+
 class Server:
     """An editor's web server. (It ends with the process, as in the app.)"""
 
     def __init__(self, folder: Path, **options: Any) -> None:
-        self.hub = WebHub(folder, **{"password": PASSWORD, **options})
+        self.hub = HostHub(folder, **{"password": PASSWORD, **options})
         sock = web.server_socket(web.WebOptions(port=0, port_given=True))
         assert sock is not None
         self.port: int = sock.getsockname()[1]

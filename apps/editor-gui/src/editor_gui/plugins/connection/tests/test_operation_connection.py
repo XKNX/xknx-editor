@@ -188,6 +188,10 @@ def test_dali_guard_and_write_block_precede_connection(blocked, method):
         "M-019C_A-C02F-40-462D-O00EF",
         "M-019C_A-C030-40-B402-O00EF",
         "M-006C_A-C02F-40-06FB-O00EF",
+        "M-0064_A-7311-21-35AD-O00EF",
+        "M-006C_A-C031-21-DA28-O00EF",
+        "M-019C_A-C031-21-9348-O00EF",
+        "M-0077_A-DA11-21-A287-O00EF",
     ],
 )
 def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting(app_id):

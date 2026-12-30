@@ -3914,6 +3914,18 @@ msgstr[0] "{count} група отримала інший опис."
 msgstr[1] "{count} групи отримали інший опис."
 msgstr[2] "{count} груп отримали інший опис."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} група отримала іншу назву:"
+msgstr[1] "{count} групи отримали іншу назву:"
+msgstr[2] "{count} груп отримали іншу назву:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} групова адреса отримала іншу назву:"
+msgstr[1] "{count} групові адреси отримали іншу назву:"
+msgstr[2] "{count} групових адрес отримали іншу назву:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Не вдалося розмістити в групі {count} групову адресу."
@@ -7137,6 +7149,15 @@ msgstr "Призначення каналів"
 msgid "No channel assignments saved on this line."
 msgstr "На цій лінії немає збережених призначень каналів."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (збережено для адреси {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Збережено для іншого пристрою ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "«Зняти призначення» видаляє призначення, збережене для адреси {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "У параметрах пристрою не ввімкнено жодного каналу цього типу."
 
@@ -7241,6 +7262,18 @@ msgstr "Не надсилає й не приймає"
 
 msgid "The product data of the device is missing"
 msgstr "Відсутні дані продукту пристрою"
+
+msgid "Not linked yet"
+msgstr "Ще не зв'язано"
+
+msgid "Sender: {devices}"
+msgstr "Відправник: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} зв'язаний груповий об'єкт"
+msgstr[1] "{count} зв'язані групові об'єкти"
+msgstr[2] "{count} зв'язаних групових об'єктів"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

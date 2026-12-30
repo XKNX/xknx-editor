@@ -3914,6 +3914,18 @@ msgstr[0] "{count} grupa otrzymała inny opis."
 msgstr[1] "{count} grupy otrzymały inny opis."
 msgstr[2] "{count} grup otrzymało inny opis."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grupa otrzymała inną nazwę:"
+msgstr[1] "{count} grupy otrzymały inną nazwę:"
+msgstr[2] "{count} grup otrzymało inną nazwę:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} adres grupowy otrzymał inną nazwę:"
+msgstr[1] "{count} adresy grupowe otrzymały inną nazwę:"
+msgstr[2] "{count} adresów grupowych otrzymało inną nazwę:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Nie można było umieścić w grupie {count} adresu grupowego."
@@ -7136,6 +7148,15 @@ msgstr "Przypisania kanałów"
 msgid "No channel assignments saved on this line."
 msgstr "Na tej linii nie zapisano żadnych przypisań kanałów."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (zapisano dla adresu {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Zapisano dla innego urządzenia ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Usuń przypisanie” usuwa przypisanie zapisane dla adresu {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "W parametrach urządzenia nie włączono żadnych kanałów tego typu."
 
@@ -7240,6 +7261,18 @@ msgstr "Nie wysyła i nie odbiera"
 
 msgid "The product data of the device is missing"
 msgstr "Brak danych produktu urządzenia"
+
+msgid "Not linked yet"
+msgstr "Jeszcze niepołączony"
+
+msgid "Sender: {devices}"
+msgstr "Nadawca: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} połączony obiekt grupy"
+msgstr[1] "{count} połączone obiekty grupy"
+msgstr[2] "{count} połączonych obiektów grupy"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

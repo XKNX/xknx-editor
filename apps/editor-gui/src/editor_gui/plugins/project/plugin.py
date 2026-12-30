@@ -22,6 +22,7 @@ from editor_gui.plugins.project.ui import (
     TopologyPanel,
     name_focus,
 )
+from editor_gui.plugins.project.ui.address_users import LinkedAddressUsers
 from editor_gui.plugins.project.ui.button_progress import render_button_progress
 from editor_gui.plugins.project.ui.comment import CommentPanel
 from editor_gui.plugins.project.ui.configure import (
@@ -428,6 +429,7 @@ class ProjectPlugin(ParamEdits):
             set_name_template=self._set_ga_name_template,
             get_keep_link_window=self._keep_link_window,
             set_keep_link_window=self._set_keep_link_window,
+            get_address_users=self._address_users,
             get_latest_value=get_latest_value,
             on_create_and_link=self._create_and_link_ga,
             group_style=lambda: api.project.group_address_style,
@@ -1343,6 +1345,10 @@ class ProjectPlugin(ParamEdits):
         data = load_settings("app")
         data["ga_name_template"] = template
         save_settings("app", data)
+
+    def _address_users(self, ga_id: int) -> LinkedAddressUsers | None:
+        objects = self._api.project.linked_group_objects(ga_id)
+        return LinkedAddressUsers(objects) if objects is not None else None
 
     def _keep_link_window(self) -> bool:
         """Whether the window for linking a group object stays open after a link

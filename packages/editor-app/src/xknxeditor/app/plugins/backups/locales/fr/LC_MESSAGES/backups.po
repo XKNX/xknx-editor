@@ -331,11 +331,11 @@ msgstr "Les étapes ultérieures ne peuvent pas être enregistrées comme sauveg
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Le projet a changé pendant la création de la sauvegarde, l'étape n'a donc pas été restaurée. Réessayez."
 
-msgid "Before import"
-msgstr "Avant importation"
+msgid "Before replacement"
+msgstr "Avant remplacement"
 
-msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
-msgstr "Le projet qui se trouvait dans {name} avant l'importation a été conservé comme sauvegarde, voir {menu} : {path}"
+msgid "The project that was in {name} before was kept as a backup, see {menu}: {path}"
+msgstr "Le projet qui se trouvait auparavant dans {name} a été conservé comme sauvegarde, voir {menu} : {path}"
 
 msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
 msgstr "Il n'y avait pas de projet intact dans {name}, aucune sauvegarde n'en a donc été créée. Le fichier a été conservé sous {path}."

@@ -3850,6 +3850,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} ryhmä sai toisen kuvauksen."
 msgstr[1] "{count} ryhmää sai toisen kuvauksen."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} ryhmä sai toisen nimen:"
+msgstr[1] "{count} ryhmää sai toisen nimen:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} ryhmäosoite sai toisen nimen:"
+msgstr[1] "{count} ryhmäosoitetta sai toisen nimen:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} ryhmäosoitetta ei voitu sijoittaa ryhmään."
@@ -7037,6 +7047,15 @@ msgstr "Kanavamääritykset"
 msgid "No channel assignments saved on this line."
 msgstr "Tälle linjalle ei ole tallennettu kanavamäärityksiä."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (tallennettu osoitteelle {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Tallennettu toiselle laitteelle ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "”Poista liitos” poistaa osoitteelle {short_address} tallennetun määrityksen ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Tämän tyypin kanavia ei ole otettu käyttöön laitteen parametreissa."
 
@@ -7137,6 +7156,17 @@ msgstr "Ei lähetä eikä vastaanota"
 
 msgid "The product data of the device is missing"
 msgstr "Laitteen tuotetiedot puuttuvat"
+
+msgid "Not linked yet"
+msgstr "Ei vielä linkitetty"
+
+msgid "Sender: {devices}"
+msgstr "Lähettäjä: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} linkitetty ryhmäobjekti"
+msgstr[1] "{count} linkitettyä ryhmäobjektia"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

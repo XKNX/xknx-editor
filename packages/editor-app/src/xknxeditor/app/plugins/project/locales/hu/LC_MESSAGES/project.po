@@ -3877,6 +3877,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} csoport új leírást kapott."
 msgstr[1] "{count} csoport új leírást kapott."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} csoport új nevet kapott:"
+msgstr[1] "{count} csoport új nevet kapott:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} csoportcím új nevet kapott:"
+msgstr[1] "{count} csoportcím új nevet kapott:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} csoportcímet nem lehetett csoporthoz rendelni."
@@ -7065,6 +7075,15 @@ msgstr "Csatorna-hozzárendelések"
 msgid "No channel assignments saved on this line."
 msgstr "Ezen a vonalon nincs mentett csatorna-hozzárendelés."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (a(z) {short_address} címhez mentve)"
+
+msgid "Saved for another device ({address})"
+msgstr "Másik készülékhez mentve ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "A „Hozzárendelés törlése” a(z) {short_address} címhez mentett hozzárendelést törli ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Az eszköz paramétereiben nincs engedélyezve ilyen típusú csatorna."
 
@@ -7165,6 +7184,17 @@ msgstr "Nem küld és nem fogad"
 
 msgid "The product data of the device is missing"
 msgstr "A készülék termékadatai hiányoznak"
+
+msgid "Not linked yet"
+msgstr "Még nincs összekapcsolva"
+
+msgid "Sender: {devices}"
+msgstr "Küldő: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} összekapcsolt kommunikációs objektum"
+msgstr[1] "{count} összekapcsolt kommunikációs objektum"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

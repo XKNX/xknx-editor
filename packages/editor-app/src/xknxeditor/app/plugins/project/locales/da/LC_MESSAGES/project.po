@@ -3850,6 +3850,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} gruppe fik en anden beskrivelse."
 msgstr[1] "{count} grupper fik en anden beskrivelse."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} gruppe fik et andet navn:"
+msgstr[1] "{count} grupper fik et andet navn:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} gruppeadresse fik et andet navn:"
+msgstr[1] "{count} gruppeadresser fik et andet navn:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} gruppeadresse kunne ikke placeres i en gruppe."
@@ -7037,6 +7047,15 @@ msgstr "Kanaltildelinger"
 msgid "No channel assignments saved on this line."
 msgstr "Ingen kanaltildelinger gemt på denne linje."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (gemt for adresse {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Gemt for en anden enhed ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Fjern tildeling\" fjerner tildelingen, der er gemt for adresse {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Ingen kanaler af denne type er aktiveret i enhedsparametrene."
 
@@ -7137,6 +7156,17 @@ msgstr "Hverken sender eller modtager"
 
 msgid "The product data of the device is missing"
 msgstr "Enhedens produktdata mangler"
+
+msgid "Not linked yet"
+msgstr "Endnu ikke forbundet"
+
+msgid "Sender: {devices}"
+msgstr "Afsender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} forbundet gruppeobjekt"
+msgstr[1] "{count} forbundne gruppeobjekter"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

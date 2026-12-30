@@ -3850,6 +3850,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} ομάδα απέκτησε άλλη περιγραφή."
 msgstr[1] "{count} ομάδες απέκτησαν άλλη περιγραφή."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} ομάδα απέκτησε άλλο όνομα:"
+msgstr[1] "{count} ομάδες απέκτησαν άλλο όνομα:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} διεύθυνση ομάδας απέκτησε άλλο όνομα:"
+msgstr[1] "{count} διευθύνσεις ομάδων απέκτησαν άλλο όνομα:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} διεύθυνση ομάδας δεν ήταν δυνατό να τοποθετηθεί σε ομάδα."
@@ -7040,6 +7050,15 @@ msgstr "Αντιστοιχίσεις καναλιών"
 msgid "No channel assignments saved on this line."
 msgstr "Δεν υπάρχουν αποθηκευμένες αντιστοιχίσεις καναλιών σε αυτή τη γραμμή."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (αποθηκευμένο για τη διεύθυνση {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Αποθηκευμένο για άλλη συσκευή ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "Η «Αναίρεση ανάθεσης» καταργεί την αντιστοίχιση που είναι αποθηκευμένη για τη διεύθυνση {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Δεν υπάρχουν ενεργοποιημένα κανάλια αυτού του τύπου στις παραμέτρους συσκευής."
 
@@ -7140,6 +7159,17 @@ msgstr "Ούτε στέλνει ούτε λαμβάνει"
 
 msgid "The product data of the device is missing"
 msgstr "Λείπουν τα δεδομένα προϊόντος της συσκευής"
+
+msgid "Not linked yet"
+msgstr "Δεν έχει συνδεθεί ακόμη"
+
+msgid "Sender: {devices}"
+msgstr "Αποστολέας: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} συνδεδεμένο αντικείμενο επικοινωνίας"
+msgstr[1] "{count} συνδεδεμένα αντικείμενα επικοινωνίας"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

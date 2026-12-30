@@ -6,6 +6,7 @@ import time
 from bisect import bisect_right
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from enum import IntEnum
 from functools import lru_cache
 from typing import Any, NamedTuple, Protocol
 
@@ -17,8 +18,8 @@ from editor_gui import theme
 from editor_gui.color import sending_green, themed
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
-from editor_gui.widgets.description import wrapped_tooltip
+from editor_gui.widgets.combo import begin_combo, combo, combo_entry, end_combo
+from editor_gui.widgets.description import tooltip_beside, wrapped_tooltip
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -29,7 +30,12 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import dpt_label
 from editor_gui.widgets.filter_box import filter_box
-from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
+from editor_gui.widgets.flow import (
+    button_width,
+    checkbox_width,
+    same_line_if_fits,
+    text_width,
+)
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
@@ -96,6 +102,24 @@ ProductFlags = Callable[[Device, Sequence[str]], Mapping[str, Mapping[str, bool]
 TypeSize = Callable[[int], str | None]
 
 
+# The columns before those of the flags: "#", name, type, length, priority and group addresses.
+_FIRST_FLAG_COLUMN = 6
+
+
+def _flag_text(attr: str, locked: bool = False) -> str:
+    """The flag's name, with a note when the product locks it, and below it what the flag does."""
+    name = flag_name(attr)
+    does = {
+        "communication": S.FLAG_HELP_COMMUNICATION,
+        "read": S.FLAG_HELP_READ,
+        "write": S.FLAG_HELP_WRITE,
+        "transmit": S.FLAG_HELP_TRANSMIT,
+        "update": S.FLAG_HELP_UPDATE,
+        "read_on_init": S.FLAG_HELP_READ_ON_INIT,
+    }[attr]
+    return f"{S.TOOLTIP_LOCKED.format(name=name) if locked else name}\n{does}"
+
+
 class RowDrop(Protocol):
     """What can be dropped on the rows of the table."""
 
@@ -109,6 +133,17 @@ class RowDrop(Protocol):
     ) -> None:
         """The row at ``area`` on the screen as a place to drop on, for ``com_objects``."""
         ...
+
+
+class AddressUsers(Protocol):
+    """The group objects linked with a group address: ``short`` for its row in the window for
+    linking, ``whole`` to list them."""
+
+    @property
+    def short(self) -> str: ...
+
+    @property
+    def whole(self) -> str: ...
 
 
 class CheckedEdits(NamedTuple):
@@ -407,8 +442,12 @@ def _dim(color: imgui.ImVec4) -> imgui.ImVec4:
 # The share of a row in the link picker its datapoint type gets at least, when the name is too long
 # for both.
 _PICKER_TYPE_SHARE = 0.4
+# The least width of the search field with the choice by links beside it.
+_SEARCH_WIDTH = 160.0
 # Width of the group-address link picker: wide enough for "address + full name" without clipping.
 _PICKER_WIDTH = 460.0
+# The width the users of an address are wrapped at in the popup of its row.
+_USERS_WIDTH = 300.0
 # The rows its list shows at least, however low the window is.
 _PICKER_ROWS = 5
 # The highest number of each part of a group address with three levels.
@@ -452,6 +491,18 @@ def _object_matches(
         return not left
     links = get_links(db_id)
     return has_words(left, search_text(text for _aid, _ga, text, _sending in links))
+
+
+def _has_link(com_object: ComObject, get_links: GroupLinkResolver) -> bool:
+    return com_object.db_id is not None and bool(get_links(com_object.db_id))
+
+
+class LinkFilter(IntEnum):
+    """Which group objects the table shows by their links, in the order of the drop-down."""
+
+    ALL = 0
+    LINKED = 1
+    WITHOUT_LINK = 2
 
 
 class _RowSize(NamedTuple):
@@ -527,12 +578,15 @@ class GroupObjectsTable:
         on_show_parameter: Callable[[Device, str], None] | None = None,
         get_keep_link_window: Callable[[], bool] = lambda: False,
         set_keep_link_window: Callable[[bool], None] = lambda _keep: None,
+        get_address_users: Callable[[int], AddressUsers | None] = lambda _ga_id: None,
     ) -> None:
         """What was copied in another ``get_session`` is not pasted: its links are ids of that
         project. ``tell`` says so after Ctrl+V. ``dpt_names`` are the names of the datapoint types
         by token, from the master data. ``jump`` gives the object to scroll to.
         ``get_keep_link_window`` and ``set_keep_link_window`` remember whether the window for
-        linking stays open after a link."""
+        linking stays open after a link. ``get_address_users`` tells who uses a group address (by
+        id) in that window, None when that is not known; it is asked for each row drawn."""
+        self._get_address_users = get_address_users
         self._get_keep_link_window = get_keep_link_window
         self._set_keep_link_window = set_keep_link_window
         self._dpt_names = dpt_names
@@ -599,6 +653,10 @@ class GroupObjectsTable:
         self._module_search = ""
         # The search above the table: only the objects with this text in a column show.
         self._object_search = ""
+        # The choice beside the search, and the objects it has shown since it was made: one that is
+        # linked (or unlinked) meanwhile stays, so that more can be done with it.
+        self._link_filter = LinkFilter.ALL
+        self._link_shown: set[str] = set()
         self._filter_node: int | None = None
         self._selected: set[str] = set()
         # The size of each row (by its object's id) with what it was drawn from, for the rows out
@@ -649,6 +707,9 @@ class GroupObjectsTable:
         self._chosen_id: int | None = None
         self._chosen_at = -1
         self._show_chosen = False
+        # Whether the keyboard was used last: the tooltip is that of the address chosen with it,
+        # not that of the one below the mouse.
+        self._keys_used_last = False
         # How many addresses the list has drawn or left out so far in this frame.
         self._listed = 0
         # The height of the form for a new address as last drawn, None before that.
@@ -676,12 +737,15 @@ class GroupObjectsTable:
             self._module_ids = None
             self._module_search = ""
             self._object_search = ""
+            self._choose_links(LinkFilter.ALL)
             self._selected.clear()
             self._row_sizes.clear()
             self._focused_row = self._open_row = None
             self._batch_open = self._remove_links_open = False
         self._show_requested(device, get_links)
         self._render_module_filter(device)
+        total = len(com_objects)
+        com_objects = self._filter_by_link(com_objects, get_links)
         if self._module_ids is not None and device.modules_known:
             visible = {
                 co.id for co in device.get_filtered_com_objects(list(self._module_ids))
@@ -745,9 +809,8 @@ class GroupObjectsTable:
             if self._checked_edits is not None:
                 self._render_remove_links(self._checked_edits, get_links)
             self._render_batch_popup(device, selected)
-        self._object_search = filter_box(
-            "##object_search", S.SEARCH_HINT, self._object_search
-        )
+        self._render_search(len(com_objects), total)
+        self._render_not_in_health(com_objects, get_links)
         if self._checked_edits is not None and self._on_auto_create_gas is not None:
             self._render_checked_hint()
 
@@ -760,7 +823,7 @@ class GroupObjectsTable:
             # Fills the rest of the tab and scrolls under its header row.
             | imgui.TableFlags_.scroll_y
         )
-        n_cols = 6 + len(FLAG_LABELS)
+        n_cols = _FIRST_FLAG_COLUMN + len(FLAG_LABELS)
         # One letter per flag in most languages; some use a short abbreviation, which the column
         # widens for.
         padding = 2 * imgui.get_style().cell_padding.x
@@ -943,6 +1006,79 @@ class GroupObjectsTable:
         right = internal.get_current_window().dc.cursor_max_pos.x
         self._cell_widths.append(right - cell.min.x)
 
+    def _choose_links(self, choice: LinkFilter) -> None:
+        self._link_filter = choice
+        self._link_shown.clear()
+
+    def _filter_by_link(
+        self, com_objects: list[ComObject], get_links: GroupLinkResolver
+    ) -> list[ComObject]:
+        """The objects with or without a link, as chosen, and those that were it since then."""
+        if self._link_filter is LinkFilter.ALL:
+            return com_objects
+        linked = self._link_filter is LinkFilter.LINKED
+        self._link_shown.update(
+            co.id for co in com_objects if _has_link(co, get_links) == linked
+        )
+        return [co for co in com_objects if co.id in self._link_shown]
+
+    def _render_search(self, shown: int, total: int) -> None:
+        """The search field, beside it the choice by links and how many of all objects are shown;
+        these two in a line of their own where the panel is narrow."""
+        labels = [
+            S.GROUP_OBJECTS_SELECT_ALL,
+            S.GROUP_OBJECTS_LINKED,
+            S.GROUP_OBJECTS_WITHOUT_LINK,
+        ]
+        style = imgui.get_style()
+        # The text, and the arrow beside it.
+        width = (
+            max(map(text_width, labels))
+            + 2 * style.frame_padding.x
+            + imgui.get_frame_height()
+        )
+        counts = S.GROUP_OBJECTS_SHOWN
+        # As wide as it gets, so that the search field keeps its width.
+        widest = text_width(counts.format(shown=total, total=total))
+        both = width + widest + 2 * style.item_spacing.x
+        beside = imgui.get_content_region_avail().x - both >= px(_SEARCH_WIDTH)
+        self._object_search = filter_box(
+            "##object_search",
+            S.SEARCH_HINT,
+            self._object_search,
+            reserve=both if beside else 0.0,
+        )
+        if beside:
+            imgui.same_line()
+        imgui.set_next_item_width(width)
+        changed, choice = combo("##link_filter", self._link_filter, labels)
+        if changed:
+            self._choose_links(LinkFilter(choice))
+        same_line_if_fits(widest)
+        imgui.align_text_to_frame_padding()
+        imgui.text_disabled(counts.format(shown=shown, total=total))
+
+    def _render_not_in_health(
+        self, com_objects: list[ComObject], get_links: GroupLinkResolver
+    ) -> None:
+        """With "Without link": how many of the objects shown Health does not count, as they do
+        not communicate, so that its number can be understood."""
+        if self._link_filter is not LinkFilter.WITHOUT_LINK:
+            return
+        count = sum(
+            not co.flags.communication and not _has_link(co, get_links)
+            for co in com_objects
+        )
+        if count:
+            text = S.GROUP_OBJECTS_NOT_IN_HEALTH(count)
+            imgui.push_style_color(
+                imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
+            )
+            imgui.text_wrapped(
+                text.format(count=count, flag=flag_name("communication"))
+            )
+            imgui.pop_style_color()
+
     def _render_checked_hint(self) -> None:
         """Say before the click that a flag or priority goes to all checked objects, and to how
         many. The line is always there, so that the rows stay in place while checking them."""
@@ -1033,11 +1169,21 @@ class GroupObjectsTable:
         drop.row(area, item_id, targets)
 
     def _show_requested(self, device: Device, get_links: GroupLinkResolver) -> None:
-        """Clear the filters that hide the object the table is to scroll to."""
-        wanted = self._jump.arrived(device) if self._jump is not None else None
+        """Show the objects without a link when that is asked for; clear the filters that hide the
+        object the table is to scroll to."""
+        if self._jump is None:
+            return
+        if self._jump.without_link(device):
+            self._module_ids = None
+            self._object_search = ""
+            self._choose_links(LinkFilter.WITHOUT_LINK)
+            return
+        wanted = self._jump.arrived(device)
         if wanted is None:
             return
         com_object = next(c for c in device.com_objects if c.db_id == wanted)
+        if not self._filter_by_link([com_object], get_links):
+            self._choose_links(LinkFilter.ALL)
         if self._module_ids is not None and all(
             c.db_id != wanted
             for c in device.get_filtered_com_objects(list(self._module_ids))
@@ -1065,6 +1211,9 @@ class GroupObjectsTable:
                     self._selected = {co.id for co in com_objects} if every else set()
                 imgui.same_line()
             table_header(imgui.table_get_column_name(column) or "")
+            flag = column - _FIRST_FLAG_COLUMN
+            if flag >= 0 and imgui.is_item_hovered():
+                wrapped_tooltip(_flag_text(FLAG_LABELS[flag][0]))
         table_header_menu()
 
     def _render_module_filter(self, device: Device) -> None:
@@ -1463,8 +1612,9 @@ class GroupObjectsTable:
             _end_link_buttons()
         self._end_cell()
 
-        for col, (attr, _letter, _name) in enumerate(FLAG_LABELS, start=6):
-            full_name = flag_name(attr)
+        for col, (attr, _letter, _name) in enumerate(
+            FLAG_LABELS, start=_FIRST_FLAG_COLUMN
+        ):
             imgui.table_set_column_index(col)
             current = getattr(com_object.flags, attr)
             is_locked = (
@@ -1484,9 +1634,7 @@ class GroupObjectsTable:
             if is_locked:
                 imgui.end_disabled()
             if imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
-                imgui.set_tooltip(
-                    S.TOOLTIP_LOCKED.format(name=full_name) if is_locked else full_name
-                )
+                wrapped_tooltip(_flag_text(attr, is_locked))
 
     def _render_dpt_combo(self, device: Device, com_object: ComObject) -> None:
         """Dropdown to pin the group object's per-instance DatapointType: the object's supported
@@ -1920,12 +2068,18 @@ class GroupObjectsTable:
         if self._focus_search:
             imgui.set_keyboard_focus_here()
             self._focus_search = False
+        before = self._picker_filter
         self._picker_filter = filter_box(
             "##ga_filter",
             S.SEARCH_HINT,
             self._picker_filter,
             flags=imgui.InputTextFlags_.escape_clears_all,
         )
+        io = imgui.get_io()
+        if not typing or io.mouse_delta.x or io.mouse_delta.y or io.mouse_wheel:
+            self._keys_used_last = False
+        elif pressed is not None or self._picker_filter != before:
+            self._keys_used_last = True
         _, self._picker_fitting = checkbox(S.GA_LINK_FITTING_ONLY, self._picker_fitting)
         same_line_if_fits(checkbox_width(S.GA_LINK_KEEP_OPEN))
         changed, self._keep_open = checkbox(S.GA_LINK_KEEP_OPEN, self._keep_open)
@@ -2139,9 +2293,10 @@ class GroupObjectsTable:
         size: str | None,
         chosen: int,
     ) -> None:
-        """The group addresses to link, one line each with its datapoint type; a click links.
-        Those of another size than the object (``size``) are gray, and say why. ``chosen`` is the
-        place of the one chosen with the keyboard in the whole list."""
+        """The group addresses to link, one line each with its datapoint type and who uses it; a
+        click links. Those of another size than the object (``size``) are gray, and say why.
+        ``chosen`` is the place of the one chosen with the keyboard in the whole list. The tooltip
+        lists all users; a right click (a long press) does where nothing can hover."""
         height = float(
             int(imgui.get_text_line_height() + imgui.get_style().item_spacing.y)
         )
@@ -2158,15 +2313,32 @@ class GroupObjectsTable:
             clicked, _ = imgui.selectable(row, index == chosen)
             self._picker_view.drawn()
             fits = address.fits(size)
-            whole = _draw_picker_address(address, start, room, gray=not fits)
-            if imgui.is_item_hovered():
+            users = self._get_address_users(address.id)
+            short = users.short if users is not None else ""
+            whole = _draw_picker_address(address, start, room, short, gray=not fits)
+            told_by_keys = self._keys_used_last and index == chosen
+            hovered = not self._keys_used_last and imgui.is_item_hovered()
+            low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+            menu = users is not None and imgui.begin_popup_context_item(f"{row}_users")
+            if told_by_keys or hovered or menu:
                 about = [] if whole else [f"{address.text}  {address.type}".rstrip()]
                 if not fits:
                     about.append(
                         S.GA_LINK_OTHER_SIZE.format(size=address.size, object_size=size)
                     )
-                if about:
-                    wrapped_tooltip("\n".join(about))
+                if users is not None:
+                    about.append(users.whole)
+                text = "\n".join(about)
+                if menu:
+                    imgui.push_text_wrap_pos(px(_USERS_WIDTH))
+                    imgui.text_unformatted(text)
+                    imgui.pop_text_wrap_pos()
+                elif text and told_by_keys:
+                    tooltip_beside(text, low, high)
+                elif text:
+                    wrapped_tooltip(text)
+            if menu:
+                imgui.end_popup()
             if clicked:
                 self._on_link(db_id, address.id)
 
@@ -2204,23 +2376,48 @@ def _known_size(com_object: ComObject) -> str | None:
 
 
 def _draw_picker_address(
-    address: _PickerAddress, start: imgui.ImVec2, room: float, *, gray: bool
+    address: _PickerAddress,
+    start: imgui.ImVec2,
+    room: float,
+    users: str,
+    *,
+    gray: bool,
 ) -> bool:
     """The texts of a row in the window for linking, ``room`` wide: the datapoint type dimmed
-    behind number and name, which are cut where both do not fit. Whether nothing was cut."""
+    behind number and name, which are cut where both do not fit, and then who uses it (``users``)
+    in what number and name leave: they are never cut for it, the type is down to half of that
+    room. Whether nothing but ``users`` was cut."""
     gap = imgui.calc_text_size("  ").x
     text, type_text = address.text, address.type
+    users_room = 0.0
+    if users:
+        left = room - imgui.calc_text_size(text).x
+        type_width = gap + imgui.calc_text_size(type_text).x if type_text else 0.0
+        users_width = gap + imgui.calc_text_size(users).x
+        users_room = min(users_width, max(left - type_width, left / 2))
+        if users_room < min(users_width, gap + imgui.calc_text_size("0" * 8).x):
+            # Nothing of it could be read.
+            users_room = 0.0
+        room -= users_room
     if type_text:
         left = room - gap - imgui.calc_text_size(text).x
-        type_text = fit_text(type_text, max(left, room * _PICKER_TYPE_SHARE))
+        if not users_room:
+            left = max(left, room * _PICKER_TYPE_SHARE)
+        type_text = fit_text(type_text, left)
         room -= gap + imgui.calc_text_size(type_text).x
-    text = fit_text(text, room)
+    if not users_room:
+        text = fit_text(text, room)
     dimmed = imgui.get_color_u32(imgui.Col_.text_disabled)
     color = dimmed if gray else imgui.get_color_u32(imgui.Col_.text)
     _draw_text(start, color, text)
+    x = start.x
     if type_text:
-        x = start.x + imgui.calc_text_size(text).x + gap
+        x += imgui.calc_text_size(text).x + gap
         _draw_text(imgui.ImVec2(x, start.y), dimmed, type_text)
+    if users_room:
+        x += imgui.calc_text_size(type_text or text).x + gap
+        users = fit_text(users, users_room - gap)
+        _draw_text(imgui.ImVec2(x, start.y), dimmed, users)
     return (text, type_text) == (address.text, address.type)
 
 

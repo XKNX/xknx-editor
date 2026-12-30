@@ -198,9 +198,6 @@ msgstr "Om du läser in en inspelning ersätts telegrammen, även de som sparats
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Gruppövervakarens sparade telegram kunde inte läsas. Filen behölls som {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Inte skickat: ”Blockera skrivning till bussen” är på (Inställningar > Anslutning)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Om du läser in en inspelning ersätts telegrammen och inspelningen stoppas. Fortsätta?"
 
@@ -513,9 +510,6 @@ msgstr "Hur många telegram bussövervakaren behåller innan de äldsta tas bort
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Hur många telegram bussaktiviteten behåller innan de äldsta tas bort. 0 = obegränsat."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Inte skickat: en skyddad gruppadress finns bland dem (Inställningar > Anslutning)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Skyddad gruppadress: inget skickas till den (Inställningar > Anslutning)"
 
@@ -611,3 +605,6 @@ msgstr "Lördag"
 
 msgid "Sunday"
 msgstr "Söndag"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (från gruppobjekt)"

@@ -246,9 +246,6 @@ msgstr "Het laden van een opname vervangt de telegrammen, ook die voor dit proje
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "De opgeslagen telegrammen van de groepsmonitor konden niet worden gelezen. Het bestand is bewaard als {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Niet verzonden: ‘Schrijven naar de bus blokkeren’ is ingeschakeld (Instellingen > Verbinding)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Het laden van een opname vervangt de telegrammen en stopt de opname. Doorgaan?"
 
@@ -516,9 +513,6 @@ msgstr "Hoeveel telegrammen de busmonitor bewaart voordat de oudste worden verwi
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Hoeveel telegrammen de busactiviteit bewaart voordat de oudste worden verwijderd. 0 = onbeperkt."
 
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Niet verzonden: er zit een beschermd groepsadres tussen (Instellingen > Verbinding)"
-
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Beschermd groepsadres: er wordt niets naartoe gestuurd (Instellingen > Verbinding)"
 
@@ -614,3 +608,6 @@ msgstr "Zaterdag"
 
 msgid "Sunday"
 msgstr "Zondag"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (van groepsobjecten)"
