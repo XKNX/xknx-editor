@@ -25,6 +25,10 @@ from xknxeditor.download import (
     negotiated_apdu_length,
 )
 from xknxeditor.download.errors import MemoryReadNotAnswered
+from xknxeditor.download.programmer import (
+    MEMORY_SERVICE_FALLBACKS,
+    fallback_apdu_length,
+)
 from xknxeditor.download.session import connect
 
 from .dossier import DeviceDossier, read_dossier, read_friendly_name
@@ -60,6 +64,9 @@ if TYPE_CHECKING:
 # Recovery stages reported through the progress callback (see recover_device).
 STAGE_GROUP_COMMUNICATION = "group_communication"
 STAGE_PARAMETERS = "parameters"
+
+# The length tried between the negotiated one and the shortest: what many TP couplers pass.
+_LENGTH_IN_BETWEEN = fallback_apdu_length(MEMORY_SERVICE_FALLBACKS[0])
 
 # Reads what a device keeps of a configuration of its own (a manufacturer's plug-in's,
 # which its parameters do not hold) off it; what it returns, its caller decodes.
@@ -327,7 +334,11 @@ async def recover_device(
         if progress is not None:
             progress(STAGE_PARAMETERS)
         parameter_segments = await read_parameter_memory(
-            programmer, application, read_segment=segment_read, unread=unread
+            programmer,
+            application,
+            read_segment=segment_read,
+            unread=unread,
+            master=master,
         )
         refused: dict[str, PropertyTarget] = {}
         property_values = await read_property_values(
@@ -520,6 +531,8 @@ async def recover_device_at(
     *,
     negotiate_apdu: bool = True,
     interface_max_apdu_length: int | None = None,
+    over_couplers: bool = False,
+    got_through: Callable[[int], None] | None = None,
     progress: Callable[[str], None] | None = None,
     attempts: int = 3,
     retry_delay: float = 1.5,
@@ -553,14 +566,20 @@ async def recover_device_at(
     connection under sustained load - a ``DisconnectRequest``, a missing ACK, or a
     timeout that a table read did not tolerate) reconnects and retries the whole
     device up to ``attempts`` times, so one bus hiccup does not fail a device on a
-    large scan. Every retry falls back to the mandatory 15-octet APDU, which every
+    large scan. A retry falls back to the mandatory 15-octet APDU, which every
     device and interface can carry: a device whose longer frames the interface drops
-    then still recovers, just more slowly. The last error is raised if every attempt
-    fails.
+    then still recovers, just more slowly. With ``over_couplers`` (there are couplers on
+    the way, and one may pass less than it told) the first retry after longer frames than
+    55 octets takes 55, and there is one attempt more, so that as many as without it take
+    15. ``got_through`` gets the APDU length of a retry that succeeded: 55 after longer
+    frames had failed, 15 only when 55 had failed after these too, as one failure may be a
+    mere disturbance. The last error is raised if every attempt fails.
     """
     target = IndividualAddress(address)
     last_exc: Exception | None = None
     connected = False
+    negotiated: int | None = None
+    tried_in_between = False
 
     async def disconnect() -> None:
         nonlocal connected
@@ -569,7 +588,9 @@ async def recover_device_at(
             with contextlib.suppress(ManagementConnectionError, XKNXException):
                 await xknx.management.disconnect(target)
 
-    for attempt in range(max(attempts, 1)):
+    attempts = max(attempts, 1)
+    attempt = 0
+    while attempt < attempts:
         try:
             connection = await connect(xknx, target)
             connected = True
@@ -586,11 +607,21 @@ async def recover_device_at(
                         programmer.apdu_restricted_by = apdu_restriction(
                             device_max, interface_max_apdu_length
                         )
+                        negotiated = programmer.max_apdu_length
+                elif (
+                    over_couplers
+                    and attempt == 1
+                    and negotiated is not None
+                    and negotiated > _LENGTH_IN_BETWEEN
+                ):
+                    programmer.max_apdu_length = _LENGTH_IN_BETWEEN
+                    tried_in_between = True
+                    attempts += 1
                 else:
                     # An earlier attempt failed: drop to the mandatory 15 octets in case a
                     # longer frame the interface could not deliver was the cause.
                     programmer.max_apdu_length = DEFAULT_MAX_APDU_LENGTH
-            return await recover_device(
+            recovered = await recover_device(
                 programmer,
                 application,
                 address=str(target),
@@ -612,6 +643,9 @@ async def recover_device_at(
                 parameter_decoder=parameter_decoder,
                 ip_device=ip_device,
             )
+            if tried_in_between and got_through:
+                got_through(programmer.max_apdu_length)
+            return recovered
         except (ManagementConnectionError, XKNXException, MemoryReadNotAnswered) as exc:
             # Transport hiccup, or a long read the interface dropped (raised as
             # MemoryReadNotAnswered, which is not an XKNXException): reconnect and retry,
@@ -619,7 +653,8 @@ async def recover_device_at(
             last_exc = exc
         finally:
             await disconnect()
-        if attempt + 1 < attempts:
+        attempt += 1
+        if attempt < attempts:
             await asyncio.sleep(retry_delay)
     assert last_exc is not None
     raise last_exc

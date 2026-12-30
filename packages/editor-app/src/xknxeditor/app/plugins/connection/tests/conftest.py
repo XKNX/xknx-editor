@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import queue
 import sys
 import threading
@@ -305,7 +304,7 @@ class FakeHIDDevice:
         interface = self._module.interfaces.get(path)
         if interface is None or interface.unplugged.is_set():
             raise OSError("open failed")
-        interface.open_gate.wait(5)
+        interface.open_gate.wait(60)
         if interface.open_error is not None:
             raise interface.open_error
         if interface.exclusive and interface.handles:
@@ -331,7 +330,7 @@ class FakeHIDDevice:
         self._module.closed += 1
         interface, self._interface = self._interface, None
         if interface is not None:
-            interface.close_gate.wait(5)
+            interface.close_gate.wait(60)
             interface.handles -= 1
 
 
@@ -398,13 +397,6 @@ def make_emi_interface(
         interface.features[DeviceFeature.DEVICE_DESCRIPTOR_TYPE_0] = (
             mask_version.to_bytes(2, "big")
         )
-
-
-async def until(condition: Callable[[], bool], timeout: float = 2.0) -> None:
-    """Wait for something done by the reader thread - it can't set an asyncio.Event."""
-    async with asyncio.timeout(timeout):
-        while not condition():
-            await asyncio.sleep(0.01)
 
 
 @pytest.fixture

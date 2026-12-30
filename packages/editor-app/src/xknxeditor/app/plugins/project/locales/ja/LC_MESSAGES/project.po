@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "デバイス"
 
+msgid "First Label"
+msgstr "最初のラベル"
+
 msgid "Manufacturer"
 msgstr "メーカー"
 
@@ -63,6 +66,12 @@ msgstr "「{add_device}」または「{add_objects}」でオブジェクトを�
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "行ごとにグループ・アドレスを選択するか、「{match}」または「{sequential}」ですべての行を埋めます。"
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "{row} 行 {column} 列 ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "使いかけのシートのために、最初のシートで印刷を始めるラベルです。左上から行ごとに数えます。"
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "「{link_all}」は、グループ・アドレスが選択されているすべての行をリンクします。"
@@ -675,6 +684,12 @@ msgstr "プロジェクトID"
 
 msgid "Original Project ID"
 msgstr "元のプロジェクトID"
+
+msgid "Project Number"
+msgstr "プロジェクト番号"
+
+msgid "Contract Number"
+msgstr "契約番号"
 
 msgid "Master Data (Signed)"
 msgstr "マスター・データ（署名付き）"
@@ -1441,6 +1456,20 @@ msgstr "フォルダーを削除"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "このフォルダーとその中のすべてのグループ・アドレスを削除しますか？この操作は元に戻せます。"
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "このフォルダーは空です。削除しますか？この操作は元に戻せます。"
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "その中のグループ{count}件も削除されます。"
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "グループ・アドレス{count}件が削除されます。"
+
+msgid "There is no group address in it."
+msgstr "この中にグループ・アドレスはありません。"
+
 msgid "Invalid address or already in use."
 msgstr "無効なアドレスか、すでに使用されています。"
 
@@ -1807,6 +1836,18 @@ msgstr "MCPクライアントによって開始されました。"
 msgid "failed"
 msgstr "失敗"
 
+msgid "Show Device"
+msgstr "デバイスを表示"
+
+msgid "This is no operation on a device of the project"
+msgstr "これはプロジェクトのデバイスに対する操作ではありません"
+
+msgid "This operation belongs to a project opened before"
+msgstr "この操作は以前に開いていたプロジェクトのものです"
+
+msgid "The device was deleted from the project"
+msgstr "デバイスはプロジェクトから削除されました"
+
 msgid "No details available"
 msgstr "詳細はありません"
 
@@ -1926,6 +1967,10 @@ msgstr "有効"
 
 msgid "Deactivated"
 msgstr "無効"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}：グループ・オブジェクト {object} のデータ・タイプは {object_type} ですが、グループ・アドレス {address} は {type} のままです"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2510,6 +2555,21 @@ msgstr "{name} のみ"
 
 msgid "Different"
 msgstr "相違あり"
+
+msgid "All differences"
+msgstr "すべての差異"
+
+msgid "Filter differences…"
+msgstr "差異をフィルター…"
+
+msgid "No difference fits the filter."
+msgstr "フィルターに一致する差異はありません。"
+
+msgid "This element was deleted since the comparison."
+msgstr "この要素は比較後に削除されました。"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "別の処理がプロジェクトを使用しています。しばらくしてからもう一度お試しください。"
 
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
@@ -3778,6 +3838,14 @@ msgstr[0] "{count}件を更新しました"
 msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count}件のグループの説明が変更されました。"
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count}件のグループの名前が変更されました："
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count}件のグループ・アドレスの名前が変更されました："
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6929,6 +6997,15 @@ msgstr "チャンネル割り当て"
 msgid "No channel assignments saved on this line."
 msgstr "このラインに保存されたチャンネル割り当てはありません。"
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel}（アドレス {short_address} 用に保存済み）"
+
+msgid "Saved for another device ({address})"
+msgstr "別のデバイス用に保存済み（{address}）"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "「割り当て解除」は、アドレス {short_address} 用に保存された割り当て（{address}）を削除します。"
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "この種類のチャンネルはデバイスパラメータで有効になっていません。"
 
@@ -7025,6 +7102,16 @@ msgstr "送信も受信もしません"
 
 msgid "The product data of the device is missing"
 msgstr "デバイスの製品データがありません"
+
+msgid "Not linked yet"
+msgstr "まだリンクされていません"
+
+msgid "Sender: {devices}"
+msgstr "送信元: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "リンク済みのグループ・オブジェクト: {count}件"
 
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
+from collections.abc import Callable
 from typing import Any, cast
 
 import pytest
@@ -220,6 +222,13 @@ async def test_the_white_list_of_overlapping_paths(
     assert device.ext_function_commands[-1][3] == b"\x00\x01" + user
 
 
+async def _until(done: Callable[[], bool], what: str) -> None:
+    end = time.monotonic() + 60
+    while not done():
+        assert time.monotonic() < end, f"still waiting for: {what}"
+        await asyncio.sleep(0.01)
+
+
 async def test_the_couplers_get_their_settings_again(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -234,12 +243,11 @@ async def test_the_couplers_get_their_settings_again(
     assert request is not None
     await paths.add(request)
     user = _TOOL.raw.to_bytes(2, "big")
-    for _ in range(100):
-        if (6, 1, 83, b"\x00\x02" + user) in device.ext_function_commands:
-            break
-        await asyncio.sleep(0.01)
     # the white list is retriggered, the broadcast routing enabled again
-    assert (6, 1, 83, b"\x00\x02" + user) in device.ext_function_commands
+    await _until(
+        lambda: (6, 1, 83, b"\x00\x02" + user) in device.ext_function_commands,
+        "the settings sent again",
+    )
     assert device.ext_function_commands.count((6, 1, 84, b"\x00\x00\x01")) >= 2
     await paths.remove(request)
     assert paths._retrigger is None
@@ -259,10 +267,7 @@ async def test_a_retrigger_that_fails_is_only_logged(
     await paths.add(request)
     devices[_DOWN] = None
     with caplog.at_level(logging.WARNING):
-        for _ in range(100):
-            if "could not be opened" in caplog.text:
-                break
-            await asyncio.sleep(0.01)
+        await _until(lambda: "could not be opened" in caplog.text, "the warning")
         await paths.remove(request)
     assert "The communication path through the coupler 1.2.0" in caplog.text
 

@@ -217,6 +217,10 @@ class QueueItem:
     # Only an explicitly confirmed retry may take over a running request's reservation.
     reservation: object = field(default_factory=object, repr=False, compare=False)
     generation: int = field(default=0, init=False)
+    # Its device was in the project then: one added later with the same id is another one.
+    requested_at: datetime.datetime = field(
+        default_factory=lambda: datetime.datetime.now(datetime.UTC), init=False
+    )
     # Names it for an MCP client from waiting to the history.
     operation_id: int = field(default_factory=lambda: next(_operation_ids), init=False)
     # An address download waits for the programming button.

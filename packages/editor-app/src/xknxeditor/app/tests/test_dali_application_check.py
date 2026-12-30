@@ -32,6 +32,13 @@ _SIBLINGS = [
     ("M-019C_A-C030-40-B402-O00EF", "019CC03040"),  # Johnson Controls, two lines
     ("M-006C_A-C02F-40-06FB-O00EF", "006CC02F40"),  # Eelectron, one line
 ]
+# Siblings of the Theben P64 V2, on object 7.
+_P64_SIBLINGS = [
+    ("M-0064_A-7311-21-35AD-O00EF", "0064731121"),  # Schneider
+    ("M-006C_A-C031-21-DA28-O00EF", "006CC03121"),  # Eelectron
+    ("M-019C_A-C031-21-9348-O00EF", "019CC03121"),  # Johnson Controls
+    ("M-0077_A-DA11-21-A287-O00EF", "0077DA1121"),  # Intesis
+]
 
 
 class _Gateway:
@@ -150,9 +157,13 @@ async def test_a_checked_gateway_is_written_on_its_own_object(
         (_SCHNEIDER_1CH_11, ""),
         *(
             (app_id, other)
-            for app_id, own in _SIBLINGS
-            for other in ("", *(p for _, p in _SIBLINGS if p != own))
+            for siblings in (_SIBLINGS, _P64_SIBLINGS)
+            for app_id, own in siblings
+            for other in ("", *(p for _, p in siblings if p != own))
         ),
+        ("M-0064_A-7311-21-35AD-O00EF", "0064731120"),  # an older version
+        ("M-006C_A-C031-21-DA28-O00EF", "006CC03122"),
+        ("M-0077_A-DA11-21-A287-O00EF", "0048DA1121"),  # its Theben sibling
         ("M-00EF_A-DA22-11-9CCD", "00EFDA2210"),  # version 1.0
         ("M-00B6_A-DA23-11-18C6-O00EF", "00B6DA2310"),
         ("M-019C_A-C02F-40-462D-O00EF", "019CC02F11"),
@@ -175,17 +186,18 @@ async def test_another_application_in_a_checked_gateway_is_refused(
 
 
 @pytest.mark.parametrize(
-    ("app_id", "application"),
+    ("app_id", "application", "object_index"),
     [
-        (_THEBEN_S64, "0048DA2221"),
-        (_THEBEN_S128, "0048DA2321"),
-        (_SCHNEIDER_1CH, "0064731240"),
-        (_SCHNEIDER_1CH_11, "0064731211"),
-        *_SIBLINGS,
+        (_THEBEN_S64, "0048DA2221", 6),
+        (_THEBEN_S128, "0048DA2321", 6),
+        (_SCHNEIDER_1CH, "0064731240", 6),
+        (_SCHNEIDER_1CH_11, "0064731211", 6),
+        *((*sibling, 6) for sibling in _SIBLINGS),
+        *((*sibling, 7) for sibling in _P64_SIBLINGS),
     ],
 )
-async def test_read_only_checked_gateways_read_on_object_6_and_refuse_writes(
-    run: Any, app_id: str, application: str
+async def test_read_only_checked_gateways_read_on_their_object_and_refuse_writes(
+    run: Any, app_id: str, application: str, object_index: int
 ) -> None:
     seen: list[int] = []
 
@@ -194,7 +206,7 @@ async def test_read_only_checked_gateways_read_on_object_6_and_refuse_writes(
         await commissioner.connection.read_firmware()
 
     gateway = await run(app_id, application, read_op)
-    assert gateway.identified and seen == [6] and not gateway.written
+    assert gateway.identified and seen == [object_index] and not gateway.written
     with pytest.raises(DaliCommissioningError, match="only read"):
         await run(app_id, application, _all_on)
     assert not run.gateway.written

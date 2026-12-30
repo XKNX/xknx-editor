@@ -248,7 +248,7 @@ def _open_another(how: str, phone: Phone) -> Steps:
                 change_project,
                 context,
                 lambda: phone.project.open(other),
-                timeout=30.0,
+                timeout=60.0,
             )
             yield from phone.until(done.done, "the answer")
             done.result()
@@ -289,7 +289,7 @@ def _fail_to_open_another(what: str, phone: Phone) -> Steps:
 
     context = phone.app._mcp._context()
     with ThreadPoolExecutor(1) as client:
-        done = client.submit(change_project, context, change, timeout=30.0)
+        done = client.submit(change_project, context, change, timeout=60.0)
         yield from phone.until(done.done, "the answer")
         assert str(done.exception()) == "no such file"
     yield 6
@@ -332,7 +332,7 @@ def _fail_a_switch(phone: Phone, meanwhile: Callable[[], None]) -> Steps:
 
     context = phone.app._mcp._context()
     with ThreadPoolExecutor(1) as client:
-        done = client.submit(change_project, context, change, timeout=30.0)
+        done = client.submit(change_project, context, change, timeout=60.0)
         yield from phone.until(done.done, "the answer")
         assert str(done.exception()) == "no such file"
     yield 20

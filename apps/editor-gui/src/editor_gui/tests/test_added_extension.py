@@ -100,7 +100,10 @@ def _preflight(path: Path) -> Path:
 
 def _labels(path: Path) -> Path:
     panel: Any = SimpleNamespace(
-        _label_dialog=_closed(path), _label_open_after=False, _label_content="new"
+        _label_dialog=_closed(path),
+        _label_open_after=False,
+        _label_prints_sheet=False,
+        _label_content="new",
     )
     ToolsPanel._poll_label_dialog(panel)
     return _written(path)

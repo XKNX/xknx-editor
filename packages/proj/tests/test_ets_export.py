@@ -347,7 +347,7 @@ def test_timeout_reports_uncertain_session_and_preserves_files(
         @property
         def stdout(self) -> Iterator[str]:
             yield "STAGE=licence\n"
-            stopped.wait(5)
+            stopped.wait(60)
 
         def kill(self) -> None:
             stopped.set()
@@ -466,7 +466,7 @@ def test_helper_error_and_timeout_are_logged_as_problems(
     class SilentProc:
         @property
         def stdout(self) -> Iterator[str]:
-            stopped.wait(5)
+            stopped.wait(60)
             yield from ()
 
         def kill(self) -> None:

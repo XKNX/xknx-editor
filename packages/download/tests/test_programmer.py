@@ -1087,6 +1087,31 @@ async def test_a_raw_function_property_of_an_extended_object() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    ("code", "text"), [(0xF2, "returned E_COMMAND_INVALID"), (0xA1, "returned 0xa1")]
+)
+async def test_a_refused_function_property_of_an_extended_object(
+    code: int, text: str
+) -> None:
+    """The error names the return code, also one that only the function itself defines."""
+    from xknx.telegram.apci import FunctionPropertyExtStateResponse
+
+    from xknxeditor.download.programmer import extended_object_index
+
+    # as received: object type 6, instance 2, property 84, the return code
+    response = FunctionPropertyExtStateResponse.from_knx(
+        b"\x01\xd6" + bytes.fromhex("0006002054") + bytes([code])
+    )
+    programmer = DeviceProgrammer(cast("Any", _ExtConnection(response)))
+    index = extended_object_index(6, 2)
+    with pytest.raises(LoadStateError, match=text):
+        await programmer.invoke_function_property(index, 84, b"\x00")
+    with pytest.raises(LoadStateError, match=text):
+        await programmer.read_function_property(index, 84)
+    raw = await programmer.function_property_raw(index, 84, b"\x00", command=True)
+    assert raw == bytes([code])
+
+
 async def test_the_filter_table_is_opened_and_then_read_in_blocks_of_11() -> None:
     device = FakeDevice()
     table = bytes(range(30))

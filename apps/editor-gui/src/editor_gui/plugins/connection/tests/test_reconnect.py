@@ -21,11 +21,11 @@ from xknx.io.gateway_scanner import GatewayDescriptor
 from xknxeditor.app.plugins.connection import session as session_module
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.connection.session import ConnectionSession
-from xknxeditor.app.plugins.connection.tests.conftest import until
 from xknxeditor.app.plugins.connection.tests.server.conftest import FakeInterface
 from xknxeditor.app.plugins.connection.xknx_server import KNXIPTunnellingServer
 from xknxeditor.app.plugins.monitor.records import RecordKind
 from xknxeditor.app.plugins.monitor.service import LINK_LAYER_KINDS, MonitorService
+from xknxeditor.app.tests.waiting import until
 
 from .usb_connection_support import _plugin as _connectable_plugin
 
@@ -247,7 +247,7 @@ async def test_an_outage_after_a_forced_reconnect_has_its_own_grace(
         now += 21
         await until(lambda: forced == 1)
         server = await _tunnelling_server(port)
-        await until(lambda: plugin.connected and plugin._link_up, timeout=10)
+        await until(lambda: plugin.connected and plugin._link_up)
 
         now += 3600
         await server.stop()
@@ -410,9 +410,9 @@ async def test_the_group_monitor_records_a_real_loss_once() -> None:
         plugin._interface._interface.auto_reconnect_wait = 0.01
         await server.stop()
         # On Windows, each attempt to reach the closed port takes 2 s.
-        await until(lambda: reports.count(False) >= 3, timeout=20)
+        await until(lambda: reports.count(False) >= 3)
         server = await _tunnelling_server(port)
-        await until(lambda: reports[-1], timeout=10)
+        await until(lambda: reports[-1])
         for kind in LINK_LAYER_KINDS:
             assert [r.kind for r in monitor.channel(kind).log.snapshot()] == [
                 RecordKind.START,
