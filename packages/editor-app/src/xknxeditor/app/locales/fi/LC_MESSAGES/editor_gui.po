@@ -1128,8 +1128,8 @@ msgstr "Lataa"
 msgid "Install Update"
 msgstr "Asenna päivitys"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "Asenna päivitys lataa asennusohjelman, sulkee XKNX Editorin ja käynnistää sen uudelleen avoimen projektin kanssa."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "Asenna päivitys lataa päivityksen, sulkee XKNX Editorin ja käynnistää sen uudelleen avoimen projektin kanssa."
 
 msgid "Downloading the update…"
 msgstr "Ladataan päivitystä…"

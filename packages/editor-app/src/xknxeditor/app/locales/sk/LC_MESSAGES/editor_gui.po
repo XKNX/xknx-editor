@@ -1162,8 +1162,8 @@ msgstr "Kopírovať odkaz"
 msgid "Install Update"
 msgstr "Nainštalovať aktualizáciu"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "„Nainštalovať aktualizáciu“ stiahne inštalačný program, zatvorí XKNX Editor a znova ho spustí s otvoreným projektom."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "„Nainštalovať aktualizáciu“ stiahne aktualizáciu, zatvorí XKNX Editor a znova ho spustí s otvoreným projektom."
 
 msgid "Downloading the update…"
 msgstr "Sťahuje sa aktualizácia…"

@@ -2416,7 +2416,7 @@ class MenuStrings:
     @property
     def UPDATE_INSTALL_HINT(self) -> str:
         return _(
-            "Install Update downloads the installer, closes XKNX Editor and starts it again "
+            "Install Update downloads the update, closes XKNX Editor and starts it again "
             "with the open project."
         )
 

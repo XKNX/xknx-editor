@@ -1128,8 +1128,8 @@ msgstr "Λήψη"
 msgid "Install Update"
 msgstr "Εγκατάσταση Ενημέρωσης"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "Η «Εγκατάσταση Ενημέρωσης» κατεβάζει το πρόγραμμα εγκατάστασης, κλείνει το XKNX Editor και το εκκινεί ξανά με το ανοιχτό έργο."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "Η «Εγκατάσταση Ενημέρωσης» κατεβάζει την ενημέρωση, κλείνει το XKNX Editor και το εκκινεί ξανά με το ανοιχτό έργο."
 
 msgid "Downloading the update…"
 msgstr "Λήψη της ενημέρωσης…"

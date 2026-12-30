@@ -1146,8 +1146,8 @@ msgstr "Link kopiëren"
 msgid "Install Update"
 msgstr "Update installeren"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "'Update installeren' downloadt het installatieprogramma, sluit XKNX Editor en start het daarna opnieuw met het geopende project."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "'Update installeren' downloadt de update, sluit XKNX Editor en start het daarna opnieuw met het geopende project."
 
 msgid "Downloading the update…"
 msgstr "Update wordt gedownload…"

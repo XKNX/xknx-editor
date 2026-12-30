@@ -1124,8 +1124,8 @@ msgstr "下载"
 msgid "Install Update"
 msgstr "安装更新"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "“安装更新”会下载安装程序，关闭 XKNX Editor，然后使用打开的项目重新启动它。"
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "“安装更新”会下载更新，关闭 XKNX Editor，然后使用打开的项目重新启动它。"
 
 msgid "Downloading the update…"
 msgstr "正在下载更新…"

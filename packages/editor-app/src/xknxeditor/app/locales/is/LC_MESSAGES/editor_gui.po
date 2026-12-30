@@ -1158,8 +1158,8 @@ msgstr "Afrita hlekk"
 msgid "Install Update"
 msgstr "Setja upp uppfærslu"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "„Setja upp uppfærslu“ sækir uppsetningarforritið, lokar XKNX Editor og ræsir hann aftur með opna verkefninu."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "„Setja upp uppfærslu“ sækir uppfærsluna, lokar XKNX Editor og ræsir hann aftur með opna verkefninu."
 
 msgid "Downloading the update…"
 msgstr "Sækir uppfærsluna…"
