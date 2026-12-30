@@ -208,6 +208,9 @@ msgstr "Διακοπή Παρακολούθησης Bus"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Η θύρα επικοινωνίας απαιτεί KNX IP Secure, αλλά ούτε το έργο ούτε κάποιο φορτωμένο keyring περιέχει τους κωδικούς της."
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "Αυτή η θύρα επικοινωνίας ήταν ασφαλισμένη με KNX IP Secure, αλλά τώρα δεν το δηλώνει ή δεν απαντά. Ο επεξεργαστής συνδέεται χωρίς KNX IP Secure μόνο αν το επιλέξετε."
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "Η θύρα επικοινωνίας δεν είναι προσβάσιμη ή δεν απαντά."
 
@@ -250,6 +253,15 @@ msgstr "Έκδοση Core: {version}"
 msgid "Services: {services}"
 msgstr "Υπηρεσίες: {services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "Σύνδεση χωρίς KNX IP Secure"
+
+msgid "Secured with KNX IP Secure"
+msgstr "Ασφαλισμένη με KNX IP Secure"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "Μη ασφαλισμένη με KNX IP Secure"
+
 msgid "Retry: {target}"
 msgstr "Επανάληψη: {target}"
 
@@ -270,6 +282,9 @@ msgstr "Το XKNX Editor δεν μπόρεσε να καθορίσει μια δ
 
 msgid "The connection {name} is not available."
 msgstr "Η σύνδεση {name} δεν είναι διαθέσιμη."
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "Για να χρησιμοποιήσετε τη θύρα επικοινωνίας χωρίς KNX IP Secure, ακυρώστε και συνδεθείτε σε αυτήν από το μενού Gateway. Όταν αυτό αποτύχει, το μενού προσφέρει «{action}»."
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "Αντ' αυτού, μπορείτε να χρησιμοποιήσετε οποιαδήποτε από τις συνδέσεις που αναφέρονται παρακάτω."

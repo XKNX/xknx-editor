@@ -904,6 +904,8 @@ class TelegramView:
                 local=(local.address if local is not None else None)
                 or connection_strings.LOCAL_DEVICE_ADDRESS_UNKNOWN
             )
+        if error == "secured":
+            return S.BUSMON_NOT_SECURED
         text = {
             "unsupported": S.BUSMON_UNSUPPORTED,
             "busy": S.BUSMON_BUSY,

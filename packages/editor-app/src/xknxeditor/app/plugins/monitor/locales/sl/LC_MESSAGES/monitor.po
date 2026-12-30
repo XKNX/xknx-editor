@@ -40,6 +40,9 @@ msgstr "Naslov prehoda ni nastavljen."
 msgid "The interface does not support bus monitor mode."
 msgstr "Vmesnik ne podpira načina monitorja vodila."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Monitor vodila ne podpira KNX IP Secure, s katerim je bil ta vmesnik nazadnje povezan."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Monitor vodila za to vrsto povezave ni podprt. Potrebuje povezavo s tuneliranjem."
 

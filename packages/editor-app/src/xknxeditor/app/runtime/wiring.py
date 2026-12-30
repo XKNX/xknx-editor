@@ -43,6 +43,8 @@ def use_project_lookups(
     # editor's own connection: from the project, else from the loaded keyring.
     connection.project_tunnels = project.secure_tunnels
     connection.project_backbone = project.secure_backbone
+    connection.project_secures_tunnels = project.secures_tunnels
+    connection.project_secures_routing = lambda: project.backbone_security() == "On"
     connection.project_data_secure = project.data_secure_tables
     connection.project_secure_sender = lambda address, write: (
         project.secure_group_sender(address, write=write)

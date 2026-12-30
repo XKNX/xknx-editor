@@ -40,6 +40,9 @@ msgstr "Nu este setată nicio adresă de gateway."
 msgid "The interface does not support bus monitor mode."
 msgstr "Interfața nu acceptă modul monitor de magistrală."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Monitorul de magistrală nu acceptă KNX IP Secure, cu care această interfață a fost conectată ultima dată."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Monitorul de magistrală nu este acceptat pentru acest tip de conexiune. Necesită o conexiune prin tunelare."
 

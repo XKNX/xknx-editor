@@ -208,6 +208,9 @@ msgstr "Unprogrammiertes Gerät (Werkseinstellungsadresse 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Die Schnittstelle erfordert KNX IP Secure, aber weder das Projekt noch ein geladener Keyring enthält ihre Passwörter."
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "Diese Schnittstelle war mit KNX IP Secure gesichert, meldet es jetzt aber nicht oder antwortet nicht. Ohne KNX IP Secure verbindet der Editor nur, wenn Sie das wählen."
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "Die Schnittstelle ist nicht erreichbar oder antwortet nicht."
 
@@ -250,6 +253,15 @@ msgstr "Core-Version: {version}"
 msgid "Services: {services}"
 msgstr "Dienste: {services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "Ohne KNX IP Secure verbinden"
+
+msgid "Secured with KNX IP Secure"
+msgstr "Mit KNX IP Secure gesichert"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "Nicht mit KNX IP Secure gesichert"
+
 msgid "Retry: {target}"
 msgstr "Wiederholen: {target}"
 
@@ -270,6 +282,9 @@ msgstr "XKNX Editor konnte keine verfügbare Verbindung ermitteln."
 
 msgid "The connection {name} is not available."
 msgstr "Die Verbindung {name} ist nicht verfügbar."
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "Um die Schnittstelle ohne KNX IP Secure zu verwenden, brechen Sie ab und verbinden Sie sich im Menü Gateway mit ihr. Schlägt das fehl, bietet das Menü „{action}“ an."
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "Sie können stattdessen eine der unten aufgeführten Verbindungen verwenden."

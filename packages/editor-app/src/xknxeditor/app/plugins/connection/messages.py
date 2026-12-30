@@ -349,6 +349,12 @@ class ConnectionMessages:
         )
 
     @property
+    def CONNECT_SECURED_BEFORE(self) -> str:
+        return _(
+            "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+        )
+
+    @property
     def CONNECT_NOT_REACHED(self) -> str:
         return _("The interface cannot be reached or does not answer.")
 

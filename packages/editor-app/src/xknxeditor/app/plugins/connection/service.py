@@ -498,6 +498,10 @@ class ConnectionService(ConnectionStateMonitor):
         # Number, group addresses sent secured)``; they take precedence over the keyring.
         self.project_tunnels: Callable[[str], list[SecureTunnel]] | None = None
         self.project_backbone: Callable[[], tuple[bytes, int] | None] | None = None
+        # Whether the project secures the tunnels of the interface at an address, and whether it
+        # has KNX IP Secure routing switched on (not only Auto).
+        self.project_secures_tunnels: Callable[[str], bool] | None = None
+        self.project_secures_routing: Callable[[], bool] | None = None
         self._group_keys: dict[int, bytes] = {}
         # Gets each new version of them, a copy of its own, before the connection uses it.
         self.on_group_keys: Callable[[dict[int, bytes]], None] | None = None
@@ -2066,6 +2070,28 @@ class ConnectionService(ConnectionStateMonitor):
             if key is not None:
                 backbone = (key, 2000)
         return backbone
+
+    def backbone_must_be_secured(self) -> bool:
+        """Whether the project has KNX IP Secure routing switched on."""
+        return (
+            self.project_secures_routing is not None and self.project_secures_routing()
+        )
+
+    def tunnels_secured(self, interface_address: str) -> bool:
+        """Whether the project secures the tunnels of its interface at ``interface_address``, or
+        the loaded keyring has credentials for them; also without a project that has it."""
+        if self.project_secures_tunnels is None or self.project_secures_tunnels(
+            interface_address
+        ):
+            return True
+        secrets = (
+            self.keyring.ip_secrets(interface_address)
+            if self.keyring is not None
+            else None
+        )
+        return secrets is not None and bool(
+            secrets.tunnels or secrets.device_authentication_code
+        )
 
     def data_secure(
         self, local_address: int | None = None, rf_domain_address: int | None = None

@@ -208,6 +208,9 @@ msgstr "Зупинити монітор шини"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Інтерфейс вимагає KNX IP Secure, але ні проєкт, ні завантажена в'язка ключів не містять його паролів."
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "Цей інтерфейс був захищений за допомогою KNX IP Secure, але зараз не повідомляє про це або не відповідає. Редактор під'єднається без KNX IP Secure, лише якщо ви це виберете."
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "Інтерфейс недоступний або не відповідає."
 
@@ -250,6 +253,15 @@ msgstr "Версія ядра: {version}"
 msgid "Services: {services}"
 msgstr "Служби: {services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "Під'єднатися без KNX IP Secure"
+
+msgid "Secured with KNX IP Secure"
+msgstr "Захищено за допомогою KNX IP Secure"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "Не захищено за допомогою KNX IP Secure"
+
 msgid "Retry: {target}"
 msgstr "Повторити спробу: {target}"
 
@@ -270,6 +282,9 @@ msgstr "XKNX Editor не може визначити доступне підкл
 
 msgid "The connection {name} is not available."
 msgstr "Підключення {name} не доступне."
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "Щоб використовувати інтерфейс без KNX IP Secure, натисніть «Скасувати» і підключіться до нього в меню «Шлюз». Якщо це не вдасться, у меню з'явиться «{action}»."
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "Замість ви можете використовувати будь-які перераховані нижче з'єднання."

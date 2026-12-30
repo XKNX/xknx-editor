@@ -802,9 +802,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         always false there.
 
         ``error`` is why the last connect failed, while ``state`` is "error", else null.
-        ``retry`` {target, refused} is then what connection_retry connects to, as the Gateway
-        menu names it (``refused``: why it cannot, e.g. a configured connection deleted since,
-        else null); null while nothing failed.
+        ``retry`` {target, refused, unsecured_refused} is then what connection_retry connects to,
+        as the Gateway menu names it (``refused``: why it cannot, e.g. a configured connection
+        deleted since, else null; ``unsecured_refused`` true: the interface is only connected with
+        KNX IP Secure, and the connection would not be secured. Only the user can allow that, with
+        Connect Without KNX IP Secure in the Gateway menu); null while nothing failed.
+
+        ``secured`` tells whether the open connection uses KNX IP Secure; null while not connected
+        and for a KNX USB interface.
 
         ``startup_question`` tells whether the first start's question whether to connect to the
         KNX bus at startup still waits for an answer; the editor searches and connects nothing by
@@ -857,12 +862,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "multicast_group": conn.multicast_group,
             "routing": conn.is_routing,
             "connection_type": conn.connection_type,
+            "secured": conn.secured,
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
             "startup_question": conn.startup_question_open,
             "programming_mode": _programming_led(),
             "error": conn.connect_error,
-            "retry": {"target": conn.retry_target, "refused": conn.retry_refusal}
+            "retry": {
+                "target": conn.retry_target,
+                "refused": conn.retry_refusal,
+                "unsecured_refused": conn.unsecured_refused,
+            }
             if conn.retry_target is not None
             else None,
         }

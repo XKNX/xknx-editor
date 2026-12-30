@@ -208,6 +208,9 @@ msgstr "Nenaprogramované zariadenie (výrobná adresa 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Rozhranie vyžaduje KNX IP Secure, ale jeho heslá neobsahuje projekt ani načítaný zväzok kľúčov."
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "Toto rozhranie bolo zabezpečené pomocou KNX IP Secure, teraz to však nehlási alebo neodpovedá. Editor sa bez KNX IP Secure pripojí len vtedy, keď to zvolíte."
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "Rozhranie nie je dostupné alebo neodpovedá."
 
@@ -250,6 +253,15 @@ msgstr "Verzia jadra: {version}"
 msgid "Services: {services}"
 msgstr "Služby: {services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "Pripojiť bez KNX IP Secure"
+
+msgid "Secured with KNX IP Secure"
+msgstr "Zabezpečené pomocou KNX IP Secure"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "Nezabezpečené pomocou KNX IP Secure"
+
 msgid "Retry: {target}"
 msgstr "Skúsiť znova: {target}"
 
@@ -270,6 +282,9 @@ msgstr "XKNX Editor nedokázal určiť dostupné pripojenie."
 
 msgid "The connection {name} is not available."
 msgstr "Pripojenie {name} nie je dostupné."
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "Ak chcete rozhranie použiť bez KNX IP Secure, zrušte dialóg a pripojte sa k nemu v ponuke Brána. Keď to zlyhá, ponuka zobrazí „{action}“."
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "Namiesto toho môžete použiť ktorékoľvek z pripojení uvedených nižšie."

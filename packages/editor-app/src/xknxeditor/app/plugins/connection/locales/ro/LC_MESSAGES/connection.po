@@ -208,6 +208,9 @@ msgstr "Dispozitiv neprogramat (adresa implicită din fabrică 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Interfața necesită KNX IP Secure, dar nici proiectul, nici un keyring încărcat nu conține parolele ei."
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "Această interfață era securizată cu KNX IP Secure, dar acum nu mai raportează acest lucru sau nu răspunde. Editorul se conectează fără KNX IP Secure numai dacă alegeți acest lucru."
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "Interfața nu poate fi accesată sau nu răspunde."
 
@@ -250,6 +253,15 @@ msgstr "Versiune core: {version}"
 msgid "Services: {services}"
 msgstr "Servicii: {services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "Conectare fără KNX IP Secure"
+
+msgid "Secured with KNX IP Secure"
+msgstr "Securizată cu KNX IP Secure"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "Nesecurizată cu KNX IP Secure"
+
 msgid "Retry: {target}"
 msgstr "Reîncercare: {target}"
 
@@ -270,6 +282,9 @@ msgstr "XKNX Editor nu a putut determina o conexiune disponibilă."
 
 msgid "The connection {name} is not available."
 msgstr "Conexiunea {name} nu este disponibilă."
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "Pentru a folosi interfața fără KNX IP Secure, anulați și conectați-vă la ea din meniul Gateway. Când conectarea eșuează, meniul oferă „{action}”."
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "Puteți folosi în schimb oricare dintre conexiunile de mai jos."
