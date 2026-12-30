@@ -137,6 +137,7 @@ def test_a_taken_over_serial_number_queues_the_download_again(at_address: bool) 
         canceled_by_user=False,
         device_info=None,
         scope=DownloadScope.FULL,
+        scope_after_takeover=DownloadScope.FULL,
         test=False,
         node_id=7,
         medium_config=False,

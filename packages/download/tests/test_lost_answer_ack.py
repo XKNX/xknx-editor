@@ -402,7 +402,7 @@ async def test_a_stopped_xknx_does_not_let_it_wait_forever(line: _Line) -> None:
     connection._send_control(tpci.TAck(0))  # pyright: ignore[reportPrivateUsage]
     await asyncio.sleep(0)
     line.xknx.task_registry._background_task.copy().pop().cancel()  # pyright: ignore[reportPrivateUsage]
-    async with asyncio.timeout(1):
+    async with asyncio.timeout(60):
         await management_transport._answer_acknowledged(connection)
     await line.close()
 

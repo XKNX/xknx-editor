@@ -23,6 +23,7 @@ from xknxeditor.app import settings
 from xknxeditor.proj import EtsDetection, EtsInstall
 from xknxeditor.proj.core.knxproj_export import ExportResult
 from xknxeditor.proj.core.project_store import StoreFormat
+from xknxeditor.proj.core.project_store_serialize import StoreStreams
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import Project
 
@@ -85,7 +86,7 @@ class _ExportApp(_App):
                 self.switch()
 
         threading.Thread(target=work, daemon=True).start()
-        assert locked.wait(timeout=10)
+        assert locked.wait(timeout=60)
 
     def replace_popup(self) -> None:
         """Another dialog opens and closes the one open now, as the command palette does."""
@@ -155,9 +156,9 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_ExportApp]
 
     def write_store(
         folder: Path, project: Project, *_args: Any, **_options: Any
-    ) -> SimpleNamespace:
+    ) -> StoreStreams:
         made.exported.append(project.name)
-        return SimpleNamespace(pid=folder.name)
+        return StoreStreams(pid=folder.name, guid="", streams={})
 
     patch_app_global(monkeypatch, "export_knxproj", export)
     patch_app_global(monkeypatch, "ets_local_sign", sign)

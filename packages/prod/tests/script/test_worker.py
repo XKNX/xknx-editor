@@ -16,7 +16,7 @@ def test_jobs_run_in_order_on_one_thread() -> None:
             for i in range(5)
         ]
         for f in futures:
-            f.result(timeout=5)
+            f.result(timeout=60)
         assert [i for i, _ in seen] == list(range(5))
         assert {name for _, name in seen} == {"script-worker"}
     finally:

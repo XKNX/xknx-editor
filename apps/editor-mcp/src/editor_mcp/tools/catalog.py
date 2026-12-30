@@ -37,6 +37,7 @@ from xknxeditor.app.doc_links import MANUFACTURER_DOMAINS as _MANUFACTURER_DOMAI
 from xknxeditor.app.doc_links import domain_for as _domain_for
 from xknxeditor.app.doc_links import open_pdf
 from xknxeditor.app.doc_links import resolve_manual_url as _resolve_manual_url
+from xknxeditor.app.kept_products import kept_and_shared
 from xknxeditor.app.plugins.catalog.search_words import (
     having_words,
     product_search_text,
@@ -48,7 +49,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogItem
-    from xknxeditor.catalog import ProductSummary
+    from xknxeditor.catalog import DifferingProgram, ProductSummary
     from xknxeditor.prod.vd import LeftOut
 
 _SLOW = 300.0
@@ -87,13 +88,16 @@ def added_products(products: list[ProductSummary]) -> dict[str, Any]:
 
 
 def _imported(
-    added: list[ProductSummary], parts: list[LeftOut], skipped: list[dict[str, Any]]
+    added: list[ProductSummary],
+    parts: list[LeftOut],
+    skipped: list[dict[str, Any]],
+    differing: list[DifferingProgram],
 ) -> dict[str, Any]:
     """The result of an import tool; ``skipped``: the files inside a ZIP not imported."""
     result = with_left_out(added_products(added), parts)
     if skipped:
         result["not_imported"] = skipped
-    return result
+    return with_differing(result, differing)
 
 
 def with_left_out(result: dict[str, Any], parts: list[LeftOut]) -> dict[str, Any]:
@@ -101,6 +105,19 @@ def with_left_out(result: dict[str, Any], parts: list[LeftOut]) -> dict[str, Any
     anything."""
     if parts:
         result["left_out"] = [asdict(part) for part in parts]
+    return result
+
+
+def with_differing(
+    result: dict[str, Any], programs: list[DifferingProgram]
+) -> dict[str, Any]:
+    """``result`` of an import with the hardware programs the catalog has from a project with
+    other product data than the file, if any (see :func:`kept_and_shared`)."""
+    kept, shared = kept_and_shared(programs)
+    if kept:
+        result["differs_from_project"] = kept
+    if shared:
+        result["application_differs_from_project"] = shared
     return result
 
 
@@ -614,7 +631,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         a ZIP with .knxprod and .vd1-.vd5 files inside (as manufacturers hand them out; other files
         in it are ignored), at path on the editor host into the local catalog, keeping existing
         versions. For a file on a remote client, use catalog_import_product_bytes.
-        Returns {added_refs, added_versions, left_out?, not_imported?}: added_refs lists distinct product refs for added
+        Returns {added_refs, added_versions, left_out?, not_imported?, differs_from_project?,
+        application_differs_from_project?}: added_refs lists distinct product refs for added
         versions; each added_versions item has {product_ref_id, hardware2program_ref_id,
         application_id, application_version}. Pass product_ref_id and optional
         hardware2program_ref_id to project_add_device. left_out is only there when parts of a
@@ -624,21 +642,35 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         hardware2program_ref_id is null when the product was not imported because of it.
         not_imported is only there when files inside a ZIP could not be imported while others were:
         each {name, reason}; it also names an ETS project or another ZIP with products inside,
-        which are never unpacked. Nothing imported at all is an error with the reasons. Catalog
+        which are never unpacked. Nothing imported at all is an error with the reasons.
+        differs_from_project is only there when the catalog has products of the file from a
+        project with other product data: the list of their hardware2program_ref_id. The catalog
+        keeps the data from the project; ask the user whether to use the file's, by
+        catalog_delete_product and importing the file again (devices of open and other projects
+        then use it).
+        application_differs_from_project is only there when products from a project share an
+        application program with the file and its content differs: the list of their
+        hardware2program_ref_id. Devices with this application program use the version from the
+        project or the one from the file; tell the user. Do not delete these products for it: the
+        file may not have them, so importing it again would not bring them back. Catalog
         imports are outside project_undo history and do not program devices."""
         source = Path(path)
-        added, parts, skipped = import_product_files(ctx, source, source.name)
-        return _imported(added, parts, skipped)
+        differing: list[DifferingProgram] = []
+        added, parts, skipped = import_product_files(
+            ctx, source, source.name, differing.append
+        )
+        return _imported(added, parts, skipped, differing)
 
     @tool("write")
     def catalog_import_product_bytes(filename: str, data_base64: str) -> dict[str, Any]:
         """Import a .knxprod, an older .vd1-.vd5 product database (converted first), an OpenKNX
         release ZIP, or a ZIP with .knxprod and .vd1-.vd5 files inside from a remote client: pass its filename and base64 bytes as data_base64 (decoded size at most 25 MB).
         Prefer catalog_import_product for files on the editor host.
-        Returns {added_refs, added_versions, filename, size_bytes, left_out?, not_imported?};
-        filename is sanitized and size_bytes is the decoded size. left_out lists what of a product
+        Returns {added_refs, added_versions, filename, size_bytes, left_out?, not_imported?,
+        differs_from_project?, application_differs_from_project?}; filename is sanitized and size_bytes is the decoded size. left_out lists what of a product
         database could not be converted and not_imported the files inside a ZIP that were not
-        imported, as catalog_import_product does. added_refs lists distinct product refs for added versions;
+        imported, and differs_from_project and application_differs_from_project the products from
+        a project with other product data, as catalog_import_product does. added_refs lists distinct product refs for added versions;
         each added_versions item has {product_ref_id, hardware2program_ref_id, application_id,
         application_version}. Pass product_ref_id and optional hardware2program_ref_id to
         project_add_device. This changes the local catalog, outside project_undo history."""
@@ -659,9 +691,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         safe = re.sub(r"[^A-Za-z0-9._-]", "_", filename.rsplit("/", 1)[-1]) or "upload"
         if not safe.lower().endswith((".knxprod", ".zip")) and not is_vd_file(safe):
             safe += ".knxprod"
-        added, parts, skipped = import_product_files(ctx, raw, safe)
+        differing: list[DifferingProgram] = []
+        added, parts, skipped = import_product_files(ctx, raw, safe, differing.append)
         return {
-            **_imported(added, parts, skipped),
+            **_imported(added, parts, skipped, differing),
             "filename": safe,
             "size_bytes": len(raw),
         }
@@ -742,15 +775,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Save a local catalog product version as a .knxprod to the file ``dest`` (a path on the
         editor's machine), using hardware2program_ref_id and product_ref_id from the same
-        catalog_list_products item. The archive is the one the catalog reads the hardware program
+        catalog_list_products item. The archive is the product file the catalog has the product
         from, with only the manufacturer of the product and that of its application program (a
         product imported from a project comes without the project), so it can hold other products
         too.
 
-        Several products can share a hardware program (e.g. the colours of a push button), and the
-        catalog keeps one file per program, so that file may lack some of them. A product it lacks
-        is refused and nothing is written. Without product_ref_id, the file has to hold every
-        product the catalog lists for the program; otherwise the error names those it holds.
+        Several products can share a hardware program (e.g. the colours of a push button), each
+        from a product file of its own. Without product_ref_id, every product the catalog lists for
+        the program is exported; when no product file holds them all, they are joined in one, with
+        the application program the catalog uses. A product whose file is missing is refused and
+        nothing is written; without product_ref_id the error names those that can be exported.
         Product data from a project without a Catalog.xml cannot be exported: the error then says
         so, as the editor does.
 
@@ -783,7 +817,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             try:
                 export = export_products(catalog, program, asked)
             except ExportRefused as exc:
-                # Only what can be asked for: the file may also hold a product deleted since.
+                # Only what can be asked for: a file may also hold a product deleted since.
                 held = [
                     p.product_ref_id
                     for p in asked
@@ -791,7 +825,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ]
                 if product_ref_id is None and held:
                     raise ToolError(
-                        f"{exc}. The stored file of {program!r} holds {', '.join(held)}; pass "
+                        f"{exc}. The stored files of {program!r} hold {', '.join(held)}; pass "
                         "product_ref_id to export one of them"
                     ) from exc
                 raise ToolError(str(exc)) from exc
@@ -1011,13 +1045,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         nonempty list of id values from downloadable catalog_online_items entries. Omitted or empty
         language_ids uses the languages of catalog_online_language; otherwise use codes such as
         "de-DE".
-        Returns {added_refs, added_versions, failed?}; added_refs lists distinct product refs for
-        added versions;
+        Returns {added_refs, added_versions, failed?, differs_from_project?,
+        application_differs_from_project?}; added_refs lists distinct product refs for added
+        versions;
         each added_versions item has {product_ref_id, hardware2program_ref_id, application_id,
         application_version}. Pass product_ref_id and optional hardware2program_ref_id to
         project_add_device. ``failed`` lists the products that could not be downloaded or imported
         while others were, each {catalog_item_id, error}; when none could be, the call fails, with
-        the reason per product if they were downloaded one by one.
+        the reason per product if they were downloaded one by one. differs_from_project and
+        application_differs_from_project list the products from a project with other product data,
+        as catalog_import_product does.
         The import is outside project_undo history and does not program devices."""
         if not catalog_item_ids:
             raise ToolError("catalog_item_ids must not be empty")
@@ -1038,6 +1075,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return f"{type(exc).__name__}: {exc}"
 
         failed: list[dict[str, str]] = []
+        differing: list[DifferingProgram] = []
 
         def on_failure(item_id: str, exc: Exception) -> None:
             failed.append({"catalog_item_id": item_id, "error": reason(exc)})
@@ -1050,6 +1088,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     language_ids or None,
                     on_failure=on_failure,
                     requesting=partial(others_may_import, ctx),
+                    differing=differing.append,
                 ),
             )
         except Exception as exc:
@@ -1065,4 +1104,4 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         result = added_products(added)
         if failed:
             result["failed"] = failed
-        return result
+        return with_differing(result, differing)

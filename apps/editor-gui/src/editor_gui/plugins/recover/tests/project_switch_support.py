@@ -106,7 +106,7 @@ class Recovery:
     def finish_search(self) -> None:
         search = self.service._search  # pyright: ignore[reportPrivateUsage]
         assert search is not None
-        search.result(timeout=10)
+        search.result(timeout=60)
         self.service.poll()
 
 

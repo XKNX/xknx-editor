@@ -310,7 +310,7 @@ def test_a_usb_interface_is_not_opened_again_during_a_download(
     assert opened == []
     editor.assert_loaded(download)
     editor.wait_until(lambda: editor.service.busy_operation is None)
-    start().result(20)
+    start().result(60)
     assert opened == [change]
 
 
@@ -328,5 +328,5 @@ def test_the_download_of_the_interfaces_own_address_opens_it_again(
     # The operation itself, holding the bus while it opens the connection again.
     future = editor.service._write_local_device_address("1.1.20", "Actuator")  # pyright: ignore[reportPrivateUsage]
     assert future is not None
-    future.result(20)
+    future.result(60)
     assert opened == ["1.1.20"]

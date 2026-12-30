@@ -163,6 +163,9 @@ msgstr "Uruchom monitor magistrali"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Monitor magistrali łączy interfejs w trybie monitora magistrali. Gdy monitor magistrali działa, normalne połączenie jest zamknięte: w tym czasie nie można niczego wysyłać ani programować. Zatrzymanie monitora magistrali przywraca normalne połączenie.\n\nUruchomić monitor magistrali?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Monitor magistrali nie obsługuje KNX IP Secure, z którym ten interfejs był ostatnio połączony."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Monitor magistrali nie jest obsługiwany dla tego typu połączenia. Wymaga połączenia tunelowego."
 

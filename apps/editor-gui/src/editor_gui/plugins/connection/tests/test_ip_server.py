@@ -37,6 +37,7 @@ from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule
 from xknxeditor.app.plugins.connection.tests.server.conftest import RawClient, l_data
 from xknxeditor.app.plugins.connection.usb import UsbTarget
 from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
+from xknxeditor.app.tests.waiting import until
 
 from .usb_connection_support import _DEVICE, _plugin
 
@@ -231,9 +232,7 @@ class TestServer:
                 )
                 # the interface sends it to the bus with the tunnel's address
                 sent = bytes.fromhex("1100bce010f00a03010081")
-                async with asyncio.timeout(3):
-                    while sent not in fake_hid.interface.written_cemi():
-                        await asyncio.sleep(0.01)
+                await until(lambda: sent in fake_hid.interface.written_cemi())
                 # acknowledged, and the confirmation goes back to the tunnel
                 await client.receive(TunnellingAck)
                 await client.receive_cemi()
@@ -275,9 +274,7 @@ class TestServer:
                 )
                 # sent with the interface's address 1.0.2, not the tunnel's 1.0.240
                 sent = bytes.fromhex("1100bc6010021009" + "0080")
-                async with asyncio.timeout(3):
-                    while sent not in fake_hid.interface.written_cemi():
-                        await asyncio.sleep(0.01)
+                await until(lambda: sent in fake_hid.interface.written_cemi())
                 await client.receive(TunnellingAck)
                 # the tunnel sees its own address in the confirmation
                 confirmation = (await client.receive_cemi()).raw_cemi
@@ -457,9 +454,7 @@ class TestDialog:
             frames()
             clicks.items.add(f"{S.IP_SERVER_APPLY}##ip_apply")
             frames()
-            async with asyncio.timeout(5):
-                while not plugin.ip_server_running or plugin.ip_server_busy:
-                    await asyncio.sleep(0.01)
+            await until(lambda: plugin.ip_server_running and not plugin.ip_server_busy)
             settings = plugin.ip_server_settings
             assert settings.enabled and settings.listen == "localhost"
             assert not settings.discovery

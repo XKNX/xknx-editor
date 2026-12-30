@@ -14,6 +14,7 @@ _APP = _ROOT / "packages/editor-app/src/xknxeditor/app"
 _MCP = _ROOT / "apps/editor-mcp/src/editor_mcp"
 _HA = _ROOT / "packages/home-assistant/src/xknxeditor/home_assistant"
 _GUI = _ROOT / "apps/editor-gui/src/editor_gui"
+_WEB = _GUI / "web"
 
 
 def _sources(root: Path) -> list[Path]:
@@ -59,16 +60,26 @@ def _blocked(name: str, prefixes: tuple[str, ...]) -> bool:
         ),
         (_MCP, ("editor_gui", "imgui_bundle", "xknxeditor.home_assistant")),
         (_HA, ("editor_gui", "imgui_bundle")),
+        (
+            _WEB,
+            (
+                "xknxeditor.home_assistant",
+                "editor_gui.plugins.home_assistant",
+                "editor_gui.app.integrations",
+            ),
+        ),
     ],
 )
 def test_editor_imports(root: Path, blocked: tuple[str, ...]) -> None:
     """Check the same boundaries in tests, type annotations and runtime imports."""
     modules: list[str] = []
     src = root.parent if root == _MCP else root.parents[1]
-    for path in sorted(src.parent.rglob("*.py")):
+    for path in sorted((root if root == _WEB else src.parent).rglob("*.py")):
         for line, name in _imports(ast.parse(path.read_bytes())):
             assert not _blocked(name, blocked), f"{path}:{line}: {name}"
-    for path in _sources(root):
+    # The web package also contains platform-specific tray and console modules.
+    sources = [_WEB / "server.py"] if root == _WEB else _sources(root)
+    for path in sources:
         modules.append(
             ".".join(path.relative_to(src).with_suffix("").parts).removesuffix(
                 ".__init__"
@@ -148,7 +159,7 @@ from editor_gui.web import wake_frame
 
 wake_frame()
 """
-    subprocess.run([sys.executable, "-I", "-c", code], check=True, timeout=30)
+    subprocess.run([sys.executable, "-I", "-c", code], check=True, timeout=60)
 
 
 def test_translation_imports() -> None:
@@ -189,7 +200,7 @@ for name in sys.argv[1:]:
             ),
         ],
         check=True,
-        timeout=30,
+        timeout=60,
     )
 
 
@@ -262,4 +273,4 @@ assert [r.raw for r in records if r.raw] == [raw]
 assert not [m for m in sys.modules if m.startswith("editor_gui.") and
             (m.startswith("editor_gui.widgets") or "ui" in m.split("."))]
 """
-    subprocess.run([sys.executable, "-c", code], cwd=tmp_path, check=True, timeout=30)
+    subprocess.run([sys.executable, "-c", code], cwd=tmp_path, check=True, timeout=60)

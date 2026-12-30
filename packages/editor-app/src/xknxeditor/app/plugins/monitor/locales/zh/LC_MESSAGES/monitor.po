@@ -161,6 +161,9 @@ msgstr "启动总线监视器"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "总线监视器以总线监视模式连接接口。总线监视器运行期间正常连接将关闭：在此期间无法发送或下载任何内容。停止总线监视器后将恢复正常连接。\n\n启动总线监视器？"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "总线监视器不支持此接口上次连接时使用的 KNX IP Secure。"
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "此连接类型不支持总线监视器。它需要隧道连接。"
 

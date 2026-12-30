@@ -11,14 +11,17 @@ import json
 import logging
 import urllib.error
 import urllib.request
+import zipfile
 from email.message import Message
 from functools import partial
+from pathlib import Path
 from typing import Any, ClassVar
 from urllib.response import addinfourl
 
 import pytest
 
 from xknxeditor.proj.core import myknx_cert
+from xknxeditor.proj.core.knxproj_export import validation_record
 from xknxeditor.proj.core.myknx_cert import (
     MyKnxError,
     MyKnxSession,
@@ -640,3 +643,87 @@ def test_malformed_certificate_is_rejected_before_export(
         logging.ERROR,
         f"invalid certificate response: HTTP 200: {detail}",
     ) in caplog.record_tuples
+
+
+def _archive(path: Path, members: dict[str, tuple[bytes, int]]) -> Path:
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, (data, compression) in members.items():
+            archive.writestr(name, data, compress_type=compression)
+    return path
+
+
+@pytest.mark.parametrize("pid", ["P-02DF", "P-CERT"])
+def test_the_project_signature_is_read_after_manufacturer_ones(
+    tmp_path: Path, pid: str
+) -> None:
+    """Archives often list the manufacturer folders' signatures before the project's."""
+    export = _archive(
+        tmp_path / "house.knxproj",
+        {
+            "M-0006.signature": (b"manufacturer", zipfile.ZIP_DEFLATED),
+            "M-0083.signature": (b"other manufacturer", zipfile.ZIP_DEFLATED),
+            f"{pid}.signature": (b"project", zipfile.ZIP_DEFLATED),
+        },
+    )
+    assert myknx_cert.read_folder_signature(export) == (pid, b"project")
+
+
+@pytest.mark.parametrize(
+    "signatures",
+    [["M-0006.signature"], ["P-0001.signature", "P-0002.signature"]],
+    ids=["none", "two"],
+)
+def test_a_signature_needs_exactly_one_project_folder(
+    tmp_path: Path, signatures: list[str]
+) -> None:
+    export = _archive(
+        tmp_path / "house.knxproj",
+        {name: (b"signature", zipfile.ZIP_DEFLATED) for name in signatures},
+    )
+    with pytest.raises(RuntimeError, match="exactly one is needed"):
+        myknx_cert.read_folder_signature(export)
+
+
+def test_an_exported_archive_is_certified_for_its_project(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    export = _archive(
+        tmp_path / "house.knxproj",
+        {
+            "M-0006.signature": (b"manufacturer", zipfile.ZIP_DEFLATED),
+            "M-0006/M-0006_A-0001.xml": (b"<KNX />", zipfile.ZIP_DEFLATED),
+            "P-02DF.zip": (b"encrypted project", zipfile.ZIP_STORED),
+            "P-02DF.signature": (b"project", zipfile.ZIP_DEFLATED),
+        },
+    )
+    requests: list[tuple[bytes, str]] = []
+
+    def certificate(
+        username: str,
+        password: str,
+        product_id: str,
+        folder_signature: bytes,
+        project_name: str,
+    ) -> bytes:
+        requests.append((folder_signature, project_name))
+        return b"certificate"
+
+    monkeypatch.setattr(myknx_cert, "obtain_certificate", certificate)
+    myknx_cert.sign_exported_knxproj(export, "user", "secret", "product")
+
+    assert requests == [(b"project", "P-02DF.certificate")]
+    with zipfile.ZipFile(export) as archive:
+        names = archive.namelist()
+        assert archive.read("P-02DF.certificate") == b"certificate"
+        assert not any(
+            name.startswith("M-") and name.endswith(".certificate") for name in names
+        )
+        assert archive.read(".validation") == validation_record(
+            b"certificate", b"project"
+        )
+        assert archive.getinfo("P-02DF.zip").compress_type == zipfile.ZIP_STORED
+        assert (
+            archive.getinfo("M-0006/M-0006_A-0001.xml").compress_type
+            == zipfile.ZIP_DEFLATED
+        )
+        assert archive.read("P-02DF.zip") == b"encrypted project"

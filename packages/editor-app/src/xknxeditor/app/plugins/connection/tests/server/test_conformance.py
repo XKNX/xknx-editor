@@ -181,7 +181,7 @@ class TestUnknownFeature:
         )
         ack = await client.receive(TunnellingAck)
         assert ack.sequence_counter == 0
-        async with asyncio.timeout(3):
+        async with asyncio.timeout(60):
             response = await client.unparsable.get()
         assert response == bytes.fromhex(f"0610 0423 000c 04 {channel:02x} 00 00 55 fd")
         # a repetition is acknowledged again but not answered

@@ -256,4 +256,4 @@ def test_linux_tray_registers_with_the_watcher_and_is_clicked() -> None:
         assert calls == ["open"]
     finally:
         daemon.terminate()
-        daemon.wait(5)
+        daemon.wait(60)

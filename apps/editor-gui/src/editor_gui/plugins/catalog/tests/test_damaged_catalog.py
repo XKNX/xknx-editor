@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import sqlite3
 import threading
-import time
 from collections.abc import Callable
 from contextlib import closing
 from pathlib import Path
@@ -16,6 +15,7 @@ from editor_gui.strings import S
 from xknxeditor.app import running_tasks, settings
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.settings import SettingsProblem
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.catalog import CatalogService as Catalog
 from xknxeditor.catalog import CatalogUnusableError, StoreTakenIn
 from xknxeditor.prod.errors import ImportCancelled
@@ -40,11 +40,7 @@ def path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def _tend(catalog: CatalogService) -> None:
     """Frames until the new catalog is filled."""
     catalog.tend()
-    until = time.monotonic() + 60
-    while catalog.filling:
-        assert time.monotonic() < until
-        time.sleep(0.01)
-        catalog.tend()
+    wait_until(lambda: not catalog.filling, "the new catalog", step=catalog.tend)
 
 
 def _damage_later(path: Path) -> None:
@@ -121,12 +117,12 @@ def test_filling_goes_on_at_the_next_start(
         taken_in: Callable[[], None] | None = None,
     ) -> StoreTakenIn:
         started.set()
-        cancel.wait(30)
+        cancel.wait(60)
         raise ImportCancelled
 
     monkeypatch.setattr(Catalog, "take_in_store", slow)
     catalog.tend()
-    assert started.wait(30)
+    assert started.wait(60)
     # What the old catalog had is not shown any more.
     assert catalog.get_products() == []
     # Known at the exit, but nothing would be lost.

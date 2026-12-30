@@ -406,6 +406,28 @@ async def test_switching_to_plain_empties_the_tables() -> None:
     assert all(getattr(c, "prop_id", None) != 52 for c in plain_controls(p2p=False))
 
 
+@pytest.mark.parametrize("active", [_TOOL_KEY, _FDSK])
+async def test_switching_to_plain_gives_the_device_its_factory_key_back(
+    active: bytes,
+) -> None:
+    device = _SecurityDevice()
+    manager = _Manager(device, active)
+    runner = LoadProcedureRunner(
+        _application(),
+        DownloadImage(segments=(), properties=()),
+        connection_manager=manager,
+        max_apdu_length=50,
+        controls=[*plain_controls(p2p=False, factory_key=_FDSK), LdCtrlRestart()],
+        object_types=device.object_types,
+    )
+    await runner.run()
+    assert manager.active_key == _FDSK
+    assert device.commands == [(51, bytes(3))]
+    # One that has it already, from a download that was interrupted after it, keeps it.
+    keys = [w[4] for w in device.writes if w[1] == 56]
+    assert keys == ([] if active == _FDSK else [_FDSK])
+
+
 @pytest.mark.parametrize("p2p_entries", [0, 5])
 @pytest.mark.parametrize(
     ("scope", "tool_key", "entries", "emptied"),

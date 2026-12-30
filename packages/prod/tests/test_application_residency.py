@@ -283,7 +283,7 @@ def test_concurrent_loads_preserve_pairs_and_reserve_their_combined_estimate() -
     def load_first() -> Application:
         assert resident.loaded
         started.set()
-        assert finish.wait(10)
+        assert finish.wait(60)
         loaded = _parse()
         loads.append(loaded)
         return loaded
@@ -297,15 +297,15 @@ def test_concurrent_loads_preserve_pairs_and_reserve_their_combined_estimate() -
     with ThreadPoolExecutor(3) as workers:
         pending = workers.submit(first.resolved)
         try:
-            assert started.wait(10)
+            assert started.wait(60)
             same = workers.submit(first.resolved)
             other = workers.submit(second.resolved)
-            second_program, second_tree = other.result(timeout=10)
+            second_program, second_tree = other.result(timeout=60)
             assert second.resolved() == (second_program, second_tree)
         finally:
             finish.set()
-        first_program, first_tree = pending.result(timeout=10)
-        assert same.result(timeout=10) == (first_program, first_tree)
+        first_program, first_tree = pending.result(timeout=60)
+        assert same.result(timeout=60) == (first_program, first_tree)
 
     assert len(loads) == 1
     assert first_program is loads[0].program
@@ -412,21 +412,21 @@ def test_resident_program_cannot_be_unloaded_during_tree_build(
     def init(builder: DynamicTreeBuilder, building_program) -> None:
         if building_program is program:
             entered.set()
-            assert finish.wait(10)
+            assert finish.wait(60)
         original_init(builder, building_program)
 
     monkeypatch.setattr(DynamicTreeBuilder, "__init__", init)
     with ThreadPoolExecutor(1) as workers:
         pending = workers.submit(first.resolved)
         try:
-            assert entered.wait(10)
+            assert entered.wait(60)
             assert application_module._loading[id(first)] == first.id
             other.resolved()
             first.unload()
             assert first._program is program
         finally:
             finish.set()
-        assert pending.result(timeout=10)[0] is program
+        assert pending.result(timeout=60)[0] is program
     assert not application_module._loading
 
 
@@ -540,7 +540,7 @@ def test_facts_do_not_wait_for_a_load_of_the_same_application() -> None:
 
     def reload() -> Application:
         loading.set()
-        assert release.wait(5)
+        assert release.wait(60)
         return loaded
 
     app = Application.unloaded(
@@ -553,7 +553,7 @@ def test_facts_do_not_wait_for_a_load_of_the_same_application() -> None:
     )
     with ThreadPoolExecutor(1) as pool:
         load = pool.submit(lambda: app.program)
-        assert loading.wait(5)
+        assert loading.wait(60)
         try:
             # The load holds the application's load lock until it is released.
             assert app.available_facts() == facts

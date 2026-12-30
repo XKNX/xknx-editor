@@ -330,11 +330,11 @@ msgstr "De senere trinnene kan ikke lagres som sikkerhetskopi: {error}\n\nGjenop
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Prosjektet ble endret mens sikkerhetskopien ble opprettet, så trinnet ble ikke gjenopprettet. Prøv igjen."
 
-msgid "Before import"
-msgstr "Før import"
+msgid "Before replacement"
+msgstr "Før erstatning"
 
-msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
-msgstr "Prosjektet som var i {name} før importen, ble tatt vare på som sikkerhetskopi, se {menu}: {path}"
+msgid "The project that was in {name} before was kept as a backup, see {menu}: {path}"
+msgstr "Prosjektet som tidligere var i {name}, ble tatt vare på som sikkerhetskopi, se {menu}: {path}"
 
 msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
 msgstr "Det var ikke noe intakt prosjekt i {name}, så det ble ikke laget noen sikkerhetskopi av det. Filen ble beholdt som {path}."

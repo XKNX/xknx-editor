@@ -242,7 +242,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the project and where it comes from (see monitor_latest). count is the returned count. missing tells how many of its oldest
         entries the monitor no longer has because of its limit, whatever was asked for: {count,
         complete_from} (see monitor_missing_entries). With a count above 0, a telegram that is not
-        among the items can still have been on the bus before complete_from."""
+        among the items can still have been on the bus before complete_from. Telegrams secured with
+        KNX Data Secure are decrypted with the open project's keys, else the loaded keyring's, also
+        without a connection; one whose key is missing or wrong is not among the items."""
         filters = AddressFilters(
             tuple(
                 AddressFilter(kind, _address(text, kind), hide)
@@ -255,6 +257,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for text in texts or ()
             )
         )
+        # A project or a keyring may have been opened just now.
+        ctx.run_on_ui(monitor.refresh_group_keys)
         records = monitor.telegrams(limit=limit, addresses=filters)
         types = _project_types() if records else _ProjectTypes()
         dpts = {raw: shown.token for raw, shown in types.shown.items()}

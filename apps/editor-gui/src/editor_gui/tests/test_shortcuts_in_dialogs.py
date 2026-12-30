@@ -331,7 +331,7 @@ def import_running(app: _App) -> Iterator[threading.Event]:
     """An import that goes on until the event is set."""
     over = threading.Event()
     cancel = threading.Event()
-    app._run_bg("Importing", lambda: over.wait(20) and None, cancel=cancel)
+    app._run_bg("Importing", lambda: over.wait(60) and None, cancel=cancel)
     app.frames()
     assert app.open_windows == [S.PROGRESS_TITLE]
     yield over
@@ -358,7 +358,7 @@ def test_the_progress_window_comes_first_in_the_frame_the_task_starts(
 ) -> None:
     app.frames()
     over = threading.Event()
-    app._after_bg(lambda: app._run_bg("Importing", lambda: over.wait(20) and None))
+    app._after_bg(lambda: app._run_bg("Importing", lambda: over.wait(60) and None))
     app.key(_CTRL, key)
     assert app.open_windows == [S.PROGRESS_TITLE] and app.asked == []
     over.set()

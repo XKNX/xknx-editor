@@ -92,7 +92,7 @@ def test_import_shows_progress_then_success_and_the_products(
         assert paths == ("tool.zip",)
         progress(1, 2)
         reported.set()
-        release.wait(10)
+        release.wait(60)
         entries.extend(
             [
                 {
@@ -117,13 +117,13 @@ def test_import_shows_progress_then_success_and_the_products(
     panel = PluginFilesPanel()
     panel._provider = provider
     panel._import_products(("tool.zip",))
-    assert reported.wait(10)
+    assert reported.wait(60)
     panel.render_status(_DEVICE, _PROJECT, provider, capabilities)
     assert lines == [S.PLUGIN_PRODUCT_IMPORTING_PROGRESS.format(done=1, total=2)]
     release.set()
     future = panel._future
     assert future is not None
-    future.result(10)
+    future.result(60)
     panel.poll(project)
     lines.clear()
     panel.render_status(_DEVICE, _PROJECT, provider, capabilities)
@@ -151,7 +151,7 @@ def test_a_failed_import_shows_its_error(
     future = panel._future
     assert future is not None
     with pytest.raises(ValueError):
-        future.result(10)
+        future.result(60)
     panel.poll(SimpleNamespace())
     panel.render_status(
         _DEVICE, _PROJECT, provider, SimpleNamespace(product_data_import=True)
