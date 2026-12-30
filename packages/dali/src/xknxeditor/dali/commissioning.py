@@ -798,13 +798,7 @@ class MdtDaliCommissioner:
 
     async def replace_ecg(self) -> DaliBusState:
         """Replace a failed ballast and read its resulting physical inventory."""
-        if self._c.profile is None or self._c.profile.key not in (
-            "mdt",
-            "theben",
-            "ipas",
-            "mdt-pro64",
-            "schneider",
-        ):
+        if self._c.profile is None or not self._c.profile.supports_replacement:
             raise DaliCommissioningError("replacement is unsupported by this profile")
         try:
             await self._c.run_command(DeviceCommand.EASY_REPLACEMENT, timeout=60)

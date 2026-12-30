@@ -3,6 +3,7 @@
 **Project** (`project/`):
 
 - Topology tree (`ui/topology.py`).
+- The General setting "Show the description of a device before its name" for the device rows of Topology and Buildings (`widgets/description.py::described_row_label`).
 - Buildings/Spaces: editable: create/rename/set-type/move/delete building→floor→room via context menu, assign devices to rooms + "Without space" section.
 
 ## Building Functions
@@ -39,3 +40,7 @@ A coupler's context menu has **Show Filter Table…** (`ui/filter_table.py`): th
 **Renaming with F2** (`project/ui/name_focus.py`, `project/ui/tree_rows.py`): F2 in a tree goes to the name in the details; Enter and Escape give the tree the keyboard back, and the first Down/Up goes to the row that was beside the element before its new name sorted it elsewhere or a filter hid it.
 
 Every row of these trees is told to `TreeRows.row` before and `keyboard_moved_here` after it is drawn.
+
+## Open Branches of the Trees
+
+**Open branches of the trees** (`project/ui/tree_branches.py`): which branches of Topology, Buildings and Group Addresses the user opened or closed, kept per project GUID in `tree_branches/` of the data folder, only where they differ from the first start. imgui keeps what is open while the editor runs; what a filter or a jump opened (`reveal`) is never stored. A new kind of branch belongs into the `_all_branches` of its panel, else its state is forgotten.

@@ -815,10 +815,13 @@ class DaliCommissioningPanel:
             state.pending = "post"
         if self._project is None:
             return
-        if imgui.button(M.E64_BUS_ACTIONS["replace"]):
+        profile = profile_for(device.app.id if device.app is not None else None)
+        replaces = profile is not None and profile.supports_replacement
+        if replaces and imgui.button(M.E64_BUS_ACTIONS["replace"]):
             state.pending = "replace"
         if saved_dali_backup(device, channel) is not None:
-            same_line_if_fits(button_width(M.DALI_PROGRAM_TEMPLATES))
+            if replaces:
+                same_line_if_fits(button_width(M.DALI_PROGRAM_TEMPLATES))
             if imgui.button(M.DALI_PROGRAM_TEMPLATES):
                 self._ask_program_templates(device, channel, state)
             same_line_if_fits(button_width(M.DALI_PROGRAM_SAVED_SCENES))

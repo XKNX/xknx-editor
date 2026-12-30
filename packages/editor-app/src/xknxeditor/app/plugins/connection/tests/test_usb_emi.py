@@ -20,12 +20,12 @@ from xknxeditor.app.plugins.connection.tests.conftest import (
     FakeHIDModule,
     FakeInterface,
     make_emi_interface,
-    until,
 )
 from xknxeditor.app.plugins.connection.xknx_usb import USBTunnel, emi
 from xknxeditor.app.plugins.connection.xknx_usb import tunnel as usb_tunnel
 from xknxeditor.app.plugins.connection.xknx_usb.const import EMIID, DeviceFeature
 from xknxeditor.app.plugins.connection.xknx_usb.emi import EMILayer
+from xknxeditor.app.tests.waiting import until
 
 GROUP_WRITE = CEMIFrame(
     code=CEMIMessageCode.L_DATA_REQ,

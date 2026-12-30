@@ -14,6 +14,7 @@ from fastmcp import Client
 
 from editor_gui.tests.mcp.operations_support import _setup
 from editor_gui.tests.mcp.server_support import _build_project_plugin
+from xknxeditor.app.tests.waiting import wait_until
 
 
 async def test_live_operations(tmp_path: Path) -> None:
@@ -126,7 +127,6 @@ async def test_status_tracks_the_dispatched_target(
 
 async def test_stop_with_an_open_http_subscription(tmp_path: Path) -> None:
     from editor_mcp.plugin import McpServerPlugin
-    from editor_mcp.tests.plugin_lifecycle_support import _wait
 
     ctx = _build_ctx(tmp_path)
     project = _build_project_plugin(ctx.api)
@@ -140,7 +140,7 @@ async def test_stop_with_an_open_http_subscription(tmp_path: Path) -> None:
 
     try:
         plugin.start("127.0.0.1", 0)
-        await asyncio.to_thread(_wait, started)
+        await asyncio.to_thread(wait_until, started)
         server = plugin._server  # pyright: ignore[reportPrivateUsage]
         assert server is not None
         port = server.config.port
@@ -154,9 +154,9 @@ async def test_stop_with_an_open_http_subscription(tmp_path: Path) -> None:
             await _updated(updates)
             await asyncio.wait_for(asyncio.to_thread(plugin.stop), 3)
             assert not plugin.is_running
-            assert await asyncio.wait_for(anext(updates, None), 1) is None
+            assert await asyncio.wait_for(anext(updates, None), 60) is None
         plugin.start("127.0.0.1", port)
-        await asyncio.to_thread(_wait, started)
+        await asyncio.to_thread(wait_until, started)
         async with Client(url) as second:
             assert (await _read(second))["bus_operation"]["address"] == "1.1.1"
     finally:

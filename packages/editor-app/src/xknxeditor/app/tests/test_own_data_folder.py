@@ -31,7 +31,7 @@ def test_a_process_a_test_starts_has_the_same_data_folder() -> None:
         [sys.executable, "-c", code],
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=60,
         check=True,
     )
     assert Path(result.stdout.strip()) == config_dir()

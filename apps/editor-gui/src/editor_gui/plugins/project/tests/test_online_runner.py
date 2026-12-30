@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import threading
-import time
 from collections.abc import Callable, Coroutine, Iterator
 from concurrent.futures import Future
 from pathlib import Path
@@ -21,6 +20,7 @@ from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.online_runner import OnlineButtonRunner
 from xknxeditor.app.plugins.project.program_queue import QueueItem, ScriptRun
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.download import script_online
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.ui import UiButton
@@ -143,11 +143,12 @@ def test_online_writes_are_kept_one_step_each(
     )
     assert future is not None
     assert conn.busy == ("script", "1.1.5")
-    deadline = time.monotonic() + 10
-    while (not future.done() or pending) and time.monotonic() < deadline:
+
+    def main_thread() -> None:
         while pending:
             pending.pop(0)()
-        time.sleep(0.01)
+
+    wait_until(lambda: future.done() and not pending, "the script", step=main_thread)
 
     assert conn.busy is None
     assert conn.wakes >= 2

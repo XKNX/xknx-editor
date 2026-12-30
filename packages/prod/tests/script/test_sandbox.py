@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import threading
 import time
 from typing import Any
@@ -14,7 +15,9 @@ from xknxeditor.prod.script import (
     ScriptContext,
     ScriptError,
 )
+from xknxeditor.prod.script.compat.frontend import transform
 from xknxeditor.prod.script.errors import COR_E_KEYNOTFOUND, COR_E_TARGETINVOCATION
+from xknxeditor.prod.script.sandbox import interpreter_class
 
 
 def _device_host(store: dict[str, Any]) -> dict[str, Any]:
@@ -378,3 +381,143 @@ def test_an_error_without_a_text_is_told_by_its_name() -> None:
     with pytest.raises(ScriptError) as err:
         ctx.invoke("f", [{"$host": "online"}])
     assert err.value.message == "TimeoutError"
+
+
+@pytest.fixture
+def texts_handed_over(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The data given to the engine beside the code (arguments and answers of host
+    functions) that contains the function marked ``/*text*/``."""
+    seen: list[str] = []
+    engine = interpreter_class()
+    evaljs, call_python = engine._evaljs, engine._call_python
+
+    def evaluate(self: Any, code: Any, module: bool, name: str, kwargs: Any) -> Any:
+        data = json.dumps(kwargs)
+        # "src" is the script itself, given to the front end in an engine of its own.
+        if "src" not in kwargs and "/*text*/" in data:
+            seen.append(data)
+        return evaljs(self, code, module, name, kwargs)
+
+    def answer(self: Any, func: bytes, args: bytes) -> bytes | None:
+        data = call_python(self, func, args)
+        if data is not None and b"/*text*/" in data:
+            seen.append(data.decode())
+        return data
+
+    monkeypatch.setattr(engine, "_evaljs", evaluate)
+    monkeypatch.setattr(engine, "_call_python", answer)
+    return seen
+
+
+ADD = "function add(a, b) { /*text*/ return a + b; }"
+
+
+def test_source_texts_stay_out_of_a_script_that_asks_for_none(
+    texts_handed_over: list[str],
+) -> None:
+    ctx = ScriptContext(script=ADD + " var three = add(1, 2);")
+    assert ctx.eval("three") == 3
+    assert ctx.invoke("add", [3, 4]).value == 7
+    # A function of the engine has no source text to look for.
+    assert "[native code]" in ctx.eval("String(Math.max)")
+    assert texts_handed_over == []
+
+
+def test_source_texts_are_handed_over_once(texts_handed_over: list[str]) -> None:
+    ctx = ScriptContext(
+        script=ADD
+        + """
+        function other(a) { return a + 1; }
+        function texts() { return [String(add), "" + other, add.toString()]; }"""
+    )
+    assert texts_handed_over == []
+    other = "function other(a) { return a + 1; }"
+    assert ctx.invoke("texts", []).value == [ADD, other, ADD]
+    assert ctx.invoke("texts", []).value == [ADD, other, ADD]
+    assert len(texts_handed_over) == 1
+
+
+def test_source_text_while_the_script_loads() -> None:
+    ctx = ScriptContext(script="var text = String(add); " + ADD)
+    assert ctx.eval("text") == ADD
+
+
+def test_source_text_of_nested_functions() -> None:
+    inner = "function (b) { return a + b; }"
+    outer = "function outer(a) { return " + inner + "; }"
+    ctx = ScriptContext(script=outer)
+    assert ctx.eval("[String(outer), String(outer(1))]") == [outer, inner]
+
+
+def test_source_texts_of_eval_and_function() -> None:
+    ctx = ScriptContext(
+        script=ADD
+        + """
+        var made = new Function("a", "return a + 1;");
+        eval("function evaluated(a) { return a + 2; }");
+        function texts() { return [String(made), String(evaluated), String(add)]; }
+        function late() {
+          var f = new Function("a", "return a + 3;");
+          return [String(f), f(1)];
+        }"""
+    )
+    expected = [
+        "function anonymous(a) {\nreturn a + 1;\n}",
+        "function evaluated(a) { return a + 2; }",
+        ADD,
+    ]
+    assert ctx.invoke("texts", []).value == expected
+    assert ctx.invoke("late", []).value == [
+        "function anonymous(a) {\nreturn a + 3;\n}",
+        4,
+    ]
+    assert ctx.invoke("texts", []).value == expected
+
+
+def test_source_text_of_functions_rewritten_to_the_same_text() -> None:
+    # The front end rewrites both to the same function; the one that came last gives the text.
+    short = "function same(a, b) { return a.x+=b; }"
+    long = "function same(a, b) { return a.x=a.x+b; }"
+    assert list(transform(short).fnmap) == list(transform(long).fnmap)
+
+    assert ScriptContext(script=f"{short} eval({long!r});").eval("String(same)") == long
+    assert (
+        ScriptContext(script=f"{long} eval({short!r});").eval("String(same)") == short
+    )
+
+    ctx = ScriptContext(script=f"eval({short!r});")
+    ctx.load(long)
+    assert ctx.eval("String(same)") == long
+    ctx.load(short)
+    assert ctx.eval("String(same)") == short
+
+
+@pytest.mark.parametrize("ask_between", [False, True])
+def test_source_texts_of_several_scripts(ask_between: bool) -> None:
+    ctx = ScriptContext(script="function one(a) { return a + 1; }")
+    if ask_between:
+        assert ctx.eval("String(one)") == "function one(a) { return a + 1; }"
+    ctx.load("function two(a) { return a + 2; } var first = String(one);")
+    ctx.load("function one(a) { return a + 3; }")
+    assert ctx.eval("[first, String(one), String(two)]") == [
+        "function one(a) { return a + 1; }",
+        "function one(a) { return a + 3; }",
+        "function two(a) { return a + 2; }",
+    ]
+
+
+def test_source_text_survives_changed_prototypes() -> None:
+    ctx = ScriptContext(
+        script=ADD
+        + """
+        Object.prototype.a = 1;
+        Object.prototype.e = 1;
+        Object.prototype.toJSON = function () { return "x"; };
+        Array.prototype.toJSON = function () { return "y"; };
+        var text = String(add);
+        delete Object.prototype.a;
+        delete Object.prototype.e;
+        delete Object.prototype.toJSON;
+        delete Array.prototype.toJSON;"""
+    )
+    assert ctx.eval("text") == ADD

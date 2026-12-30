@@ -20,6 +20,8 @@ Nothing is sent to them, reads included, checked in the CEMI handler, the interf
 
 MCP may add to the list, never remove.
 
+An interface once connected with **KNX IP Secure** (`packages/editor-app/src/xknxeditor/app/plugins/connection/secured.py`, saved by address and port, routing by multicast group and a digest of the backbone key) is not connected without it until the user chooses Connect Without KNX IP Secure in the Gateway menu (MCP only shows the state), except after its own download when the project no longer secures it; the start takes no other interface in its place.
+
 ## KNX Data Secure
 
 **KNX Data Secure** of the connection (`ConnectionService.data_secure`, `group_security.ConnectionDataSecure`): the keys of every project group address that has one, else the keyring's.

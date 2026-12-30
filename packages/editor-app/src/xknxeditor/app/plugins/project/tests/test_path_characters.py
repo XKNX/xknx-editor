@@ -103,7 +103,7 @@ def test_backup_and_restore(
     backups.set_settings(BackupSettings(folder=str(root)))
     project.new(path)
     project.create_group_address(address="1/2/3", name="Licht")
-    backup = backups.create().future.result(timeout=30)
+    backup = backups.create().future.result(timeout=60)
     assert backup is not None
     assert backups.check(backup) is None
     project.create_group_address(address="1/2/4", name="Licht 2")

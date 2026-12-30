@@ -7,7 +7,7 @@
 - "Bus Activity" (the connection's communication other than group telegrams: every frame the app sends, hooked in `ObservableKNXIPInterface*.send_cemi`, plus every received frame that is not a group telegram and not a positive L_Data.con; Group Monitor + Bus Activity hold every frame of the normal connection).
 - "Group Objects" (per-project-GA latest-value table + command bar).
 
-The values of main type 1, 2.001 to 2.012 and 20.102 are translated in `xknxeditor.app.value_texts` for all windows; over MCP they stay English.
+The values of main type 1, 2.001 to 2.012 and 20.102 are translated in `xknxeditor.app.value_texts` for all windows; over MCP they stay English. The values of an address without a data type are shown in the one type all its linked group objects have, here, in the Timeline and over MCP (`ProjectService.value_types`); what is sent never takes it.
 
 ## Recordings and Filters
 

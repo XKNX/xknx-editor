@@ -50,6 +50,12 @@ class SettingsValuesMixin(Declared):
         data["open_last_project"] = enabled
         save_settings("app", data)
 
+    def _set_description_first(self, enabled: bool) -> None:
+        self._project_plugin.description_first = enabled
+        data = load_settings("app")
+        data["description_first"] = enabled
+        save_settings("app", data)
+
     def _context_help_setting(self) -> tuple[str, bool]:
         """The setting whether the editor shows its context help, and its default: on a phone
         (navigation and one section) apart and off at first, as there is little room."""
