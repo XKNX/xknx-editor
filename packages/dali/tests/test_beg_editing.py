@@ -32,6 +32,7 @@ from xknxeditor.dali.beg.editing import (
     device_file,
     display_name,
     find_device,
+    for_another_gateway,
     max_device_number,
     new_device,
     new_project,
@@ -587,3 +588,41 @@ def test_a_change_keeps_rows_that_are_not_known() -> None:
     # The app does not load the others either.
     assert [r for r in changed.parameters if r.section == "LNG_NEW"] == [unknown]
     assert len(changed.parameters) == len(lamp.parameters) + 1
+
+
+def test_a_configuration_for_another_gateway() -> None:
+    project = set_location(set_scene(_lamps(2), 1, 3, 40), 1, "Hall")
+    project = bind_device_number(set_group(project, 1, 2, True), 1, 5)
+    planned = project.gateways[0]
+    lamp = find_device(project, 1)
+    on_line = replace(
+        lamp,
+        short_address=7,
+        virtual=False,
+        serial0=1234,
+        random_h=9,
+        fields={**lamp.fields, "serial_number": "1234", "isExisting": True},
+    )
+    gateway = replace(
+        planned,
+        address="1.1.1",
+        mac="MAC",
+        uuid="UUID",
+        version="3.1",
+        devices=(on_line, *planned.devices[1:]),
+    )
+    project = replace(project, gateways=(gateway,), others=({"Name": "Second"},))
+    copy, found = for_another_gateway(project, "1.1.9")
+    assert found and not copy.others
+    (other,) = parse_blob(serialize_blob(copy)).gateways
+    assert (other.address, other.mac, other.uuid, other.version) == (
+        "1.1.9",
+        "",
+        None,
+        "",
+    )
+    # The plan stays: parameters, groups, scenes, location and device number.
+    assert device_to_json(other.devices[0]) == device_to_json(lamp)
+    assert other.devices[0].device_number == 5
+    # A configuration that was only planned names nothing on a line.
+    assert for_another_gateway(copy, "1.1.9") == (copy, False)

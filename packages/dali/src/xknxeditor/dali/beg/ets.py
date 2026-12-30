@@ -85,6 +85,19 @@ def _ids(key: str, layout: _Layout, slot: int, offset: int) -> tuple[str, str]:
     return f"{key}_P-{parameter}", f"{key}_P-{parameter}_R-{ref}"
 
 
+def binding_refs(application_id: str) -> frozenset[str]:
+    """The refs of the "Device n" and "Device Type n" parameters; empty for an application
+    whose layout is not known."""
+    found = _application(application_id)
+    if found is None:
+        return frozenset()
+    return frozenset(
+        _ids(*found, slot, offset)[1]
+        for slot in range(DEVICE_NUMBERS)
+        for offset in (0, 1)
+    )
+
+
 def ets_parameter_values(
     application_id: str, gateway: Gateway
 ) -> tuple[EtsParameterValue, ...]:

@@ -5,7 +5,7 @@ undo step. Only the app programs the configuration into the gateway and its DALI
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -227,6 +227,17 @@ class BegDaliMixin(Declared):
         if device is None or not is_beg_dali(device):
             raise ValueError(S.NOT_A_GATEWAY)
         return device
+
+    def without_beg_binding(
+        self, device: Device, params: Iterable[tuple[str, str]]
+    ) -> list[tuple[str, str]]:
+        """The parameter values ``params`` for ``device``: without those that follow the device
+        numbers of its configuration when it has one of its own, which it keeps."""
+        own: frozenset[str] = frozenset()
+        if is_beg_dali(device) and self.device_binary_data(device, BLOB_NAME):
+            assert device.app is not None
+            own = ets.binding_refs(device.app.id)
+        return [(ref, value) for ref, value in params if ref not in own]
 
     def _beg_project(self, device: Device) -> tuple[Project, bool]:
         """The stored configuration (True) or the empty one the app starts with (False)."""
