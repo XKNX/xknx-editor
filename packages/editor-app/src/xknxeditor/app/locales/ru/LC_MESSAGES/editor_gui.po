@@ -1864,6 +1864,12 @@ msgstr[0] "{count} групповой объект связан с группо�
 msgstr[1] "{count} групповых объекта связаны с групповыми адресами, которых нет в проекте. Эти связи пропущены: {objects}"
 msgstr[2] "{count} групповых объектов связаны с групповыми адресами, которых нет в проекте. Эти связи пропущены: {objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} сертификат устройства из исходного файла нельзя использовать, так как его серийный номер или ключ недействителен: {serials}. Добавьте его снова с этикетки устройства, прежде чем безопасно вводить устройство в эксплуатацию."
+msgstr[1] "{count} сертификата устройств из исходного файла нельзя использовать, так как их серийные номера или ключи недействительны: {serials}. Добавьте их снова с этикеток устройств, прежде чем безопасно вводить устройства в эксплуатацию."
+msgstr[2] "{count} сертификатов устройств из исходного файла нельзя использовать, так как их серийные номера или ключи недействительны: {serials}. Добавьте их снова с этикеток устройств, прежде чем безопасно вводить устройства в эксплуатацию."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} и ещё {count}"

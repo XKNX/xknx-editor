@@ -3529,19 +3529,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_info() -> dict[str, Any]:
         """Project metadata. Returns {id, name, path, untitled, group_address_style, guid,
         created_by, last_modified, schema_version, tool_version, code_page, code_page_name,
-        import_notes}. ``path`` is the
+        device_certificates, import_notes}. ``path`` is the
         project's .xknx file on the editor host, ``untitled`` as in project_status.
         ``group_address_style`` (ThreeLevel/TwoLevel/Free)
         governs how group-address strings parse. ``code_page`` is the codepage the project texts
         are entered in (e.g. iso-8859-1; null: the system language), which some applications
-        encode their text parameters with; change it with project_set_code_page. ``import_notes``
+        encode their text parameters with; change it with project_set_code_page.
+        ``device_certificates`` lists the KNX Secure certificates (FDSK) of the project that can be
+        used, without their keys: [{serial_number, device}], ``device`` the address and name of the
+        device with that serial number or null; add one with project_add_device_certificate.
+        ``import_notes``
         lists what the import of the project could not take over, as in project_import_knxproj."""
+        from xknxeditor.app.device_info import serial_text
+
         require_project(ctx)
-        info, path, untitled = ctx.run_locked(
+        info, path, untitled, certificates = ctx.run_locked(
             lambda: (
                 project.get_project_metadata(),
                 project.path,
                 project.is_untitled,
+                project.device_certificate_list(),
             )
         )
         if info is None:
@@ -3559,6 +3566,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "tool_version": info.tool_version,
             "code_page": info.code_page,
             "code_page_name": code_page_text(info.code_page),
+            "device_certificates": [
+                {"serial_number": serial_text(serial), "device": device or None}
+                for serial, device in certificates
+            ],
             "import_notes": notes_data(info.import_notes),
         }
 

@@ -184,6 +184,17 @@ class EditorMessages:
             count,
         )
 
+    def IMPORT_NOTE_UNUSABLE_CERTIFICATES(self, count: int) -> str:
+        return _.plural(
+            "{count} device certificate of the original file cannot be used, as its serial "
+            "number or key is not valid: {serials}. Add it again from the label of the "
+            "device before you commission the device securely.",
+            "{count} device certificates of the original file cannot be used, as their "
+            "serial numbers or keys are not valid: {serials}. Add them again from the "
+            "labels of the devices before you commission the devices securely.",
+            count,
+        )
+
     def IMPORT_NOTE_AND_MORE(self, count: int) -> str:
         return _.plural("{items} and {count} more", "{items} and {count} more", count)
 

@@ -1933,6 +1933,12 @@ msgstr[0] "{count} skupinový objekt je prepojený so skupinovými adresami, kto
 msgstr[1] "{count} skupinové objekty sú prepojené so skupinovými adresami, ktoré v projekte nie sú. Tieto prepojenia boli vynechané: {objects}"
 msgstr[2] "{count} skupinových objektov je prepojených so skupinovými adresami, ktoré v projekte nie sú. Tieto prepojenia boli vynechané: {objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} certifikát zariadenia z pôvodného súboru nemožno použiť, pretože jeho sériové číslo alebo kľúč nie je platný: {serials}. Pred zabezpečeným uvedením zariadenia do prevádzky ho pridajte znova zo štítka zariadenia."
+msgstr[1] "{count} certifikáty zariadení z pôvodného súboru nemožno použiť, pretože ich sériové čísla alebo kľúče nie sú platné: {serials}. Pred zabezpečeným uvedením zariadení do prevádzky ich pridajte znova zo štítkov zariadení."
+msgstr[2] "{count} certifikátov zariadení z pôvodného súboru nemožno použiť, pretože ich sériové čísla alebo kľúče nie sú platné: {serials}. Pred zabezpečeným uvedením zariadení do prevádzky ich pridajte znova zo štítkov zariadení."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} a {count} ďalší"

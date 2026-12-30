@@ -1848,6 +1848,11 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} gruppobjekt är länkat till gruppadresser som inte finns i projektet. Dessa länkar utelämnades: {objects}"
 msgstr[1] "{count} gruppobjekt är länkade till gruppadresser som inte finns i projektet. Dessa länkar utelämnades: {objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} apparatcertifikat i originalfilen kan inte användas, eftersom dess serienummer eller nyckel inte är giltig: {serials}. Lägg till det igen från apparatens etikett innan du driftsätter apparaten säkert."
+msgstr[1] "{count} apparatcertifikat i originalfilen kan inte användas, eftersom deras serienummer eller nycklar inte är giltiga: {serials}. Lägg till dem igen från apparaternas etiketter innan du driftsätter apparaterna säkert."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} och {count} till"

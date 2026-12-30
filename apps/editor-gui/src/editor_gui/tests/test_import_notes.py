@@ -35,6 +35,7 @@ from xknxeditor.proj.core.import_notes import (
     NEWEST_SCHEMA,
     SKIPPED_INSTALLATIONS,
     UNKNOWN_SPACE_TYPES,
+    UNUSABLE_CERTIFICATES,
     ImportLoss,
 )
 
@@ -263,6 +264,17 @@ def test_building_parts_of_an_unknown_type_are_counted_and_named() -> None:
     assert note_text(two).startswith("2 building parts have")
     assert note_text(two).endswith(": Garden (Pool), Shed")
     # Nothing of the building part is missing.
+    assert notes_title([one]) == S.IMPORT_NOTES_TITLE
+
+
+def test_device_certificates_that_cannot_be_used_are_counted_and_named() -> None:
+    one = ImportLoss(UNUSABLE_CERTIFICATES, 1, "00FA:12345678")
+    assert note_text(one).startswith("1 device certificate of")
+    assert "its serial number or key is not valid: 00FA:12345678." in note_text(one)
+    two = ImportLoss(UNUSABLE_CERTIFICATES, 2, "00FA:12345678, ?")
+    assert note_text(two).startswith("2 device certificates of")
+    assert "are not valid: 00FA:12345678, ?." in note_text(two)
+    # The project keeps them as they are.
     assert notes_title([one]) == S.IMPORT_NOTES_TITLE
 
 

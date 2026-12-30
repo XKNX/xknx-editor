@@ -1949,6 +1949,13 @@ msgstr[1] "{count} komunikacijska objekta sta povezana s skupinskimi naslovi, ki
 msgstr[2] "{count} komunikacijski objekti so povezani s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
 msgstr[3] "{count} komunikacijskih objektov je povezanih s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} potrdila naprave iz izvirne datoteke ni mogoče uporabiti, ker njegova serijska številka ali ključ ni veljaven: {serials}. Pred varnim zagonom naprave ga znova dodajte z nalepke naprave."
+msgstr[1] "{count} potrdil naprav iz izvirne datoteke ni mogoče uporabiti, ker njune serijske številke ali ključi niso veljavni: {serials}. Pred varnim zagonom naprav ju znova dodajte z nalepk naprav."
+msgstr[2] "{count} potrdil naprav iz izvirne datoteke ni mogoče uporabiti, ker njihove serijske številke ali ključi niso veljavni: {serials}. Pred varnim zagonom naprav jih znova dodajte z nalepk naprav."
+msgstr[3] "{count} potrdil naprav iz izvirne datoteke ni mogoče uporabiti, ker njihove serijske številke ali ključi niso veljavni: {serials}. Pred varnim zagonom naprav jih znova dodajte z nalepk naprav."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} in še {count}"

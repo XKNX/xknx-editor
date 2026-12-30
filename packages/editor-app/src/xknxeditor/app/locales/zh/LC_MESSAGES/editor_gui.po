@@ -1832,6 +1832,10 @@ msgid "{count} group object is linked to group addresses that are not in the pro
 msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
 msgstr[0] "有 {count} 个组对象链接到项目中不存在的组地址，这些链接已略去：{objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "原始文件中的 {count} 个设备证书无法使用，因为其序列号或密钥无效：{serials}。在对设备进行安全调试之前，请根据设备标签重新添加。"
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} 以及另外 {count} 个"

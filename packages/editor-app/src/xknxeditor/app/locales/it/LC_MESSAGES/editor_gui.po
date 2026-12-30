@@ -1864,6 +1864,12 @@ msgstr[0] "{count} oggetto di comunicazione è collegato a indirizzi di gruppo c
 msgstr[1] "{count} di oggetti di comunicazione sono collegati a indirizzi di gruppo che non sono nel progetto. Questi collegamenti sono stati omessi: {objects}"
 msgstr[2] "{count} oggetti di comunicazione sono collegati a indirizzi di gruppo che non sono nel progetto. Questi collegamenti sono stati omessi: {objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} certificato dispositivo del file originale non può essere usato, perché il suo numero di serie o la sua chiave non è valida: {serials}. Aggiungerlo di nuovo dall'etichetta del dispositivo prima di metterlo in servizio in modo sicuro."
+msgstr[1] "{count} di certificati dispositivo del file originale non possono essere usati, perché i loro numeri di serie o le loro chiavi non sono validi: {serials}. Aggiungerli di nuovo dalle etichette dei dispositivi prima di metterli in servizio in modo sicuro."
+msgstr[2] "{count} certificati dispositivo del file originale non possono essere usati, perché i loro numeri di serie o le loro chiavi non sono validi: {serials}. Aggiungerli di nuovo dalle etichette dei dispositivi prima di metterli in servizio in modo sicuro."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} e {count} altro"

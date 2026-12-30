@@ -48,6 +48,9 @@ UNKNOWN_SPACE_TYPES = "unknown_space_types"
 # Group objects without the links to group addresses that are not in the project; ``detail`` names the
 # first ones with their device and the missing references, ``more`` is how many follow.
 MISSING_LINK_ADDRESSES = "missing_link_addresses"
+# Device certificates (FDSK) that are kept but cannot be used, as their serial number or key is not
+# valid; ``detail`` lists the serial numbers, never a key.
+UNUSABLE_CERTIFICATES = "unusable_certificates"
 # The project has another number of something than the archive, for a reason no other note gives;
 # ``count`` is the difference, ``detail`` the kind and both numbers (see
 # :class:`~xknxeditor.proj.core.import_counts.CountDifference`).

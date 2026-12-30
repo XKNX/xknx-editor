@@ -1917,6 +1917,11 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} kommunikációs objektum olyan csoportcímekhez van kapcsolva, amelyek nincsenek a projektben. Ezek a kapcsolatok kimaradtak: {objects}"
 msgstr[1] "{count} kommunikációs objektum olyan csoportcímekhez van kapcsolva, amelyek nincsenek a projektben. Ezek a kapcsolatok kimaradtak: {objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "Az eredeti fájl {count} készüléktanúsítványa nem használható, mert a sorozatszáma vagy a kulcsa érvénytelen: {serials}. Adja hozzá újra a készülék címkéjéről, mielőtt a készüléket biztonságosan üzembe helyezi."
+msgstr[1] "Az eredeti fájl {count} készüléktanúsítványa nem használható, mert a sorozatszámuk vagy a kulcsuk érvénytelen: {serials}. Adja hozzá őket újra a készülékek címkéjéről, mielőtt a készülékeket biztonságosan üzembe helyezi."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} és további {count}"

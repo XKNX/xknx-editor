@@ -1848,6 +1848,11 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} objekt grupi është i lidhur me adresa grupi që nuk janë në projekt. Këto lidhje u lanë jashtë: {objects}"
 msgstr[1] "{count} objekte grupi janë të lidhura me adresa grupi që nuk janë në projekt. Këto lidhje u lanë jashtë: {objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} certifikatë pajisjeje e skedarit origjinal nuk mund të përdoret, sepse numri i saj serial ose çelësi nuk është i vlefshëm: {serials}. Shtojeni përsëri nga etiketa e pajisjes para se ta vini pajisjen në punë në mënyrë të sigurt."
+msgstr[1] "{count} certifikata pajisjesh të skedarit origjinal nuk mund të përdoren, sepse numrat e tyre serialë ose çelësat nuk janë të vlefshëm: {serials}. Shtojini përsëri nga etiketat e pajisjeve para se t'i vini pajisjet në punë në mënyrë të sigurt."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} dhe {count} tjetër"

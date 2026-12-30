@@ -16,8 +16,9 @@ them to the restored project, by these rules:
    when the backup has none. The MAC address and the Sequence Number go with it.
 4. Keys of devices that were replaced stay with their serial numbers (see :mod:`.loaded_keys`).
 5. The certificates (FDSK) the backup does not have are added, also in the steps of the backup that
-   replace the list of certificates: all of them when the open project goes on from the state of the
-   backup, else only those of the serial numbers of its devices. The others can be of another house.
+   replace the list of certificates, and take the place of one that cannot be used: all of them when
+   the open project goes on from the state of the backup, else only those of the serial numbers of
+   its devices. The others can be of another house.
 
 The keys of a device the backup does not have cannot be kept, nor the certificates left out:
 :class:`LostKey` tells which.
@@ -39,6 +40,7 @@ from sqlalchemy.orm import Session
 
 from xknxeditor.proj.core.carry_loaded import Knowledge, Load, LostKey, dicts
 from xknxeditor.proj.core.events import SetDeviceCertificates
+from xknxeditor.proj.core.fdsk import InvalidFdskError, parse_certificate
 from xknxeditor.proj.core.loaded_keys import HeldKeys, held_keys, with_held_keys
 from xknxeditor.proj.core.project_secrets import (
     InvalidProjectPassword,
@@ -85,6 +87,16 @@ class _Keys:
             seal = self._restored.seal_attribute if self._restored else str
             self._stored[text] = seal(text)
         return self._stored[text]
+
+    def usable(self, certificate: ET.Element) -> bool:
+        """Whether a certificate can be used, stored as the restored project does it."""
+        serial, stored = certificate.get("SerialNumber"), certificate.get("FDSK")
+        try:
+            code = self._restored.value(stored) if self._restored else stored
+            parse_certificate(serial or "", code or "")
+        except (InvalidFdskError, InvalidProjectPassword, ValueError):
+            return False
+        return True
 
 
 @dataclass
@@ -331,11 +343,18 @@ def _certificates(raw: str | None) -> ET.Element:
         return ET.Element(_CERTIFICATES)
 
 
-def _with_certificates(raw: str | None, more: Mapping[str, ET.Element]) -> str:
-    """The certificates with those of ``more``, by serial number, that are not among them."""
+def _with_certificates(
+    raw: str | None, more: Mapping[str, ET.Element], keys: _Keys
+) -> str:
+    """The certificates with those of ``more``, by serial number, that are not among them. One
+    that cannot be used makes way."""
     certificates = _certificates(raw)
-    known = {entry.get("SerialNumber") for entry in certificates}
-    certificates.extend(entry for serial, entry in more.items() if serial not in known)
+    known = {entry.get("SerialNumber") for entry in certificates if keys.usable(entry)}
+    added = {serial: entry for serial, entry in more.items() if serial not in known}
+    for entry in list(certificates):
+        if entry.get("SerialNumber") in added:
+            certificates.remove(entry)
+    certificates.extend(added.values())
     return ET.tostring(certificates, encoding="unicode")
 
 
@@ -350,22 +369,31 @@ def _add_certificates(
     project, before = restored.query(Project).one(), current.query(Project).one()
     subtrees = project.info_subtrees or {}
     raw = subtrees.get(_CERTIFICATES)
-    known = {entry.get("SerialNumber") for entry in _certificates(raw)}
+    # Whether each serial number has one that can be used.
+    known: dict[str | None, bool] = {}
+    for entry in _certificates(raw):
+        serial = entry.get("SerialNumber")
+        known[serial] = known.get(serial, False) or keys.usable(entry)
     more: dict[str, ET.Element] = {}
     left_out: dict[str, LostKey] = {}
     for entry in _certificates((before.info_subtrees or {}).get(_CERTIFICATES)):
         serial, code = entry.get("SerialNumber"), keys.of_current(entry.get("FDSK", ""))
-        if not serial or not code or serial in known:
+        if not serial or not code or known.get(serial):
+            continue
+        entry.set("FDSK", code)
+        if (serial in known or serial in more) and not keys.usable(entry):
             continue
         if serial_numbers is None or serial in serial_numbers:
-            entry.set("FDSK", code)
             more[serial] = entry
         else:
             left_out[serial] = LostKey(None, "", serial)
     lost = list(left_out.values())
     if not more:
         return False, lost
-    project.info_subtrees = {**subtrees, _CERTIFICATES: _with_certificates(raw, more)}
+    project.info_subtrees = {
+        **subtrees,
+        _CERTIFICATES: _with_certificates(raw, more, keys),
+    }
     # Each such step has the whole list, which an undo or a redo puts in place.
     name = SetDeviceCertificates.event_type
     steps = restored.query(Event).filter(
@@ -377,7 +405,7 @@ def _add_certificates(
             if values.get("type") == name:
                 for field in ("certificates", "old_certificates"):
                     stored = values["data"].get(field)
-                    values["data"][field] = _with_certificates(stored, more)
+                    values["data"][field] = _with_certificates(stored, more, keys)
         step.data = data
     return True, lost
 

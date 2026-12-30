@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import re
 import zipfile
 from functools import partial
 from pathlib import Path
@@ -227,3 +229,56 @@ async def test_links_and_numbers_that_did_not_arrive_are_told(tmp_path: Path) ->
     assert numbers["detail"] == "group_addresses 7 6"
     assert "Group Addresses: 7 in the file, 6 in the project" in numbers["message"]
     assert info["import_notes"] == result["import_notes"]
+
+
+async def test_the_certificates_of_a_project_are_listed_without_their_keys(
+    tmp_path: Path,
+) -> None:
+    # Made up, as ETS writes them: the key in base64, the second one too short.
+    key = base64.b64encode(bytes(range(16))).decode("ascii")
+    entries = "".join(
+        f'<DeviceCertificate SerialNumber="{serial}" FDSK="{code}" />'
+        for serial, code in (("APoSNFZ4", key), ("APqHZUMh", key[:20]))
+    )
+    source = tmp_path / "p.knxproj"
+    with (
+        zipfile.ZipFile(knxproj_fixture()) as old,
+        zipfile.ZipFile(source, "w") as new,
+    ):
+        for name in old.namelist():
+            data = old.read(name)
+            if name.lower().endswith("/project.xml"):
+                data, count = re.subn(
+                    rb"(<ProjectInformation\b[^>]*?)(/?)>",
+                    lambda m: (
+                        m[1]
+                        + f"><DeviceCertificates>{entries}</DeviceCertificates>".encode()
+                        + (b"</ProjectInformation>" if m[2] else b"")
+                    ),
+                    data,
+                )
+                assert count == 1
+            new.writestr(name, data)
+    ctx = _build_ctx(tmp_path)
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(
+                client,
+                "project_import_knxproj",
+                source=str(source),
+                dest=str(tmp_path / "p.xknx"),
+                project_password="secret",
+            )
+            node = ctx.api.project.devices[0]
+            ctx.api.project.set_device_commissioning(
+                node.node_id, serial_number="APoSNFZ4"
+            )
+            info = await _data(client, "project_info")
+    finally:
+        ctx.api.project.close()
+    (note,) = result["import_notes"]
+    assert (note["code"], note["detail"]) == ("unusable_certificates", "00FA:87654321")
+    (certificate,) = info["device_certificates"]
+    assert certificate["serial_number"] == "00FA:12345678"
+    assert certificate["device"].startswith(f"{node.individual_address} ")
+    assert key[:20] not in f"{result} {info}"

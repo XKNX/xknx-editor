@@ -1848,6 +1848,11 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} grup nesnesi, projede bulunmayan grup adreslerine bağlı. Bu bağlantılar atlandı: {objects}"
 msgstr[1] "{count} grup nesnesi, projede bulunmayan grup adreslerine bağlı. Bu bağlantılar atlandı: {objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "Orijinal dosyadaki {count} cihaz sertifikası, seri numarası veya anahtarı geçerli olmadığı için kullanılamıyor: {serials}. Cihazı güvenli olarak devreye almadan önce sertifikayı cihazın etiketinden yeniden ekleyin."
+msgstr[1] "Orijinal dosyadaki {count} cihaz sertifikası, seri numaraları veya anahtarları geçerli olmadığı için kullanılamıyor: {serials}. Cihazları güvenli olarak devreye almadan önce sertifikaları cihazların etiketlerinden yeniden ekleyin."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} ve {count} tane daha"

@@ -1832,6 +1832,10 @@ msgid "{count} group object is linked to group addresses that are not in the pro
 msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
 msgstr[0] "{count}個のグループ・オブジェクトが、プロジェクトにないグループ・アドレスにリンクされています。これらのリンクは省かれました: {objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "元のファイルにある{count}個のデバイス証明書は、シリアル番号またはキーが無効なため使用できません：{serials}。デバイスをセキュアに試運転する前に、デバイスのラベルからもう一度追加してください。"
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items}、他{count}個"

@@ -1917,6 +1917,11 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} samskiptahlutur er tengdur hópvistföngum sem eru ekki í verkefninu. Þessum tengingum var sleppt: {objects}"
 msgstr[1] "{count} samskiptahlutir eru tengdir hópvistföngum sem eru ekki í verkefninu. Þessum tengingum var sleppt: {objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "Ekki er hægt að nota {count} tækjavottorð úr upprunalegu skránni, þar sem raðnúmer þess eða lykill er ógildur: {serials}. Bættu því við aftur af merkimiða tækisins áður en þú tekur tækið í notkun á öruggan hátt."
+msgstr[1] "Ekki er hægt að nota {count} tækjavottorð úr upprunalegu skránni, þar sem raðnúmer þeirra eða lyklar eru ógild: {serials}. Bættu þeim við aftur af merkimiðum tækjanna áður en þú tekur tækin í notkun á öruggan hátt."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} og {count} í viðbót"

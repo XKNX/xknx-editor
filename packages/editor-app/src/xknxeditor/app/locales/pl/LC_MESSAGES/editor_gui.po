@@ -1864,6 +1864,12 @@ msgstr[0] "{count} obiekt grupy jest połączony z adresami grupowymi, których 
 msgstr[1] "{count} obiekty grupy są połączone z adresami grupowymi, których nie ma w projekcie. Te połączenia pominięto: {objects}"
 msgstr[2] "{count} obiektów grupy jest połączonych z adresami grupowymi, których nie ma w projekcie. Te połączenia pominięto: {objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} certyfikatu urządzenia z oryginalnego pliku nie można użyć, ponieważ jego numer seryjny lub klucz jest nieprawidłowy: {serials}. Przed bezpiecznym uruchomieniem urządzenia należy dodać go ponownie z etykiety urządzenia."
+msgstr[1] "{count} certyfikatów urządzeń z oryginalnego pliku nie można użyć, ponieważ ich numery seryjne lub klucze są nieprawidłowe: {serials}. Przed bezpiecznym uruchomieniem urządzeń należy dodać je ponownie z etykiet urządzeń."
+msgstr[2] "{count} certyfikatów urządzeń z oryginalnego pliku nie można użyć, ponieważ ich numery seryjne lub klucze są nieprawidłowe: {serials}. Przed bezpiecznym uruchomieniem urządzeń należy dodać je ponownie z etykiet urządzeń."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} i jeszcze {count}"

@@ -194,7 +194,12 @@ from xknxeditor.proj.core.events import (
     stored_comment,
     stored_completion_status,
 )
-from xknxeditor.proj.core.fdsk import Fdsk, InvalidFdskError, parse_fdsk
+from xknxeditor.proj.core.fdsk import (
+    Fdsk,
+    InvalidFdskError,
+    parse_certificate,
+    parse_fdsk,
+)
 from xknxeditor.proj.core.function_detect import (
     LinkedObject,
     detect_loads,
@@ -4673,7 +4678,8 @@ class ProjectService:
         return history_has_secure_data(self._state(project_id).session)
 
     def device_certificates(self, project_id: str) -> dict[str, Fdsk]:
-        """The project's device certificates by serial number (base64, as on the devices)."""
+        """The project's device certificates by serial number (base64, as on the devices), without
+        those that cannot be used (see :func:`~xknxeditor.proj.core.fdsk.parse_certificate`)."""
         state = self._state(project_id)
         project = state.session.query(Project).one()
         raw = (project.info_subtrees or {}).get("DeviceCertificates")
@@ -4687,7 +4693,7 @@ class ProjectService:
             if state.cipher is not None:
                 code = state.cipher.value(code) or ""
             try:
-                result[serial] = parse_fdsk(code)
+                result[serial] = parse_certificate(serial, code)
             except InvalidFdskError:
                 continue
         return result
@@ -4730,7 +4736,8 @@ class ProjectService:
     def add_device_certificate(self, project_id: str, code: str) -> Fdsk:
         """Add (or replace) the certificate of the device with the serial number in the FDSK label
         ``code``; the FDSK is stored encrypted, so the project needs a password
-        (:class:`ProjectPasswordRequired` otherwise). Raises ``InvalidFdskError`` for a bad code."""
+        (:class:`ProjectPasswordRequired` otherwise). A certificate the project has already stays
+        as it is, also in the form ETS wrote. Raises ``InvalidFdskError`` for a bad code."""
         state = self._state(project_id)
         fdsk = parse_fdsk(code)
         if state.cipher is None:
@@ -4739,9 +4746,11 @@ class ProjectService:
         raw = (project.info_subtrees or {}).get("DeviceCertificates")
         root = ET.fromstring(raw) if raw else ET.Element("DeviceCertificates")
         serial = base64.b64encode(fdsk.serial_number).decode("ascii")
-        for element in list(root):
-            if element.get("SerialNumber") == serial:
-                root.remove(element)
+        same = [e for e in root if e.get("SerialNumber") == serial]
+        if len(same) == 1 and self.device_certificates(project_id).get(serial) == fdsk:
+            return fdsk
+        for element in same:
+            root.remove(element)
         ET.SubElement(
             root,
             "DeviceCertificate",

@@ -1848,6 +1848,11 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} αντικείμενο επικοινωνίας συνδέεται με διευθύνσεις ομάδας που δεν υπάρχουν στο έργο. Αυτές οι συνδέσεις παραλείφθηκαν: {objects}"
 msgstr[1] "{count} αντικείμενα επικοινωνίας συνδέονται με διευθύνσεις ομάδας που δεν υπάρχουν στο έργο. Αυτές οι συνδέσεις παραλείφθηκαν: {objects}"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} πιστοποιητικό συσκευής του αρχικού αρχείου δεν μπορεί να χρησιμοποιηθεί, επειδή ο σειριακός αριθμός ή το κλειδί του δεν είναι έγκυρα: {serials}. Προσθέστε το ξανά από την ετικέτα της συσκευής πριν τη θέσετε σε ασφαλή λειτουργία."
+msgstr[1] "{count} πιστοποιητικά συσκευών του αρχικού αρχείου δεν μπορούν να χρησιμοποιηθούν, επειδή οι σειριακοί αριθμοί ή τα κλειδιά τους δεν είναι έγκυρα: {serials}. Προσθέστε τα ξανά από τις ετικέτες των συσκευών πριν τις θέσετε σε ασφαλή λειτουργία."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} και {count} ακόμη"
