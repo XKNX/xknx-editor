@@ -3887,6 +3887,14 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} byte"
 msgstr[1] "{count} byte"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Ikke bestemt af dette hukommelsesbillede: {count} byte (\"--\", sammenlignes ikke, gemmes som 00)"
+msgstr[1] "Ikke bestemt af dette hukommelsesbillede: {count} byte (\"--\", sammenlignes ikke, gemmes som 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Gruppetabellerne kan ikke opbygges: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Afvigelse: {bytes} fra enheden på {locations}."
 

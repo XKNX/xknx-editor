@@ -336,8 +336,11 @@ def runtime_managed_addresses(device: Device) -> set[int]:
 
     These are parameters with access "None" (not user configurable, also not through a
     reference with an access of its own), e.g. a download-detection byte the application
-    firmware overwrites after a download. A byte shared with a setting is none of them, nor is
-    one of the tables a DALI gateway keeps of its lines (see
+    firmware overwrites after a download. A byte shared with a setting is none of them, nor
+    is one whose value follows from a setting although its parameters are hidden: one of
+    several variants on the same bits, or the result of a calculation or an Assign (see
+    :meth:`~xknxeditor.prod.parser_v2.encode.WrittenFields.cells_following_settings`), nor
+    is one of the tables a DALI gateway keeps of its lines (see
     :func:`~xknxeditor.dali.gira_tables.is_line_data`): a download that changes those can make
     it forget lamps.
     A pre-flight difference at such an address is expected and benign, so the
@@ -369,10 +372,14 @@ def runtime_managed_addresses(device: Device) -> set[int]:
         if getattr(parameter, "access", None) is Access.NONE
         and not is_line_data(device.app.id, parameter.name)
     } - settable
-    for (segment_id, offset), parameters in ui.written_parameter_cells().items():
-        key = keys.get(segment_id)
-        if key is not None and parameters <= system:
-            addresses.add(key + offset)
+    hidden = {
+        cell
+        for cell, parameters in ui.written_parameter_cells().items()
+        if cell[0] in keys and parameters <= system
+    }
+    if hidden:
+        hidden -= ui.written_fields().cells_following_settings()
+    addresses.update(keys[segment_id] + offset for segment_id, offset in hidden)
     return addresses
 
 

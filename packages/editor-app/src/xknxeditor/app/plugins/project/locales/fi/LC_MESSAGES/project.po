@@ -3887,6 +3887,14 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} tavu"
 msgstr[1] "{count} tavua"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Tämä muistikuva ei määritä: {count} tavu (\"--\", ei vertailla, tallennetaan arvona 00)"
+msgstr[1] "Tämä muistikuva ei määritä: {count} tavua (\"--\", ei vertailla, tallennetaan arvona 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Ryhmätauluja ei voi muodostaa: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Poikkeama: {bytes} laitteesta {locations}."
 

@@ -3829,6 +3829,13 @@ msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} 字节"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "此映像未确定：{count} 字节（\"--\"，不比较，保存为 00）"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "无法生成组表：{reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "不匹配：有 {bytes}在 {locations}与设备不同。"
 
