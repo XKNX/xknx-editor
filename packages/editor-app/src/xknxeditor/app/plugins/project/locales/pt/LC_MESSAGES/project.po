@@ -313,6 +313,9 @@ msgstr "Dados do plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivos DALI encontrados e as suas atribuições"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Cenas DALI guardadas, programação horária e nomes (canal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linha e endereço individual"
 
@@ -1808,6 +1811,12 @@ msgstr "Pretende adotar o seu número de série e programar este dispositivo? A 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Número de série {serial} adotado: a programação recomeça com ele."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "O número de série {serial} não foi adotado e nenhuma programação começa."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Entretanto, o projeto foi fechado ou o dispositivo foi alterado."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Número de série {serial} adotado: a programação recomeça e carrega tudo no dispositivo ({scope})."
 
@@ -2737,8 +2746,14 @@ msgstr "Endereço aleatório"
 msgid "Read DALI Bus"
 msgstr "Ler bus DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Vista só de leitura. A hierarquia é uma reconstrução, no melhor dos esforços, a partir de prefixos dos nomes dos parâmetros; nomes e agrupamentos podem ser aproximados. A escrita de valores ainda não está disponível."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "As definições são guardadas apenas no projeto, um download não as envia. Para as levar para o ecrã, use {button} e o programa do fabricante."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "As alterações são guardadas no projeto. Envie os dados DALI guardados para o gateway com {button}: um download normal envia apenas os parâmetros do dispositivo."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "As alterações são guardadas no projeto. Envie os dados DALI guardados para o gateway com os botões de programação no separador {tab}: um download normal envia apenas os parâmetros do dispositivo."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "A ler o bus DALI a partir do objeto {object_index}…"
@@ -7421,3 +7436,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} dispositivo foi deixado de fora: foi movido ou excluído entretanto."
 msgstr[1] "{count} de dispositivos foram deixados de fora: foram movidos ou excluídos entretanto."
 msgstr[2] "{count} dispositivos foram deixados de fora: foram movidos ou excluídos entretanto."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} de {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (corrente da fonte de alimentação desconhecida)"

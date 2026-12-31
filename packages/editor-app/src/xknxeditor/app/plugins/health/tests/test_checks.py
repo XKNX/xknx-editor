@@ -15,6 +15,7 @@ from xknx.telegram import IndividualAddress
 from xknxeditor.app.csv_file import separator
 from xknxeditor.app.plugins.health.messages import S
 from xknxeditor.app.plugins.health.service import (
+    CHECK_BUS_CURRENT,
     CHECK_COUPLER_WITHOUT_FILTER_TABLE,
     CHECK_DOWNLOAD_PENDING,
     CHECK_DUPLICATE_ADDRESS,
@@ -59,11 +60,16 @@ from xknxeditor.app.plugins.project.service_mixins.group_links import (
     OutgrownGroupTables,
 )
 from xknxeditor.app.plugins.project.service_mixins.security import OutgrownTables
+from xknxeditor.app.plugins.project.service_mixins.topology import UnderpoweredSegment
+from xknxeditor.proj.core.bus_load import BusCurrents
 
 
 def _every_kind() -> _Project:
     """A project with a finding of every check."""
     return _Project(
+        underpowered=[
+            UnderpoweredSegment(2, 12, "1.1 Line", BusCurrents(700.0, 700.0, 640.0, 1))
+        ],
         devices=[
             _Device(
                 1,
@@ -137,6 +143,7 @@ def test_every_check_has_its_findings_and_a_name() -> None:
         (3, "1.1.3  Full: places for group addresses: 4, needed: 5")
     ]
     assert by_check[CHECK_SIZE_MISMATCH].device_node_id == 1
+    assert by_check[CHECK_BUS_CURRENT].segment_id == 12
     assert by_check[CHECK_DOWNLOAD_PENDING].category == "download-pending"
     # Each device, also several of one product, and one whose product data is damaged.
     missing = [f for f in findings if f.check == CHECK_MISSING_APPLICATION]
@@ -367,6 +374,7 @@ def test_only_a_check_whose_name_does_not_tell_it_all_has_a_tooltip() -> None:
     assert described == [
         CHECK_SECURE_TABLES_TOO_SMALL,
         CHECK_GROUP_TABLES_TOO_SMALL,
+        CHECK_BUS_CURRENT,
         CHECK_UNLINKED_OBJECTS,
         CHECK_NO_VALUE_SOURCE,
     ]

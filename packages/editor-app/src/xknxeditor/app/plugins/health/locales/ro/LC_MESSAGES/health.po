@@ -276,3 +276,19 @@ msgid ""
 msgstr ""
 "Obiecte de comunicare fără adresă de grup.\n"
 "Cele cu indicatorul Comunicare dezactivat nu sunt numărate, deoarece nu trimit și nu primesc nimic."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: conform datelor de produs, dispozitivele au nevoie de {needed}, sursele de alimentare furnizează {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Curent magistrală insuficient"
+
+msgid "Go to Line"
+msgstr "Salt la linie"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Linii și segmente ale căror dispozitive au nevoie de mai mult curent de magistrală decât furnizează sursele lor de alimentare.\n"
+"Contează doar valorile din datele de produs. Nu se raportează nimic fără o sursă de alimentare sau când curentul uneia este necunoscut."

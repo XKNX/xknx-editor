@@ -17,6 +17,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.ui import program_queue as ui
+from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.app.plugins.project.program_queue import (
     DownloadTarget,
@@ -149,7 +150,9 @@ def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() 
     )
     plugin._api.project.download_generation = 1
     plugin.set_serial_number = lambda d, serial, **_how: recorded.append((d, serial))
-    plugin.program_queue = SimpleNamespace(enqueue=queued.append)
+    plugin.program_queue = SimpleNamespace(
+        enqueue=queued.append, conflict=lambda item: None
+    )
     plugin._program_again_with(_item(serial_number=_STORED, origin="MCP"), _FOUND)
     assert recorded == [(device, _FOUND)]
     (again,) = queued
@@ -239,9 +242,13 @@ def test_takeover_cannot_restart_a_download_in_a_reopened_project(
     project.close()
     project.open(tmp_path / "p.xknx")
     before = project.cursor
-    plugin._program_again_with(item, _FOUND)
+    message = plugin._program_again_with(item, _FOUND)
+    assert message == (
+        f"{S.TAKEOVER_DEVICE_CHANGED} "
+        f"{S.SERIAL_NUMBER_NOT_TAKEN_OVER.format(serial='00FA:D6B25D85')}"
+    )
     assert project.cursor == before
-    assert queue.queued == []
+    assert queue.queued == [] and item.followed_by is None
     project.close()
 
 
@@ -263,7 +270,9 @@ def _taken_over(project: Any, device: Any, **how: Any) -> list[QueueItem]:
     queued: list[QueueItem] = []
     plugin: Any = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(project=project, log=Mock())
-    plugin.program_queue = SimpleNamespace(enqueue=queued.append)
+    plugin.program_queue = SimpleNamespace(
+        enqueue=queued.append, conflict=lambda item: None
+    )
     item = QueueItem(
         device.node_id,
         device.individual_address,
