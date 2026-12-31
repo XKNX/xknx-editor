@@ -306,7 +306,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``planned`` is the image of a full download into a device whose application is not
         loaded, for tables at fixed addresses with the group address, association and group
         object table built from the links. A download can send fewer bytes, for example when
-        the application is already loaded. ``undetermined`` lists the ranges {offset, size} of
+        the application is already loaded, or for a segment that holds only code, which is
+        left out also when it is not. ``undetermined`` lists the ranges {offset, size} of
         ``planned`` the image does not determine, such as the device's own address or the free
         rest of a table: ``planned`` is 00 there without meaning it, so leave them out of a
         comparison with the device. ``tables_error`` says why the group tables are not
