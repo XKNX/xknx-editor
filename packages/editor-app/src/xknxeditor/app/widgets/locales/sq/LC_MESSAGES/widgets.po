@@ -410,6 +410,9 @@ msgstr "Bajti i referencës:"
 msgid "Not in the reference"
 msgstr "Nuk është në referencë"
 
+msgid "Not determined"
+msgstr "Nuk është përcaktuar"
+
 msgid "{size} B"
 msgstr "{size} B"
 

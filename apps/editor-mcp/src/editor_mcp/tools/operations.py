@@ -302,14 +302,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address (absolute address or object-relative offset), object_index (null
         for absolute memory), user_memory, size and planned bytes as hex. Use a
         segment id with connection_read_memory to read the same range from the device.
+
+        ``planned`` is the image of a full download into a device whose application is not
+        loaded, for tables at fixed addresses with the group address, association and group
+        object table built from the links. A download can send fewer bytes, for example when
+        the application is already loaded. ``undetermined`` lists the ranges {offset, size} of
+        ``planned`` the image does not determine, such as the device's own address or the free
+        rest of a table: ``planned`` is 00 there without meaning it, so leave them out of a
+        comparison with the device. ``tables_error`` says why the group tables are not
+        determined at all (no individual address, too many links), else null.
         """
-        from xknxeditor.app.memory_read import preview_segments
 
         def read() -> dict[str, Any]:
             project = ctx.api.project
             device = require_device(project, node_id, device_address)
-            segments = preview_segments(device, project.prepared_download(device))
+            memory = project.planned_memory(device)
             return {
+                "tables_error": memory.tables_error,
                 "segments": [
                     {
                         "id": key,
@@ -318,9 +327,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "user_memory": segment.request.user_memory,
                         "size": len(segment.data),
                         "planned": segment.data.hex(),
+                        "undetermined": [
+                            {"offset": offset, "size": size}
+                            for offset, size in segment.undetermined_ranges()
+                        ],
                     }
-                    for key, segment in segments.items()
-                ]
+                    for key, segment in memory.segments.items()
+                ],
             }
 
         return ctx.run_locked(read)

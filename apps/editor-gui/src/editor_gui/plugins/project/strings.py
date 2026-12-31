@@ -4362,6 +4362,20 @@ class ProjectStrings:
             count,
         )
 
+    def MEMORY_UNDETERMINED(self, count: int) -> str:
+        # Bytes of a memory segment the planned image gives no value for. "--" is what the
+        # window shows in their place.
+        return _.plural(
+            'Not determined by this image: {count} byte ("--", not compared, saved as 00)',
+            'Not determined by this image: {count} bytes ("--", not compared, saved as 00)',
+            count,
+        )
+
+    @property
+    def MEMORY_TABLES_MISSING(self) -> str:
+        # {reason}: a sentence, e.g. The device has no individual address.
+        return _("The group tables cannot be built: {reason}")
+
     @property
     def MEMORY_NO_SEGMENTS(self) -> str:
         return _("No memory segments.")

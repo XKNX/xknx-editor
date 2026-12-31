@@ -3906,6 +3906,15 @@ msgstr[0] "{count} байт"
 msgstr[1] "{count} байта"
 msgstr[2] "{count} байт"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Не определено этим образом: {count} байт (\"--\", не сравнивается, сохраняется как 00)"
+msgstr[1] "Не определено этим образом: {count} байта (\"--\", не сравнивается, сохраняется как 00)"
+msgstr[2] "Не определено этим образом: {count} байт (\"--\", не сравнивается, сохраняется как 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Не удаётся построить групповые таблицы: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Несовпадение: {bytes} от устройства {locations}."
 

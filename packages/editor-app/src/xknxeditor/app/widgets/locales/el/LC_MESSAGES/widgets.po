@@ -410,6 +410,9 @@ msgstr "Byte αναφοράς:"
 msgid "Not in the reference"
 msgstr "Δεν υπάρχει στην αναφορά"
 
+msgid "Not determined"
+msgstr "Δεν καθορίζεται"
+
 msgid "{size} B"
 msgstr "{size} B"
 
