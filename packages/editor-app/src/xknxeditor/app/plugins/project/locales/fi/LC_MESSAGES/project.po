@@ -6390,6 +6390,18 @@ msgstr "Ei vahvistettu"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (editorin paikallinen kopio)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "Projektin kopio avattiin: {path}. Uudemman version projekti säilyy ennallaan."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Projektia ei voitu kopioida kohteeseen {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "Editorin uudempi versio on kirjoittanut tämän varmuuskopion, eikä tämä versio tunne kaikkea sen sisältöä: täällä tehdyt muutokset voivat hävittää tietoja. Varmuuskopio säilyy ennallaan."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Editorin uudempi versio on tehnyt tämän vaiheen, joten tämä versio ei voi kumota sitä eikä tehdä sitä uudelleen. Päivitä editori sitä varten."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Projektin toinen versio säilytetään tiedostona {path}."
 

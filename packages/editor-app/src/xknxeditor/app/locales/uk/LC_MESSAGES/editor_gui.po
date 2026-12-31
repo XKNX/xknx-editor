@@ -73,6 +73,15 @@ msgstr "Папка недоступна для запису"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "Редактор не може записувати в цю папку:\n{folder}\n\nВиберіть іншу папку для проєкту."
 
+msgid "Project of a Newer Version"
+msgstr "Проєкт новішої версії"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Файл {name} записала новіша версія редактора. Цій версії відомо не все в ньому: внесені тут зміни можуть призвести до втрати даних. Краще спочатку оновити редактор.\n\n{copy}: Копія створюється поруч із проєктом, який залишається без змін."
+
+msgid "Open a Copy"
+msgstr "Відкрити копію"
+
 msgid "Two Versions of the Project"
 msgstr "Дві версії проєкту"
 

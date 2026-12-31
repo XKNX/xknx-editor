@@ -32,7 +32,7 @@ from xknxeditor.app.file_names import file_name
 from xknxeditor.app.instances import others, same_file, with_project
 from xknxeditor.app.local_time import MISSING, date_time_text
 from xknxeditor.app.plugins.monitor import persistence
-from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
+from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict, Newer
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.app.runtime.projects import (
     OpenFailed,
@@ -43,6 +43,7 @@ from xknxeditor.app.runtime.projects import (
 from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.proj import (
     InvalidProjectPassword,
+    NewerProject,
     ProjectPasswordRequired,
     ProjectStorageError,
     ProjectUnreachableError,
@@ -564,13 +565,15 @@ class ProjectFilesMixin(Declared):
         *,
         consented: bool | None = None,
         on_conflict: Choice | None = None,
+        newer: Newer | None = None,
     ) -> None:
         """Open the ``.xknx`` at ``path`` behind the progress modal. A protected project asks for
         its password (also when ``password`` is wrong); one with KNX Secure data but no password
         asks to set one. A project on a network location asks for consent to work on a local
         copy first, unless ``consented`` (by default: when a password is given, as the password
         prompt is answered after that question), and, when both the file there and the local copy
-        changed, which one to open, unless ``on_conflict`` says so."""
+        changed, which one to open, unless ``on_conflict`` says so. For a project that a newer
+        version has written, it asks whether to open a copy, unless ``newer`` says so."""
 
         def worker() -> None:
             self._project_service.build_progress = report
@@ -578,7 +581,7 @@ class ProjectFilesMixin(Declared):
             try:
                 with self._showing_product_import():
                     ProjectFiles(service, self._add_recent, self._prepare_views).open(
-                        Path(path), password, on_conflict
+                        Path(path), password, on_conflict, newer
                     )
                 if service.mirroring_active and not service.unwritable_notice(
                     Path(path)
@@ -587,11 +590,15 @@ class ProjectFilesMixin(Declared):
                 self._read_only_notice = self._project_service.read_only_notice
                 self._require_password_if_secure()
             except ProjectPasswordRequired:
-                self._request_open_password(path, None, on_conflict)
+                self._request_open_password(path, None, on_conflict, newer)
             except InvalidProjectPassword:
-                self._request_open_password(path, S.IMPORT_PASSWORD_WRONG, on_conflict)
+                self._request_open_password(
+                    path, S.IMPORT_PASSWORD_WRONG, on_conflict, newer
+                )
             except LocalCopyConflict as e:
                 self._copy_conflict = (e, open_version)
+            except NewerProject as e:
+                self._newer_project = (e, open_newer)
             except ProjectStorageError as e:
                 # The file lives somewhere SQLite can't operate (network share, read-only dir).
                 self._log.error("Cannot open the project here", path=path, error=str(e))
@@ -605,6 +612,16 @@ class ProjectFilesMixin(Declared):
 
         def open_version(choice: Choice) -> None:
             self._open_xknx(path, report, password, consented=True, on_conflict=choice)
+
+        def open_newer(choice: Newer) -> None:
+            self._open_xknx(
+                path,
+                report,
+                password,
+                consented=True,
+                on_conflict=on_conflict,
+                newer=choice,
+            )
 
         # Open on a worker thread behind the spinner: building a large project's device view is slow.
         # A network location asks for consent first (work on a local copy), then runs the worker.
@@ -657,11 +674,51 @@ class ProjectFilesMixin(Declared):
             open_version("local" if clicked == 0 else "network")
         end_dialog()
 
+    def _render_newer_project_modal(self) -> None:
+        """Ask whether to open a copy of a project that a newer version of the editor has
+        written."""
+        title = f"{S.NEWER_PROJECT_TITLE}###newer-project"
+        if closed_by_error(title):
+            self._newer_project = None
+        # Opened once the open's worker (and its progress modal) is gone.
+        if (
+            self._newer_project is not None
+            and self._bg_thread is None
+            and not _any_popup_open()
+        ):
+            imgui.open_popup(title)
+        if not begin_dialog(title, width=QUESTION_WIDTH):
+            return
+        if self._newer_project is None:
+            imgui.close_current_popup()
+            end_dialog()
+            return
+        project, open_newer = self._newer_project
+        imgui.text_wrapped(
+            S.NEWER_PROJECT_TEXT.format(
+                name=project.path.name, copy=S.NEWER_PROJECT_COPY
+            )
+        )
+        clicked = dialog_buttons(
+            S.NEWER_PROJECT_COPY, S.PROJECT_OPEN_ANYWAY, S.BTN_CANCEL
+        )
+        if clicked is not None:
+            self._newer_project = None
+            imgui.close_current_popup()
+        if clicked in (0, 1):
+            open_newer("copy" if clicked == 0 else "anyway")
+        end_dialog()
+
     def _request_open_password(
-        self, path: str, error: str | None, on_conflict: Choice | None = None
+        self,
+        path: str,
+        error: str | None,
+        on_conflict: Choice | None = None,
+        newer: Newer | None = None,
     ) -> None:
         # Worker thread: only flags; the modal opens on the UI thread.
         self._open_password_conflict = on_conflict
+        self._open_password_newer = newer
         self._open_password_path = path
         self._open_password = ""
         self._open_password_error = error
@@ -696,6 +753,7 @@ class ProjectFilesMixin(Declared):
                 device_progress(self),
                 password,
                 on_conflict=self._open_password_conflict,
+                newer=self._open_password_newer,
             )
         elif clicked == 1:
             self._open_password_path = None

@@ -17,7 +17,7 @@ SQLAlchemy models live in `xknxeditor/proj/models.py`. Tree: `Installation → A
 → Device`; group addresses live in a separate recursive `GroupRange` tree, buildings in a
 recursive `Space` tree. Schema is auto-created (`Base.metadata.create_all`); `db.py` migrates older
 files on open (`SCHEMA_VERSION`, stored as `PRAGMA user_version`): missing columns are added, and
-version-keyed data migrations run once.
+version-keyed data migrations run once. A file of a newer version keeps its number.
 
 | Table | Purpose |
 |-------|---------|

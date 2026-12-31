@@ -73,6 +73,15 @@ msgstr "Dossier non accessible en écriture"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "L'éditeur ne peut pas écrire dans ce dossier :\n{folder}\n\nChoisissez un autre dossier pour le projet."
 
+msgid "Project of a Newer Version"
+msgstr "Projet d'une version plus récente"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Une version plus récente de l'éditeur a écrit {name}. Cette version n'en connaît pas tout le contenu : les modifications effectuées ici peuvent entraîner une perte de données. Il est préférable de mettre d'abord l'éditeur à jour.\n\n{copy} : La copie est créée à côté du projet, qui reste alors tel quel."
+
+msgid "Open a Copy"
+msgstr "Ouvrir une copie"
+
 msgid "Two Versions of the Project"
 msgstr "Deux versions du projet"
 

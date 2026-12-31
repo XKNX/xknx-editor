@@ -73,6 +73,15 @@ msgstr "Cartella non scrivibile"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "L'editor non può scrivere in questa cartella:\n{folder}\n\nScegliere un'altra cartella per il progetto."
 
+msgid "Project of a Newer Version"
+msgstr "Progetto di una versione più recente"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Una versione più recente dell'editor ha scritto {name}. Questa versione non ne conosce tutto il contenuto: le modifiche fatte qui possono causare la perdita di dati. È meglio aggiornare prima l'editor.\n\n{copy}: La copia viene creata accanto al progetto, che resta così invariato."
+
+msgid "Open a Copy"
+msgstr "Apri una copia"
+
 msgid "Two Versions of the Project"
 msgstr "Due versioni del progetto"
 

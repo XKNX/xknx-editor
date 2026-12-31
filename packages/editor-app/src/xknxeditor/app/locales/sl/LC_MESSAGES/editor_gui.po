@@ -827,6 +827,15 @@ msgstr "V mapo ni mogoče pisati"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "Urejevalnik ne more pisati v to mapo:\n{folder}\n\nIzberite drugo mapo za projekt."
 
+msgid "Project of a Newer Version"
+msgstr "Projekt novejše različice"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Datoteko {name} je zapisala novejša različica urejevalnika. Ta različica ne pozna vsega v njej: zaradi sprememb, ki jih naredite tukaj, se lahko izgubijo podatki. Najbolje je najprej posodobiti urejevalnik.\n\n{copy}: Kopija se ustvari poleg projekta, ki tako ostane nespremenjen."
+
+msgid "Open a Copy"
+msgstr "Odpri kopijo"
+
 msgid "Two Versions of the Project"
 msgstr "Dve različici projekta"
 

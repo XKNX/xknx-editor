@@ -25,6 +25,14 @@ Group Addresses tree: editable:
 - Delete folder cascades its GAs, undoable.
 - "Link Group Objects…" above the list of linked objects and in the menu of one address links ticked objects of several devices (`ui/link_objects_dialog.py`, listing what the Mass Linker lists, linked through `mass_link_group_addresses`; MCP `project_link_group_addresses`).
 
+## Project of a Newer Version
+
+A file whose number (`PRAGMA user_version`) is higher than `SCHEMA_VERSION` is asked about on opening (`NewerProject`, like `LocalCopyConflict`; over MCP `newer` of `project_open`): a copy beside it, or the project itself. Restoring a backup of a newer version does not ask, as the backup stays, but tells it.
+
+- The number is never lowered: else the next older version does not ask, and the newer one takes the file for one it has to convert.
+- When to raise it: at `SCHEMA_VERSION` in `proj/db.py`. Versions up to 0.19.1 do not ask and lower it.
+- A step this version does not know (`UnreadableStep`) is told by itself, without the number, and only when it is to be undone or redone.
+
 ## History, Log, Import and Export
 
 - Undo/redo History.

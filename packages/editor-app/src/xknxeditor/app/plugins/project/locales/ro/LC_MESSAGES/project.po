@@ -6493,6 +6493,18 @@ msgstr "Neconfirmată"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (copia locală a editorului)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "A fost deschisă o copie a proiectului: {path}. Proiectul versiunii mai noi rămâne neschimbat."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Proiectul nu a putut fi copiat în {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "O versiune mai nouă a editorului a scris această copie de rezervă, iar această versiune nu cunoaște tot conținutul ei: modificările făcute aici pot duce la pierderea de date. Copia de rezervă rămâne neschimbată."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "O versiune mai nouă a editorului a făcut acest pas, așa că această versiune nu îl poate anula sau reface. Pentru aceasta, actualizați editorul."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Cealaltă versiune a proiectului este păstrată ca {path}."
 

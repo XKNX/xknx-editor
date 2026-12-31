@@ -225,6 +225,11 @@ def _copy_conflict() -> Callable[[], None]:
     return lambda: KnxGuiApp._render_copy_conflict_modal(app)
 
 
+def _newer_project() -> Callable[[], None]:
+    app = _app(_newer_project=(MagicMock(), MagicMock()))
+    return lambda: KnxGuiApp._render_newer_project_modal(app)
+
+
 def _import_result() -> Callable[[], None]:
     app = _app(
         _knxprod_msg="Nothing new",
@@ -367,6 +372,7 @@ _ASKED = [
     _overwrite,
     _project_import_failure,
     _copy_conflict,
+    _newer_project,
     _import_result,
     _signing_warning,
     _sign_export,

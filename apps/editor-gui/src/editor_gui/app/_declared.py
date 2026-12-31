@@ -43,7 +43,11 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.base.api import CountedWork
     from xknxeditor.app.plugins.connection.service import ConnectionService
     from xknxeditor.app.plugins.connection.session import ConnectionSession
-    from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
+    from xknxeditor.app.plugins.project.local_copy import (
+        Choice,
+        LocalCopyConflict,
+        Newer,
+    )
     from xknxeditor.app.plugins.project.operations_service import OperationsService
     from xknxeditor.app.runtime import FrameWork, Runtime
     from xknxeditor.app.self_update import Installation
@@ -54,6 +58,7 @@ if TYPE_CHECKING:
         EtsDetection,
         ExportResult,
         MyKnxSession,
+        NewerProject,
         ProjectWriteError,
     )
     from xknxeditor.proj.core import project_store
@@ -87,6 +92,7 @@ class Declared:
         _connection_session: ConnectionSession
         _connection_service: ConnectionService
         _copy_conflict: tuple[LocalCopyConflict, Callable[[Choice], None]] | None
+        _newer_project: tuple[NewerProject, Callable[[Newer], None]] | None
         _dongle_steps_wrapped: tuple[tuple[str, float], str]
         _editor_requests: collections.deque[dict[str, Any]]
         _elsewhere: tuple[str, list[Instance], str | None, str | None] | None
@@ -213,6 +219,7 @@ class Declared:
         _open_file_dialog: file_dialogs.OpenFileDialog | None
         _open_password: str
         _open_password_conflict: Choice | None
+        _open_password_newer: Newer | None
         _open_password_error: str | None
         _open_password_path: str | None
         _open_password_requested: bool
@@ -452,6 +459,7 @@ class Declared:
         def _render_compact_modal(self) -> None: ...
         def _render_compact_result_modal(self) -> None: ...
         def _render_copy_conflict_modal(self) -> None: ...
+        def _render_newer_project_modal(self) -> None: ...
         def _render_ets_result_modal(self) -> None: ...
         def _render_exit_notes_modal(self) -> None: ...
         def _render_export_failure_modal(self) -> None: ...

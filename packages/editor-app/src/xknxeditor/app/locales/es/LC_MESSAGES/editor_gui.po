@@ -73,6 +73,15 @@ msgstr "Carpeta sin Permiso de Escritura"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "El editor no puede escribir en esta carpeta:\n{folder}\n\nElija otra carpeta para el proyecto."
 
+msgid "Project of a Newer Version"
+msgstr "Proyecto de una versión más reciente"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Una versión más reciente del editor ha escrito {name}. Esta versión no conoce todo su contenido: los cambios que haga aquí pueden causar pérdida de datos. Lo mejor es actualizar primero el editor.\n\n{copy}: La copia se crea junto al proyecto, que así queda como está."
+
+msgid "Open a Copy"
+msgstr "Abrir una copia"
+
 msgid "Two Versions of the Project"
 msgstr "Dos Versiones del Proyecto"
 

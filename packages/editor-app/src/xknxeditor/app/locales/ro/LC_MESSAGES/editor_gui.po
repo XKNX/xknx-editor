@@ -823,6 +823,15 @@ msgstr "Nu se poate scrie în folder"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "Editorul nu poate scrie în acest folder:\n{folder}\n\nAlegeți alt folder pentru proiect."
 
+msgid "Project of a Newer Version"
+msgstr "Proiect al unei versiuni mai noi"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "O versiune mai nouă a editorului a scris {name}. Această versiune nu cunoaște tot conținutul: modificările făcute aici pot duce la pierderea de date. Cel mai bine este să actualizați mai întâi editorul.\n\n{copy}: Copia este creată lângă proiect, care rămâne astfel neschimbat."
+
+msgid "Open a Copy"
+msgstr "Deschide o copie"
+
 msgid "Two Versions of the Project"
 msgstr "Două versiuni ale proiectului"
 

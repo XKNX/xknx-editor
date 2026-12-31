@@ -461,6 +461,9 @@ from xknxeditor.proj import (
     MyKnxSession as MyKnxSession,
 )
 from xknxeditor.proj import (
+    NewerProject as NewerProject,
+)
+from xknxeditor.proj import (
     ProjectPasswordRequired as ProjectPasswordRequired,
 )
 from xknxeditor.proj import (

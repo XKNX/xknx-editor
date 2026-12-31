@@ -470,6 +470,7 @@ class FrameMixin(Declared):
         self._render_import_password_modal()
         self._render_open_password_modal()
         self._render_copy_conflict_modal()
+        self._render_newer_project_modal()
         self._render_vd_password_modal()
         self._render_running_editors_modal()
         self._render_exit_notes_modal()
