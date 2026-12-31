@@ -88,6 +88,18 @@ def keyboard_moved_here() -> bool:
     )
 
 
+def ctrl_space_here() -> bool:
+    """Whether Ctrl+Space was just pressed on the item drawn last, which has the keyboard: a tree
+    row is added to the selection then, or taken out, as by a click with Ctrl."""
+    item = imgui.get_item_id()
+    return (
+        item != 0
+        and imgui.get_current_context().nav_activate_id == item
+        and imgui.get_io().key_ctrl
+        and imgui.is_key_pressed(imgui.Key.space, False)
+    )
+
+
 def row_chosen() -> bool:
     """Whether the tree row drawn last is chosen: clicked (not on its arrow, which opens or
     closes it), or moved onto with the keyboard."""

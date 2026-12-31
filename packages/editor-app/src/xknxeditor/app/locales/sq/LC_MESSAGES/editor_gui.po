@@ -1863,6 +1863,21 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} objekt grupi është i lidhur me adresa grupi që nuk janë në projekt. Këto lidhje u lanë jashtë: {objects}"
 msgstr[1] "{count} objekte grupi janë të lidhura me adresa grupi që nuk janë në projekt. Këto lidhje u lanë jashtë: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} skedar produkti është i dëmtuar në skedarin origjinal: {files}. Për këtë arsye projekti nuk mund të eksportohet. Gjeni një kopje të padëmtuar të skedarit origjinal dhe importojeni atë."
+msgstr[1] "{count} skedarë produktesh janë të dëmtuar në skedarin origjinal: {files}. Për këtë arsye projekti nuk mund të eksportohet. Gjeni një kopje të padëmtuar të skedarit origjinal dhe importojeni atë."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} skedar produkti ishte i dëmtuar që në skedarin nga i cili u importua ky projekt. Importojeni përsëri projektin nga një kopje e padëmtuar e atij skedari:"
+msgstr[1] "{count} skedarë produktesh ishin të dëmtuar që në skedarin nga i cili u importua ky projekt. Importojeni përsëri projektin nga një kopje e padëmtuar e atij skedari:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} certifikatë pajisjeje e skedarit origjinal nuk mund të përdoret, sepse numri i saj serial ose çelësi nuk është i vlefshëm: {serials}. Shtojeni përsëri nga etiketa e pajisjes para se ta vini pajisjen në punë në mënyrë të sigurt."
+msgstr[1] "{count} certifikata pajisjesh të skedarit origjinal nuk mund të përdoren, sepse numrat e tyre serialë ose çelësat nuk janë të vlefshëm: {serials}. Shtojini përsëri nga etiketat e pajisjeve para se t'i vini pajisjet në punë në mënyrë të sigurt."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} dhe {count} tjetër"
@@ -2278,6 +2293,15 @@ msgstr[1] "{count} pajisje nuk janë në asnjë linjë dhe mungojnë në projekt
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Shtoni të dhënat e produkteve që mungojnë në katalog dhe eksportoni përsëri: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Projekti në këtë dosje nuk mund të zëvendësohet. Asgjë nuk u ndryshua. Mbylleni në ETS dhe në programe të tjera, pastaj eksportoni përsëri: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Projekti nuk u kthye dot në vendin e tij. Ai është i plotë në këtë dosje dhe eksporti i ardhshëm do ta kthejë: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Një eksport i mëparshëm u ndërpre dhe vendin e tij e ka zënë një projekt me të njëjtin numër. Projekti i mëparshëm është ende në këtë dosje. Zhvendoseni dosjen diku tjetër, pastaj eksportoni përsëri: {folder}"
 
 msgid "Save Imported Project As"
 msgstr "Ruaj projektin e importuar si"

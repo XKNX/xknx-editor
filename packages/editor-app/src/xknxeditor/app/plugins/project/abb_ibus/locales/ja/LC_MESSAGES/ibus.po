@@ -295,6 +295,9 @@ msgstr "常時"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "非常灯コンバーター：値は「非常動作」ページにあります"
 
+msgid "An operation is still running."
+msgstr "まだ操作を実行中です。"
+
 msgid "Analog (0-10 V)"
 msgstr "アナログ (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "冷房バルブ"
 msgid "Cooling without sun"
 msgstr "日射なし時の冷房"
 
+msgid "Correct the values entered first."
+msgstr "先に入力値を修正してください。"
+
 msgid "Counter pulses"
 msgstr "カウンター・パルス"
 
@@ -1116,6 +1122,9 @@ msgstr "エネルギー概要"
 
 msgid "Energy Today"
 msgstr "本日のエネルギー"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "{minimum} から {maximum} までの数値を入力してください。"
 
 msgid "Error"
 msgstr "エラー"
@@ -1923,6 +1932,9 @@ msgstr "非対応"
 
 msgid "Not used"
 msgstr "未使用"
+
+msgid "Nothing has been changed."
+msgstr "変更はありません。"
 
 msgid "Number"
 msgstr "番号"
@@ -3372,6 +3384,9 @@ msgstr "火曜日"
 
 msgid "Tungsten (falling edge)"
 msgstr "白熱灯 (逆位相制御)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "先に「{option}」をオンにしてください。"
 
 msgid "Twilight"
 msgstr "薄明"

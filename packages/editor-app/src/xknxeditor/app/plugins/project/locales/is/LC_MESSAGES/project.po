@@ -682,6 +682,9 @@ msgstr "Gögn viðbótar {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "DALI-tæki sem fundust og úthlutanir þeirra"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Vistaðar DALI-senur, tímastýring og heiti (rás {channel})"
+
 msgid "Line and individual address"
 msgstr "Lína og einstaklingsvistfang"
 
@@ -1267,6 +1270,12 @@ msgstr "Viltu taka upp raðnúmer þess og forrita þetta tæki? Forritunin hefs
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur með því."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Raðnúmer {serial} var ekki tekið upp og engin forritun hefst."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Verkefninu var lokað eða tækinu breytt á meðan."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur og hleður öllu í tækið ({scope})."
 
@@ -1275,6 +1284,15 @@ msgstr "Viltu skrifa yfir verkforritið (þetta getur tekið nokkrar mínútur)?
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Verkforritið sem er hlaðið í tækið samræmist ekki verkforritinu í verkefninu. Þú getur reynt fulla niðurhleðslu í stað hlutaniðurhleðslu."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Ekki hlaðið í tækinu: {tables}. Hlutaniðurhleðsla hleður þessu ekki, svo ekkert var skrifað. Hlaðið öllu forritinu ({scope})."
+
+msgid "address table"
+msgstr "vistfangatafla"
+
+msgid "association table"
+msgstr "tengitafla"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Þetta tæki þarf KNX-grunngögnin, sem ekki hefur enn tekist að sækja. Ræstu aðgerðina aftur þegar ritillinn er kominn með nettengingu."
@@ -2723,8 +2741,14 @@ msgstr "Engin vörpun viðbótar er enn til fyrir þetta tæki. Ekki er hægt a�
 msgid "The application has no static parameters."
 msgstr "Verkforritið hefur engar fastar færibreytur."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Sýn sem aðeins er lesin. Stigveldið er endurgert eftir bestu getu út frá forskeytum færibreytuheita; heiti og flokkun geta verið ónákvæm. Ekki er enn hægt að skrifa gildi."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Stillingarnar eru aðeins vistaðar í verkefninu, niðurhleðsla sendir þær ekki. Notaðu {button} og forrit framleiðandans til að koma þeim á skjáinn."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Breytingar eru vistaðar í verkefninu. Sendu vistuðu DALI-gögnin í gáttina með {button}: venjuleg niðurhleðsla sendir aðeins færibreytur tækisins."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Breytingar eru vistaðar í verkefninu. Sendu vistuðu DALI-gögnin í gáttina með forritunarhnöppunum í flipanum {tab}: venjuleg niðurhleðsla sendir aðeins færibreytur tækisins."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -7321,3 +7345,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} tæki var sleppt: það var fært eða því eytt í millitíðinni."
 msgstr[1] "{count} tækjum var sleppt: þau voru færð eða þeim eytt í millitíðinni."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} af {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (straumur aflgjafa óþekktur)"

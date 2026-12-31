@@ -311,6 +311,9 @@ msgstr "插件数据 {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "找到的 DALI 设备及其分配"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "已保存的 DALI 场景、定时控制和名称（通道 {channel}）"
+
 msgid "Line and individual address"
 msgstr "支线和物理地址"
 
@@ -1790,6 +1793,12 @@ msgstr "要采用它的序列号并对该设备进行下载吗？下载将重新
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "已采用序列号 {serial}：下载将使用它重新开始。"
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "未采用序列号 {serial}，不会开始下载。"
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "在此期间项目已关闭或设备已更改。"
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "已采用序列号 {serial}：下载将重新开始，并将全部内容写入该设备（{scope}）。"
 
@@ -1798,6 +1807,15 @@ msgstr "是否覆盖应用程序（可能需要几分钟）？"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "设备中当前加载的应用程序与项目中的应用程序不符。可尝试完整下载而不是部分下载。"
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "设备中未加载：{tables}。部分下载不会加载此内容，因此未写入任何数据。请加载整个应用程序（{scope}）。"
+
+msgid "address table"
+msgstr "地址表"
+
+msgid "association table"
+msgstr "关联表"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "此设备需要 KNX 主数据，但尚未能下载。请在编辑器连接到互联网后重新开始该操作。"
@@ -2697,8 +2715,14 @@ msgstr "随机地址"
 msgid "Read DALI Bus"
 msgstr "读取 DALI 总线"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "只读视图。层级结构根据参数名前缀尽力重建;名称和分组可能较为粗略。值的写入尚不可用。"
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "设置仅保存在项目中，下载不会发送它们。要传输到显示屏，请使用 {button} 和厂家的程序。"
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "更改会保存到项目中。请使用 {button} 将保存的 DALI 数据发送到网关：常规下载仅发送设备的参数。"
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "更改会保存到项目中。请使用{tab}选项卡中的编程按钮将保存的 DALI 数据发送到网关：常规下载仅发送设备的参数。"
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "正在从对象 {object_index} 读取 DALI 总线…"
@@ -7179,3 +7203,9 @@ msgstr[0] "已将 {count} 个设备分配到“{target}”。"
 msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "已跳过 {count} 个设备：在此期间已被移动或删除。"
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed}（电源电流未知）"

@@ -128,7 +128,8 @@ class DeviceConfigClipboard:
     own. ``addresses`` are the texts of the group addresses of ``links`` by their ids, to name
     those that are deleted before pasting. Of a Carel gateway ``params`` are all of the configuration, and ``carel_types`` the
     datapoint types of its objects, which belong to its datapoints. ``copied`` tells what of the
-    parameters is not among ``params``."""
+    parameters is not among ``params``. ``dali_lines`` are the DALI lines of a Gira / Insta gateway
+    whose lamps and sensors are among them (see :func:`~xknxeditor.app.gira_dali.lines_with_device_data`)."""
 
     app_id: str
     source_label: str
@@ -141,6 +142,7 @@ class DeviceConfigClipboard:
     carel_types: tuple[ObjectSettings, ...] = ()
     addresses: dict[int, str] = field(default_factory=dict[int, str])
     copied: CopiedParameters = field(default_factory=CopiedParameters)
+    dali_lines: frozenset[int] = frozenset()
 
 
 @dataclass(frozen=True)

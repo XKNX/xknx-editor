@@ -3239,10 +3239,28 @@ class ProjectStrings:
         return _("The application has no static parameters.")
 
     @property
-    def PLUGIN_PARAMS_READONLY_NOTE(self) -> str:
+    def PLUGIN_PARAMS_LVS_NOTE(self) -> str:
+        # {button}: the name of a button, "Export LVS Project (.prj)…"
         return _(
-            "Read-only view. The hierarchy is a best-effort reconstruction from parameter name "
-            "prefixes; names and groupings may be rough. Writing values is not available yet."
+            "The settings are saved in the project only, a download does not send them. To get "
+            "them to the display, use {button} and the manufacturer's program."
+        )
+
+    @property
+    def PLUGIN_PARAMS_DCA_NOTE(self) -> str:
+        # {button}: the name of a button, "Program DCA State"
+        return _(
+            "Changes are saved in the project. Send the saved DALI data to the gateway with "
+            "{button}: a normal download sends only the device's parameters."
+        )
+
+    @property
+    def PLUGIN_PARAMS_DALI_NOTE(self) -> str:
+        # {tab}: the name of a tab, "DALI (Bus)"
+        return _(
+            "Changes are saved in the project. Send the saved DALI data to the gateway with the "
+            "program buttons in the {tab} tab: a normal download sends only the device's "
+            "parameters."
         )
 
     @property

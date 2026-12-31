@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 from typing import Any
 
 from xknxeditor.dali.gira import (
@@ -179,7 +180,7 @@ def _gateway_app() -> Any:
             DefaultLanguage="en-US" DynamicTableManagement="false"
             Linkable="false" MinEtsVersion="5.0">
           <Static>
-            <Code><AbsoluteSegment Id="{app_id}_AS-0000" Address="0" Size="4"><Data>AAAAAA==</Data></AbsoluteSegment></Code>
+            <Code><AbsoluteSegment Id="{app_id}_AS-0000" Address="0" Size="204"><Data>{base64.b64encode(bytes(204)).decode()}</Data></AbsoluteSegment></Code>
             <ParameterTypes>
               <ParameterType Id="{app_id}_PT-Raw" Name="Raw"><TypeRawData MaxSize="640" /></ParameterType>
               <ParameterType Id="{app_id}_PT-Text" Name="Text"><TypeText SizeInBit="320" /></ParameterType>
@@ -190,7 +191,7 @@ def _gateway_app() -> Any:
             </ParameterTypes>
             <Parameters>
               <Parameter Id="{app_id}_P-1" Name="_IBN_S1_Projekt ID" Text="PID" Value="{pid_b64}" ParameterType="{app_id}_PT-Raw" />
-              <Parameter Id="{app_id}_P-2" Name="_IBN_S1_Langadressen" Text="LA" Value="{la_b64}" ParameterType="{app_id}_PT-Raw" />
+              <Parameter Id="{app_id}_P-2" Name="_IBN_S1_Langadressen" Text="LA" Access="None" Value="{la_b64}" ParameterType="{app_id}_PT-Raw"><Memory CodeSegment="{app_id}_AS-0000" Offset="4" BitOffset="0" /></Parameter>
               <Parameter Id="{app_id}_P-3" Name="_IBN_S1_Gruppenzuordnungen" Text="GRP" Value="{grp_b64}" ParameterType="{app_id}_PT-Raw" />
               <Parameter Id="{app_id}_P-4" Name="_IBN_S1_Ger&#228;tetypen" Text="DT" Value="{dt_b64}" ParameterType="{app_id}_PT-Raw" />
               <Parameter Id="{app_id}_P-5" Name="_IBN_S1_Ger&#228;tetypen Sub" Text="SUB" Value="{sub_b64}" ParameterType="{app_id}_PT-Raw" />

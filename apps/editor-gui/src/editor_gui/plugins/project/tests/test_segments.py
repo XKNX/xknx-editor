@@ -623,15 +623,26 @@ def test_lines_and_segments_show_their_devices_and_bus_current(
     monkeypatch.setattr(
         project._catalog, "program_power", lambda ids: {i: power[i] for i in ids}
     )
-    assert project.bus_load_texts("line", line_id) == (2, "12 mA")
-    assert project.bus_load_texts("segment", line.main_segment_id) == (2, "12 mA")
+    unknown = "(current of the power supply unknown)"
+    shown = (2, f"12 mA {unknown}")
+    assert project.bus_load_texts("line", line_id) == shown
+    assert project.bus_load_texts("segment", line.main_segment_id) == shown
     area = next(a for a in project.get_areas() if a.area_number == 1)
     assert project.bus_load_texts("area", area.id) == (0, "-")
     assert project.bus_load_texts("group_range", 1) is None
     assert project.device_bus_current_text(sensor) == "12 mA"
     power["H-1"] = (None, False, False)
     project._bump()
-    assert project.bus_load_texts("line", line_id) == (2, "10 mA (estimated)")
+    assert project.bus_load_texts("line", line_id) == (
+        2,
+        f"10 mA (estimated) {unknown}",
+    )
+    power["H-2"] = (640.0, True, False)
+    project._bump()
+    assert project.bus_load_texts("line", line_id) == (
+        2,
+        "10 mA (estimated) of 640 mA",
+    )
     assert project.device_bus_current_text(sensor) == "10 mA (estimated)"
     assert project.device_bus_current_text(999) == "-"
 

@@ -88,7 +88,7 @@ class _Pool:
     shutdowns: ClassVar[list[bool]] = []
 
     def __init__(self, **_: Any) -> None:
-        pass
+        self._processes: dict[int, Any] = {}  # no worker to end
 
     def __enter__(self) -> _Pool:
         return self
