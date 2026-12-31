@@ -162,6 +162,17 @@ wake_frame()
     subprocess.run([sys.executable, "-I", "-c", code], check=True, timeout=60)
 
 
+@pytest.mark.parametrize("panel", ["griesser"])
+def test_panels_do_not_read_manufacturer_data(panel: str) -> None:
+    """These panels take the choices they offer from the services, where every user
+    interface finds them."""
+    path = _GUI / "plugins/project/ui" / f"{panel}.py"
+    for line, name in _imports(ast.parse(path.read_bytes())):
+        assert not _blocked(name, ("xknxeditor.vendor", "xknxeditor.dali")), (
+            f"{path}:{line}: {name}"
+        )
+
+
 def test_translation_imports() -> None:
     """Shared messages only need the standard library and the translator."""
     for path in (_APP / "i18n.py", _APP / "messages.py", _APP / "widgets/messages.py"):
