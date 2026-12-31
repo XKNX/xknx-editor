@@ -312,6 +312,15 @@ msgstr "Të dhënat e plugin-it {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Llamba dhe sensorë në gateway që projekti nuk i njeh: {count}. Me këtë shkarkim gateway-i i harron. Për t'i ruajtur, lexoni më parë linjën DALI në skedën \"{tab}\" dhe merreni rezultatin në projekt."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Gateway-i nuk i tregoi të gjitha llambat dhe sensorët që njeh. Me këtë shkarkim ai harron ato që projekti nuk i njeh."
+
+msgid "Download anyway?"
+msgstr "Të shkarkohet gjithsesi?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Skenat DALI të ruajtura, kontrolli kohor dhe emrat (kanali {channel})"
 
@@ -3877,6 +3886,14 @@ msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} bajt"
 msgstr[1] "{count} bajte"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Nuk përcaktohet nga ky imazh: {count} bajt (\"--\", nuk krahasohet, ruhet si 00)"
+msgstr[1] "Nuk përcaktohet nga ky imazh: {count} bajte (\"--\", nuk krahasohet, ruhet si 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Tabelat e grupeve nuk mund të ndërtohen: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Mospërputhje me pajisjen: {bytes} në {locations}."

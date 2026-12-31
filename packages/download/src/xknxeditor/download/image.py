@@ -21,6 +21,9 @@ from xknx.profile.const import ResourceObjectType
 from xknxeditor.namespaces.intermediate.application_program_static_t_code_relative_segment import (
     ApplicationProgramStaticCodeRelativeSegment,
 )
+from xknxeditor.namespaces.intermediate.application_program_static_t_com_object_table import (
+    ApplicationProgramStaticComObjectTable,
+)
 from xknxeditor.namespaces.intermediate.com_object_t import ComObject
 from xknxeditor.namespaces.intermediate.enable_t import Enable
 from xknxeditor.namespaces.intermediate.ld_ctrl_abs_segment_t import LdCtrlAbsSegment
@@ -922,17 +925,6 @@ def build_image(
     contents: GroupTableContents | None = None
     first_group_object_number = 0
     if group_communication is not None:
-        static = application.program.static
-        # Tables in a relative segment live in their objects' relative memory, as without
-        # a code segment.
-        memory_mapped = (
-            static.address_table is not None
-            and static.address_table.code_segment is not None
-            and not isinstance(
-                declarations.get(static.address_table.code_segment),
-                ApplicationProgramStaticCodeRelativeSegment,
-            )
-        )
         mask_version = device_mask_version(application)
         if property_group_tables(mask_version):
             first_group_object_number = 1
@@ -946,7 +938,7 @@ def build_image(
             table_memory.extend(
                 table_ranges([segment for segment in segments if segment.group_table])
             )
-        elif memory_mapped:
+        elif _tables_in_memory(application):
             group_tables = _group_communication_segments(
                 application,
                 ui,
@@ -1561,7 +1553,9 @@ def _group_communication_segments(
         base = base_addresses.get(com_object_table.code_segment)
         if seed is not None and base is not None:
             by_link = _communication_by_link(
-                application, factory_image, base + (com_object_table.offset or 0)
+                application,
+                factory_image,
+                _object_table_address(com_object_table, base),
             )
             # The objects' own communication flags replace the link state when the
             # factory image holds the table.
@@ -2615,6 +2609,54 @@ def _bcu_table_limits(
     )
     start = _GROUP_ADDRESSES + _address_checksum(application) + 1
     return GroupTableLimits(_OCTET_ADDRESSES, 0xFF, max(0, end - start))
+
+
+def _tables_in_memory(application: Application) -> bool:
+    """Whether the group tables lie in a code segment of the standard memory. Tables in a
+    relative segment live in their objects' relative memory, as without a code segment."""
+    static = application.program.static
+    table = static.address_table
+    if table is None or table.code_segment is None:
+        return False
+    relative = static.code.relative_segment if static.code is not None else ()
+    return all(segment.id != table.code_segment for segment in relative)
+
+
+def _object_table_address(
+    table: ApplicationProgramStaticComObjectTable, base: int
+) -> int:
+    """The address of the group object table in the code segment that starts at ``base``."""
+    return base + (table.offset or 0)
+
+
+def communication_follows_links(
+    application: Application, factory_image: FactoryImage | None
+) -> bool:
+    """Whether the group object table :func:`build_image` makes has the communication flag
+    of an object without a link off, whatever the object's own flag is.
+
+    Read off a device, such a flag then says nothing about the object's own. False when the
+    objects keep their own flag (see ``_communication_by_link``) and when a download does
+    not write the table.
+    """
+    from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
+
+    mask_version = device_mask_version(application)
+    if not property_group_tables(mask_version):
+        if mask_number(mask_version) == _SYSTEM_300:
+            return False
+        if _tables_in_memory(application):
+            table = application.program.static.com_object_table
+            if table is None or table.code_segment is None:
+                return False
+            indexer = ApplicationIndexer(application.program)
+            if table.code_segment not in indexer.code_segments:
+                return False
+            base = indexer.segment_base_addr(table.code_segment)
+            return _communication_by_link(
+                application, factory_image, _object_table_address(table, base)
+            )
+    return _communication_by_link(application, factory_image, None)
 
 
 def _communication_by_link(

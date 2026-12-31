@@ -12,6 +12,7 @@ from fastmcp.exceptions import ToolError
 
 from editor_mcp import context as mcp_context
 from editor_mcp.server import build_server
+from editor_mcp.settings import McpSettings
 from editor_mcp.tests.server_support import _build_ctx, _data
 from editor_mcp.tools import settings as settings_tools
 from xknxeditor.app import cache, interfaces, settings
@@ -167,6 +168,55 @@ def test_a_secret_setting_is_not_logged() -> None:
     assert (
         redact("settings_set", {"key": "mcp_port", "value": "8765"})["value"] == "8765"
     )
+
+
+def test_an_mcp_client_does_not_open_the_server_to_the_network(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    config = McpSettings()
+    for host in ("0.0.0.0", "::", "192.0.2.5", "", 5):
+        assert not config.client_may_set_host(host), host
+    for host in ("127.0.0.1", "::1", " localhost "):
+        assert config.client_may_set_host(host), host
+    # What the user chose may be set again, and taken back to this computer.
+    config.set_host("0.0.0.0")
+    assert config.client_may_set_host("0.0.0.0")
+    assert config.client_may_set_host("127.0.0.1")
+    assert not config.client_may_set_host("192.0.2.5")
+
+
+def test_an_mcp_client_may_add_a_token_but_not_replace_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    monkeypatch.delenv("XKNX_MCP_AUTH_TOKEN", raising=False)
+    config = McpSettings()
+    assert config.client_may_set_token("first")
+    config.set_token("first")
+    assert config.client_may_set_token("first")
+    assert not config.client_may_set_token("other")
+    assert not config.client_may_set_token("")
+    # The one from the environment counts while the setting is empty: another would replace it.
+    config.set_token("")
+    monkeypatch.setenv("XKNX_MCP_AUTH_TOKEN", "launcher")
+    assert not config.client_may_set_token("other")
+
+
+async def test_a_refused_secret_is_not_repeated(tmp_path: Path) -> None:
+    values = _Values()
+    token = values.setting(
+        "token", "password", secret=True, mcp_may_set=lambda _value: False
+    )
+    ctx = _build_ctx(tmp_path)
+    ctx.settings = SettingsModel(
+        lambda: [SettingsPage("general", lambda: "General", [token])]
+    )
+    async with Client(build_server(ctx)) as client:
+        with pytest.raises(ToolError, match="only the user can set 'token'") as error:
+            await client.call_tool("settings_set", {"key": "token", "value": "s3cret"})
+    assert "s3cret" not in str(error.value)
+    assert values.values["token"] == ""
 
 
 async def test_without_settings_the_tools_say_so(tmp_path: Path) -> None:
