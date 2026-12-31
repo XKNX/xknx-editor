@@ -1,0 +1,12 @@
+# B.E.G. DALI KNX Gateways
+
+**B.E.G. DALI KNX gateways** (93302/93338, applications 7401/7405; tab "B.E.G. DALI" of the device editor, `project/ui/beg_dali.py`, edits in `packages/editor-app/src/xknxeditor/app/plugins/project/service_mixins/beg_dali.py`, model in `xknxeditor.dali.beg`): the configuration B.E.G.'s DALI app keeps in the binary data `BegDaliKnxGateway` (gateway name and description, the hardware version taken from the application (`editing.for_application`), not the stored one, the DALI devices with short address, device number (`max_device_number`: 0 to 63, 0 to 15 for a control device on hardware 2.0, which applications 7401/7405 are not), location, groups, a lamp's 16 scene levels and the parameters with a field per kind: choice, switch, level, number, the value as the app shows it (`parameters.shown_value`: channel 1 of a sensor stores its operating mode), grayed when the app does not let it be changed (`parameter_enabled`), with units, durations in words with plural forms and English labels in title case), and the application's "Device n"/"Device Type n" parameters checked against the device-number binding (`ets.binding_mismatches`, for the four known application versions).
+
+- The configuration is also read under the name of older versions, `BegDaliKnxGateway_<individual address>` of its own address only (`beg_record`, also for copies), and stored under today's name with the first change, the older entries deleted in the same step, as the app does.
+- Without stored data the first change starts the app's empty configuration (`editing.new_project`).
+- Every `beg_dali_set_*` operation is one undo step (`persist_device_blob`) and writes the gateway's individual address into it as the app does.
+- A copy of the gateway (`plugin_copy.py`) gets the configuration with its own address and the devices found on the bus as devices not found yet (`editing.for_another_gateway`: no short address, serial number, random address), told through `on_lost`, while a gateway with a configuration of its own keeps it.
+- `beg_dali` is cached by revision, the panel makes its texts once per summary.
+- Offline only: the app programs the gateway and its DALI devices, `manufacturer_tool` coverage partial with a note of its own.
+- The app's texts in the gettext domain `beg` (7 languages, else English), the tab's in `beg_dali`.
+- MCP `project_beg_dali` (read), `project_beg_dali_edit`, batch op `edit_beg_dali`.

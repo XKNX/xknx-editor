@@ -313,6 +313,15 @@ msgstr "Dane wtyczki {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Znalezione urządzenia DALI i ich przypisania"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lampy i czujniki w bramce, których projekt nie zna: {count}. Po tym pobraniu bramka o nich zapomni. Aby je zachować, najpierw odczytaj linię DALI na karcie „{tab}” i przejmij wynik do projektu."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Bramka nie podała wszystkich lamp i czujników, które zna. Po tym pobraniu zapomni o tych, których projekt nie zna."
+
+msgid "Download anyway?"
+msgstr "Pobrać mimo to?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Zapisane sceny DALI, sterowanie czasowe i nazwy (kanał {channel})"
 
@@ -3929,6 +3938,15 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} bajt"
 msgstr[1] "{count} bajty"
 msgstr[2] "{count} bajtów"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Nieokreślone przez ten obraz: {count} bajt (\"--\", bez porównania, zapis jako 00)"
+msgstr[1] "Nieokreślone przez ten obraz: {count} bajty (\"--\", bez porównania, zapis jako 00)"
+msgstr[2] "Nieokreślone przez ten obraz: {count} bajtów (\"--\", bez porównania, zapis jako 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Nie można utworzyć tabel grupowych: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Niezgodność: {bytes} od urządzenia {locations}."

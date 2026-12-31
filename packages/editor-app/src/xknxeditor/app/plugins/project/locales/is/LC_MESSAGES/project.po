@@ -682,6 +682,15 @@ msgstr "Gögn viðbótar {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "DALI-tæki sem fundust og úthlutanir þeirra"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lampar og skynjarar í gáttinni sem verkefnið þekkir ekki: {count}. Með þessu niðurhali gleymir gáttin þeim. Til að halda þeim skaltu fyrst lesa DALI-línuna í flipanum „{tab}“ og taka niðurstöðuna inn í verkefnið."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Gáttin gaf ekki upp alla lampa og skynjara sem hún þekkir. Með þessu niðurhali gleymir hún þeim sem verkefnið þekkir ekki."
+
+msgid "Download anyway?"
+msgstr "Hlaða niður samt?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Vistaðar DALI-senur, tímastýring og heiti (rás {channel})"
 
@@ -3900,6 +3909,14 @@ msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} bæti"
 msgstr[1] "{count} bæti"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Ekki ákvarðað af þessari minnismynd: {count} bæti (\"--\", ekki borið saman, vistað sem 00)"
+msgstr[1] "Ekki ákvarðað af þessari minnismynd: {count} bæti (\"--\", ekki borið saman, vistað sem 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Ekki er hægt að búa til hóptöflurnar: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Misræmi: {bytes} frá tækinu á {locations}."

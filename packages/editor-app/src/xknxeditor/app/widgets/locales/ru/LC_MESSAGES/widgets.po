@@ -418,6 +418,9 @@ msgstr "Эталонный байт:"
 msgid "Not in the reference"
 msgstr "Нет в эталоне"
 
+msgid "Not determined"
+msgstr "Не определено"
+
 msgid "{size} B"
 msgstr "{size} Б"
 

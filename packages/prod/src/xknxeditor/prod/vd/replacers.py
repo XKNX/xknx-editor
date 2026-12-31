@@ -7,9 +7,10 @@ replaced no longer needs the plugin.
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
+
+from ..plugin_ids import BYTE_SWAPPER, guid
 
 if TYPE_CHECKING:
     from .baggage import BaggageDoc
@@ -19,26 +20,6 @@ if TYPE_CHECKING:
 _PLUGIN_MUST_REMAIN = frozenset(
     {41048, 41073, 41115, 41116, 41119, 41120, 41121, 41122}
 )
-
-_GUID = re.compile(
-    r"\s*(?:\{(?P<b>[0-9a-fA-F-]{36})\}|\((?P<p>[0-9a-fA-F-]{36})\)|(?P<d>[0-9a-fA-F-]{36})"
-    r"|(?P<n>[0-9a-fA-F]{32}))\s*"
-)
-_HYPHENS = (8, 13, 18, 23)
-
-
-def guid(text: str) -> str:
-    """The class id ``text`` as 32 upper case hex digits (raises ValueError as an invalid one
-    fails the conversion of the program)."""
-    m = _GUID.fullmatch(text)
-    if m is None:
-        raise ValueError(f"Unrecognized Guid format: {text}")
-    if m["n"] is not None:
-        return m["n"].upper()
-    value = m["b"] or m["p"] or m["d"] or ""
-    if any(value[i] != "-" for i in _HYPHENS) or value.count("-") != 4:
-        raise ValueError(f"Unrecognized Guid format: {text}")
-    return value.replace("-", "").upper()
 
 
 def plugin_must_remain(
@@ -144,9 +125,7 @@ class Replacer:
 
 def byte_swapper() -> Replacer:
     return Replacer(
-        frozenset(
-            {"15053D1A12DE462AAEE9E967A27EFF5B", "A81BCB7611334316929D1409CEA0EC4D"}
-        ),
+        BYTE_SWAPPER,
         (
             "M-0002_BG-AbbUsU",
             "M-0002_BG-ABB.5FDNLD",

@@ -3,6 +3,7 @@ and a very large segment, and against a reference."""
 
 from __future__ import annotations
 
+import itertools
 from collections.abc import Iterator
 from typing import Any
 
@@ -26,6 +27,8 @@ class _Screen:
         self.base = _BASE
         self.byte_map: dict[int, tuple[str, str]] | None = None
         self.ref: bytes | None = None
+        self.unknown = b""
+        self.unknown_in_ref = False
         self.bytes: _Texts = []
         self.labels: list[str] = []
         self.buttons: dict[str, tuple[float, float]] = {}
@@ -81,7 +84,14 @@ class _Screen:
         imgui.begin("Memory")
         with self._patch.context() as patch:
             patch.setattr(imgui, "get_window_draw_list", _List)
-            self.view.draw(self.data, self.base, self.byte_map, self.ref)
+            self.view.draw(
+                self.data,
+                self.base,
+                self.byte_map,
+                self.ref,
+                self.unknown,
+                self.unknown_in_ref,
+            )
         imgui.end()
         imgui.end_frame()
         imgui.render()
@@ -355,6 +365,45 @@ def test_a_reference_counts_every_byte_that_differs_or_is_missing(
     screen.ref = screen.data + b"\x00"
     screen.frame()
     assert "  " + S.HEX_DIFFS(1).format(count=1) in screen.labels
+
+
+def test_bytes_without_a_value_are_marked_and_not_compared(screen: _Screen) -> None:
+    screen.unknown = b"\0\1\0"
+    ref = bytearray(screen.data)
+    ref[1] ^= 1
+    ref[2] ^= 1
+    screen.ref = bytes(ref)
+    screen.frame()
+    shown = [text for _x, _y, text in screen.bytes]
+    assert "--" in shown and "11" not in shown
+    assert "  " + S.HEX_DIFFS(1).format(count=1) in screen.labels
+    # The values at such a byte, and at one a wider value would take in.
+    screen.move(screen.at("--"))
+    values = dict(itertools.pairwise(screen.labels))
+    assert values["Uint8 / Int8:"] == S.HEX_NOT_DETERMINED
+    assert values[S.HEX_BINARY] == values["Uint16 / Int16:"] == "---"
+    assert values[S.HEX_REFERENCE_BYTE] == "16  (0x10)"
+    screen.move(screen.at("10"))
+    values = dict(itertools.pairwise(screen.labels))
+    assert values["Uint8 / Int8:"].startswith("16 / 16")
+    assert values["Uint16 / Int16:"] == "---"
+    screen.click(screen.at("10"))
+    imgui.get_io().add_key_event(imgui.Key.mod_shift, True)
+    screen.click(screen.at("12"))
+    imgui.get_io().add_key_event(imgui.Key.mod_shift, False)
+    assert screen.copy() == "10 -- 12"
+
+
+def test_bytes_the_reference_has_no_value_for_show_the_data(screen: _Screen) -> None:
+    screen.unknown, screen.unknown_in_ref = b"\0\1\0", True
+    screen.ref = screen.data[:1] + b"\0" + screen.data[2:]
+    screen.frame()
+    assert "  " + S.HEX_NO_DIFFS in screen.labels
+    assert "--" not in [text for _x, _y, text in screen.bytes]
+    screen.move(screen.at("11"))
+    values = dict(itertools.pairwise(screen.labels))
+    assert values["Uint8 / Int8:"].startswith("17 / 17")
+    assert values[S.HEX_REFERENCE_BYTE] == S.HEX_NOT_DETERMINED
 
 
 def test_the_options_change_columns_and_case(screen: _Screen) -> None:
