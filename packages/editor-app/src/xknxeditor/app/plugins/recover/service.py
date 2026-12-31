@@ -29,6 +29,7 @@ from xknxeditor.app.plugins.connection.service import (
     SHOWN_IN_OPERATIONS,
     refusals_shown,
 )
+from xknxeditor.app.plugins.recover.differences import differences_text
 from xknxeditor.app.plugins.recover.in_project import (
     ProjectDevices,
     ProjectMatches,
@@ -1034,6 +1035,8 @@ class RecoverService:
             }
             if parameters.limited:
                 detail += f", {S.DETAIL_MORE_EFFORT}"
+            if places := differences_text(parameters):
+                detail += f" | {places}"
         if name := recovered.dossier.friendly_name:
             detail += f" | {name}"
         order = recovered.dossier.order_info
@@ -2342,13 +2345,17 @@ class RecoverService:
                     # object table.
                     device, number_to_ref = native
                 else:
-                    # The download switches the communication of an unlinked object off,
-                    # the gateway's configuration tool on.
+                    # The gateway's configuration tool switches the communication of an
+                    # unlinked object on. Of any other device an "off" is only left out
+                    # when the download switched it off.
                     self._apply_flags(
                         device,
                         recovered,
                         number_to_ref,
                         unlinked_communication=not carel.supports(application),
+                        off_without_link=lambda: self._off_without_link(
+                            entry, application
+                        ),
                     )
                 if carel.supports(application):
                     # Before the links: a group address takes its type from the object.
@@ -2423,6 +2430,15 @@ class RecoverService:
             device = project.find_device_by_node_id(device.node_id) or device
         return device, slots
 
+    def _off_without_link(self, entry: RecoverEntry, application: Any) -> bool:
+        """Whether a download of the product switches the communication of its group objects
+        without a link off."""
+        from xknxeditor.download.image import communication_follows_links
+
+        return communication_follows_links(
+            application, self._factory_image(entry.hardware2program_ref_id)
+        )
+
     def _apply_flags(
         self,
         device: Any,
@@ -2430,13 +2446,17 @@ class RecoverService:
         number_to_ref: dict[int, str],
         *,
         unlinked_communication: bool = True,
+        off_without_link: Callable[[], bool] = lambda: False,
     ) -> None:
         """Set the flags and the priority of ``recovered``'s group objects on ``device``;
         without ``unlinked_communication`` the communication flag of a group object without
-        a link stays as it is."""
+        a link stays as it is. When ``off_without_link`` (asked only when it matters) says
+        that a download switches the communication of such an object off, it stays on where
+        only the device has it off: the object communicates once it is linked."""
         from xknxeditor.proj.core.events import COM_OBJECT_PRIORITIES
 
         project = self._api.project
+        by_link: bool | None = None
         linked = {link.group_object_number for link in recovered.links}
         for number, group_object in recovered.group_objects.items():
             ref_id = number_to_ref.get(number)
@@ -2448,6 +2468,15 @@ class RecoverService:
                 if unlinked_communication or number in linked
                 else None
             )
+            if (
+                communication is False
+                and number not in linked
+                and com_object.flags.communication
+            ):
+                if by_link is None:
+                    by_link = off_without_link()
+                if by_link:
+                    communication = None
             for flag, value in (
                 ("communication", communication),
                 ("read", group_object.read),

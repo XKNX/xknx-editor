@@ -316,6 +316,15 @@ msgstr "Найденные устройства DALI и их назначени�
 msgid "Saved configuration of the B.E.G. DALI gateway"
 msgstr "Сохранённая конфигурация шлюза DALI от B.E.G."
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Светильники и датчики в шлюзе, которых нет в проекте: {count}. После этой загрузки шлюз их забудет. Чтобы сохранить их, сначала прочитайте линию DALI на вкладке «{tab}» и перенесите результат в проект."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Шлюз сообщил не обо всех светильниках и датчиках, которые ему известны. После этой загрузки он забудет те, которых нет в проекте."
+
+msgid "Download anyway?"
+msgstr "Всё равно загрузить?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Сохранённые сцены DALI, управление по времени и имена (канал {channel})"
 
@@ -3932,6 +3941,15 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} байт"
 msgstr[1] "{count} байта"
 msgstr[2] "{count} байт"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Не определено этим образом: {count} байт (\"--\", не сравнивается, сохраняется как 00)"
+msgstr[1] "Не определено этим образом: {count} байта (\"--\", не сравнивается, сохраняется как 00)"
+msgstr[2] "Не определено этим образом: {count} байт (\"--\", не сравнивается, сохраняется как 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Не удаётся построить групповые таблицы: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Несовпадение: {bytes} от устройства {locations}."

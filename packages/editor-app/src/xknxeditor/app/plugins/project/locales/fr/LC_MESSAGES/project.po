@@ -316,6 +316,15 @@ msgstr "Appareils DALI trouvés et leurs affectations"
 msgid "Saved configuration of the B.E.G. DALI gateway"
 msgstr "Configuration enregistrée de la passerelle DALI de B.E.G."
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lampes et capteurs de la passerelle que le projet ne connaît pas : {count}. Avec ce téléchargement, la passerelle les oubliera. Pour les conserver, lisez d'abord la ligne DALI dans l'onglet « {tab} » et reprenez le résultat dans le projet."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "La passerelle n'a pas indiqué toutes les lampes et tous les capteurs qu'elle connaît. Avec ce téléchargement, elle oubliera ceux que le projet ne connaît pas."
+
+msgid "Download anyway?"
+msgstr "Télécharger quand même ?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Scènes DALI enregistrées, programmation horaire et noms (canal {channel})"
 
@@ -3932,6 +3941,15 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} octet"
 msgstr[1] "{count} d'octets"
 msgstr[2] "{count} octets"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Non déterminé par cette image : {count} octet (\"--\", non comparé, enregistré comme 00)"
+msgstr[1] "Non déterminé par cette image : {count} d'octets (\"--\", non comparé, enregistré comme 00)"
+msgstr[2] "Non déterminé par cette image : {count} octets (\"--\", non comparé, enregistré comme 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Impossible de créer les tables de groupes : {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Divergence : {bytes} du participant à {locations}."

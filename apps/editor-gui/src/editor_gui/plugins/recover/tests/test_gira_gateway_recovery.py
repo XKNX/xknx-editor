@@ -207,6 +207,9 @@ def test_unreadable_memory_reports_loss_instead_of_default_values() -> None:
     assert ref(65015) not in result.values
     assert f"{APP}_P-65015" in result.not_found
     assert result.differing_bytes > 0
+    # The gateway's own decoder only counts them.
+    assert result.differences == ()
+    assert result.unlocated_bytes == result.differing_bytes
     assert len(result.unknown) >= len(values)
 
 

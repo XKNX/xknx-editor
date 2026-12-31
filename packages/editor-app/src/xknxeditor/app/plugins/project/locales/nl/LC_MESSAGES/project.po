@@ -381,6 +381,15 @@ msgstr "Gevonden DALI-apparaten en hun toewijzingen"
 msgid "Saved configuration of the B.E.G. DALI gateway"
 msgstr "Opgeslagen configuratie van de DALI-gateway van B.E.G."
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lampen en sensoren in de gateway die het project niet kent: {count}. Door deze download vergeet de gateway ze. Om ze te behouden, leest u eerst de DALI-lijn in het tabblad \"{tab}\" en neemt u het resultaat over in het project."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "De gateway heeft niet alle lampen en sensoren gemeld die hij kent. Door deze download vergeet hij de lampen en sensoren die het project niet kent."
+
+msgid "Download anyway?"
+msgstr "Toch downloaden?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Opgeslagen DALI-scènes, tijdsturing en namen (kanaal {channel})"
 
@@ -3906,6 +3915,14 @@ msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} byte"
 msgstr[1] "{count} bytes"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Niet bepaald door dit geheugenbeeld: {count} byte (\"--\", niet vergeleken, opgeslagen als 00)"
+msgstr[1] "Niet bepaald door dit geheugenbeeld: {count} bytes (\"--\", niet vergeleken, opgeslagen als 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "De groepstabellen kunnen niet worden opgebouwd: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Afwijking: {bytes} van het apparaat op {locations}."

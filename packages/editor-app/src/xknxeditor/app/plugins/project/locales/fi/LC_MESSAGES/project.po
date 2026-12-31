@@ -315,6 +315,15 @@ msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
 msgid "Saved configuration of the B.E.G. DALI gateway"
 msgstr "B.E.G.:n DALI-yhdyskäytävän tallennettu määritys"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Yhdyskäytävän valaisimet ja anturit, joita projekti ei tunne: {count}. Tämä lataus saa yhdyskäytävän unohtamaan ne. Jos haluat säilyttää ne, lue ensin DALI-linja välilehdellä \"{tab}\" ja ota tulos projektiin."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Yhdyskäytävä ei ilmoittanut kaikkia tuntemiaan valaisimia ja antureita. Tämä lataus saa sen unohtamaan ne, joita projekti ei tunne."
+
+msgid "Download anyway?"
+msgstr "Ladataanko silti?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Tallennetut DALI-tilanteet, aikaohjaus ja nimet (kanava {channel})"
 
@@ -3877,6 +3886,14 @@ msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} tavu"
 msgstr[1] "{count} tavua"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Tämä muistikuva ei määritä: {count} tavu (\"--\", ei vertailla, tallennetaan arvona 00)"
+msgstr[1] "Tämä muistikuva ei määritä: {count} tavua (\"--\", ei vertailla, tallennetaan arvona 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Ryhmätauluja ei voi muodostaa: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Poikkeama: {bytes} laitteesta {locations}."

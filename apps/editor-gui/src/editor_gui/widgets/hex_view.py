@@ -23,6 +23,10 @@ _ADDRESS_GAP = 22.0
 _TEXT_GAP = 9.0
 
 
+# Shown for a byte without a value, and copied for it.
+_NO_VALUE = "--"
+
+
 def _character(byte: int) -> str:
     """``byte`` as a character of the text beside the bytes: printable ASCII as itself, anything
     else as a dot."""
@@ -53,7 +57,12 @@ class HexView:
         base_addr: int = 0,
         byte_map: dict[int, tuple[str, str]] | None = None,
         ref: bytes | None = None,
+        unknown: bytes = b"",
+        unknown_in_ref: bool = False,
     ) -> None:
+        """``unknown`` marks (1 per byte, else 0) the bytes ``data`` gives no value for: they
+        are shown as "--" and not compared. With ``unknown_in_ref`` they are those ``ref``
+        gives no value for, so ``data`` is shown."""
         n = len(data)
         if n == 0:
             imgui.text_disabled(S.HEX_EMPTY)
@@ -86,11 +95,19 @@ class HexView:
         if max(self._sel_anchor or 0, self._sel_cursor or 0) >= n:
             self._sel_anchor = self._sel_cursor = None
 
+        def is_unknown(index: int) -> bool:
+            return index < len(unknown) and unknown[index] != 0
+
+        def has_value(index: int, count: int = 1) -> bool:
+            return unknown_in_ref or not any(unknown[index : index + count])
+
         # Diff stats
         n_diffs = 0
         if ref is not None:
             cmp_len = min(n, len(ref))
-            n_diffs = sum(1 for i in range(cmp_len) if data[i] != ref[i])
+            n_diffs = sum(
+                1 for i in range(cmp_len) if data[i] != ref[i] and not is_unknown(i)
+            )
             n_diffs += abs(n - len(ref))
 
         sel_lo: int | None = None
@@ -108,7 +125,10 @@ class HexView:
                 return
             fmt_byte = "{:02X}" if self.uppercase else "{:02x}"
             imgui.set_clipboard_text(
-                " ".join(fmt_byte.format(b) for b in data[sel_lo : sel_hi + 1])
+                " ".join(
+                    fmt_byte.format(data[i]) if has_value(i) else _NO_VALUE
+                    for i in range(sel_lo, sel_hi + 1)
+                )
             )
 
         # Reserve the height of the rows below (options, preview and parameter rows): what they
@@ -196,8 +216,10 @@ class HexView:
                         and sel_lo <= byte_idx <= sel_hi
                     )
                     is_diff = ref is not None and (
-                        byte_idx >= len(ref) or ref[byte_idx] != b
+                        byte_idx >= len(ref)
+                        or (ref[byte_idx] != b and not is_unknown(byte_idx))
                     )
+                    known = has_value(byte_idx)
                     is_param = (
                         highlighted_param is not None
                         and byte_map is not None
@@ -234,11 +256,16 @@ class HexView:
 
                     col = (
                         col_dim
-                        if (b == 0 and self.grey_zeros and not in_sel and not is_diff)
+                        if not known
+                        or (b == 0 and self.grey_zeros and not in_sel and not is_diff)
                         else col_normal
                     )
-                    draw_list.add_text(imgui.ImVec2(bx, row_y), col, fmt_b.format(b))
-                    if self.show_ascii:
+                    draw_list.add_text(
+                        imgui.ImVec2(bx, row_y),
+                        col,
+                        fmt_b.format(b) if known else _NO_VALUE,
+                    )
+                    if self.show_ascii and known:
                         draw_list.add_text(
                             imgui.ImVec2(cx, row_y), col_dim, _character(b)
                         )
@@ -377,15 +404,19 @@ class HexView:
             rem = n - addr
             b0 = data[addr]
             i8 = struct.unpack("b", bytes([b0]))[0]
-            _row("Uint8 / Int8:", f"{b0} / {i8}  (0x{b0:02X})")
-            _row(S.HEX_BINARY, f"{b0 >> 4:04b} {b0 & 0xF:04b}")
-            if rem >= 2:
+            if has_value(addr):
+                _row("Uint8 / Int8:", f"{b0} / {i8}  (0x{b0:02X})")
+                _row(S.HEX_BINARY, f"{b0 >> 4:04b} {b0 & 0xF:04b}")
+            else:
+                _row("Uint8 / Int8:", S.HEX_NOT_DETERMINED)
+                _row(S.HEX_BINARY, None)
+            if rem >= 2 and has_value(addr, 2):
                 (u16,) = struct.unpack_from(">H", data, addr)
                 (s16,) = struct.unpack_from(">h", data, addr)
                 _row("Uint16 / Int16:", f"{u16} / {s16}  (0x{u16:04X})")
             else:
                 _row("Uint16 / Int16:", None)
-            if rem >= 4:
+            if rem >= 4 and has_value(addr, 4):
                 (u32,) = struct.unpack_from(">I", data, addr)
                 (f32,) = struct.unpack_from(">f", data, addr)
                 _row("Uint32:", f"{u32}  (0x{u32:08X})")
@@ -394,9 +425,13 @@ class HexView:
                 _row("Uint32:", None)
                 _row("Float32:", None)
             if ref is not None:
-                if addr < len(ref):
+                if unknown_in_ref and is_unknown(addr):
+                    _row(S.HEX_REFERENCE_BYTE, S.HEX_NOT_DETERMINED)
+                elif addr < len(ref):
                     rb = ref[addr]
                     marker = "  !=" if rb != b0 else "  =="
+                    if not has_value(addr):
+                        marker = ""
                     _row(S.HEX_REFERENCE_BYTE, f"{rb}  (0x{rb:02X}){marker}")
                 else:
                     _row(S.HEX_REFERENCE_BYTE, S.HEX_NOT_IN_REFERENCE)

@@ -402,6 +402,9 @@ msgstr "参考字节："
 msgid "Not in the reference"
 msgstr "不在参考中"
 
+msgid "Not determined"
+msgstr "未确定"
+
 msgid "{size} B"
 msgstr "{size} B"
 
