@@ -272,3 +272,19 @@ msgid ""
 msgstr ""
 "Grup adresi olmayan grup nesneleri.\n"
 "İletişim bayrağı kapalı olanlar sayılmaz, çünkü ne gönderir ne de alırlar."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: ürün verilerine göre cihazların ihtiyacı {needed}, güç kaynaklarının verdiği {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Yetersiz Bus Akımı"
+
+msgid "Go to Line"
+msgstr "Linyeye Git"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Cihazları, içindeki güç kaynaklarının verdiğinden daha fazla bus akımına ihtiyaç duyan linyeler ve segmentler.\n"
+"Yalnızca ürün verilerindeki değerler sayılır. Güç kaynağı yoksa veya birinin akımı bilinmiyorsa hiçbir şey bildirilmez."

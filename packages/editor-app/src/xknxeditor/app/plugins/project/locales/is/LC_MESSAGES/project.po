@@ -2726,8 +2726,14 @@ msgstr "Engin vörpun viðbótar er enn til fyrir þetta tæki. Ekki er hægt a�
 msgid "The application has no static parameters."
 msgstr "Verkforritið hefur engar fastar færibreytur."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Sýn sem aðeins er lesin. Stigveldið er endurgert eftir bestu getu út frá forskeytum færibreytuheita; heiti og flokkun geta verið ónákvæm. Ekki er enn hægt að skrifa gildi."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Stillingarnar eru aðeins vistaðar í verkefninu, niðurhleðsla sendir þær ekki. Notaðu {button} og forrit framleiðandans til að koma þeim á skjáinn."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Breytingar eru vistaðar í verkefninu. Sendu vistuðu DALI-gögnin í gáttina með {button}: venjuleg niðurhleðsla sendir aðeins færibreytur tækisins."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Breytingar eru vistaðar í verkefninu. Sendu vistuðu DALI-gögnin í gáttina með forritunarhnöppunum í flipanum {tab}: venjuleg niðurhleðsla sendir aðeins færibreytur tækisins."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -7316,3 +7322,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} tæki var sleppt: það var fært eða því eytt í millitíðinni."
 msgstr[1] "{count} tækjum var sleppt: þau voru færð eða þeim eytt í millitíðinni."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} af {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (straumur aflgjafa óþekktur)"

@@ -66,7 +66,7 @@ def _start() -> Any:
     for plugin, names in (
         (
             app._project_service,
-            ("editor", "group_addresses", "bus_diagram", "buildings"),
+            ("editor", "group_addresses", "bus_diagram", "buildings", "topology"),
         ),
         (app._project_plugin, ("device", "tools", "catalog")),
     ):
@@ -198,20 +198,21 @@ def test_selecting_a_room_then_a_device_respects_closed_manufacturer(
     assert tab.is_visible is not closed
 
 
-def test_a_link_to_a_group_address_brings_a_closed_tab_back(
-    runner: hello_imgui.RunnerParams,
+@pytest.mark.parametrize("name", ["group_addresses", "topology"])
+def test_a_link_to_an_element_brings_a_closed_tab_back(
+    runner: hello_imgui.RunnerParams, name: str
 ) -> None:
     app = _start()
     window = hello_imgui.DockableWindow()
-    window.label = "Group Addresses###group_addresses"
+    window.label = f"Panel###{name}"
     window.dock_space_name = "LeftSpace"
     window.is_visible = False
     runner.docking_params.dockable_windows = [*_windows(), window]
     _draw(app)
-    assert not _panel("group_addresses").is_visible
-    app._project_service.take_focus_group_addresses.return_value = True
+    assert not _panel(name).is_visible
+    getattr(app._project_service, f"take_focus_{name}").return_value = True
     _draw(app)
-    tab = _panel("group_addresses")
+    tab = _panel(name)
     assert tab.is_visible and tab.focus_window_at_next_frame
 
 

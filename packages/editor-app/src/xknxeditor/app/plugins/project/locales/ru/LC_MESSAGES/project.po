@@ -2721,8 +2721,14 @@ msgstr "Случайный адрес"
 msgid "Read DALI Bus"
 msgstr "Прочитать шину DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Вид только для чтения. Иерархия — максимально возможная реконструкция из префиксов имён параметров; имена и группировки могут быть приблизительными. Запись значений пока недоступна."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Настройки сохраняются только в проекте, загрузка их не передаёт. Чтобы перенести их на дисплей, используйте {button} и программу производителя."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Изменения сохраняются в проекте. Отправьте сохранённые данные DALI в шлюз с помощью {button}: обычная загрузка передаёт только параметры устройства."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Изменения сохраняются в проекте. Отправьте сохранённые данные DALI в шлюз кнопками программирования на вкладке {tab}: обычная загрузка передаёт только параметры устройства."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Чтение шины DALI из объекта {object_index}…"
@@ -7401,3 +7407,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} устройство пропущено: тем временем оно было перемещено или удалено."
 msgstr[1] "{count} устройства пропущены: тем временем они были перемещены или удалены."
 msgstr[2] "{count} устройств пропущено: тем временем они были перемещены или удалены."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} из {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (ток блока питания неизвестен)"

@@ -2712,8 +2712,14 @@ msgstr "Τυχαία διεύθυνση"
 msgid "Read DALI Bus"
 msgstr "Ανάγνωση διαύλου DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Προβολή μόνο για ανάγνωση. Η ιεραρχία αποτελεί κατά το δυνατόν καλύτερη ανακατασκευή από τα προθέματα ονομάτων παραμέτρων· τα ονόματα και οι ομαδοποιήσεις ενδέχεται να είναι προσεγγιστικά. Η εγγραφή τιμών δεν είναι ακόμη διαθέσιμη."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Οι ρυθμίσεις αποθηκεύονται μόνο στο έργο, μια λήψη δεν τις στέλνει. Για να μεταφερθούν στην οθόνη, χρησιμοποιήστε {button} και το πρόγραμμα του κατασκευαστή."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Οι αλλαγές αποθηκεύονται στο έργο. Στείλτε τα αποθηκευμένα δεδομένα DALI στην πύλη με {button}: μια κανονική λήψη στέλνει μόνο τις παραμέτρους της συσκευής."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Οι αλλαγές αποθηκεύονται στο έργο. Στείλτε τα αποθηκευμένα δεδομένα DALI στην πύλη με τα κουμπιά προγραμματισμού στην καρτέλα {tab}: μια κανονική λήψη στέλνει μόνο τις παραμέτρους της συσκευής."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Ανάγνωση διαύλου DALI από το αντικείμενο {object_index}…"
@@ -7293,3 +7299,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} συσκευή παραλείφθηκε: στο μεταξύ μετακινήθηκε ή διαγράφηκε."
 msgstr[1] "{count} συσκευές παραλείφθηκαν: στο μεταξύ μετακινήθηκαν ή διαγράφηκαν."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} από {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (άγνωστο ρεύμα τροφοδοτικού)"

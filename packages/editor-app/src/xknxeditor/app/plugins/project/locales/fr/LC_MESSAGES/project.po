@@ -2721,8 +2721,14 @@ msgstr "Adresse aléatoire"
 msgid "Read DALI Bus"
 msgstr "Lire le bus DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Vue en lecture seule. La hiérarchie est une reconstruction au mieux à partir des préfixes de noms de paramètres ; noms et regroupements peuvent être approximatifs. L'écriture de valeurs n'est pas encore disponible."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Les réglages sont enregistrés uniquement dans le projet, un téléchargement ne les envoie pas. Pour les transférer à l'écran, utilisez {button} et le programme du fabricant."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Les modifications sont enregistrées dans le projet. Envoyez les données DALI enregistrées à la passerelle avec {button} : un téléchargement normal n'envoie que les paramètres de l'appareil."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Les modifications sont enregistrées dans le projet. Envoyez les données DALI enregistrées à la passerelle avec les boutons de programmation de l'onglet {tab} : un téléchargement normal n'envoie que les paramètres de l'appareil."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Lecture du bus DALI depuis l'objet {object_index}…"
@@ -7407,3 +7413,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} participant a été laissé de côté : il a été déplacé ou supprimé entre-temps."
 msgstr[1] "{count} de participants ont été laissés de côté : ils ont été déplacés ou supprimés entre-temps."
 msgstr[2] "{count} participants ont été laissés de côté : ils ont été déplacés ou supprimés entre-temps."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} sur {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (courant de l'alimentation inconnu)"

@@ -2824,8 +2824,14 @@ msgstr "Für dieses Gerät ist noch keine Plugin-Zuordnung hinterlegt. Die Param
 msgid "The application has no static parameters."
 msgstr "Die Applikation hat keine statischen Parameter."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Nur-Lesen-Ansicht. Die Hierarchie ist eine Best-effort-Rekonstruktion aus Parameternamen-Prefixen; Namen und Gruppen können grob sein. Werteschreiben ist noch nicht verfügbar."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Die Einstellungen werden nur im Projekt gespeichert, ein Download überträgt sie nicht. Um sie auf das Display zu bringen, verwende {button} und das Programm des Herstellers."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Änderungen werden im Projekt gespeichert. Sende die gespeicherten DALI-Daten mit {button} an das Gateway: Ein normaler Download überträgt nur die Parameter des Geräts."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Änderungen werden im Projekt gespeichert. Sende die gespeicherten DALI-Daten mit den Programmier-Schaltflächen im Reiter {tab} an das Gateway: Ein normaler Download überträgt nur die Parameter des Geräts."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -7421,3 +7427,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} Gerät wurde ausgelassen: Es wurde inzwischen verschoben oder gelöscht."
 msgstr[1] "{count} Geräte wurden ausgelassen: Sie wurden inzwischen verschoben oder gelöscht."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} von {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (Strom der Spannungsversorgung unbekannt)"
