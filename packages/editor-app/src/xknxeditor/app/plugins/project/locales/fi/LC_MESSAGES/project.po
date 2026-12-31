@@ -321,6 +321,9 @@ msgstr "Yhdyskäytävä ei ilmoittanut kaikkia tuntemiaan valaisimia ja antureit
 msgid "Download anyway?"
 msgstr "Ladataanko silti?"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Tallennetut DALI-tilanteet, aikaohjaus ja nimet (kanava {channel})"
+
 msgid "Line and individual address"
 msgstr "Linja ja yksilöllinen osoite"
 
@@ -1809,6 +1812,12 @@ msgstr "Haluatko ottaa sen sarjanumeron käyttöön ja ohjelmoida tämän laitte
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sarjanumero {serial} otettu käyttöön: ohjelmointi alkaa uudelleen sillä."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Sarjanumeroa {serial} ei otettu käyttöön, eikä ohjelmointia aloiteta."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Projekti suljettiin tai laitetta muutettiin sillä välin."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Sarjanumero {serial} otettu käyttöön: ohjelmointi alkaa uudelleen ja lataa laitteeseen kaiken ({scope})."
 
@@ -1817,6 +1826,15 @@ msgstr "Haluatko korvata sovellusohjelman (tämä voi viedä muutaman minuutin)?
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Laitteeseen ladattu sovellusohjelma ei vastaa projisoitua sovellusohjelmaa. Voit kokeilla osittaisen latauksen sijaan täyttä latausta."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Ei ladattuna laitteessa: {tables}. Osittainen lataus ei lataa tätä, joten mitään ei kirjoitettu. Lataa koko sovellus ({scope})."
+
+msgid "address table"
+msgstr "osoitetaulukko"
+
+msgid "association table"
+msgstr "liitostaulukko"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Tämä laite tarvitsee KNX-perustiedot, joita ei ole vielä voitu ladata. Käynnistä toiminto uudelleen, kun editorilla on internetyhteys."
@@ -7302,3 +7320,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} laite jätettiin pois: se on sillä välin siirretty tai poistettu."
 msgstr[1] "{count} laitetta jätettiin pois: ne on sillä välin siirretty tai poistettu."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (virtalähteen virta tuntematon)"

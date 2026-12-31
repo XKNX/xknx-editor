@@ -321,6 +321,9 @@ msgstr "Gatewayen oplyste ikke alle de lamper og sensorer, den kender. Denne dow
 msgid "Download anyway?"
 msgstr "Download alligevel?"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Gemte DALI-scener, tidsstyring og navne (kanal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linje og individuel adresse"
 
@@ -1809,6 +1812,12 @@ msgstr "Vil du overtage dens serienummer og programmere denne enhed? Programmeri
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overtaget: programmeringen starter forfra med det."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Serienummer {serial} blev ikke overtaget, og ingen programmering starter."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Projektet blev lukket, eller enheden blev ændret i mellemtiden."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Serienummer {serial} overtaget: programmeringen starter forfra og indlæser alt i enheden ({scope})."
 
@@ -1817,6 +1826,15 @@ msgstr "Ønsker du at overskrive applikationsprogrammet (det kan tage flere minu
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Det applikationsprogram, der er indlæst i enheden, stemmer ikke overens med det projekterede applikationsprogram. Du kan prøve en fuld download i stedet for en delvis."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Ikke indlæst i enheden: {tables}. En delvis download indlæser ikke dette, så intet blev skrevet. Indlæs hele applikationen ({scope})."
+
+msgid "address table"
+msgstr "adressetabel"
+
+msgid "association table"
+msgstr "tilknytningstabel"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Denne enhed kræver KNX-stamdata, som endnu ikke kunne downloades. Start handlingen igen, når editoren har internetforbindelse."
@@ -7302,3 +7320,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} enhed blev udeladt: den er blevet flyttet eller slettet i mellemtiden."
 msgstr[1] "{count} enheder blev udeladt: de er blevet flyttet eller slettet i mellemtiden."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} af {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (strømforsyningens strøm er ukendt)"

@@ -531,7 +531,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group communication loads everything then, as scope APPLICATION: application program,
         parameters, group communication and the medium configuration (IP settings) of a device
         that has one, not the individual address; tell the user so before the answer),
-        false its No (the download is canceled, nothing was written). Only take over a serial
+        false its No (the download is canceled, nothing was written). After a yes the
+        connection_program_device call that waits for the first download ends with an error that
+        names the operation_id of the new one: do not download again, but look at that operation
+        with connection_operations. When the project was closed or the device changed while the
+        question was open, nothing is stored and nothing starts: the message of the first download
+        says so. Only take over a serial
         number the user confirmed: it may be the wrong device. For a secured device the project
         needs its certificate: a download started over MCP then fails with that message in
         connection_operations, so add it with project_add_device_certificate and start the

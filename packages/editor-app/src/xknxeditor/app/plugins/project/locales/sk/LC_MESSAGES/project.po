@@ -693,6 +693,9 @@ msgstr "Brána neoznámila všetky svietidlá a senzory, ktoré pozná. Týmto s
 msgid "Download anyway?"
 msgstr "Napriek tomu stiahnuť?"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Uložené scény DALI, časové riadenie a názvy (kanál {channel})"
+
 msgid "Line and individual address"
 msgstr "Línia a individuálna adresa"
 
@@ -1284,6 +1287,12 @@ msgstr "Chcete prevziať jeho sériové číslo a naprogramovať toto zariadenie
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sériové číslo {serial} prevzaté: programovanie začína znova s ním."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Sériové číslo {serial} nebolo prevzaté a žiadne programovanie sa nezačína."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Projekt bol medzitým zatvorený alebo sa zariadenie zmenilo."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Sériové číslo {serial} prevzaté: programovanie začína znova a nahrá do zariadenia všetko ({scope})."
 
@@ -1292,6 +1301,15 @@ msgstr "Chcete prepísať aplikačný program (môže to trvať niekoľko minút
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Aplikačný program nahratý v zariadení nezodpovedá projektovanému aplikačnému programu. Namiesto čiastočného môžete skúsiť úplné nahratie."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "V zariadení nie je načítané: {tables}. Čiastočné nahratie to nenačíta, preto sa nič nezapísalo. Nahrajte celú aplikáciu ({scope})."
+
+msgid "address table"
+msgstr "tabuľka adries"
+
+msgid "association table"
+msgstr "tabuľka asociácií"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Toto zariadenie potrebuje kmeňové údaje KNX, ktoré sa zatiaľ nepodarilo stiahnuť. Keď bude mať editor pripojenie na internet, spustite operáciu znova."
@@ -7439,3 +7457,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} zariadenie bolo vynechané: medzitým bolo presunuté alebo odstránené."
 msgstr[1] "{count} zariadenia boli vynechané: medzitým boli presunuté alebo odstránené."
 msgstr[2] "{count} zariadení bolo vynechaných: medzitým boli presunuté alebo odstránené."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} z {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (prúd napájacieho zdroja neznámy)"

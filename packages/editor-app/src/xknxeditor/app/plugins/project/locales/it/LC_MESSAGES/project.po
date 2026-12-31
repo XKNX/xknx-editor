@@ -322,6 +322,9 @@ msgstr "Il gateway non ha indicato tutte le lampade e tutti i sensori che conosc
 msgid "Download anyway?"
 msgstr "Scaricare comunque?"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Scene DALI salvate, programmazione oraria e nomi (canale {channel})"
+
 msgid "Line and individual address"
 msgstr "Linea e indirizzo individuale"
 
@@ -1817,6 +1820,12 @@ msgstr "Vuoi adottare il suo numero di serie e programmare questo dispositivo? L
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numero di serie {serial} adottato: la programmazione riparte con esso."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Il numero di serie {serial} non è stato adottato e non parte alcuna programmazione."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Nel frattempo il progetto è stato chiuso o il dispositivo è stato modificato."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Numero di serie {serial} adottato: la programmazione riparte e carica tutto nel dispositivo ({scope})."
 
@@ -1825,6 +1834,15 @@ msgstr "Sovrascrivere il programma applicativo (l'operazione può richiedere div
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Il programma applicativo caricato nel dispositivo non corrisponde al programma applicativo progettato. Provare uno scaricamento completo invece di quello parziale."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Non caricato nel dispositivo: {tables}. Uno scaricamento parziale non carica questo elemento, quindi non è stato scritto nulla. Caricare l'intera applicazione ({scope})."
+
+msgid "address table"
+msgstr "tabella indirizzi"
+
+msgid "association table"
+msgstr "tabella associazioni"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Questo dispositivo richiede i dati master KNX, che non è stato ancora possibile scaricare. Riavviare l'operazione non appena l'editor dispone di una connessione a Internet."
@@ -7420,3 +7438,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} dispositivo è stato tralasciato: nel frattempo è stato spostato o eliminato."
 msgstr[1] "{count} di dispositivi sono stati tralasciati: nel frattempo sono stati spostati o eliminati."
 msgstr[2] "{count} dispositivi sono stati tralasciati: nel frattempo sono stati spostati o eliminati."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} di {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (corrente dell'alimentatore sconosciuta)"

@@ -320,6 +320,9 @@ msgstr "ゲートウェイは、認識しているすべての照明とセンサ
 msgid "Download anyway?"
 msgstr "それでもダウンロードしますか？"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "保存済みの DALI シーン、時間制御、名前（チャンネル {channel}）"
+
 msgid "Line and individual address"
 msgstr "ラインと個別アドレス"
 
@@ -1800,6 +1803,12 @@ msgstr "このシリアル番号を引き継いで、このデバイスにダウ
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "シリアル番号 {serial} を引き継ぎました。この番号でダウンロードをやり直します。"
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "シリアル番号 {serial} は引き継がれず、ダウンロードは開始されません。"
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "その間にプロジェクトが閉じられたか、デバイスが変更されました。"
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "シリアル番号 {serial} を引き継ぎました。ダウンロードをやり直し、すべてをデバイスに書き込みます（{scope}）。"
 
@@ -1808,6 +1817,15 @@ msgstr "アプリケーションプログラムを上書きしますか（数分
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "現在デバイスにロードされているアプリケーションプログラムは、プロジェクトのアプリケーションプログラムと一致しません。部分ダウンロードの代わりに完全ダウンロードをお試しください。"
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "デバイスにロードされていません：{tables}。部分ダウンロードではロードされないため、何も書き込まれませんでした。アプリケーション全体をロードしてください（{scope}）。"
+
+msgid "address table"
+msgstr "アドレス・テーブル"
+
+msgid "association table"
+msgstr "関連テーブル"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "このデバイスには KNX マスターデータが必要ですが、まだダウンロードできていません。エディターがインターネットに接続されたら、操作をもう一度開始してください。"
@@ -7188,3 +7206,9 @@ msgstr[0] "{count} 台のデバイスを '{target}' に割り当てました。"
 msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} 台のデバイスを除外しました。その間に移動または削除されています。"
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed}（電源の電流は不明）"

@@ -321,6 +321,9 @@ msgstr "Gatewayen oppga ikke alle lampene og sensorene den kjenner. Denne nedlas
 msgid "Download anyway?"
 msgstr "Laste ned likevel?"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Lagrede DALI-scener, tidsstyring og navn (kanal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linje og individuell adresse"
 
@@ -1809,6 +1812,12 @@ msgstr "Vil du overta serienummeret og programmere denne enheten? Programmeringe
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overtatt: programmeringen starter på nytt med det."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Serienummer {serial} ble ikke overtatt, og ingen programmering starter."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Prosjektet ble lukket, eller enheten ble endret i mellomtiden."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Serienummer {serial} overtatt: programmeringen starter på nytt og laster alt inn i enheten ({scope})."
 
@@ -1817,6 +1826,15 @@ msgstr "Vil du overskrive applikasjonsprogrammet (dette kan ta flere minutter)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Applikasjonsprogrammet som er lastet inn i enheten, samsvarer ikke med det prosjekterte applikasjonsprogrammet. Du kan prøve en full nedlasting i stedet for en delvis."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Ikke lastet inn i enheten: {tables}. En delvis nedlasting laster ikke inn dette, så ingenting ble skrevet. Last inn hele applikasjonen ({scope})."
+
+msgid "address table"
+msgstr "adressetabell"
+
+msgid "association table"
+msgstr "assosiasjonstabell"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Denne enheten trenger KNX-masterdataene, som ennå ikke kunne lastes ned. Start operasjonen på nytt når editoren har internettforbindelse."
@@ -7302,3 +7320,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} enhet ble utelatt: den er flyttet eller slettet i mellomtiden."
 msgstr[1] "{count} enheter ble utelatt: de er flyttet eller slettet i mellomtiden."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} av {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (strømforsyningens strøm er ukjent)"

@@ -321,6 +321,9 @@ msgstr "Η πύλη δεν ανέφερε όλους τους λαμπτήρες
 msgid "Download anyway?"
 msgstr "Λήψη ούτως ή άλλως;"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Αποθηκευμένες σκηνές DALI, χρονικός έλεγχος και ονόματα (κανάλι {channel})"
+
 msgid "Line and individual address"
 msgstr "Γραμμή και ατομική διεύθυνση"
 
@@ -1809,6 +1812,12 @@ msgstr "Θέλετε να υιοθετήσετε τον σειριακό της 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Ο σειριακός αριθμός {serial} υιοθετήθηκε: ο προγραμματισμός ξεκινά ξανά με αυτόν."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Ο σειριακός αριθμός {serial} δεν υιοθετήθηκε και δεν ξεκινά κανένας προγραμματισμός."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Στο μεταξύ το έργο έκλεισε ή η συσκευή άλλαξε."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Ο σειριακός αριθμός {serial} υιοθετήθηκε: ο προγραμματισμός ξεκινά ξανά και φορτώνει τα πάντα στη συσκευή ({scope})."
 
@@ -1817,6 +1826,15 @@ msgstr "Θέλετε να αντικαταστήσετε το πρόγραμμα
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Το πρόγραμμα εφαρμογής που είναι φορτισμένο αυτή τη στιγμή στη συσκευή δεν συμφωνεί με το προβλεπόμενο πρόγραμμα εφαρμογής. Μπορείτε να δοκιμάσετε πλήρη αντί για μερική φόρτιση."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Δεν είναι φορτωμένα στη συσκευή: {tables}. Μια μερική φόρτιση δεν τα φορτώνει, γι' αυτό δεν γράφτηκε τίποτα. Φορτώστε ολόκληρη την εφαρμογή ({scope})."
+
+msgid "address table"
+msgstr "πίνακας διευθύνσεων"
+
+msgid "association table"
+msgstr "πίνακας συνδέσεων"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Αυτή η συσκευή χρειάζεται τα βασικά δεδομένα KNX, τα οποία δεν ήταν ακόμη δυνατό να ληφθούν. Ξεκινήστε ξανά τη λειτουργία μόλις ο επεξεργαστής έχει σύνδεση στο διαδίκτυο."
@@ -7305,3 +7323,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} συσκευή παραλείφθηκε: στο μεταξύ μετακινήθηκε ή διαγράφηκε."
 msgstr[1] "{count} συσκευές παραλείφθηκαν: στο μεταξύ μετακινήθηκαν ή διαγράφηκαν."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} από {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (άγνωστο ρεύμα τροφοδοτικού)"

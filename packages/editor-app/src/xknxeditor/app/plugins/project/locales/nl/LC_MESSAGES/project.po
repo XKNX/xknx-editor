@@ -387,6 +387,9 @@ msgstr "De gateway heeft niet alle lampen en sensoren gemeld die hij kent. Door 
 msgid "Download anyway?"
 msgstr "Toch downloaden?"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Opgeslagen DALI-scènes, tijdsturing en namen (kanaal {channel})"
+
 msgid "Line and individual address"
 msgstr "Lijn en individueel adres"
 
@@ -936,6 +939,12 @@ msgstr "Wilt u het serienummer overnemen en dit apparaat programmeren? De progra
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overgenomen: de programmering begint opnieuw met dat nummer."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Serienummer {serial} is niet overgenomen en er begint geen programmering."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Het project is intussen gesloten of het apparaat is gewijzigd."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Serienummer {serial} overgenomen: de programmering begint opnieuw en laadt alles in het apparaat ({scope})."
 
@@ -944,6 +953,15 @@ msgstr "Wilt u het applicatieprogramma overschrijven (dit kan enkele minuten dur
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Het applicatieprogramma dat in het apparaat geladen is, komt niet overeen met het geprojecteerde applicatieprogramma. Probeer een volledige in plaats van een gedeeltelijke download."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Niet geladen in het apparaat: {tables}. Een gedeeltelijke download laadt dit niet, dus er is niets geschreven. Laad de hele applicatie ({scope})."
+
+msgid "address table"
+msgstr "adrestabel"
+
+msgid "association table"
+msgstr "associatietabel"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Dit apparaat heeft de KNX-masterdata nodig, die nog niet kon worden gedownload. Start de bewerking opnieuw zodra de editor een internetverbinding heeft."
@@ -7336,3 +7354,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} apparaat is overgeslagen: het is intussen verplaatst of verwijderd."
 msgstr[1] "{count} apparaten zijn overgeslagen: ze zijn intussen verplaatst of verwijderd."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} van {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (stroom van de voeding onbekend)"

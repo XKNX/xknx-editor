@@ -280,3 +280,19 @@ msgid ""
 msgstr ""
 "Komunikacijski objekti brez skupinskega naslova.\n"
 "Objekti z izklopljeno zastavico Komunikacija se ne štejejo, saj ničesar ne pošiljajo in ne sprejemajo."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: po podatkih izdelka naprave potrebujejo {needed}, napajalniki dajejo {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Premalo toka vodila"
+
+msgid "Go to Line"
+msgstr "Pojdi na linijo"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Linije in segmenti, katerih naprave potrebujejo več toka vodila, kot ga dajejo njihovi napajalniki.\n"
+"Štejejo samo vrednosti iz podatkov izdelka. Brez napajalnika ali če je tok katerega neznan, se nič ne javi."

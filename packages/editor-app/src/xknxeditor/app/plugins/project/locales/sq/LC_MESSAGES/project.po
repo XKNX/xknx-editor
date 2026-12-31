@@ -321,6 +321,9 @@ msgstr "Gateway-i nuk i tregoi të gjitha llambat dhe sensorët që njeh. Me kë
 msgid "Download anyway?"
 msgstr "Të shkarkohet gjithsesi?"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Skenat DALI të ruajtura, kontrolli kohor dhe emrat (kanali {channel})"
+
 msgid "Line and individual address"
 msgstr "Linja dhe adresa individuale"
 
@@ -1812,6 +1815,12 @@ msgstr "Doni që projekti të përdorë numrin serial të saj dhe ta programoni 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numri serial {serial} u vendos në projekt; programimi rifillon duke përdorur këtë numër."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Numri serial {serial} nuk u vendos në projekt dhe nuk fillon asnjë programim."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Ndërkohë projekti u mbyll ose pajisja u ndryshua."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Numri serial {serial} u vendos në projekt; programimi rifillon dhe ngarkon gjithçka në pajisje ({scope})."
 
@@ -1820,6 +1829,15 @@ msgstr "Të mbishkruhet programi aplikativ (kjo mund të zgjasë disa minuta)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Programi aplikativ i ngarkuar aktualisht në pajisje nuk përputhet me programin aplikativ të projektuar. Mund të provoni një programim të plotë në vend të një të pjesshmi."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Nuk është ngarkuar në pajisje: {tables}. Një programim i pjesshëm nuk e ngarkon këtë, prandaj nuk u shkrua asgjë. Ngarkoni të gjithë aplikacionin ({scope})."
+
+msgid "address table"
+msgstr "tabela e adresave"
+
+msgid "association table"
+msgstr "tabela e asociimeve"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Kjo pajisje ka nevojë për të dhënat master KNX, të cilat ende nuk mund të shkarkoheshin. Niseni përsëri veprimin sapo editori të ketë lidhje interneti."
@@ -7308,3 +7326,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} pajisje u la jashtë: ndërkohë u zhvendos ose u fshi."
 msgstr[1] "{count} pajisje u lanë jashtë: ndërkohë u zhvendosën ose u fshinë."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} nga {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (rryma e ushqyesit e panjohur)"

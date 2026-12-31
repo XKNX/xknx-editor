@@ -691,6 +691,9 @@ msgstr "Gáttin gaf ekki upp alla lampa og skynjara sem hún þekkir. Með þess
 msgid "Download anyway?"
 msgstr "Hlaða niður samt?"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Vistaðar DALI-senur, tímastýring og heiti (rás {channel})"
+
 msgid "Line and individual address"
 msgstr "Lína og einstaklingsvistfang"
 
@@ -1276,6 +1279,12 @@ msgstr "Viltu taka upp raðnúmer þess og forrita þetta tæki? Forritunin hefs
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur með því."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Raðnúmer {serial} var ekki tekið upp og engin forritun hefst."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Verkefninu var lokað eða tækinu breytt á meðan."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur og hleður öllu í tækið ({scope})."
 
@@ -1284,6 +1293,15 @@ msgstr "Viltu skrifa yfir verkforritið (þetta getur tekið nokkrar mínútur)?
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Verkforritið sem er hlaðið í tækið samræmist ekki verkforritinu í verkefninu. Þú getur reynt fulla niðurhleðslu í stað hlutaniðurhleðslu."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Ekki hlaðið í tækinu: {tables}. Hlutaniðurhleðsla hleður þessu ekki, svo ekkert var skrifað. Hlaðið öllu forritinu ({scope})."
+
+msgid "address table"
+msgstr "vistfangatafla"
+
+msgid "association table"
+msgstr "tengitafla"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Þetta tæki þarf KNX-grunngögnin, sem ekki hefur enn tekist að sækja. Ræstu aðgerðina aftur þegar ritillinn er kominn með nettengingu."
@@ -7328,3 +7346,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} tæki var sleppt: það var fært eða því eytt í millitíðinni."
 msgstr[1] "{count} tækjum var sleppt: þau voru færð eða þeim eytt í millitíðinni."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} af {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (straumur aflgjafa óþekktur)"
