@@ -32,6 +32,7 @@ from xknxeditor.download.partial import (
     DifferentProgramLoaded,
     FullDownloadDeclined,
     IncompatibleMaskVersion,
+    ProgramNotLoaded,
 )
 from xknxeditor.download.scope import DownloadScope
 
@@ -86,9 +87,14 @@ def _describe(item: QueueItem, error: BaseException) -> str | None:
 
 
 def test_partial_download_errors_are_translated() -> None:
-    item = _finish(DifferentProgramLoaded("load status=0"), _error_text)
+    item = _finish(DifferentProgramLoaded("different program"), _error_text)
     assert item.state is OperationState.FAILED
     assert item.message == S.DIFFERENT_PROGRAM_LOADED
+    item = _finish(ProgramNotLoaded("load status=0", 0), _error_text)
+    assert item.state is OperationState.FAILED
+    assert item.message == S.APPLICATION_PROGRAM_NOT_LOADED.format(
+        state=S.LOAD_STATE_UNLOADED, scope=S.SCOPE_APPLICATION
+    )
     item = _finish(IncompatibleMaskVersion("MV-0705", "MV-07B0"), _error_text)
     assert item.message == S.INCOMPATIBLE_MASK_VERSION.format(
         found="MV-0705", expected="MV-07B0"

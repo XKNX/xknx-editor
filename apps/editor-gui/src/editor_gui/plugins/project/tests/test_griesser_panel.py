@@ -114,9 +114,9 @@ def test_a_hidden_product_is_listed_only_where_it_is_chosen(griesser, monkeypatc
     set_value(proj, node_id, parameter(PRODUCT, 2), "GRIESSER\\2066")
     with imgui_context():
         draw(GriesserPanel(), proj, node_id)
-    hidden = "Lamisol (2066)##GRIESSER2066"
+    hidden = "Lamisol (2066)##GRIESSER:2066"
     assert combos.entries.count(hidden) == 1
-    assert combos.entries.count("Lamisol open##GRIESSER2001") == 2
+    assert combos.entries.count("Lamisol open##GRIESSER:2001") == 2
     # Only the product value is set: its settings are not the product's.
     assert combos.previews[2] == f"Griesser: Lamisol (2066) {S.CHANGED}"
 
@@ -126,7 +126,7 @@ def test_a_product_and_a_motor_are_chosen_in_their_drop_downs(griesser, monkeypa
     combos = Combos(monkeypatch)
     panel = GriesserPanel()
     with imgui_context():
-        combos.open, combos.pick = {0}, {"Lamisol open##GRIESSER2001"}
+        combos.open, combos.pick = {0}, {"Lamisol open##GRIESSER:2001"}
         draw(panel, proj, node_id)
         assert value(proj, node_id, parameter(PRODUCT, 1)) == "GRIESSER\\2001"
         assert value(proj, node_id, parameter(PRODUCT, 2)) == ""
@@ -161,11 +161,11 @@ def test_a_refused_change_is_shown(griesser, monkeypatch):
     with imgui_context():
         combos.open, combos.pick = {1}, {"Standard##1"}
         draw(panel, proj, node_id)
-        assert panel._errors[node_id] == "refused"
+        assert panel.sessions.of(proj, node_id).error == "refused"
         draw(panel, proj, node_id)
         monkeypatch.setattr(proj, "griesser_set", lambda *_a, **_k: None)
         draw(panel, proj, node_id)
-    assert node_id not in panel._errors
+    assert not panel.sessions.of(proj, node_id).error
 
 
 def test_a_device_without_choices_shows_why(griesser, monkeypatch):
