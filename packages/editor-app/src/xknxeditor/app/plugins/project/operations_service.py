@@ -1056,6 +1056,15 @@ class OperationsService:
         finally:
             item.full_download_question = None
 
+    async def _confirm_forget(self, item: QueueItem, devices: int | None) -> bool:
+        """Ask in the Operations panel whether a DALI gateway may forget so many lamps and
+        sensors the project does not know, None when it did not tell all."""
+        item.devices_to_forget = devices
+        try:
+            return await self._confirm_full_download(item, "lamps not in the project")
+        finally:
+            item.devices_to_forget = 0
+
     async def _confirm_serial_number(
         self, item: QueueItem, found: bytes, stored: bytes, *, at_address: bool = False
     ) -> bool:
@@ -1610,6 +1619,7 @@ class OperationsService:
                 confirm_other_device=functools.partial(
                     self._confirm_serial_number, item, at_address=True
                 ),
+                confirm_forget=functools.partial(self._confirm_forget, item),
             )
         except DeviceCertificateRequired:
             item.message = S.DEVICE_CERTIFICATE_REQUIRED

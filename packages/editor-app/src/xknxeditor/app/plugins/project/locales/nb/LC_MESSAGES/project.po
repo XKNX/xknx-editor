@@ -312,6 +312,15 @@ msgstr "Plugindata {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "DALI-enheter som ble funnet, og tildelingene deres"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lamper og sensorer i gatewayen som prosjektet ikke kjenner: {count}. Denne nedlastingen får gatewayen til å glemme dem. For å beholde dem må du først lese DALI-linjen i fanen «{tab}» og overta resultatet i prosjektet."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Gatewayen oppga ikke alle lampene og sensorene den kjenner. Denne nedlastingen får den til å glemme dem prosjektet ikke kjenner."
+
+msgid "Download anyway?"
+msgstr "Laste ned likevel?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Lagrede DALI-scener, tidsstyring og navn (kanal {channel})"
 
@@ -3874,6 +3883,14 @@ msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} byte"
 msgstr[1] "{count} byte"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Ikke bestemt av dette minnebildet: {count} byte (\"--\", sammenlignes ikke, lagres som 00)"
+msgstr[1] "Ikke bestemt av dette minnebildet: {count} byte (\"--\", sammenlignes ikke, lagres som 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Gruppetabellene kan ikke bygges: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Avvik: {bytes} fra enheten på {locations}."

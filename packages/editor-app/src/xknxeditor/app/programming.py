@@ -336,8 +336,11 @@ def runtime_managed_addresses(device: Device) -> set[int]:
 
     These are parameters with access "None" (not user configurable, also not through a
     reference with an access of its own), e.g. a download-detection byte the application
-    firmware overwrites after a download. A byte shared with a setting is none of them, nor is
-    one of the tables a DALI gateway keeps of its lines (see
+    firmware overwrites after a download. A byte shared with a setting is none of them, nor
+    is one whose value follows from a setting although its parameters are hidden: one of
+    several variants on the same bits, or the result of a calculation or an Assign (see
+    :meth:`~xknxeditor.prod.parser_v2.encode.WrittenFields.cells_following_settings`), nor
+    is one of the tables a DALI gateway keeps of its lines (see
     :func:`~xknxeditor.dali.gira_tables.is_line_data`): a download that changes those can make
     it forget lamps.
     A pre-flight difference at such an address is expected and benign, so the
@@ -369,10 +372,14 @@ def runtime_managed_addresses(device: Device) -> set[int]:
         if getattr(parameter, "access", None) is Access.NONE
         and not is_line_data(device.app.id, parameter.name)
     } - settable
-    for (segment_id, offset), parameters in ui.written_parameter_cells().items():
-        key = keys.get(segment_id)
-        if key is not None and parameters <= system:
-            addresses.add(key + offset)
+    hidden = {
+        cell
+        for cell, parameters in ui.written_parameter_cells().items()
+        if cell[0] in keys and parameters <= system
+    }
+    if hidden:
+        hidden -= ui.written_fields().cells_following_settings()
+    addresses.update(keys[segment_id] + offset for segment_id, offset in hidden)
     return addresses
 
 
@@ -865,6 +872,41 @@ async def eval_device(
         )
 
 
+_PARAMETER_SCOPES = frozenset(
+    {
+        DownloadScope.FULL,
+        DownloadScope.APPLICATION,
+        DownloadScope.PARAMETERS,
+        DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION,
+    }
+)
+
+
+async def _ask_to_forget(
+    xknx: XKNX,
+    device: Device,
+    security: DeviceSecurity | None,
+    interface_max_apdu_length: int | None,
+    confirm: Callable[[int | None], Awaitable[bool]] | None,
+) -> None:
+    """Before a DALI gateway gets the project's tables: ask ``confirm`` when it would forget
+    lamps or sensors the project does not know, with their number, or None when it did not tell
+    all. Without ``confirm`` the download fails then."""
+    from xknxeditor.app.plugins.project.messages import S
+    from xknxeditor.app.programming_dali import devices_to_forget
+    from xknxeditor.download.partial import FullDownloadDeclined
+
+    forgotten = await devices_to_forget(
+        xknx, device, security, interface_max_apdu_length=interface_max_apdu_length
+    )
+    if forgotten == 0:
+        return
+    if confirm is None:
+        raise DeviceProgrammingError(S.download_forgets(forgotten))
+    if not await confirm(forgotten):
+        raise FullDownloadDeclined("The gateway keeps its lamps and sensors")
+
+
 async def download_device(
     xknx: XKNX,
     device: Device,
@@ -898,6 +940,7 @@ async def download_device(
     confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     project_serial_number: bytes | None = None,
     confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
+    confirm_forget: Callable[[int | None], Awaitable[bool]] | None = None,
     *,
     native_required: bool = False,
     coupler_answers: route.KeptAnswers | None = None,
@@ -924,7 +967,9 @@ async def download_device(
     gets it written (secure commissioning); see :func:`xknxeditor.download.download`.
     ``disable_security`` switches a device whose secure commissioning was deactivated to plain
     communication and gives it its ``factory_key`` (FDSK) back. ``interface_max_apdu_length`` (the connected interface's maximum)
-    limits the frames. ``factory_image`` is the product's ``LoadedImage`` (see
+    limits the frames. ``confirm_forget`` is asked before a DALI gateway would forget lamps or
+    sensors the project does not know (see :func:`_ask_to_forget`).
+    ``factory_image`` is the product's ``LoadedImage`` (see
     ``Device.factory_image``), ``second_application`` its second application program, loaded
     with the application (see ``Device.second_application``). ``access_key`` is the project's
     access key; ``in_programming_mode`` and ``waiting`` belong to an unload of everything, for
@@ -962,6 +1007,10 @@ async def download_device(
     if rf_domain_address is not None and rf_interface_domain:
         await ensure_rf_domain_address(xknx, rf_domain_address)
     with _forgetting_route_on_failure(route_couplers, coupler_answers):
+        if scope in _PARAMETER_SCOPES:
+            await _ask_to_forget(
+                xknx, device, security, interface_max_apdu_length, confirm_forget
+            )
         result = await download(
             xknx,
             _address(device),

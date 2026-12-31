@@ -277,6 +277,15 @@ msgstr "Datele de compatibilitate a măștilor nu sunt disponibile; au fost veri
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Versiunea aplicației care lipsește din catalogul local a fost găsită în catalogul alternativ. Descărcarea necesită un cont pentru catalogul alternativ. Înregistrați unul sau introduceți numele de utilizator și parola în Setări > Catalog."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, aplicația %(number)s, versiunea %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "și încă %(count)d dispozitiv"
+msgstr[1] "și încă %(count)d dispozitive"
+msgstr[2] "și încă %(count)d de dispozitive"
+
 msgid "Other Application Versions"
 msgstr "Alte versiuni ale aplicației"
 
@@ -420,3 +429,39 @@ msgid_plural "%(count)d of them selected"
 msgstr[0] "dintre care %(count)d selectat"
 msgstr[1] "dintre care %(count)d selectate"
 msgstr[2] "dintre care %(count)d selectate"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "offset %(offset)d în zona de memorie %(name)s"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "offset %(offset)d în zona de memorie %(name)s (adresa %(address)s)"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "offset %(offset)d în proprietatea %(property)s a obiectului %(object)s"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "offset %(offset)d în proprietatea %(property)s a tipului de obiect %(type)s, nr. %(number)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s: dispozitiv %(device)s, planificat %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s: %(device)s, parte a unei valori pe care nicio setare nu o dă"
+
+msgid "setting %(names)s"
+msgstr "setare %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "valoare fixă a produsului %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "încă %(count)d octet"
+msgstr[1] "încă %(count)d octeți"
+msgstr[2] "încă %(count)d de octeți"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "locul a %(count)d octet nu este cunoscut"
+msgstr[1] "locurile a %(count)d octeți nu sunt cunoscute"
+msgstr[2] "locurile a %(count)d de octeți nu sunt cunoscute"

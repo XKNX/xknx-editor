@@ -11,9 +11,10 @@ can be searched again or added to a project without the bus.
 from __future__ import annotations
 
 import json
-from dataclasses import asdict
+from dataclasses import asdict, fields
 from typing import TYPE_CHECKING, Any
 
+from .differences import DifferingByte
 from .dossier import DeviceDossier
 from .identify import AppId
 from .parameters import RecoveredParameters, RecoveryEffort
@@ -23,6 +24,22 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from .recover import RecoveredDevice
+
+
+def _difference(found: DifferingByte) -> dict[str, Any]:
+    """One differing byte, without what does not apply to it (there can be very many)."""
+    return {
+        item.name: value
+        for item in fields(found)
+        if (value := getattr(found, item.name)) != item.default
+    }
+
+
+def _difference_of(record: dict[str, Any]) -> DifferingByte:
+    """The differing byte :func:`_difference` wrote."""
+    known: dict[str, Any] = dict(record)
+    known["parameters"] = tuple(str(name) for name in record.get("parameters", []))
+    return DifferingByte(**known)
 
 
 def device_snapshot(device: RecoveredDevice) -> dict[str, Any]:
@@ -56,6 +73,9 @@ def device_snapshot(device: RecoveredDevice) -> dict[str, Any]:
             "differing_bytes": device.parameters.differing_bytes,
             "differing_objects": device.parameters.differing_objects,
             "limited": device.parameters.limited,
+            "differences": [
+                _difference(found) for found in device.parameters.differences
+            ],
         },
         "search_effort": device.effort.value,
         "addin_data": {
@@ -98,7 +118,8 @@ def devices_from_snapshot(text: str) -> list[RecoveredDevice]:
     the property values were kept have none; those written before their object types were
     kept hold only properties of objects addressed by index (no type), and those written
     before the indices of the objects addressed by type were kept have none. Those written
-    before the parts that could not be read were kept name none.
+    before the parts that could not be read were kept name none, and those written before the
+    places of the differing bytes were kept tell only their number.
     """
     from .recover import RecoveredDevice
 
@@ -137,6 +158,10 @@ def devices_from_snapshot(text: str) -> list[RecoveredDevice]:
                         differing_bytes=int(parameters.get("differing_bytes", 0)),
                         differing_objects=int(parameters.get("differing_objects", 0)),
                         limited=bool(parameters.get("limited", False)),
+                        differences=tuple(
+                            _difference_of(found)
+                            for found in parameters.get("differences", [])
+                        ),
                     ),
                     mask_version=int(str(record.get("mask_version", "0")), 0),
                     dossier=DeviceDossier(**dossier),

@@ -165,3 +165,13 @@ def test_the_bits_of_a_byte_the_fill_belongs_in_count_against_the_fill() -> None
         assert parameters._differing_bits(ui, device, [(_SEGMENT, 1)]) == 1  # pyright: ignore[reportPrivateUsage]
     finally:
         parameters._SEARCH.cache = previous  # pyright: ignore[reportPrivateUsage]
+
+
+def test_the_planned_value_of_a_filled_byte_is_the_fill() -> None:
+    recovered = recover_parameters(_application(), {_SEGMENT: b"\x00\x63\xff\xff"})
+    assert recovered.differing_bytes == 1
+    (found,) = recovered.differences
+    assert (found.segment_id, found.offset, found.address) == (_SEGMENT, 1, None)
+    # The encoding has 0 there, the download leaves the fill.
+    assert (found.device, found.planned) == (0x63, 0xFF)
+    assert (found.parameters, found.setting) == (("Delay",), True)

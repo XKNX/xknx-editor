@@ -271,6 +271,15 @@ msgstr "Dati di compatibilità delle maschere non disponibili; verificate solo l
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "La versione dell’applicazione assente dal catalogo locale è stata trovata nel catalogo alternativo. Per scaricarla è necessario un account per il catalogo alternativo. Registrane uno o inserisci nome utente e password in Impostazioni > Catalogo."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, applicazione %(number)s, versione %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "e %(count)d altro dispositivo"
+msgstr[1] "e %(count)d di altri dispositivi"
+msgstr[2] "e altri %(count)d dispositivi"
+
 msgid "Other Application Versions"
 msgstr "Altre versioni dell’applicazione"
 
@@ -414,3 +423,39 @@ msgid_plural "%(count)d of them selected"
 msgstr[0] "di cui %(count)d selezionato"
 msgstr[1] "di cui %(count)d selezionati"
 msgstr[2] "di cui %(count)d selezionati"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "offset %(offset)d nell’area di memoria %(name)s"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "offset %(offset)d nell’area di memoria %(name)s (indirizzo %(address)s)"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "offset %(offset)d nella proprietà %(property)s dell’oggetto %(object)s"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "offset %(offset)d nella proprietà %(property)s del tipo di oggetto %(type)s, n. %(number)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s: dispositivo %(device)s, previsto %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s: %(device)s, parte di un valore che nessuna impostazione produce"
+
+msgid "setting %(names)s"
+msgstr "impostazione %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "valore fisso del prodotto %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "%(count)d altro byte"
+msgstr[1] "%(count)d di altri byte"
+msgstr[2] "%(count)d altri byte"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "la posizione di %(count)d byte non è nota"
+msgstr[1] "le posizioni di %(count)d di byte non sono note"
+msgstr[2] "le posizioni di %(count)d byte non sono note"
