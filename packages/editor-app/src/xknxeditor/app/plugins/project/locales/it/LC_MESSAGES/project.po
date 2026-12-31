@@ -313,6 +313,15 @@ msgstr "Dati del plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivi DALI trovati e relative assegnazioni"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lampade e sensori nel gateway che il progetto non conosce: {count}. Con questo download il gateway li dimentica. Per mantenerli, leggere prima la linea DALI nella scheda \"{tab}\" e riportare il risultato nel progetto."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Il gateway non ha indicato tutte le lampade e tutti i sensori che conosce. Con questo download dimentica quelli che il progetto non conosce."
+
+msgid "Download anyway?"
+msgstr "Scaricare comunque?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Scene DALI salvate, programmazione oraria e nomi (canale {channel})"
 
@@ -3939,6 +3948,15 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} byte"
 msgstr[1] "{count} di byte"
 msgstr[2] "{count} byte"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Non determinato da questa immagine: {count} byte (\"--\", non confrontato, salvato come 00)"
+msgstr[1] "Non determinato da questa immagine: {count} di byte (\"--\", non confrontato, salvato come 00)"
+msgstr[2] "Non determinato da questa immagine: {count} byte (\"--\", non confrontato, salvato come 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Impossibile creare le tabelle dei gruppi: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Differenza: {bytes} dal dispositivo in {locations}."

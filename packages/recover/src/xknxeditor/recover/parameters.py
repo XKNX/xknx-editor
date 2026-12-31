@@ -40,6 +40,7 @@ from xknxeditor.prod.parser_v2.calculation import (
 from xknxeditor.prod.script.errors import ScriptAborted
 from xknxeditor.prod.script.sandbox import AbortToken
 
+from .differences import DifferingByte, Place, differing_bytes
 from .errors import RecoverError
 from .object_choices import ShownObjects
 
@@ -84,6 +85,16 @@ class RecoveredParameters:
     # Of ``unknown``, those whose type cannot give back a value from bytes at all (a lossy
     # encoding, such as a date without its year).
     lossy: list[str] = field(default_factory=list[str])
+    # The bytes counted in ``differing_bytes``, as far as their places are known (see
+    # ``unlocated_bytes``).
+    differences: tuple[DifferingByte, ...] = ()
+
+    @property
+    def unlocated_bytes(self) -> int:
+        """How many of the ``differing_bytes`` have no known place: the layout could not be
+        compared, the application has a decoder of its own that only counts them, or an older
+        snapshot kept only their number."""
+        return max(0, self.differing_bytes - len(self.differences))
 
     @property
     def complete(self) -> bool:
@@ -793,7 +804,7 @@ def recover_parameters(
     as differing. Without it, a merged procedure does not resolve, and every property counts.
     ``factory_image`` is the image the product's devices leave the factory with: a property
     holds its contents where no active parameter writes it (see
-    :func:`_differing_property_cells`).
+    :func:`_planned_properties`).
     ``editable_parameter_refs`` identifies hidden references edited by a configuration
     app. ``parameter_candidates`` supplies possible values of unstored selectors;
     each is decoded and compared with the captured bytes before one is selected.
@@ -1562,12 +1573,13 @@ def _property_owners(ui: DynamicUI) -> dict[_Cell, set[str]]:
     return owners[0]
 
 
-def _differing_property_cells(
+def _planned_properties(
     ui: DynamicUI, properties: Mapping[TypedPropertyKey, bytes]
-) -> set[_Cell] | None:
+) -> dict[_Cell, tuple[int, int]] | None:
     """The bytes of the ``properties`` read off the device that ``ui`` does not give back, as
-    cells (see :func:`_property_cell`), where a parameter is stored: the bits its active
-    parameters write, and the other bits of the byte as the parameters there (no member of a
+    cells (see :func:`_property_cell`) with the value that fits ``ui`` there (the bits that are
+    not compared as the device holds them) and the one the device holds, where a parameter is
+    stored: the bits its active parameters write, and the other bits of the byte as the parameters there (no member of a
     union) write them with their default values. The bits a parameter covers without writing
     a value (an inactive one downloaded in the background, or the rest of an active one's
     byte) a download that writes the property (see :meth:`_SearchCache.unwritten`) writes
@@ -1593,7 +1605,7 @@ def _differing_property_cells(
     for (index, object_type, pid, _occurrence), value in properties.items():
         if index is not None:
             by_index.setdefault((index, object_type, pid), value)
-    differing: set[_Cell] = set()
+    differing: dict[_Cell, tuple[int, int]] = {}
     for key, stored in offsets.items():
         device = properties.get(key)
         if device is None and key[0] is not None:
@@ -1612,14 +1624,12 @@ def _differing_property_cells(
         for offset in stored:
             if offset >= len(device):
                 continue
-            held = device[offset]
+            held = planned = device[offset]
             ours = 0
             covered = 0
             if mine is not None and offset < len(mine.mask):
                 ours = mine.mask[offset]
-                if (mine.data[offset] ^ held) & ours:
-                    differing.add(_property_cell(key, offset))
-                    continue
+                planned = planned & ~ours | mine.data[offset] & ours
                 if offset < len(mine.covered):
                     covered = mine.covered[offset]
             # Covered (by an inactive parameter downloaded in the background, or beside an
@@ -1632,24 +1642,27 @@ def _differing_property_cells(
                     if factory is not None and offset < len(factory)
                     else 0
                 )
-                if (bits ^ held) & base:
-                    differing.add(_property_cell(key, offset))
-                    continue
+                planned = planned & ~base | bits & base
             # The bits no active parameter writes otherwise: the default, unless a
             # configuration wrote another value, or the factory contents.
-            if default is None or offset >= len(default.mask):
-                continue
-            rest = default.mask[offset] & ~ours & ~base
-            if not rest or (
-                factory is not None
-                and offset < len(factory)
-                and not (factory[offset] ^ held) & rest
+            rest = (
+                default.mask[offset] & ~ours & ~base
+                if default is not None and offset < len(default.mask)
+                else 0
+            )
+            if (
+                default is not None
+                and rest
+                and not (
+                    factory is not None
+                    and offset < len(factory)
+                    and not (factory[offset] ^ held) & rest
+                )
+                and not (covered and not writes_base and not held & rest)
             ):
-                continue
-            if (default.data[offset] ^ held) & rest and not (
-                covered and not writes_base and not held & rest
-            ):
-                differing.add(_property_cell(key, offset))
+                planned = planned & ~rest | default.data[offset] & rest
+            if planned != held:
+                differing[_property_cell(key, offset)] = (planned, held)
     return differing
 
 
@@ -1731,12 +1744,15 @@ def _nothing_differs(score: _Score) -> bool:
     return not score[1] and not score[2]
 
 
-def _differing_cells(
-    ui: DynamicUI, parameter_segments: Mapping[str, bytes]
-) -> set[_Cell] | None:
-    """The bytes ``ui`` writes otherwise than the device holds them; ``None`` when it cannot be
-    encoded. A byte a parameter of the application is stored at differs only in the bits a
-    setting is stored at: its other bits are no setting's (the flags of a group object table
+def _planned_memory(
+    ui: DynamicUI,
+    parameter_segments: Mapping[str, bytes],
+    also: Collection[_Cell] = (),
+) -> dict[_Cell, tuple[int, int]] | None:
+    """The bytes ``ui`` writes otherwise than the device holds them, each with the value it
+    writes there and the one the device holds, and the bytes ``also`` whether they differ or
+    not; ``None`` when it cannot be encoded. A byte a parameter of the application is stored at
+    differs only in the bits a setting is stored at: its other bits are no setting's (the flags of a group object table
     record the product places a parameter in, which the download writes from the links), and
     no result writes them otherwise. One a module instance's setting is stored at as well
     counts as a whole. A byte no active setting writes in a relative segment a full download
@@ -1745,7 +1761,7 @@ def _differing_cells(
     writes it holds that value (see :meth:`_SearchCache.fixed_bytes`). The
     bits the group communication tables write from the objects and the links (see
     :meth:`_SearchCache.table_bits`) hold the tables, not what a setting stored there
-    encodes: they do not count either."""
+    encodes: they do not count either, and are the device's in both values."""
     from xknxeditor.prod.errors import EncodingError
 
     try:
@@ -1759,7 +1775,7 @@ def _differing_cells(
     bits: dict[str, bytes] | None = None
     written: dict[str, bytes] | None = None
     cells: dict[_Cell, frozenset[str]] | None = None
-    differing: set[_Cell] = set()
+    differing: dict[_Cell, tuple[int, int]] = {}
     for segment_id, device in parameter_segments.items():
         fill = fills.get(segment_id, 0)
         fixed = fixed_bytes.get(segment_id, {})
@@ -1794,6 +1810,7 @@ def _differing_cells(
                 diff &= ~tables.get((segment_id, offset), 0)
                 if not diff:
                     continue
+                mine = theirs ^ diff
             if bits is None:
                 bits = ui.stored_bit_mask()
             stored = bits.get(segment_id, b"")
@@ -1805,7 +1822,20 @@ def _differing_cells(
                     "_MI-" in ref for ref in cells.get((segment_id, offset), ())
                 ):
                     continue
-            differing.add((segment_id, offset))
+            differing[(segment_id, offset)] = (mine, theirs)
+    for cell in also:
+        segment_id, offset = cell
+        device = parameter_segments.get(segment_id, b"")
+        own_bytes = encoded.get(segment_id, b"")
+        if cell in differing or offset >= min(len(device), len(own_bytes)):
+            continue
+        theirs = device[offset]
+        diff = own_bytes[offset] ^ theirs
+        if cache is not None and cache.in_tables(segment_id):
+            if tables is None:
+                tables = cache.table_bits(ui)
+            diff &= ~tables.get(cell, 0)
+        differing[cell] = (theirs ^ diff, theirs)
     return differing
 
 
@@ -2195,7 +2225,15 @@ def _refine(
             fit = (fit[0], _compared(seeded, fit[1]), fit[2])
         if fit is not None:
             fit = (fit[0], fit[1], _contradicting_objects(seeded, linked, sizes))
-        return _with_misfit(values, unknown, fit, seeded, limited=limited)
+        return _with_misfit(
+            values,
+            unknown,
+            fit,
+            seeded,
+            parameter_segments,
+            property_values,
+            limited=limited,
+        )
 
     first = misfit(ui)
     if first is None or _nothing_differs(first[0]):
@@ -2350,11 +2388,12 @@ def _misfit(
 ) -> tuple[_Score, set[_Cell], set[int]] | None:
     """How far ``seeded`` is from the device (see ``_Score``), the bytes it differs in (of the
     memory where a parameter is stored, and of the ``properties`` read, see
-    :func:`_differing_property_cells`) and the group objects it shows otherwise; ``None`` when
+    :func:`_planned_properties`) and the group objects it shows otherwise; ``None`` when
     it cannot be encoded."""
-    differing = _differing_cells(seeded, parameter_segments)
-    if differing is None:
+    planned = _planned_memory(seeded, parameter_segments)
+    if planned is None:
         return None
+    differing = set(planned)
     if differing:
         differing = _compared(seeded, differing)
     # Bytes no download writes are kept with the others, so the search tries the selectors
@@ -2363,9 +2402,10 @@ def _misfit(
         _unwritten_memory_cells(seeded, differing) if differing else set[_Cell]()
     )
     if properties:
-        in_properties = _differing_property_cells(seeded, properties)
-        if in_properties is None:
+        planned_properties = _planned_properties(seeded, properties)
+        if planned_properties is None:
             return None
+        in_properties = set(planned_properties)
         unwritten |= _unwritten_property_cells(seeded, in_properties)
         differing |= in_properties
     objects: set[int] = _shown_objects(seeded) if linked or sizes else set()
@@ -2950,7 +2990,15 @@ def _refine_pairs(
             _compared(ui, current[1]),
             _contradicting_objects(ui, linked, sizes),
         )
-        return _with_misfit(values, unknown, fit, ui, limited=limited)
+        return _with_misfit(
+            values,
+            unknown,
+            fit,
+            ui,
+            parameter_segments,
+            property_values,
+            limited=limited,
+        )
 
     def decode(chosen: _ValueMap, before: DynamicUI | None) -> _Trial | None:
         assert fixed is not None
@@ -3427,7 +3475,15 @@ def _refine_fixed(
     except _Cancelled:
         limited = True
     current = (current[0], current[1], _contradicting_objects(ui, linked, sizes))
-    return _with_misfit(values, unknown, current, ui, limited=limited)
+    return _with_misfit(
+        values,
+        unknown,
+        current,
+        ui,
+        parameter_segments,
+        property_values,
+        limited=limited,
+    )
 
 
 def _scope_of(ref_id: str) -> str:
@@ -3443,6 +3499,8 @@ def _with_misfit(
     unknown: list[str],
     misfit: tuple[_Score, set[_Cell], set[int]] | None,
     seeded: DynamicUI,
+    parameter_segments: Mapping[str, bytes],
+    property_values: Mapping[TypedPropertyKey, bytes] | None,
     *,
     limited: bool,
 ) -> RecoveredParameters:
@@ -3468,7 +3526,39 @@ def _with_misfit(
         differing_bytes=len(differing),
         differing_objects=len(wrong),
         limited=limited and bool(differing or wrong),
+        differences=_located(seeded, differing, parameter_segments, property_values),
     )
+
+
+def _located(
+    seeded: DynamicUI,
+    differing: Collection[_Cell],
+    parameter_segments: Mapping[str, bytes],
+    property_values: Mapping[TypedPropertyKey, bytes] | None,
+) -> tuple[DifferingByte, ...]:
+    """The bytes ``differing`` of a result with their values and what is stored there (see
+    :class:`~xknxeditor.recover.differences.DifferingByte`)."""
+    if not differing:
+        return ()
+    memory = [cell for cell in differing if not _is_property_cell(cell)]
+    values = _planned_memory(seeded, parameter_segments) or {}
+    # The bytes of stored values no settings give back count although they may be equal.
+    implausible = {cell for cell in memory if cell not in values}
+    if implausible:
+        values = _planned_memory(seeded, parameter_segments, implausible) or {}
+    found: dict[Place, tuple[int, int]] = {
+        cell: values[cell] for cell in memory if cell in values
+    }
+    if property_values and len(memory) < len(differing):
+        planned = _planned_properties(seeded, property_values) or {}
+        _layout, offsets, _owners = _property_layout(seeded)
+        for key, stored in offsets.items():
+            for offset in stored:
+                cell = _property_cell(key, offset)
+                if cell in differing and cell in planned:
+                    found[(key, offset)] = planned[cell]
+    fixed = _hidden_fixed_values(seeded.program, seeded)
+    return differing_bytes(seeded, found, implausible, fixed)
 
 
 def _lossy(ui: DynamicUI, unknown: Collection[str]) -> list[str]:
@@ -5381,7 +5471,7 @@ def _differing_bits(
     """How many bits of the bytes ``cells`` the device holds otherwise than ``ui`` writes them,
     leaving out those the group communication tables write (see
     :meth:`_SearchCache.table_bits`). A byte no active setting writes holds the fill or the
-    fixed value the download writes there (see :func:`_differing_cells`)."""
+    fixed value the download writes there (see :func:`_planned_memory`)."""
     from xknxeditor.prod.errors import EncodingError
 
     if not cells:

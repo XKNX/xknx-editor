@@ -311,6 +311,15 @@ msgstr "插件数据 {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "找到的 DALI 设备及其分配"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "网关中有而项目中没有的灯具和传感器：{count}。此次下载会使网关忘记它们。若要保留，请先在“{tab}”选项卡中读取 DALI 线路，并将结果导入项目。"
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "网关未报告其已知的全部灯具和传感器。此次下载会使网关忘记项目中没有的灯具和传感器。"
+
+msgid "Download anyway?"
+msgstr "仍要下载吗？"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "已保存的 DALI 场景、定时控制和名称（通道 {channel}）"
 
@@ -3825,6 +3834,13 @@ msgstr[0] "正在编辑 {count} 个设备——更改适用于所有设备，不
 msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} 字节"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "此映像未确定：{count} 字节（\"--\"，不比较，保存为 00）"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "无法生成组表：{reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "不匹配：有 {bytes}在 {locations}与设备不同。"

@@ -408,6 +408,10 @@ def test_read_only_is_a_switch_only_the_user_turns_off(
     assert setting.get is not None and setting.set is not None
     assert setting.get() is False
     assert setting.mcp_may_set(True) and not setting.mcp_may_set(False)
+    # Nor does an AI tool make the server reachable from the network, or take its token away.
+    stub._mcp_config.token = "mine"  # pyright: ignore[reportPrivateUsage]
+    assert not settings["mcp_host"].mcp_may_set("0.0.0.0")
+    assert not settings["mcp_token"].mcp_may_set("")
     setting.set(True)
     assert setting.get() is True and stub._mcp_config.read_only  # pyright: ignore[reportPrivateUsage]
     # What an AI tool had waiting does not start any more; the rest goes on.

@@ -1,4 +1,5 @@
-"""Keep the rules in the AGENTS.md files within what every coding agent loads.
+"""Keep the AGENTS.md files within what every coding agent loads, and their index of the features
+complete.
 
 Codex loads 32 KB of instructions, from the main folder down to the one it works in, and cuts off
 the rest without a word. Gemini (Antigravity) takes 24,000 bytes of a file. The sources of both
@@ -17,12 +18,10 @@ _ROOT = Path(__file__).resolve().parents[3]
 _CODEX_LIMIT = 32_768
 _GEMINI_LIMIT = 24_000
 
-# This file ends with a list of the existing features, which may be cut off: it tells its readers
-# to search in the file itself.
-_FILE_WITH_LIST = "apps/editor-gui/AGENTS.md"
-_LIST = "Feature inventory"
+_INDEX = "AGENTS.md"
+_DETAILS = "docs/features"
 
-_WHAT_TO_DO = f'Shorten a rule, or move details to the list of features ("{_LIST}" in {_FILE_WITH_LIST}).'
+_WHAT_TO_DO = f"Shorten a rule, or move details of a feature to a file in {_DETAILS}/."
 
 
 def _agents_files(root: Path) -> list[str]:
@@ -43,87 +42,48 @@ def _read(path: Path) -> bytes:
     return path.read_bytes().replace(b"\r\n", b"\n")
 
 
-def _headings(content: bytes) -> list[tuple[int, int, str]]:
-    """Position in bytes, level and text of each heading, without the lines of code blocks."""
-    headings: list[tuple[int, int, str]] = []
-    position = 0
-    fence = ""
-    for raw in content.splitlines(keepends=True):
-        line = raw.decode()
-        if mark := re.match(r" {0,3}(`{3,}|~{3,})(.*)", line):
-            if not fence:
-                fence = mark[1]
-            elif mark[1].startswith(fence) and not mark[2].strip():
-                fence = ""
-        elif not fence and (heading := re.match(r" {0,3}(#{1,6})\s+(.*)", line)):
-            headings.append((position, len(heading[1]), heading[2].strip()))
-        position += len(raw)
-    return headings
-
-
-def _rules(content: bytes) -> bytes:
-    """What stands before the list of features; everything when there is no such list."""
-    for position, _, text in _headings(content):
-        if text.startswith(_LIST):
-            return content[:position]
-    return content
-
-
 def _size_problems(root: Path) -> list[str]:
     problems: list[str] = []
     files = _agents_files(root)
     for name in files:
-        content = _read(root / name)
-        if name == "AGENTS.md" and len(content) > _GEMINI_LIMIT:
+        size = len(_read(root / name))
+        if size > _GEMINI_LIMIT:
             problems.append(
-                f"{name} has {len(content):,} bytes, but Gemini loads only {_GEMINI_LIMIT:,} of "
-                f"one file. {_WHAT_TO_DO}"
+                f"{name} has {size:,} bytes, but Gemini loads only {_GEMINI_LIMIT:,} of one "
+                f"file. {_WHAT_TO_DO}"
             )
         folders = Path(name).parent.parents
-        above = [
+        loaded = [
             file for file in files if file != name and Path(file).parent in folders
-        ]
-        sizes = {file: len(_read(root / file)) for file in above}
-        what_to_do = _WHAT_TO_DO
-        if name == _FILE_WITH_LIST:
-            rules = _rules(content)
-            if rules == content:
-                what_to_do = (
-                    f'It has no heading "{_LIST}", so all of it counts. {_WHAT_TO_DO}'
-                )
-                sizes[name] = len(content)
-            else:
-                sizes[f'{name} up to "{_LIST}"'] = len(rules)
-        else:
-            sizes[name] = len(content)
-        if _FILE_WITH_LIST in above:
-            what_to_do = (
-                f"The list of features in {_FILE_WITH_LIST} is loaded before this file. "
-                "Put the rules into that file, before the list."
-            )
+        ] + [name]
+        sizes = {file: len(_read(root / file)) for file in loaded}
         if (total := sum(sizes.values())) > _CODEX_LIMIT:
             parts = " + ".join(f"{file} ({size:,})" for file, size in sizes.items())
             problems.append(
-                f"{name}: an agent in this folder gets {total:,} bytes of rules, but Codex loads "
-                f"only {_CODEX_LIMIT:,}: {parts}. {what_to_do}"
+                f"{name}: an agent in this folder gets {total:,} bytes of instructions, but "
+                f"Codex loads only {_CODEX_LIMIT:,}: {parts}. {_WHAT_TO_DO}"
             )
     return problems
 
 
-def _list_problems(root: Path) -> list[str]:
-    """The sections behind the list of features."""
-    path = root / _FILE_WITH_LIST
-    list_level = 0
-    problems: list[str] = []
-    for _, level, text in _headings(_read(path)) if path.is_file() else []:
-        if list_level and level <= list_level:
-            problems.append(
-                f'{_FILE_WITH_LIST}: the section "{text}" is behind "{_LIST}", where agents may '
-                f"not see it: Codex loads only {_CODEX_LIMIT:,} bytes. Move it before the list."
-            )
-        elif not list_level and text.startswith(_LIST):
-            list_level = level
-    return problems
+def _index_problems(root: Path) -> list[str]:
+    """The files of the features that the index names but do not exist, and the other way round."""
+    # As a link on GitHub takes them: from the main folder, in the spelling of the file.
+    text = _read(root / _INDEX).decode()
+    named = set(re.findall(rf"\]\(({_DETAILS}/[^)#]+)", text))
+    folder = root / _DETAILS
+    files = {
+        path.relative_to(root).as_posix()
+        for path in folder.rglob("*")
+        if path.is_file() and not path.name.startswith(".")
+    }
+    return [
+        f"{_INDEX} names {name}, but there is no such file."
+        for name in sorted(named - files)
+    ] + [
+        f'{name} is not in the index: add a line with a link to it to "Features" in {_INDEX}.'
+        for name in sorted(files - named)
+    ]
 
 
 def _claude_problems(root: Path) -> list[str]:
@@ -155,16 +115,17 @@ def checkout() -> Path:
 
 
 def test_the_files_of_the_repository_are_found(checkout: Path) -> None:
-    assert {"AGENTS.md", _FILE_WITH_LIST} <= set(_agents_files(checkout))
+    assert {"AGENTS.md", "apps/editor-gui/AGENTS.md"} <= set(_agents_files(checkout))
+    assert any((checkout / _DETAILS).glob("*.md"))
 
 
-def test_rules_are_within_what_agents_load(checkout: Path) -> None:
+def test_instructions_are_within_what_agents_load(checkout: Path) -> None:
     problems = _size_problems(checkout)
     assert not problems, "\n".join(problems)
 
 
-def test_list_of_features_is_the_last_section(checkout: Path) -> None:
-    problems = _list_problems(checkout)
+def test_index_names_every_file_of_a_feature(checkout: Path) -> None:
+    problems = _index_problems(checkout)
     assert not problems, "\n".join(problems)
 
 
@@ -189,68 +150,45 @@ def _write(root: Path, name: str, content: str | bytes) -> None:
     path.write_bytes(content if isinstance(content, bytes) else content.encode())
 
 
-_HEADING = "## Feature inventory (what exists)\n"
-
-
-def test_rules_up_to_the_limit_pass_and_one_byte_more_fails(repo: Path) -> None:
+def test_folder_up_to_the_limit_passes_and_one_byte_more_fails(repo: Path) -> None:
     _write(repo, "AGENTS.md", "a" * 20_000)
-    # The list itself has no limit.
-    features = _HEADING + "- a feature\n" * 10_000
-    _write(repo, _FILE_WITH_LIST, "b" * 12_767 + "\n" + features)
+    _write(repo, "apps/one/AGENTS.md", "b" * 12_768)
     assert _size_problems(repo) == []
 
-    _write(repo, _FILE_WITH_LIST, "b" * 12_768 + "\n" + features)
+    _write(repo, "apps/one/AGENTS.md", "b" * 12_769)
     [problem] = _size_problems(repo)
-    assert problem.startswith(f"{_FILE_WITH_LIST}: ")
+    assert problem.startswith("apps/one/AGENTS.md: ")
     assert "32,769 bytes" in problem
     assert "32,768" in problem
-    assert "AGENTS.md (20,000)" in problem
-    assert f'{_FILE_WITH_LIST} up to "Feature inventory" (12,769)' in problem
-    assert "Shorten a rule, or move details to the list of features" in problem
+    assert "AGENTS.md (20,000) + apps/one/AGENTS.md (12,769)" in problem
+    assert "move details of a feature to a file in docs/features/" in problem
 
 
-def test_file_without_the_list_counts_completely(repo: Path) -> None:
-    _write(repo, _FILE_WITH_LIST, "## Existing features\n" + "a" * 32_768)
-    [problem] = _size_problems(repo)
-    assert 'no heading "Feature inventory"' in problem
-
-
-def test_main_file_has_a_limit_of_its_own(repo: Path) -> None:
-    _write(repo, "AGENTS.md", "a" * 24_000)
+@pytest.mark.parametrize("name", ["AGENTS.md", "apps/one/AGENTS.md"])
+def test_each_file_has_a_limit_of_its_own(repo: Path, name: str) -> None:
+    _write(repo, name, "a" * 24_000)
     assert _size_problems(repo) == []
 
-    _write(repo, "AGENTS.md", "a" * 24_001)
+    _write(repo, name, "a" * 24_001)
     [problem] = _size_problems(repo)
-    assert problem.startswith("AGENTS.md has 24,001 bytes")
+    assert problem.startswith(f"{name} has 24,001 bytes")
     assert "24,000" in problem
-    assert "Shorten a rule, or move details to the list of features" in problem
+    assert "Shorten a rule" in problem
 
 
-def test_file_in_another_folder_counts_with_those_above_it(repo: Path) -> None:
+def test_file_counts_with_all_those_above_it(repo: Path) -> None:
     _write(repo, "AGENTS.md", "a" * 10_000)
     _write(repo, "packages/AGENTS.md", "b" * 10_000)
-    _write(repo, "packages/one/AGENTS.md", _HEADING + "c" * 12_000)
+    _write(repo, "packages/one/AGENTS.md", "c" * 12_768)
     # Not above the others, so it counts for itself only.
     _write(repo, "packages/two/AGENTS.md", "d" * 12_768)
     assert _size_problems(repo) == []
 
-    # A list of features is left out only in the file of the GUI.
-    _write(repo, "packages/one/AGENTS.md", _HEADING + "c" * 12_768)
+    _write(repo, "packages/one/AGENTS.md", "c" * 12_769)
     [problem] = _size_problems(repo)
     assert problem.startswith("packages/one/AGENTS.md: ")
     assert "AGENTS.md (10,000) + packages/AGENTS.md (10,000)" in problem
     assert "packages/two" not in problem
-
-
-def test_file_below_the_list_of_features_is_told_where_to_put_its_rules(
-    repo: Path,
-) -> None:
-    """Codex loads the list before such a file, so its rules would be cut off."""
-    _write(repo, _FILE_WITH_LIST, "# Rules\n" + _HEADING + "a" * 32_768)
-    _write(repo, "apps/editor-gui/src/AGENTS.md", "# More rules\n")
-    [problem] = _size_problems(repo)
-    assert problem.startswith("apps/editor-gui/src/AGENTS.md: ")
-    assert "Put the rules into that file, before the list" in problem
 
 
 def test_bytes_are_counted_with_the_line_ends_of_the_repository(repo: Path) -> None:
@@ -272,26 +210,25 @@ def test_ignored_files_do_not_count(repo: Path) -> None:
     assert _agents_files(repo) == [".github/AGENTS.md"]
 
 
-@pytest.mark.parametrize("line_end", ["\n", "\r\n"])
-def test_section_behind_the_list_fails(repo: Path, line_end: str) -> None:
-    text = (
-        f"# App\n\n## Rules\n\n{_HEADING}\n- a feature\n\n### Part of the list\n\n"
-        "```bash\n# a comment\n```\n"
-    )
-    _write(repo, _FILE_WITH_LIST, text.replace("\n", line_end))
-    assert _list_problems(repo) == []
+def test_index_and_files_have_to_match(repo: Path) -> None:
+    index = "- **USB**: interfaces - [usb.md](docs/features/usb.md)\r\n- **Logger**\r\n"
+    _write(repo, "AGENTS.md", index)
+    [problem] = _index_problems(repo)
+    assert problem == "AGENTS.md names docs/features/usb.md, but there is no such file."
 
-    _write(repo, _FILE_WITH_LIST, (text + "\n## New Rules\n").replace("\n", line_end))
-    [problem] = _list_problems(repo)
-    assert problem.startswith(f'{_FILE_WITH_LIST}: the section "New Rules" is behind')
-    assert "agents may not see it" in problem
+    # Also in a file system that takes both spellings for the same: GitHub does not.
+    _write(repo, "docs/features/USB.md", "# USB\n")
+    assert len(_index_problems(repo)) == 2
+    (repo / "docs/features/USB.md").unlink()
 
+    _write(repo, "docs/features/usb.md", "# USB\n")
+    assert _index_problems(repo) == []
 
-def test_list_named_in_a_code_block_does_not_end_the_rules(repo: Path) -> None:
-    rules = f"````\n```\n{_HEADING}````\n" + "a" * 32_768 + "\n"
-    _write(repo, _FILE_WITH_LIST, rules + _HEADING)
-    [problem] = _size_problems(repo)
-    assert f"({len(rules):,})" in problem
+    _write(repo, "docs/features/tools/new.md", "# New\n")
+    # Naming it without a link is not enough.
+    _write(repo, "AGENTS.md", index + "docs/features/tools/new.md\n")
+    [problem] = _index_problems(repo)
+    assert problem.startswith("docs/features/tools/new.md is not in the index")
 
 
 def test_claude_md_is_needed_beside_each_agents_md(repo: Path) -> None:

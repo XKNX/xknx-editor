@@ -263,6 +263,14 @@ msgstr "Gegevens over maskercompatibiliteit ontbreken; alleen identieke maskers 
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "De applicatieversie die ontbreekt in de lokale catalogus is gevonden in de alternatieve catalogus. Voor het downloaden is een account voor de alternatieve catalogus nodig. Registreer er een of voer uw gebruikersnaam en wachtwoord in onder Instellingen > Catalogus."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, applicatie %(number)s, versie %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "en nog %(count)d apparaat"
+msgstr[1] "en nog %(count)d apparaten"
+
 msgid "Other Application Versions"
 msgstr "Andere applicatieversies"
 
@@ -402,3 +410,37 @@ msgid "%(count)d of them selected"
 msgid_plural "%(count)d of them selected"
 msgstr[0] "waarvan %(count)d geselecteerd"
 msgstr[1] "waarvan %(count)d geselecteerd"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "offset %(offset)d in geheugengebied %(name)s"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "offset %(offset)d in geheugengebied %(name)s (adres %(address)s)"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "offset %(offset)d in eigenschap %(property)s van object %(object)s"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "offset %(offset)d in eigenschap %(property)s van objecttype %(type)s, nr. %(number)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s: apparaat %(device)s, gepland %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s: %(device)s, deel van een waarde die geen enkele instelling oplevert"
+
+msgid "setting %(names)s"
+msgstr "instelling %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "vaste waarde van het product %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "nog %(count)d byte"
+msgstr[1] "nog %(count)d bytes"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "de plaats van %(count)d byte is niet bekend"
+msgstr[1] "de plaatsen van %(count)d bytes zijn niet bekend"

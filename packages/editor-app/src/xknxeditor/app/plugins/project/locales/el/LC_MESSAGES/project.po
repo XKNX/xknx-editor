@@ -312,6 +312,15 @@ msgstr "Δεδομένα plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Συσκευές DALI που βρέθηκαν και οι αντιστοιχίσεις τους"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Λαμπτήρες και αισθητήρες στην πύλη που δεν γνωρίζει το έργο: {count}. Με αυτή τη λήψη η πύλη θα τους ξεχάσει. Για να διατηρηθούν, διαβάστε πρώτα τη γραμμή DALI στην καρτέλα «{tab}» και μεταφέρετε το αποτέλεσμα στο έργο."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Η πύλη δεν ανέφερε όλους τους λαμπτήρες και τους αισθητήρες που γνωρίζει. Με αυτή τη λήψη θα ξεχάσει όσους δεν γνωρίζει το έργο."
+
+msgid "Download anyway?"
+msgstr "Λήψη ούτως ή άλλως;"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Αποθηκευμένες σκηνές DALI, χρονικός έλεγχος και ονόματα (κανάλι {channel})"
 
@@ -3883,6 +3892,14 @@ msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} byte"
 msgstr[1] "{count} bytes"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Δεν καθορίζονται από αυτή την εικόνα: {count} byte (\"--\", χωρίς σύγκριση, αποθήκευση ως 00)"
+msgstr[1] "Δεν καθορίζονται από αυτή την εικόνα: {count} bytes (\"--\", χωρίς σύγκριση, αποθήκευση ως 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Δεν είναι δυνατή η δημιουργία των πινάκων ομάδων: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Απόκλιση: {bytes} από τη συσκευή σε {locations}."

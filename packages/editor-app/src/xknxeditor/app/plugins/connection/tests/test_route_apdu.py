@@ -29,6 +29,7 @@ from xknxeditor.download.scope import DownloadScope
 _DEVICE = SimpleNamespace(
     individual_address="1.3.39",
     name="RoundTouch",
+    app=None,
     download_plugin_required=False,
     factory_image=None,
     second_application=None,

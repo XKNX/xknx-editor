@@ -259,6 +259,7 @@ class ProjectPlugin(ParamEdits):
             prepared_image=api.project.prepared_download,
             read_memory=self.operations.queue_memory_read,
             generation=lambda: api.project.generation,
+            tables=api.project.preview_tables,
         )
         self._preflight_result = PreflightResultWindow()
         self._read_device_dialog = ReadDeviceDialog(self._request_device_info)
