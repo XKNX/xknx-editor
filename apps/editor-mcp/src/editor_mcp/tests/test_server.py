@@ -2229,7 +2229,7 @@ async def test_programming_tools_record_the_download(
     from xknxeditor.download.errors import PartialDownloadError, RestartUnconfirmed
     from xknxeditor.download.load_state import LoadState
     from xknxeditor.download.master_reset import MasterResetResult
-    from xknxeditor.download.partial import GroupTablesNotLoaded
+    from xknxeditor.download.partial import GroupTablesNotLoaded, ProgramNotLoaded
     from xknxeditor.download.preflight import LoadablePart
 
     ctx = _build_ctx(tmp_path)
@@ -2401,6 +2401,20 @@ async def test_programming_tools_record_the_download(
         )
         monkeypatch.setattr(connection, "program_device", lambda *a, **k: refused)
         with pytest.raises(Exception, match="address table"):
+            await client.call_tool(
+                "connection_program_device", {"node_id": node_id, "scope": "PARAMETERS"}
+            )
+        assert marked == [node_id]
+        assert len(interrupted) == 1
+
+        # Without a queue the client gets the text of the error itself.
+        not_loaded: Future[Any] = Future()
+        not_loaded.set_exception(ProgramNotLoaded("load status=2", LoadState.LOADING))
+        monkeypatch.setattr(connection, "program_device", lambda *a, **k: not_loaded)
+        with pytest.raises(
+            Exception,
+            match=r"not completely loaded \(load state: LOADING\).*whole application",
+        ):
             await client.call_tool(
                 "connection_program_device", {"node_id": node_id, "scope": "PARAMETERS"}
             )

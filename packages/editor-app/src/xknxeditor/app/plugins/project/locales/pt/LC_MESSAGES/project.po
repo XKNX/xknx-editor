@@ -1817,6 +1817,15 @@ msgstr "Pretende substituir o programa de aplicação (pode demorar alguns minut
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "O programa de aplicação carregado no dispositivo não corresponde ao programa de aplicação projetado. Pode tentar um download completo em vez de parcial."
 
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "O programa de aplicação no dispositivo não está completamente carregado (estado de carga: {state}), por isso nada foi escrito. Carregue a aplicação completa ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "O programa PEI no dispositivo não está completamente carregado (estado de carga: {state}), por isso nada foi escrito. Carregue a aplicação completa ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Desconhecido, {number}"
+
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Não carregado no dispositivo: {tables}. Um download parcial não carrega isto, por isso nada foi escrito. Carregue a aplicação completa ({scope})."
 

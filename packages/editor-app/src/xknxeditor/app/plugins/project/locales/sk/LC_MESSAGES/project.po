@@ -1284,6 +1284,15 @@ msgstr "Chcete prepísať aplikačný program (môže to trvať niekoľko minút
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Aplikačný program nahratý v zariadení nezodpovedá projektovanému aplikačnému programu. Namiesto čiastočného môžete skúsiť úplné nahratie."
 
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Aplikačný program v zariadení nie je úplne načítaný (stav načítania: {state}), preto sa nič nezapísalo. Nahrajte celú aplikáciu ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Program PEI v zariadení nie je úplne načítaný (stav načítania: {state}), preto sa nič nezapísalo. Nahrajte celú aplikáciu ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Neznámy, {number}"
+
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "V zariadení nie je načítané: {tables}. Čiastočné nahratie to nenačíta, preto sa nič nezapísalo. Nahrajte celú aplikáciu ({scope})."
 
