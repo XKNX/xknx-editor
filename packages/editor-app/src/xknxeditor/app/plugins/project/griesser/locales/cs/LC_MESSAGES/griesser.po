@@ -97,6 +97,12 @@ msgstr "Zadejte produkt, motor nebo obojí."
 msgid "No library has this product."
 msgstr "Tento produkt nemá žádná knihovna."
 
+msgid "The device has no other channel."
+msgstr "Zařízení nemá žádný další kanál."
+
+msgid "There is no such motor."
+msgstr "Takový motor neexistuje."
+
 msgid "The device has no channel {channel}."
 msgstr "Zařízení nemá kanál {channel}."
 

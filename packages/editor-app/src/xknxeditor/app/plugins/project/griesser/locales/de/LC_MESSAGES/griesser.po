@@ -97,6 +97,12 @@ msgstr "Geben Sie ein Produkt, einen Motor oder beides an."
 msgid "No library has this product."
 msgstr "Keine Bibliothek hat dieses Produkt."
 
+msgid "The device has no other channel."
+msgstr "Das Gerät hat keinen weiteren Kanal."
+
+msgid "There is no such motor."
+msgstr "Diesen Motor gibt es nicht."
+
 msgid "The device has no channel {channel}."
 msgstr "Das Gerät hat keinen Kanal {channel}."
 

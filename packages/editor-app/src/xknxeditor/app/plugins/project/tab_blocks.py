@@ -6,19 +6,26 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-InputValue = bool | int | float
+InputValue = bool | int | float | str
 
 
 @dataclass(frozen=True)
 class ChoiceView:
+    """A choice by its ``value``, which the user interface only hands back; ``group``: the heading
+    it is listed under."""
+
     value: InputValue
     text: str
+    group: str = ""
 
 
 @dataclass(frozen=True)
 class InputView:
     """A field to enter a value; ``value`` is None while a number entered is not valid, and when
-    the device reported none (not a number, infinity). Then ``error`` says what to enter."""
+    the device reported none (not a number, infinity). Then ``error`` says what to enter. A choice
+    has none while what is set is not one of the choices.
+
+    ``again``: also choosing the choice it has does something."""
 
     key: str
     kind: Literal["int", "float", "choice", "bool"]
@@ -29,17 +36,20 @@ class InputView:
     maximum: float
     choices: tuple[ChoiceView, ...]
     error: str
+    again: bool = False
 
 
 @dataclass(frozen=True)
 class ActionView:
-    """A button with its inputs. ``enabled``: it can be pressed now; if not, ``reason`` says why."""
+    """A button with its inputs. ``enabled``: it can be pressed now; if not, ``reason`` says why.
+    ``note`` says what it does."""
 
     key: str
     text: str
     enabled: bool
     reason: str
     inputs: tuple[InputView, ...]
+    note: str = ""
 
 
 @dataclass(frozen=True)
@@ -54,19 +64,25 @@ class ValuesView:
 
 @dataclass(frozen=True)
 class ColumnView:
+    """``choices``: what every drop-down of the column offers, before those of its own cell."""
+
     key: str
     text: str
+    choices: tuple[ChoiceView, ...] = ()
 
 
 @dataclass(frozen=True)
 class CellView:
-    """A cell of the ``column`` with this key: its text, or with ``input`` a field, which can be
-    used when ``editable``."""
+    """A cell of the ``column`` with this key: its text, with ``input`` a field, which can be used
+    when ``editable``, or with ``action`` a button. A field with a ``text`` shows that for its
+    value. ``note`` says more about the value."""
 
     column: str
     text: str
     input: InputView | None
     editable: bool
+    note: str = ""
+    action: ActionView | None = None
 
 
 @dataclass(frozen=True)
@@ -88,11 +104,13 @@ class TableView:
     columns: tuple[ColumnView, ...]
     rows: tuple[RowView, ...]
     # Which row is selected, or that one has to be; "" without row actions.
-    selection: str
-    selected: str | None
-    actions: tuple[ActionView, ...]
-    apply: ActionView | None
-    can_discard: bool
+    selection: str = ""
+    selected: str | None = None
+    actions: tuple[ActionView, ...] = ()
+    apply: ActionView | None = None
+    can_discard: bool = False
+    # The heading of the first column.
+    row_title: str = "#"
     kind: Literal["table"] = "table"
 
 
