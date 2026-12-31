@@ -3,7 +3,7 @@ from collections.abc import (
     Callable,
     Collection,
 )
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, cast
 
 from xknxeditor.app.concurrency import (
@@ -14,9 +14,10 @@ from xknxeditor.app.device import (
     Device,
     device_label,
 )
-from xknxeditor.app.hardware_text import current_text
+from xknxeditor.app.hardware_text import bus_load_text, current_text
 from xknxeditor.app.plugins.project.medium_text import (
     medium_error_text,
+    segment_display_name,
 )
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
@@ -30,7 +31,7 @@ from xknxeditor.proj import (
 from xknxeditor.proj.core.addressing import (
     parse_ia,
 )
-from xknxeditor.proj.core.bus_load import BusLoad, Hardware
+from xknxeditor.proj.core.bus_load import BusCurrents, BusLoad, Hardware
 from xknxeditor.proj.core.coupler_rules import (
     COUPLER_MASKS,
     CouplerDevice,
@@ -161,6 +162,17 @@ def _program_options(device: Device | None) -> Any:
         return None
     static = getattr(device.app.program, "static", None)
     return getattr(static, "options", None)
+
+
+@dataclass(frozen=True)
+class UnderpoweredSegment:
+    """A segment that gets less bus current than its devices need: its line, its ``label`` as the
+    Topology shows it ("1.1 Name") and the currents."""
+
+    line_id: int
+    segment_id: int
+    label: str
+    currents: BusCurrents
 
 
 class TopologyMixin(Declared):
@@ -560,24 +572,49 @@ class TopologyMixin(Declared):
             for program, (current, power_supply, coupler) in power.items()
         }
 
+    def bus_load(self, kind: str, element_id: int) -> BusLoad | None:
+        """The devices and the bus current of a line, a segment, an area's main line or the
+        backbone; None for other elements."""
+        lines, segments = self.bus_loads()
+        if kind == "segment":
+            return segments.get(element_id)
+        if kind in ("area", "backbone"):
+            main = self._main_line(element_id)
+            return lines.get(main.id) if main is not None else None
+        return lines.get(element_id) if kind == "line" else None
+
     def bus_load_texts(self, kind: str, element_id: int) -> tuple[int, str] | None:
         """The number of devices and the bus current of a line, a segment, an area's main line
         or the backbone, as their details show them; None for other elements."""
-        lines, segments = self.bus_loads()
-        if kind == "segment":
-            load = segments.get(element_id)
-        elif kind in ("area", "backbone"):
-            main = self._main_line(element_id)
-            load = lines.get(main.id) if main is not None else None
-        elif kind == "line":
-            load = lines.get(element_id)
-        else:
-            return None
-        if load is None:
-            return None
-        return load.devices, current_text(
-            load.current, load.estimated, S.BUS_CURRENT_ESTIMATED
-        )
+        load = self.bus_load(kind, element_id)
+        return None if load is None else (load.devices, bus_load_text(load))
+
+    def underpowered_segments(self) -> list[UnderpoweredSegment]:
+        """The segments whose devices need more bus current by their product data than the power
+        supplies in them give, in the order of the topology."""
+        _lines, segments = self.bus_loads()
+        out: list[UnderpoweredSegment] = []
+        for area in self.get_areas():
+            for line in self.get_lines(area.id):
+                number = f"{area.area_number}.{line.line_number}"
+                named = [
+                    (s.id, segment_display_name(s.name, s.medium_type))
+                    for s in line.segments
+                ]
+                if line.main_segment_id is not None:
+                    # The tree shows a main line as its area.
+                    shown = line if line.line_number else replace(line, name=area.name)
+                    name = line_display_name(area.area_number, shown)
+                    named.insert(0, (line.main_segment_id, name))
+                for segment_id, name in named:
+                    load = segments.get(segment_id)
+                    if load is not None and load.currents.too_little:
+                        out.append(
+                            UnderpoweredSegment(
+                                line.id, segment_id, f"{number} {name}", load.currents
+                            )
+                        )
+        return out
 
     def device_bus_current_text(self, node_id: int) -> str:
         """A device's own bus current as its details show it: its hardware's, else the

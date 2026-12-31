@@ -3,6 +3,7 @@ project keeps them."""
 
 from __future__ import annotations
 
+import io
 import sqlite3
 import zipfile
 from collections.abc import Iterator
@@ -28,6 +29,7 @@ from xknxeditor.app.plugins.project.tests.newer_product_support import (
     newer_product_project,
 )
 from xknxeditor.proj import ExportResult, export_knxproj
+from xknxeditor.proj.core.damaged_files import DamagedProductFiles
 from xknxeditor.proj.core.product_data import unzip_members, zip_members
 
 # pyright: reportPrivateUsage=false
@@ -188,6 +190,21 @@ def test_the_product_data_stored_for_added_devices_goes_too(
     # Nothing is left to leave out.
     assert leave_out_manufacturers(source, [NEW]) == []
     assert devices_of_manufacturers(source, [OLD]) != []
+
+
+def test_a_damaged_product_file_is_named(
+    project: ProjectService, tmp_path: Path
+) -> None:
+    source = tmp_path / "copy.xknx"
+    project.copy_to(source)
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(f"{NEW}/help.bin", b"product data")
+    damaged = buffer.getvalue().replace(b"product data", b"product_data")
+    with closing(sqlite3.connect(source)) as db, db:
+        db.execute("UPDATE projects SET imported_product_members = ?", (damaged,))
+    with pytest.raises(DamagedProductFiles, match=f"{NEW}/help.bin"):
+        leave_out_manufacturers(source, [NEW])
 
 
 def test_a_device_whose_program_is_of_another_manufacturer_is_found(

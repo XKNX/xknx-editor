@@ -110,6 +110,9 @@ if TYPE_CHECKING:
     # (found, stored for the device): see _serial_number_unless_programming_mode.
     ConfirmSerialNumber = Callable[[bytes, bytes], Awaitable[bool]]
 
+    # Compares the device found in programming mode: see _compared_with_the_project.
+    CompareSerialNumber = Callable[[IndividualAddress], Awaitable[bytes | None]]
+
 logger = logging.getLogger(__name__)
 
 # Wait after writing the address before verifying it, so the device has adopted it.
@@ -441,6 +444,34 @@ async def _serial_number_unless_programming_mode(
     return None
 
 
+async def _compared_with_the_project(
+    found: IndividualAddress,
+    *,
+    project_serial_number: bytes,
+    security: DeviceSecurity,
+    read_serial_number: Callable[[IndividualAddress], Awaitable[bytes | None]],
+    find: Callable[[bytes], Awaitable[IndividualAddress | None]] | None,
+    confirm: ConfirmSerialNumber | None,
+) -> bytes | None:
+    """Compare the device ``found`` in programming mode, which an address download waited for, with
+    the ``project_serial_number`` of the secured device it is meant for, as
+    :func:`_serial_number_unless_programming_mode` does for a download by serial number. Returns
+    the serial number to give the address by (a new device was pressed), or None: it goes to the
+    device in programming mode."""
+
+    async def in_programming_mode() -> list[IndividualAddress]:
+        return [found]
+
+    return await _serial_number_unless_programming_mode(
+        project_serial_number,
+        security,
+        in_programming_mode=in_programming_mode,
+        read_serial_number=read_serial_number,
+        find=find,
+        confirm=confirm,
+    )
+
+
 async def _take_over(
     found: bytes, stored: bytes, confirm: ConfirmSerialNumber | None
 ) -> NoReturn:
@@ -608,6 +639,20 @@ async def _plain_serial_number(
         return None
     finally:
         await manager.close()
+
+
+async def _rf_serial_number_in_programming_mode(
+    xknx: XKNX, path: BroadcastPath, address: IndividualAddress
+) -> bytes | None:
+    """The serial number of the one KNX RF device in programming mode, which has ``address``;
+    None when it is not known. One of another domain only hears system broadcasts."""
+    number = await _plain_serial_number(xknx, address, connectionless=True)
+    if number is not None:
+        return number
+    numbers = await serial_numbers_in_programming_mode(xknx, path.system_broadcast)
+    if len(numbers) > 1:
+        raise SeveralDevicesInProgrammingMode(numbers.values())
+    return next(iter(numbers), None)
 
 
 async def _program_rf_addresses(
@@ -1060,6 +1105,7 @@ async def download_individual_address(
     ip_system_broadcast: bool = False,
     serial_number_known: bool = False,
     confirm_serial_number: ConfirmSerialNumber | None = None,
+    project_serial_number: bytes | None = None,
     mask_check: DeviceMaskCheck | None = None,
     restart_doubt: Callable[[RestartDoubt], None] | None = None,
 ) -> bytes | None:
@@ -1083,6 +1129,11 @@ async def download_individual_address(
     programming mode as well. A device in programming mode that
     ``mask_check`` finds to be of another type is not taken for the replacement of a device whose
     serial number is known.
+
+    Without ``serial_number`` the device in programming mode is compared with
+    ``project_serial_number`` when the download uses ``security``, also one whose button is only
+    pressed during the wait: another one is asked about in the same way, and one that does not
+    tell its serial number is refused (see :func:`_compared_with_the_project`).
 
     A KNX RF device gets ``domain_address`` as well, and is reached by system
     broadcasts, also with another or no domain address (see :mod:`.rf_commissioning`). By
@@ -1142,6 +1193,33 @@ async def download_individual_address(
         system_broadcast=_system_broadcast(medium, ip_system_broadcast),
         medium=medium,
     ) as path:
+        compare: CompareSerialNumber | None = None
+        if (
+            current is None
+            and serial_number is None
+            and security is not None
+            and project_serial_number is not None
+            and not suspicious_serial_number(project_serial_number)
+        ):
+            if _rf_domain(domain_address):
+                read = functools.partial(
+                    _rf_serial_number_in_programming_mode, xknx, path
+                )
+            else:
+                read = functools.partial(
+                    _plain_serial_number if ip else _serial_number_in_programming_mode,
+                    xknx,
+                )
+            compare = functools.partial(
+                _compared_with_the_project,
+                project_serial_number=project_serial_number,
+                security=security,
+                read_serial_number=read,
+                find=None
+                if ip
+                else functools.partial(nm_individual_address_serial_number_read, xknx),
+                confirm=confirm_serial_number,
+            )
         if medium is KnxMedium.IP and domain_address is not None:
             if (
                 serial_number is not None
@@ -1184,6 +1262,7 @@ async def download_individual_address(
                 serial_number=serial_number,
                 path=path,
                 restart_doubt=restart_doubt,
+                compare=compare,
             )
         else:
             number = await _download_tp(
@@ -1196,6 +1275,7 @@ async def download_individual_address(
                 waiting=waiting,
                 serial_number=serial_number,
                 restart_doubt=restart_doubt,
+                compare=compare,
             )
         if serial_number is not None and security is not None and pressed:
             await _end_programming_mode(xknx, address, security, restart_doubt)
@@ -1205,7 +1285,7 @@ async def download_individual_address(
 async def _end_programming_mode(
     xknx: XKNX,
     address: IndividualAddress,
-    security: DeviceSecurity,
+    security: DeviceSecurity | None,
     restart_doubt: Callable[[RestartDoubt], None],
 ) -> None:
     """Restart the device that got ``address`` by its serial number when its programming button was
@@ -1229,9 +1309,10 @@ async def _download_tp(
     waiting: Callable[[], None] | None,
     serial_number: bytes | None,
     restart_doubt: Callable[[RestartDoubt], None],
+    compare: CompareSerialNumber | None = None,
 ) -> bytes | None:
     """The address download of any other device: by serial number, else through programming
-    mode (see :func:`download_individual_address`)."""
+    mode (see :func:`download_individual_address`), once ``compare`` lets the device have it."""
     if serial_number is not None:
         await _write_by_serial_number(xknx, address, serial_number)
         return serial_number
@@ -1248,11 +1329,16 @@ async def _download_tp(
             master=master,
             restart_doubt=restart_doubt,
         )
-    devices = await wait_for_programming_mode(xknx, waiting)
-    if occupied is not None and devices[0] != address:
+    (found,) = await wait_for_programming_mode(xknx, waiting)
+    if occupied is not None and found != address:
         raise occupied
-    if devices[0] != address:
-        await _write_address(xknx, address, devices[0])
+    serial = await compare(found) if compare is not None else None
+    if serial is not None:
+        await _write_address_by_serial_number(xknx, serial, address)
+        await _end_programming_mode(xknx, address, security, restart_doubt)
+        return serial
+    if found != address:
+        await _write_address(xknx, address, found)
     return await _verify_and_leave_programming_mode(
         xknx, address, security, restart_doubt
     )
@@ -1400,12 +1486,13 @@ async def _download_rf(
     serial_number: bytes | None,
     path: BroadcastPath,
     restart_doubt: Callable[[RestartDoubt], None],
+    compare: CompareSerialNumber | None = None,
 ) -> bytes | None:
     """The address download of a KNX RF device: by serial number (secured with ``security``
     when given), as a secured overwrite of a device that uses ``current_security`` (a device in
     Security Mode takes a new address only secured, 03.05.03 §1.5.4.3.2), else through
-    programming mode. The plain services go as system broadcasts or broadcasts, as ``path``
-    says."""
+    programming mode, once ``compare`` lets the device have it. The plain services go as system
+    broadcasts or broadcasts, as ``path`` says."""
     system_broadcast = path.system_broadcast
 
     in_use = functools.partial(address_in_use, xknx, address)
@@ -1478,6 +1565,7 @@ async def _download_rf(
         current_security=current_security,
         master=master,
         path=path,
+        compare=compare,
     )
 
 
@@ -1555,16 +1643,20 @@ async def _download_rf_addresses(
     current_security: DeviceSecurity | None,
     master: MasterData | None,
     path: BroadcastPath,
+    compare: CompareSerialNumber | None,
 ) -> bytes | None:
     """The domain and individual address of the KNX RF device in programming mode, with the
-    checks of the TP path: the device switched by ``current`` must be the one, and a device that
-    uses ``address`` must be the one in programming mode."""
+    checks of the TP path: the device switched by ``current`` must be the one, a device that
+    uses ``address`` must be the one in programming mode, and ``compare`` has to let it have the
+    address."""
 
-    def check(found: IndividualAddress) -> None:
+    async def check(found: IndividualAddress) -> None:
         if current is not None and found != current:
             raise OtherDeviceInProgrammingMode(found, current)
         if occupied is not None and found != address:
             raise occupied
+        if compare is not None:
+            await compare(found)
 
     try:
         _, serial = await domain_and_individual_address_write2(

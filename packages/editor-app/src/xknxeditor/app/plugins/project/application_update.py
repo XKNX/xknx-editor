@@ -166,7 +166,7 @@ class ApplicationUpdateLoss:
     default the new version did not take, and the texts parameters had of their own; the links of
     the group objects it lacks or has in another size, and the names of those of them with flags,
     priority, datapoint type or a description of their own; the names of the channels; and the
-    technical names of the data of configuration plug-ins."""
+    data of configuration plug-ins, by its technical name or, that of a DALI gateway, in words."""
 
     parameters: tuple[LostParameter, ...] = ()
     links: tuple[RemovedLink, ...] = ()
@@ -278,6 +278,26 @@ def with_argument_values(
         argument = ui.argument_value(ref) if _INSTANCE.search(ref) else None
         result.append((ref, value if argument is None else argument))
     return result
+
+
+def chosen_values(rows: Sequence[ParameterRow], ui: DynamicUI) -> dict[str, str]:
+    """The stored parameters ``rows`` of ``ui``'s device that hold a value the user gave them, by
+    ref: not those that are empty or have the value they have without one."""
+    defaults = with_argument_values(
+        [
+            (
+                row.ref_id,
+                ui.indexer.default_value(application_ref(row.ref_id, ui.indexer)) or "",
+            )
+            for row in rows
+        ],
+        ui,
+    )
+    return {
+        row.ref_id: row.value
+        for row, (_, default) in zip(rows, defaults, strict=True)
+        if row.value not in ("", default)
+    }
 
 
 def module_instances(

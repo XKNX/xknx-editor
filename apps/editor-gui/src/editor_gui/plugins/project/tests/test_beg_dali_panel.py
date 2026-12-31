@@ -48,7 +48,10 @@ class Drawn:
         self.selectables: list[str] = []
         self.checkboxes: list[str] = []
         self.combos: dict[str, list[str]] = {}
+        # The entry each drop-down shows, and whether it is grayed.
+        self.selected: dict[str, tuple[int, bool]] = {}
         self.changes: dict[str, Any] = {}
+        self._grayed = 0
 
         def header(label: str, _flags: int = 0) -> bool:
             self.headers.append(label.split("###", 1)[0])
@@ -76,10 +79,23 @@ class Drawn:
 
         def combo(label: str, current: int, items: list[str]) -> tuple[bool, int]:
             self.combos[label] = items
+            self.selected[label] = current, self._grayed > 0
             if label in self.changes:
                 return True, self.changes.pop(label)
             return False, current
 
+        real_begin, real_end = imgui.begin_disabled, imgui.end_disabled
+
+        def begin_disabled(disabled: bool = True) -> None:
+            self._grayed += disabled
+            real_begin(disabled)
+
+        def end_disabled() -> None:
+            self._grayed = max(0, self._grayed - 1)
+            real_end()
+
+        monkeypatch.setattr(imgui, "begin_disabled", begin_disabled)
+        monkeypatch.setattr(imgui, "end_disabled", end_disabled)
         monkeypatch.setattr(ui, "collapsing_header", header)
         monkeypatch.setattr(ui, "checkbox", checkbox)
         monkeypatch.setattr(ui, "combo", combo)
@@ -344,3 +360,64 @@ def test_a_device_that_is_no_gateway(tmp_path, monkeypatch):
     finally:
         proj.close()
     assert drawn.texts == [S.NOT_A_GATEWAY]
+
+
+_CHANNEL = "LNG_PARAM_COMMON_PARAMETERSLNG_PARAM_ENABLE_CH1"
+_MODE = "LNG_PARAM_COMMON_PARAMETERSLNG_PARAM_MASTER_OPERATING_MODE"
+
+
+def _sensor_drawn(proj, node_id, monkeypatch, changes: dict[str, Any] | None = None):
+    drawn = Drawn(monkeypatch)
+    drawn.changes.update(changes or {})
+    panel = BegDaliPanel()
+    _select(panel, node_id, 3)
+    draw(panel, proj, node_id)
+    return drawn
+
+
+def _sensor(proj, node_id: int, key: str) -> int:
+    return next(
+        p for p in proj.beg_dali(node_id).devices[2].parameters if p.key == key
+    ).value
+
+
+def test_channel_1_and_the_operating_mode(configured, monkeypatch):
+    proj, node_id = configured
+    channel, mode = f"##{_CHANNEL}", f"##{_MODE}"
+
+    # Semi-automatic: channel 1 shows "on" (its first entry).
+    proj.beg_dali_set_parameter(node_id, 3, _MODE, 1)
+    drawn = _sensor_drawn(proj, node_id, monkeypatch)
+    assert (drawn.selected[channel], drawn.selected[mode]) == ((0, False), (1, False))
+    # Choosing "on" again keeps the mode.
+    _sensor_drawn(proj, node_id, monkeypatch, {channel: 0})
+    assert _sensor(proj, node_id, _MODE) == 1
+
+    # Channel 1 off: the mode shows that (an entry after the modes) and is grayed.
+    _sensor_drawn(proj, node_id, monkeypatch, {channel: 1})
+    drawn = _sensor_drawn(proj, node_id, monkeypatch)
+    assert (drawn.selected[channel], drawn.selected[mode]) == ((1, False), (3, True))
+
+    _sensor_drawn(proj, node_id, monkeypatch, {channel: 0})
+    _sensor_drawn(proj, node_id, monkeypatch, {mode: 2})
+    drawn = _sensor_drawn(proj, node_id, monkeypatch)
+    assert (drawn.selected[channel], drawn.selected[mode]) == ((0, False), (2, False))
+    assert (_sensor(proj, node_id, _CHANNEL), _sensor(proj, node_id, _MODE)) == (2, 2)
+
+
+def test_values_are_shown_with_their_units_and_labels_in_title_case(
+    gateway, monkeypatch
+):
+    from xknxeditor.dali.beg import editing
+
+    proj, node_id = gateway
+    store(proj, node_id, editing.add_virtual_devices(gateway_project(), 1))
+    drawn = Drawn(monkeypatch)
+    panel = BegDaliPanel()
+    _select(panel, node_id, 5)
+    draw(panel, proj, node_id)
+    assert {"7 days", "52 weeks", "100%"} <= set(drawn.texts)
+    assert "Emergency Light" in drawn.texts
+
+    drawn = _sensor_drawn(proj, node_id, monkeypatch)
+    assert {"2500Lux", "Target Group", "Basic Settings"} <= set(drawn.texts)

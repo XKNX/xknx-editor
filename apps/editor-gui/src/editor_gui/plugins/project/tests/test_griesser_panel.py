@@ -175,7 +175,7 @@ def test_a_device_without_choices_shows_why(griesser, monkeypatch):
     def not_an_actuator(_node_id: int) -> None:
         raise ValueError(S.NOT_AN_ACTUATOR)
 
-    monkeypatch.setattr(proj, "griesser", not_an_actuator)
+    monkeypatch.setattr(proj, "griesser_view", not_an_actuator)
     monkeypatch.setattr(imgui, "text_wrapped", shown.append)
     with imgui_context():
         draw(GriesserPanel(), proj, node_id)

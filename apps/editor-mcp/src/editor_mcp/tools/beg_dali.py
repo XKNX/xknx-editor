@@ -38,6 +38,16 @@ def _optional(p: Mapping[str, Any], name: str) -> int | None:
     return None if p.get(name) is None else _whole(p, name)
 
 
+def _or_remove(p: Mapping[str, Any], name: str) -> int | None:
+    """The whole number ``name``, or None with ``remove``: a missing one must not remove."""
+    remove = p.get("remove")
+    if remove is not None and not isinstance(remove, bool):
+        raise ValueError(f"remove is true or false, not {remove!r}")
+    if (p.get(name) is not None) == bool(remove):
+        raise ValueError(f"{p.get('action')} needs either {name} or remove=true")
+    return _optional(p, name)
+
+
 def _text(p: Mapping[str, Any], name: str) -> str:
     value = p.get(name)
     if not isinstance(value, str):
@@ -73,11 +83,11 @@ def edit(project: ProjectService, node_id: int, p: Mapping[str, Any]) -> None:
         )
     elif action == "set_scene":
         project.beg_dali_set_scene(
-            node_id, device, _whole(p, "scene"), _optional(p, "level")
+            node_id, device, _whole(p, "scene"), _or_remove(p, "level")
         )
     elif action == "set_device_number":
         project.beg_dali_set_device_number(
-            node_id, device, _optional(p, "device_number")
+            node_id, device, _or_remove(p, "device_number")
         )
     elif action == "set_location":
         project.beg_dali_set_location(node_id, device, _text(p, "location"))
@@ -112,9 +122,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         location, device_number (0..63 of the bound "Device n" parameters, null: unbound),
         highest_device_number (63, or 15 for a control device on hardware 2.0), channels, virtual (added in the app, not found on the bus), groups [0..15], scenes
         [16 levels 0..100 of a lamp, null: not in the scene; empty for other devices],
-        parameters [{key, section, name, value, text (as the app shows the value), kind
+        parameters [{key, section, name, value (stored), shown_value (the value the app
+        shows and selects: channel 1 of a sensor stores its operating mode while it is on
+        and shows 0, on), text (the value as the app shows it, with its unit), enabled
+        (false: cannot be changed now, the operating mode while channel 1 is off), kind
         ("choice": one of choices; "switch": 0 or 1; "level": 0..100, 101 not set;
-        "number": minimum..maximum), minimum, maximum, unit, choices [{value, text}]}]}."""
+        "number": minimum..maximum), minimum, maximum, unit, choices [{value, text}]}]}.
+        A configuration stored under the name of older versions of the app
+        (BegDaliKnxGateway_<the gateway's own individual address>) is read too; the first
+        change stores it under today's name."""
         require_project(ctx)
 
         def read() -> dict[str, Any]:
@@ -135,6 +151,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         scene: StrictInt | None = None,
         level: StrictInt | None = None,
         device_number: StrictInt | None = None,
+        remove: StrictBool | None = None,
         location: str | None = None,
         name: str | None = None,
         description: str | None = None,
@@ -145,12 +162,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         B.E.G. DALI tab does, in one undo step; address the device by node_id OR
         device_address, a DALI device by its id (dali_device). action "set_parameter"
         (dali_device, key, value: a parameter's key and value; the groups and scenes that
-        follow from it change with it), "set_group" (dali_device, group 0..15, member: a
+        follow from it change with it; setting channel 1 or the operating mode sets the
+        other one too, and the value shown changes nothing), "set_group" (dali_device, group 0..15, member: a
         lamp joins or leaves the group; a control device sends to it, or to all again when
         it leaves; a push-button coupler needs the channel, from 1), "set_scene"
-        (dali_device, scene 0..15, level 0..100, null takes the lamp out of the scene;
-        lamps only), "set_device_number" (dali_device, device_number 0..highest_device_number,
-        free on the device's line, null releases it; the application's "Device" parameters
+        (dali_device, scene 0..15, level 0..100, or remove=true to take the lamp out of the
+        scene; lamps only; a colour lamp's scenes keep within its colour temperatures),
+        "set_device_number" (dali_device, device_number 0..highest_device_number, free on the
+        device's line, or remove=true to release it; the application's "Device" parameters
         stay as they are), "set_location" (dali_device, location) or "set_gateway" (name
         and/or description of the gateway). A value the app would not take is refused with the
         reason and nothing changes. Edits the project only: B.E.G.'s app programs the
@@ -175,6 +194,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "scene": scene,
                     "level": level,
                     "device_number": device_number,
+                    "remove": remove,
                     "location": location,
                     "name": name,
                     "description": description,

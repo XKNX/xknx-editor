@@ -219,7 +219,7 @@ class PluginParamsPanel:
             return
         if mapping.blob_reader == "dali_backup" and e64pro.supports(device):
             imgui.text_colored(status_color("info"), mapping.title)
-            imgui.text_wrapped(S.PLUGIN_PARAMS_EDIT_NOTE)
+            imgui.text_wrapped(_transfer_note(device, mapping))
             self._render_program_dca(device)
             self._render_e64(device)
             return
@@ -243,7 +243,7 @@ class PluginParamsPanel:
             return
         imgui.text_colored(status_color("info"), mapping.title)
         if not mapping.provider:
-            imgui.text_wrapped(S.PLUGIN_PARAMS_EDIT_NOTE)
+            imgui.text_wrapped(_transfer_note(device, mapping))
         if error := self._edit_errors.get(device.node_id):
             imgui.text_colored(status_color("error"), error)
         self._render_confirmation(device)
@@ -1103,6 +1103,25 @@ def _filter_rows(section: PluginSectionView, needle: str) -> list[_SectionRow]:
             )
         )
     return out
+
+
+def _transfer_note(device: Device, mapping: PluginMapping) -> str:
+    """How the settings of ``device`` get there: not all of them go with a normal download."""
+    if mapping.blob_reader == "triton_lcd":
+        return S.PLUGIN_PARAMS_LVS_NOTE.format(button=S.PLUGIN_PARAMS_EXPORT_PRJ)
+    if mapping.blob_reader == "siemens_dali" and _has_vendor_blob(device):
+        return S.PLUGIN_PARAMS_DCA_NOTE.format(button=M.PLUGIN_PARAMS_PROGRAM_DCA)
+    if (
+        mapping.blob_reader == "dali_backup"
+        and e64pro.saved_channels(device)
+        and not mapping.blob_read_only(
+            device.app.id if device.app is not None else None
+        )
+    ):
+        if e64pro.supports(device):
+            return S.PLUGIN_PARAMS_DCA_NOTE.format(button=S.E64_PROGRAM)
+        return S.PLUGIN_PARAMS_DALI_NOTE.format(tab=M.EDITOR_TAB_DALI)
+    return S.PLUGIN_PARAMS_EDIT_NOTE
 
 
 def _has_vendor_blob(device: Device) -> bool:

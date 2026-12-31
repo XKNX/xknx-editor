@@ -295,6 +295,9 @@ msgstr "Πάντα"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "Μετατροπέας έκτακτης ανάγκης: οι τιμές του βρίσκονται στη σελίδα «Έκτακτη ανάγκη»"
 
+msgid "An operation is still running."
+msgstr "Μια λειτουργία εκτελείται ακόμη."
+
 msgid "Analog (0-10 V)"
 msgstr "Αναλογική (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Βαλβίδα ψύξης"
 msgid "Cooling without sun"
 msgstr "Ψύξη χωρίς ήλιο"
 
+msgid "Correct the values entered first."
+msgstr "Διορθώστε πρώτα τις τιμές που εισαγάγατε."
+
 msgid "Counter pulses"
 msgstr "Παλμοί μετρητή"
 
@@ -1116,6 +1122,9 @@ msgstr "Επισκόπηση ενέργειας"
 
 msgid "Energy Today"
 msgstr "Ενέργεια σήμερα"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "Εισαγάγετε έναν αριθμό από {minimum} έως {maximum}."
 
 msgid "Error"
 msgstr "Σφάλμα"
@@ -1923,6 +1932,9 @@ msgstr "Δεν υποστηρίζεται"
 
 msgid "Not used"
 msgstr "Δεν χρησιμοποιείται"
+
+msgid "Nothing has been changed."
+msgstr "Δεν έχει αλλάξει τίποτα."
 
 msgid "Number"
 msgstr "Αριθμός"
@@ -3372,6 +3384,9 @@ msgstr "Τρίτη"
 
 msgid "Tungsten (falling edge)"
 msgstr "Λαμπτήρες πυρακτώσεως (πίσω ακμή)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Ενεργοποιήστε πρώτα «{option}»."
 
 msgid "Twilight"
 msgstr "Λυκόφως"

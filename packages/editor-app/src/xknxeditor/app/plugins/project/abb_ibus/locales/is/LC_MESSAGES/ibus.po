@@ -295,6 +295,9 @@ msgstr "Alltaf"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "Neyðarumbreytir: gildi hans eru á síðunni 'Neyðarhamur'"
 
+msgid "An operation is still running."
+msgstr "Aðgerð er enn í gangi."
+
 msgid "Analog (0-10 V)"
 msgstr "Hliðrænt (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Kæliloki"
 msgid "Cooling without sun"
 msgstr "Kæling án sólar"
 
+msgid "Correct the values entered first."
+msgstr "Leiðréttu fyrst innslegnu gildin."
+
 msgid "Counter pulses"
 msgstr "Talningarpúlsar"
 
@@ -1116,6 +1122,9 @@ msgstr "Orkuyfirlit"
 
 msgid "Energy Today"
 msgstr "Orka í dag"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "Sláðu inn tölu frá {minimum} til {maximum}."
 
 msgid "Error"
 msgstr "Villa"
@@ -1923,6 +1932,9 @@ msgstr "Ekki stutt"
 
 msgid "Not used"
 msgstr "Ekki notað"
+
+msgid "Nothing has been changed."
+msgstr "Engu hefur verið breytt."
 
 msgid "Number"
 msgstr "Númer"
@@ -3372,6 +3384,9 @@ msgstr "Þriðjudagur"
 
 msgid "Tungsten (falling edge)"
 msgstr "Glóperur (aftari brún)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Kveiktu fyrst á „{option}“."
 
 msgid "Twilight"
 msgstr "Ljósaskipti"

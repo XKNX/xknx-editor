@@ -24,6 +24,7 @@ from xknxeditor.app.import_note_texts import (
     notes_title,
 )
 from xknxeditor.proj.core.import_notes import (
+    DAMAGED_PRODUCT_FILES,
     DIFFERENT_COUNTS,
     IP_CONFIG,
     MISSING_FUNCTION_ADDRESSES,
@@ -35,6 +36,7 @@ from xknxeditor.proj.core.import_notes import (
     NEWEST_SCHEMA,
     SKIPPED_INSTALLATIONS,
     UNKNOWN_SPACE_TYPES,
+    UNUSABLE_CERTIFICATES,
     ImportLoss,
 )
 
@@ -266,6 +268,17 @@ def test_building_parts_of_an_unknown_type_are_counted_and_named() -> None:
     assert notes_title([one]) == S.IMPORT_NOTES_TITLE
 
 
+def test_device_certificates_that_cannot_be_used_are_counted_and_named() -> None:
+    one = ImportLoss(UNUSABLE_CERTIFICATES, 1, "00FA:12345678")
+    assert note_text(one).startswith("1 device certificate of")
+    assert "its serial number or key is not valid: 00FA:12345678." in note_text(one)
+    two = ImportLoss(UNUSABLE_CERTIFICATES, 2, "00FA:12345678, ?")
+    assert note_text(two).startswith("2 device certificates of")
+    assert "are not valid: 00FA:12345678, ?." in note_text(two)
+    # The project keeps them as they are.
+    assert notes_title([one]) == S.IMPORT_NOTES_TITLE
+
+
 def test_group_objects_without_some_links_are_counted_and_named() -> None:
     one = ImportLoss(MISSING_LINK_ADDRESSES, 1, "1.1.1 / 4 Wind (GA-9)")
     assert note_text(one) == (
@@ -275,6 +288,18 @@ def test_group_objects_without_some_links_are_counted_and_named() -> None:
     many = ImportLoss(MISSING_LINK_ADDRESSES, 12, "A (GA-8), B (GA-9)", more=10)
     assert note_text(many).startswith("12 group objects are linked to")
     assert note_text(many).endswith(": A (GA-8), B (GA-9) and 10 more")
+    assert notes_title([one]) == S.IMPORT_NOTES_TITLE_MISSING
+
+
+def test_damaged_product_files_are_counted_and_named() -> None:
+    one = ImportLoss(DAMAGED_PRODUCT_FILES, 1, "M-0002/Baggages/a.bin")
+    assert note_text(one).startswith(
+        "1 product file is damaged in the original file: M-0002/Baggages/a.bin. The project"
+    )
+    many = ImportLoss(DAMAGED_PRODUCT_FILES, 12, "a.bin, b.bin", more=10)
+    assert note_text(many).startswith(
+        "12 product files are damaged in the original file: a.bin, b.bin and 10 more. The"
+    )
     assert notes_title([one]) == S.IMPORT_NOTES_TITLE_MISSING
 
 
