@@ -109,6 +109,17 @@ _SEARCH_PARALLEL = 16
 # After how many addresses the devices found are read. The end of each block waits for its last
 # silent address.
 _SEARCH_BLOCK = 64
+# How many devices the request for an account for the alternative catalog names.
+_ACCOUNT_DEVICES = 10
+
+
+@dataclass(frozen=True, slots=True)
+class _MissingAccount:
+    """A download the alternative catalog refused without an account, and the addresses of the
+    devices whose application it has and did not deliver."""
+
+    error: Exception
+    addresses: frozenset[str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -1648,22 +1659,67 @@ class RecoverService:
     def _autofetch(self) -> None:
         from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogError
 
+        missing: _MissingAccount | None = None
+        # The manufacturers the online catalog was asked about, without a stop meanwhile.
+        asked: set[str] = set()
         try:
-            self._fetch_alternative()
-            manufacturers = self._unresolved_manufacturers()
-            for index, manufacturer_id in enumerate(manufacturers, start=1):
-                if self._cancel:
-                    break
-                self.fetch_status = (
-                    f"catalog {index}/{len(manufacturers)}: {manufacturer_id}"
-                )
-                self._fetch_manufacturer(manufacturer_id, OnlineCatalogError)
-                self._reidentify_unresolved()
-        except Exception as exc:
-            self._catalog_error("catalog", exc)
+            try:
+                missing = self._fetch_alternative()
+                manufacturers = self._unresolved_manufacturers()
+                for index, manufacturer_id in enumerate(manufacturers, start=1):
+                    if self._cancel:
+                        break
+                    self.fetch_status = (
+                        f"catalog {index}/{len(manufacturers)}: {manufacturer_id}"
+                    )
+                    try:
+                        self._fetch_manufacturer(manufacturer_id, OnlineCatalogError)
+                    finally:
+                        if not self._cancel:
+                            asked.add(manufacturer_id)
+                    self._reidentify_unresolved()
+            except Exception as exc:
+                self._catalog_error("catalog", exc)
+            if missing is not None:
+                self._request_account(missing, asked)
         finally:
             self.fetch_status = ""
             self._fetch_thread = None
+
+    def _request_account(self, missing: _MissingAccount, asked: set[str]) -> None:
+        """Ask for an account for the alternative catalog when a device of a manufacturer in
+        ``asked`` still lacks the application that catalog has, and name these devices."""
+        from xknxeditor.app.plugins.recover.messages import S
+
+        devices = [
+            (entry.address, entry.app_id)
+            for entry in self.entries
+            if entry.address in missing.addresses
+            and self._needs_catalog(entry)
+            and entry.app_id is not None
+            and entry.app_id.manufacturer_id in asked
+        ]
+        if not devices:
+            return
+        master = self._api.connection.master
+        names = master.manufacturers if master is not None else {}
+        lines = [S.CATALOG_LOGIN_REQUIRED]
+        for address, app_id in devices[:_ACCOUNT_DEVICES]:
+            lines.append(
+                S.CATALOG_LOGIN_DEVICE
+                % {
+                    "address": address,
+                    "manufacturer": names.get(app_id.manufacturer_id)
+                    or app_id.manufacturer_id,
+                    "number": f"{app_id.application_number:04X}",
+                    "version": app_id.version_text,
+                }
+            )
+        if (more := len(devices) - _ACCOUNT_DEVICES) > 0:
+            lines.append(S.CATALOG_LOGIN_MORE(more) % {"count": more})
+        self._catalog_error(
+            "alternative catalog", missing.error, message="\n".join(lines)
+        )
 
     def _catalog_error(
         self, source: str, error: Exception, *, message: str | None = None
@@ -1692,14 +1748,15 @@ class RecoverService:
             or ""
         )
 
-    def _fetch_alternative(self) -> None:
+    def _fetch_alternative(self) -> _MissingAccount | None:
+        """Import what the alternative catalog has for the open devices. Without an account it
+        delivers nothing: whether to ask for one is known only after the online catalog."""
         from xknxeditor.app.plugins.catalog.alternative import AlternativeCatalogError
-        from xknxeditor.app.plugins.recover.messages import S
 
         if self._cancel or not any(
             self._needs_catalog(entry) for entry in self.entries
         ):
-            return
+            return None
         client = self._api.catalog.alternative
         self.fetch_status = "alternative catalog"
         client.load_cache()
@@ -1707,21 +1764,26 @@ class RecoverService:
             client.refresh()
         except AlternativeCatalogError as exc:
             self._catalog_error("alternative catalog", exc)
-        downloads: set[str] = set()
+        # The products of each device's application, by address: the entries are replaced later.
+        found: dict[str, set[str]] = {}
         for entry in self.entries:
             if not self._needs_catalog(entry) or entry.app_id is None:
                 continue
             mask = f"MV-{entry.mask_version:04X}"
             master = self._api.connection.master
             compatible = master.compatible_masks(mask) if master is not None else ()
-            for item in client.find_application(
-                entry.app_id.manufacturer_id,
-                entry.app_id.application_number,
-                entry.app_id.application_version,
-                (mask, *compatible),
-            ):
-                downloads.add(item.id)
-        for index, entry_id in enumerate(sorted(downloads), start=1):
+            found[entry.address] = {
+                item.id
+                for item in client.find_application(
+                    entry.app_id.manufacturer_id,
+                    entry.app_id.application_number,
+                    entry.app_id.application_version,
+                    (mask, *compatible),
+                )
+            }
+        downloads = sorted(set[str]().union(*found.values()))
+        missing: _MissingAccount | None = None
+        for index, entry_id in enumerate(downloads, start=1):
             if self._cancel:
                 break
             self.fetch_status = f"alternative catalog {index}/{len(downloads)}"
@@ -1744,8 +1806,12 @@ class RecoverService:
                     self._tell_kept(differing)
             except AlternativeCatalogError as exc:
                 if exc.code == "NO_ACCOUNT":
-                    self._catalog_error(
-                        "alternative catalog", exc, message=S.CATALOG_LOGIN_REQUIRED
+                    left = set(downloads[index - 1 :])
+                    missing = _MissingAccount(
+                        exc,
+                        frozenset(
+                            address for address, items in found.items() if items & left
+                        ),
                     )
                     break
                 self._catalog_error("alternative catalog", exc)
@@ -1757,6 +1823,7 @@ class RecoverService:
             except Exception as exc:
                 self._catalog_error("alternative catalog import", exc)
         self._reidentify_unresolved()
+        return missing
 
     def _fetch_manufacturer(
         self, manufacturer_id: str, error_type: type[Exception]

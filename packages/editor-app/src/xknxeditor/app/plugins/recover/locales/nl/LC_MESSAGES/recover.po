@@ -263,6 +263,14 @@ msgstr "Gegevens over maskercompatibiliteit ontbreken; alleen identieke maskers 
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "De applicatieversie die ontbreekt in de lokale catalogus is gevonden in de alternatieve catalogus. Voor het downloaden is een account voor de alternatieve catalogus nodig. Registreer er een of voer uw gebruikersnaam en wachtwoord in onder Instellingen > Catalogus."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, applicatie %(number)s, versie %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "en nog %(count)d apparaat"
+msgstr[1] "en nog %(count)d apparaten"
+
 msgid "Other Application Versions"
 msgstr "Andere applicatieversies"
 

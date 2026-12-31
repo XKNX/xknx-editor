@@ -271,6 +271,15 @@ msgstr "Údaje o kompatibilitě masek nejsou dostupné; ověřeny pouze shodné 
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Verze aplikace chybějící v místním katalogu byla nalezena v alternativním katalogu. Ke stažení je nutný účet pro alternativní katalog. Zaregistrujte si jej nebo zadejte uživatelské jméno a heslo v Nastavení > Katalog."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, aplikace %(number)s, verze %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "a %(count)d další zařízení"
+msgstr[1] "a %(count)d další zařízení"
+msgstr[2] "a %(count)d dalších zařízení"
+
 msgid "Other Application Versions"
 msgstr "Jiné verze aplikace"
 

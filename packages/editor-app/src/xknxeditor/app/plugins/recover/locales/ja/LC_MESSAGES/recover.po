@@ -243,6 +243,13 @@ msgstr "マスク互換性データがありません。同一のマスクのみ
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "ローカルカタログにないアプリケーションバージョンが代替カタログで見つかりました。ダウンロードには代替カタログのアカウントが必要です。アカウントを登録するか、「設定 > カタログ」でユーザー名とパスワードを入力してください。"
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s、アプリケーション %(number)s、バージョン %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "他 %(count)d 台のデバイス"
+
 msgid "Other Application Versions"
 msgstr "他のアプリケーションバージョン"
 

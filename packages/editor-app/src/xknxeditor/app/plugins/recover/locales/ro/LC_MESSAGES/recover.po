@@ -277,6 +277,15 @@ msgstr "Datele de compatibilitate a măștilor nu sunt disponibile; au fost veri
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Versiunea aplicației care lipsește din catalogul local a fost găsită în catalogul alternativ. Descărcarea necesită un cont pentru catalogul alternativ. Înregistrați unul sau introduceți numele de utilizator și parola în Setări > Catalog."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, aplicația %(number)s, versiunea %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "și încă %(count)d dispozitiv"
+msgstr[1] "și încă %(count)d dispozitive"
+msgstr[2] "și încă %(count)d de dispozitive"
+
 msgid "Other Application Versions"
 msgstr "Alte versiuni ale aplicației"
 

@@ -257,6 +257,14 @@ msgstr "Δεν υπάρχουν δεδομένα συμβατότητας μασ
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Η έκδοση της εφαρμογής που λείπει από τον τοπικό κατάλογο βρέθηκε στον εναλλακτικό κατάλογο. Για τη λήψη απαιτείται λογαριασμός για τον εναλλακτικό κατάλογο. Δημιουργήστε έναν ή συμπληρώστε το όνομα χρήστη και τον κωδικό πρόσβασης στις Ρυθμίσεις > Κατάλογος."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, εφαρμογή %(number)s, έκδοση %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "και %(count)d ακόμη συσκευή"
+msgstr[1] "και %(count)d ακόμη συσκευές"
+
 msgid "Other Application Versions"
 msgstr "Άλλες εκδόσεις εφαρμογής"
 

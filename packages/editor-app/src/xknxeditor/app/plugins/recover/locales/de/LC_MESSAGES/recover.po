@@ -265,6 +265,14 @@ msgstr "Kompatibilitätsdaten fehlen; nur identische Masken geprüft"
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Die lokal fehlende Applikationsversion wurde im alternativen Katalog gefunden. Für den Download wird ein Konto für den alternativen Katalog benötigt. Registrieren Sie eines, oder hinterlegen Sie Benutzername und Passwort, unter Einstellungen > Katalog."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, Applikation %(number)s, Version %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "und %(count)d weiteres Gerät"
+msgstr[1] "und %(count)d weitere Geräte"
+
 msgid "Other Application Versions"
 msgstr "Andere Applikationsversionen"
 
