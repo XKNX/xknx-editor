@@ -1124,17 +1124,40 @@ class OperationsService:
         *,
         has_address: bool = False,
         key: bytes | None = None,
-    ) -> None:
-        """The serial number of the secured device in programming mode, or of the one at the
-        address (``has_address``), was taken over: record it and queue the download again, one of
+    ) -> str:
+        """The user wants the serial number of the secured device in programming mode, or of the one
+        at the address (``has_address``): record it and queue the download again, one of
         a part as one of the whole application (``scope_after_takeover``). It
         then asks for that device's certificate unless the project has it or the device was
-        reached with the Tool Key of the project's device (``key``)."""
-        if item.generation != self._api.project.download_generation:
-            return
-        device = self._api.project.find_device_by_node_id(item.node_id)
+        reached with the Tool Key of the project's device (``key``). Returns what the history says
+        about it; when the download cannot start again, nothing is recorded."""
+        serial = serial_text(serial_number)
+        refused = S.SERIAL_NUMBER_NOT_TAKEN_OVER.format(serial=serial)
+        project = self._api.project
+        device = (
+            project.find_device_by_node_id(item.node_id)
+            if item.generation == project.download_generation
+            else None
+        )
         if device is None or not self._matches_download_target(item, device):
-            return
+            return f"{S.TAKEOVER_DEVICE_CHANGED} {refused}"
+        scope = item.scope_after_takeover
+        again = QueueItem(
+            node_id=item.node_id,
+            download_target=DownloadTarget.capture(project, device),
+            address=item.address,
+            name=item.name,
+            scope=scope,
+            medium_config=item.medium_config,
+            without_plugin=item.without_plugin,
+            current_address=item.current_address,
+            serial_number=serial_number if item.serial_number is not None else None,
+            reservation=item.reservation,
+            origin=item.origin,
+        )
+        again.generation = item.generation
+        if conflict := self.program_queue.conflict(again):
+            return f"{refused} {conflict}"
         keys = self._api.project.device_keys(device) if key is not None else None
         self.set_serial_number(
             device,
@@ -1151,7 +1174,6 @@ class OperationsService:
             and key in (keys.tool_key, *keys.unconfirmed)
         ):
             self._api.project.set_tool_key_loaded(device, key)
-        scope = item.scope_after_takeover
         self._api.log.info(
             "serial number taken over, the download starts again",
             plugin="project",
@@ -1159,20 +1181,12 @@ class OperationsService:
             scope=getattr(scope, "value", "full"),
             before=getattr(item.scope, "value", "full"),
         )
-        self.program_queue.enqueue(
-            QueueItem(
-                node_id=item.node_id,
-                download_target=DownloadTarget.capture(self._api.project, device),
-                address=item.address,
-                name=item.name,
-                scope=scope,
-                medium_config=item.medium_config,
-                without_plugin=item.without_plugin,
-                current_address=item.current_address,
-                serial_number=serial_number if item.serial_number is not None else None,
-                reservation=item.reservation,
-                origin=item.origin,
-            )
+        self.program_queue.enqueue(again)
+        item.followed_by = again.operation_id
+        if scope is item.scope:
+            return S.SERIAL_NUMBER_TAKEN_OVER.format(serial=serial)
+        return S.SERIAL_NUMBER_TAKEN_OVER_LOADS_ALL.format(
+            serial=serial, scope=scope_label(scope)
         )
 
     def _all_devices(self) -> "list[Device | UnloadedDevice]":
@@ -1655,21 +1669,15 @@ class OperationsService:
             error = None if f.cancelled() else f.exception()
             # Canceled right after the answer: nothing was written, and nothing starts again.
             if isinstance(error, SerialNumberTakenOver) and not item.canceled_by_user:
-                if self._held_by_other(item, error):
+                if (
+                    item.generation == self._api.project.download_generation
+                    and self._held_by_other(item, error)
+                ):
                     item.message = S.SERIAL_NUMBER_ALREADY_USED.format(
                         device=self.serial_owner(item.node_id, error.serial_number)
                     )
                 else:
-                    serial = serial_text(error.serial_number)
-                    again = item.scope_after_takeover
-                    item.message = (
-                        S.SERIAL_NUMBER_TAKEN_OVER.format(serial=serial)
-                        if again is item.scope
-                        else S.SERIAL_NUMBER_TAKEN_OVER_LOADS_ALL.format(
-                            serial=serial, scope=scope_label(again)
-                        )
-                    )
-                    self._program_again_with(
+                    item.message = self._program_again_with(
                         item,
                         error.serial_number,
                         has_address=error.has_address,

@@ -10,6 +10,7 @@ from editor_gui import os_open, web
 from editor_gui.plugins.project.strings import S
 from xknxeditor.app import manufacturer_help
 from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.tests.full_disk_support import fill_disk
 
 
 @pytest.mark.parametrize(
@@ -56,6 +57,33 @@ def test_missing_archive_baggage_and_corrupt_archive(tmp_path, monkeypatch):
     archive.write_bytes(b"invalid archive")
     result = manufacturer_help.extract_help((str(archive), "M-0008"), names, "en")
     assert result.path is None and result.error
+
+
+def test_help_file_is_written_only_when_it_has_other_content(tmp_path, monkeypatch):
+    monkeypatch.setattr(manufacturer_help, "cache_dir", lambda: tmp_path / "cache")
+    archive = tmp_path / "product.knxprod"
+    help_text = b"a page of the help " * 100
+    with ZipFile(archive, "w") as content:
+        content.writestr("M-0008/Baggages/sample.chm", help_text)
+    source, names = (str(archive), "M-0008"), {"en": "sample.chm"}
+
+    with monkeypatch.context() as patch:
+        fill_disk(patch)
+        failed = manufacturer_help.extract_help(source, names, "en")
+    assert failed.path is None and "disk full" in failed.error
+    assert not [f for f in (tmp_path / "cache").rglob("*") if f.is_file()]
+
+    path = manufacturer_help.extract_help(source, names, "en").path
+    assert path is not None and path.read_bytes() == help_text
+    with monkeypatch.context() as patch:
+        # As one a program has open on Windows: writing it again would fail.
+        written = fill_disk(patch)
+        again = manufacturer_help.extract_help(source, names, "en")
+    assert again.path == path and not again.error and not written
+
+    path.write_bytes(help_text[:50])
+    assert manufacturer_help.extract_help(source, names, "en").path == path
+    assert path.read_bytes() == help_text
 
 
 def _panel(monkeypatch, path):

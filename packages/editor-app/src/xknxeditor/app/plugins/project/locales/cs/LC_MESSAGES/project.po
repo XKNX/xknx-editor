@@ -313,6 +313,9 @@ msgstr "Data pluginu {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Nalezená zařízení DALI a jejich přiřazení"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Uložené scény DALI, časové řízení a názvy (kanál {channel})"
+
 msgid "Line and individual address"
 msgstr "Linie a individuální adresa"
 
@@ -1807,6 +1810,12 @@ msgstr "Chcete převzít jeho sériové číslo a naprogramovat toto zařízení
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sériové číslo {serial} převzato: programování začíná znovu s ním."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Sériové číslo {serial} nebylo převzato a žádné programování nezačíná."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Projekt byl mezitím zavřen nebo se zařízení změnilo."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Sériové číslo {serial} převzato: programování začíná znovu a nahraje do zařízení vše ({scope})."
 
@@ -2736,8 +2745,14 @@ msgstr "Náhodná adresa"
 msgid "Read DALI Bus"
 msgstr "Číst sběrnici DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Pohled jen pro čtení. Hierarchie je rekonstruována z prefixů názvů parametrů; názvy a seskupení mohou být přibližné. Zápis hodnot zatím není k dispozici."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Nastavení se ukládají pouze do projektu, stažení je nepřenáší. Pro přenos do displeje použijte {button} a program výrobce."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Změny se ukládají do projektu. Uložená data DALI odešlete do brány pomocí {button}: běžné stažení přenáší pouze parametry zařízení."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Změny se ukládají do projektu. Uložená data DALI odešlete do brány programovacími tlačítky na kartě {tab}: běžné stažení přenáší pouze parametry zařízení."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Čtení sběrnice DALI z objektu {object_index}…"
@@ -7415,3 +7430,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} přístroj byl vynechán: mezitím byl přesunut nebo smazán."
 msgstr[1] "{count} přístroje byly vynechány: mezitím byly přesunuty nebo smazány."
 msgstr[2] "{count} přístrojů bylo vynecháno: mezitím byly přesunuty nebo smazány."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} z {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (proud napájecího zdroje neznámý)"

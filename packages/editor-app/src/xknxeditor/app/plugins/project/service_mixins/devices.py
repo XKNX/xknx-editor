@@ -93,6 +93,17 @@ def _preferred_medium(media: set[str]) -> str:
     return next((medium for medium in MEDIUM_NAMES if medium in media), min(media))
 
 
+# How often in a row a paste sets values again although no further one was taken.
+_MAX_IDLE_PASSES = 5
+
+
+def _differing(device: Device, params: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Those of ``params`` (ref_id, value) the device has another value for."""
+    return [
+        (ref, value) for ref, value in params if device.get_param_value(ref) != value
+    ]
+
+
 class DevicesMixin(Declared):
     def find_or_create_segment_for_address(
         self, individual_address: str, hardware2program_ref_id: str | None = None
@@ -754,6 +765,9 @@ class DevicesMixin(Declared):
     def copy_device_config(self, node_id: int) -> DeviceConfigClipboard | None:
         """Snapshot a device's parameter values, group object flags and group-address links for
         pasting onto another device of the same application."""
+        # Here, as the DALI code is not needed to start the editor.
+        from xknxeditor.app.gira_dali import lines_with_device_data
+
         if self._pid is None:
             return None
         device = self.find_device_by_node_id(node_id)
@@ -791,6 +805,7 @@ class DevicesMixin(Declared):
                 for ga_id in dict.fromkeys(ga_id for _, _, ga_id, _ in links)
             },
             copied=copied,
+            dali_lines=lines_with_device_data(device),
         )
 
     def paste_device_config(
@@ -816,9 +831,13 @@ class DevicesMixin(Declared):
         group objects that do not take all of their flags, ``removed`` the links the device lost
         without getting others in their place (see :meth:`_links_lost`), ``missing`` those left
         out as their group addresses are deleted (see :meth:`paste_com_object_links`).
+        A DALI line of a Gira / Insta gateway that has lamps or sensors keeps them all, with their
+        names, groups and single devices.
         The links of a configuration copied in another project are left out: their ids are other
         group addresses here. A B.E.G. DALI gateway that has a configuration keeps it, with the
         parameters that follow its device numbers."""
+        from xknxeditor.app.gira_dali import lines_with_devices, without_line_data
+
         if self._pid is None or self._edit_blocked(node_id):
             return (False, 0, 0)
         device = self.find_device_by_node_id(node_id)
@@ -833,6 +852,8 @@ class DevicesMixin(Declared):
         carel_objects = self.object_settings(device) if carel else []
         linked = self._linked_objects(device) if removed is not None else {}
         gone: list[MissingLinks] = []
+        own_lines = lines_with_devices(device) if include_params else frozenset[int]()
+        params = without_line_data(device, clip.params, own_lines)
 
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
@@ -844,13 +865,15 @@ class DevicesMixin(Declared):
                 self.one_undo_step(atomic=atomic, structural=False),
             ):
                 params_changed = (
-                    self._apply_params(node_id, clip.params) if include_params else 0
+                    self._apply_params(node_id, params) if include_params else 0
                 )
                 if carel:
                     self.keep_resized_objects(node_id, carel_objects)
                     self.apply_carel_objects(node_id, clip.carel_types)
                 if include_params:
                     clip.copied.tell_lost(on_lost)
+                    if own_lines & clip.dali_lines and on_lost is not None:
+                        on_lost(clip.copied.label, S.COPY_LOST_DALI_DEVICES)
                 plugin_copied = include_params and self.copy_plugin_data(
                     node_id, clip.plugin_data, on_lost, links=include_links
                 )
@@ -1156,24 +1179,65 @@ class DevicesMixin(Declared):
 
     def _apply_params(self, node_id: int, params: list[tuple[str, str]]) -> int:
         """Transfer (ref_id, value) overrides to a single device: calculations run, validations do
-        not, and values the device rejects are skipped. A Carel gateway, which shows the
-        parameters of at most one datapoint, gets them as they are. Returns the number of values
-        changed."""
+        not, and values the device rejects are skipped. One value can switch on the parameter of
+        another that comes before it, or take back one that was set: the values the device then
+        takes are set again, until none is left. Each time is an edit of its own, as the
+        parameters of a channel can count as shown only once its group objects are stored; the
+        caller makes them one undo step. A Carel gateway, which shows the parameters of at most
+        one datapoint, gets them as they are. Returns the number of values changed."""
+        from xknxeditor.app.native_pages import NativeConfirmationRequired
+
         device = self.find_device_by_node_id(node_id)
         if device is None:
             return 0
-        edits = [
-            (ref, value)
-            for ref, value in params
-            if device.get_param_value(ref) != value
-        ]
-        changes = self.edit_params(
-            device,
-            edits,
-            mode="raw" if self.is_carel(device) else "transfer",
-            skip_invalid=True,
+        if self.is_carel(device):
+            edits = _differing(device, params)
+            changes = self.edit_params(device, edits, mode="raw", skip_invalid=True)
+            return sum(1 for ref, _ in edits if ref in changes)
+        # All that was changed, calculated values too: the value before, and the one now.
+        changed: dict[str, tuple[str | None, str | None]] = {}
+        given: set[str] = set()
+        # Values that take each other back come round to those the device had at some time: it
+        # ends there, so that the same paste again ends with the same values.
+        seen: set[tuple[str | None, ...]] = set()
+        taken: set[str] = set()
+        idle = 0
+        while edits := _differing(device, params):
+            values = tuple(device.get_param_value(ref) for ref, _ in params)
+            if values in seen:
+                break
+            left = {ref for ref, _ in edits}
+            dyn = device.dynamic_ui
+            if seen and (
+                dyn is None or left.isdisjoint(dyn.active_parameter_ref_ids())
+            ):
+                break
+            # They need not come round: a calculation can go on counting.
+            new = {ref for ref, _ in params if ref not in left} - taken
+            idle = 0 if new else idle + 1
+            if idle > _MAX_IDLE_PASSES:
+                break
+            taken |= new
+            try:
+                changes = self.edit_params(
+                    device, edits, mode="transfer", skip_invalid=True
+                )
+            except NativeConfirmationRequired:
+                if not seen:
+                    raise
+                break  # cannot be asked here: left out like a value that is not taken
+            seen.add(values)
+            if not changes:
+                break
+            given |= left
+            for ref, (old, now) in changes.items():
+                changed[ref] = (changed[ref][0] if ref in changed else old, now)
+            device = self.find_device_by_node_id(node_id)
+            if device is None:
+                break
+        return sum(
+            1 for ref, (old, now) in changed.items() if ref in given and old != now
         )
-        return sum(1 for ref, _ in edits if ref in changes)
 
     def set_device_individual_address(
         self,

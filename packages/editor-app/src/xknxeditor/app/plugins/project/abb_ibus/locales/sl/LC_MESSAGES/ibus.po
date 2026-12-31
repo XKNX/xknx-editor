@@ -295,6 +295,9 @@ msgstr "Vedno"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "Zasilni pretvornik: njegove vrednosti so na strani »Zasilno delovanje«"
 
+msgid "An operation is still running."
+msgstr "Operacija se še izvaja."
+
 msgid "Analog (0-10 V)"
 msgstr "Analogno (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Ventil hlajenja"
 msgid "Cooling without sun"
 msgstr "Hlajenje brez sonca"
 
+msgid "Correct the values entered first."
+msgstr "Najprej popravite vnesene vrednosti."
+
 msgid "Counter pulses"
 msgstr "Impulzi števca"
 
@@ -1116,6 +1122,9 @@ msgstr "Pregled energije"
 
 msgid "Energy Today"
 msgstr "Energija danes"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "Vnesite število od {minimum} do {maximum}."
 
 msgid "Error"
 msgstr "Napaka"
@@ -1923,6 +1932,9 @@ msgstr "Ni podprto"
 
 msgid "Not used"
 msgstr "Ni v uporabi"
+
+msgid "Nothing has been changed."
+msgstr "Nič ni bilo spremenjeno."
 
 msgid "Number"
 msgstr "Številka"
@@ -3372,6 +3384,9 @@ msgstr "Torek"
 
 msgid "Tungsten (falling edge)"
 msgstr "Žarnice (fazni konec)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Najprej vklopite »{option}«."
 
 msgid "Twilight"
 msgstr "Somrak"

@@ -9,6 +9,7 @@ from typing import Any, cast
 from xknxeditor.app.dpt import DPT, dpt_from_token
 from xknxeditor.app.i18n import get_locale
 from xknxeditor.app.languages import culture
+from xknxeditor.app.title_case import title_case
 
 
 @dataclass(frozen=True, slots=True)
@@ -293,15 +294,24 @@ def english_name(token: str, names: Mapping[str, str]) -> str:
     return english.get(token, "")
 
 
+def english_type_name(dpt: DPT, names: Mapping[str, str]) -> str:
+    """The English name of ``dpt`` as the editor shows it: the one it has itself, for a type xknx
+    does not know the one of the master data in ``names``."""
+    token = dpt.token
+    if token is not None and not dpt.known and (name := english_name(token, names)):
+        return title_case(name)
+    return dpt.name
+
+
 def type_name(dpt: DPT, names: Mapping[str, str]) -> str:
-    """The name of ``dpt`` in the language of ``names``, else the English one it has itself."""
-    return translated_name(dpt.token, names) or dpt.name
+    """The name of ``dpt`` in the language of ``names``, else the English one."""
+    return translated_name(dpt.token, names) or english_type_name(dpt, names)
 
 
 def type_label(token: str | None, names: Mapping[str, str]) -> str:
     """Number and name of a type as the editor shows it (``1.001 Switch``, ``5.xxx`` for a main
-    type), empty without one. English texts are not those of the master data: only a translation
-    in ``names`` is used."""
+    type), empty without one. The English text of the master data is used only for a type xknx
+    does not know."""
     dpt = dpt_from_token(token)
     if not dpt.major:
         return ""

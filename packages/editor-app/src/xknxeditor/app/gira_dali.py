@@ -34,7 +34,10 @@ from xknxeditor.dali.gira import (
     with_ecg_groups,
     with_group_members,
     with_project_id,
+    with_project_types,
 )
+from xknxeditor.dali.gira_codecs import decode_long_addresses
+from xknxeditor.dali.gira_model import UNASSIGNED_LONG_ADDRESS
 from xknxeditor.dali.gira_test import (
     blink_selected_evgs,
     emergency_ident_selected_evgs,
@@ -209,6 +212,11 @@ class _LineRefIndex:
     compat_mode_ref: str | None = None
     adapt_brightness_ref: str | None = None
     multi_group_ref: str | None = None
+    # All that tells which lamps and sensors are on the line and what they are assigned to.
+    lamp_refs: frozenset[str] = frozenset()
+    # Calculated from the short address of a single device: that on its page (of the module), and
+    # the texts and composed names with it.
+    calculated_sa_refs: frozenset[str] = frozenset()
 
 
 _ECG_NAME_PARAM = "_Allg_IBN Bezeichnung EVG"
@@ -220,6 +228,29 @@ _SINGLE_TYPE_NODT8_PARAM = "_K_A_Ger\u00e4tetyp_ohne DT8"
 # The parameter loaded into the gateway (1..64, there is no "unassigned"). ``_K_A_Kurzadresse`` of
 # the module only shows it, and ``… (Adr. 0)`` with the same tag is for a device that is not there.
 _SINGLE_SA_PARAM = re.compile(r"_Allg_S([12])_E(\d+)_Kurzadresse")
+# One bit, the highest of the octet with the short address of that single device.
+_SINGLE_STATUS_PARAM = re.compile(r"E\d+_Status Zuordnung")
+# Of the module of the groups and single devices. Other modules have a composed name too, which is
+# none of a single device.
+_CALCULATED_SA_PARAMS = frozenset(
+    {"_K_A_Kurzadresse", "_K_A_Kurzadresse Text", "_K_A_Bezeichnung zusammengesetzt"}
+)
+_CALCULATED_SA_TEXTS = frozenset(
+    {"_Allg_Ex_Kurzadresse Text", "_Allg_Bezeichnung zusammengesetzt"}
+)
+_ABSENT_SA_SUFFIX = " (Adr. 0)"
+_LAMP_TABLES = (
+    "Projekt ID",
+    "Langadressen",
+    "Gruppenzuordnungen",
+    "Ger\u00e4tetypen",
+    "Ger\u00e4tetypen Sub",
+    "Sensoren Langadressen",
+    "Sensoren Instanztypen",
+    "Sensoren Subinfo",
+)
+# The module instances in a reference, e.g. "_M-2_MI-1" of "..._MD-1_M-2_MI-1_P-13_R-15".
+_MODULE_INSTANCE = re.compile(r"_M-[^_]+_MI-[^_]+")
 _SINGLE_ASSIGNED_PARAM = re.compile(r"_IBN_S\d_E(\d+)_Status Zuordnung")
 _ECG_NAME_TAG_PREFIX: dict[int, str] = {0: "9", 1: "12"}
 _ECG_NAME_TAG_SUFFIX = "14"
@@ -505,6 +536,9 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
     compat_mode_ref: str | None = None
     adapt_brightness_ref: str | None = None
     multi_group_ref: str | None = None
+    tables = {f"{ibn_prefix}{name}" for name in _LAMP_TABLES}
+    lamp_refs: set[str] = set()
+    calculated_sa_refs: set[str] = set()
 
     for local, pref in indexer.parameter_refs.items():
         owner = indexer.ref_owner.get(local)
@@ -513,7 +547,13 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
             continue
         pname = param.name
         tag = getattr(pref, "tag", None)
+        if pname in _CALCULATED_SA_TEXTS:
+            calculated_sa_refs.add(local)
         if owner is None:
+            if pname in tables or _SINGLE_STATUS_PARAM.fullmatch(
+                pname.removeprefix(ibn_prefix)
+            ):
+                lamp_refs.add(local)
             if pname.startswith(ibn_prefix):
                 by_ibn_name.setdefault(pname, local)
                 if assigned := _SINGLE_ASSIGNED_PARAM.fullmatch(pname):
@@ -527,14 +567,20 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
             elif pname == _ECG_NAME_PARAM and ecg_prefix is not None:
                 sa = _parse_slot_tag(tag, ecg_prefix, _ECG_NAME_TAG_SUFFIX)
                 if sa is not None:
+                    lamp_refs.add(local)
                     ecg_names.setdefault(sa, local)
             elif pname == _SENSOR_NAME_PARAM and sensor_prefix is not None:
                 sa = _parse_slot_tag(tag, sensor_prefix, _SENSOR_NAME_TAG_SUFFIX)
                 if sa is not None:
+                    lamp_refs.add(local)
                     sensor_names.setdefault(sa, local)
-            elif single_sa := _SINGLE_SA_PARAM.fullmatch(pname):
+            elif single_sa := _SINGLE_SA_PARAM.fullmatch(
+                pname.removesuffix(_ABSENT_SA_SUFFIX)
+            ):
                 if int(single_sa[1]) == line + 1:
-                    single_sa_refs.setdefault(int(single_sa[2]), local)
+                    lamp_refs.add(local)
+                    if not pname.endswith(_ABSENT_SA_SUFFIX):
+                        single_sa_refs.setdefault(int(single_sa[2]), local)
             elif tag == mode_tag or pname == f"{allg_prefix}Adressierungsart":
                 if addressing_mode_ref is None:
                     addressing_mode_ref = local
@@ -559,7 +605,9 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
                     if num_slot is not None and "Szenennummer" in pname:
                         scene_number_refs.setdefault(num_slot + 1, local)
         elif owner in target_mds:
-            if pname == _GROUP_NAME_PARAM:
+            if pname in _CALCULATED_SA_PARAMS:
+                calculated_sa_refs.add(local)
+            elif pname == _GROUP_NAME_PARAM:
                 group_name_by_md.setdefault(owner, local)
             elif pname == _GROUP_SCOPE_PARAM:
                 group_scope_by_md.setdefault(owner, []).append(local)
@@ -609,6 +657,8 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
         compat_mode_ref=compat_mode_ref,
         adapt_brightness_ref=adapt_brightness_ref,
         multi_group_ref=multi_group_ref,
+        lamp_refs=frozenset(lamp_refs),
+        calculated_sa_refs=frozenset(calculated_sa_refs),
     )
 
 
@@ -1121,6 +1171,85 @@ def read_project_line(device: Device, line: int = 0) -> GiraDaliProjectLine | No
     )
 
 
+def _has_long_addresses(device: Device, ref_id: str | None) -> bool:
+    """Whether the table names a lamp or sensor; also when it cannot be read, as it may."""
+    value = _read_text_param(device, ref_id) if ref_id is not None else ""
+    if not value:
+        return False
+    try:
+        addresses = decode_long_addresses(decode_ibn_b64(value))
+    except ValueError:
+        return True
+    return any(address != UNASSIGNED_LONG_ADDRESS for address in addresses)
+
+
+def lines_with_devices(device: Device) -> frozenset[int]:
+    """The DALI lines (from 0) on which the gateway has long addresses of lamps or sensors; none
+    for another device."""
+    found: set[int] = set()
+    for line in range(line_count(device.app.id if device.app is not None else None)):
+        refs = resolve_ibn_refs(device, line)
+        if refs is not None and (
+            _has_long_addresses(device, refs.long_addresses)
+            or _has_long_addresses(device, refs.control_addresses)
+        ):
+            found.add(line)
+    return frozenset(found)
+
+
+def _has_line_data(device: Device, line: int) -> bool:
+    try:
+        project_line = read_project_line(device, line)
+    except ValueError:
+        project_line = None
+    if project_line is not None and (project_line.ecgs or project_line.control_devices):
+        return True
+    if read_ecg_names(device, line) or read_sensor_names(device, line):
+        return True
+    dynamic = device.dynamic_ui
+    idx = _line_index(device, line)
+    return (
+        dynamic is not None
+        and idx is not None
+        and any(
+            _read_text_param(device, ref) != (dynamic.indexer.default_value(ref) or "")
+            for ref in idx.single_sa_refs.values()
+        )
+    )
+
+
+def lines_with_device_data(device: Device) -> frozenset[int]:
+    """The DALI lines (from 0) for which the gateway has lamps or sensors, names or groups of
+    them, or single devices with another short address than the application gives them."""
+    lines = line_count(device.app.id if device.app is not None else None)
+    return lines_with_devices(device) | {
+        line for line in range(lines) if _has_line_data(device, line)
+    }
+
+
+def without_line_data(
+    device: Device, params: Iterable[tuple[str, str]], lines: Iterable[int]
+) -> list[tuple[str, str]]:
+    """The parameter values ``params`` of a gateway with the application of ``device``, without
+    what tells for the DALI ``lines`` which lamps and sensors are there and what controls them:
+    the project ID, the tables, the names and the short addresses of all single devices, each with
+    its status. Never among them is what is calculated from these short addresses: those on the
+    pages of the single devices, and the texts and composed names with them."""
+    kept = set(lines)
+    left_out: set[str] = set()
+    for line in range(line_count(device.app.id if device.app is not None else None)):
+        idx = _line_index(device, line)
+        if idx is not None:
+            left_out |= idx.calculated_sa_refs
+            if line in kept:
+                left_out |= idx.lamp_refs
+    return [
+        (ref, value)
+        for ref, value in params
+        if _MODULE_INSTANCE.sub("", ref) not in left_out
+    ]
+
+
 def build_line_edits(
     device: Device, line_data: GiraDaliLineData
 ) -> list[tuple[str, str]]:
@@ -1182,15 +1311,49 @@ def save_project_line(
     return len(edits)
 
 
+def scan_for_project(
+    project: ProjectService,
+    device: Device,
+    scan: GiraDaliBusLine,
+    *,
+    programmed: bool = False,
+) -> tuple[GiraDaliLineData, tuple[int, ...]]:
+    """``scan`` as the project takes it over, and the short addresses at which the gateway has
+    other types than the project until the next download.
+
+    ``programmed``: the scan was made after programming short addresses or groups, so the ECGs
+    keep the types of the project (see :func:`~xknxeditor.dali.gira.with_project_types`). Those
+    for which the gateway told other ones then keep them in later scans too, while the project
+    is open."""
+    lamps = project.dali_lamps
+    only = None if programmed else lamps.own_types(device.node_id, scan.line)
+    current = project.find_device_by_node_id(device.node_id)
+    project_line = None if current is None else read_project_line(current, scan.line)
+    if project_line is None or (only is not None and not only):
+        return scan, ()
+    line_data, kept = with_project_types(scan, project_line, only=only)
+    if programmed:
+        lamps.keep_own_types(
+            device.node_id,
+            scan.line,
+            (ecg.long_address for ecg in line_data.ecgs if ecg.short_address in kept),
+        )
+    return line_data, kept
+
+
 def sync_bus_to_project(
     project: ProjectService,
     device: Device,
     scan: GiraDaliBusLine,
     *,
     label: str,
-) -> int:
-    """Persist ``scan`` into ``device``'s ``IBN.*`` project parameters as one undo step."""
-    return save_project_line(project, device, scan, label=label)
+    programmed: bool = False,
+) -> tuple[int, tuple[int, ...]]:
+    """Persist ``scan`` into ``device``'s ``IBN.*`` project parameters as one undo step, with the
+    types of :func:`scan_for_project`. Returns the number of parameters updated and the short
+    addresses at which the gateway has other types until the next download."""
+    line_data, kept = scan_for_project(project, device, scan, programmed=programmed)
+    return save_project_line(project, device, line_data, label=label), kept
 
 
 def _load_project_line_for_edit(
@@ -1464,6 +1627,8 @@ __all__ = [
     "format_group_labels",
     "group_scope_label",
     "instance_type_label",
+    "lines_with_device_data",
+    "lines_with_devices",
     "move_or_swap_project_ecg",
     "parse_group_list",
     "read_ecg_names",
@@ -1478,8 +1643,10 @@ __all__ = [
     "save_ecg_name",
     "save_project_line",
     "save_sensor_name",
+    "scan_for_project",
     "single_device_type_label",
     "sync_bus_to_project",
     "validate_group_assignment",
     "validate_single_device_assignment",
+    "without_line_data",
 ]

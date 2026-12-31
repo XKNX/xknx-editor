@@ -1,5 +1,9 @@
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from types import SimpleNamespace
+from typing import Any
 
+from xknxeditor.app.dali_lamps import LampNumbers
+from xknxeditor.app.plugins.project.abb_ibus.session import AbbIbusSessions
 from xknxeditor.vendor.ibus.model import (
     Action,
     Choice,
@@ -19,6 +23,21 @@ from xknxeditor.vendor.ibus.model import (
     Table,
     Values,
 )
+
+APP = "M-0002_A-A0AB-14-D37B"
+
+
+def ibus_sessions(run: Callable[..., Any], **options: Any) -> AbbIbusSessions:
+    """The sessions of a project without devices, with an open connection."""
+    project: Any = SimpleNamespace(
+        generation=1,
+        dali_lamps=LampNumbers(),
+        find_device_by_node_id=lambda _node_id: None,
+    )
+    return AbbIbusSessions(
+        run, **{"project": project, "connection_open": lambda: True} | options
+    )
+
 
 _STATUS = Page(
     "status",

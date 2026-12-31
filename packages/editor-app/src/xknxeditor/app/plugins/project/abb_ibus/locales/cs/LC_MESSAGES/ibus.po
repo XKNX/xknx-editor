@@ -295,6 +295,9 @@ msgstr "Vždy"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "Nouzový konvertor: jeho hodnoty jsou na stránce „Nouzový provoz“"
 
+msgid "An operation is still running."
+msgstr "Operace ještě probíhá."
+
 msgid "Analog (0-10 V)"
 msgstr "Analogový (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Ventil chlazení"
 msgid "Cooling without sun"
 msgstr "Chlazení bez slunce"
 
+msgid "Correct the values entered first."
+msgstr "Nejprve opravte zadané hodnoty."
+
 msgid "Counter pulses"
 msgstr "Pulzy čítače"
 
@@ -1116,6 +1122,9 @@ msgstr "Přehled energie"
 
 msgid "Energy Today"
 msgstr "Energie dnes"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "Zadejte číslo od {minimum} do {maximum}."
 
 msgid "Error"
 msgstr "Chyba"
@@ -1923,6 +1932,9 @@ msgstr "Nepodporováno"
 
 msgid "Not used"
 msgstr "Nepoužito"
+
+msgid "Nothing has been changed."
+msgstr "Nic nebylo změněno."
 
 msgid "Number"
 msgstr "Číslo"
@@ -3372,6 +3384,9 @@ msgstr "Úterý"
 
 msgid "Tungsten (falling edge)"
 msgstr "Žárovky (sestupná hrana)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Nejprve zapněte „{option}“."
 
 msgid "Twilight"
 msgstr "Soumrak"

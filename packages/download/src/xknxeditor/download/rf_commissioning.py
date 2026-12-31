@@ -219,7 +219,7 @@ async def domain_and_individual_address_write2(
     individual_address: IndividualAddress,
     *,
     waiting: Callable[[], None] | None = None,
-    check: Callable[[IndividualAddress], None] | None = None,
+    check: Callable[[IndividualAddress], Awaitable[None]] | None = None,
     security: DeviceSecurity | None = None,
     restart: bool = True,
     system_broadcast: bool = True,
@@ -247,7 +247,7 @@ async def domain_and_individual_address_write2(
         switch_rf_mode=switch_rf_mode,
     )
     if check is not None:
-        check(current)
+        await check(current)
     await _send(
         xknx, apci.DomainAddressWrite(domain_address=domain_address), system_broadcast
     )

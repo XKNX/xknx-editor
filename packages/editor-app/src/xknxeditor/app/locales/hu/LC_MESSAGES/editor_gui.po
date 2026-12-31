@@ -1932,6 +1932,21 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} kommunikációs objektum olyan csoportcímekhez van kapcsolva, amelyek nincsenek a projektben. Ezek a kapcsolatok kimaradtak: {objects}"
 msgstr[1] "{count} kommunikációs objektum olyan csoportcímekhez van kapcsolva, amelyek nincsenek a projektben. Ezek a kapcsolatok kimaradtak: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} termékfájl sérült az eredeti fájlban: {files}. Emiatt a projekt nem exportálható. Szerezzen be egy ép másolatot az eredeti fájlról, és azt importálja."
+msgstr[1] "{count} termékfájl sérült az eredeti fájlban: {files}. Ezek miatt a projekt nem exportálható. Szerezzen be egy ép másolatot az eredeti fájlról, és azt importálja."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} termékfájl már abban a fájlban is sérült volt, amelyből ezt a projektet importálták. Importálja újra a projektet a fájl egy ép másolatából:"
+msgstr[1] "{count} termékfájl már abban a fájlban is sérült volt, amelyből ezt a projektet importálták. Importálja újra a projektet a fájl egy ép másolatából:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "Az eredeti fájl {count} készüléktanúsítványa nem használható, mert a sorozatszáma vagy a kulcsa érvénytelen: {serials}. Adja hozzá újra a készülék címkéjéről, mielőtt a készüléket biztonságosan üzembe helyezi."
+msgstr[1] "Az eredeti fájl {count} készüléktanúsítványa nem használható, mert a sorozatszámuk vagy a kulcsuk érvénytelen: {serials}. Adja hozzá őket újra a készülékek címkéjéről, mielőtt a készülékeket biztonságosan üzembe helyezi."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} és további {count}"
@@ -2347,6 +2362,15 @@ msgstr[1] "{count} eszköz nincs vonalhoz rendelve, ezért hiányoznak az export
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Adja hozzá a hiányzó termékadatokat a katalógushoz, majd exportáljon újra: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Az ebben a mappában lévő projekt nem cserélhető le. Semmi sem változott. Zárja be az ETS-ben és más programokban, majd exportáljon újra: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "A projektet nem sikerült visszatenni a helyére. Hiánytalanul megvan ebben a mappában, és a következő exportálás visszateszi: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Egy korábbi exportálás megszakadt, és a helyén egy azonos számú projekt van. A korábbi projekt még ebben a mappában van. Helyezze át a mappát máshová, majd exportáljon újra: {folder}"
 
 msgid "Save Imported Project As"
 msgstr "Importált projekt mentése másként"

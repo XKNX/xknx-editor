@@ -194,7 +194,12 @@ from xknxeditor.proj.core.events import (
     stored_comment,
     stored_completion_status,
 )
-from xknxeditor.proj.core.fdsk import Fdsk, InvalidFdskError, parse_fdsk
+from xknxeditor.proj.core.fdsk import (
+    Fdsk,
+    InvalidFdskError,
+    parse_certificate,
+    parse_fdsk,
+)
 from xknxeditor.proj.core.function_detect import (
     LinkedObject,
     detect_loads,
@@ -1903,9 +1908,9 @@ class ProjectService:
     def bus_loads(
         self, project_id: str, hardware: Mapping[str, Hardware]
     ) -> tuple[dict[int, BusLoad], dict[int, BusLoad]]:
-        """The devices and the bus current of every line and every segment, by line id and
-        by segment id (see :mod:`.bus_load`). ``hardware`` is what the catalog tells about a
-        device's hardware program (``hardware2program_ref_id``)."""
+        """The devices, the bus current they draw and the one the power supplies give, of every
+        line (its main segment's) and every segment, by line id and by segment id (see
+        :mod:`.bus_load`). ``hardware`` is what the catalog tells about a device's hardware program (``hardware2program_ref_id``)."""
         state = self._state(project_id)
         lines: dict[int, BusLoad] = {}
         segments: dict[int, BusLoad] = {}
@@ -1928,12 +1933,15 @@ class ProjectService:
                     )
                     for device in segment.devices
                 ]
-                segments[segment.id] = bus_total(parts, len(segment.devices))
-            main_load = segments[main.id]
-            lines[line.id] = BusLoad(
+                known = (
+                    hardware.get(device.hardware2program_ref_id or "")
+                    for device in segment.devices
+                )
+                supplies = [h for h in known if h is not None and h.power_supply]
+                segments[segment.id] = bus_total(parts, len(segment.devices), supplies)
+            lines[line.id] = replace(
+                segments[main.id],
                 devices=sum(segments[s.id].devices for s in line.segments),
-                current=main_load.current,
-                estimated=main_load.estimated,
             )
         return lines, segments
 
@@ -4725,7 +4733,8 @@ class ProjectService:
         return history_has_secure_data(self._state(project_id).session)
 
     def device_certificates(self, project_id: str) -> dict[str, Fdsk]:
-        """The project's device certificates by serial number (base64, as on the devices)."""
+        """The project's device certificates by serial number (base64, as on the devices), without
+        those that cannot be used (see :func:`~xknxeditor.proj.core.fdsk.parse_certificate`)."""
         state = self._state(project_id)
         project = state.session.query(Project).one()
         raw = (project.info_subtrees or {}).get("DeviceCertificates")
@@ -4739,7 +4748,7 @@ class ProjectService:
             if state.cipher is not None:
                 code = state.cipher.value(code) or ""
             try:
-                result[serial] = parse_fdsk(code)
+                result[serial] = parse_certificate(serial, code)
             except InvalidFdskError:
                 continue
         return result
@@ -4782,7 +4791,8 @@ class ProjectService:
     def add_device_certificate(self, project_id: str, code: str) -> Fdsk:
         """Add (or replace) the certificate of the device with the serial number in the FDSK label
         ``code``; the FDSK is stored encrypted, so the project needs a password
-        (:class:`ProjectPasswordRequired` otherwise). Raises ``InvalidFdskError`` for a bad code."""
+        (:class:`ProjectPasswordRequired` otherwise). A certificate the project has already stays
+        as it is, also in the form ETS wrote. Raises ``InvalidFdskError`` for a bad code."""
         state = self._state(project_id)
         fdsk = parse_fdsk(code)
         if state.cipher is None:
@@ -4791,9 +4801,11 @@ class ProjectService:
         raw = (project.info_subtrees or {}).get("DeviceCertificates")
         root = ET.fromstring(raw) if raw else ET.Element("DeviceCertificates")
         serial = base64.b64encode(fdsk.serial_number).decode("ascii")
-        for element in list(root):
-            if element.get("SerialNumber") == serial:
-                root.remove(element)
+        same = [e for e in root if e.get("SerialNumber") == serial]
+        if len(same) == 1 and self.device_certificates(project_id).get(serial) == fdsk:
+            return fdsk
+        for element in same:
+            root.remove(element)
         ET.SubElement(
             root,
             "DeviceCertificate",
@@ -7676,7 +7688,7 @@ class ProjectService:
         parameters: list[tuple[str, str]] | None = None,
         com_object_data: list[dict[str, Any] | None] | None = None,
         additional_addresses: int = 0,
-        binary_data: Mapping[str, bytes] | None = None,
+        binary_data: Iterable[BinaryDataEntry] = (),
         bus_interfaces: Mapping[str, str] | None = None,
     ) -> None:
         """Switch a device to another application program of its hardware, starting from that
@@ -7705,8 +7717,14 @@ class ProjectService:
                 ),
                 additional_addresses,
                 *(
-                    UpsertDeviceBinaryData(device_id=device_id, name=name, data=data)
-                    for name, data in (binary_data or {}).items()
+                    UpsertDeviceBinaryData(
+                        device_id=device_id,
+                        name=entry.name,
+                        data=entry.data,
+                        ref_id=entry.ref_id,
+                        do_not_copy=entry.do_not_copy,
+                    )
+                    for entry in binary_data
                 ),
             )
         )

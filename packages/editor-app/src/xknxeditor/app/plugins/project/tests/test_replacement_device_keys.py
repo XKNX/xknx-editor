@@ -42,7 +42,9 @@ class _Bench:
         self.queued: list[QueueItem] = []
         operations: Any = OperationsService.__new__(OperationsService)
         operations._api = SimpleNamespace(project=self.project, log=Mock())
-        operations.program_queue = SimpleNamespace(enqueue=self.queued.append)
+        operations.program_queue = SimpleNamespace(
+            enqueue=self.queued.append, conflict=lambda item: None
+        )
         self.operations: Any = operations
         connection: Any = ConnectionService.__new__(ConnectionService)
         connection.project_keys = self.project.device_keys

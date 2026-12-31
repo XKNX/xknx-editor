@@ -685,6 +685,9 @@ msgstr "Podatki vtičnika {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Najdene naprave DALI in njihove dodelitve"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Shranjene scene DALI, časovno krmiljenje in imena (kanal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linija in fizični naslov"
 
@@ -1281,6 +1284,12 @@ msgstr "Ali želite prevzeti njeno serijsko številko in programirati to napravo
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serijska številka {serial} prevzeta: programiranje se znova začne z njo."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Serijska številka {serial} ni bila prevzeta in programiranje se ne začne."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Medtem je bil projekt zaprt ali pa se je naprava spremenila."
 
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Serijska številka {serial} prevzeta: programiranje se začne znova in v napravo naloži vse ({scope})."
@@ -2760,8 +2769,14 @@ msgstr "Za to napravo še ni na voljo preslikave vtičnika. Parametri vtičnika 
 msgid "The application has no static parameters."
 msgstr "Aplikacija nima statičnih parametrov."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Pogled samo za branje. Hierarhija je po najboljših močeh rekonstruirana iz predpon imen parametrov; imena in skupine so lahko približni. Zapisovanje vrednosti še ni na voljo."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Nastavitve se shranijo samo v projekt, programiranje jih ne pošlje. Za prenos na zaslon uporabite {button} in program proizvajalca."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Spremembe se shranijo v projekt. Shranjene podatke DALI pošljite prehodu z {button}: običajno programiranje pošlje samo parametre naprave."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Spremembe se shranijo v projekt. Shranjene podatke DALI pošljite prehodu z gumbi za programiranje na zavihku {tab}: običajno programiranje pošlje samo parametre naprave."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -7552,3 +7567,9 @@ msgstr[0] "{count} naprava je bila izpuščena: medtem je bila premaknjena ali i
 msgstr[1] "{count} napravi sta bili izpuščeni: medtem sta bili premaknjeni ali izbrisani."
 msgstr[2] "{count} naprave so bile izpuščene: medtem so bile premaknjene ali izbrisane."
 msgstr[3] "{count} naprav je bilo izpuščenih: medtem so bile premaknjene ali izbrisane."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} od {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (tok napajalnika neznan)"

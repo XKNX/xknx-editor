@@ -2454,6 +2454,12 @@ class ProjectMessages:
         return _("Found DALI devices and their assignments")
 
     @property
+    def DALI_SAVED_DATA(self) -> str:
+        # What the project keeps for one DALI channel of a gateway, when a device does not get it.
+        # {channel}: the number of the channel, from 1
+        return _("Saved DALI scenes, time control and names (channel {channel})")
+
+    @property
     def COPY_LOST_LINE(self) -> str:
         # What the copy of a device does not get when the medium of the line does not suit it.
         return _("Line and individual address")
@@ -2857,6 +2863,14 @@ class ProjectMessages:
             "Serial number {serial} taken over: the download starts again and loads "
             "everything into the device ({scope})."
         )
+
+    @property
+    def SERIAL_NUMBER_NOT_TAKEN_OVER(self) -> str:
+        return _("Serial number {serial} was not taken over, and no download starts.")
+
+    @property
+    def TAKEOVER_DEVICE_CHANGED(self) -> str:
+        return _("The project was closed or the device was changed meanwhile.")
 
     @property
     def OTHER_APPLICATION_LOADED(self) -> str:
@@ -3397,6 +3411,15 @@ class ProjectMessages:
     def BUS_CURRENT_ESTIMATED(self) -> str:
         # After a bus current that is (or includes) an estimate: "10 mA (estimated)".
         return _("(estimated)")
+
+    @property
+    def BUS_CURRENT_OF_SUPPLY(self) -> str:
+        # What the devices of a line need, and what its power supplies give: "185 mA of 640 mA".
+        return _("{needed} of {supplied}")
+
+    @property
+    def BUS_CURRENT_SUPPLY_UNKNOWN(self) -> str:
+        return _("{needed} (current of the power supply unknown)")
 
     @property
     def PLUGIN_PRODUCT_IMPORTING(self) -> str:
