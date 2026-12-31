@@ -1666,6 +1666,12 @@ msgstr "Exportováno přes ETS a certifikováno pro {name}."
 msgid "Add the project to ETS 6 instead of saving a file"
 msgstr "Přidat projekt do ETS 6 místo uložení souboru"
 
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "Nahradit dřívější stav projektu v ETS 6"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "ETS 6 pak bude mít jen tento stav: co se tam mezitím změnilo, se ztratí, včetně klíčů zařízení KNX Secure, která se tam programovala."
+
 msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
 msgstr "Projekt je nyní v ETS 6 s ID {project}, licencovaný pro {name}. Otevřete jej v ETS 6."
 

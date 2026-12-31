@@ -1661,6 +1661,12 @@ msgstr "Viety ETS:n kautta ja varmennettu nimelle {name}."
 msgid "Add the project to ETS 6 instead of saving a file"
 msgstr "Lisää projekti ETS 6:een tiedoston tallentamisen sijaan"
 
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "Korvaa projektin aiempi tila ETS 6:ssa"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "ETS 6:ssa on sen jälkeen vain tämä tila: kaikki siellä sen jälkeen muutettu menetetään, myös siellä ohjelmoitujen KNX Secure -laitteiden avaimet."
+
 msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
 msgstr "Projekti on nyt ETS 6:ssa tunnuksella {project}, lisensoitu nimelle {name}. Avaa se ETS 6:ssa."
 

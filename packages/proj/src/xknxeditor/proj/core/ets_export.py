@@ -149,6 +149,8 @@ class EtsAddResult:
     license_number: str
     licensed_devices: int
     notes: tuple[str, ...] = field(default_factory=tuple)
+    #: Whether an earlier state of the same project was replaced.
+    replaced: bool = False
 
 
 class _FixedFileInfo(ctypes.Structure):
@@ -376,6 +378,7 @@ def _added(fields: dict[str, str], notes: tuple[str, ...]) -> EtsAddResult:
         license_number=fields.get("LICENSE_NUMBER", ""),
         licensed_devices=_licensed_devices(fields),
         notes=notes,
+        replaced=fields.get("REPLACED") == "true",
     )
 
 
@@ -440,9 +443,12 @@ def _run_helper(
     password: str | None,
     accept_untested: bool,
     progress: Callable[[str], None] | None,
+    *,
+    replace: bool = False,
 ) -> tuple[dict[str, str], tuple[str, ...]]:
     # Without an output the project goes into the project store.
-    target = [str(output)] if output is not None else ["--keep-in-ets"]
+    store = "--replace-in-ets" if replace else "--keep-in-ets"
+    target = [str(output)] if output is not None else [store]
     cmd = [str(exe), ets_dir, str(source), *target]
     if password:
         # The helper reads it as one line from the standard input.
@@ -455,7 +461,7 @@ def _run_helper(
         + (
             " <ets-dir> <input> <output>"
             if output is not None
-            else " <ets-dir> <input> --keep-in-ets"
+            else f" <ets-dir> <input> {store}"
         )
         + (" --password-stdin" if password else "")
         + (" --accept-untested" if accept_untested else ""),
@@ -516,13 +522,22 @@ def _run_helper(
         logger.error(
             "ETS export helper timed out after %.0f s and was stopped", _RUN_TIMEOUT
         )
-        raise EtsExportError(
-            "The local export timed out and the helper was stopped. "
+        message = "The local export timed out and the helper was stopped. "
+        if output is None:
+            # Stopped while it put the project into the store, it can leave the project of
+            # before in its work folder.
+            message += (
+                "Before you start ETS, look into its project store: a folder ending in .xknxtmp "
+                "with a folder old in it holds the project of before. Move old back in place of "
+                "the project if that place is empty; otherwise keep a copy of old. "
+            )
+        message += (
             "Its licence session may not have been saved. Check the licence in ETS before retrying. "
             "For a cloud licence, start ETS, sign in to MyKNX, close ETS, then try again. "
             "If it is locked, open my.knx.org > Account > Products > Cloud License, "
             "deactivate the active session, then press Refresh in ETS's licence screen."
         )
+        raise EtsExportError(message)
     returncode = proc.wait()
     logger.info(
         "ETS export helper finished with exit code %d after %.1f s",
@@ -542,6 +557,7 @@ def _local_run(
     install: EtsInstall | None,
     build_exe: Callable[[str | Path], Path],
     build_dir: str | Path,
+    replace: bool = False,
 ) -> tuple[dict[str, str], tuple[str, ...]]:
     # Resolve to absolute paths: the helper runs with cwd set to the install directory, so a
     # relative input/output would otherwise be read/written there instead of the caller's location.
@@ -561,7 +577,14 @@ def _local_run(
     ) as exc:  # KeyExtractionError, build timeout, OSError -> the documented error
         raise EtsExportError(f"could not build the export helper: {exc}") from exc
     return _run_helper(
-        exe, install.directory, source, output, password, accept_untested, progress
+        exe,
+        install.directory,
+        source,
+        output,
+        password,
+        accept_untested,
+        progress,
+        replace=replace,
     )
 
 
@@ -605,13 +628,17 @@ def ets_local_add(
     ets_dir: str | None = None,
     accept_untested: bool = False,
     progress: Callable[[str], None] | None = None,
+    replace: bool = False,
 ) -> EtsAddResult:
     """Import ``input_knxproj`` into the project store of the installed ETS 6, through ETS itself.
 
     The licence is checked as for :func:`ets_local_sign`, but no file is exported: the project is
     in ETS when it starts next. A project with the same ID already there is never replaced; the run
-    fails then. Arguments as for :func:`ets_local_sign`. Raises :class:`EtsExportError` on any
-    failure (nothing is added to ETS then).
+    fails then. With ``replace``, an earlier state of the same project (the same ID and GUID) is
+    replaced as a whole, and what was changed in ETS since is lost; another project with the ID
+    still stops it. Other arguments as for :func:`ets_local_sign`. Raises :class:`EtsExportError` on
+    any failure; nothing is changed in ETS then, unless the run timed out or the project of before
+    could not be put back in its place, whose errors tell where it is.
     """
     return _added(
         *_local_run(
@@ -623,6 +650,7 @@ def ets_local_add(
             install=detect_ets(ets_dir),
             build_exe=build_ets_export_exe,
             build_dir=build_dir,
+            replace=replace,
         )
     )
 
