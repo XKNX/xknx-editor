@@ -443,6 +443,38 @@ class _SegmentDesc:
     comment: str = ""
 
 
+@dataclass(frozen=True, slots=True)
+class _LoadedParts:
+    """What a ``DeviceInstance`` says is loaded in the device (its ``@…Loaded`` attributes)."""
+
+    individual_address: bool
+    application_program: bool
+    communication_part: bool
+    medium_config: bool
+    parameters: bool
+
+
+def _read_loaded_parts(device: ET.Element) -> _LoadedParts:
+    return _LoadedParts(
+        individual_address=_is_true(device.get("IndividualAddressLoaded")),
+        application_program=_is_true(device.get("ApplicationProgramLoaded")),
+        communication_part=_is_true(device.get("CommunicationPartLoaded")),
+        medium_config=_is_true(device.get("MediumConfigLoaded")),
+        parameters=_is_true(device.get("ParametersLoaded")),
+    )
+
+
+def _loaded_parts_of(xdevice: DeviceInstance | _AddresslessDevice) -> _LoadedParts:
+    """What xknxproject read (getattr with defaults: only present on newer xknxproject)."""
+    return _LoadedParts(
+        individual_address=getattr(xdevice, "individual_address_loaded", False),
+        application_program=getattr(xdevice, "application_program_loaded", False),
+        communication_part=getattr(xdevice, "communication_part_loaded", False),
+        medium_config=getattr(xdevice, "medium_config_loaded", False),
+        parameters=getattr(xdevice, "parameters_loaded", False),
+    )
+
+
 @dataclass(slots=True)
 class _AddresslessDevice:
     """A ``DeviceInstance`` on a line without an individual address (power supply, choke, ...).
@@ -481,10 +513,7 @@ class _AddresslessDevice:
 def _addressless_device(element: ET.Element) -> _AddresslessDevice | None:
     if element.get("Address") is not None or not (identifier := element.get("Id")):
         return None
-
-    def loaded(name: str) -> bool:
-        return element.get(name) == "true"
-
+    loaded = _read_loaded_parts(element)
     return _AddresslessDevice(
         identifier=identifier,
         name=element.get("Name", ""),
@@ -494,11 +523,11 @@ def _addressless_device(element: ET.Element) -> _AddresslessDevice | None:
         last_modified=element.get("LastModified"),
         serial_number=element.get("SerialNumber", ""),
         last_download=element.get("LastDownload"),
-        individual_address_loaded=loaded("IndividualAddressLoaded"),
-        application_program_loaded=loaded("ApplicationProgramLoaded"),
-        communication_part_loaded=loaded("CommunicationPartLoaded"),
-        medium_config_loaded=loaded("MediumConfigLoaded"),
-        parameters_loaded=loaded("ParametersLoaded"),
+        individual_address_loaded=loaded.individual_address,
+        application_program_loaded=loaded.application_program,
+        communication_part_loaded=loaded.communication_part,
+        medium_config_loaded=loaded.medium_config,
+        parameters_loaded=loaded.parameters,
         project_uid=_int_attr(element, "Puid"),
     )
 
@@ -647,6 +676,9 @@ class _RawExtras:
         self.global_ga: set[int] = set()
         # GroupAddress raw address -> {Security, Key, Context} (xknxproject reduces these to a bool).
         self.ga_security: dict[int, dict[str, str]] = {}
+        # DeviceInstance @Id -> what is loaded in the device (xknxproject takes only "true" for
+        # yes, but ETS 4 writes "1").
+        self.loaded_parts: dict[str, _LoadedParts] = {}
         # DeviceInstance @Id -> DeviceInstance @Comment.
         self.device_comment: dict[str, str] = {}
         # DeviceInstance @Id -> DeviceInstance @InstallationHints.
@@ -992,6 +1024,7 @@ def _read_one_device_extras(
     Every field here is enrichment xknxproject drops; wrapped per device by the caller so one bad
     device never aborts the import.
     """
+    extras.loaded_parts[device_id] = _read_loaded_parts(device)
     binary = _read_binary_data(device, device_id, contents)
     if binary:
         extras.binary_data[device_id] = binary
@@ -1733,10 +1766,7 @@ def _read_binary_data(
                 data=data,
                 ref_id=elem.get("RefId") or "",
                 # Copy flag: "DoNotCopy" (project/23) or "AutoCopy" (project/20; same meaning).
-                do_not_copy=(
-                    elem.get("DoNotCopy") or elem.get("AutoCopy") or ""
-                ).lower()
-                == "true",
+                do_not_copy=_is_true(elem.get("DoNotCopy") or elem.get("AutoCopy")),
             )
         )
     return entries
@@ -2265,6 +2295,9 @@ def _build_device(
         )
     )
     param_overrides = state.extras.param_instance_overrides.get(xdevice.identifier, {})
+    loaded = state.extras.loaded_parts.get(xdevice.identifier) or _loaded_parts_of(
+        xdevice
+    )
     device = Device(
         address=xdevice.address,
         name=xdevice.name,
@@ -2285,17 +2318,15 @@ def _build_device(
         hardware_name=xdevice.hardware_name,
         product_name=xdevice.product_name,
         manufacturer_name=xdevice.manufacturer_name,
-        # Commissioning state (getattr with defaults: optional, and only present on newer
-        # xknxproject; a missing attribute must not fail the whole device import).
+        # Commissioning state (getattr with defaults: only present on newer xknxproject; a missing
+        # attribute must not fail the whole device import).
         serial_number=getattr(xdevice, "serial_number", "") or "",
         last_download=getattr(xdevice, "last_download", None),
-        individual_address_loaded=getattr(xdevice, "individual_address_loaded", False),
-        application_program_loaded=getattr(
-            xdevice, "application_program_loaded", False
-        ),
-        communication_part_loaded=getattr(xdevice, "communication_part_loaded", False),
-        medium_config_loaded=getattr(xdevice, "medium_config_loaded", False),
-        parameters_loaded=getattr(xdevice, "parameters_loaded", False),
+        individual_address_loaded=loaded.individual_address,
+        application_program_loaded=loaded.application_program,
+        communication_part_loaded=loaded.communication_part,
+        medium_config_loaded=loaded.medium_config,
+        parameters_loaded=loaded.parameters,
         com_objects=com_objects,
         parameters=[
             Parameter(
