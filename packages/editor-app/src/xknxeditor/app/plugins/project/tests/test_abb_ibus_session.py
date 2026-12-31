@@ -8,7 +8,6 @@ from packages.vendor.tests.ibus_epos_support import Fn, description_files
 from xknxeditor.app.plugins.project.abb_ibus.session import ChangesNotAllowed
 from xknxeditor.app.plugins.project.abb_ibus.strings import S
 from xknxeditor.app.plugins.project.tests.abb_ibus_support import (
-    _STATUS,
     APP,
     REPORT,
     REPORT_PAGE,
@@ -23,7 +22,7 @@ from xknxeditor.app.programming_abb_ibus import (
     restore_descriptions,
 )
 from xknxeditor.vendor.ibus import _epos, missing_descriptions, ngfc, sahs
-from xknxeditor.vendor.ibus.model import IbusError, PageState
+from xknxeditor.vendor.ibus.model import IbusError, PageState, Row
 
 
 @pytest.fixture
@@ -43,6 +42,11 @@ def device(app_id=APP):
         app=SimpleNamespace(id=app_id),
         individual_address="1.1.20",
     )
+
+
+_READ = PageState(
+    rows={"rows": [Row("0", 1, {"level": 40}), Row("1", 2, {"level": 0})]}
+)
 
 
 def _session(run):
@@ -335,7 +339,7 @@ async def test_a_page_action_that_changes_the_device_drops_what_was_read(fake):
     session = _session(lambda *args: calls.append(args))
     key = await _read_with_changes(session, calls)
     session.run("status", "reset", seen=session.seen)
-    session.answer(session.question, True)
+    session.answer(session.question.number, True)
     await _finish(calls)
     # Every page may show other values now; changes not written stay.
     assert not session.pages and session.edits[key]
@@ -418,40 +422,41 @@ async def test_a_question_is_answered_for_what_was_asked(fake):
     session.run("items", "forget", "0", seen=session.seen)
     assert not calls and session.question is not None
     asked = session.question
-    assert asked.text == "Forget the lamp?"
+    assert asked.action.confirm == "Forget the lamp?"
     # Another row chosen meanwhile is not what was asked about.
-    session.select(("items", 0, None, "rows"), "1")
-    session.answer(session.question, True)
+    session.select("items", "rows", "1", seen=session.seen)
+    session.answer(session.question.number, True)
     await _finish(calls)
     assert fake.calls[-1][:3] == ("run", "items", "forget")
     assert fake.calls[-1][5] == "0"
     # It is answered once.
-    session.answer(asked, True)
+    session.answer(asked.number, True)
     assert len(calls) == 1
 
 
 @pytest.mark.parametrize(
     "change",
     [
-        lambda session: session.answer(session.question, False),
+        lambda session: session.answer(session.question.number, False),
         lambda session: session.allow(False),
         lambda session: session.choose_channel(1),
         lambda session: session.choose_item("groups", 1),
         lambda session: session.edit(
-            ("items", 0, None, "rows"), "0", "level", 5, 40, seen=session.seen
+            "items", "rows", "0", "level", 5, seen=session.seen
         ),
-        lambda session: session.discard(("items", 0, None, "rows")),
+        lambda session: session.discard("items", "rows", seen=session.seen),
     ],
 )
 def test_a_question_ends_when_its_ground_changes(fake, change):
     calls = []
     session = _session(lambda *args: calls.append(args))
+    session.pages[("items", 0, None)] = _READ
     session.run("status", "reset", seen=session.seen)
     asked = session.question
     assert asked is not None
     change(session)
     assert session.question is None
-    session.answer(asked, True)
+    session.answer(asked.number, True)
     assert not calls
 
 
@@ -470,11 +475,11 @@ def test_new_addresses_end_a_question(fake):
 def test_an_invalid_number_starts_no_action(fake):
     calls = []
     session = _session(lambda *args: calls.append(args))
-    blink = _STATUS.actions[1]
-    session.action_inputs("status", blink)["times"] = None
+    session.pages[("items", 0, None)] = _READ
+    session.enter("status", "blink", "times", None)
     session.run("status", "blink", seen=session.seen)
-    session.edit(("items", 0, None, "rows"), "0", "level", None, 40, seen=session.seen)
-    assert session.changes(("items", 0, None, "rows")) == (True, False)
+    session.edit("items", "rows", "0", "level", None, seen=session.seen)
+    assert session.snapshot("items").edits == {"rows": {"0": {"level": None}}}
     session.run("items", "write", seen=session.seen)
     session.choose_item("detail", None)
     session.read("detail")
@@ -483,15 +488,26 @@ def test_an_invalid_number_starts_no_action(fake):
 
 def test_a_cell_set_back_is_no_change(fake):
     session = _session(lambda *args: None)
-    table = ("items", 0, None, "rows")
-    session.edit(table, "0", "level", 5, 40, seen=session.seen)
-    session.edit(table, "1", "level", 6, 0, seen=session.seen)
-    assert session.cell(table, "0", "level", 40) == 5
-    session.edit(table, "0", "level", 40, 40, seen=session.seen)
-    assert session.edits == {table: {"1": {"level": 6}}}
-    assert session.cell(table, "0", "level", 40) == 40
-    session.discard(table)
-    assert session.changes(table) == (False, True)
+    session.pages[("items", 0, None)] = _READ
+    table = ("items", "rows")
+    session.edit(*table, "0", "level", 5, seen=session.seen)
+    session.edit(*table, "1", "level", 6, seen=session.seen)
+    assert session.snapshot("items").edits["rows"]["0"] == {"level": 5}
+    session.edit(*table, "0", "level", 40, seen=session.seen)
+    assert session.edits == {("items", 0, None, "rows"): {"1": {"level": 6}}}
+    session.discard(*table, seen=session.seen)
+    assert not session.edits
+
+
+def test_only_a_cell_that_was_read_can_be_changed(fake):
+    session = _session(lambda *args: None)
+    with pytest.raises(ValueError, match="No cell"):
+        session.edit("items", "rows", "0", "level", 5, seen=session.seen)
+    session.pages[("items", 0, None)] = _READ
+    for row, column in (("7", "level"), ("0", "nothing")):
+        with pytest.raises(ValueError, match="No cell"):
+            session.edit("items", "rows", row, column, 5, seen=session.seen)
+    assert not session.edits
 
 
 def test_the_periodic_refresh(fake):
@@ -541,7 +557,7 @@ def test_a_late_answer_is_not_for_the_next_question(fake):
     first = session.question
     session.run("status", "reset", seen=session.seen)
     second = session.question
-    session.answer(first, True)
+    session.answer(first.number, True)
     assert not calls and session.question is second
 
 
@@ -569,8 +585,13 @@ async def test_a_click_on_a_page_drawn_before_is_refused(fake, change):
     calls.clear()
     session.run("items", "identify", "0", seen=drawn)
     assert session.error == S.ADDRESSES_CHANGED
-    session.edit(("items", 0, None, "rows"), "0", "level", 5, 40, seen=drawn)
-    assert not calls and not session.edits
+    session.edit("items", "rows", "0", "level", 5, seen=drawn)
+    session.select("items", "rows", "0", seen=drawn)
+    assert not calls and not session.edits and not session.selected
+    kept = {("items", session.channel, None, "rows"): {"0": {"level": 5}}}
+    session.edits.update(kept)
+    session.discard("items", "rows", seen=drawn)
+    assert session.edits == kept
     session.run("items", "identify", "0", seen=session.seen)
     assert len(calls) == 1 and not session.error
 
@@ -578,11 +599,12 @@ async def test_a_click_on_a_page_drawn_before_is_refused(fake, change):
 async def test_what_is_entered_during_a_write_is_not_lost_unnoticed(fake):
     calls = []
     session = _session(lambda *args: calls.append(args))
-    table = ("items", 0, None, "rows")
-    session.edit(table, "0", "level", 50, 40, seen=session.seen)
+    session.pages[("items", 0, None)] = _READ
+    table = ("items", "rows")
+    session.edit(*table, "0", "level", 50, seen=session.seen)
     session.run("items", "write", seen=session.seen)
-    session.edit(table, "0", "level", 60, 40, seen=session.seen)
-    assert session.cell(table, "0", "level", 40) == 50
+    session.edit(*table, "0", "level", 60, seen=session.seen)
+    assert session.snapshot("items").edits["rows"]["0"] == {"level": 50}
     await _finish(calls)
     assert fake.calls[-1][6] == {"0": {"level": 50}}
 
@@ -607,6 +629,24 @@ def test_a_session_kept_too_long_reaches_no_other_device(fake, change):
         calls[-1][1].validate_device(target)
     assert sessions.of(target) is not session
     assert not sessions.of(target).allow_changes
+
+
+def test_what_an_input_does_not_take_is_not_valid(fake):
+    calls = []
+    session = _session(lambda *args: calls.append(args))
+    session.pages[("items", 0, None)] = _READ
+    for value in (6, 1.5, float("nan"), "2", True):
+        session.enter("status", "blink", "times", value)
+        session.run("status", "blink", seen=session.seen)
+    session.edit("items", "rows", "0", "level", 101, seen=session.seen)
+    session.run("items", "write", seen=session.seen)
+    session.choose_item("detail", 7)
+    session.read("detail")
+    assert not calls and session.item("detail") is None
+    with pytest.raises(ValueError, match="no input"):
+        session.enter("status", "blink", "nothing", 1)
+    with pytest.raises(ValueError, match="not about one item"):
+        session.choose_item("status", 1)
 
 
 @pytest.mark.parametrize("change", ["address", "application"])
@@ -638,7 +678,7 @@ def test_the_consent_is_not_back_with_the_old_address(fake):
     first, other = sessions.of(target), sessions.of(beside)
     first.allow(True)
     other.allow(True)
-    first.select(("items", 0, None, "rows"), "0")
+    first.select("items", "rows", "0", seen=first.seen)
     target.individual_address = "1.1.21"
     assert not sessions.of(target).allow_changes
     target.individual_address = "1.1.20"
@@ -647,3 +687,21 @@ def test_the_consent_is_not_back_with_the_old_address(fake):
     # One kept beyond that has no consent either; another device keeps its own.
     assert not first.allow_changes
     assert sessions.of(beside) is other and other.allow_changes
+
+
+def test_an_answer_for_the_device_that_was_there_before_is_refused(fake):
+    calls = []
+    sessions = ibus_sessions(lambda *args: calls.append(args))
+    target = device()
+    session = sessions.of(target)
+    session.allow(True)
+    session.run("status", "reset", seen=session.seen)
+    asked = session.question
+    target.individual_address = "1.1.21"
+    session = sessions.of(target)
+    session.allow(True)
+    session.run("status", "reset", seen=session.seen)
+    session.answer(asked.number, True)
+    assert not calls and session.question is not None
+    session.answer(session.question.number, True)
+    assert len(calls) == 1

@@ -7,17 +7,17 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.tests.abb_ibus_support import APP
-from editor_gui.plugins.project.ui.abb_ibus import (
-    AbbIbusPanel,
-    action_text,
-    param_text,
-    value_text,
-)
+from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
 from packages.vendor.tests.ibus_epos_support import Fn, description_files
 from xknxeditor.app.plugins.project.abb_ibus.session import (
     DescriptionLoader,
 )
 from xknxeditor.app.plugins.project.abb_ibus.strings import S, label, yes_no
+from xknxeditor.app.plugins.project.abb_ibus.view import (
+    action_text,
+    param_text,
+    value_text,
+)
 from xknxeditor.app.plugins.project.tests.abb_ibus_support import (
     _DETAIL,
     _GROUPS,
@@ -86,6 +86,33 @@ def test_showing_values_changes_nothing(fake, monkeypatch):
     )
     _render(panel, target)
     assert not state.edits
+
+
+def test_a_reading_that_is_no_number_is_no_change(fake, monkeypatch):
+    monkeypatch.setattr(fake, "pages", lambda: (_GROUPS,))
+    panel = _panel(lambda *args: None)
+    target = device()
+    state = panel.sessions.of(target)
+    state.allow_changes = True
+    state.pages[("groups", 0, 0)] = PageState(
+        rows={"members": [Row("0", 1, {"level": 3, "factor": float("nan")})]}
+    )
+    _render(panel, target)
+    assert not state.edits
+
+
+def test_the_tooltip_says_why_a_button_is_off(fake, monkeypatch):
+    monkeypatch.setattr(fake, "pages", lambda: (_STATUS,))
+    told = []
+    monkeypatch.setattr(imgui, "is_item_hovered", lambda *_: True)
+    monkeypatch.setattr(imgui, "set_tooltip", told.append)
+    panel = _panel(lambda *args: None)
+    _render(panel, device())
+    assert S.ALLOW_FIRST in told  # Reset; Blink needs no consent
+    told.clear()
+    panel.sessions.of(device()).allow(True)
+    _render(panel, device())
+    assert not told
 
 
 def test_a_device_without_an_individual_address_is_not_read(fake):
@@ -264,7 +291,7 @@ def test_actions_that_change_the_installation_need_the_consent(fake, monkeypatch
     assert len(calls) == 1 and calls[0][2] == "Blink"
     calls.clear()
     panel.sessions.of(target).busy = False
-    _click(monkeypatch, "Reset", dialog=0)
+    _click(monkeypatch, "Reset…", dialog=0)
     _render(panel, target, frames=1)
     assert not calls and panel.sessions.of(target).question is None
 
