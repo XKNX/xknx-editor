@@ -577,6 +577,8 @@ def test_an_incomplete_device_says_how_far_it_is_off(application) -> None:  # ty
     differs = ", ".join([S.BYTES(3) % {"count": 3}, S.GROUP_OBJECTS(1) % {"count": 1}])
     assert S.DETAIL_INCOMPLETE % {"what": differs} in detail
     assert S.DETAIL_MORE_EFFORT in detail
+    # Only their number is known here.
+    assert S.PLACES_UNKNOWN(3) % {"count": 3} in detail
     complete = RecoverService.entry_detail(_rf_entry(application))
     assert S.DETAIL_MORE_EFFORT not in complete
 

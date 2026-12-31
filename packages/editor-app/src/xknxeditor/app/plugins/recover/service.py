@@ -29,6 +29,7 @@ from xknxeditor.app.plugins.connection.service import (
     SHOWN_IN_OPERATIONS,
     refusals_shown,
 )
+from xknxeditor.app.plugins.recover.differences import differences_text
 from xknxeditor.app.plugins.recover.in_project import (
     ProjectDevices,
     ProjectMatches,
@@ -1034,6 +1035,8 @@ class RecoverService:
             }
             if parameters.limited:
                 detail += f", {S.DETAIL_MORE_EFFORT}"
+            if places := differences_text(parameters):
+                detail += f" | {places}"
         if name := recovered.dossier.friendly_name:
             detail += f" | {name}"
         order = recovered.dossier.order_info

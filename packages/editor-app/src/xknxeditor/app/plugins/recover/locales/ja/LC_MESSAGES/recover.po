@@ -378,3 +378,35 @@ msgstr[0] "非表示のデバイス%(count)d台"
 msgid "%(count)d of them selected"
 msgid_plural "%(count)d of them selected"
 msgstr[0] "うち選択済み%(count)d台"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "メモリ領域%(name)sのオフセット%(offset)d"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "メモリ領域%(name)sのオフセット%(offset)d（アドレス%(address)s）"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "オブジェクト%(object)sのプロパティ%(property)sのオフセット%(offset)d"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "オブジェクトタイプ%(type)s（%(number)d番目）のプロパティ%(property)sのオフセット%(offset)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s: デバイス %(device)s、予定 %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s: %(device)s、どの設定からも得られない値の一部"
+
+msgid "setting %(names)s"
+msgstr "設定 %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "製品の固定値 %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "ほか%(count)dバイト"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "%(count)dバイトの位置は不明です"

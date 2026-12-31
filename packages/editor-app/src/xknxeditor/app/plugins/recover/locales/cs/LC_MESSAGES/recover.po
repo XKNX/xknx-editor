@@ -414,3 +414,39 @@ msgid_plural "%(count)d of them selected"
 msgstr[0] "z toho %(count)d vybráno"
 msgstr[1] "z toho %(count)d vybrána"
 msgstr[2] "z toho %(count)d vybráno"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "offset %(offset)d v oblasti paměti %(name)s"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "offset %(offset)d v oblasti paměti %(name)s (adresa %(address)s)"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "offset %(offset)d ve vlastnosti %(property)s objektu %(object)s"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "offset %(offset)d ve vlastnosti %(property)s typu objektu %(type)s, č. %(number)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s: zařízení %(device)s, plánováno %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s: %(device)s, část hodnoty, kterou nedává žádné nastavení"
+
+msgid "setting %(names)s"
+msgstr "nastavení %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "pevná hodnota produktu %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "%(count)d další bajt"
+msgstr[1] "%(count)d další bajty"
+msgstr[2] "%(count)d dalších bajtů"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "místo %(count)d bajtu není známo"
+msgstr[1] "místa %(count)d bajtů nejsou známa"
+msgstr[2] "místa %(count)d bajtů nejsou známa"
