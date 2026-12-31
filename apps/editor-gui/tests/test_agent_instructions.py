@@ -115,7 +115,12 @@ def checkout() -> Path:
 
 
 def test_the_files_of_the_repository_are_found(checkout: Path) -> None:
-    assert {"AGENTS.md", "apps/editor-gui/AGENTS.md"} <= set(_agents_files(checkout))
+    assert {
+        "AGENTS.md",
+        "apps/editor-gui/AGENTS.md",
+        "apps/editor-mcp/AGENTS.md",
+        "packages/editor-app/AGENTS.md",
+    } <= set(_agents_files(checkout))
     assert any((checkout / _DETAILS).glob("*.md"))
 
 

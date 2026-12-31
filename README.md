@@ -464,7 +464,7 @@ uv run ruff check              # Lint
 uv run pyright                 # Type check
 ```
 
-See `AGENTS.md` and `apps/editor-gui/AGENTS.md` for architecture notes and conventions.
+See `AGENTS.md` for architecture notes and conventions; it names the files with the rules for the GUI, the services and the MCP server.
 
 To test unreleased `xknx` changes, clone it as a sibling and add a `[tool.uv.sources]` override in
 `apps/editor-gui/pyproject.toml` (`xknx = { path = "../../../xknx", editable = true }`), then

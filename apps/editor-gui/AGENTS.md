@@ -32,39 +32,28 @@ Plugins are instantiated and wired directly in `app/wiring.py::WiringMixin.__ini
 
 Plugins that need to interact (e.g. the Monitor listening to the CEMI frames of the KNX connection) only do so through a shared service on `PluginAPI`, never by holding a reference to another plugin instance directly.
 
-Give each integration a package under `packages/` like `packages/home-assistant` with the service, locales and MCP tools. Only the GUI depends on it. Use the same name for its Python module and GUI plugin under `editor_gui/plugins/`. Include the package in `test_import_layers.py`, `test_translations.py` and `test_text_properties.py` and match its `messages.py` to the plugin’s `strings.py`. List its service, window and MCP registration function together in `INTEGRATIONS` in `editor_gui/app/integrations.py`. Import the tools inside that function so they load only when the server starts.
+A new integration gets a package of its own: see `packages/editor-app/AGENTS.md`.
 
 An integration can supply a `program_socket` factory on `GuiIntegration` that takes the wake callback and returns a `ProgramSocket` with its path, enabled check and handler. The web server owns the route and all access checks and passes only an accepted websocket to the handler.
 
 ## Conventions
 
+- An import, an export or a backup started from a window runs in a thread that exiting asks about: see `running_tasks` in `packages/editor-app/AGENTS.md`.
 - Add new `KnxGuiApp` members to the matching module in `editor_gui/app/`. Declare the attributes and methods they use from other app modules in `Declared` under `TYPE_CHECKING`.
-- `ProjectService` is split into topic mixins in `packages/editor-app/src/xknxeditor/app/plugins/project/service_mixins/`. Add new members to the matching module or create a new one. Declare the service members each mixin uses from the others in `Declared` (`service_mixins/_declared.py`) under `TYPE_CHECKING`.
-- Import from the modules of `packages/editor-app/src/xknxeditor/app/plugins/connection`, not the package: it imports nothing, as `cemi_diagnostics` builds on `xknx_server.compat`.
-- `packages/editor-app/src/xknxeditor/app/plugins/connection/xknx_usb/` is a copy of `xknx.io.usb` (see `docs/features/usb.md` in the main folder): change it in the xknx fork first, then in the copy. Drop the copy for `xknx.io.usb` once an xknx release has it.
-- MCP tools access the project and the catalog only through `McpContext.run_locked` or a helper that uses it.
 - A new program-wide setting belongs in the Settings window (`settings_window.py`), not in a menu.
 - A new menu item belongs in the menu and in the command palette (`menu_actions()`, `widgets/menu_action.py`), which `src/editor_gui/tests/test_palette_menus.py` checks.
 - New filters use the shared `editor_gui.widgets.filter_box` and find rows with `xknxeditor.app.word_search`: each word anywhere in the row or the groups above it, in any order.
 - Drop-downs use `combo`, or `begin_combo` with each entry drawn by `combo_entry` (`editor_gui.widgets.combo`), not `imgui.selectable`.
-- A new dependency must have musllinux wheels for Home Assistant's Python (x86_64 and aarch64): the editor is installed there without building.
 - Do NOT `set_assets_folder` to a dir without `fonts/`, or the default font breaks.
 - All user-facing strings must be defined in each plugin's `strings.py` (or the `src/editor_gui/strings/` package for app-wide strings, `widgets/strings.py` for shared widgets) for i18n support
-- Start a worker thread the user would miss when the app exits (an import, an export, a backup) with `xknxeditor.app.running_tasks.start` (or `running` around the work, `run_background` does it): exiting asks about it first and then cancels it or waits for it.
 - Panels hold their own internal state; shared state is accessed via dependency-injected callbacks
 - A view that reads the whole project only to tell something (Health, Device Overview, monitor names, status bar) follows an edit through `PluginAPI.late_view` (`late_views.py`): one per frame, after the frame that shows the edit, keeping its old content until then. What an action uses (an export, a value sent, an edit) is read anew when it runs
-- Catalog stores immutable templates; project stores device instances with overrides
 - Catalog search results must distinguish file and application variants directly in the table: show filename, program number/version, mask version, size and update date alongside name, manufacturer and order numbers. Expose all remaining metadata in selectable details.
 - Alternative catalog columns start with a header-width manufacturer column, then name, order number, a header-width "Version" column, filename, followed by the remaining metadata. Give columns explicit initial widths and change the table ID when an incompatible column layout would otherwise restore unusable saved widths.
 - Alternative catalog program versions are hexadecimal bytes. Display them through `application_version_text(int(value, 16))` (23 becomes 2.3, 2A becomes 2.10), keeping the raw value in metadata.
 - Catalog text search ranks manufacturer matches before incidental matches in hexadecimal application IDs; never let normalization match across adjacent metadata fields. Reset the table scroll position when the search changes. Size the manufacturer column to its header, not its longest cell.
 - Local catalog search results must remain fully accessible in the GUI. Render only visible rows instead of imposing an arbitrary result limit; keep clipped table rows a uniform height.
 - ImGui collapsing headers do not create an ID scope. Give their contents a `push_id` scope when a button can have the same translated label as the header; test forms with all sections open.
-- Visibility (visible_com_objects, visible_parameters) computed at runtime, never baked into templates
-- Use one mapping and native provider per plugin family; keep profile and codec decisions in the provider. The exception is the Busch-Jaeger SmartTouch: its configuration is the application's parameters and its group objects come from the product's module objects, so it uses `ProjectService.smarttouch_*` operations instead of a provider.
-- Select saved plugin configurations automatically; reading them must not change original blobs or group links.
-- Copies of a device get its plug-in data (`packages/editor-app/src/xknxeditor/app/plugins/project/service_mixins/plugin_copy.py`). Data that holds what is one device's own (its address or id, devices found on its bus, group addresses) needs a rule there or in the provider's `data_for`; what a copy does not get is told through `on_lost`.
-- Validate native images before bus access, with no placeholder fallback. Keep preflight read-only and full programming enabled for valid, implemented profiles.
 
 ## Browser UI (`--web`)
 
