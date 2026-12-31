@@ -313,6 +313,9 @@ msgstr "Datos del plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivos DALI encontrados y sus asignaciones"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Escenas DALI guardadas, programación horaria y nombres (canal {channel})"
+
 msgid "Line and individual address"
 msgstr "Línea y dirección individual"
 
@@ -2724,8 +2727,14 @@ msgstr "Dirección aleatoria"
 msgid "Read DALI Bus"
 msgstr "Leer bus DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Vista de solo lectura. La jerarquía es una reconstrucción aproximada a partir de los prefijos de los nombres de parámetros; los nombres y las agrupaciones pueden ser aproximados. La escritura de valores aún no está disponible."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Los ajustes solo se guardan en el proyecto, una descarga no los envía. Para llevarlos a la pantalla, usa {button} y el programa del fabricante."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Los cambios se guardan en el proyecto. Envía los datos DALI guardados a la pasarela con {button}: una descarga normal solo envía los parámetros del dispositivo."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Los cambios se guardan en el proyecto. Envía los datos DALI guardados a la pasarela con los botones de programación de la pestaña {tab}: una descarga normal solo envía los parámetros del dispositivo."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Leyendo el bus DALI desde el objeto {object_index}…"
@@ -7408,3 +7417,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "Se ha omitido {count} dispositivo: entretanto se ha movido o eliminado."
 msgstr[1] "Se han omitido {count} de dispositivos: entretanto se han movido o eliminado."
 msgstr[2] "Se han omitido {count} dispositivos: entretanto se han movido o eliminado."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} de {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (corriente de la fuente de alimentación desconocida)"

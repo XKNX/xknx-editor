@@ -1,0 +1,626 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Acest dispozitiv este configurat cu aplicația JAX de la Griesser, pe care XKNX Editor nu o poate rula. Configurația realizată cu ea este afișată în fila {tab} și este scrisă în dispozitiv prin programarea normală, dar poate fi modificată numai cu aplicația respectivă."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "Dispozitivul nu este un actuator Griesser JAX."
+
+msgid "Mode"
+msgstr "Mod"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Configurat cu aplicația producătorului"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Mod clasic: parametrii reprezintă configurația; o configurație stocată de aplicație nu este folosită"
+
+msgid "Stored Configuration"
+msgstr "Configurație stocată"
+
+msgid "None"
+msgstr "Niciunul"
+
+msgid "Stored with the device"
+msgstr "Stocată împreună cu dispozitivul"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Realizată cu o altă aplicație a producătorului ({app})"
+
+msgid "Storage Version"
+msgstr "Versiune de stocare"
+
+msgid "App Version"
+msgstr "Versiunea aplicației"
+
+msgid "Parameters"
+msgstr "Parametri"
+
+msgid "They hold the stored configuration"
+msgstr "Conțin configurația stocată"
+
+msgid "They do not hold the stored configuration"
+msgstr "Nu conțin configurația stocată"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "Parametrii nu conțin configurația stocată. O programare scrie parametrii așa cum sunt; deschideți dispozitivul în aplicația producătorului pentru a scrie din nou configurația în ei."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "Configurația din parametri nu poate fi citită: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "Configurația stocată a fost salvată de o versiune mai veche a aplicației producătorului (versiunea de stocare {version}). Deschideți o dată dispozitivul în aplicație pentru a o actualiza."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "Configurația stocată a fost salvată de o versiune mai nouă a aplicației producătorului (versiunea de stocare {version}), pe care XKNX Editor nu o poate citi încă."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Configurația stocată nu poate fi citită: {error}"
+
+msgid "Device"
+msgstr "Dispozitiv"
+
+msgid "Channel {number}"
+msgstr "Canalul {number}"
+
+msgid "Inactive"
+msgstr "Inactiv"
+
+msgid "No functions"
+msgstr "Nicio funcție"
+
+msgid "High priority"
+msgstr "Prioritate ridicată"
+
+msgid "Low priority"
+msgstr "Prioritate scăzută"
+
+msgid "Local Inputs"
+msgstr "Intrări locale"
+
+msgid "LEDs"
+msgstr "LED-uri"
+
+msgid "Inputs"
+msgstr "Intrări"
+
+msgid "Outputs"
+msgstr "Ieșiri"
+
+msgid "Group Objects"
+msgstr "Obiecte de comunicare"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "Obiectele de comunicare pe care le folosește configurația, așa cum le indică parametrii. Faceți clic pe un rând pentru a afișa obiectul în fila Obiecte de comunicare."
+
+msgid "Firmware Modules"
+msgstr "Module firmware"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "Modulele din firmware-ul dispozitivului de care are nevoie configurația."
+
+msgid "Setting"
+msgstr "Setare"
+
+msgid "Value"
+msgstr "Valoare"
+
+msgid "Kind"
+msgstr "Tip"
+
+msgid "Number"
+msgstr "Număr"
+
+msgid "Group Object"
+msgstr "Obiect de comunicare"
+
+msgid "Name"
+msgstr "Nume"
+
+msgid "Size"
+msgstr "Dimensiune"
+
+msgid "Function"
+msgstr "Funcție"
+
+msgid "Channels"
+msgstr "Canale"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Afișează obiectul de comunicare în fila Obiecte de comunicare."
+
+msgid "The device has no group object with this number."
+msgstr "Dispozitivul nu are niciun obiect de comunicare cu acest număr."
+
+msgid "Yes"
+msgstr "Da"
+
+msgid "No"
+msgstr "Nu"
+
+msgid "Stack"
+msgstr "Stivă"
+
+msgid "Functions of Equal Priority"
+msgstr "Funcții cu prioritate egală"
+
+msgid "Path"
+msgstr "Cale"
+
+msgid "Channel Settings"
+msgstr "Setările canalului"
+
+msgid "Operation"
+msgstr "Acționare"
+
+msgid "Automatic Mode"
+msgstr "Mod automat"
+
+msgid "Command Input"
+msgstr "Intrare comenzi"
+
+msgid "Safety Command Input"
+msgstr "Intrare comenzi de siguranță"
+
+msgid "BMS Control"
+msgstr "Comandă BMS"
+
+msgid "Safety BMS Control"
+msgstr "Comandă BMS de siguranță"
+
+msgid "Scene"
+msgstr "Scenă"
+
+msgid "Switch 2-Fold"
+msgstr "Întrerupător dublu"
+
+msgid "Switch 4-Fold"
+msgstr "Întrerupător cvadruplu"
+
+msgid "Griesser Object: Operation"
+msgstr "Obiect Griesser: acționare"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Obiect Griesser: mod automat"
+
+msgid "Griesser Object: Time"
+msgstr "Obiect Griesser: program orar"
+
+msgid "Griesser Object: Safety"
+msgstr "Obiect Griesser: siguranță"
+
+msgid "Room Template"
+msgstr "Șablon de încăpere"
+
+msgid "Group object (input)"
+msgstr "Obiect de comunicare (intrare)"
+
+msgid "Local input"
+msgstr "Intrare locală"
+
+msgid "Radio input"
+msgstr "Intrare radio"
+
+msgid "Group object (output)"
+msgstr "Obiect de comunicare (ieșire)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Blocare"
+
+msgid "Limitation"
+msgstr "Limitare"
+
+msgid "Command Behaviour"
+msgstr "Comportamentul comenzilor"
+
+msgid "Facade Product"
+msgstr "Produs de fațadă"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "Shading Positions"
+msgstr "Poziții de umbrire"
+
+msgid "Initial Behaviour"
+msgstr "Comportament inițial"
+
+msgid "Feedback"
+msgstr "Semnalizare"
+
+msgid "Status Feedback"
+msgstr "Semnalizare stare"
+
+msgid "Operating Data"
+msgstr "Date de funcționare"
+
+msgid "Building Management"
+msgstr "Managementul clădirii"
+
+msgid "Description"
+msgstr "Descriere"
+
+msgid "Device LED"
+msgstr "LED-ul dispozitivului"
+
+msgid "Limitations of Lower Functions"
+msgstr "Limitările funcțiilor inferioare"
+
+msgid "Operating Philosophy"
+msgstr "Filozofie de acționare"
+
+msgid "Diagnostic Logging"
+msgstr "Jurnal de diagnosticare"
+
+msgid "Debug Logging"
+msgstr "Jurnal de depanare"
+
+msgid "Lock-Out Ends After"
+msgstr "Blocarea se încheie după"
+
+msgid "Limited To"
+msgstr "Limitat la"
+
+msgid "Free Positions"
+msgstr "Poziții permise"
+
+msgid "Free Height"
+msgstr "Înălțime permisă"
+
+msgid "Free Angle"
+msgstr "Unghi permis"
+
+msgid "Commands For"
+msgstr "Comenzi pentru"
+
+msgid "Repeat After Lock-Out"
+msgstr "Repetare după blocare"
+
+msgid "Commands Reset"
+msgstr "Resetarea comenzilor"
+
+msgid "Input"
+msgstr "Intrare"
+
+msgid "Contacts"
+msgstr "Contacte"
+
+msgid "LED Display"
+msgstr "Afișare LED"
+
+msgid "Bus Objects"
+msgstr "Obiecte de magistrală"
+
+msgid "Product"
+msgstr "Produs"
+
+msgid "Product Family"
+msgstr "Familie de produse"
+
+msgid "Product Type"
+msgstr "Tip de produs"
+
+msgid "Slat Turnover Time"
+msgstr "Timp de rotire a lamelelor"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Timp de rotire a lamelelor (deschidere)"
+
+msgid "Step Time"
+msgstr "Timp de pas"
+
+msgid "Step Behaviour"
+msgstr "Comportament la pas"
+
+msgid "Positioning"
+msgstr "Poziționare"
+
+msgid "Play at Turnover"
+msgstr "Joc la rotire"
+
+msgid "Limit Switches"
+msgstr "Limitatoare de cursă"
+
+msgid "Edition"
+msgstr "Ediție"
+
+msgid "Relay Switch Time"
+msgstr "Timp de comutare a releului"
+
+msgid "Transit Time Measurement"
+msgstr "Măsurarea timpului de cursă"
+
+msgid "Transit Time Up"
+msgstr "Timp de cursă la urcare"
+
+msgid "Transit Time Down"
+msgstr "Timp de cursă la coborâre"
+
+msgid "Follow-Up Time Up"
+msgstr "Timp suplimentar la urcare"
+
+msgid "Follow-Up Time Down"
+msgstr "Timp suplimentar la coborâre"
+
+msgid "Start-Up Delay"
+msgstr "Întârziere la pornire"
+
+msgid "Swapped Inputs"
+msgstr "Intrări inversate"
+
+msgid "Shading Position"
+msgstr "Poziție de umbrire"
+
+msgid "Position Correction"
+msgstr "Corecție de poziție"
+
+msgid "On Bus Failure"
+msgstr "La căderea magistralei"
+
+msgid "On Bus Return"
+msgstr "La revenirea magistralei"
+
+msgid "On Power Return"
+msgstr "La revenirea alimentării"
+
+msgid "After a Reset"
+msgstr "După o resetare"
+
+msgid "Send Position"
+msgstr "Trimitere poziție"
+
+msgid "Position Feedback"
+msgstr "Semnalizare poziție"
+
+msgid "Send Again"
+msgstr "Retrimitere"
+
+msgid "Sending Step"
+msgstr "Pas de trimitere"
+
+msgid "Motor Operating Hours"
+msgstr "Ore de funcționare a motorului"
+
+msgid "Blind Operating Hours"
+msgstr "Ore de funcționare a jaluzelei"
+
+msgid "Motor Cycles"
+msgstr "Ciclurile motorului"
+
+msgid "Relay Cycles"
+msgstr "Ciclurile releului"
+
+msgid "Motor Overcurrent"
+msgstr "Supracurentul motorului"
+
+msgid "Motor Power"
+msgstr "Puterea motorului"
+
+msgid "Device Voltage"
+msgstr "Tensiunea dispozitivului"
+
+msgid "Send BMS Object"
+msgstr "Trimitere obiect BMS"
+
+msgid "BMS Coding"
+msgstr "Codificare BMS"
+
+msgid "Upper End Position"
+msgstr "Poziție finală superioară"
+
+msgid "Lower End Position"
+msgstr "Poziție finală inferioară"
+
+msgid "In the Shading Area"
+msgstr "În zona de umbrire"
+
+msgid "Target Reached"
+msgstr "Țintă atinsă"
+
+msgid "Position Unknown"
+msgstr "Poziție necunoscută"
+
+msgid "Up Not Possible"
+msgstr "Urcare imposibilă"
+
+msgid "Angle Not Possible"
+msgstr "Unghi imposibil"
+
+msgid "Restricted Operation"
+msgstr "Funcționare restricționată"
+
+msgid "Check Motor"
+msgstr "Verificare motor"
+
+msgid "Check Installation"
+msgstr "Verificare instalație"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Blocarea modului automat"
+
+msgid "Operation Lock-Out"
+msgstr "Blocarea acționării"
+
+msgid "Safety Lock-Out"
+msgstr "Blocare de siguranță"
+
+msgid "Channel Defect"
+msgstr "Canal defect"
+
+msgid "On"
+msgstr "Activat"
+
+msgid "Off"
+msgstr "Dezactivat"
+
+msgid "Always on"
+msgstr "Întotdeauna aprins"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "Timp de 30 de minute după o resetare sau după apăsarea unui buton de test"
+
+msgid "Always off"
+msgstr "Întotdeauna stins"
+
+msgid "Taken into account"
+msgstr "Luate în considerare"
+
+msgid "Not taken into account"
+msgstr "Neluate în considerare"
+
+msgid "KNX standard"
+msgstr "Standard KNX"
+
+msgid "Off (eco mode)"
+msgstr "Dezactivat (mod eco)"
+
+msgid "Positions P1 to P4"
+msgstr "Pozițiile de la P1 la P4"
+
+msgid "Height"
+msgstr "Înălțime"
+
+msgid "Angle"
+msgstr "Unghi"
+
+msgid "Height and angle"
+msgstr "Înălțime și unghi"
+
+msgid "Safety"
+msgstr "Siguranță"
+
+msgid "Automatic mode"
+msgstr "Mod automat"
+
+msgid "Those before the lock-out"
+msgstr "Cele dinaintea blocării"
+
+msgid "All"
+msgstr "Toate"
+
+msgid "Never"
+msgstr "Niciodată"
+
+msgid "When a lock-out starts"
+msgstr "La începutul unei blocări"
+
+msgid "When a lock-out ends"
+msgstr "La sfârșitul unei blocări"
+
+msgid "Bus"
+msgstr "Magistrală"
+
+msgid "Radio"
+msgstr "Radio"
+
+msgid "Up"
+msgstr "Urcare"
+
+msgid "Down 1"
+msgstr "Coborâre 1"
+
+msgid "Down"
+msgstr "Coborâre"
+
+msgid "Status of the channel"
+msgstr "Starea canalului"
+
+msgid "From the bus"
+msgstr "De pe magistrală"
+
+msgid "Only 1-bit objects"
+msgstr "Doar obiecte de 1 bit"
+
+msgid "All objects"
+msgstr "Toate obiectele"
+
+msgid "From the top"
+msgstr "De sus"
+
+msgid "From the bottom"
+msgstr "De jos"
+
+msgid "From the top or the bottom"
+msgstr "De sus sau de jos"
+
+msgid "2 limit switches"
+msgstr "2 limitatoare de cursă"
+
+msgid "3 limit switches"
+msgstr "3 limitatoare de cursă"
+
+msgid "Down 1 and Down 2"
+msgstr "Coborâre 1 și coborâre 2"
+
+msgid "Up and Down"
+msgstr "Urcare și coborâre"
+
+msgid "Down 2"
+msgstr "Coborâre 2"
+
+msgid "Not active"
+msgstr "Inactiv"
+
+msgid "No positioning"
+msgstr "Fără poziționare"
+
+msgid "Shading position"
+msgstr "Poziție de umbrire"
+
+msgid "Position P1 to P4"
+msgstr "Poziție de la P1 la P4"
+
+msgid "Only when read"
+msgstr "Doar la citire"
+
+msgid "When the target is reached"
+msgstr "La atingerea țintei"
+
+msgid "When the position changes"
+msgstr "La schimbarea poziției"
+
+msgid "Can be suppressed"
+msgstr "Poate fi suprimată"
+
+msgid "Always active"
+msgstr "Întotdeauna activă"
+
+msgid "1-bit object"
+msgstr "Obiect de 1 bit"
+
+msgid "RGB object"
+msgstr "Obiect RGB"
+
+msgid "RGB and 1-bit objects"
+msgstr "Obiecte RGB și de 1 bit"
+
+msgid "When the limit is exceeded"
+msgstr "La depășirea limitei"
+
+msgid "When a fault changes"
+msgstr "La schimbarea unei defecțiuni"
+
+msgid "On every change"
+msgstr "La fiecare schimbare"
+
+msgid "{position} Time"
+msgstr "Timp {position}"
+
+msgid "{position} Measured From"
+msgstr "{position} măsurat de la"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "Partajată cu canalul {channels}"
+msgstr[1] "Partajată cu canalele {channels}"
+msgstr[2] "Partajată cu canalele {channels}"

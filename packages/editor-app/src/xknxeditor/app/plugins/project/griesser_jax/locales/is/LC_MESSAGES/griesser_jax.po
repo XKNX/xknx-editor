@@ -1,0 +1,625 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: is\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Þetta tæki er stillt með JAX-forriti Griesser, sem XKNX Editor getur ekki keyrt. Stillingarnar sem gerðar voru með því eru sýndar á flipanum {tab} og forritaðar með venjulegri niðurhleðslu, en þeim er aðeins hægt að breyta með því forriti."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "Tækið er ekki Griesser JAX-stýring."
+
+msgid "Mode"
+msgstr "Hamur"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Stillt með forriti framleiðanda"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Hefðbundinn hamur: færibreyturnar eru stillingarnar, stillingar sem forritið hefur vistað eru ekki notaðar"
+
+msgid "Stored Configuration"
+msgstr "Vistaðar stillingar"
+
+msgid "None"
+msgstr "Ekkert"
+
+msgid "Stored with the device"
+msgstr "Vistaðar með tækinu"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Gerðar með öðru forriti framleiðanda ({app})"
+
+msgid "Storage Version"
+msgstr "Útgáfa vistunar"
+
+msgid "App Version"
+msgstr "Útgáfa forrits"
+
+msgid "Parameters"
+msgstr "Færibreytur"
+
+msgid "They hold the stored configuration"
+msgstr "Þær innihalda vistuðu stillingarnar"
+
+msgid "They do not hold the stored configuration"
+msgstr "Þær innihalda ekki vistuðu stillingarnar"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "Færibreyturnar innihalda ekki vistuðu stillingarnar. Niðurhleðsla forritar færibreyturnar eins og þær eru; opnaðu tækið í forriti framleiðanda til að skrifa stillingarnar aftur í þær."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "Ekki er hægt að lesa stillingarnar í færibreytunum: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "Vistuðu stillingarnar voru vistaðar með eldri útgáfu af forriti framleiðanda (útgáfa vistunar {version}). Opnaðu tækið einu sinni í forritinu til að uppfæra þær."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "Vistuðu stillingarnar voru vistaðar með nýrri útgáfu af forriti framleiðanda (útgáfa vistunar {version}), sem XKNX Editor getur ekki enn lesið."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Ekki er hægt að lesa vistuðu stillingarnar: {error}"
+
+msgid "Device"
+msgstr "Tæki"
+
+msgid "Channel {number}"
+msgstr "Rás {number}"
+
+msgid "Inactive"
+msgstr "Óvirk"
+
+msgid "No functions"
+msgstr "Engar aðgerðir"
+
+msgid "High priority"
+msgstr "Hár forgangur"
+
+msgid "Low priority"
+msgstr "Lágur forgangur"
+
+msgid "Local Inputs"
+msgstr "Staðbundin inntök"
+
+msgid "LEDs"
+msgstr "LED-ljós"
+
+msgid "Inputs"
+msgstr "Inntök"
+
+msgid "Outputs"
+msgstr "Úttök"
+
+msgid "Group Objects"
+msgstr "Samskiptahlutir"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "Samskiptahlutirnir sem stillingarnar nota, eins og færibreyturnar tilgreina þá. Smelltu á línu til að sýna hlutinn á flipanum Samskiptahlutir."
+
+msgid "Firmware Modules"
+msgstr "Fastbúnaðareiningar"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "Einingar í fastbúnaði tækisins sem stillingarnar þurfa."
+
+msgid "Setting"
+msgstr "Stilling"
+
+msgid "Value"
+msgstr "Gildi"
+
+msgid "Kind"
+msgstr "Tegund"
+
+msgid "Number"
+msgstr "Númer"
+
+msgid "Group Object"
+msgstr "Samskiptahlutur"
+
+msgid "Name"
+msgstr "Heiti"
+
+msgid "Size"
+msgstr "Stærð"
+
+msgid "Function"
+msgstr "Aðgerð"
+
+msgid "Channels"
+msgstr "Rásir"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Sýnir samskiptahlutinn á flipanum Samskiptahlutir."
+
+msgid "The device has no group object with this number."
+msgstr "Tækið hefur engan samskiptahlut með þessu númeri."
+
+msgid "Yes"
+msgstr "Já"
+
+msgid "No"
+msgstr "Nei"
+
+msgid "Stack"
+msgstr "Stafli"
+
+msgid "Functions of Equal Priority"
+msgstr "Aðgerðir með jafnan forgang"
+
+msgid "Path"
+msgstr "Leið"
+
+msgid "Channel Settings"
+msgstr "Rásarstillingar"
+
+msgid "Operation"
+msgstr "Stjórnun"
+
+msgid "Automatic Mode"
+msgstr "Sjálfvirkur hamur"
+
+msgid "Command Input"
+msgstr "Skipanainntak"
+
+msgid "Safety Command Input"
+msgstr "Öryggisskipanainntak"
+
+msgid "BMS Control"
+msgstr "BMS-stýring"
+
+msgid "Safety BMS Control"
+msgstr "BMS-öryggisstýring"
+
+msgid "Scene"
+msgstr "Sena"
+
+msgid "Switch 2-Fold"
+msgstr "Tvöfaldur rofi"
+
+msgid "Switch 4-Fold"
+msgstr "Fjórfaldur rofi"
+
+msgid "Griesser Object: Operation"
+msgstr "Griesser-hlutur: stjórnun"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Griesser-hlutur: sjálfvirkur hamur"
+
+msgid "Griesser Object: Time"
+msgstr "Griesser-hlutur: tími"
+
+msgid "Griesser Object: Safety"
+msgstr "Griesser-hlutur: öryggi"
+
+msgid "Room Template"
+msgstr "Herbergissniðmát"
+
+msgid "Group object (input)"
+msgstr "Samskiptahlutur (inntak)"
+
+msgid "Local input"
+msgstr "Staðbundið inntak"
+
+msgid "Radio input"
+msgstr "Þráðlaust inntak"
+
+msgid "Group object (output)"
+msgstr "Samskiptahlutur (úttak)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Læsing"
+
+msgid "Limitation"
+msgstr "Takmörkun"
+
+msgid "Command Behaviour"
+msgstr "Hegðun skipana"
+
+msgid "Facade Product"
+msgstr "Framhliðarvara"
+
+msgid "Motor"
+msgstr "Mótor"
+
+msgid "Shading Positions"
+msgstr "Skyggingarstöður"
+
+msgid "Initial Behaviour"
+msgstr "Upphafshegðun"
+
+msgid "Feedback"
+msgstr "Endurgjöf"
+
+msgid "Status Feedback"
+msgstr "Stöðuendurgjöf"
+
+msgid "Operating Data"
+msgstr "Rekstrargögn"
+
+msgid "Building Management"
+msgstr "Hússtjórnun"
+
+msgid "Description"
+msgstr "Lýsing"
+
+msgid "Device LED"
+msgstr "LED-ljós tækis"
+
+msgid "Limitations of Lower Functions"
+msgstr "Takmarkanir lægri aðgerða"
+
+msgid "Operating Philosophy"
+msgstr "Stjórnunarhugmyndafræði"
+
+msgid "Diagnostic Logging"
+msgstr "Greiningarskráning"
+
+msgid "Debug Logging"
+msgstr "Villuleitarskráning"
+
+msgid "Lock-Out Ends After"
+msgstr "Læsingu lýkur eftir"
+
+msgid "Limited To"
+msgstr "Takmarkað við"
+
+msgid "Free Positions"
+msgstr "Frjálsar stöður"
+
+msgid "Free Height"
+msgstr "Frjáls hæð"
+
+msgid "Free Angle"
+msgstr "Frjálst horn"
+
+msgid "Commands For"
+msgstr "Skipanir fyrir"
+
+msgid "Repeat After Lock-Out"
+msgstr "Endurtaka eftir læsingu"
+
+msgid "Commands Reset"
+msgstr "Endurstilling skipana"
+
+msgid "Input"
+msgstr "Inntak"
+
+msgid "Contacts"
+msgstr "Snertur"
+
+msgid "LED Display"
+msgstr "LED-birting"
+
+msgid "Bus Objects"
+msgstr "Brautarhlutir"
+
+msgid "Product"
+msgstr "Vara"
+
+msgid "Product Family"
+msgstr "Vörufjölskylda"
+
+msgid "Product Type"
+msgstr "Vörutegund"
+
+msgid "Slat Turnover Time"
+msgstr "Snúningstími rimla"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Snúningstími rimla (opið)"
+
+msgid "Step Time"
+msgstr "Skreftími"
+
+msgid "Step Behaviour"
+msgstr "Skrefhegðun"
+
+msgid "Positioning"
+msgstr "Staðsetning"
+
+msgid "Play at Turnover"
+msgstr "Slag við snúning"
+
+msgid "Limit Switches"
+msgstr "Endarofar"
+
+msgid "Edition"
+msgstr "Útgáfa"
+
+msgid "Relay Switch Time"
+msgstr "Skiptitími liða"
+
+msgid "Transit Time Measurement"
+msgstr "Mæling hreyfitíma"
+
+msgid "Transit Time Up"
+msgstr "Hreyfitími upp"
+
+msgid "Transit Time Down"
+msgstr "Hreyfitími niður"
+
+msgid "Follow-Up Time Up"
+msgstr "Eftirhlaupstími upp"
+
+msgid "Follow-Up Time Down"
+msgstr "Eftirhlaupstími niður"
+
+msgid "Start-Up Delay"
+msgstr "Ræsingartöf"
+
+msgid "Swapped Inputs"
+msgstr "Víxluð inntök"
+
+msgid "Shading Position"
+msgstr "Skyggingarstaða"
+
+msgid "Position Correction"
+msgstr "Leiðrétting stöðu"
+
+msgid "On Bus Failure"
+msgstr "Við brautarrof"
+
+msgid "On Bus Return"
+msgstr "Við endurkomu brautar"
+
+msgid "On Power Return"
+msgstr "Við endurkomu rafmagns"
+
+msgid "After a Reset"
+msgstr "Eftir endurræsingu"
+
+msgid "Send Position"
+msgstr "Senda stöðu"
+
+msgid "Position Feedback"
+msgstr "Endurgjöf stöðu"
+
+msgid "Send Again"
+msgstr "Senda aftur"
+
+msgid "Sending Step"
+msgstr "Sendiskref"
+
+msgid "Motor Operating Hours"
+msgstr "Rekstrarstundir mótors"
+
+msgid "Blind Operating Hours"
+msgstr "Rekstrarstundir gluggahlífar"
+
+msgid "Motor Cycles"
+msgstr "Lotur mótors"
+
+msgid "Relay Cycles"
+msgstr "Lotur liða"
+
+msgid "Motor Overcurrent"
+msgstr "Yfirstraumur mótors"
+
+msgid "Motor Power"
+msgstr "Afl mótors"
+
+msgid "Device Voltage"
+msgstr "Spenna tækis"
+
+msgid "Send BMS Object"
+msgstr "Senda BMS-hlut"
+
+msgid "BMS Coding"
+msgstr "BMS-kóðun"
+
+msgid "Upper End Position"
+msgstr "Efri endastaða"
+
+msgid "Lower End Position"
+msgstr "Neðri endastaða"
+
+msgid "In the Shading Area"
+msgstr "Á skyggingarsvæði"
+
+msgid "Target Reached"
+msgstr "Marki náð"
+
+msgid "Position Unknown"
+msgstr "Óþekkt staða"
+
+msgid "Up Not Possible"
+msgstr "Ekki hægt að fara upp"
+
+msgid "Angle Not Possible"
+msgstr "Ekki hægt að stilla horn"
+
+msgid "Restricted Operation"
+msgstr "Takmörkuð virkni"
+
+msgid "Check Motor"
+msgstr "Athugaðu mótor"
+
+msgid "Check Installation"
+msgstr "Athugaðu uppsetningu"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Læsing sjálfvirks hams"
+
+msgid "Operation Lock-Out"
+msgstr "Læsing stjórnunar"
+
+msgid "Safety Lock-Out"
+msgstr "Öryggislæsing"
+
+msgid "Channel Defect"
+msgstr "Bilun í rás"
+
+msgid "On"
+msgstr "Kveikt"
+
+msgid "Off"
+msgstr "Slökkt"
+
+msgid "Always on"
+msgstr "Alltaf kveikt"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "Í 30 mínútur eftir endurræsingu eða notkun prófunarhnapps"
+
+msgid "Always off"
+msgstr "Alltaf slökkt"
+
+msgid "Taken into account"
+msgstr "Teknar með í reikninginn"
+
+msgid "Not taken into account"
+msgstr "Ekki teknar með í reikninginn"
+
+msgid "KNX standard"
+msgstr "KNX-staðall"
+
+msgid "Off (eco mode)"
+msgstr "Slökkt (sparnaðarhamur)"
+
+msgid "Positions P1 to P4"
+msgstr "Stöður P1 til P4"
+
+msgid "Height"
+msgstr "Hæð"
+
+msgid "Angle"
+msgstr "Horn"
+
+msgid "Height and angle"
+msgstr "Hæð og horn"
+
+msgid "Safety"
+msgstr "Öryggi"
+
+msgid "Automatic mode"
+msgstr "Sjálfvirkur hamur"
+
+msgid "Those before the lock-out"
+msgstr "Þær sem bárust fyrir læsingu"
+
+msgid "All"
+msgstr "Allar"
+
+msgid "Never"
+msgstr "Aldrei"
+
+msgid "When a lock-out starts"
+msgstr "Þegar læsing hefst"
+
+msgid "When a lock-out ends"
+msgstr "Þegar læsingu lýkur"
+
+msgid "Bus"
+msgstr "Braut"
+
+msgid "Radio"
+msgstr "Þráðlaust"
+
+msgid "Up"
+msgstr "Upp"
+
+msgid "Down 1"
+msgstr "Niður 1"
+
+msgid "Down"
+msgstr "Niður"
+
+msgid "Status of the channel"
+msgstr "Staða rásarinnar"
+
+msgid "From the bus"
+msgstr "Frá brautinni"
+
+msgid "Only 1-bit objects"
+msgstr "Aðeins 1-bita hlutir"
+
+msgid "All objects"
+msgstr "Allir hlutir"
+
+msgid "From the top"
+msgstr "Að ofan"
+
+msgid "From the bottom"
+msgstr "Að neðan"
+
+msgid "From the top or the bottom"
+msgstr "Að ofan eða neðan"
+
+msgid "2 limit switches"
+msgstr "2 endarofar"
+
+msgid "3 limit switches"
+msgstr "3 endarofar"
+
+msgid "Down 1 and Down 2"
+msgstr "Niður 1 og niður 2"
+
+msgid "Up and Down"
+msgstr "Upp og niður"
+
+msgid "Down 2"
+msgstr "Niður 2"
+
+msgid "Not active"
+msgstr "Ekki virkt"
+
+msgid "No positioning"
+msgstr "Engin staðsetning"
+
+msgid "Shading position"
+msgstr "Skyggingarstaða"
+
+msgid "Position P1 to P4"
+msgstr "Staða P1 til P4"
+
+msgid "Only when read"
+msgstr "Aðeins við lestur"
+
+msgid "When the target is reached"
+msgstr "Þegar markinu er náð"
+
+msgid "When the position changes"
+msgstr "Þegar staðan breytist"
+
+msgid "Can be suppressed"
+msgstr "Hægt að bæla niður"
+
+msgid "Always active"
+msgstr "Alltaf virk"
+
+msgid "1-bit object"
+msgstr "1-bita hlutur"
+
+msgid "RGB object"
+msgstr "RGB-hlutur"
+
+msgid "RGB and 1-bit objects"
+msgstr "RGB- og 1-bita hlutir"
+
+msgid "When the limit is exceeded"
+msgstr "Þegar farið er yfir mörkin"
+
+msgid "When a fault changes"
+msgstr "Þegar bilun breytist"
+
+msgid "On every change"
+msgstr "Við hverja breytingu"
+
+msgid "{position} Time"
+msgstr "Tími {position}"
+
+msgid "{position} Measured From"
+msgstr "{position} mæld frá"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "Deilt með rás {channels}"
+msgstr[1] "Deilt með rásum {channels}"

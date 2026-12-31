@@ -871,7 +871,8 @@ def test_verify_counts_bytes_as_the_download_preview_does(
     monkeypatch.setattr(recover_service, "verify_recovered", verified)
     monkeypatch.setattr(recover_service, "_SETTLE_SECONDS", 0)
     api = _FakeAPI(_FakeProject(refs=[]))
-    api.connection.xknx = object()
+    api.connection.xknx = SimpleNamespace(current_address=IndividualAddress("1.1.250"))
+    api.connection.interface_max_apdu_length = None
     service = RecoverService(api)  # type: ignore[arg-type]
     entry = _rf_entry(SimpleNamespace(id="M-00FA_A-0001-01-0000"))
     asyncio.run(service._verify([entry]))  # pyright: ignore[reportPrivateUsage]

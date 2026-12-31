@@ -1863,6 +1863,16 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} gruppeobjekt er forbundet med gruppeadresser, der ikke er i projektet. Disse forbindelser blev udeladt: {objects}"
 msgstr[1] "{count} gruppeobjekter er forbundet med gruppeadresser, der ikke er i projektet. Disse forbindelser blev udeladt: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} produktfil er beskadiget i den oprindelige fil: {files}. Projektet kan ikke eksporteres på grund af den. Skaf en ubeskadiget kopi af den oprindelige fil, og importer den."
+msgstr[1] "{count} produktfiler er beskadiget i den oprindelige fil: {files}. Projektet kan ikke eksporteres på grund af dem. Skaf en ubeskadiget kopi af den oprindelige fil, og importer den."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} produktfil var allerede beskadiget i den fil, som projektet blev importeret fra. Importer projektet igen fra en ubeskadiget kopi af filen:"
+msgstr[1] "{count} produktfiler var allerede beskadiget i den fil, som projektet blev importeret fra. Importer projektet igen fra en ubeskadiget kopi af filen:"
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} og {count} mere"

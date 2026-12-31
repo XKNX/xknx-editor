@@ -272,3 +272,19 @@ msgid ""
 msgstr ""
 "Ryhmäobjektit ilman ryhmäosoitetta.\n"
 "Objekteja, joiden Tiedonsiirto-merkki on pois päältä, ei lasketa, koska ne eivät lähetä eivätkä vastaanota."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: tuotetietojen mukaan laitteet tarvitsevat {needed}, virtalähteet antavat {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Liian vähän väylävirtaa"
+
+msgid "Go to Line"
+msgstr "Siirry linjaan"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Linjat ja segmentit, joiden laitteet tarvitsevat enemmän väylävirtaa kuin niiden virtalähteet antavat.\n"
+"Vain tuotetietojen arvot lasketaan. Mitään ei ilmoiteta ilman virtalähdettä tai kun jonkin virtalähteen virta on tuntematon."

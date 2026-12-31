@@ -312,6 +312,9 @@ msgstr "Të dhënat e plugin-it {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Skenat DALI të ruajtura, kontrolli kohor dhe emrat (kanali {channel})"
+
 msgid "Line and individual address"
 msgstr "Linja dhe adresa individuale"
 
@@ -2718,8 +2721,14 @@ msgstr "Adresa e rastësishme"
 msgid "Read DALI Bus"
 msgstr "Lexo busin DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Pamje vetëm për lexim. Hierarkia është një rindërtim sa më i mirë i mundshëm nga parashtesat e emrave të parametrave; emrat dhe grupimet mund të jenë të përafërta. Shkrimi i vlerave nuk është ende i disponueshëm."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Cilësimet ruhen vetëm në projekt, një programim nuk i dërgon. Për t'i transferuar në ekran, përdorni {button} dhe programin e prodhuesit."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Ndryshimet ruhen në projekt. Dërgojini të dhënat e ruajtura DALI te gateway-i me {button}: një programim normal dërgon vetëm parametrat e pajisjes."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Ndryshimet ruhen në projekt. Dërgojini të dhënat e ruajtura DALI te gateway-i me butonat e programimit në skedën {tab}: një programim normal dërgon vetëm parametrat e pajisjes."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Po lexohet busi DALI nga objekti {object_index}…"
@@ -7299,3 +7308,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} pajisje u la jashtë: ndërkohë u zhvendos ose u fshi."
 msgstr[1] "{count} pajisje u lanë jashtë: ndërkohë u zhvendosën ose u fshinë."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} nga {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (rryma e ushqyesit e panjohur)"

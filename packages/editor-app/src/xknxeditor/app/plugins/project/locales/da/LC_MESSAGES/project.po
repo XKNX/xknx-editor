@@ -312,6 +312,9 @@ msgstr "Plugindata {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Fundne DALI-enheder og deres tildelinger"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Gemte DALI-scener, tidsstyring og navne (kanal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linje og individuel adresse"
 
@@ -2715,8 +2718,14 @@ msgstr "Tilfældig adresse"
 msgid "Read DALI Bus"
 msgstr "Læs DALI-bus"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Skrivebeskyttet visning. Hierarkiet er en bedst mulig rekonstruktion ud fra parameternavnes præfiks; navne og grupperinger kan være omtrentlige. Skrivning af værdier er endnu ikke tilgængelig."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Indstillingerne gemmes kun i projektet, en download sender dem ikke. Brug {button} og producentens program for at få dem over på displayet."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Ændringer gemmes i projektet. Send de gemte DALI-data til gatewayen med {button}: en normal download sender kun enhedens parametre."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Ændringer gemmes i projektet. Send de gemte DALI-data til gatewayen med programmeringsknapperne på fanen {tab}: en normal download sender kun enhedens parametre."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Læser DALI-bussen fra objekt {object_index}…"
@@ -7293,3 +7302,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} enhed blev udeladt: den er blevet flyttet eller slettet i mellemtiden."
 msgstr[1] "{count} enheder blev udeladt: de er blevet flyttet eller slettet i mellemtiden."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} af {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (strømforsyningens strøm er ukendt)"

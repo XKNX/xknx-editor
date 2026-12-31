@@ -1879,6 +1879,18 @@ msgstr[0] "{count} objet de groupe est lié à des adresses de groupe qui ne son
 msgstr[1] "{count} d'objets de groupe sont liés à des adresses de groupe qui ne sont pas dans le projet. Ces liaisons ont été omises : {objects}"
 msgstr[2] "{count} objets de groupe sont liés à des adresses de groupe qui ne sont pas dans le projet. Ces liaisons ont été omises : {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} fichier de produit est endommagé dans le fichier d'origine : {files}. Le projet ne peut donc pas être exporté. Procurez-vous une copie intacte du fichier d'origine et importez-la."
+msgstr[1] "{count} de fichiers de produits sont endommagés dans le fichier d'origine : {files}. Le projet ne peut donc pas être exporté. Procurez-vous une copie intacte du fichier d'origine et importez-la."
+msgstr[2] "{count} fichiers de produits sont endommagés dans le fichier d'origine : {files}. Le projet ne peut donc pas être exporté. Procurez-vous une copie intacte du fichier d'origine et importez-la."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} fichier de produit était déjà endommagé dans le fichier depuis lequel ce projet a été importé. Importez de nouveau le projet depuis une copie intacte de ce fichier :"
+msgstr[1] "{count} de fichiers de produits étaient déjà endommagés dans le fichier depuis lequel ce projet a été importé. Importez de nouveau le projet depuis une copie intacte de ce fichier :"
+msgstr[2] "{count} fichiers de produits étaient déjà endommagés dans le fichier depuis lequel ce projet a été importé. Importez de nouveau le projet depuis une copie intacte de ce fichier :"
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} et {count} autre"

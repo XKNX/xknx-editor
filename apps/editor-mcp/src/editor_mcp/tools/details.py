@@ -11,6 +11,7 @@ as RTF. The tools read and write them as plain ``text`` (one paragraph per line)
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from fastmcp.exceptions import ToolError
@@ -308,9 +309,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 if marked is None
                 else {"group_range_id": marked.group_range_id, "name": marked.name}
             )
-        load = project.bus_load_texts(kind, element_id)
-        if load is not None:
-            result["device_count"], result["bus_current"] = load
+        texts = project.bus_load_texts(kind, element_id)
+        load = project.bus_load(kind, element_id)
+        if texts is not None and load is not None:
+            result["device_count"], result["bus_current"] = texts
+            result["bus_currents"] = asdict(load.currents)
         return result
 
     @tool("read")
@@ -391,7 +394,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         an input that never sends has too. An area (its main line), a line and a segment also have
         device_count (a line counts the devices of all its segments) and bus_current (as shown:
         "40 mA", "-" for none; a line's is its main segment's; "(estimated)" follows when a
-        device without bus current data added an estimated 10 mA)."""
+        device without bus current data added an estimated 10 mA; with a power supply in the
+        segment "185 mA of 640 mA") and bus_currents, the same as numbers in mA: {needed_ma,
+        known_ma, supplied_ma, power_supplies}: what the devices need, the part of it from product
+        data (without the estimates), what the power supplies of the segment give together (null
+        without one, or when the data of one has no value or less than 100 mA, which may be its
+        own need) and how many there are. A power supply feeds only its own segment."""
         require_project(ctx)
         return ctx.run_locked(lambda: _element_dict(kind, element_id))
 

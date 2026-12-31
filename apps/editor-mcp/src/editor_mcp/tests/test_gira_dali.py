@@ -53,6 +53,7 @@ async def test_mcp_project_gira_dali_read(tmp_path: Path) -> None:
             "device_type": 6,
             "device_type_label": "DT8 Tc",
             "short_address": 9,
+            "assigned": True,
         }
     ]
     assert data["control_device_count"] == 1
@@ -218,10 +219,11 @@ async def test_mcp_project_gira_dali_edit(tmp_path: Path) -> None:
             )
 
     assert len(recorded) == 8
-    # The short address of a single device is copied to its parameter page by calculation.
-    assert {
+    # The short address of a single device is copied to its parameter page by calculation,
+    # which "raw" leaves out.
+    assert "raw" not in {
         mode for patch, mode in recorded if any(ref == "R_SA_1" for ref, _ in patch)
-    } == {"edit"}
+    }
 
 
 async def test_mcp_connection_gira_dali_scan_with_live_state_and_diff(
@@ -616,6 +618,6 @@ async def test_mcp_project_batch_edit_gira_dali(
             final_line = done_data["results"][2]["result"]
             assert [ecg["short_address"] for ecg in final_line["ecgs"]] == [7]
             assert final_line["single_devices"][0]["short_address"] == 7
-            assert [mode for _p, mode in recorded[-3:]] == ["raw", "edit", "edit"]
+            assert [mode for _p, mode in recorded[-3:]] == ["raw", "transfer", "edit"]
     finally:
         project.close()

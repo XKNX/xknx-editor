@@ -1,4 +1,5 @@
 import re
+import string
 
 _MINOR_WORDS = frozenset(
     [
@@ -29,14 +30,19 @@ _MINOR_WORDS = frozenset(
 
 def title_case(text: str) -> str:
     """``text`` as a title: major words capitalized, short minor words lower case except
-    first; ``SceneNumber`` is split into words, abbreviations (``DHW``) are kept."""
+    first; ``SceneNumber`` is split into words, abbreviations (``DHW``) are kept, a word in
+    brackets (``(blackboard``) is capitalized after them."""
     words = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text).split()
     result: list[str] = []
     for index, word in enumerate(words):
-        if any(c.isupper() for c in word) or (index and word.lower() in _MINOR_WORDS):
+        core = word.strip(string.punctuation)
+        if any(c.isupper() for c in word) or (index and core.lower() in _MINOR_WORDS):
             result.append(word)
         else:
-            result.append(word[:1].upper() + word[1:])
+            start = len(word) - len(word.lstrip(string.punctuation))
+            result.append(
+                word[:start] + word[start : start + 1].upper() + word[start + 1 :]
+            )
     return " ".join(result)
 
 
