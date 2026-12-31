@@ -8,12 +8,8 @@ import pytest
 
 from xknxeditor.app import i18n
 from xknxeditor.app.plugins.project.abb_ibus.strings import S
-from xknxeditor.app.plugins.project.abb_ibus.view import (
-    ChoiceView,
-    Notice,
-    page_view,
-    tab_view,
-)
+from xknxeditor.app.plugins.project.abb_ibus.view import page_view, tab_view
+from xknxeditor.app.plugins.project.tab_blocks import ChoiceView, Notice
 from xknxeditor.app.plugins.project.tests.abb_ibus_support import (
     APP,
     FakeDevice,
@@ -112,7 +108,12 @@ def test_a_page_of_values(session):
 
 def test_a_page_with_a_table(session):
     table = _page(session, "items").blocks[0]
-    assert table.columns == ("Level (%)", "On", "Kind")
+    assert [(c.key, c.text) for c in table.columns] == [
+        ("level", "Level (%)"),
+        ("on", "On"),
+        ("kind", "Kind"),
+    ]
+    assert [c.column for c in table.rows[0].cells] == ["level", "on", "kind"]
     level, on, kind = table.rows[0].cells
     assert (level.input.value, on.input.kind, kind.text) == (40, "bool", "Lamp")
     # A cell without a value has nothing to change.
@@ -154,6 +155,37 @@ def test_what_can_be_used(session):
     assert not usable()
 
 
+def test_why_an_action_cannot_be_used(session):
+    def why(action, key="items", **options):
+        page = _page(session, key, **options)
+        table = page.blocks[0] if key == "items" else None
+        actions = page.actions if table is None else (*table.actions, table.apply)
+        (found,) = [a for a in actions if a.key == action]
+        assert found.enabled is not bool(found.reason)
+        return found.reason
+
+    assert why("switch") == S.SELECT_ROW
+    session.select("items", "rows", "0", seen=session.seen)
+    assert why("switch") == ""
+    assert why("identify") == S.ALLOW_FIRST == 'Turn on "Allow changes" first.'
+    session.allow(True)
+    assert (why("identify"), why("write")) == ("", S.NOTHING_CHANGED)
+    session.edit("items", "rows", "0", "level", 101, seen=session.seen)
+    assert why("write") == S.VALID_FIRST
+    level = _page(session, "items").blocks[0].rows[0].cells[0].input
+    assert (level.value, level.error) == (None, "Enter a number from 0 to 100.")
+    session.edit("items", "rows", "0", "level", 50, seen=session.seen)
+    assert why("write") == ""
+    assert _page(session, "items").blocks[0].rows[0].cells[0].input.error == ""
+    session.enter("status", "blink", "times", 9)
+    assert why("blink", "status") == S.VALID_FIRST
+    assert why("switch", connected=False) == S.CONNECT_FIRST
+    session.device.individual_address = ""
+    assert why("switch", connected=False) == S.NO_ADDRESS
+    session.busy = True
+    assert why("switch", connected=False) == S.BUSY
+
+
 def test_an_item_that_is_no_valid_number(session):
     session.pages[("detail", 0, 0)] = PageState(values={"item": {"value": 1}})
     page = _page(session, "detail")
@@ -176,6 +208,8 @@ def test_a_value_that_is_no_choice_is_kept(session):
 def test_it_can_be_sent_as_json(session, monkeypatch):
     sent = json.loads(json.dumps(asdict(_page(session, "items"))))
     assert sent["blocks"][0]["rows"][0]["cells"][0]["input"]["value"] == 40
+    assert sent["blocks"][0]["kind"] == "table"
+    assert asdict(_page(session, "status"))["blocks"][0]["kind"] == "values"
     # A reading that is no number is none in JSON either; it can be replaced.
     session.pages[("groups", 0, 0)] = PageState(
         rows={"members": [Row("0", 1, {"level": 3, "factor": float("nan")})]}

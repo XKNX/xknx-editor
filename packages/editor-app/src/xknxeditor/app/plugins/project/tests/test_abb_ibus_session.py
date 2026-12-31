@@ -647,3 +647,61 @@ def test_what_an_input_does_not_take_is_not_valid(fake):
         session.enter("status", "blink", "nothing", 1)
     with pytest.raises(ValueError, match="not about one item"):
         session.choose_item("status", 1)
+
+
+@pytest.mark.parametrize("change", ["address", "application"])
+def test_a_click_for_the_device_that_was_there_before_is_refused(
+    fake, monkeypatch, change
+):
+    monkeypatch.setattr(
+        "xknxeditor.app.programming_abb_ibus.device_for", lambda app_id: fake
+    )
+    calls = []
+    sessions = ibus_sessions(lambda *args: calls.append(args))
+    target = device()
+    drawn = sessions.of(target).seen
+    if change == "address":
+        target.individual_address = "1.1.21"
+    else:
+        target.app = SimpleNamespace(id="M-0002_A-A0AB-15-0000")
+    session = sessions.of(target)
+    session.run("status", "blink", seen=drawn)
+    assert not calls and session.error == S.ADDRESSES_CHANGED
+    session.run("status", "blink", seen=session.seen)
+    assert len(calls) == 1
+
+
+def test_the_consent_is_not_back_with_the_old_address(fake):
+    sessions = ibus_sessions(lambda *args: None)
+    target, beside = device(), device()
+    beside.node_id = 4
+    first, other = sessions.of(target), sessions.of(beside)
+    first.allow(True)
+    other.allow(True)
+    first.select("items", "rows", "0", seen=first.seen)
+    target.individual_address = "1.1.21"
+    assert not sessions.of(target).allow_changes
+    target.individual_address = "1.1.20"
+    again = sessions.of(target)
+    assert again is not first and not again.allow_changes and not again.selected
+    # One kept beyond that has no consent either; another device keeps its own.
+    assert not first.allow_changes
+    assert sessions.of(beside) is other and other.allow_changes
+
+
+def test_an_answer_for_the_device_that_was_there_before_is_refused(fake):
+    calls = []
+    sessions = ibus_sessions(lambda *args: calls.append(args))
+    target = device()
+    session = sessions.of(target)
+    session.allow(True)
+    session.run("status", "reset", seen=session.seen)
+    asked = session.question
+    target.individual_address = "1.1.21"
+    session = sessions.of(target)
+    session.allow(True)
+    session.run("status", "reset", seen=session.seen)
+    session.answer(asked.number, True)
+    assert not calls and session.question is not None
+    session.answer(session.question.number, True)
+    assert len(calls) == 1

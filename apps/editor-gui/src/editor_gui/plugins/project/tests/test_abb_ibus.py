@@ -101,6 +101,20 @@ def test_a_reading_that_is_no_number_is_no_change(fake, monkeypatch):
     assert not state.edits
 
 
+def test_the_tooltip_says_why_a_button_is_off(fake, monkeypatch):
+    monkeypatch.setattr(fake, "pages", lambda: (_STATUS,))
+    told = []
+    monkeypatch.setattr(imgui, "is_item_hovered", lambda *_: True)
+    monkeypatch.setattr(imgui, "set_tooltip", told.append)
+    panel = _panel(lambda *args: None)
+    _render(panel, device())
+    assert S.ALLOW_FIRST in told  # Reset; Blink needs no consent
+    told.clear()
+    panel.sessions.of(device()).allow(True)
+    _render(panel, device())
+    assert not told
+
+
 def test_a_device_without_an_individual_address_is_not_read(fake):
     calls = []
     panel = _panel(lambda *args: calls.append(args), clock=lambda: 100.0)

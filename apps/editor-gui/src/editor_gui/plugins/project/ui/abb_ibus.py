@@ -33,16 +33,18 @@ from xknxeditor.app.plugins.project.abb_ibus.session import (
 )
 from xknxeditor.app.plugins.project.abb_ibus.strings import S, label
 from xknxeditor.app.plugins.project.abb_ibus.view import (
+    PageView,
+    TabView,
+    page_view,
+    tab_view,
+)
+from xknxeditor.app.plugins.project.tab_blocks import (
     ActionView,
     CellView,
     InputView,
-    PageView,
     RowView,
     TableView,
-    TabView,
     ValuesView,
-    page_view,
-    tab_view,
 )
 from xknxeditor.app.programming_abb_ibus import ibus_device
 from xknxeditor.proj.core.whole_file import write_whole_text
@@ -314,6 +316,10 @@ class AbbIbusPanel:
         if imgui.button(action.text) and action.enabled:
             session.run(page.key, action.key, row, seen=page.seen)
         imgui.end_disabled()
+        if action.reason and imgui.is_item_hovered(
+            imgui.HoveredFlags_.for_tooltip | imgui.HoveredFlags_.allow_when_disabled
+        ):
+            imgui.set_tooltip(action.reason)
         imgui.pop_id()
 
     def _page(self, session: AbbIbusSession, key: str, connected: bool) -> None:
@@ -345,7 +351,7 @@ class AbbIbusPanel:
             _wrapped(note, status_color("warning"))
         for block in page.blocks:
             imgui.separator_text(block.title)
-            if isinstance(block, ValuesView):
+            if block.kind == "values":
                 self._values(block)
             else:
                 self._table(session, page, block)
@@ -385,7 +391,7 @@ class AbbIbusPanel:
         ):
             imgui.table_setup_column("#")
             for column in table.columns:
-                imgui.table_setup_column(column)
+                imgui.table_setup_column(column.text)
             data_table_headers()
             for row in table.rows:
                 self._row(session, page, table, row)

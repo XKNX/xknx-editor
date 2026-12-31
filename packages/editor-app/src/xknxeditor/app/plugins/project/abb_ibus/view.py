@@ -6,7 +6,6 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Literal
 
 from xknxeditor.app.plugins.project.abb_ibus.session import (
     AbbIbusSession,
@@ -15,6 +14,18 @@ from xknxeditor.app.plugins.project.abb_ibus.session import (
     complete,
 )
 from xknxeditor.app.plugins.project.abb_ibus.strings import S, label
+from xknxeditor.app.plugins.project.tab_blocks import (
+    ActionView,
+    CellView,
+    ChoiceView,
+    ColumnView,
+    InputView,
+    Notice,
+    QuestionView,
+    RowView,
+    TableView,
+    ValuesView,
+)
 from xknxeditor.app.programming_abb_ibus import format_value, ibus_device
 from xknxeditor.vendor.ibus import missing_descriptions
 from xknxeditor.vendor.ibus.model import (
@@ -27,82 +38,6 @@ from xknxeditor.vendor.ibus.model import (
     Value,
     Values,
 )
-
-
-@dataclass(frozen=True)
-class ChoiceView:
-    value: ParamValue
-    text: str
-
-
-@dataclass(frozen=True)
-class InputView:
-    """A field to enter a value; ``value`` is None while a number entered is not valid, and when
-    the device reported none (not a number, infinity)."""
-
-    key: str
-    kind: Literal["int", "float", "choice", "bool"]
-    # Beside the field, with the unit.
-    text: str
-    value: ParamValue | None
-    minimum: float
-    maximum: float
-    choices: tuple[ChoiceView, ...]
-
-
-@dataclass(frozen=True)
-class ActionView:
-    """A button with its inputs. ``enabled``: it can be pressed now."""
-
-    key: str
-    text: str
-    enabled: bool
-    inputs: tuple[InputView, ...]
-
-
-@dataclass(frozen=True)
-class ValuesView:
-    """Labelled values, one per line."""
-
-    key: str
-    title: str
-    lines: tuple[tuple[str, str], ...]
-
-
-@dataclass(frozen=True)
-class CellView:
-    """A cell: its text, or with ``input`` a field, which can be used when ``editable``."""
-
-    column: str
-    text: str
-    input: InputView | None
-    editable: bool
-
-
-@dataclass(frozen=True)
-class RowView:
-    key: str
-    text: str
-    selected: bool
-    cells: tuple[CellView, ...]
-
-
-@dataclass(frozen=True)
-class TableView:
-    """Rows of the same kind; ``actions`` run on the selected row, ``apply`` writes the changed
-    cells."""
-
-    key: str
-    title: str
-    # After the first one, which names the row.
-    columns: tuple[str, ...]
-    rows: tuple[RowView, ...]
-    # Which row is selected, or that one has to be; "" without row actions.
-    selection: str
-    selected: str | None
-    actions: tuple[ActionView, ...]
-    apply: ActionView | None
-    can_discard: bool
 
 
 @dataclass(frozen=True)
@@ -121,20 +56,6 @@ class PageView:
     notes: tuple[str, ...]
     blocks: tuple[ValuesView | TableView, ...]
     actions: tuple[ActionView, ...]
-
-
-@dataclass(frozen=True)
-class Notice:
-    kind: Literal["hint", "warning", "error"]
-    text: str
-
-
-@dataclass(frozen=True)
-class QuestionView:
-    """What to ask before an action runs; the answer goes back with ``number``."""
-
-    number: int
-    text: str
 
 
 @dataclass(frozen=True)
@@ -211,6 +132,12 @@ def input_view(param: Param, value: ParamValue | None) -> InputView:
         minimum=param.minimum,
         maximum=param.maximum,
         choices=tuple(choices),
+        error=S.ENTER_NUMBER.format(
+            minimum=format_value(param.minimum, label),
+            maximum=format_value(param.maximum, label),
+        )
+        if value is None
+        else "",
     )
 
 
@@ -266,18 +193,22 @@ def page_view(session: AbbIbusSession, key: str, *, connected: bool) -> PageView
     """The page ``key`` for the channel and the item chosen."""
     page = session.definition(key)
     now = session.snapshot(key)
-    usable = connected and bool(session.device.individual_address) and not now.busy
+    why_not = _why_no_bus(session, now, connected)
     refused = page.item is not None and now.item is None
     current = None if refused else now.state
 
-    def action_view(action: Action, enabled: bool) -> ActionView:
+    def action_view(action: Action, why_not: str) -> ActionView:
+        """``why_not``: why it cannot run besides the consent and its inputs, "" when it can."""
         inputs = session.action_inputs(key, action)
+        if not why_not and action.changes and not now.allow_changes:
+            why_not = S.ALLOW_FIRST
+        if not why_not and complete(inputs) is None:
+            why_not = S.VALID_FIRST
         return ActionView(
             key=action.key,
             text=action_text(action),
-            enabled=enabled
-            and (now.allow_changes or not action.changes)
-            and complete(inputs) is not None,
+            enabled=not why_not,
+            reason=why_not,
             inputs=tuple(input_view(p, inputs[p.key]) for p in action.params),
         )
 
@@ -286,8 +217,8 @@ def page_view(session: AbbIbusSession, key: str, *, connected: bool) -> PageView
         seen=now.seen,
         channel=now.channel,
         item=None if page.item is None else input_view(page.item, now.item),
-        can_choose=usable,
-        can_read=usable and not refused,
+        can_choose=not why_not,
+        can_read=not why_not and not refused,
         hint=S.READ_FIRST if current is None and not refused else "",
         notes=() if current is None else tuple(label(n.text) for n in current.notes),
         blocks=()
@@ -296,15 +227,24 @@ def page_view(session: AbbIbusSession, key: str, *, connected: bool) -> PageView
             _values(block, current.values.get(block.key, {}))
             if isinstance(block, Values)
             else _table(
-                block, current.rows.get(block.key, []), now, usable, action_view
+                block, current.rows.get(block.key, []), now, why_not, action_view
             )
             for block in page.blocks
         ),
         # Nothing can be done with an item that is not valid.
         actions=()
         if refused
-        else tuple(action_view(action, usable) for action in page.actions),
+        else tuple(action_view(action, why_not) for action in page.actions),
     )
+
+
+def _why_no_bus(session: AbbIbusSession, now: Snapshot, connected: bool) -> str:
+    """Why nothing can be sent to the device now, "" when it can."""
+    if now.busy:
+        return S.BUSY
+    if not session.device.individual_address:
+        return S.NO_ADDRESS
+    return "" if connected else S.CONNECT_FIRST
 
 
 def _values(block: Values, values: Mapping[str, Value]) -> ValuesView:
@@ -323,8 +263,8 @@ def _table(
     table: Table,
     rows: list[Row],
     now: Snapshot,
-    usable: bool,
-    action_view: Callable[[Action, bool], ActionView],
+    why_not: str,
+    action_view: Callable[[Action, str], ActionView],
 ) -> TableView:
     selected = now.selected.get(table.key)
     row = next((r for r in rows if r.key == selected), None)
@@ -342,7 +282,8 @@ def _table(
         key=table.key,
         title=label(table.title),
         columns=tuple(
-            label(c.label) + (f" ({c.unit})" if c.unit else "") for c in table.columns
+            ColumnView(c.key, label(c.label) + (f" ({c.unit})" if c.unit else ""))
+            for c in table.columns
         ),
         rows=tuple(
             RowView(
@@ -356,11 +297,17 @@ def _table(
         selection=selection,
         selected=None if row is None else row.key,
         actions=tuple(
-            action_view(action, usable and row is not None) for action in table.actions
+            action_view(action, why_not or (S.SELECT_ROW if row is None else ""))
+            for action in table.actions
         ),
         apply=None
         if table.apply is None
-        else action_view(table.apply, usable and bool(edits) and valid),
+        else action_view(
+            table.apply,
+            why_not
+            or ("" if edits else S.NOTHING_CHANGED)
+            or ("" if valid else S.VALID_FIRST),
+        ),
         can_discard=bool(edits) and not now.busy,
     )
 
