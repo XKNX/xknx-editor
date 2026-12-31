@@ -22,7 +22,10 @@ from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
 from xknxeditor.app.plugins.connection.tests.led_bus import no_pauses
 from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP
-from xknxeditor.app.plugins.project.tests.programming_led_support import LedEditor
+from xknxeditor.app.plugins.project.tests.programming_led_support import (
+    LedEditor,
+    stop_within,
+)
 
 _FIRST, _SECOND = "1.1.30", "1.1.31"
 _WAIT = 60.0
@@ -63,8 +66,7 @@ class _McpEditor(LedEditor):
 def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_McpEditor]:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     no_pauses(monkeypatch)
-    # The editor tries only once, and a busy runner may stall for seconds.
-    monkeypatch.setattr(programming_led, "STOP_TIMEOUT", _WAIT)
+    stop_within(monkeypatch, _WAIT)
     monkeypatch.setattr(programming_led, "_SCAN_SECONDS", 0.05)
     editor = _McpEditor(tmp_path, monkeypatch)
     editor.api.catalog = CatalogService(tmp_path / "tools.xknxcatalog")

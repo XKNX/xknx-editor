@@ -9,6 +9,7 @@ import pytest
 from xknx import XKNX
 
 from xknxeditor.app import programming_led
+from xknxeditor.app.plugins.connection import service
 from xknxeditor.app.plugins.connection.tests.led_bus import LedBus
 from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 
@@ -17,11 +18,20 @@ from .identification_stop_support import _Editor
 _FIRST, _SECOND = "1.1.30", "1.1.31"
 
 
+def stop_within(monkeypatch: pytest.MonkeyPatch, seconds: float) -> None:
+    """How long the editor tries to switch an LED off before something closes. It tries only once,
+    and a busy runner may stall for seconds, so only a silent device gets a short time
+    (:func:`short_stop`)."""
+    # The service that waits for it has the name of its own.
+    for module in (programming_led, service):
+        monkeypatch.setattr(module, "STOP_TIMEOUT", seconds)
+
+
 @contextmanager
 def short_stop(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Give up soon on a device that does not answer when its LED has to go off."""
     with monkeypatch.context() as patch:
-        patch.setattr(programming_led, "STOP_TIMEOUT", 0.4)
+        stop_within(patch, 0.4)
         yield
 
 

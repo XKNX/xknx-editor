@@ -31,6 +31,7 @@ from xknxeditor.app.plugins.project.tests.programming_led_support import (
     _SECOND,
     LedEditor,
     short_stop,
+    stop_within,
 )
 from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.scope import DownloadScope
@@ -52,9 +53,7 @@ def _editor(
 ) -> Iterator[LedEditor]:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     no_pauses(monkeypatch)
-    # The editor tries only once, and a busy runner may stall for seconds. A test with a silent
-    # device shortens this (:func:`short_stop`).
-    monkeypatch.setattr(programming_led, "STOP_TIMEOUT", _WAIT)
+    stop_within(monkeypatch, _WAIT)
     monkeypatch.setattr(programming_led, "_SCAN_SECONDS", 0.05)
     editor = LedEditor(tmp_path, monkeypatch, mask)
     yield editor
@@ -153,6 +152,8 @@ def test_a_device_that_does_not_answer_holds_nothing_up_and_is_named(
     # Its device may take an address in the next project, where the id may be another device's.
     led = editor.led
     assert led is not None and led.unconfirmed and led.node_id is None
+    # Closing the editor after the test does not wait for it again.
+    editor.at_first.silent = False
 
 
 @pytest.mark.parametrize("reason", ["no connection", "link lost", "writes blocked"])

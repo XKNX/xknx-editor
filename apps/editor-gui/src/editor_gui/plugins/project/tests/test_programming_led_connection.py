@@ -26,7 +26,10 @@ from xknxeditor.app.plugins.connection.tests.led_bus import LedBus, no_pauses
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 from xknxeditor.app.plugins.project.tests.identification_stop_support import _WAIT
-from xknxeditor.app.plugins.project.tests.programming_led_support import short_stop
+from xknxeditor.app.plugins.project.tests.programming_led_support import (
+    short_stop,
+    stop_within,
+)
 from xknxeditor.download.scope import DownloadScope
 
 from ._clicks import Clicks
@@ -86,9 +89,7 @@ def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_LedOnl
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     monkeypatch.setattr(session_module, "BusmonitorConnection", _Monitor)
     no_pauses(monkeypatch)
-    # The editor tries only once, and a busy runner may stall for seconds. A test with a silent
-    # device shortens this (:func:`short_stop`).
-    monkeypatch.setattr(programming_led, "STOP_TIMEOUT", _WAIT)
+    stop_within(monkeypatch, _WAIT)
     editor = _LedOnline(tmp_path, monkeypatch)
     editor.told = []  # type: ignore[attr-defined]
     editor.api.warn = editor.told.append  # type: ignore[attr-defined]
