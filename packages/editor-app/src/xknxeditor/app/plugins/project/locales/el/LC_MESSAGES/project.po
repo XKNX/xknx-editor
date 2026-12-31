@@ -7290,3 +7290,23 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} συσκευή παραλείφθηκε: στο μεταξύ μετακινήθηκε ή διαγράφηκε."
 msgstr[1] "{count} συσκευές παραλείφθηκαν: στο μεταξύ μετακινήθηκαν ή διαγράφηκαν."
+
+msgid "Program Linked Devices"
+msgstr "Προγραμματισμός Συνδεδεμένων Συσκευών"
+
+msgid "Partial Download"
+msgstr "Μερική Φόρτιση"
+
+msgid "Full Download"
+msgstr "Πλήρης Φόρτιση"
+
+msgid "Only with a Pending Download"
+msgstr "Μόνο με Εκκρεμή Προγραμματισμό"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Καμία συνδεδεμένη συσκευή δεν μπορεί να προγραμματιστεί: χρειάζεται ατομική διεύθυνση και δεδομένα προϊόντος."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} συνδεδεμένη συσκευή παραλείπεται: δεν έχει ατομική διεύθυνση ή δεδομένα προϊόντος."
+msgstr[1] "{count} συνδεδεμένες συσκευές παραλείπονται: δεν έχουν ατομική διεύθυνση ή δεδομένα προϊόντος."

@@ -7315,3 +7315,23 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} készülék kimaradt: időközben áthelyezték vagy törölték."
 msgstr[1] "{count} készülék kimaradt: időközben áthelyezték vagy törölték őket."
+
+msgid "Program Linked Devices"
+msgstr "Összekapcsolt készülékek programozása"
+
+msgid "Partial Download"
+msgstr "Részleges programozás"
+
+msgid "Full Download"
+msgstr "Teljes programozás"
+
+msgid "Only with a Pending Download"
+msgstr "Csak a programozásra várók"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Egyetlen összekapcsolt készülék sem programozható: fizikai cím és termékadatok kellenek hozzá."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} összekapcsolt készülék kimarad: nincs fizikai címe vagy nincsenek termékadatai."
+msgstr[1] "{count} összekapcsolt készülék kimarad: nincs fizikai címük vagy nincsenek termékadataik."

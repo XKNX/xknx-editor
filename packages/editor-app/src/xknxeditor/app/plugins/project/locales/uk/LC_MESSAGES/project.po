@@ -7398,3 +7398,24 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} пристрій пропущено: тим часом його було переміщено або видалено."
 msgstr[1] "{count} пристрої пропущено: тим часом їх було переміщено або видалено."
 msgstr[2] "{count} пристроїв пропущено: тим часом їх було переміщено або видалено."
+
+msgid "Program Linked Devices"
+msgstr "Програмувати зв'язані пристрої"
+
+msgid "Partial Download"
+msgstr "Часткове завантаження"
+
+msgid "Full Download"
+msgstr "Повне завантаження"
+
+msgid "Only with a Pending Download"
+msgstr "Лише ті, що очікують програмування"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Жоден зв'язаний пристрій не можна запрограмувати: потрібні індивідуальна адреса та дані продукту."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} зв'язаний пристрій пропущено: він не має індивідуальної адреси або даних продукту."
+msgstr[1] "{count} зв'язані пристрої пропущено: вони не мають індивідуальної адреси або даних продукту."
+msgstr[2] "{count} зв'язаних пристроїв пропущено: вони не мають індивідуальної адреси або даних продукту."

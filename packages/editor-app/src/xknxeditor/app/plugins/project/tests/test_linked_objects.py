@@ -22,6 +22,7 @@ from xknxeditor.app.plugins.project.service_mixins.linked_objects import ValueTy
 from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support import (
     _lose_product,
     _two_lines,
+    _TwoLines,
 )
 
 # pyright: reportPrivateUsage=false
@@ -260,4 +261,106 @@ def test_a_device_without_product_data_is_no_agreement(tmp_path: Path) -> None:
     assert project.value_types() == {
         ids["1/0/3"]: ValueType("DPST-9-1", from_objects=True)
     }
+    project.close()
+
+
+def _ga(project: ProjectService, address: str) -> int:
+    return next(g.id for g in project.group_addresses if g.address == address)
+
+
+@pytest.fixture
+def lines(tmp_path: Path) -> _TwoLines:
+    return _two_lines(tmp_path)
+
+
+def _opened(lines: _TwoLines, tmp_path: Path) -> ProjectService:
+    project = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    project.set_logger(Logger(LogService(), "project"))
+    project.open(lines.path)
+    return project
+
+
+def test_the_linked_devices_come_once_in_the_order_of_their_addresses(
+    lines: _TwoLines, tmp_path: Path
+) -> None:
+    project = _opened(lines, tmp_path)
+    shared, inside, outside = (_ga(project, f"1/0/{n}") for n in (1, 2, 3))
+    # Several objects of one device on the same group address.
+    device = project.find_device_by_node_id(lines.outside)
+    assert device is not None
+    objects = [co.db_id for co in device.com_objects if co.db_id is not None]
+    assert project.link_com_object_to_ga(objects[1], shared) is not None
+
+    def nodes(*ga_ids: int) -> list[int]:
+        return [d.node_id for d in project.linked_devices(ga_ids) or ()]
+
+    assert nodes(shared) == [lines.inside, lines.outside]
+    assert nodes(outside, shared, inside) == [lines.inside, lines.outside]
+    assert nodes(outside) == [lines.outside]
+    # By the numbers, not as text, and the id does not count.
+    project.set_device_individual_address(lines.inside, "1.1.5", "1.1.200")
+    project.set_device_individual_address(lines.outside, "1.2.7", "1.1.30")
+    assert nodes(shared) == [lines.outside, lines.inside]
+    empty = _made(project.create_group_address("1/0/9", "Empty"))
+    assert project.linked_devices([empty]) == project.linked_devices([]) == ()
+    project.close()
+
+
+def test_only_the_linked_devices_that_need_a_download(
+    lines: _TwoLines, tmp_path: Path
+) -> None:
+    project = _opened(lines, tmp_path)
+    shared, inside = _ga(project, "1/0/1"), _ga(project, "1/0/2")
+    both = project.linked_devices([shared]) or ()
+    assert [d.pending for d in both] == [(), ()]
+    assert project.linked_devices([shared], pending_only=True) == ()
+    device = project.find_device_by_node_id(lines.outside)
+    assert device is not None
+    linked = next(co.db_id for co in device.com_objects if co.db_id is not None)
+    assert project.link_com_object_to_ga(linked, inside) is not None
+    (pending,) = project.linked_devices([shared], pending_only=True) or ()
+    assert pending.node_id == lines.outside
+    assert pending.pending == project.pending_downloads()[lines.outside]
+    assert len(project.linked_devices([shared]) or ()) == 2
+    project.close()
+
+
+def test_a_linked_device_says_why_it_cannot_be_programmed(
+    lines: _TwoLines, tmp_path: Path
+) -> None:
+    _lose_product(lines.path, lines.inside)
+    project = _opened(lines, tmp_path)
+    shared = _ga(project, "1/0/1")
+
+    def obstacles() -> dict[int, str | None]:
+        found = project.linked_devices([shared]) or ()
+        return {d.node_id: d.obstacle for d in found}
+
+    assert obstacles() == {lines.inside: "no_product_data", lines.outside: None}
+    project.unlink_device(lines.outside)
+    assert obstacles() == {lines.inside: "no_product_data", lines.outside: "no_address"}
+    # Without an address it comes last.
+    assert list(obstacles()) == [lines.inside, lines.outside]
+    project.close()
+
+
+def test_the_linked_devices_are_not_known_while_the_project_is_busy(
+    lines: _TwoLines, tmp_path: Path
+) -> None:
+    project = _opened(lines, tmp_path)
+    held, done = threading.Event(), threading.Event()
+
+    def hold() -> None:
+        with project.io_lock:
+            held.set()
+            done.wait(60)
+
+    thread = threading.Thread(target=hold)
+    thread.start()
+    try:
+        assert held.wait(60)
+        assert project.linked_devices([1]) is None
+    finally:
+        done.set()
+        thread.join()
     project.close()

@@ -7321,3 +7321,23 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} apparaat is overgeslagen: het is intussen verplaatst of verwijderd."
 msgstr[1] "{count} apparaten zijn overgeslagen: ze zijn intussen verplaatst of verwijderd."
+
+msgid "Program Linked Devices"
+msgstr "Gekoppelde apparaten programmeren"
+
+msgid "Partial Download"
+msgstr "Gedeeltelijke download"
+
+msgid "Full Download"
+msgstr "Volledige download"
+
+msgid "Only with a Pending Download"
+msgstr "Alleen met vereiste programmering"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Geen gekoppeld apparaat kan worden geprogrammeerd: het heeft een individueel adres en productgegevens nodig."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} gekoppeld apparaat wordt overgeslagen: het heeft geen individueel adres of geen productgegevens."
+msgstr[1] "{count} gekoppelde apparaten worden overgeslagen: ze hebben geen individueel adres of geen productgegevens."

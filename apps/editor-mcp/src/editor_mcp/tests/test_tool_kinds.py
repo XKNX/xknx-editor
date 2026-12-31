@@ -37,6 +37,7 @@ _EXPECTED = {
     "project_export_via_ets": (False, True, True),
     "project_batch": (False, True, False),
     "connection_program_device": (False, True, True),
+    "connection_program_linked_devices": (False, False, True),
     "project_press_button": (False, True, True),
     "monitor_send_write": (False, True, True),
     "gira_smartsensor_charset_import": (False, True, False),

@@ -7172,3 +7172,22 @@ msgstr[0] "已将 {count} 个设备分配到“{target}”。"
 msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "已跳过 {count} 个设备：在此期间已被移动或删除。"
+
+msgid "Program Linked Devices"
+msgstr "编程已链接的设备"
+
+msgid "Partial Download"
+msgstr "部分下载"
+
+msgid "Full Download"
+msgstr "完整下载"
+
+msgid "Only with a Pending Download"
+msgstr "仅等待编程的设备"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "没有可编程的已链接设备：设备需要物理地址和产品数据。"
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "已略过 {count} 个已链接的设备：没有物理地址或产品数据。"

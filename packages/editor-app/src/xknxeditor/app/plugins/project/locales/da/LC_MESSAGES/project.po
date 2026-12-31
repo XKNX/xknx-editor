@@ -7287,3 +7287,23 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} enhed blev udeladt: den er blevet flyttet eller slettet i mellemtiden."
 msgstr[1] "{count} enheder blev udeladt: de er blevet flyttet eller slettet i mellemtiden."
+
+msgid "Program Linked Devices"
+msgstr "Programmer sammenkædede enheder"
+
+msgid "Partial Download"
+msgstr "Delvis download"
+
+msgid "Full Download"
+msgstr "Fuld download"
+
+msgid "Only with a Pending Download"
+msgstr "Kun med afventende programmering"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Ingen sammenkædet enhed kan programmeres: den skal have en individuel adresse og produktdata."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} sammenkædet enhed er udeladt: den har ingen individuel adresse eller ingen produktdata."
+msgstr[1] "{count} sammenkædede enheder er udeladt: de har ingen individuel adresse eller ingen produktdata."

@@ -7173,3 +7173,22 @@ msgstr[0] "{count} 台のデバイスを '{target}' に割り当てました。"
 msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} 台のデバイスを除外しました。その間に移動または削除されています。"
+
+msgid "Program Linked Devices"
+msgstr "リンクされたデバイスをプログラム"
+
+msgid "Partial Download"
+msgstr "部分ダウンロード"
+
+msgid "Full Download"
+msgstr "完全ダウンロード"
+
+msgid "Only with a Pending Download"
+msgstr "書き込み待ちのみ"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "プログラムできるリンク済みデバイスがありません。個別アドレスと製品データが必要です。"
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "リンクされた {count} 台のデバイスは除外されます。個別アドレスまたは製品データがありません。"

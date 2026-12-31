@@ -1882,6 +1882,21 @@ def require_group_address_id(
     return group_address_id
 
 
+def require_group_address_ids(
+    project: ProjectService,
+    group_address_ids: list[int] | None = None,
+    group_addresses: list[str] | None = None,
+) -> list[int]:
+    """The ids of the group addresses given in both forms, each once."""
+    ids = [
+        *(require_group_address_id(project, i, None) for i in group_address_ids or ()),
+        *(require_group_address_id(project, None, a) for a in group_addresses or ()),
+    ]
+    if not ids:
+        raise ToolError("pass group_address_ids or group_addresses")
+    return list(dict.fromkeys(ids))
+
+
 def _ets_result(outcome: ExportOutcome) -> dict[str, Any]:
     return {
         "ets": outcome.target.ets_name,
@@ -6777,15 +6792,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _group_address_ids_of(
         group_address_ids: list[int] | None, group_addresses: list[str] | None
     ) -> list[int]:
-        """The ids of the group addresses given in both forms, each once."""
         require_project(ctx)
-        ids = [
-            *(_require_group_address_id(i, None) for i in group_address_ids or ()),
-            *(_require_group_address_id(None, a) for a in group_addresses or ()),
-        ]
-        if not ids:
-            raise ToolError("pass group_address_ids or group_addresses")
-        return list(dict.fromkeys(ids))
+        return require_group_address_ids(project, group_address_ids, group_addresses)
 
     @tool("write", edits_project=True)
     def project_move_group_addresses(

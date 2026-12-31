@@ -4977,6 +4977,35 @@ class ProjectStrings:
         return _("Set Data Type")
 
     @property
+    def GA_PROGRAM_LINKED(self) -> str:
+        return _("Program Linked Devices")
+
+    @property
+    def GA_PARTIAL_DOWNLOAD(self) -> str:
+        return _("Partial Download")
+
+    @property
+    def GA_FULL_DOWNLOAD(self) -> str:
+        return _("Full Download")
+
+    @property
+    def GA_ONLY_PENDING(self) -> str:
+        return _("Only with a Pending Download")
+
+    @property
+    def GA_NO_LINKED_TO_PROGRAM(self) -> str:
+        return _(
+            "No linked device can be programmed: it needs an individual address and product data."
+        )
+
+    def GA_LINKED_LEFT_OUT(self, count: int) -> str:
+        return _.plural(
+            "{count} linked device is left out: it has no individual address or no product data.",
+            "{count} linked devices are left out: they have no individual address or no product data.",
+            count,
+        )
+
+    @property
     def GA_DELETE_SEVERAL(self) -> str:
         return _("Delete Group Addresses")
 

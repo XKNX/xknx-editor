@@ -187,13 +187,13 @@ class TreeUser(TreeInput):
             "tree_node_ex",
             "selectable",
             "button",
-            "begin_menu",
             "checkbox",
             "radio_button",
             "input_int",
             "input_text",
         ):
             record(name)
+        record("begin_menu", 0)
         record("menu_item", 2)
         real_text = imgui.text_wrapped
 

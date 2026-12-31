@@ -7397,3 +7397,24 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "Pominięto {count} urządzenie: w międzyczasie zostało przesunięte lub usunięte."
 msgstr[1] "Pominięto {count} urządzenia: w międzyczasie zostały przesunięte lub usunięte."
 msgstr[2] "Pominięto {count} urządzeń: w międzyczasie zostały przesunięte lub usunięte."
+
+msgid "Program Linked Devices"
+msgstr "Programuj połączone urządzenia"
+
+msgid "Partial Download"
+msgstr "Programowanie częściowe"
+
+msgid "Full Download"
+msgstr "Programowanie pełne"
+
+msgid "Only with a Pending Download"
+msgstr "Tylko oczekujące na programowanie"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Nie można zaprogramować żadnego połączonego urządzenia: potrzebuje ono adresu indywidualnego i danych produktu."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} połączone urządzenie zostanie pominięte: nie ma adresu indywidualnego lub danych produktu."
+msgstr[1] "{count} połączone urządzenia zostaną pominięte: nie mają adresu indywidualnego lub danych produktu."
+msgstr[2] "{count} połączonych urządzeń zostanie pominiętych: nie mają adresu indywidualnego lub danych produktu."

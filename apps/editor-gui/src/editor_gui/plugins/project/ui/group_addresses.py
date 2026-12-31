@@ -43,6 +43,10 @@ from editor_gui.plugins.project.ui.link_objects_dialog import (
     LinkObjects,
     LinkObjectsDialog,
 )
+from editor_gui.plugins.project.ui.linked_devices_menu import (
+    LinkedDownloads,
+    render_program_linked_menu,
+)
 from editor_gui.plugins.project.ui.linked_objects import (
     LinkActions,
     LinkedObjectsList,
@@ -454,6 +458,7 @@ class GroupAddressesPanel:
             None
         ),
         branches: TreeBranches | None = None,
+        linked_downloads: LinkedDownloads | None = None,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -474,7 +479,8 @@ class GroupAddressesPanel:
         ``get_without_link`` gives the ids of the group addresses no group object is linked
         with, and ``get_uses`` what else uses one. ``on_link_objects`` links the group objects
         chosen in "Link Group Objects…", which is not offered without it.
-        ``get_range_contents`` tells what goes with a group that is deleted (None: not known)."""
+        ``get_range_contents`` tells what goes with a group that is deleted (None: not known).
+        ``linked_downloads`` programs the devices linked with group addresses."""
         self._session = SessionWatch(get_session)
         self._reading = reading
         self._is_open = is_open
@@ -590,6 +596,7 @@ class GroupAddressesPanel:
         self._range_contents: tuple[int, GroupRangeContents] | None = None
         self._open_delete_range = False
         self._on_move_gas = on_move_gas
+        self._linked_downloads = linked_downloads
         self._dpt_names = dpt_names
         self._delete_question = DeleteQuestion(
             count_links,
@@ -1424,6 +1431,10 @@ class GroupAddressesPanel:
         if self._group_value is not None and not several:
             imgui.separator()
             self._group_value.render_menu_items(ga.text, ga.name, ga.datapoint_type)
+        if self._linked_downloads is not None:
+            if several or self._group_value is None:
+                imgui.separator()
+            render_program_linked_menu(self._linked_downloads, taken)
         imgui.separator()
         self._render_selection_items(ga.id)
         if self._paste_dialog is not None:
