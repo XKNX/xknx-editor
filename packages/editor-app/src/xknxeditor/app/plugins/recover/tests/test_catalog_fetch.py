@@ -151,7 +151,9 @@ def test_missing_login_explains_the_catalog_match_and_next_step() -> None:
         "The application version missing from the local catalog was found in the "
         "alternative catalog. Downloading it needs an account for the alternative "
         "catalog. Register one, or enter your username and password, in Settings > "
-        "Catalog."
+        "Catalog.\n"
+        "1.1.5: M-0002, application 6322, version 2.3\n"
+        "1.1.6: M-0002, application 6322, version 2.3"
     )
     assert not service.busy and service.fetch_status == ""
 

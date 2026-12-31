@@ -311,6 +311,15 @@ msgstr "プラグインデータ {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "検出された DALI デバイスとその割り当て"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "ゲートウェイ内にあり、プロジェクトにない照明とセンサー: {count}。このダウンロードを行うと、ゲートウェイからこれらの情報が失われます。残すには、先に「{tab}」タブで DALI ラインを読み取り、結果をプロジェクトに取り込んでください。"
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "ゲートウェイは、認識しているすべての照明とセンサーを通知しませんでした。このダウンロードを行うと、プロジェクトにないものの情報がゲートウェイから失われます。"
+
+msgid "Download anyway?"
+msgstr "それでもダウンロードしますか？"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "保存済みの DALI シーン、時間制御、名前（チャンネル {channel}）"
 
@@ -3826,6 +3835,13 @@ msgstr[0] "{count} 台のデバイスを編集中 — 変更はすべてに適�
 msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} バイト"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "このイメージで決まらない値：{count} バイト（\"--\" と表示、比較対象外、00 として保存）"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "グループテーブルを作成できません：{reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "不一致：{locations}で {bytes}。"

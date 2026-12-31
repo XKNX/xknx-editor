@@ -435,6 +435,9 @@ msgstr "Referenčni bajt:"
 msgid "Not in the reference"
 msgstr "Ni v referenci"
 
+msgid "Not determined"
+msgstr "Ni določeno"
+
 msgid "{size} B"
 msgstr "{size} B"
 

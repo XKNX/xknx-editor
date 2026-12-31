@@ -37,9 +37,12 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from xknxeditor.app.plugins.recover.service import RecoverEntry, RecoverService
+    from xknxeditor.recover import DifferingByte
 
 # How often a waiting tool looks whether the bus operation has ended.
 _POLL_SECONDS = 0.25
+# The differing bytes listed per device at most; the others are counted.
+_DIFFERENCES = 20
 # Adding to a new project creates and fills it, which takes a while for many devices.
 _SLOW = 600.0
 
@@ -82,6 +85,37 @@ def _in_project(
         for match in found
         for app_id in (match.device.app_id,)
     ]
+
+
+def _difference(found: DifferingByte) -> dict[str, Any]:
+    """One byte the device differs in, as ``recover_status`` describes it."""
+    place: dict[str, Any] = (
+        {
+            "segment": found.segment_id,
+            "address": None if found.address is None else f"{found.address:#06x}",
+        }
+        if found.segment_id is not None
+        else {
+            "object_index": found.object_index,
+            "object_type": found.object_type,
+            "occurrence": found.occurrence,
+            "property_id": found.property_id,
+        }
+    )
+    return {
+        **place,
+        "offset": found.offset,
+        "device": f"{found.device:#04x}",
+        "planned": f"{found.planned:#04x}",
+        "reason": "no_settings_give_it" if found.implausible else "differs",
+        "stored": None
+        if found.setting is None
+        else "setting"
+        if found.setting
+        else "fixed",
+        "parameters": list(found.parameters),
+        "more_parameters": found.more_parameters,
+    }
 
 
 def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
@@ -135,6 +169,14 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
                 "not_read": list(recovered.unread),
                 "differing_bytes": recovered.parameters.differing_bytes,
                 "differing_objects": recovered.parameters.differing_objects,
+                "differences": [
+                    _difference(found)
+                    for found in recovered.parameters.differences[:_DIFFERENCES]
+                ],
+                "more_differences": max(
+                    0, len(recovered.parameters.differences) - _DIFFERENCES
+                ),
+                "differing_bytes_without_place": recovered.parameters.unlocated_bytes,
                 "more_effort_may_help": recovered.parameters.limited,
                 "search_effort": recovered.effort.value,
                 "order_info": recovered.dossier.order_info,
@@ -378,7 +420,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         complete (the values found fit what was read), not_read [the parts the device gave
         nothing of, e.g. "group object table" or "memory segment ...": what they hold is
         missing, also when complete is true; a property the device says it does not have is not
-        listed],
+        listed], differing_bytes and differing_objects (how many bytes and group objects do not
+        fit; both 0 when complete), differences (the first 20 of these bytes: [{segment (id of
+        the memory segment) and address (hex, null where the product gives none), or for a
+        property object_index or object_type with occurrence, and property_id; offset (in the
+        segment or property, from 0), device (the byte read) and planned (the byte a download of
+        the values found leaves there), both hex, reason (differs | no_settings_give_it: the byte
+        belongs to a stored value that no settings give; device and planned can be equal, so do
+        not call it a difference), stored (setting: what is there depends on the user's settings
+        | fixed: only hidden values the product fixes are stored there | null: not known), parameters [the texts or names of the parameters stored there, those
+        in use first], more_parameters (how many are not named)}]), more_differences (how many
+        more bytes there are; the snapshot has them all), differing_bytes_without_place (how many
+        of differing_bytes have no known place, e.g. in an older snapshot),
         order_info, friendly_name (the name an IP device holds, which becomes the device's name
         when it is not just its product's text; null for other devices and when it was not read
         in full)} once read back, else null), verify_result (what Verify found of the group
@@ -402,7 +455,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the bus for devices and identify each against the catalog, replacing the last scan; the
         missing exact applications are fetched using the alternative catalog's structured index
         and saved login, then the online manufacturer catalog for unresolved devices. Download
-        failures are reported in catalog_fetch_error. No account is created automatically.
+        failures are reported in catalog_fetch_error, also the request for an account for the
+        alternative catalog, with the devices still without their application that it has. No
+        account is created automatically.
         Only reads from the devices. Waits up to ``timeout`` s for the scan (and the fetch) to
         end; returns the state as recover_status does (``busy`` true when it still runs).
         Unambiguous recoverable devices come selected for the read-back."""
