@@ -4,6 +4,17 @@ This file provides guidance to AI coding agents when working with code in this r
 
 **Before you plan or change anything in `apps/editor-gui`, `packages/editor-app`, `apps/editor-mcp` or `packages/home-assistant`, read `apps/editor-gui/AGENTS.md`, unless your instructions already include it.** Not every agent loads it by itself. It holds the rules for the GUI, the services (connection, project, backups, Home Assistant, …) and the MCP server.
 
+## What Matters
+
+Users trust the editor with real buildings. Never lose or silently change project data. The editor must not write to a device while it is uncertain what belongs there. Mark guesses as guesses, also about ETS.
+
+- **Do what was asked, not more:** a clear request is enough to start. The tests, translations and MCP access required below belong to it, refactoring and extras do not. If your change already holds more, tell the developer first and let them decide, before you commit it or write the pull request. If nobody can answer, take it out.
+- **Cause before UI:** prefer a better default to a new setting, dialog or warning, unless it was asked for or prevents harm to data or devices.
+- **Real bus:** connect, write or download only when asked to. Otherwise start the editor only with `--new-instance --no-connect --no-bus-writes`, as it may connect by itself.
+- **Files:** experiment on copies of project files. Never commit, discard or overwrite others' changes. Keep keys and private projects out of commits and public texts.
+- **`.xknx` format:** after a change, test that a project in the old format opens and its history can be undone.
+- **Say plainly** what gets slower, changes by default or reaches devices differently, and what was not tried.
+
 ## Features
 
 What ALREADY exists. Before every change to one of these features, bug fixes too, read the file its line names, if it names one: it tells why something works the way it does. Before you build a feature, assume it may already exist: look here and grep first.
