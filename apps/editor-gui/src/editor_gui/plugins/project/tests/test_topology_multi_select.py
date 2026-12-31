@@ -129,7 +129,7 @@ def test_the_menu_of_several_devices_acts_on_all_of_them(
     tree.frames()
     menu.shown.clear()
     tree.frames(1)
-    # Only what acts on all of them (no Duplicate, Copy Configuration, Copy Individual
+    # Only what acts on all of them and what selects (no Duplicate, Copy Configuration, Copy Individual
     # Address, Read from Device or Compare with…).
     assert menu.shown == [
         S.CONTEXT_PASTE_CONFIG,
@@ -138,6 +138,9 @@ def test_the_menu_of_several_devices_acts_on_all_of_them(
         _SEPARATOR,
         S.CONTEXT_PARK,
         S.CONTEXT_UNLINK_LINE,
+        _SEPARATOR,
+        S.GA_REMOVE_FROM_SELECTION,
+        S.GA_SELECT_UP_TO_HERE,
         _SEPARATOR,
         S.CONTEXT_DELETE,
     ]
