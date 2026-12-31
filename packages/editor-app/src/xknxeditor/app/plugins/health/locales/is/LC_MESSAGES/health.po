@@ -272,3 +272,19 @@ msgid ""
 msgstr ""
 "Samskiptahlutir án hópvistfangs.\n"
 "Hlutir þar sem slökkt er á flagginu Samskipti eru ekki taldir, þar sem þeir hvorki senda né taka á móti."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: samkvæmt vörugögnum þurfa tækin {needed}, aflgjafarnir gefa {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Of lítill straumur af tengibraut"
+
+msgid "Go to Line"
+msgstr "Fara í línu"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Línur og bútar þar sem tækin þurfa meiri straum af tengibraut en aflgjafarnir í þeim gefa.\n"
+"Aðeins gildi úr vörugögnum teljast. Ekkert er tilkynnt án aflgjafa eða þegar straumur einhvers þeirra er óþekktur."

@@ -128,8 +128,8 @@ class _Stub:
 
 
 def test_a_byte_a_module_instance_setting_is_stored_at_differs_as_a_whole() -> None:
-    _differing_cells = parameters._differing_cells  # pyright: ignore[reportPrivateUsage]
+    planned = parameters._planned_memory  # pyright: ignore[reportPrivateUsage]
     own = _Stub(frozenset({_DEBOUNCE}))
     shared = _Stub(frozenset({_DEBOUNCE, f"{_APP}_MD-1_M-1_MI-1_P-1_R-1"}))
-    assert _differing_cells(cast(Any, own), {_SEGMENT: b"\xeb"}) == set()
-    assert _differing_cells(cast(Any, shared), {_SEGMENT: b"\xeb"}) == {(_SEGMENT, 0)}
+    assert planned(cast(Any, own), {_SEGMENT: b"\xeb"}) == {}
+    assert set(planned(cast(Any, shared), {_SEGMENT: b"\xeb"}) or ()) == {(_SEGMENT, 0)}

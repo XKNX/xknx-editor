@@ -410,3 +410,37 @@ msgid "%(count)d of them selected"
 msgid_plural "%(count)d of them selected"
 msgstr[0] "þar af %(count)d valið"
 msgstr[1] "þar af %(count)d valin"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "hliðrun %(offset)d á minnissvæði %(name)s"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "hliðrun %(offset)d á minnissvæði %(name)s (vistfang %(address)s)"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "hliðrun %(offset)d í eiginleika %(property)s á hlut %(object)s"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "hliðrun %(offset)d í eiginleika %(property)s á hlutategund %(type)s, nr. %(number)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s: tæki %(device)s, áætlað %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s: %(device)s, hluti af gildi sem engar stillingar gefa"
+
+msgid "setting %(names)s"
+msgstr "stilling %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "fast gildi vörunnar %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "%(count)d bæti til viðbótar"
+msgstr[1] "%(count)d bæti til viðbótar"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "staðsetning %(count)d bætis er ekki þekkt"
+msgstr[1] "staðsetningar %(count)d bæta eru ekki þekktar"

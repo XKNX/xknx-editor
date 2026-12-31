@@ -99,6 +99,7 @@ from xknxeditor.proj.core.control_characters import (
     unwritable_values,
     xml_bytes,
 )
+from xknxeditor.proj.core.damaged_files import imported_members
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.file_references import (
     FILE_IDS_SINCE,
@@ -825,7 +826,7 @@ def _resolve_export_sources(
     sources = stored_members(session) if session is not None else PackedMembers()
     if extra_files:
         sources = merge_members(sources, extra_files)
-    own = _unzip_members(project.imported_product_members)
+    own = imported_members(project, folders=True)
     devices = (
         _device_products(project) if sources or catalog_sources is not None else []
     )
@@ -1040,6 +1041,8 @@ def export_knxproj(
       password: The password of a password-protected project: it decrypts the project's secrets
         and protects the exported project folder. Raises :class:`ProjectPasswordRequired` when
         missing and :class:`InvalidProjectPassword` when wrong.
+        :class:`DamagedProductFiles` is raised when a product file the project was imported with is
+        damaged.
       cancelled: Polled between the export's steps and while the archive is written; when it
         returns true :class:`ExportCancelled` is raised. The archive is written to a temporary
         file that replaces ``dest`` only when it is complete, so a cancelled or failed export

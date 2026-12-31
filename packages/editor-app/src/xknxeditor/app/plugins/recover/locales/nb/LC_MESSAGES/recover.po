@@ -404,3 +404,37 @@ msgid "%(count)d of them selected"
 msgid_plural "%(count)d of them selected"
 msgstr[0] "av disse %(count)d valgt"
 msgstr[1] "av disse %(count)d valgt"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "offset %(offset)d i minneområde %(name)s"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "offset %(offset)d i minneområde %(name)s (adresse %(address)s)"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "offset %(offset)d i egenskap %(property)s for objekt %(object)s"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "offset %(offset)d i egenskap %(property)s for objekttype %(type)s, nr. %(number)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s: enhet %(device)s, planlagt %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s: %(device)s, del av en verdi som ingen innstillinger gir"
+
+msgid "setting %(names)s"
+msgstr "innstilling %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "fast verdi i produktet %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "%(count)d byte til"
+msgstr[1] "%(count)d byte til"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "plasseringen av %(count)d byte er ikke kjent"
+msgstr[1] "plasseringene av %(count)d byte er ikke kjent"

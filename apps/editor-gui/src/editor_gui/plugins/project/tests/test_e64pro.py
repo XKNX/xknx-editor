@@ -16,6 +16,7 @@ from editor_gui.plugins.project.ui.e64pro_colour import Colour
 from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
 from editor_gui.web.server import WebHub
 from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+from xknxeditor.app.plugin_params import mapping_for
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
@@ -273,9 +274,7 @@ def test_render_all_views_at_normal_entry(tmp_path, monkeypatch, browser):
         )
         panel = PluginParamsPanel(
             _on_edit=lambda *_: pytest.fail("unexpected edit"),
-            _mapping_for=lambda _: SimpleNamespace(
-                blob_reader="dali_backup", provider="", title="e64"
-            ),
+            _mapping_for=lambda device: mapping_for(device.app.id),
             _sections_for=lambda *_: pytest.fail("DCA must render only backup fields"),
             _e64_write=lambda *_: pytest.fail("unexpected write"),
         )

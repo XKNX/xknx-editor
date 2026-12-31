@@ -448,3 +448,41 @@ msgstr[0] "od tega %(count)d izbrana"
 msgstr[1] "od tega %(count)d izbrani"
 msgstr[2] "od tega %(count)d izbrane"
 msgstr[3] "od tega %(count)d izbranih"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "odmik %(offset)d v pomnilniškem območju %(name)s"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "odmik %(offset)d v pomnilniškem območju %(name)s (naslov %(address)s)"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "odmik %(offset)d v lastnosti %(property)s objekta %(object)s"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "odmik %(offset)d v lastnosti %(property)s vrste objekta %(type)s, št. %(number)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s: naprava %(device)s, načrtovano %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s: %(device)s, del vrednosti, ki je ne da nobena nastavitev"
+
+msgid "setting %(names)s"
+msgstr "nastavitev %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "stalna vrednost izdelka %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "še %(count)d bajt"
+msgstr[1] "še %(count)d bajta"
+msgstr[2] "še %(count)d bajti"
+msgstr[3] "še %(count)d bajtov"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "mesto %(count)d bajta ni znano"
+msgstr[1] "mesti %(count)d bajtov nista znani"
+msgstr[2] "mesta %(count)d bajtov niso znana"
+msgstr[3] "mesta %(count)d bajtov niso znana"

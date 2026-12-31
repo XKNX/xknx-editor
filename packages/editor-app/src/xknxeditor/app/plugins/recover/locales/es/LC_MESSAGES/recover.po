@@ -423,3 +423,39 @@ msgid_plural "%(count)d of them selected"
 msgstr[0] "%(count)d de ellos seleccionado"
 msgstr[1] "%(count)d de ellos seleccionados"
 msgstr[2] "%(count)d de ellos seleccionados"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "desplazamiento %(offset)d en el área de memoria %(name)s"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "desplazamiento %(offset)d en el área de memoria %(name)s (dirección %(address)s)"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "desplazamiento %(offset)d en la propiedad %(property)s del objeto %(object)s"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "desplazamiento %(offset)d en la propiedad %(property)s del tipo de objeto %(type)s, n.º %(number)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s: dispositivo %(device)s, previsto %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s: %(device)s, parte de un valor que ningún ajuste produce"
+
+msgid "setting %(names)s"
+msgstr "ajuste %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "valor fijo del producto %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "%(count)d byte más"
+msgstr[1] "%(count)d de bytes más"
+msgstr[2] "%(count)d bytes más"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "no se conoce el lugar de %(count)d byte"
+msgstr[1] "no se conocen los lugares de %(count)d de bytes"
+msgstr[2] "no se conocen los lugares de %(count)d bytes"

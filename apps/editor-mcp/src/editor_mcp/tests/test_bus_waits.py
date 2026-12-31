@@ -407,6 +407,12 @@ def test_queued_timeout_rechecks_completion_before_canceling(
             "it was waiting for an answer: whether to overwrite the application in the device "
             "(connection_answer_overwrite)",
         ),
+        (
+            "devices_to_forget",
+            "it was waiting for an answer: whether the DALI gateway may forget 2 lamps and "
+            "sensors the project does not know (connection_answer_overwrite; to keep them, "
+            "answer false and use connection_gira_dali_sync for each DALI line first)",
+        ),
         ("answered", None),
         (None, None),
     ],
@@ -429,6 +435,8 @@ def test_a_timeout_names_the_question_nobody_answered(
     question: Future[bool] = Future()
     if asked == "full_download_question":
         item.full_download_question = question
+    elif asked == "devices_to_forget":
+        item.full_download_question, item.devices_to_forget = question, 2
     elif asked is not None:
         item.serial_number_question = question
     if asked == "answered":

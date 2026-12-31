@@ -2,13 +2,14 @@
 
 Uses the 14 standard fonts only (no embedding) with WinAnsi encoding, so the text width is
 measured with Helvetica's own glyph widths. Each page has the header row with a rule under it and
-a centred page footer; cells that do not fit are cut with an ellipsis.
+a centred page footer; cells that do not fit are cut with an ellipsis, or go on in further lines
+where the caller asks for it.
 """
 
 from __future__ import annotations
 
 import zlib
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 
 # A4 in points.
 PAGE_WIDTH = 595.28
@@ -66,6 +67,20 @@ def fit_text(text: str, width: float, size: float) -> str:
         if total > limit:
             return text[:index] + _ELLIPSIS
     return text
+
+
+def wrap_text(text: str, width: float, size: float) -> list[str]:
+    """``text`` in lines of ``width`` points, broken between words; a word that is wider is cut."""
+    lines: list[str] = []
+    line = ""
+    for word in text.split():
+        longer = f"{line} {word}" if line else word
+        if line and text_width(longer, size) > width:
+            lines.append(line)
+            line = word
+        else:
+            line = longer
+    return [fit_text(line, width, size) for line in (*lines, line)]
 
 
 def _escape(data: bytes) -> bytes:
@@ -147,11 +162,13 @@ def table_pdf(
     title: str = "",
     font_size: float = 5.5,
     margin: float = 28.0,
+    wrapped: Collection[int] = (),
 ) -> bytes:
     """A table over as many A4 portrait pages as it needs.
 
     ``weights`` share the page width between the columns; ``page_label`` gives the footer text of
-    a 1-based page number."""
+    a 1-based page number. The last cell of the rows in ``wrapped`` takes as many lines as its
+    text needs."""
     usable = PAGE_WIDTH - 2 * margin
     total = sum(weights) or 1.0
     widths = [usable * weight / total for weight in weights]
@@ -169,8 +186,27 @@ def table_pdf(
         rule_y = y - font_size * 0.45
         page.line(margin, rule_y, margin + usable, rule_y, 0.5)
         y = rule_y - line_height
+        page_start = index
         while index < len(rows) and y >= bottom:
-            _row(page, rows[index], widths, margin, y, font_size, padding)
+            cells, more = rows[index], list[str]()
+            if index in wrapped:
+                room = widths[len(cells) - 1] - 2 * padding
+                last, *more = wrap_text(cells[-1], room, font_size)
+                if y - len(more) * line_height < bottom and index > page_start:
+                    break  # whole on the next page
+                cells = [*cells[:-1], last]
+            _row(page, cells, widths, margin, y, font_size, padding)
+            for line in more:
+                y -= line_height
+                _row(
+                    page,
+                    [*[""] * (len(cells) - 1), line],
+                    widths,
+                    margin,
+                    y,
+                    font_size,
+                    padding,
+                )
             index += 1
             y -= line_height
         label = page_label(len(pages) + 1)

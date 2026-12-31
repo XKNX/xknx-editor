@@ -101,6 +101,26 @@ class IbusStrings:
         return _("Select a row to run an action on it.")
 
     @property
+    def ALLOW_FIRST(self) -> str:
+        return _('Turn on "{option}" first.').format(option=self.ALLOW_CHANGES_OPTION)
+
+    @property
+    def BUSY(self) -> str:
+        return _("An operation is still running.")
+
+    @property
+    def NOTHING_CHANGED(self) -> str:
+        return _("Nothing has been changed.")
+
+    @property
+    def VALID_FIRST(self) -> str:
+        return _("Correct the values entered first.")
+
+    @property
+    def ENTER_NUMBER(self) -> str:
+        return _("Enter a number from {minimum} to {maximum}.")
+
+    @property
     def LOAD_DESCRIPTIONS(self) -> str:
         return _("Load Device Descriptions…")
 

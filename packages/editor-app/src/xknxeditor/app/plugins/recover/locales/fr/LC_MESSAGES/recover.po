@@ -423,3 +423,39 @@ msgid_plural "%(count)d of them selected"
 msgstr[0] "dont %(count)d sélectionné"
 msgstr[1] "dont %(count)d sélectionnés"
 msgstr[2] "dont %(count)d sélectionnés"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "décalage %(offset)d dans la zone mémoire %(name)s"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "décalage %(offset)d dans la zone mémoire %(name)s (adresse %(address)s)"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "décalage %(offset)d dans la propriété %(property)s de l’objet %(object)s"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "décalage %(offset)d dans la propriété %(property)s du type d’objet %(type)s, n° %(number)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s : appareil %(device)s, prévu %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s : %(device)s, partie d’une valeur qu’aucun réglage ne donne"
+
+msgid "setting %(names)s"
+msgstr "réglage %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "valeur fixe du produit %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "%(count)d autre octet"
+msgstr[1] "%(count)d d’autres octets"
+msgstr[2] "%(count)d autres octets"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "l’emplacement de %(count)d octet n’est pas connu"
+msgstr[1] "les emplacements de %(count)d d’octets ne sont pas connus"
+msgstr[2] "les emplacements de %(count)d octets ne sont pas connus"

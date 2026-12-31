@@ -2229,8 +2229,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         nothing was: {parameters: [{parameter, value}] (changed values the new version did not
         take; texts parameters had of their own), links: [{group_object, group_address}],
         group_objects (those that are gone or have another size and had flags, priority, datapoint
-        type or a description of their own), channels (names of channels), plugin_data (technical
-        names of a configuration plug-in's data)}.
+        type or a description of their own), channels (names of channels), plugin_data (what a
+        configuration plug-in saved, by its technical name; for a DALI gateway in words, with the
+        channel)}. The saved DALI scenes, time control and names of a gateway stay when they fit
+        the new version.
 
         With ``node_ids`` / ``device_addresses`` each device gets the version that replaces its
         own, and one that cannot be updated does not keep the others from it. Returns {updated,
@@ -2617,7 +2619,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         that does not exist became general ones (``detail`` lists them with that type).
         With "missing_link_addresses" group objects are linked to group addresses that are not in the
         project, and these links were left out (``count`` is the number of group objects, ``detail``
-        names the first ten with their device and these references). With "different_counts" the
+        names the first ten with their device and these references). With "damaged_product_files"
+        product files are damaged in the archive (``count`` is how many, ``detail`` names the first
+        ten): the project can be edited, but every export of it fails, so ask for an undamaged copy
+        of the archive. With "different_counts" the
         project has another number of something than the archive for an unknown reason (``detail``:
         "devices", "group_addresses", "links", "building_parts" or "functions", then the number in
         the archive and the one in the project): check these parts against the original project.
@@ -3259,7 +3264,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         cannot hold (e.g. element "GroupAddress", attribute "Name"; text as written). The project
         still has them: enter these texts again to remove them there. Tell the user. A parameter
         value with such a character is never changed: the export then fails, writes nothing and
-        names the devices and values to enter again."""
+        names the devices and values to enter again. It also fails, writes nothing and names the
+        files when product files were damaged in the archive the project was imported from (import
+        note "damaged_product_files"): import it again from an undamaged copy."""
         require_project(ctx)
         warnings: list[str] = []
         missing_refs: list[str] = []
@@ -3551,21 +3558,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_info() -> dict[str, Any]:
         """Project metadata. Returns {id, name, project_number, contract_number, path, untitled,
         group_address_style, guid, created_by, last_modified, schema_version, tool_version,
-        code_page, code_page_name, import_notes}. ``project_number`` and ``contract_number`` are
-        those of a project imported from ETS ("" without one) and cannot be changed; the comment
-        of the project is read with project_get_comment (kind="project"). ``path`` is the
+        code_page, code_page_name, device_certificates, import_notes}. ``project_number`` and
+        ``contract_number`` are those of a project imported from ETS ("" without one) and cannot
+        be changed; the comment of the project is read with project_get_comment (kind="project").
+        ``path`` is the
         project's .xknx file on the editor host, ``untitled`` as in project_status.
         ``group_address_style`` (ThreeLevel/TwoLevel/Free)
         governs how group-address strings parse. ``code_page`` is the codepage the project texts
         are entered in (e.g. iso-8859-1; null: the system language), which some applications
-        encode their text parameters with; change it with project_set_code_page. ``import_notes``
+        encode their text parameters with; change it with project_set_code_page.
+        ``device_certificates`` lists the KNX Secure certificates (FDSK) of the project that can be
+        used, without their keys: [{serial_number, device}], ``device`` the address and name of the
+        device with that serial number or null; add one with project_add_device_certificate.
+        ``import_notes``
         lists what the import of the project could not take over, as in project_import_knxproj."""
+        from xknxeditor.app.device_info import serial_text
+
         require_project(ctx)
-        info, path, untitled = ctx.run_locked(
+        info, path, untitled, certificates = ctx.run_locked(
             lambda: (
                 project.get_project_metadata(),
                 project.path,
                 project.is_untitled,
+                project.device_certificate_list(),
             )
         )
         if info is None:
@@ -3585,6 +3600,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "tool_version": info.tool_version,
             "code_page": info.code_page,
             "code_page_name": code_page_text(info.code_page),
+            "device_certificates": [
+                {"serial_number": serial_text(serial), "device": device or None}
+                for serial, device in certificates
+            ],
             "import_notes": notes_data(info.import_notes),
         }
 

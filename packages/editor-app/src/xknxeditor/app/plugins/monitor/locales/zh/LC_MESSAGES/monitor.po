@@ -601,3 +601,35 @@ msgstr "星期日"
 
 msgid "{type} (from group objects)"
 msgstr "{type}(来自组对象)"
+
+msgid "Address not in the project"
+msgstr "地址不在项目中"
+
+msgid "No data type"
+msgstr "无数据类型"
+
+msgid "The linked group objects have different data types"
+msgstr "链接的组对象具有不同的数据类型"
+
+msgid "Not a valid value of the data type"
+msgstr "不是该数据类型的有效值"
+
+msgid "Data type not supported"
+msgstr "不支持该数据类型"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "已加密，密钥缺失或错误"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "长度错误：收到 {received}，需要 {needed}"
+
+msgid "at most 6 bits"
+msgstr "最多 6 位"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} 字节"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} 位"

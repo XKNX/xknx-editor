@@ -272,3 +272,19 @@ msgid ""
 msgstr ""
 "Kommunikationsobjekte ohne Gruppenadresse.\n"
 "Objekte, deren Flag Kommunikation aus ist, zählen nicht mit, da sie weder senden noch empfangen."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: laut Produktdaten brauchen die Geräte {needed}, die Spannungsversorgungen liefern {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Zu wenig Busstrom"
+
+msgid "Go to Line"
+msgstr "Zur Linie wechseln"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Linien und Segmente, deren Geräte mehr Busstrom brauchen, als die Spannungsversorgungen darin liefern.\n"
+"Nur Werte aus Produktdaten zählen. Ohne Spannungsversorgung, oder wenn der Strom einer davon unbekannt ist, wird nichts gemeldet."

@@ -3239,10 +3239,28 @@ class ProjectStrings:
         return _("The application has no static parameters.")
 
     @property
-    def PLUGIN_PARAMS_READONLY_NOTE(self) -> str:
+    def PLUGIN_PARAMS_LVS_NOTE(self) -> str:
+        # {button}: the name of a button, "Export LVS Project (.prj)…"
         return _(
-            "Read-only view. The hierarchy is a best-effort reconstruction from parameter name "
-            "prefixes; names and groupings may be rough. Writing values is not available yet."
+            "The settings are saved in the project only, a download does not send them. To get "
+            "them to the display, use {button} and the manufacturer's program."
+        )
+
+    @property
+    def PLUGIN_PARAMS_DCA_NOTE(self) -> str:
+        # {button}: the name of a button, "Program DCA State"
+        return _(
+            "Changes are saved in the project. Send the saved DALI data to the gateway with "
+            "{button}: a normal download sends only the device's parameters."
+        )
+
+    @property
+    def PLUGIN_PARAMS_DALI_NOTE(self) -> str:
+        # {tab}: the name of a tab, "DALI (Bus)"
+        return _(
+            "Changes are saved in the project. Send the saved DALI data to the gateway with the "
+            "program buttons in the {tab} tab: a normal download sends only the device's "
+            "parameters."
         )
 
     @property
@@ -4361,6 +4379,20 @@ class ProjectStrings:
             "{count} bytes",
             count,
         )
+
+    def MEMORY_UNDETERMINED(self, count: int) -> str:
+        # Bytes of a memory segment the planned image gives no value for. "--" is what the
+        # window shows in their place.
+        return _.plural(
+            'Not determined by this image: {count} byte ("--", not compared, saved as 00)',
+            'Not determined by this image: {count} bytes ("--", not compared, saved as 00)',
+            count,
+        )
+
+    @property
+    def MEMORY_TABLES_MISSING(self) -> str:
+        # {reason}: a sentence, e.g. The device has no individual address.
+        return _("The group tables cannot be built: {reason}")
 
     @property
     def MEMORY_NO_SEGMENTS(self) -> str:

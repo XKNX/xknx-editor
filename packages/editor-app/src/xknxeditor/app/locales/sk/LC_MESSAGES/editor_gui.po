@@ -1948,6 +1948,24 @@ msgstr[0] "{count} skupinový objekt je prepojený so skupinovými adresami, kto
 msgstr[1] "{count} skupinové objekty sú prepojené so skupinovými adresami, ktoré v projekte nie sú. Tieto prepojenia boli vynechané: {objects}"
 msgstr[2] "{count} skupinových objektov je prepojených so skupinovými adresami, ktoré v projekte nie sú. Tieto prepojenia boli vynechané: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} súbor produktu je v pôvodnom súbore poškodený: {files}. Projekt sa preto nedá exportovať. Zaobstarajte si nepoškodenú kópiu pôvodného súboru a importujte ju."
+msgstr[1] "{count} súbory produktov sú v pôvodnom súbore poškodené: {files}. Projekt sa preto nedá exportovať. Zaobstarajte si nepoškodenú kópiu pôvodného súboru a importujte ju."
+msgstr[2] "{count} súborov produktov je v pôvodnom súbore poškodených: {files}. Projekt sa preto nedá exportovať. Zaobstarajte si nepoškodenú kópiu pôvodného súboru a importujte ju."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} súbor produktu bol poškodený už v súbore, z ktorého bol tento projekt importovaný. Importujte projekt znova z nepoškodenej kópie tohto súboru:"
+msgstr[1] "{count} súbory produktov boli poškodené už v súbore, z ktorého bol tento projekt importovaný. Importujte projekt znova z nepoškodenej kópie tohto súboru:"
+msgstr[2] "{count} súborov produktov bolo poškodených už v súbore, z ktorého bol tento projekt importovaný. Importujte projekt znova z nepoškodenej kópie tohto súboru:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} certifikát zariadenia z pôvodného súboru nemožno použiť, pretože jeho sériové číslo alebo kľúč nie je platný: {serials}. Pred zabezpečeným uvedením zariadenia do prevádzky ho pridajte znova zo štítka zariadenia."
+msgstr[1] "{count} certifikáty zariadení z pôvodného súboru nemožno použiť, pretože ich sériové čísla alebo kľúče nie sú platné: {serials}. Pred zabezpečeným uvedením zariadení do prevádzky ich pridajte znova zo štítkov zariadení."
+msgstr[2] "{count} certifikátov zariadení z pôvodného súboru nemožno použiť, pretože ich sériové čísla alebo kľúče nie sú platné: {serials}. Pred zabezpečeným uvedením zariadení do prevádzky ich pridajte znova zo štítkov zariadení."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} a {count} ďalší"
@@ -2379,6 +2397,15 @@ msgstr[2] "{count} zariadení nie je na žiadnej linke a chýbajú v exportovano
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Pridajte chýbajúce údaje o produktoch do katalógu a zopakujte export: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Projekt v tomto priečinku nemožno nahradiť. Nič sa nezmenilo. Zatvorte ho v ETS aj v iných programoch a exportujte znova: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Projekt sa nepodarilo vrátiť na jeho miesto. Je celý v tomto priečinku a ďalší export ho vráti: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Predchádzajúci export bol prerušený a na jeho mieste je projekt s rovnakým číslom. Predchádzajúci projekt je stále v tomto priečinku. Presuňte priečinok inam a exportujte znova: {folder}"
 
 msgid "Save Imported Project As"
 msgstr "Uložiť importovaný projekt ako"

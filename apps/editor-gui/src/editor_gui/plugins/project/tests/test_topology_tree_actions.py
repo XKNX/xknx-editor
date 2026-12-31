@@ -628,3 +628,146 @@ def test_adding_goes_on_after_the_project_was_busy(
     steps = user.steps()
     user.press(S.BTN_OK)
     assert user.told == [] and user.steps() == steps + 1
+
+
+# -- selecting several without a mouse, and without keys ---------------------------------------
+
+
+def _all_ids(user: TreeUser, *names: str) -> set[int]:
+    return {user.id(name) for name in names}
+
+
+def test_the_menu_selects_several_devices_without_keys(user: TreeUser) -> None:
+    user.menu("Alpha", S.GA_ADD_TO_SELECTION)
+    assert user.marked() == {"Alpha"}
+    user.menu("Delta", S.GA_ADD_TO_SELECTION)
+    assert user.marked() == {"Alpha", "Delta"}
+    # The one selection of the project.
+    assert user.project.selected_node_ids == _all_ids(user, "Alpha", "Delta")
+    user.menu("Delta", S.GA_REMOVE_FROM_SELECTION)
+    assert user.marked() == {"Alpha"}
+    # The last one stays, as in Group Addresses.
+    user.press("Alpha", button=1)
+    assert not user.enabled[S.GA_REMOVE_FROM_SELECTION]
+    user.hit(KEY.escape)
+    user.press("Beta")
+    user.menu("Delta", S.GA_SELECT_UP_TO_HERE)
+    # In tree order: a line's segments come before its own devices.
+    assert user.marked() == {"Beta", "Gamma", "Foxtrot", "Delta"}
+    # Always from the same device, also upwards.
+    user.menu("Alpha", S.GA_SELECT_UP_TO_HERE)
+    assert user.marked() == {"Alpha", "Beta"}
+
+
+def test_the_menu_selects_a_range_only_from_a_device_shown(user: TreeUser) -> None:
+    user.press("Alpha", button=1)
+    assert not user.enabled[S.GA_SELECT_UP_TO_HERE]
+    user.hit(KEY.escape)
+    user.press("Alpha")
+    user.filter("topology", "Delta")
+    user.press("Delta", button=1)
+    assert not user.enabled[S.GA_SELECT_UP_TO_HERE]
+
+
+def test_the_menu_adds_to_no_selected_line(user: TreeUser) -> None:
+    user.mark("Alpha", "Beta")
+    user.press("##line_4")
+    user.menu("Delta", S.GA_ADD_TO_SELECTION)
+    assert user.marked() == {"Delta"}
+
+
+def test_a_range_of_the_menu_takes_closed_branches_and_follows_the_filter(
+    user: TreeUser,
+) -> None:
+    user.press("Alpha")
+    user.arrow("##line_4")
+    assert not user.shows("Delta")
+    user.menu("Golf", S.GA_SELECT_UP_TO_HERE)
+    everything = _all_ids(
+        user, "Alpha", "Beta", "Gamma", "Delta", "Echo", "Foxtrot", "Golf"
+    )
+    assert user.project.selected_node_ids == everything
+    user.press("Alpha")
+    # Beta, Gamma, Echo and Foxtrot lack the letter.
+    user.filter("topology", "l")
+    user.menu("Golf", S.GA_SELECT_UP_TO_HERE)
+    user.filter("topology", "")
+    assert user.project.selected_node_ids == _all_ids(user, "Alpha", "Delta", "Golf")
+
+
+def test_the_keyboard_selects_several_devices(user: TreeUser) -> None:
+    user.press("Alpha")
+    user.key(KEY.down_arrow, SHIFT)
+    assert user.marked() == {"Alpha", "Beta"}
+    user.key(KEY.up_arrow, SHIFT)
+    assert user.marked() == {"Alpha"}
+    # With Ctrl the focus moves alone, and Space adds the device it is on or takes it out.
+    user.key(KEY.down_arrow, CTRL)
+    user.key(KEY.down_arrow, CTRL)
+    assert user.marked() == {"Alpha"}
+    user.key(KEY.space, CTRL)
+    assert user.marked() == {"Alpha", "Gamma"}
+    user.key(KEY.space, CTRL)
+    assert user.marked() == {"Alpha"}
+    # Space alone does nothing, as before.
+    user.key(KEY.space)
+    assert user.marked() == {"Alpha"}
+    # The next range starts at the device chosen last, and an arrow key alone selects one.
+    user.key(KEY.up_arrow, SHIFT)
+    assert user.marked() == {"Beta", "Gamma"}
+    user.key(KEY.up_arrow)
+    assert user.marked() == {"Alpha"}
+
+
+def test_a_right_click_on_a_selected_device_keeps_the_selection(user: TreeUser) -> None:
+    """A long press sends the right button only (see ``web/touch.py``)."""
+    user.mark("Alpha", "Beta", "Delta")
+    user.press("Beta", button=1)
+    assert S.GA_REMOVE_FROM_SELECTION in user.drawn
+    user.hit(KEY.escape)
+    assert user.marked() == {"Alpha", "Beta", "Delta"}
+
+
+@pytest.mark.parametrize("way", ["menu", "keyboard"])
+@pytest.mark.parametrize("action", ["move", "drag", "park", "delete"])
+def test_devices_selected_without_ctrl_click_are_taken_together(
+    user: TreeUser, way: str, action: str
+) -> None:
+    user.press("Alpha")
+    if way == "menu":
+        user.menu("Gamma", S.GA_ADD_TO_SELECTION)
+    else:
+        user.key(KEY.down_arrow, CTRL)
+        user.key(KEY.down_arrow, CTRL)
+        user.key(KEY.space, CTRL)
+    before, steps = user.devices(), user.steps()
+    if action == "move":
+        user.menu("Gamma", S.SPACES_MOVE_TO, "##mvdev4")
+    elif action == "drag":
+        user.drag("Alpha", "Garage")
+    elif action == "park":
+        user.menu("Alpha", S.CONTEXT_PARK)
+    else:
+        user.hit(KEY.delete)
+        user.press(S.CONTEXT_DELETE)
+    now = user.devices()
+    assert {n for n in before if now.get(n) != before[n]} == {"Alpha", "Gamma"}
+    assert user.steps() == steps + 1
+
+
+def test_a_device_without_product_data_has_no_items_to_select_it(
+    user: TreeUser, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Ctrl+click does not select it either."""
+    from xknxeditor.app.device import UnloadedDevice
+
+    missing = UnloadedDevice(99, "Missing", "", "1.1.9", None)
+    monkeypatch.setattr(
+        user.panel("topology"), "_get_unloaded_devices", lambda: [missing]
+    )
+    user.press("Alpha")
+    user.press("Missing", CTRL)
+    assert user.marked() == {"Alpha"}
+    user.press("Missing", button=1)
+    assert S.CONTEXT_DELETE in user.drawn
+    assert S.GA_ADD_TO_SELECTION not in user.drawn

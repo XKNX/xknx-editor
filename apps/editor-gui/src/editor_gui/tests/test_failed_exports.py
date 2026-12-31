@@ -45,6 +45,7 @@ from editor_gui.plugins.recover.ui import RecoverPanel
 from xknxeditor.app.plugins.catalog.export import ProductExport
 from xknxeditor.app.plugins.keyring.service import KeyringService
 from xknxeditor.app.plugins.keyring.tests.rings import PASSWORD, write_keyring
+from xknxeditor.app.plugins.project.tests.abb_ibus_support import ibus_sessions
 
 # pyright: reportPrivateUsage=false
 
@@ -228,11 +229,12 @@ def _gira(kind: str) -> Export:
 
 
 def _abb(path: Path) -> str:
-    panel = AbbIbusPanel(MagicMock())
-    state = panel._state(_DEVICE)
-    state.saving.dialog, state.saving.text = _closed(path), "new"
-    panel._save_report(_DEVICE, state)
-    return state.saving.message if state.saving.failed else ""
+    panel = AbbIbusPanel(ibus_sessions(MagicMock()))
+    session = panel.sessions.of(_DEVICE)
+    saving = panel.shown(session).saving
+    saving.dialog, saving.text = _closed(path), "new"
+    panel._save_report(session)
+    return saving.message if saving.failed else ""
 
 
 def _recover(path: Path) -> str:
