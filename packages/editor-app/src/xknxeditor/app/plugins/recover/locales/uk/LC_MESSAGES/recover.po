@@ -271,6 +271,15 @@ msgstr "Дані про сумісність масок недоступні; п
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Версію програми, якої немає в локальному каталозі, знайдено в альтернативному каталозі. Для завантаження потрібен обліковий запис альтернативного каталогу. Зареєструйте його або вкажіть ім’я користувача та пароль у розділі Налаштування > Каталог."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, програма %(number)s, версія %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "і ще %(count)d пристрій"
+msgstr[1] "і ще %(count)d пристрої"
+msgstr[2] "і ще %(count)d пристроїв"
+
 msgid "Other Application Versions"
 msgstr "Інші версії застосунку"
 

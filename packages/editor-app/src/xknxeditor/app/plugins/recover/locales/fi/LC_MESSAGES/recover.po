@@ -257,6 +257,14 @@ msgstr "Maskien yhteensopivuustietoja ei ole; vain samat maskit tarkistettu"
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Paikallisesta luettelosta puuttuva sovellusversio löytyi vaihtoehtoisesta luettelosta. Sen lataaminen edellyttää vaihtoehtoisen luettelon tiliä. Rekisteröi tili tai anna käyttäjänimi ja salasana kohdassa Asetukset > Luettelo."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, sovellus %(number)s, versio %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "ja %(count)d muu laite"
+msgstr[1] "ja %(count)d muuta laitetta"
+
 msgid "Other Application Versions"
 msgstr "Muut sovellusversiot"
 

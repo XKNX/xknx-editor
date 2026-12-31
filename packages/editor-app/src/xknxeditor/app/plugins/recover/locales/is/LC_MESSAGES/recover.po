@@ -263,6 +263,14 @@ msgstr "Gögn um samhæfni gríma vantar; aðeins eins grímur athugaðar"
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Útgáfa forritsins sem vantar í staðbundna vörulistann fannst í öðrum vörulista. Til að sækja hana þarf aðgang að öðrum vörulista. Skráðu aðgang eða sláðu inn notandanafn og lykilorð undir Stillingar > Vörulisti."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, forrit %(number)s, útgáfa %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "og %(count)d tæki í viðbót"
+msgstr[1] "og %(count)d tæki í viðbót"
+
 msgid "Other Application Versions"
 msgstr "Aðrar útgáfur forrits"
 

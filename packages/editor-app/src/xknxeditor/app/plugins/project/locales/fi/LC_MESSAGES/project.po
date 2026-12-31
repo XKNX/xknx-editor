@@ -1830,6 +1830,15 @@ msgstr "Haluatko korvata sovellusohjelman (tämä voi viedä muutaman minuutin)?
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Laitteeseen ladattu sovellusohjelma ei vastaa projisoitua sovellusohjelmaa. Voit kokeilla osittaisen latauksen sijaan täyttä latausta."
 
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Laitteen sovellusohjelma ei ole kokonaan ladattu (lataustila: {state}), joten mitään ei kirjoitettu. Lataa koko sovellus ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Laitteen PEI-ohjelma ei ole kokonaan ladattu (lataustila: {state}), joten mitään ei kirjoitettu. Lataa koko sovellus ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Tuntematon, {number}"
+
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Ei ladattuna laitteessa: {tables}. Osittainen lataus ei lataa tätä, joten mitään ei kirjoitettu. Lataa koko sovellus ({scope})."
 

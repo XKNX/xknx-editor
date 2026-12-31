@@ -455,7 +455,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the bus for devices and identify each against the catalog, replacing the last scan; the
         missing exact applications are fetched using the alternative catalog's structured index
         and saved login, then the online manufacturer catalog for unresolved devices. Download
-        failures are reported in catalog_fetch_error. No account is created automatically.
+        failures are reported in catalog_fetch_error, also the request for an account for the
+        alternative catalog, with the devices still without their application that it has. No
+        account is created automatically.
         Only reads from the devices. Waits up to ``timeout`` s for the scan (and the fetch) to
         end; returns the state as recover_status does (``busy`` true when it still runs).
         Unambiguous recoverable devices come selected for the read-back."""

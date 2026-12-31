@@ -25,7 +25,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
 from xknxeditor.namespaces.intermediate.resource_addr_space_t import ResourceAddrSpace
 from xknxeditor.namespaces.intermediate.resource_name_t import ResourceName
 
-from .errors import DownloadError, PropertyAccessRejected
+from .errors import DownloadError, PropertyAccessRejected, UnknownLoadState
 from .load_state import LoadState
 from .mask_check import DeviceMaskCheck
 from .mask_check import IncompatibleMaskVersion as IncompatibleMaskVersion
@@ -63,13 +63,33 @@ class DifferentProgramLoaded(DownloadError):
     """The device does not run the projected application, so a partial download is
     not possible."""
 
-    def __init__(self, reason: str) -> None:
+    def __init__(self, reason: str, message: str | None = None) -> None:
         super().__init__(
-            "The application program currently loaded in the device does not comply "
+            message
+            or "The application program currently loaded in the device does not comply "
             "with the projected application program. You may try a full instead of a "
             "partial download."
         )
+        # What was found, for the log.
         self.reason = reason
+
+
+class ProgramNotLoaded(DifferentProgramLoaded):
+    """The device tells that its application program, or with ``pei_program`` its PEI program,
+    is not completely loaded. Which program it is was not read. ``state`` is a
+    :class:`LoadState`, or the number the device gave when it is none of them."""
+
+    def __init__(self, reason: str, state: int, *, pei_program: bool = False) -> None:
+        known = state in LoadState
+        super().__init__(
+            reason,
+            f"The {'PEI' if pei_program else 'application'} program in the device is not "
+            "completely loaded (load state: "
+            f"{LoadState(state).name if known else f'unknown, {state}'}). Nothing was "
+            "written. Load the whole application.",
+        )
+        self.state = LoadState(state) if known else state
+        self.pei_program = pei_program
 
 
 class GroupTablesNotLoaded(DownloadError):
@@ -134,14 +154,14 @@ async def read_resource(
     return await programmer.read_memory(address, length)
 
 
-async def partial_download_mismatch(
+async def partial_download_refusal(
     programmer: DeviceProgrammer,
     application: Application,
     resources: MaskResources | None,
     application2: Application | None = None,
     mask_check: DeviceMaskCheck | None = None,
-) -> str | None:
-    """Why the device cannot take a partial download of ``application``, or ``None``.
+) -> DifferentProgramLoaded | None:
+    """The error of a partial download of ``application`` the device cannot take, or ``None``.
 
     ``application2`` is the product's second application program (its PEI program), which the
     device has to run as well. Raises :class:`IncompatibleMaskVersion` when the device's mask
@@ -162,9 +182,9 @@ async def partial_download_mismatch(
         programmer, resources, ResourceName.APPLICATION_LOAD_STATUS
     )
     if status is not None and status[:1] != bytes([_LOADED]):
-        return (
-            "Partial download not possible because application program not loaded: "
-            f"load status={status[0] if status else None}"
+        return _not_loaded(
+            "Partial download not possible because application program not loaded: ",
+            status,
         )
     loaded = await read_resource(programmer, resources, ResourceName.APPLICATION_ID)
     if loaded is not None:
@@ -185,7 +205,7 @@ async def partial_download_mismatch(
                     _program_text(expected),
                 )
             else:
-                return (
+                return DifferentProgramLoaded(
                     "Partial download not possible because different application program: "
                     f"{_program_text(found)} instead of {_program_text(expected)}"
                 )
@@ -195,15 +215,16 @@ async def partial_download_mismatch(
     pei = await read_resource(programmer, resources, ResourceName.PEIPROG_LOAD_STATUS)
     if application2 is not None:
         if pei is not None and pei[:1] != bytes([_LOADED]):
-            return (
-                "Partial download not possible because PEI program not loaded: "
-                f"load status={pei[0] if pei else None}"
+            return _not_loaded(
+                "Partial download not possible because PEI program not loaded: ",
+                pei,
+                pei_program=True,
             )
         pei_id = await read_resource(programmer, resources, ResourceName.PEIPROG_ID)
         if pei_id is not None:
             found, expected = program_id(pei_id), program_id_of(application2)
             if found != expected:
-                return (
+                return DifferentProgramLoaded(
                     "Partial download not possible because different PEI program: "
                     f"{_program_text(found)} instead of {_program_text(expected)}"
                 )
@@ -224,7 +245,57 @@ async def partial_download_mismatch(
         logger.warning(reason)
         logger.warning("Accepted because loaded PEI program is 00 0000 00")
         return None
-    return reason
+    return DifferentProgramLoaded(reason)
+
+
+def _not_loaded(
+    reason: str, status: bytes, *, pei_program: bool = False
+) -> DifferentProgramLoaded:
+    """The error for a program with the load status ``status``, which may be empty."""
+    if not status:
+        return DifferentProgramLoaded(f"{reason}load status=None")
+    return ProgramNotLoaded(
+        f"{reason}load status={status[0]}", status[0], pei_program=pei_program
+    )
+
+
+def unknown_state_refusal(
+    error: UnknownLoadState,
+    resources: MaskResources | None,
+    application2: Application | None = None,
+) -> DifferentProgramLoaded | None:
+    """The error of a partial download :func:`partial_download_refusal` could not check, as the
+    device gave a load state that does not exist; ``None`` when no program of the product is
+    concerned."""
+    for name, pei_program in (
+        (ResourceName.APPLICATION_LOAD_STATUS, False),
+        (ResourceName.PEIPROG_LOAD_STATUS, True),
+    ):
+        if pei_program and application2 is None:
+            continue
+        reference = resources.property_ref(name) if resources is not None else None
+        if reference is not None and reference[0] == error.object_index:
+            kind = "PEI" if pei_program else "application"
+            return _not_loaded(
+                f"Partial download not possible because {kind} program not loaded: ",
+                bytes([error.state]),
+                pei_program=pei_program,
+            )
+    return None
+
+
+async def partial_download_mismatch(
+    programmer: DeviceProgrammer,
+    application: Application,
+    resources: MaskResources | None,
+    application2: Application | None = None,
+    mask_check: DeviceMaskCheck | None = None,
+) -> str | None:
+    """The reason of :func:`partial_download_refusal` as text for the log, or ``None``."""
+    refusal = await partial_download_refusal(
+        programmer, application, resources, application2, mask_check
+    )
+    return None if refusal is None else refusal.reason
 
 
 @dataclass(frozen=True, slots=True)

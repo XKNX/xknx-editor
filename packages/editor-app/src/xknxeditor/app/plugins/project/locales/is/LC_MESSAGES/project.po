@@ -1297,6 +1297,15 @@ msgstr "Viltu skrifa yfir verkforritið (þetta getur tekið nokkrar mínútur)?
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Verkforritið sem er hlaðið í tækið samræmist ekki verkforritinu í verkefninu. Þú getur reynt fulla niðurhleðslu í stað hlutaniðurhleðslu."
 
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Verkforritið í tækinu er ekki að fullu hlaðið (hleðslustaða: {state}), svo ekkert var skrifað. Hlaðið öllu forritinu ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "PEI-forritið í tækinu er ekki að fullu hlaðið (hleðslustaða: {state}), svo ekkert var skrifað. Hlaðið öllu forritinu ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Óþekkt, {number}"
+
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Ekki hlaðið í tækinu: {tables}. Hlutaniðurhleðsla hleður þessu ekki, svo ekkert var skrifað. Hlaðið öllu forritinu ({scope})."
 

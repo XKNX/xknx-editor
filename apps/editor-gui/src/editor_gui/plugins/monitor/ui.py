@@ -14,12 +14,19 @@ from editor_gui.plugins.monitor.address_menu import (
     ProjectPlaces,
     RowMenu,
 )
+from editor_gui.plugins.monitor.command_history import Command, CommandHistory
+from editor_gui.plugins.monitor.object_order import (
+    ObjectColumn,
+    ObjectOrder,
+    Sorting,
+    shown_type,
+)
 from editor_gui.plugins.monitor.statistics_view import StatisticsView
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.table import TelegramView
 from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.dpt_value import DptValueInput
+from editor_gui.widgets.dpt_value import DptValueInput, ValueKeys
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
@@ -41,7 +48,7 @@ from xknxeditor.app.plugins.monitor.formatting import (
     type_origin_text,
 )
 from xknxeditor.app.plugins.monitor.service import MonitorKind
-from xknxeditor.app.word_search import has_words, search_text, search_words
+from xknxeditor.app.word_search import Words, has_words, search_text, search_words
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.connection.service import ConnectionService
@@ -54,6 +61,9 @@ if TYPE_CHECKING:
 _VALUE_ROOM = 90.0
 # The drop-down of the data point types, at 100 % scaling; narrower where the panel is.
 _TYPE_WIDTH = 220.0
+# The rows of the group objects keep their places this long after the mouse moved over them, in
+# seconds: time to click the one it was moved to.
+_AIM_TIME = 1.5
 
 
 class MonitorPanel:
@@ -94,11 +104,21 @@ class MonitorPanel:
         self._write_value = DptValueInput("mon_value")
         self._write_type = TypeChoice("mon_type")
         self._filter = ""
+        # The group addresses the filter finds: of which list, with which words.
+        self._found: (
+            tuple[list[GroupAddressInfo], Words, list[GroupAddressInfo]] | None
+        ) = None
+        self._order = ObjectOrder(service)
+        # When the mouse was last moved over the table.
+        self._aimed = -_AIM_TIME
         # Group Monitor command bar.
         self._cmd_address = ""
         self._cmd_value = DptValueInput("mon_cmd_value")
         self._cmd_type = TypeChoice("mon_cmd_type")
         self._cmd_focused: MonitorRecord | None = None
+        self._cmd_history = CommandHistory()
+        self._cmd_keys = ValueKeys()
+        self._cmd_focus_address = False
         # Statistics tab (Group Monitor telegrams aggregated).
         self._statistics = StatisticsView(service, places)
         self._tab_request = TabRequest()
@@ -169,6 +189,7 @@ class MonitorPanel:
         if self._session.switched():
             self._cmd_type.clear()
             self._write_type.clear()
+            self._cmd_history.clear()
 
     @staticmethod
     def _render_type(
@@ -190,14 +211,23 @@ class MonitorPanel:
     def _render_group_command_bar(self, index: ProjectIndex) -> None:
         self._drop_types_of_another_project()
         self._prefill_from_selection(index)
+        self._step_from_value()
         connected = self._is_connected()
         imgui.align_text_to_frame_padding()
         imgui.text_disabled(S.MONITOR_ADDRESS_LABEL)
         imgui.same_line()
         imgui.set_next_item_width(px(90.0))
+        if self._cmd_focus_address:
+            self._cmd_focus_address = False
+            imgui.set_keyboard_focus_here()
         _, self._cmd_address = imgui.input_text_with_hint(
-            "##mon_cmd_address", S.MONITOR_ADDRESS_HINT, self._cmd_address
+            "##mon_cmd_address",
+            S.MONITOR_ADDRESS_HINT,
+            self._cmd_address,
+            imgui.InputTextFlags_.callback_history,
+            self._step_from_address,
         )
+        imgui.set_item_tooltip(S.MONITOR_HISTORY_KEYS)
         # Only now: everything below goes by the text as it is after this frame's typing.
         raw = index.group_address_raw(self._cmd_address)
         entry = index.group_addresses.get(raw) if raw is not None else None
@@ -225,9 +255,15 @@ class MonitorPanel:
         imgui.same_line()
         submitted = False
         if token:
-            submitted = self._cmd_value.render(token, index.formats, inline=True)
+            submitted = self._cmd_value.render(
+                token, index.formats, inline=True, keys=self._cmd_keys
+            )
         else:
             imgui.text_disabled("-")
+        if self._cmd_keys.focus:
+            # The value brought back has no text field: the keys go on in that of the address.
+            self._cmd_keys.focus = False
+            self._cmd_focus_address = True
         address = index.group_address_text(raw) if raw is not None else ""
         protected = self._refusal(address) if raw is not None else ""
         same_line_if_fits(button_width(S.MONITOR_WRITE))
@@ -276,10 +312,57 @@ class MonitorPanel:
             if ((current.dpt or None) if current is not None else None) != given:
                 return
             payload = self._cmd_value.payload()
-            if payload is not None:
-                self._service.send_payload(address, payload)
-        if read:
-            self._service.send_read(address)
+            if payload is not None and self._service.send_payload(address, payload):
+                self._cmd_history.sent(self._entered(address, raw, token))
+        if read and self._service.send_read(address):
+            self._cmd_history.sent(self._entered(address, raw, token))
+
+    def _entered(self, text: str, raw: int | None, token: str | None) -> Command:
+        """What the command bar holds, with ``token`` the type counting for the address."""
+        value = self._cmd_value.keep(token) if token else None
+        return Command(text, raw, token, value)
+
+    def _entered_now(self, index: ProjectIndex) -> Command:
+        raw = index.group_address_raw(self._cmd_address)
+        token = None
+        if raw is not None:
+            entry = index.group_addresses.get(raw)
+            token = (entry.dpt if entry is not None else None) or self._cmd_type.of(raw)
+        return self._entered(self._cmd_address, raw, token)
+
+    def _step(self, older: bool) -> bool:
+        """Show the command sent before (``older``) or after the one shown; False without one.
+        Nothing is sent."""
+        # Filled only once: not from an index that is a few frames behind an edit.
+        index = self._get_current_index()
+        command = self._cmd_history.step(older, self._entered_now(index))
+        if command is None:
+            return False
+        raw = command.raw
+        token = None
+        self._cmd_address = command.text
+        if raw is not None:
+            entry = index.group_addresses.get(raw)
+            given = (entry.dpt or None) if entry is not None else None
+            token = given or command.token
+            self._cmd_type.set(raw, command.token, given)
+        self._cmd_value.bring_back(token, index.formats, command.value)
+        self._cmd_history.shown(self._entered_now(index))
+        return True
+
+    def _step_from_address(self, data: imgui.InputTextCallbackData) -> int:
+        """Up or Down in the address field, which keeps the keyboard and takes the new text."""
+        self._cmd_address = str(data.buf)
+        if self._step(older=data.event_key == imgui.Key.up_arrow):
+            data.delete_chars(0, data.buf_text_len)
+            data.insert_chars(0, self._cmd_address)
+        return 0
+
+    def _step_from_value(self) -> None:
+        """Up or Down in the value field in the frame before. The field brought back is another
+        one, so it is given the keyboard."""
+        if (key := self._cmd_keys.take()) and self._step(older=key < 0):
+            self._cmd_keys.focus = True
 
     def _prefill_from_selection(self, index: ProjectIndex) -> None:
         focused = self._views[MonitorKind.GROUP].focused
@@ -311,13 +394,22 @@ class MonitorPanel:
 
         self._render_command_bar()
         self._filter = filter_box("##mon_filter", S.MONITOR_FILTER_HINT, self._filter)
-        words = search_words(self._filter)
-        shown = [
-            ga for ga in gas if has_words(words, search_text((ga.address, ga.name)))
-        ]
         imgui.separator()
-        self._render_table(shown)
+        self._render_table(self._matching(gas))
         self._row_menu.render(self._get_index())
+
+    def _matching(self, gas: list[GroupAddressInfo]) -> list[GroupAddressInfo]:
+        """Those the filter finds: the same list until something changes."""
+        words = search_words(self._filter)
+        if not words:
+            return gas
+        found = self._found
+        if found is None or found[0] is not gas or found[1] != words:
+            shown = [
+                ga for ga in gas if has_words(words, search_text((ga.address, ga.name)))
+            ]
+            found = self._found = (gas, words, shown)
+        return found[2]
 
     def _render_command_bar(self) -> None:
         self._drop_types_of_another_project()
@@ -394,18 +486,27 @@ class MonitorPanel:
             | imgui.TableFlags_.resizable
             | imgui.TableFlags_.scroll_y
             | imgui.TableFlags_.reorderable
+            | imgui.TableFlags_.sortable
+            # Not sorted at first, and again after the third click on a header.
+            | imgui.TableFlags_.sort_tristate
         )
-        if not begin_data_table("##monitor", 5, flags):
+        # In the order of ``ObjectColumn``. The settings of the columns are stored by this id and
+        # the position of the column: other columns need a new one.
+        if not begin_data_table("##monitor_objects", len(ObjectColumn), flags):
             return
         stretch = imgui.TableColumnFlags_.width_stretch
-        imgui.table_setup_column(S.ACTIVITY_COL_ADDRESS, stretch, 0.16)
-        imgui.table_setup_column(S.ACTIVITY_COL_NAME, stretch, 0.34)
-        imgui.table_setup_column(S.ACTIVITY_COL_DPT, stretch, 0.14)
-        imgui.table_setup_column(S.ACTIVITY_COL_VALUE, stretch, 0.26)
-        imgui.table_setup_column(S.ACTIVITY_COL_TIME, stretch, 0.1)
+        # The first click on it shows what changed last.
+        newest_first = stretch | imgui.TableColumnFlags_.prefer_sort_descending
+        imgui.table_setup_column(S.ACTIVITY_COL_ADDRESS, stretch, 0.15)
+        imgui.table_setup_column(S.ACTIVITY_COL_NAME, stretch, 0.3)
+        imgui.table_setup_column(S.ACTIVITY_COL_DPT, stretch, 0.13)
+        imgui.table_setup_column(S.ACTIVITY_COL_VALUE, stretch, 0.22)
+        imgui.table_setup_column(S.OBJECTS_COL_KIND, stretch, 0.1)
+        imgui.table_setup_column(S.ACTIVITY_COL_TIME, newest_first, 0.1)
         data_table_headers()
 
-        entries = self._get_index().group_addresses
+        index = self._get_index()
+        gas = self._order.rows(gas, index, self._sorting(), hold=self._aiming())
         clipper = imgui.ListClipper()
         clipper.begin(len(gas))
         while clipper.step():
@@ -423,21 +524,53 @@ class MonitorPanel:
                 imgui.table_set_column_index(1)
                 text_clipped_tooltip(ga.name)
                 imgui.table_set_column_index(2)
-                token, entry = ga.datapoint_type, entries.get(ga.raw)
-                from_objects = not token and entry is not None
-                if not token and entry is not None:
-                    token = entry.object_dpt
+                token, from_objects = shown_type(ga, index)
                 text_clipped_tooltip(
                     type_origin_text(dpt_code(token), from_objects=from_objects),
                     disabled=True,
                 )
                 latest = self._service.latest_text(ga.address, token)
+                if latest is None:
+                    continue
                 imgui.table_set_column_index(3)
-                text_clipped_tooltip(latest[0] if latest else "")
+                text_clipped_tooltip(latest[0])
                 imgui.table_set_column_index(4)
-                text_clipped_tooltip(latest[1] if latest else "", disabled=True)
+                text_clipped_tooltip(self._kind_text(ga.address), disabled=True)
+                imgui.table_set_column_index(5)
+                text_clipped_tooltip(latest[1], disabled=True)
 
         imgui.end_table()
+
+    def _kind_text(self, address: str) -> str:
+        """Whether the latest value of ``address`` was sent or is the answer to a read."""
+        value = self._service.latest(address)
+        if value is None:
+            return ""
+        return S.MONITOR_WRITE if value.service == "Write" else S.OBJECTS_RESPONSE
+
+    @staticmethod
+    def _sorting() -> Sorting | None:
+        """What the current table is sorted by, None for the order of the project."""
+        specs = imgui.table_get_sort_specs()
+        if not specs.specs_count:
+            return None
+        spec = specs.get_specs(0)
+        return Sorting(
+            ObjectColumn(spec.column_index),
+            spec.get_sort_direction() == imgui.SortDirection.descending,
+        )
+
+    def _aiming(self) -> bool:
+        """Whether the user is about to click a row of the current table: the mouse was just moved
+        over it, or a button is down. The rows keep their places then."""
+        if not imgui.is_window_hovered(
+            imgui.HoveredFlags_.allow_when_blocked_by_active_item
+        ):
+            return False
+        now, moved = imgui.get_time(), imgui.get_io().mouse_delta
+        if moved.x or moved.y or imgui.is_any_mouse_down():
+            self._aimed = now
+        return now - self._aimed < _AIM_TIME
 
     def _refusal(self, address: str) -> str:
         """Why nothing is sent to ``address``, "" when it may: through local device access no

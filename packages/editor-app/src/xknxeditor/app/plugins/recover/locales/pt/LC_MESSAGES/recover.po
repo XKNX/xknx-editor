@@ -271,6 +271,15 @@ msgstr "Dados de compatibilidade de máscaras indisponíveis; apenas máscaras i
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "A versão da aplicação em falta no catálogo local foi encontrada no catálogo alternativo. A sua transferência requer uma conta no catálogo alternativo. Registe uma ou introduza o nome de utilizador e a palavra-passe em Configurações > Catálogo."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, aplicação %(number)s, versão %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "e mais %(count)d dispositivo"
+msgstr[1] "e mais %(count)d de dispositivos"
+msgstr[2] "e mais %(count)d dispositivos"
+
 msgid "Other Application Versions"
 msgstr "Outras versões da aplicação"
 

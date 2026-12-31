@@ -257,6 +257,14 @@ msgstr "Maske uyumluluk verileri yok; yalnızca aynı maskeler kontrol edildi"
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Yerel katalogda eksik olan uygulama sürümü alternatif katalogda bulundu. İndirmek için alternatif katalog hesabı gerekiyor. Bir hesap oluşturun veya Ayarlar > Katalog bölümüne kullanıcı adınızı ve parolanızı girin."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, uygulama %(number)s, sürüm %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "ve %(count)d cihaz daha"
+msgstr[1] "ve %(count)d cihaz daha"
+
 msgid "Other Application Versions"
 msgstr "Diğer Uygulama Sürümleri"
 

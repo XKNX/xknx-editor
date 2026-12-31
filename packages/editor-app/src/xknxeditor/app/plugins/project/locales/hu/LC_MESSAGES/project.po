@@ -1298,6 +1298,15 @@ msgstr "Felülírja az alkalmazási programot (ez több percig is tarthat)?"
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "A készülékbe betöltött alkalmazási program nem egyezik a projektben tervezett alkalmazási programmal. Részleges helyett próbálkozhat teljes programozással."
 
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "A készülékben lévő alkalmazási program nincs teljesen betöltve (betöltési állapot: {state}), ezért semmi sem lett írva. Töltse be a teljes alkalmazást ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "A készülékben lévő PEI-program nincs teljesen betöltve (betöltési állapot: {state}), ezért semmi sem lett írva. Töltse be a teljes alkalmazást ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Ismeretlen, {number}"
+
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Nincs betöltve a készülékben: {tables}. A részleges programozás ezt nem tölti be, ezért semmi sem lett írva. Töltse be a teljes alkalmazást ({scope})."
 

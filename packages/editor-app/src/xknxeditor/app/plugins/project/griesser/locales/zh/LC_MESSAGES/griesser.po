@@ -97,6 +97,12 @@ msgstr "请指定产品、电机或两者。"
 msgid "No library has this product."
 msgstr "没有库包含此产品。"
 
+msgid "The device has no other channel."
+msgstr "该设备没有其他通道。"
+
+msgid "There is no such motor."
+msgstr "没有此电机。"
+
 msgid "The device has no channel {channel}."
 msgstr "该设备没有通道 {channel}。"
 

@@ -1830,6 +1830,15 @@ msgstr "Ønsker du at overskrive applikationsprogrammet (det kan tage flere minu
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Det applikationsprogram, der er indlæst i enheden, stemmer ikke overens med det projekterede applikationsprogram. Du kan prøve en fuld download i stedet for en delvis."
 
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Applikationsprogrammet i enheden er ikke fuldstændigt indlæst (indlæsningsstatus: {state}), så intet blev skrevet. Indlæs hele applikationen ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "PEI-programmet i enheden er ikke fuldstændigt indlæst (indlæsningsstatus: {state}), så intet blev skrevet. Indlæs hele applikationen ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Ukendt, {number}"
+
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Ikke indlæst i enheden: {tables}. En delvis download indlæser ikke dette, så intet blev skrevet. Indlæs hele applikationen ({scope})."
 

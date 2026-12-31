@@ -291,6 +291,16 @@ msgstr "Podatki o združljivosti mask niso na voljo; preverjene so bile le enake
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Različica aplikacije, ki manjka v lokalnem katalogu, je bila najdena v alternativnem katalogu. Za prenos je potreben račun za alternativni katalog. Registrirajte ga ali vnesite uporabniško ime in geslo v Nastavitve > Katalog."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, aplikacija %(number)s, različica %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "in še %(count)d naprava"
+msgstr[1] "in še %(count)d napravi"
+msgstr[2] "in še %(count)d naprave"
+msgstr[3] "in še %(count)d naprav"
+
 msgid "Other Application Versions"
 msgstr "Druge različice aplikacije"
 
