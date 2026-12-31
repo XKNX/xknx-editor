@@ -53,7 +53,8 @@ def _difference_text(found: DifferingByte) -> str:
         }
     ]
     if found.parameters:
-        names = [f'"{name}"' for name in found.parameters[:_NAMED]]
+        # A name in the product data can have line breaks in it.
+        names = [f'"{" ".join(name.split())}"' for name in found.parameters[:_NAMED]]
         if len(found.parameters) > _NAMED or found.more_parameters:
             names.append("…")
         stored = S.PLACE_SETTING if found.setting else S.PLACE_FIXED

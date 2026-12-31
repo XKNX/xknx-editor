@@ -73,6 +73,13 @@ def test_a_place_is_told_with_both_values(found: DifferingByte, text: str) -> No
     assert _text(found) == text
 
 
+def test_a_name_with_line_breaks_stays_on_one_line() -> None:
+    found = replace(_FOUND, parameters=("Download\r\n  detection", " Mode\t"))
+    assert _text(found).endswith(
+        'fixed value of the product "Download detection", "Mode"'
+    )
+
+
 def test_a_value_no_settings_give_is_not_told_as_a_difference() -> None:
     found = replace(
         _FOUND, address=None, device=7, planned=7, parameters=(), implausible=True
