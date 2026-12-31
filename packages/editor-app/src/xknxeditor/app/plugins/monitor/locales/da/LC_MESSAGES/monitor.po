@@ -255,6 +255,9 @@ msgstr "Indlæsning mislykkedes: {error}"
 msgid "Printing failed: {error}"
 msgstr "Udskrivning mislykkedes: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Nogle tegn vises som en firkant i PDF-filen, fordi editoren ikke har en skrifttype til dem"
+
 msgid "Page {page}"
 msgstr "Side {page}"
 

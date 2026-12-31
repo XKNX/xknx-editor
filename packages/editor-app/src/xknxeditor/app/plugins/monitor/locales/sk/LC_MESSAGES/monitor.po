@@ -226,6 +226,9 @@ msgstr "Monitor"
 msgid "Printing failed: {error}"
 msgstr "Tlač zlyhala: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Niektoré znaky sú v PDF zobrazené ako rámček, pretože editor pre ne nemá písmo"
+
 msgid "Page {page}"
 msgstr "Strana {page}"
 

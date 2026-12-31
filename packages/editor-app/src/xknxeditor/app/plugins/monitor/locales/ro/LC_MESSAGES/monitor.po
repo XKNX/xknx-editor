@@ -226,6 +226,9 @@ msgstr "Monitor"
 msgid "Printing failed: {error}"
 msgstr "Tipărirea a eșuat: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Unele caractere apar ca un pătrat în PDF, deoarece editorul nu are un font pentru ele"
+
 msgid "Page {page}"
 msgstr "Pagina {page}"
 

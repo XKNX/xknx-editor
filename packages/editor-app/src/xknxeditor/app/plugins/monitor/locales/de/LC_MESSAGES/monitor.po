@@ -225,6 +225,9 @@ msgstr "Monitor"
 msgid "Printing failed: {error}"
 msgstr "Drucken fehlgeschlagen: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Einige Zeichen erscheinen im PDF als Kästchen, weil der Editor keine Schrift für sie hat"
+
 msgid "Page {page}"
 msgstr "Seite {page}"
 

@@ -256,6 +256,9 @@ msgstr "Ошибка загрузки: {error}"
 msgid "Printing failed: {error}"
 msgstr "Ошибка печати: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Некоторые символы показаны в PDF в виде прямоугольника, так как в редакторе нет шрифта для них"
+
 msgid "Page {page}"
 msgstr "Страница {page}"
 

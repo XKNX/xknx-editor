@@ -225,6 +225,9 @@ msgstr "Monitor"
 msgid "Printing failed: {error}"
 msgstr "A nyomtatás nem sikerült: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Egyes karakterek négyzetként jelennek meg a PDF-ben, mert a szerkesztőnek nincs hozzájuk betűtípusa"
+
 msgid "Page {page}"
 msgstr "Oldal: {page}"
 

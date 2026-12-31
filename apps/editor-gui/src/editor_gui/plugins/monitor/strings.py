@@ -590,6 +590,12 @@ class MonitorStrings:
         return _("Printing failed: {error}")
 
     @property
+    def PRINT_CHARACTERS_MISSING(self) -> str:
+        return _(
+            "Some characters are shown as a box in the PDF, as the editor has no font for them"
+        )
+
+    @property
     def PRINT_PAGE(self) -> str:
         return _("Page {page}")
 

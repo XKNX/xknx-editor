@@ -11,7 +11,7 @@ The values of main type 1, 2.001 to 2.012 and 20.102 are translated in `xknxedit
 
 ## Recordings and Filters
 
-Recordings: 15 default + 8 optional (hideable) columns, multi-select, Start/Stop/Clear/Import/Export (CommunicationLog XML, telegrams/01) and Print (own PDF writer `monitor/pdf.py`), Copy (Ctrl+C, tab-separated shown columns).
+Recordings: 15 default + 8 optional (hideable) columns, multi-select, Start/Stop/Clear/Import/Export (CommunicationLog XML, telegrams/01) and Print (own PDF writer `monitor/pdf.py`: Helvetica where WinAnsi has every letter, else the used part of the bundled fonts, `monitor/pdf_fonts.py`), Copy (Ctrl+C, tab-separated shown columns).
 
 - Double-click a row shows its source device in the Editor.
 - The context menus of all tabs show a group address or device in the project (`monitor/address_menu.py`: gray with the reason when it cannot be shown, looked up in the project when the menu opens and again at the click, as the index of the tables can be behind an edit; additional addresses of tunnels count too).

@@ -254,6 +254,9 @@ msgstr "加载失败：{error}"
 msgid "Printing failed: {error}"
 msgstr "打印失败：{error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "部分字符在 PDF 中显示为方框，因为编辑器没有对应的字体"
+
 msgid "Page {page}"
 msgstr "第 {page} 页"
 

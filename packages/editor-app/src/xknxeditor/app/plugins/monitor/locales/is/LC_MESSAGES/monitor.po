@@ -225,6 +225,9 @@ msgstr "Vöktun"
 msgid "Printing failed: {error}"
 msgstr "Prentun mistókst: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Sumir stafir birtast sem kassi í PDF-skjalinu þar sem ritillinn hefur ekkert letur fyrir þá"
+
 msgid "Page {page}"
 msgstr "Síða {page}"
 

@@ -255,6 +255,9 @@ msgstr "Inläsningen misslyckades: {error}"
 msgid "Printing failed: {error}"
 msgstr "Utskriften misslyckades: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Vissa tecken visas som en ruta i PDF-filen eftersom redigeraren saknar ett teckensnitt för dem"
+
 msgid "Page {page}"
 msgstr "Sida {page}"
 

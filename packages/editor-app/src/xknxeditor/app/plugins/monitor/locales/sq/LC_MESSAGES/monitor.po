@@ -255,6 +255,9 @@ msgstr "Ngarkimi dështoi: {error}"
 msgid "Printing failed: {error}"
 msgstr "Printimi dështoi: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Disa shkronja shfaqen si kuti në PDF, sepse editori nuk ka font për to"
+
 msgid "Page {page}"
 msgstr "Faqja {page}"
 

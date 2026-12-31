@@ -227,6 +227,9 @@ msgstr "Monitor"
 msgid "Printing failed: {error}"
 msgstr "Tiskanje ni uspelo: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Nekateri znaki so v PDF-ju prikazani kot okvirček, ker urejevalnik zanje nima pisave"
+
 msgid "Page {page}"
 msgstr "Stran {page}"
 
