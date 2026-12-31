@@ -396,6 +396,9 @@ msgstr "Telegramtype"
 msgid "Telegram Type (Short)"
 msgstr "Telegramtype (kort)"
 
+msgid "Response"
+msgstr "Antwoord"
+
 msgid "Address"
 msgstr "Adres"
 

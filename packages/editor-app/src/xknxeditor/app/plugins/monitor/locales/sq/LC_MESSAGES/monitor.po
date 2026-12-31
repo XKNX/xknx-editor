@@ -351,6 +351,9 @@ msgstr "Lloji i telegramit"
 msgid "Telegram Type (Short)"
 msgstr "Lloji i telegramit (shkurt)"
 
+msgid "Response"
+msgstr "Përgjigje"
+
 msgid "DPT"
 msgstr "DPT"
 

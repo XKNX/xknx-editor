@@ -350,6 +350,9 @@ msgstr "电报类型"
 msgid "Telegram Type (Short)"
 msgstr "电报类型（短）"
 
+msgid "Response"
+msgstr "响应"
+
 msgid "DPT"
 msgstr "DPT"
 

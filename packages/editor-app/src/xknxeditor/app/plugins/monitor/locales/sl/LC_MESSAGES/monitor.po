@@ -398,6 +398,9 @@ msgstr "Vrsta telegrama"
 msgid "Telegram Type (Short)"
 msgstr "Vrsta telegrama (kratko)"
 
+msgid "Response"
+msgstr "Odgovor"
+
 msgid "Address"
 msgstr "Naslov"
 

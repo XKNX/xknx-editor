@@ -350,6 +350,9 @@ msgstr "テレグラム・タイプ"
 msgid "Telegram Type (Short)"
 msgstr "テレグラム・タイプ（短縮）"
 
+msgid "Response"
+msgstr "応答"
+
 msgid "DPT"
 msgstr "DPT"
 

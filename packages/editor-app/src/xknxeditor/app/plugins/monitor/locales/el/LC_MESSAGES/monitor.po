@@ -351,6 +351,9 @@ msgstr "Τύπος Τηλεγραφήματος"
 msgid "Telegram Type (Short)"
 msgstr "Τύπος Τηλεγραφήματος (Σύντομος)"
 
+msgid "Response"
+msgstr "Απάντηση"
+
 msgid "DPT"
 msgstr "DPT"
 
