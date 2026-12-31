@@ -311,6 +311,9 @@ msgstr "プラグインデータ {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "検出された DALI デバイスとその割り当て"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "B.E.G. DALI ゲートウェイの保存済み設定"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "保存済みの DALI シーン、時間制御、名前（チャンネル {channel}）"
 

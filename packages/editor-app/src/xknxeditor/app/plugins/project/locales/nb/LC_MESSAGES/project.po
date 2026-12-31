@@ -312,6 +312,9 @@ msgstr "Plugindata {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "DALI-enheter som ble funnet, og tildelingene deres"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Lagret konfigurasjon av DALI-gatewayen fra B.E.G."
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Lagrede DALI-scener, tidsstyring og navn (kanal {channel})"
 

@@ -685,6 +685,9 @@ msgstr "Podatki vtičnika {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Najdene naprave DALI in njihove dodelitve"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Shranjena konfiguracija prehoda DALI podjetja B.E.G."
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Shranjene scene DALI, časovno krmiljenje in imena (kanal {channel})"
 

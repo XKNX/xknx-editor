@@ -2460,6 +2460,11 @@ class ProjectMessages:
         return _("Saved DALI scenes, time control and names (channel {channel})")
 
     @property
+    def BEG_SAVED_DATA(self) -> str:
+        # What the project keeps for a B.E.G. DALI gateway, when a device does not get it.
+        return _("Saved configuration of the B.E.G. DALI gateway")
+
+    @property
     def COPY_LOST_LINE(self) -> str:
         # What the copy of a device does not get when the medium of the line does not suit it.
         return _("Line and individual address")

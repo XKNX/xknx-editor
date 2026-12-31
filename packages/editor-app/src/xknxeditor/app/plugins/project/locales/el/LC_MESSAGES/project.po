@@ -312,6 +312,9 @@ msgstr "Δεδομένα plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Συσκευές DALI που βρέθηκαν και οι αντιστοιχίσεις τους"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Αποθηκευμένη διαμόρφωση της πύλης DALI της B.E.G."
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Αποθηκευμένες σκηνές DALI, χρονικός έλεγχος και ονόματα (κανάλι {channel})"
 

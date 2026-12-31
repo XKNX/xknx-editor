@@ -312,6 +312,9 @@ msgstr "Eklenti verisi {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Bulunan DALI cihazları ve atamaları"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "B.E.G. DALI ağ geçidinin kayıtlı yapılandırması"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Kayıtlı DALI sahneleri, zaman kontrolü ve adlar (kanal {channel})"
 

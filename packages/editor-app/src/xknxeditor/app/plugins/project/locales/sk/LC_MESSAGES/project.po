@@ -684,6 +684,9 @@ msgstr "Údaje pluginu {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Nájdené zariadenia DALI a ich priradenia"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Uložená konfigurácia brány DALI od B.E.G."
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Uložené scény DALI, časové riadenie a názvy (kanál {channel})"
 

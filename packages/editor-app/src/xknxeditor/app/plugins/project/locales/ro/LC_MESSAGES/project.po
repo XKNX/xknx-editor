@@ -684,6 +684,9 @@ msgstr "Date plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispozitivele DALI găsite și alocările lor"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Configurația salvată a gateway-ului DALI de la B.E.G."
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Scene DALI salvate, control orar și nume (canal {channel})"
 

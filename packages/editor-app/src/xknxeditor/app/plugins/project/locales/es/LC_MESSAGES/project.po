@@ -313,6 +313,9 @@ msgstr "Datos del plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivos DALI encontrados y sus asignaciones"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Configuración guardada de la pasarela DALI de B.E.G."
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Escenas DALI guardadas, programación horaria y nombres (canal {channel})"
 

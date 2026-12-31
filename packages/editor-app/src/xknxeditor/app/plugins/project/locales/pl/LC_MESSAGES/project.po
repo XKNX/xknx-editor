@@ -313,6 +313,9 @@ msgstr "Dane wtyczki {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Znalezione urządzenia DALI i ich przypisania"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Zapisana konfiguracja bramki DALI firmy B.E.G."
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Zapisane sceny DALI, sterowanie czasowe i nazwy (kanał {channel})"
 

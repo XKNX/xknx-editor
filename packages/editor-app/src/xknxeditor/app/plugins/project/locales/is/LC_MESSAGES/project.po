@@ -682,6 +682,9 @@ msgstr "Gögn viðbótar {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "DALI-tæki sem fundust og úthlutanir þeirra"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Vistuð stilling DALI-gáttarinnar frá B.E.G."
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Vistaðar DALI-senur, tímastýring og heiti (rás {channel})"
 
