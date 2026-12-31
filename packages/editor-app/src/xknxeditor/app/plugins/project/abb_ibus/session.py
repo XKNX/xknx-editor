@@ -5,6 +5,7 @@ refresh. A user interface shows the state and calls the methods."""
 from __future__ import annotations
 
 import functools
+import itertools
 import threading
 import time
 from collections.abc import Awaitable, Callable, Iterator, Mapping
@@ -117,10 +118,10 @@ class AbbIbusSession:
             device.individual_address,
         )
         self.device = device
-        # Goes up whenever a row, an item or the channel may stand for something else. A user
-        # interface hands back the number its page was drawn with, so that a late click cannot
-        # reach another lamp.
-        self.seen = 0
+        # Another number whenever a row, an item or the channel may stand for something else. A
+        # user interface hands back the one its page was drawn with, so that a late click cannot
+        # reach another lamp, nor another device: no session has the number of another one.
+        self.seen = sessions.number()
         self.channel = 0
         # The page shown, which the periodic refresh reads.
         self.page = ""
@@ -149,7 +150,7 @@ class AbbIbusSession:
     def choose_channel(self, channel: int) -> None:
         if channel != self.channel:
             self.channel = channel
-            self.seen += 1
+            self.seen = self._sessions.number()
             self.question = None
         with self._lock:
             self._drop_outdated(channel)
@@ -163,7 +164,7 @@ class AbbIbusSession:
     def choose_item(self, page: str, item: ParamValue | None) -> None:
         if page not in self.items or self.items[page] != item:
             self.items[page] = item
-            self.seen += 1
+            self.seen = self._sessions.number()
             self.question = None
 
     def view(self, page: str) -> ViewKey:
@@ -483,7 +484,7 @@ class AbbIbusSession:
     def _forget(self, channel: int, view: ViewKey | None = None) -> None:
         """Drop the changes not written and the selected rows of every page of ``channel``, or
         only of ``view``."""
-        self.seen += 1
+        self.seen = self._sessions.number()
         for store in (self.edits, self.selected):
             for key in [k for k in store if k[1] == channel]:
                 if view is None or key[:3] == view:
@@ -513,6 +514,11 @@ class AbbIbusSessions:
     _sessions: dict[tuple[int, str, str], AbbIbusSession] = field(
         default_factory=dict[tuple[int, str, str], AbbIbusSession]
     )
+    _numbers: Iterator[int] = field(default_factory=lambda: itertools.count(1))
+
+    def number(self) -> int:
+        """A number that none of the sessions had before."""
+        return next(self._numbers)
 
     @property
     def lamps(self) -> LampNumbers:
@@ -522,7 +528,8 @@ class AbbIbusSessions:
         return iter(self._sessions.values())
 
     def of(self, device: Device) -> AbbIbusSession:
-        """The session of ``device``; another one after its application or address changed."""
+        """The session of ``device``; a new one after its application or address changed, also
+        when it gets back what it had: the consent was given for the device that was there."""
         generation = self.project.generation
         if generation != self._for:
             self._sessions.clear()
@@ -534,6 +541,8 @@ class AbbIbusSessions:
         )
         session = self._sessions.get(key)
         if session is None:
+            for other in [k for k in self._sessions if k[0] == device.node_id]:
+                self._sessions.pop(other).allow(False)
             session = self._sessions[key] = AbbIbusSession(self, device)
         session.device = device
         return session

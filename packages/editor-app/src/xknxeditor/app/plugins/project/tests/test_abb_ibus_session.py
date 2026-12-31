@@ -607,3 +607,43 @@ def test_a_session_kept_too_long_reaches_no_other_device(fake, change):
         calls[-1][1].validate_device(target)
     assert sessions.of(target) is not session
     assert not sessions.of(target).allow_changes
+
+
+@pytest.mark.parametrize("change", ["address", "application"])
+def test_a_click_for_the_device_that_was_there_before_is_refused(
+    fake, monkeypatch, change
+):
+    monkeypatch.setattr(
+        "xknxeditor.app.programming_abb_ibus.device_for", lambda app_id: fake
+    )
+    calls = []
+    sessions = ibus_sessions(lambda *args: calls.append(args))
+    target = device()
+    drawn = sessions.of(target).seen
+    if change == "address":
+        target.individual_address = "1.1.21"
+    else:
+        target.app = SimpleNamespace(id="M-0002_A-A0AB-15-0000")
+    session = sessions.of(target)
+    session.run("status", "blink", seen=drawn)
+    assert not calls and session.error == S.ADDRESSES_CHANGED
+    session.run("status", "blink", seen=session.seen)
+    assert len(calls) == 1
+
+
+def test_the_consent_is_not_back_with_the_old_address(fake):
+    sessions = ibus_sessions(lambda *args: None)
+    target, beside = device(), device()
+    beside.node_id = 4
+    first, other = sessions.of(target), sessions.of(beside)
+    first.allow(True)
+    other.allow(True)
+    first.select(("items", 0, None, "rows"), "0")
+    target.individual_address = "1.1.21"
+    assert not sessions.of(target).allow_changes
+    target.individual_address = "1.1.20"
+    again = sessions.of(target)
+    assert again is not first and not again.allow_changes and not again.selected
+    # One kept beyond that has no consent either; another device keeps its own.
+    assert not first.allow_changes
+    assert sessions.of(beside) is other and other.allow_changes
