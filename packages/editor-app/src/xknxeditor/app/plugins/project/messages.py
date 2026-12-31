@@ -2453,6 +2453,28 @@ class ProjectMessages:
         # What a copy of a DALI gateway does not get: the ballasts and sensors on its DALI line.
         return _("Found DALI devices and their assignments")
 
+    def download_forgets(self, count: int | None) -> str:
+        if count is None:
+            return _(
+                "The gateway did not tell all lamps and sensors it knows. This download makes "
+                "it forget those the project does not know."
+            )
+        return _(
+            "Lamps and sensors in the gateway that the project does not know: {count}. This "
+            "download makes the gateway forget them. To keep them, read the DALI line in the "
+            '"{tab}" tab first and take the result over into the project.'
+        ).format(count=count, tab=self.EDITOR_TAB_GIRA_DALI)
+
+    @property
+    def DOWNLOAD_ANYWAY(self) -> str:
+        return _("Download anyway?")
+
+    @property
+    def DALI_SAVED_DATA(self) -> str:
+        # What the project keeps for one DALI channel of a gateway, when a device does not get it.
+        # {channel}: the number of the channel, from 1
+        return _("Saved DALI scenes, time control and names (channel {channel})")
+
     @property
     def COPY_LOST_LINE(self) -> str:
         # What the copy of a device does not get when the medium of the line does not suit it.
@@ -2859,6 +2881,14 @@ class ProjectMessages:
         )
 
     @property
+    def SERIAL_NUMBER_NOT_TAKEN_OVER(self) -> str:
+        return _("Serial number {serial} was not taken over, and no download starts.")
+
+    @property
+    def TAKEOVER_DEVICE_CHANGED(self) -> str:
+        return _("The project was closed or the device was changed meanwhile.")
+
+    @property
     def OTHER_APPLICATION_LOADED(self) -> str:
         return _(
             "The application program currently loaded in the device is different from "
@@ -2872,6 +2902,21 @@ class ProjectMessages:
             "with the projected application program. You may try a full instead of a "
             "partial download."
         )
+
+    @property
+    def GROUP_TABLES_NOT_LOADED(self) -> str:
+        return _(
+            "Not loaded in the device: {tables}. A partial download does not load this, so "
+            "nothing was written. Load the whole application ({scope})."
+        )
+
+    @property
+    def TABLE_NAME_ADDRESS(self) -> str:
+        return _("address table")
+
+    @property
+    def TABLE_NAME_ASSOCIATION(self) -> str:
+        return _("association table")
 
     @property
     def MASTER_DATA_REQUIRED(self) -> str:
@@ -3364,6 +3409,15 @@ class ProjectMessages:
     def BUS_CURRENT_ESTIMATED(self) -> str:
         # After a bus current that is (or includes) an estimate: "10 mA (estimated)".
         return _("(estimated)")
+
+    @property
+    def BUS_CURRENT_OF_SUPPLY(self) -> str:
+        # What the devices of a line need, and what its power supplies give: "185 mA of 640 mA".
+        return _("{needed} of {supplied}")
+
+    @property
+    def BUS_CURRENT_SUPPLY_UNKNOWN(self) -> str:
+        return _("{needed} (current of the power supply unknown)")
 
     @property
     def PLUGIN_PRODUCT_IMPORTING(self) -> str:

@@ -61,6 +61,7 @@ from editor_gui.plugins.project.ui.paste_special import (
     render_copy_name_path_items,
     render_delete_item,
 )
+from editor_gui.plugins.project.ui.selection_items import render_selection_items
 from editor_gui.plugins.project.ui.tree_branches import Branches, TreeBranches
 from editor_gui.plugins.project.ui.tree_drag import (
     Dragged,
@@ -112,7 +113,7 @@ from editor_gui.widgets.tree import (
 )
 from xknxeditor.app.device import com_object_display_name
 from xknxeditor.app.dpt import dpt_from_token
-from xknxeditor.app.dpt_formats import translated_name
+from xknxeditor.app.dpt_formats import english_type_name, translated_name
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
@@ -247,7 +248,7 @@ def _type_text(datapoint_type: str | None, names: Mapping[str, str]) -> str:
         texts.append(type_label(token, names))
         dpt = dpt_from_token(token)
         if translated_name(dpt.token, names):
-            texts.append(dpt.name)
+            texts.append(english_type_name(dpt, names))
     return "\n".join(texts)
 
 
@@ -1453,18 +1454,14 @@ class GroupAddressesPanel:
         imgui.end_popup()
 
     def _render_selection_items(self, ga_id: int) -> None:
-        """What Ctrl+click and Shift+click do, for touch, which has no keys."""
         selected = self._selected_gas()
-        if ga_id not in selected:
-            if imgui.menu_item(S.GA_ADD_TO_SELECTION, "", False)[0]:
-                self._change_selection(lambda s: s.toggle(ga_id))
-        elif imgui.menu_item(S.GA_REMOVE_FROM_SELECTION, "", False, len(selected) > 1)[
-            0
-        ]:
-            self._change_selection(lambda s: s.toggle(ga_id))
-        can_extend = self._selected_range_id is None and self._selection.can_extend()
-        if imgui.menu_item(S.GA_SELECT_UP_TO_HERE, "", False, can_extend)[0]:
-            self._change_selection(lambda s: s.extend(ga_id))
+        render_selection_items(
+            selected=ga_id in selected,
+            can_remove=len(selected) > 1,
+            can_extend=self._selected_range_id is None and self._selection.can_extend(),
+            toggle=lambda: self._change_selection(lambda s: s.toggle(ga_id)),
+            extend=lambda: self._change_selection(lambda s: s.extend(ga_id)),
+        )
 
     def _delete_gas(self, ga_ids: tuple[int, ...]) -> None:
         """Delete the group addresses ``ga_ids`` ("Delete" in their menu, or the Delete key);

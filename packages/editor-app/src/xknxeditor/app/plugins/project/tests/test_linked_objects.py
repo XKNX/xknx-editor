@@ -220,6 +220,38 @@ def test_the_type_of_a_value_is_that_of_the_address_else_of_all_its_objects(
     assert project.value_types()[address].from_objects
 
 
+def test_the_addresses_whose_objects_have_different_types(
+    project: ProjectService,
+) -> None:
+    address = _made(project.create_group_address("1/0/8", "Temperature"))
+    assert project.addresses_with_differing_objects() == frozenset()
+    for number in (253, 254):
+        _set_type(project, number, "DPST-9-1")
+        project.link_com_object_to_ga(_object(project, number), address)
+    project.set_group_address_dpt(address, None)
+    for token, differs in (
+        ("DPST-9-1", False),
+        ("DPST-9-4", True),  # another subtype
+        ("DPST-7-1", True),  # another main type with the same subtype
+        ("DPT-7", True),
+        ("DPT-9", False),  # it may be the same one
+    ):
+        _set_type(project, 254, token)
+        expected = {address} if differs else set[int]()
+        assert project.addresses_with_differing_objects() == expected, token
+
+    _set_type(project, 254, "DPST-7-1")
+    project.set_group_address_dpt(address, "DPST-9-1")
+    assert project.addresses_with_differing_objects() == frozenset()
+    project.undo()
+    assert project.addresses_with_differing_objects() == {address}
+    # An object whose type is not known differs from none.
+    (_device, unknown) = project._objects_by_id()[_object(project, 254)]
+    unknown.dpt = DPT_UNKNOWN
+    project._bump(structural=False)
+    assert project.addresses_with_differing_objects() == frozenset()
+
+
 def test_an_object_without_a_type_is_no_agreement(project: ProjectService) -> None:
     address = _made(project.create_group_address("1/0/8", "Temperature"))
     for number in (253, 254):

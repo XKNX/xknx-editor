@@ -31,7 +31,8 @@ def copy_members(source: zipfile.ZipFile, names: Iterable[str]) -> bytes | None:
 
 def stored_data(source: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes | None:
     """The data of the member ``info`` as it is stored in ``source``; None when it is encrypted or
-    not where the ZIP's directory says."""
+    not where the ZIP's directory says. With a damaged header of its own it is taken from where it
+    is without extra fields: its checksum, which is not looked at here, tells whether it is that."""
     fp = source.fp
     if fp is None or info.flag_bits & _ENCRYPTED:
         return None
@@ -41,7 +42,8 @@ def stored_data(source: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes | None:
         return None
     signature, *_rest, name_length, extra_length = _LOCAL.unpack(header)
     if signature != _LOCAL_SIGNATURE:
-        return None
+        encoding = "utf-8" if info.flag_bits & _UTF8_NAME else "cp437"
+        name_length, extra_length = len(info.orig_filename.encode(encoding)), 0
     fp.seek(info.header_offset + _LOCAL.size + name_length + extra_length)
     data = fp.read(info.compress_size)
     return data if len(data) == info.compress_size else None

@@ -312,6 +312,18 @@ msgstr "Të dhënat e plugin-it {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Llamba dhe sensorë në gateway që projekti nuk i njeh: {count}. Me këtë shkarkim gateway-i i harron. Për t'i ruajtur, lexoni më parë linjën DALI në skedën \"{tab}\" dhe merreni rezultatin në projekt."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Gateway-i nuk i tregoi të gjitha llambat dhe sensorët që njeh. Me këtë shkarkim ai harron ato që projekti nuk i njeh."
+
+msgid "Download anyway?"
+msgstr "Të shkarkohet gjithsesi?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Skenat DALI të ruajtura, kontrolli kohor dhe emrat (kanali {channel})"
+
 msgid "Line and individual address"
 msgstr "Linja dhe adresa individuale"
 
@@ -1803,6 +1815,12 @@ msgstr "Doni që projekti të përdorë numrin serial të saj dhe ta programoni 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numri serial {serial} u vendos në projekt; programimi rifillon duke përdorur këtë numër."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Numri serial {serial} nuk u vendos në projekt dhe nuk fillon asnjë programim."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Ndërkohë projekti u mbyll ose pajisja u ndryshua."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Numri serial {serial} u vendos në projekt; programimi rifillon dhe ngarkon gjithçka në pajisje ({scope})."
 
@@ -1811,6 +1829,15 @@ msgstr "Të mbishkruhet programi aplikativ (kjo mund të zgjasë disa minuta)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Programi aplikativ i ngarkuar aktualisht në pajisje nuk përputhet me programin aplikativ të projektuar. Mund të provoni një programim të plotë në vend të një të pjesshmi."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Nuk është ngarkuar në pajisje: {tables}. Një programim i pjesshëm nuk e ngarkon këtë, prandaj nuk u shkrua asgjë. Ngarkoni të gjithë aplikacionin ({scope})."
+
+msgid "address table"
+msgstr "tabela e adresave"
+
+msgid "association table"
+msgstr "tabela e asociimeve"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Kjo pajisje ka nevojë për të dhënat master KNX, të cilat ende nuk mund të shkarkoheshin. Niseni përsëri veprimin sapo editori të ketë lidhje interneti."
@@ -2712,8 +2739,14 @@ msgstr "Adresa e rastësishme"
 msgid "Read DALI Bus"
 msgstr "Lexo busin DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Pamje vetëm për lexim. Hierarkia është një rindërtim sa më i mirë i mundshëm nga parashtesat e emrave të parametrave; emrat dhe grupimet mund të jenë të përafërta. Shkrimi i vlerave nuk është ende i disponueshëm."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Cilësimet ruhen vetëm në projekt, një programim nuk i dërgon. Për t'i transferuar në ekran, përdorni {button} dhe programin e prodhuesit."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Ndryshimet ruhen në projekt. Dërgojini të dhënat e ruajtura DALI te gateway-i me {button}: një programim normal dërgon vetëm parametrat e pajisjes."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Ndryshimet ruhen në projekt. Dërgojini të dhënat e ruajtura DALI te gateway-i me butonat e programimit në skedën {tab}: një programim normal dërgon vetëm parametrat e pajisjes."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Po lexohet busi DALI nga objekti {object_index}…"
@@ -7313,3 +7346,9 @@ msgid "{count} linked device is left out: it has no individual address or no pro
 msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
 msgstr[0] "{count} pajisje e lidhur lihet jashtë: nuk ka adresë individuale ose të dhëna të produktit."
 msgstr[1] "{count} pajisje të lidhura lihen jashtë: nuk kanë adresë individuale ose të dhëna të produktit."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} nga {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (rryma e ushqyesit e panjohur)"

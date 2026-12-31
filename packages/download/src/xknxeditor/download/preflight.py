@@ -267,7 +267,7 @@ class LoadablePart(Enum):
 @dataclass(frozen=True, slots=True)
 class PartLoadState:
     """The load state of a part the full download loads; ``None`` when the device did not
-    tell it (no answer, or a mask that keeps it elsewhere than in a property)."""
+    tell it (no answer, or a mask whose load states are not read, such as 0700)."""
 
     part: LoadablePart
     state: LoadState | None

@@ -295,6 +295,9 @@ msgstr "Gjithmonë"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "Një konvertues emergjence: vlerat e tij janë në faqen “Emergjencë”"
 
+msgid "An operation is still running."
+msgstr "Një veprim është ende në ekzekutim."
+
 msgid "Analog (0-10 V)"
 msgstr "Analog (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Valvula e ftohjes"
 msgid "Cooling without sun"
 msgstr "Ftohje pa diell"
 
+msgid "Correct the values entered first."
+msgstr "Korrigjoni së pari vlerat e futura."
+
 msgid "Counter pulses"
 msgstr "Impulse numërimi"
 
@@ -1116,6 +1122,9 @@ msgstr "Përmbledhja e energjisë"
 
 msgid "Energy Today"
 msgstr "Energjia sot"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "Futni një numër nga {minimum} deri në {maximum}."
 
 msgid "Error"
 msgstr "Gabim"
@@ -1923,6 +1932,9 @@ msgstr "Nuk mbështetet"
 
 msgid "Not used"
 msgstr "I papërdorur"
+
+msgid "Nothing has been changed."
+msgstr "Asgjë nuk është ndryshuar."
 
 msgid "Number"
 msgstr "Numri"
@@ -3372,6 +3384,9 @@ msgstr "E martë"
 
 msgid "Tungsten (falling edge)"
 msgstr "Llambë me filament (prerje e fazës në fund)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Aktivizoni së pari “{option}”."
 
 msgid "Twilight"
 msgstr "Muzgu"
