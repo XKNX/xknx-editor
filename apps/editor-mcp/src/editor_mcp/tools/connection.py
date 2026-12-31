@@ -1525,6 +1525,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         an unload, an address download and a device that does not tell its manufacturer). A new
         device has its individual address by then.
 
+        A download of a part also fails before it writes anything when the application program in
+        the device, or the product's PEI program, is not completely loaded, e.g. after an
+        interrupted download: the error names the load state. Program with scope APPLICATION then.
+
         A download of a part fails before it writes anything when the device tells that its address
         table or association table is not loaded and that part does not load it. The error names the
         table, and the project marks the application as not loaded: program with scope APPLICATION

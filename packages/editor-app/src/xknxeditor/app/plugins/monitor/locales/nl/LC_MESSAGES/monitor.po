@@ -201,6 +201,9 @@ msgstr[1] "{count} telg."
 msgid "Data Type:"
 msgstr "Datatype:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Toetsen Omhoog en Omlaag: eerder verzonden gegevens terughalen"
+
 msgid "Enter a group address to send to it."
 msgstr "Voer een groepsadres in om ernaar te verzenden."
 
@@ -221,6 +224,9 @@ msgstr "Monitor"
 
 msgid "Printing failed: {error}"
 msgstr "Afdrukken mislukt: {error}"
+
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Sommige tekens worden in de PDF als een vakje weergegeven, omdat de editor er geen lettertype voor heeft"
 
 msgid "Page {page}"
 msgstr "Pagina {page}"
@@ -395,6 +401,9 @@ msgstr "Telegramtype"
 
 msgid "Telegram Type (Short)"
 msgstr "Telegramtype (kort)"
+
+msgid "Response"
+msgstr "Antwoord"
 
 msgid "Address"
 msgstr "Adres"

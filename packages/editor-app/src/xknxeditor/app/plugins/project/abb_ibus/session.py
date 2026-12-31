@@ -19,6 +19,7 @@ from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.project.abb_ibus.strings import S, label
 from xknxeditor.app.plugins.project.messages import S as PROJECT
 from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
+from xknxeditor.app.plugins.project.tab_blocks import InputValue
 from xknxeditor.app.programming_abb_ibus import (
     GuardedOperation,
     ibus_device,
@@ -190,13 +191,13 @@ class AbbIbusSession:
         found = self.definition(page)
         return None if found.item is None else self.items.get(page, found.item.default)
 
-    def choose_item(self, page: str, item: ParamValue | None) -> None:
+    def choose_item(self, page: str, item: InputValue | None) -> None:
         param = self.definition(page).item
         if param is None:
             raise ValueError(f"{page} is not about one item")
-        item = _entered(param, item)
-        if page not in self.items or self.items[page] != item:
-            self.items[page] = item
+        chosen = _entered(param, item)
+        if page not in self.items or self.items[page] != chosen:
+            self.items[page] = chosen
             self.seen = self._sessions.number()
             self.question = None
 
@@ -240,7 +241,7 @@ class AbbIbusSession:
             (page, action.key), {p.key: p.default for p in action.params}
         )
 
-    def enter(self, page: str, action: str, key: str, value: ParamValue | None) -> None:
+    def enter(self, page: str, action: str, key: str, value: InputValue | None) -> None:
         """Enter ``value`` in the input ``key`` of ``action``."""
         chosen, _ = self.definition(page).action(action)
         param = next((p for p in chosen.params if p.key == key), None)
@@ -260,7 +261,7 @@ class AbbIbusSession:
         table: str,
         row: str,
         column: str,
-        value: ParamValue | None,
+        value: InputValue | None,
         *,
         seen: int,
     ) -> None:

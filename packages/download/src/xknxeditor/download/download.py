@@ -45,6 +45,7 @@ from .errors import (
     SerialNumberDeclined,
     SerialNumberDiffers,
     SerialNumberTakenOver,
+    UnknownLoadState,
     UnsupportedProcedureError,
 )
 from .group_communication import materialize_group_communication_controls
@@ -429,11 +430,11 @@ async def _partial_scope(
     with ``manufacturer_check``. For a partial scope also ``tables``, the group tables it does
     not load."""
     from .partial import (
-        DifferentProgramLoaded,
         FullDownloadDeclined,
         check_group_tables,
-        partial_download_mismatch,
+        partial_download_refusal,
         require_fitting_mask,
+        unknown_state_refusal,
     )
     from .programmer import DeviceProgrammer
     from .resources import bundled_mask_resources, mask_resources
@@ -465,22 +466,31 @@ async def _partial_scope(
             ):
                 # Asked once more over a new connection, then no more.
                 continue
-            reason = await partial_download_mismatch(
+            refusal = await partial_download_refusal(
                 programmer, application, resources, application2, mask_check
             )
+            reason = None if refusal is None else refusal.reason
             if reason is None and scope in _PARTIAL_SCOPES:
                 await check_group_tables(programmer, tables)
+        except UnknownLoadState as exc:
+            refusal = (
+                None if prefer else unknown_state_refusal(exc, resources, application2)
+            )
+            if refusal is None:
+                raise
+            reason = refusal.reason
         except ManagementConnectionError as exc:
             if not prefer:
                 raise
+            refusal = None
             reason = f"device not reachable for a partial download: {exc}"
         finally:
             await manager.close()
         break
     if scope in _PARTIAL_SCOPES:
-        if reason is not None:
+        if refusal is not None:
             logger.warning("download: %s", reason)
-            raise DifferentProgramLoaded(reason)
+            raise refusal
         return _ScopeCheck(scope)
     if reason is None:
         logger.info(
@@ -1169,7 +1179,8 @@ async def download(
     sent ends it with that result, as the reset can't be called back.
 
     A partial download first checks that the device runs the application and fails with
-    :class:`~.partial.DifferentProgramLoaded` otherwise, and with
+    :class:`~.partial.DifferentProgramLoaded` otherwise (its subclass
+    :class:`~.partial.ProgramNotLoaded` when the program is not completely loaded), and with
     :class:`~.partial.GroupTablesNotLoaded` when the device tells that its address or
     association table is not loaded and the download does not load it. An application that prefers a
     partial download (``PreferPartialDownloadIfApplicationLoaded``) gets one on a full

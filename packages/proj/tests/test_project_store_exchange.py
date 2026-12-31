@@ -24,14 +24,23 @@ from packages.proj.tests.project_store_serialize_support import (
 )
 from xknxeditor.proj.core import project_store_exchange as exchange_module
 from xknxeditor.proj.core import project_store_serialize
+from xknxeditor.proj.core.project_store import StoreFormat, write_store_stream
 from xknxeditor.proj.core.project_store_exchange import (
     ProjectFolderInUse,
     ProjectInTwoPlaces,
     ProjectNotPutBack,
     restore_interrupted_exports,
 )
-from xknxeditor.proj.core.project_store_serialize import write_project_store
-from xknxeditor.proj.models import DeviceBinaryData, Installation, Project
+from xknxeditor.proj.core.project_store_serialize import (
+    StoreStreams,
+    write_project_store,
+)
+from xknxeditor.proj.models import (
+    DeviceBinaryData,
+    Installation,
+    Project,
+    ProjectTrace,
+)
 
 WORK = f".{PID}.xknxtmp"
 OTHER = "P-0002"
@@ -88,6 +97,10 @@ def _existing(folder: Path) -> Tree:
         "P.ets5hash": b"old hash",
         "I": b"old installation",
         "G": b"old addresses",
+        "U": b"devices on no line",
+        "U.ets5hash": b"its hash",
+        "PT": b"old traces",
+        "PT.ets5hash": b"its hash",
         "HE": b"history ETS wrote",
         "HE.ets5hash": b"its hash",
         "unknown": b"a stream of a later ETS",
@@ -114,15 +127,20 @@ def _existing(folder: Path) -> Tree:
 
 
 def _export(
-    folder: Path, project: tuple[Project, Installation], *, overwrite: bool = True
-) -> None:
-    write_project_store(
+    folder: Path,
+    project: tuple[Project, Installation],
+    *,
+    overwrite: bool = True,
+    store_format: StoreFormat = StoreFormat.ETS6,
+) -> StoreStreams:
+    return write_project_store(
         folder,
         *project,
         INSTALLER_GUID,
         pid=folder.name,
         product_members=_MEMBERS,
         overwrite=overwrite,
+        store_format=store_format,
     )
 
 
@@ -134,6 +152,10 @@ def _merged_in_place(new: Path, project_dir: Path) -> None:
             and not (new / existing.name).exists()
         ):
             existing.unlink()
+    # The one difference: it left these beside the hash of an empty section.
+    for section in ("U", "PT"):
+        if not (new / section).exists():
+            (project_dir / section).unlink()
     shutil.rmtree(project_dir / "M-0083")
     shutil.copytree(new, project_dir, dirs_exist_ok=True)
 
@@ -212,6 +234,79 @@ def test_the_same_files_as_before_when_exported_in_place(
     assert "UserFiles/empty" in expected
     assert "M-0083/Stale.xml" not in expected
     assert f"{PID}-0_A-9" not in expected
+    assert "U" not in expected
+    assert "PT" not in expected
+
+
+def _with_traces(project: Project, *, present: bool) -> None:
+    project.traces = (
+        [ProjectTrace(date="2026-01-01T00:00:00", user_name="Me", comment="Built")]
+        if present
+        else []
+    )
+
+
+@pytest.mark.parametrize("store_format", list(StoreFormat))
+@pytest.mark.parametrize(
+    ("before", "now"),
+    [(True, False), (False, True), (True, True), (False, False)],
+    ids=["emptied", "filled", "changed", "still empty"],
+)
+def test_each_section_is_as_in_an_empty_store(
+    tmp_path: Path,
+    project: tuple[Project, Installation],
+    store_format: StoreFormat,
+    before: bool,
+    now: bool,
+) -> None:
+    folder, fresh = tmp_path / "store" / PID, tmp_path / "fresh" / PID
+    _with_traces(project[0], present=before)
+    _export(folder, project, store_format=store_format)
+    assert (folder / "PT").exists() == before
+    if before:
+        # The export never writes devices on no line, but ETS does.
+        write_store_stream(folder, "U", b"devices on no line", 1)
+        (folder / "PT").write_bytes(b"other traces")
+
+    _with_traces(project[0], present=now)
+    streams = _export(folder, project, store_format=store_format).streams
+    _export(fresh, project, store_format=store_format)
+
+    assert {"P", "I", "U", "B", "G", "PT", f"{PID}-0_A-1"} <= streams.keys()
+    written, wanted = _tree(folder), _tree(fresh)
+    for section in streams:
+        for name in (section, f"{section}.ets5hash"):
+            assert (name in written) == (name in wanted), name
+            assert written.get(name) == wanted.get(name), name
+    assert (folder / "PT").exists() == now
+    assert not (folder / "U").exists()
+    assert (folder / "U.ets5hash").exists()
+
+
+@pytest.mark.parametrize("store_format", list(StoreFormat))
+def test_sections_the_editor_has_no_content_for_keep_their_file(
+    tmp_path: Path, project: tuple[Project, Installation], store_format: StoreFormat
+) -> None:
+    """The file can hold data of ETS that the editor does not have, such as the history."""
+    folder, fresh = tmp_path / "store" / PID, tmp_path / "fresh" / PID
+    folder.mkdir(parents=True)
+    legacy = ("AI", "BA", "D", "HE", "IPSD", "S", "T", "UF")
+    for name in (*legacy, "later"):
+        (folder / name).write_bytes(b"of ETS")
+        (folder / f"{name}.ets5hash").write_bytes(b"its hash")
+    _export(folder, project, store_format=store_format)
+    _export(fresh, project, store_format=store_format)
+    for name in legacy:
+        assert (folder / name).read_bytes() == b"of ETS"
+        # Only ETS 5 has these sections: the export writes their hash there, and nothing for ETS 6.
+        assert (folder / f"{name}.ets5hash").read_bytes() == (
+            (fresh / f"{name}.ets5hash").read_bytes()
+            if store_format is StoreFormat.ETS5
+            else b"its hash"
+        )
+    # A section the export does not know keeps both.
+    assert (folder / "later").read_bytes() == b"of ETS"
+    assert (folder / "later.ets5hash").read_bytes() == b"its hash"
 
 
 def test_any_failing_step_leaves_the_project_as_it_was(

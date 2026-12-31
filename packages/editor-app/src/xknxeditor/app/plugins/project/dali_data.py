@@ -1,5 +1,6 @@
-"""The data the DALI plug-ins (DCAs) of the gateways with a gc16 or e64pro backup keep in the
-project: how it is named for the user, and what of it an update of the application keeps."""
+"""The data the DALI plug-ins (DCAs) of the gateways with a gc16 or e64pro backup and of B.E.G.
+keep in the project: how it is named for the user, and what of it an update of the application
+keeps."""
 
 from __future__ import annotations
 
@@ -8,6 +9,10 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.service_mixins.beg_dali import (
+    beg_kept_by_update,
+    is_beg_record,
+)
 from xknxeditor.dali.model import MAX_ECG, MAX_GROUP, MAX_SCENES, MAX_TEMPLATES
 from xknxeditor.dali.profiles import (
     PROFILES,
@@ -35,9 +40,17 @@ def is_dali_backup(name: str) -> bool:
     return name.startswith(_BASES)
 
 
+def is_saved_dali_data(name: str) -> bool:
+    """Whether the plug-in data called ``name`` has what the user configured for DALI, which
+    :func:`plugin_data_name` says in words."""
+    return is_dali_backup(name) or is_beg_record(name)
+
+
 def plugin_data_name(name: str) -> str:
-    """The plug-in data called ``name`` for the user: in plain words with its channel when it is
-    that of a DALI gateway, else its technical name."""
+    """The plug-in data called ``name`` for the user: in plain words when it is that of a DALI
+    gateway, with its channel if any, else its technical name."""
+    if is_beg_record(name):
+        return S.BEG_SAVED_DATA
     for base in _BASES:
         for channel in range(_CHANNELS):
             if name == backup_blob_name(base, channel):
@@ -72,10 +85,13 @@ def kept_by_update(
     in the old version and can in the new one, the two can differ: then ``chosen``, the values the
     user gave parameters (by their refs in the new version), goes into it. ``updated`` gets the
     data, which is what the parameters are compared with. A reference to data of the old
-    application is left out."""
+    application is left out. That of B.E.G.: see :func:`.beg_dali.beg_kept_by_update`."""
     from xknxeditor.app.plugin_blob_readers.dali_backup import gc16
     from xknxeditor.app.plugin_params import is_blob_read_only
 
+    entries = tuple(entries)
+    if beg := beg_kept_by_update(old, updated, entries):
+        return beg
     before = profile_for(old.app.id if old.app is not None else None)
     after = profile_for(updated.app.id if updated.app is not None else None)
     if (

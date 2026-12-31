@@ -1734,6 +1734,12 @@ msgstr "Vseeno uporabi to nepreizkušeno različico ETS"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Izvoženo prek ETS in potrjeno za {name}."
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Dodaj projekt v ETS 6 namesto shranjevanja datoteke"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "Projekt je zdaj v ETS 6 z ID {project}, licenciran za {name}. Odprite ga v ETS 6."
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Nameščenega ETS ni bilo mogoče najti ali pa to ni Windows."
 
