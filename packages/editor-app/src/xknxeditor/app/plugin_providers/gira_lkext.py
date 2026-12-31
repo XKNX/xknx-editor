@@ -26,6 +26,7 @@ from xknxeditor.app.plugin_providers import (
     PluginCapabilities,
     PluginConfirmation,
 )
+from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.lkext import RecordType
 from xknxeditor.vendor.lkext.blob import (
     INFO_NAME,
@@ -403,7 +404,7 @@ class GiraLkExtProvider:
             if charset:
                 target = _charset_path()
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(charset)
+                write_whole(target, charset)
                 return self.product_data_status()
         from xknxeditor.app.plugins.project.messages import S
 
