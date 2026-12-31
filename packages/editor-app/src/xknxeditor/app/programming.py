@@ -25,6 +25,7 @@ from xknxeditor.app.device import address_order
 # so ``from xknxeditor.download import preflight`` is ambiguous to type checkers.
 from xknxeditor.download import route
 from xknxeditor.download.download import download, preflight
+from xknxeditor.download.errors import ConnectionNotTaken
 from xknxeditor.download.image import (
     build_image,
     coupler_status_bytes,
@@ -34,7 +35,7 @@ from xknxeditor.download.preflight import ByteRange, memory_key
 from xknxeditor.download.scope import DownloadScope
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable, Sequence
+    from collections.abc import Awaitable, Callable, Generator, Sequence
     from collections.abc import Set as AbstractSet
 
     from xknx import XKNX
@@ -338,7 +339,10 @@ def runtime_managed_addresses(device: Device) -> set[int]:
     firmware overwrites after a download. A byte shared with a setting is none of them, nor
     is one whose value follows from a setting although its parameters are hidden: one of
     several variants on the same bits, or the result of a calculation or an Assign (see
-    :meth:`~xknxeditor.prod.parser_v2.encode.WrittenFields.cells_following_settings`).
+    :meth:`~xknxeditor.prod.parser_v2.encode.WrittenFields.cells_following_settings`), nor
+    is one of the tables a DALI gateway keeps of its lines (see
+    :func:`~xknxeditor.dali.gira_tables.is_line_data`): a download that changes those can make
+    it forget lamps.
     A pre-flight difference at such an address is expected and benign, so the
     result view can annotate it instead of flagging a real change. An address in the
     user memory or a relative segment is kept by its ``memory_key``. A TP1 line coupler
@@ -348,6 +352,7 @@ def runtime_managed_addresses(device: Device) -> set[int]:
     ui = device.dynamic_ui
     if ui is None or device.app is None:
         return set()
+    from xknxeditor.dali.gira_tables import is_line_data
     from xknxeditor.download.merge import device_mask_version
     from xknxeditor.namespaces.intermediate.access_t import Access
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
@@ -365,6 +370,7 @@ def runtime_managed_addresses(device: Device) -> set[int]:
         parameter_id
         for parameter_id, parameter in indexer.parameters.items()
         if getattr(parameter, "access", None) is Access.NONE
+        and not is_line_data(device.app.id, parameter.name)
     } - settable
     hidden = {
         cell
@@ -627,13 +633,51 @@ async def _route_limited(
     xknx: XKNX,
     couplers: Sequence[IndividualAddress],
     interface_max_apdu_length: int | None,
+    kept: route.KeptAnswers | None = None,
 ) -> int | None:
     """The interface's maximum APDU length, lowered to what the couplers pass (#245). A coupler
-    commissioned securely is asked with its key: it may not answer in the clear."""
+    commissioned securely is asked with its key: it may not answer in the clear. One whose answer
+    is ``kept`` is asked again only once its keys have changed."""
+    from xknxeditor.download.communication_path import coupler_security
+
     if not couplers or _standard_frames_only(interface_max_apdu_length):
         return interface_max_apdu_length
-    limit = await route.route_max_apdu_length(couplers, *_coupler_sessions(xknx))
+
+    def keys(coupler: IndividualAddress) -> tuple[bytes, ...]:
+        security = coupler_security(xknx, coupler)
+        return security.keys if security is not None else ()
+
+    limit = await route.route_max_apdu_length(
+        couplers, *_coupler_sessions(xknx), kept=kept, keys=keys
+    )
     return _lower(interface_max_apdu_length, limit)
+
+
+def _forget_route(
+    couplers: Sequence[IndividualAddress], kept: route.KeptAnswers | None
+) -> Callable[[], None] | None:
+    """What a download calls when it lost a long frame: one of the ``couplers`` may pass less
+    than it told."""
+    if kept is None or not couplers:
+        return None
+    return functools.partial(kept.forget, *couplers)
+
+
+@contextlib.contextmanager
+def _forgetting_route_on_failure(
+    couplers: Sequence[IndividualAddress], kept: route.KeptAnswers | None
+) -> Generator[None]:
+    """Ask the ``couplers`` again after an operation that failed: one may pass another length than
+    it told, which the frames that got no answer do not always show. Not when no device took the
+    connection, as nothing was sent over it."""
+    try:
+        yield
+    except ConnectionNotTaken:
+        raise
+    except Exception:
+        if kept is not None:
+            kept.forget(*couplers)
+        raise
 
 
 def _standard_frames_only(interface_max_apdu_length: int | None) -> bool:
@@ -782,6 +826,7 @@ async def eval_device(
     second_application: Application | None = None,
     access_key: int = 0xFFFFFFFF,
     route_couplers: Sequence[IndividualAddress] = (),
+    coupler_answers: route.KeptAnswers | None = None,
 ) -> PreflightReport:
     """Dry run: report what programming ``device`` would change, writing nothing.
 
@@ -793,7 +838,8 @@ async def eval_device(
     ``factory_image`` is the product's ``LoadedImage`` (see ``Device.factory_image``),
     ``second_application`` its second application program (``Device.second_application``),
     ``access_key`` the project's access key. ``route_couplers`` are the couplers between
-    the interface and the device; the frames stay within what they pass. Where the group
+    the interface and the device; the frames stay within what they pass, and
+    ``coupler_answers`` keeps what they told for the next operation. Where the group
     tables differ, the report has the device's own ones as well (``device_tables``).
     """
     from xknxeditor.app.plugin_providers import prepared_for
@@ -802,26 +848,28 @@ async def eval_device(
     if prepared is not None:
         prepared.check_scope(scope)
     interface_max_apdu_length = await _route_limited(
-        xknx, route_couplers, interface_max_apdu_length
+        xknx, route_couplers, interface_max_apdu_length, coupler_answers
     )
     application = _application(device)
-    return await preflight(
-        xknx,
-        _address(device),
-        application,
-        master=master,
-        image=prepared.image
-        if prepared is not None
-        else _image_for(device, group_communication, factory_image),
-        prepared=prepared,
-        scope=scope,
-        security=security,
-        ip_config=ip_config,
-        interface_max_apdu_length=interface_max_apdu_length,
-        application2=second_application,
-        access_key=access_key,
-        read_more=functools.partial(with_device_tables, application),
-    )
+    with _forgetting_route_on_failure(route_couplers, coupler_answers):
+        return await preflight(
+            xknx,
+            _address(device),
+            application,
+            master=master,
+            image=prepared.image
+            if prepared is not None
+            else _image_for(device, group_communication, factory_image),
+            prepared=prepared,
+            scope=scope,
+            security=security,
+            ip_config=ip_config,
+            interface_max_apdu_length=interface_max_apdu_length,
+            application2=second_application,
+            access_key=access_key,
+            read_more=functools.partial(with_device_tables, application),
+            long_frame_lost=_forget_route(route_couplers, coupler_answers),
+        )
 
 
 async def download_device(
@@ -859,6 +907,7 @@ async def download_device(
     confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     *,
     native_required: bool = False,
+    coupler_answers: route.KeptAnswers | None = None,
 ) -> DownloadResult:
     """Program ``device``: build its image and run the load procedure on the bus.
 
@@ -888,7 +937,8 @@ async def download_device(
     access key; ``in_programming_mode`` and ``waiting`` belong to an unload of everything, for
     which the user puts the device into programming mode (see
     :func:`xknxeditor.download.download`). ``route_couplers`` are the couplers between the
-    interface and the device; the frames stay within what they pass. A device on a KNX RF line
+    interface and the device; the frames stay within what they pass, and ``coupler_answers``
+    keeps what they told for the next operation. A device on a KNX RF line
     has the line's ``rf_domain_address``: a KNX RF USB interface gets it first, so it reaches the
     device (not without ``rf_interface_domain``: an interface on an RF line of another domain
     reaches it through the couplers), and a new device gets it with its individual address. The
@@ -913,46 +963,48 @@ async def download_device(
     if prepared is not None:
         prepared.check_scope(scope, writing=True)
     interface_max_apdu_length = await _route_limited(
-        xknx, route_couplers, interface_max_apdu_length
+        xknx, route_couplers, interface_max_apdu_length, coupler_answers
     )
     # An RF interface on a domain of its own reaches the device through its coupler instead.
     if rf_domain_address is not None and rf_interface_domain:
         await ensure_rf_domain_address(xknx, rf_domain_address)
-    result = await download(
-        xknx,
-        _address(device),
-        _application(device),
-        master=master,
-        image=prepared.image
-        if prepared is not None
-        else _image_for(device, group_communication, factory_image),
-        prepared=prepared,
-        scope=scope,
-        commission=True,
-        commission_serial_number=serial_number,
-        commission_domain_address=rf_domain_address or ip_domain_address,
-        commission_ip_system_broadcast=ip_system_broadcast,
-        commission_serial_number_known=serial_number_known,
-        confirm_serial_number=confirm_serial_number,
-        project_serial_number=project_serial_number,
-        confirm_other_device=confirm_other_device,
-        progress=progress,
-        security=security,
-        tool_key=tool_key,
-        ip_secure=ip_secure,
-        disable_security=disable_security,
-        factory_key=factory_key,
-        routing_blocking=routing_blocking,
-        confirm_full_download=confirm_full_download,
-        ip_config=ip_config,
-        memory_service_count=memory_service_count,
-        interface_max_apdu_length=interface_max_apdu_length,
-        application2=second_application,
-        access_key=access_key,
-        in_programming_mode=in_programming_mode,
-        waiting=waiting,
-        memory_progress=memory_progress,
-    )
+    with _forgetting_route_on_failure(route_couplers, coupler_answers):
+        result = await download(
+            xknx,
+            _address(device),
+            _application(device),
+            master=master,
+            image=prepared.image
+            if prepared is not None
+            else _image_for(device, group_communication, factory_image),
+            prepared=prepared,
+            scope=scope,
+            commission=True,
+            commission_serial_number=serial_number,
+            commission_domain_address=rf_domain_address or ip_domain_address,
+            commission_ip_system_broadcast=ip_system_broadcast,
+            commission_serial_number_known=serial_number_known,
+            confirm_serial_number=confirm_serial_number,
+            project_serial_number=project_serial_number,
+            confirm_other_device=confirm_other_device,
+            progress=progress,
+            security=security,
+            tool_key=tool_key,
+            ip_secure=ip_secure,
+            disable_security=disable_security,
+            factory_key=factory_key,
+            routing_blocking=routing_blocking,
+            confirm_full_download=confirm_full_download,
+            ip_config=ip_config,
+            memory_service_count=memory_service_count,
+            interface_max_apdu_length=interface_max_apdu_length,
+            application2=second_application,
+            access_key=access_key,
+            in_programming_mode=in_programming_mode,
+            waiting=waiting,
+            memory_progress=memory_progress,
+            long_frame_lost=_forget_route(route_couplers, coupler_answers),
+        )
     if prepared is not None and prepared.completion is not None:
         result = replace(
             result, binary_updates=prepared.completion(result.property_reads)

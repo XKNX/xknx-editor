@@ -282,6 +282,17 @@ def unique(path: Path) -> Path:
     return candidate
 
 
+def check_writable(folder: Path) -> None:
+    """Make ``folder`` when it is missing and write to it; raises :class:`BackupError` with the
+    reason when that fails."""
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryFile(prefix=".", suffix=".tmp", dir=folder) as file:
+            file.write(b"0")
+    except OSError as e:
+        raise BackupError(str(e)) from e
+
+
 def write_backup(
     project_file: Path,
     folder: Path,

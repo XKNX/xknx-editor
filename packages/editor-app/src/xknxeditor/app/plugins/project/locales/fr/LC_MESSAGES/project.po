@@ -313,6 +313,9 @@ msgstr "Données du plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Appareils DALI trouvés et leurs affectations"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Scènes DALI enregistrées, programmation horaire et noms (canal {channel})"
+
 msgid "Line and individual address"
 msgstr "Ligne et adresse individuelle"
 
@@ -1807,6 +1810,12 @@ msgstr "Voulez-vous reprendre son numéro de série et programmer cet appareil ?
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numéro de série {serial} repris : la programmation recommence avec lui."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Le numéro de série {serial} n’a pas été repris et aucune programmation ne commence."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Entre-temps, le projet a été fermé ou l’appareil a été modifié."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Numéro de série {serial} repris : la programmation recommence et charge tout dans l'appareil ({scope})."
 
@@ -1815,6 +1824,15 @@ msgstr "Souhaitez-vous écraser le programme d'application (cela peut prendre pl
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Le programme d'application actuellement chargé dans le participant ne correspond pas au programme d'application projeté. Vous pouvez essayer un téléchargement complet au lieu d'un téléchargement partiel."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Non chargé dans le participant : {tables}. Un téléchargement partiel ne charge pas cet élément, rien n'a donc été écrit. Chargez l'application entière ({scope})."
+
+msgid "address table"
+msgstr "table d'adresses"
+
+msgid "association table"
+msgstr "table d'association"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Ce participant nécessite les données de base KNX, qui n'ont pas encore pu être téléchargées. Relancez l'opération dès que l'éditeur dispose d'une connexion Internet."
@@ -2718,8 +2736,14 @@ msgstr "Adresse aléatoire"
 msgid "Read DALI Bus"
 msgstr "Lire le bus DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Vue en lecture seule. La hiérarchie est une reconstruction au mieux à partir des préfixes de noms de paramètres ; noms et regroupements peuvent être approximatifs. L'écriture de valeurs n'est pas encore disponible."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Les réglages sont enregistrés uniquement dans le projet, un téléchargement ne les envoie pas. Pour les transférer à l'écran, utilisez {button} et le programme du fabricant."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Les modifications sont enregistrées dans le projet. Envoyez les données DALI enregistrées à la passerelle avec {button} : un téléchargement normal n'envoie que les paramètres de l'appareil."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Les modifications sont enregistrées dans le projet. Envoyez les données DALI enregistrées à la passerelle avec les boutons de programmation de l'onglet {tab} : un téléchargement normal n'envoie que les paramètres de l'appareil."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Lecture du bus DALI depuis l'objet {object_index}…"
@@ -7404,3 +7428,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} participant a été laissé de côté : il a été déplacé ou supprimé entre-temps."
 msgstr[1] "{count} de participants ont été laissés de côté : ils ont été déplacés ou supprimés entre-temps."
 msgstr[2] "{count} participants ont été laissés de côté : ils ont été déplacés ou supprimés entre-temps."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} sur {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (courant de l'alimentation inconnu)"

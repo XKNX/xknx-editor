@@ -295,6 +295,9 @@ msgstr "Alltid"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "En nödljusomvandlare: dess värden finns på sidan ”Nöddrift”"
 
+msgid "An operation is still running."
+msgstr "En åtgärd pågår fortfarande."
+
 msgid "Analog (0-10 V)"
 msgstr "Analog (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Kylventil"
 msgid "Cooling without sun"
 msgstr "Kylning utan sol"
 
+msgid "Correct the values entered first."
+msgstr "Rätta först de angivna värdena."
+
 msgid "Counter pulses"
 msgstr "Räknepulser"
 
@@ -1116,6 +1122,9 @@ msgstr "Energiöversikt"
 
 msgid "Energy Today"
 msgstr "Energi i dag"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "Ange ett tal från {minimum} till {maximum}."
 
 msgid "Error"
 msgstr "Fel"
@@ -1923,6 +1932,9 @@ msgstr "Stöds inte"
 
 msgid "Not used"
 msgstr "Används inte"
+
+msgid "Nothing has been changed."
+msgstr "Ingenting har ändrats."
 
 msgid "Number"
 msgstr "Nummer"
@@ -3372,6 +3384,9 @@ msgstr "Tisdag"
 
 msgid "Tungsten (falling edge)"
 msgstr "Glödlampa (bakkant)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Slå först på ”{option}”."
 
 msgid "Twilight"
 msgstr "Skymning"

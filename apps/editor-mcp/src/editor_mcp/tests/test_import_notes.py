@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import base64
+import re
 import zipfile
 from functools import partial
 from pathlib import Path
 
 import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.export_schema_support import _export_offline
 from editor_mcp.tests.server_support import _build_ctx, _data
+from packages.proj.tests.import_changes_support import DATA, damaged_copy
 from packages.proj.tests.project_model_fixture import knxproj_fixture, knxproj_variant
 from xknxeditor.app.plugins.project.tests.import_unreadable_product_support import (
     broken,
@@ -69,6 +73,45 @@ async def test_what_is_missing_is_in_the_results(
     assert "(1.xml)" in notes[2]["message"]
     assert exported["import_notes"] == notes
     assert info["import_notes"] == notes
+
+
+async def test_a_damaged_product_file_is_named_by_the_import_and_the_export(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+    )
+    name = "M-0002/Baggages/help.bin"
+    source = damaged_copy(
+        knxproj_fixture(),
+        tmp_path / "p.knxproj",
+        {name: DATA},
+        added={name: bytes(range(256)) * 20},
+    )
+    ctx = _build_ctx(tmp_path)
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(
+                client,
+                "project_import_knxproj",
+                source=str(source),
+                dest=str(tmp_path / "p.xknx"),
+            )
+            info = await _data(client, "project_info")
+            with pytest.raises(ToolError, match=name):
+                await _data(
+                    client, "project_export_knxproj", dest=str(tmp_path / "out.knxproj")
+                )
+    finally:
+        ctx.api.project.close()
+
+    assert result["open"]
+    (note,) = result["import_notes"]
+    assert (note["code"], note["count"]) == ("damaged_product_files", 1)
+    assert note["detail"] == name
+    assert name in note["message"]
+    assert info["import_notes"] == [note]
+    assert not (tmp_path / "out.knxproj").exists()
 
 
 async def test_nothing_to_say_about_a_known_format(tmp_path: Path) -> None:
@@ -227,3 +270,56 @@ async def test_links_and_numbers_that_did_not_arrive_are_told(tmp_path: Path) ->
     assert numbers["detail"] == "group_addresses 7 6"
     assert "Group Addresses: 7 in the file, 6 in the project" in numbers["message"]
     assert info["import_notes"] == result["import_notes"]
+
+
+async def test_the_certificates_of_a_project_are_listed_without_their_keys(
+    tmp_path: Path,
+) -> None:
+    # Made up, as ETS writes them: the key in base64, the second one too short.
+    key = base64.b64encode(bytes(range(16))).decode("ascii")
+    entries = "".join(
+        f'<DeviceCertificate SerialNumber="{serial}" FDSK="{code}" />'
+        for serial, code in (("APoSNFZ4", key), ("APqHZUMh", key[:20]))
+    )
+    source = tmp_path / "p.knxproj"
+    with (
+        zipfile.ZipFile(knxproj_fixture()) as old,
+        zipfile.ZipFile(source, "w") as new,
+    ):
+        for name in old.namelist():
+            data = old.read(name)
+            if name.lower().endswith("/project.xml"):
+                data, count = re.subn(
+                    rb"(<ProjectInformation\b[^>]*?)(/?)>",
+                    lambda m: (
+                        m[1]
+                        + f"><DeviceCertificates>{entries}</DeviceCertificates>".encode()
+                        + (b"</ProjectInformation>" if m[2] else b"")
+                    ),
+                    data,
+                )
+                assert count == 1
+            new.writestr(name, data)
+    ctx = _build_ctx(tmp_path)
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(
+                client,
+                "project_import_knxproj",
+                source=str(source),
+                dest=str(tmp_path / "p.xknx"),
+                project_password="secret",
+            )
+            node = ctx.api.project.devices[0]
+            ctx.api.project.set_device_commissioning(
+                node.node_id, serial_number="APoSNFZ4"
+            )
+            info = await _data(client, "project_info")
+    finally:
+        ctx.api.project.close()
+    (note,) = result["import_notes"]
+    assert (note["code"], note["detail"]) == ("unusable_certificates", "00FA:87654321")
+    (certificate,) = info["device_certificates"]
+    assert certificate["serial_number"] == "00FA:12345678"
+    assert certificate["device"].startswith(f"{node.individual_address} ")
+    assert key[:20] not in f"{result} {info}"

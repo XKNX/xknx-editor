@@ -224,6 +224,8 @@ class MonitorPlugin:
             decimal=decimal,
             type_names=shown_master_names(master),
             value_types=project.value_types(),
+            differing=project.addresses_with_differing_objects(),
+            project_open=project.is_open,
         )
         return self._index
 

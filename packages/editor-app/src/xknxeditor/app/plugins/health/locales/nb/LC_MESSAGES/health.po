@@ -272,3 +272,19 @@ msgid ""
 msgstr ""
 "Gruppeobjekter uten gruppeadresse.\n"
 "Objekter der flagget Kommunikasjon er slått av, telles ikke med, siden de verken sender eller mottar."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: ifølge produktdata trenger enhetene {needed}, strømforsyningene leverer {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "For lite busstrøm"
+
+msgid "Go to Line"
+msgstr "Gå til linje"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Linjer og segmenter der enhetene trenger mer busstrøm enn strømforsyningene i dem leverer.\n"
+"Bare verdier fra produktdata teller. Uten strømforsyning, eller når strømmen fra en av dem er ukjent, meldes ingenting."
