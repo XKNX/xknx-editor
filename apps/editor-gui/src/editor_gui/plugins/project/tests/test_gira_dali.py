@@ -109,16 +109,15 @@ def test_sync_bus_to_project_writes_changed_ibn_params_once() -> None:
     updated = sync_bus_to_project(
         cast(Any, project_svc), device, bus, label="Sync Gira DALI"
     )
-    assert updated == 5
+    assert updated == (5, ())
     assert len(recorded) == 1
     assert recorded[0][1] == "raw"
     assert recorded[0][2] == "Sync Gira DALI"
 
     # Second sync is a no-op because project already matches bus.
-    assert (
-        sync_bus_to_project(cast(Any, project_svc), device, bus, label="Sync Gira DALI")
-        == 0
-    )
+    assert sync_bus_to_project(
+        cast(Any, project_svc), device, bus, label="Sync Gira DALI"
+    ) == (0, ())
 
 
 def test_parse_group_list() -> None:
@@ -374,6 +373,8 @@ def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
         _render_abb_ibus=None,
         _render_carel=None,
         _render_griesser=None,
+        _render_griesser_jax=None,
+        _render_beg_dali=None,
         _render_gira_dali=rendered.append,
         _render_plugin_params=None,
     )

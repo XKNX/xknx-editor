@@ -162,6 +162,9 @@ msgstr "Έναρξη Παρακολούθησης Bus"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Η παρακολούθηση bus συνδέει τη θύρα επικοινωνίας σε λειτουργία παρακολούθησης bus. Η κανονική σύνδεση κλείνει όσο εκτελείται η παρακολούθηση bus: σε αυτό το διάστημα δεν είναι δυνατή η αποστολή ή η φόρτιση. Με τη διακοπή της παρακολούθησης bus αποκαθίσταται η κανονική σύνδεση.\n\nΈναρξη παρακολούθησης bus;"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Η παρακολούθηση bus δεν υποστηρίζει το KNX IP Secure, με το οποίο συνδέθηκε τελευταία αυτή η θύρα επικοινωνίας."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Η παρακολούθηση bus δεν υποστηρίζεται για αυτόν τον τύπο σύνδεσης. Απαιτεί σύνδεση tunnelling."
 
@@ -605,3 +608,40 @@ msgstr "Σάββατο"
 
 msgid "Sunday"
 msgstr "Κυριακή"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (από αντικείμενα επικοινωνίας)"
+
+msgid "Address not in the project"
+msgstr "Η διεύθυνση δεν υπάρχει στο έργο"
+
+msgid "No data type"
+msgstr "Χωρίς τύπο δεδομένων"
+
+msgid "The linked group objects have different data types"
+msgstr "Τα συνδεδεμένα αντικείμενα επικοινωνίας έχουν διαφορετικούς τύπους δεδομένων"
+
+msgid "Not a valid value of the data type"
+msgstr "Μη έγκυρη τιμή για τον τύπο δεδομένων"
+
+msgid "Data type not supported"
+msgstr "Ο τύπος δεδομένων δεν υποστηρίζεται"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Κρυπτογραφημένο, το κλειδί λείπει ή είναι λανθασμένο"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Λανθασμένο μήκος: ελήφθησαν {received}, απαιτούνται {needed}"
+
+msgid "at most 6 bits"
+msgstr "το πολύ 6 bit"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} byte"
+msgstr[1] "{count} bytes"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} bit"

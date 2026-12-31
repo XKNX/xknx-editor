@@ -77,7 +77,7 @@ def _assets(release: dict[str, Any]) -> tuple[ReleaseAsset, ...]:
     return tuple(assets)
 
 
-def _parse_version(text: str) -> tuple[int, ...] | None:
+def parse_version(text: str) -> tuple[int, ...] | None:
     """Parse a dotted numeric version ("1.2.3") into a comparable tuple, padded to 3 parts, or
     ``None`` if it is not purely numeric (e.g. a release candidate suffix)."""
     text = text.strip()
@@ -93,7 +93,7 @@ def pick_newer(current: str, releases: list[dict[str, Any]]) -> UpdateInfo | Non
     """Return the newest ``xknx-editor-v*`` release strictly newer than ``current`` (a dotted
     version like "0.1.0"), or ``None``. Pure — unit-testable without network. Skips drafts,
     prereleases and non-app tags (e.g. library releases like ``xknxeditor-namespaces-v*``)."""
-    cur = _parse_version(current)
+    cur = parse_version(current)
     if cur is None:
         return None
     best: tuple[tuple[int, ...], str, str, tuple[ReleaseAsset, ...]] | None = None
@@ -106,7 +106,7 @@ def pick_newer(current: str, releases: list[dict[str, Any]]) -> UpdateInfo | Non
         part = _tag_version_part(tag)
         if part is None:
             continue
-        ver = _parse_version(part)
+        ver = parse_version(part)
         if ver is None:
             continue
         if best is None or ver > best[0]:

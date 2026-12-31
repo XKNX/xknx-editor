@@ -325,10 +325,27 @@ def _open_question(ctx: McpContext, item: QueueItem) -> str | None:
         found, stored = (number.hex().upper() for number in item.serial_number_asked)
         return (
             f"the device has the serial number {found}, the project {stored} "
-            "(connection_answer_serial_number)"
+            "(connection_answer_serial_number"
+            + (
+                f"; a yes loads everything into that device, as scope {again.name})"
+                if (again := item.scope_after_takeover) is not item.scope
+                and again is not None
+                else ")"
+            )
         )
     overwrite = item.full_download_question
     if overwrite is not None and not overwrite.done():
+        if item.devices_to_forget != 0:
+            number = (
+                "an unknown number of"
+                if item.devices_to_forget is None
+                else item.devices_to_forget
+            )
+            return (
+                f"whether the DALI gateway may forget {number} lamps and sensors the project "
+                "does not know (connection_answer_overwrite; to keep them, answer false and "
+                "use connection_gira_dali_sync for each DALI line first)"
+            )
         return (
             "whether to overwrite the application in the device "
             "(connection_answer_overwrite)"
@@ -344,7 +361,13 @@ def finished(ended: QueueItem) -> QueueItem:
     if ended.state is OperationState.FINISHED:
         return ended
     if ended.state is OperationState.CANCELED:
-        raise ToolError(ended.message or S.OPERATION_CANCELED_BY_USER)
+        message = ended.message or S.OPERATION_CANCELED_BY_USER
+        if ended.followed_by is not None:
+            message += (
+                f" Do not download again: the new operation has the operation_id "
+                f"{ended.followed_by}; see connection_operations for how it ends."
+            )
+        raise ToolError(message)
     raise ToolError(ended.message or "the operation failed")
 
 
@@ -802,9 +825,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         always false there.
 
         ``error`` is why the last connect failed, while ``state`` is "error", else null.
-        ``retry`` {target, refused} is then what connection_retry connects to, as the Gateway
-        menu names it (``refused``: why it cannot, e.g. a configured connection deleted since,
-        else null); null while nothing failed.
+        ``retry`` {target, refused, unsecured_refused} is then what connection_retry connects to,
+        as the Gateway menu names it (``refused``: why it cannot, e.g. a configured connection
+        deleted since, else null; ``unsecured_refused`` true: the interface is only connected with
+        KNX IP Secure, and the connection would not be secured. Only the user can allow that, with
+        Connect Without KNX IP Secure in the Gateway menu); null while nothing failed.
+
+        ``secured`` tells whether the open connection uses KNX IP Secure; null while not connected
+        and for a KNX USB interface.
 
         ``startup_question`` tells whether the first start's question whether to connect to the
         KNX bus at startup still waits for an answer; the editor searches and connects nothing by
@@ -857,12 +885,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "multicast_group": conn.multicast_group,
             "routing": conn.is_routing,
             "connection_type": conn.connection_type,
+            "secured": conn.secured,
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
             "startup_question": conn.startup_question_open,
             "programming_mode": _programming_led(),
             "error": conn.connect_error,
-            "retry": {"target": conn.retry_target, "refused": conn.retry_refusal}
+            "retry": {
+                "target": conn.retry_target,
+                "refused": conn.retry_refusal,
+                "unsecured_refused": conn.unsecured_refused,
+            }
             if conn.retry_target is not None
             else None,
         }
@@ -950,9 +983,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns ``{complete, count, gateways, usb_interfaces}``; ``complete`` is false if the
         timeout elapsed while a scan was still running (the gateway list may then be
         incomplete). ``usb_interfaces``: [{name, serial_number, vendor_id, product_id,
-        manufacturer}]. ``hint`` is only there when a complete scan found no gateway on macOS: the
-        permission that may be missing and where the user gives it. Connect with
-        connection_connect_gateway(ip) or connection_connect_usb(serial_number)."""
+        manufacturer}]. ``hint`` is only there when a complete scan found no gateway: what may
+        keep the answers away (the network of a container, a firewall, a permission on macOS) and
+        what the user can do. Connect with connection_connect_gateway(ip), which also takes an
+        address the scan did not find, or connection_connect_usb(serial_number)."""
         ctx.run_on_ui(conn.scan)
         deadline = time.monotonic() + timeout
         while conn.scanning and time.monotonic() < deadline:
@@ -1475,7 +1509,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - INDIVIDUAL_ADDRESS: write ONLY the project address to the single device in programming mode
           (waits until its programming button is pressed, up to ``timeout``); refused when another
           device already uses the address, and when several devices are in programming mode (as in
-          every scope that writes an address: the error names the ones that answered). OVERWRITE_INDIVIDUAL_ADDRESS writes it to the device
+          every scope that writes an address: the error names the ones that answered). For a device
+          commissioned with KNX Data Secure the serial number of the pressed device is compared
+          with the project's first; when it is another one, the download asks as described below
+          for a download of the application. OVERWRITE_INDIVIDUAL_ADDRESS writes it to the device
           currently answering at ``current_address`` (required), switching it to programming mode
           remotely.
 
@@ -1483,12 +1520,33 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is not loaded or unloaded: the call fails with the mask version that answered and the
         expected one. Check which device uses the address before retrying.
 
+        A download of a part fails before it writes anything when the device tells that its address
+        table or association table is not loaded and that part does not load it. The error names the
+        table, and the project marks the application as not loaded: program with scope APPLICATION
+        then (PARTIAL does so by itself).
+
         A FULL download of a device that answers at its address reads its serial number, and the
-        project records it when it has none for the device. When the project has another one, the
-        download asks before it writes anything (awaiting_serial_number_answer in
-        connection_operations, answered with connection_answer_serial_number); without the editor's
-        operations queue it fails and names both numbers. A question nobody answers ends the call
-        after ``timeout``; the error then names it.
+        project records it when it has none for the device. When the project has another one, every
+        download of the application or a part of it asks before it writes anything
+        (awaiting_serial_number_answer in connection_operations, answered with
+        connection_answer_serial_number; after a yes the download starts again: one of the parameters
+        or the group communication, also from PARTIAL, as APPLICATION, which loads everything but
+        the individual address into that device, any other with the same scope). It starts again as
+        a new operation: this call then ends with an error that names its ``operation_id``. That is
+        no failure: do not download again, but look at that operation with connection_operations.
+        When the project was closed or the device changed while the question was open, nothing is
+        taken over and nothing starts, and the error says so. Without the
+        editor's operations queue it fails and names both numbers. A question nobody answers ends
+        the call after ``timeout``; the error then names it. An UNLOAD or UNLOAD_ALL does not ask:
+        it fails before it writes anything and names both numbers. Check then that it is the right
+        device, or correct the number with project_set_serial_number. A device that does not tell
+        its serial number is loaded and unloaded without the comparison.
+
+        A download of the parameters of a Gira / Insta DALI gateway asks before the gateway would
+        forget lamps or sensors the project does not know (awaiting_overwrite_answer with
+        devices_to_forget in connection_operations, answered with connection_answer_overwrite);
+        connection_gira_dali_sync takes those of one DALI line over into the project first. Without the editor's
+        operations queue the download fails then.
 
         A FULL download gives the address to a new device only when no device answers there. It
         fails when the device at the address refuses the connection (busy with another one: retry
@@ -1588,6 +1646,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from xknxeditor.app.device_info import serial_from_project
         from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.errors import PartialDownloadError
+        from xknxeditor.download.partial import GroupTablesNotLoaded
         from xknxeditor.proj import ProjectPasswordRequired
 
         try:
@@ -1677,6 +1736,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             tool_key_loaded=key_loaded,
                             tool_key_sent=key_sent,
                         ),
+                        completed=True,
+                    )
+            if isinstance(error, GroupTablesNotLoaded):
+                with contextlib.suppress(ToolError):
+                    _for_target(
+                        target,
+                        lambda: ctx.api.project.record_group_tables_not_loaded(nid),
                         completed=True,
                     )
             raise
@@ -1775,7 +1841,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         filter_table of a coupler: until that is loaded, the coupler may pass on no group
         telegrams between the lines): "loaded",
         "unloaded", "loading", "error", "unloading", "load_completing", or "unknown" when the device
-        does not tell it (no answer, or mask 0700/0701; no sign of a problem). ``not_loaded`` lists
+        does not tell it (no answer, or mask 0700; no sign of a problem). ``not_loaded`` lists
         the parts with a known state other than "loaded". Both are empty for an unload scope and a
         device without load states, such as an older coupler. changed_segments/
         changed_properties are counts and do not describe unload/restart or address-reset effects.
@@ -1915,6 +1981,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         that device has another serial number than the project's, its other parts count as not
         loaded (pending_download_parts), which project_undo does not take back.
 
+        For a device commissioned with KNX Data Secure whose serial number the project has, the
+        device in programming mode is compared first. Another one is asked about before anything
+        is written (awaiting_serial_number_answer in connection_operations, answered with
+        connection_answer_serial_number); a question nobody answers ends the call after
+        ``timeout``. Without the editor's operations queue it fails and names both numbers.
+        One that does not tell its serial number is refused, unless it and the project's device
+        are both new: then the project's device gets the address, by its serial number.
+
         It runs in the editor's operations queue, labelled MCP, like connection_program_device with
         scope INDIVIDUAL_ADDRESS: it waits until a device is in programming mode (its programming
         button pressed), up to ``timeout``, and the user can cancel it. A project switch or a change
@@ -1934,6 +2008,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 f"device {nid} has no individual address; set one with "
                 "project_set_individual_address first"
             )
+        from xknxeditor.app.device_info import serial_from_project
         from xknxeditor.download.scope import DownloadScope
 
         item = _run_queued(target, DownloadScope.INDIVIDUAL_ADDRESS, timeout)
@@ -1945,8 +2020,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         def start() -> Future[Any] | None:
-            ctx.api.project.require_unchanged()
-            return service.assign_individual_address_for_device(device)
+            project = ctx.api.project
+            project.require_unchanged()
+            info = project.get_device_info(nid)
+            return service.assign_individual_address_for_device(
+                device, serial_from_project(info.serial_number) if info else None
+            )
 
         future = _for_target(target, start)
         if future is None:
@@ -2094,7 +2173,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "not_confirmed" check the device, e.g. with connection_read_device_info; what it may have
         lost counts as not loaded then too. If a CONFIRMED_RESTART was not confirmed and the device
         did not restart, use connection_restart_device. A device that refuses the reset gives an error with the
-        reason; it was not reset, and nothing counts as lost."""
+        reason; it was not reset, and nothing counts as lost. Neither is a device with another serial
+        number than the project has for it: the error names both. Check then that it is the right
+        device, or correct the number with project_set_serial_number."""
+        from xknxeditor.app.device_info import serial_from_project
+
         _ensure_connected()
         device = _device(node_id, device_address)
         if not device.individual_address:
@@ -2111,7 +2194,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
             def start() -> Future[MasterResetResult] | None:
                 ctx.api.project.require_unchanged()
-                return service.master_reset_device(device, erase_code)
+                info = ctx.api.project.get_device_info(device.node_id)
+                return service.master_reset_device(
+                    device,
+                    erase_code,
+                    project_serial_number=serial_from_project(info.serial_number)
+                    if info
+                    else None,
+                )
 
             future = ctx.run_locked(start)
             if future is None:

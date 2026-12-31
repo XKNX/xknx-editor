@@ -62,10 +62,10 @@ from xknxeditor.app.gira_dali import (
     resolve_ecg_name_refs,
     resolve_sensor_name_refs,
     save_ecg_name,
-    save_project_line,
     save_sensor_name,
     set_identifying,
     single_device_type_label,
+    sync_bus_to_project,
 )
 from xknxeditor.app.identifying import IdentifyingOperation
 from xknxeditor.app.plugins.project.messages import S as M
@@ -77,7 +77,6 @@ from xknxeditor.dali.gira import (
     GiraDaliBusLine,
     GiraDaliControlDevice,
     GiraDaliEcg,
-    GiraDaliLineData,
     GiraDaliLineDiff,
     GiraDaliProjectLine,
     GiraDimmDirection,
@@ -858,9 +857,24 @@ class GiraDaliPanel:
         )
 
     def _sync_line(
-        self, device: Device, line_data: GiraDaliLineData, label: str
-    ) -> int:
-        return save_project_line(self._project, device, line_data, label=label)
+        self,
+        device: Device,
+        state: _DeviceUi,
+        scan: GiraDaliBusLine,
+        *,
+        programmed: bool = False,
+    ) -> None:
+        changed, kept_types = sync_bus_to_project(
+            self._project,
+            device,
+            scan,
+            label=M.GIRA_DALI_SYNC_LABEL,
+            programmed=programmed,
+        )
+        # The gateway gets the types of the ECGs with the download.
+        if changed or kept_types:
+            with self._lock:
+                state.needs_download = True
 
     def _run_project_edit(
         self,
@@ -1296,10 +1310,7 @@ class GiraDaliPanel:
             return
         scan, version = pending_sync
         if version == self._project.dali_lamps.version(device.node_id, scan.line):
-            changed = self._sync_line(device, scan, M.GIRA_DALI_SYNC_LABEL)
-            if changed:
-                with self._lock:
-                    state.needs_download = True
+            self._sync_line(device, state, scan, programmed=True)
 
     def _load_line_meta(
         self, device: Device, state: _DeviceUi, line: int
@@ -1531,10 +1542,7 @@ class GiraDaliPanel:
             can_sync = bus_scan is not None and (diff is None or not diff.in_sync)
             imgui.begin_disabled(not can_sync)
             if imgui.button(S.GIRA_DALI_SYNC_TO_PROJECT) and bus_scan is not None:
-                changed_cnt = self._sync_line(device, bus_scan, M.GIRA_DALI_SYNC_LABEL)
-                if changed_cnt:
-                    with self._lock:
-                        state.needs_download = True
+                self._sync_line(device, state, bus_scan)
             imgui.end_disabled()
             imgui.end_disabled()
 
@@ -1945,6 +1953,8 @@ class GiraDaliPanel:
                                 assigned_lbl = (
                                     f"{sa_lbl} ({e_name})" if e_name else sa_lbl
                                 )
+                                if not sd.assigned:
+                                    assigned_lbl = f"{S.E64_UNASSIGNED} ({sa_lbl})"
                             else:
                                 assigned_lbl = S.E64_UNASSIGNED
                             head = (
@@ -1955,9 +1965,8 @@ class GiraDaliPanel:
                             imgui.push_id(f"sd_{sd.device_no}")
                             try:
                                 imgui.text_unformatted(head)
-                                can_assign = (
-                                    selected_ecg is not None
-                                    and sd.short_address != selected_sa
+                                can_assign = selected_ecg is not None and (
+                                    sd.short_address != selected_sa or not sd.assigned
                                 )
                                 imgui.begin_disabled(not can_assign)
                                 if (

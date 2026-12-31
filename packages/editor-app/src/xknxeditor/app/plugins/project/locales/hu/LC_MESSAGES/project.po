@@ -13,6 +13,9 @@ msgstr "Készülékek"
 msgid "Configure"
 msgstr "Konfigurálás"
 
+msgid "First Label"
+msgstr "Első címke"
+
 msgid "History"
 msgstr "Előzmények"
 
@@ -58,6 +61,12 @@ msgstr "Csoportcím-struktúra"
 msgid "Created by"
 msgstr "Létrehozta"
 
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "{row}. sor, {column}. oszlop ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Az a címke, amelynél az első ív kezdődik, már megkezdett ívhez. A számozás soronként halad a bal felső saroktól."
+
 msgid "Tool Version"
 msgstr "Eszköz verziója"
 
@@ -75,6 +84,12 @@ msgstr "Projektazonosító"
 
 msgid "Original Project ID"
 msgstr "Eredeti projektazonosító"
+
+msgid "Project Number"
+msgstr "Projektszám"
+
+msgid "Contract Number"
+msgstr "Szerződésszám"
 
 msgid "Master Data (Signed)"
 msgstr "Törzsadatok (aláírt)"
@@ -668,6 +683,18 @@ msgstr "Beépülőmodul-adatok: {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Az átjáróban lévő lámpák és érzékelők, amelyeket a projekt nem ismer: {count}. Ettől a letöltéstől az átjáró elfelejti őket. A megtartásukhoz először olvassa be a DALI-vonalat a „{tab}” lapon, és vegye át az eredményt a projektbe."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Az átjáró nem közölte az összes általa ismert lámpát és érzékelőt. Ettől a letöltéstől elfelejti azokat, amelyeket a projekt nem ismer."
+
+msgid "Download anyway?"
+msgstr "Mégis letölti?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Mentett DALI-jelenetek, idővezérlés és nevek ({channel}. csatorna)"
+
 msgid "Line and individual address"
 msgstr "Vonal és fizikai cím"
 
@@ -892,6 +919,22 @@ msgstr "Mappa törlése"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Törli ezt a mappát és a benne lévő összes csoportcímet? Ez visszavonható."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Ez a mappa üres. Törli? Ez visszavonható."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "A benne lévő {count} csoport is törlődik."
+msgstr[1] "A benne lévő {count} csoport is törlődik."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} csoportcím törlődik."
+msgstr[1] "{count} csoportcím törlődik."
+
+msgid "There is no group address in it."
+msgstr "Nincs benne csoportcím."
+
 msgid "Apply changes to all channels"
 msgstr "Módosítások alkalmazása az összes csatornára"
 
@@ -1014,6 +1057,18 @@ msgstr "Megszakítva"
 
 msgid "failed"
 msgstr "sikertelen"
+
+msgid "Show Device"
+msgstr "Készülék megjelenítése"
+
+msgid "This is no operation on a device of the project"
+msgstr "Ez a művelet nem a projekt egyik készülékére vonatkozik"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Ez a művelet egy korábban megnyitott projekthez tartozik"
+
+msgid "The device was deleted from the project"
+msgstr "A készüléket törölték a projektből"
 
 msgid "No details available"
 msgstr "Nincsenek elérhető részletek"
@@ -1219,17 +1274,35 @@ msgstr "Átveszi a sorozatszámát? A programozás ekkor újraindul vele, és be
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "A(z) {address} címen lévő eszköz sorozatszáma {found}, a projektben ehhez az eszközhöz {stored} szerepel."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Átveszi a sorozatszámát, és beprogramozza ezt az eszközt? A programozás ekkor újraindul, és felülírja az eszközt. Nem esetén semmi sem íródik."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Átveszi a sorozatszámát, és beprogramozza ezt az eszközt? A programozás ekkor újraindul, és mindent betölt az eszközbe: az alkalmazási programot, a paramétereket, a csoportkommunikációt és, ha van, a közegkonfigurációt (IP-beállítások). Nem esetén semmi sem íródik."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "A(z) {serial} sorozatszám átvéve: a programozás újraindul vele."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "A(z) {serial} sorozatszám nem lett átvéve, és nem indul programozás."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Időközben a projektet bezárták, vagy az eszköz megváltozott."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "A(z) {serial} sorozatszám átvéve: a programozás újraindul, és mindent betölt az eszközbe ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Felülírja az alkalmazási programot (ez több percig is tarthat)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "A készülékbe betöltött alkalmazási program nem egyezik a projektben tervezett alkalmazási programmal. Részleges helyett próbálkozhat teljes programozással."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Nincs betöltve a készülékben: {tables}. A részleges programozás ezt nem tölti be, ezért semmi sem lett írva. Töltse be a teljes alkalmazást ({scope})."
+
+msgid "address table"
+msgstr "címtábla"
+
+msgid "association table"
+msgstr "társítási tábla"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Ehhez a készülékhez szükség van a KNX törzsadatokra, amelyeket még nem sikerült letölteni. Indítsa el újra a műveletet, amint a szerkesztőnek van internetkapcsolata."
@@ -1606,6 +1679,21 @@ msgstr "Összehasonlítva ezzel: {name}"
 msgid "Different"
 msgstr "Eltérő"
 
+msgid "All differences"
+msgstr "Minden eltérés"
+
+msgid "Filter differences…"
+msgstr "Eltérések szűrése…"
+
+msgid "No difference fits the filter."
+msgstr "Egyetlen eltérés sem felel meg a szűrőnek."
+
+msgid "This element was deleted since the comparison."
+msgstr "Ezt az elemet az összehasonlítás óta törölték."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "A projektet egy másik feladat használja. Próbálja újra egy pillanat múlva."
+
 msgid "Save…"
 msgstr "Mentés…"
 
@@ -1761,6 +1849,10 @@ msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készül�
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nem minden, ehhez a csoportcímhez kapcsolt készülék van biztonságosan üzembe helyezve, ezért a csoportcím nem tehető biztonságossá."
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: a(z) {object} kommunikációs objektum adattípusa {object_type}, a(z) {address} csoportcím típusa {type} marad"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2659,8 +2751,14 @@ msgstr "Ehhez a készülékhez még nincs elérhető beépülőmodul-leképezés
 msgid "The application has no static parameters."
 msgstr "Az alkalmazásnak nincsenek statikus paraméterei."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Csak olvasható nézet. A hierarchia a paraméternevek előtagjaiból lehetőség szerint helyreállított szerkezet; a nevek és csoportosítások pontatlanok lehetnek. Az értékek írása még nem érhető el."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "A beállítások csak a projektben tárolódnak, a letöltés nem küldi el őket. A kijelzőre juttatásukhoz használd ezt: {button}, valamint a gyártó programját."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "A módosítások a projektben tárolódnak. A mentett DALI-adatokat ezzel küldd az átjárónak: {button}. A normál programozás csak a készülék paramétereit küldi el."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "A módosítások a projektben tárolódnak. A mentett DALI-adatokat a(z) {tab} lap programozó gombjaival küldd az átjárónak: a normál programozás csak a készülék paramétereit küldi el."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -3813,6 +3911,14 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} bájt"
 msgstr[1] "{count} bájt"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Ez a kép nem határozza meg: {count} bájt (\"--\", nincs összehasonlítva, 00-ként mentve)"
+msgstr[1] "Ez a kép nem határozza meg: {count} bájt (\"--\", nincs összehasonlítva, 00-ként mentve)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "A csoporttáblák nem hozhatók létre: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Eltérés: {bytes} a készüléktől {locations}."
 
@@ -3860,6 +3966,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} csoport új leírást kapott."
 msgstr[1] "{count} csoport új leírást kapott."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} csoport új nevet kapott:"
+msgstr[1] "{count} csoport új nevet kapott:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} csoportcím új nevet kapott:"
+msgstr[1] "{count} csoportcím új nevet kapott:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7049,6 +7165,15 @@ msgstr "Csatorna-hozzárendelések"
 msgid "No channel assignments saved on this line."
 msgstr "Ezen a vonalon nincs mentett csatorna-hozzárendelés."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (a(z) {short_address} címhez mentve)"
+
+msgid "Saved for another device ({address})"
+msgstr "Másik készülékhez mentve ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "A „Hozzárendelés törlése” a(z) {short_address} címhez mentett hozzárendelést törli ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Az eszköz paramétereiben nincs engedélyezve ilyen típusú csatorna."
 
@@ -7150,6 +7275,17 @@ msgstr "Nem küld és nem fogad"
 msgid "The product data of the device is missing"
 msgstr "A készülék termékadatai hiányoznak"
 
+msgid "Not linked yet"
+msgstr "Még nincs összekapcsolva"
+
+msgid "Sender: {devices}"
+msgstr "Küldő: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} összekapcsolt kommunikációs objektum"
+msgstr[1] "{count} összekapcsolt kommunikációs objektum"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "További {count} kommunikációs objektum a csoportcímeknél"
@@ -7220,3 +7356,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} készülék kimaradt: időközben áthelyezték vagy törölték."
 msgstr[1] "{count} készülék kimaradt: időközben áthelyezték vagy törölték őket."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (a tápegység árama ismeretlen)"

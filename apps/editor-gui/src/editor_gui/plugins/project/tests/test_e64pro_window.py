@@ -1851,3 +1851,114 @@ def test_programming_the_saved_state_makes_older_scans_outdated(
     assert len(window.queued) == 1 and lamps.version(node_id, 0) == 0
     window.execute(SimpleNamespace())
     assert lamps.version(node_id, 0)
+
+
+# --- a gateway that is only read ---------------------------------------------------------------
+
+
+@pytest.fixture(name="read_only")
+def _read_only(
+    window: E64Window, application: Application, monkeypatch: pytest.MonkeyPatch
+) -> E64Window:
+    """The window for the Schneider MTN6725-0101, with the same saved data."""
+    app = Application(
+        replace(application.program, id="M-0064_A-7311-21-35AD-O00EF"),
+        application.version,
+        "M-0064",
+    )
+    monkeypatch.setattr(window.project, "_resolve_app", lambda *_: app)
+    node = window.project.add_device("P-2", "HP-2", "Read only", app)
+    device = window.project.find_device_by_node_id(node)
+    assert device is not None
+    window.project.persist_device_blob(device, dca.BACKUP_NAME, PAYLOAD)
+    window.shown = [d.node_id for d in window.project.devices].index(node)
+    window.settle()
+    return window
+
+
+_CHANGING = (
+    PROGRAM,
+    M.E64_IMPORT_XML,
+    S.E64_IMPORT_DESCRIPTIONS,
+    S.E64_APPLY,
+    S.E64_CLEAR_DESCRIPTIONS,
+    S.E64_ADD_TARGET,
+    S.E64_ASSIGNED_GROUPS_AND_ECGS,
+)
+
+
+@pytest.mark.parametrize("width", [1900, 900])
+def test_a_read_only_gateway_is_shown_but_offers_no_change(
+    read_only: E64Window, width: int
+) -> None:
+    window = read_only
+    imgui.get_io().display_size = imgui.ImVec2(width, 1800)
+    cursor = window.project.cursor
+    for view in (
+        *("ecgs", "inputs", "scenes", "effects", "templates"),
+        *("descriptions", "report", "service", "raw"),
+    ):
+        assert S.DALI_READ_ONLY in window.show(view)
+        assert not [label for label in _CHANGING if window.drawn(label)], view
+        assert not window.drawn("##assignment") and "##assignment" not in window.values
+    for section in ("scenes", "effects", "templates"):
+        _slot(window, section)
+        # The whole configuration and the slot can still be exported.
+        assert window.drawn(S.E64_EXPORT_XML) == 2
+        window.click("remove_step" if section == "effects" else S.E64_REMOVE)
+        window.enter(S.E64_DESCRIPTION, "Changed")
+    window.show("descriptions")
+    assert window.drawn(S.E64_EXPORT_DESCRIPTIONS)
+    assert window.data == PAYLOAD and window.project.cursor == cursor
+    assert not window.queued
+
+
+def test_the_service_of_a_read_only_gateway_only_reads(read_only: E64Window) -> None:
+    window = read_only
+    window.show("service")
+    view = window.panel._e64_bus[window.device.node_id]
+    offered: set[tuple[str, str]] = set()
+    for section in ("scenes", "effects", "templates", "inputs", "ecgs", "groups"):
+        view.section = section
+        window.settle()
+        offered |= {
+            (view.section, action)
+            for action, label in M.E64_BUS_ACTIONS.items()
+            if window.drawn(label)
+        }
+    view.section = "mds"
+    for motion in ("names", "motion", "calibration", "memory"):
+        view.motion_section = motion
+        window.settle()
+        offered |= {
+            ("mds", action)
+            for action, label in M.E64_BUS_ACTIONS.items()
+            if window.drawn(label)
+        }
+    read = {
+        ("inputs", "read"),
+        ("ecgs", "read_names"),
+        ("groups", "read_names"),
+        ("mds", "read_names"),
+        ("mds", "read_motion"),
+        ("mds", "read_calibration"),
+    }
+    # Two actions can have the same label.
+    labels = {(s, M.E64_BUS_ACTIONS[a]) for s, a in offered}
+    assert labels == {(s, M.E64_BUS_ACTIONS[a]) for s, a in read}
+
+
+def test_what_is_read_from_a_read_only_gateway_is_shown_but_not_saved(
+    read_only: E64Window,
+) -> None:
+    window = read_only
+    cursor = window.project.cursor
+    _service(window, "groups")
+    window.click(M.E64_BUS_ACTIONS["read_names"])
+    assert [writes for *_, writes in window.queued] == [False]
+    names = ["From the gateway", *([""] * 15)]
+    window.execute(
+        SimpleNamespace(maintenance=AsyncMock(return_value={"names": names}))
+    )
+    assert "From the gateway" in window.settle()
+    assert window.data == PAYLOAD and window.project.cursor == cursor

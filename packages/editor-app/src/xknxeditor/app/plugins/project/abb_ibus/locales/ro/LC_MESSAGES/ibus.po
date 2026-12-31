@@ -295,6 +295,9 @@ msgstr "Întotdeauna"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "Un convertor de urgență: valorile sale sunt pe pagina „Urgență”"
 
+msgid "An operation is still running."
+msgstr "O operațiune este încă în curs."
+
 msgid "Analog (0-10 V)"
 msgstr "Analogic (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Vană de răcire"
 msgid "Cooling without sun"
 msgstr "Răcire fără soare"
 
+msgid "Correct the values entered first."
+msgstr "Corectați mai întâi valorile introduse."
+
 msgid "Counter pulses"
 msgstr "Impulsuri de numărare"
 
@@ -1116,6 +1122,9 @@ msgstr "Prezentare generală energie"
 
 msgid "Energy Today"
 msgstr "Energie astăzi"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "Introduceți un număr de la {minimum} la {maximum}."
 
 msgid "Error"
 msgstr "Eroare"
@@ -1923,6 +1932,9 @@ msgstr "Neacceptat"
 
 msgid "Not used"
 msgstr "Neutilizat"
+
+msgid "Nothing has been changed."
+msgstr "Nu s-a modificat nimic."
 
 msgid "Number"
 msgstr "Număr"
@@ -3372,6 +3384,9 @@ msgstr "Marți"
 
 msgid "Tungsten (falling edge)"
 msgstr "Incandescent (front descrescător)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Activați mai întâi „{option}”."
 
 msgid "Twilight"
 msgstr "Crepuscul"

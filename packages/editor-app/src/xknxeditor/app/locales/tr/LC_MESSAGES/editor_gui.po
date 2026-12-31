@@ -220,6 +220,15 @@ msgstr "Port {port} başka bir program tarafından kullanılıyor, bu nedenle MC
 msgid "The MCP server could not start: {error}"
 msgstr "MCP sunucusu başlatılamadı: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Bu bilgisayarın {host} adresi yok. Kendi adreslerinden birini veya yalnızca bu bilgisayar için 127.0.0.1 adresini kullanın."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "{host} adresi bulunamadı. Nasıl yazıldığını kontrol edin veya yalnızca bu bilgisayar için 127.0.0.1 adresini kullanın."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Sistem, düzenleyicinin {port} numaralı portu kullanmasına izin vermiyor. Başka bir port seçin, genellikle 1023'ün üzerinde."
+
 msgid "Start Server"
 msgstr "Sunucuyu Başlat"
 
@@ -1098,6 +1107,9 @@ msgstr "Parolayı Tekrarla"
 msgid "The passwords do not match."
 msgstr "Parola uyuşmuyor."
 
+msgid "Creating the project…"
+msgstr "Proje oluşturuluyor…"
+
 msgid "Saving the project…"
 msgstr "Proje kaydediliyor…"
 
@@ -1128,8 +1140,8 @@ msgstr "İndir"
 msgid "Install Update"
 msgstr "Güncellemeyi Kur"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "\"Güncellemeyi Kur\", kurulum programını indirir, XKNX Editor'ü kapatır ve açık projeyle yeniden başlatır."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "\"Güncellemeyi Kur\", güncellemeyi indirir, XKNX Editor'ü kapatır ve açık projeyle yeniden başlatır."
 
 msgid "Downloading the update…"
 msgstr "Güncelleme indiriliyor…"
@@ -1411,6 +1423,9 @@ msgstr "Çok fazla yanlış parola girildi. Lütfen birkaç dakika sonra tekrar 
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} başka bir program tarafından kullanılıyor, bu nedenle tarayıcı arayüzü orada başlatılamıyor. Başka bir portla (ör. --web={example}) veya boş bir port alması için port belirtmeden başlatın."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Tarayıcı arayüzü başlatılamadı: {error}"
 
 msgid "Open in Browser"
 msgstr "Tarayıcıda Aç"
@@ -1848,6 +1863,21 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} grup nesnesi, projede bulunmayan grup adreslerine bağlı. Bu bağlantılar atlandı: {objects}"
 msgstr[1] "{count} grup nesnesi, projede bulunmayan grup adreslerine bağlı. Bu bağlantılar atlandı: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "Orijinal dosyada {count} ürün dosyası hasarlı: {files}. Bu nedenle proje dışa aktarılamıyor. Orijinal dosyanın hasarsız bir kopyasını edinin ve onu içe aktarın."
+msgstr[1] "Orijinal dosyada {count} ürün dosyası hasarlı: {files}. Bunlar nedeniyle proje dışa aktarılamıyor. Orijinal dosyanın hasarsız bir kopyasını edinin ve onu içe aktarın."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} ürün dosyası, bu projenin içe aktarıldığı dosyada zaten hasarlıydı. Projeyi o dosyanın hasarsız bir kopyasından yeniden içe aktarın:"
+msgstr[1] "{count} ürün dosyası, bu projenin içe aktarıldığı dosyada zaten hasarlıydı. Projeyi o dosyanın hasarsız bir kopyasından yeniden içe aktarın:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "Orijinal dosyadaki {count} cihaz sertifikası, seri numarası veya anahtarı geçerli olmadığı için kullanılamıyor: {serials}. Cihazı güvenli olarak devreye almadan önce sertifikayı cihazın etiketinden yeniden ekleyin."
+msgstr[1] "Orijinal dosyadaki {count} cihaz sertifikası, seri numaraları veya anahtarları geçerli olmadığı için kullanılamıyor: {serials}. Cihazları güvenli olarak devreye almadan önce sertifikaları cihazların etiketlerinden yeniden ekleyin."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} ve {count} tane daha"
@@ -1934,6 +1964,12 @@ msgstr[1] "{name} dosyasındaki {count} ürün sürümü zaten katalogda:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{name} dosyasından {versions} içe aktarıldı, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Bu ürünler kataloğa bir projeden geldi ve ürün verileri bu dosyadakinden farklı. Katalog, projedeki verileri korur. Dosyadaki verileri kullanmak için ürünleri katalogdan silin ve dosyayı yeniden yükleyin:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Bu ürünler kataloğa bir projeden geldi ve bu dosyayla ortak bir uygulama programına sahip, ancak programın içeriği farklı. Bu uygulama programına sahip cihazlar ya projedeki ya da dosyadaki sürümü kullanır:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} ürün sürümü"
@@ -2015,6 +2051,12 @@ msgstr "Başlangıçta son projeyi aç"
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Başlangıçta proje belirtilmezse en son açık olan projeyi açar. Korumalı bir proje, --password-file vermediği sürece parolasını sorar."
+
+msgid "Show the description of a device before its name"
+msgstr "Bir cihazın tanımını adından önce göster"
+
+msgid "In Topology and Buildings."
+msgstr "Topoloji ve Binalar içinde."
 
 msgid "Tool catalog"
 msgstr "Araç kataloğu"
@@ -2243,3 +2285,26 @@ msgstr "Klasik"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Düzenleyiciyi bir sonraki başlatışınızda kullanıcı arayüzü değişecek."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} cihaz hiçbir hatta değil ve dışa aktarılan ETS projesinde eksik. Önce bir hatta yerleştirip tekrar dışa aktarın."
+msgstr[1] "{count} cihaz hiçbir hatta değil ve dışa aktarılan ETS projesinde eksik. Önce bir hatta yerleştirip tekrar dışa aktarın."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Eksik ürün verilerini kataloğa ekleyin ve yeniden dışa aktarın: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Bu klasördeki proje değiştirilemiyor. Hiçbir şey değiştirilmedi. Projeyi ETS'de ve diğer programlarda kapatıp yeniden dışa aktarın: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Proje yerine geri konulamadı. Proje bu klasörde eksiksiz duruyor ve bir sonraki dışa aktarma onu yerine koyacak: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Önceki bir dışa aktarma yarıda kesildi ve yerinde aynı numaralı bir proje var. Önceki proje hâlâ bu klasörde. Klasörü başka bir yere taşıyıp yeniden dışa aktarın: {folder}"
+
+msgid "Save Imported Project As"
+msgstr "İçe Aktarılan Projeyi Farklı Kaydet"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Hiçbir şey açılmadı. İçe aktarma için yeni proje dosyasının kaydedileceği bir konum gerekir."

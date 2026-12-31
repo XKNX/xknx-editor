@@ -39,6 +39,7 @@ from xknxeditor.app.gira_dali import (
     remove_project_ecg,
     save_ecg_name,
     save_sensor_name,
+    scan_for_project,
     single_device_type_label,
     sync_bus_to_project,
 )
@@ -122,6 +123,7 @@ def _single_devices_list(
             "device_type": sd.device_type,
             "device_type_label": single_device_type_label(sd.device_type),
             "short_address": sd.short_address,
+            "assigned": sd.assigned,
         }
         for sd in single_devices
     ]
@@ -738,7 +740,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         short_address 0..63), ``rename_ecg`` (short_address + name), or
         ``rename_sensor`` (short_address + name). A single device always has a short address:
         it cannot be cleared, ``remove_ecg`` leaves it, and assigning one that another single
-        device has swaps the two (see ``single_devices`` in the result). Enforces addressing
+        device has swaps the two (see ``single_devices`` in the result: ``assigned`` false means
+        the gateway does not control the ECG yet, assign it). Enforces addressing
         mode, DT8 scope/type, multi-group, single-device exclusion, and group 17..32 limits.
         Never touches the KNX bus.
         """
@@ -866,7 +869,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Scan a live Gira/Insta DALI gateway read-only and sync its ``IBN.*`` parameters
         into the open project as a single undo step. Never writes to the physical KNX bus;
-        only updates saved project parameters when they differ from the bus scan.
+        only updates saved project parameters when they differ from the bus scan. ECGs whose
+        types the gateway mixed up when their short addresses were programmed keep those of the
+        project; ``download_for_types`` lists their short addresses until the parameters are
+        downloaded (connection_program_device).
         Select by node_id OR device_address; line is zero-based (0 -> obj 11, 1 -> obj 12).
         """
         if timeout <= 0:
@@ -891,20 +897,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             execute=_execute,
         )
 
-        def _sync() -> tuple[int, dict[int, str], dict[int, str], dict[int, str]]:
+        def _sync() -> tuple[
+            int,
+            tuple[int, ...],
+            dict[int, str],
+            dict[int, str],
+            dict[int, str],
+        ]:
             current = ctx.api.project.find_device_by_node_id(device.node_id)
             if current is None:
                 raise ToolError(f"Device {device.node_id} disappeared")
-            count = sync_bus_to_project(
+            count, kept = sync_bus_to_project(
                 ctx.api.project,
                 current,
                 scan,
                 label=S.GIRA_DALI_SYNC_LABEL,
             )
             e_names, g_names, s_names = _read_line_names(current, line)
-            return count, e_names, g_names, s_names
+            return count, kept, e_names, g_names, s_names
 
-        updated, ecg_names, group_names, sensor_names = ctx.run_locked(_sync)
+        updated, kept_types, ecg_names, group_names, sensor_names = ctx.run_locked(
+            _sync
+        )
         payload = _line_data_dict(
             device.node_id,
             device.individual_address or "",
@@ -914,6 +928,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             sensor_names=sensor_names,
         )
         payload["updated_parameters"] = updated
+        if kept_types:
+            payload["download_for_types"] = list(kept_types)
         return payload
 
     @tool("destructive", open_world=True, queued=True)
@@ -1400,26 +1416,31 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
 
         def _after_search() -> tuple[
-            int | None, dict[int, str], dict[int, str], dict[int, str]
+            int | None,
+            tuple[int, ...],
+            dict[int, str],
+            dict[int, str],
+            dict[int, str],
         ]:
             current = ctx.api.project.find_device_by_node_id(device.node_id)
             if current is None:
                 if sync_to_project:
                     raise ToolError(f"Device {device.node_id} disappeared")
-                return None, {}, {}, {}
+                return None, (), {}, {}, {}
             updated_params: int | None = None
+            kept: tuple[int, ...] = ()
             if sync_to_project:
-                updated_params = sync_bus_to_project(
+                updated_params, kept = sync_bus_to_project(
                     ctx.api.project,
                     current,
                     scan,
                     label=S.GIRA_DALI_SYNC_LABEL,
                 )
             e_names, g_names, s_names = _read_line_names(current, line)
-            return updated_params, e_names, g_names, s_names
+            return updated_params, kept, e_names, g_names, s_names
 
-        updated_params, ecg_names, group_names, sensor_names = ctx.run_locked(
-            _after_search
+        updated_params, kept_types, ecg_names, group_names, sensor_names = (
+            ctx.run_locked(_after_search)
         )
         payload = _line_data_dict(
             device.node_id,
@@ -1438,6 +1459,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         }
         if updated_params is not None:
             payload["updated_parameters"] = updated_params
+        if kept_types:
+            payload["download_for_types"] = list(kept_types)
         return payload
 
     @tool("destructive", open_world=True, queued=True)
@@ -1455,7 +1478,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Write saved project DALI assignments to a live Gira/Insta gateway via PID 209.
         ``mode='groups'`` writes group assignments; ``mode='short_addresses'`` writes EVG
         short addresses; ``mode='all'`` writes both. Optionally stamps ``PID 212`` ProjectID
-        and syncs the post-programming scan back into the project.
+        and syncs the post-programming scan back into the project. The gateway does not move the
+        types of the ECGs along with their short addresses: the project keeps them, and
+        ``download_for_types`` lists the short addresses at which the gateway has other ones
+        until the parameters are downloaded (connection_program_device).
         Select by node_id OR device_address; line is zero-based (0 or 1).
         """
         if timeout <= 0:
@@ -1526,6 +1552,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _after_program() -> tuple[
             int | None,
+            tuple[int, ...],
             dict[str, Any] | None,
             dict[int, str],
             dict[int, str],
@@ -1536,11 +1563,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(f"Device {device.node_id} disappeared")
             updated_params: int | None = None
             if sync_to_project:
-                updated_params = sync_bus_to_project(
+                updated_params, kept_types = sync_bus_to_project(
                     ctx.api.project,
                     current,
                     scan,
                     label=S.GIRA_DALI_SYNC_LABEL,
+                    programmed=True,
+                )
+            else:
+                _, kept_types = scan_for_project(
+                    ctx.api.project, current, scan, programmed=True
                 )
             cur_line = read_project_line(current, line)
             diff = (
@@ -1549,10 +1581,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 else None
             )
             e_names, g_names, s_names = _read_line_names(current, line)
-            return updated_params, diff, e_names, g_names, s_names
+            return updated_params, kept_types, diff, e_names, g_names, s_names
 
-        updated_params, diff, ecg_names, group_names, sensor_names = ctx.run_locked(
-            _after_program
+        updated_params, kept_types, diff, ecg_names, group_names, sensor_names = (
+            ctx.run_locked(_after_program)
         )
         payload = _line_data_dict(
             device.node_id,
@@ -1565,6 +1597,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         payload["mode"] = mode
         if updated_params is not None:
             payload["updated_parameters"] = updated_params
+        if kept_types:
+            payload["download_for_types"] = list(kept_types)
         if diff is not None:
             payload["diff"] = diff
         return payload

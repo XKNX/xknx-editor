@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from xknx.telegram import IndividualAddress
 from xknx.telegram.apci import PropertyValueRead, PropertyValueResponse
 
 from editor_gui.plugins.recover.tests.gira_gateway_recovery_support import ref, sample
@@ -96,6 +97,7 @@ async def test_regular_image_to_programmer_to_recovery_and_snapshot(
     ctx = _build_ctx(tmp_path)
     ctx.api.project.new(tmp_path / "recovered.xknx")
     xknx = XKNX()
+    xknx.current_address = IndividualAddress("1.1.250")
     ctx.api.connection._xknx = xknx
     monkeypatch.setattr(recover_module, "connect", AsyncMock(return_value=connection))
     monkeypatch.setattr(type(xknx.management), "disconnect", AsyncMock())
@@ -205,6 +207,9 @@ def test_unreadable_memory_reports_loss_instead_of_default_values() -> None:
     assert ref(65015) not in result.values
     assert f"{APP}_P-65015" in result.not_found
     assert result.differing_bytes > 0
+    # The gateway's own decoder only counts them.
+    assert result.differences == ()
+    assert result.unlocated_bytes == result.differing_bytes
     assert len(result.unknown) >= len(values)
 
 

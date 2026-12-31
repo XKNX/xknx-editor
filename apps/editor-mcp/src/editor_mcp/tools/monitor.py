@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
@@ -30,10 +31,11 @@ from xknxeditor.app.plugins.monitor.address_filter import (
     AddressKind,
 )
 from xknxeditor.app.plugins.monitor.formatting import (
-    decoded_value,
+    explained_value,
     raw_value_text,
     with_unit,
 )
+from xknxeditor.app.plugins.monitor.raw_reason import RawReason, no_type_reason
 from xknxeditor.app.plugins.monitor.records import ticks_to_datetime
 from xknxeditor.app.plugins.monitor.service import MonitorKind
 from xknxeditor.app.regional import regional_format
@@ -42,6 +44,26 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from xknxeditor.app.plugins.monitor.service import LiveValue
+    from xknxeditor.app.plugins.project.service_mixins.linked_objects import ValueType
+
+
+@dataclass(frozen=True, slots=True)
+class _ProjectTypes:
+    """What the project says about the types of its group addresses, by their 16 bits."""
+
+    # The type the values are shown in, of those that have one.
+    shown: dict[int, ValueType] = field(default_factory=dict[int, "ValueType"])
+    addresses: frozenset[int] = frozenset()
+    # Those whose linked group objects have different types.
+    differing: frozenset[int] = frozenset()
+    is_open: bool = False
+
+    def no_type_reason(self, raw: int | None) -> RawReason | None:
+        return no_type_reason(
+            project_open=self.is_open,
+            in_project=raw in self.addresses,
+            objects_differ=raw in self.differing,
+        )
 
 
 def _raw(address: str) -> int | None:
@@ -88,38 +110,75 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if not monitor.can_send():
             raise no_connection(ctx.api.connection, "no KNX connection")
 
-    def _project_dpts() -> dict[int, str | None]:
-        """The datapoint type of each group address of the project; empty while an import or
+    def _project_types() -> _ProjectTypes:
+        """The datapoint types the values are shown in; those of no project while an import or
         open is running, as the monitor can be read then too."""
-        try:
-            return ctx.run_locked(
-                lambda: {
-                    g.raw: g.datapoint_type for g in ctx.api.project.group_addresses
-                }
+
+        def read() -> _ProjectTypes:
+            project = ctx.api.project
+            types = project.value_types()
+            differing = project.addresses_with_differing_objects()
+            addresses = project.group_addresses
+            return _ProjectTypes(
+                shown={g.raw: types[g.id] for g in addresses if g.id in types},
+                addresses=frozenset(g.raw for g in addresses),
+                differing=frozenset(g.raw for g in addresses if g.id in differing),
+                is_open=project.is_open,
             )
+
+        try:
+            return ctx.run_locked(read)
         except ProjectBusyError:
-            return {}
+            return _ProjectTypes()
+
+    def _origin(shown: ValueType | None) -> dict[str, str | None]:
+        """The type a value is decoded with, and where it comes from."""
+        if shown is None:
+            return {"dpt": None, "dpt_source": None}
+        source = "group_objects" if shown.from_objects else "group_address"
+        return {"dpt": shown.token, "dpt_source": source}
 
     def _formats() -> dict[str, DptFormat]:
         return ctx.run_on_ui(lambda: cached_master_formats(ctx.api.connection.master))
 
     def _shown(
-        payload: Any, dpt: str | None, formats: dict[str, DptFormat]
-    ) -> dict[str, str | None]:
-        """The value as the Group Monitor shows it in English."""
+        payload: Any,
+        dpt: str | None,
+        formats: dict[str, DptFormat],
+    ) -> tuple[dict[str, str | None], RawReason | None]:
+        """The value as the Group Monitor shows it in English, and why it is only its octets."""
         if payload is None:
-            return {"text": None, "unit": None}
+            return {"text": None, "unit": None}, None
         decimal = regional_format().decimal
         with in_english():
-            text, unit = decoded_value(payload, dpt, formats, decimal)
+            value = explained_value(payload, dpt, formats, decimal)
         return {
-            "text": with_unit(text, unit) or raw_value_text(payload),
-            "unit": unit or None,
-        }
+            "text": with_unit(value.text, value.unit) or raw_value_text(payload),
+            "unit": value.unit or None,
+        }, value.reason
+
+    def _reasoned(
+        payload: Any,
+        dpt: str | None,
+        formats: dict[str, DptFormat],
+        raw: int | None,
+        types: _ProjectTypes,
+    ) -> dict[str, str | None]:
+        """The value seen on the address ``raw``, with the reason in the word it is given by."""
+        shown, reason = _shown(payload, dpt, formats)
+        if reason is RawReason.NO_TYPE:
+            reason = (
+                types.no_type_reason(raw) if dpt is None else RawReason.NOT_SUPPORTED
+            )
+        return {**shown, "raw_reason": reason.value if reason else None}
 
     def _seen(address: str, value: LiveValue, dpt: str | None) -> dict[str, Any]:
-        if dpt is None and (raw := _raw(address)) is not None:
-            dpt = _project_dpts().get(raw)
+        origin = {"dpt": dpt, "dpt_source": "argument"}
+        raw, types = _raw(address), _ProjectTypes()
+        if dpt is None:
+            types = _project_types()
+            origin = _origin(types.shown.get(raw) if raw is not None else None)
+            dpt = origin["dpt"]
         formats = _formats()
         return {
             "address": address,
@@ -127,21 +186,32 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "timestamp": value.timestamp.isoformat(),
             "payload": str(value.payload),
             "fields": decode_value(compound_type(dpt, formats), value.payload),
-            **_shown(value.payload, dpt, formats),
+            **_reasoned(value.payload, dpt, formats, raw, types),
+            **origin,
         }
 
     @tool("read")
     def monitor_latest(address: str, dpt: str | None = None) -> dict[str, Any]:
         """Read the cached value last seen on a group-address string such as "1/2/3"; no bus request
-        is sent. Returns {address, service, timestamp, payload, fields, text, unit}; service is "Write" or
+        is sent. Returns {address, service, timestamp, payload, fields, text, unit, raw_reason, dpt,
+        dpt_source}; service is "Write" or
         "Response", timestamp is ISO-formatted, and payload is a raw payload string. fields is the
         value of a compound type (a time, a colour, ...) as an object of its fields, which
         monitor_send_write takes as its value; a field that is not valid is null. It is decoded
-        with dpt, or the address's project DPT when omitted, and null for other types.
+        with dpt, or when omitted with the address's project DPT, else with the one type all
+        linked group objects have, and null for other types.
         text is the value as the Group Monitor shows it, e.g. "21.00 °C", "Increase 25%" or
         "Monday, 13:30:05", with its unit: in the regional formats of the editor, but always in
-        English, whatever the language of the window. It is the raw octets in hex when there is no
-        type or the value has another length. unit is that unit alone, null for none and for a type of several fields. Raises if
+        English, whatever the language of the window. It is the raw octets in hex when it cannot
+        be decoded; raw_reason tells why then, and is null for a decoded value and when nothing is
+        known because no project is open: "address_not_in_project", "no_data_type" (neither the
+        address nor all its linked group objects have one), "group_objects_differ" (the address
+        has none, and its linked group objects have different ones), "wrong_length" (for the type;
+        often a real fault), "invalid_value" (the right length, but no value of the type) or
+        "data_type_not_supported". unit is that unit alone, null for none and for a type of several fields.
+        dpt is the type it was decoded with and dpt_source where that comes from: "argument",
+        "group_address", "group_objects" (the address has none in the project; monitor_send_write
+        does not take this one) or null, with dpt null, when there is none. Raises if
         no value was seen; a cached value may be stale."""
         value = monitor.latest(address)
         if value is None:
@@ -163,14 +233,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         compared exactly, and need not be in the project; one that cannot be read raises an error,
         and an empty list is no filter. The filters set in the monitor's window do not count here.
         limit selects the most recent entries of what is left (<=0 means all). Returns {items, count, missing}; each item has {timestamp, source,
-        destination, service, payload, fields, text, unit}. timestamp is ISO-formatted; service is "Read",
+        destination, service, payload, fields, text, unit, raw_reason, dpt, dpt_source}. timestamp is ISO-formatted; service is "Read",
         "Write" or "Response"; payload is a raw payload string or null for reads. fields is the
         value as an object when the destination has a compound DPT in the project (see
         monitor_latest), else null. text and unit are the value in English (see
-        monitor_latest), null for reads. count is the returned count. missing tells how many of its oldest
+        monitor_latest), null for reads. raw_reason tells why text is only the raw octets (see
+        monitor_latest), null for reads too. dpt and dpt_source are the type of the destination in
+        the project and where it comes from (see monitor_latest). count is the returned count. missing tells how many of its oldest
         entries the monitor no longer has because of its limit, whatever was asked for: {count,
         complete_from} (see monitor_missing_entries). With a count above 0, a telegram that is not
-        among the items can still have been on the bus before complete_from."""
+        among the items can still have been on the bus before complete_from. Telegrams secured with
+        KNX Data Secure are decrypted with the open project's keys, else the loaded keyring's, also
+        without a connection; one whose key is missing or wrong is not among the items."""
         filters = AddressFilters(
             tuple(
                 AddressFilter(kind, _address(text, kind), hide)
@@ -183,8 +257,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for text in texts or ()
             )
         )
+        # A project or a keyring may have been opened just now.
+        ctx.run_on_ui(monitor.refresh_group_keys)
         records = monitor.telegrams(limit=limit, addresses=filters)
-        dpts = _project_dpts() if records else {}
+        types = _project_types() if records else _ProjectTypes()
+        dpts = {raw: shown.token for raw, shown in types.shown.items()}
         formats = _formats() if records else {}
         compounds = {
             dpt: compound_type(dpt, formats)
@@ -200,7 +277,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "fields": decode_value(
                     compounds[dpts.get(r.destination_raw)], r.payload
                 ),
-                **_shown(r.payload, dpts.get(r.destination_raw), formats),
+                **_reasoned(
+                    r.payload,
+                    dpts.get(r.destination_raw),
+                    formats,
+                    r.destination_raw,
+                    types,
+                ),
+                **_origin(types.shown.get(r.destination_raw)),
             }
             for r in records
         ]
@@ -236,10 +320,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Send a GroupValueRead to a group-address string (e.g. "1/2/3") and wait up to timeout
         seconds for a fresh value. Requires an open connection; raises on timeout. Any Write or
         Response seen on that address since the request can satisfy the wait, including unrelated
-        traffic. Returns {address, service, timestamp, payload, fields, text, unit}; timestamp is
+        traffic. Returns {address, service, timestamp, payload, fields, text, unit, raw_reason, dpt,
+        dpt_source}; timestamp is
         ISO-formatted, payload is a raw payload string, fields is the value of a compound type
         as an object, and text and unit are the value as the Group Monitor shows it in English,
-        decoded with dpt or the address's project DPT (see monitor_latest). This
+        decoded with dpt, the address's project DPT or that of its group objects, as dpt and
+        dpt_source tell; raw_reason tells why text is only the raw octets (see monitor_latest). This
         sends a bus read without editing the project. A protected group address (Settings > Connection) and the
         broadcast address 0/0/0 are refused at once, in any spelling. On a group
         address secured where the connection is, a device commissioned securely that sends on it
@@ -369,7 +455,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "address": address,
             "payload": str(payload),
             "fields": decode_value(compound, payload),
-            **_shown(payload, resolved, formats),
+            **_shown(payload, resolved, formats)[0],
         }
 
     @tool("read", open_world=True)

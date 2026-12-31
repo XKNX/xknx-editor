@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 from typing import Any
 
 from xknxeditor.dali.gira import (
@@ -179,23 +180,26 @@ def _gateway_app() -> Any:
             DefaultLanguage="en-US" DynamicTableManagement="false"
             Linkable="false" MinEtsVersion="5.0">
           <Static>
-            <Code><AbsoluteSegment Id="{app_id}_AS-0000" Address="0" Size="4"><Data>AAAAAA==</Data></AbsoluteSegment></Code>
+            <Code><AbsoluteSegment Id="{app_id}_AS-0000" Address="0" Size="204"><Data>{base64.b64encode(bytes(204)).decode()}</Data></AbsoluteSegment></Code>
             <ParameterTypes>
               <ParameterType Id="{app_id}_PT-Raw" Name="Raw"><TypeRawData MaxSize="640" /></ParameterType>
               <ParameterType Id="{app_id}_PT-Text" Name="Text"><TypeText SizeInBit="320" /></ParameterType>
               <ParameterType Id="{app_id}_PT-Num" Name="Num"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" /></ParameterType>
+              <ParameterType Id="{app_id}_PT-Bit" Name="_K_IBN Status Zuordnung"><TypeNumber SizeInBit="1" Type="unsignedInt" minInclusive="0" maxInclusive="1" /></ParameterType>
               <ParameterType Id="{app_id}_PT-SA" Name="_K_Kurzadresse"><TypeNumber SizeInBit="7" Type="unsignedInt" minInclusive="1" maxInclusive="64" /></ParameterType>
               <ParameterType Id="{app_id}_PT-SA0" Name="_K_Kurzadresse IBN"><TypeNumber SizeInBit="7" Type="unsignedInt" minInclusive="0" maxInclusive="64" /></ParameterType>
             </ParameterTypes>
             <Parameters>
               <Parameter Id="{app_id}_P-1" Name="_IBN_S1_Projekt ID" Text="PID" Value="{pid_b64}" ParameterType="{app_id}_PT-Raw" />
-              <Parameter Id="{app_id}_P-2" Name="_IBN_S1_Langadressen" Text="LA" Value="{la_b64}" ParameterType="{app_id}_PT-Raw" />
+              <Parameter Id="{app_id}_P-2" Name="_IBN_S1_Langadressen" Text="LA" Access="None" Value="{la_b64}" ParameterType="{app_id}_PT-Raw"><Memory CodeSegment="{app_id}_AS-0000" Offset="4" BitOffset="0" /></Parameter>
               <Parameter Id="{app_id}_P-3" Name="_IBN_S1_Gruppenzuordnungen" Text="GRP" Value="{grp_b64}" ParameterType="{app_id}_PT-Raw" />
               <Parameter Id="{app_id}_P-4" Name="_IBN_S1_Ger&#228;tetypen" Text="DT" Value="{dt_b64}" ParameterType="{app_id}_PT-Raw" />
               <Parameter Id="{app_id}_P-5" Name="_IBN_S1_Ger&#228;tetypen Sub" Text="SUB" Value="{sub_b64}" ParameterType="{app_id}_PT-Raw" />
               <Parameter Id="{app_id}_P-6" Name="_Allg_IBN Bezeichnung EVG" Text="EVG 0" Value="Mirror" ParameterType="{app_id}_PT-Text" />
               <Parameter Id="{app_id}_P-7" Name="_Allg_IBN Bezeichnung EVG" Text="EVG 5" Value="" ParameterType="{app_id}_PT-Text" />
               <Parameter Id="{app_id}_P-8" Name="_Allg_S1_Adressierungsart" Text="Mode" Value="3" ParameterType="{app_id}_PT-Num" />
+              <Parameter Id="{app_id}_P-24" Name="_IBN_S1_E1_Status Zuordnung" Text="Status of the assignment" Access="None" Value="0" ParameterType="{app_id}_PT-Bit"><Memory CodeSegment="{app_id}_AS-0000" Offset="0" BitOffset="0" /></Parameter>
+              <Parameter Id="{app_id}_P-25" Name="_IBN_S1_E2_Status Zuordnung" Text="Status of the assignment" Access="None" Value="0" ParameterType="{app_id}_PT-Bit"><Memory CodeSegment="{app_id}_AS-0000" Offset="1" BitOffset="0" /></Parameter>
               <Union SizeInBit="8">
                 <Memory CodeSegment="{app_id}_AS-0000" Offset="0" BitOffset="1" />
                 <Parameter Id="{app_id}_UP-20" Name="_Allg_S1_E1_Kurzadresse (Adr. 0)" Text="SA" Access="None" Value="0" ParameterType="{app_id}_PT-SA0" Offset="0" BitOffset="0" />
@@ -216,6 +220,8 @@ def _gateway_app() -> Any:
               <ParameterRef Id="{app_id}_P-6_R-6" RefId="{app_id}_P-6" Tag="90114" />
               <ParameterRef Id="{app_id}_P-7_R-7" RefId="{app_id}_P-7" Tag="90614" />
               <ParameterRef Id="{app_id}_P-8_R-8" RefId="{app_id}_P-8" Tag="90074" />
+              <ParameterRef Id="{app_id}_P-24_R-24" RefId="{app_id}_P-24" Tag="90105" />
+              <ParameterRef Id="{app_id}_P-25_R-25" RefId="{app_id}_P-25" Tag="90205" />
               <ParameterRef Id="{app_id}_UP-20_R-20" RefId="{app_id}_UP-20" Tag="90101" />
               <ParameterRef Id="{app_id}_UP-21_R-21" RefId="{app_id}_UP-21" Tag="90101" />
               <ParameterRef Id="{app_id}_UP-22_R-22" RefId="{app_id}_UP-22" Tag="90201" />
@@ -267,6 +273,8 @@ def _gateway_app() -> Any:
                 <ParameterRefRef RefId="{app_id}_P-6_R-6" />
                 <ParameterRefRef RefId="{app_id}_P-7_R-7" />
                 <ParameterRefRef RefId="{app_id}_P-8_R-8" />
+                <ParameterRefRef RefId="{app_id}_P-24_R-24" />
+                <ParameterRefRef RefId="{app_id}_P-25_R-25" />
                 <ParameterRefRef RefId="{app_id}_UP-21_R-21" />
                 <ParameterRefRef RefId="{app_id}_UP-23_R-23" />
               </ParameterBlock>

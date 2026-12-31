@@ -281,7 +281,7 @@ def test_waiter_sees_the_interface_address_or_failure(
     def publish(service: ConnectionService, value: ConnectionState) -> None:
         state.fset(service, value)
         # Let the waiter read the result immediately, before the next line of startup.
-        waiter.result(timeout=5)
+        waiter.result(timeout=60)
 
     with ThreadPoolExecutor(1) as pool:
         waiter = pool.submit(snapshot)

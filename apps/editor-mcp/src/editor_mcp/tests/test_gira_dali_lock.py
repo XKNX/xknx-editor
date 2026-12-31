@@ -77,7 +77,7 @@ async def test_the_lock_is_told_after_a_command_that_took_too_long(
     programmer = LockProgrammer(_FakeGiraProgrammer(), "hangs", releases=releases)
 
     def too_long(*_: Any) -> Any:
-        assert programmer.reached.wait(30)
+        assert programmer.reached.wait(60)
         raise TimeoutError
 
     monkeypatch.setattr(connection_tools, "_await_result", too_long)

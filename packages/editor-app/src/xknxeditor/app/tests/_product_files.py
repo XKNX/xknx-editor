@@ -7,6 +7,7 @@ import os
 import struct
 import zipfile
 import zlib
+from functools import cache
 from pathlib import Path
 
 from xknxeditor.prod.openknx import monolithic_to_knxprod
@@ -60,8 +61,10 @@ def product_xml(*numbers: int, items: int = 1) -> bytes:
     ).encode()
 
 
+@cache
 def knxprod(number: int, *, items: int = 1) -> bytes:
-    """A ``.knxprod`` with the product ``number``."""
+    """A ``.knxprod`` with the product ``number``, the same bytes on every call (a ZIP holds the
+    time it was written)."""
     return monolithic_to_knxprod(product_xml(number, items=items), MASTER)
 
 

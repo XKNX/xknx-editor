@@ -46,13 +46,16 @@ def note_text(note: ImportLoss) -> str:
             count=note.count, parts=note.detail
         )
     if note.code == import_notes.MISSING_LINK_ADDRESSES:
-        objects = note.detail
-        if note.more:
-            objects = S.IMPORT_NOTE_AND_MORE(note.more).format(
-                items=objects, count=note.more
-            )
         return S.IMPORT_NOTE_MISSING_LINK_ADDRESSES(note.count).format(
-            count=note.count, objects=objects
+            count=note.count, objects=_first_ones(note)
+        )
+    if note.code == import_notes.DAMAGED_PRODUCT_FILES:
+        return S.IMPORT_NOTE_DAMAGED_PRODUCT_FILES(note.count).format(
+            count=note.count, files=_first_ones(note)
+        )
+    if note.code == import_notes.UNUSABLE_CERTIFICATES:
+        return S.IMPORT_NOTE_UNUSABLE_CERTIFICATES(note.count).format(
+            count=note.count, serials=note.detail
         )
     if (
         note.code == import_notes.DIFFERENT_COUNTS
@@ -78,6 +81,13 @@ def note_text(note: ImportLoss) -> str:
     if note.detail:
         return f"{text} {S.IMPORT_NOTE_EXAMPLES.format(examples=note.detail)}"
     return text
+
+
+def _first_ones(note: ImportLoss) -> str:
+    """What the detail of ``note`` names, and how many more there are."""
+    if not note.more:
+        return note.detail
+    return S.IMPORT_NOTE_AND_MORE(note.more).format(items=note.detail, count=note.more)
 
 
 def _data_missing(notes: Sequence[ImportLoss]) -> bool:

@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Dispositivo"
 
+msgid "First Label"
+msgstr "Primeira Etiqueta"
+
 msgid "Manufacturer"
 msgstr "Fabricante"
 
@@ -63,6 +66,12 @@ msgstr "Adicione objetos com \"{add_device}\" ou \"{add_objects}\"."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Escolha um endereço de grupo por linha ou preencha todas com \"{match}\" ou \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Linha {row}, coluna {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "A etiqueta em que começa a primeira folha, para uma folha já começada. Conta-se linha a linha a partir do canto superior esquerdo."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\" vincula todas as linhas que tenham um."
@@ -303,6 +312,18 @@ msgstr "Dados do plugin {name}"
 
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivos DALI encontrados e as suas atribuições"
+
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lâmpadas e sensores no gateway que o projeto não conhece: {count}. Com esta transferência, o gateway esquece-os. Para os manter, leia primeiro a linha DALI no separador \"{tab}\" e transfira o resultado para o projeto."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "O gateway não indicou todas as lâmpadas e todos os sensores que conhece. Com esta transferência, esquece os que o projeto não conhece."
+
+msgid "Download anyway?"
+msgstr "Transferir mesmo assim?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Cenas DALI guardadas, programação horária e nomes (canal {channel})"
 
 msgid "Line and individual address"
 msgstr "Linha e endereço individual"
@@ -679,6 +700,12 @@ msgstr "ID do Projeto"
 
 msgid "Original Project ID"
 msgstr "ID Original do Projeto"
+
+msgid "Project Number"
+msgstr "Número do Projeto"
+
+msgid "Contract Number"
+msgstr "Número do Contrato"
 
 msgid "Master Data (Signed)"
 msgstr "Dados Mestre (Assinados)"
@@ -1454,6 +1481,24 @@ msgstr "Apagar Pasta"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Apagar esta pasta e todos os endereços de grupo que contém? Esta ação pode ser anulada."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Esta pasta está vazia. Apagá-la? Esta ação pode ser anulada."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Também é apagado {count} grupo que contém."
+msgstr[1] "Também são apagados {count} de grupos que contém."
+msgstr[2] "Também são apagados {count} grupos que contém."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "É apagado {count} endereço de grupo."
+msgstr[1] "São apagados {count} de endereços de grupo."
+msgstr[2] "São apagados {count} endereços de grupo."
+
+msgid "There is no group address in it."
+msgstr "Não contém nenhum endereço de grupo."
+
 msgid "Invalid address or already in use."
 msgstr "Endereço inválido ou já em uso."
 
@@ -1769,17 +1814,35 @@ msgstr "Pretende adotar o seu número de série? A programação recomeça entã
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "O dispositivo com o endereço {address} tem o número de série {found}, o projeto tem {stored} para este dispositivo."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Pretende adotar o seu número de série e programar este dispositivo? A programação recomeça então e substitui o conteúdo dele. Com Não, nada é escrito."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Pretende adotar o seu número de série e programar este dispositivo? A programação recomeça então e carrega tudo nele: programa de aplicação, parâmetros, comunicação de grupo e, se existir, a configuração do meio (definições de IP). Com Não, nada é escrito."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Número de série {serial} adotado: a programação recomeça com ele."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "O número de série {serial} não foi adotado e nenhuma programação começa."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Entretanto, o projeto foi fechado ou o dispositivo foi alterado."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Número de série {serial} adotado: a programação recomeça e carrega tudo no dispositivo ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Pretende substituir o programa de aplicação (pode demorar alguns minutos)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "O programa de aplicação carregado no dispositivo não corresponde ao programa de aplicação projetado. Pode tentar um download completo em vez de parcial."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Não carregado no dispositivo: {tables}. Um download parcial não carrega isto, por isso nada foi escrito. Carregue a aplicação completa ({scope})."
+
+msgid "address table"
+msgstr "tabela de endereços"
+
+msgid "association table"
+msgstr "tabela de associações"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Este dispositivo necessita dos dados mestre KNX, que ainda não puderam ser transferidos. Inicie novamente a operação assim que o editor tiver ligação à Internet."
@@ -1810,6 +1873,18 @@ msgstr "Iniciado por um cliente MCP."
 
 msgid "failed"
 msgstr "falhou"
+
+msgid "Show Device"
+msgstr "Mostrar o Dispositivo"
+
+msgid "This is no operation on a device of the project"
+msgstr "Esta não é uma operação em um dispositivo do projeto"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Esta operação pertence a um projeto aberto anteriormente"
+
+msgid "The device was deleted from the project"
+msgstr "O dispositivo foi excluído do projeto"
 
 msgid "No details available"
 msgstr "Sem detalhes disponíveis"
@@ -1930,6 +2005,10 @@ msgstr "Ativado"
 
 msgid "Deactivated"
 msgstr "Desativado"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: o objeto de grupo {object} tem o tipo de dado {object_type}, o endereço de grupo {address} mantém {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2519,6 +2598,21 @@ msgstr "Só em {name}"
 msgid "Different"
 msgstr "Diferente"
 
+msgid "All differences"
+msgstr "Todas as diferenças"
+
+msgid "Filter differences…"
+msgstr "Filtrar diferenças…"
+
+msgid "No difference fits the filter."
+msgstr "Nenhuma diferença corresponde ao filtro."
+
+msgid "This element was deleted since the comparison."
+msgstr "Este elemento foi eliminado depois da comparação."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "O projeto está a ser utilizado por outra tarefa. Tente novamente dentro de momentos."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' no projeto aberto, '{other}' em {name}"
@@ -2652,8 +2746,14 @@ msgstr "Endereço aleatório"
 msgid "Read DALI Bus"
 msgstr "Ler bus DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Vista só de leitura. A hierarquia é uma reconstrução, no melhor dos esforços, a partir de prefixos dos nomes dos parâmetros; nomes e agrupamentos podem ser aproximados. A escrita de valores ainda não está disponível."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "As definições são guardadas apenas no projeto, um download não as envia. Para as levar para o ecrã, use {button} e o programa do fabricante."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "As alterações são guardadas no projeto. Envie os dados DALI guardados para o gateway com {button}: um download normal envia apenas os parâmetros do dispositivo."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "As alterações são guardadas no projeto. Envie os dados DALI guardados para o gateway com os botões de programação no separador {tab}: um download normal envia apenas os parâmetros do dispositivo."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "A ler o bus DALI a partir do objeto {object_index}…"
@@ -3840,6 +3940,15 @@ msgstr[0] "{count} byte"
 msgstr[1] "{count} de bytes"
 msgstr[2] "{count} bytes"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Não determinado por esta imagem: {count} byte (\"--\", não comparado, guardado como 00)"
+msgstr[1] "Não determinado por esta imagem: {count} de bytes (\"--\", não comparado, guardado como 00)"
+msgstr[2] "Não determinado por esta imagem: {count} bytes (\"--\", não comparado, guardado como 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Não é possível criar as tabelas de grupos: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Diferença: {bytes} do dispositivo em {locations}."
 
@@ -3896,6 +4005,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grupo recebeu outra descrição."
 msgstr[1] "{count} de grupos receberam outra descrição."
 msgstr[2] "{count} grupos receberam outra descrição."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grupo recebeu outro nome:"
+msgstr[1] "{count} de grupos receberam outro nome:"
+msgstr[2] "{count} grupos receberam outro nome:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} endereço de grupo recebeu outro nome:"
+msgstr[1] "{count} de endereços de grupo receberam outro nome:"
+msgstr[2] "{count} endereços de grupo receberam outro nome:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7124,6 +7245,15 @@ msgstr "Atribuições de Canais"
 msgid "No channel assignments saved on this line."
 msgstr "Nenhuma atribuição de canal salva nesta linha."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (salvo para o endereço {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Salvo para outro dispositivo ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Desatribuir\" remove a atribuição salva para o endereço {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Nenhum canal deste tipo está ativado nos parâmetros do dispositivo."
 
@@ -7229,6 +7359,18 @@ msgstr "Não envia nem recebe"
 msgid "The product data of the device is missing"
 msgstr "Faltam os dados do produto do dispositivo"
 
+msgid "Not linked yet"
+msgstr "Ainda não vinculado"
+
+msgid "Sender: {devices}"
+msgstr "Emissor: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} objeto de grupo vinculado"
+msgstr[1] "{count} de objetos de grupo vinculados"
+msgstr[2] "{count} objetos de grupo vinculados"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Mais {count} objeto de grupo nos endereços de grupo"
@@ -7303,3 +7445,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} dispositivo foi deixado de fora: foi movido ou excluído entretanto."
 msgstr[1] "{count} de dispositivos foram deixados de fora: foram movidos ou excluídos entretanto."
 msgstr[2] "{count} dispositivos foram deixados de fora: foram movidos ou excluídos entretanto."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} de {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (corrente da fonte de alimentação desconhecida)"

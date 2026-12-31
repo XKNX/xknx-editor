@@ -136,7 +136,7 @@ msgid "Link Group Address"
 msgstr "Lidh adresë grupi"
 
 msgid "Only fitting group addresses"
-msgstr "Vetëm adresat e grupit që përputhen"
+msgstr "Vetëm adresat e përshtatshme të grupeve"
 
 msgid "Keep open after linking"
 msgstr "Mbaje hapur pas lidhjes"
@@ -370,8 +370,8 @@ msgstr[1] "{count} objekte grupi duhej të dërgonin në një adresë grupi të 
 
 msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
 msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
-msgstr[0] "Asnjë nga adresat e kopjuara të grupit nuk ka mbetur për {count} objekt grupi, i cili i ruan lidhjet e veta:"
-msgstr[1] "Asnjë nga adresat e kopjuara të grupit nuk ka mbetur për {count} objekte grupi, të cilat i ruajnë lidhjet e veta:"
+msgstr[0] "Asnjë nga adresat e kopjuara të grupeve nuk ka mbetur për {count} objekt grupi, i cili i ruan lidhjet e veta:"
+msgstr[1] "Asnjë nga adresat e kopjuara të grupeve nuk ka mbetur për {count} objekte grupi, të cilat i ruajnë lidhjet e veta:"
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
@@ -409,6 +409,9 @@ msgstr "Bajti i referencës:"
 
 msgid "Not in the reference"
 msgstr "Nuk është në referencë"
+
+msgid "Not determined"
+msgstr "Nuk është përcaktuar"
 
 msgid "{size} B"
 msgstr "{size} B"
@@ -464,7 +467,7 @@ msgid "Remove Links"
 msgstr "Hiq lidhjet"
 
 msgid "Remove all links of the checked group objects with group addresses? This can be undone."
-msgstr "Të hiqen të gjitha lidhjet e objekteve të shënuara të grupit me adresat e grupit? Kjo mund të zhbëhet."
+msgstr "Të hiqen të gjitha lidhjet e objekteve të shënuara të grupit me adresat e grupeve? Ky veprim mund të zhbëhet."
 
 msgid "Links: {count}"
 msgstr "Lidhje: {count}"

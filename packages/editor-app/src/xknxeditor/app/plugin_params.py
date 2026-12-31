@@ -515,10 +515,17 @@ def collect_from_device(
     if mapping.blob_reader:
         blob_sections = _read_blob_sections(device, mapping.blob_reader)
         if mapping.blob_read_only(device.app.id if device.app is not None else None):
-            for section in blob_sections:
-                section.parameters = [_shown_only(p) for p in section.parameters]
+            blob_sections = shown_only_sections(blob_sections)
         sections_result.extend(blob_sections)
     return sections_result
+
+
+def shown_only_sections(sections: list[PluginSectionView]) -> list[PluginSectionView]:
+    """Copies of ``sections`` whose rows cannot be edited."""
+    return [
+        replace(section, parameters=[_shown_only(p) for p in section.parameters])
+        for section in sections
+    ]
 
 
 def _shown_only(row: PluginParameter) -> PluginParameter:

@@ -396,6 +396,25 @@ class MenuStrings:
     def MCP_START_FAILED(self) -> str:
         return _("The MCP server could not start: {error}")
 
+    # Why a server could not start, as {error} of MCP_START_FAILED and WEB_START_FAILED.
+    @property
+    def SERVER_ADDRESS_NOT_LOCAL(self) -> str:
+        return _(
+            "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+        )
+
+    @property
+    def SERVER_ADDRESS_NOT_FOUND(self) -> str:
+        return _(
+            "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+        )
+
+    @property
+    def SERVER_PORT_NOT_ALLOWED(self) -> str:
+        return _(
+            "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+        )
+
     @property
     def LANGUAGE_PRODUCT_TOO(self) -> str:
         # Asked when the interface language changes; {language}: the product language it has.
@@ -975,6 +994,16 @@ class MenuStrings:
             "hold. Enter the values again, then repeat the export:"
         )
 
+    def EXPORT_FAILED_DAMAGED_FILES(self, count: int) -> str:
+        # The names of the files follow.
+        return _.plural(
+            "{count} product file was already damaged in the file this project was imported "
+            "from. Import the project again from an undamaged copy of that file:",
+            "{count} product files were already damaged in the file this project was imported "
+            "from. Import the project again from an undamaged copy of that file:",
+            count,
+        ).format(count=count)
+
     @property
     def EXPORT_CANCELLED(self) -> str:
         return _("Export cancelled, no file was written")
@@ -1434,6 +1463,43 @@ class MenuStrings:
             "The project password does not protect an export to the ProjectStore: whoever can open "
             "the exported folder can read the keys of the secured group addresses. Delete copies "
             "of the folder you no longer need."
+        )
+
+    @property
+    def PROJECTSTORE_MISSING(self) -> str:
+        return _(
+            "Add the missing product data to the catalog and export again: {references}"
+        )
+
+    @property
+    def PROJECTSTORE_IN_USE(self) -> str:
+        return _(
+            "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS "
+            "and in other programs, then export again: {folder}"
+        )
+
+    @property
+    def PROJECTSTORE_NOT_PUT_BACK(self) -> str:
+        return _(
+            "The project could not be put back into its place. It is complete in this folder, and "
+            "the next export puts it back: {folder}"
+        )
+
+    @property
+    def PROJECTSTORE_IN_TWO_PLACES(self) -> str:
+        return _(
+            "An earlier export was interrupted, and its place is taken by a project with the same "
+            "number. The earlier project is still in this folder. Move the folder to another "
+            "place, then export again: {folder}"
+        )
+
+    def PROJECTSTORE_UNASSIGNED_OMITTED(self, count: int) -> str:
+        return _.plural(
+            "{count} device is not on a line and is missing in the exported ETS project. "
+            "Put it on a line first and export again.",
+            "{count} devices are not on a line and are missing in the exported ETS project. "
+            "Put them on a line first and export again.",
+            count,
         )
 
     @property
@@ -1967,6 +2033,10 @@ class MenuStrings:
         return _("Save XKNX Project")
 
     @property
+    def FILE_DIALOG_IMPORT_PROJECT_SAVE_TITLE(self) -> str:
+        return _("Save Imported Project As")
+
+    @property
     def FILE_DIALOG_SAVE_AS_TITLE(self) -> str:
         return _("Save Project As")
 
@@ -1986,7 +2056,7 @@ class MenuStrings:
 
     @property
     def OVERWRITE_PROJECT_PROMPT(self) -> str:
-        """For an import. ``menu``: the menu command that shows the backups."""
+        """Before a project file is replaced. ``menu``: the menu command that shows the backups."""
         return _(
             "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
         )
@@ -2110,6 +2180,12 @@ class MenuStrings:
     @property
     def IMPORT_CANCELLED(self) -> str:
         return _("Import cancelled, nothing was imported")
+
+    @property
+    def IMPORT_DEST_CANCELLED(self) -> str:
+        return _(
+            "Nothing was opened. Importing needs a location for the new project file."
+        )
 
     def KNXPROD_IMPORT_ALL_NEW(self, count: int) -> str:
         return _.plural(
@@ -2334,6 +2410,10 @@ class MenuStrings:
         return _("The passwords do not match.")
 
     @property
+    def PROGRESS_CREATE_PROJECT(self) -> str:
+        return _("Creating the project…")
+
+    @property
     def PROGRESS_SAVE_AS(self) -> str:
         return _("Saving the project…")
 
@@ -2394,6 +2474,14 @@ class MenuStrings:
         )
 
     @property
+    def SETTING_DESCRIPTION_FIRST(self) -> str:
+        return _("Show the description of a device before its name")
+
+    @property
+    def SETTING_DESCRIPTION_FIRST_HINT(self) -> str:
+        return _("In Topology and Buildings.")
+
+    @property
     def UPDATE_TITLE(self) -> str:
         return _("Update Available")
 
@@ -2416,7 +2504,7 @@ class MenuStrings:
     @property
     def UPDATE_INSTALL_HINT(self) -> str:
         return _(
-            "Install Update downloads the installer, closes XKNX Editor and starts it again "
+            "Install Update downloads the update, closes XKNX Editor and starts it again "
             "with the open project."
         )
 
@@ -2885,6 +2973,10 @@ class _CombinedStrings(BaseStrings, MenuStrings):
         return _(
             "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
         )
+
+    @property
+    def WEB_START_FAILED(self) -> str:
+        return _("The browser UI could not start: {error}")
 
     @property
     def TRAY_OPEN_IN_BROWSER(self) -> str:

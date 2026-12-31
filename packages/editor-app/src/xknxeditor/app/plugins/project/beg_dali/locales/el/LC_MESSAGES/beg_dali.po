@@ -1,0 +1,155 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg_dali 1.0\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This gateway is set up with B.E.G.'s DALI app, which XKNX Editor can't run. The configuration the app stores in the project is shown in the {tab} tab and can be changed there, but only the app programs it into the gateway and its DALI devices."
+msgstr "Αυτή η πύλη έχει διαμορφωθεί με την εφαρμογή DALI της B.E.G., την οποία το XKNX Editor δεν μπορεί να εκτελέσει. Η διαμόρφωση που αποθηκεύει η εφαρμογή στο έργο εμφανίζεται στην καρτέλα {tab} και μπορεί να αλλάξει εκεί, αλλά μόνο η εφαρμογή την προγραμματίζει στην πύλη και στις συσκευές DALI της."
+
+msgid "The device is not a B.E.G. DALI KNX gateway."
+msgstr "Η συσκευή δεν είναι πύλη B.E.G. DALI KNX."
+
+msgid "B.E.G.'s DALI app has stored no configuration for this gateway yet."
+msgstr "Η εφαρμογή DALI της B.E.G. δεν έχει αποθηκεύσει ακόμη διαμόρφωση για αυτή την πύλη."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Η αποθηκευμένη διαμόρφωση δεν μπορεί να διαβαστεί: {error}"
+
+msgid "Gateway"
+msgstr "Πύλη"
+
+msgid "Model"
+msgstr "Μοντέλο"
+
+msgid "Name"
+msgstr "Όνομα"
+
+msgid "Description"
+msgstr "Περιγραφή"
+
+msgid "Hardware Version"
+msgstr "Έκδοση υλικού"
+
+msgid "The application's parameters of device number {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgid_plural "The application's parameters of device numbers {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgstr[0] "Οι παράμετροι του προγράμματος εφαρμογής για τον αριθμό συσκευής {numbers} δεν ταιριάζουν με την αντιστοίχιση που είναι αποθηκευμένη εδώ. Ορίστε τα «Device» και «Device Type» στις σελίδες παραμέτρων."
+msgstr[1] "Οι παράμετροι του προγράμματος εφαρμογής για τους αριθμούς συσκευών {numbers} δεν ταιριάζουν με την αντιστοίχιση που είναι αποθηκευμένη εδώ. Ορίστε τα «Device» και «Device Type» στις σελίδες παραμέτρων."
+
+msgid "The editor does not know this version of the application, so its parameters “Device” and “Device Type” are not compared with the binding."
+msgstr "Ο επεξεργαστής δεν γνωρίζει αυτή την έκδοση του προγράμματος εφαρμογής, επομένως οι παράμετροί του «Device» και «Device Type» δεν συγκρίνονται με την αντιστοίχιση."
+
+msgid "DALI Devices"
+msgstr "Συσκευές DALI"
+
+msgid "The configuration has no DALI devices."
+msgstr "Η διαμόρφωση δεν περιέχει συσκευές DALI."
+
+msgid "Type"
+msgstr "Τύπος"
+
+msgid "Short Address"
+msgstr "Σύντομη διεύθυνση"
+
+msgid "Device Number"
+msgstr "Αριθμός συσκευής"
+
+msgid "Location"
+msgstr "Θέση"
+
+msgid "Groups"
+msgstr "Ομάδες"
+
+msgid "Scenes"
+msgstr "Σκηνές"
+
+msgid "None"
+msgstr "Καμία"
+
+msgid "Select a DALI device to see and change its settings."
+msgstr "Επιλέξτε μια συσκευή DALI για να δείτε και να αλλάξετε τις ρυθμίσεις της."
+
+msgid "Group {number}"
+msgstr "Ομάδα {number}"
+
+msgid "The device sends to one group, without one to all DALI devices."
+msgstr "Η συσκευή στέλνει σε μία ομάδα ή, αν δεν έχει επιλεγεί ομάδα, σε όλες τις συσκευές DALI."
+
+msgid "Each channel chooses the group it sends to in the parameters below."
+msgstr "Κάθε κανάλι επιλέγει στις παρακάτω παραμέτρους την ομάδα στην οποία στέλνει."
+
+msgid "Scene"
+msgstr "Σκηνή"
+
+msgid "In Scene"
+msgstr "Στη σκηνή"
+
+msgid "Level"
+msgstr "Στάθμη"
+
+msgid "Parameters"
+msgstr "Παράμετροι"
+
+msgid "Parameter"
+msgstr "Παράμετρος"
+
+msgid "Value"
+msgstr "Τιμή"
+
+msgid "Change DALI parameter"
+msgstr "Αλλαγή παραμέτρου DALI"
+
+msgid "Change DALI group"
+msgstr "Αλλαγή ομάδας DALI"
+
+msgid "Change DALI scene"
+msgstr "Αλλαγή σκηνής DALI"
+
+msgid "Change DALI location"
+msgstr "Αλλαγή θέσης DALI"
+
+msgid "Change DALI gateway"
+msgstr "Αλλαγή πύλης DALI"
+
+msgid "Not bound"
+msgstr "Δεν έχει αντιστοιχιστεί"
+
+msgid "Device {number}"
+msgstr "Συσκευή {number}"
+
+msgid "The device number must be from 0 to {maximum}."
+msgstr "Ο αριθμός συσκευής πρέπει να είναι από 0 έως {maximum}."
+
+msgid "Device number {number} is already bound to {device}."
+msgstr "Ο αριθμός συσκευής {number} έχει ήδη αντιστοιχιστεί σε {device}."
+
+msgid "Change DALI device number"
+msgstr "Αλλαγή αριθμού συσκευής DALI"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} ημέρα"
+msgstr[1] "{count} ημέρες"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} εβδομάδα"
+msgstr[1] "{count} εβδομάδες"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} ώρα"
+msgstr[1] "{count} ώρες"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} λεπτό"
+msgstr[1] "{count} λεπτά"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} δευτερόλεπτο"
+msgstr[1] "{count} δευτερόλεπτα"

@@ -40,6 +40,9 @@ msgstr "Nincs beállítva átjárócím."
 msgid "The interface does not support bus monitor mode."
 msgstr "Az interfész nem támogatja a buszmonitor módot."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "A buszmonitor nem támogatja a KNX IP Secure-t, amellyel ez az interfész legutóbb csatlakozott."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Ennél a kapcsolattípusnál a buszmonitor nem támogatott. Tunneling kapcsolat szükséges hozzá."
 
@@ -608,3 +611,40 @@ msgstr "Szombat"
 
 msgid "Sunday"
 msgstr "Vasárnap"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (a kommunikációs objektumokból)"
+
+msgid "Address not in the project"
+msgstr "A cím nincs a projektben"
+
+msgid "No data type"
+msgstr "Nincs adattípus"
+
+msgid "The linked group objects have different data types"
+msgstr "Az összekapcsolt kommunikációs objektumok adattípusa eltérő"
+
+msgid "Not a valid value of the data type"
+msgstr "Az adattípushoz nem érvényes érték"
+
+msgid "Data type not supported"
+msgstr "Az adattípus nem támogatott"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Titkosítva, a kulcs hiányzik vagy hibás"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Hibás hossz: {received} érkezett, {needed} szükséges"
+
+msgid "at most 6 bits"
+msgstr "legfeljebb 6 bit"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} bájt"
+msgstr[1] "{count} bájt"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} bit"

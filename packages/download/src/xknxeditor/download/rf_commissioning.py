@@ -23,6 +23,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+from contextvars import ContextVar
 from typing import TYPE_CHECKING
 
 from xknx.cemi import cemi_handler
@@ -65,6 +66,10 @@ _SERIAL_NUMBER_ATTEMPTS = 2
 _PID_SERIAL_NUMBER = 11
 # The operand of a read of the serial number that only devices in programming mode answer.
 _IN_PROGRAMMING_MODE = b"\x01"
+# The secured broadcast being sent (see :func:`is_own_secured_broadcast`).
+_own_secured_broadcast: ContextVar[CEMILData | None] = ContextVar(
+    "own_secured_broadcast", default=None
+)
 
 
 def _system_broadcast_frame(
@@ -106,6 +111,22 @@ async def _send_frame(xknx: XKNX, data: CEMILData) -> None:
             raise ConfirmationError(
                 f"L_DATA_CON Data Link Layer confirmation timed out for {cemi}"
             ) from None
+
+
+async def _send_secured(xknx: XKNX, data: CEMILData) -> None:
+    """Send ``data``, a broadcast service or its synchronisation that was secured here."""
+    token = _own_secured_broadcast.set(data)
+    try:
+        await _send_frame(xknx, data)
+    finally:
+        _own_secured_broadcast.reset(token)
+
+
+def is_own_secured_broadcast(data: CEMILData) -> bool:
+    """Whether ``data`` is the very frame this module secured and is sending now: a broadcast
+    that writes an address, or the synchronisation before it. An interface that checks what it
+    sends cannot look into the frame, and one from elsewhere can carry anything."""
+    return _own_secured_broadcast.get() is data
 
 
 async def _send(xknx: XKNX, payload: APCI, system_broadcast: bool) -> None:
@@ -198,7 +219,7 @@ async def domain_and_individual_address_write2(
     individual_address: IndividualAddress,
     *,
     waiting: Callable[[], None] | None = None,
-    check: Callable[[IndividualAddress], None] | None = None,
+    check: Callable[[IndividualAddress], Awaitable[None]] | None = None,
     security: DeviceSecurity | None = None,
     restart: bool = True,
     system_broadcast: bool = True,
@@ -226,7 +247,7 @@ async def domain_and_individual_address_write2(
         switch_rf_mode=switch_rf_mode,
     )
     if check is not None:
-        check(current)
+        await check(current)
     await _send(
         xknx, apci.DomainAddressWrite(domain_address=domain_address), system_broadcast
     )
@@ -522,7 +543,7 @@ async def secure_addresses_by_serial_number(
         await _secure_sync(xknx, management, security, serial_number, system_broadcast)
         ip = domain_address is not None and len(domain_address) in _IP_DOMAIN_LENGTHS
         if domain_address is not None:
-            await _send_frame(
+            await _send_secured(
                 xknx,
                 management.wrap_cemi(
                     _system_broadcast_frame(
@@ -552,7 +573,7 @@ async def secure_addresses_by_serial_number(
         occupied = await in_use() if in_use is not None else None
         if occupied is not None:
             raise occupied
-        await _send_frame(
+        await _send_secured(
             xknx,
             management.wrap_cemi(
                 _system_broadcast_frame(
@@ -594,7 +615,7 @@ async def _secure_sync(
     for key in security.keys:
         management.use_key(key)
         management.arm_sync()
-        await _send_frame(
+        await _send_secured(
             xknx,
             management.build_sync_request_cemi(
                 _system_broadcast_frame(

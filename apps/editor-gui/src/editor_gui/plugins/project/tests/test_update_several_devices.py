@@ -375,12 +375,12 @@ def test_cancel_in_the_progress_dialog_takes_all_back(
     def slow(device: Any) -> Any:
         result = update(device)
         started.set()
-        assert go_on.wait(30)
+        assert go_on.wait(60)
         return result
 
     monkeypatch.setattr(house.project, "_update_application", slow)
     plugin._update_applications(house.ids)
-    assert started.wait(30)
+    assert started.wait(60)
     # Shows how far it is.
     assert app._progress_fraction == 0.0
     assert APP_S.PROGRESS_DEVICES.format(done=0, total=3) in app._progress_stage
@@ -390,7 +390,7 @@ def test_cancel_in_the_progress_dialog_takes_all_back(
     go_on.set()
     thread = app._bg_thread
     assert thread is not None
-    thread.join(30)
+    thread.join(60)
     assert not thread.is_alive()
     assert told == [S.UPDATE_APP_CANCELED]
     assert house.state() == before

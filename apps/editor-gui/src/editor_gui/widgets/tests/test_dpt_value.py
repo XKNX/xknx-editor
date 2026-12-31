@@ -227,6 +227,8 @@ def test_master_layout_scales_and_encodes_floats() -> None:
         ("SceneNumber", "Scene Number"),
         ("DHW mode", "DHW Mode"),
         ("step code", "Step Code"),
+        ("Regulation (blackboard light)", "Regulation (Blackboard Light)"),
+        ("time (in seconds)", "Time (in Seconds)"),
     ],
 )
 def test_title_case(text: str, title: str) -> None:

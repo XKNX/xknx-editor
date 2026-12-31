@@ -407,6 +407,12 @@ def test_queued_timeout_rechecks_completion_before_canceling(
             "it was waiting for an answer: whether to overwrite the application in the device "
             "(connection_answer_overwrite)",
         ),
+        (
+            "devices_to_forget",
+            "it was waiting for an answer: whether the DALI gateway may forget 2 lamps and "
+            "sensors the project does not know (connection_answer_overwrite; to keep them, "
+            "answer false and use connection_gira_dali_sync for each DALI line first)",
+        ),
         ("answered", None),
         (None, None),
     ],
@@ -429,6 +435,8 @@ def test_a_timeout_names_the_question_nobody_answered(
     question: Future[bool] = Future()
     if asked == "full_download_question":
         item.full_download_question = question
+    elif asked == "devices_to_forget":
+        item.full_download_question, item.devices_to_forget = question, 2
     elif asked is not None:
         item.serial_number_question = question
     if asked == "answered":
@@ -444,6 +452,26 @@ def test_a_timeout_names_the_question_nobody_answered(
         wait_for_operation(ctx, item, 0, unwind=unwind)
     ended = "the operation did not finish within 0 s and was canceled"
     assert str(raised.value) == (f"{ended}; {reason}" if reason else ended)
+
+
+def test_a_timeout_says_that_a_yes_would_load_more_than_was_started(
+    tmp_path: Path,
+) -> None:
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.download.scope import DownloadScope
+
+    ctx = _build_ctx(tmp_path)
+    bus: Future[Any] = Future()
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda item: bus)
+    item = QueueItem(1, "1.1.5", "Dimmer", DownloadScope.PARAMETERS, ended=Future())
+    queue.enqueue(item)
+    item.serial_number_asked = (b"123456", b"654321")
+    item.serial_number_question = Future()
+    ctx.api.cancel_operation = queue.cancel_item
+    with pytest.raises(
+        ToolError, match="loads everything into that device, as scope APPLICATION"
+    ):
+        wait_for_operation(ctx, item, 0)
 
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")

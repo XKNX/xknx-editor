@@ -11,7 +11,7 @@
 
 ## Imports That Replace a Project
 
-An import (.knxproj, group address table) that replaces a project file saves the project in it first, open or not (`back_up_replaced`, called by `_place_import`; no backup, no replacement). A file without an intact project cannot be backed up: it is kept beside the new one, its name saying that it is damaged. As that file can hold another GUID afterwards, the list and the expiry also take the backups made from the open file (`backups_of_project`).
+An import (.knxproj, group address table), a new project (also from recovered devices) and Save As that replace a project file save the project in it first, open or not (`back_up_replaced`, called by `_place_project` and `save_as` through `_keep_replaced`; no backup, no replacement; Save As to the project's own file is a plain save). A file without an intact project cannot be backed up: it is kept beside the new one, its name saying that it is damaged. As that file can hold another GUID afterwards, the list and the expiry also take the backups made from the open file (`backups_of_project`).
 
 ## Restore
 

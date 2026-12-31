@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 import re
 from collections.abc import Awaitable, Callable
 from copy import deepcopy
@@ -25,8 +26,12 @@ from xknxeditor.app.canceled_operation import CanceledWithHint, gira_lock_hint
 from xknxeditor.app.identifying import Identifies
 from xknxeditor.dali import MdtDaliCommissioner, MdtDaliConnection, profile_for
 from xknxeditor.dali.connection import Programmer
-from xknxeditor.dali.gira_model import is_gira_dali
-from xknxeditor.dali.profiles import is_dali_dca_app
+from xknxeditor.dali.gira_model import (
+    is_gira_dali,
+    line_count,
+    supports_dali2_sensors,
+)
+from xknxeditor.dali.profiles import is_dali_dca_app, is_read_only
 from xknxeditor.dali.siemens import is_siemens_n141_03
 from xknxeditor.download import DeviceProgrammer, DeviceSecurity, negotiated_apdu_length
 
@@ -41,6 +46,9 @@ if TYPE_CHECKING:
     from xknxeditor.dali.configuration import Configuration
     from xknxeditor.dali.model import Template
     from xknxeditor.dali.template_comparison import TemplateComparison
+
+
+logger = logging.getLogger(__name__)
 
 
 def dali_object_index_base(app_id: str | None) -> int:
@@ -239,9 +247,63 @@ async def run_gira_dali_operation[T](
         raise
 
 
+async def devices_to_forget(
+    xknx: XKNX,
+    device: Device,
+    security: DeviceSecurity | None,
+    *,
+    interface_max_apdu_length: int | None = None,
+) -> int | None:
+    """How many lamps and sensors the DALI gateway ``device`` knows on its lines and the project
+    does not: a download of the parameters writes the project's tables over the gateway's, so it
+    would forget them. 0 for another device, one that does not answer or runs another application
+    (a new one): the download itself says what is wrong then. None when a table cannot be
+    read: the download connects anew, so it may well overwrite it."""
+    from xknxeditor.app.gira_dali import read_project_line
+    from xknxeditor.dali.gira_commissioning import read_long_addresses
+
+    app_id = device.app.id if device.app is not None else None
+    lines = [
+        found
+        for line in range(line_count(app_id))
+        if (found := read_project_line(device, line)) is not None
+    ]
+    if not lines or not device.individual_address:
+        return 0
+    sensors = supports_dali2_sensors(app_id)
+
+    unknown: int | None = None
+
+    async def count(programmer: DeviceProgrammer) -> None:
+        nonlocal unknown
+        unknown = 0  # the gateway answers and runs the application
+        for project in lines:
+            known = {ecg.long_address for ecg in project.ecgs}
+            known.update(sensor.long_address for sensor in project.control_devices)
+            held = await read_long_addresses(
+                programmer, project.line, include_sensors=sensors
+            )
+            unknown += len(held - known)
+
+    try:
+        await run_gira_dali_operation(
+            xknx,
+            device.individual_address,
+            security,
+            count,
+            app_id=app_id,
+            interface_max_apdu_length=interface_max_apdu_length,
+        )
+    except Exception as exc:
+        logger.info("lamps the gateway knows not read before the download: %s", exc)
+        return 0 if unknown is None else None
+    return unknown
+
+
 __all__ = [
     "dali_channel_count",
     "dali_object_index_base",
+    "devices_to_forget",
     "is_dali_dca_app",
     "is_gira_dali",
     "is_siemens_n141_03",
@@ -575,6 +637,7 @@ def prepare_dali_replacement(
 ) -> PreparedDaliReplacement:
     """Prepare replacement and refresh physical records without changing planned settings."""
     from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+    from xknxeditor.app.plugins.connection.messages import S as connection_messages
     from xknxeditor.app.plugins.project.messages import S
     from xknxeditor.app.plugins.recover.dali import color_types
     from xknxeditor.dali.backup_store import backup_store_element
@@ -586,7 +649,9 @@ def prepare_dali_replacement(
     from xknxeditor.dali.properties import PropertyType
 
     profile = profile_for(device.app.id if device.app else None)
-    if profile is None or channel < 0:
+    if profile is not None and profile.read_only:
+        raise ValueError(connection_messages.REFUSED_READ_ONLY)
+    if profile is None or not profile.supports_replacement or channel < 0:
         raise ValueError(S.E64_UNSUPPORTED_OPERATION)
     name = backup_blob_name(profile.backup_blob_base, channel)
     expected = next((bytes(b.data) for b in device.binary_data if b.name == name), None)
@@ -682,6 +747,20 @@ def finish_dali_replacement(
     project.persist_dali_backup(current, plan.name, data, label=S.DALI_PERSIST_LABEL)
 
 
+# What the e64 Pro workspace reads without changing the gateway.
+_WORKSPACE_READS = ("read", "read_calibration", "read_names", "read_motion")
+
+
+def workspace_action_offered(app_id: str | None, action: str, section: str) -> bool:
+    """Whether the e64 Pro workspace has ``action`` on ``section`` for the application. A gateway
+    that is only read keeps its saved data too, so what is read is only shown: reading scenes,
+    effects or time control, which shows nothing, is left out."""
+    return not is_read_only(app_id) or (
+        action in _WORKSPACE_READS
+        and (action != "read" or section not in ("scenes", "effects", "templates"))
+    )
+
+
 def prepare_workspace_operation(
     device: Device,
     action: str,
@@ -695,7 +774,8 @@ def prepare_workspace_operation(
     *,
     test_group: int | None = None,
 ) -> PreparedDaliOperation:
-    """Use one validated operation plan for the GUI and MCP workspace."""
+    """Use one validated operation plan for the GUI and MCP workspace. For a gateway that is only
+    read, a plan that writes is refused by the connection, and what is read is not saved."""
     from dataclasses import asdict
 
     from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
@@ -732,6 +812,12 @@ def prepare_workspace_operation(
         action != "test" or section != "templates" or not 0 <= test_group < 16
     ):
         raise ValueError(S.E64_INVALID_SELECTION)
+    app_id = device.app.id if device.app is not None else None
+    read_only = is_read_only(app_id)
+    if action in _WORKSPACE_READS and not workspace_action_offered(
+        app_id, action, section
+    ):
+        raise ValueError(S.E64_UNSUPPORTED_OPERATION)
     if action == "replace":
         replacement = prepare_dali_replacement(device)
 
@@ -946,14 +1032,14 @@ def prepare_workspace_operation(
                         if e.get("index") == str(i)
                     ).set("description", name)
                 data = ET.tostring(updated, encoding="utf-16le")
-        if data is not None:
+        if data is not None and not read_only:
             result["configuration"] = data
         return result
 
     return PreparedDaliOperation(
         expected,
         execute,
-        action not in ("read", "read_calibration", "read_names", "read_motion"),
+        action not in _WORKSPACE_READS,
         _input_identifies(index, action),
     )
 

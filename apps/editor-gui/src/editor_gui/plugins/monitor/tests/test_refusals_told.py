@@ -3,7 +3,6 @@ and in their language, and the log has one entry (#2097)."""
 
 from __future__ import annotations
 
-import time
 from collections.abc import Iterator
 from types import SimpleNamespace
 from typing import Any, cast
@@ -25,6 +24,7 @@ from xknxeditor.app.plugins.connection.write_guard import set_protected
 from xknxeditor.app.plugins.logger.service import LogRecord, LogService
 from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
+from xknxeditor.app.tests.waiting import wait_until
 
 # pyright: reportPrivateUsage=false
 
@@ -197,10 +197,7 @@ def test_each_replay_tells_why_it_left_telegrams_out(editor: _Editor) -> None:
         editor.connection.block_bus_writes = False
         plan = editor.monitor.start_replay([telegram(f"1/2/{n}") for n in range(1, 5)])
         assert len(plan.items) == 4
-        end = time.monotonic() + 30
-        while editor.monitor.replaying:
-            assert time.monotonic() < end
-            time.sleep(0.001)
+        wait_until(lambda: not editor.monitor.replaying, "the end of the replay")
         assert editor.monitor.replay_result == (1, False)
         shown, records = editor.take()
         assert shown == [M.REFUSED_WRITES_BLOCKED] and len(records) == 3

@@ -163,6 +163,9 @@ msgstr "Démarrer le moniteur de bus"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Le moniteur de bus connecte l'interface en mode moniteur de bus. La connexion normale est fermée tant que le moniteur de bus est actif : rien ne peut être envoyé ni téléchargé pendant ce temps. L'arrêt du moniteur de bus rétablit la connexion normale.\n\nDémarrer le moniteur de bus ?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Le moniteur de bus ne prend pas en charge KNX IP Secure, avec lequel cette interface a été connectée en dernier."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Le moniteur de bus n'est pas pris en charge pour ce type de connexion. Il nécessite une connexion en tunnel."
 
@@ -615,3 +618,42 @@ msgstr "Samedi"
 
 msgid "Sunday"
 msgstr "Dimanche"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (des objets de groupe)"
+
+msgid "Address not in the project"
+msgstr "Adresse absente du projet"
+
+msgid "No data type"
+msgstr "Aucun type de données"
+
+msgid "The linked group objects have different data types"
+msgstr "Les objets de groupe liés ont des types de données différents"
+
+msgid "Not a valid value of the data type"
+msgstr "Valeur non valide pour le type de données"
+
+msgid "Data type not supported"
+msgstr "Type de données non pris en charge"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Chiffré, la clé est absente ou incorrecte"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Longueur incorrecte : reçu {received}, attendu {needed}"
+
+msgid "at most 6 bits"
+msgstr "au plus 6 bits"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} octet"
+msgstr[1] "{count} d'octets"
+msgstr[2] "{count} octets"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} de bits"
+msgstr[2] "{count} bits"

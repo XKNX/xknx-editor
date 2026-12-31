@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import gc
 import io
-import re
 import zipfile
 from collections.abc import Callable
 from concurrent.futures import Future, ProcessPoolExecutor
@@ -15,6 +14,12 @@ from typing import Any
 
 import pytest
 
+from packages.prod.tests.loader_support import (
+    FIXTURES,
+    MASTER,
+    application_id,
+    application_xmls,
+)
 from xknxeditor.namespaces.intermediate.knx import Knx
 from xknxeditor.prod import application as application_module
 from xknxeditor.prod import parse_application_xml, parse_cache
@@ -24,39 +29,13 @@ from xknxeditor.prod.loader import load, parse_ahead
 from xknxeditor.prod.parser_v2.dynamic import DynamicTreeBuilder
 from xknxeditor.prod.registry import ApplicationFacts
 
-_FIXTURES = Path(__file__).parent / "fixtures"
-# Hand-made application programs of manufacturer M-00FA, each with its own id.
-_APPLICATIONS = ("allocator", "calculations", "activation", "download_invisible")
-_MASTER = b"""<?xml version="1.0" encoding="utf-8"?>
-<KNX xmlns="http://knx.org/xml/project/23">
-  <MasterData Id="MD-1" Version="1" Signature="QUJD">
-    <Manufacturers>
-      <Manufacturer Id="M-00FA" KnxManufacturerId="250" Name="Test" DefaultLanguage="en-US" />
-    </Manufacturers>
-  </MasterData>
-</KNX>"""
-
-
-def _application_id(xml: bytes) -> str:
-    match = re.search(rb'<ApplicationProgram Id="([^"]+)"', xml)
-    assert match is not None
-    return match.group(1).decode()
-
-
-def _xmls() -> dict[str, bytes]:
-    """The application XMLs of the product, by application id."""
-    xmls = [
-        (_FIXTURES / f"{name}_application.xml").read_bytes() for name in _APPLICATIONS
-    ]
-    return {_application_id(xml): xml for xml in xmls}
-
 
 def _product() -> bytes:
     """A product of only application programs (a manufacturer without hardware)."""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("knx_master.xml", _MASTER)
-        for app_id, xml in _xmls().items():
+        archive.writestr("knx_master.xml", MASTER)
+        for app_id, xml in application_xmls().items():
             archive.writestr(f"M-00FA/{app_id}.xml", xml)
     return buffer.getvalue()
 
@@ -71,7 +50,7 @@ def _held() -> int:
 
 
 def test_the_archive_lists_its_applications_without_reading_them() -> None:
-    xmls = _xmls()
+    xmls = application_xmls()
     with Archive(_product()) as archive:
         assert archive.application_ids("M-00FA") == sorted(xmls)
         for app_id, xml in xmls.items():
@@ -97,7 +76,7 @@ def test_applications_are_read_and_parsed_one_at_a_time(
 
     def parsing(xml: bytes, version: str) -> Knx:
         if b"<ApplicationProgram " in xml:  # not the master data
-            events.append(f"parse {_application_id(xml)} beside {_held() - before}")
+            events.append(f"parse {application_id(xml)} beside {_held() - before}")
         return to_ir(xml, version)
 
     content = _product()
@@ -109,10 +88,10 @@ def test_applications_are_read_and_parsed_one_at_a_time(
 
     assert events == [
         step
-        for app_id in sorted(_xmls())
+        for app_id in sorted(application_xmls())
         for step in (f"read {app_id}", f"parse {app_id} beside 0")
     ]
-    assert list(registry.applications) == sorted(_xmls())
+    assert list(registry.applications) == sorted(application_xmls())
     assert not any(app.loaded for app in registry.applications.values())
     assert _held() == before
 
@@ -131,7 +110,11 @@ def test_with_the_cache_the_registry_is_the_same(
         progress=lambda done, total: progress.append((done, total)),
     )
     assert progress == [(1, 4), (2, 4), (3, 4), (4, 4)]
-    assert list(cached.applications) == list(kept.applications) == sorted(_xmls())
+    assert (
+        list(cached.applications)
+        == list(kept.applications)
+        == sorted(application_xmls())
+    )
     assert cached.applications["M-00FA_A-0001-01-0000"].facts == ApplicationFacts(
         application_number=1,
         application_version=1,
@@ -207,7 +190,7 @@ def test_applications_parsed_by_workers_are_not_loaded_here(
             original.manufacturer_id,
             original.facts,
         )
-        size = len(_xmls()[app_id])
+        size = len(application_xmls()[app_id])
         assert members["M-00FA", app_id].size == size
         entry = members["M-00FA", app_id].path
         octets = size if tree_code is None else entry.stat().st_size
@@ -284,8 +267,8 @@ def test_what_was_parsed_of_another_file_is_not_taken(
     parsed = parse_ahead(_product(), tmp_path)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
-        archive.writestr("knx_master.xml", _MASTER)
-        for app_id, xml in _xmls().items():
+        archive.writestr("knx_master.xml", MASTER)
+        for app_id, xml in application_xmls().items():
             archive.writestr(
                 f"M-00FA/{app_id}.xml", xml.replace(b'Name="Calc"', b'Name="Other"')
             )
@@ -328,7 +311,7 @@ def test_applications_of_a_failed_worker_are_parsed_here(
 
     def parsing(xml: bytes, version: str) -> Knx:
         if b"<ApplicationProgram " in xml:  # not the master data
-            parsed.append(_application_id(xml))
+            parsed.append(application_id(xml))
         return to_ir(xml, version)
 
     monkeypatch.setattr(parse_cache, "to_ir", parsing)
@@ -383,7 +366,7 @@ def test_warm_progress_follows_loading_cached_applications(
         before_load: Callable[[int], None] | None = None,
     ) -> parse_cache.CacheHit | None:
         nonlocal loaded
-        if ref.size == len(_MASTER):
+        if ref.size == len(MASTER):
             return original_load(ref, before_load=before_load)
         assert progress == [(i, 4) for i in range(1, loaded + 1)]
         assert len(shares) == loaded
@@ -403,7 +386,7 @@ def test_warm_progress_follows_loading_cached_applications(
     assert loaded == len(shares) == 4
     assert shares == sorted(set(shares))
     assert shares[-1] == 1
-    assert list(registry.applications) == sorted(_xmls())
+    assert list(registry.applications) == sorted(application_xmls())
 
 
 def test_a_missing_cache_entry_is_parsed_again(tmp_path: Path) -> None:
@@ -417,7 +400,7 @@ def test_a_missing_cache_entry_is_parsed_again(tmp_path: Path) -> None:
 
 
 def _sizes() -> list[int]:
-    return [len(xml) for _app_id, xml in sorted(_xmls().items())]
+    return [len(xml) for _app_id, xml in sorted(application_xmls().items())]
 
 
 def test_the_parsed_share_follows_the_xml_parsed() -> None:
@@ -453,20 +436,20 @@ def test_the_parsed_share_of_a_lone_worker(
     assert started == [1]
     assert shares[-1] == 1.0
     assert shares == sorted(set(shares))
-    assert list(registry.applications) == sorted(_xmls())
+    assert list(registry.applications) == sorted(application_xmls())
     # One per application and one for the shared master data.
-    assert len(list(tmp_path.glob("ir_*.pkl"))) == len(_xmls()) + 1
+    assert len(list(tmp_path.glob("ir_*.pkl"))) == len(application_xmls()) + 1
 
 
 @pytest.mark.parametrize(
-    "fixture", sorted(_FIXTURES.iterdir()), ids=lambda path: path.name
+    "fixture", sorted(FIXTURES.iterdir()), ids=lambda path: path.name
 )
 def test_facts_survive_eviction(fixture: Path) -> None:
     if fixture.suffix == ".knxprod":
         apps = list(load(fixture).applications.values())
     else:
         xml = fixture.read_bytes()
-        apps = parse_application_xml(xml, _application_id(xml).split("_", 1)[0])
+        apps = parse_application_xml(xml, application_id(xml).split("_", 1)[0])
     assert apps
     for app in apps:
         program = app.program

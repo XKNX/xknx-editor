@@ -431,13 +431,14 @@ class FrameMixin(Declared):
         # tree: the Device tab (its name takes the keyboard); "Add → Devices…" in the Topology
         # tree: the catalog; "Show in Bus Diagram": the Bus Diagram; a room or function of the
         # command palette: the Buildings; "Show in Group Addresses" and other links to a group
-        # address: the Group Addresses. Each shown again when it was closed, in front of the
-        # other tabs of its dock.
+        # address: the Group Addresses; an entry of Project Diff: the tree its element is in. Each
+        # shown again when it was closed, in front of the other tabs of its dock.
         asked = {
             "tools": self._project_plugin.take_focus_tools(),
             "device": self._project_plugin.take_focus_device(),
             "catalog": self._project_plugin.take_focus_catalog(),
             "bus_diagram": self._project_service.take_focus_bus_diagram(),
+            "topology": self._project_service.take_focus_topology(),
             "buildings": self._project_service.take_focus_buildings(),
             "logger": self._logger_plugin.take_focus_request(),
             "group_addresses": self._project_service.take_focus_group_addresses(),

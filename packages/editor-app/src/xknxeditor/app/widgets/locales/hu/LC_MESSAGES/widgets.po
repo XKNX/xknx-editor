@@ -419,6 +419,9 @@ msgstr "Referenciabájt:"
 msgid "Not in the reference"
 msgstr "Nincs a referenciában"
 
+msgid "Not determined"
+msgstr "Nincs meghatározva"
+
 msgid "{size} B"
 msgstr "{size} B"
 

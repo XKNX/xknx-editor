@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from xknxeditor.app.i18n import create_translator
+from xknxeditor.app.plugins.monitor.raw_reason import RawReason
 
 _locale_dir = Path(__file__).parent / "locales"
 _ = create_translator("monitor", _locale_dir)
@@ -148,6 +149,37 @@ class MonitorMessages:
             "sunday": _("Sunday"),
         }.get(day or "", "")
 
+    # --- why a value is shown raw, behind its octets --------------------------
+
+    def reason(self, reason: RawReason) -> str:
+        """Every reason but a wrong length, which has REASON_WRONG_LENGTH."""
+        return {
+            RawReason.NOT_IN_PROJECT: _("Address not in the project"),
+            RawReason.NO_TYPE: _("No data type"),
+            RawReason.OBJECTS_DIFFER: _(
+                "The linked group objects have different data types"
+            ),
+            RawReason.NOT_VALID: _("Not a valid value of the data type"),
+            RawReason.NOT_SUPPORTED: _("Data type not supported"),
+            RawReason.ENCRYPTED: _("Encrypted, the key is missing or wrong"),
+        }[reason]
+
+    @property
+    def REASON_WRONG_LENGTH(self) -> str:
+        """With two lengths, each as count_bytes, count_bits or LENGTH_SMALL."""
+        return _("Wrong length: {received} received, {needed} needed")
+
+    def count_bytes(self, count: int) -> str:
+        return _.plural("{count} byte", "{count} bytes", count).format(count=count)
+
+    def count_bits(self, count: int) -> str:
+        return _.plural("{count} bit", "{count} bits", count).format(count=count)
+
+    @property
+    def LENGTH_SMALL(self) -> str:
+        """The length of a value sent without a byte of its own."""
+        return _("at most 6 bits")
+
     @property
     def FRAME_STANDARD(self) -> str:
         return _("Standard")
@@ -273,6 +305,10 @@ class MonitorMessages:
     @property
     def COL_DESTINATION_DESCRIPTION(self) -> str:
         return _("Destination Description")
+
+    @property
+    def TYPE_FROM_OBJECTS(self) -> str:
+        return _("{type} (from group objects)")
 
 
 S = MonitorMessages()

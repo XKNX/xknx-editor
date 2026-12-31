@@ -14,6 +14,7 @@ from xknxeditor.app.plugins.project.service_mixins.group_links import (
     OutgrownGroupTables,
 )
 from xknxeditor.app.plugins.project.service_mixins.security import OutgrownTables
+from xknxeditor.app.plugins.project.service_mixins.topology import UnderpoweredSegment
 from xknxeditor.proj.core.addressing import GroupAddressStyle, parse_ga
 from xknxeditor.proj.core.service import DeviceLinkInfo
 
@@ -79,6 +80,7 @@ class _Project:
     outgrown: list[OutgrownTables] = field(default_factory=list)
     outgrown_groups: list[OutgrownGroupTables] = field(default_factory=list)
     additional: dict[int, dict[int, str]] = field(default_factory=dict)
+    underpowered: list[UnderpoweredSegment] = field(default_factory=list)
 
     @property
     def io_lock(self) -> Any:
@@ -104,6 +106,9 @@ class _Project:
 
     def outgrown_group_tables(self) -> list[OutgrownGroupTables]:
         return self.outgrown_groups
+
+    def underpowered_segments(self) -> list[UnderpoweredSegment]:
+        return self.underpowered
 
     def pending_downloads(self) -> dict[int, tuple[str, ...]]:
         return self.pending
@@ -132,4 +137,15 @@ def _link(
         transmit=transmit,
         update=False,
         com_object_id=com_object_id,
+    )
+
+
+def _no_source_project() -> _Project:
+    return _Project(
+        devices=[_Device(1, "Device", [_ComObject(12), _ComObject(13)], "1.1.1")],
+        group_addresses=[
+            _Ga(2, "1/1/2", "Visualisation", "1.001", raw=0x0902),
+            _Ga(3, "1/1/3", "Nobody", "1.001", raw=0x0903),
+        ],
+        links=[_link(12, 2, sending=False), _link(13, 3, sending=False)],
     )

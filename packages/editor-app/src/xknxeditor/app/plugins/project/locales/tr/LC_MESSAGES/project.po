@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Cihaz"
 
+msgid "First Label"
+msgstr "İlk Etiket"
+
 msgid "Manufacturer"
 msgstr "Üretici"
 
@@ -63,6 +66,12 @@ msgstr "Nesneleri \"{add_device}\" veya \"{add_objects}\" ile ekleyin."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Her satır için bir grup adresi seçin veya tümünü \"{match}\" ya da \"{sequential}\" ile doldurun."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Satır {row}, kolon {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Daha önce kullanılmaya başlanmış bir sayfa için ilk sayfanın başladığı etiket. Sol üstten satır satır sayılır."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\", grup adresi olan her satırı bağlar."
@@ -302,6 +311,18 @@ msgstr "Eklenti verisi {name}"
 
 msgid "Found DALI devices and their assignments"
 msgstr "Bulunan DALI cihazları ve atamaları"
+
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Ağ geçidinde bulunan ve projenin bilmediği lambalar ve sensörler: {count}. Bu indirme, ağ geçidinin bunları unutmasına neden olur. Korumak için önce \"{tab}\" sekmesinde DALI hattını okuyun ve sonucu projeye aktarın."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Ağ geçidi, bildiği tüm lambaları ve sensörleri bildirmedi. Bu indirme, projenin bilmediklerini unutmasına neden olur."
+
+msgid "Download anyway?"
+msgstr "Yine de indirilsin mi?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Kayıtlı DALI sahneleri, zaman kontrolü ve adlar (kanal {channel})"
 
 msgid "Line and individual address"
 msgstr "Linye ve bireysel adres"
@@ -677,6 +698,12 @@ msgstr "Proje ID'si"
 
 msgid "Original Project ID"
 msgstr "Orijinal Proje ID'si"
+
+msgid "Project Number"
+msgstr "Proje Numarası"
+
+msgid "Contract Number"
+msgstr "Sözleşme Numarası"
 
 msgid "Master Data (Signed)"
 msgstr "Ana Veriler (İmzalı)"
@@ -1448,6 +1475,22 @@ msgstr "Klasörü Sil"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Bu klasör ve içindeki tüm grup adresleri silinsin mi? Bu işlem geri alınabilir."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Bu klasör boş. Silinsin mi? Bu işlem geri alınabilir."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "İçindeki {count} grup da silinir."
+msgstr[1] "İçindeki {count} grup da silinir."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} grup adresi silinir."
+msgstr[1] "{count} grup adresi silinir."
+
+msgid "There is no group address in it."
+msgstr "İçinde grup adresi yok."
+
 msgid "Invalid address or already in use."
 msgstr "Geçersiz adres veya zaten kullanılıyor."
 
@@ -1763,17 +1806,35 @@ msgstr "Seri numarasını devralmak istiyor musunuz? Programlama bu numarayla ye
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "{address} adresindeki cihazın seri numarası {found}, projede bu cihaz için {stored} var."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Seri numarasını devralıp bu cihazı programlamak istiyor musunuz? Programlama yeniden başlar ve cihazın üzerine yazar. Hayır derseniz hiçbir şey yazılmaz."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Seri numarasını devralıp bu cihazı programlamak istiyor musunuz? Programlama yeniden başlar ve cihaza her şeyi yükler: uygulama programı, parametreler, grup iletişimi ve varsa ortam yapılandırması (IP ayarları). Hayır derseniz hiçbir şey yazılmaz."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "{serial} seri numarası devralındı: programlama bu numarayla yeniden başlıyor."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "{serial} seri numarası devralınmadı ve hiçbir programlama başlamıyor."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Bu sırada proje kapatıldı veya cihaz değiştirildi."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "{serial} seri numarası devralındı: programlama yeniden başlıyor ve cihaza her şeyi yüklüyor ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Uygulama programının üzerine yazmak istiyor musunuz (bu işlem birkaç dakika sürecektir)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Cihazda yüklü olan uygulama programı öngörülen uygulama programıyla uyuşmuyor. Kısmi yükleme yerine tam yüklemeyi deneyebilirsiniz."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Cihazda yüklü değil: {tables}. Kısmi yükleme bunu yüklemez, bu nedenle hiçbir şey yazılmadı. Uygulamanın tamamını yükleyin ({scope})."
+
+msgid "address table"
+msgstr "adres tablosu"
+
+msgid "association table"
+msgstr "birleştirme tablosu"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Bu cihaz, henüz indirilemeyen KNX ana verilerine ihtiyaç duyuyor. Düzenleyicinin internet bağlantısı olduğunda işlemi yeniden başlatın."
@@ -1804,6 +1865,18 @@ msgstr "Bir MCP istemcisi tarafından başlatıldı."
 
 msgid "failed"
 msgstr "başarısız"
+
+msgid "Show Device"
+msgstr "Cihazı Göster"
+
+msgid "This is no operation on a device of the project"
+msgstr "Bu, projedeki bir cihaz üzerinde yapılan bir işlem değil"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Bu işlem daha önce açılmış bir projeye ait"
+
+msgid "The device was deleted from the project"
+msgstr "Cihaz projeden silindi"
 
 msgid "No details available"
 msgstr "Ayrıntı yok"
@@ -1924,6 +1997,10 @@ msgstr "Etkinleştirildi"
 
 msgid "Deactivated"
 msgstr "Devre dışı bırakıldı"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: {object} grup nesnesinin veri tipi {object_type}, {address} grup adresi {type} tipini koruyor"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2511,6 +2588,21 @@ msgstr "Yalnızca şurada: {name}"
 msgid "Different"
 msgstr "Farklı"
 
+msgid "All differences"
+msgstr "Tüm farklar"
+
+msgid "Filter differences…"
+msgstr "Farkları filtrele…"
+
+msgid "No difference fits the filter."
+msgstr "Filtreye uyan fark yok."
+
+msgid "This element was deleted since the comparison."
+msgstr "Bu öğe karşılaştırmadan sonra silindi."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Proje başka bir görev tarafından kullanılıyor. Biraz sonra yeniden deneyin."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: açık projede '{current}', şurada '{other}': {name}"
@@ -2644,8 +2736,14 @@ msgstr "Rastgele adres"
 msgid "Read DALI Bus"
 msgstr "DALI veri yolunu oku"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Salt okunur görünüm. Hiyerarşi, parametre adı öneklerinden mümkün olan en iyi yeniden yapılandırmadır; adlar ve gruplamalar yaklaşık olabilir. Değer yazma henüz kullanılamaz."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Ayarlar yalnızca projeye kaydedilir, indirme bunları göndermez. Ekrana aktarmak için {button} ve üreticinin programını kullanın."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Değişiklikler projeye kaydedilir. Kayıtlı DALI verilerini ağ geçidine {button} ile gönderin: normal indirme yalnızca cihazın parametrelerini gönderir."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Değişiklikler projeye kaydedilir. Kayıtlı DALI verilerini ağ geçidine {tab} sekmesindeki programlama düğmeleriyle gönderin: normal indirme yalnızca cihazın parametrelerini gönderir."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "{object_index} nesnesinden DALI veri yolu okunuyor…"
@@ -3786,6 +3884,14 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} bayt"
 msgstr[1] "{count} bayt"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Bu görüntü tarafından belirlenmedi: {count} bayt (\"--\", karşılaştırılmaz, 00 olarak kaydedilir)"
+msgstr[1] "Bu görüntü tarafından belirlenmedi: {count} bayt (\"--\", karşılaştırılmaz, 00 olarak kaydedilir)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Grup tabloları oluşturulamıyor: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Uyuşmazlık: {locations} {bytes}."
 
@@ -3833,6 +3939,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grubun tanımı değişti."
 msgstr[1] "{count} grubun tanımı değişti."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grubun adı değişti:"
+msgstr[1] "{count} grubun adı değişti:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} grup adresinin adı değişti:"
+msgstr[1] "{count} grup adresinin adı değişti:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7021,6 +7137,15 @@ msgstr "Kanal Atamaları"
 msgid "No channel assignments saved on this line."
 msgstr "Bu hatta kayıtlı kanal ataması yok."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} ({short_address} adresi için kayıtlı)"
+
+msgid "Saved for another device ({address})"
+msgstr "Başka bir cihaz için kayıtlı ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Atamayı kaldır\", {short_address} adresi için kayıtlı atamayı ({address}) kaldırır."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Cihaz parametrelerinde bu türde etkin kanal yok."
 
@@ -7122,6 +7247,17 @@ msgstr "Ne gönderir ne alır"
 msgid "The product data of the device is missing"
 msgstr "Cihazın ürün verileri eksik"
 
+msgid "Not linked yet"
+msgstr "Henüz bağlı değil"
+
+msgid "Sender: {devices}"
+msgstr "Gönderen: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} bağlı grup nesnesi"
+msgstr[1] "{count} bağlı grup nesnesi"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Grup Adreslerinde {count} grup nesnesi daha"
@@ -7192,3 +7328,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} cihaz dışarıda bırakıldı: bu arada taşındı veya silindi."
 msgstr[1] "{count} cihaz dışarıda bırakıldı: bu arada taşındı veya silindi."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (güç kaynağının akımı bilinmiyor)"

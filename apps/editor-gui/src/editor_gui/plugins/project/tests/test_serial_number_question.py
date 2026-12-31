@@ -11,11 +11,13 @@ from concurrent.futures import Future
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.ui import program_queue as ui
+from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.app.plugins.project.program_queue import (
     DownloadTarget,
@@ -143,11 +145,14 @@ def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() 
                 else None
             ),
             find_device_by_node_id=lambda node_id: device if node_id == 7 else None,
-        )
+        ),
+        log=Mock(),
     )
     plugin._api.project.download_generation = 1
     plugin.set_serial_number = lambda d, serial, **_how: recorded.append((d, serial))
-    plugin.program_queue = SimpleNamespace(enqueue=queued.append)
+    plugin.program_queue = SimpleNamespace(
+        enqueue=queued.append, conflict=lambda item: None
+    )
     plugin._program_again_with(_item(serial_number=_STORED, origin="MCP"), _FOUND)
     assert recorded == [(device, _FOUND)]
     (again,) = queued
@@ -222,7 +227,7 @@ def test_takeover_cannot_restart_a_download_in_a_reopened_project(
 
     _, project, _ = _project_with_device(tmp_path)
     plugin: Any = OperationsService.__new__(OperationsService)
-    plugin._api = SimpleNamespace(project=project)
+    plugin._api = SimpleNamespace(project=project, log=Mock())
     queue = ProgramQueue(
         is_busy=lambda: False,
         start=lambda _: Future(),
@@ -237,9 +242,13 @@ def test_takeover_cannot_restart_a_download_in_a_reopened_project(
     project.close()
     project.open(tmp_path / "p.xknx")
     before = project.cursor
-    plugin._program_again_with(item, _FOUND)
+    message = plugin._program_again_with(item, _FOUND)
+    assert message == (
+        f"{S.TAKEOVER_DEVICE_CHANGED} "
+        f"{S.SERIAL_NUMBER_NOT_TAKEN_OVER.format(serial='00FA:D6B25D85')}"
+    )
     assert project.cursor == before
-    assert queue.queued == []
+    assert queue.queued == [] and item.followed_by is None
     project.close()
 
 
@@ -260,8 +269,10 @@ def _taken_over(project: Any, device: Any, **how: Any) -> list[QueueItem]:
     """The downloads queued after a Yes for the device found."""
     queued: list[QueueItem] = []
     plugin: Any = OperationsService.__new__(OperationsService)
-    plugin._api = SimpleNamespace(project=project)
-    plugin.program_queue = SimpleNamespace(enqueue=queued.append)
+    plugin._api = SimpleNamespace(project=project, log=Mock())
+    plugin.program_queue = SimpleNamespace(
+        enqueue=queued.append, conflict=lambda item: None
+    )
     item = QueueItem(
         device.node_id,
         device.individual_address,
@@ -355,7 +366,7 @@ def test_another_secured_device_of_the_project_is_not_taken_over(
         project.set_secure_commissioning(second, True)
         project.set_tool_key_loaded(second, project.device_keys(second).tool_key)
     plugin: Any = OperationsService.__new__(OperationsService)
-    plugin._api = SimpleNamespace(project=project)
+    plugin._api = SimpleNamespace(project=project, log=Mock())
     item = _item()
     item.node_id = first.node_id
     error = SerialNumberTakenOver(

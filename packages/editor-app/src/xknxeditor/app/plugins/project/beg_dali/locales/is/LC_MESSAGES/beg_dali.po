@@ -1,0 +1,155 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg_dali 1.0\n"
+"Language: is\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This gateway is set up with B.E.G.'s DALI app, which XKNX Editor can't run. The configuration the app stores in the project is shown in the {tab} tab and can be changed there, but only the app programs it into the gateway and its DALI devices."
+msgstr "Þessi gátt er sett upp með DALI-forriti B.E.G., sem XKNX Editor getur ekki keyrt. Stillingarnar sem forritið vistar í verkefninu eru sýndar á flipanum {tab} og þeim má breyta þar, en aðeins forritið getur hlaðið þeim niður í gáttina og DALI-tæki hennar."
+
+msgid "The device is not a B.E.G. DALI KNX gateway."
+msgstr "Tækið er ekki B.E.G. DALI KNX-gátt."
+
+msgid "B.E.G.'s DALI app has stored no configuration for this gateway yet."
+msgstr "DALI-forrit B.E.G. hefur enn ekki vistað neinar stillingar fyrir þessa gátt."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Ekki er hægt að lesa vistuðu stillingarnar: {error}"
+
+msgid "Gateway"
+msgstr "Gátt"
+
+msgid "Model"
+msgstr "Gerð"
+
+msgid "Name"
+msgstr "Heiti"
+
+msgid "Description"
+msgstr "Lýsing"
+
+msgid "Hardware Version"
+msgstr "Útgáfa vélbúnaðar"
+
+msgid "The editor does not know this version of the application, so its parameters “Device” and “Device Type” are not compared with the binding."
+msgstr "Ritillinn þekkir ekki þessa útgáfu verkforritsins og ber því færibreytur þess, „Device“ og „Device Type“, ekki saman við úthlutunina."
+
+msgid "DALI Devices"
+msgstr "DALI-tæki"
+
+msgid "The configuration has no DALI devices."
+msgstr "Stillingarnar innihalda engin DALI-tæki."
+
+msgid "Type"
+msgstr "Gerð"
+
+msgid "Short Address"
+msgstr "Stutt vistfang"
+
+msgid "Device Number"
+msgstr "Tækjanúmer"
+
+msgid "Location"
+msgstr "Staðsetning"
+
+msgid "Groups"
+msgstr "Hópar"
+
+msgid "Scenes"
+msgstr "Senur"
+
+msgid "None"
+msgstr "Ekkert"
+
+msgid "Select a DALI device to see and change its settings."
+msgstr "Veldu DALI-tæki til að sjá og breyta stillingum þess."
+
+msgid "Group {number}"
+msgstr "Hópur {number}"
+
+msgid "The device sends to one group, without one to all DALI devices."
+msgstr "Tækið sendir til eins hóps, eða til allra DALI-tækja ef enginn hópur er valinn."
+
+msgid "Each channel chooses the group it sends to in the parameters below."
+msgstr "Hver rás velur hópinn sem hún sendir til í færibreytunum hér fyrir neðan."
+
+msgid "Scene"
+msgstr "Sena"
+
+msgid "In Scene"
+msgstr "Í senu"
+
+msgid "Level"
+msgstr "Stig"
+
+msgid "Parameters"
+msgstr "Færibreytur"
+
+msgid "Parameter"
+msgstr "Færibreyta"
+
+msgid "Value"
+msgstr "Gildi"
+
+msgid "Change DALI parameter"
+msgstr "Breyta DALI-færibreytu"
+
+msgid "Change DALI group"
+msgstr "Breyta DALI-hópi"
+
+msgid "Change DALI scene"
+msgstr "Breyta DALI-senu"
+
+msgid "Change DALI location"
+msgstr "Breyta DALI-staðsetningu"
+
+msgid "Change DALI gateway"
+msgstr "Breyta DALI-gátt"
+
+msgid "The application's parameters of device number {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgid_plural "The application's parameters of device numbers {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgstr[0] "Færibreytur verkforritsins fyrir tækjanúmerið {numbers} passa ekki við úthlutunina sem er vistuð hér. Stilltu „Device“ og „Device Type“ á færibreytusíðunum."
+msgstr[1] "Færibreytur verkforritsins fyrir tækjanúmerin {numbers} passa ekki við úthlutunina sem er vistuð hér. Stilltu „Device“ og „Device Type“ á færibreytusíðunum."
+
+msgid "Not bound"
+msgstr "Ekki tengt"
+
+msgid "Device {number}"
+msgstr "Tæki {number}"
+
+msgid "The device number must be from 0 to {maximum}."
+msgstr "Tækjanúmerið verður að vera frá 0 til {maximum}."
+
+msgid "Device number {number} is already bound to {device}."
+msgstr "Tækjanúmer {number} er þegar tengt við {device}."
+
+msgid "Change DALI device number"
+msgstr "Breyta DALI-tækjanúmeri"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} dagur"
+msgstr[1] "{count} dagar"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} vika"
+msgstr[1] "{count} vikur"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} klukkustund"
+msgstr[1] "{count} klukkustundir"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} mínúta"
+msgstr[1] "{count} mínútur"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} sekúnda"
+msgstr[1] "{count} sekúndur"

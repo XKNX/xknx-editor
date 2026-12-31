@@ -14,4 +14,6 @@ A GA has a value source also via Home Assistant, Group Monitor writes from outsi
 
 MCP `project_health*`, `project_set_group_*_written_by_another_program`.
 
+A line or segment whose devices need more than its power supplies give (`bus_load.BusCurrents`) leads to the Topology (`ProjectService.show_segment`).
+
 Keyring-derived checks not yet included.

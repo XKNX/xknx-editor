@@ -65,13 +65,18 @@ from xknxeditor.catalog.core.hardware import (
 from xknxeditor.catalog.core.manufacturers import get_manufacturer, list_manufacturers
 from xknxeditor.catalog.core.product_members import NoCatalogError, product_members
 from xknxeditor.catalog.core.products import (
+    KnownVersions,
     ProductFacts,
     ProductSummary,
     find_products_for_application,
+    imported_versions,
+    known_versions,
     list_products,
     product_facts,
     products_for_versions,
 )
+from xknxeditor.catalog.core.project_products import DifferingProgram
+from xknxeditor.catalog.core.stored_files import is_project_file
 from xknxeditor.catalog.core.upload import (
     StoreTidying,
     finish_taking_in,
@@ -356,7 +361,7 @@ class CatalogService:
                 referred.append(file.name)
                 continue
             try:
-                self._take_in(file.read_bytes(), cancel)
+                self._take_in(file, cancel)
             except ImportCancelled:
                 raise
             except FileNotFoundError:
@@ -378,12 +383,15 @@ class CatalogService:
             self._finish_taking_in(referred, not_taken, replaced)
         return StoreTakenIn(taken, failed + len(not_taken))
 
-    def _take_in(self, content: bytes, cancel: threading.Event | None) -> None:
-        try:
-            self.import_knxprod(content, cancel=cancel)
-        except ArchiveError:
-            # The product data of a project, which lacks Catalog.xml.
-            self.import_knxprod(content, require_catalog=False, cancel=cancel)
+    def _take_in(self, file: Path, cancel: threading.Event | None) -> None:
+        content = file.read_bytes()
+        if not is_project_file(file):
+            try:
+                self.import_knxprod(content, cancel=cancel)
+                return
+            except ArchiveError:
+                pass  # The product data of a project, which lacks Catalog.xml.
+        self.import_knxprod(content, require_catalog=False, cancel=cancel)
 
     # --- ingest -----------------------------------------------------------
 
@@ -701,9 +709,12 @@ class CatalogService:
             return get_product_source(db, product_id, program_id)
 
     @_survives_damage
-    def product_archive(self, program_id: str) -> bytes | None:
+    def product_archive(
+        self, program_id: str, product_id: str | None = None
+    ) -> bytes | None:
         """A ``.knxprod`` with the product data of hardware program ``program_id``: its stored
         archive with only the manufacturer of its hardware and that of its application program.
+        With ``product_id`` the archive that has this product (see :meth:`get_product_source`).
         ``None`` when the program is unknown.
 
         Raises :class:`OSError` when the stored archive cannot be read,
@@ -714,7 +725,11 @@ class CatalogService:
         from xknxeditor.prod.archive import Archive
 
         with Session(self._engine) as db:
-            source = get_program_source(db, program_id)
+            source = (
+                get_program_source(db, program_id)
+                if product_id is None
+                else get_product_source(db, product_id, program_id)
+            )
             application_id = get_program_application_id(db, program_id)
         if source is None:
             return None
@@ -799,12 +814,18 @@ class CatalogService:
         cancel: threading.Event | None = None,
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
-    ) -> tuple[list[ProductSummary], list[ProductSummary]]:
-        """Import a product archive and return its catalog versions before and after the import."""
+        parsed: ParsedMembers | None = None,
+        differing: Callable[[DifferingProgram], None] | None = None,
+    ) -> tuple[list[ProductSummary], frozenset[tuple[str, str]]]:
+        """Import a product archive and return every product version it provides, and which of them
+        (product and hardware program) are new in the catalog. ``parsed`` is what
+        ``parse_archives_ahead`` parsed of the same content into :attr:`parse_cache_dir`.
+        ``differing`` hears the hardware
+        programs the catalog has from a project with other product data than the archive."""
         content = product_members(content)
         provided = archive_versions(content)
         with self._import_lock:
-            before = self._products_for_versions(provided.versions)
+            before = self._known_versions(provided.versions)
             upload_knxprod(
                 content,
                 self._knxprod_dir,
@@ -813,9 +834,23 @@ class CatalogService:
                 cancel=cancel,
                 progress=progress,
                 parsed_share=parsed_share,
+                parsed=parsed,
                 provided=provided,
+                differing=differing,
             )
-            return before, self._products_for_versions(provided.versions)
+            return self._imported_versions(provided.versions, before)
+
+    @_survives_damage
+    def _known_versions(self, versions: frozenset[tuple[str, str]]) -> KnownVersions:
+        with Session(self._engine) as db:
+            return known_versions(db, versions)
+
+    @_survives_damage
+    def _imported_versions(
+        self, versions: frozenset[tuple[str, str]], before: KnownVersions
+    ) -> tuple[list[ProductSummary], frozenset[tuple[str, str]]]:
+        with Session(self._engine) as db:
+            return imported_versions(db, versions, before)
 
     def products_for_archive(self, content: bytes) -> list[ProductSummary]:
         """Every product version of the catalog that the ``.knxprod`` ``content`` provides,

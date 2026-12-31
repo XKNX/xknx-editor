@@ -21,6 +21,10 @@ Protected Group Addresses (e.g. the ones of gates or an alarm system) are checke
 places, but always: nothing is sent to them, not even reads, whether Block Bus Writes is on or off.
 A secured group telegram that a device sends for the editor is checked before the device is asked
 (``ConnectionService._send_through_device``): the frame that asks it names the device only.
+
+0/0/0 is no group address but the broadcast address. An entry that covers it (``0/``, ``0/0/``,
+``0/0/0``) keeps group values from it, while broadcasts still go out, such as the search for devices
+in programming mode. So what is sent decides there; what cannot be told is refused.
 """
 
 from __future__ import annotations
@@ -78,6 +82,32 @@ _READS: tuple[type[apci.APCI], ...] = (
 _READ_SERVICES = frozenset(read.CODE for read in _READS)
 # The transport layer's own frames around a connection-oriented read.
 _TRANSPORT_CONTROL = (tpci.TConnect, tpci.TDisconnect, tpci.TAck, tpci.TNak)
+
+# The services sent to all devices at 0/0/0, the broadcast address, by service code as above.
+_BROADCAST_SERVICES = frozenset(
+    service.CODE
+    for service in (
+        apci.IndividualAddressRead,
+        apci.IndividualAddressResponse,
+        apci.IndividualAddressWrite,
+        apci.IndividualAddressSerialRead,
+        apci.IndividualAddressSerialResponse,
+        apci.IndividualAddressSerialWrite,
+        apci.DomainAddressRead,
+        apci.DomainAddressSelectiveRead,
+        apci.DomainAddressResponse,
+        apci.DomainAddressWrite,
+        apci.DomainAddressSerialNumberRead,
+        apci.DomainAddressSerialNumberResponse,
+        apci.DomainAddressSerialNumberWrite,
+        apci.NetworkParameterRead,
+        apci.NetworkParameterResponse,
+        apci.NetworkParameterWrite,
+        apci.SystemNetworkParameterRead,
+        apci.SystemNetworkParameterResponse,
+        apci.SystemNetworkParameterWrite,
+    )
+)
 
 # Set while the CEMI handler sends a telegram it checked already (before encryption): the
 # interface then lets its frame through, encrypted or not.
@@ -160,8 +190,10 @@ def check_telegram(
     """Raise :class:`ProtectedRefused` for a telegram to a protected group address, and
     :class:`BusWritesBlocked` for a telegram that writes while Block Bus Writes is on."""
     destination = telegram.destination_address
-    if isinstance(destination, GroupAddress) and (
-        reason := protected_reason(destination)
+    if (
+        isinstance(destination, GroupAddress)
+        and not _is_broadcast(destination, telegram.payload)
+        and (reason := protected_reason(destination))
     ):
         raise ProtectedRefused(describe_telegram(telegram), reason)
     if (
@@ -296,9 +328,32 @@ def protected_patterns() -> list[str]:
     return [entry.text for entry in _protected.entries]
 
 
+def _is_broadcast(destination: GroupAddress, payload: apci.APCI | None) -> bool:
+    """Whether ``payload`` is sent to all devices, and not to the objects of a group address."""
+    return (
+        destination.raw == 0
+        and payload is not None
+        and payload.CODE in _BROADCAST_SERVICES
+    )
+
+
+def _is_secured_broadcast(data: CEMILData) -> bool:
+    """Whether ``data`` is a broadcast the editor secured itself. What another secured frame to
+    0/0/0 carries cannot be seen, unless the CEMI handler checked its telegram before."""
+    if (
+        not isinstance(data.dst_addr, GroupAddress)
+        or data.dst_addr.raw != 0
+        or not isinstance(data.payload, apci.SecureAPDU)
+    ):
+        return False
+    from xknxeditor.download.rf_commissioning import is_own_secured_broadcast
+
+    return _checked_telegram.get() or is_own_secured_broadcast(data)
+
+
 def protected_reason(group_address: str | int | GroupAddress) -> str:
-    """Why ``group_address`` (any spelling ``GroupAddress`` takes, e.g. ``1/2/3``, ``1/515``,
-    ``2563``) may not be sent to, "" when it may (also when it is no group address: whoever
+    """Why no group value may be sent to ``group_address`` (any spelling ``GroupAddress`` takes,
+    e.g. ``1/2/3``, ``1/515``, ``2563``), "" when it may (also when it is no group address: whoever
     sends it refuses that)."""
     try:
         address = (
@@ -322,5 +377,7 @@ def protected_allows(cemi: CEMIFrame) -> str:
     """Why ``cemi`` may not go out (a frame to a protected group address), "" when it may."""
     data = cemi.data
     if not isinstance(data, CEMILData) or not isinstance(data.dst_addr, GroupAddress):
+        return ""
+    if _is_broadcast(data.dst_addr, data.payload) or _is_secured_broadcast(data):
         return ""
     return protected_reason(data.dst_addr)

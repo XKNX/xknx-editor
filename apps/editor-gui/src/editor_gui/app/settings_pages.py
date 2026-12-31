@@ -350,6 +350,14 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 hint=lambda: S.SETTING_OPEN_LAST_PROJECT_HINT,
             ),
             Setting(
+                "description_first",
+                lambda: S.SETTING_DESCRIPTION_FIRST,
+                "bool",
+                get=lambda: self._project_plugin.description_first,
+                set=lambda enabled: self._set_description_first(bool(enabled)),
+                hint=lambda: S.SETTING_DESCRIPTION_FIRST_HINT,
+            ),
+            Setting(
                 "export_format",
                 lambda: S.SETTING_EXPORT_FORMAT,
                 "choice",
@@ -504,6 +512,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 hint=lambda: S.MCP_HOST_HINT,
                 render=self._render_mcp_host_setting,
                 shown=configurable,
+                mcp_may_set=self._mcp_config.client_may_set_host,
             ),
             Setting(
                 "mcp_port",
@@ -521,6 +530,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 set=self._mcp_config.set_token,
                 shown=configurable,
                 secret=True,
+                mcp_may_set=self._mcp_config.client_may_set_token,
             ),
             Setting(
                 "mcp_read_only",

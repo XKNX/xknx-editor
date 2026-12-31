@@ -276,3 +276,19 @@ msgid ""
 msgstr ""
 "Obiekty grupy bez adresu grupowego.\n"
 "Obiekty z wyłączoną flagą Komunikacja nie są liczone, ponieważ niczego nie wysyłają ani nie odbierają."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: według danych produktu urządzenia potrzebują {needed}, zasilacze dostarczają {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Za mały prąd magistrali"
+
+msgid "Go to Line"
+msgstr "Przejdź do linii"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Linie i segmenty, których urządzenia potrzebują więcej prądu magistrali, niż dostarczają ich zasilacze.\n"
+"Liczą się tylko wartości z danych produktu. Bez zasilacza lub gdy prąd któregoś jest nieznany, nic nie jest zgłaszane."

@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Συσκευή"
 
+msgid "First Label"
+msgstr "Πρώτη Ετικέτα"
+
 msgid "Manufacturer"
 msgstr "Κατασκευαστής"
 
@@ -63,6 +66,12 @@ msgstr "Προσθέστε αντικείμενα με \"{add_device}\" ή \"{ad
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Επιλέξτε μια διεύθυνση ομάδας ανά γραμμή ή συμπληρώστε όλες με \"{match}\" ή \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Γραμμή {row}, στήλη {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Η ετικέτα από την οποία αρχίζει το πρώτο φύλλο, για φύλλο που έχει ήδη χρησιμοποιηθεί εν μέρει. Η μέτρηση γίνεται ανά γραμμή από επάνω αριστερά."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "Το \"{link_all}\" συνδέει κάθε γραμμή που έχει διεύθυνση."
@@ -302,6 +311,18 @@ msgstr "Δεδομένα plugin {name}"
 
 msgid "Found DALI devices and their assignments"
 msgstr "Συσκευές DALI που βρέθηκαν και οι αντιστοιχίσεις τους"
+
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Λαμπτήρες και αισθητήρες στην πύλη που δεν γνωρίζει το έργο: {count}. Με αυτή τη λήψη η πύλη θα τους ξεχάσει. Για να διατηρηθούν, διαβάστε πρώτα τη γραμμή DALI στην καρτέλα «{tab}» και μεταφέρετε το αποτέλεσμα στο έργο."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Η πύλη δεν ανέφερε όλους τους λαμπτήρες και τους αισθητήρες που γνωρίζει. Με αυτή τη λήψη θα ξεχάσει όσους δεν γνωρίζει το έργο."
+
+msgid "Download anyway?"
+msgstr "Λήψη ούτως ή άλλως;"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Αποθηκευμένες σκηνές DALI, χρονικός έλεγχος και ονόματα (κανάλι {channel})"
 
 msgid "Line and individual address"
 msgstr "Γραμμή και ατομική διεύθυνση"
@@ -677,6 +698,12 @@ msgstr "ID Έργου"
 
 msgid "Original Project ID"
 msgstr "Αρχικό ID Έργου"
+
+msgid "Project Number"
+msgstr "Αριθμός Έργου"
+
+msgid "Contract Number"
+msgstr "Αριθμός Σύμβασης"
 
 msgid "Master Data (Signed)"
 msgstr "Βασικά Δεδομένα (Υπογεγραμμένα)"
@@ -1448,6 +1475,22 @@ msgstr "Διαγραφή Φακέλου"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Να διαγραφεί αυτός ο φάκελος και κάθε διεύθυνση ομάδας που περιέχει; Η ενέργεια μπορεί να αναιρεθεί."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Αυτός ο φάκελος είναι κενός. Να διαγραφεί; Η ενέργεια μπορεί να αναιρεθεί."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Διαγράφεται επίσης {count} ομάδα που περιέχει."
+msgstr[1] "Διαγράφονται επίσης {count} ομάδες που περιέχει."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Διαγράφεται {count} διεύθυνση ομάδας."
+msgstr[1] "Διαγράφονται {count} διευθύνσεις ομάδας."
+
+msgid "There is no group address in it."
+msgstr "Δεν περιέχει καμία διεύθυνση ομάδας."
+
 msgid "Invalid address or already in use."
 msgstr "Μη έγκυρη διεύθυνση ή χρησιμοποιείται ήδη."
 
@@ -1763,17 +1806,35 @@ msgstr "Θέλετε να υιοθετήσετε τον σειριακό της 
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Η συσκευή στη διεύθυνση {address} έχει τον σειριακό αριθμό {found}, το έργο έχει τον {stored} για αυτή τη συσκευή."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Θέλετε να υιοθετήσετε τον σειριακό της αριθμό και να προγραμματίσετε αυτή τη συσκευή; Ο προγραμματισμός ξεκινά τότε ξανά και την αντικαθιστά. Με Όχι δεν γράφεται τίποτα."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Θέλετε να υιοθετήσετε τον σειριακό της αριθμό και να προγραμματίσετε αυτή τη συσκευή; Ο προγραμματισμός ξεκινά τότε ξανά και φορτώνει τα πάντα σε αυτήν: πρόγραμμα εφαρμογής, παραμέτρους, επικοινωνία ομάδων και, αν υπάρχει, τη διαμόρφωση μέσου (ρυθμίσεις IP). Με Όχι δεν γράφεται τίποτα."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Ο σειριακός αριθμός {serial} υιοθετήθηκε: ο προγραμματισμός ξεκινά ξανά με αυτόν."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Ο σειριακός αριθμός {serial} δεν υιοθετήθηκε και δεν ξεκινά κανένας προγραμματισμός."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Στο μεταξύ το έργο έκλεισε ή η συσκευή άλλαξε."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Ο σειριακός αριθμός {serial} υιοθετήθηκε: ο προγραμματισμός ξεκινά ξανά και φορτώνει τα πάντα στη συσκευή ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Θέλετε να αντικαταστήσετε το πρόγραμμα εφαρμογής (αυτό μπορεί να διαρκέσει αρκετά λεπτά);"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Το πρόγραμμα εφαρμογής που είναι φορτισμένο αυτή τη στιγμή στη συσκευή δεν συμφωνεί με το προβλεπόμενο πρόγραμμα εφαρμογής. Μπορείτε να δοκιμάσετε πλήρη αντί για μερική φόρτιση."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Δεν είναι φορτωμένα στη συσκευή: {tables}. Μια μερική φόρτιση δεν τα φορτώνει, γι' αυτό δεν γράφτηκε τίποτα. Φορτώστε ολόκληρη την εφαρμογή ({scope})."
+
+msgid "address table"
+msgstr "πίνακας διευθύνσεων"
+
+msgid "association table"
+msgstr "πίνακας συνδέσεων"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Αυτή η συσκευή χρειάζεται τα βασικά δεδομένα KNX, τα οποία δεν ήταν ακόμη δυνατό να ληφθούν. Ξεκινήστε ξανά τη λειτουργία μόλις ο επεξεργαστής έχει σύνδεση στο διαδίκτυο."
@@ -1804,6 +1865,18 @@ msgstr "Ξεκίνησε από πελάτη MCP."
 
 msgid "failed"
 msgstr "απέτυχε"
+
+msgid "Show Device"
+msgstr "Εμφάνιση Συσκευής"
+
+msgid "This is no operation on a device of the project"
+msgstr "Αυτή δεν είναι εργασία σε συσκευή του έργου"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Αυτή η εργασία ανήκει σε έργο που ήταν ανοιχτό προηγουμένως"
+
+msgid "The device was deleted from the project"
+msgstr "Η συσκευή διαγράφηκε από το έργο"
 
 msgid "No details available"
 msgstr "Δεν υπάρχουν λεπτομέρειες διαθέσιμες"
@@ -1924,6 +1997,10 @@ msgstr "Ενεργοποιημένη"
 
 msgid "Deactivated"
 msgstr "Απενεργοποιημένη"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: το αντικείμενο επικοινωνίας {object} έχει τύπο δεδομένων {object_type}, η διεύθυνση ομάδας {address} διατηρεί τον {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2511,6 +2588,21 @@ msgstr "Μόνο σε: {name}"
 msgid "Different"
 msgstr "Διαφορετικό"
 
+msgid "All differences"
+msgstr "Όλες οι διαφορές"
+
+msgid "Filter differences…"
+msgstr "Φιλτράρισμα διαφορών…"
+
+msgid "No difference fits the filter."
+msgstr "Καμία διαφορά δεν ταιριάζει με το φίλτρο."
+
+msgid "This element was deleted since the comparison."
+msgstr "Αυτό το στοιχείο διαγράφηκε μετά τη σύγκριση."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Το έργο χρησιμοποιείται από άλλη εργασία. Δοκιμάστε ξανά σε λίγο."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' στο ανοιχτό έργο, '{other}' σε: {name}"
@@ -2644,8 +2736,14 @@ msgstr "Τυχαία διεύθυνση"
 msgid "Read DALI Bus"
 msgstr "Ανάγνωση διαύλου DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Προβολή μόνο για ανάγνωση. Η ιεραρχία αποτελεί κατά το δυνατόν καλύτερη ανακατασκευή από τα προθέματα ονομάτων παραμέτρων· τα ονόματα και οι ομαδοποιήσεις ενδέχεται να είναι προσεγγιστικά. Η εγγραφή τιμών δεν είναι ακόμη διαθέσιμη."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Οι ρυθμίσεις αποθηκεύονται μόνο στο έργο, μια λήψη δεν τις στέλνει. Για να μεταφερθούν στην οθόνη, χρησιμοποιήστε {button} και το πρόγραμμα του κατασκευαστή."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Οι αλλαγές αποθηκεύονται στο έργο. Στείλτε τα αποθηκευμένα δεδομένα DALI στην πύλη με {button}: μια κανονική λήψη στέλνει μόνο τις παραμέτρους της συσκευής."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Οι αλλαγές αποθηκεύονται στο έργο. Στείλτε τα αποθηκευμένα δεδομένα DALI στην πύλη με τα κουμπιά προγραμματισμού στην καρτέλα {tab}: μια κανονική λήψη στέλνει μόνο τις παραμέτρους της συσκευής."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Ανάγνωση διαύλου DALI από το αντικείμενο {object_index}…"
@@ -3786,6 +3884,14 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} byte"
 msgstr[1] "{count} bytes"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Δεν καθορίζονται από αυτή την εικόνα: {count} byte (\"--\", χωρίς σύγκριση, αποθήκευση ως 00)"
+msgstr[1] "Δεν καθορίζονται από αυτή την εικόνα: {count} bytes (\"--\", χωρίς σύγκριση, αποθήκευση ως 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Δεν είναι δυνατή η δημιουργία των πινάκων ομάδων: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Απόκλιση: {bytes} από τη συσκευή σε {locations}."
 
@@ -3833,6 +3939,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} ομάδα απέκτησε άλλη περιγραφή."
 msgstr[1] "{count} ομάδες απέκτησαν άλλη περιγραφή."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} ομάδα απέκτησε άλλο όνομα:"
+msgstr[1] "{count} ομάδες απέκτησαν άλλο όνομα:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} διεύθυνση ομάδας απέκτησε άλλο όνομα:"
+msgstr[1] "{count} διευθύνσεις ομάδων απέκτησαν άλλο όνομα:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7024,6 +7140,15 @@ msgstr "Αντιστοιχίσεις καναλιών"
 msgid "No channel assignments saved on this line."
 msgstr "Δεν υπάρχουν αποθηκευμένες αντιστοιχίσεις καναλιών σε αυτή τη γραμμή."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (αποθηκευμένο για τη διεύθυνση {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Αποθηκευμένο για άλλη συσκευή ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "Η «Αναίρεση ανάθεσης» καταργεί την αντιστοίχιση που είναι αποθηκευμένη για τη διεύθυνση {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Δεν υπάρχουν ενεργοποιημένα κανάλια αυτού του τύπου στις παραμέτρους συσκευής."
 
@@ -7125,6 +7250,17 @@ msgstr "Ούτε στέλνει ούτε λαμβάνει"
 msgid "The product data of the device is missing"
 msgstr "Λείπουν τα δεδομένα προϊόντος της συσκευής"
 
+msgid "Not linked yet"
+msgstr "Δεν έχει συνδεθεί ακόμη"
+
+msgid "Sender: {devices}"
+msgstr "Αποστολέας: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} συνδεδεμένο αντικείμενο επικοινωνίας"
+msgstr[1] "{count} συνδεδεμένα αντικείμενα επικοινωνίας"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} ακόμη αντικείμενο επικοινωνίας στις διευθύνσεις ομάδων"
@@ -7195,3 +7331,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} συσκευή παραλείφθηκε: στο μεταξύ μετακινήθηκε ή διαγράφηκε."
 msgstr[1] "{count} συσκευές παραλείφθηκαν: στο μεταξύ μετακινήθηκαν ή διαγράφηκαν."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} από {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (άγνωστο ρεύμα τροφοδοτικού)"

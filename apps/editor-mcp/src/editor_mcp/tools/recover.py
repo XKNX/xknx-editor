@@ -30,15 +30,19 @@ from editor_mcp.tools.connection import (
     not_started,
     preflight_not_compared,
 )
+from xknxeditor.app.kept_products import kept_and_shared
 from xknxeditor.proj.core.event_store import history_from
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from xknxeditor.app.plugins.recover.service import RecoverEntry, RecoverService
+    from xknxeditor.recover import DifferingByte
 
 # How often a waiting tool looks whether the bus operation has ended.
 _POLL_SECONDS = 0.25
+# The differing bytes listed per device at most; the others are counted.
+_DIFFERENCES = 20
 # Adding to a new project creates and fills it, which takes a while for many devices.
 _SLOW = 600.0
 
@@ -81,6 +85,37 @@ def _in_project(
         for match in found
         for app_id in (match.device.app_id,)
     ]
+
+
+def _difference(found: DifferingByte) -> dict[str, Any]:
+    """One byte the device differs in, as ``recover_status`` describes it."""
+    place: dict[str, Any] = (
+        {
+            "segment": found.segment_id,
+            "address": None if found.address is None else f"{found.address:#06x}",
+        }
+        if found.segment_id is not None
+        else {
+            "object_index": found.object_index,
+            "object_type": found.object_type,
+            "occurrence": found.occurrence,
+            "property_id": found.property_id,
+        }
+    )
+    return {
+        **place,
+        "offset": found.offset,
+        "device": f"{found.device:#04x}",
+        "planned": f"{found.planned:#04x}",
+        "reason": "no_settings_give_it" if found.implausible else "differs",
+        "stored": None
+        if found.setting is None
+        else "setting"
+        if found.setting
+        else "fixed",
+        "parameters": list(found.parameters),
+        "more_parameters": found.more_parameters,
+    }
 
 
 def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
@@ -134,6 +169,14 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
                 "not_read": list(recovered.unread),
                 "differing_bytes": recovered.parameters.differing_bytes,
                 "differing_objects": recovered.parameters.differing_objects,
+                "differences": [
+                    _difference(found)
+                    for found in recovered.parameters.differences[:_DIFFERENCES]
+                ],
+                "more_differences": max(
+                    0, len(recovered.parameters.differences) - _DIFFERENCES
+                ),
+                "differing_bytes_without_place": recovered.parameters.unlocated_bytes,
                 "more_effort_may_help": recovered.parameters.limited,
                 "search_effort": recovered.effort.value,
                 "order_info": recovered.dossier.order_info,
@@ -216,6 +259,7 @@ def _state(
             "total": service.recover_total,
             "address": service.recover_current,
         }
+    kept, shared = kept_and_shared(service.kept_programs)
     return {
         "connected": connected,
         "interrupted": interrupted,
@@ -227,6 +271,8 @@ def _state(
         "search_effort": service.effort.value,
         "catalog_fetch": service.fetch_status or None,
         "catalog_fetch_error": service.fetch_error or None,
+        "differs_from_project": kept,
+        "application_differs_from_project": shared,
         "apply_status": service.apply_status or None,
         "apply_error": service.apply_error or None,
         "apply_warning": service.apply_warning() or None,
@@ -364,6 +410,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         hardware2program_ref_id, product_mask_version, compatibility_checked (master declaration
         available), match_reason (exact | compatible_mask | different_version |
         different_version_compatible_mask). catalog_fetch_error retains download/import errors.
+        differs_from_project and application_differs_from_project list the hardware programs the
+        catalog has from a project with other product data than a download (as in
+        catalog_import_product).
         version_mismatch and version_warning identify a different decoding version even after
         verification. online_versions [{catalog_item_id, product_name, order_number,
         application_version (raw byte)}] lists other versions offered for manual product loading.
@@ -371,7 +420,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         complete (the values found fit what was read), not_read [the parts the device gave
         nothing of, e.g. "group object table" or "memory segment ...": what they hold is
         missing, also when complete is true; a property the device says it does not have is not
-        listed],
+        listed], differing_bytes and differing_objects (how many bytes and group objects do not
+        fit; both 0 when complete), differences (the first 20 of these bytes: [{segment (id of
+        the memory segment) and address (hex, null where the product gives none), or for a
+        property object_index or object_type with occurrence, and property_id; offset (in the
+        segment or property, from 0), device (the byte read) and planned (the byte a download of
+        the values found leaves there), both hex, reason (differs | no_settings_give_it: the byte
+        belongs to a stored value that no settings give; device and planned can be equal, so do
+        not call it a difference), stored (setting: what is there depends on the user's settings
+        | fixed: only hidden values the product fixes are stored there | null: not known), parameters [the texts or names of the parameters stored there, those
+        in use first], more_parameters (how many are not named)}]), more_differences (how many
+        more bytes there are; the snapshot has them all), differing_bytes_without_place (how many
+        of differing_bytes have no known place, e.g. in an older snapshot),
         order_info, friendly_name (the name an IP device holds, which becomes the device's name
         when it is not just its product's text; null for other devices and when it was not read
         in full)} once read back, else null), verify_result (what Verify found of the group
@@ -395,7 +455,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the bus for devices and identify each against the catalog, replacing the last scan; the
         missing exact applications are fetched using the alternative catalog's structured index
         and saved login, then the online manufacturer catalog for unresolved devices. Download
-        failures are reported in catalog_fetch_error. No account is created automatically.
+        failures are reported in catalog_fetch_error, also the request for an account for the
+        alternative catalog, with the devices still without their application that it has. No
+        account is created automatically.
         Only reads from the devices. Waits up to ``timeout`` s for the scan (and the fetch) to
         end; returns the state as recover_status does (``busy`` true when it still runs).
         Unambiguous recoverable devices come selected for the read-back."""
@@ -642,12 +704,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Create a new project at ``path`` (a ".xknx" file; the extension is added when
         missing), close the open one and add every selected device read back to the new one
         (Create New Project…). When the file already exists, the call fails and changes nothing.
-        With ``overwrite`` true it is replaced and its content is lost (project_undo does not
-        bring it back), so ask the user first. The file of the open project is never replaced.
+        With ``overwrite`` true it is replaced (project_undo does not bring it back), so ask the
+        user first. The file of the open project is never replaced.
+        The project in the file replaced is saved as a backup before (kind "import", see
+        backup_list), also when automatic backups are off; backup_restore brings it back. When the
+        backup cannot be written, the call fails and nothing is replaced. A file without an intact
+        project gets no backup and is kept beside it under another name, which ``notices`` tells.
         Devices read only in part are added as recover_add_to_project does.
         Returns {added, failed (how many devices this call tried and could not add), not_read
         (the addresses of the devices that could not be read, so there was nothing to add), path,
-        ...the state as recover_status does}."""
+        replaced_backups (the paths of the backups made, [] when nothing was replaced: tell the
+        user), notices (messages about the switch and the file replaced), ...the state as
+        recover_status does}."""
         recover = service()
         if not recover.chosen():
             raise ToolError(
@@ -656,8 +724,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from xknxeditor.app.plugins.recover.service import project_file
 
         target = project_file(path)
+        project = ctx.api.project
 
-        def _apply() -> tuple[int, int]:
+        def _apply() -> tuple[int, int, list[str], list[str]]:
             if recover.is_open_project(target):
                 raise ToolError(
                     f"{target} is the open project and is never replaced, choose another path"
@@ -667,16 +736,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"{target} already exists, choose another path or pass overwrite=true "
                     "to replace it"
                 )
+            before = len(project.notices)
             added = recover.create_project_and_apply(target, replace=overwrite)
-            return added, recover.apply_failed
+            backups = [str(path) for path in project.replaced_backups]
+            notices = [text for _level, text in project.notices[before:]]
+            return added, recover.apply_failed, backups, notices
 
-        added, failed = replace_project(ctx, _apply, timeout=_SLOW)
+        added, failed, backups, notices = replace_project(ctx, _apply, timeout=_SLOW)
         current = state()
         return {
             "added": added,
             "failed": failed,
             "not_read": _not_read(current),
             "path": str(target),
+            "replaced_backups": backups,
+            "notices": notices,
             **current,
         }
 

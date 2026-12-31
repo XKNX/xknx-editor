@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
-    from xknxeditor.app.memory_read import PreviewSegment
+    from xknxeditor.app.memory_read import PreviewSegment, PreviewTables
     from xknxeditor.download.prepared import PreparedDownload
     from xknxeditor.prod.parser_v2.ui import UiNode
 
@@ -25,7 +25,12 @@ from editor_gui.widgets.dialog import begin_tool_window
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tabs import begin_tab_bar
 from xknxeditor.app.device import Device, device_label
-from xknxeditor.app.memory_read import MemoryReadResult, preview_segments
+from xknxeditor.app.memory_read import (
+    MemoryReadResult,
+    PlannedMemory,
+    planned_memory,
+    preview_segments,
+)
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 from xknxeditor.download.errors import ImageError
@@ -43,7 +48,9 @@ class _Kept:
 
     ui: list[UiNode]
     text_encoding: str
-    segments: dict[str, PreviewSegment] | None = None
+    memory: PlannedMemory | None = None
+    # What the group tables of ``memory`` were built from.
+    tables: PreviewTables | None = None
     param_maps: dict[str, dict[int, tuple[str, str]]] | None = None
 
 
@@ -54,11 +61,13 @@ class MemoryPreviewWindow:
         prepared_image: Callable[[Device], PreparedDownload | None] | None = None,
         read_memory: Callable[[int, str], QueueItem] | None = None,
         generation: Callable[[], int] = lambda: 0,
+        tables: Callable[[Device], PreviewTables | None] = lambda _device: None,
     ) -> None:
         self._prepared_image = prepared_image
         self._get_devices = get_devices
         self._read_memory = read_memory
         self._generation = generation
+        self._tables = tables
         self._owner: tuple[int, int, str, str | None] | None = None
         self._read_item: QueueItem | None = None
         self._read_data: dict[str, MemoryReadResult] = {}
@@ -67,6 +76,9 @@ class MemoryPreviewWindow:
         self._show: bool = False
         self._segments: dict[str, bytes] = {}
         self._base_addrs: dict[str, int] = {}
+        # The bytes of each segment the image does not determine (PreviewSegment.undetermined).
+        self._undetermined: dict[str, bytes] = {}
+        self._tables_error: str | None = None
         self._param_maps: dict[str, dict[int, tuple[str, str]]] = {}
         self._kept: _Kept | None = None
         self._hex_views: dict[str, HexView] = {}
@@ -129,17 +141,23 @@ class MemoryPreviewWindow:
         self._kept = None if running else kept
         return kept
 
-    def _preview_segments(
+    def _planned_memory(
         self, device: Device, prepared: PreparedDownload | None
-    ) -> dict[str, PreviewSegment]:
+    ) -> PlannedMemory:
         if prepared is not None:
             # Depends on the links and the plug-in's data as well.
-            return preview_segments(device, prepared)
+            return PlannedMemory(preview_segments(device, prepared))
+        tables = self._tables(device)
         # Asked before encoding: a change by a script meanwhile gives another state next time.
         kept = self._kept_for(device)
-        if kept.segments is None:
-            kept.segments = preview_segments(device, None)
-        return kept.segments
+        if kept.memory is None or kept.tables != tables:
+            kept.memory = (
+                PlannedMemory(preview_segments(device, None))
+                if tables is None
+                else planned_memory(device, None, tables)
+            )
+            kept.tables = tables
+        return kept.memory
 
     def _memory_param_maps(
         self, device: Device
@@ -172,7 +190,12 @@ class MemoryPreviewWindow:
         # message instead of letting the exception tear down the render loop.
         try:
             prepared = self._prepared_image(device) if self._prepared_image else None
-            segments = self._preview_segments(device, prepared)
+            memory = self._planned_memory(device, prepared)
+            segments = memory.segments
+            self._tables_error = memory.tables_error
+            self._undetermined = {
+                key: segment.undetermined for key, segment in segments.items()
+            }
             self._segments = {key: segment.data for key, segment in segments.items()}
             self._base_addrs = {
                 key: segment.request.address for key, segment in segments.items()
@@ -185,6 +208,7 @@ class MemoryPreviewWindow:
             self._encode_error = None
         except (EncodingError, ImageError, ValueError) as exc:
             self._segments = {}
+            self._tables_error = None
             self._encode_error = str(exc)
         self._param_maps = self._memory_param_maps(device)
 
@@ -201,6 +225,11 @@ class MemoryPreviewWindow:
             imgui.separator()
             if self._file_error is not None:
                 imgui.text_colored(status_color("error"), self._file_error)
+            if self._tables_error is not None:
+                self._render_note(
+                    S.MEMORY_TABLES_MISSING.format(reason=self._tables_error),
+                    status_color("warning"),
+                )
             segments = list(self._segments.items())
             if self._encode_error is not None:
                 imgui.text_disabled(
@@ -213,10 +242,17 @@ class MemoryPreviewWindow:
                     label = f"{seg_id} ({len(data)}B)##seg{i}"
                     if imgui.begin_tab_item(label)[0]:
                         self._render_seg_toolbar(seg_id, data, i)
-                        imgui.separator()
-                        view = self._hex_views.setdefault(seg_id, HexView())
                         read = self._read_data.get(seg_id)
                         actual = read is not None and self._show_device_memory
+                        undetermined = self._undetermined.get(seg_id, b"")
+                        count = undetermined.count(1)
+                        if count and not actual:
+                            self._render_note(
+                                S.MEMORY_UNDETERMINED(count).format(count=count),
+                                imgui.get_style_color_vec4(imgui.Col_.text_disabled),
+                            )
+                        imgui.separator()
+                        view = self._hex_views.setdefault(seg_id, HexView())
                         view.draw(
                             read.data if actual and read is not None else data,
                             read.address
@@ -224,10 +260,17 @@ class MemoryPreviewWindow:
                             else self._base_addrs.get(seg_id, 0),
                             self._param_maps.get(seg_id),
                             data if actual else self._ref_data.get(seg_id),
+                            undetermined,
+                            unknown_in_ref=actual,
                         )
                         imgui.end_tab_item()
                 imgui.end_tab_bar()
         imgui.end()
+
+    def _render_note(self, text: str, color: imgui.ImVec4) -> None:
+        imgui.push_text_wrap_pos(0.0)
+        imgui.text_colored(color, text)
+        imgui.pop_text_wrap_pos()
 
     def _render_device_selector(self, devices: list[Device]) -> None:
         current_idx = 0
