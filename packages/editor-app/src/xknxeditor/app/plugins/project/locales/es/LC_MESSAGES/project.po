@@ -1810,6 +1810,12 @@ msgstr "¿Desea adoptar su número de serie y programar este dispositivo? La pro
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Número de serie {serial} adoptado: la programación empieza de nuevo con él."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "El número de serie {serial} no se ha adoptado y no empieza ninguna programación."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Entretanto se cerró el proyecto o cambió el dispositivo."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Número de serie {serial} adoptado: la programación empieza de nuevo y carga todo en el dispositivo ({scope})."
 

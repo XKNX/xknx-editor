@@ -1271,6 +1271,12 @@ msgstr "Átveszi a sorozatszámát, és beprogramozza ezt az eszközt? A program
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "A(z) {serial} sorozatszám átvéve: a programozás újraindul vele."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "A(z) {serial} sorozatszám nem lett átvéve, és nem indul programozás."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Időközben a projektet bezárták, vagy az eszköz megváltozott."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "A(z) {serial} sorozatszám átvéve: a programozás újraindul, és mindent betölt az eszközbe ({scope})."
 

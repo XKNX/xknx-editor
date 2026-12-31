@@ -1806,6 +1806,12 @@ msgstr "Doni që projekti të përdorë numrin serial të saj dhe ta programoni 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numri serial {serial} u vendos në projekt; programimi rifillon duke përdorur këtë numër."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Numri serial {serial} nuk u vendos në projekt dhe nuk fillon asnjë programim."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Ndërkohë projekti u mbyll ose pajisja u ndryshua."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Numri serial {serial} u vendos në projekt; programimi rifillon dhe ngarkon gjithçka në pajisje ({scope})."
 

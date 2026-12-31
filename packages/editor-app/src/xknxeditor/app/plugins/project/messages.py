@@ -2865,6 +2865,14 @@ class ProjectMessages:
         )
 
     @property
+    def SERIAL_NUMBER_NOT_TAKEN_OVER(self) -> str:
+        return _("Serial number {serial} was not taken over, and no download starts.")
+
+    @property
+    def TAKEOVER_DEVICE_CHANGED(self) -> str:
+        return _("The project was closed or the device was changed meanwhile.")
+
+    @property
     def OTHER_APPLICATION_LOADED(self) -> str:
         return _(
             "The application program currently loaded in the device is different from "

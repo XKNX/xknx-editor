@@ -1810,6 +1810,12 @@ msgstr "Czy przejąć jego numer seryjny i zaprogramować to urządzenie? Progra
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numer seryjny {serial} przejęty: programowanie rozpoczyna się od nowa z tym numerem."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Numer seryjny {serial} nie został przejęty i żadne programowanie się nie rozpoczyna."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "W międzyczasie projekt został zamknięty lub urządzenie zostało zmienione."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Numer seryjny {serial} przejęty: programowanie rozpoczyna się od nowa i wgrywa wszystko do urządzenia ({scope})."
 

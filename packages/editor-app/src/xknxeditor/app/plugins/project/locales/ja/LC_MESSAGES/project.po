@@ -1794,6 +1794,12 @@ msgstr "このシリアル番号を引き継いで、このデバイスにダウ
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "シリアル番号 {serial} を引き継ぎました。この番号でダウンロードをやり直します。"
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "シリアル番号 {serial} は引き継がれず、ダウンロードは開始されません。"
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "その間にプロジェクトが閉じられたか、デバイスが変更されました。"
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "シリアル番号 {serial} を引き継ぎました。ダウンロードをやり直し、すべてをデバイスに書き込みます（{scope}）。"
 

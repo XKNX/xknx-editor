@@ -1803,6 +1803,12 @@ msgstr "Haluatko ottaa sen sarjanumeron käyttöön ja ohjelmoida tämän laitte
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sarjanumero {serial} otettu käyttöön: ohjelmointi alkaa uudelleen sillä."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Sarjanumeroa {serial} ei otettu käyttöön, eikä ohjelmointia aloiteta."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Projekti suljettiin tai laitetta muutettiin sillä välin."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Sarjanumero {serial} otettu käyttöön: ohjelmointi alkaa uudelleen ja lataa laitteeseen kaiken ({scope})."
 
