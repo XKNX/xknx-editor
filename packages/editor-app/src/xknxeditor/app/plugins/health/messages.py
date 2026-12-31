@@ -153,7 +153,18 @@ class HealthMessages:
             count,
         )
 
+    @property
+    def HEALTH_BUS_CURRENT(self) -> str:
+        return _(
+            "{line}: by their product data the devices need {needed}, "
+            "the power supplies give {supplied}"
+        )
+
     # --- checks: the name of each kind of finding, as its group's header shows it ---
+
+    @property
+    def CHECK_BUS_CURRENT(self) -> str:
+        return _("Not Enough Bus Current")
 
     @property
     def CHECK_NO_ADDRESS(self) -> str:
@@ -247,6 +258,15 @@ class HealthMessages:
             "Group objects without a group address.\n"
             "Those with the Communication flag off are not counted, as they neither send nor "
             "receive."
+        )
+
+    @property
+    def CHECK_BUS_CURRENT_HINT(self) -> str:
+        return _(
+            "Lines and segments whose devices need more bus current than the power supplies "
+            "in them give.\n"
+            "Only values from product data count. Nothing is reported without a power supply, "
+            "or when the current of one is unknown."
         )
 
     @property
