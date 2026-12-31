@@ -121,3 +121,9 @@ def test_the_types_are_translated_in_the_window_only(
     assert "1.001 Schalten" in drawn
     # The file is the same in every language.
     assert "1.001 Switch" in filter_table._csv(_table())  # pyright: ignore[reportPrivateUsage]
+
+
+def test_the_file_keeps_the_text_of_a_type_xknx_does_not_know() -> None:
+    entry = FilterTableEntry(0x0A03, "1/2/3", "Fan", "DPST-20-111")
+    text = filter_table._csv(CouplerFilterTable("1.1.0", "Coupler", [entry]))  # pyright: ignore[reportPrivateUsage]
+    assert "20.111 DPT 20.111" in text

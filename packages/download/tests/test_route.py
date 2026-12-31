@@ -27,6 +27,7 @@ from xknxeditor.download.errors import (
 from xknxeditor.download.programmer import DeviceProgrammer, negotiated_apdu_length
 from xknxeditor.download.route import (
     CouplerAnswer,
+    KeptAnswers,
     RouteLimits,
     _read_routing_resource,  # pyright: ignore[reportPrivateUsage]
     ask_coupler,
@@ -426,6 +427,68 @@ async def test_no_coupler_is_asked_after_a_cancellation() -> None:
     # The one left out is still asked when it is needed later.
     await limits.limit(way)
     assert asked == ["1.2.0", "1.0.0"]
+
+
+async def test_a_told_length_is_kept_until_it_is_forgotten() -> None:
+    first, second = _addresses("1.2.0", "1.3.0")
+    asked: list[str] = []
+
+    async def ask(coupler: IndividualAddress) -> CouplerAnswer:
+        asked.append(str(coupler))
+        return CouplerAnswer(55, reached=True)
+
+    kept = KeptAnswers()
+    for _ in range(2):
+        for coupler in (first, second):
+            assert (await kept.answer(coupler, None, ask)).length == 55
+    assert asked == ["1.2.0", "1.3.0"]
+    # One that told a length did not fail.
+    kept.forget_failed()
+    kept.forget(first)
+    for coupler in (first, second):
+        await kept.answer(coupler, None, ask)
+    assert asked[2:] == ["1.2.0"]
+    kept.forget_all()
+    for coupler in (first, second):
+        await kept.answer(coupler, None, ask)
+    assert asked[3:] == ["1.2.0", "1.3.0"]
+
+
+async def test_a_failed_question_is_kept_only_while_others_wait() -> None:
+    (coupler,) = _addresses("1.2.0")
+    asked = 0
+
+    async def ask(_: IndividualAddress) -> CouplerAnswer:
+        nonlocal asked
+        asked += 1
+        return CouplerAnswer(None, reached=True)
+
+    kept = KeptAnswers()
+    for _ in range(2):
+        await kept.answer(coupler, None, ask)
+    assert asked == 2
+    kept.keep_failed = lambda: True
+    for _ in range(2):
+        assert await kept.answer(coupler, None, ask) == CouplerAnswer(
+            None, reached=True
+        )
+    assert asked == 3
+    kept.forget_failed()
+    await kept.answer(coupler, None, ask)
+    assert asked == 4
+
+
+async def test_a_question_with_new_keys_that_fails_leaves_no_old_answer() -> None:
+    (coupler,) = _addresses("1.2.0")
+    lengths = iter([55, None, 128])
+
+    async def ask(_: IndividualAddress) -> CouplerAnswer:
+        return CouplerAnswer(next(lengths), reached=True)
+
+    kept = KeptAnswers()
+    assert (await kept.answer(coupler, "old", ask)).length == 55
+    assert (await kept.answer(coupler, "new", ask)).length is None
+    assert (await kept.answer(coupler, "old", ask)).length == 128
 
 
 async def test_couplers_after_a_standard_frame_one_are_not_asked() -> None:

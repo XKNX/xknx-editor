@@ -1,0 +1,625 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: nb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Denne enheten er konfigurert med Griessers JAX-app, som XKNX Editor ikke kan kjøre. Konfigurasjonen som er laget med den, vises i fanen {tab} og programmeres med den vanlige nedlastingen, men den kan bare endres med den appen."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "Enheten er ikke en Griesser JAX-aktuator."
+
+msgid "Mode"
+msgstr "Modus"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Konfigurert med produsentens app"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Klassisk modus: parametrene er konfigurasjonen, en konfigurasjon lagret av appen brukes ikke"
+
+msgid "Stored Configuration"
+msgstr "Lagret konfigurasjon"
+
+msgid "None"
+msgstr "Ingen"
+
+msgid "Stored with the device"
+msgstr "Lagret med enheten"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Laget med en annen app fra produsenten ({app})"
+
+msgid "Storage Version"
+msgstr "Lagringsversjon"
+
+msgid "App Version"
+msgstr "Appversjon"
+
+msgid "Parameters"
+msgstr "Parametre"
+
+msgid "They hold the stored configuration"
+msgstr "De inneholder den lagrede konfigurasjonen"
+
+msgid "They do not hold the stored configuration"
+msgstr "De inneholder ikke den lagrede konfigurasjonen"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "Parametrene inneholder ikke den lagrede konfigurasjonen. En nedlasting programmerer parametrene slik de er; åpne enheten i produsentens app for å skrive konfigurasjonen inn i dem igjen."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "Konfigurasjonen i parametrene kan ikke leses: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "Den lagrede konfigurasjonen ble lagret av en eldre versjon av produsentens app (lagringsversjon {version}). Åpne enheten én gang i appen for å oppdatere den."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "Den lagrede konfigurasjonen ble lagret av en nyere versjon av produsentens app (lagringsversjon {version}), som XKNX Editor ikke kan lese ennå."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Den lagrede konfigurasjonen kan ikke leses: {error}"
+
+msgid "Device"
+msgstr "Enhet"
+
+msgid "Channel {number}"
+msgstr "Kanal {number}"
+
+msgid "Inactive"
+msgstr "Inaktiv"
+
+msgid "No functions"
+msgstr "Ingen funksjoner"
+
+msgid "High priority"
+msgstr "Høy prioritet"
+
+msgid "Low priority"
+msgstr "Lav prioritet"
+
+msgid "Local Inputs"
+msgstr "Lokale innganger"
+
+msgid "LEDs"
+msgstr "LED-er"
+
+msgid "Inputs"
+msgstr "Innganger"
+
+msgid "Outputs"
+msgstr "Utganger"
+
+msgid "Group Objects"
+msgstr "Gruppeobjekter"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "Gruppeobjektene som konfigurasjonen bruker, slik parametrene angir dem. Klikk på en rad for å vise objektet i fanen Gruppeobjekter."
+
+msgid "Firmware Modules"
+msgstr "Fastvaremoduler"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "Modulene i enhetens fastvare som konfigurasjonen trenger."
+
+msgid "Setting"
+msgstr "Innstilling"
+
+msgid "Value"
+msgstr "Verdi"
+
+msgid "Kind"
+msgstr "Art"
+
+msgid "Number"
+msgstr "Nummer"
+
+msgid "Group Object"
+msgstr "Gruppeobjekt"
+
+msgid "Name"
+msgstr "Navn"
+
+msgid "Size"
+msgstr "Størrelse"
+
+msgid "Function"
+msgstr "Funksjon"
+
+msgid "Channels"
+msgstr "Kanaler"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Viser gruppeobjektet i fanen Gruppeobjekter."
+
+msgid "The device has no group object with this number."
+msgstr "Enheten har ikke noe gruppeobjekt med dette nummeret."
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "No"
+msgstr "Nei"
+
+msgid "Stack"
+msgstr "Stabel"
+
+msgid "Functions of Equal Priority"
+msgstr "Funksjoner med lik prioritet"
+
+msgid "Path"
+msgstr "Bane"
+
+msgid "Channel Settings"
+msgstr "Kanalinnstillinger"
+
+msgid "Operation"
+msgstr "Betjening"
+
+msgid "Automatic Mode"
+msgstr "Automatisk modus"
+
+msgid "Command Input"
+msgstr "Kommandoinngang"
+
+msgid "Safety Command Input"
+msgstr "Kommandoinngang for sikkerhet"
+
+msgid "BMS Control"
+msgstr "SD-styring"
+
+msgid "Safety BMS Control"
+msgstr "SD-styring for sikkerhet"
+
+msgid "Scene"
+msgstr "Scene"
+
+msgid "Switch 2-Fold"
+msgstr "Dobbel bryter"
+
+msgid "Switch 4-Fold"
+msgstr "Firedobbel bryter"
+
+msgid "Griesser Object: Operation"
+msgstr "Griesser-objekt: betjening"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Griesser-objekt: automatisk modus"
+
+msgid "Griesser Object: Time"
+msgstr "Griesser-objekt: tid"
+
+msgid "Griesser Object: Safety"
+msgstr "Griesser-objekt: sikkerhet"
+
+msgid "Room Template"
+msgstr "Rommal"
+
+msgid "Group object (input)"
+msgstr "Gruppeobjekt (inngang)"
+
+msgid "Local input"
+msgstr "Lokal inngang"
+
+msgid "Radio input"
+msgstr "Radioinngang"
+
+msgid "Group object (output)"
+msgstr "Gruppeobjekt (utgang)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Sperre"
+
+msgid "Limitation"
+msgstr "Begrensning"
+
+msgid "Command Behaviour"
+msgstr "Kommandoatferd"
+
+msgid "Facade Product"
+msgstr "Fasadeprodukt"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "Shading Positions"
+msgstr "Skyggeposisjoner"
+
+msgid "Initial Behaviour"
+msgstr "Startatferd"
+
+msgid "Feedback"
+msgstr "Tilbakemelding"
+
+msgid "Status Feedback"
+msgstr "Statustilbakemelding"
+
+msgid "Operating Data"
+msgstr "Driftsdata"
+
+msgid "Building Management"
+msgstr "Sentral driftskontroll"
+
+msgid "Description"
+msgstr "Beskrivelse"
+
+msgid "Device LED"
+msgstr "LED på enheten"
+
+msgid "Limitations of Lower Functions"
+msgstr "Begrensninger fra lavere funksjoner"
+
+msgid "Operating Philosophy"
+msgstr "Betjeningsfilosofi"
+
+msgid "Diagnostic Logging"
+msgstr "Diagnoselogging"
+
+msgid "Debug Logging"
+msgstr "Feilsøkingslogging"
+
+msgid "Lock-Out Ends After"
+msgstr "Sperre avsluttes etter"
+
+msgid "Limited To"
+msgstr "Begrenset til"
+
+msgid "Free Positions"
+msgstr "Frie posisjoner"
+
+msgid "Free Height"
+msgstr "Fri høyde"
+
+msgid "Free Angle"
+msgstr "Fri vinkel"
+
+msgid "Commands For"
+msgstr "Kommandoer for"
+
+msgid "Repeat After Lock-Out"
+msgstr "Gjenta etter sperre"
+
+msgid "Commands Reset"
+msgstr "Tilbakestilling av kommandoer"
+
+msgid "Input"
+msgstr "Inngang"
+
+msgid "Contacts"
+msgstr "Kontakter"
+
+msgid "LED Display"
+msgstr "LED-visning"
+
+msgid "Bus Objects"
+msgstr "Bussobjekter"
+
+msgid "Product"
+msgstr "Produkt"
+
+msgid "Product Family"
+msgstr "Produktfamilie"
+
+msgid "Product Type"
+msgstr "Produkttype"
+
+msgid "Slat Turnover Time"
+msgstr "Lamellvendetid"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Lamellvendetid (åpen)"
+
+msgid "Step Time"
+msgstr "Trinntid"
+
+msgid "Step Behaviour"
+msgstr "Trinnatferd"
+
+msgid "Positioning"
+msgstr "Posisjonering"
+
+msgid "Play at Turnover"
+msgstr "Slark ved vending"
+
+msgid "Limit Switches"
+msgstr "Endebrytere"
+
+msgid "Edition"
+msgstr "Utgave"
+
+msgid "Relay Switch Time"
+msgstr "Relékoblingstid"
+
+msgid "Transit Time Measurement"
+msgstr "Kjøretidsmåling"
+
+msgid "Transit Time Up"
+msgstr "Kjøretid opp"
+
+msgid "Transit Time Down"
+msgstr "Kjøretid ned"
+
+msgid "Follow-Up Time Up"
+msgstr "Etterløpstid opp"
+
+msgid "Follow-Up Time Down"
+msgstr "Etterløpstid ned"
+
+msgid "Start-Up Delay"
+msgstr "Oppstartsforsinkelse"
+
+msgid "Swapped Inputs"
+msgstr "Byttede innganger"
+
+msgid "Shading Position"
+msgstr "Skyggeposisjon"
+
+msgid "Position Correction"
+msgstr "Posisjonskorrigering"
+
+msgid "On Bus Failure"
+msgstr "Ved bussbortfall"
+
+msgid "On Bus Return"
+msgstr "Ved bussgjenoppretting"
+
+msgid "On Power Return"
+msgstr "Ved strømgjenoppretting"
+
+msgid "After a Reset"
+msgstr "Etter en tilbakestilling"
+
+msgid "Send Position"
+msgstr "Send posisjon"
+
+msgid "Position Feedback"
+msgstr "Posisjonstilbakemelding"
+
+msgid "Send Again"
+msgstr "Send på nytt"
+
+msgid "Sending Step"
+msgstr "Sendetrinn"
+
+msgid "Motor Operating Hours"
+msgstr "Motorens driftstimer"
+
+msgid "Blind Operating Hours"
+msgstr "Solskjermingens driftstimer"
+
+msgid "Motor Cycles"
+msgstr "Motorsykluser"
+
+msgid "Relay Cycles"
+msgstr "Relésykluser"
+
+msgid "Motor Overcurrent"
+msgstr "Motoroverstrøm"
+
+msgid "Motor Power"
+msgstr "Motoreffekt"
+
+msgid "Device Voltage"
+msgstr "Enhetens spenning"
+
+msgid "Send BMS Object"
+msgstr "Send SD-objekt"
+
+msgid "BMS Coding"
+msgstr "SD-koding"
+
+msgid "Upper End Position"
+msgstr "Øvre endeposisjon"
+
+msgid "Lower End Position"
+msgstr "Nedre endeposisjon"
+
+msgid "In the Shading Area"
+msgstr "I skyggeområdet"
+
+msgid "Target Reached"
+msgstr "Mål nådd"
+
+msgid "Position Unknown"
+msgstr "Ukjent posisjon"
+
+msgid "Up Not Possible"
+msgstr "Opp ikke mulig"
+
+msgid "Angle Not Possible"
+msgstr "Vinkel ikke mulig"
+
+msgid "Restricted Operation"
+msgstr "Begrenset drift"
+
+msgid "Check Motor"
+msgstr "Kontroller motor"
+
+msgid "Check Installation"
+msgstr "Kontroller installasjon"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Sperre for automatisk modus"
+
+msgid "Operation Lock-Out"
+msgstr "Betjeningssperre"
+
+msgid "Safety Lock-Out"
+msgstr "Sikkerhetssperre"
+
+msgid "Channel Defect"
+msgstr "Kanalfeil"
+
+msgid "On"
+msgstr "På"
+
+msgid "Off"
+msgstr "Av"
+
+msgid "Always on"
+msgstr "Alltid på"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "I 30 minutter etter en tilbakestilling eller et trykk på en testknapp"
+
+msgid "Always off"
+msgstr "Alltid av"
+
+msgid "Taken into account"
+msgstr "Tas hensyn til"
+
+msgid "Not taken into account"
+msgstr "Tas ikke hensyn til"
+
+msgid "KNX standard"
+msgstr "KNX-standard"
+
+msgid "Off (eco mode)"
+msgstr "Av (økomodus)"
+
+msgid "Positions P1 to P4"
+msgstr "Posisjonene P1 til P4"
+
+msgid "Height"
+msgstr "Høyde"
+
+msgid "Angle"
+msgstr "Vinkel"
+
+msgid "Height and angle"
+msgstr "Høyde og vinkel"
+
+msgid "Safety"
+msgstr "Sikkerhet"
+
+msgid "Automatic mode"
+msgstr "Automatisk modus"
+
+msgid "Those before the lock-out"
+msgstr "De som kom før sperren"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Never"
+msgstr "Aldri"
+
+msgid "When a lock-out starts"
+msgstr "Når en sperre starter"
+
+msgid "When a lock-out ends"
+msgstr "Når en sperre avsluttes"
+
+msgid "Bus"
+msgstr "Buss"
+
+msgid "Radio"
+msgstr "Radio"
+
+msgid "Up"
+msgstr "Opp"
+
+msgid "Down 1"
+msgstr "Ned 1"
+
+msgid "Down"
+msgstr "Ned"
+
+msgid "Status of the channel"
+msgstr "Kanalens status"
+
+msgid "From the bus"
+msgstr "Fra bussen"
+
+msgid "Only 1-bit objects"
+msgstr "Bare 1-bit-objekter"
+
+msgid "All objects"
+msgstr "Alle objekter"
+
+msgid "From the top"
+msgstr "Ovenfra"
+
+msgid "From the bottom"
+msgstr "Nedenfra"
+
+msgid "From the top or the bottom"
+msgstr "Ovenfra eller nedenfra"
+
+msgid "2 limit switches"
+msgstr "2 endebrytere"
+
+msgid "3 limit switches"
+msgstr "3 endebrytere"
+
+msgid "Down 1 and Down 2"
+msgstr "Ned 1 og ned 2"
+
+msgid "Up and Down"
+msgstr "Opp og ned"
+
+msgid "Down 2"
+msgstr "Ned 2"
+
+msgid "Not active"
+msgstr "Ikke aktiv"
+
+msgid "No positioning"
+msgstr "Ingen posisjonering"
+
+msgid "Shading position"
+msgstr "Skyggeposisjon"
+
+msgid "Position P1 to P4"
+msgstr "Posisjon P1 til P4"
+
+msgid "Only when read"
+msgstr "Bare ved lesing"
+
+msgid "When the target is reached"
+msgstr "Når målet er nådd"
+
+msgid "When the position changes"
+msgstr "Når posisjonen endres"
+
+msgid "Can be suppressed"
+msgstr "Kan undertrykkes"
+
+msgid "Always active"
+msgstr "Alltid aktiv"
+
+msgid "1-bit object"
+msgstr "1-bit-objekt"
+
+msgid "RGB object"
+msgstr "RGB-objekt"
+
+msgid "RGB and 1-bit objects"
+msgstr "RGB- og 1-bit-objekter"
+
+msgid "When the limit is exceeded"
+msgstr "Når grensen overskrides"
+
+msgid "When a fault changes"
+msgstr "Når en feil endres"
+
+msgid "On every change"
+msgstr "Ved hver endring"
+
+msgid "{position} Time"
+msgstr "{position}-tid"
+
+msgid "{position} Measured From"
+msgstr "{position} målt fra"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "Delt med kanal {channels}"
+msgstr[1] "Delt med kanalene {channels}"

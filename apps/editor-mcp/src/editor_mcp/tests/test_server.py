@@ -2227,7 +2227,10 @@ async def test_programming_tools_record_the_download(
 
     from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.errors import PartialDownloadError, RestartUnconfirmed
+    from xknxeditor.download.load_state import LoadState
     from xknxeditor.download.master_reset import MasterResetResult
+    from xknxeditor.download.partial import GroupTablesNotLoaded
+    from xknxeditor.download.preflight import LoadablePart
 
     ctx = _build_ctx(tmp_path)
     connection = ctx.api.connection
@@ -2398,6 +2401,23 @@ async def test_programming_tools_record_the_download(
                 },
             )
         ]
+
+        # One refused because of an unloaded table wrote nothing.
+        refused: Future[Any] = Future()
+        refused.set_exception(
+            GroupTablesNotLoaded([(LoadablePart.ADDRESS_TABLE, LoadState.UNLOADED)])
+        )
+        marked: list[int] = []
+        monkeypatch.setattr(
+            ctx.api.project, "record_group_tables_not_loaded", marked.append
+        )
+        monkeypatch.setattr(connection, "program_device", lambda *a, **k: refused)
+        with pytest.raises(Exception, match="address table"):
+            await client.call_tool(
+                "connection_program_device", {"node_id": node_id, "scope": "PARAMETERS"}
+            )
+        assert marked == [node_id]
+        assert len(interrupted) == 1
 
         # The headless server has no queue. Never apply the first project's results
         # to a second project opened before the bus operation finishes.

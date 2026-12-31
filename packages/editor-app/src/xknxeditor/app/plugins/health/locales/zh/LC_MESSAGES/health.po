@@ -268,3 +268,19 @@ msgid ""
 msgstr ""
 "没有组地址的组对象。\n"
 "“通讯”标志已关闭的对象不计入，因为它们既不发送也不接收。"
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}：根据产品数据，设备需要 {needed}，电源提供 {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "总线电流不足"
+
+msgid "Go to Line"
+msgstr "转到支线"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"设备所需总线电流超过其中电源所提供电流的支线和段。\n"
+"仅计算产品数据中的值。没有电源或某个电源的电流未知时不报告。"

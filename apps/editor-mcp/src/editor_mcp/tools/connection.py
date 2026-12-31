@@ -350,7 +350,13 @@ def finished(ended: QueueItem) -> QueueItem:
     if ended.state is OperationState.FINISHED:
         return ended
     if ended.state is OperationState.CANCELED:
-        raise ToolError(ended.message or S.OPERATION_CANCELED_BY_USER)
+        message = ended.message or S.OPERATION_CANCELED_BY_USER
+        if ended.followed_by is not None:
+            message += (
+                f" Do not download again: the new operation has the operation_id "
+                f"{ended.followed_by}; see connection_operations for how it ends."
+            )
+        raise ToolError(message)
     raise ToolError(ended.message or "the operation failed")
 
 
@@ -1503,13 +1509,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is not loaded or unloaded: the call fails with the mask version that answered and the
         expected one. Check which device uses the address before retrying.
 
+        A download of a part fails before it writes anything when the device tells that its address
+        table or association table is not loaded and that part does not load it. The error names the
+        table, and the project marks the application as not loaded: program with scope APPLICATION
+        then (PARTIAL does so by itself).
+
         A FULL download of a device that answers at its address reads its serial number, and the
         project records it when it has none for the device. When the project has another one, every
         download of the application or a part of it asks before it writes anything
         (awaiting_serial_number_answer in connection_operations, answered with
         connection_answer_serial_number; after a yes the download starts again: one of the parameters
         or the group communication, also from PARTIAL, as APPLICATION, which loads everything but
-        the individual address into that device, any other with the same scope); without the
+        the individual address into that device, any other with the same scope). It starts again as
+        a new operation: this call then ends with an error that names its ``operation_id``. That is
+        no failure: do not download again, but look at that operation with connection_operations.
+        When the project was closed or the device changed while the question was open, nothing is
+        taken over and nothing starts, and the error says so. Without the
         editor's operations queue it fails and names both numbers. A question nobody answers ends
         the call after ``timeout``; the error then names it. An UNLOAD or UNLOAD_ALL does not ask:
         it fails before it writes anything and names both numbers. Check then that it is the right
@@ -1614,6 +1629,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from xknxeditor.app.device_info import serial_from_project
         from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.errors import PartialDownloadError
+        from xknxeditor.download.partial import GroupTablesNotLoaded
         from xknxeditor.proj import ProjectPasswordRequired
 
         try:
@@ -1703,6 +1719,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             tool_key_loaded=key_loaded,
                             tool_key_sent=key_sent,
                         ),
+                        completed=True,
+                    )
+            if isinstance(error, GroupTablesNotLoaded):
+                with contextlib.suppress(ToolError):
+                    _for_target(
+                        target,
+                        lambda: ctx.api.project.record_group_tables_not_loaded(nid),
                         completed=True,
                     )
             raise

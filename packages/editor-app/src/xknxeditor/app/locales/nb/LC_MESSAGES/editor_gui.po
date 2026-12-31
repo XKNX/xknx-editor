@@ -1863,6 +1863,21 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} gruppeobjekt er koblet til gruppeadresser som ikke er i prosjektet. Disse koblingene ble utelatt: {objects}"
 msgstr[1] "{count} gruppeobjekter er koblet til gruppeadresser som ikke er i prosjektet. Disse koblingene ble utelatt: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} produktfil er skadet i originalfilen: {files}. Prosjektet kan ikke eksporteres på grunn av den. Skaff en uskadd kopi av originalfilen, og importer den."
+msgstr[1] "{count} produktfiler er skadet i originalfilen: {files}. Prosjektet kan ikke eksporteres på grunn av dem. Skaff en uskadd kopi av originalfilen, og importer den."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} produktfil var allerede skadet i filen dette prosjektet ble importert fra. Importer prosjektet på nytt fra en uskadd kopi av filen:"
+msgstr[1] "{count} produktfiler var allerede skadet i filen dette prosjektet ble importert fra. Importer prosjektet på nytt fra en uskadd kopi av filen:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} enhetssertifikat i originalfilen kan ikke brukes, fordi serienummeret eller nøkkelen ikke er gyldig: {serials}. Legg det til på nytt fra etiketten på enheten før du setter enheten sikkert i drift."
+msgstr[1] "{count} enhetssertifikater i originalfilen kan ikke brukes, fordi serienumrene eller nøklene ikke er gyldige: {serials}. Legg dem til på nytt fra etikettene på enhetene før du setter enhetene sikkert i drift."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} og {count} til"
