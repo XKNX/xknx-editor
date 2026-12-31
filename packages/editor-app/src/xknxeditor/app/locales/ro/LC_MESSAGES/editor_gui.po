@@ -1732,6 +1732,12 @@ msgstr "Folosește oricum această versiune ETS netestată"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Exportat prin ETS și certificat pentru {name}."
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Adaugă proiectul în ETS 6 în loc să salvezi un fișier"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "Proiectul este acum în ETS 6, cu ID-ul {project}, licențiat pentru {name}. Deschideți-l în ETS 6."
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Nu a fost găsit niciun ETS instalat sau acesta nu este Windows."
 

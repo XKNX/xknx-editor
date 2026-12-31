@@ -1727,6 +1727,12 @@ msgstr "A nem tesztelt ETS-verzió használata mindenképp"
 msgid "Exported through ETS and certified for {name}."
 msgstr "ETS-sel exportálva és tanúsítva ehhez: {name}."
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "A projekt hozzáadása az ETS 6-hoz fájl mentése helyett"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "A projekt most már az ETS 6-ban van {project} azonosítóval, {name} licencével. Nyissa meg az ETS 6-ban."
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Nem található telepített ETS, vagy ez nem Windows."
 

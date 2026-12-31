@@ -1226,6 +1226,17 @@ class MenuStrings:
         return _("Exported through ETS and certified for {name}.")
 
     @property
+    def MYKNX_ETS_ADD_TO_STORE(self) -> str:
+        return _("Add the project to ETS 6 instead of saving a file")
+
+    @property
+    def MYKNX_ETS_DONE_ADDED(self) -> str:
+        return _(
+            "The project is in ETS 6 now, with the ID {project}, licensed for {name}. "
+            "Open it in ETS 6."
+        )
+
+    @property
     def MYKNX_SIGN_ETS_RUNNING(self) -> str:
         return _(
             "ETS must not be running on any computer with this MyKNX account while you log in "

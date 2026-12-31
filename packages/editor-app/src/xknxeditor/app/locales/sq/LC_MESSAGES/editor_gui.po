@@ -1658,6 +1658,12 @@ msgstr "Përdor gjithsesi këtë version të patestuar të ETS"
 msgid "Exported through ETS and certified for {name}."
 msgstr "U eksportua përmes ETS-së dhe u certifikua për {name}."
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Shto projektin në ETS 6 në vend që të ruash një skedar"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "Projekti tani është në ETS 6 me ID-në {project}, i licencuar për {name}. Hapeni në ETS 6."
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Nuk u gjet asnjë ETS e instaluar, ose ky sistem nuk është Windows."
 

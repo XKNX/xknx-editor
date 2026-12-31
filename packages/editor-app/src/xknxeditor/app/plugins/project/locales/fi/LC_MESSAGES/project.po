@@ -312,6 +312,9 @@ msgstr "Plugin-tiedot {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "B.E.G.:n DALI-yhdyskäytävän tallennettu määritys"
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Yhdyskäytävän valaisimet ja anturit, joita projekti ei tunne: {count}. Tämä lataus saa yhdyskäytävän unohtamaan ne. Jos haluat säilyttää ne, lue ensin DALI-linja välilehdellä \"{tab}\" ja ota tulos projektiin."
 
@@ -1826,6 +1829,15 @@ msgstr "Haluatko korvata sovellusohjelman (tämä voi viedä muutaman minuutin)?
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Laitteeseen ladattu sovellusohjelma ei vastaa projisoitua sovellusohjelmaa. Voit kokeilla osittaisen latauksen sijaan täyttä latausta."
+
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Laitteen sovellusohjelma ei ole kokonaan ladattu (lataustila: {state}), joten mitään ei kirjoitettu. Lataa koko sovellus ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Laitteen PEI-ohjelma ei ole kokonaan ladattu (lataustila: {state}), joten mitään ei kirjoitettu. Lataa koko sovellus ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Tuntematon, {number}"
 
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Ei ladattuna laitteessa: {tables}. Osittainen lataus ei lataa tätä, joten mitään ei kirjoitettu. Lataa koko sovellus ({scope})."

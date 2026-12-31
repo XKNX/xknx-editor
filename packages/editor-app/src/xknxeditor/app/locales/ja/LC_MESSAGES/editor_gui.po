@@ -1653,6 +1653,12 @@ msgstr "このテストされていない ETS バージョンをそのまま使�
 msgid "Exported through ETS and certified for {name}."
 msgstr "ETS 経由でエクスポートし、{name} 用に証明しました。"
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "ファイルを保存する代わりにプロジェクトを ETS 6 に追加する"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "プロジェクトは ID {project} で ETS 6 に追加されました（{name} のライセンス）。ETS 6 で開いてください。"
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "インストール済みの ETS が見つからないか、これは Windows ではありません。"
 

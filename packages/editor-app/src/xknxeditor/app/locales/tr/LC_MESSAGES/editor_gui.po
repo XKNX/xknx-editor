@@ -1658,6 +1658,12 @@ msgstr "Bu test edilmemiş ETS sürümünü yine de kullan"
 msgid "Exported through ETS and certified for {name}."
 msgstr "ETS ile dışa aktarıldı ve {name} için sertifikalandı."
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Dosya kaydetmek yerine projeyi ETS 6'ya ekle"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "Proje artık {project} kimliğiyle ETS 6’da, {name} için lisanslı. Projeyi ETS 6’da açın."
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Kurulu bir ETS bulunamadı veya bu bir Windows değil."
 

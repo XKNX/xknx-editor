@@ -116,6 +116,14 @@ class GriesserStrings:
         return _("No library has this product.")
 
     @property
+    def UNKNOWN_MOTOR(self) -> str:
+        return _("There is no such motor.")
+
+    @property
+    def ONLY_CHANNEL(self) -> str:
+        return _("The device has no other channel.")
+
+    @property
     def UNKNOWN_CHANNEL(self) -> str:
         return _("The device has no channel {channel}.")
 

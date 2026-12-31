@@ -1663,6 +1663,12 @@ msgstr "Всё равно использовать эту непроверенн
 msgid "Exported through ETS and certified for {name}."
 msgstr "Экспортировано через ETS и сертифицировано для {name}."
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Добавить проект в ETS 6 вместо сохранения файла"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "Проект теперь в ETS 6 с идентификатором {project}, лицензия: {name}. Откройте его в ETS 6."
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Установленный ETS не найден или это не Windows."
 

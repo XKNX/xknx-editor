@@ -58,6 +58,8 @@ _HEBREW_FONTS = (
     "fonts/NotoSansHebrew-Bold.ttf",
 )
 
+_ASSETS = Path(__file__).parents[1] / "assets"
+
 # imgui-bundle represents ImFontConfig's void pointer as a nanobind capsule.
 _font_data_capsule = ctypes.pythonapi.PyCapsule_New
 _font_data_capsule.argtypes = (ctypes.c_void_p, ctypes.c_char_p, ctypes.c_void_p)
@@ -114,6 +116,13 @@ def follow_language() -> None:
 
 def _wanted_cjk_order() -> tuple[str, ...]:
     return ("jp", "sc") if get_locale() == "ja" else ("sc", "jp")
+
+
+def text_font_files() -> list[Path]:
+    """The files the regular font is made of in the UI language of now, in the order they are
+    asked for a character; for texts drawn elsewhere, such as in a PDF."""
+    cjk = [_CJK_FONTS[script][0] for script in _wanted_cjk_order()]
+    return [_ASSETS / name for name in (_DEFAULT_FONT, _HEBREW_FONTS[0], *cjk)]
 
 
 @cache

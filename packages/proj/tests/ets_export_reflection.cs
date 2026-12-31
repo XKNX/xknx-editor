@@ -53,6 +53,9 @@ internal static class ReflectionChecks
         break;
       case "arguments":
         return PrintPassword(args);
+      case "store":
+        AddsToStore();
+        break;
       case "scrub":
         var scrubbed = Text.Scrub(new SecretScanner(new[] { "hunter2-password", "Jane Doe", "Example Company" }),
           "login of jane.doe@example.org with hunter2-password, session 3f2b8c1e-9d4a-4c55-b1e2-7a6f0e9d1c3b, "
@@ -95,15 +98,88 @@ internal static class ReflectionChecks
   private static int PrintPassword(string[] args)
   {
     string ets, input, output, password, error;
-    bool untested;
+    bool untested, keep;
     var rest = new string[args.Length - 2];
     Array.Copy(args, 2, rest, 0, rest.Length);
     var parsed = args[1] == "ets5"
       ? Ets5Arguments.ParseArgs(rest, out ets, out input, out output, out password, out untested, out error)
-      : Ets6Arguments.ParseArgs(rest, out ets, out input, out output, out password, out untested, out error);
+      : Ets6Arguments.ParseArgs(rest, out ets, out input, out output, out password, out untested, out keep, out error);
     var bytes = System.Text.Encoding.UTF8.GetBytes(parsed ? password ?? "NONE" : "ERROR");
     using (var stdout = Console.OpenStandardOutput()) stdout.Write(bytes, 0, bytes.Length);
     return 0;
+  }
+
+  private static void AddsToStore()
+  {
+    var root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "xknx-store-" + Guid.NewGuid().ToString("N"));
+    const string guid = "17727eba-16e9-4445-a058-4b22c580963f";
+    Action ready = () => { };
+    try
+    {
+      var saved = System.IO.Path.Combine(root, "saved");
+      var store = System.IO.Path.Combine(root, "store");
+      var project = System.IO.Path.Combine(saved, "P-02DF");
+      System.IO.Directory.CreateDirectory(System.IO.Path.Combine(project, "data"));
+      System.IO.Directory.CreateDirectory(System.IO.Path.Combine(saved, "Usage"));
+      System.IO.File.WriteAllText(System.IO.Path.Combine(project, "P"),
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?><Project><ProjInfo Name=\"House\" Guid=\"" + guid + "\" /></Project>");
+      System.IO.File.WriteAllText(System.IO.Path.Combine(project, "data", "I"), "installation");
+
+      Require(ProjectStoreCopy.Add(saved, store, guid, ready) == "P-02DF");
+      Require(System.IO.File.ReadAllText(System.IO.Path.Combine(store, "P-02DF", "data", "I")) == "installation");
+      Require(System.IO.Directory.GetFileSystemEntries(store).Length == 1);
+
+      // The same ID, or the same project under another ID, is never replaced.
+      Fails(() => ProjectStoreCopy.Add(saved, store, guid, ready), "with the ID P-02DF");
+      var other = System.IO.Path.Combine(root, "other");
+      System.IO.Directory.CreateDirectory(other);
+      System.IO.Directory.Move(System.IO.Path.Combine(store, "P-02DF"), System.IO.Path.Combine(other, "P-0441"));
+      Fails(() => ProjectStoreCopy.Add(saved, other, guid, ready), "this project as P-0441");
+      Require(System.IO.Directory.GetFileSystemEntries(other).Length == 1);
+
+      // A restore point of the ID counts as taken.
+      var restored = System.IO.Path.Combine(root, "restored");
+      System.IO.Directory.CreateDirectory(restored);
+      System.IO.File.WriteAllText(System.IO.Path.Combine(restored, "P-02DF_2026-09-05-13-46-18-862.restorepoint"), "");
+      Fails(() => ProjectStoreCopy.Add(saved, restored, guid, ready), "restore points with the ID P-02DF");
+
+      // So does the project an interrupted export put aside.
+      var aside = System.IO.Path.Combine(root, "aside");
+      System.IO.Directory.CreateDirectory(System.IO.Path.Combine(aside, ".P-02DF.xknxtmp", "old"));
+      Fails(() => ProjectStoreCopy.Add(saved, aside, guid, ready), "with the ID P-02DF");
+
+      // A check right before the move stops it and leaves nothing behind.
+      var stopped = System.IO.Path.Combine(root, "stopped");
+      Fails(() => ProjectStoreCopy.Add(saved, stopped, guid,
+        () => { throw new FailureException("ETS is running"); }), "ETS is running");
+      Require(System.IO.Directory.GetFileSystemEntries(stopped).Length == 0);
+
+      // The same GUID in another spelling is the same project; a GUID that cannot be read stops it too.
+      System.IO.File.WriteAllText(System.IO.Path.Combine(other, "P-0441", "P"),
+        "<Project><ProjInfo Guid=\"{" + guid.ToUpperInvariant() + "}\" /></Project>");
+      Fails(() => ProjectStoreCopy.Add(saved, other, guid, ready), "this project as P-0441");
+      System.IO.File.WriteAllText(System.IO.Path.Combine(other, "P-0441", "P"), "not xml");
+      Fails(() => ProjectStoreCopy.Add(saved, other, guid, ready), "P-0441 in ETS could not be read");
+      System.IO.File.Delete(System.IO.Path.Combine(other, "P-0441", "P"));
+      Fails(() => ProjectStoreCopy.Add(saved, other, guid, ready), "P-0441 in ETS could not be read");
+
+      // A store that is not there yet is created; its fingerprint stays that of an empty one, and the
+      // staged copy is not counted.
+      var created = System.IO.Path.Combine(root, "created");
+      var before = StoreFingerprint.Of(created);
+      Require(ProjectStoreCopy.Add(saved, created, guid,
+        () => Require(StoreFingerprint.Of(created) == before)) == "P-02DF");
+      Require(StoreFingerprint.Of(created) != before);
+
+      Fails(() => ProjectStoreCopy.Add(saved, System.IO.Path.Combine(root, "empty"), "", ready), "no project GUID");
+      Fails(() => ProjectStoreCopy.Add(saved, System.IO.Path.Combine(root, "empty"), "not a guid", ready), "no project GUID");
+      System.IO.Directory.CreateDirectory(System.IO.Path.Combine(saved, "P-0001"));
+      Fails(() => ProjectStoreCopy.Add(saved, System.IO.Path.Combine(root, "empty"), guid, ready), "saved 2 projects");
+    }
+    finally
+    {
+      System.IO.Directory.Delete(root, true);
+    }
   }
 
   private static void Require(bool condition)

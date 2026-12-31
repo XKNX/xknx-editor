@@ -1653,6 +1653,12 @@ msgstr "仍然使用此未经测试的 ETS 版本"
 msgid "Exported through ETS and certified for {name}."
 msgstr "已通过 ETS 导出并为 {name} 认证。"
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "将项目添加到 ETS 6，而不是保存文件"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "该项目现已在 ETS 6 中，ID 为 {project}，许可证属于 {name}。请在 ETS 6 中打开它。"
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "未找到已安装的 ETS，或此系统不是 Windows。"
 

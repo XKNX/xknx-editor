@@ -1658,6 +1658,12 @@ msgstr "Χρήση αυτής της μη δοκιμασμένης έκδοση�
 msgid "Exported through ETS and certified for {name}."
 msgstr "Εξήχθη μέσω ETS και πιστοποιήθηκε για {name}."
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Προσθήκη του έργου στο ETS 6 αντί για αποθήκευση αρχείου"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "Το έργο βρίσκεται τώρα στο ETS 6 με το αναγνωριστικό {project}, με άδεια για {name}. Ανοίξτε το στο ETS 6."
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Δεν βρέθηκε εγκατεστημένη ETS ή αυτό δεν είναι Windows."
 

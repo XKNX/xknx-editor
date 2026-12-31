@@ -12,6 +12,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from imgui_bundle import imgui
+from pypdf import PdfReader
 from xknx.cemi import CEMIFrame, CEMILData, CEMIMessageCode
 from xknx.secure.data_secure import DataSecure
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
@@ -293,13 +294,16 @@ def test_a_text_with_tabs_and_lines_stays_in_its_cell(monitor: Table) -> None:
 # --- export and print -----------------------------------------------------
 
 
+class AtOnce:
+    """A thread that is done when it is started."""
+
+    def __init__(self, target: Callable[[], None], **_options: object) -> None:
+        self.start = target
+
+
 @pytest.fixture
 def printed(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     """The rows of the last print, made at once; nothing is opened."""
-
-    class AtOnce:
-        def __init__(self, target: Callable[[], None], **_options: object) -> None:
-            self.start = target
 
     rows: list[list[str]] = []
 
@@ -444,6 +448,37 @@ def test_a_failed_print_is_told(
     monitor.press(table.ICON_PRINT, S.TOOL_PRINT)
     monitor.screen.click(S.BTN_OK)
     assert monitor.screen.shows(S.PRINT_FAILED.format(error="no paper"))
+
+
+def test_characters_without_a_font_are_told_after_the_print(
+    monitor: Table, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(table.threading, "Thread", AtOnce)
+    monkeypatch.setattr(table.tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(table, "open_path", MagicMock())
+    kitchen = GroupAddress("1/2/3").raw
+    recorded(monitor)
+    monitor.press(table.ICON_PRINT, S.TOOL_PRINT)
+    monitor.screen.click(S.BTN_OK)
+    assert not monitor.screen.shows(S.PRINT_CHARACTERS_MISSING)
+
+    entry = GroupAddressEntry("1/2/3", "Światło 💡", "DPST-1-1")
+    monitor.index = replace(monitor.index, revision=1, group_addresses={kitchen: entry})
+    monitor.frame()
+    monitor.press(table.ICON_PRINT, S.TOOL_PRINT)
+    monitor.screen.click(S.BTN_OK)
+    assert monitor.screen.shows(S.PRINT_CHARACTERS_MISSING)
+    texts = [
+        PdfReader(path).pages[0].extract_text() for path in tmp_path.rglob("*.pdf")
+    ]
+    assert any("Światło 💡" in text for text in texts)
+
+    # Not said again of a print that has them all.
+    entry = GroupAddressEntry("1/2/3", "Światło", "DPST-1-1")
+    monitor.index = replace(monitor.index, revision=2, group_addresses={kitchen: entry})
+    monitor.press(table.ICON_PRINT, S.TOOL_PRINT)
+    monitor.screen.click(S.BTN_OK)
+    assert not monitor.screen.shows(S.PRINT_CHARACTERS_MISSING)
 
 
 def test_no_empty_export_when_the_marked_telegrams_dropped_out(monitor: Table) -> None:

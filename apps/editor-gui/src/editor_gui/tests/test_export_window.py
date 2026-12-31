@@ -35,7 +35,7 @@ from xknxeditor.app.export_outcome import (
     result_outcome,
     stored_for_editor,
 )
-from xknxeditor.proj import EtsDetection, EtsInstall, export_knxproj
+from xknxeditor.proj import EtsAddResult, EtsDetection, EtsInstall, export_knxproj
 from xknxeditor.proj.core.knxproj_export import ExportResult
 
 # pyright: reportPrivateUsage=false
@@ -476,3 +476,68 @@ def test_the_files_are_those_the_former_window_wrote(
         assert app._ets_result is not None
         said = way_outcome(target_of, ExportWay.ETS, signing_key=has_key).text
         assert app._ets_result.startswith(f"{said}\n")
+
+
+def test_the_installed_ets_6_can_take_the_project_instead_of_a_file(
+    app: _ExportApp,
+    dialog: _FileDialog,
+    target: Path,
+    seen: _Seen,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _key(monkeypatch, True)
+    app._signing_warning_acknowledged = True
+    app._ets_detection = _detected()
+    app._ets_add_to_store = True
+    cancel_offered: list[bool] = []
+
+    def add_to_ets(*args: object, **kwargs: object) -> EtsAddResult:
+        # ETS cannot be stopped once it runs, so Cancel is no longer offered.
+        cancel_offered.append(app._progress_cancel is not None)
+        return EtsAddResult(
+            project_id="P-02DF",
+            project_path=r"C:\ProgramData\KNX\ETS6\ProjectStore\P-02DF",
+            license_name="Owner",
+            license_number="42",
+            licensed_devices=255,
+        )
+
+    add = MagicMock(side_effect=add_to_ets)
+    sign = MagicMock()
+    patch_app_global(monkeypatch, "ets_local_add", add)
+    patch_app_global(monkeypatch, "ets_local_sign", sign)
+    _choose(app, dialog, target)
+    seen.look(app, "for_ets6")
+    seen.look(app, "way_ets")
+    assert app.press(S.MYKNX_DONGLE_EXPORT_STORE)
+    add.assert_called_once()
+    sign.assert_not_called()
+    assert not target.exists()
+    assert cancel_offered == [False]
+    # Only what ETS has now, nothing about a file ETS opens.
+    assert app._ets_result == S.MYKNX_ETS_DONE_ADDED.format(
+        project="P-02DF", name="Owner"
+    )
+
+
+@pytest.mark.parametrize(("target_of", "offered"), [(ETS6, True), (ETS5, False)])
+def test_only_ets_6_offers_to_take_the_project(
+    app: _ExportApp,
+    monkeypatch: pytest.MonkeyPatch,
+    target_of: ExportTarget,
+    offered: bool,
+) -> None:
+    app._ets_detection = _detected()
+    labels: list[str] = []
+
+    def checkbox(label: str, value: bool) -> tuple[bool, bool]:
+        labels.append(label)
+        return False, value
+
+    monkeypatch.setattr(export_signing, "checkbox", checkbox)
+    imgui.new_frame()
+    imgui.begin("Window")
+    app._render_ets_local_tab(target_of)
+    imgui.end()
+    imgui.end_frame()
+    assert (S.MYKNX_ETS_ADD_TO_STORE in labels) is offered

@@ -97,6 +97,12 @@ msgstr "Вкажіть продукт, двигун або обидва."
 msgid "No library has this product."
 msgstr "Жодна бібліотека не має цього продукту."
 
+msgid "The device has no other channel."
+msgstr "Пристрій не має іншого каналу."
+
+msgid "There is no such motor."
+msgstr "Такого двигуна немає."
+
 msgid "The device has no channel {channel}."
 msgstr "Пристрій не має каналу {channel}."
 
