@@ -8,6 +8,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import web
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import e64pro as e64pro_ui
 from editor_gui.plugins.project.ui.e64pro import Workspace, XmlExchange
@@ -15,6 +16,7 @@ from editor_gui.plugins.project.ui.e64pro_colour import Colour
 from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
 from editor_gui.web.server import WebHub
 from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+from xknxeditor.app.plugin_params import mapping_for
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
@@ -272,9 +274,7 @@ def test_render_all_views_at_normal_entry(tmp_path, monkeypatch, browser):
         )
         panel = PluginParamsPanel(
             _on_edit=lambda *_: pytest.fail("unexpected edit"),
-            _mapping_for=lambda _: SimpleNamespace(
-                blob_reader="dali_backup", provider="", title="e64"
-            ),
+            _mapping_for=lambda device: mapping_for(device.app.id),
             _sections_for=lambda *_: pytest.fail("DCA must render only backup fields"),
             _e64_write=lambda *_: pytest.fail("unexpected write"),
         )
@@ -1123,3 +1123,94 @@ def test_description_file_dialog_exchange(tmp_path, monkeypatch, format, browser
         assert e64pro.apply(PAYLOAD, operation) == PAYLOAD
     finally:
         imgui.destroy_context(context)
+
+
+_READ_ONLY = (
+    "M-0064_A-7311-21-35AD-O00EF",
+    "M-006C_A-C031-21-DA28-O00EF",
+    "M-019C_A-C031-21-9348-O00EF",
+    "M-0077_A-DA11-21-A287-O00EF",
+)
+
+
+@pytest.mark.parametrize("app_id", _READ_ONLY)
+def test_a_read_only_gateway_keeps_its_saved_data(tmp_path, monkeypatch, app_id):
+    app = _with_template_modes(app_id)
+    project = ProjectService(CatalogService(tmp_path / "catalog.xknxcatalog"))
+    project.set_logger(Logger(LogService(), "project"))
+    project.new(tmp_path / "fixture.xknx")
+    monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
+    monkeypatch.setattr(project, "_application_source", lambda *args: None)
+    try:
+        node = project.add_device("P-1", "HP-1", "Gateway", app)
+        project.persist_device_blob(project.find_device_by_node_id(node), NAME, PAYLOAD)
+        device = project.find_device_by_node_id(node)
+
+        # A parameter that the saved data mirrors changes alone.
+        ref = device.dynamic_ui.find_parameter_ref("name", "PROP-TEMPLATE_MODE.1")
+        project.edit_params(device, [(ref, "2")])
+        device = project.find_device_by_node_id(node)
+        assert device.get_param_value(ref) == "2"
+        cursor = project.cursor
+
+        root = e64pro.document(PAYLOAD)
+        scene = ET.tostring(root.find("scenes/Scene"), encoding="unicode")
+        effect = ET.tostring(root.find("effects/Effect"), encoding="unicode")
+        template = ET.tostring(root.find("templates/Tpl"), encoding="unicode")
+        for edit in (
+            e64pro.Edit("scenes", "0", "header", field="knxScene", value="7"),
+            e64pro.Edit("effects", "1", "add", target="groups", index="0"),
+            e64pro.Edit("templates", "0", "clear"),
+            e64pro.Edit("gis", "0", "assign", row=0, index=""),
+            e64pro.Edit("groups", "0", "description", value="Hall"),
+            e64pro.Edit("groups", "", "clear_descriptions"),
+            e64pro.Edit("groups", "", "import_descriptions", field="txt", value="Hall"),
+            e64pro.Edit("scenes", "1", "import", value=scene),
+            e64pro.Edit("effects", "1", "import", value=effect),
+            e64pro.Edit("templates", "1", "import", value=template),
+        ):
+            for edits in (edit, [edit]):
+                with pytest.raises(ValueError, match="not supported"):
+                    project.edit_e64pro(device, PAYLOAD, edits)
+        with pytest.raises(ValueError, match="not supported"):
+            project.import_e64pro(device, PAYLOAD, project.export_e64pro(device))
+        with pytest.raises(ValueError, match="not supported"):
+            project.apply_e64pro_readback(device, PAYLOAD, PAYLOAD)
+        with pytest.raises(ValueError, match="read-only"):
+            project.persist_dali_backup(device, NAME, PAYLOAD, strict=True)
+        plugin = ProjectPlugin.__new__(ProjectPlugin)
+        plugin._api = SimpleNamespace(project=project)
+        with pytest.raises(ValueError, match="read-only"):
+            plugin.handle_param_change(
+                device,
+                f"dali_backup:{NAME}:groups:0:description",
+                "Hall",
+                raise_on_error=True,
+            )
+        assert project.cursor == cursor
+        device = project.find_device_by_node_id(node)
+        assert project.device_binary_data(device, NAME) == PAYLOAD
+
+        # Nor is anything imported when nothing is saved yet.
+        node = project.add_device("P-1", "HP-1", "Without", app)
+        device = project.find_device_by_node_id(node)
+        with pytest.raises(ValueError, match="not supported"):
+            project.import_e64pro(device, None, e64pro.export_configuration(PAYLOAD))
+        assert not project.find_device_by_node_id(node).binary_data
+    finally:
+        project.close()
+
+
+def _with_template_modes(app_id):
+    """An application with the parameter of the first time control's mode."""
+    manufacturer = app_id.split("_")[0]
+    return parse_application_xml(
+        f'''<KNX xmlns="http://knx.org/xml/project/20"><ManufacturerData><Manufacturer RefId="{manufacturer}"><ApplicationPrograms>
+    <ApplicationProgram Id="{app_id}" Name="Modes" ApplicationNumber="1" ApplicationVersion="33" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="en-US" DynamicTableManagement="false" Linkable="false" MinEtsVersion="5.0">
+    <Static><ParameterTypes><ParameterType Id="{app_id}_PT-2" Name="Mode"><TypeNumber Type="unsignedInt" SizeInBit="8" minInclusive="0" maxInclusive="2" /></ParameterType></ParameterTypes>
+    <Parameters><Parameter Id="{app_id}_P-10" Name="PROP-TEMPLATE_MODE.1" ParameterType="{app_id}_PT-2" Text="Mode" Value="1" /></Parameters>
+    <ParameterRefs><ParameterRef Id="{app_id}_P-10_R-10" RefId="{app_id}_P-10" /></ParameterRefs></Static>
+    <Dynamic><ChannelIndependentBlock><ParameterBlock Id="{app_id}_PB-1" Text="Modes"><ParameterRefRef RefId="{app_id}_P-10_R-10" /></ParameterBlock></ChannelIndependentBlock></Dynamic>
+    </ApplicationProgram></ApplicationPrograms></Manufacturer></ManufacturerData></KNX>'''.encode(),
+        manufacturer,
+    )[0]

@@ -450,13 +450,15 @@ def test_only_a_complete_download_reaches_the_local_catalog(tmp_path: Path) -> N
     c.refresh()
     catalog = CatalogService(tmp_path / "c.xknxcatalog")
     resolved: list[bool] = []
+    differing: list[list[Any]] = []
     plugin: Any = SimpleNamespace(
         _api=SimpleNamespace(
             catalog=catalog,
             project=SimpleNamespace(
                 refresh_catalog_resolution=lambda: resolved.append(True)
             ),
-        )
+        ),
+        _tell_kept=differing.append,
     )
     panel = AlternativeCatalogPanel(
         c, lambda data: CatalogPlugin._import_alternative(plugin, data)
@@ -479,6 +481,7 @@ def test_only_a_complete_download_reaches_the_local_catalog(tmp_path: Path) -> N
     assert download() == S.ALTERNATIVE_IMPORTED(1).format(count=1)
     assert [p.hardware2program_ref_id for p in catalog.get_products()] == [OLD]
     assert resolved == [True]
+    assert differing == [[]]
 
     # Downloaded, but the editor is closed before it is imported.
     catalog.delete_product(WHITE)

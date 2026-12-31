@@ -6,6 +6,7 @@ the project."""
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import functools
 from pathlib import Path
 from types import SimpleNamespace
@@ -29,7 +30,7 @@ from packages.download.tests.interrupted_at_every_step_support import (
 )
 from xknxeditor.download.data_secure import DeviceSecurity, SecureProgrammingError
 from xknxeditor.download.download import DownloadResult
-from xknxeditor.download.errors import PartialDownloadError
+from xknxeditor.download.errors import DownloadError, PartialDownloadError
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod import MasterData, load
@@ -225,3 +226,72 @@ async def test_a_device_is_reached_after_a_disturbed_secure_commissioning(
         else:
             assert device.key == _SECOND_KEY, f"step {step} ({device.disturbed})"
     assert locked_out == []
+
+
+async def _plain(
+    device: _Device, held: bytes, factory_key: bytes | None
+) -> DownloadResult:
+    """Switch the device to plain communication, as the editor does once its secure commissioning
+    is deactivated."""
+    keys = [factory_key] if factory_key is not None else []
+    return await _run(
+        device,
+        DownloadScope.FULL,
+        security=DeviceSecurity(IndividualAddress(_ADDRESS), held, keys),
+        disable_security=True,
+        factory_key=factory_key,
+        max_apdu_length=50,
+        expected_descriptor=None,
+    )
+
+
+def _held(device: _SecureDevice) -> _SecureDevice:
+    device.key = _FIRST_KEY
+    return device
+
+
+async def test_a_device_without_a_certificate_keeps_its_tool_key() -> None:
+    device = _held(_SecureDevice())
+    result = await _plain(device, _FIRST_KEY, None)
+    assert not result.factory_key_restored
+    assert device.key == result.answered_key == _FIRST_KEY
+
+
+async def test_only_a_device_switched_to_plain_gets_its_factory_key() -> None:
+    with pytest.raises(DownloadError, match="FDSK"):
+        await _run(_Device(), DownloadScope.FULL, factory_key=_FDSK)
+
+
+@pytest.mark.parametrize("disturbance", _LOST_OR_CANCELED)
+@pytest.mark.parametrize("secure_again", [False, True])
+async def test_a_device_is_reached_after_switching_to_plain_was_disturbed(
+    disturbance: _Disturbance, secure_again: bool
+) -> None:
+    undisturbed = _held(_SecureDevice())
+    result = await _plain(undisturbed, _FIRST_KEY, _FDSK)
+    assert result.factory_key_restored
+    assert undisturbed.key == _FDSK
+    assert repr(_FDSK) not in repr(result)
+    wrong: list[str] = []
+    for step in range(1, undisturbed.count + 1):
+        device = _held(_SecureDevice(step, disturbance))
+        restored = False
+        with contextlib.suppress(
+            PartialDownloadError, ManagementConnectionError, asyncio.CancelledError
+        ):
+            restored = (await _plain(device, _FIRST_KEY, _FDSK)).factory_key_restored
+        if restored and device.key != _FDSK:
+            wrong.append(f"step {step} ({device.disturbed}): said it has its FDSK")
+        device.recover()
+        # The project gives up the Tool Key only when the device is known to have its FDSK.
+        held = None if restored else _FIRST_KEY
+        try:
+            if secure_again:
+                await _secure(device, _SECOND_KEY, held)
+            elif held is not None:
+                await _plain(device, held, _FDSK)
+        except SecureProgrammingError:
+            wrong.append(f"step {step} ({device.disturbed}): locked out")
+        else:
+            assert device.key == (_SECOND_KEY if secure_again else _FDSK)
+    assert wrong == []

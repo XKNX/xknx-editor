@@ -295,6 +295,9 @@ msgstr "始终"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "应急转换器：其值位于“应急”页面"
 
+msgid "An operation is still running."
+msgstr "仍有操作正在运行。"
+
 msgid "Analog (0-10 V)"
 msgstr "模拟 (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "制冷阀"
 msgid "Cooling without sun"
 msgstr "无日照时制冷"
 
+msgid "Correct the values entered first."
+msgstr "请先更正输入的值。"
+
 msgid "Counter pulses"
 msgstr "计数脉冲"
 
@@ -1116,6 +1122,9 @@ msgstr "电能概览"
 
 msgid "Energy Today"
 msgstr "今日电能"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "请输入 {minimum} 到 {maximum} 之间的数字。"
 
 msgid "Error"
 msgstr "错误"
@@ -1923,6 +1932,9 @@ msgstr "不支持"
 
 msgid "Not used"
 msgstr "未使用"
+
+msgid "Nothing has been changed."
+msgstr "未做任何更改。"
 
 msgid "Number"
 msgstr "编号"
@@ -3372,6 +3384,9 @@ msgstr "星期二"
 
 msgid "Tungsten (falling edge)"
 msgstr "白炽灯 (后沿)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "请先开启“{option}”。"
 
 msgid "Twilight"
 msgstr "黄昏"

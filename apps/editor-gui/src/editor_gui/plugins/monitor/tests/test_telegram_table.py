@@ -13,7 +13,8 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import imgui
 from xknx.cemi import CEMIFrame, CEMILData, CEMIMessageCode
-from xknx.telegram import IndividualAddress, Telegram
+from xknx.secure.data_secure import DataSecure
+from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import AuthorizeRequest
 from xknx.telegram.tpci import TDataConnected
 
@@ -22,8 +23,10 @@ from editor_gui.plugins.monitor.address_menu import Address
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.telegram_table_support import CTRL, SHIFT, Table
 from editor_gui.plugins.monitor.tests.telegram_view_support import NotedPlaces, telegram
+from editor_gui.theme import status_color
 from xknxeditor.app.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
 from xknxeditor.app.plugins.connection.service import BusmonitorState, ConnectionState
+from xknxeditor.app.plugins.monitor import frames
 from xknxeditor.app.plugins.monitor.address_filter import AddressKind
 from xknxeditor.app.plugins.monitor.formatting import (
     COLUMN_INDEX,
@@ -679,3 +682,104 @@ def test_a_large_recording_draws_only_the_rows_in_view(monitor: Table) -> None:
     monitor.key(imgui.Key.a, CTRL)
     assert len(monitor.view.selected) == count + 1
     assert len(monitor.rows) < 60
+
+
+def test_only_a_wrong_length_has_the_warning_color(
+    monitor: Table, printed: list[list[str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Of a 1-bit telegram: to an address of two bytes, to one without a type, to one that is not
+    in the project, and to one it fits."""
+    types = {"1/2/3": "DPST-9-1", "1/2/4": None, "1/2/6": "DPST-1-1"}
+    monitor.index = ProjectIndex(
+        group_addresses={
+            GroupAddress(address).raw: GroupAddressEntry(address, "Name", token)
+            for address, token in types.items()
+        },
+        project_open=True,
+    )
+    colored: dict[str, tuple[float, ...]] = {}
+    text_colored = imgui.text_colored
+
+    def note(color: imgui.ImVec4, text: str) -> None:
+        colored[text] = (color.x, color.y, color.z, color.w)
+        text_colored(color, text)
+
+    monkeypatch.setattr(imgui, "text_colored", note)
+    records = [telegram(address) for address in (*types, "1/2/5")]
+    monitor.record(*records)
+    monitor.frame()
+    value = COLUMN_INDEX["info"]
+    texts = [record_cells(r, monitor.index, None)[value] for r in records]
+    assert "Wrong length: at most 6 bits received, 2 bytes needed" in texts[0]
+    assert "No data type" in texts[1]
+    assert texts[2] in ("On", "Off")
+    assert "Address not in the project" in texts[3]
+    warning = status_color("warning")
+    assert colored[texts[0]] == (warning.x, warning.y, warning.z, warning.w)
+    assert not colored.keys() & set(texts[1:])
+
+    # Copied, printed and filtered with the reason.
+    assert [row[COLUMNS[value].label] for row in monitor.copied()] == texts
+    monitor.press(table.ICON_PRINT, S.TOOL_PRINT)
+    monitor.screen.click(S.BTN_OK)
+    assert [row[PRINT_COLUMNS.index(value)] for row in printed] == texts
+    monitor.view.filter = "wrong length"
+    monitor.frame()
+    assert monitor.view.view == records[:1]
+
+
+def test_a_reason_is_printed_in_full(
+    monitor: Table, printed: list[list[str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    wrapped: list[set[int]] = []
+
+    def pdf(*_a: object, **options: set[int]) -> bytes:
+        wrapped.append(options["wrapped"])
+        return b"%PDF"
+
+    monkeypatch.setattr(table, "table_pdf", pdf)
+    monitor.index.project_open = True
+    monitor.record(telegram("1/2/3"), telegram("1/2/5"), telegram("1/2/3"))
+    monitor.frame()
+    monitor.press(table.ICON_PRINT, S.TOOL_PRINT)
+    monitor.screen.click(S.BTN_OK)
+    assert wrapped == [{1}]
+
+
+def test_a_secured_telegram_is_found_copied_and_printed_once_its_key_is_there(
+    monitor: Table,
+    printed: list[list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(table.tempfile, "tempdir", str(tmp_path))
+    keys: dict[int, bytes] = {}
+    version = [0]
+    monkeypatch.setattr(frames, "secure_group_keys", lambda: keys)
+    monkeypatch.setattr(frames, "group_keys_version", lambda: version[0])
+    address, key = GroupAddress("1/2/3"), bytes(range(16))
+    data = CEMIFrame.from_knx(telegram("1/2/3").raw).data
+    assert isinstance(data, CEMILData)
+    sender = DataSecure(group_key_table={address: key}, individual_address_table={})
+    raw = CEMIFrame(
+        code=CEMIMessageCode.L_DATA_IND, data=sender.outgoing_cemi(data)
+    ).to_knx()
+    record = MonitorRecord(kind=RecordKind.TELEGRAM, ticks=0, raw=raw)
+    monitor.record(record)
+    monitor.frame()
+    kind = COLUMNS[COLUMN_INDEX["type_short"]].label
+    assert monitor.copied()[0][kind] == "SecureService"
+    monitor.view.filter = "write"
+    monitor.frame()
+    assert monitor.view.view == []
+
+    keys[address.raw] = key
+    version[0] += 1
+    monitor.frame()
+    assert monitor.view.view == [record]
+    assert monitor.copied()[0][kind] == "Write"
+    monitor.press(table.ICON_PRINT, S.TOOL_PRINT)
+    monitor.screen.click(S.BTN_OK)
+    cells = record_cells(record, monitor.index, None)
+    assert printed == [[cells[column] for column in PRINT_COLUMNS]]
+    assert "GroupValueWrite" in cells

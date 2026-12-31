@@ -183,6 +183,20 @@ def commissioned_devices(session: Session) -> set[int]:
     }
 
 
+def commissioned_device_on(session: Session, group_address_id: int) -> bool:
+    """Whether a device with a group object linked to the group address is commissioned
+    securely. One query, as every new link asks it for all devices on its group address."""
+    stored = (
+        session.query(Device.extra_subtrees)
+        .join(ComObject, ComObject.device_id == Device.id)
+        .join(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
+        .filter(ComObjectLink.group_address_id == group_address_id)
+    )
+    return any(
+        subtrees and _has_tool_key(subtrees.get("Security")) for (subtrees,) in stored
+    )
+
+
 def loaded_key_devices(session: Session) -> set[int]:
     """The ids of the devices that hold a Tool Key of the project (``@LoadedToolKey``)."""
     return {

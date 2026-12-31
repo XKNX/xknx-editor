@@ -129,6 +129,22 @@ async def write_table(
         written += chunk_count
 
 
+async def read_long_addresses(
+    programmer: Programmer, line: int = 0, *, include_sensors: bool = True
+) -> frozenset[int]:
+    """The long addresses of the ECGs (and sensors) the gateway knows on one DALI line.
+    Strictly read-only, and much shorter than a scan."""
+    odx = object_index_for_line(line)
+    tables = [(PID_EVG_ADDRESSES, MAX_ECG_PER_LINE)]
+    if include_sensors:
+        tables.append((PID_CONTROL_DEVICE_ADDRESSES, MAX_CONTROL_DEVICES_PER_LINE))
+    found: set[int] = set()
+    for property_id, count in tables:
+        raw = await read_table(programmer, odx, property_id, LONG_ADDRESS_BYTES, count)
+        found.update(decode_long_addresses(raw))
+    return frozenset(found - {UNASSIGNED_LONG_ADDRESS})
+
+
 async def scan_gira_dali(
     programmer: Programmer,
     line: int = 0,

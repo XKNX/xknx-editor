@@ -1,0 +1,626 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Este dispositivo se configura con la aplicación JAX de Griesser, que XKNX Editor no puede ejecutar. La configuración realizada con ella se muestra en la pestaña {tab} y la programación normal la escribe en el dispositivo, pero solo puede modificarse con esa aplicación."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "El dispositivo no es un actuador Griesser JAX."
+
+msgid "Mode"
+msgstr "Modo"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Configurado con la aplicación del fabricante"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Modo clásico: los parámetros son la configuración; no se usa una configuración almacenada por la aplicación"
+
+msgid "Stored Configuration"
+msgstr "Configuración almacenada"
+
+msgid "None"
+msgstr "Ninguno"
+
+msgid "Stored with the device"
+msgstr "Almacenada con el dispositivo"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Realizada con otra aplicación del fabricante ({app})"
+
+msgid "Storage Version"
+msgstr "Versión de almacenamiento"
+
+msgid "App Version"
+msgstr "Versión de la aplicación"
+
+msgid "Parameters"
+msgstr "Parámetros"
+
+msgid "They hold the stored configuration"
+msgstr "Contienen la configuración almacenada"
+
+msgid "They do not hold the stored configuration"
+msgstr "No contienen la configuración almacenada"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "Los parámetros no contienen la configuración almacenada. Una programación escribe los parámetros tal como están; abra el dispositivo en la aplicación del fabricante para volver a escribir en ellos la configuración."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "No se puede leer la configuración de los parámetros: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "La configuración almacenada se guardó con una versión anterior de la aplicación del fabricante (versión de almacenamiento {version}). Abra el dispositivo una vez en la aplicación para actualizarla."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "La configuración almacenada se guardó con una versión más reciente de la aplicación del fabricante (versión de almacenamiento {version}), que XKNX Editor aún no puede leer."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "No se puede leer la configuración almacenada: {error}"
+
+msgid "Device"
+msgstr "Dispositivo"
+
+msgid "Channel {number}"
+msgstr "Canal {number}"
+
+msgid "Inactive"
+msgstr "Inactivo"
+
+msgid "No functions"
+msgstr "Sin funciones"
+
+msgid "High priority"
+msgstr "Prioridad alta"
+
+msgid "Low priority"
+msgstr "Prioridad baja"
+
+msgid "Local Inputs"
+msgstr "Entradas locales"
+
+msgid "LEDs"
+msgstr "LED"
+
+msgid "Inputs"
+msgstr "Entradas"
+
+msgid "Outputs"
+msgstr "Salidas"
+
+msgid "Group Objects"
+msgstr "Objetos de Grupo"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "Los objetos de grupo que usa la configuración, tal como los indican los parámetros. Haga clic en una fila para mostrar el objeto en la pestaña Objetos de Grupo."
+
+msgid "Firmware Modules"
+msgstr "Módulos de firmware"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "Los módulos del firmware del dispositivo que necesita la configuración."
+
+msgid "Setting"
+msgstr "Ajuste"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "Number"
+msgstr "Número"
+
+msgid "Group Object"
+msgstr "Objeto de Grupo"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Function"
+msgstr "Función"
+
+msgid "Channels"
+msgstr "Canales"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Muestra el objeto de grupo en la pestaña Objetos de Grupo."
+
+msgid "The device has no group object with this number."
+msgstr "El dispositivo no tiene ningún objeto de grupo con este número."
+
+msgid "Yes"
+msgstr "Sí"
+
+msgid "No"
+msgstr "No"
+
+msgid "Stack"
+msgstr "Pila"
+
+msgid "Functions of Equal Priority"
+msgstr "Funciones de igual prioridad"
+
+msgid "Path"
+msgstr "Ruta"
+
+msgid "Channel Settings"
+msgstr "Ajustes del canal"
+
+msgid "Operation"
+msgstr "Manejo"
+
+msgid "Automatic Mode"
+msgstr "Modo automático"
+
+msgid "Command Input"
+msgstr "Entrada de comandos"
+
+msgid "Safety Command Input"
+msgstr "Entrada de comandos de seguridad"
+
+msgid "BMS Control"
+msgstr "Control BMS"
+
+msgid "Safety BMS Control"
+msgstr "Control BMS de seguridad"
+
+msgid "Scene"
+msgstr "Escena"
+
+msgid "Switch 2-Fold"
+msgstr "Interruptor doble"
+
+msgid "Switch 4-Fold"
+msgstr "Interruptor cuádruple"
+
+msgid "Griesser Object: Operation"
+msgstr "Objeto Griesser: manejo"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Objeto Griesser: modo automático"
+
+msgid "Griesser Object: Time"
+msgstr "Objeto Griesser: horario"
+
+msgid "Griesser Object: Safety"
+msgstr "Objeto Griesser: seguridad"
+
+msgid "Room Template"
+msgstr "Plantilla de estancia"
+
+msgid "Group object (input)"
+msgstr "Objeto de grupo (entrada)"
+
+msgid "Local input"
+msgstr "Entrada local"
+
+msgid "Radio input"
+msgstr "Entrada por radio"
+
+msgid "Group object (output)"
+msgstr "Objeto de grupo (salida)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Bloqueo"
+
+msgid "Limitation"
+msgstr "Limitación"
+
+msgid "Command Behaviour"
+msgstr "Comportamiento de los comandos"
+
+msgid "Facade Product"
+msgstr "Producto de fachada"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "Shading Positions"
+msgstr "Posiciones de sombreado"
+
+msgid "Initial Behaviour"
+msgstr "Comportamiento inicial"
+
+msgid "Feedback"
+msgstr "Notificación"
+
+msgid "Status Feedback"
+msgstr "Notificación de estado"
+
+msgid "Operating Data"
+msgstr "Datos de funcionamiento"
+
+msgid "Building Management"
+msgstr "Gestión del edificio"
+
+msgid "Description"
+msgstr "Descripción"
+
+msgid "Device LED"
+msgstr "LED del dispositivo"
+
+msgid "Limitations of Lower Functions"
+msgstr "Limitaciones de las funciones inferiores"
+
+msgid "Operating Philosophy"
+msgstr "Filosofía de manejo"
+
+msgid "Diagnostic Logging"
+msgstr "Registro de diagnóstico"
+
+msgid "Debug Logging"
+msgstr "Registro de depuración"
+
+msgid "Lock-Out Ends After"
+msgstr "Fin del bloqueo tras"
+
+msgid "Limited To"
+msgstr "Limitado a"
+
+msgid "Free Positions"
+msgstr "Posiciones permitidas"
+
+msgid "Free Height"
+msgstr "Altura permitida"
+
+msgid "Free Angle"
+msgstr "Ángulo permitido"
+
+msgid "Commands For"
+msgstr "Comandos para"
+
+msgid "Repeat After Lock-Out"
+msgstr "Repetir tras el bloqueo"
+
+msgid "Commands Reset"
+msgstr "Restablecimiento de los comandos"
+
+msgid "Input"
+msgstr "Entrada"
+
+msgid "Contacts"
+msgstr "Contactos"
+
+msgid "LED Display"
+msgstr "Indicación LED"
+
+msgid "Bus Objects"
+msgstr "Objetos de bus"
+
+msgid "Product"
+msgstr "Producto"
+
+msgid "Product Family"
+msgstr "Familia de producto"
+
+msgid "Product Type"
+msgstr "Tipo de producto"
+
+msgid "Slat Turnover Time"
+msgstr "Tiempo de giro de las lamas"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Tiempo de giro de las lamas (apertura)"
+
+msgid "Step Time"
+msgstr "Tiempo de paso"
+
+msgid "Step Behaviour"
+msgstr "Comportamiento de paso"
+
+msgid "Positioning"
+msgstr "Posicionamiento"
+
+msgid "Play at Turnover"
+msgstr "Holgura en el giro"
+
+msgid "Limit Switches"
+msgstr "Finales de carrera"
+
+msgid "Edition"
+msgstr "Edición"
+
+msgid "Relay Switch Time"
+msgstr "Tiempo de conmutación del relé"
+
+msgid "Transit Time Measurement"
+msgstr "Medición del tiempo de recorrido"
+
+msgid "Transit Time Up"
+msgstr "Tiempo de recorrido en subida"
+
+msgid "Transit Time Down"
+msgstr "Tiempo de recorrido en bajada"
+
+msgid "Follow-Up Time Up"
+msgstr "Tiempo adicional en subida"
+
+msgid "Follow-Up Time Down"
+msgstr "Tiempo adicional en bajada"
+
+msgid "Start-Up Delay"
+msgstr "Retardo de arranque"
+
+msgid "Swapped Inputs"
+msgstr "Entradas intercambiadas"
+
+msgid "Shading Position"
+msgstr "Posición de sombreado"
+
+msgid "Position Correction"
+msgstr "Corrección de posición"
+
+msgid "On Bus Failure"
+msgstr "Al fallar el bus"
+
+msgid "On Bus Return"
+msgstr "Al restablecerse el bus"
+
+msgid "On Power Return"
+msgstr "Al restablecerse la alimentación"
+
+msgid "After a Reset"
+msgstr "Tras un restablecimiento"
+
+msgid "Send Position"
+msgstr "Enviar posición"
+
+msgid "Position Feedback"
+msgstr "Notificación de posición"
+
+msgid "Send Again"
+msgstr "Reenviar"
+
+msgid "Sending Step"
+msgstr "Paso de envío"
+
+msgid "Motor Operating Hours"
+msgstr "Horas de funcionamiento del motor"
+
+msgid "Blind Operating Hours"
+msgstr "Horas de funcionamiento de la persiana"
+
+msgid "Motor Cycles"
+msgstr "Ciclos del motor"
+
+msgid "Relay Cycles"
+msgstr "Ciclos del relé"
+
+msgid "Motor Overcurrent"
+msgstr "Sobrecorriente del motor"
+
+msgid "Motor Power"
+msgstr "Potencia del motor"
+
+msgid "Device Voltage"
+msgstr "Tensión del dispositivo"
+
+msgid "Send BMS Object"
+msgstr "Enviar objeto BMS"
+
+msgid "BMS Coding"
+msgstr "Codificación BMS"
+
+msgid "Upper End Position"
+msgstr "Posición final superior"
+
+msgid "Lower End Position"
+msgstr "Posición final inferior"
+
+msgid "In the Shading Area"
+msgstr "En la zona de sombreado"
+
+msgid "Target Reached"
+msgstr "Destino alcanzado"
+
+msgid "Position Unknown"
+msgstr "Posición desconocida"
+
+msgid "Up Not Possible"
+msgstr "Subida no posible"
+
+msgid "Angle Not Possible"
+msgstr "Ángulo no posible"
+
+msgid "Restricted Operation"
+msgstr "Funcionamiento restringido"
+
+msgid "Check Motor"
+msgstr "Revisar motor"
+
+msgid "Check Installation"
+msgstr "Revisar instalación"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Bloqueo del modo automático"
+
+msgid "Operation Lock-Out"
+msgstr "Bloqueo del manejo"
+
+msgid "Safety Lock-Out"
+msgstr "Bloqueo de seguridad"
+
+msgid "Channel Defect"
+msgstr "Canal defectuoso"
+
+msgid "On"
+msgstr "Activado"
+
+msgid "Off"
+msgstr "Desactivado"
+
+msgid "Always on"
+msgstr "Siempre encendido"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "Durante 30 minutos tras un restablecimiento o al pulsar un botón de prueba"
+
+msgid "Always off"
+msgstr "Siempre apagado"
+
+msgid "Taken into account"
+msgstr "Se tienen en cuenta"
+
+msgid "Not taken into account"
+msgstr "No se tienen en cuenta"
+
+msgid "KNX standard"
+msgstr "Estándar KNX"
+
+msgid "Off (eco mode)"
+msgstr "Desactivado (modo eco)"
+
+msgid "Positions P1 to P4"
+msgstr "Posiciones de P1 a P4"
+
+msgid "Height"
+msgstr "Altura"
+
+msgid "Angle"
+msgstr "Ángulo"
+
+msgid "Height and angle"
+msgstr "Altura y ángulo"
+
+msgid "Safety"
+msgstr "Seguridad"
+
+msgid "Automatic mode"
+msgstr "Modo automático"
+
+msgid "Those before the lock-out"
+msgstr "Los anteriores al bloqueo"
+
+msgid "All"
+msgstr "Todos"
+
+msgid "Never"
+msgstr "Nunca"
+
+msgid "When a lock-out starts"
+msgstr "Al iniciarse un bloqueo"
+
+msgid "When a lock-out ends"
+msgstr "Al finalizar un bloqueo"
+
+msgid "Bus"
+msgstr "Bus"
+
+msgid "Radio"
+msgstr "Radio"
+
+msgid "Up"
+msgstr "Subida"
+
+msgid "Down 1"
+msgstr "Bajada 1"
+
+msgid "Down"
+msgstr "Bajada"
+
+msgid "Status of the channel"
+msgstr "Estado del canal"
+
+msgid "From the bus"
+msgstr "Desde el bus"
+
+msgid "Only 1-bit objects"
+msgstr "Solo objetos de 1 bit"
+
+msgid "All objects"
+msgstr "Todos los objetos"
+
+msgid "From the top"
+msgstr "Desde arriba"
+
+msgid "From the bottom"
+msgstr "Desde abajo"
+
+msgid "From the top or the bottom"
+msgstr "Desde arriba o desde abajo"
+
+msgid "2 limit switches"
+msgstr "2 finales de carrera"
+
+msgid "3 limit switches"
+msgstr "3 finales de carrera"
+
+msgid "Down 1 and Down 2"
+msgstr "Bajada 1 y bajada 2"
+
+msgid "Up and Down"
+msgstr "Subida y bajada"
+
+msgid "Down 2"
+msgstr "Bajada 2"
+
+msgid "Not active"
+msgstr "No activo"
+
+msgid "No positioning"
+msgstr "Sin posicionamiento"
+
+msgid "Shading position"
+msgstr "Posición de sombreado"
+
+msgid "Position P1 to P4"
+msgstr "Posición de P1 a P4"
+
+msgid "Only when read"
+msgstr "Solo cuando se lee"
+
+msgid "When the target is reached"
+msgstr "Al alcanzar el destino"
+
+msgid "When the position changes"
+msgstr "Al cambiar la posición"
+
+msgid "Can be suppressed"
+msgstr "Se puede suprimir"
+
+msgid "Always active"
+msgstr "Siempre activa"
+
+msgid "1-bit object"
+msgstr "Objeto de 1 bit"
+
+msgid "RGB object"
+msgstr "Objeto RGB"
+
+msgid "RGB and 1-bit objects"
+msgstr "Objetos RGB y de 1 bit"
+
+msgid "When the limit is exceeded"
+msgstr "Al superarse el límite"
+
+msgid "When a fault changes"
+msgstr "Al cambiar un fallo"
+
+msgid "On every change"
+msgstr "Con cada cambio"
+
+msgid "{position} Time"
+msgstr "Tiempo de {position}"
+
+msgid "{position} Measured From"
+msgstr "{position} medido desde"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "Compartida con el canal {channels}"
+msgstr[1] "Compartida con los canales {channels}"
+msgstr[2] "Compartida con los canales {channels}"

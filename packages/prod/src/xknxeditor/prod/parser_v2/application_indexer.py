@@ -52,6 +52,7 @@ class ApplicationIndexer:
         "code_segments",
         "com_object_refs",
         "com_objects",
+        "computed_parameters",
         "instance_cells",
         "item_parameters",
         "local_ids",
@@ -112,6 +113,8 @@ class ApplicationIndexer:
         self.stored_cells: dict[tuple[str, int], frozenset[str]] | None = None
         # Which places several parameters can use (see encode.SharedPlaces).
         self.shared_places: SharedPlaces | None = None
+        # The parameters a calculation or an Assign writes (see encode.computed_parameters).
+        self.computed_parameters: frozenset[str] | None = None
         # The bits of the bytes in ``stored_cells`` the parameters are stored at (stored_bit_mask).
         self.stored_bits: dict[str, bytes] | None = None
         self.own_properties: (

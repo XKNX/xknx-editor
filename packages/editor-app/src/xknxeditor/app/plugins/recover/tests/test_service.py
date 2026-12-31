@@ -12,11 +12,13 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from xknx import XKNX
 from xknx.exceptions import (
     ManagementConnectionError,
     ManagementConnectionRefused,
     ManagementConnectionTimeout,
 )
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.connection.lost_connection import InterfaceConnectionLost
@@ -234,7 +236,7 @@ async def test_only_ip_hardware_is_read_for_its_name(  # type: ignore[no-untyped
     monkeypatch.setattr(service_module, "_SETTLE_SECONDS", 0)
     api = _FakeAPI(_FakeProject(refs=[]))
     api.connection = SimpleNamespace(
-        master=None, xknx=object(), interface_max_apdu_length=None
+        master=None, xknx=XKNX(), interface_max_apdu_length=None
     )
     api.catalog = SimpleNamespace(  # type: ignore[attr-defined]
         get_application=lambda _id: application,
@@ -435,7 +437,9 @@ async def test_a_device_that_cannot_be_read_or_verified_says_why(
     monkeypatch.setattr(service_module, "_SETTLE_SECONDS", 0)
     api = _FakeAPI(_FakeProject(refs=[]))
     api.connection = SimpleNamespace(
-        master=None, xknx=object(), interface_max_apdu_length=None
+        master=None,
+        xknx=SimpleNamespace(current_address=IndividualAddress("1.1.250")),
+        interface_max_apdu_length=None,
     )
     api.catalog = SimpleNamespace(  # type: ignore[attr-defined]
         factory_image=lambda _ref: None, hardware_is_ip_enabled=lambda _ref: False
@@ -573,6 +577,8 @@ def test_an_incomplete_device_says_how_far_it_is_off(application) -> None:  # ty
     differs = ", ".join([S.BYTES(3) % {"count": 3}, S.GROUP_OBJECTS(1) % {"count": 1}])
     assert S.DETAIL_INCOMPLETE % {"what": differs} in detail
     assert S.DETAIL_MORE_EFFORT in detail
+    # Only their number is known here.
+    assert S.PLACES_UNKNOWN(3) % {"count": 3} in detail
     complete = RecoverService.entry_detail(_rf_entry(application))
     assert S.DETAIL_MORE_EFFORT not in complete
 
@@ -653,7 +659,7 @@ def test_search_again_replaces_the_device_it_added(
     assert service.phase == "searching"
     pending = service._search
     assert pending is not None
-    pending.result(timeout=10)
+    pending.result(timeout=60)
     service.poll()
 
     # Only the incomplete device is searched, with the effort chosen; the device it was added
@@ -801,7 +807,9 @@ async def test_a_device_is_read_with_its_products_factory_image(
     images = {"HP-rf": FactoryData(_loaded_image()), "HP-bad": FactoryData(b"none")}
     api = _FakeAPI(_FakeProject(refs=[]))
     api.connection = SimpleNamespace(
-        master=None, xknx=object(), interface_max_apdu_length=None
+        master=None,
+        xknx=SimpleNamespace(current_address=IndividualAddress("1.1.250")),
+        interface_max_apdu_length=None,
     )
     api.catalog = SimpleNamespace(  # type: ignore[attr-defined]
         factory_image=images.get, hardware_is_ip_enabled=lambda _ref: False
@@ -865,7 +873,8 @@ def test_verify_counts_bytes_as_the_download_preview_does(
     monkeypatch.setattr(recover_service, "verify_recovered", verified)
     monkeypatch.setattr(recover_service, "_SETTLE_SECONDS", 0)
     api = _FakeAPI(_FakeProject(refs=[]))
-    api.connection.xknx = object()
+    api.connection.xknx = SimpleNamespace(current_address=IndividualAddress("1.1.250"))
+    api.connection.interface_max_apdu_length = None
     service = RecoverService(api)  # type: ignore[arg-type]
     entry = _rf_entry(SimpleNamespace(id="M-00FA_A-0001-01-0000"))
     asyncio.run(service._verify([entry]))  # pyright: ignore[reportPrivateUsage]

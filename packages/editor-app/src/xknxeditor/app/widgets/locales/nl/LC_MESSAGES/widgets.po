@@ -427,6 +427,9 @@ msgstr "Referentiebyte:"
 msgid "Not in the reference"
 msgstr "Niet in de referentie"
 
+msgid "Not determined"
+msgstr "Niet bepaald"
+
 msgid "{size} B"
 msgstr "{size} B"
 

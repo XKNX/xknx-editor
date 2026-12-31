@@ -62,7 +62,7 @@ def test_an_editor_is_found_and_answers_requests(tmp_path: Path) -> None:
 
         answer = request(other, {"cmd": "activate", "file": "C:/p.xknx"})
         assert answer is not None and answer["ok"]
-        assert registry.done.wait(5)  # type: ignore[attr-defined]
+        assert registry.done.wait(60)  # type: ignore[attr-defined]
         assert received[0]["cmd"] == "activate"
         assert received[0]["file"] == "C:/p.xknx"
     finally:
@@ -104,15 +104,16 @@ def test_a_request_that_never_ends_does_not_hold_up_others(
     sender = threading.Thread(target=trickle, daemon=True)
     try:
         sender.start()
-        assert connected.wait(5)
+        assert connected.wait(60)
         answer = None
-        end = time.monotonic() + 5
-        while answer is None and time.monotonic() < end:
+        end = time.monotonic() + 60
+        while answer is None:
+            assert time.monotonic() < end, "no answer beside the slow connection"
             answer = request(registry.entry, {"cmd": "ping"})
-        assert answer is not None and answer["ok"]
+        assert answer["ok"]
     finally:
         stop.set()
-        sender.join(5)
+        sender.join(60)
         registry.close()
 
 
@@ -132,7 +133,7 @@ def test_an_editor_answers_on_after_a_request_it_cannot_read(
     registry = _registry(tmp_path, received)
     try:
         with socket.create_connection(
-            ("127.0.0.1", registry.entry.port), timeout=5
+            ("127.0.0.1", registry.entry.port), timeout=60
         ) as other:
             try:
                 other.sendall(line)

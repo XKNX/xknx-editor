@@ -10,6 +10,9 @@ msgstr "Apparaten"
 msgid "Configure"
 msgstr "Configureren"
 
+msgid "First Label"
+msgstr "Eerste label"
+
 msgid "History"
 msgstr "Geschiedenis"
 
@@ -18,6 +21,12 @@ msgstr "Geen apparaten"
 
 msgid "Loading application program…"
 msgstr "Applicatieprogramma wordt geladen…"
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Rij {row}, kolom {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Het label waarmee het eerste vel begint, voor een vel dat al deels gebruikt is. Er wordt rij voor rij geteld vanaf linksboven."
 
 msgid "This product has no application program."
 msgstr "Dit product heeft geen applicatieprogramma."
@@ -369,6 +378,18 @@ msgstr "Plug-ingegevens {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Gevonden DALI-apparaten en hun toewijzingen"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lampen en sensoren in de gateway die het project niet kent: {count}. Door deze download vergeet de gateway ze. Om ze te behouden, leest u eerst de DALI-lijn in het tabblad \"{tab}\" en neemt u het resultaat over in het project."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "De gateway heeft niet alle lampen en sensoren gemeld die hij kent. Door deze download vergeet hij de lampen en sensoren die het project niet kent."
+
+msgid "Download anyway?"
+msgstr "Toch downloaden?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Opgeslagen DALI-scènes, tijdsturing en namen (kanaal {channel})"
+
 msgid "Line and individual address"
 msgstr "Lijn en individueel adres"
 
@@ -533,6 +554,22 @@ msgstr "Map verwijderen"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Deze map en alle groepsadressen erin verwijderen? Dit kan ongedaan worden gemaakt."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Deze map is leeg. Verwijderen? Dit kan ongedaan worden gemaakt."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} groep erin wordt ook verwijderd."
+msgstr[1] "{count} groepen erin worden ook verwijderd."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} groepsadres wordt verwijderd."
+msgstr[1] "{count} groepsadressen worden verwijderd."
+
+msgid "There is no group address in it."
+msgstr "Er staat geen groepsadres in."
+
 msgid "Apply changes to all channels"
 msgstr "Wijzigingen op alle kanalen toepassen"
 
@@ -652,6 +689,18 @@ msgstr "Geannuleerd"
 
 msgid "failed"
 msgstr "mislukt"
+
+msgid "Show Device"
+msgstr "Apparaat weergeven"
+
+msgid "This is no operation on a device of the project"
+msgstr "Dit is geen bewerking op een apparaat van het project"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Deze bewerking hoort bij een eerder geopend project"
+
+msgid "The device was deleted from the project"
+msgstr "Het apparaat is uit het project verwijderd"
 
 msgid "No details available"
 msgstr "Geen details beschikbaar"
@@ -884,17 +933,35 @@ msgstr "Wilt u het serienummer overnemen? De programmering begint dan opnieuw me
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Het apparaat met adres {address} heeft serienummer {found}, het project heeft {stored} voor dit apparaat."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Wilt u het serienummer overnemen en dit apparaat programmeren? De programmering begint dan opnieuw en overschrijft het. Bij Nee wordt niets geschreven."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Wilt u het serienummer overnemen en dit apparaat programmeren? De programmering begint dan opnieuw en laadt alles in het apparaat: applicatieprogramma, parameters, groepscommunicatie en, indien aanwezig, de mediaconfiguratie (IP-instellingen). Bij Nee wordt niets geschreven."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overgenomen: de programmering begint opnieuw met dat nummer."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Serienummer {serial} is niet overgenomen en er begint geen programmering."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Het project is intussen gesloten of het apparaat is gewijzigd."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Serienummer {serial} overgenomen: de programmering begint opnieuw en laadt alles in het apparaat ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Wilt u het applicatieprogramma overschrijven (dit kan enkele minuten duren)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Het applicatieprogramma dat in het apparaat geladen is, komt niet overeen met het geprojecteerde applicatieprogramma. Probeer een volledige in plaats van een gedeeltelijke download."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Niet geladen in het apparaat: {tables}. Een gedeeltelijke download laadt dit niet, dus er is niets geschreven. Laad de hele applicatie ({scope})."
+
+msgid "address table"
+msgstr "adrestabel"
+
+msgid "association table"
+msgstr "associatietabel"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Dit apparaat heeft de KNX-masterdata nodig, die nog niet kon worden gedownload. Start de bewerking opnieuw zodra de editor een internetverbinding heeft."
@@ -1392,6 +1459,12 @@ msgstr "Bestelinfo"
 msgid "Original Project ID"
 msgstr "Oorspronkelijke project-ID"
 
+msgid "Project Number"
+msgstr "Projectnummer"
+
+msgid "Contract Number"
+msgstr "Contractnummer"
+
 msgid "Output"
 msgstr "Uitvoer"
 
@@ -1594,6 +1667,21 @@ msgstr "De download roept deze functie van het apparaat aan. De test roept haar 
 msgid "Different"
 msgstr "Verschillend"
 
+msgid "All differences"
+msgstr "Alle verschillen"
+
+msgid "Filter differences…"
+msgstr "Verschillen filteren…"
+
+msgid "No difference fits the filter."
+msgstr "Geen enkel verschil past bij het filter."
+
+msgid "This element was deleted since the comparison."
+msgstr "Dit element is sinds de vergelijking verwijderd."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Het project wordt door een andere taak gebruikt. Probeer het zo meteen opnieuw."
+
 msgid "Sets default"
 msgstr "Zet standaardwaarde"
 
@@ -1758,6 +1846,10 @@ msgstr "Een beveiligd groepsadres kan alleen worden toegewezen aan een beveiligd
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Niet alle apparaten die aan dit groepsadres zijn gekoppeld worden beveiligd in bedrijf gesteld, daarom kan het niet worden beveiligd."
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: groepsobject {object} heeft het datatype {object_type}, groepsadres {address} behoudt {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2661,8 +2753,14 @@ msgstr "Voor dit apparaat is nog geen plug-intoewijzing beschikbaar. De paramete
 msgid "The application has no static parameters."
 msgstr "De applicatie heeft geen statische parameters."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Alleen-lezen weergave. De hiërarchie is een best-effort reconstructie uit prefixen van parameternamen; namen en groepen kunnen grof zijn. Schrijven van waarden is nog niet beschikbaar."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "De instellingen worden alleen in het project opgeslagen, een download verstuurt ze niet. Gebruik {button} en het programma van de fabrikant om ze op het display te zetten."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Wijzigingen worden in het project opgeslagen. Verstuur de opgeslagen DALI-gegevens naar de gateway met {button}: een normale download verstuurt alleen de parameters van het apparaat."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Wijzigingen worden in het project opgeslagen. Verstuur de opgeslagen DALI-gegevens naar de gateway met de programmeerknoppen op het tabblad {tab}: een normale download verstuurt alleen de parameters van het apparaat."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -3815,6 +3913,14 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} byte"
 msgstr[1] "{count} bytes"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Niet bepaald door dit geheugenbeeld: {count} byte (\"--\", niet vergeleken, opgeslagen als 00)"
+msgstr[1] "Niet bepaald door dit geheugenbeeld: {count} bytes (\"--\", niet vergeleken, opgeslagen als 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "De groepstabellen kunnen niet worden opgebouwd: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Afwijking: {bytes} van het apparaat op {locations}."
 
@@ -3862,6 +3968,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} groep heeft een andere beschrijving gekregen."
 msgstr[1] "{count} groepen hebben een andere beschrijving gekregen."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} groep heeft een andere naam gekregen:"
+msgstr[1] "{count} groepen hebben een andere naam gekregen:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} groepsadres heeft een andere naam gekregen:"
+msgstr[1] "{count} groepsadressen hebben een andere naam gekregen:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7055,6 +7171,15 @@ msgstr "Kanaaltoewijzingen"
 msgid "No channel assignments saved on this line."
 msgstr "Geen kanaaltoewijzingen opgeslagen op deze lijn."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (opgeslagen voor adres {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Opgeslagen voor een ander apparaat ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "'Toewijzing opheffen' verwijdert de toewijzing die voor adres {short_address} is opgeslagen ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Er zijn geen kanalen van dit type ingeschakeld in de apparaatparameters."
 
@@ -7156,6 +7281,17 @@ msgstr "Zendt niet en ontvangt niet"
 msgid "The product data of the device is missing"
 msgstr "De productgegevens van het apparaat ontbreken"
 
+msgid "Not linked yet"
+msgstr "Nog niet gekoppeld"
+
+msgid "Sender: {devices}"
+msgstr "Zender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} gekoppeld groepsobject"
+msgstr[1] "{count} gekoppelde groepsobjecten"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Nog {count} groepsobject in groepsadressen"
@@ -7226,3 +7362,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} apparaat is overgeslagen: het is intussen verplaatst of verwijderd."
 msgstr[1] "{count} apparaten zijn overgeslagen: ze zijn intussen verplaatst of verwijderd."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} van {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (stroom van de voeding onbekend)"

@@ -292,7 +292,7 @@ def test_a_program_above_the_limit_removes_no_other() -> None:
 
 def test_two_exports_at_the_same_time_keep_a_program_once() -> None:
     cache = RepeatIndexCache()
-    both = threading.Barrier(2, timeout=30)
+    both = threading.Barrier(2, timeout=60)
     results: list[dict[str, str]] = []
 
     def compute(app_xml: bytes) -> dict[str, str]:

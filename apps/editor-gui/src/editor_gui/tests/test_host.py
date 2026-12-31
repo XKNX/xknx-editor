@@ -32,7 +32,12 @@ from xknxeditor.app.plugins.project.service import (
     BusInterfaceInfo,
     SuggestedGroupAddresses,
 )
-from xknxeditor.app.ports import PortInUseError
+from xknxeditor.app.ports import (
+    AddressNotFoundError,
+    AddressNotLocalError,
+    PortInUseError,
+    PortNotAllowedError,
+)
 from xknxeditor.download.scope import DownloadScope
 
 
@@ -133,18 +138,35 @@ def test_mcp_start_uses_the_current_settings() -> None:
     app._mcp.start.assert_called_with("localhost", 8765, "changed")
 
 
-@pytest.mark.parametrize("occupied", [True, False])
-def test_mcp_start_failure_is_shown_and_not_saved(occupied: bool) -> None:
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (PortInUseError(9100), S.MCP_PORT_IN_USE.format(port=9100)),
+        (
+            AddressNotLocalError("192.0.2.7"),
+            S.MCP_START_FAILED.format(
+                error=S.SERVER_ADDRESS_NOT_LOCAL.format(host="192.0.2.7")
+            ),
+        ),
+        (
+            AddressNotFoundError("nowhere"),
+            S.MCP_START_FAILED.format(
+                error=S.SERVER_ADDRESS_NOT_FOUND.format(host="nowhere")
+            ),
+        ),
+        (
+            PortNotAllowedError(80),
+            S.MCP_START_FAILED.format(error=S.SERVER_PORT_NOT_ALLOWED.format(port=80)),
+        ),
+        (OSError("offline"), S.MCP_START_FAILED.format(error="offline")),
+    ],
+)
+def test_mcp_start_failure_is_shown_and_not_saved(
+    error: OSError, expected: str
+) -> None:
     app = MagicMock()
-    app._mcp.start.side_effect = (
-        PortInUseError(9100) if occupied else OSError("offline")
-    )
+    app._mcp.start.side_effect = error
     KnxGuiApp._start_mcp(app)  # pyright: ignore[reportPrivateUsage]
-    expected = (
-        S.MCP_PORT_IN_USE.format(port=9100)
-        if occupied
-        else S.MCP_START_FAILED.format(error="offline")
-    )
     assert app._mcp_error == expected
     app._flash_toast.assert_called_once_with(expected)
     app._mcp_config.save.assert_not_called()
@@ -386,6 +408,10 @@ def test_read_only_is_a_switch_only_the_user_turns_off(
     assert setting.get is not None and setting.set is not None
     assert setting.get() is False
     assert setting.mcp_may_set(True) and not setting.mcp_may_set(False)
+    # Nor does an AI tool make the server reachable from the network, or take its token away.
+    stub._mcp_config.token = "mine"  # pyright: ignore[reportPrivateUsage]
+    assert not settings["mcp_host"].mcp_may_set("0.0.0.0")
+    assert not settings["mcp_token"].mcp_may_set("")
     setting.set(True)
     assert setting.get() is True and stub._mcp_config.read_only  # pyright: ignore[reportPrivateUsage]
     # What an AI tool had waiting does not start any more; the rest goes on.

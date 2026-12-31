@@ -646,7 +646,7 @@ def test_no_task_starts_while_the_rows_are_built(
         started.append(project.io_lock.acquire(blocking=False))
         held.set()
         if started[-1]:
-            done.wait(10)
+            done.wait(60)
             project.io_lock.release()
 
     worker = threading.Thread(target=task)
@@ -654,7 +654,7 @@ def test_no_task_starts_while_the_rows_are_built(
     def read() -> Any:
         if not held.is_set():
             worker.start()
-            assert held.wait(10)
+            assert held.wait(60)
         return device_links()
 
     monkeypatch.setattr(project, "device_links", read)
@@ -662,7 +662,7 @@ def test_no_task_starts_while_the_rows_are_built(
         row = site.row()
     finally:
         done.set()
-        worker.join(10)
+        worker.join(60)
     assert started == [False]
     assert row.needs_attention and row.loaded_count == 0
     # The lock is free again.

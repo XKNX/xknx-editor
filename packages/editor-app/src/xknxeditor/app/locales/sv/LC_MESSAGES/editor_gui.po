@@ -220,6 +220,15 @@ msgstr "Port {port} används redan av ett annat program, så MCP-servern kan int
 msgid "The MCP server could not start: {error}"
 msgstr "MCP-servern kunde inte starta: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Den här datorn har inte adressen {host}. Använd en av dess egna adresser, eller 127.0.0.1 endast för den här datorn."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Adressen {host} hittades inte. Kontrollera hur den är skriven, eller använd 127.0.0.1 endast för den här datorn."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Systemet tillåter inte att redigeraren använder port {port}. Välj en annan port, vanligtvis över 1023."
+
 msgid "Start Server"
 msgstr "Starta server"
 
@@ -1098,6 +1107,9 @@ msgstr "Upprepa lösenord"
 msgid "The passwords do not match."
 msgstr "Lösenorden överensstämmer inte."
 
+msgid "Creating the project…"
+msgstr "Skapar projektet…"
+
 msgid "Saving the project…"
 msgstr "Sparar projektet…"
 
@@ -1128,8 +1140,8 @@ msgstr "Ladda ner"
 msgid "Install Update"
 msgstr "Installera uppdatering"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "Installera uppdatering laddar ner installationsprogrammet, stänger XKNX Editor och startar det igen med det öppna projektet."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "Installera uppdatering laddar ner uppdateringen, stänger XKNX Editor och startar det igen med det öppna projektet."
 
 msgid "Downloading the update…"
 msgstr "Laddar ner uppdateringen…"
@@ -1411,6 +1423,9 @@ msgstr "För många felaktiga lösenord. Försök igen om några minuter."
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} används redan av ett annat program, så webbläsargränssnittet kan inte starta där. Starta det med en annan port (t.ex. --web={example}) eller utan port för att ta en ledig."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Webbläsargränssnittet kunde inte starta: {error}"
 
 msgid "Open in Browser"
 msgstr "Öppna i webbläsaren"
@@ -1848,6 +1863,21 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} gruppobjekt är länkat till gruppadresser som inte finns i projektet. Dessa länkar utelämnades: {objects}"
 msgstr[1] "{count} gruppobjekt är länkade till gruppadresser som inte finns i projektet. Dessa länkar utelämnades: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} produktfil är skadad i originalfilen: {files}. Projektet kan inte exporteras på grund av den. Skaffa en oskadad kopia av originalfilen och importera den."
+msgstr[1] "{count} produktfiler är skadade i originalfilen: {files}. Projektet kan inte exporteras på grund av dem. Skaffa en oskadad kopia av originalfilen och importera den."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} produktfil var redan skadad i filen som projektet importerades från. Importera projektet igen från en oskadad kopia av filen:"
+msgstr[1] "{count} produktfiler var redan skadade i filen som projektet importerades från. Importera projektet igen från en oskadad kopia av filen:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} apparatcertifikat i originalfilen kan inte användas, eftersom dess serienummer eller nyckel inte är giltig: {serials}. Lägg till det igen från apparatens etikett innan du driftsätter apparaten säkert."
+msgstr[1] "{count} apparatcertifikat i originalfilen kan inte användas, eftersom deras serienummer eller nycklar inte är giltiga: {serials}. Lägg till dem igen från apparaternas etiketter innan du driftsätter apparaterna säkert."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} och {count} till"
@@ -1934,6 +1964,12 @@ msgstr[1] "{count} produktversioner från {name}, alla finns redan i katalogen:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{versions} importerade från {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "De här produkterna finns i katalogen från ett projekt, med andra produktdata än i den här filen. Katalogen behåller data från projektet. Om du vill använda filens data tar du bort produkterna från katalogen och läser in filen igen:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "De här produkterna finns i katalogen från ett projekt och har ett applikationsprogram gemensamt med den här filen, men dess innehåll skiljer sig. Enheter med det här applikationsprogrammet använder antingen versionen från projektet eller den från filen:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} produktversion"
@@ -2015,6 +2051,12 @@ msgstr "Öppna senaste projektet vid start"
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "När inget projekt anges vid start öppnas det projekt som senast var öppet. Ett skyddat projekt frågar efter sitt lösenord, om inte --password-file anger det."
+
+msgid "Show the description of a device before its name"
+msgstr "Visa beskrivningen av en apparat före dess namn"
+
+msgid "In Topology and Buildings."
+msgstr "I Topologi och Byggnader."
 
 msgid "Tool catalog"
 msgstr "Verktygskatalog"
@@ -2243,3 +2285,26 @@ msgstr "Klassiskt"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Användargränssnittet ändras nästa gång du startar redigeraren."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} enhet finns inte på någon linje och saknas i det exporterade ETS-projektet. Placera den på en linje först och exportera igen."
+msgstr[1] "{count} enheter finns inte på någon linje och saknas i det exporterade ETS-projektet. Placera dem på en linje först och exportera igen."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Lägg till produktdata som saknas i katalogen och exportera igen: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Projektet i den här mappen kan inte ersättas. Inget har ändrats. Stäng det i ETS och i andra program och exportera igen: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Projektet kunde inte läggas tillbaka på sin plats. Det finns komplett i den här mappen och nästa export lägger tillbaka det: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "En tidigare export avbröts och på dess plats finns ett projekt med samma nummer. Det tidigare projektet finns kvar i den här mappen. Flytta mappen till en annan plats och exportera igen: {folder}"
+
+msgid "Save Imported Project As"
+msgstr "Spara importerat projekt som"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Inget öppnades. Importen behöver en plats för den nya projektfilen."

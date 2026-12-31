@@ -6,6 +6,7 @@ from xknxeditor.app.plugins.project.service_mixins.carry_over import (
     ObjectSettings,
 )
 from xknxeditor.app.plugins.project.service_mixins.plugin_copy import (
+    CopiedParameters,
     PluginData,
 )
 
@@ -126,7 +127,9 @@ class DeviceConfigClipboard:
     objects, matched like the links: their texts, priority and datapoint type are the target's
     own. ``addresses`` are the texts of the group addresses of ``links`` by their ids, to name
     those that are deleted before pasting. Of a Carel gateway ``params`` are all of the configuration, and ``carel_types`` the
-    datapoint types of its objects, which belong to its datapoints."""
+    datapoint types of its objects, which belong to its datapoints. ``copied`` tells what of the
+    parameters is not among ``params``. ``dali_lines`` are the DALI lines of a Gira / Insta gateway
+    whose lamps and sensors are among them (see :func:`~xknxeditor.app.gira_dali.lines_with_device_data`)."""
 
     app_id: str
     source_label: str
@@ -138,6 +141,8 @@ class DeviceConfigClipboard:
     plugin_data: PluginData = field(default_factory=PluginData)
     carel_types: tuple[ObjectSettings, ...] = ()
     addresses: dict[int, str] = field(default_factory=dict[int, str])
+    copied: CopiedParameters = field(default_factory=CopiedParameters)
+    dali_lines: frozenset[int] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -270,6 +275,10 @@ class ProjectInfo:
     code_page: str | None = None
     # What the import of the project could not take over (see get_import_notes).
     import_notes: "tuple[ImportLoss, ...]" = ()
+    # The numbers ETS keeps with a project, as imported ("" without them); the editor only shows
+    # them. The project's comment is read with ProjectService.comment("project", 0).
+    project_number: str = ""
+    contract_number: str = ""
 
 
 @dataclass

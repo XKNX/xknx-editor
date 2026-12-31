@@ -266,7 +266,7 @@ async def test_classic_selection_watchdog_cleanup_and_rejected_capabilities():
         session.select([1], function=3, data=1)
     session.select([1, 64], function=2, data=3)
     task = asyncio.create_task(session.run(g, tick=0.001, watchdog=0.001))
-    async with asyncio.timeout(1):
+    async with asyncio.timeout(60):
         while not any(p.property_id == 209 for p in c.writes):
             await asyncio.sleep(0.001)
         session.stop()

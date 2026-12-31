@@ -77,7 +77,7 @@ msgid "Two Versions of the Project"
 msgstr "Dy versione të projektit"
 
 msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
-msgstr "{name} në diskun e rrjetit dhe kopja lokale e redaktuesit janë të ndryshme, dhe secila mund të ketë ndryshime që i mungojnë tjetrës.\n\nSkedari në rrjet, ndryshuar së fundi: {network}\nKopja lokale, ndryshuar së fundi: {local}\n\nZgjidhni versionin me të cilin doni të vazhdoni. Tjetri ruhet si skedar më vete."
+msgstr "{name} në diskun e rrjetit dhe kopja lokale e editorit janë të ndryshme, dhe secila mund të ketë ndryshime që i mungojnë tjetrës.\n\nSkedari në rrjet, ndryshuar së fundi: {network}\nKopja lokale, ndryshuar së fundi: {local}\n\nZgjidhni versionin me të cilin doni të vazhdoni. Tjetri ruhet si skedar më vete."
 
 msgid "Use Local Copy"
 msgstr "Përdor kopjen lokale"
@@ -219,6 +219,15 @@ msgstr "Porta {port} përdoret tashmë nga një program tjetër, prandaj serveri
 
 msgid "The MCP server could not start: {error}"
 msgstr "Serveri MCP nuk u nis dot: {error}"
+
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Ky kompjuter nuk e ka adresën {host}. Përdorni një nga adresat e tij, ose 127.0.0.1 vetëm për këtë kompjuter."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Adresa {host} nuk u gjet. Kontrolloni si është shkruar, ose përdorni 127.0.0.1 vetëm për këtë kompjuter."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Sistemi nuk e lejon redaktuesin të përdorë portën {port}. Zgjidhni një portë tjetër, zakonisht mbi 1023."
 
 msgid "Start Server"
 msgstr "Nis serverin"
@@ -450,8 +459,8 @@ msgstr "Të dhënat e produkteve në skedarin origjinal kanë formatin {version}
 
 msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
 msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
-msgstr[0] "{count} instalim tjetër i skedarit origjinal nuk u importua ({files}). Pajisjet dhe adresat e tij të grupit mungojnë këtu dhe në çdo eksport. Ruajeni skedarin origjinal."
-msgstr[1] "{count} instalime të tjera të skedarit origjinal nuk u importuan ({files}). Pajisjet dhe adresat e tyre të grupit mungojnë këtu dhe në çdo eksport. Ruajeni skedarin origjinal."
+msgstr[0] "{count} instalim tjetër i skedarit origjinal nuk u importua ({files}). Pajisjet dhe adresat e tij të grupeve mungojnë këtu dhe në çdo eksport. Ruajeni skedarin origjinal."
+msgstr[1] "{count} instalime të tjera të skedarit origjinal nuk u importuan ({files}). Pajisjet dhe adresat e tyre të grupeve mungojnë këtu dhe në çdo eksport. Ruajeni skedarin origjinal."
 
 msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
 msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
@@ -610,10 +619,10 @@ msgid "ETS installer id"
 msgstr "ID e instaluesit ETS"
 
 msgid "Group Keys Not Protected"
-msgstr "Çelësat e grupit nuk mbrohen"
+msgstr "Çelësat e grupeve nuk mbrohen"
 
 msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
-msgstr "Fjalëkalimi i projektit nuk mbron një eksport në ProjectStore: kushdo që mund të hapë dosjen e eksportuar mund të lexojë çelësat e adresave të siguruara të grupit. Fshini kopjet e dosjes që nuk ju duhen më."
+msgstr "Fjalëkalimi i projektit nuk mbron një eksport në ProjectStore: kushdo që mund të hapë dosjen e eksportuar mund të lexojë çelësat e adresave të siguruara të grupeve. Fshini kopjet e dosjes që nuk ju duhen më."
 
 msgid "Project Already in the Store"
 msgstr "Projekti është tashmë në ProjectStore"
@@ -715,7 +724,7 @@ msgid "Tasks are still running. If you exit now, they are canceled, or finished 
 msgstr "Ka ende detyra në ekzekutim. Nëse dilni tani, ato anulohen ose, nëse nuk mund të anulohen, përfundohen më parë:"
 
 msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
-msgstr "Redaktuesi mbyllet sapo këto detyra të kenë përfunduar. Një detyrë që nuk përfundon ndërpritet pas pak."
+msgstr "Editori mbyllet sapo këto detyra të kenë përfunduar. Një detyrë që nuk përfundon ndërpritet pas pak."
 
 msgid "Exit Anyway"
 msgstr "Dil gjithsesi"
@@ -1042,7 +1051,7 @@ msgid "Left out, as it could not be converted ({count}):"
 msgstr "Lënë jashtë, pasi nuk mund të konvertohej ({count}):"
 
 msgid "Application program {name}: {reason}"
-msgstr "Programi i aplikacionit {name}: {reason}"
+msgstr "Programi aplikativ {name}: {reason}"
 
 msgid "Additional file {name}: {reason}"
 msgstr "Skedari shtesë {name}: {reason}"
@@ -1098,6 +1107,9 @@ msgstr "Përsërit fjalëkalimin"
 msgid "The passwords do not match."
 msgstr "Fjalëkalimet nuk përputhen."
 
+msgid "Creating the project…"
+msgstr "Po krijohet projekti…"
+
 msgid "Saving the project…"
 msgstr "Po ruhet projekti…"
 
@@ -1128,8 +1140,8 @@ msgstr "Shkarko"
 msgid "Install Update"
 msgstr "Instalo përditësimin"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "Butoni 'Instalo përditësimin' shkarkon instaluesin, mbyll XKNX Editor dhe e nis përsëri me projektin e hapur."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "Butoni 'Instalo përditësimin' shkarkon përditësimin, mbyll XKNX Editor dhe e nis përsëri me projektin e hapur."
 
 msgid "Downloading the update…"
 msgstr "Po shkarkohet përditësimi…"
@@ -1412,6 +1424,9 @@ msgstr "Shumë fjalëkalime të gabuara. Ju lutemi provoni përsëri pas disa mi
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Porta {port} përdoret tashmë nga një program tjetër, prandaj ndërfaqja në shfletues nuk mund të niset aty. Niseni me një portë tjetër (p.sh. --web={example}) ose pa portë për të marrë një të lirë."
 
+msgid "The browser UI could not start: {error}"
+msgstr "Ndërfaqja në shfletues nuk u nis dot: {error}"
+
 msgid "Open in Browser"
 msgstr "Hap në shfletues"
 
@@ -1452,7 +1467,7 @@ msgid "That XKNX Editor does not answer."
 msgstr "Ai XKNX Editor nuk përgjigjet."
 
 msgid "{name} opens once the operations on the bus have ended."
-msgstr "{name} hapet sapo të përfundojnë operacionet në bus."
+msgstr "{name} hapet sapo të përfundojnë veprimet në bus."
 
 msgid "Not opened, as only one project can be open at a time: {names}"
 msgstr "Nuk u hap, sepse vetëm një projekt mund të jetë i hapur në të njëjtën kohë: {names}"
@@ -1686,10 +1701,10 @@ msgid "The settings file {file} cannot be read. Its settings are back to the def
 msgstr "Skedari i cilësimeve {file} nuk mund të lexohet. Cilësimet e tij janë kthyer në vlerat e parazgjedhura."
 
 msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
-msgstr "Cilësimet nuk mund të ruhen në {folder}. Ndryshimet humbasin kur mbyllet redaktuesi."
+msgstr "Cilësimet nuk mund të ruhen në {folder}. Ndryshimet humbasin kur mbyllet editori."
 
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
-msgstr "Cilësimet që mbrojnë bus-in nuk mund të lexohen, prandaj «Blloko shkrimet në bus» është aktiv. Kontrollojeni atë dhe «Adresa grupi të mbrojtura» te Cilësimet > Lidhja."
+msgstr "Cilësimet që mbrojnë busin nuk mund të lexohen, prandaj “Blloko shkrimet në bus” është aktiv. Kontrollojeni atë dhe “Adresa grupi të mbrojtura” te Cilësimet > Lidhja."
 
 msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
 msgstr "Katalogu i produkteve {file} ishte i dëmtuar dhe ruhet si {kept}. Vendin e tij e ka zënë një katalog i ri."
@@ -1711,13 +1726,13 @@ msgstr[0] "{count} skedar i ruajtur produktesh nuk mund të merrej në katalogun
 msgstr[1] "{count} skedarë të ruajtur produktesh nuk mund të merreshin në katalogun e ri të produkteve. Ata u ruajtën."
 
 msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
-msgstr "Katalogu i produkteve {file} nuk mund të hapet ({error}) dhe mbetet siç është. Deri në mbylljen e redaktuesit përdoret një katalog bosh; produktet e importuara në të humbasin atëherë."
+msgstr "Katalogu i produkteve {file} nuk mund të hapet ({error}) dhe mbetet siç është. Deri në mbylljen e editorit përdoret një katalog bosh; produktet e importuara në të humbasin atëherë."
 
 msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
 msgstr "Katalogu i produkteve nuk mund të përdoret tani ({error}). Ndoshta e ka kyçur një program tjetër, ose qasja në të është refuzuar."
 
 msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
-msgstr "Skedari i regjistrit nuk mund të shkruhet në {folder} ({error}). Redaktuesi punon pa të."
+msgstr "Skedari i regjistrit nuk mund të shkruhet në {folder} ({error}). Editori punon pa të."
 
 msgid "General"
 msgstr "Të përgjithshme"
@@ -1835,18 +1850,33 @@ msgstr[1] "{count} grupe"
 
 msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
 msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
-msgstr[0] "{count} funksion u referohet adresave të grupit që mungojnë në skedarin origjinal. U importua pa to: {functions}"
-msgstr[1] "{count} funksione u referohen adresave të grupit që mungojnë në skedarin origjinal. U importuan pa to: {functions}"
+msgstr[0] "{count} funksion u referohet adresave të grupeve që mungojnë në skedarin origjinal. U importua pa to: {functions}"
+msgstr[1] "{count} funksione u referohen adresave të grupeve që mungojnë në skedarin origjinal. U importuan pa to: {functions}"
 
 msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
 msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
-msgstr[0] "{count} pjesë ndërtese ka një lloj që ky redaktues nuk e njeh. U importua si pjesë e përgjithshme ndërtese: {parts}"
-msgstr[1] "{count} pjesë ndërtese kanë një lloj që ky redaktues nuk e njeh. U importuan si pjesë të përgjithshme ndërtese: {parts}"
+msgstr[0] "{count} pjesë ndërtese ka një lloj që ky editor nuk e njeh. U importua si pjesë e përgjithshme ndërtese: {parts}"
+msgstr[1] "{count} pjesë ndërtese kanë një lloj që ky editor nuk e njeh. U importuan si pjesë të përgjithshme ndërtese: {parts}"
 
 msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
 msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
 msgstr[0] "{count} objekt grupi është i lidhur me adresa grupi që nuk janë në projekt. Këto lidhje u lanë jashtë: {objects}"
 msgstr[1] "{count} objekte grupi janë të lidhura me adresa grupi që nuk janë në projekt. Këto lidhje u lanë jashtë: {objects}"
+
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} skedar produkti është i dëmtuar në skedarin origjinal: {files}. Për këtë arsye projekti nuk mund të eksportohet. Gjeni një kopje të padëmtuar të skedarit origjinal dhe importojeni atë."
+msgstr[1] "{count} skedarë produktesh janë të dëmtuar në skedarin origjinal: {files}. Për këtë arsye projekti nuk mund të eksportohet. Gjeni një kopje të padëmtuar të skedarit origjinal dhe importojeni atë."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} skedar produkti ishte i dëmtuar që në skedarin nga i cili u importua ky projekt. Importojeni përsëri projektin nga një kopje e padëmtuar e atij skedari:"
+msgstr[1] "{count} skedarë produktesh ishin të dëmtuar që në skedarin nga i cili u importua ky projekt. Importojeni përsëri projektin nga një kopje e padëmtuar e atij skedari:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} certifikatë pajisjeje e skedarit origjinal nuk mund të përdoret, sepse numri i saj serial ose çelësi nuk është i vlefshëm: {serials}. Shtojeni përsëri nga etiketa e pajisjes para se ta vini pajisjen në punë në mënyrë të sigurt."
+msgstr[1] "{count} certifikata pajisjesh të skedarit origjinal nuk mund të përdoren, sepse numrat e tyre serialë ose çelësat nuk janë të vlefshëm: {serials}. Shtojini përsëri nga etiketat e pajisjeve para se t'i vini pajisjet në punë në mënyrë të sigurt."
 
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
@@ -1934,6 +1964,12 @@ msgstr[1] "{count} versione produktesh nga {name}, të gjitha tashmë në katalo
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "U importuan {versions} nga {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Këto produkte janë në katalog nga një projekt, me të dhëna produkti të ndryshme nga ato të këtij skedari. Katalogu i ruan të dhënat e projektit. Për të përdorur të dhënat e skedarit, fshini produktet nga katalogu dhe ngarkojeni përsëri skedarin:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Këto produkte janë në katalog nga një projekt dhe kanë një program aplikativ të përbashkët me këtë skedar, por përmbajtja e tij ndryshon. Pajisjet me këtë program aplikativ përdorin ose versionin e projektit, ose atë të skedarit:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} version produkti"
@@ -1954,10 +1990,10 @@ msgid "No Signing Key"
 msgstr "Nuk ka çelës nënshkrimi"
 
 msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
-msgstr "Nuk është caktuar asnjë çelës nënshkrimi, prandaj ETS-ja do ta refuzojë skedarin e eksportuar. ETS-ja i kontrollon skedarët e projekteve me këtë çelës; redaktuesi mund ta lexojë nga instalimi juaj i ETS-së. Caktojeni tani, ose më vonë te {place}. Edhe pa të, redaktuesi mund ta hapë skedarin."
+msgstr "Nuk është caktuar asnjë çelës nënshkrimi, prandaj ETS-ja do ta refuzojë skedarin e eksportuar. ETS-ja i kontrollon skedarët e projekteve me këtë çelës; editori mund ta lexojë nga instalimi juaj i ETS-së. Caktojeni tani, ose më vonë te {place}. Edhe pa të, editori mund ta hapë skedarin."
 
 msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
-msgstr "ETS-ja do ta refuzojë këtë skedar: duhet të jetë i nënshkruar me një çelës nënshkrimi dhe gjatë eksportimit nuk ishte caktuar asnjë. Redaktuesi mund ta hapë gjithsesi. Për ETS-në, caktoni çelësin te {place} dhe eksportojeni projektin përsëri."
+msgstr "ETS-ja do ta refuzojë këtë skedar: duhet të jetë i nënshkruar me një çelës nënshkrimi dhe gjatë eksportimit nuk ishte caktuar asnjë. Editori mund ta hapë gjithsesi. Për ETS-në, caktoni çelësin te {place} dhe eksportojeni projektin përsëri."
 
 msgid "Export Anyway"
 msgstr "Eksporto gjithsesi"
@@ -1966,7 +2002,7 @@ msgid "Read Only"
 msgstr "Vetëm lexim"
 
 msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
-msgstr "Mjetet e IA-së mund ta shohin projektin, të shfaqin paraprakisht ndryshimet dhe të lexojnë nga busi, por nuk ndryshojnë asgjë: nuk mund të redaktojnë, të shkruajnë skedarë, të lidhen ose të programojnë pajisje. Vetëm ju mund ta çaktivizoni përsëri. Mjeti i IA-së e sheh ndryshimin sapo rilidhet."
+msgstr "Veglat AI mund ta shohin projektin, të shfaqin paraprakisht ndryshimet dhe të lexojnë nga busi, por nuk ndryshojnë asgjë: nuk mund të bëjnë ndryshime, të shkruajnë skedarë, të lidhen ose të programojnë pajisje. Vetëm ju mund ta çaktivizoni përsëri. Vegla AI e sheh ndryshimin sapo rilidhet."
 
 msgid "Tool Discovery"
 msgstr "Zbulimi i mjeteve"
@@ -1978,7 +2014,7 @@ msgid "Search"
 msgstr "Kërkim"
 
 msgid "All tools lists every tool to the AI tool. Search lists only a search for the tools and one that calls them, for AI models whose context is too small for the whole list. Tool catalog adds a compact inventory of every tool. An AI tool sees a change once it reconnects."
-msgstr "Opsioni “Të gjitha mjetet” ia paraqet mjetit të IA-së listën e plotë të mjeteve. “Kërkim” paraqet vetëm një mjet për kërkimin e mjeteve dhe një për thirrjen e tyre, për modelet e IA-së me kontekst tepër të vogël për listën e plotë. “Katalogu i mjeteve” shton një inventar të përmbledhur të të gjitha mjeteve. Mjeti i IA-së e sheh ndryshimin sapo rilidhet."
+msgstr "Opsioni “Të gjitha mjetet” ia paraqet veglës AI listën e plotë të mjeteve. “Kërkim” paraqet vetëm një mjet për kërkimin e mjeteve dhe një për thirrjen e tyre, për modelet AI me kontekst tepër të vogël për listën e plotë. “Katalogu i mjeteve” shton një inventar të përmbledhur të të gjitha mjeteve. Vegla AI e sheh ndryshimin sapo rilidhet."
 
 msgid "Delete"
 msgstr "Fshi"
@@ -2015,6 +2051,12 @@ msgstr "Hap projektin e fundit në nisje"
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Kur në nisje nuk jepet asnjë projekt, hapet projekti që ishte hapur i fundit. Një projekt i mbrojtur kërkon fjalëkalimin e tij, përveç rastit kur fjalëkalimi jepet përmes --password-file."
+
+msgid "Show the description of a device before its name"
+msgstr "Shfaq përshkrimin e një pajisjeje para emrit të saj"
+
+msgid "In Topology and Buildings."
+msgstr "Te Topologjia dhe Ndërtesat."
 
 msgid "Tool catalog"
 msgstr "Katalogu i mjeteve"
@@ -2086,10 +2128,10 @@ msgid "Some names are longer than a KNX project allows."
 msgstr "Disa emra janë më të gjatë se sa lejon një projekt KNX."
 
 msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
-msgstr "ETS 6 kërkon një certifikatë, dhe redaktuesi nuk e di nëse kjo vlen edhe për projekte të vogla."
+msgstr "ETS 6 kërkon një certifikatë, dhe editori nuk e di nëse kjo vlen edhe për projekte të vogla."
 
 msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
-msgstr "Redaktuesi nuk e di nëse ETS 5 hap projekte të çdo madhësie pa dongle."
+msgstr "Editori nuk e di nëse ETS 5 hap projekte të çdo madhësie pa dongle."
 
 msgid "Export Project"
 msgstr "Eksporto projektin"
@@ -2098,7 +2140,7 @@ msgid "What is the file for?"
 msgstr "Për çfarë është skedari?"
 
 msgid "For the editor, or to pass it on"
-msgstr "Për redaktuesin ose për t'ua dhënë të tjerëve"
+msgstr "Për editorin ose për t'ua dhënë të tjerëve"
 
 msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
 msgstr "ETS 6 hap një projekt me një certifikatë për licencën tuaj. Zgjidhni si ta merrni:"
@@ -2107,7 +2149,7 @@ msgid "ETS 5 opens a project only if it is signed with the key from your own ETS
 msgstr "ETS 5 hap një projekt vetëm nëse është nënshkruar me çelësin nga ETS-ja juaj."
 
 msgid "No login and no key are needed. The editor can open the file."
-msgstr "Nuk nevojitet as hyrje, as çelës. Redaktuesi mund ta hapë skedarin."
+msgstr "Nuk nevojitet as hyrje, as çelës. Editori mund ta hapë skedarin."
 
 msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
 msgstr "ETS 6 në këtë kompjuter e shkruan skedarin. Nevojiten Windows dhe licenca juaj, por jo çelës nënshkrimi."
@@ -2116,7 +2158,7 @@ msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, bu
 msgstr "ETS 5 në këtë kompjuter e shkruan skedarin. Nevojiten Windows dhe një dongle, por jo çelës nënshkrimi. Mbajeni ETS të mbyllur derisa të përfundojë eksportimi."
 
 msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
-msgstr "Redaktuesi e vendos projektin në project store-in e ETS 6, dhe ju e kopjoni atje. Nevojitet një dongle, por jo çelës nënshkrimi."
+msgstr "Editori e vendos projektin në project store-in e ETS 6, dhe ju e kopjoni atje. Nevojitet një dongle, por jo çelës nënshkrimi."
 
 msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
 msgstr "MyKNX e lëshon certifikatën online. Nevojiten një licencë në re dhe çelësi i nënshkrimit."
@@ -2125,13 +2167,13 @@ msgid "Without a certificate"
 msgstr "Pa certifikatë"
 
 msgid "The editor only signs the file. It needs the signing key."
-msgstr "Redaktuesi vetëm e nënshkruan skedarin. Nevojitet çelësi i nënshkrimit."
+msgstr "Editori vetëm e nënshkruan skedarin. Nevojitet çelësi i nënshkrimit."
 
 msgid "Sign with the signing key"
 msgstr "Nënshkruaj me çelësin e nënshkrimit"
 
 msgid "The editor signs the file. It needs the signing key and nothing else."
-msgstr "Redaktuesi e nënshkruan skedarin. Nevojitet vetëm çelësi i nënshkrimit."
+msgstr "Editori e nënshkruan skedarin. Nevojitet vetëm çelësi i nënshkrimit."
 
 msgid "Other Ways"
 msgstr "Mënyra të tjera"
@@ -2140,13 +2182,13 @@ msgid "This considers only the signature and the certificate. Whether the produc
 msgstr "Këtu merren parasysh vetëm nënshkrimi dhe certifikata. Nëse të dhënat e produktit dhe emrat përshtaten, dihet pas eksportimit."
 
 msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
-msgstr "Me çelësin e nënshkrimit ETS kontrollon skedarët e projekteve. Redaktuesi mund ta lexojë nga instalimi juaj i ETS."
+msgstr "Me çelësin e nënshkrimit ETS kontrollon skedarët e projekteve. Editori mund ta lexojë nga instalimi juaj i ETS."
 
 msgid "Set Signing Key…"
 msgstr "Cakto çelësin e nënshkrimit…"
 
 msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
-msgstr "Kjo nuk funksionon në shfletues, pasi redaktuesi nuk mund të arrijë ETS-në në kompjuterin tuaj."
+msgstr "Kjo nuk funksionon në shfletues, pasi editori nuk mund të arrijë ETS-në në kompjuterin tuaj."
 
 msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
 msgstr "Projekti është në project store. Rinisni ETS 6 dhe bëni atje një kopje të projektit."
@@ -2167,7 +2209,7 @@ msgid "The ways to export without it are in the Export Project window."
 msgstr "Mënyrat për të eksportuar pa certifikatë janë në dritaren 'Eksporto projektin'."
 
 msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Rilicenconi projektin përmes ETS-it tuaj të licencuar, i cili e rinënshkruan kopjen me licencën tuaj në dongle:\n\nETS 6 - përdorni project store-in lokal:\n1. Klikoni 'Eksporto në ProjectStore'. Kjo e shkruan dosjen 'P-XXXX' të projektit drejtpërdrejt në project store-in tuaj të ETS 6. Nëse ETS nuk është i instaluar në këtë kompjuter, do t'ju kërkohet dosja e store-it (ose çdo dosje që më pas e kopjoni me dorë). Fjalëkalimi i projektit nuk e mbron këtë dosje: çelësat e adresave të siguruara të grupit mund të lexohen në të.\n2. Eksporti kërkon skedarin tuaj 'installer.guid' nga C:\\ProgramData\\KNX\\ETS6\\Installer. Nëse nuk gjendet automatikisht, do t'ju kërkohet ta zgjidhni.\n3. Rinisni ETS 6 - projekti shfaqet në pasqyrën e projekteve.\n4. Bëni aty një kopje të tij (Copy në pasqyrë). Kopja rinënshkruhet me licencën tuaj - hapeni, pastaj përdoreni ose eksportojeni normalisht.\n\nKjo kufizohet nga numri maksimal i pajisjeve për projekt i licencës suaj."
+msgstr "Rilicenconi projektin përmes ETS-it tuaj të licencuar, i cili e rinënshkruan kopjen me licencën tuaj në dongle:\n\nETS 6 - përdorni project store-in lokal:\n1. Klikoni 'Eksporto në ProjectStore'. Kjo e shkruan dosjen 'P-XXXX' të projektit drejtpërdrejt në project store-in tuaj të ETS 6. Nëse ETS nuk është i instaluar në këtë kompjuter, do t'ju kërkohet dosja e store-it (ose çdo dosje që më pas e kopjoni me dorë). Fjalëkalimi i projektit nuk e mbron këtë dosje: çelësat e adresave të siguruara të grupeve mund të lexohen në të.\n2. Eksporti kërkon skedarin tuaj 'installer.guid' nga C:\\ProgramData\\KNX\\ETS6\\Installer. Nëse nuk gjendet automatikisht, do t'ju kërkohet ta zgjidhni.\n3. Rinisni ETS 6 - projekti shfaqet në pasqyrën e projekteve.\n4. Bëni aty një kopje të tij (Copy në pasqyrë). Kopja rinënshkruhet me licencën tuaj - hapeni, pastaj përdoreni ose eksportojeni normalisht.\n\nKjo kufizohet nga numri maksimal i pajisjeve për projekt i licencës suaj."
 
 msgid "Import Failed"
 msgstr "Importimi dështoi"
@@ -2242,4 +2284,27 @@ msgid "Classic"
 msgstr "Klasike"
 
 msgid "The user interface will change the next time you start the editor."
-msgstr "Ndërfaqja e përdoruesit do të ndryshojë herën tjetër që të nisni redaktuesin."
+msgstr "Ndërfaqja e përdoruesit do të ndryshojë herën tjetër që të nisni editorin."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} pajisje nuk është në asnjë linjë dhe mungon në projektin e eksportuar ETS. Vendoseni fillimisht në një linjë dhe eksportojeni përsëri."
+msgstr[1] "{count} pajisje nuk janë në asnjë linjë dhe mungojnë në projektin e eksportuar ETS. Vendosini fillimisht në një linjë dhe eksportojeni përsëri."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Shtoni të dhënat e produkteve që mungojnë në katalog dhe eksportoni përsëri: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Projekti në këtë dosje nuk mund të zëvendësohet. Asgjë nuk u ndryshua. Mbylleni në ETS dhe në programe të tjera, pastaj eksportoni përsëri: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Projekti nuk u kthye dot në vendin e tij. Ai është i plotë në këtë dosje dhe eksporti i ardhshëm do ta kthejë: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Një eksport i mëparshëm u ndërpre dhe vendin e tij e ka zënë një projekt me të njëjtin numër. Projekti i mëparshëm është ende në këtë dosje. Zhvendoseni dosjen diku tjetër, pastaj eksportoni përsëri: {folder}"
+
+msgid "Save Imported Project As"
+msgstr "Ruaj projektin e importuar si"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nuk u hap asgjë. Importimi ka nevojë për një vendndodhje për skedarin e ri të projektit."

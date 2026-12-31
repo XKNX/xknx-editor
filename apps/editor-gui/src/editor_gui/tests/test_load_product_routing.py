@@ -27,6 +27,7 @@ from editor_gui.tests.product_import_support import app as app
 from editor_gui.tests.product_import_support import surroundings as surroundings
 from xknxeditor.app.plugins.catalog.product_files import ProductFile
 from xknxeditor.app.plugins.catalog.service import ImportedProducts
+from xknxeditor.app.plugins.catalog.tests import _catalog_window as variants
 from xknxeditor.app.tests._product_files import knxprod, vd_file
 from xknxeditor.prod.errors import ImportCancelled
 
@@ -218,3 +219,21 @@ def test_files_import_stops_at_cancel(
 def test_import_summary(count: int, new: int, text: str) -> None:
     """The import tells how many of the listed product versions are new."""
     assert _import_summary(count, new, "a.knxprod") == text
+
+
+@pytest.mark.parametrize("white_first", [True, False])
+def test_a_variant_of_a_known_product_counts_as_new(
+    app: _App, tmp_path: Path, white_first: bool
+) -> None:
+    files = _write(
+        tmp_path / "p",
+        white__knxprod=variants.knxprod((variants.WHITE, variants.OLD)),
+        black__knxprod=variants.knxprod((variants.BLACK, variants.OLD)),
+    )
+    order = files if white_first else files[::-1]
+    for new in (1, 0):
+        for path in order:
+            app._load_product(path)
+            app.finish()
+            assert app._import_rows is not None
+            assert app._import_rows[0] == _import_summary(1, new, Path(path).name)

@@ -2,14 +2,19 @@
 
 An entry is copied as it is stored, like ETS does, except for what belongs to one device only:
 
-- its individual address (DALI, triton LCD displays) or its id (Gira SmartSensor), which are
-  replaced by those of the copy;
-- the DALI devices found on its DALI line and what was last downloaded into it, which are left out;
+- its individual address (DALI, B.E.G. DALI, triton LCD displays) or its id (Gira SmartSensor),
+  which are replaced by those of the copy;
+- the DALI devices found on its DALI line and what was last downloaded into it, which are left out
+  (a B.E.G. DALI gateway's keep their settings, as devices not found yet);
 - its group addresses (RCP, Gira SmartSensor), which become those the copy links;
 - a configuration read off a panel (RCP) and the Siemens DALI plug-ins' data, which is mostly the
   devices found, so it is not copied.
 
-An entry its plug-in marked with ``DoNotCopy`` is not copied either. What is not copied is told."""
+An entry its plug-in marked with ``DoNotCopy`` is not copied either. What is not copied is told.
+
+The lamps and sensors assigned in a Siemens DALI-2 gateway are parameters, and left out of those a
+copy gets (:meth:`PluginCopyMixin.parameters_to_copy`). Those of a Gira / Insta gateway are too: a
+copy has them, but a pasted configuration leaves them on a DALI line that has its own."""
 
 import contextlib
 from collections import Counter
@@ -19,15 +24,28 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
 from xknxeditor.app.device import ComObject, Device
+from xknxeditor.app.plugins.project.dali_data import is_dali_backup
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
+from xknxeditor.app.plugins.project.service_mixins.beg_dali import (
+    BLOB_NAME as BEG_DALI,
+)
+from xknxeditor.app.plugins.project.service_mixins.beg_dali import (
+    beg_for_another_gateway,
+    beg_record,
+    is_beg_record,
+)
 from xknxeditor.app.plugins.project.service_mixins.carry_over import (
     ObjectSettings,
     matching_object,
     shortfall_text,
 )
+from xknxeditor.app.siemens_dali2_assignments import (
+    has_assignments,
+    mapping_parameter_ref_ids,
+)
 from xknxeditor.dali.backup_copy import for_another_gateway
-from xknxeditor.dali.profiles import PROFILES
+from xknxeditor.dali.profiles import siemens_dali2_line_count
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.events import COM_OBJECT_FLAGS
 from xknxeditor.proj.core.service import BinaryDataEntry, ComObjectRef
@@ -42,12 +60,18 @@ if TYPE_CHECKING:
     )
     from xknxeditor.app.plugins.project.paste import Shortfall
 
-__all__ = ["OnLost", "OwnSettings", "PluginCopyMixin", "PluginData", "not_copied_text"]
+__all__ = [
+    "CopiedParameters",
+    "OnLost",
+    "OwnSettings",
+    "PluginCopyMixin",
+    "PluginData",
+    "not_copied_text",
+]
 
 # Told what a copy does not get: the name of its source, and what it is.
 OnLost = Callable[[str, str], None]
 
-_DALI_BACKUPS = tuple({profile.backup_blob_base for profile in PROFILES})
 # The Siemens plug-ins' data: the sensors and control gears found, with their addresses.
 _SIEMENS_DALI = ("BLOB_PARA", "Dali2DcaBinaryData")
 
@@ -92,13 +116,9 @@ def _names(devices: Counter[str]) -> str:
     return S.COPY_AND_MORE_DEVICES(more).format(names=shown, count=more)
 
 
-def _is_dali_backup(name: str) -> bool:
-    return name.startswith(_DALI_BACKUPS)
-
-
 def _of_installation(name: str) -> bool:
     """Whether the entry tells which DALI devices are on the line of its gateway."""
-    return _is_dali_backup(name) or name in _SIEMENS_DALI
+    return is_dali_backup(name) or name in _SIEMENS_DALI or is_beg_record(name)
 
 
 @dataclass(frozen=True)
@@ -106,9 +126,10 @@ class PluginData:
     """What the configuration plug-ins of a device keep in the project. ``provider`` is the
     editor's own for it, whose configuration decides on the group objects ``objects``, given with
     the stored fields it sets. ``groups`` are the group addresses the device links: the raw
-    address by id. ``label`` names the device."""
+    address by id. ``label`` names the device, ``address`` is its individual address."""
 
     label: str = ""
+    address: str = ""
     entries: tuple[BinaryDataEntry, ...] = ()
     provider: "PluginProvider | None" = None
     objects: Mapping[ComObjectRef, Mapping[str, Any]] = field(
@@ -121,6 +142,21 @@ class PluginData:
     def holds_links(self) -> bool:
         """Whether a download wants the links in the data to be those in the project."""
         return getattr(self.provider, "holds_links", False)
+
+
+@dataclass(frozen=True)
+class CopiedParameters:
+    """The parameter values a copy of the device ``label`` gets, by reference. ``dali_devices``
+    tells that the device has assigned DALI devices, which are not among them."""
+
+    label: str = ""
+    values: tuple[tuple[str, str], ...] = ()
+    dali_devices: bool = False
+
+    def tell_lost(self, on_lost: OnLost | None) -> None:
+        """Tell ``on_lost`` what a copy does not get; to call once per copy."""
+        if self.dali_devices and on_lost is not None:
+            on_lost(self.label, S.COPY_LOST_DALI_DEVICES)
 
 
 @dataclass(frozen=True)
@@ -213,6 +249,31 @@ class PluginCopyMixin(Declared):
         rows = row.binary_data if row is not None else ()
         return {entry.name: BinaryDataEntry.of(entry) for entry in rows}
 
+    def parameters_to_copy(self, node_id: int) -> CopiedParameters | None:
+        """The parameter values of the device for a copy of it, without the lamps and sensors
+        assigned in a Siemens DALI-2 gateway: a copy is on another DALI line. None when the
+        device does not exist, or is such a gateway whose assignments cannot be told apart."""
+        row = self._device_row(node_id)
+        if row is None:
+            return None
+        values = tuple((p.ref_id, p.value) for p in row.parameters)
+        label = self._source_label(row)
+        app = self._resolve_app(
+            row.hardware2program_ref_id, row.application_program_ref_id
+        )
+        # Asked first: the device of any other application need not be built.
+        if app is None or not siemens_dali2_line_count(app.id):
+            return CopiedParameters(label, values)
+        device = self.find_device_by_node_id(node_id)
+        if device is None or device.dynamic_ui is None:
+            return None
+        excluded = mapping_parameter_ref_ids(device)
+        return CopiedParameters(
+            label,
+            tuple((ref, value) for ref, value in values if ref not in excluded),
+            has_assignments(device),
+        )
+
     def plugin_data(self, node_id: int) -> PluginData:
         """The plug-in data of the device, for :meth:`copy_plugin_data`."""
         from xknxeditor.app.plugin_providers import provider_for
@@ -235,6 +296,7 @@ class PluginCopyMixin(Declared):
         address = self._svc.individual_address(self._pid, node_id)
         return PluginData(
             label=" ".join(filter(None, [address, row.name or row.product_name])),
+            address=address or "",
             entries=tuple(entries.values()),
             provider=provider,
             objects={
@@ -439,9 +501,17 @@ class PluginCopyMixin(Declared):
         )
         copied: dict[str, BinaryDataEntry] = {}
         parameters: dict[str, str] = {}
+        # The entries B.E.G.'s DALI app reads; another one is out of date.
+        beg_source = beg_record(data.entries, data.address)
+        address = self._svc.individual_address(self._pid, node_id) or ""
+        beg_own = beg_record(own.values(), address)
         for entry in data.entries:
             name = S.COPY_LOST_PLUGIN_DATA.format(name=entry.name)
             has_own = entry.name in own and bool(own[entry.name].data)
+            if is_beg_record(entry.name):
+                if entry is not beg_source:
+                    continue
+                has_own = beg_own is not None
             if (
                 entry.do_not_copy
                 or entry.name in _SIEMENS_DALI
@@ -462,7 +532,9 @@ class PluginCopyMixin(Declared):
                 )
                 lost(name)
                 continue
-            copied[entry.name] = replace(entry, data=payload)
+            # Under the name the app gives it now.
+            stored = BEG_DALI if is_beg_record(entry.name) else entry.name
+            copied[stored] = replace(entry, name=stored, data=payload)
             parameters.update(more)
         names = {entry.name for entry in data.entries}
         configured = (
@@ -507,12 +579,20 @@ class PluginCopyMixin(Declared):
         if not entry.data:
             return entry.data, {}
         address = self._svc.individual_address(self._pid, node_id) or ""
-        if _is_dali_backup(entry.name):
+        if is_dali_backup(entry.name):
             payload, found = for_another_gateway(
                 entry.data,
                 individual_address=address,
                 project=self._project_name_for_keyring(),
             )
+            if found:
+                lost(S.COPY_LOST_DALI_DEVICES)
+            return payload, {}
+        if is_beg_record(entry.name):
+            device = self.find_device_by_node_id(node_id)
+            if device is None or device.app is None:
+                raise ValueError("Device no longer exists")
+            payload, found = beg_for_another_gateway(entry.data, address, device.app.id)
             if found:
                 lost(S.COPY_LOST_DALI_DEVICES)
             return payload, {}

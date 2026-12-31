@@ -10,7 +10,7 @@ dependencies = [
     "xknxeditor-namespaces",
     "xknxeditor-prod",
     "xknxeditor-download",
-    "xknx>=4.1.1,<5",
+    "xknx>=4.2.0,<5",
 ]
 
 [build-system]

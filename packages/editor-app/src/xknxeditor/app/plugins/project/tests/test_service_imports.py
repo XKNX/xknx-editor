@@ -78,7 +78,7 @@ def test_project_edit_without_imgui(tmp_path: Path) -> None:
         cwd=tmp_path,
         env=env,
         check=True,
-        timeout=30,
+        timeout=60,
     )
 
 

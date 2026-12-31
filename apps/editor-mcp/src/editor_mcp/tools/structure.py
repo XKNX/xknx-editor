@@ -23,6 +23,7 @@ from editor_mcp.tools.project import (
     NumberAllocation,
     check_datapoint_type,
     com_object_hidden,
+    lost_with_group_addresses,
     require_device,
     require_group_address_id,
     require_space,
@@ -313,6 +314,23 @@ def set_function_group_address_role(
     }
 
 
+def remove_group_range(project: ProjectService, group_range_id: int) -> dict[str, Any]:
+    """Remove a group with everything in it, telling what went with it."""
+    contents = project.group_range_contents(group_range_id)
+    if contents is None:
+        raise ToolError(f"no group range with id {group_range_id}")
+    lost = lost_with_group_addresses(project, contents.group_address_ids)
+    project.remove_group_range(group_range_id)
+    return {
+        "group_range_id": group_range_id,
+        "removed_groups": contents.groups,
+        "removed_group_addresses": len(contents.group_address_ids),
+        "removed_links": contents.links,
+        "used_elsewhere": contents.used,
+        **lost,
+    }
+
+
 def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, Any]:
     """A previewed function as project_preview_function returns it."""
     objects = {
@@ -499,8 +517,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ).node_id
             with project.noticing_outgrown() as outgrown:
                 keys = removed_loaded_keys(project, lambda: project.remove_device(nid))
-            if nid in project.selected_node_ids:
-                project.set_multi_selection(None, [])
             return {
                 "status": "removed",
                 "node_id": nid,
@@ -608,7 +624,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         source replaces that of the target (entries only the target has are removed, unless the
         source has none at all), and not_copied names what the target did not get
         ({device, what}): a DALI gateway that has such data keeps its own, which names the DALI
-        devices on its line, and so does an RCP panel without ``include_links``. removed_links
+        devices on its line, and so does an RCP panel without ``include_links``. A Gira / Insta
+        DALI gateway keeps its own per DALI line that has lamps or sensors: the project ID, long
+        addresses, device types, group assignments, names and the short addresses of all single
+        devices. removed_links
         names the group address links the target lost ({group_object, group_address}), e.g.
         because the parameters hide the group object; links replaced by those of the source are
         not among them. missing_links names the group addresses that were deleted after the
@@ -1706,18 +1725,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_remove_group_range(group_range_id: int) -> dict[str, Any]:
         """Remove a group address folder (main or middle group) with everything in it: its middle
         groups, their group addresses and the links of those. Undoable with project_undo.
-        Returns {status: "removed", group_range_id}; security_tables_too_small as for project_remove_device."""
+        Returns {status: "removed", group_range_id, removed_groups, removed_group_addresses,
+        removed_links, used_elsewhere, lost_links?}: how many groups below it, group addresses and
+        links with group objects went with it, and how many of these group addresses something
+        else used (Home Assistant, a tunnel, a building function; project_list_group_addresses
+        with without_link tells what uses an address). lost_links names the links as
+        project_remove_group_address does. security_tables_too_small as for project_remove_device."""
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
-            if project.element_details("group_range", group_range_id) is None:
-                raise ToolError(f"no group range with id {group_range_id}")
             with project.noticing_outgrown() as outgrown:
-                project.remove_group_range(group_range_id)
-            return {
-                "status": "removed",
-                "group_range_id": group_range_id,
-                **outgrown_tables(outgrown),
-            }
+                removed = remove_group_range(project, group_range_id)
+            return {"status": "removed", **removed, **outgrown_tables(outgrown)}
 
         return ctx.run_locked(_remove)

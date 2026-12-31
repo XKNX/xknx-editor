@@ -12,6 +12,8 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
 from xknxeditor.app.device_plugins import PluginConfirmation
+from xknxeditor.app.plugins.project.beg_dali.strings import S as BEG
+from xknxeditor.app.plugins.project.griesser_jax.strings import S as JAX
 from xknxeditor.app.plugins.project.manufacturer_tool import (
     Coverage,
     ManufacturerTool,
@@ -226,6 +228,26 @@ def test_a_supporting_provider_replaces_the_plugin_points(
             S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
             "DALI (Bus)",
         ),
+        (
+            "M-0064_A-7311-21-35AD-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-006C_A-C031-21-DA28-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-019C_A-C031-21-9348-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-0077_A-DA11-21-A287-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
         ("M-0001_A-9A1B-03-0000", S.PLUGIN_CONFIGURATION_APP_PARTIAL, "DALI (Siemens)"),
         ("M-0083_A-0054-10-0000", S.PLUGIN_CONFIGURATION_APP_FULL, "Plugin Config"),
         ("M-0008_A-9999-10-0000", S.PLUGIN_CONFIGURATION_APP, ""),
@@ -247,7 +269,31 @@ def test_every_tab_has_its_label(monkeypatch: pytest.MonkeyPatch, tab: ToolTab) 
         tool=ManufacturerTool(Coverage.PARTIAL, tab),
         user_interface=True,
     )
-    assert shown == [S.PLUGIN_NATIVE_PARTIAL.format(tab=tab.value)]
+    notes = {ToolTab.GRIESSER_JAX: JAX.NOTE, ToolTab.BEG_DALI: BEG.NOTE}
+    note = notes.get(tab, S.PLUGIN_NATIVE_PARTIAL)
+    assert shown == [note.format(tab=tab.value)]
+
+
+@pytest.mark.parametrize("app", [None, "The App"])
+@pytest.mark.parametrize(
+    ("tab", "note", "label"),
+    [
+        (ToolTab.GRIESSER_JAX, JAX.NOTE, JAX.TAB),
+        (ToolTab.BEG_DALI, BEG.NOTE, BEG.TAB),
+    ],
+)
+def test_a_tool_that_is_no_plugin_has_its_own_note(
+    monkeypatch: pytest.MonkeyPatch,
+    app: str | None,
+    tab: ToolTab,
+    note: str,
+    label: str,
+) -> None:
+    """Also without plug-ins in the product data, and instead of the note on an app."""
+    shown = _notices(
+        monkeypatch, tool=ManufacturerTool(Coverage.PARTIAL, tab), configuration_app=app
+    )
+    assert shown == [note.format(tab=label)]
 
 
 @pytest.mark.parametrize(

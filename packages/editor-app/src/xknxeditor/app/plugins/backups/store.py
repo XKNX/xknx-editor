@@ -53,7 +53,8 @@ KIND_INTERVAL = "interval"
 KIND_RESTORE = "restore"  # the project as it was before a restore
 # The project with all its steps, before it went back to an older step of its history.
 KIND_HISTORY = "history"
-KIND_IMPORT = "import"  # the project file as it was before an import replaced it
+# The project file as it was before an import, a new project or Save As replaced it.
+KIND_IMPORT = "import"
 KINDS = (
     KIND_MANUAL,
     KIND_CLOSE,
@@ -83,7 +84,7 @@ class BackupInfo:
     ``ProjectService.undone_key``), empty without any and in a backup of an older version.
     ``steps`` is the key of all steps it holds, made and undone ones (see
     ``ProjectService.steps_key``), empty in a backup of an older version. All three are empty in a
-    backup of a file an import replaced: that project is not opened for it."""
+    backup of a file another project replaced: that project is not opened for it."""
 
     project_guid: str
     project_name: str
@@ -281,6 +282,17 @@ def unique(path: Path) -> Path:
     return candidate
 
 
+def check_writable(folder: Path) -> None:
+    """Make ``folder`` when it is missing and write to it; raises :class:`BackupError` with the
+    reason when that fails."""
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryFile(prefix=".", suffix=".tmp", dir=folder) as file:
+            file.write(b"0")
+    except OSError as e:
+        raise BackupError(str(e)) from e
+
+
 def write_backup(
     project_file: Path,
     folder: Path,
@@ -460,7 +472,7 @@ def backups_of_file(root: Path, source: Path) -> list[Backup]:
 
 def backups_of_project(root: Path, guid: str, source: Path) -> list[Backup]:
     """The backups in ``root`` of the project ``guid`` in the file ``source``, the newest first:
-    also those of that file with another GUID, which it had before an import replaced it."""
+    also those of that file with another GUID, which it had before another project replaced it."""
     found = {b.path: b for b in list_backups(root, guid)}
     found.update((b.path, b) for b in backups_of_file(root, source))
     return sorted(found.values(), key=lambda b: b.info.created, reverse=True)

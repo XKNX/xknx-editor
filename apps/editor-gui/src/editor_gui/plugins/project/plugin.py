@@ -22,8 +22,9 @@ from editor_gui.plugins.project.ui import (
     TopologyPanel,
     name_focus,
 )
+from editor_gui.plugins.project.ui.address_users import LinkedAddressUsers
 from editor_gui.plugins.project.ui.button_progress import render_button_progress
-from editor_gui.plugins.project.ui.comment import CommentPanel
+from editor_gui.plugins.project.ui.comment import CommentPanel, ProjectCommentField
 from editor_gui.plugins.project.ui.configure import (
     edit_being_stored,
     leave_text_field,
@@ -41,6 +42,10 @@ from editor_gui.plugins.project.ui.group_address_import import (
     GroupAddressImportDialog,
 )
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.plugins.project.ui.label_settings import (
+    load_label_settings,
+    save_label_settings,
+)
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.link_objects_dialog import ChosenObject, ObjectKey
 from editor_gui.plugins.project.ui.linked_object_rows import LinkedObjectRows
@@ -49,6 +54,7 @@ from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.object_drop import GroupObjectDrop
+from editor_gui.plugins.project.ui.operation_device import show_device_action
 from editor_gui.plugins.project.ui.parameter_reset import ParameterResetDialog
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
@@ -62,6 +68,7 @@ from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioni
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
+from editor_gui.plugins.project.ui.tree_branches import TreeBranches
 from editor_gui.plugins.project.ui.update_loss import (
     UpdateLossDialog,
     UpdateResultsDialog,
@@ -120,6 +127,7 @@ from xknxeditor.app.plugins.project.program_queue import (
     QueueItem,
     operation_progress,
 )
+from xknxeditor.app.plugins.project.project_diff import DiffEntry, DiffResult
 from xknxeditor.app.plugins.project.project_file_diff import start_project_diff
 from xknxeditor.app.plugins.project.service import (
     DeviceConfigClipboard,
@@ -151,11 +159,13 @@ if TYPE_CHECKING:
     from concurrent.futures import Future
 
     from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
+    from editor_gui.plugins.project.ui.beg_dali import BegDaliPanel
     from editor_gui.plugins.project.ui.carel import CarelPanel
     from editor_gui.plugins.project.ui.configure import ProgramRequest
     from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
     from editor_gui.plugins.project.ui.griesser import GriesserPanel
+    from editor_gui.plugins.project.ui.griesser_jax import GriesserJaxPanel
     from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
     from editor_gui.plugins.project.ui.siemens_dali import SiemensDaliPanel
     from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
@@ -236,6 +246,7 @@ class ProjectPlugin(ParamEdits):
             on_clear_history=self.operations.program_queue.clear_history,
             get_bus_operation=self.operations.unqueued_bus_operation,
             on_report=self._report_problem,
+            show_device=functools.partial(show_device_action, api, self.operations),
         )
         self._problem_report_dialog = ProblemReportDialog(self._open_bug_report)
         self._update_loss_dialog = UpdateLossDialog()
@@ -248,6 +259,7 @@ class ProjectPlugin(ParamEdits):
             prepared_image=api.project.prepared_download,
             read_memory=self.operations.queue_memory_read,
             generation=lambda: api.project.generation,
+            tables=api.project.preview_tables,
         )
         self._preflight_result = PreflightResultWindow()
         self._read_device_dialog = ReadDeviceDialog(self._request_device_info)
@@ -271,7 +283,10 @@ class ProjectPlugin(ParamEdits):
             api.project.parameter_reset,
             self._reset_parameters,
         )
+        # Whether the device rows of Topology and Buildings show the description before the name.
+        self.description_first = False
         self._topology_panel = TopologyPanel(
+            description_first=lambda: self.description_first,
             get_devices=lambda: api.project.devices,
             get_areas=self._get_areas,
             get_lines=self._get_lines,
@@ -299,6 +314,7 @@ class ProjectPlugin(ParamEdits):
             on_show_links=api.project.show_in_bus_diagram,
             on_select_element=api.project.select_element,
             get_selected_topology=lambda: api.project.selected_topology,
+            take_requested=api.project.take_requested_topology,
             get_device_segments=api.project.device_segments,
             get_device_product=api.project.device_product,
             get_product_texts=api.project.product_texts,
@@ -324,6 +340,7 @@ class ProjectPlugin(ParamEdits):
             why_no_pasted_links=self._why_no_pasted_links,
             reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
+            branches=self._tree_branches("topology"),
         )
         self._compare_panel = DeviceComparePanel(
             get_devices=lambda: api.project.devices,
@@ -428,6 +445,7 @@ class ProjectPlugin(ParamEdits):
             set_name_template=self._set_ga_name_template,
             get_keep_link_window=self._keep_link_window,
             set_keep_link_window=self._set_keep_link_window,
+            get_address_users=self._address_users,
             get_latest_value=get_latest_value,
             on_create_and_link=self._create_and_link_ga,
             group_style=lambda: api.project.group_address_style,
@@ -448,6 +466,8 @@ class ProjectPlugin(ParamEdits):
             render_abb_ibus=self._render_abb_ibus_tab,
             render_carel=self._render_carel_tab,
             render_griesser=self._render_griesser_tab,
+            render_griesser_jax=self._render_griesser_jax_tab,
+            render_beg_dali=self._render_beg_dali_tab,
             render_plugin_params=self._render_plugin_params_tab,
             has_plugin_params=lambda d: (
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
@@ -553,10 +573,12 @@ class ProjectPlugin(ParamEdits):
             get_devices=lambda: api.project.devices,
             on_remove_ga=api.project.remove_group_address,
             take_requested_ga=api.project.take_requested_group_address,
+            take_requested_range=api.project.take_requested_group_range,
             on_create_range=api.project.create_group_range,
             on_create_free_range=api.project.create_free_group_range,
             on_create_ga_in=api.project.create_group_address_in,
             on_remove_range=api.project.remove_group_range,
+            get_range_contents=api.project.group_range_contents,
             group_style=lambda: api.project.group_address_style,
             on_select_device_id=self._select_device_by_id,
             bus=group_bus,
@@ -588,6 +610,7 @@ class ProjectPlugin(ParamEdits):
             get_uses=api.project.group_address_uses,
             integration_label=api.project.integration_label,
             on_link_objects=self._link_chosen,
+            branches=self._tree_branches("group_addresses"),
         )
 
         api.project.subscribe("closing", self._group_addresses_panel.cancel_reads)
@@ -668,7 +691,9 @@ class ProjectPlugin(ParamEdits):
             get_session=lambda: api.project.download_generation,
         )
         self._spaces_panel = SpacesPanel(
+            description_first=lambda: self.description_first,
             get_buildings_view=api.project.buildings_view,
+            branches=self._tree_branches("buildings"),
             on_select_device_id=self._select_device_by_id,
             take_requested=api.project.take_requested_building_element,
             on_create_function=api.project.create_function,
@@ -750,6 +775,7 @@ class ProjectPlugin(ParamEdits):
             get_path=lambda: api.project.path,
             on_set_code_page=api.project.set_project_code_page,
             get_session=lambda: api.project.download_generation,
+            comment=ProjectCommentField(api.project),
         )
         self._project_log_panel = ProjectLogPanel(
             get_traces=api.project.get_project_traces,
@@ -812,6 +838,9 @@ class ProjectPlugin(ParamEdits):
             get_differing_links=lambda: self.replaced_differing,
             get_revision=lambda: api.project.revision,
             application_ready=api.project.application_ready,
+            on_show_compared=self._show_compared,
+            load_label_settings=load_label_settings,
+            save_label_settings=save_label_settings,
         )
 
         self._panels = [
@@ -894,6 +923,16 @@ class ProjectPlugin(ParamEdits):
                 render=self._program_queue_panel.render,
             ),
         ]
+
+    def _tree_branches(self, tree: str) -> TreeBranches:
+        """Remembers for each project which branches of the ``tree`` are open."""
+        project = self._api.project
+        return TreeBranches(
+            tree,
+            get_project=project.ensure_guid,
+            get_state=lambda: (project.download_generation, project.revision),
+            reading=project.reading,
+        )
 
     def _get_areas(self) -> list[Area]:
         return [
@@ -1170,12 +1209,7 @@ class ProjectPlugin(ParamEdits):
 
     def _delete_device(self, node_id: int) -> None:
         """Delete a device from the project (undoable); it is no longer selected."""
-        was_selected = self._selected_node_id() == node_id or (
-            node_id in self._api.project.selected_node_ids
-        )
         self._api.project.remove_device(node_id)
-        if was_selected:
-            self._api.project.set_multi_selection(None, [])
 
     def _on_create_area(self, area_number: int, name: str, medium: str) -> str | None:
         """Add an area with its main line of ``medium``; the reason it cannot be added, or
@@ -1342,6 +1376,10 @@ class ProjectPlugin(ParamEdits):
         data = load_settings("app")
         data["ga_name_template"] = template
         save_settings("app", data)
+
+    def _address_users(self, ga_id: int) -> LinkedAddressUsers | None:
+        objects = self._api.project.linked_group_objects(ga_id)
+        return LinkedAddressUsers(objects) if objects is not None else None
 
     def _keep_link_window(self) -> bool:
         """Whether the window for linking a group object stays open after a link
@@ -1729,13 +1767,15 @@ class ProjectPlugin(ParamEdits):
     @functools.cached_property
     def _abb_ibus_panel(self) -> "AbbIbusPanel":
         from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
+        from xknxeditor.app.plugins.project.abb_ibus.session import AbbIbusSessions
 
         api = self._api
         return AbbIbusPanel(
-            self._run_abb_ibus,
-            _generation=lambda: api.project.generation,
-            _project=api.project,
-            _connection_open=lambda: api.connection.xknx is not None,
+            AbbIbusSessions(
+                self._run_abb_ibus,
+                api.project,
+                connection_open=lambda: api.connection.xknx is not None,
+            )
         )
 
     def _render_abb_ibus_tab(self, device: "Device") -> None:
@@ -1763,6 +1803,24 @@ class ProjectPlugin(ParamEdits):
 
     def _render_griesser_tab(self, device: "Device") -> None:
         self._griesser_panel.render(device, self._api.project)
+
+    @functools.cached_property
+    def _griesser_jax_panel(self) -> "GriesserJaxPanel":
+        from editor_gui.plugins.project.ui.griesser_jax import GriesserJaxPanel
+
+        return GriesserJaxPanel()
+
+    def _render_griesser_jax_tab(self, device: "Device") -> None:
+        self._griesser_jax_panel.render(device, self._api.project)
+
+    @functools.cached_property
+    def _beg_dali_panel(self) -> "BegDaliPanel":
+        from editor_gui.plugins.project.ui.beg_dali import BegDaliPanel
+
+        return BegDaliPanel()
+
+    def _render_beg_dali_tab(self, device: "Device") -> None:
+        self._beg_dali_panel.render(device, self._api.project)
 
     def _run_abb_ibus(
         self,
@@ -2019,6 +2077,21 @@ class ProjectPlugin(ParamEdits):
         file ``path`` (named ``name`` there; ``password`` opens a protected one)."""
         self._tools_panel.open_diff(path, name, password)
         self._focus_tools = True
+
+    def _show_compared(self, result: DiffResult, entry: DiffEntry) -> None:
+        """Show the element of an entry of Project Diff, or say that it is gone."""
+        if entry.element is None or result.history is None:
+            return
+        kind, element_id = entry.element
+        there = self._api.project.still_compared(result.history, kind, element_id)
+        if there is None:
+            self._api.tell_refused(S.TOOLS_DIFF_BUSY)
+        elif not there:
+            self._api.tell_refused(S.TOOLS_DIFF_GONE)
+        elif kind == "device":
+            self._api.open_device(element_id)
+        else:
+            self._api.project.show_in_tree(kind, element_id)
 
     def set_show_backups(self, show: Callable[[], None]) -> None:
         """Let Project Diff show the project's backups with ``show`` (to compare with one of
@@ -3218,6 +3291,7 @@ class ProjectPlugin(ParamEdits):
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()
         self._comment_panel.tick()
+        self._project_info_panel.tick()
         self._mdt_dca_panel.tick(self._api.project)
         if self._overlay_session.switched():
             self._object_group_value.cancel()

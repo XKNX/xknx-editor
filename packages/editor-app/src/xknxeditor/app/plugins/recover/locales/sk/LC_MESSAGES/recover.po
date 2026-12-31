@@ -277,6 +277,15 @@ msgstr "Údaje o kompatibilite masiek nie sú dostupné; overené iba zhodné ma
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Verzia aplikácie chýbajúca v miestnom katalógu bola nájdená v alternatívnom katalógu. Na stiahnutie je potrebný účet pre alternatívny katalóg. Zaregistrujte si ho alebo zadajte používateľské meno a heslo v Nastavenia > Katalóg."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, aplikácia %(number)s, verzia %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "a ešte %(count)d zariadenie"
+msgstr[1] "a ešte %(count)d zariadenia"
+msgstr[2] "a ešte %(count)d zariadení"
+
 msgid "Other Application Versions"
 msgstr "Iné verzie aplikácie"
 
@@ -420,3 +429,39 @@ msgid_plural "%(count)d of them selected"
 msgstr[0] "z toho %(count)d vybrané"
 msgstr[1] "z toho %(count)d vybrané"
 msgstr[2] "z toho %(count)d vybraných"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "offset %(offset)d v oblasti pamäte %(name)s"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "offset %(offset)d v oblasti pamäte %(name)s (adresa %(address)s)"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "offset %(offset)d vo vlastnosti %(property)s objektu %(object)s"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "offset %(offset)d vo vlastnosti %(property)s typu objektu %(type)s, č. %(number)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s: zariadenie %(device)s, plánované %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s: %(device)s, časť hodnoty, ktorú nedáva žiadne nastavenie"
+
+msgid "setting %(names)s"
+msgstr "nastavenie %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "pevná hodnota produktu %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "%(count)d ďalší bajt"
+msgstr[1] "%(count)d ďalšie bajty"
+msgstr[2] "%(count)d ďalších bajtov"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "miesto %(count)d bajtu nie je známe"
+msgstr[1] "miesta %(count)d bajtov nie sú známe"
+msgstr[2] "miesta %(count)d bajtov nie sú známe"

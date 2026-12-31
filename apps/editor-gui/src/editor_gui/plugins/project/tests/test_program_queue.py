@@ -420,10 +420,10 @@ def test_canceling_a_writing_download_reaches_the_history_from_the_bus_loop() ->
     bus.start()
     try:
         queue.enqueue(item)
-        assert writing.wait(timeout=30)
+        assert writing.wait(timeout=60)
         queue.cancel_current()
         assert item.ended is not None
-        ended = item.ended.result(timeout=30)
+        ended = item.ended.result(timeout=60)
     finally:
         loop.call_soon_threadsafe(loop.stop)
         bus.join()

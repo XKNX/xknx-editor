@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 import threading
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -32,8 +32,9 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from xknxeditor.app.device_info import application_version_text
 from xknxeditor.app.error_text import error_text
+from xknxeditor.app.kept_products import kept_products_text
 from xknxeditor.app.local_time import date_text
-from xknxeditor.catalog import ProductSummary
+from xknxeditor.catalog import DifferingProgram, ProductSummary
 from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.prod.errors import (
     ArchiveError,
@@ -44,7 +45,9 @@ from xknxeditor.prod.errors import (
 )
 
 if TYPE_CHECKING:
+    from xknxeditor.app.plugins.catalog.import_ahead import ListedFile
     from xknxeditor.app.plugins.catalog.product_files import ProductFile
+    from xknxeditor.prod.loader import ParsedMembers
     from xknxeditor.prod.vd import LeftOut
 
 
@@ -308,6 +311,8 @@ class _ProductImport:
     """The files not imported: name and reason."""
     locked: list[ProductFile] = field(default_factory=list["ProductFile"])
     """The product databases that wait for their password."""
+    differing: set[DifferingProgram] = field(default_factory=set[DifferingProgram])
+    """The hardware programs the catalog has from a project with other product data."""
 
     @property
     def names_files(self) -> bool:
@@ -441,6 +446,17 @@ class ProductImportMixin(Declared):
 
         self._run_bg(S.URL_DOWNLOADING, worker, cancel=cancel)
 
+    def _kept_text(
+        self, products: Sequence[ProductSummary], programs: Collection[DifferingProgram]
+    ) -> str | None:
+        """Which products from a project differ from the file (see :func:`kept_products_text`),
+        named by the imported ``products`` or, those of other hardware, by the catalog's."""
+        if not programs:
+            return None
+        return kept_products_text(
+            [*products, *self._catalog_service.get_products()], programs
+        )
+
     def _start_folder_import(self, folder: str) -> None:
         """Import every supported product file found under ``folder`` on a worker thread: a
         .knxprod, a .vd1-.vd5 product database, an OpenKNX release, a KNX product XML, or a ZIP
@@ -505,11 +521,29 @@ class ProductImportMixin(Declared):
         self, job: _ProductImport, sources: _Sources, cancel: threading.Event
     ) -> None:
         """Import each of ``sources`` on this (worker) thread, and each product file inside a ZIP;
-        ones that cannot be imported are skipped. The product versions are listed afterwards, the
-        skipped files with the reason below them. Cancel stops before the next file (and within a
-        file's import, which then stores nothing); the files imported before are kept and
-        listed."""
+        ones that cannot be imported are skipped. The application programs of several files are
+        read at the same time before (see ``CatalogService.read_ahead``). The product versions are
+        listed afterwards, the skipped files with the reason below them. Cancel stops before the
+        next file (and within a file's import, which then stores nothing); the files imported
+        before are kept and listed."""
+        for listed, parsed in self._catalog_service.read_ahead(
+            self._listed_files(sources, cancel),
+            cancel=cancel,
+            parsed_share=self._parsed_share,
+        ):
+            if listed.error is not None:
+                self._skip_product_file(job, listed.file, listed.error)
+            else:
+                self._import_product_file(job, listed.file, cancel, parsed)
+        self._end_product_import(job, cancel)
+
+    @staticmethod
+    def _listed_files(
+        sources: _Sources, cancel: threading.Event
+    ) -> Iterator[ListedFile]:
+        """The product files of ``sources``, and those that cannot be looked into."""
         # Loads the reader of product databases, which the start does without.
+        from xknxeditor.app.plugins.catalog.import_ahead import ListedFile
         from xknxeditor.app.plugins.catalog.product_files import (
             ProductFile,
             product_files,
@@ -517,20 +551,21 @@ class ProductImportMixin(Declared):
 
         for name, source in sources:
             if cancel.is_set():
-                break
+                return
             try:
                 files = product_files(source, name)
             except Exception as e:
-                self._skip_product_file(job, ProductFile(name, source), e)
+                yield ListedFile(ProductFile(name, source), e)
                 continue
             for file in files:
-                if cancel.is_set():
-                    break
-                self._import_product_file(job, file, cancel)
-        self._end_product_import(job, cancel)
+                yield ListedFile(file)
 
     def _import_product_file(
-        self, job: _ProductImport, file: ProductFile, cancel: threading.Event
+        self,
+        job: _ProductImport,
+        file: ProductFile,
+        cancel: threading.Event,
+        parsed: ParsedMembers | None = None,
     ) -> None:
         job.in_zip = job.in_zip or file.in_zip
         try:
@@ -541,6 +576,7 @@ class ProductImportMixin(Declared):
                 cancel=cancel,
                 progress=self._conversion_progress,
                 parsed_share=self._parsed_share,
+                parsed=parsed,
             )
         except ImportCancelled:
             cancel.set()
@@ -560,6 +596,7 @@ class ProductImportMixin(Declared):
         for product in imported.products:
             job.added.setdefault(_version_key(product), product)
         job.new |= imported.new
+        job.differing |= imported.differing
         job.left_out |= dict.fromkeys((file.name, part) for part in imported.left_out)
         if not imported.products and job.unrelated is None and job.names_files:
             job.skipped.append((file.name, S.KNXPROD_IMPORT_NONE_INSIDE))
@@ -653,6 +690,7 @@ class ProductImportMixin(Declared):
             added = list(job.added.values())
             new = len(job.new & job.added.keys())
             try:
+                message = _joined(message, self._kept_text(added, job.differing))
                 rows = self._product_import_rows(
                     added, job.new, [part for _name, part in job.left_out]
                 )

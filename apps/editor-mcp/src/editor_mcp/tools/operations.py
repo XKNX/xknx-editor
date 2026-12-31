@@ -69,6 +69,8 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
         "canceled_by_user": item.canceled_by_user,
         "awaiting_overwrite_answer": item.open_overwrite_question is not None,
     }
+    if item.open_overwrite_question is not None and item.devices_to_forget != 0:
+        entry["devices_to_forget"] = item.devices_to_forget
     if (
         item.open_serial_number_question is not None
         and item.serial_number_asked is not None
@@ -79,6 +81,8 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
             "stored": stored.hex().upper(),
             "at_address": item.serial_number_at_address,
         }
+        if (again := item.scope_after_takeover) is not None:
+            asked["scope_after_yes"] = again.name
         if item.serial_number_owner_known:
             asked["other_device"] = item.serial_number_owner
         entry["awaiting_serial_number_answer"] = asked
@@ -178,12 +182,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     if memory is not None and memory[1] > 0:
                         bus["progress_bytes"] = list(memory)
             queue = service.program_queue
+
+            def entry(item: QueueItem) -> dict[str, Any]:
+                _device, missing = service.device_of(item)
+                shown = item_dict(item, connection)
+                return {**shown, "device_missing": missing} if missing else shown
+
             result: dict[str, Any] = {
                 "bus_operation": bus,
-                "active": [item_dict(i, connection) for i in queue.active],
+                "active": [entry(i) for i in queue.active],
             }
             if history:
-                result["history"] = [item_dict(i, connection) for i in queue.history]
+                result["history"] = [entry(i) for i in queue.history]
             return result
 
         return ctx.run_on_ui(_read)
@@ -204,7 +214,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         running operation followed by the waiting ones, ``history`` the ended ones, newest first
         (left out with history=false). Each entry: {operation_id (names this operation from waiting to
         the history; never given to another one while the editor runs, not kept over a restart of it), node_id, device_address, name, operation (e.g.
-        "Download (Parameters)"), state (waiting, running, finished, canceled, failed),
+        "Download (Parameters)"), device_missing (only when node_id is no device of the open project:
+        why, e.g. it was deleted, or the operation belongs to a project opened before, where the id
+        may be another device's now), state (waiting, running, finished, canceled, failed),
         state_text (e.g. "Connecting" while a running one waits for the connection opened for
         it through the backbone's Bus Connection), origin ("MCP" when an MCP client started it), message (the error, or
         the note of an unconfirmed one), unconfirmed (true for a finished master reset, or unload by
@@ -217,10 +229,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (the result sections of a device info: [{section, rows: [{label, value, tone?}]}], tone
         "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
         canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the
-        application in the device: answer with connection_answer_overwrite), when asked
-        awaiting_serial_number_answer {found, stored, at_address, other_device} (the secured device
+        application in the device, or with devices_to_forget whether a DALI gateway may forget so
+        many lamps and sensors, null when it did not tell all: answer with connection_answer_overwrite), when asked
+        awaiting_serial_number_answer {found, stored, at_address, scope_after_yes, other_device} (the secured device
         in programming mode, or with at_address the device that answers at the address, has another
-        serial number; other_device is the project device that has it, so the two addresses may be
+        serial number; scope_after_yes is the scope of the download a yes starts: that of this one,
+        but APPLICATION (everything but the individual address) when only a part was started;
+        other_device is the project device that has it, so the two addresses may be
         swapped, null when none has it, left out while the project can't be read: answer with
         connection_answer_serial_number), and while running
         progress [done, total] (load controls) with progress_bytes [done, total] (octets the
@@ -290,14 +305,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address (absolute address or object-relative offset), object_index (null
         for absolute memory), user_memory, size and planned bytes as hex. Use a
         segment id with connection_read_memory to read the same range from the device.
+
+        ``planned`` is the image of a full download into a device whose application is not
+        loaded, for tables at fixed addresses with the group address, association and group
+        object table built from the links. A download can send fewer bytes, for example when
+        the application is already loaded, or for a segment that holds only code, which is
+        left out also when it is not. ``undetermined`` lists the ranges {offset, size} of
+        ``planned`` the image does not determine, such as the device's own address or the free
+        rest of a table: ``planned`` is 00 there without meaning it, so leave them out of a
+        comparison with the device. ``tables_error`` says why the group tables are not
+        determined at all (no individual address, too many links), else null.
         """
-        from xknxeditor.app.memory_read import preview_segments
 
         def read() -> dict[str, Any]:
             project = ctx.api.project
             device = require_device(project, node_id, device_address)
-            segments = preview_segments(device, project.prepared_download(device))
+            memory = project.planned_memory(device)
             return {
+                "tables_error": memory.tables_error,
                 "segments": [
                     {
                         "id": key,
@@ -306,9 +331,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "user_memory": segment.request.user_memory,
                         "size": len(segment.data),
                         "planned": segment.data.hex(),
+                        "undetermined": [
+                            {"offset": offset, "size": size}
+                            for offset, size in segment.undetermined_ranges()
+                        ],
                     }
-                    for key, segment in segments.items()
-                ]
+                    for key, segment in memory.segments.items()
+                ],
             }
 
         return ctx.run_locked(read)
@@ -484,7 +513,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Answer the question a running download (``operation_id`` of connection_operations, or
         its device by ``node_id`` or ``device_address``) asks in the Operations panel when the device holds another
         application (awaiting_overwrite_answer in connection_operations): ``overwrite`` true
-        is its Yes (a full download overwrites the application), false its No. Returns
+        is its Yes (a full download overwrites the application), false its No. With
+        ``devices_to_forget`` there, it asks instead whether a DALI gateway may forget so many
+        lamps and sensors the project does not know: true downloads all the same. Returns
         {answered: true}."""
         service = _operations()
 
@@ -508,10 +539,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         its device by ``node_id`` or ``device_address``) asks in the Operations panel when the secured device in programming
         mode, or the device that answers at the address, has another serial number than the one
         stored for it (awaiting_serial_number_answer in connection_operations: {found, stored,
-        at_address, other_device}): ``take_over`` true is its Yes (the serial number found is
+        at_address, scope_after_yes, other_device}): ``take_over`` true is its Yes (the serial number found is
         stored for the device and the download starts again with it, as a new operation with an
-        operation_id of its own, which overwrites that device),
-        false its No (the download is canceled, nothing was written). Only take over a serial
+        operation_id of its own, which overwrites that device: a download of the parameters or the
+        group communication loads everything then, as scope APPLICATION: application program,
+        parameters, group communication and the medium configuration (IP settings) of a device
+        that has one, not the individual address; tell the user so before the answer),
+        false its No (the download is canceled, nothing was written). After a yes the
+        connection_program_device call that waits for the first download ends with an error that
+        names the operation_id of the new one: do not download again, but look at that operation
+        with connection_operations. When the project was closed or the device changed while the
+        question was open, nothing is stored and nothing starts: the message of the first download
+        says so. Only take over a serial
         number the user confirmed: it may be the wrong device. For a secured device the project
         needs its certificate: a download started over MCP then fails with that message in
         connection_operations, so add it with project_add_device_certificate and start the

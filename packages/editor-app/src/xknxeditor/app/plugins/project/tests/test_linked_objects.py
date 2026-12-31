@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from xknxeditor.app.device import com_object_display_name
+from xknxeditor.app.dpt import DPT_UNKNOWN
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.bus_diagram.flow import project_hubs
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -17,10 +18,13 @@ from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
 )
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import ValueType
 from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support import (
     _lose_product,
     _two_lines,
 )
+
+# pyright: reportPrivateUsage=false
 
 
 @pytest.fixture
@@ -125,6 +129,31 @@ def test_the_objects_follow_the_links_and_are_read_once(
     assert count() == 0
 
 
+def test_the_links_are_read_once_for_all_addresses(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    addresses = [
+        _made(project.create_group_address(f"1/0/{n}", "Switch")) for n in range(1, 6)
+    ]
+    reads: list[int] = []
+    links = ProjectService.device_links
+
+    def device_links(self: ProjectService) -> object:
+        reads.append(self.revision)
+        return links(self)
+
+    monkeypatch.setattr(ProjectService, "device_links", device_links)
+    for _ in range(3):
+        for address in addresses:
+            project.linked_group_objects(address)
+    assert len(reads) == 1
+    project.link_com_object_to_ga(_object(project, 253), addresses[0])
+    reads.clear()
+    assert len(project.linked_group_objects(addresses[0]) or ()) == 1
+    assert project.linked_group_objects(addresses[1]) == ()
+    assert len(reads) == 1
+
+
 def test_a_device_without_product_data_is_named(tmp_path: Path) -> None:
     lines = _two_lines(tmp_path)
     _lose_product(lines.path, lines.inside)
@@ -154,3 +183,113 @@ def test_nothing_is_told_while_another_thread_holds_the_project(
         thread.join()
     assert found == [None]
     assert project.linked_group_objects(address) == ()
+
+
+def _set_type(project: ProjectService, number: int, token: str) -> None:
+    device = project.devices[0]
+    com_object = next(co for co in device.com_objects if co.number == number)
+    project.set_com_object_datapoint_type(device, com_object.id, token)
+
+
+def test_the_type_of_a_value_is_that_of_the_address_else_of_all_its_objects(
+    project: ProjectService,
+) -> None:
+    address = _made(project.create_group_address("1/0/8", "Temperature"))
+    assert project.value_types() == {}  # neither has one
+    for number in (253, 254):
+        _set_type(project, number, "DPST-9-1")
+        project.link_com_object_to_ga(_object(project, number), address)
+    # A link can give the address the type of its object: here it has none.
+    project.set_group_address_dpt(address, None)
+    assert project.value_types() == {address: ValueType("DPST-9-1", from_objects=True)}
+
+    _set_type(project, 254, "DPST-9-4")  # another subtype
+    assert project.value_types() == {}
+    _set_type(project, 254, "DPT-9")  # only a main type
+    assert project.value_types() == {}
+    _set_type(project, 253, "DPT-9")  # also when all have the same one
+    assert project.value_types() == {}
+    for number in (253, 254):
+        _set_type(project, number, "DPST-9-4")
+    assert project.value_types() == {address: ValueType("DPST-9-4", from_objects=True)}
+
+    project.set_group_address_dpt(address, "DPST-7-1")
+    assert project.value_types() == {address: ValueType("DPST-7-1")}
+    project.undo()
+    assert project.value_types()[address].from_objects
+
+
+def test_the_addresses_whose_objects_have_different_types(
+    project: ProjectService,
+) -> None:
+    address = _made(project.create_group_address("1/0/8", "Temperature"))
+    assert project.addresses_with_differing_objects() == frozenset()
+    for number in (253, 254):
+        _set_type(project, number, "DPST-9-1")
+        project.link_com_object_to_ga(_object(project, number), address)
+    project.set_group_address_dpt(address, None)
+    for token, differs in (
+        ("DPST-9-1", False),
+        ("DPST-9-4", True),  # another subtype
+        ("DPST-7-1", True),  # another main type with the same subtype
+        ("DPT-7", True),
+        ("DPT-9", False),  # it may be the same one
+    ):
+        _set_type(project, 254, token)
+        expected = {address} if differs else set[int]()
+        assert project.addresses_with_differing_objects() == expected, token
+
+    _set_type(project, 254, "DPST-7-1")
+    project.set_group_address_dpt(address, "DPST-9-1")
+    assert project.addresses_with_differing_objects() == frozenset()
+    project.undo()
+    assert project.addresses_with_differing_objects() == {address}
+    # An object whose type is not known differs from none.
+    (_device, unknown) = project._objects_by_id()[_object(project, 254)]
+    unknown.dpt = DPT_UNKNOWN
+    project._bump(structural=False)
+    assert project.addresses_with_differing_objects() == frozenset()
+
+
+def test_an_object_without_a_type_is_no_agreement(project: ProjectService) -> None:
+    address = _made(project.create_group_address("1/0/8", "Temperature"))
+    for number in (253, 254):
+        _set_type(project, number, "DPST-9-1")
+        project.link_com_object_to_ga(_object(project, number), address)
+    project.set_group_address_dpt(address, None)
+    (_device, unknown) = project._objects_by_id()[_object(project, 254)]
+    unknown.dpt = DPT_UNKNOWN
+    project._bump(structural=False)
+    assert project.value_types() == {}
+
+
+def test_showing_a_type_leaves_the_project_as_it_is(project: ProjectService) -> None:
+    address = _made(project.create_group_address("1/0/8", "Temperature"))
+    _set_type(project, 253, "DPST-9-1")
+    project.link_com_object_to_ga(_object(project, 253), address)
+    project.set_group_address_dpt(address, None)
+    before = (project.revision, project.state_key(), len(project.history()))
+    types = project.value_types()
+    assert types[address].from_objects
+    assert project.value_types() is types  # read once, not for each telegram
+    assert before == (project.revision, project.state_key(), len(project.history()))
+    shown = project.get_group_address(address)
+    assert shown is not None and not shown.datapoint_type
+
+
+def test_a_device_without_product_data_is_no_agreement(tmp_path: Path) -> None:
+    lines = _two_lines(tmp_path)
+    _lose_product(lines.path, lines.inside)
+    project = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    project.set_logger(Logger(LogService(), "project"))
+    project.open(lines.path)
+    for ga in project.group_addresses:
+        project.set_group_address_dpt(ga.id, None)
+    ids = {ga.address: ga.id for ga in project.group_addresses}
+    for co in project.devices[-1].com_objects:
+        project.set_com_object_datapoint_type(project.devices[-1], co.id, "DPST-9-1")
+    # 1/0/1 is linked with both devices, 1/0/3 with the known one, 1/0/2 with the other.
+    assert project.value_types() == {
+        ids["1/0/3"]: ValueType("DPST-9-1", from_objects=True)
+    }
+    project.close()

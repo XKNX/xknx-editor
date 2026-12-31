@@ -226,6 +226,7 @@ class _Url:
 
     _start_url_import = KnxGuiApp._start_url_import
     _import_product_files = KnxGuiApp._import_product_files
+    _listed_files = staticmethod(KnxGuiApp._listed_files)
     _import_product_file = KnxGuiApp._import_product_file
     _skip_product_file = KnxGuiApp._skip_product_file
     _end_product_import = KnxGuiApp._end_product_import
@@ -239,8 +240,9 @@ class _Url:
         self._knxprod_result = ""
         self._catalog_service = SimpleNamespace(
             import_knxprod_contents=lambda *_args, **_kwargs: SimpleNamespace(
-                products=[], left_out=[], new=set()
-            )
+                products=[], left_out=[], new=set(), differing=set()
+            ),
+            read_ahead=lambda files, **_kwargs: ((file, {}) for file in files),
         )
         self._project_service = SimpleNamespace(
             refresh_catalog_resolution=lambda rebuild: None

@@ -88,11 +88,75 @@ def _bar_item_spacing() -> Generator[None]:
         imgui.pop_style_var()
 
 
+# Hover check for a menu bar title: ignore keyboard nav override and pending popups of another
+# bar menu that has not drawn its window yet.
+_BAR_HOVER_FLAGS = (
+    imgui.HoveredFlags_.no_nav_override
+    | imgui.HoveredFlags_.allow_when_blocked_by_popup
+)
+
+
+def _popup_at(context: imgui.internal.Context, level: int) -> tuple[int, int]:
+    """The popup id and opening frame at ``level`` of the open popup stack, or ``(0, 0)``."""
+    if level < len(context.open_popup_stack):
+        popup = context.open_popup_stack[level]
+        return popup.popup_id, popup.open_frame_count
+    return 0, 0
+
+
 def _bar_menu(label: str) -> bool:
     """``imgui.begin_menu`` for a menu of the menu bar, highlighted down to the bar's edge; its
-    contents keep the usual spacing."""
-    with _bar_item_spacing():
-        return imgui.begin_menu(label)
+    contents keep the usual spacing.
+
+    When hovering over this menu switched from another open menu, the first left-click on it
+    keeps it open instead of closing it; the next click closes it as usual."""
+    context = imgui.get_current_context()
+    window = imgui.internal.get_current_window()
+    menu_id = window.get_id(label)
+    hover_key = window.get_id(f"##bar_menu_hover:{menu_id}")
+    press_key = window.get_id(f"##bar_menu_press:{menu_id}")
+    storage = window.state_storage
+    level = len(context.begin_popup_stack)
+    before_id, before_frame = _popup_at(context, level)
+    clicked = imgui.is_mouse_clicked(0) and imgui.internal.test_key_owner(
+        imgui.Key.mouse_left, menu_id
+    )
+    hover_opened = (
+        before_id == menu_id
+        and before_frame > 0
+        and storage.get_int(hover_key, 0) == before_frame
+    )
+    saved_owner: int | None = None
+    if hover_opened and clicked:
+        key_owner = imgui.internal.get_key_owner_data(context, imgui.Key.mouse_left)
+        saved_owner = key_owner.owner_curr
+        # Hide the left-click from BeginMenu so it does not close a hover-opened menu;
+        # restore right after so entries inside the menu and other widgets see it normally.
+        key_owner.owner_curr = 1 if menu_id != 1 else 2
+    try:
+        with _bar_item_spacing():
+            opened = imgui.begin_menu(label)
+    finally:
+        if saved_owner is not None:
+            imgui.internal.get_key_owner_data(
+                context, imgui.Key.mouse_left
+            ).owner_curr = saved_owner
+    after_id, after_frame = _popup_at(context, level)
+    hovered_here = imgui.is_item_hovered(_BAR_HOVER_FLAGS)
+    if clicked and hovered_here:
+        storage.set_int(press_key, context.frame_count)
+        if hover_opened:
+            storage.set_int(hover_key, 0)
+    elif (
+        before_id != 0
+        and before_id != menu_id
+        and after_id == menu_id
+        and hovered_here
+        # A click on a title while another menu's popup is still pending completes one frame later.
+        and storage.get_int(press_key, 0) != after_frame - 1
+    ):
+        storage.set_int(hover_key, after_frame)
+    return opened
 
 
 class MenusMixin(Declared):

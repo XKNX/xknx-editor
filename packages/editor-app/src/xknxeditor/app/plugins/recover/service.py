@@ -15,17 +15,21 @@ import threading
 from concurrent.futures import Future
 from contextlib import aclosing, suppress
 from dataclasses import dataclass, field, replace
+from functools import partial
 from itertools import batched
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
 from sqlalchemy.exc import SQLAlchemyError
 from xknx.exceptions import CouldNotParseAddress
+from xknx.telegram import IndividualAddress
 
+from xknxeditor.app.kept_products import kept_products_text
 from xknxeditor.app.plugins.connection.service import (
     SHOWN_IN_OPERATIONS,
     refusals_shown,
 )
+from xknxeditor.app.plugins.recover.differences import differences_text
 from xknxeditor.app.plugins.recover.in_project import (
     ProjectDevices,
     ProjectMatches,
@@ -53,10 +57,12 @@ from xknxeditor.app.programming import (
     VERDICT_NOT_LOADED,
     VERDICT_NOTHING_COMPARED,
     PreflightClassification,
+    ReadingRoutes,
     classify_preflight,
     preflight_verdict,
 )
 from xknxeditor.prod.parser_v2.allocator import AllocatorOverflow
+from xknxeditor.proj import ProjectStorageError
 from xknxeditor.proj.core.event_store import history_from, history_origin
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.models import HistoryOrigin
@@ -81,12 +87,12 @@ if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, Awaitable, Callable
 
     from xknx import XKNX
-    from xknx.telegram import IndividualAddress
 
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.base import Logger, PluginAPI
     from xknxeditor.app.plugins.project.service import DeviceProduct
     from xknxeditor.app.plugins.project.service_mixins.carry_over import DevicePlace
+    from xknxeditor.catalog import DifferingProgram
     from xknxeditor.download.factory_image import FactoryImage
     from xknxeditor.download.preflight import PreflightReport
     from xknxeditor.prod import Application
@@ -97,9 +103,24 @@ if TYPE_CHECKING:
 
 # Pause between devices so the KNXnet/IP tunnel settles before the next connect.
 _SETTLE_SECONDS = 0.15
-# How many addresses a scan asks at a time whether a device is there. A silent one takes 12 s
-# where the interface does not tell that nobody took the telegram.
-_SEARCH_PARALLEL = 12
+# How many addresses a scan waits for at a time. A silent one takes about 6 s where the interface
+# does not tell that nobody took the telegram, and its four frames, each sent four times, keep a TP
+# line busy for about 0.3 s: 16 leave the line about a third of its time.
+_SEARCH_PARALLEL = 16
+# After how many addresses the devices found are read. The end of each block waits for its last
+# silent address.
+_SEARCH_BLOCK = 64
+# How many devices the request for an account for the alternative catalog names.
+_ACCOUNT_DEVICES = 10
+
+
+@dataclass(frozen=True, slots=True)
+class _MissingAccount:
+    """A download the alternative catalog refused without an account, and the addresses of the
+    devices whose application it has and did not deliver."""
+
+    error: Exception
+    addresses: frozenset[str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -378,6 +399,10 @@ class RecoverService:
         # Online-catalog auto-fetch for devices missing from the local catalog.
         self.fetch_status = ""
         self.fetch_error = ""
+        # The hardware programs the catalog has from a project with other product data than a
+        # download, and the text that tells it.
+        self.kept_programs: list[DifferingProgram] = []
+        self.kept_products = ""
         self._catalog_changed = False
         self._fetch_thread: threading.Thread | None = None
         # The state of the catalog (its ``generation``) the devices are matched against.
@@ -493,7 +518,7 @@ class RecoverService:
             len(addresses), project.download_generation if project.is_open else None
         )
         self.entries = []
-        self.fetch_error = ""
+        self._forget_fetch_messages()
         self.scan_done = 0
         self.scan_total = 0
         self.scan_current = ""
@@ -574,10 +599,10 @@ class RecoverService:
         link: LinkWatch,
     ) -> AsyncGenerator[tuple[IndividualAddress, bool]]:
         """The addresses to read a device at, in their order, and whether one answered there.
-        A few at a time are asked for that first, and the silent ones noted in ``report``, so
-        that the scan does not wait for each of them in turn. Nobody is asked while a device is
-        read."""
-        for block in batched(addresses, _SEARCH_PARALLEL, strict=False):
+        They are asked for that first, a block at a time and several at once, and the silent ones
+        noted in ``report``, so that the scan does not wait for each of them in turn. Nobody is
+        asked while a device is read."""
+        for block in batched(addresses, _SEARCH_BLOCK, strict=False):
             if self._cancel:
                 return
             if len(block) == 1:
@@ -608,7 +633,9 @@ class RecoverService:
                     own=address == xknx.current_address,
                 )
 
-            await probe_overlapping(xknx, block, asking=asking, done=done)
+            await probe_overlapping(
+                xknx, block, parallel=_SEARCH_PARALLEL, asking=asking, done=done
+            )
             if there:
                 await asyncio.sleep(_SETTLE_SECONDS)
             for address in block:
@@ -850,6 +877,7 @@ class RecoverService:
 
         xknx = self._api.connection.xknx
         assert xknx is not None
+        routes = ReadingRoutes(xknx, self._cancelled)
         for done, entry in enumerate(targets, start=1):
             if self._cancel:
                 break
@@ -861,6 +889,13 @@ class RecoverService:
                 from xknxeditor.app.plugins.recover import dali, smarttouch
                 from xknxeditor.app.plugins.recover.mdt import addin_reader
 
+                address = IndividualAddress(entry.address)
+                max_apdu_length, over_couplers = await routes.to(
+                    address,
+                    self._api.connection.interface_max_apdu_length,
+                )
+                if self._cancel:
+                    break
                 # A device configured through a manufacturer's plug-in keeps that
                 # configuration of its own: it is read as well.
                 recovered = await recover_device_at(
@@ -872,7 +907,9 @@ class RecoverService:
                     or addin_reader(entry.application.id),
                     segment_read=smarttouch.segment_reader(entry.application),
                     **_search_hooks(entry.application),
-                    interface_max_apdu_length=self._api.connection.interface_max_apdu_length,
+                    interface_max_apdu_length=max_apdu_length,
+                    over_couplers=over_couplers,
+                    got_through=partial(routes.got_through, address),
                     progress=self._on_recover_stage,
                     project_code_page=self._api.project.project_code_page(),
                     effort=self.effort,
@@ -1009,6 +1046,8 @@ class RecoverService:
             }
             if parameters.limited:
                 detail += f", {S.DETAIL_MORE_EFFORT}"
+            if places := differences_text(parameters):
+                detail += f" | {places}"
         if name := recovered.dossier.friendly_name:
             detail += f" | {name}"
         order = recovered.dossier.order_info
@@ -1333,17 +1372,25 @@ class RecoverService:
     async def _verify(self, targets: list[RecoverEntry]) -> list[RecoverEntry]:
         xknx = self._api.connection.xknx
         assert xknx is not None
+        routes = ReadingRoutes(xknx, self._cancelled)
         for entry in targets:
             if self._cancel:
                 break
             if entry.recovered is None or entry.application is None:
                 continue
             try:
+                max_apdu_length, _ = await routes.to(
+                    IndividualAddress(entry.address),
+                    self._api.connection.interface_max_apdu_length,
+                )
+                if self._cancel:
+                    break
                 report = await verify_recovered(
                     xknx,
                     entry.recovered,
                     entry.application,
                     master=self._api.connection.master,
+                    interface_max_apdu_length=max_apdu_length,
                 )
                 entry.verification = Verification.of(report)
                 entry.verify_error = None
@@ -1615,7 +1662,7 @@ class RecoverService:
             return
         if not self._unresolved_manufacturers():
             return
-        self.fetch_error = ""
+        self._forget_fetch_messages()
         thread = threading.Thread(target=self._autofetch, daemon=True)
         self._fetch_thread = thread
         thread.start()
@@ -1623,22 +1670,67 @@ class RecoverService:
     def _autofetch(self) -> None:
         from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogError
 
+        missing: _MissingAccount | None = None
+        # The manufacturers the online catalog was asked about, without a stop meanwhile.
+        asked: set[str] = set()
         try:
-            self._fetch_alternative()
-            manufacturers = self._unresolved_manufacturers()
-            for index, manufacturer_id in enumerate(manufacturers, start=1):
-                if self._cancel:
-                    break
-                self.fetch_status = (
-                    f"catalog {index}/{len(manufacturers)}: {manufacturer_id}"
-                )
-                self._fetch_manufacturer(manufacturer_id, OnlineCatalogError)
-                self._reidentify_unresolved()
-        except Exception as exc:
-            self._catalog_error("catalog", exc)
+            try:
+                missing = self._fetch_alternative()
+                manufacturers = self._unresolved_manufacturers()
+                for index, manufacturer_id in enumerate(manufacturers, start=1):
+                    if self._cancel:
+                        break
+                    self.fetch_status = (
+                        f"catalog {index}/{len(manufacturers)}: {manufacturer_id}"
+                    )
+                    try:
+                        self._fetch_manufacturer(manufacturer_id, OnlineCatalogError)
+                    finally:
+                        if not self._cancel:
+                            asked.add(manufacturer_id)
+                    self._reidentify_unresolved()
+            except Exception as exc:
+                self._catalog_error("catalog", exc)
+            if missing is not None:
+                self._request_account(missing, asked)
         finally:
             self.fetch_status = ""
             self._fetch_thread = None
+
+    def _request_account(self, missing: _MissingAccount, asked: set[str]) -> None:
+        """Ask for an account for the alternative catalog when a device of a manufacturer in
+        ``asked`` still lacks the application that catalog has, and name these devices."""
+        from xknxeditor.app.plugins.recover.messages import S
+
+        devices = [
+            (entry.address, entry.app_id)
+            for entry in self.entries
+            if entry.address in missing.addresses
+            and self._needs_catalog(entry)
+            and entry.app_id is not None
+            and entry.app_id.manufacturer_id in asked
+        ]
+        if not devices:
+            return
+        master = self._api.connection.master
+        names = master.manufacturers if master is not None else {}
+        lines = [S.CATALOG_LOGIN_REQUIRED]
+        for address, app_id in devices[:_ACCOUNT_DEVICES]:
+            lines.append(
+                S.CATALOG_LOGIN_DEVICE
+                % {
+                    "address": address,
+                    "manufacturer": names.get(app_id.manufacturer_id)
+                    or app_id.manufacturer_id,
+                    "number": f"{app_id.application_number:04X}",
+                    "version": app_id.version_text,
+                }
+            )
+        if (more := len(devices) - _ACCOUNT_DEVICES) > 0:
+            lines.append(S.CATALOG_LOGIN_MORE(more) % {"count": more})
+        self._catalog_error(
+            "alternative catalog", missing.error, message="\n".join(lines)
+        )
 
     def _catalog_error(
         self, source: str, error: Exception, *, message: str | None = None
@@ -1651,14 +1743,31 @@ class RecoverService:
                 "recovery catalog fetch failed", source=source, error=str(error)
             )
 
-    def _fetch_alternative(self) -> None:
+    def _forget_fetch_messages(self) -> None:
+        self.fetch_error = ""
+        self.kept_programs = []
+        self.kept_products = ""
+
+    def _tell_kept(self, programs: list[DifferingProgram]) -> None:
+        """Tell in the window which products from a project have other product data than a
+        download (see :func:`kept_products_text`)."""
+        if not programs:
+            return
+        self.kept_programs = list(dict.fromkeys([*self.kept_programs, *programs]))
+        self.kept_products = (
+            kept_products_text(self._api.catalog.get_products(), self.kept_programs)
+            or ""
+        )
+
+    def _fetch_alternative(self) -> _MissingAccount | None:
+        """Import what the alternative catalog has for the open devices. Without an account it
+        delivers nothing: whether to ask for one is known only after the online catalog."""
         from xknxeditor.app.plugins.catalog.alternative import AlternativeCatalogError
-        from xknxeditor.app.plugins.recover.messages import S
 
         if self._cancel or not any(
             self._needs_catalog(entry) for entry in self.entries
         ):
-            return
+            return None
         client = self._api.catalog.alternative
         self.fetch_status = "alternative catalog"
         client.load_cache()
@@ -1666,21 +1775,26 @@ class RecoverService:
             client.refresh()
         except AlternativeCatalogError as exc:
             self._catalog_error("alternative catalog", exc)
-        downloads: set[str] = set()
+        # The products of each device's application, by address: the entries are replaced later.
+        found: dict[str, set[str]] = {}
         for entry in self.entries:
             if not self._needs_catalog(entry) or entry.app_id is None:
                 continue
             mask = f"MV-{entry.mask_version:04X}"
             master = self._api.connection.master
             compatible = master.compatible_masks(mask) if master is not None else ()
-            for item in client.find_application(
-                entry.app_id.manufacturer_id,
-                entry.app_id.application_number,
-                entry.app_id.application_version,
-                (mask, *compatible),
-            ):
-                downloads.add(item.id)
-        for index, entry_id in enumerate(sorted(downloads), start=1):
+            found[entry.address] = {
+                item.id
+                for item in client.find_application(
+                    entry.app_id.manufacturer_id,
+                    entry.app_id.application_number,
+                    entry.app_id.application_version,
+                    (mask, *compatible),
+                )
+            }
+        downloads = sorted(set[str]().union(*found.values()))
+        missing: _MissingAccount | None = None
+        for index, entry_id in enumerate(downloads, start=1):
             if self._cancel:
                 break
             self.fetch_status = f"alternative catalog {index}/{len(downloads)}"
@@ -1695,12 +1809,20 @@ class RecoverService:
                 with self._api.catalog.io_lock:
                     if self._cancel:
                         break
-                    self._api.catalog.import_knxprod_data(data)
+                    differing: list[DifferingProgram] = []
+                    self._api.catalog.import_knxprod_data(
+                        data, differing=differing.append
+                    )
                     self._catalog_changed = True
+                    self._tell_kept(differing)
             except AlternativeCatalogError as exc:
                 if exc.code == "NO_ACCOUNT":
-                    self._catalog_error(
-                        "alternative catalog", exc, message=S.CATALOG_LOGIN_REQUIRED
+                    left = set(downloads[index - 1 :])
+                    missing = _MissingAccount(
+                        exc,
+                        frozenset(
+                            address for address, items in found.items() if items & left
+                        ),
                     )
                     break
                 self._catalog_error("alternative catalog", exc)
@@ -1712,6 +1834,7 @@ class RecoverService:
             except Exception as exc:
                 self._catalog_error("alternative catalog import", exc)
         self._reidentify_unresolved()
+        return missing
 
     def _fetch_manufacturer(
         self, manufacturer_id: str, error_type: type[Exception]
@@ -1818,12 +1941,15 @@ class RecoverService:
                 with self._api.catalog.io_lock:
                     if self._cancel:
                         break
+                    differing: list[DifferingProgram] = []
                     added = (added or 0) + len(
                         self._api.catalog.download_online_products(
                             batch,
                             on_failure=lambda item, exc: failures.append((item, exc)),
+                            differing=differing.append,
                         )
                     )
+                    self._tell_kept(differing)
             except Exception as exc:
                 if len(batch) == 1:
                     self._catalog_error(batch[0], exc)
@@ -1864,7 +1990,7 @@ class RecoverService:
         if option is None:
             raise ValueError("catalog item is not an offered application version")
         self._cancel = False
-        self.fetch_error = ""
+        self._forget_fetch_messages()
         thread = threading.Thread(
             target=self._load_other_version, args=(address, option), daemon=True
         )
@@ -1877,8 +2003,12 @@ class RecoverService:
             with self._api.catalog.io_lock:
                 if self._cancel:
                     return
-                self._api.catalog.download_online_products([option.catalog_item_id])
+                differing: list[DifferingProgram] = []
+                self._api.catalog.download_online_products(
+                    [option.catalog_item_id], differing=differing.append
+                )
                 self._catalog_changed = True
+                self._tell_kept(differing)
             self._reidentify_unresolved()
             entries: list[RecoverEntry] = []
             for entry in self.entries:
@@ -1999,7 +2129,8 @@ class RecoverService:
     def create_project_and_apply(self, path: Path, *, replace: bool = False) -> int:
         """Create a fresh project at ``path`` and add every selected recovered device to it.
         Raises ``FileExistsError`` for an existing file, unless ``replace`` is set, and always for
-        the open project."""
+        the open project. The project in a file that is replaced is saved as a backup before; when
+        that fails, nothing is replaced (``ProjectStorageError``)."""
         from xknxeditor.app.plugins.recover.messages import S
 
         # Imported here: the runtime imports this module.
@@ -2059,7 +2190,7 @@ class RecoverService:
                 self.create_project_and_apply(path, replace=replace)
                 if on_saved is not None:
                     on_saved(path, self._api.project.copy_to)
-            except (OSError, SQLAlchemyError) as exc:
+            except (OSError, SQLAlchemyError, ProjectStorageError) as exc:
                 self.apply_status = ""
                 self.apply_error = S.NEW_FAILED % {"error": exc}
 
@@ -2281,13 +2412,17 @@ class RecoverService:
                     # object table.
                     device, number_to_ref = native
                 else:
-                    # The download switches the communication of an unlinked object off,
-                    # the gateway's configuration tool on.
+                    # The gateway's configuration tool switches the communication of an
+                    # unlinked object on. Of any other device an "off" is only left out
+                    # when the download switched it off.
                     self._apply_flags(
                         device,
                         recovered,
                         number_to_ref,
                         unlinked_communication=not carel.supports(application),
+                        off_without_link=lambda: self._off_without_link(
+                            entry, application
+                        ),
                     )
                 if carel.supports(application):
                     # Before the links: a group address takes its type from the object.
@@ -2362,6 +2497,15 @@ class RecoverService:
             device = project.find_device_by_node_id(device.node_id) or device
         return device, slots
 
+    def _off_without_link(self, entry: RecoverEntry, application: Any) -> bool:
+        """Whether a download of the product switches the communication of its group objects
+        without a link off."""
+        from xknxeditor.download.image import communication_follows_links
+
+        return communication_follows_links(
+            application, self._factory_image(entry.hardware2program_ref_id)
+        )
+
     def _apply_flags(
         self,
         device: Any,
@@ -2369,13 +2513,17 @@ class RecoverService:
         number_to_ref: dict[int, str],
         *,
         unlinked_communication: bool = True,
+        off_without_link: Callable[[], bool] = lambda: False,
     ) -> None:
         """Set the flags and the priority of ``recovered``'s group objects on ``device``;
         without ``unlinked_communication`` the communication flag of a group object without
-        a link stays as it is."""
+        a link stays as it is. When ``off_without_link`` (asked only when it matters) says
+        that a download switches the communication of such an object off, it stays on where
+        only the device has it off: the object communicates once it is linked."""
         from xknxeditor.proj.core.events import COM_OBJECT_PRIORITIES
 
         project = self._api.project
+        by_link: bool | None = None
         linked = {link.group_object_number for link in recovered.links}
         for number, group_object in recovered.group_objects.items():
             ref_id = number_to_ref.get(number)
@@ -2387,6 +2535,15 @@ class RecoverService:
                 if unlinked_communication or number in linked
                 else None
             )
+            if (
+                communication is False
+                and number not in linked
+                and com_object.flags.communication
+            ):
+                if by_link is None:
+                    by_link = off_without_link()
+                if by_link:
+                    communication = None
             for flag, value in (
                 ("communication", communication),
                 ("read", group_object.read),

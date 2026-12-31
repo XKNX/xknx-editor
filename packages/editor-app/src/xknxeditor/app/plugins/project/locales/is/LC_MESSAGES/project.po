@@ -13,6 +13,9 @@ msgstr "Tæki"
 msgid "Configure"
 msgstr "Stilla"
 
+msgid "First Label"
+msgstr "Fyrsti merkimiði"
+
 msgid "History"
 msgstr "Saga"
 
@@ -58,6 +61,12 @@ msgstr "Framsetning hópvistfanga"
 msgid "Created by"
 msgstr "Búið til af"
 
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Röð {row}, dálkur {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Merkimiðinn sem fyrsta örkin byrjar á, fyrir örk sem þegar er byrjað á. Talið er röð fyrir röð frá efra horni til vinstri."
+
 msgid "Tool Version"
 msgstr "Útgáfa tóls"
 
@@ -75,6 +84,12 @@ msgstr "Auðkenni verkefnis"
 
 msgid "Original Project ID"
 msgstr "Upprunalegt auðkenni verkefnis"
+
+msgid "Project Number"
+msgstr "Verkefnisnúmer"
+
+msgid "Contract Number"
+msgstr "Samningsnúmer"
 
 msgid "Master Data (Signed)"
 msgstr "Grunngögn (undirrituð)"
@@ -667,6 +682,18 @@ msgstr "Gögn viðbótar {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "DALI-tæki sem fundust og úthlutanir þeirra"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lampar og skynjarar í gáttinni sem verkefnið þekkir ekki: {count}. Með þessu niðurhali gleymir gáttin þeim. Til að halda þeim skaltu fyrst lesa DALI-línuna í flipanum „{tab}“ og taka niðurstöðuna inn í verkefnið."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Gáttin gaf ekki upp alla lampa og skynjara sem hún þekkir. Með þessu niðurhali gleymir hún þeim sem verkefnið þekkir ekki."
+
+msgid "Download anyway?"
+msgstr "Hlaða niður samt?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Vistaðar DALI-senur, tímastýring og heiti (rás {channel})"
+
 msgid "Line and individual address"
 msgstr "Lína og einstaklingsvistfang"
 
@@ -891,6 +918,22 @@ msgstr "Eyða möppu"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Eyða þessari möppu og öllum hópvistföngum í henni? Hægt er að afturkalla þetta."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Þessi mappa er tóm. Eyða henni? Hægt er að afturkalla þetta."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} hópi í henni er einnig eytt."
+msgstr[1] "{count} hópum í henni er einnig eytt."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} hópvistfangi er eytt."
+msgstr[1] "{count} hópvistföngum er eytt."
+
+msgid "There is no group address in it."
+msgstr "Ekkert hópvistfang er í henni."
+
 msgid "Apply changes to all channels"
 msgstr "Nota breytingar á allar rásir"
 
@@ -1013,6 +1056,18 @@ msgstr "Hætt við"
 
 msgid "failed"
 msgstr "mistókst"
+
+msgid "Show Device"
+msgstr "Sýna tæki"
+
+msgid "This is no operation on a device of the project"
+msgstr "Þetta er ekki aðgerð á tæki í verkefninu"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Þessi aðgerð tilheyrir verkefni sem var opið áður"
+
+msgid "The device was deleted from the project"
+msgstr "Tækinu var eytt úr verkefninu"
 
 msgid "No details available"
 msgstr "Engar nánari upplýsingar tiltækar"
@@ -1218,17 +1273,35 @@ msgstr "Viltu taka upp raðnúmer þess? Forritunin hefst þá aftur með því 
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Tækið á vistfanginu {address} hefur raðnúmerið {found}, verkefnið hefur {stored} fyrir þetta tæki."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Viltu taka upp raðnúmer þess og forrita þetta tæki? Forritunin hefst þá aftur og skrifar yfir það. Með Nei er ekkert skrifað."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Viltu taka upp raðnúmer þess og forrita þetta tæki? Forritunin hefst þá aftur og hleður öllu í það: verkforriti, færibreytum, hópsamskiptum og, ef við á, stillingum miðils (IP-stillingum). Með Nei er ekkert skrifað."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur með því."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Raðnúmer {serial} var ekki tekið upp og engin forritun hefst."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Verkefninu var lokað eða tækinu breytt á meðan."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur og hleður öllu í tækið ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Viltu skrifa yfir verkforritið (þetta getur tekið nokkrar mínútur)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Verkforritið sem er hlaðið í tækið samræmist ekki verkforritinu í verkefninu. Þú getur reynt fulla niðurhleðslu í stað hlutaniðurhleðslu."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Ekki hlaðið í tækinu: {tables}. Hlutaniðurhleðsla hleður þessu ekki, svo ekkert var skrifað. Hlaðið öllu forritinu ({scope})."
+
+msgid "address table"
+msgstr "vistfangatafla"
+
+msgid "association table"
+msgstr "tengitafla"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Þetta tæki þarf KNX-grunngögnin, sem ekki hefur enn tekist að sækja. Ræstu aðgerðina aftur þegar ritillinn er kominn með nettengingu."
@@ -1605,6 +1678,21 @@ msgstr "Borið saman við {name}:"
 msgid "Different"
 msgstr "Ólíkt"
 
+msgid "All differences"
+msgstr "Allur munur"
+
+msgid "Filter differences…"
+msgstr "Sía mun…"
+
+msgid "No difference fits the filter."
+msgstr "Enginn munur passar við síuna."
+
+msgid "This element was deleted since the comparison."
+msgstr "Þessu atriði var eytt eftir samanburðinn."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Annað verk er að nota verkefnið. Reyndu aftur eftir augnablik."
+
 msgid "Save…"
 msgstr "Vista…"
 
@@ -1760,6 +1848,10 @@ msgstr "Aðeins er hægt að úthluta öruggu hópvistfangi á örugg göng tæk
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ekki eru öll tæki sem tengd eru þessu hópvistfangi gangsett á öruggan hátt, svo ekki er hægt að gera það öruggt."
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: samskiptahluturinn {object} hefur gagnagerðina {object_type}, hópvistfangið {address} heldur {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2658,8 +2750,14 @@ msgstr "Engin vörpun viðbótar er enn til fyrir þetta tæki. Ekki er hægt a�
 msgid "The application has no static parameters."
 msgstr "Verkforritið hefur engar fastar færibreytur."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Sýn sem aðeins er lesin. Stigveldið er endurgert eftir bestu getu út frá forskeytum færibreytuheita; heiti og flokkun geta verið ónákvæm. Ekki er enn hægt að skrifa gildi."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Stillingarnar eru aðeins vistaðar í verkefninu, niðurhleðsla sendir þær ekki. Notaðu {button} og forrit framleiðandans til að koma þeim á skjáinn."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Breytingar eru vistaðar í verkefninu. Sendu vistuðu DALI-gögnin í gáttina með {button}: venjuleg niðurhleðsla sendir aðeins færibreytur tækisins."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Breytingar eru vistaðar í verkefninu. Sendu vistuðu DALI-gögnin í gáttina með forritunarhnöppunum í flipanum {tab}: venjuleg niðurhleðsla sendir aðeins færibreytur tækisins."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -3812,6 +3910,14 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} bæti"
 msgstr[1] "{count} bæti"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Ekki ákvarðað af þessari minnismynd: {count} bæti (\"--\", ekki borið saman, vistað sem 00)"
+msgstr[1] "Ekki ákvarðað af þessari minnismynd: {count} bæti (\"--\", ekki borið saman, vistað sem 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Ekki er hægt að búa til hóptöflurnar: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Misræmi: {bytes} frá tækinu á {locations}."
 
@@ -3859,6 +3965,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} hópur fékk aðra lýsingu."
 msgstr[1] "{count} hópar fengu aðra lýsingu."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} hópur fékk annað heiti:"
+msgstr[1] "{count} hópar fengu annað heiti:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} hópvistfang fékk annað heiti:"
+msgstr[1] "{count} hópvistföng fengu annað heiti:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7047,6 +7163,15 @@ msgstr "Rásarúthlutanir"
 msgid "No channel assignments saved on this line."
 msgstr "Engar rásarúthlutanir vistaðar á þessari línu."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (vistað fyrir vistfang {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Vistað fyrir annað tæki ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Fjarlægja úthlutun“ fjarlægir úthlutunina sem er vistuð fyrir vistfang {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Engar rásir af þessari gerð eru virkar í færibreytum tækisins."
 
@@ -7148,6 +7273,17 @@ msgstr "Hvorki sendir né tekur við"
 msgid "The product data of the device is missing"
 msgstr "Vörugögn tækisins vantar"
 
+msgid "Not linked yet"
+msgstr "Ekki tengt enn"
+
+msgid "Sender: {devices}"
+msgstr "Sendandi: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} tengdur samskiptahlutur"
+msgstr[1] "{count} tengdir samskiptahlutir"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} samskiptahlutur til viðbótar í hópvistföngum"
@@ -7218,3 +7354,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} tæki var sleppt: það var fært eða því eytt í millitíðinni."
 msgstr[1] "{count} tækjum var sleppt: þau voru færð eða þeim eytt í millitíðinni."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} af {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (straumur aflgjafa óþekktur)"

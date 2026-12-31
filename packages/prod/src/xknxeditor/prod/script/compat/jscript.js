@@ -41,7 +41,11 @@
 
   var natives = new NWeakMap();
   var sources = new NWeakMap();
-  var fnmap = {};
+  // The source texts of rewritten functions, by the text of the rewritten function; a later entry
+  // goes ahead of an earlier one. The texts of a loaded script are null until they are fetched
+  // (see sourceText); those `eval` and `Function` add while scripts run follow them.
+  var sourceTexts = [{}];
+  var textsToFetch = false;
   var normalized = new NWeakMap();
 
   function def(obj, name, fn, nativeName) {
@@ -379,10 +383,29 @@
     return o;
   }
 
+  function addSourceText(text, source) {
+    sourceTexts[sourceTexts.length - 1][text] = source;
+  }
+
+  // Turning a function into text fetches the texts of the scripts loaded since the last time.
+  function sourceText(text) {
+    if (textsToFetch) {
+      var fetched = host("fe.texts");
+      for (var j = 0, n = 0; j < sourceTexts.length; j++) {
+        if (sourceTexts[j] === null) sourceTexts[j] = fetched[n++];
+      }
+      textsToFetch = false;
+    }
+    for (var i = sourceTexts.length - 1; i >= 0; i--) {
+      if (hasOwn.call(sourceTexts[i], text)) return sourceTexts[i][text];
+    }
+    return undefined;
+  }
+
   function transformSource(code) {
     var r = host("fe.transform", code);
     if (r.error) throw jerr(JSyntaxError, r.error.message, r.error.number);
-    for (var k in r.fnmap) if (hasOwn.call(r.fnmap, k)) fnmap[k] = r.fnmap[k];
+    for (var k in r.fnmap) if (hasOwn.call(r.fnmap, k)) addSourceText(k, r.fnmap[k]);
     return r.code;
   }
 
@@ -984,7 +1007,7 @@
     var nativeName = natives.get(this);
     if (nativeName !== undefined) return "\nfunction " + nativeName + "() {\n    [native code]\n}\n";
     var s = fnCall.call(fnToString, this);
-    var orig = fnmap[s];
+    var orig = sourceText(s);
     if (orig !== undefined) return orig;
     var m = /^function ([\w$]*)\(\) \{\n    \[native code\]\n\}$/.exec(s);
     if (m) return "\nfunction " + m[1] + "() {\n    [native code]\n}\n";
@@ -1009,7 +1032,7 @@
     var body = n ? toStr(arguments[n - 1]) : "";
     var src = "function anonymous(" + fnCall.call(aJoin, params, ", ") + ") {\n" + body + "\n}";
     var f = (0, NEval)(transformSource("(" + src + ")"));
-    fnmap[fnCall.call(fnToString, f)] = src;
+    addSourceText(fnCall.call(fnToString, f), src);
     return f;
   };
   JFunction.prototype = FP;
@@ -1409,7 +1432,10 @@
       return norm(e);
     },
     norm: norm, hostError: hostError,
-    fnmap: function (m) { for (var k in m) if (hasOwn.call(m, k)) fnmap[k] = m[k]; }
+    texts: function () {
+      fnCall.call(aPush, sourceTexts, null, {});
+      textsToFetch = true;
+    }
   };
   // Frozen so a script cannot replace the loop-abort hook (api.tk) with a no-op (see host.js).
   // nativeFreeze is captured above because the ES3 cleanup deletes Object.freeze.

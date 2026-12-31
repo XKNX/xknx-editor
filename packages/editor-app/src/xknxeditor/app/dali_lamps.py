@@ -7,7 +7,7 @@ started by one of them gives the lamps new addresses, so the scans of the others
 from __future__ import annotations
 
 import itertools
-from collections.abc import Awaitable, Callable, Coroutine
+from collections.abc import Awaitable, Callable, Coroutine, Iterable
 from typing import Any
 
 
@@ -21,6 +21,7 @@ class LampNumbers:
     def __init__(self) -> None:
         self._count = itertools.count(1)
         self._versions: dict[tuple[int, int], int] = {}
+        self._own_types: dict[tuple[int, int], frozenset[int]] = {}
 
     def version(self, node_id: int, line: int) -> int:
         return self._versions.get((node_id, line), 0)
@@ -29,6 +30,18 @@ class LampNumbers:
         """The lamps of the line may have other numbers from now on. Returns the new version."""
         version = self._versions[node_id, line] = next(self._count)
         return version
+
+    def own_types(self, node_id: int, line: int) -> frozenset[int]:
+        """The long addresses of the lamps for which the project's types count, not those a
+        Gira gateway tells: it told the types of other lamps after new short addresses."""
+        return self._own_types.get((node_id, line), frozenset())
+
+    def keep_own_types(
+        self, node_id: int, line: int, long_addresses: Iterable[int]
+    ) -> None:
+        self._own_types[node_id, line] = self.own_types(node_id, line).union(
+            long_addresses
+        )
 
     def renumbering[P, T](
         self, node_id: int, line: int, op: Callable[[P], Awaitable[T]]

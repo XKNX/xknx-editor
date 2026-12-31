@@ -40,6 +40,7 @@ from xknxeditor.app.plugin_params import (
     collect_from_device,
     collection_item_id,
     mapping_for_device,
+    shown_only_sections,
 )
 from xknxeditor.app.plugin_providers import PluginConfirmation
 from xknxeditor.app.plugins.project.messages import S as M
@@ -93,7 +94,12 @@ ActionHandler = Callable[["Device", Mapping[str, object]], object]
 _VISIBLE_PARAMETER_ROWS = 12
 # The largest file a section button reads.
 _ACTION_FILE_LIMIT = 16 << 20
-_dali_details = lru_cache(maxsize=4)(dali_details)
+
+
+@lru_cache(maxsize=4)
+def _dali_details(data: bytes, name: str, read_only: bool) -> list[PluginSectionView]:
+    sections = dali_details(data, name)
+    return shown_only_sections(sections) if read_only else sections
 
 
 @dataclass
@@ -213,7 +219,7 @@ class PluginParamsPanel:
             return
         if mapping.blob_reader == "dali_backup" and e64pro.supports(device):
             imgui.text_colored(status_color("info"), mapping.title)
-            imgui.text_wrapped(S.PLUGIN_PARAMS_EDIT_NOTE)
+            imgui.text_wrapped(_transfer_note(device, mapping))
             self._render_program_dca(device)
             self._render_e64(device)
             return
@@ -237,7 +243,7 @@ class PluginParamsPanel:
             return
         imgui.text_colored(status_color("info"), mapping.title)
         if not mapping.provider:
-            imgui.text_wrapped(S.PLUGIN_PARAMS_EDIT_NOTE)
+            imgui.text_wrapped(_transfer_note(device, mapping))
         if error := self._edit_errors.get(device.node_id):
             imgui.text_colored(status_color("error"), error)
         self._render_confirmation(device)
@@ -276,14 +282,24 @@ class PluginParamsPanel:
             self._e64_views[device.node_id] = Workspace()
         workspace = self._e64_views[device.node_id]
         backup = e64pro.backup(device)
+        read_only = is_read_only(device.app.id if device.app is not None else None)
+        if read_only:
+            imgui.text_wrapped(S.DALI_READ_ONLY)
         if self._e64_project is not None:
             workspace.xml.render(
-                device, backup[1] if backup else None, self._e64_project
+                device,
+                backup[1] if backup else None,
+                self._e64_project,
+                read_only=read_only,
             )
         if backup is None:
             imgui.text_disabled(S.PLUGIN_PARAMS_EMPTY)
             return
-        if self._e64_project is not None and self._e64_run is not None:
+        if (
+            self._e64_project is not None
+            and self._e64_run is not None
+            and not read_only
+        ):
             workspace.program(device, self._e64_project, self._e64_run)
         try:
             root = e64pro.document(backup[1])
@@ -292,7 +308,9 @@ class PluginParamsPanel:
             return
 
         def details() -> None:
-            self._render_sections(device, _dali_details(backup[1], backup[0]))
+            self._render_sections(
+                device, _dali_details(backup[1], backup[0], read_only)
+            )
 
         if self._e64_write is None:
             details()
@@ -319,6 +337,7 @@ class PluginParamsPanel:
                 project=self._e64_project,
                 report=report if self._e64_run is not None else None,
                 service=service if self._e64_run is not None else None,
+                read_only=read_only,
             )
 
     def _render_gc16(
@@ -1084,6 +1103,25 @@ def _filter_rows(section: PluginSectionView, needle: str) -> list[_SectionRow]:
             )
         )
     return out
+
+
+def _transfer_note(device: Device, mapping: PluginMapping) -> str:
+    """How the settings of ``device`` get there: not all of them go with a normal download."""
+    if mapping.blob_reader == "triton_lcd":
+        return S.PLUGIN_PARAMS_LVS_NOTE.format(button=S.PLUGIN_PARAMS_EXPORT_PRJ)
+    if mapping.blob_reader == "siemens_dali" and _has_vendor_blob(device):
+        return S.PLUGIN_PARAMS_DCA_NOTE.format(button=M.PLUGIN_PARAMS_PROGRAM_DCA)
+    if (
+        mapping.blob_reader == "dali_backup"
+        and e64pro.saved_channels(device)
+        and not mapping.blob_read_only(
+            device.app.id if device.app is not None else None
+        )
+    ):
+        if e64pro.supports(device):
+            return S.PLUGIN_PARAMS_DCA_NOTE.format(button=S.E64_PROGRAM)
+        return S.PLUGIN_PARAMS_DALI_NOTE.format(tab=M.EDITOR_TAB_DALI)
+    return S.PLUGIN_PARAMS_EDIT_NOTE
 
 
 def _has_vendor_blob(device: Device) -> bool:

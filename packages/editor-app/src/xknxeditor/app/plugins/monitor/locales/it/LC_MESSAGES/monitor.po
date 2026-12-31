@@ -163,6 +163,9 @@ msgstr "Avvia controllo bus"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Il controllo bus connette l'interfaccia in modalità controllo bus. La connessione normale resta chiusa mentre il controllo bus è attivo: in questo periodo non è possibile inviare o scaricare nulla. Arrestando il controllo bus viene ripristinata la connessione normale.\n\nAvviare il controllo bus?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Il controllo bus non supporta KNX IP Secure, con cui questa interfaccia è stata connessa l'ultima volta."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Il controllo bus non è supportato per questo tipo di connessione. Richiede una connessione tunneling."
 
@@ -615,3 +618,42 @@ msgstr "Sabato"
 
 msgid "Sunday"
 msgstr "Domenica"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (dagli oggetti di comunicazione)"
+
+msgid "Address not in the project"
+msgstr "Indirizzo non presente nel progetto"
+
+msgid "No data type"
+msgstr "Nessun tipo di dati"
+
+msgid "The linked group objects have different data types"
+msgstr "Gli oggetti di comunicazione collegati hanno tipi di dati diversi"
+
+msgid "Not a valid value of the data type"
+msgstr "Valore non valido per il tipo di dati"
+
+msgid "Data type not supported"
+msgstr "Tipo di dati non supportato"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Crittografato, la chiave manca o è errata"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Lunghezza errata: ricevuto {received}, necessario {needed}"
+
+msgid "at most 6 bits"
+msgstr "al massimo 6 bit"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} byte"
+msgstr[1] "{count} di byte"
+msgstr[2] "{count} byte"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} di bit"
+msgstr[2] "{count} bit"

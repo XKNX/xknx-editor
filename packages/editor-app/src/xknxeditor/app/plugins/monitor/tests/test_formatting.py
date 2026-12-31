@@ -31,6 +31,7 @@ from xknxeditor.app.plugins.monitor.formatting import (
 )
 from xknxeditor.app.plugins.monitor.records import Mode, MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.tests.formatting_support import _Device, _Ga, _index
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import ValueType
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 
@@ -433,3 +434,58 @@ def test_the_type_is_shown_translated_and_found_in_both_languages() -> None:
     # A type without a translation, and one with the main type only.
     assert dpt_text("DPST-5-1", index.type_names) == dpt_text("DPST-5-1")
     assert dpt_text("DPT-1", TypeNames({}, {"DPT-1": "1-Bit"})) == "1.xxx 1-Bit"
+
+
+def test_a_type_xknx_does_not_know_is_shown_and_found_by_its_names() -> None:
+    english = {"DPST-20-111": "fan mode", "DPT-20": "1-byte"}
+    assert dpt_text("DPST-20-111") == "20.111 DPT 20.111"
+    assert dpt_text("DPST-20-111", english) == "20.111 Fan Mode"
+    assert dpt_text("DPT-20", english) == "20.xxx 1-byte"
+    german = TypeNames(english, {"DPST-20-111": "Lüfterbetriebsart"})
+    assert dpt_text("DPST-20-111", german) == "20.111 Lüfterbetriebsart"
+
+    raw = bytes.fromhex("2900BCE0102F1820010081")
+    record = MonitorRecord(kind=RecordKind.TELEGRAM, ticks=0, raw=raw)
+    index = ProjectIndex()
+    index.group_addresses[0x1820] = GroupAddressEntry("3/0/32", "", "DPST-20-111")
+    shown: dict[str, str] = {}
+    for key, names in (("en", english), ("de", german)):
+        index.type_names = names
+        shown[key] = record_cells(record, index, key)[COLUMN_INDEX["dpt"]]
+        assert "20.111 fan mode" in record.haystack, key
+    assert shown == {"en": "20.111 Fan Mode", "de": "20.111 Lüfterbetriebsart"}
+    assert "lüfterbetriebsart" in record.haystack
+
+
+def _temperature_index(own: str | None, linked: ValueType | None) -> ProjectIndex:
+    address = _Ga(7, "3/0/32", "Hall", own, 0x1820)
+    types = {7: ValueType(own)} if own else {7: linked} if linked else {}
+    return build_index(
+        revision=1, group_addresses=[address], devices=[], spaces=[], value_types=types
+    )
+
+
+def test_a_value_is_shown_in_the_type_of_the_linked_objects() -> None:
+    record = MonitorRecord(
+        kind=RecordKind.TELEGRAM,
+        ticks=0,
+        raw=bytes.fromhex("2900BCE0102F18200300800C1A"),
+    )
+    linked = ValueType("DPST-9-1", from_objects=True)
+
+    def shown(index: ProjectIndex, key: str) -> tuple[str, str]:
+        cells = record_cells(record, index, key)
+        return cells[COLUMN_INDEX["dpt"]], cells[COLUMN_INDEX["info"]]
+
+    assert shown(_temperature_index(None, None), "none") == ("", "0C 1A")
+    index = _temperature_index(None, linked)
+    kind, value = shown(index, "objects")
+    assert kind == "9.001 Temperature (from group objects)"
+    assert value == "21,00 °C"
+    assert "from group objects" in record.haystack
+    # What is sent goes by the type of the address alone.
+    entry = index.group_addresses[0x1820]
+    assert (entry.dpt, entry.value_dpt) == (None, "DPST-9-1")
+    # A type set at the address wins, also for a telegram recorded before.
+    assert shown(_temperature_index("DPST-7-1", linked), "own")[1] == "3098 pulses"
+    assert "(from" not in shown(_temperature_index("DPST-9-1", linked), "same")[0]

@@ -13,6 +13,9 @@ msgstr "Naprave"
 msgid "Configure"
 msgstr "Konfiguracija"
 
+msgid "First Label"
+msgstr "Prva nalepka"
+
 msgid "History"
 msgstr "Zgodovina"
 
@@ -58,6 +61,12 @@ msgstr "Oblika skupinskih naslovov"
 msgid "Created by"
 msgstr "Ustvaril"
 
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Vrstica {row}, stolpec {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Nalepka, s katero se začne prva pola, za že načeto polo. Šteje se po vrsticah od zgoraj levo."
+
 msgid "Tool Version"
 msgstr "Različica orodja"
 
@@ -75,6 +84,12 @@ msgstr "ID projekta"
 
 msgid "Original Project ID"
 msgstr "Izvirni ID projekta"
+
+msgid "Project Number"
+msgstr "Številka projekta"
+
+msgid "Contract Number"
+msgstr "Številka pogodbe"
 
 msgid "Master Data (Signed)"
 msgstr "Matični podatki (podpisani)"
@@ -670,6 +685,18 @@ msgstr "Podatki vtičnika {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Najdene naprave DALI in njihove dodelitve"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Svetilke in senzorji v prehodu, ki jih projekt ne pozna: {count}. S tem prenosom jih prehod pozabi. Če jih želite ohraniti, najprej preberite linijo DALI na zavihku »{tab}« in rezultat prevzemite v projekt."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Prehod ni sporočil vseh svetilk in senzorjev, ki jih pozna. S tem prenosom pozabi tiste, ki jih projekt ne pozna."
+
+msgid "Download anyway?"
+msgstr "Vseeno prenesti?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Shranjene scene DALI, časovno krmiljenje in imena (kanal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linija in fizični naslov"
 
@@ -896,6 +923,26 @@ msgstr "Izbriši mapo"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Želite izbrisati to mapo in vse skupinske naslove v njej? To je mogoče razveljaviti."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Ta mapa je prazna. Jo želite izbrisati? To je mogoče razveljaviti."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Izbriše se tudi {count} skupina v njej."
+msgstr[1] "Izbrišeta se tudi {count} skupini v njej."
+msgstr[2] "Izbrišejo se tudi {count} skupine v njej."
+msgstr[3] "Izbriše se tudi {count} skupin v njej."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Izbriše se {count} skupinski naslov."
+msgstr[1] "Izbrišeta se {count} skupinska naslova."
+msgstr[2] "Izbrišejo se {count} skupinski naslovi."
+msgstr[3] "Izbriše se {count} skupinskih naslovov."
+
+msgid "There is no group address in it."
+msgstr "V njej ni nobenega skupinskega naslova."
+
 msgid "Apply changes to all channels"
 msgstr "Uporabi spremembe za vse kanale"
 
@@ -1024,6 +1071,18 @@ msgstr "Preklicano"
 
 msgid "failed"
 msgstr "ni uspelo"
+
+msgid "Show Device"
+msgstr "Prikaži napravo"
+
+msgid "This is no operation on a device of the project"
+msgstr "To ni operacija na napravi projekta"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Ta operacija pripada prej odprtemu projektu"
+
+msgid "The device was deleted from the project"
+msgstr "Naprava je bila izbrisana iz projekta"
 
 msgid "No details available"
 msgstr "Ni podrobnosti"
@@ -1229,17 +1288,35 @@ msgstr "Ali želite prevzeti njeno serijsko številko? Programiranje se nato zno
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Naprava na naslovu {address} ima serijsko številko {found}, projekt ima za to napravo {stored}."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Ali želite prevzeti njeno serijsko številko in programirati to napravo? Programiranje se nato začne znova in jo prepiše. Z Ne se nič ne zapiše."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Ali želite prevzeti njeno serijsko številko in programirati to napravo? Programiranje se nato začne znova in vanjo naloži vse: aplikacijski program, parametre, skupinsko komunikacijo in, če obstaja, konfiguracijo medija (nastavitve IP). Z Ne se nič ne zapiše."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serijska številka {serial} prevzeta: programiranje se znova začne z njo."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Serijska številka {serial} ni bila prevzeta in programiranje se ne začne."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Medtem je bil projekt zaprt ali pa se je naprava spremenila."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Serijska številka {serial} prevzeta: programiranje se začne znova in v napravo naloži vse ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Želite prepisati aplikacijski program (to lahko traja več minut)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Aplikacijski program, ki je trenutno naložen v napravi, se ne ujema s projektiranim aplikacijskim programom. Namesto delnega lahko poskusite popolno programiranje."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "V napravi ni naloženo: {tables}. Delno programiranje tega ne naloži, zato ni bilo nič zapisano. Naložite celotno aplikacijo ({scope})."
+
+msgid "address table"
+msgstr "tabela naslovov"
+
+msgid "association table"
+msgstr "tabela povezav"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Ta naprava potrebuje matične podatke KNX, ki jih še ni bilo mogoče prenesti. Ko bo imel urejevalnik internetno povezavo, znova zaženite operacijo."
@@ -1616,6 +1693,21 @@ msgstr "V primerjavi z {name}:"
 msgid "Different"
 msgstr "Različno"
 
+msgid "All differences"
+msgstr "Vse razlike"
+
+msgid "Filter differences…"
+msgstr "Filtriraj razlike…"
+
+msgid "No difference fits the filter."
+msgstr "Nobena razlika ne ustreza filtru."
+
+msgid "This element was deleted since the comparison."
+msgstr "Ta element je bil po primerjavi izbrisan."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt uporablja drugo opravilo. Poskusite znova čez trenutek."
+
 msgid "Save…"
 msgstr "Shrani…"
 
@@ -1771,6 +1863,10 @@ msgstr "Zaščiten skupinski naslov je mogoče dodeliti samo zaščitenemu tunel
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Vse naprave, povezane s tem skupinskim naslovom, niso zagnane varno, zato ga ni mogoče zaščititi."
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: komunikacijski objekt {object} ima podatkovni tip {object_type}, skupinski naslov {address} ohrani {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2673,8 +2769,14 @@ msgstr "Za to napravo še ni na voljo preslikave vtičnika. Parametri vtičnika 
 msgid "The application has no static parameters."
 msgstr "Aplikacija nima statičnih parametrov."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Pogled samo za branje. Hierarhija je po najboljših močeh rekonstruirana iz predpon imen parametrov; imena in skupine so lahko približni. Zapisovanje vrednosti še ni na voljo."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Nastavitve se shranijo samo v projekt, programiranje jih ne pošlje. Za prenos na zaslon uporabite {button} in program proizvajalca."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Spremembe se shranijo v projekt. Shranjene podatke DALI pošljite prehodu z {button}: običajno programiranje pošlje samo parametre naprave."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Spremembe se shranijo v projekt. Shranjene podatke DALI pošljite prehodu z gumbi za programiranje na zavihku {tab}: običajno programiranje pošlje samo parametre naprave."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -3919,6 +4021,16 @@ msgstr[1] "{count} bajta"
 msgstr[2] "{count} bajti"
 msgstr[3] "{count} bajtov"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Ta slika ne določa: {count} bajt (\"--\", se ne primerja, shrani se kot 00)"
+msgstr[1] "Ta slika ne določa: {count} bajta (\"--\", se ne primerja, shrani se kot 00)"
+msgstr[2] "Ta slika ne določa: {count} bajti (\"--\", se ne primerja, shrani se kot 00)"
+msgstr[3] "Ta slika ne določa: {count} bajtov (\"--\", se ne primerja, shrani se kot 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Skupinskih tabel ni mogoče sestaviti: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Neujemanje: {bytes} od naprave {locations}."
 
@@ -3984,6 +4096,20 @@ msgstr[0] "{count} skupina je dobila drug opis."
 msgstr[1] "{count} skupini sta dobili drug opis."
 msgstr[2] "{count} skupine so dobile drug opis."
 msgstr[3] "{count} skupin je dobilo drug opis."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} skupina je dobila drugo ime:"
+msgstr[1] "{count} skupini sta dobili drugo ime:"
+msgstr[2] "{count} skupine so dobile drugo ime:"
+msgstr[3] "{count} skupin je dobilo drugo ime:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} skupinski naslov je dobil drugo ime:"
+msgstr[1] "{count} skupinska naslova sta dobila drugo ime:"
+msgstr[2] "{count} skupinski naslovi so dobili drugo ime:"
+msgstr[3] "{count} skupinskih naslovov je dobilo drugo ime:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7242,6 +7368,15 @@ msgstr "Dodelitve kanalov"
 msgid "No channel assignments saved on this line."
 msgstr "Na tej liniji ni shranjenih dodelitev kanalov."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (shranjeno za naslov {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Shranjeno za drugo napravo ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "»Odstrani dodelitev« odstrani dodelitev, shranjeno za naslov {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "V parametrih naprave ni omogočen noben kanal te vrste."
 
@@ -7351,6 +7486,19 @@ msgstr "Ne pošilja in ne prejema"
 msgid "The product data of the device is missing"
 msgstr "Manjkajo podatki o izdelku naprave"
 
+msgid "Not linked yet"
+msgstr "Še ni povezano"
+
+msgid "Sender: {devices}"
+msgstr "Pošilja: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} povezan komunikacijski objekt"
+msgstr[1] "{count} povezana komunikacijska objekta"
+msgstr[2] "{count} povezani komunikacijski objekti"
+msgstr[3] "{count} povezanih komunikacijskih objektov"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Še {count} komunikacijski objekt v skupinskih naslovih"
@@ -7429,3 +7577,9 @@ msgstr[0] "{count} naprava je bila izpuščena: medtem je bila premaknjena ali i
 msgstr[1] "{count} napravi sta bili izpuščeni: medtem sta bili premaknjeni ali izbrisani."
 msgstr[2] "{count} naprave so bile izpuščene: medtem so bile premaknjene ali izbrisane."
 msgstr[3] "{count} naprav je bilo izpuščenih: medtem so bile premaknjene ali izbrisane."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} od {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (tok napajalnika neznan)"

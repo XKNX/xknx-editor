@@ -59,6 +59,7 @@ from xknxeditor.app.plugins.project.service_mixins.history_labels import (
     _uses_project_code_page,
 )
 from xknxeditor.app.plugins.project.service_mixins.plugin_copy import (
+    CopiedParameters,
     OnLost,
     PluginData,
 )
@@ -300,6 +301,7 @@ class UndoPasteMixin(Declared):
             return
         pid = self._pid
         with (
+            self._one_message_for_links(),
             self.noticing_unsecured(),
             self._svc.keep_security_tables(pid),
             self.rollback_on_error(group=True),
@@ -361,7 +363,8 @@ class UndoPasteMixin(Declared):
             return
         pid, start = self._pid, self._svc.cursor(self._pid)
         try:
-            yield
+            with self._one_message_for_links():
+                yield
         finally:
             if self._pid == pid and self._svc.cursor(pid) > start:
                 self._svc.group_since(pid, start, label() if callable(label) else label)
@@ -380,7 +383,7 @@ class UndoPasteMixin(Declared):
             or not self._io_lock.acquire(blocking=False)
         ):
             return None
-        warnings: list[tuple[str, dict[str, Any]]] = []
+        warnings: list[Callable[[], None]] = []
         outer, self._warnings_of_attempt = self._warnings_of_attempt, warnings
         try:
             with self._svc.as_one_event(self._pid):
@@ -392,22 +395,28 @@ class UndoPasteMixin(Declared):
             # Also after another error: what was read inside is out of date.
             self._bump(structural=False)
             self._io_lock.release()
-        for event, fields in warnings:
-            self._warn_of_edit(event, **fields)
+        for tell in warnings:
+            self._tell_when_made(tell)
         return made
 
-    def _warn_of_edit(self, event: str, **fields: Any) -> None:
-        """Log a warning about an edit; one tried in :meth:`as_one_event` only if it is made."""
+    def _tell_when_made(self, tell: Callable[[], None]) -> None:
+        """Call ``tell``, which warns about an edit; for one tried in :meth:`as_one_event` later,
+        and only if it is made."""
         if self._warnings_of_attempt is None:
-            self._log.warning(event, **fields)
+            tell()
         else:
-            self._warnings_of_attempt.append((event, fields))
+            self._warnings_of_attempt.append(tell)
+
+    def _warn_of_edit(self, event: str, **fields: Any) -> None:
+        """Log a warning about an edit (see :meth:`_tell_when_made`)."""
+        self._tell_when_made(functools.partial(self._log.warning, event, **fields))
 
     def _paster(self, on_lost: OnLost | None = None) -> Paster | None:
         if self._pid is None:
             return None
         # Read once per source.
         plugin_data = functools.cache(self.plugin_data)
+        parameters = functools.cache(self.parameters_to_copy)
         return Paster(
             self._svc,
             self._pid,
@@ -415,7 +424,10 @@ class UndoPasteMixin(Declared):
             self._copy_starts_at_zero,
             self.group_address_style,
             functools.partial(
-                self._paste_device, plugin_data=plugin_data, on_lost=on_lost
+                self._paste_device,
+                parameters=parameters,
+                plugin_data=plugin_data,
+                on_lost=on_lost,
             ),
             lambda source, node_id, targets: self.copy_plugin_groups(
                 node_id, targets, plugin_data(source.id), on_lost
@@ -765,11 +777,12 @@ class UndoPasteMixin(Declared):
         number: int | None,
         space_id: int | None,
         *,
+        parameters: Callable[[int], CopiedParameters | None],
         plugin_data: Callable[[int], PluginData],
         on_lost: OnLost | None,
     ) -> int | None:
-        """A device like ``source`` (its product, application, parameter values, plug-in data
-        and :meth:`copied_data`) in the segment (None: on no line) with the device number (None: none), in the building part
+        """A device like ``source`` (its product, application, :meth:`parameters_to_copy`, plug-in
+        data and :meth:`copied_data`) in the segment (None: on no line) with the device number (None: none), in the building part
         ``space_id``."""
         if self._pid is None:
             return None
@@ -781,6 +794,10 @@ class UndoPasteMixin(Declared):
         ):
             self._log.warning("cannot copy: application not resolved", device=source.id)
             return None
+        values = parameters(source.id)
+        if values is None:
+            self._log.warning("cannot copy: device not loaded", device=source.id)
+            return None
         copied = self.copied_data(source, include_active=True)
         new_id = self.add_device(
             source.product_ref_id,
@@ -791,7 +808,7 @@ class UndoPasteMixin(Declared):
             address=number,
             no_address=number is None,
             unassigned=segment_id is None,
-            parameters=[(p.ref_id, p.value) for p in source.parameters],
+            parameters=list(values.values),
             addin_data=tuple(
                 (r.app_id, r.suffix, r.data, r.metadata_xml) for r in source.addin_data
             ),
@@ -809,6 +826,7 @@ class UndoPasteMixin(Declared):
         if copy is not None and on_lost is not None:
             self.tell_not_copied(source, copy, copied, on_lost)
         if new_id is not None:
+            values.tell_lost(on_lost)
             self.copy_plugin_data(new_id, plugin_data(source.id), on_lost)
         return new_id
 

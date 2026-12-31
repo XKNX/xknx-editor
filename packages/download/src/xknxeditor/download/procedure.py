@@ -122,6 +122,7 @@ from .errors import (
     CompareMismatch,
     DownloadError,
     ImageError,
+    InterfaceObjectNotFound,
     LoadStateError,
     LoadStateMachineInError,
     PropertyAccessRejected,
@@ -204,6 +205,7 @@ if TYPE_CHECKING:
     from .image import DownloadImage, PackedGroupTables, PropertyValue
     from .mask_check import DeviceMaskCheck
     from .programmer import ConnectionManager
+    from .serial_check import SerialNumberCheck
 
 logger = logging.getLogger(__name__)
 
@@ -241,6 +243,9 @@ _LOADABLE_PARTS: dict[int, LoadablePart] = {
     ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE: LoadablePart.GROUP_OBJECT_TABLE,
     _ROUTER_OBJECT_TYPE: LoadablePart.FILTER_TABLE,
 }
+# The mask whose load states are read from memory (0xB6EA to 0xB6EC): real devices answer that
+# read. Mask 0700 lists the same addresses, but was not tried on a device.
+_MEMORY_LOAD_STATES_MASK = "MV-0701"
 # The Router object's function property that clears the filter table (data 00 01).
 _PID_FILTER_TABLE_CLEAR = 56
 
@@ -631,6 +636,7 @@ class LoadProcedureRunner:
         object_types: Mapping[int, int] | None = None,
         expected_descriptor: int | None = None,
         mask_check: DeviceMaskCheck | None = None,
+        serial_check: SerialNumberCheck | None = None,
         negotiate_apdu: bool = False,
         apdu_overhead: int = 0,
         authorize_levels: int = 0,
@@ -656,7 +662,8 @@ class LoadProcedureRunner:
         device's mask version (device descriptor type 0) is read once on the first
         connection and must match, guarding against programming the wrong device;
         ``mask_check`` compares it with the application's mask, unless it has read it
-        before; when ``negotiate_apdu`` is set the device's maximum APDU length is read
+        before; ``serial_check`` then compares the serial number with the project's, unless it has
+        done so before; when ``negotiate_apdu`` is set the device's maximum APDU length is read
         once and used for the rest of the run (chunked writes then use larger
         telegrams). All are skipped for a fixed ``programmer``.
 
@@ -752,6 +759,7 @@ class LoadProcedureRunner:
         self._pending_cooldown: float | None = None
         self._expected_descriptor = expected_descriptor
         self._mask_check = mask_check
+        self._serial_check = serial_check
         self._negotiate_apdu = negotiate_apdu
         self._descriptor_checked = False
         self._negotiated_apdu: int | None = None
@@ -877,7 +885,11 @@ class LoadProcedureRunner:
                 # The recovery steps are not subject to the error mappings.
                 await self._recover_load(error.object_index, control)
                 self._executed.append(control)
-            except (CompareMismatch, PropertyAccessRejected) as error:
+            except (
+                CompareMismatch,
+                PropertyAccessRejected,
+                InterfaceObjectNotFound,
+            ) as error:
                 if not self._handle_control_error(control, error):
                     raise
             else:
@@ -941,7 +953,9 @@ class LoadProcedureRunner:
             programmer.check_property_fits(SECURITY_PROPERTY_WIDTHS[PID_TOOL_KEY])
 
     def _handle_control_error(
-        self, control: object, error: CompareMismatch | PropertyAccessRejected
+        self,
+        control: object,
+        error: CompareMismatch | PropertyAccessRejected | InterfaceObjectNotFound,
     ) -> bool:
         """Continue only when this control explicitly handles the typed failure.
 
@@ -973,7 +987,7 @@ class LoadProcedureRunner:
             cause = None
             if isinstance(error, CompareMismatch):
                 cause = LdCtrlErrorCause.COMPARE_MISMATCH
-            elif error.error_code in (
+            elif isinstance(error, InterfaceObjectNotFound) or error.error_code in (
                 RESOURCE_READ_PROTECTED_ERROR,
                 RESOURCE_WRITE_PROTECTED_ERROR,
                 0xC0042B28,
@@ -1007,6 +1021,8 @@ class LoadProcedureRunner:
                             error_code=error.error_code,
                             product_text=message,
                         ) from error
+                    if isinstance(error, InterfaceObjectNotFound):
+                        raise InterfaceObjectNotFound(f"{quoted} {error}") from error
                     details = error.details
                     raise error.with_message(
                         f"{quoted} {details}" if details else quoted, message
@@ -1019,6 +1035,8 @@ class LoadProcedureRunner:
                 error,
             )
             return True
+        if isinstance(error, InterfaceObjectNotFound):
+            return False
 
         code = 5 if isinstance(control, LdCtrlUnload) else -1
         mapped = next(
@@ -1111,7 +1129,11 @@ class LoadProcedureRunner:
                 self._active_control = control
                 try:
                     await self._preflight_control(control, segments, properties)
-                except (CompareMismatch, PropertyAccessRejected) as error:
+                except (
+                    CompareMismatch,
+                    PropertyAccessRejected,
+                    InterfaceObjectNotFound,
+                ) as error:
                     if not self._handle_control_error(control, error):
                         raise
             report = PreflightReport(
@@ -1132,14 +1154,18 @@ class LoadProcedureRunner:
 
     async def _read_load_states(self) -> tuple[PartLoadState, ...]:
         """The load states of the parts the full download loads, read where it checks them
-        itself: at the object of each part's load completion. Only read, and only when the
-        mask keeps them in a property; what the device does not tell is unknown."""
+        itself: at the object of each part's load completion, on mask 0701 in memory. Only
+        read, and only from these masks; what the device does not tell is unknown."""
         if self.scope in (DownloadScope.UNLOAD, DownloadScope.UNLOAD_ALL):
             return ()
         controls = (
             self._controls if self._full_controls is None else self._full_controls
         )
-        asking = property_mapped_lsms(device_mask_version(self.application))
+        mask = device_mask_version(self.application)
+        in_memory = (
+            bundled_mask_resources(mask) if mask == _MEMORY_LOAD_STATES_MASK else None
+        )
+        asking = in_memory is not None or property_mapped_lsms(mask)
         parts = dict(_LOADABLE_PARTS)
         if not any(writes_filter_table(control) for control in controls):
             # An interface with the mask of a coupler, or a repeater.
@@ -1150,16 +1176,32 @@ class LoadProcedureRunner:
                 continue
             object_type = target_object_type(control, self._object_types)
             state: load_state.LoadState | None = None
+            if in_memory is not None:
+                # The load state machines have the numbers of the types of their objects.
+                if object_type is None:
+                    object_type = control.lsm_idx
+                if object_type not in parts or parts[object_type] in states:
+                    continue
             if asking and (object_type is None or object_type in parts):
                 try:
-                    index = await self._resolve_index(control)
-                    programmer = await self._bus()
-                    if object_type is None:
-                        # No master data: the device tells what the object is.
-                        data = await programmer.read_property(index, PID_OBJECT_TYPE)
-                        object_type = int.from_bytes(data[:2], "big")
-                    if object_type in parts:
-                        state = await programmer.read_load_state(index)
+                    if in_memory is not None and object_type is not None:
+                        address = in_memory.memory_mapped_lsm_status(object_type)
+                        if address is not None:
+                            programmer = await self._bus()
+                            state = await programmer.read_memory_load_state(
+                                address, object_type, once=True
+                            )
+                    else:
+                        index = await self._resolve_index(control)
+                        programmer = await self._bus()
+                        if object_type is None:
+                            # No master data: the device tells what the object is.
+                            data = await programmer.read_property(
+                                index, PID_OBJECT_TYPE
+                            )
+                            object_type = int.from_bytes(data[:2], "big")
+                        if object_type in parts:
+                            state = await programmer.read_load_state(index)
                 except DownloadError as exc:
                     logger.debug("preflight: load state not told: %s", exc)
                 except XKNXException as exc:
@@ -1442,6 +1484,12 @@ class LoadProcedureRunner:
         return self._long_frames.lost
 
     @property
+    def lost_long_frames(self) -> bool:
+        """Whether any long frame of the run got no answer, also when the run went on with
+        shorter ones."""
+        return self._long_frames.ever_lost
+
+    @property
     def longest_frame(self) -> int:
         """The longest APDU that got through to the device or back."""
         return self._long_frames.longest
@@ -1518,7 +1566,8 @@ class LoadProcedureRunner:
 
         Runs on the first opened connection: reads the device descriptor to
         confirm the mask matches ``expected_descriptor`` or fits the application
-        (``mask_check``, guarding against programming the wrong device) and reads the device's maximum APDU length
+        (``mask_check``, guarding against programming the wrong device), compares the serial
+        number (``serial_check``) and reads the device's maximum APDU length
         to use larger telegrams. The negotiated length is remembered and reapplied
         after a reconnect, so it is read only once. When the mask uses access
         protection (``authorize_levels`` greater than zero) an A_Authorize
@@ -1539,6 +1588,13 @@ class LoadProcedureRunner:
                 self._mask_check.check(actual)
         if self._mask_check is not None:
             await self._mask_check.read(programmer)
+        if self._serial_check is not None and not await self._serial_check.compare(
+            programmer
+        ):
+            # Prepares the new connection, which takes the place of this one, and reads the
+            # number there once more.
+            await self._reconnect()
+            return
         if self._negotiate_apdu:
             if self._negotiated_apdu is None:
                 if self._property_services:
@@ -2246,8 +2302,9 @@ class LoadProcedureRunner:
         (data ``00 01``) and return whether it did. A coupler that does not (no answer, or a
         return code other than success) keeps its table, which the write that follows then
         covers whole."""
+        # Outside: a new connection may find that this is not the project's device.
+        programmer = await self._bus()
         try:
-            programmer = await self._bus()
             index = await programmer.locate_object(_ROUTER_OBJECT_TYPE, 0)
             await programmer.invoke_function_property(
                 index, _PID_FILTER_TABLE_CLEAR, bytes((0, 1))

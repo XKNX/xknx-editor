@@ -40,6 +40,9 @@ msgstr "Ekkert vistfang gáttar er stillt."
 msgid "The interface does not support bus monitor mode."
 msgstr "Skilin styðja ekki brautarvöktunarham."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Brautarvöktun styður ekki KNX IP Secure, sem þessi skil voru síðast tengd með."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Brautarvöktun er ekki studd fyrir þessa gerð tengingar. Hún þarf smugtengingu."
 
@@ -608,3 +611,40 @@ msgstr "Laugardagur"
 
 msgid "Sunday"
 msgstr "Sunnudagur"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (frá samskiptahlutum)"
+
+msgid "Address not in the project"
+msgstr "Vistfangið er ekki í verkefninu"
+
+msgid "No data type"
+msgstr "Engin gagnagerð"
+
+msgid "The linked group objects have different data types"
+msgstr "Tengdu samskiptahlutirnir hafa ólíkar gagnagerðir"
+
+msgid "Not a valid value of the data type"
+msgstr "Ekki gilt gildi fyrir gagnagerðina"
+
+msgid "Data type not supported"
+msgstr "Gagnagerðin er ekki studd"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Dulritað, lykilinn vantar eða hann er rangur"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Röng lengd: móttekið {received}, þarf {needed}"
+
+msgid "at most 6 bits"
+msgstr "í mesta lagi 6 bitar"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} bæti"
+msgstr[1] "{count} bæti"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} biti"
+msgstr[1] "{count} bitar"

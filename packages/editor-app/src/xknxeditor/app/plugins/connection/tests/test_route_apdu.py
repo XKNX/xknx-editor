@@ -29,6 +29,7 @@ from xknxeditor.download.scope import DownloadScope
 _DEVICE = SimpleNamespace(
     individual_address="1.3.39",
     name="RoundTouch",
+    app=None,
     download_plugin_required=False,
     factory_image=None,
     second_application=None,
@@ -106,7 +107,10 @@ async def test_the_route_limits_the_interfaces_apdu_length(
         calls.append(kwargs)
 
     async def limit(
-        couplers: list[IndividualAddress], connect: Any, connect_plain: Any
+        couplers: list[IndividualAddress],
+        connect: Any,
+        connect_plain: Any,
+        **_kept: Any,
     ) -> int | None:
         asked.append(list(couplers))
         return route_limit
@@ -157,12 +161,21 @@ async def test_a_secured_coupler_is_asked_with_its_key(
     sessions: list[tuple[IndividualAddress, DeviceSecurity | None]] = []
 
     def session(
-        _xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+        _xknx: XKNX,
+        address: IndividualAddress,
+        security: DeviceSecurity | None,
+        *,
+        routed: bool,
     ) -> None:
+        # The couplers before it pass the question, as they do the download itself.
+        assert routed
         sessions.append((address, security))
 
     async def limit(
-        couplers: list[IndividualAddress], connect: Any, connect_plain: Any
+        couplers: list[IndividualAddress],
+        connect: Any,
+        connect_plain: Any,
+        **_kept: Any,
     ) -> int:
         for coupler in couplers:
             connect(coupler)

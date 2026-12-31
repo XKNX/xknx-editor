@@ -10,7 +10,7 @@ from unittest.mock import Mock
 import pytest
 from xknx.exceptions import ConfirmationError, ManagementConnectionTimeout
 
-from xknxeditor.app.device_info import serial_to_project
+from xknxeditor.app.device_info import serial_text, serial_to_project
 from xknxeditor.app.identifying import Identifying
 from xknxeditor.app.plugins.base import PluginAPI
 from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
@@ -21,8 +21,13 @@ from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import (
     DownloadError,
     PartialDownloadError,
+    SerialNumberDeclined,
+    SerialNumberDiffers,
     SerialNumberTakenOver,
 )
+from xknxeditor.download.load_state import LoadState
+from xknxeditor.download.partial import GroupTablesNotLoaded
+from xknxeditor.download.preflight import LoadablePart
 from xknxeditor.download.scope import DownloadScope, PartialDownload
 from xknxeditor.prod.parser_v2.ui import UiButton
 from xknxeditor.proj import ProjectWriteError, WriteProblem
@@ -121,6 +126,182 @@ def test_takeover_retries_once_with_the_confirmed_serial() -> None:
     assert connection.program_device.call_args.kwargs["serial_number"] == b"654321"
     assert service.program_queue.history == [item]
     assert service.program_queue.current is not None
+
+
+@pytest.mark.parametrize(
+    "scope",
+    [
+        DownloadScope.PARTIAL,
+        DownloadScope.PARAMETERS,
+        DownloadScope.GROUP_COMMUNICATION,
+        DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION,
+        DownloadScope.APPLICATION,
+        DownloadScope.FULL,
+    ],
+)
+def test_a_takeover_loads_everything_into_the_other_device(
+    scope: DownloadScope,
+) -> None:
+    """A part of the application is not enough: the rest in that device is not the project's."""
+    service, project, connection = _setup()
+    started = DownloadScope.PARAMETERS if scope is DownloadScope.PARTIAL else scope
+    again = (
+        DownloadScope.FULL if scope is DownloadScope.FULL else DownloadScope.APPLICATION
+    )
+    project.download_parts.return_value = PartialDownload(started)
+    first: Future[Any] = Future()
+    connection.program_device.side_effect = [first, Future[Any]()]
+    item = service.enqueue_program(7, scope, origin=ORIGIN_MCP)
+    assert item is not None and item.scope_after_takeover is again
+    first.set_exception(SerialNumberTakenOver(b"654321", has_address=True))
+    service.tick()
+    service.tick()
+    stored = project.set_device_commissioning.call_args.kwargs
+    assert stored["serial_number"] == serial_to_project(b"654321")
+    # It answered at its address, which stays loaded.
+    assert stored["individual_address_loaded"] is None
+    assert [call.args[1] for call in connection.program_device.call_args_list] == [
+        started,
+        again,
+    ]
+    # Operations and the log name the new scope.
+    current = service.program_queue.current
+    assert current is not None and current.scope is again
+    assert item.message is not None
+    assert (S.SCOPE_APPLICATION in item.message) is (started is not again)
+    logged = service._api.log.info.call_args.kwargs  # pyright: ignore
+    assert (logged["scope"], logged["before"]) == (again.value, started.value)
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        SerialNumberDeclined("not taken over"),
+        SerialNumberDiffers("another device", b"654321", b"123456"),
+    ],
+)
+def test_a_refused_device_does_not_stop_the_downloads_behind_it(
+    error: Exception,
+) -> None:
+    service, project, connection = _setup()
+    first: Future[Any] = Future()
+    second: Future[Any] = Future()
+    connection.program_device.side_effect = [first, second]
+    other = SimpleNamespace(
+        node_id=8, name="Dimmer 2", individual_address="1.1.8", app=None
+    )
+    (device,) = project.devices
+    project.devices.append(other)
+    project.find_device_by_node_id.side_effect = {7: device, 8: other}.get
+    refused = service.enqueue_program(7, DownloadScope.PARAMETERS, origin=ORIGIN_MCP)
+    loaded = service.enqueue_program(8, DownloadScope.PARAMETERS, origin=ORIGIN_MCP)
+    assert refused is not None and loaded is not None
+    first.set_exception(error)
+    service.tick()
+    assert connection.program_device.call_args.args[0] is other
+    second.set_result(None)
+    service.tick()
+    assert refused.state in (OperationState.FAILED, OperationState.CANCELED)
+    assert loaded.state is OperationState.FINISHED
+
+
+def test_a_master_reset_knows_the_serial_number_of_the_project() -> None:
+    service, project, connection = _setup()
+    future: Future[Any] = Future()
+    connection.master_reset_device.return_value = future
+    project.get_device_info.return_value = SimpleNamespace(
+        serial_number=serial_to_project(b"123456")
+    )
+    item = service.enqueue_action(7, "reset", erase_code=2)
+    assert item is not None
+    options = connection.master_reset_device.call_args.kwargs
+    assert options == {"project_serial_number": b"123456"}
+    # Another device was not reset: nothing counts as lost, and both numbers are named.
+    future.set_exception(SerialNumberDiffers("other", b"654321", b"123456"))
+    service.tick()
+    assert item.state is OperationState.FAILED
+    assert item.message == S.SERIAL_NUMBER_DIFFERS.format(
+        found=serial_text(b"654321"), stored=serial_text(b"123456")
+    )
+    project.record_master_reset.assert_not_called()
+
+
+def test_nothing_is_taken_over_when_another_download_waits_for_that_device() -> None:
+    service, project, connection = _setup()
+    first: Future[Any] = Future()
+    connection.program_device.side_effect = [first, Future[Any]()]
+    other = SimpleNamespace(
+        node_id=8, name="Dimmer 2", individual_address="1.1.8", app=None
+    )
+    (device,) = project.devices
+    project.devices.append(other)
+    project.find_device_by_node_id.side_effect = {7: device, 8: other}.get
+    item = service.enqueue_program(
+        7, DownloadScope.FULL, origin=ORIGIN_MCP, serial_number=b"123456"
+    )
+    waiting = service.enqueue_program(
+        8, DownloadScope.FULL, origin=ORIGIN_MCP, serial_number=b"654321"
+    )
+    assert item is not None and waiting is not None
+    first.set_exception(SerialNumberTakenOver(b"654321"))
+    service.tick()
+    project.set_device_commissioning.assert_not_called()
+    assert item.message == (
+        f"{S.SERIAL_NUMBER_NOT_TAKEN_OVER.format(serial=serial_text(b'654321'))} "
+        f"{waiting.conflict_message()}"
+    )
+    assert item.followed_by is None
+    assert service.program_queue.history == [item]
+    assert service.program_queue.active == [waiting]
+
+
+def test_a_takeover_does_not_look_for_the_device_in_another_project() -> None:
+    """A secured device of the project open now has the number, but the download is not its."""
+    service, project, connection = _setup()
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    project.get_device_info.return_value = None
+    item = service.enqueue_program(7, DownloadScope.PARAMETERS, origin=ORIGIN_MCP)
+    assert item is not None
+    project.download_generation = 2
+    project.devices.append(
+        SimpleNamespace(node_id=9, name="Other", individual_address="1.1.9", app=None)
+    )
+    project.get_device_info.side_effect = lambda _: SimpleNamespace(
+        serial_number=serial_to_project(b"654321")
+    )
+    future.set_exception(SerialNumberTakenOver(b"654321", has_address=True))
+    service.tick()
+    assert item.message == (
+        f"{S.TAKEOVER_DEVICE_CHANGED} "
+        f"{S.SERIAL_NUMBER_NOT_TAKEN_OVER.format(serial=serial_text(b'654321'))}"
+    )
+    project.set_device_commissioning.assert_not_called()
+    connection.program_device.assert_called_once()
+
+
+def test_an_address_download_compares_again_after_the_takeover() -> None:
+    """It still goes to the device in programming mode, compared with the number taken over."""
+    service, project, connection = _setup()
+    project.download_parts.return_value = PartialDownload(
+        DownloadScope.INDIVIDUAL_ADDRESS
+    )
+    numbers = [b"123456", b"654321"]
+    project.get_device_info.side_effect = lambda _node_id: SimpleNamespace(
+        serial_number=serial_to_project(numbers[connection.program_device.call_count])
+    )
+    first: Future[Any] = Future()
+    connection.program_device.side_effect = [first, Future[Any]()]
+    service.enqueue_program(7, DownloadScope.INDIVIDUAL_ADDRESS, origin=ORIGIN_MCP)
+    first.set_exception(SerialNumberTakenOver(numbers[1]))
+    service.tick()
+    service.tick()
+    calls = [call.kwargs for call in connection.program_device.call_args_list]
+    assert [call.args[1] for call in connection.program_device.call_args_list] == [
+        DownloadScope.INDIVIDUAL_ADDRESS
+    ] * 2
+    assert [call["serial_number"] for call in calls] == [None, None]
+    assert [call["project_serial_number"] for call in calls] == numbers
 
 
 def test_a_cancel_after_the_takeover_starts_no_download_again() -> None:
@@ -281,6 +462,42 @@ def test_a_download_that_wrote_nothing_is_not_recorded_as_interrupted(
     # Nothing runs any more when the project closes.
     _close(project)
     project.record_interrupted_download.assert_not_called()
+
+
+@pytest.mark.parametrize("changed", [False, True])
+def test_a_device_with_an_unloaded_table_is_marked_and_the_next_one_starts(
+    changed: bool,
+) -> None:
+    service, project, connection = _setup()
+    other = SimpleNamespace(
+        node_id=8, name="Switch", individual_address="1.1.8", app=None
+    )
+    project.devices.append(other)
+    devices = {device.node_id: device for device in project.devices}
+    project.find_device_by_node_id.side_effect = devices.get
+    futures: list[Future[Any]] = [Future(), Future()]
+    connection.program_device.side_effect = futures
+    first = service.enqueue_program(7, DownloadScope.PARAMETERS, origin=ORIGIN_MCP)
+    second = service.enqueue_program(8, DownloadScope.PARAMETERS, origin=ORIGIN_MCP)
+    assert first is not None and second is not None
+    if changed:
+        # Another project is open by now.
+        project.download_generation += 1
+    futures[0].set_exception(
+        GroupTablesNotLoaded([(LoadablePart.ADDRESS_TABLE, LoadState.UNLOADED)])
+    )
+    service.tick()
+    assert first.state is OperationState.FAILED
+    assert first.message == S.GROUP_TABLES_NOT_LOADED.format(
+        tables=S.TABLE_NAME_ADDRESS, scope=S.SCOPE_APPLICATION
+    )
+    if changed:
+        project.record_group_tables_not_loaded.assert_not_called()
+        return
+    project.record_group_tables_not_loaded.assert_called_once_with(7)
+    project.record_interrupted_download.assert_not_called()
+    project.record_download.assert_not_called()
+    assert second.state is OperationState.RUNNING, second.message
 
 
 @pytest.mark.parametrize("ending", ["done", "failed", "interrupted", "canceled"])

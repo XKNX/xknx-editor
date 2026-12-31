@@ -410,9 +410,12 @@ async def test_a_connection_no_device_took_fails_at_its_first_exchange() -> None
     # At once, as unanswered: without sending the frame and waiting for its ACKs.
     with pytest.raises(ManagementAckTimeout, match="no device on the bus took"):
         await connection.request(apci.DeviceDescriptorRead(descriptor=0))
-    assert not any(isinstance(sent, tpci.TDataConnected) for sent in bus.sent)
     await bus.xknx.management.disconnect(_ADDRESS)
+    # Nor a T_Disconnect: nobody has the connection.
+    assert [type(sent).__name__ for sent in bus.sent] == ["TConnect"]
     assert not management_transport._UNCONFIRMED
+    assert id(connection) not in management_transport._CLOSED_HERE
+    assert _ADDRESS not in bus.xknx.management._connections
 
 
 @pytest.mark.parametrize("negative", [False, True])

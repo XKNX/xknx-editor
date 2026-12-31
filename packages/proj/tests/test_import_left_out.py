@@ -12,6 +12,7 @@ from xml.etree import ElementTree as ET
 import pytest
 from sqlalchemy.orm import Session
 
+from packages.proj.tests.import_changes_support import changed_copy, without_address
 from packages.proj.tests.project_model_fixture import (
     knxproj_fixture,
     knxproj_variant,
@@ -75,20 +76,6 @@ def _with_line(address: int, *devices: str) -> Callable[[str], str]:
     return lambda text: re.sub(r"</Area>\s*</Topology>", line, text)
 
 
-def _changed(source: Path, dest: Path, change: Callable[[str], str]) -> Path:
-    """``source`` with ``change`` made to its ``0.xml``."""
-    with zipfile.ZipFile(source) as original, zipfile.ZipFile(dest, "w") as copy:
-        for name in original.namelist():
-            data = original.read(name)
-            if name.endswith("/0.xml"):
-                text = data.decode("utf-8")
-                changed = change(text)
-                assert changed != text
-                data = changed.encode("utf-8")
-            copy.writestr(name, data)
-    return dest
-
-
 def _imported(source: Path) -> tuple[list[ImportLoss], dict[str, int]]:
     dest = source.with_suffix(".xknx")
     import_knxproj(source, dest)
@@ -103,11 +90,6 @@ def _imported(source: Path) -> tuple[list[ImportLoss], dict[str, int]]:
 
 def _different(kind: str, in_file: int, stored: int) -> ImportLoss:
     return CountDifference(kind, in_file, stored).loss()
-
-
-def _without_address(text: str, number: int) -> str:
-    """``text`` without the group address with the id ``GA-number``."""
-    return re.sub(rf'<GroupAddress Id="P-01D2-0_GA-{number}"[^>]*/>', "", text)
 
 
 def _with_connectors(text: str) -> str:
@@ -155,7 +137,7 @@ def _in_schema(tmp_path: Path, schema: int) -> Path:
             text = re.sub(r"<(/?)Space\b", r"<\1BuildingPart", text)
         return text
 
-    return _changed(source, tmp_path / "older.knxproj", older)
+    return changed_copy(source, tmp_path / "older.knxproj", older)
 
 
 @pytest.mark.parametrize("schema", sorted(map(int, SUPPORTED_VERSIONS)))
@@ -167,10 +149,10 @@ def test_nothing_is_said_about_a_whole_project(tmp_path: Path, schema: int) -> N
 def test_a_link_to_a_missing_group_address_is_named(
     tmp_path: Path, schema: int
 ) -> None:
-    source = _changed(
+    source = changed_copy(
         _in_schema(tmp_path, schema),
         tmp_path / "p.knxproj",
-        lambda text: _without_address(text, 1),
+        lambda text: without_address(text, 1),
     )
     notes, stored = _imported(source)
     assert stored == _COUNTS | {GROUP_ADDRESSES: 6, LINKS: 6}
@@ -184,12 +166,12 @@ def test_the_first_group_objects_are_named_and_the_others_counted(
 ) -> None:
     def change(text: str) -> str:
         for number in range(1, 8):
-            text = _without_address(text, number)
+            text = without_address(text, number)
         return _with_line(
             2, *(_device(n, "GA-1 GA-2", address=n) for n in range(2, 7))
         )(text)
 
-    source = _changed(knxproj_fixture(), tmp_path / "p.knxproj", change)
+    source = changed_copy(knxproj_fixture(), tmp_path / "p.knxproj", change)
     notes, stored = _imported(source)
     assert stored == _COUNTS | {DEVICES: 6, GROUP_ADDRESSES: 0, LINKS: 0}
     (note,) = notes
@@ -219,7 +201,9 @@ def test_a_text_with_a_parameter_is_named_by_its_default(
     device = _device(2, "GA-99", address=2).replace(
         "<ComObjectInstanceRef ", f'<ComObjectInstanceRef Text="{text}" '
     )
-    source = _changed(knxproj_fixture(), tmp_path / "p.knxproj", _with_line(2, device))
+    source = changed_copy(
+        knxproj_fixture(), tmp_path / "p.knxproj", _with_line(2, device)
+    )
     notes, _stored = _imported(source)
     assert [note.detail for note in notes] == [f"1.2.2 Spare / {label} (GA-99)"]
 
@@ -228,13 +212,15 @@ def test_a_group_object_the_product_does_not_have_is_named_by_its_id(
     tmp_path: Path,
 ) -> None:
     device = _device(2, "GA-99", address=2).replace("O-40_R-1433", "O-9999_R-1")
-    source = _changed(knxproj_fixture(), tmp_path / "p.knxproj", _with_line(2, device))
+    source = changed_copy(
+        knxproj_fixture(), tmp_path / "p.knxproj", _with_line(2, device)
+    )
     notes, _stored = _imported(source)
     assert [note.detail for note in notes] == ["1.2.2 Spare / O-9999_R-1 (GA-99)"]
 
 
 def test_only_the_missing_link_of_a_group_object_is_left_out(tmp_path: Path) -> None:
-    source = _changed(
+    source = changed_copy(
         knxproj_fixture(),
         tmp_path / "p.knxproj",
         _with_line(2, _device(2, "GA-99 GA-1", address=2)),
@@ -248,10 +234,10 @@ def test_only_the_missing_link_of_a_group_object_is_left_out(tmp_path: Path) -> 
 
 
 def test_a_group_address_outside_every_group_is_counted(tmp_path: Path) -> None:
-    source = _changed(
+    source = changed_copy(
         knxproj_fixture(),
         tmp_path / "p.knxproj",
-        lambda text: _without_address(text, 1).replace(
+        lambda text: without_address(text, 1).replace(
             "</GroupAddresses>",
             '<GroupAddress Id="P-01D2-0_GA-1" Address="9000" Name="Lost" /></GroupAddresses>',
         ),
@@ -272,7 +258,7 @@ def test_building_parts_and_functions_that_are_not_read_are_counted(
         '<Function Id="P-01D2-0_F-1" Name="Light" Type="FT-1" />'
         "</BuildingPart></Buildings>"
     )
-    source = _changed(
+    source = changed_copy(
         knxproj_fixture(),
         tmp_path / "p.knxproj",
         lambda text: text.replace("</Locations>", buildings),
@@ -285,7 +271,9 @@ def test_building_parts_and_functions_that_are_not_read_are_counted(
 
 def test_a_device_without_an_id_is_counted(tmp_path: Path) -> None:
     device = _device(2, address=None).replace(' Id="P-01D2-0_DI-2"', "")
-    source = _changed(knxproj_fixture(), tmp_path / "p.knxproj", _with_line(2, device))
+    source = changed_copy(
+        knxproj_fixture(), tmp_path / "p.knxproj", _with_line(2, device)
+    )
     assert _imported(source) == ([_different(DEVICES, 2, 1)], _COUNTS)
 
 
@@ -293,7 +281,7 @@ def test_what_another_note_explains_is_not_counted_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # The devices of a second line 1.1 and one that fails, with their links, also a missing one.
-    source = _changed(
+    source = changed_copy(
         knxproj_fixture(),
         tmp_path / "p.knxproj",
         lambda text: _with_line(1, _device(2, "GA-1 GA-99", address=2))(text).replace(
@@ -324,7 +312,7 @@ def test_what_another_note_explains_is_not_counted_again(
 
 def test_a_device_on_no_line_that_is_kept_as_it_is(tmp_path: Path) -> None:
     unassigned = f"<UnassignedDevices>{_device(2, 'GA-1')}</UnassignedDevices>"
-    source = _changed(
+    source = changed_copy(
         knxproj_fixture(),
         tmp_path / "p.knxproj",
         lambda text: text.replace("</Topology>", f"{unassigned}</Topology>"),
@@ -340,7 +328,7 @@ def test_what_is_no_link_of_the_device_is_not_counted(tmp_path: Path) -> None:
     device = _device(2, " GA-1  GA-2 ", address=2).replace(
         "</ComObjectInstanceRefs>", f"{leftover}</ComObjectInstanceRefs>"
     )
-    source = _changed(
+    source = changed_copy(
         knxproj_fixture(),
         tmp_path / "p.knxproj",
         _with_line(2, device, _device(3, address=3)),
@@ -354,7 +342,9 @@ def test_the_filter_entries_of_a_line_are_no_group_addresses(tmp_path: Path) -> 
         '<GroupAddress Address="4102" /><GroupAddress Address="99" />'
         "</AdditionalGroupAddresses>"
     )
-    source = _changed(knxproj_fixture(), tmp_path / "p.knxproj", _with_line(2, entries))
+    source = changed_copy(
+        knxproj_fixture(), tmp_path / "p.knxproj", _with_line(2, entries)
+    )
     assert _imported(source) == ([], _COUNTS)
 
 
@@ -362,7 +352,7 @@ def test_the_links_of_devices_read_without_their_configuration(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # A device without an address, which xknxproject fails to read: it comes without its links.
-    source = _changed(
+    source = changed_copy(
         knxproj_fixture(),
         tmp_path / "p.knxproj",
         _with_line(2, _device(2, "GA-1 GA-2", address=None)),

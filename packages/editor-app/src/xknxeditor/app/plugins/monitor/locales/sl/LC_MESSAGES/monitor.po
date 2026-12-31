@@ -40,6 +40,9 @@ msgstr "Naslov prehoda ni nastavljen."
 msgid "The interface does not support bus monitor mode."
 msgstr "Vmesnik ne podpira načina monitorja vodila."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Monitor vodila ne podpira KNX IP Secure, s katerim je bil ta vmesnik nazadnje povezan."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Monitor vodila za to vrsto povezave ni podprt. Potrebuje povezavo s tuneliranjem."
 
@@ -628,3 +631,44 @@ msgstr "Sobota"
 
 msgid "Sunday"
 msgstr "Nedelja"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (iz komunikacijskih objektov)"
+
+msgid "Address not in the project"
+msgstr "Naslova ni v projektu"
+
+msgid "No data type"
+msgstr "Brez podatkovnega tipa"
+
+msgid "The linked group objects have different data types"
+msgstr "Povezani komunikacijski objekti imajo različne podatkovne tipe"
+
+msgid "Not a valid value of the data type"
+msgstr "Neveljavna vrednost podatkovnega tipa"
+
+msgid "Data type not supported"
+msgstr "Podatkovni tip ni podprt"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Šifrirano, ključ manjka ali je napačen"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Napačna dolžina: prejeto {received}, potrebno {needed}"
+
+msgid "at most 6 bits"
+msgstr "največ 6 bitov"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} bajt"
+msgstr[1] "{count} bajta"
+msgstr[2] "{count} bajti"
+msgstr[3] "{count} bajtov"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} bita"
+msgstr[2] "{count} biti"
+msgstr[3] "{count} bitov"

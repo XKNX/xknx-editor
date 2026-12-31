@@ -161,6 +161,9 @@ msgstr "启动总线监视器"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "总线监视器以总线监视模式连接接口。总线监视器运行期间正常连接将关闭：在此期间无法发送或下载任何内容。停止总线监视器后将恢复正常连接。\n\n启动总线监视器？"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "总线监视器不支持此接口上次连接时使用的 KNX IP Secure。"
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "此连接类型不支持总线监视器。它需要隧道连接。"
 
@@ -595,3 +598,38 @@ msgstr "星期六"
 
 msgid "Sunday"
 msgstr "星期日"
+
+msgid "{type} (from group objects)"
+msgstr "{type}(来自组对象)"
+
+msgid "Address not in the project"
+msgstr "地址不在项目中"
+
+msgid "No data type"
+msgstr "无数据类型"
+
+msgid "The linked group objects have different data types"
+msgstr "链接的组对象具有不同的数据类型"
+
+msgid "Not a valid value of the data type"
+msgstr "不是该数据类型的有效值"
+
+msgid "Data type not supported"
+msgstr "不支持该数据类型"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "已加密，密钥缺失或错误"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "长度错误：收到 {received}，需要 {needed}"
+
+msgid "at most 6 bits"
+msgstr "最多 6 位"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} 字节"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} 位"

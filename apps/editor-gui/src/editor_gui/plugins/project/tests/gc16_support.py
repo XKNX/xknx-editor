@@ -72,6 +72,43 @@ XML = f'''<KNX xmlns="http://knx.org/xml/project/20"><ManufacturerData><Manufact
 </ChannelIndependentBlock></Dynamic></ApplicationProgram></ApplicationPrograms></Manufacturer></ManufacturerData></KNX>'''
 
 
+def _twice_named_xml() -> str:
+    """The application as in its versions 1.0 and 1.1: the template modes of both channels have the
+    names of the first one, so only their order tells them apart (here against their numbers).
+    Each channel has a group object that is there while its first template is "Controlled"."""
+    old = XML.replace("2PROP-", "1PROP-")
+    old = old.replace(f"{APP}_P-1_R-1", f"{APP}_P-7_R-7").replace(
+        f'"{APP}_P-1"', f'"{APP}_P-7"'
+    )
+    objects = "".join(
+        f'<ComObject Id="{APP}_O-{n}" Name="Template {n}" Text="Template {n}" Number="{n}"'
+        ' FunctionText="Control" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled"'
+        ' CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled"'
+        ' ReadOnInitFlag="Disabled" />'
+        for n in (1, 2)
+    )
+    refs = "".join(
+        f'<ComObjectRef Id="{APP}_O-{n}_R-{n}" RefId="{APP}_O-{n}" />' for n in (1, 2)
+    )
+    old = old.replace(
+        "</ParameterRefs></Static>\n<ModuleDefs>",
+        f"</ParameterRefs><ComObjectTable>{objects}</ComObjectTable>"
+        f"<ComObjectRefs>{refs}</ComObjectRefs></Static>\n<ModuleDefs>",
+    )
+    shown = "".join(
+        f'<choose ParamRefId="{APP}_{mode}"><when test="2">'
+        f'<ComObjectRefRef RefId="{APP}_O-{n}_R-{n}" /></when></choose>'
+        for n, mode in ((1, "P-7_R-7"), (2, "P-2_R-2"))
+    )
+    return old.replace(
+        f'<ParameterRefRef RefId="{APP}_P-2_R-2" />',
+        f'<ParameterRefRef RefId="{APP}_P-2_R-2" />{shown}',
+    )
+
+
+TWICE_NAMED_XML = _twice_named_xml()
+
+
 def _blob() -> bytes:
     store = BackupStore.defaults(individual_address="1.1.5", version="4.0.0.0")
     store.groups[1].description = "Hall"
@@ -83,9 +120,9 @@ BLOB = _blob()
 
 
 @contextmanager
-def _gateway(tmp_path, monkeypatch, *names: str, app_id: str = APP):
+def _gateway(tmp_path, monkeypatch, *names: str, app_id: str = APP, xml: str = XML):
     manufacturer = app_id.split("_", 1)[0]
-    xml = XML.replace(APP, app_id).replace('RefId="M-006C"', f'RefId="{manufacturer}"')
+    xml = xml.replace(APP, app_id).replace('RefId="M-006C"', f'RefId="{manufacturer}"')
     app = parse_application_xml(xml.encode(), manufacturer)[0]
     project = ProjectService(CatalogService(tmp_path / "catalog.xknxcatalog"))
     project.set_logger(Logger(LogService(), "project"))

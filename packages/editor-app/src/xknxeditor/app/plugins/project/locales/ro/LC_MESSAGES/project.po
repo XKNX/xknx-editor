@@ -13,6 +13,9 @@ msgstr "Dispozitive"
 msgid "Configure"
 msgstr "Configurare"
 
+msgid "First Label"
+msgstr "Prima etichetă"
+
 msgid "History"
 msgstr "Istoric"
 
@@ -58,6 +61,12 @@ msgstr "Stil adrese de grup"
 msgid "Created by"
 msgstr "Creat de"
 
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Rândul {row}, coloana {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Eticheta de la care începe prima coală, pentru o coală deja începută. Se numără rând cu rând din stânga sus."
+
 msgid "Tool Version"
 msgstr "Versiune instrument"
 
@@ -75,6 +84,12 @@ msgstr "ID proiect"
 
 msgid "Original Project ID"
 msgstr "ID proiect original"
+
+msgid "Project Number"
+msgstr "Număr proiect"
+
+msgid "Contract Number"
+msgstr "Număr contract"
 
 msgid "Master Data (Signed)"
 msgstr "Date master (semnate)"
@@ -669,6 +684,18 @@ msgstr "Date plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispozitivele DALI găsite și alocările lor"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lămpi și senzori din gateway pe care proiectul nu îi cunoaște: {count}. Prin această descărcare, gateway-ul îi uită. Pentru a-i păstra, citiți mai întâi linia DALI în fila „{tab}” și preluați rezultatul în proiect."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Gateway-ul nu a indicat toate lămpile și toți senzorii pe care îi cunoaște. Prin această descărcare, îi uită pe cei pe care proiectul nu îi cunoaște."
+
+msgid "Download anyway?"
+msgstr "Descărcați totuși?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Scene DALI salvate, control orar și nume (canal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linie și adresă fizică"
 
@@ -894,6 +921,24 @@ msgstr "Ștergere folder"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Ștergeți acest folder și toate adresele de grup din el? Operația poate fi anulată."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Acest folder este gol. Îl ștergeți? Operația poate fi anulată."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Se șterge și {count} grup din el."
+msgstr[1] "Se șterg și {count} grupuri din el."
+msgstr[2] "Se șterg și {count} de grupuri din el."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Se șterge {count} adresă de grup."
+msgstr[1] "Se șterg {count} adrese de grup."
+msgstr[2] "Se șterg {count} de adrese de grup."
+
+msgid "There is no group address in it."
+msgstr "Nu conține nicio adresă de grup."
+
 msgid "Apply changes to all channels"
 msgstr "Aplicare modificări la toate canalele"
 
@@ -1019,6 +1064,18 @@ msgstr "Revocată"
 
 msgid "failed"
 msgstr "eșuată"
+
+msgid "Show Device"
+msgstr "Afișează dispozitivul"
+
+msgid "This is no operation on a device of the project"
+msgstr "Aceasta nu este o operație pe un dispozitiv din proiect"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Această operație aparține unui proiect deschis anterior"
+
+msgid "The device was deleted from the project"
+msgstr "Dispozitivul a fost șters din proiect"
 
 msgid "No details available"
 msgstr "Nu sunt disponibile detalii"
@@ -1224,17 +1281,35 @@ msgstr "Doriți să preluați numărul său de serie? Programarea pornește atun
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Dispozitivul de la adresa {address} are numărul de serie {found}, proiectul are {stored} pentru acest dispozitiv."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Doriți să preluați numărul său de serie și să programați acest dispozitiv? Programarea pornește atunci din nou și îl suprascrie. Cu Nu, nu se scrie nimic."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Doriți să preluați numărul său de serie și să programați acest dispozitiv? Programarea pornește atunci din nou și încarcă totul în el: programul de aplicație, parametrii, comunicarea de grup și, dacă există, configurarea mediului (setări IP). Cu Nu, nu se scrie nimic."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numărul de serie {serial} a fost preluat: programarea pornește din nou cu acesta."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Numărul de serie {serial} nu a fost preluat și nu pornește nicio programare."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Între timp, proiectul a fost închis sau dispozitivul a fost modificat."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Numărul de serie {serial} a fost preluat: programarea pornește din nou și încarcă totul în dispozitiv ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Doriți să suprascrieți programul de aplicație (poate dura câteva minute)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Programul de aplicație încărcat acum în dispozitiv nu corespunde programului de aplicație din proiect. Puteți încerca o programare completă în loc de una parțială."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Neîncărcat în dispozitiv: {tables}. O programare parțială nu încarcă acest lucru, de aceea nu s-a scris nimic. Încărcați întreaga aplicație ({scope})."
+
+msgid "address table"
+msgstr "tabel de adrese"
+
+msgid "association table"
+msgstr "tabel de asocieri"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Acest dispozitiv are nevoie de datele master KNX, care nu au putut fi descărcate încă. Porniți din nou operațiunea după ce editorul are conexiune la internet."
@@ -1611,6 +1686,21 @@ msgstr "Comparat cu {name}:"
 msgid "Different"
 msgstr "Diferit"
 
+msgid "All differences"
+msgstr "Toate diferențele"
+
+msgid "Filter differences…"
+msgstr "Filtrare diferențe…"
+
+msgid "No difference fits the filter."
+msgstr "Nicio diferență nu corespunde filtrului."
+
+msgid "This element was deleted since the comparison."
+msgstr "Acest element a fost șters după comparare."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Proiectul este folosit de altă operație. Încercați din nou peste câteva momente."
+
 msgid "Save…"
 msgstr "Salvare…"
 
@@ -1766,6 +1856,10 @@ msgstr "O adresă de grup securizată poate fi atribuită numai unui tunel secur
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nu toate dispozitivele legate de această adresă de grup sunt puse în funcțiune securizat, așa că ea nu poate fi securizată."
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: obiectul de comunicare {object} are tipul de date {object_type}, adresa de grup {address} păstrează {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2666,8 +2760,14 @@ msgstr "Pentru acest dispozitiv nu există încă o asociere de plugin. Parametr
 msgid "The application has no static parameters."
 msgstr "Aplicația nu are parametri statici."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Vizualizare doar în citire. Ierarhia este o reconstrucție aproximativă din prefixele numelor parametrilor; numele și grupările pot fi imprecise. Scrierea valorilor nu este încă disponibilă."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Setările sunt salvate doar în proiect, o programare nu le transmite. Pentru a le transfera pe afișaj, folosește {button} și programul producătorului."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Modificările sunt salvate în proiect. Transmite datele DALI salvate către gateway cu {button}: o programare normală transmite doar parametrii dispozitivului."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Modificările sunt salvate în proiect. Transmite datele DALI salvate către gateway cu butoanele de programare din fila {tab}: o programare normală transmite doar parametrii dispozitivului."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -3866,6 +3966,15 @@ msgstr[0] "{count} octet"
 msgstr[1] "{count} octeți"
 msgstr[2] "{count} de octeți"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Nedeterminat de această imagine: {count} octet (\"--\", nu se compară, se salvează ca 00)"
+msgstr[1] "Nedeterminat de această imagine: {count} octeți (\"--\", nu se compară, se salvează ca 00)"
+msgstr[2] "Nedeterminat de această imagine: {count} de octeți (\"--\", nu se compară, se salvează ca 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Tabelele de grup nu pot fi create: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Nepotrivire: {bytes} față de dispozitiv în {locations}."
 
@@ -3922,6 +4031,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} grup a primit altă descriere."
 msgstr[1] "{count} grupuri au primit altă descriere."
 msgstr[2] "{count} de grupuri au primit altă descriere."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grup a primit alt nume:"
+msgstr[1] "{count} grupuri au primit alt nume:"
+msgstr[2] "{count} de grupuri au primit alt nume:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} adresă de grup a primit alt nume:"
+msgstr[1] "{count} adrese de grup au primit alt nume:"
+msgstr[2] "{count} de adrese de grup au primit alt nume:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7145,6 +7266,15 @@ msgstr "Atribuiri de canale"
 msgid "No channel assignments saved on this line."
 msgstr "Nu există atribuiri de canale salvate pe această linie."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (salvat pentru adresa {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Salvat pentru alt dispozitiv ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Elimină atribuirea” elimină atribuirea salvată pentru adresa {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Nu există canale de acest tip activate în parametrii dispozitivului."
 
@@ -7250,6 +7380,18 @@ msgstr "Nici nu transmite, nici nu recepționează"
 msgid "The product data of the device is missing"
 msgstr "Lipsesc datele de produs ale dispozitivului"
 
+msgid "Not linked yet"
+msgstr "Încă nelegată"
+
+msgid "Sender: {devices}"
+msgstr "Emițător: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} obiect de comunicare legat"
+msgstr[1] "{count} obiecte de comunicare legate"
+msgstr[2] "{count} de obiecte de comunicare legate"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Încă {count} obiect de comunicare în adresele de grup"
@@ -7324,3 +7466,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} dispozitiv a fost omis: a fost mutat sau șters între timp."
 msgstr[1] "{count} dispozitive au fost omise: au fost mutate sau șterse între timp."
 msgstr[2] "{count} de dispozitive au fost omise: au fost mutate sau șterse între timp."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} din {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (curentul sursei de alimentare necunoscut)"

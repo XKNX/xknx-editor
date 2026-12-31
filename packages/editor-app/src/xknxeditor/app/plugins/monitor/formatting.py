@@ -5,12 +5,12 @@ from __future__ import annotations
 
 import enum
 import math
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, time
 from decimal import Decimal
 from ipaddress import IPv6Address
-from typing import TYPE_CHECKING, Any, Protocol, cast
+from typing import TYPE_CHECKING, Any, NamedTuple, Protocol, cast
 
 from xknx.dpt.dpt import DPTBase, DPTComplex, DPTComplexData
 from xknx.dpt.payload import DPTArray, DPTBinary
@@ -18,7 +18,12 @@ from xknx.dpt.payload import DPTArray, DPTBinary
 from xknxeditor.app import local_time
 from xknxeditor.app.dpt import lookup_or_make_dpt, transcoder_for
 from xknxeditor.app.dpt_formats import BitFormat as BitFormat
-from xknxeditor.app.dpt_formats import CompositeFormat, SubtypeFormat, type_name
+from xknxeditor.app.dpt_formats import (
+    CompositeFormat,
+    SubtypeFormat,
+    TypeNames,
+    type_name,
+)
 from xknxeditor.app.dpt_formats import DptFormat as DptFormat
 from xknxeditor.app.dpt_formats import EnumFormat as EnumFormat
 from xknxeditor.app.dpt_formats import NumberFormat as NumberFormat
@@ -33,6 +38,7 @@ from xknxeditor.app.plugins.monitor.frames import (
 )
 from xknxeditor.app.plugins.monitor.keys import key_removed, record_without_key
 from xknxeditor.app.plugins.monitor.messages import S
+from xknxeditor.app.plugins.monitor.raw_reason import RawReason, no_type_reason
 from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
     MonitorRecord,
@@ -44,6 +50,7 @@ from xknxeditor.app.value_texts import translated_forced_value, translated_value
 from xknxeditor.app.word_search import search_text
 
 if TYPE_CHECKING:
+    from xknxeditor.app.plugins.project.service_mixins.linked_objects import ValueType
     from xknxeditor.proj.core.service import SpaceInfo
 
 
@@ -123,10 +130,20 @@ PRINT_WEIGHTS = (
 class GroupAddressEntry:
     address: str
     name: str
+    # The type the address itself has: only this one is taken for sending.
     dpt: str | None = None
     building_part: str = ""
     building_function: str = ""
     description: str = ""
+    # Without one, the type all linked group objects have: for showing values.
+    object_dpt: str | None = None
+    # Without either, whether the linked group objects have different types.
+    objects_differ: bool = False
+
+    @property
+    def value_dpt(self) -> str | None:
+        """The type the values of the address are shown in."""
+        return self.dpt or self.object_dpt
 
 
 @dataclass(frozen=True, slots=True)
@@ -176,6 +193,8 @@ class ProjectIndex:
     decimal: str = ","
     # The names of the data point types by token, for those shown in another language.
     type_names: Mapping[str, str] = field(default_factory=dict[str, str])
+    # Whether this is a project, which can also be one without group addresses.
+    project_open: bool = False
 
     def group_address_text(self, raw: int) -> str:
         entry = self.group_addresses.get(raw)
@@ -244,8 +263,13 @@ def build_index(
     formats: dict[str, DptFormat] | None = None,
     decimal: str = ",",
     type_names: Mapping[str, str] | None = None,
+    value_types: Mapping[int, ValueType] | None = None,
+    differing: Collection[int] = (),
+    project_open: bool = False,
 ) -> ProjectIndex:
     """Index the project's group addresses and devices with their building part and function.
+    ``value_types``: see ``ProjectService.value_types``; ``differing``: the ids of
+    ``ProjectService.addresses_with_differing_objects``.
     ``type_names`` are those of ``shown_master_names``; without them the types are in English."""
     ga_place: dict[int, tuple[str, str]] = {}
     device_place: dict[int, str] = {}
@@ -265,6 +289,7 @@ def build_index(
     gas: dict[int, GroupAddressEntry] = {}
     for ga in group_addresses:
         part, function = ga_place.get(ga.id, ("", ""))
+        shown = value_types.get(ga.id) if value_types else None
         gas[ga.raw] = GroupAddressEntry(
             address=ga.address,
             name=ga.name,
@@ -272,6 +297,8 @@ def build_index(
             building_part=part,
             building_function=function,
             description=ga.description,
+            object_dpt=shown.token if shown and shown.from_objects else None,
+            objects_differ=ga.id in differing,
         )
     entries: dict[int, DeviceEntry] = {}
     for device in devices:
@@ -292,6 +319,7 @@ def build_index(
         formats=formats or {},
         decimal=decimal,
         type_names=type_names or {},
+        project_open=project_open,
     )
 
 
@@ -335,7 +363,7 @@ def dpt_code(token: str | None) -> str:
 
 def dpt_text(token: str | None, names: Mapping[str, str] | None = None) -> str:
     """Number and name of a DPT, e.g. ``1.001 Switch``; in the language of ``names`` where they
-    have a translation."""
+    have a translation, and with their English name for a type xknx does not know."""
     numbers = dpt_numbers(token)
     if numbers is None:
         return ""
@@ -345,6 +373,11 @@ def dpt_text(token: str | None, names: Mapping[str, str] | None = None) -> str:
         return f"{dpt_code(token)} {type_name(dpt, names or {})}".strip()
     dpt = lookup_or_make_dpt(f"{main}.{sub}")
     return f"{dpt.code} {type_name(dpt, names or {})}".strip()
+
+
+def type_origin_text(text: str, *, from_objects: bool) -> str:
+    """The type ``text`` as it is, or marked as that of the linked group objects."""
+    return S.TYPE_FROM_OBJECTS.format(type=text) if from_objects and text else text
 
 
 def raw_value_text(payload: Any) -> str:
@@ -402,14 +435,32 @@ def group_value_text(
     return text or raw_value_text(payload)
 
 
+class DecodedValue(NamedTuple):
+    """A value in its DPT, or why it has none (``reason``). ``unit`` is empty when there is none;
+    the fields of a compound type have theirs in the text."""
+
+    text: str
+    unit: str = ""
+    reason: RawReason | None = None
+
+
 def decoded_value(
     payload: Any, token: str | None, formats: Mapping[str, DptFormat], decimal: str
 ) -> tuple[str, str]:
-    """The value of ``payload`` in its DPT and its unit. The text is empty when it cannot be
-    decoded, the unit when there is none; the fields of a compound type have theirs in the text."""
+    """The text and the unit of :func:`explained_value`; both are empty when the value cannot be
+    decoded."""
+    value = explained_value(payload, token, formats, decimal)
+    return value.text, value.unit
+
+
+def explained_value(
+    payload: Any, token: str | None, formats: Mapping[str, DptFormat], decimal: str
+) -> DecodedValue:
+    """The value of ``payload`` in its DPT, or the reason why it is none. An empty text without a
+    reason is the value itself, as of a text type."""
     numbers = dpt_numbers(token)
     if numbers is None:
-        return "", ""
+        return DecodedValue("", reason=RawReason.NO_TYPE)
     main, sub = numbers
     if sub is None:
         sub = _written_subtype(main, formats)
@@ -420,12 +471,14 @@ def decoded_value(
         f"DPST-{main}-{sub}" if sub is not None else f"DPT-{main}"
     )
     if not _fits(payload, transcoder, fmt):
-        return "", ""
+        return DecodedValue("", reason=RawReason.WRONG_LENGTH)
     raw = getattr(payload, "value", None)
     if main == 285 and isinstance(raw, tuple):
         # KNX sends the address in network byte order.
         octets = bytes(cast("tuple[int, ...]", raw))
-        return (str(IPv6Address(octets)) if len(octets) == 16 else ""), ""
+        if len(octets) != 16:
+            return DecodedValue("", reason=RawReason.WRONG_LENGTH)
+        return DecodedValue(str(IPv6Address(octets)))
     raw_int = _payload_int(raw)
     if (
         main in (1, 20)
@@ -433,11 +486,11 @@ def decoded_value(
         and (fmt is not None or transcoder is not None)
         and (text := translated_value(main, sub, raw_int)) is not None
     ):
-        return text, ""
+        return DecodedValue(text)
     if isinstance(fmt, BitFormat) and raw_int is not None:
-        return (fmt.set if raw_int & 0x01 else fmt.cleared), ""
+        return DecodedValue(fmt.set if raw_int & 0x01 else fmt.cleared)
     if isinstance(fmt, EnumFormat) and raw_int is not None:
-        return fmt.texts.get(raw_int, str(raw_int)), ""
+        return DecodedValue(fmt.texts.get(raw_int, str(raw_int)))
     if (
         isinstance(fmt, NumberFormat)
         and fmt.coefficient is not None
@@ -447,25 +500,30 @@ def decoded_value(
             bits = 8 * len(cast("tuple[int, ...]", raw))
             raw_int -= (raw_int >> (bits - 1)) << bits
         digits = 2 if fmt.coefficient < 0.1 else 1
-        return format_number(raw_int * fmt.coefficient, digits, decimal), fmt.unit
+        return DecodedValue(
+            format_number(raw_int * fmt.coefficient, digits, decimal), fmt.unit
+        )
     if isinstance(fmt, CompositeFormat) and (
         transcoder is None or transcoder.dpt_sub_number != sub
     ):
         # A type of several fields xknx does not know: not to be read as its main type.
         used = [item for item in fmt.fields if item.kind != "reserved"]
         if len(used) > 1:
-            return _composite_text(payload, fmt, decimal), ""
+            text = _composite_text(payload, fmt, decimal)
+            return DecodedValue(text, reason=None if text else RawReason.NOT_SUPPORTED)
     if transcoder is None:
-        return "", ""
+        return DecodedValue("", reason=RawReason.NOT_SUPPORTED)
     try:
         value = transcoder.from_knx(payload)
     except Exception:
-        return "", ""
+        return DecodedValue("", reason=RawReason.NOT_VALID)
     if isinstance(value, DPTComplexData):
         data = value.as_dict()
         if main == 2:
-            return _forced_text(sub, data, bool((raw_int or 0) & 0x01), fmt), ""
-        return _compound_text(main, sub, data, decimal), ""
+            return DecodedValue(
+                _forced_text(sub, data, bool((raw_int or 0) & 0x01), fmt)
+            )
+        return DecodedValue(_compound_text(main, sub, data, decimal))
     unit = (fmt.unit if isinstance(fmt, NumberFormat) else "") or (
         transcoder.unit or ""
     )
@@ -473,15 +531,19 @@ def decoded_value(
         cleared, set_ = (
             _BIT_TEXTS.get(sub or 0, ("0", "1")) if main == 1 else ("0", "1")
         )
-        return (set_ if value else cleared), ""
+        return DecodedValue(set_ if value else cleared)
     if isinstance(value, int):
-        return str(value), unit
+        return DecodedValue(str(value), unit)
     if isinstance(value, float):
-        return format_number(value, _FLOAT_DIGITS.get(main), decimal), unit
+        return DecodedValue(
+            format_number(value, _FLOAT_DIGITS.get(main), decimal), unit
+        )
     if isinstance(value, enum.Enum):
-        return str(value.name).replace("_", " ").title(), ""
+        return DecodedValue(str(value.name).replace("_", " ").title())
     # Anything else has no text a person can read: its raw octets are shown.
-    return (value if isinstance(value, str) else ""), ""
+    if isinstance(value, str):
+        return DecodedValue(value)
+    return DecodedValue("", reason=RawReason.NOT_SUPPORTED)
 
 
 def _written_subtype(main: int, formats: Mapping[str, DptFormat]) -> int | None:
@@ -500,6 +562,17 @@ def _written_subtype(main: int, formats: Mapping[str, DptFormat]) -> int | None:
     return sub if compound else None
 
 
+def _format_width(fmt: DptFormat | None) -> int:
+    """How many bits a value of the format has, 0 when not known."""
+    if isinstance(fmt, BitFormat):
+        return 1
+    if isinstance(fmt, EnumFormat | NumberFormat):
+        return fmt.width
+    if isinstance(fmt, CompositeFormat):
+        return sum(item.width for item in fmt.fields)
+    return 0
+
+
 def _fits(
     payload: Any, transcoder: type[DPTBase] | None, fmt: DptFormat | None
 ) -> bool:
@@ -510,18 +583,46 @@ def _fits(
         except Exception:
             return False
         return True
-    width = 0
-    if isinstance(fmt, BitFormat):
-        width = 1
-    elif isinstance(fmt, EnumFormat | NumberFormat):
-        width = fmt.width
-    elif isinstance(fmt, CompositeFormat):
-        width = sum(item.width for item in fmt.fields)
+    width = _format_width(fmt)
     if not width:
         return True
     if isinstance(payload, DPTBinary):
         return width <= 6 and payload.value < 1 << width
     return isinstance(payload, DPTArray) and 8 * len(payload.value) == width
+
+
+def _width(token: str | None, formats: Mapping[str, DptFormat]) -> int:
+    """How many bits a value of a type has, 0 when not known."""
+    numbers = dpt_numbers(token)
+    if numbers is None:
+        return 0
+    main, sub = numbers
+    if main == 285:
+        return 128
+    if sub is None:
+        sub = _written_subtype(main, formats)
+    transcoder = transcoder_for(
+        f"DPST-{main}-{sub}" if sub is not None else f"DPT-{main}"
+    )
+    if transcoder is not None:
+        octets = transcoder.payload_type is DPTArray
+        return transcoder.payload_length * (8 if octets else 1)
+    fmt = formats.get(f"DPST-{main}-{sub}") if sub is not None else None
+    return _format_width(fmt)
+
+
+def _length_text(payload: Any, width: int) -> str:
+    """``Wrong length: 3 bytes received, 2 bytes needed`` for a value of ``width`` bits."""
+    small = 0 < width <= 6
+    if isinstance(payload, DPTArray):
+        received = S.count_bytes(len(payload.value))
+    elif small:
+        # As many as the value takes: it does not tell with how many it was sent.
+        received = S.count_bits(int(payload.value).bit_length())
+    else:
+        received = S.LENGTH_SMALL
+    needed = S.count_bits(width) if small else S.count_bytes(width // 8)
+    return S.REASON_WRONG_LENGTH.format(received=received, needed=needed)
 
 
 def _payload_int(raw: Any) -> int | None:
@@ -763,16 +864,51 @@ def _composite_text(payload: Any, fmt: CompositeFormat, decimal: str) -> str:
     return _FIELD_SEPARATOR.join(parts)
 
 
-def info_text(frame: FrameInfo, dpt: str | None, index: ProjectIndex) -> str:
-    """Decoded value of a group telegram, e.g. ``On``, falling back to the raw hex value when it
+def _undecrypted(frame: FrameInfo) -> bool:
+    """A KNX Data Secure telegram of a group address that could not be read."""
+    return frame.group_value and frame.data_secure and not frame.decrypted
+
+
+def _with_reason(raw: str, reason: str) -> str:
+    return f"{raw} – {reason}" if raw else reason  # noqa: RUF001
+
+
+def _telegram_value(
+    frame: FrameInfo, index: ProjectIndex
+) -> tuple[str, RawReason | None]:
+    """Decoded value of a group telegram, e.g. ``On``, or its raw octets with the reason when it
     can't be decoded; the APDU data of other services."""
     payload = frame.value_payload
-    if payload is not None:
-        return group_value_text(payload, dpt, index.formats, index.decimal)
-    data = frame.apdu_data
-    if data and not frame.is_group_value_service:
-        return hex_text(data)
-    return ""
+    if payload is None:
+        if frame.is_group_value_service or not frame.apdu_data:
+            return "", None
+        text = hex_text(frame.apdu_data)
+        if index.project_open and _undecrypted(frame):
+            return _with_reason(
+                text, S.reason(RawReason.ENCRYPTED)
+            ), RawReason.ENCRYPTED
+        return text, None
+    entry = index.group_addresses.get(frame.destination or 0) if frame.group else None
+    token = entry.value_dpt if entry is not None else None
+    value = explained_value(payload, token, index.formats, index.decimal)
+    if value.text:
+        return with_unit(value.text, value.unit), None
+    raw = raw_value_text(payload)
+    if value.reason is None or not index.project_open:
+        return raw, None
+    match value.reason:
+        case RawReason.WRONG_LENGTH:
+            text = _length_text(payload, _width(token, index.formats))
+            return _with_reason(raw, text), value.reason
+        case RawReason.NO_TYPE:
+            reason = no_type_reason(
+                project_open=frame.group,
+                in_project=entry is not None,
+                objects_differ=entry is not None and entry.objects_differ,
+            )
+        case _:
+            reason = value.reason
+    return (_with_reason(raw, S.reason(reason)) if reason else raw), reason
 
 
 # --- cells -----------------------------------------------------------------------------------
@@ -827,6 +963,17 @@ def short_type_name(name: str) -> str:
 
 def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
     """The texts of all columns for ``record``, in :data:`COLUMNS` order."""
+    return _cells_and_reason(record, index)[0]
+
+
+def raw_reason(record: MonitorRecord, index: ProjectIndex) -> RawReason | None:
+    """Why the value of ``record`` is shown raw; None for a decoded one and for other records."""
+    return _cells_and_reason(record, index)[1]
+
+
+def _cells_and_reason(
+    record: MonitorRecord, index: ProjectIndex
+) -> tuple[tuple[str, ...], RawReason | None]:
     idx = COLUMN_INDEX
     cells = [""] * len(COLUMNS)
     cells[idx["number"]] = str(record.number)
@@ -841,26 +988,26 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
         cells[idx["info"]] = S.INFO_STARTED.format(
             host=record.host, connection=connection, mode=record.mode.value
         )
-        return tuple(cells)
+        return tuple(cells), None
     if kind is RecordKind.STOP:
         cells[idx["service"]] = S.ROW_STOP
         cells[idx["info"]] = S.INFO_STOPPED
-        return tuple(cells)
+        return tuple(cells), None
     if kind is RecordKind.CONNECTION_ESTABLISHED:
         cells[idx["service"]] = S.ROW_CONNECTION
         cells[idx["info"]] = S.INFO_ESTABLISHED
-        return tuple(cells)
+        return tuple(cells), None
     if kind is RecordKind.CONNECTION_LOST:
         cells[idx["service"]] = S.ROW_CONNECTION
         cells[idx["info"]] = S.INFO_LOST
-        return tuple(cells)
+        return tuple(cells), None
     if kind is RecordKind.COMMENT:
         cells[idx["service"]] = S.ROW_COMMENT
         cells[idx["info"]] = record.text
-        return tuple(cells)
+        return tuple(cells), None
     if not record.raw:
         cells[idx["service"]] = S.ROW_INVALID_FRAME
-        return tuple(cells)
+        return tuple(cells), None
     cells[idx["service"]] = S.ROW_FROM_BUS if record.from_bus else S.ROW_TO_BUS
     cells[idx["interface"]] = record.connection_name
     cells[idx["medium_info"]] = medium_info_text(record.raw)
@@ -874,7 +1021,7 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
     if frame is None:
         # Not a frame the editor sends, so it was received; the message code tells which.
         cells[idx["service"]] = S.ROW_FROM_BUS
-        return tuple(cells)
+        return tuple(cells), None
     if frame.rf is not None and not cells[idx["medium_info"]]:
         # A KNX RF frame of the bus monitor: its RF fields, as an RF medium information
         cells[idx["medium_info"]] = frame.rf.medium_info.hex(" ").upper()
@@ -884,7 +1031,7 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
     cells[idx["type"]] = frame.type_name
     cells[idx["type_short"]] = short_type_name(frame.type_name)
     if not frame.is_data:
-        return tuple(cells)
+        return tuple(cells), None
     cells[idx["prio"]] = priority_text(frame.priority)
     source = frame.source or 0
     cells[idx["source_address"]] = individual_address_text(source)
@@ -894,6 +1041,7 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
         cells[idx["source_description"]] = device.description
     destination = frame.destination or 0
     dpt: str | None = None
+    from_objects = False
     if frame.group:
         cells[idx["destination_address"]] = index.group_address_text(destination)
         entry = index.group_addresses.get(destination)
@@ -902,7 +1050,8 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
             cells[idx["building_function"]] = entry.building_function
             cells[idx["building_part"]] = entry.building_part
             cells[idx["destination_description"]] = entry.description
-            dpt = entry.dpt
+            dpt = entry.value_dpt
+            from_objects = not entry.dpt
     else:
         cells[idx["destination_address"]] = individual_address_text(destination)
         target = index.devices.get(destination)
@@ -912,9 +1061,11 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
             cells[idx["destination_description"]] = target.description
     cells[idx["hop_count"]] = str(frame.hop_count)
     if frame.value_payload is not None:
-        cells[idx["dpt"]] = dpt_text(dpt, index.type_names)
+        cells[idx["dpt"]] = type_origin_text(
+            dpt_text(dpt, index.type_names), from_objects=from_objects
+        )
         cells[idx["raw_value"]] = raw_value_text(frame.value_payload)
-    info = info_text(frame, dpt, index)
+    info, reason = _telegram_value(frame, index)
     cells[idx["info"]] = (
         S.INFO_KEY_REMOVED.format(data=info) if key_removed(record.raw) else info
     )
@@ -927,7 +1078,7 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
     )
     if frame.system_broadcast:
         cells[idx["system_broadcast"]] = S.YES
-    return tuple(cells)
+    return tuple(cells), reason
 
 
 def _english_type(
@@ -939,20 +1090,21 @@ def _english_type(
     if not index.type_names or frame is None or not cells[COLUMN_INDEX["dpt"]]:
         return ""
     entry = index.group_addresses.get(frame.destination or 0)
-    return dpt_text(entry.dpt) if entry is not None else ""
+    names = index.type_names
+    english = names.english if isinstance(names, TypeNames) else names
+    return dpt_text(entry.value_dpt, english) if entry is not None else ""
 
 
 def _english_value(record: MonitorRecord, index: ProjectIndex) -> str:
     """The value of a telegram in English when the window shows another language, so that a
     search finds it by both words."""
     frame = record.frame
-    if shown_locale() == "en" or frame is None or frame.value_payload is None:
+    if shown_locale() == "en" or frame is None:
         return ""
-    entry = index.group_addresses.get(frame.destination or 0) if frame.group else None
-    if entry is None or not entry.dpt:
+    if frame.value_payload is None and record.raw_reason is None:
         return ""
     with in_english():
-        return info_text(frame, entry.dpt, index)
+        return _telegram_value(frame, index)[0]
 
 
 def record_cells(
@@ -961,7 +1113,7 @@ def record_cells(
     """The cached cells of ``record``, formatted again when ``key`` changed."""
     cells = record.cells
     if cells is None or record.cells_key != key:
-        cells = format_cells(record, index)
+        cells, record.raw_reason = _cells_and_reason(record, index)
         record.cells = cells
         record.cells_key = key
         record.haystack = search_text(

@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import contextlib
 import logging
-from collections.abc import Callable, Iterable
+from collections.abc import Awaitable, Callable, Hashable, Iterable
+from dataclasses import dataclass
+from threading import Lock
 
 from xknx.exceptions import XKNXException
 from xknx.profile.const import (
@@ -113,12 +115,28 @@ _SECURED_QUESTION_FAILED = (
 )
 
 
+@dataclass(frozen=True, slots=True)
+class CouplerAnswer:
+    """What came back when a coupler was asked which APDU length it passes."""
+
+    # The length it told, ``None`` when it did not tell one.
+    length: int | None
+    # Whether it is there: it answered its device descriptor.
+    reached: bool
+
+
+_NOBODY = CouplerAnswer(None, reached=False)
+
+
 async def route_max_apdu_length(
     couplers: Iterable[IndividualAddress],
     connect: Callable[[IndividualAddress], ConnectionManager],
     connect_plain: Callable[[IndividualAddress], ConnectionManager | None] = lambda _: (
         None
     ),
+    *,
+    kept: KeptAnswers | None = None,
+    keys: Callable[[IndividualAddress], Hashable] = lambda _: None,
 ) -> int | None:
     """The largest APDU all ``couplers`` pass: the smallest of what each of them passes (see
     :func:`read_max_routing_apdu_length`).
@@ -129,57 +147,171 @@ async def route_max_apdu_length(
     coupler that cannot be reached (no connection, no device descriptor) does not limit the route
     (``None`` when none does): the memory-service fallback of the download still finds the size
     such a line takes. One that answers but fails to tell what it passes passes 15 octets. Once
-    the route is down to 15, the couplers after it are not asked.
+    the route is down to 15, the couplers after it are not asked. A coupler whose answer is
+    ``kept`` is not asked again, unless it is reached with other ``keys`` now.
     """
+    kept = kept if kept is not None else KeptAnswers()
     limits: list[int] = []
     for coupler in couplers:
         if limits and min(limits) <= DEFAULT_MAX_APDU_LENGTH:
             break
-        limit: int | None = None
-        try:
-            limit = await _coupler_limit(coupler, connect(coupler))
-        except (DownloadError, XKNXException) as err:
-            failed = isinstance(err, _SECURED_QUESTION_FAILED)
-            # Not when no device took the connection at all.
-            if failed and not isinstance(err, ConnectionNotTaken):
-                plain = connect_plain(coupler)
-                if plain is not None:
-                    logger.info(
-                        "route coupler %s, asking in the clear: %s", coupler, err
-                    )
-                    with contextlib.suppress(DownloadError, XKNXException):
-                        limit = await _coupler_limit(coupler, plain)
-        if limit is not None:
-            limits.append(limit)
-        logger.debug(
-            "route coupler %s: max routing APDU length %s",
+        answer = await kept.answer(
             coupler,
-            limit if limit is not None else "unknown",
+            keys(coupler),
+            lambda coupler: ask_coupler(coupler, connect, connect_plain),
         )
-    return min(limits, default=None)
-
-
-async def _coupler_limit(coupler: IndividualAddress, manager: ConnectionManager) -> int:
-    """The largest APDU ``coupler`` passes, asked over ``manager``, 15 when it fails to tell.
-    Raises when it cannot be reached."""
-    try:
-        programmer = DeviceProgrammer(await manager.open())
-        mask = await programmer.read_device_descriptor()
-        try:
-            return await read_max_routing_apdu_length(programmer, mask)
-        except (DownloadError, XKNXException) as err:
-            logger.debug(
-                "route coupler %s: max routing APDU length not read (%s)", coupler, err
-            )
-        length = await _limit_without_object_types(manager, mask)
-        if length is None:
+        if answer.length is not None:
+            limits.append(answer.length)
+        elif answer.reached:
             logger.debug(
                 "route coupler %s does not tell its max routing APDU length, using %d",
                 coupler,
                 DEFAULT_MAX_APDU_LENGTH,
             )
-            return DEFAULT_MAX_APDU_LENGTH
-        return length
+            limits.append(DEFAULT_MAX_APDU_LENGTH)
+    return min(limits, default=None)
+
+
+async def ask_coupler(
+    coupler: IndividualAddress,
+    connect: Callable[[IndividualAddress], ConnectionManager],
+    connect_plain: Callable[[IndividualAddress], ConnectionManager | None] = lambda _: (
+        None
+    ),
+) -> CouplerAnswer:
+    """Ask ``coupler`` for the largest APDU it passes, over ``connect`` and ``connect_plain`` as
+    for :func:`route_max_apdu_length`. A failed question does not raise."""
+    answer = _NOBODY
+    try:
+        answer = await _coupler_answer(coupler, connect(coupler))
+    except (DownloadError, XKNXException) as err:
+        failed = isinstance(err, _SECURED_QUESTION_FAILED)
+        # Not when no device took the connection at all.
+        if failed and not isinstance(err, ConnectionNotTaken):
+            plain = connect_plain(coupler)
+            if plain is not None:
+                logger.info("route coupler %s, asking in the clear: %s", coupler, err)
+                with contextlib.suppress(DownloadError, XKNXException):
+                    answer = await _coupler_answer(coupler, plain)
+    logger.debug(
+        "route coupler %s: max routing APDU length %s",
+        coupler,
+        answer.length if answer.length is not None else "unknown",
+    )
+    return answer
+
+
+class KeptAnswers:
+    """What the couplers told, for the downloads and tests that follow over the same connection.
+
+    A length is kept until :meth:`forget` or :meth:`forget_all`. That a coupler did not tell one,
+    or was not reached, may only have been a disturbance: it is kept while ``keep_failed`` says so
+    (operations wait that would ask the same again) and until :meth:`forget_failed`. Answers are
+    asked for on the connection's event loop and may be forgotten from any thread."""
+
+    def __init__(self) -> None:
+        self.keep_failed: Callable[[], bool] = lambda: False
+        self._answers: dict[IndividualAddress, tuple[Hashable, CouplerAnswer]] = {}
+        self._lock = Lock()
+        # Counts what was forgotten: an answer asked for before that is not kept.
+        self._forgotten = 0
+
+    async def answer(
+        self,
+        coupler: IndividualAddress,
+        keys: Hashable,
+        ask: Callable[[IndividualAddress], Awaitable[CouplerAnswer]],
+    ) -> CouplerAnswer:
+        """What ``coupler`` told when it was reached with the same ``keys``, else what it tells
+        ``ask`` now."""
+        with self._lock:
+            known = self._answers.get(coupler)
+            forgotten = self._forgotten
+        if known is not None and known[0] == keys:
+            return known[1]
+        answer = await ask(coupler)
+        keep = answer.length is not None or self.keep_failed()
+        with self._lock:
+            if keep and forgotten == self._forgotten:
+                self._answers[coupler] = keys, answer
+            elif known is not None:
+                self._answers.pop(coupler, None)
+        return answer
+
+    def forget(self, *couplers: IndividualAddress) -> None:
+        """These may pass something else now: ask them again."""
+        with self._lock:
+            self._forgotten += 1
+            for coupler in couplers:
+                self._answers.pop(coupler, None)
+
+    def forget_all(self) -> None:
+        with self._lock:
+            self._forgotten += 1
+            self._answers.clear()
+
+    def forget_failed(self) -> None:
+        """Ask those again that told no length."""
+        with self._lock:
+            self._answers = {
+                coupler: known
+                for coupler, known in self._answers.items()
+                if known[1].length is not None
+            }
+
+
+class RouteLimits:
+    """What the couplers on the way to several devices pass, each of them asked once with
+    ``ask`` (see :func:`ask_coupler`). For one run: a coupler that did not tell, or that nobody
+    is at, is not asked again either."""
+
+    def __init__(
+        self, ask: Callable[[IndividualAddress], Awaitable[CouplerAnswer]]
+    ) -> None:
+        self._ask = ask
+        self._answers: dict[IndividualAddress, CouplerAnswer] = {}
+
+    async def limit(
+        self,
+        couplers: Iterable[IndividualAddress],
+        canceled: Callable[[], bool] = lambda: False,
+    ) -> int | None:
+        """The smallest length ``couplers`` told, ``None`` when none told one. Unlike
+        :func:`route_max_apdu_length`, a coupler that is there and does not tell sets no limit:
+        whoever reads over it finds the length with shorter and shorter frames. Once the route
+        is down to 15, the couplers after it are not asked, nor is any once ``canceled``."""
+        lowest: int | None = None
+        for coupler in couplers:
+            if lowest is not None and lowest <= DEFAULT_MAX_APDU_LENGTH:
+                break
+            if coupler not in self._answers:
+                if canceled():
+                    break
+                self._answers[coupler] = await self._ask(coupler)
+            length = self._answers[coupler].length
+            if length is not None:
+                lowest = length if lowest is None else min(lowest, length)
+        return lowest
+
+
+async def _coupler_answer(
+    coupler: IndividualAddress, manager: ConnectionManager
+) -> CouplerAnswer:
+    """What ``coupler`` tells of the largest APDU it passes, asked over ``manager``. Raises when
+    it cannot be reached."""
+    try:
+        programmer = DeviceProgrammer(await manager.open())
+        mask = await programmer.read_device_descriptor()
+        try:
+            length = await read_max_routing_apdu_length(programmer, mask)
+            return CouplerAnswer(length, reached=True)
+        except (DownloadError, XKNXException) as err:
+            logger.debug(
+                "route coupler %s: max routing APDU length not read (%s)", coupler, err
+            )
+        return CouplerAnswer(
+            await _limit_without_object_types(manager, mask), reached=True
+        )
     finally:
         with contextlib.suppress(DownloadError, XKNXException):
             await manager.close()

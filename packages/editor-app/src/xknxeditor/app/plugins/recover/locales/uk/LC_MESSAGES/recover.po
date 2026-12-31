@@ -271,6 +271,15 @@ msgstr "Дані про сумісність масок недоступні; п
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Версію програми, якої немає в локальному каталозі, знайдено в альтернативному каталозі. Для завантаження потрібен обліковий запис альтернативного каталогу. Зареєструйте його або вкажіть ім’я користувача та пароль у розділі Налаштування > Каталог."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, програма %(number)s, версія %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "і ще %(count)d пристрій"
+msgstr[1] "і ще %(count)d пристрої"
+msgstr[2] "і ще %(count)d пристроїв"
+
 msgid "Other Application Versions"
 msgstr "Інші версії застосунку"
 
@@ -414,3 +423,39 @@ msgid_plural "%(count)d of them selected"
 msgstr[0] "з них вибрано: %(count)d"
 msgstr[1] "з них вибрано: %(count)d"
 msgstr[2] "з них вибрано: %(count)d"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "зміщення %(offset)d в області пам'яті %(name)s"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "зміщення %(offset)d в області пам'яті %(name)s (адреса %(address)s)"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "зміщення %(offset)d у властивості %(property)s об'єкта %(object)s"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "зміщення %(offset)d у властивості %(property)s типу об'єкта %(type)s, № %(number)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s: пристрій %(device)s, заплановано %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s: %(device)s, частина значення, якого не дають жодні налаштування"
+
+msgid "setting %(names)s"
+msgstr "налаштування %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "постійне значення продукту %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "ще %(count)d байт"
+msgstr[1] "ще %(count)d байти"
+msgstr[2] "ще %(count)d байтів"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "місце %(count)d байта невідоме"
+msgstr[1] "місця %(count)d байтів невідомі"
+msgstr[2] "місця %(count)d байтів невідомі"
