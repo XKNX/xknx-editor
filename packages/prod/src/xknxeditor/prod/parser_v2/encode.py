@@ -2554,14 +2554,28 @@ def _field_bytes(raw: int, size_in_bit: int) -> bytes | None:
     return raw.to_bytes(size_in_bit // 8, "big")
 
 
+def _short_single(value: float) -> float:
+    """The number with the fewest significant digits (6 to 9) that is ``value`` in single
+    precision: 0.22 for 0.2199999988079071. Nine digits tell all of them apart."""
+    for digits in range(6, 9):
+        short = float(f"{value:.{digits}g}")
+        if _to_single(short) == value:
+            return short
+    return float(f"{value:.9g}")
+
+
 def _decode_float(raw: int, size_in_bit: int, tc: ParameterTypeTypeFloat) -> str | None:
-    """Inverse of :func:`_encode_float` (DPT9 two-octet float and IEEE single/double)."""
+    """Inverse of :func:`_encode_float` (DPT9 two-octet float and IEEE single/double).
+
+    A DPT 9 or single precision number is given without the digits that only come from
+    calculating or widening it, so a decimal value set reads back as it was written."""
     if tc.encoding == ParameterTypeTypeFloatEncoding.DPT_9 and size_in_bit == 16:
         exponent = (raw >> 11) & 0xF
         mantissa = raw & 0x7FF
         if raw & 0x8000:
             mantissa -= 0x800  # 11-bit two's complement
-        return str(0.01 * mantissa * (1 << exponent))
+        # A multiple of 0.01, so two decimals are exact.
+        return str(round(0.01 * mantissa * (1 << exponent), 2))
     data = _field_bytes(raw, size_in_bit)
     if data is None:
         return None
@@ -2570,7 +2584,7 @@ def _decode_float(raw: int, size_in_bit: int, tc: ParameterTypeTypeFloat) -> str
         # Mirror the encoder's finite check: nan/inf cannot be re-encoded, so a device
         # holding such bytes has no recoverable value (returning "inf"/"nan" would make
         # recover record a value that then fails EncodingError on the next image build).
-        return str(value) if math.isfinite(value) else None
+        return str(_short_single(value)) if math.isfinite(value) else None
     if tc.encoding == ParameterTypeTypeFloatEncoding.IEEE_754_DOUBLE and len(data) == 8:
         value = struct.unpack(">d", data)[0]
         return str(value) if math.isfinite(value) else None
