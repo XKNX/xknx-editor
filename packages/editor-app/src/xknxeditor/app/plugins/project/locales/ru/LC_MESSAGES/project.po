@@ -7404,3 +7404,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} устройство пропущено: тем временем оно было перемещено или удалено."
 msgstr[1] "{count} устройства пропущены: тем временем они были перемещены или удалены."
 msgstr[2] "{count} устройств пропущено: тем временем они были перемещены или удалены."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} из {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (ток блока питания неизвестен)"

@@ -1903,9 +1903,9 @@ class ProjectService:
     def bus_loads(
         self, project_id: str, hardware: Mapping[str, Hardware]
     ) -> tuple[dict[int, BusLoad], dict[int, BusLoad]]:
-        """The devices and the bus current of every line and every segment, by line id and
-        by segment id (see :mod:`.bus_load`). ``hardware`` is what the catalog tells about a
-        device's hardware program (``hardware2program_ref_id``)."""
+        """The devices, the bus current they draw and the one the power supplies give, of every
+        line (its main segment's) and every segment, by line id and by segment id (see
+        :mod:`.bus_load`). ``hardware`` is what the catalog tells about a device's hardware program (``hardware2program_ref_id``)."""
         state = self._state(project_id)
         lines: dict[int, BusLoad] = {}
         segments: dict[int, BusLoad] = {}
@@ -1928,12 +1928,15 @@ class ProjectService:
                     )
                     for device in segment.devices
                 ]
-                segments[segment.id] = bus_total(parts, len(segment.devices))
-            main_load = segments[main.id]
-            lines[line.id] = BusLoad(
+                known = (
+                    hardware.get(device.hardware2program_ref_id or "")
+                    for device in segment.devices
+                )
+                supplies = [h for h in known if h is not None and h.power_supply]
+                segments[segment.id] = bus_total(parts, len(segment.devices), supplies)
+            lines[line.id] = replace(
+                segments[main.id],
                 devices=sum(segments[s.id].devices for s in line.segments),
-                current=main_load.current,
-                estimated=main_load.estimated,
             )
         return lines, segments
 

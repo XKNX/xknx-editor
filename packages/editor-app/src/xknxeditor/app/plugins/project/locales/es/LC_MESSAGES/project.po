@@ -7408,3 +7408,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "Se ha omitido {count} dispositivo: entretanto se ha movido o eliminado."
 msgstr[1] "Se han omitido {count} de dispositivos: entretanto se han movido o eliminado."
 msgstr[2] "Se han omitido {count} dispositivos: entretanto se han movido o eliminado."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} de {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (corriente de la fuente de alimentación desconocida)"

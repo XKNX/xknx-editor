@@ -249,9 +249,9 @@ unverified. Initial Powerline domain commissioning is not supported.
 
 **Cockpit and health checks** — a site-wide device table with room and live status, where several
 devices can be selected at once, plus a panel that flags issues (missing or duplicate addresses,
-applications missing from the catalog, unlinked objects, group addresses without a type or sender),
-grouped by check with counts; hide checks per project, export the list as CSV, and click a finding
-to jump to the device.
+applications missing from the catalog, unlinked objects, group addresses without a type or sender,
+lines whose power supplies give too little bus current), grouped by check with counts; hide checks
+per project, export the list as CSV, and click a finding to jump to the device or line.
 
 Devices with pending downloads have a download marker in the topology and building trees.
 Hover or click it to see the missing parts. Health and the cockpit's needs-attention filter

@@ -7540,3 +7540,9 @@ msgstr[0] "{count} naprava je bila izpuščena: medtem je bila premaknjena ali i
 msgstr[1] "{count} napravi sta bili izpuščeni: medtem sta bili premaknjeni ali izbrisani."
 msgstr[2] "{count} naprave so bile izpuščene: medtem so bile premaknjene ali izbrisane."
 msgstr[3] "{count} naprav je bilo izpuščenih: medtem so bile premaknjene ali izbrisane."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} od {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (tok napajalnika neznan)"
