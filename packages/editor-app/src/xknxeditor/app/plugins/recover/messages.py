@@ -228,6 +228,51 @@ class RecoverMessages:
         return _.plural("%(count)d group object", "%(count)d group objects", count)
 
     @property
+    def PLACE_MEMORY(self) -> str:
+        return _("offset %(offset)d in memory area %(name)s")
+
+    @property
+    def PLACE_MEMORY_ADDRESS(self) -> str:
+        return _("offset %(offset)d in memory area %(name)s (address %(address)s)")
+
+    @property
+    def PLACE_PROPERTY(self) -> str:
+        return _("offset %(offset)d in property %(property)s of object %(object)s")
+
+    @property
+    def PLACE_PROPERTY_OF_TYPE(self) -> str:
+        return _(
+            "offset %(offset)d in property %(property)s of object type %(type)s, "
+            "no. %(number)d"
+        )
+
+    @property
+    def PLACE_VALUES(self) -> str:
+        return _("%(place)s: device %(device)s, planned %(planned)s")
+
+    @property
+    def PLACE_NO_SETTINGS(self) -> str:
+        return _("%(place)s: %(device)s, part of a value that no settings give")
+
+    @property
+    def PLACE_SETTING(self) -> str:
+        return _("setting %(names)s")
+
+    @property
+    def PLACE_FIXED(self) -> str:
+        return _("fixed value of the product %(names)s")
+
+    def PLACES_MORE(self, count: int) -> str:
+        return _.plural("%(count)d more byte", "%(count)d more bytes", count)
+
+    def PLACES_UNKNOWN(self, count: int) -> str:
+        return _.plural(
+            "the place of %(count)d byte is not known",
+            "the places of %(count)d bytes are not known",
+            count,
+        )
+
+    @property
     def DETAIL_NOT_READ(self) -> str:
         return _("Not read yet")
 

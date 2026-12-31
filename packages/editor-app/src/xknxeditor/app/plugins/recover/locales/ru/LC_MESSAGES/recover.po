@@ -414,3 +414,39 @@ msgid_plural "%(count)d of them selected"
 msgstr[0] "из них выбрано: %(count)d"
 msgstr[1] "из них выбрано: %(count)d"
 msgstr[2] "из них выбрано: %(count)d"
+
+msgid "offset %(offset)d in memory area %(name)s"
+msgstr "смещение %(offset)d в области памяти %(name)s"
+
+msgid "offset %(offset)d in memory area %(name)s (address %(address)s)"
+msgstr "смещение %(offset)d в области памяти %(name)s (адрес %(address)s)"
+
+msgid "offset %(offset)d in property %(property)s of object %(object)s"
+msgstr "смещение %(offset)d в свойстве %(property)s объекта %(object)s"
+
+msgid "offset %(offset)d in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "смещение %(offset)d в свойстве %(property)s типа объекта %(type)s, № %(number)d"
+
+msgid "%(place)s: device %(device)s, planned %(planned)s"
+msgstr "%(place)s: устройство %(device)s, запланировано %(planned)s"
+
+msgid "%(place)s: %(device)s, part of a value that no settings give"
+msgstr "%(place)s: %(device)s, часть значения, которое не дают никакие настройки"
+
+msgid "setting %(names)s"
+msgstr "настройка %(names)s"
+
+msgid "fixed value of the product %(names)s"
+msgstr "постоянное значение продукта %(names)s"
+
+msgid "%(count)d more byte"
+msgid_plural "%(count)d more bytes"
+msgstr[0] "ещё %(count)d байт"
+msgstr[1] "ещё %(count)d байта"
+msgstr[2] "ещё %(count)d байт"
+
+msgid "the place of %(count)d byte is not known"
+msgid_plural "the places of %(count)d bytes are not known"
+msgstr[0] "место %(count)d байта неизвестно"
+msgstr[1] "места %(count)d байт неизвестны"
+msgstr[2] "места %(count)d байт неизвестны"

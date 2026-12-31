@@ -37,6 +37,7 @@ from xknxeditor.download.preflight import (
 from xknxeditor.recover import (
     AppId,
     DeviceDossier,
+    DifferingByte,
     RecoveredDevice,
     RecoveredParameters,
     RecoveryEffort,
@@ -374,6 +375,29 @@ async def test_the_name_an_ip_device_holds_names_it(tmp_path: Path) -> None:
         assert [d["name"] for d in devices] == ["Router Keller"]
 
 
+_IN_MEMORY = DifferingByte(
+    offset=96,
+    device=0,
+    planned=255,
+    segment_id="M-00FA_A-1_AS-5000",
+    address=0x5060,
+    parameters=("ETS-Download",),
+    setting=False,
+)
+_IN_PROPERTY = DifferingByte(
+    offset=0,
+    device=7,
+    planned=7,
+    object_type=50001,
+    occurrence=1,
+    property_id=51,
+    parameters=("Level",),
+    more_parameters=2,
+    setting=True,
+    implausible=True,
+)
+
+
 @pytest.mark.parametrize(
     ("loaded_key", "origin"), [(False, "mcp"), (False, "user"), (True, "mcp")]
 )
@@ -395,7 +419,11 @@ async def test_an_incomplete_device_is_searched_again(
             links=[],
             group_objects={},
             parameters=RecoveredParameters(
-                values={}, unknown=[], differing_bytes=4, limited=True
+                values={},
+                unknown=[],
+                differing_bytes=24,
+                limited=True,
+                differences=(_IN_MEMORY, _IN_PROPERTY, *(_IN_MEMORY,) * 20),
             ),
         )
         _see_the_catalog(service)
@@ -414,7 +442,36 @@ async def test_an_incomplete_device_is_searched_again(
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         added = await _data(client, "recover_add_to_project")
         entry = added["entries"][0]["recovered"]
-        assert (entry["complete"], entry["differing_bytes"]) == (False, 4)
+        assert (entry["complete"], entry["differing_bytes"]) == (False, 24)
+        assert len(entry["differences"]) == 20
+        assert entry["differences"][:2] == [
+            {
+                "segment": "M-00FA_A-1_AS-5000",
+                "address": "0x5060",
+                "offset": 96,
+                "device": "0x00",
+                "planned": "0xff",
+                "reason": "differs",
+                "stored": "fixed",
+                "parameters": ["ETS-Download"],
+                "more_parameters": 0,
+            },
+            {
+                "object_index": None,
+                "object_type": 50001,
+                "occurrence": 1,
+                "property_id": 51,
+                "offset": 0,
+                "device": "0x07",
+                "planned": "0x07",
+                "reason": "no_settings_give_it",
+                "stored": "setting",
+                "parameters": ["Level"],
+                "more_parameters": 2,
+            },
+        ]
+        assert entry["more_differences"] == 2
+        assert entry["differing_bytes_without_place"] == 2
         assert entry["more_effort_may_help"] is True
         project = service._api.project
         (device,) = project.devices
