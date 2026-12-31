@@ -313,6 +313,9 @@ msgstr "Dane wtyczki {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Znalezione urządzenia DALI i ich przypisania"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Zapisana konfiguracja bramki DALI firmy B.E.G."
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Lampy i czujniki w bramce, których projekt nie zna: {count}. Po tym pobraniu bramka o nich zapomni. Aby je zachować, najpierw odczytaj linię DALI na karcie „{tab}” i przejmij wynik do projektu."
 
