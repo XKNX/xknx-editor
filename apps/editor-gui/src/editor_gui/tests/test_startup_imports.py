@@ -87,6 +87,8 @@ def test_app_construction_defers_features(tmp_path: Path) -> None:
         "xknxeditor.prod.script.compat.mathfn",
         "xknxproject",
         "xknxeditor.proj.core.knxproj_import",
+        "xknxeditor.gira_x1.gira_logic",
+        "xknxeditor.gira_x1.mcp_tools",
         "xknxeditor.dali.commissioning",
         "xknxeditor.dali.connection",
         "xknxeditor.dali.gira",
@@ -115,8 +117,10 @@ from editor_gui.classic import KnxGuiApp
 
 with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
     app = KnxGuiApp(Path("catalog.xknxcatalog"))
-assert app._integrations == app._runtime.integrations == ()
-assert app._mcp._context_args["integrations"] == ()
+# Only the Gira X1 is offered outside Home Assistant; its tab shows on a Gira X1 alone.
+assert [i.name for i in app._integrations] == ["gira_x1"]
+assert app._mcp._context_args["integrations"] == app._runtime.integrations
+assert [i.name for i in app._runtime.integrations] == ["gira_x1"]
 assert "fastmcp" not in sys.modules and "editor_mcp.tools" not in sys.modules
 assert app._monitor_plugin.service is app._runtime.monitor
 assert app._connection_plugin.session is app._runtime.connection_session

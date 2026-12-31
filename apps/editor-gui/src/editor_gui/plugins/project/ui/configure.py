@@ -1,6 +1,6 @@
 import threading
 import time
-from collections.abc import Callable, Collection, Mapping
+from collections.abc import Callable, Collection, Mapping, Sequence
 from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -327,6 +327,10 @@ def edit_being_stored() -> bool:
     )
 
 
+# A tab of an integration for a device: its label, a key no other tab has, and what it shows.
+type DeviceTab = tuple[str, str, Callable[[Device], None]]
+
+
 @dataclass(frozen=True, slots=True)
 class _EditTargets:
     """What a parameter edit changes: the devices edited together (none: the shown one), or with
@@ -480,6 +484,7 @@ class ConfigurePanel:
         render_griesser: Callable[[Device], None] | None = None,
         render_griesser_jax: Callable[[Device], None] | None = None,
         render_beg_dali: Callable[[Device], None] | None = None,
+        integration_tabs: Callable[[Device], Sequence[DeviceTab]] = lambda _d: (),
         render_plugin_params: Callable[[Device], None] | None = None,
         has_plugin_params: Callable[[Device], bool] | None = None,
         plugin_capabilities: Callable[[Device], PluginCapabilities | None]
@@ -756,6 +761,7 @@ class ConfigurePanel:
         self._render_griesser = render_griesser
         self._render_griesser_jax = render_griesser_jax
         self._render_beg_dali = render_beg_dali
+        self._integration_tabs = integration_tabs
         self._render_plugin_params = render_plugin_params
         self._has_plugin_params = has_plugin_params
         self._plugin_capabilities = plugin_capabilities
@@ -1861,6 +1867,11 @@ class ConfigurePanel:
             ):
                 self._render_gira_dali(device)
                 imgui.end_tab_item()
+
+            for label, key, render in self._integration_tabs(device):
+                if imgui.begin_tab_item(f"{label}###editor_tab_integration_{key}")[0]:
+                    render(device)
+                    imgui.end_tab_item()
 
             if (
                 self._render_plugin_params is not None

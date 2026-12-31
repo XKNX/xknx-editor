@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
 
 if TYPE_CHECKING:
+    from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
         SuggestedGroupAddresses,
@@ -16,16 +17,18 @@ if TYPE_CHECKING:
 
 
 class IntegrationPlugin:
-    """Only the menu label and actions are required. The palette uses the same actions."""
+    """Every part is optional. A menu (a label) has the actions the palette offers too."""
 
+    # Unique among the integrations (keys the tabs it adds).
+    name: str
     open_settings: Callable[[str], None] | None = None
 
     @property
-    def menu_label(self) -> str:
-        raise NotImplementedError
+    def menu_label(self) -> str | None:
+        return None
 
     def menu_actions(self) -> list[MenuAction]:
-        raise NotImplementedError
+        return []
 
     def render_menu(self) -> None:
         render_menu_actions(self.menu_actions())
@@ -40,6 +43,13 @@ class IntegrationPlugin:
         return None
 
     def render_group_address(self, raw: int) -> None:
+        pass
+
+    def device_tab(self, device: Device) -> str | None:
+        """The label of the integration's tab in the device editor, None for no tab."""
+        return None
+
+    def render_device_tab(self, device: Device) -> None:
         pass
 
     def addresses_for_tunnel(

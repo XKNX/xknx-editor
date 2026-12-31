@@ -15,6 +15,7 @@ KNX building-automation projects, based on KNX Standard Vol. 3. It builds on the
 - DALI DCA support for DALI gateways (read, edit and commission over the bus), and displays that keep their setup in a blob (Busch-Jaeger Triton) with LVS `.prj` load and export
 - Browser UI in Docker, with Unraid and TrueNAS templates
 - Home Assistant integration: run it in the sidebar and work together with its KNX integration
+- Gira X1: see the logic, data points and tiles of a Gira Project Assistant project beside the KNX project, give its data points the names of the KNX project, and let AI tools check and edit it
 
 > [!WARNING]
 > **Not affiliated with the KNX Association.** See
@@ -307,11 +308,11 @@ review a recovered project before relying on it.
 server lets an LLM drive the editor in the same live session as the GUI (shared project, catalog, and
 connection). Start it from **Tools → MCP Server**, or with the editor through `--mcp` (see
 [Started by another program](#started-by-another-program)). **Settings → AI/MCP** shows how to add it
-to ChatGPT, Cursor, VS Code, Claude Code and Codex, and example questions to try it out. With
-**Read Only**, AI tools can look at everything but change nothing. For AI
+to ChatGPT with Codex, Grok Build (Cursor), VS Code and Claude Code, and example questions to try
+it out. With **Read Only**, AI tools can look at everything but change nothing. For AI
 models with a small context, **Tool Discovery: Search** lists only a search for its tools; **Tool catalog** adds a compact
 inventory of every available tool. The `home_assistant_*` tools appear only inside Home Assistant,
-except for `home_assistant_project_model`, which works everywhere. Clients with `subscriptions/listen` can subscribe to
+except for `home_assistant_project_model`, which works everywhere. The `gira_*` tools read and edit the logic, data points and tiles of a Gira X1. Clients with `subscriptions/listen` can subscribe to
 `xknx://editor/operations` for queue and progress updates and `xknx://editor/project`
 for edits, undo, redo and project switches. The server can edit the
 project and program hardware, so only expose it to clients you trust.

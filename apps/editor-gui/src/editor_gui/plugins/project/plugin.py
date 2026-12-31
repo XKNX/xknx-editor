@@ -164,6 +164,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
     from editor_gui.plugins.project.ui.beg_dali import BegDaliPanel
     from editor_gui.plugins.project.ui.carel import CarelPanel
+    from editor_gui.plugins.project.ui.configure import DeviceTab
     from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
     from editor_gui.plugins.project.ui.griesser import GriesserPanel
@@ -470,6 +471,11 @@ class ProjectPlugin(ParamEdits):
             render_griesser=self._render_griesser_tab,
             render_griesser_jax=self._render_griesser_jax_tab,
             render_beg_dali=self._render_beg_dali_tab,
+            integration_tabs=lambda device: (
+                self.integration_tabs(device)
+                if self.integration_tabs is not None
+                else ()
+            ),
             render_plugin_params=self._render_plugin_params_tab,
             has_plugin_params=lambda d: (
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
@@ -634,6 +640,9 @@ class ProjectPlugin(ParamEdits):
         # The group addresses the program behind a tunnel uses that are not assigned to it (Home
         # Assistant); set by the app.
         self.suggest_tunnel_group_addresses: SuggestGroupAddresses | None = None
+        # The tabs integrations add to the device editor for a device (the Gira X1's logic); set
+        # by the app.
+        self.integration_tabs: Callable[[Device], Sequence[DeviceTab]] | None = None
         # The group address selected last in the Buildings tree, unless one was selected in the
         # Group Addresses tree since: only its details list its group objects, as those are below
         # the other tree.
