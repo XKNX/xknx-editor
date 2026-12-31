@@ -103,6 +103,7 @@ from xknxeditor.namespaces.intermediate.segment_base_t import SegmentBase
 from xknxeditor.namespaces.intermediate.union_parameter_t import UnionParameter
 
 from ..errors import EncodingError
+from ..plugin_ids import is_byte_swapper
 from ._name import apply_text_args
 from .application_indexer import ApplicationIndexer
 from .ip_text import parse_ip_address
@@ -159,8 +160,13 @@ TypedPropertyKey = tuple[int | None, int | None, int, int]
 def _program_little_endian(app: ApplicationProgram) -> bool:
     """Whether the application program encodes parameter values little-endian.
 
-    Read from the static options' ``ParameterByteOrder`` (default big-endian).
+    Read from the static options' ``ParameterByteOrder`` (default big-endian). A program that
+    names ABB's byte swapper as its download plug-in is little-endian whatever its options say:
+    the device holds its numbers that way.
     """
+    extension = getattr(app.static, "extension", None)
+    if is_byte_swapper(getattr(extension, "ets_download_plugin", None)):
+        return True
     options = getattr(app.static, "options", None)
     order = getattr(options, "parameter_byte_order", None)
     return order is not None and order.value == "LittleEndian"
