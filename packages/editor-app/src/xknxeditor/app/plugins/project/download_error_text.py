@@ -64,7 +64,12 @@ from xknxeditor.download.errors import (
     TooManyEntries,
     UnexpectedAnswer,
 )
-from xknxeditor.download.partial import DifferentProgramLoaded, IncompatibleMaskVersion
+from xknxeditor.download.partial import (
+    DifferentProgramLoaded,
+    GroupTablesNotLoaded,
+    IncompatibleMaskVersion,
+)
+from xknxeditor.download.preflight import LoadablePart
 from xknxeditor.download.programmer import ApduRestriction
 from xknxeditor.download.shared_addresses import SHARED_ADDRESSES
 from xknxeditor.download.timeouts import confirmation_timed_out
@@ -206,6 +211,15 @@ def _device_error_text(error: BaseException) -> str | None:
     """An error of the device, its application or its keys."""
     if isinstance(error, DifferentProgramLoaded):
         return S.DIFFERENT_PROGRAM_LOADED
+    if isinstance(error, GroupTablesNotLoaded):
+        names = {
+            LoadablePart.ADDRESS_TABLE: S.TABLE_NAME_ADDRESS,
+            LoadablePart.ASSOCIATION_TABLE: S.TABLE_NAME_ASSOCIATION,
+        }
+        return S.GROUP_TABLES_NOT_LOADED.format(
+            tables=", ".join(names[table] for table in error.tables),
+            scope=S.SCOPE_APPLICATION,
+        )
     if isinstance(error, MasterDataRequired):
         return S.MASTER_DATA_REQUIRED
     if isinstance(error, IncompatibleMaskVersion):

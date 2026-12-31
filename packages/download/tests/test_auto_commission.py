@@ -110,6 +110,7 @@ async def _run(
     monkeypatch.setattr(dl, "_resolve_controls", fake_resolve)
     monkeypatch.setattr(dl, "_device_association_format", same_image)
     monkeypatch.setattr(dl, "_partial_scope", same_scope)
+    monkeypatch.setattr(dl, "_tables_left_out", lambda *_: ())
     monkeypatch.setattr(dl, "LoadProcedureRunner", FakeRunner)
 
     await dl.download(

@@ -12,6 +12,7 @@ from zipfile import BadZipFile, ZipFile
 from xknxeditor.app.cache import cache_dir
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.proj.core.whole_file import write_whole
 
 # The settings file and key with the SHA-256 of the help files the user agreed to open.
 _SETTINGS = "app"
@@ -50,11 +51,20 @@ def extract_help(
                 target = cache_dir() / "help" / sha256(content).hexdigest()
                 target.mkdir(parents=True, exist_ok=True)
                 path = target / Path(filename).name
-                path.write_bytes(content)
+                # A program that shows the file may keep it locked.
+                if not _holds(path, content):
+                    write_whole(path, content)
                 return HelpFile(path, code)
     except (OSError, BadZipFile) as exc:
         return HelpFile(error=str(exc))
     return HelpFile(error=S.MANUFACTURER_HELP_FILE_MISSING)
+
+
+def _holds(path: Path, content: bytes) -> bool:
+    try:
+        return path.read_bytes() == content
+    except OSError:
+        return False
 
 
 def _accepted() -> list[str]:

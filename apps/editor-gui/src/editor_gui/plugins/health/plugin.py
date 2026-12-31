@@ -18,6 +18,7 @@ class HealthPlugin:
             on_navigate=self._navigate,
             on_navigate_ga=self._navigate_ga,
             on_navigate_without_link=self._navigate_without_link,
+            on_navigate_segment=api.project.show_segment,
             is_open=lambda: api.project.is_open,
             on_mark_written=self._mark_written,
             get_session=lambda: api.project.download_generation,

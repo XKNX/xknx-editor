@@ -38,6 +38,7 @@ from xknxeditor.download.errors import (
     ProgrammingModeLeftOn,
     ProgrammingModeNotSwitchable,
     SerialNumberDeclined,
+    SerialNumberDiffers,
     SerialNumberNotCompared,
     SerialNumberNotFoundError,
     SerialNumberTakenOver,
@@ -1597,3 +1598,225 @@ async def test_a_device_in_programming_mode_with_another_key() -> None:
     await bus.assert_closed()
     assert bus.writes() == [("broadcast", _WRITE)]
     assert device.state == ("1.1.5", True)
+
+
+# Another device is in programming mode while the download waits for the button
+
+
+def _press_later(device: Device) -> Callable[[], None]:
+    def waiting() -> None:
+        asyncio.get_running_loop().call_later(30, device.press_the_button)
+
+    return waiting
+
+
+_PRESSED = pytest.mark.parametrize("pressed", ["before", "while it waits"])
+
+
+def _pressed(device: Device, when: str) -> dict[str, Any]:
+    """The options of a download during which the button of ``device`` is pressed."""
+    if when == "before":
+        device.press_the_button()
+        return {}
+    return {"waiting": _press_later(device)}
+
+
+def _comparing(way: _Way, question: _Question | None = None) -> dict[str, Any]:
+    """The options of ``way`` without its serial number, which is only compared."""
+    return {
+        "security": _security(_ADDRESS, _KEY),
+        **_without(way),
+        "project_serial_number": _SERIAL,
+        "confirm_serial_number": question,
+    }
+
+
+async def _download(bus: AddressBus, **options: Any) -> bytes | None:
+    # Ends also when the button is not noticed.
+    async with asyncio.timeout(300):
+        return await download_individual_address(bus.xknx, _ADDRESS, **options)
+
+
+@_PRESSED
+@_ANSWERS
+@pytest.mark.parametrize(
+    ("name", "at", "domain"),
+    [
+        ("serial number", FACTORY, None),
+        ("serial number", _CURRENT, None),
+        ("RF, secured", FACTORY, _RF_DOMAIN),
+        # It does not hear the question for its number, only the system broadcast for it.
+        ("RF, secured", FACTORY, _FACTORY_RF_DOMAIN),
+        ("IP, secured", _CURRENT, _BACKBONE),
+    ],
+)
+async def test_an_address_download_asks_about_another_device_in_programming_mode(
+    name: str,
+    at: IndividualAddress,
+    domain: bytes | None,
+    answer: str,
+    pressed: str,
+) -> None:
+    other = Device(at, _OTHER_SERIAL, domain=domain)
+    bus, _device = _WAYS[name].bus(other)
+    before = [device.address for device in bus.devices]
+    question = _Question(answer)
+    await question.ends(
+        _download(bus, **_comparing(_WAYS[name], question), **_pressed(other, pressed))
+    )
+    await bus.assert_closed()
+    assert bus.writes() == []
+    assert [device.address for device in bus.devices] == before
+    assert other.in_programming_mode
+
+
+@_PRESSED
+@pytest.mark.parametrize("at", [FACTORY, _CURRENT, _ADDRESS])
+async def test_the_project_s_device_gets_its_address_without_a_question(
+    at: IndividualAddress, pressed: str
+) -> None:
+    device = Device(at, _SERIAL, key=_KEY)
+    other = Device(FACTORY, _OTHER_SERIAL)
+    bus = AddressBus(device, other)
+    question = _Question("yes")
+    assert (
+        await _download(
+            bus,
+            **_comparing(_TP_SECURED, question),
+            **_pressed(device, pressed),
+        )
+        == _SERIAL
+    )
+    await bus.assert_closed()
+    assert question.asked == []
+    assert device.state == ("1.1.5", False)
+    assert device.restarts == 1
+    assert other.state == ("15.15.255", False)
+
+
+@_PRESSED
+async def test_the_project_s_rf_device_gets_its_address_without_a_question(
+    pressed: str,
+) -> None:
+    device = Device(FACTORY, _SERIAL, domain=_FACTORY_RF_DOMAIN, key=_KEY)
+    bus = AddressBus(device, medium=KnxMedium.RF, domain=_RF_DOMAIN)
+    question = _Question("yes")
+    await _download(
+        bus,
+        **_comparing(_WAYS["RF, secured"], question),
+        **_pressed(device, pressed),
+    )
+    await bus.assert_closed()
+    assert question.asked == []
+    assert device.state == ("1.1.5", False)
+
+
+async def test_another_device_is_refused_without_anyone_to_ask() -> None:
+    other = Device(_CURRENT, _OTHER_SERIAL, programming_mode=True)
+    bus = AddressBus(other)
+    with pytest.raises(SerialNumberDiffers) as error:
+        await _download(bus, **_comparing(_TP_SECURED))
+    await bus.assert_closed()
+    assert (error.value.found, error.value.stored) == (_OTHER_SERIAL, _SERIAL)
+    assert bus.writes() == []
+    assert other.state == ("1.1.9", True)
+
+
+@pytest.mark.parametrize("name", ["serial number", "RF, secured"])
+async def test_a_device_that_does_not_tell_its_serial_number_is_refused(
+    name: str,
+) -> None:
+    way = _WAYS[name]
+    other = Device(
+        _CURRENT,
+        _OTHER_SERIAL,
+        programming_mode=True,
+        domain=way.domain,
+        answers=False,
+        tells_serial_in_programming_mode=False,
+    )
+    bus = AddressBus(other, medium=way.medium, domain=way.domain)
+    question = _Question("yes")
+    with pytest.raises(SerialNumberNotCompared):
+        await _download(bus, **_comparing(way, question))
+    await bus.assert_closed()
+    assert question.asked == []
+    assert bus.writes() == []
+    assert other.state == ("1.1.9", True)
+
+
+@pytest.mark.parametrize("at", [FACTORY, _CURRENT])
+async def test_a_new_device_that_does_not_tell_its_serial_number(
+    at: IndividualAddress,
+) -> None:
+    """The project's device gets the address when it is a new one too, whichever was pressed."""
+    other = Device(
+        FACTORY,
+        _OTHER_SERIAL,
+        programming_mode=True,
+        tells_serial_in_programming_mode=False,
+    )
+    device = Device(at, _SERIAL, key=_KEY)
+    # Asked by serial number a device answers with its address.
+    bus = AddressBus(other, device)
+    call = _download(bus, **_comparing(_TP_SECURED, _Question("yes")))
+    if at == FACTORY:
+        assert await call == _SERIAL
+    else:
+        with pytest.raises(SerialNumberNotCompared):
+            await call
+    await bus.assert_closed()
+    assert device.address == (_ADDRESS if at == FACTORY else _CURRENT)
+    assert other.state == ("15.15.255", True)
+
+
+async def test_several_devices_told_their_serial_numbers() -> None:
+    """One pressed right after the other: the second answers the question for the number too."""
+    way = _WAYS["RF, secured"]
+    first = Device(FACTORY, _OTHER_SERIAL, domain=_FACTORY_RF_DOMAIN)
+    first.press_the_button()
+    second = Device(_CURRENT, _SERIAL, domain=_FACTORY_RF_DOMAIN)
+    bus = AddressBus(first, second, medium=way.medium, domain=way.domain)
+
+    def press_the_second(_number: int) -> None:
+        if ("system broadcast", _READ_BUTTON) in bus.sent:
+            asyncio.get_running_loop().call_later(0.5, second.press_the_button)
+
+    bus.after = press_the_second
+    with pytest.raises(SeveralDevicesInProgrammingMode):
+        await _download(bus, **_comparing(way, _Question("yes")))
+    await bus.assert_closed()
+    assert bus.writes() == []
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        # Not secured, no serial number in the project, one that other devices have as well.
+        {"security": None},
+        {"project_serial_number": None},
+        {"project_serial_number": bytes(6)},
+    ],
+)
+async def test_without_anything_to_compare_the_pressed_device_gets_the_address(
+    options: dict[str, Any],
+) -> None:
+    other = Device(_CURRENT, _OTHER_SERIAL, programming_mode=True, key=_KEY)
+    bus = AddressBus(other)
+    question = _Question("no")
+    await _download(bus, **{**_comparing(_TP_SECURED, question), **options})
+    await bus.assert_closed()
+    assert question.asked == []
+    assert other.state == ("1.1.5", False)
+
+
+async def test_an_address_in_use_is_refused_before_the_question() -> None:
+    occupant = Device(_ADDRESS, bytes.fromhex("00FA00000001"))
+    other = Device(_CURRENT, _OTHER_SERIAL, programming_mode=True)
+    bus = AddressBus(occupant, other)
+    question = _Question("yes")
+    with pytest.raises(AddressTaken):
+        await _download(bus, **_comparing(_TP_SECURED, question))
+    await bus.assert_closed()
+    assert question.asked == []
+    assert bus.writes() == []

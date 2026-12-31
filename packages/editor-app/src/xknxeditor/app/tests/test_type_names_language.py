@@ -10,11 +10,14 @@ import pytest
 from xknxeditor.app import dpt_formats, i18n
 from xknxeditor.app.dpt import dpt_from_token
 from xknxeditor.app.dpt_formats import (
+    TypeNames,
     cached_master_names,
     english_name,
+    english_type_name,
     shown_master_names,
     translated_master_names,
     translated_name,
+    type_label,
     type_name,
 )
 from xknxeditor.prod import MasterData, parse_master_xml
@@ -130,3 +133,63 @@ def test_the_german_names_of_the_knx_master_data() -> None:
     assert english["DPST-1-1"] == "switch"
     assert german.keys() == english.keys()
     assert translated_master_names(master, "fr-FR") == english
+
+
+# -- types xknx does not know --------------------------------------------------------------------
+
+
+_UNKNOWN = {
+    "DPT-20": "1-byte",
+    "DPST-20-111": "fan mode",
+    "DPST-232-601": "RGB value of a lamp",
+    "DPST-1-2": "boolean",
+}
+
+
+@pytest.mark.parametrize(
+    "names",
+    [_UNKNOWN, TypeNames(_UNKNOWN, {"DPST-1-1": "Schalten"})],
+    ids=["English", "without a translation"],
+)
+def test_a_type_xknx_does_not_know_has_the_name_of_the_master_data(
+    names: dict[str, str],
+) -> None:
+    assert type_label("DPST-20-111", names) == "20.111 Fan Mode"
+    assert type_label("DPST-232-601", names) == "232.601 RGB Value of a Lamp"
+    assert type_label("DPT-20", names) == "20.xxx 1-byte"
+    # One that xknx knows keeps its name.
+    assert type_label("DPST-1-2", names) == "1.002 Bool"
+
+
+def test_the_translation_of_a_type_xknx_does_not_know_goes_first() -> None:
+    names = TypeNames(_UNKNOWN, {"DPST-20-111": "Lüfterbetriebsart"})
+    assert type_label("DPST-20-111", names) == "20.111 Lüfterbetriebsart"
+    assert type_label("DPST-232-601", names) == "232.601 RGB Value of a Lamp"
+    dpt = dpt_from_token("DPST-20-111")
+    assert type_name(dpt, names) == "Lüfterbetriebsart"
+    assert english_type_name(dpt, names) == "Fan Mode"
+    assert english_type_name(dpt_from_token("DPST-1-2"), names) == "Bool"
+
+
+@pytest.mark.parametrize("names", [{}, {"DPST-1-1": "switch"}, TypeNames({}, {})])
+def test_without_a_name_in_the_master_data_the_text_stays(
+    names: dict[str, str],
+) -> None:
+    assert type_label("DPST-20-111", names) == "20.111 DPT 20.111"
+    assert type_label("DPT-20", names) == "20.xxx DPT 20"
+    assert type_label(None, names) == ""
+    assert type_name(dpt_from_token(None), names) == "Unknown"
+
+
+def test_every_type_of_the_knx_master_data_has_a_name() -> None:
+    with zipfile.ZipFile(_PROJECT) as archive:
+        master = parse_master_xml(archive.read("knx_master.xml"))
+    for names in (
+        cached_master_names(master),
+        translated_master_names(master, "de-DE"),
+        translated_master_names(master, "fr-FR"),
+    ):
+        unknown = [t for t in names if not dpt_from_token(t).known]
+        assert "DPST-20-1" in unknown and "DPST-1-1" not in unknown
+        made_up = {t: dpt_from_token(t).name for t in unknown}
+        assert [t for t in unknown if type_label(t, names).endswith(made_up[t])] == []

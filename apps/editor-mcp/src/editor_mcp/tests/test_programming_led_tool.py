@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
+import time
 from collections.abc import Iterator
 from concurrent.futures import Future
 from pathlib import Path
@@ -74,11 +75,14 @@ def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_McpEdi
 
 def test_on_and_off_and_the_status_tells(editor: _McpEditor) -> None:
     assert editor.call("connection_status")["programming_mode"] is None
+    started = time.monotonic()
     result = editor.switch_led(True, device_address=_FIRST)
     assert result["status"] == "on" and result["node_id"] == editor.first.node_id
     assert editor.leds.lit == [_FIRST]
     status = editor.call("connection_status")["programming_mode"]
-    assert 590 <= status.pop("seconds_left") <= 600
+    # Ten minutes, less at most what the test took so far.
+    elapsed = time.monotonic() - started
+    assert round(600 - elapsed) <= status.pop("seconds_left") <= 600
     assert status == {
         "node_id": editor.first.node_id,
         "address": _FIRST,

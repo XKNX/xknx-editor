@@ -227,6 +227,9 @@ class QueueItem:
     waiting_for_button: bool = False
     # Answered by the user: overwrite the application a download found in the device.
     full_download_question: Future[bool] | None = field(default=None, repr=False)
+    # The same question for another reason: a DALI gateway would forget so many lamps and
+    # sensors the project does not know (None: it did not tell all).
+    devices_to_forget: int | None = 0
     # Answered by the user: take over the serial number of the secured device in programming
     # mode, or of the one at the address, which is not the one stored for the device (found,
     # stored); and the other device of the project that has the number found.
@@ -242,6 +245,9 @@ class QueueItem:
     # It had ended already when the user canceled it, only the queue did not know yet: it ends
     # the way it did, but starts nothing further.
     ended_before_cancel: bool = False
+    # The operation_id of the download that starts again after this one took over a serial number,
+    # for the MCP client that waits for this one.
+    followed_by: int | None = None
     # Who started it when not the editor's own UI: ORIGIN_MCP for an MCP client.
     origin: str | None = None
     # Resolved with the item once it has ended (finished, failed or canceled), for a caller that
@@ -427,6 +433,8 @@ class ProgramQueue:
         report_fields: Callable[[QueueItem], dict[str, str]] | None = None,
         private_names: Callable[[QueueItem], Sequence[str]] | None = None,
     ) -> None:
+        # Called when the last operation has ended and none waits.
+        self.on_empty: Callable[[], None] | None = None
         self._io_lock = io_lock
         self._report_fields = report_fields
         self._private_names = private_names
@@ -569,6 +577,10 @@ class ProgramQueue:
             ):
                 return item.conflict_message()
         return None
+
+    def conflict(self, item: QueueItem) -> str | None:
+        """Why ``enqueue`` would refuse ``item``, whose ``generation`` is set already."""
+        return self._conflict(item)
 
     def _conflict(
         self, item: QueueItem, replacing: QueueItem | None = None
@@ -812,6 +824,8 @@ class ProgramQueue:
                     self._advance(item, future)
             while self._current is None and self._queued and not self._is_busy():
                 self._start_next()
+            if self._current is None and not self._queued and self.on_empty is not None:
+                self.on_empty()
         finally:
             if self._io_lock is not None:
                 self._io_lock.release()

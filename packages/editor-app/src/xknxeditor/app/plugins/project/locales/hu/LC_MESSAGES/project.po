@@ -683,6 +683,18 @@ msgstr "Beépülőmodul-adatok: {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Az átjáróban lévő lámpák és érzékelők, amelyeket a projekt nem ismer: {count}. Ettől a letöltéstől az átjáró elfelejti őket. A megtartásukhoz először olvassa be a DALI-vonalat a „{tab}” lapon, és vegye át az eredményt a projektbe."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Az átjáró nem közölte az összes általa ismert lámpát és érzékelőt. Ettől a letöltéstől elfelejti azokat, amelyeket a projekt nem ismer."
+
+msgid "Download anyway?"
+msgstr "Mégis letölti?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Mentett DALI-jelenetek, idővezérlés és nevek ({channel}. csatorna)"
+
 msgid "Line and individual address"
 msgstr "Vonal és fizikai cím"
 
@@ -1268,6 +1280,12 @@ msgstr "Átveszi a sorozatszámát, és beprogramozza ezt az eszközt? A program
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "A(z) {serial} sorozatszám átvéve: a programozás újraindul vele."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "A(z) {serial} sorozatszám nem lett átvéve, és nem indul programozás."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Időközben a projektet bezárták, vagy az eszköz megváltozott."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "A(z) {serial} sorozatszám átvéve: a programozás újraindul, és mindent betölt az eszközbe ({scope})."
 
@@ -1276,6 +1294,15 @@ msgstr "Felülírja az alkalmazási programot (ez több percig is tarthat)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "A készülékbe betöltött alkalmazási program nem egyezik a projektben tervezett alkalmazási programmal. Részleges helyett próbálkozhat teljes programozással."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Nincs betöltve a készülékben: {tables}. A részleges programozás ezt nem tölti be, ezért semmi sem lett írva. Töltse be a teljes alkalmazást ({scope})."
+
+msgid "address table"
+msgstr "címtábla"
+
+msgid "association table"
+msgstr "társítási tábla"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Ehhez a készülékhez szükség van a KNX törzsadatokra, amelyeket még nem sikerült letölteni. Indítsa el újra a műveletet, amint a szerkesztőnek van internetkapcsolata."
@@ -2727,8 +2754,14 @@ msgstr "Ehhez a készülékhez még nincs elérhető beépülőmodul-leképezés
 msgid "The application has no static parameters."
 msgstr "Az alkalmazásnak nincsenek statikus paraméterei."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Csak olvasható nézet. A hierarchia a paraméternevek előtagjaiból lehetőség szerint helyreállított szerkezet; a nevek és csoportosítások pontatlanok lehetnek. Az értékek írása még nem érhető el."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "A beállítások csak a projektben tárolódnak, a letöltés nem küldi el őket. A kijelzőre juttatásukhoz használd ezt: {button}, valamint a gyártó programját."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "A módosítások a projektben tárolódnak. A mentett DALI-adatokat ezzel küldd az átjárónak: {button}. A normál programozás csak a készülék paramétereit küldi el."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "A módosítások a projektben tárolódnak. A mentett DALI-adatokat a(z) {tab} lap programozó gombjaival küldd az átjárónak: a normál programozás csak a készülék paramétereit küldi el."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -7318,3 +7351,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} készülék kimaradt: időközben áthelyezték vagy törölték."
 msgstr[1] "{count} készülék kimaradt: időközben áthelyezték vagy törölték őket."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (a tápegység árama ismeretlen)"

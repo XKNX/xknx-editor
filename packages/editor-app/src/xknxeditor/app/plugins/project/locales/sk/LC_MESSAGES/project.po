@@ -684,6 +684,18 @@ msgstr "Údaje pluginu {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Nájdené zariadenia DALI a ich priradenia"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Svietidlá a senzory v bráne, ktoré projekt nepozná: {count}. Týmto stiahnutím ich brána zabudne. Ak ich chcete zachovať, najprv načítajte linku DALI na karte „{tab}“ a prevezmite výsledok do projektu."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Brána neoznámila všetky svietidlá a senzory, ktoré pozná. Týmto stiahnutím zabudne tie, ktoré projekt nepozná."
+
+msgid "Download anyway?"
+msgstr "Napriek tomu stiahnuť?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Uložené scény DALI, časové riadenie a názvy (kanál {channel})"
+
 msgid "Line and individual address"
 msgstr "Línia a individuálna adresa"
 
@@ -1275,6 +1287,12 @@ msgstr "Chcete prevziať jeho sériové číslo a naprogramovať toto zariadenie
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sériové číslo {serial} prevzaté: programovanie začína znova s ním."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Sériové číslo {serial} nebolo prevzaté a žiadne programovanie sa nezačína."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Projekt bol medzitým zatvorený alebo sa zariadenie zmenilo."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Sériové číslo {serial} prevzaté: programovanie začína znova a nahrá do zariadenia všetko ({scope})."
 
@@ -1283,6 +1301,15 @@ msgstr "Chcete prepísať aplikačný program (môže to trvať niekoľko minút
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Aplikačný program nahratý v zariadení nezodpovedá projektovanému aplikačnému programu. Namiesto čiastočného môžete skúsiť úplné nahratie."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "V zariadení nie je načítané: {tables}. Čiastočné nahratie to nenačíta, preto sa nič nezapísalo. Nahrajte celú aplikáciu ({scope})."
+
+msgid "address table"
+msgstr "tabuľka adries"
+
+msgid "association table"
+msgstr "tabuľka asociácií"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Toto zariadenie potrebuje kmeňové údaje KNX, ktoré sa zatiaľ nepodarilo stiahnuť. Keď bude mať editor pripojenie na internet, spustite operáciu znova."
@@ -2736,8 +2763,14 @@ msgstr "Pre toto zariadenie zatiaľ nie je k dispozícii mapovanie pluginu. Para
 msgid "The application has no static parameters."
 msgstr "Aplikácia nemá žiadne statické parametre."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Zobrazenie len na čítanie. Hierarchia je rekonštruovaná z predpôn názvov parametrov; názvy a zoskupenia môžu byť približné. Zápis hodnôt zatiaľ nie je k dispozícii."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Nastavenia sa ukladajú iba do projektu, nahratie ich neprenáša. Na prenos do displeja použite {button} a program výrobcu."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Zmeny sa ukladajú do projektu. Uložené údaje DALI odošlite do brány pomocou {button}: bežné nahratie prenáša iba parametre zariadenia."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Zmeny sa ukladajú do projektu. Uložené údaje DALI odošlite do brány programovacími tlačidlami na karte {tab}: bežné nahratie prenáša iba parametre zariadenia."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -7427,3 +7460,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} zariadenie bolo vynechané: medzitým bolo presunuté alebo odstránené."
 msgstr[1] "{count} zariadenia boli vynechané: medzitým boli presunuté alebo odstránené."
 msgstr[2] "{count} zariadení bolo vynechaných: medzitým boli presunuté alebo odstránené."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} z {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (prúd napájacieho zdroja neznámy)"

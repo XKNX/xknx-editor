@@ -37,6 +37,9 @@ from xknxeditor.download.data_secure import (
     KeysNotAccepted,
     SecureProgrammingError,
 )
+from xknxeditor.download.load_state import LoadState
+from xknxeditor.download.partial import GroupTablesNotLoaded
+from xknxeditor.download.preflight import LoadablePart
 from xknxeditor.download.programmer import ApduRestriction
 from xknxeditor.download.scope import DownloadScope
 
@@ -62,6 +65,19 @@ def _caused[E: BaseException](error: E, cause: BaseException) -> E:
 
 # Each kind of error, its text, and the values from its fields that the text has to show.
 _KINDS: list[tuple[BaseException, Callable[[], str], tuple[str, ...]]] = [
+    (
+        GroupTablesNotLoaded(
+            [
+                (LoadablePart.ADDRESS_TABLE, LoadState.UNLOADED),
+                (LoadablePart.ASSOCIATION_TABLE, LoadState.ERROR),
+            ]
+        ),
+        lambda: S.GROUP_TABLES_NOT_LOADED.format(
+            tables=f"{S.TABLE_NAME_ADDRESS}, {S.TABLE_NAME_ASSOCIATION}",
+            scope=S.SCOPE_APPLICATION,
+        ),
+        (),
+    ),
     (e.NoDeviceInProgrammingMode(), lambda: S.NO_DEVICE_IN_PROGRAMMING_MODE, ()),
     (e.NoDeviceToAddress(_DETAIL), lambda: S.NO_DEVICE_IN_PROGRAMMING_MODE, ()),
     (
