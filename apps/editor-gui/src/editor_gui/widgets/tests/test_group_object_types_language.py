@@ -90,3 +90,30 @@ def test_the_filter_finds_the_type_by_both_names(
     words = search_words(search)
     com_object = _object("DPST-1-1")
     assert widgets._object_matches(com_object, lambda _id: [], words, names) is found
+
+
+@pytest.mark.parametrize(
+    ("names", "search", "found"),
+    [
+        ({"DPST-20-111": "fan mode"}, "fan mode", True),
+        (TypeNames({"DPST-20-111": "fan mode"}, {}), "fan mode", True),
+        (
+            TypeNames({"DPST-20-111": "fan mode"}, {"DPST-20-111": "Lüfter"}),
+            "fan",
+            True,
+        ),
+        (
+            TypeNames({"DPST-20-111": "fan mode"}, {"DPST-20-111": "Lüfter"}),
+            "lüf",
+            True,
+        ),
+        ({}, "fan", False),
+        ({}, "20.111", True),
+    ],
+)
+def test_a_type_xknx_does_not_know_is_found_by_the_names_of_the_master_data(
+    names: Mapping[str, str], search: str, found: bool
+) -> None:
+    words = search_words(search)
+    com_object = _object("DPST-20-111")
+    assert widgets._object_matches(com_object, lambda _id: [], words, names) is found

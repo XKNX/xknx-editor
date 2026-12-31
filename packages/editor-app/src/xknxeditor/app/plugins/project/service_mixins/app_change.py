@@ -26,6 +26,7 @@ from xknxeditor.app.plugins.project.application_update import (
     has_carried_settings,
     has_other_value,
 )
+from xknxeditor.app.plugins.project.dali_data import kept_by_update, plugin_data_name
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.com_objects import (
@@ -35,9 +36,10 @@ from xknxeditor.app.plugins.project.service_mixins.parameters import parameter_p
 from xknxeditor.app.plugins.project.service_mixins.views import RemovedLink
 from xknxeditor.prod import Application
 from xknxeditor.proj import ProjectWriteError
+from xknxeditor.proj.core.service import BinaryDataEntry
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Iterable, Sequence
+    from collections.abc import Collection, Iterable, Mapping, Sequence
 
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
@@ -426,6 +428,7 @@ class AppChangeMixin(Declared):
             carry_com_objects,
             carry_parameters,
             carry_values,
+            chosen_values,
             in_application_order,
             module_instances,
             unstored_defaults,
@@ -530,8 +533,20 @@ class AppChangeMixin(Declared):
             values = carried.values
             refused_refs = stored & carried.not_taken
             not_taken = len(refused_refs)
-        # The change removes the binary data: what follows the parameters is made anew.
-        binary_data = self._updated_binary_data(device, probe)
+        # The change removes the binary data: what the new version has as well is given again.
+        # Of the user's values those the new version has as they were.
+        new_values = dict(values)
+        chosen = chosen_values(row.parameters, old_ui) if old_ui is not None else {}
+        binary_data = self._updated_binary_data(
+            device,
+            probe,
+            row,
+            {
+                new: chosen[old]
+                for new, old in parameters.old_refs.items()
+                if old in chosen and new_values.get(new) == chosen[old]
+            },
+        )
         probe.release_dynamic_ui()
         instances, new_objects, _ = self._initial_rows(device.name, new_app, values)
         objects = carry_com_objects(
@@ -552,7 +567,7 @@ class AppChangeMixin(Declared):
             parameters=values,
             com_object_data=objects.data,
             additional_addresses=new_app.facts.additional_addresses_count or 0,
-            binary_data=binary_data,
+            binary_data=binary_data.values(),
             bus_interfaces=self._changed_bus_interfaces(device, new_app),
         )
         if reason := self._step_conflict(step):
@@ -568,7 +583,7 @@ class AppChangeMixin(Declared):
                 if new not in refused_refs
             },
             objects.lost,
-            binary_data or {},
+            binary_data,
         )
         step()
         self._complete_ip_secrets(device.node_id, new_app, target.id)
@@ -622,7 +637,9 @@ class AppChangeMixin(Declared):
         settings = [
             names[lost.id] for lost in lost_objects if has_carried_settings(lost)
         ]
-        data = [r.name for r in row.binary_data if r.name not in kept_data]
+        data = [
+            plugin_data_name(r.name) for r in row.binary_data if r.name not in kept_data
+        ]
         data += [r.app_id for r in row.addin_data]
         return ApplicationUpdateLoss(
             parameters=tuple(parameters),
@@ -672,19 +689,31 @@ class AppChangeMixin(Declared):
         return self._bus_interface_names(refs, new_app, device.app)
 
     def _updated_binary_data(
-        self, device: Device, updated: Device
-    ) -> dict[str, bytes] | None:
-        """The binary data that follows the parameters of ``updated``, ``device`` after an
-        application update: a SmartTouch panel's navigation data, with what only the old one
-        holds."""
+        self,
+        device: Device,
+        updated: Device,
+        row: "DeviceRow",
+        chosen: "Mapping[str, str]",
+    ) -> "dict[str, BinaryDataEntry]":
+        """The binary data of ``updated``, ``device`` (stored as ``row``) after an application
+        update: the saved data of a DALI gateway, with the parameter values ``chosen`` (see
+        :func:`.dali_data.kept_by_update`), and a SmartTouch panel's navigation data, with what
+        only the old one holds."""
         from xknxeditor.vendor.smarttouch.blob import BLOB_NAME
 
+        kept = kept_by_update(
+            device, updated, map(BinaryDataEntry.of, row.binary_data), chosen
+        )
         if not self.is_smarttouch(updated):
-            return None
+            return kept
         navigation = self._smarttouch_blob(
             updated, self.device_binary_data(device, BLOB_NAME)
         )
-        return None if navigation is None else {BLOB_NAME: navigation}
+        return (
+            kept
+            if navigation is None
+            else {**kept, BLOB_NAME: BinaryDataEntry(BLOB_NAME, navigation)}
+        )
 
     def change_application(self, device: Device, program: "ProgramSummary") -> bool:
         """See :meth:`_change_application`; holds the IO lock so it can run on a worker."""

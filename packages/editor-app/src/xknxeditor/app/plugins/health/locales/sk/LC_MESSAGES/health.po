@@ -276,3 +276,19 @@ msgid ""
 msgstr ""
 "Skupinové objekty bez skupinovej adresy.\n"
 "Objekty s vypnutým príznakom Komunikácia sa nepočítajú, pretože nič nevysielajú ani neprijímajú."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: podľa produktových údajov zariadenia potrebujú {needed}, napájacie zdroje dodávajú {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Nedostatočný prúd zo zbernice"
+
+msgid "Go to Line"
+msgstr "Prejsť na líniu"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Línie a segmenty, ktorých zariadenia potrebujú viac prúdu zo zbernice, než dodávajú ich napájacie zdroje.\n"
+"Počítajú sa len hodnoty z produktových údajov. Bez napájacieho zdroja, alebo keď prúd niektorého nie je známy, sa nič nehlási."

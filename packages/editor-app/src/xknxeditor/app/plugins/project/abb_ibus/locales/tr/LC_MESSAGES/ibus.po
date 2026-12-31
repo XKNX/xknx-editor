@@ -295,6 +295,9 @@ msgstr "Her zaman"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "Bir acil durum dönüştürücüsü: değerleri «Acil durum» sayfasındadır"
 
+msgid "An operation is still running."
+msgstr "Bir işlem hâlâ sürüyor."
+
 msgid "Analog (0-10 V)"
 msgstr "Analog (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Soğutma vanası"
 msgid "Cooling without sun"
 msgstr "Güneşsiz soğutma"
 
+msgid "Correct the values entered first."
+msgstr "Önce girilen değerleri düzeltin."
+
 msgid "Counter pulses"
 msgstr "Sayaç darbeleri"
 
@@ -1116,6 +1122,9 @@ msgstr "Enerjiye genel bakış"
 
 msgid "Energy Today"
 msgstr "Bugünkü enerji"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "{minimum} ile {maximum} arasında bir sayı girin."
 
 msgid "Error"
 msgstr "Hata"
@@ -1923,6 +1932,9 @@ msgstr "Desteklenmiyor"
 
 msgid "Not used"
 msgstr "Kullanılmıyor"
+
+msgid "Nothing has been changed."
+msgstr "Hiçbir şey değiştirilmedi."
 
 msgid "Number"
 msgstr "Numara"
@@ -3372,6 +3384,9 @@ msgstr "Salı"
 
 msgid "Tungsten (falling edge)"
 msgstr "Akkor lamba (arka kenar)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Önce «{option}» seçeneğini açın."
 
 msgid "Twilight"
 msgstr "Alacakaranlık"

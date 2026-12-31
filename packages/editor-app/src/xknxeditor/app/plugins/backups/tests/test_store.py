@@ -21,6 +21,7 @@ from xknxeditor.app.plugins.backups.store import (
     backups_of_file,
     check_backup,
     check_project_file,
+    check_writable,
     delete_backup,
     expired,
     extract_project,
@@ -77,6 +78,20 @@ def test_a_backup_holds_the_project_and_its_info(tmp_path: Path) -> None:
     extract_project(backup.path, restored)
     assert restored.read_bytes() == source.read_bytes()
     assert check_backup(backup.path) is None
+
+
+def test_a_folder_is_checked_by_writing_to_it(tmp_path: Path) -> None:
+    folder = tmp_path / "drive" / "backups"
+    check_writable(folder)
+    check_writable(folder)
+    assert list(folder.iterdir()) == []
+
+    in_the_way = tmp_path / "file"
+    in_the_way.write_text("not a folder")
+    for unreachable in (in_the_way, in_the_way / "backups"):
+        with pytest.raises(BackupError):
+            check_writable(unreachable)
+    assert in_the_way.read_text() == "not a folder"
 
 
 def test_two_backups_in_the_same_second_get_their_own_file(tmp_path: Path) -> None:

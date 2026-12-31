@@ -313,6 +313,18 @@ msgstr "Datos del plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivos DALI encontrados y sus asignaciones"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lámparas y sensores de la pasarela que el proyecto no conoce: {count}. Con esta descarga, la pasarela los olvidará. Para conservarlos, lea primero la línea DALI en la pestaña «{tab}» e incorpore el resultado al proyecto."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "La pasarela no ha indicado todas las lámparas y todos los sensores que conoce. Con esta descarga olvidará los que el proyecto no conoce."
+
+msgid "Download anyway?"
+msgstr "¿Descargar de todos modos?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Escenas DALI guardadas, programación horaria y nombres (canal {channel})"
+
 msgid "Line and individual address"
 msgstr "Línea y dirección individual"
 
@@ -1807,6 +1819,12 @@ msgstr "¿Desea adoptar su número de serie y programar este dispositivo? La pro
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Número de serie {serial} adoptado: la programación empieza de nuevo con él."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "El número de serie {serial} no se ha adoptado y no empieza ninguna programación."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Entretanto se cerró el proyecto o cambió el dispositivo."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Número de serie {serial} adoptado: la programación empieza de nuevo y carga todo en el dispositivo ({scope})."
 
@@ -1815,6 +1833,15 @@ msgstr "¿Desea sobrescribir el programa de aplicación (esto puede tardar vario
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "El programa de aplicación cargado actualmente en el dispositivo no se corresponde con el programa de aplicación proyectado. Puede intentar una programación completa en lugar de una parcial."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "No cargado en el dispositivo: {tables}. Una programación parcial no carga esto, por lo que no se ha escrito nada. Cargue la aplicación completa ({scope})."
+
+msgid "address table"
+msgstr "tabla de direcciones"
+
+msgid "association table"
+msgstr "tabla de asociaciones"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Este dispositivo necesita los datos maestros KNX, que todavía no se han podido descargar. Vuelva a iniciar la operación cuando el editor tenga conexión a Internet."
@@ -2718,8 +2745,14 @@ msgstr "Dirección aleatoria"
 msgid "Read DALI Bus"
 msgstr "Leer bus DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Vista de solo lectura. La jerarquía es una reconstrucción aproximada a partir de los prefijos de los nombres de parámetros; los nombres y las agrupaciones pueden ser aproximados. La escritura de valores aún no está disponible."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Los ajustes solo se guardan en el proyecto, una descarga no los envía. Para llevarlos a la pantalla, usa {button} y el programa del fabricante."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Los cambios se guardan en el proyecto. Envía los datos DALI guardados a la pasarela con {button}: una descarga normal solo envía los parámetros del dispositivo."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Los cambios se guardan en el proyecto. Envía los datos DALI guardados a la pasarela con los botones de programación de la pestaña {tab}: una descarga normal solo envía los parámetros del dispositivo."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Leyendo el bus DALI desde el objeto {object_index}…"
@@ -7402,3 +7435,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "Se ha omitido {count} dispositivo: entretanto se ha movido o eliminado."
 msgstr[1] "Se han omitido {count} de dispositivos: entretanto se han movido o eliminado."
 msgstr[2] "Se han omitido {count} dispositivos: entretanto se han movido o eliminado."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} de {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (corriente de la fuente de alimentación desconocida)"

@@ -311,6 +311,18 @@ msgstr "プラグインデータ {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "検出された DALI デバイスとその割り当て"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "ゲートウェイ内にあり、プロジェクトにない照明とセンサー: {count}。このダウンロードを行うと、ゲートウェイからこれらの情報が失われます。残すには、先に「{tab}」タブで DALI ラインを読み取り、結果をプロジェクトに取り込んでください。"
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "ゲートウェイは、認識しているすべての照明とセンサーを通知しませんでした。このダウンロードを行うと、プロジェクトにないものの情報がゲートウェイから失われます。"
+
+msgid "Download anyway?"
+msgstr "それでもダウンロードしますか？"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "保存済みの DALI シーン、時間制御、名前（チャンネル {channel}）"
+
 msgid "Line and individual address"
 msgstr "ラインと個別アドレス"
 
@@ -1791,6 +1803,12 @@ msgstr "このシリアル番号を引き継いで、このデバイスにダウ
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "シリアル番号 {serial} を引き継ぎました。この番号でダウンロードをやり直します。"
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "シリアル番号 {serial} は引き継がれず、ダウンロードは開始されません。"
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "その間にプロジェクトが閉じられたか、デバイスが変更されました。"
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "シリアル番号 {serial} を引き継ぎました。ダウンロードをやり直し、すべてをデバイスに書き込みます（{scope}）。"
 
@@ -1799,6 +1817,15 @@ msgstr "アプリケーションプログラムを上書きしますか（数分
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "現在デバイスにロードされているアプリケーションプログラムは、プロジェクトのアプリケーションプログラムと一致しません。部分ダウンロードの代わりに完全ダウンロードをお試しください。"
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "デバイスにロードされていません：{tables}。部分ダウンロードではロードされないため、何も書き込まれませんでした。アプリケーション全体をロードしてください（{scope}）。"
+
+msgid "address table"
+msgstr "アドレス・テーブル"
+
+msgid "association table"
+msgstr "関連テーブル"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "このデバイスには KNX マスターデータが必要ですが、まだダウンロードできていません。エディターがインターネットに接続されたら、操作をもう一度開始してください。"
@@ -2698,8 +2725,14 @@ msgstr "ランダムアドレス"
 msgid "Read DALI Bus"
 msgstr "DALI バスを読み取る"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "読み取り専用ビューです。階層はパラメーター名の接頭辞から可能な範囲で再構築されており、名前やグループ分けは概略的な場合があります。値の書き込みは未対応です。"
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "設定はプロジェクトにのみ保存され、ダウンロードでは送信されません。ディスプレイに転送するには、{button} とメーカーのプログラムを使用してください。"
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "変更はプロジェクトに保存されます。保存済みの DALI データは {button} でゲートウェイに送信してください。通常のダウンロードで送信されるのはデバイスのパラメーターだけです。"
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "変更はプロジェクトに保存されます。保存済みの DALI データは{tab}タブのプログラム用ボタンでゲートウェイに送信してください。通常のダウンロードで送信されるのはデバイスのパラメーターだけです。"
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "オブジェクト {object_index} から DALI バスを読み取り中…"
@@ -7173,3 +7206,9 @@ msgstr[0] "{count} 台のデバイスを '{target}' に割り当てました。"
 msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} 台のデバイスを除外しました。その間に移動または削除されています。"
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed}（電源の電流は不明）"

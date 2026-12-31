@@ -8,6 +8,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from xknxeditor.proj.core.whole_file import write_whole_text
+
 _DOCKING = re.compile(
     r"^\[Docking\]\[Data\]\n.*?(?=^;;;<<<|\Z)", re.MULTILINE | re.DOTALL
 )
@@ -32,7 +34,7 @@ def drop_damaged_layout(ini_path: Path) -> bool:
     if found is None or _usable(found[0], text):
         return False
     try:
-        ini_path.write_text(_DOCKING.sub("", text), "utf-8")
+        write_whole_text(ini_path, _DOCKING.sub("", text))
     except OSError:
         return False
     return True

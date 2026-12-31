@@ -276,3 +276,19 @@ msgid ""
 msgstr ""
 "Групові об'єкти без групової адреси.\n"
 "Об'єкти з вимкненим прапорцем «Комунікація» не враховуються, бо вони нічого не надсилають і не приймають."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: за даними продукту пристроям потрібно {needed}, блоки живлення дають {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Недостатній струм шини"
+
+msgid "Go to Line"
+msgstr "Перейти до лінії"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Лінії та сегменти, пристроям яких потрібно більше струму шини, ніж дають їхні блоки живлення.\n"
+"Враховуються лише значення з даних продукту. Без блока живлення або якщо струм одного з них невідомий, нічого не повідомляється."

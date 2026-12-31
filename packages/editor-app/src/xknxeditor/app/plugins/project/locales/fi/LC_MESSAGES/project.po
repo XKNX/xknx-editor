@@ -312,6 +312,18 @@ msgstr "Plugin-tiedot {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Yhdyskäytävän valaisimet ja anturit, joita projekti ei tunne: {count}. Tämä lataus saa yhdyskäytävän unohtamaan ne. Jos haluat säilyttää ne, lue ensin DALI-linja välilehdellä \"{tab}\" ja ota tulos projektiin."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Yhdyskäytävä ei ilmoittanut kaikkia tuntemiaan valaisimia ja antureita. Tämä lataus saa sen unohtamaan ne, joita projekti ei tunne."
+
+msgid "Download anyway?"
+msgstr "Ladataanko silti?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Tallennetut DALI-tilanteet, aikaohjaus ja nimet (kanava {channel})"
+
 msgid "Line and individual address"
 msgstr "Linja ja yksilöllinen osoite"
 
@@ -1800,6 +1812,12 @@ msgstr "Haluatko ottaa sen sarjanumeron käyttöön ja ohjelmoida tämän laitte
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sarjanumero {serial} otettu käyttöön: ohjelmointi alkaa uudelleen sillä."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Sarjanumeroa {serial} ei otettu käyttöön, eikä ohjelmointia aloiteta."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Projekti suljettiin tai laitetta muutettiin sillä välin."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Sarjanumero {serial} otettu käyttöön: ohjelmointi alkaa uudelleen ja lataa laitteeseen kaiken ({scope})."
 
@@ -1808,6 +1826,15 @@ msgstr "Haluatko korvata sovellusohjelman (tämä voi viedä muutaman minuutin)?
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Laitteeseen ladattu sovellusohjelma ei vastaa projisoitua sovellusohjelmaa. Voit kokeilla osittaisen latauksen sijaan täyttä latausta."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Ei ladattuna laitteessa: {tables}. Osittainen lataus ei lataa tätä, joten mitään ei kirjoitettu. Lataa koko sovellus ({scope})."
+
+msgid "address table"
+msgstr "osoitetaulukko"
+
+msgid "association table"
+msgstr "liitostaulukko"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Tämä laite tarvitsee KNX-perustiedot, joita ei ole vielä voitu ladata. Käynnistä toiminto uudelleen, kun editorilla on internetyhteys."
@@ -2709,8 +2736,14 @@ msgstr "Satunnainen osoite"
 msgid "Read DALI Bus"
 msgstr "Lue DALI-väylä"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Vain luku -näkymä. Hierarkia on parhaan kyvyn mukaan parametrinimien etuliitteistä rakennettu; nimet ja ryhmittelyt voivat olla karkeita. Arvojen kirjoitus ei ole vielä käytettävissä."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Asetukset tallennetaan vain projektiin, lataus ei lähetä niitä. Siirrä ne näyttöön valitsemalla {button} ja käyttämällä valmistajan ohjelmaa."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Muutokset tallennetaan projektiin. Lähetä tallennetut DALI-tiedot yhdyskäytävälle valitsemalla {button}: tavallinen lataus lähettää vain laitteen parametrit."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Muutokset tallennetaan projektiin. Lähetä tallennetut DALI-tiedot yhdyskäytävälle välilehden {tab} ohjelmointipainikkeilla: tavallinen lataus lähettää vain laitteen parametrit."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Luetaan DALI-väylää objektista {object_index}…"
@@ -7287,3 +7320,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} laite jätettiin pois: se on sillä välin siirretty tai poistettu."
 msgstr[1] "{count} laitetta jätettiin pois: ne on sillä välin siirretty tai poistettu."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (virtalähteen virta tuntematon)"

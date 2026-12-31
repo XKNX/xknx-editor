@@ -66,6 +66,7 @@ from xknxeditor.app.plugins.monitor.formatting import (
     PRINT_WEIGHTS,
     Column,
     ProjectIndex,
+    raw_reason,
     record_cells,
     sample_text,
     shared_cells,
@@ -73,6 +74,7 @@ from xknxeditor.app.plugins.monitor.formatting import (
 from xknxeditor.app.plugins.monitor.frames import individual_address_text
 from xknxeditor.app.plugins.monitor.keys import key_removed, record_without_key
 from xknxeditor.app.plugins.monitor.messages import S as M
+from xknxeditor.app.plugins.monitor.raw_reason import RawReason
 from xknxeditor.app.plugins.monitor.records import LogState, MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind
 from xknxeditor.app.plugins.monitor.xmlio import export_xml, import_xml
@@ -1138,7 +1140,13 @@ class TelegramView:
             if not text:
                 continue
             width = imgui.get_content_region_avail().x
-            if color is not None and column != COLUMN_INDEX["number"]:
+            if (
+                column == COLUMN_INDEX["info"]
+                and record.raw_reason is RawReason.WRONG_LENGTH
+            ):
+                # The other reasons are no fault of the telegram.
+                imgui.text_colored(status_color("warning"), text)
+            elif color is not None and column != COLUMN_INDEX["number"]:
                 imgui.text_colored(color, text)
             else:
                 imgui.text_unformatted(text)
@@ -1315,12 +1323,19 @@ class TelegramView:
                     [cells[i] for i in PRINT_COLUMNS]
                     for cells in (shared_cells(record, index) for record in records)
                 ]
+                # Else the reason, which stands behind the octets, would be cut off.
+                wrapped = {
+                    row
+                    for row, record in enumerate(records)
+                    if raw_reason(record, index) is not None
+                }
                 data = table_pdf(
                     headers,
                     rows,
                     PRINT_WEIGHTS,
                     page_label=lambda page: page_text.format(page=page),
                     title=title,
+                    wrapped=wrapped,
                 )
                 stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
                 # A folder only the user can read (mode 0700). It stays until the editor ends, as
