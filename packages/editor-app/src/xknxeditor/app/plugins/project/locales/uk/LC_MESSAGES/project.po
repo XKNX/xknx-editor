@@ -1834,6 +1834,15 @@ msgstr "Ви бажаєте перезаписати прикладну прог
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Прикладна програма, завантажена в пристрій, не відповідає прикладній програмі в проєкті. Спробуйте повне завантаження замість часткового."
 
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Прикладна програма в пристрої завантажена не повністю (стан завантаження: {state}), тому нічого не було записано. Завантажте весь застосунок ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Програма PEI в пристрої завантажена не повністю (стан завантаження: {state}), тому нічого не було записано. Завантажте весь застосунок ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Невідомо, {number}"
+
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Не завантажено в пристрої: {tables}. Часткове завантаження цього не завантажує, тому нічого не було записано. Завантажте весь застосунок ({scope})."
 

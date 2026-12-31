@@ -1309,6 +1309,15 @@ msgstr "Želite prepisati aplikacijski program (to lahko traja več minut)?"
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Aplikacijski program, ki je trenutno naložen v napravi, se ne ujema s projektiranim aplikacijskim programom. Namesto delnega lahko poskusite popolno programiranje."
 
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Aplikacijski program v napravi ni v celoti naložen (stanje nalaganja: {state}), zato ni bilo nič zapisano. Naložite celotno aplikacijo ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Program PEI v napravi ni v celoti naložen (stanje nalaganja: {state}), zato ni bilo nič zapisano. Naložite celotno aplikacijo ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Neznano, {number}"
+
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "V napravi ni naloženo: {tables}. Delno programiranje tega ne naloži, zato ni bilo nič zapisano. Naložite celotno aplikacijo ({scope})."
 

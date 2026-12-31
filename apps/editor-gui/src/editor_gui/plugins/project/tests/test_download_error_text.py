@@ -38,7 +38,11 @@ from xknxeditor.download.data_secure import (
     SecureProgrammingError,
 )
 from xknxeditor.download.load_state import LoadState
-from xknxeditor.download.partial import GroupTablesNotLoaded
+from xknxeditor.download.partial import (
+    DifferentProgramLoaded,
+    GroupTablesNotLoaded,
+    ProgramNotLoaded,
+)
 from xknxeditor.download.preflight import LoadablePart
 from xknxeditor.download.programmer import ApduRestriction
 from xknxeditor.download.scope import DownloadScope
@@ -63,6 +67,14 @@ def _caused[E: BaseException](error: E, cause: BaseException) -> E:
     return error
 
 
+_STATES: dict[int, Callable[[], str]] = {
+    LoadState.UNLOADED: lambda: S.LOAD_STATE_UNLOADED,
+    LoadState.LOADING: lambda: S.LOAD_STATE_LOADING,
+    LoadState.ERROR: lambda: S.LOAD_STATE_ERROR,
+    LoadState.UNLOADING: lambda: S.LOAD_STATE_UNLOADING,
+    LoadState.LOAD_COMPLETING: lambda: S.LOAD_STATE_LOAD_COMPLETING,
+}
+
 # Each kind of error, its text, and the values from its fields that the text has to show.
 _KINDS: list[tuple[BaseException, Callable[[], str], tuple[str, ...]]] = [
     (
@@ -77,6 +89,31 @@ _KINDS: list[tuple[BaseException, Callable[[], str], tuple[str, ...]]] = [
             scope=S.SCOPE_APPLICATION,
         ),
         (),
+    ),
+    (DifferentProgramLoaded(_DETAIL), lambda: S.DIFFERENT_PROGRAM_LOADED, ()),
+    *(
+        (
+            ProgramNotLoaded(_DETAIL, state),
+            lambda text=text: S.APPLICATION_PROGRAM_NOT_LOADED.format(
+                state=text(), scope=S.SCOPE_APPLICATION
+            ),
+            (),
+        )
+        for state, text in _STATES.items()
+    ),
+    (
+        ProgramNotLoaded(_DETAIL, LoadState.ERROR, pei_program=True),
+        lambda: S.PEI_PROGRAM_NOT_LOADED.format(
+            state=S.LOAD_STATE_ERROR, scope=S.SCOPE_APPLICATION
+        ),
+        ("PEI",),
+    ),
+    (
+        ProgramNotLoaded(_DETAIL, 7),
+        lambda: S.APPLICATION_PROGRAM_NOT_LOADED.format(
+            state=S.LOAD_STATE_UNKNOWN.format(number=7), scope=S.SCOPE_APPLICATION
+        ),
+        ("7",),
     ),
     (e.NoDeviceInProgrammingMode(), lambda: S.NO_DEVICE_IN_PROGRAMMING_MODE, ()),
     (e.NoDeviceToAddress(_DETAIL), lambda: S.NO_DEVICE_IN_PROGRAMMING_MODE, ()),

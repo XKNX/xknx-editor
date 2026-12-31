@@ -2904,6 +2904,24 @@ class ProjectMessages:
         )
 
     @property
+    def APPLICATION_PROGRAM_NOT_LOADED(self) -> str:
+        return _(
+            "The application program in the device is not completely loaded (load state: "
+            "{state}), so nothing was written. Load the whole application ({scope})."
+        )
+
+    @property
+    def PEI_PROGRAM_NOT_LOADED(self) -> str:
+        return _(
+            "The PEI program in the device is not completely loaded (load state: {state}), so "
+            "nothing was written. Load the whole application ({scope})."
+        )
+
+    @property
+    def LOAD_STATE_UNKNOWN(self) -> str:
+        return _("Unknown, {number}")
+
+    @property
     def GROUP_TABLES_NOT_LOADED(self) -> str:
         return _(
             "Not loaded in the device: {tables}. A partial download does not load this, so "

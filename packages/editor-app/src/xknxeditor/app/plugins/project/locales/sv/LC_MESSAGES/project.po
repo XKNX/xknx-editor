@@ -1827,6 +1827,15 @@ msgstr "Vill du skriva över applikationsprogrammet (det kan ta flera minuter)?"
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Applikationsprogrammet som är laddat i apparaten överensstämmer inte med det projekterade applikationsprogrammet. Du kan försöka med en fullständig i stället för en delvis programmering."
 
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Applikationsprogrammet i apparaten är inte fullständigt laddat (programmeringstillstånd: {state}), så ingenting skrevs. Ladda hela applikationen ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "PEI-programmet i apparaten är inte fullständigt laddat (programmeringstillstånd: {state}), så ingenting skrevs. Ladda hela applikationen ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Okänt, {number}"
+
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Inte laddat i apparaten: {tables}. En delvis programmering laddar inte detta, så ingenting skrevs. Ladda hela applikationen ({scope})."
 
