@@ -28,7 +28,7 @@ from editor_mcp.context import (
 from editor_mcp.full_tables import outgrown_tables
 from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.project_changes import changes
-from editor_mcp.tools import carel, griesser, smarttouch
+from editor_mcp.tools import beg_dali, carel, griesser, smarttouch
 from editor_mcp.tools.details import (
     CommentKind,
     Status,
@@ -952,6 +952,11 @@ def _operations(
         griesser.change(project, device.node_id, p)
         return {"node_id": device.node_id}
 
+    def _op_edit_beg_dali(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        beg_dali.edit(project, device.node_id, p)
+        return {"node_id": device.node_id}
+
     def _op_edit_smarttouch(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
         item = smarttouch.edit(project, device.node_id, str(p["action"]), p)
@@ -1121,6 +1126,7 @@ def _operations(
         "edit_smarttouch": (("action",), _op_edit_smarttouch),
         "edit_carel": (("action",), _op_edit_carel),
         "set_griesser": (("channels",), _op_set_griesser),
+        "edit_beg_dali": (("action",), _op_edit_beg_dali),
         "edit_rcp": (("edits",), _op_edit_rcp),
         "edit_gira_smartsensor": (("edits",), _op_edit_gira_smartsensor),
         "setup_plugin": ((), lambda p: _op_plugin(p, "setup_plugin")),
@@ -1372,6 +1378,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - set_griesser: device, channels [library, product, motor] [from_channel] -> {node_id}.
           The facade product and/or motor of a Griesser actuator's channels, or a copy of
           one channel's, as project_griesser_set.
+        - edit_beg_dali: device, action -> {node_id}. One change of a B.E.G. DALI KNX
+          gateway's configuration, as project_beg_dali_edit with its arguments: "set_parameter"
+          (dali_device, key, value), "set_group" (dali_device, group, member [channel]),
+          "set_scene" (dali_device, scene, level or remove=true), "set_device_number"
+          (dali_device, device_number or remove=true), "set_location" (dali_device, location) or "set_gateway" ([name]
+          [description]).
         - edit_smarttouch: device, action -> {node_id, id}. One change of a Busch-Jaeger
           (or ABB) touch panel, as the project_smarttouch_* tool of the same name: action
           "add" (kind [parent_id=1000, name, function_code, position]), "rename" (item_id,

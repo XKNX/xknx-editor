@@ -835,7 +835,8 @@ class DevicesMixin(Declared):
         names, groups and single devices; another gets the short addresses of all single devices
         from the source, also those at their default there.
         The links of a configuration copied in another project are left out: their ids are other
-        group addresses here."""
+        group addresses here. A B.E.G. DALI gateway that has a configuration keeps it, with the
+        parameters that follow its device numbers."""
         from xknxeditor.app.gira_dali import (
             lines_with_devices,
             single_device_values,
@@ -848,6 +849,7 @@ class DevicesMixin(Declared):
         device = self.find_device_by_node_id(node_id)
         if device is None or getattr(device.app, "id", None) != clip.app_id:
             return (False, 0, 0)
+        clip = replace(clip, params=self.without_beg_binding(device, clip.params))
         include_links = include_links and clip.session == self.download_generation
         pid = self._pid
         kept: list[ObjectSettings] = []
