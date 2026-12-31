@@ -48,6 +48,9 @@ UNKNOWN_SPACE_TYPES = "unknown_space_types"
 # Group objects without the links to group addresses that are not in the project; ``detail`` names the
 # first ones with their device and the missing references, ``more`` is how many follow.
 MISSING_LINK_ADDRESSES = "missing_link_addresses"
+# Product files that are damaged in the archive. They are kept as they are, and an export fails
+# because of them; ``detail`` names the first ones, ``more`` is how many follow.
+DAMAGED_PRODUCT_FILES = "damaged_product_files"
 # The project has another number of something than the archive, for a reason no other note gives;
 # ``count`` is the difference, ``detail`` the kind and both numbers (see
 # :class:`~xknxeditor.proj.core.import_counts.CountDifference`).
@@ -64,6 +67,7 @@ MISSING_DATA = frozenset(
         UNREADABLE_PRODUCTS,
         MISSING_FUNCTION_ADDRESSES,
         MISSING_LINK_ADDRESSES,
+        DAMAGED_PRODUCT_FILES,
         DIFFERENT_COUNTS,
     }
 )

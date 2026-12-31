@@ -1964,6 +1964,20 @@ msgstr[1] "{count} komunikacijska objekta sta povezana s skupinskimi naslovi, ki
 msgstr[2] "{count} komunikacijski objekti so povezani s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
 msgstr[3] "{count} komunikacijskih objektov je povezanih s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} datoteka izdelka je v izvirni datoteki poškodovana: {files}. Projekta zato ni mogoče izvoziti. Priskrbite si nepoškodovano kopijo izvirne datoteke in jo uvozite."
+msgstr[1] "{count} datoteki izdelkov sta v izvirni datoteki poškodovani: {files}. Projekta zato ni mogoče izvoziti. Priskrbite si nepoškodovano kopijo izvirne datoteke in jo uvozite."
+msgstr[2] "{count} datoteke izdelkov so v izvirni datoteki poškodovane: {files}. Projekta zato ni mogoče izvoziti. Priskrbite si nepoškodovano kopijo izvirne datoteke in jo uvozite."
+msgstr[3] "{count} datotek izdelkov je v izvirni datoteki poškodovanih: {files}. Projekta zato ni mogoče izvoziti. Priskrbite si nepoškodovano kopijo izvirne datoteke in jo uvozite."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} datoteka izdelka je bila poškodovana že v datoteki, iz katere je bil uvožen ta projekt. Projekt znova uvozite iz nepoškodovane kopije te datoteke:"
+msgstr[1] "{count} datoteki izdelkov sta bili poškodovani že v datoteki, iz katere je bil uvožen ta projekt. Projekt znova uvozite iz nepoškodovane kopije te datoteke:"
+msgstr[2] "{count} datoteke izdelkov so bile poškodovane že v datoteki, iz katere je bil uvožen ta projekt. Projekt znova uvozite iz nepoškodovane kopije te datoteke:"
+msgstr[3] "{count} datotek izdelkov je bilo poškodovanih že v datoteki, iz katere je bil uvožen ta projekt. Projekt znova uvozite iz nepoškodovane kopije te datoteke:"
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} in še {count}"
