@@ -14,6 +14,7 @@ from editor_gui.plugins.monitor.address_menu import (
     ProjectPlaces,
     RowMenu,
 )
+from editor_gui.plugins.monitor.command_history import Command, CommandHistory
 from editor_gui.plugins.monitor.object_order import (
     ObjectColumn,
     ObjectOrder,
@@ -25,7 +26,7 @@ from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.table import TelegramView
 from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.dpt_value import DptValueInput
+from editor_gui.widgets.dpt_value import DptValueInput, ValueKeys
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
@@ -115,6 +116,9 @@ class MonitorPanel:
         self._cmd_value = DptValueInput("mon_cmd_value")
         self._cmd_type = TypeChoice("mon_cmd_type")
         self._cmd_focused: MonitorRecord | None = None
+        self._cmd_history = CommandHistory()
+        self._cmd_keys = ValueKeys()
+        self._cmd_focus_address = False
         # Statistics tab (Group Monitor telegrams aggregated).
         self._statistics = StatisticsView(service, places)
         self._tab_request = TabRequest()
@@ -185,6 +189,7 @@ class MonitorPanel:
         if self._session.switched():
             self._cmd_type.clear()
             self._write_type.clear()
+            self._cmd_history.clear()
 
     @staticmethod
     def _render_type(
@@ -206,14 +211,23 @@ class MonitorPanel:
     def _render_group_command_bar(self, index: ProjectIndex) -> None:
         self._drop_types_of_another_project()
         self._prefill_from_selection(index)
+        self._step_from_value()
         connected = self._is_connected()
         imgui.align_text_to_frame_padding()
         imgui.text_disabled(S.MONITOR_ADDRESS_LABEL)
         imgui.same_line()
         imgui.set_next_item_width(px(90.0))
+        if self._cmd_focus_address:
+            self._cmd_focus_address = False
+            imgui.set_keyboard_focus_here()
         _, self._cmd_address = imgui.input_text_with_hint(
-            "##mon_cmd_address", S.MONITOR_ADDRESS_HINT, self._cmd_address
+            "##mon_cmd_address",
+            S.MONITOR_ADDRESS_HINT,
+            self._cmd_address,
+            imgui.InputTextFlags_.callback_history,
+            self._step_from_address,
         )
+        imgui.set_item_tooltip(S.MONITOR_HISTORY_KEYS)
         # Only now: everything below goes by the text as it is after this frame's typing.
         raw = index.group_address_raw(self._cmd_address)
         entry = index.group_addresses.get(raw) if raw is not None else None
@@ -241,9 +255,15 @@ class MonitorPanel:
         imgui.same_line()
         submitted = False
         if token:
-            submitted = self._cmd_value.render(token, index.formats, inline=True)
+            submitted = self._cmd_value.render(
+                token, index.formats, inline=True, keys=self._cmd_keys
+            )
         else:
             imgui.text_disabled("-")
+        if self._cmd_keys.focus:
+            # The value brought back has no text field: the keys go on in that of the address.
+            self._cmd_keys.focus = False
+            self._cmd_focus_address = True
         address = index.group_address_text(raw) if raw is not None else ""
         protected = self._refusal(address) if raw is not None else ""
         same_line_if_fits(button_width(S.MONITOR_WRITE))
@@ -292,10 +312,57 @@ class MonitorPanel:
             if ((current.dpt or None) if current is not None else None) != given:
                 return
             payload = self._cmd_value.payload()
-            if payload is not None:
-                self._service.send_payload(address, payload)
-        if read:
-            self._service.send_read(address)
+            if payload is not None and self._service.send_payload(address, payload):
+                self._cmd_history.sent(self._entered(address, raw, token))
+        if read and self._service.send_read(address):
+            self._cmd_history.sent(self._entered(address, raw, token))
+
+    def _entered(self, text: str, raw: int | None, token: str | None) -> Command:
+        """What the command bar holds, with ``token`` the type counting for the address."""
+        value = self._cmd_value.keep(token) if token else None
+        return Command(text, raw, token, value)
+
+    def _entered_now(self, index: ProjectIndex) -> Command:
+        raw = index.group_address_raw(self._cmd_address)
+        token = None
+        if raw is not None:
+            entry = index.group_addresses.get(raw)
+            token = (entry.dpt if entry is not None else None) or self._cmd_type.of(raw)
+        return self._entered(self._cmd_address, raw, token)
+
+    def _step(self, older: bool) -> bool:
+        """Show the command sent before (``older``) or after the one shown; False without one.
+        Nothing is sent."""
+        # Filled only once: not from an index that is a few frames behind an edit.
+        index = self._get_current_index()
+        command = self._cmd_history.step(older, self._entered_now(index))
+        if command is None:
+            return False
+        raw = command.raw
+        token = None
+        self._cmd_address = command.text
+        if raw is not None:
+            entry = index.group_addresses.get(raw)
+            given = (entry.dpt or None) if entry is not None else None
+            token = given or command.token
+            self._cmd_type.set(raw, command.token, given)
+        self._cmd_value.bring_back(token, index.formats, command.value)
+        self._cmd_history.shown(self._entered_now(index))
+        return True
+
+    def _step_from_address(self, data: imgui.InputTextCallbackData) -> int:
+        """Up or Down in the address field, which keeps the keyboard and takes the new text."""
+        self._cmd_address = str(data.buf)
+        if self._step(older=data.event_key == imgui.Key.up_arrow):
+            data.delete_chars(0, data.buf_text_len)
+            data.insert_chars(0, self._cmd_address)
+        return 0
+
+    def _step_from_value(self) -> None:
+        """Up or Down in the value field in the frame before. The field brought back is another
+        one, so it is given the keyboard."""
+        if (key := self._cmd_keys.take()) and self._step(older=key < 0):
+            self._cmd_keys.focus = True
 
     def _prefill_from_selection(self, index: ProjectIndex) -> None:
         focused = self._views[MonitorKind.GROUP].focused

@@ -201,6 +201,9 @@ msgstr[1] "{count} Telg."
 msgid "Data Type:"
 msgstr "Datentyp:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Tasten Auf und Ab: zuvor Gesendetes zurückholen"
+
 msgid "Enter a group address to send to it."
 msgstr "Geben Sie eine Gruppenadresse ein, um an sie zu senden."
 

@@ -2,7 +2,7 @@
 
 **Monitor** (`monitor/`, panel "Monitor"): tabs:
 
-- "Group Monitor" (group telegrams from/to bus + GA/value Read/Write command bar, where an address without a type in the project is written as one the user chooses, `widgets/type_choice.py`; Replay/Stop Replay).
+- "Group Monitor" (group telegrams from/to bus + GA/value Read/Write command bar, where an address without a type in the project is written as one the user chooses, `widgets/type_choice.py`; Up and Down in its text fields bring back the last 50 commands sent, `monitor/command_history.py`; Replay/Stop Replay).
 - "Bus Monitor" (real KNXnet/IP bus monitor tunnel, CRI layer 80h, via `packages/editor-app/src/xknxeditor/app/plugins/connection/busmonitor.py`; closes the normal connection while it runs, sending/downloads are refused).
 - "Bus Activity" (the connection's communication other than group telegrams: every frame the app sends, hooked in `ObservableKNXIPInterface*.send_cemi`, plus every received frame that is not a group telegram and not a positive L_Data.con; Group Monitor + Bus Activity hold every frame of the normal connection).
 - "Group Objects" (per-project-GA latest-value table + command bar; sorted by a click on a header through `monitor/object_order.py`, only when something changed, and the rows keep their places while the mouse aims at one).

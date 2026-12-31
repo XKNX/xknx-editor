@@ -202,6 +202,9 @@ msgstr[2] "{count} telg."
 msgid "Data Type:"
 msgstr "Dátový typ:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Klávesy Nahor a Nadol: vrátiť predtým odoslané"
+
 msgid "Enter a group address to send to it."
 msgstr "Zadajte skupinovú adresu, na ktorú sa má odoslať."
 

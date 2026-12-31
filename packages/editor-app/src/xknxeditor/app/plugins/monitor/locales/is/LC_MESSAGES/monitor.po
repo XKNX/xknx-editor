@@ -201,6 +201,9 @@ msgstr[1] "{count} sk."
 msgid "Data Type:"
 msgstr "Gagnagerð:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Örvalyklar upp og niður: sækja aftur það sem var sent áður"
+
 msgid "Enter a group address to send to it."
 msgstr "Sláðu inn hópvistfang til að senda á það."
 

@@ -70,6 +70,9 @@ msgstr "p. ex. 1/2/3"
 msgid "Data Type:"
 msgstr "Tipo de Dado:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Teclas Para cima e Para baixo: recuperar o que foi enviado antes"
+
 msgid "Enter a group address to send to it."
 msgstr "Introduza um endereço de grupo para lhe enviar."
 

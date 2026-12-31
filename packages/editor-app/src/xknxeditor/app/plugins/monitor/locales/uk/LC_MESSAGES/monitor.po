@@ -70,6 +70,9 @@ msgstr "напр. 1/2/3"
 msgid "Data Type:"
 msgstr "Тип даних:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Клавіші «Вгору» та «Вниз»: повернути надіслане раніше"
+
 msgid "Enter a group address to send to it."
 msgstr "Введіть групову адресу, щоб надіслати на неї."
 
