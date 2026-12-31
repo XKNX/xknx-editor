@@ -1,0 +1,8 @@
+{
+  "device": "devices/4_fluorescent_lamp.json",
+  "changed": {
+    "id": 2,
+    "MinLev": 1,
+    "scene_str": "*"
+  }
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -9,7 +10,8 @@ from xknx.io.const import DEFAULT_INDIVIDUAL_ADDRESS
 from xknx.telegram import IndividualAddress
 from xknx.telegram.apci import APCI, MemoryRead, MemoryResponse
 
-from packages.recover.tests._read_device import Contents
+from packages.download.tests.wire_audit_support import capture_master
+from packages.recover.tests._read_device import Contents, system_b
 from xknxeditor.app.plugins.recover.tests._coupler_bus import (
     CouplerBus,
     LineCoupler,
@@ -404,3 +406,44 @@ def test_over_ip_routing_only_the_couplers_of_the_device_are_asked(
         bus.close()
     assert {to for to, _ in read.sent} == {"1.0.0", COUPLER, DEVICE}
     assert _values(read)
+
+
+def _verify(
+    patch: pytest.MonkeyPatch, coupler: LineCoupler, interface: int = 254
+) -> tuple[Read, CouplerBus]:
+    devices = {address: system_b() for address in (DEVICE, OTHER)}
+    for contents in devices.values():
+        contents.properties[0, 56] = (2, b"\x00\xfe")
+    bus = CouplerBus(
+        patch, devices, {COUPLER: coupler}, interface_max_apdu_length=interface
+    )
+    connection: Any = bus.service._api.connection
+    connection.master = SimpleNamespace(raw=capture_master())
+    try:
+        bus.read()
+        for device in bus.contents.values():
+            device.requests.clear()
+        return bus.verify(), bus
+    finally:
+        bus.close()
+
+
+def test_verify_asks_the_coupler_once_and_loses_no_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, bus = _verify(monkeypatch, LineCoupler(55))
+    assert (verified.connections(COUPLER), verified.lost) == (1, 0)
+    assert max(_blocks(bus)) <= 52
+    undisturbed, _ = _verify(monkeypatch, LineCoupler(254))
+    for entry, other in zip(verified.entries, undisturbed.entries, strict=True):
+        assert entry.verify_error is None
+        assert entry.verification is not None
+        assert entry.verification == other.verification
+
+
+def test_verify_stays_within_what_the_interface_takes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, bus = _verify(monkeypatch, LineCoupler(254), interface=15)
+    assert (verified.connections(COUPLER), verified.lost) == (0, 0)
+    assert max(_blocks(bus)) <= 12

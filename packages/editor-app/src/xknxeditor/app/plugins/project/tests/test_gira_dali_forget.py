@@ -9,6 +9,8 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from xknx import XKNX
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app import programming, programming_dali
 from xknxeditor.app.device import Device
@@ -26,7 +28,9 @@ from xknxeditor.dali.gira_model import (
     PID_EVG_ADDRESSES,
     UNASSIGNED_LONG_ADDRESS,
 )
+from xknxeditor.download import route
 from xknxeditor.download.partial import FullDownloadDeclined
+from xknxeditor.download.route import CouplerAnswer, KeptAnswers
 from xknxeditor.download.scope import DownloadScope
 
 from .gira_dali_support import _gateway_app, _PanelFakeProgrammer
@@ -155,6 +159,37 @@ async def test_the_download_asks_first(
     assert not bus.downloads
     await download_device(_XKNX, gateway, scope, confirm_forget=answer(True))
     assert (bus.downloads, asked) == ([scope], [1, 1])
+
+
+async def test_the_couplers_are_asked_again_when_the_tables_were_not_read(
+    gateway: Device, bus: _Bus, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One may pass shorter frames than it told before."""
+    asked = 0
+
+    async def ask(*_: Any) -> CouplerAnswer:
+        nonlocal asked
+        asked += 1
+        return CouplerAnswer(254, reached=True)
+
+    monkeypatch.setattr(route, "ask_coupler", ask)
+    del bus.gateway._tables[11, PID_EVG_ADDRESSES]
+    kept = KeptAnswers()
+
+    async def no(_count: int | None) -> bool:
+        return False
+
+    for _ in range(2):
+        with pytest.raises(FullDownloadDeclined):
+            await download_device(
+                XKNX(),
+                gateway,
+                DownloadScope.PARAMETERS,
+                route_couplers=[IndividualAddress("1.1.0")],
+                coupler_answers=kept,
+                confirm_forget=no,
+            )
+    assert asked == 2 and not bus.downloads
 
 
 async def test_a_download_that_forgets_nothing_does_not_ask(

@@ -2718,8 +2718,14 @@ msgstr "Rastgele adres"
 msgid "Read DALI Bus"
 msgstr "DALI veri yolunu oku"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Salt okunur görünüm. Hiyerarşi, parametre adı öneklerinden mümkün olan en iyi yeniden yapılandırmadır; adlar ve gruplamalar yaklaşık olabilir. Değer yazma henüz kullanılamaz."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Ayarlar yalnızca projeye kaydedilir, indirme bunları göndermez. Ekrana aktarmak için {button} ve üreticinin programını kullanın."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Değişiklikler projeye kaydedilir. Kayıtlı DALI verilerini ağ geçidine {button} ile gönderin: normal indirme yalnızca cihazın parametrelerini gönderir."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Değişiklikler projeye kaydedilir. Kayıtlı DALI verilerini ağ geçidine {tab} sekmesindeki programlama düğmeleriyle gönderin: normal indirme yalnızca cihazın parametrelerini gönderir."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "{object_index} nesnesinden DALI veri yolu okunuyor…"

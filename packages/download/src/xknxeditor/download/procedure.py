@@ -1461,6 +1461,12 @@ class LoadProcedureRunner:
         return self._long_frames.lost
 
     @property
+    def lost_long_frames(self) -> bool:
+        """Whether any long frame of the run got no answer, also when the run went on with
+        shorter ones."""
+        return self._long_frames.ever_lost
+
+    @property
     def longest_frame(self) -> int:
         """The longest APDU that got through to the device or back."""
         return self._long_frames.longest

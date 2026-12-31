@@ -168,7 +168,9 @@ async def test_download_device_sets_the_domain_address_first(
         order.append(f"download {kwargs['commission_domain_address']!r}")
         return SimpleNamespace()
 
-    async def no_route(xknx: object, couplers: object, limit: int | None) -> int | None:
+    async def no_route(
+        xknx: object, couplers: object, limit: int | None, kept: object
+    ) -> int | None:
         return limit
 
     monkeypatch.setattr(usb, "ensure_rf_domain_address", ensure)
@@ -313,7 +315,9 @@ async def test_download_device_keeps_a_local_interfaces_domain(
     async def download(*args: Any, **kwargs: Any) -> object:
         return SimpleNamespace()
 
-    async def no_route(xknx: object, couplers: object, limit: int | None) -> int | None:
+    async def no_route(
+        xknx: object, couplers: object, limit: int | None, kept: object
+    ) -> int | None:
         return limit
 
     monkeypatch.setattr(usb, "ensure_rf_domain_address", ensure)
@@ -406,7 +410,9 @@ async def test_download_device_commissions_an_ip_device(
         seen.append(kwargs)
         return SimpleNamespace()
 
-    async def no_route(xknx: object, couplers: object, limit: int | None) -> int | None:
+    async def no_route(
+        xknx: object, couplers: object, limit: int | None, kept: object
+    ) -> int | None:
         return limit
 
     monkeypatch.setattr(programming, "download", download)
