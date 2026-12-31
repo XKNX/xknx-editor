@@ -69,6 +69,8 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
         "canceled_by_user": item.canceled_by_user,
         "awaiting_overwrite_answer": item.open_overwrite_question is not None,
     }
+    if item.open_overwrite_question is not None and item.devices_to_forget != 0:
+        entry["devices_to_forget"] = item.devices_to_forget
     if (
         item.open_serial_number_question is not None
         and item.serial_number_asked is not None
@@ -227,7 +229,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (the result sections of a device info: [{section, rows: [{label, value, tone?}]}], tone
         "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
         canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the
-        application in the device: answer with connection_answer_overwrite), when asked
+        application in the device, or with devices_to_forget whether a DALI gateway may forget so
+        many lamps and sensors, null when it did not tell all: answer with connection_answer_overwrite), when asked
         awaiting_serial_number_answer {found, stored, at_address, scope_after_yes, other_device} (the secured device
         in programming mode, or with at_address the device that answers at the address, has another
         serial number; scope_after_yes is the scope of the download a yes starts: that of this one,
@@ -510,7 +513,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Answer the question a running download (``operation_id`` of connection_operations, or
         its device by ``node_id`` or ``device_address``) asks in the Operations panel when the device holds another
         application (awaiting_overwrite_answer in connection_operations): ``overwrite`` true
-        is its Yes (a full download overwrites the application), false its No. Returns
+        is its Yes (a full download overwrites the application), false its No. With
+        ``devices_to_forget`` there, it asks instead whether a DALI gateway may forget so many
+        lamps and sensors the project does not know: true downloads all the same. Returns
         {answered: true}."""
         service = _operations()
 

@@ -685,6 +685,15 @@ msgstr "Podatki vtičnika {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Najdene naprave DALI in njihove dodelitve"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Svetilke in senzorji v prehodu, ki jih projekt ne pozna: {count}. S tem prenosom jih prehod pozabi. Če jih želite ohraniti, najprej preberite linijo DALI na zavihku »{tab}« in rezultat prevzemite v projekt."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Prehod ni sporočil vseh svetilk in senzorjev, ki jih pozna. S tem prenosom pozabi tiste, ki jih projekt ne pozna."
+
+msgid "Download anyway?"
+msgstr "Vseeno prenesti?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Shranjene scene DALI, časovno krmiljenje in imena (kanal {channel})"
 
