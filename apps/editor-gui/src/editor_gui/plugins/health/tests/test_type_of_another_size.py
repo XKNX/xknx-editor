@@ -197,7 +197,10 @@ def test_an_import_names_those_whose_type_it_changed(
     )
     (expected,) = (line for line in _health(editor) if "1/1/1" in line)
     assert text.splitlines()[-1] == expected
-    assert "1/1/2" not in text
+    # Only its new name is told.
+    assert [line for line in text.splitlines() if "1/1/2" in line] == [
+        '1/1/2: "Light 1/1/2" -> "Two"'
+    ]
     # The result says it, so no message beside it.
     assert _told(editor) == []
 
@@ -287,14 +290,17 @@ async def test_mcp_returns_what_the_message_says(
         assert _told(editor) == []
 
 
-def test_linking_objects_of_a_new_address_tells_nothing_of_its_type(
+def test_linking_objects_of_a_new_address_tells_nothing_of_its_size(
     editor: Editor,
 ) -> None:
-    """The type is set before there are links: only an edit of the type is told here."""
+    """The type is set before there are links: only an edit of the type is told with the sizes.
+    The link itself tells that the types differ."""
     co = _one_bit(editor)
     ga = editor.group_address("1/1/1", "9.001")
     editor.link(co, ga)
-    assert _told(editor) == []
+    (text,) = _told(editor)
+    assert "1.001 " in text and "9.001 " in text
+    assert "1 Bit" not in text and "2 Bytes" not in text
 
 
 def test_nested_edits_are_noticed_by_each_caller(editor: Editor) -> None:

@@ -95,10 +95,7 @@ class LinkedObjectsMixin(Declared):
     def linked_group_objects(self, ga_id: int) -> tuple[LinkedGroupObject, ...] | None:
         """The group objects linked with a group address, by device and object number, those of
         devices without product data last. None while another thread holds the project."""
-        devices = {
-            device.node_id: (index, device)
-            for index, device in enumerate([*self.devices, *self.unloaded_devices])
-        }
+        devices = self._devices_in_order()
         loaded = len(self.devices)
         known = self._objects_by_id()
         found: list[tuple[tuple[bool, int, int], LinkedGroupObject]] = []
@@ -201,6 +198,14 @@ class LinkedObjectsMixin(Declared):
             )
             for ref in function.group_addresses
         )
+
+    @revision_cached
+    def _devices_in_order(self) -> dict[int, tuple[int, Device | UnloadedDevice]]:
+        """Every device by its node id with its place, those without product data last."""
+        return {
+            device.node_id: (index, device)
+            for index, device in enumerate([*self.devices, *self.unloaded_devices])
+        }
 
     @revision_cached
     def _links_by_group_address(self) -> dict[int, list[DeviceLinkInfo]]:

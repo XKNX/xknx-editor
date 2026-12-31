@@ -40,6 +40,9 @@ msgstr "Nincs beállítva átjárócím."
 msgid "The interface does not support bus monitor mode."
 msgstr "Az interfész nem támogatja a buszmonitor módot."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "A buszmonitor nem támogatja a KNX IP Secure-t, amellyel ez az interfész legutóbb csatlakozott."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Ennél a kapcsolattípusnál a buszmonitor nem támogatott. Tunneling kapcsolat szükséges hozzá."
 

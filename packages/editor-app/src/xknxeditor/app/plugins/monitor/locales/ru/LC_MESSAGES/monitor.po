@@ -163,6 +163,9 @@ msgstr "Запустить мониторинг шин"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Мониторинг шин подключает интерфейс в режиме мониторинга шин. Пока он работает, обычное соединение закрыто: в это время ничего нельзя отправить или загрузить. После остановки мониторинга шин обычное соединение восстанавливается.\n\nЗапустить мониторинг шин?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Мониторинг шин не поддерживает KNX IP Secure, с которым этот интерфейс был подключён в последний раз."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Мониторинг шин не поддерживается для этого типа подключения. Для него требуется туннельное подключение."
 

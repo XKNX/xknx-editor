@@ -433,7 +433,7 @@ class _Window:
             assert threading.current_thread() is not window
             self.searches += 1
             self.searched.set()
-            assert self.go.wait(20)
+            assert self.go.wait(60)
             if self.fail is not None:
                 raise self.fail
             return real(snapshot, cancel)

@@ -14,6 +14,7 @@ import shutil
 import tempfile
 import threading
 import time
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, cast
@@ -265,12 +266,17 @@ def save_settings(name: str, data: dict[str, Any]) -> bool:
 
 
 def save_changed_settings(
-    name: str, data: dict[str, Any], defaults: dict[str, Any]
+    name: str,
+    data: dict[str, Any],
+    defaults: dict[str, Any],
+    *,
+    by_entry: Collection[str] = (),
 ) -> None:
     """Save the entries of ``data`` this editor changed since it loaded or saved ``<name>.json``
     last. Everything else stays as it is in the file: what another editor changed meanwhile, and
     what a newer version stored that this one does not know. ``defaults`` are the values this editor
-    used for what the file did not hold.
+    used for what the file did not hold. The values of ``by_entry`` are dicts of which each entry
+    counts on its own.
 
     For settings kept in memory and saved together; the others load the file, change their entry
     and save it (:func:`save_settings`)."""
@@ -281,10 +287,31 @@ def save_changed_settings(
         stored = load_settings(name)
         for key, value in data.items():
             if key not in stored or key not in known or known[key] != value:
+                if key in by_entry:
+                    value = _changed_entries(stored.get(key), known.get(key), value)
                 stored[key] = value
         # This editor still has its own values, also where another one changed the file: without
         # that they would count as changed here at the next save, and take the change back.
         _known[path] = {**stored, **data} if save_settings(name, stored) else before
+
+
+def _changed_entries(stored: object, known: object, value: object) -> object:
+    """The dict ``stored`` with the entries that differ between ``known`` and ``value``."""
+    if not (isinstance(stored, dict) and isinstance(value, dict)):
+        return value
+    before = cast(dict[str, object], known if isinstance(known, dict) else {})
+    after = cast(dict[str, object], value)
+    others = {
+        key: entry
+        for key, entry in cast(dict[str, object], stored).items()
+        if key in after or key not in before
+    }
+    changed = {
+        key: entry
+        for key, entry in after.items()
+        if key not in before or before[key] != entry
+    }
+    return {**others, **changed}
 
 
 def _with_what_was_lost(path: Path, data: dict[str, Any]) -> dict[str, Any]:

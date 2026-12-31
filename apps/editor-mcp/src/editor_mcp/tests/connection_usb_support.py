@@ -36,6 +36,7 @@ class _UsbConnection:
         self.startup_question_open = False
         self.connect_error = None
         self.retry_target = None
+        self.secured: bool | None = None
         self.connection_type = "tunneling"
         self.scanning = False
         self.gateways: tuple[Any, ...] = ()

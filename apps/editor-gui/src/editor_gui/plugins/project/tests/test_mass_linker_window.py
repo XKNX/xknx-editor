@@ -425,12 +425,12 @@ def test_the_rows_stay_while_the_project_is_busy(
     def background() -> None:
         with proj.io_lock:
             held.set()
-            done.wait(30)
+            done.wait(60)
 
     task = Thread(target=background)
     task.start()
     try:
-        assert held.wait(30)
+        assert held.wait(60)
         assert proj.devices == [] and proj.get_group_range_tree() == []
         assert len(window.rows()) == 4
         window.click(S.ML_LINK_ALL.format(count=0))

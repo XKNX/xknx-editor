@@ -332,11 +332,11 @@ msgstr "Poznejših korakov ni mogoče shraniti kot varnostno kopijo: {error}\n\n
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekt se je med izdelavo varnostne kopije spremenil, zato korak ni bil obnovljen. Poskusite znova."
 
-msgid "Before import"
-msgstr "Pred uvozom"
+msgid "Before replacement"
+msgstr "Pred zamenjavo"
 
-msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
-msgstr "Projekt, ki je bil pred uvozom v {name}, je bil ohranjen kot varnostna kopija, glejte {menu}: {path}"
+msgid "The project that was in {name} before was kept as a backup, see {menu}: {path}"
+msgstr "Projekt, ki je bil prej v {name}, je bil ohranjen kot varnostna kopija, glejte {menu}: {path}"
 
 msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
 msgstr "V {name} ni bilo nepoškodovanega projekta, zato njegova varnostna kopija ni bila ustvarjena. Datoteka je bila ohranjena kot {path}."

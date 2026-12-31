@@ -30,6 +30,7 @@ from xknxeditor.app.local_time import RecentText
 from xknxeditor.app.plugins.connection.busmonitor import TP1Acknowledgement
 from xknxeditor.app.plugins.connection.messages import S as CONNECTION_S
 from xknxeditor.app.plugins.connection.service import (
+    SECURED_OPERATION_RUNS,
     SHOWN_BY_CALLER,
     BusmonitorState,
     send_failure_text,
@@ -41,6 +42,7 @@ from xknxeditor.app.plugins.connection.write_guard import (
     protected_allows,
     protected_reason,
 )
+from xknxeditor.app.plugins.monitor import frames
 from xknxeditor.app.plugins.monitor.address_filter import AddressFilters
 from xknxeditor.app.plugins.monitor.frames import (
     L_DATA_CON,
@@ -168,6 +170,9 @@ class MonitorService:
         # every new writer.
         self._writers: dict[int, set[int]] = {}
         self._writers_read: tuple[int, int] = (-1, 0)
+        self._writers_keys = 0
+        # Brings the keys of secured telegrams up to date (see GroupKeys.refresh). Set by the host.
+        self.refresh_group_keys: Callable[[], None] = lambda: None
         self._writers_version = 0
         # The open connection (or the bus monitor's, while that is on) is lost at the moment.
         self._link_lost = False
@@ -604,7 +609,10 @@ class MonitorService:
     def read_group_log(self, last: MonitorRecord | None) -> LogPart:
         """The entries of the Group Monitor after ``last`` (see :meth:`TelegramLog.read_on`), so
         a caller can add new ones to what it derived from the others."""
-        return self.channels[MonitorKind.GROUP].log.read_on(last)
+        # The version first: what is decoded with newer keys is only read once more.
+        version = frames.group_keys_version()
+        part = self.channels[MonitorKind.GROUP].log.read_on(last)
+        return part._replace(keys_version=version)
 
     def is_group_recording(self) -> bool:
         """Whether the Group Monitor records now: it is started, and connected."""
@@ -658,7 +666,13 @@ class MonitorService:
         Group Monitor's log (both raw), received from the bus: the app's own telegrams are left
         out. Read incrementally, only the records added since the last call; the first value
         grows whenever a new pair was seen (or the log was cleared or trimmed), so a caller can
-        cache what it derives from the second. Call on the UI thread; do not change the dict."""
+        cache what it derives from the second. All are read again once there are other group keys.
+        Call on the UI thread; do not change the dict."""
+        self.refresh_group_keys()
+        version = frames.group_keys_version()
+        if version != self._writers_keys:
+            self._writers_keys = version
+            self._writers_read = (-1, 0)
         log = self.channels[MonitorKind.GROUP].log
         generation, seen = self._writers_read
         added = log.since(generation, seen)
@@ -770,7 +784,9 @@ class MonitorService:
         write = isinstance(payload, GroupValueWrite)
         if reason := self.secure_sender_refusal(address, write=write):
             text = (
-                CONNECTION_S.NO_SECURE_SENDER_WRITE
+                CONNECTION_S.REFUSED_BUSY
+                if reason == SECURED_OPERATION_RUNS
+                else CONNECTION_S.NO_SECURE_SENDER_WRITE
                 if write
                 else CONNECTION_S.NO_SECURE_SENDER_READ
             )
@@ -813,8 +829,8 @@ class MonitorService:
 
     def start_replay(self, records: Iterable[MonitorRecord]) -> ReplayPlan:
         """Send the group telegrams of ``records`` again with their timing, on a worker thread.
-        Data Secure telegrams are skipped."""
-        plan = build_plan(records)
+        Data Secure telegrams and those to a secured group address are skipped."""
+        plan = build_plan(records, self._connection.is_secured)
         if plan.skipped_secure:
             # The window tells how many, in the user's language.
             self._warn(
