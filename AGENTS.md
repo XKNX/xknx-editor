@@ -51,6 +51,7 @@ A new feature adds one line of at most about 150 characters here. Write details 
 Guides for longer tasks. Not every agent finds them by itself, so read the matching one first:
 
 - A device rejects a download ("entered ERROR state"), or it differs from an ETS recording: [fix-application-download](.agents/skills/fix-application-download/SKILL.md)
+- A manufacturer's app (DCA) or device tab is added or extended: [implement-manufacturer-tool](.agents/skills/implement-manufacturer-tool/SKILL.md)
 
 ## Commands
 
