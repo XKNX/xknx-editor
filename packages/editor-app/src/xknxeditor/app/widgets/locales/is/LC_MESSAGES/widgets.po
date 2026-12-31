@@ -419,6 +419,9 @@ msgstr "Viðmiðunarbæti:"
 msgid "Not in the reference"
 msgstr "Ekki í viðmiðuninni"
 
+msgid "Not determined"
+msgstr "Ekki ákvarðað"
+
 msgid "{size} B"
 msgstr "{size} B"
 

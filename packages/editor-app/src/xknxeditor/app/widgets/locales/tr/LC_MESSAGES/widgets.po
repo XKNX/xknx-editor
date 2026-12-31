@@ -410,6 +410,9 @@ msgstr "Referans baytı:"
 msgid "Not in the reference"
 msgstr "Referansta yok"
 
+msgid "Not determined"
+msgstr "Belirlenmedi"
+
 msgid "{size} B"
 msgstr "{size} B"
 

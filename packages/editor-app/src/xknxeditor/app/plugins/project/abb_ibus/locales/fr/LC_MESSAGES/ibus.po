@@ -295,6 +295,9 @@ msgstr "Toujours"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "Un convertisseur de secours : ses valeurs se trouvent sur la page « Secours »"
 
+msgid "An operation is still running."
+msgstr "Une opération est encore en cours."
+
 msgid "Analog (0-10 V)"
 msgstr "Analogique (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Vanne de refroidissement"
 msgid "Cooling without sun"
 msgstr "Refroidissement sans soleil"
 
+msgid "Correct the values entered first."
+msgstr "Corrigez d'abord les valeurs saisies."
+
 msgid "Counter pulses"
 msgstr "Impulsions de comptage"
 
@@ -1116,6 +1122,9 @@ msgstr "Vue d'ensemble de l'énergie"
 
 msgid "Energy Today"
 msgstr "Énergie aujourd'hui"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "Saisissez un nombre de {minimum} à {maximum}."
 
 msgid "Error"
 msgstr "Erreur"
@@ -1923,6 +1932,9 @@ msgstr "Non pris en charge"
 
 msgid "Not used"
 msgstr "Non utilisé"
+
+msgid "Nothing has been changed."
+msgstr "Rien n'a été modifié."
 
 msgid "Number"
 msgstr "Numéro"
@@ -3372,6 +3384,9 @@ msgstr "Mardi"
 
 msgid "Tungsten (falling edge)"
 msgstr "Tungstène (fin de phase)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Activez d'abord « {option} »."
 
 msgid "Twilight"
 msgstr "Crépuscule"

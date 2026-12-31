@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
+import time
 from collections.abc import Iterator
 from concurrent.futures import Future
 from pathlib import Path
@@ -22,7 +23,10 @@ from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
 from xknxeditor.app.plugins.connection.tests.led_bus import no_pauses
 from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP
-from xknxeditor.app.plugins.project.tests.programming_led_support import LedEditor
+from xknxeditor.app.plugins.project.tests.programming_led_support import (
+    LedEditor,
+    stop_within,
+)
 
 _FIRST, _SECOND = "1.1.30", "1.1.31"
 _WAIT = 60.0
@@ -63,7 +67,7 @@ class _McpEditor(LedEditor):
 def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_McpEditor]:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     no_pauses(monkeypatch)
-    monkeypatch.setattr(programming_led, "STOP_TIMEOUT", 0.4)
+    stop_within(monkeypatch, _WAIT)
     monkeypatch.setattr(programming_led, "_SCAN_SECONDS", 0.05)
     editor = _McpEditor(tmp_path, monkeypatch)
     editor.api.catalog = CatalogService(tmp_path / "tools.xknxcatalog")
@@ -74,11 +78,14 @@ def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_McpEdi
 
 def test_on_and_off_and_the_status_tells(editor: _McpEditor) -> None:
     assert editor.call("connection_status")["programming_mode"] is None
+    started = time.monotonic()
     result = editor.switch_led(True, device_address=_FIRST)
     assert result["status"] == "on" and result["node_id"] == editor.first.node_id
     assert editor.leds.lit == [_FIRST]
     status = editor.call("connection_status")["programming_mode"]
-    assert 590 <= status.pop("seconds_left") <= 600
+    # Ten minutes, less at most what the test took so far.
+    elapsed = time.monotonic() - started
+    assert round(600 - elapsed) <= status.pop("seconds_left") <= 600
     assert status == {
         "node_id": editor.first.node_id,
         "address": _FIRST,

@@ -41,6 +41,7 @@ from xknxeditor.download.image import (
     MovedTables,
     _communication_by_link,
     _group_communication_relative_segments,
+    communication_follows_links,
     table_ranges,
 )
 from xknxeditor.download.image import (
@@ -974,6 +975,50 @@ def test_communication_follows_links_unless_the_factory_image_holds_the_table(
         )
         is by_link
     )
+
+
+@pytest.mark.parametrize("mask", ["MV-0012", "MV-0020", "MV-0701", "MV-0705"])
+def test_communication_follows_links_knows_where_a_table_in_memory_lies(
+    mask: str,
+) -> None:
+    """The answer is the one the table is built by: at its offset in the code segment."""
+    application = cast(Application, _application(mask))
+    own = _factory(FactoryLocation.MEMORY, 0, 0, _BASE + _TABLE)
+    elsewhere = _factory(FactoryLocation.MEMORY, 0, 0, _BASE)
+    assert communication_follows_links(application, None)
+    assert communication_follows_links(application, elsewhere)
+    assert not communication_follows_links(application, own)
+
+
+def test_communication_follows_links_in_relative_memory() -> None:
+    stub = _application("MV-07B0")
+    # The product data of a System B device names no code segment for its tables.
+    stub.program.static.address_table.code_segment = None
+    application = cast(Application, stub)
+    own = _factory(FactoryLocation.RELATIVE_MEMORY, 3, 7, 0)
+    assert communication_follows_links(application, None)
+    assert not communication_follows_links(application, own)
+
+    # Nor does a code segment that is a relative one make it a table in memory.
+    stub.program.static.address_table.code_segment = "RS-01"
+    stub.program.static.code.relative_segment.append(SimpleNamespace(id="RS-01"))
+    assert communication_follows_links(application, None)
+    assert not communication_follows_links(application, own)
+
+
+def test_no_flag_follows_a_link_in_a_table_no_download_writes() -> None:
+    # System 300 with its tables in memory: only the count of the addresses is written.
+    assert not communication_follows_links(
+        cast(Application, _application("MV-0300")), None
+    )
+    # A group object table without a place, and one in a segment that is not there.
+    application = _application("MV-0701")
+    application.program.static.com_object_table.code_segment = None
+    assert not communication_follows_links(cast(Application, application), None)
+    application.program.static.com_object_table.code_segment = "AS-none"
+    assert not communication_follows_links(cast(Application, application), None)
+    application.program.static.com_object_table = None
+    assert not communication_follows_links(cast(Application, application), None)
 
 
 @pytest.mark.parametrize(

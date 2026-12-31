@@ -427,6 +427,9 @@ msgstr "Referenčný bajt:"
 msgid "Not in the reference"
 msgstr "Nie je v referencii"
 
+msgid "Not determined"
+msgstr "Nie je určené"
+
 msgid "{size} B"
 msgstr "{size} B"
 

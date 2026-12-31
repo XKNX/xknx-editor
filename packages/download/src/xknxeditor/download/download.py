@@ -14,7 +14,7 @@ import functools
 import inspect
 import itertools
 import logging
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, NamedTuple, NoReturn
 
@@ -110,6 +110,7 @@ if TYPE_CHECKING:
 
     from .data_secure import DeviceSecurity
     from .image import DownloadImage, GroupCommunication
+    from .partial import TableState
     from .preflight import PreflightReport
     from .programmer import ConnectionManager
     from .project_data import SeedDevice
@@ -373,9 +374,10 @@ def _full_procedure(
     image: DownloadImage,
     application2: Application | None,
 ) -> list[object] | None:
-    """The application's full Load procedure, for a preview of a partial one: a property it
-    writes with different values is a step of the procedure even where the partial one writes
-    it once (e.g. a handshake whose start is left out). ``None`` when it does not resolve."""
+    """The application's full Load procedure, for the group tables a partial one does not load
+    and for its preview: a property it writes with different values is a step of the procedure
+    even where the partial one writes it once (e.g. a handshake whose start is left out).
+    ``None`` when it does not resolve."""
     try:
         return resolve_download_controls(
             application,
@@ -386,7 +388,7 @@ def _full_procedure(
             module_controls=image.module_load_controls,
         )
     except DownloadError as exc:
-        logger.debug("preflight: full procedure not resolved: %s", exc)
+        logger.debug("full procedure not resolved: %s", exc)
         return None
 
 
@@ -417,12 +419,15 @@ async def _partial_scope(
     confirm_full_download: Callable[[str], Awaitable[bool]] | None,
     application2: Application | None = None,
     mask_check: DeviceMaskCheck | None = None,
+    tables: Sequence[TableState] = (),
 ) -> _ScopeCheck:
     """The scope to download after checking the device's application (and the product's second
-    application program ``application2``), and its mask with ``mask_check``."""
+    application program ``application2``), and its mask with ``mask_check``. For a partial
+    scope also ``tables``, the group tables it does not load."""
     from .partial import (
         DifferentProgramLoaded,
         FullDownloadDeclined,
+        check_group_tables,
         partial_download_mismatch,
     )
     from .programmer import DeviceProgrammer
@@ -450,6 +455,8 @@ async def _partial_scope(
         reason = await partial_download_mismatch(
             programmer, application, resources, application2, mask_check
         )
+        if reason is None and scope in _PARTIAL_SCOPES:
+            await check_group_tables(programmer, tables)
     except ManagementConnectionError as exc:
         if not prefer:
             raise
@@ -480,6 +487,31 @@ async def _partial_scope(
             "Aborting on user request (PromptBeforeFullDownload)"
         )
     return _ScopeCheck(scope)
+
+
+def _tables_left_out(
+    application: Application,
+    master: MasterData | None,
+    image: DownloadImage,
+    scope: DownloadScope,
+    controls: Sequence[object],
+    application2: Application | None,
+) -> tuple[TableState, ...]:
+    """The group tables a partial download with ``controls`` relies on being loaded; none for
+    another scope."""
+    if scope not in _PARTIAL_SCOPES:
+        return ()
+    from .partial import tables_left_out
+
+    full = _full_procedure(application, master, image, application2)
+    if full is None:
+        return ()
+    return tables_left_out(
+        full,
+        controls,
+        _object_types(application, master),
+        device_mask_version(application),
+    )
 
 
 _TABLE_SCOPES = frozenset(
@@ -1043,6 +1075,7 @@ async def download(
     in_programming_mode: bool = False,
     waiting: Callable[[], None] | None = None,
     memory_progress: Callable[[int, int], None] | None = None,
+    long_frame_lost: Callable[[], None] | None = None,
 ) -> DownloadResult:
     """Download ``application`` into the device at ``individual_address``.
 
@@ -1103,7 +1136,9 @@ async def download(
     sent ends it with that result, as the reset can't be called back.
 
     A partial download first checks that the device runs the application and fails with
-    :class:`~.partial.DifferentProgramLoaded` otherwise. An application that prefers a
+    :class:`~.partial.DifferentProgramLoaded` otherwise, and with
+    :class:`~.partial.GroupTablesNotLoaded` when the device tells that its address or
+    association table is not loaded and the download does not load it. An application that prefers a
     partial download (``PreferPartialDownloadIfApplicationLoaded``) gets one on a full
     download when that check passes; when it does not, the full download asks
     ``confirm_full_download`` with the reason first if the application wants that
@@ -1138,7 +1173,8 @@ async def download(
 
     ``progress`` is called ``(done, total)`` in load controls after each control,
     ``memory_progress`` ``(done, total)`` in octets while a control writes memory (see
-    :meth:`.procedure.LoadProcedureRunner.run`).
+    :meth:`.procedure.LoadProcedureRunner.run`). ``long_frame_lost`` is called after an attempt
+    in which a long frame got no answer: something on the way may pass less than it told.
     """
     if tool_key is not None and security is None:
         raise DownloadError("writing the Tool Key needs a secured download")
@@ -1339,6 +1375,7 @@ async def download(
             confirm_full_download,
             application2,
             mask_check,
+            _tables_left_out(application, master, image, scope, controls, application2),
         )
     )
     application_loaded = checked.application_loaded
@@ -1471,6 +1508,8 @@ async def download(
                 writes_begun = writes_begun or runner.state_mutated
                 key_loaded = key_loaded or runner.tool_key_loaded
                 key_sent = key_sent or runner.tool_key_sent
+                if long_frame_lost is not None and runner.lost_long_frames:
+                    long_frame_lost()
                 # Ensure the connection is closed even if the procedure omits a trailing
                 # Disconnect or fails partway through.
                 await manager.close()
@@ -1593,6 +1632,7 @@ async def preflight(
     application2: Application | None = None,
     access_key: int = FREE_ACCESS_KEY,
     read_more: ReadMore | None = None,
+    long_frame_lost: Callable[[], None] | None = None,
 ) -> PreflightReport:
     """Report what :func:`download` would change on the device, changing nothing.
 
@@ -1607,7 +1647,8 @@ async def preflight(
     shorter ones. ``xknx`` has to be started. ``application2`` is the product's second
     application program and ``access_key`` the project's access key, as for :func:`download`.
     ``read_more`` gets the finished report and the connection, to read more of the device and
-    add it (only to read: a preview writes nothing).
+    add it (only to read: a preview writes nothing). ``long_frame_lost`` is called as for
+    :func:`download`.
     """
     prepared_steps: list[object] = []
     if prepared is not None:
@@ -1705,4 +1746,6 @@ async def preflight(
                 exc,
             )
         finally:
+            if long_frame_lost is not None and runner.lost_long_frames:
+                long_frame_lost()
             await manager.close()

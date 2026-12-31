@@ -410,6 +410,9 @@ msgstr "Vertailutavu:"
 msgid "Not in the reference"
 msgstr "Ei vertailussa"
 
+msgid "Not determined"
+msgstr "Ei määritetty"
+
 msgid "{size} B"
 msgstr "{size} t"
 

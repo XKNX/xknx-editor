@@ -119,9 +119,7 @@ class E64Window:
         self._rects: dict[str, list[Rect]] = {}
         self.panel = PluginParamsPanel(
             _on_edit=lambda *_: pytest.fail("unexpected edit"),
-            _mapping_for=lambda _: SimpleNamespace(
-                blob_reader="dali_backup", provider="", title="e64"
-            ),
+            _mapping_for=project.plugin_mapping,
             _generation=lambda: project.generation,
             _e64_write=project.edit_e64pro,
             _e64_project=project,

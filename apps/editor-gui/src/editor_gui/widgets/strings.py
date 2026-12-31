@@ -684,6 +684,11 @@ class WidgetStrings(BaseStrings, WidgetMessages):
         return _("Not in the reference")
 
     @property
+    def HEX_NOT_DETERMINED(self) -> str:
+        # Beside a byte of a memory image, in place of its value: the image gives none for it.
+        return _("Not determined")
+
+    @property
     def RICH_TEXT_BOLD(self) -> str:
         return _("Bold")
 

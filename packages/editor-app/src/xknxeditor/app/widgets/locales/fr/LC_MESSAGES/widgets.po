@@ -418,6 +418,9 @@ msgstr "Octet de référence :"
 msgid "Not in the reference"
 msgstr "Absent de la référence"
 
+msgid "Not determined"
+msgstr "Non déterminé"
+
 msgid "{size} B"
 msgstr "{size} o"
 

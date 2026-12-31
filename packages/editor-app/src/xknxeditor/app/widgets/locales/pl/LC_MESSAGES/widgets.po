@@ -418,6 +418,9 @@ msgstr "Bajt odniesienia:"
 msgid "Not in the reference"
 msgstr "Brak w odniesieniu"
 
+msgid "Not determined"
+msgstr "Nie określono"
+
 msgid "{size} B"
 msgstr "{size} B"
 

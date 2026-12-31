@@ -313,6 +313,18 @@ msgstr "Дані плагіна {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Знайдені пристрої DALI та їхні призначення"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Світильники та датчики у шлюзі, яких немає у проєкті: {count}. Після цього завантаження шлюз їх забуде. Щоб зберегти їх, спочатку прочитайте лінію DALI на вкладці «{tab}» і перенесіть результат у проєкт."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Шлюз повідомив не про всі відомі йому світильники та датчики. Після цього завантаження він забуде ті, яких немає у проєкті."
+
+msgid "Download anyway?"
+msgstr "Усе одно завантажити?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Збережені сцени DALI, керування за часом та імена (канал {channel})"
+
 msgid "Line and individual address"
 msgstr "Лінія та індивідуальна адреса"
 
@@ -1807,6 +1819,12 @@ msgstr "Прийняти його серійний номер і запрогр�
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Серійний номер {serial} прийнято: програмування починається знову з ним."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Серійний номер {serial} не прийнято, і програмування не починається."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Тим часом проєкт було закрито або пристрій змінився."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Серійний номер {serial} прийнято: програмування починається знову й завантажує в пристрій усе ({scope})."
 
@@ -1815,6 +1833,15 @@ msgstr "Ви бажаєте перезаписати прикладну прог
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Прикладна програма, завантажена в пристрій, не відповідає прикладній програмі в проєкті. Спробуйте повне завантаження замість часткового."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Не завантажено в пристрої: {tables}. Часткове завантаження цього не завантажує, тому нічого не було записано. Завантажте весь застосунок ({scope})."
+
+msgid "address table"
+msgstr "таблиця групових адрес"
+
+msgid "association table"
+msgstr "таблиця групових зв'язків"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Цьому пристрою потрібні майстер-дані KNX, які поки не вдалося завантажити. Запустіть операцію знову, коли редактор матиме підключення до інтернету."
@@ -2718,8 +2745,14 @@ msgstr "Випадкова адреса"
 msgid "Read DALI Bus"
 msgstr "Прочитати шину DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Перегляд лише для читання. Ієрархія — найкраща можлива реконструкція з префіксів імен параметрів; імена та групування можуть бути приблизними. Запис значень поки недоступний."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Налаштування зберігаються лише у проєкті, завантаження їх не передає. Щоб перенести їх на дисплей, використовуйте {button} і програму виробника."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Зміни зберігаються у проєкті. Надішліть збережені дані DALI до шлюзу за допомогою {button}: звичайне завантаження передає лише параметри пристрою."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Зміни зберігаються у проєкті. Надішліть збережені дані DALI до шлюзу кнопками програмування на вкладці {tab}: звичайне завантаження передає лише параметри пристрою."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Читання шини DALI з об'єкта {object_index}…"
@@ -3905,6 +3938,15 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} байт"
 msgstr[1] "{count} байти"
 msgstr[2] "{count} байтів"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Не визначено цим образом: {count} байт (\"--\", не порівнюється, зберігається як 00)"
+msgstr[1] "Не визначено цим образом: {count} байти (\"--\", не порівнюється, зберігається як 00)"
+msgstr[2] "Не визначено цим образом: {count} байтів (\"--\", не порівнюється, зберігається як 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Не вдається побудувати групові таблиці: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Розбіжність: {bytes} від пристрою {locations}."
@@ -7398,3 +7440,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} пристрій пропущено: тим часом його було переміщено або видалено."
 msgstr[1] "{count} пристрої пропущено: тим часом їх було переміщено або видалено."
 msgstr[2] "{count} пристроїв пропущено: тим часом їх було переміщено або видалено."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} з {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (струм блока живлення невідомий)"

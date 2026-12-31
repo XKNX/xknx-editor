@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import pytest
 
+from xknxeditor.namespaces.intermediate import ApplicationProgram
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
@@ -54,14 +55,13 @@ def _place(number: int, place: int, argument: str) -> str:
     )
 
 
-def _shared(
+def _program(
     parameters: str,
     refs: str,
     dynamic: str,
     modules: str = "",
     static: str = "",
-) -> dict[str, bool]:
-    """Whether each setting in use shares its place, by its param-ref without the program."""
+) -> ApplicationProgram:
     xml = f"""<?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns="http://knx.org/xml/project/20" CreatedBy="test" ToolVersion="1">
   <ManufacturerData><Manufacturer RefId="M-00FA"><ApplicationPrograms>
@@ -74,6 +74,7 @@ def _shared(
         <ParameterTypes>
           <ParameterType Id="{_APP}_PT-B" Name="B"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" /></ParameterType>
           <ParameterType Id="{_APP}_PT-N" Name="N"><TypeNumber SizeInBit="4" Type="unsignedInt" minInclusive="0" maxInclusive="15" /></ParameterType>
+          <ParameterType Id="{_APP}_PT-W" Name="W"><TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="0" maxInclusive="65535" /></ParameterType>
         </ParameterTypes>
         <Parameters>{parameters}</Parameters>
         <ParameterRefs>{refs}</ParameterRefs>
@@ -85,9 +86,19 @@ def _shared(
     </ApplicationProgram>
   </ApplicationPrograms></Manufacturer></ManufacturerData>
 </KNX>"""
-    written = DynamicUI(
-        parse_application_xml(xml.encode(), "M-00FA")[0].program
-    ).written_fields()
+    return parse_application_xml(xml.encode(), "M-00FA")[0].program
+
+
+def _shared(
+    parameters: str,
+    refs: str,
+    dynamic: str,
+    modules: str = "",
+    static: str = "",
+) -> dict[str, bool]:
+    """Whether each setting in use shares its place, by its param-ref without the program."""
+    program = _program(parameters, refs, dynamic, modules, static)
+    written = DynamicUI(program).written_fields()
     return {
         field.ref_ids[0].removeprefix(f"{_APP}_"): written.shares_memory(field)
         for field in written.fields
@@ -192,3 +203,80 @@ def test_modules_whose_address_an_allocator_gives(dynamic: str, shared: bool) ->
         "</Allocators>",
     )
     assert found["MD-1_M-1_MI-1_P-1_R-1"] is shared
+
+
+def test_only_the_octets_another_setting_reaches_follow_from_a_setting() -> None:
+    # Two octets, of which the second is also another parameter's.
+    program = _program(
+        _parameter(_APP, 1, 0)
+        + _parameter(_APP, 2, 1, kind="W")
+        + _parameter(_APP, 3, 2),
+        _refs(_APP, 1, 2, 3),
+        _choose(_page(2), _page(3)),
+    )
+    written = DynamicUI(program).written_fields()
+    assert written.cells_following_settings() == {(_SEGMENT, 2)}
+
+
+_CALCULATED = "function f(i, o) { o.b = i.a; }"
+
+
+@pytest.mark.parametrize(
+    ("script", "right", "left"),
+    [
+        (f"{_CALCULATED} function g(i, o) {{ o.a = i.b; }}", True, True),
+        # Named for the direction the product does not use.
+        (f"{_CALCULATED} function g(i, o) {{}}", True, False),
+        (
+            f"{_CALCULATED} function g(i, o) {{ // }} o.a\n /* o.a = {{1}} */ }}",
+            True,
+            False,
+        ),
+        # The last of two functions with one name counts.
+        (
+            f"{_CALCULATED} function g(i, o) {{}} function g(i, o) {{ o.a = 1; }}",
+            True,
+            True,
+        ),
+        # Not in the script: it cannot be told what it does.
+        (_CALCULATED, True, True),
+    ],
+)
+def test_what_a_calculation_can_write_follows_from_a_setting(
+    script: str, right: bool, left: bool
+) -> None:
+    def side(name: str, number: int, alias: str) -> str:
+        return (
+            f'<{name}><ParameterRefRef RefId="{_APP}_P-{number}_R-{number}" '
+            f'AliasName="{alias}" /></{name}>'
+        )
+
+    program = _program(
+        _parameter(_APP, 1, 0) + _parameter(_APP, 2, 1) + _parameter(_APP, 3, 2),
+        _refs(_APP, 1, 2, 3),
+        _page(2, 3),
+        static=f'<ParameterCalculations><ParameterCalculation Id="{_APP}_PC-1" Name="C" '
+        'Language="JavaScript" LRTransformationFunc="f" RLTransformationFunc="g">'
+        f"{side('LParameters', 1, 'a')}{side('RParameters', 2, 'b')}"
+        f"</ParameterCalculation></ParameterCalculations><Script>{script}</Script>",
+    )
+    cells = DynamicUI(program).written_fields().cells_following_settings()
+    assert cells == {
+        (_SEGMENT, at) for at, follows in enumerate((left, right)) if follows
+    }
+
+
+def test_what_an_assign_in_a_module_writes_follows_from_a_setting() -> None:
+    md = f"{_APP}_MD-1"
+    module = _module(1).replace(
+        _shown(md, 1),
+        f'{_shown(md, 1)}<Assign TargetParamRefRef="{md}_P-1_R-1" Value="3" />',
+    )
+    program = _program(
+        _parameter(_APP, 1, 0),
+        _refs(_APP, 1),
+        _place(1, 1, 'Value="8"'),
+        module,
+    )
+    cells = DynamicUI(program).written_fields().cells_following_settings()
+    assert cells == {(_SEGMENT, 8)}

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 import threading
-from collections.abc import Callable, Collection, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -45,7 +45,9 @@ from xknxeditor.prod.errors import (
 )
 
 if TYPE_CHECKING:
+    from xknxeditor.app.plugins.catalog.import_ahead import ListedFile
     from xknxeditor.app.plugins.catalog.product_files import ProductFile
+    from xknxeditor.prod.loader import ParsedMembers
     from xknxeditor.prod.vd import LeftOut
 
 
@@ -519,11 +521,29 @@ class ProductImportMixin(Declared):
         self, job: _ProductImport, sources: _Sources, cancel: threading.Event
     ) -> None:
         """Import each of ``sources`` on this (worker) thread, and each product file inside a ZIP;
-        ones that cannot be imported are skipped. The product versions are listed afterwards, the
-        skipped files with the reason below them. Cancel stops before the next file (and within a
-        file's import, which then stores nothing); the files imported before are kept and
-        listed."""
+        ones that cannot be imported are skipped. The application programs of several files are
+        read at the same time before (see ``CatalogService.read_ahead``). The product versions are
+        listed afterwards, the skipped files with the reason below them. Cancel stops before the
+        next file (and within a file's import, which then stores nothing); the files imported
+        before are kept and listed."""
+        for listed, parsed in self._catalog_service.read_ahead(
+            self._listed_files(sources, cancel),
+            cancel=cancel,
+            parsed_share=self._parsed_share,
+        ):
+            if listed.error is not None:
+                self._skip_product_file(job, listed.file, listed.error)
+            else:
+                self._import_product_file(job, listed.file, cancel, parsed)
+        self._end_product_import(job, cancel)
+
+    @staticmethod
+    def _listed_files(
+        sources: _Sources, cancel: threading.Event
+    ) -> Iterator[ListedFile]:
+        """The product files of ``sources``, and those that cannot be looked into."""
         # Loads the reader of product databases, which the start does without.
+        from xknxeditor.app.plugins.catalog.import_ahead import ListedFile
         from xknxeditor.app.plugins.catalog.product_files import (
             ProductFile,
             product_files,
@@ -531,20 +551,21 @@ class ProductImportMixin(Declared):
 
         for name, source in sources:
             if cancel.is_set():
-                break
+                return
             try:
                 files = product_files(source, name)
             except Exception as e:
-                self._skip_product_file(job, ProductFile(name, source), e)
+                yield ListedFile(ProductFile(name, source), e)
                 continue
             for file in files:
-                if cancel.is_set():
-                    break
-                self._import_product_file(job, file, cancel)
-        self._end_product_import(job, cancel)
+                yield ListedFile(file)
 
     def _import_product_file(
-        self, job: _ProductImport, file: ProductFile, cancel: threading.Event
+        self,
+        job: _ProductImport,
+        file: ProductFile,
+        cancel: threading.Event,
+        parsed: ParsedMembers | None = None,
     ) -> None:
         job.in_zip = job.in_zip or file.in_zip
         try:
@@ -555,6 +576,7 @@ class ProductImportMixin(Declared):
                 cancel=cancel,
                 progress=self._conversion_progress,
                 parsed_share=self._parsed_share,
+                parsed=parsed,
             )
         except ImportCancelled:
             cancel.set()

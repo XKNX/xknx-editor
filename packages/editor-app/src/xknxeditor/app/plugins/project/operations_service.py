@@ -1056,6 +1056,15 @@ class OperationsService:
         finally:
             item.full_download_question = None
 
+    async def _confirm_forget(self, item: QueueItem, devices: int | None) -> bool:
+        """Ask in the Operations panel whether a DALI gateway may forget so many lamps and
+        sensors the project does not know, None when it did not tell all."""
+        item.devices_to_forget = devices
+        try:
+            return await self._confirm_full_download(item, "lamps not in the project")
+        finally:
+            item.devices_to_forget = 0
+
     async def _confirm_serial_number(
         self, item: QueueItem, found: bytes, stored: bytes, *, at_address: bool = False
     ) -> bool:
@@ -1124,17 +1133,40 @@ class OperationsService:
         *,
         has_address: bool = False,
         key: bytes | None = None,
-    ) -> None:
-        """The serial number of the secured device in programming mode, or of the one at the
-        address (``has_address``), was taken over: record it and queue the download again, one of
+    ) -> str:
+        """The user wants the serial number of the secured device in programming mode, or of the one
+        at the address (``has_address``): record it and queue the download again, one of
         a part as one of the whole application (``scope_after_takeover``). It
         then asks for that device's certificate unless the project has it or the device was
-        reached with the Tool Key of the project's device (``key``)."""
-        if item.generation != self._api.project.download_generation:
-            return
-        device = self._api.project.find_device_by_node_id(item.node_id)
+        reached with the Tool Key of the project's device (``key``). Returns what the history says
+        about it; when the download cannot start again, nothing is recorded."""
+        serial = serial_text(serial_number)
+        refused = S.SERIAL_NUMBER_NOT_TAKEN_OVER.format(serial=serial)
+        project = self._api.project
+        device = (
+            project.find_device_by_node_id(item.node_id)
+            if item.generation == project.download_generation
+            else None
+        )
         if device is None or not self._matches_download_target(item, device):
-            return
+            return f"{S.TAKEOVER_DEVICE_CHANGED} {refused}"
+        scope = item.scope_after_takeover
+        again = QueueItem(
+            node_id=item.node_id,
+            download_target=DownloadTarget.capture(project, device),
+            address=item.address,
+            name=item.name,
+            scope=scope,
+            medium_config=item.medium_config,
+            without_plugin=item.without_plugin,
+            current_address=item.current_address,
+            serial_number=serial_number if item.serial_number is not None else None,
+            reservation=item.reservation,
+            origin=item.origin,
+        )
+        again.generation = item.generation
+        if conflict := self.program_queue.conflict(again):
+            return f"{refused} {conflict}"
         keys = self._api.project.device_keys(device) if key is not None else None
         self.set_serial_number(
             device,
@@ -1151,7 +1183,6 @@ class OperationsService:
             and key in (keys.tool_key, *keys.unconfirmed)
         ):
             self._api.project.set_tool_key_loaded(device, key)
-        scope = item.scope_after_takeover
         self._api.log.info(
             "serial number taken over, the download starts again",
             plugin="project",
@@ -1159,20 +1190,12 @@ class OperationsService:
             scope=getattr(scope, "value", "full"),
             before=getattr(item.scope, "value", "full"),
         )
-        self.program_queue.enqueue(
-            QueueItem(
-                node_id=item.node_id,
-                download_target=DownloadTarget.capture(self._api.project, device),
-                address=item.address,
-                name=item.name,
-                scope=scope,
-                medium_config=item.medium_config,
-                without_plugin=item.without_plugin,
-                current_address=item.current_address,
-                serial_number=serial_number if item.serial_number is not None else None,
-                reservation=item.reservation,
-                origin=item.origin,
-            )
+        self.program_queue.enqueue(again)
+        item.followed_by = again.operation_id
+        if scope is item.scope:
+            return S.SERIAL_NUMBER_TAKEN_OVER.format(serial=serial)
+        return S.SERIAL_NUMBER_TAKEN_OVER_LOADS_ALL.format(
+            serial=serial, scope=scope_label(scope)
         )
 
     def _all_devices(self) -> "list[Device | UnloadedDevice]":
@@ -1596,6 +1619,7 @@ class OperationsService:
                 confirm_other_device=functools.partial(
                     self._confirm_serial_number, item, at_address=True
                 ),
+                confirm_forget=functools.partial(self._confirm_forget, item),
             )
         except DeviceCertificateRequired:
             item.message = S.DEVICE_CERTIFICATE_REQUIRED
@@ -1647,25 +1671,20 @@ class OperationsService:
                 PartialDownloadError,
                 SerialNumberTakenOver,
             )
+            from xknxeditor.download.partial import GroupTablesNotLoaded
 
             error = None if f.cancelled() else f.exception()
             # Canceled right after the answer: nothing was written, and nothing starts again.
             if isinstance(error, SerialNumberTakenOver) and not item.canceled_by_user:
-                if self._held_by_other(item, error):
+                if (
+                    item.generation == self._api.project.download_generation
+                    and self._held_by_other(item, error)
+                ):
                     item.message = S.SERIAL_NUMBER_ALREADY_USED.format(
                         device=self.serial_owner(item.node_id, error.serial_number)
                     )
                 else:
-                    serial = serial_text(error.serial_number)
-                    again = item.scope_after_takeover
-                    item.message = (
-                        S.SERIAL_NUMBER_TAKEN_OVER.format(serial=serial)
-                        if again is item.scope
-                        else S.SERIAL_NUMBER_TAKEN_OVER_LOADS_ALL.format(
-                            serial=serial, scope=scope_label(again)
-                        )
-                    )
-                    self._program_again_with(
+                    item.message = self._program_again_with(
                         item,
                         error.serial_number,
                         has_address=error.has_address,
@@ -1679,6 +1698,10 @@ class OperationsService:
                     tool_key_loaded=error.tool_key_loaded,
                     tool_key_sent=error.tool_key_sent,
                 )
+            if isinstance(error, GroupTablesNotLoaded):
+                target = item.download_target
+                if target is not None and target.matches(self._api.project):
+                    self._api.project.record_group_tables_not_loaded(item.node_id)
             if f.cancelled() or error is not None:
                 self._drop_running_download(item)
                 self._api.log.debug(

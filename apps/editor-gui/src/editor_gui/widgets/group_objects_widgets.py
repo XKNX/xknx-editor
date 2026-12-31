@@ -77,7 +77,12 @@ from xknxeditor.app.device import (
     priority_text,
 )
 from xknxeditor.app.dpt import dpt_from_token
-from xknxeditor.app.dpt_formats import english_name, translated_name, type_name
+from xknxeditor.app.dpt_formats import (
+    english_name,
+    english_type_name,
+    translated_name,
+    type_name,
+)
 from xknxeditor.app.word_search import (
     Words,
     has_words,
@@ -471,6 +476,7 @@ def _object_matches(
     """Whether every one of ``words`` is in a text of the object's row or in a group address
     linked to it; its type is found by its English name too when ``names`` translate it."""
     texts = com_object_search_texts(com_object)
+    texts.append(english_type_name(com_object.dpt, names))
     if translated := translated_name(com_object.dpt.token, names):
         texts.append(translated)
     left = missing_words(words, search_text(texts))

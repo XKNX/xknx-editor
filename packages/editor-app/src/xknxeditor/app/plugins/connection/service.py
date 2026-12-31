@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import datetime
 import functools
 import inspect
@@ -56,6 +57,7 @@ from xknxeditor.app.programming_led import (
     switches_with,
 )
 from xknxeditor.download.log_text import without_keys
+from xknxeditor.download.route import KeptAnswers
 
 if TYPE_CHECKING:
     from xknx import XKNX
@@ -221,6 +223,12 @@ class LocalDevice:
 
     address: str | None
 
+
+# The operations (``ConnectionService.begin_operation``) that only read a device: what a coupler
+# passes stays as it is.
+_READING_OPERATIONS = frozenset(
+    {"test", "read_memory", "device_info", "recover", "scan_progmode"}
+)
 
 # What an operation reaches besides devices: group telegrams, broadcasts, or the bus monitor.
 LocalReach = Literal["group", "broadcast", "bus_monitor"]
@@ -461,6 +469,8 @@ class ConnectionService(ConnectionStateMonitor):
         self.load_master: Callable[[bool], Future[None]] | None = None
         # Maximum APDU length the connected interface reports, if it does.
         self.interface_max_apdu_length: int | None = None
+        # What the couplers told they pass, kept while the connection lasts (issue #2004).
+        self.coupler_answers = KeptAnswers()
         # Display name of the connected interface.
         self.interface_name: str | None = None
         # The address the user typed, when it stands in for the name of an interface that does
@@ -675,7 +685,15 @@ class ConnectionService(ConnectionStateMonitor):
             self._busy_progress = None
             self._busy_memory_progress = None
             self._busy_since = datetime.datetime.now()
-            return True
+        if kind not in _READING_OPERATIONS:
+            self._forget_coupler(address)
+        return True
+
+    def _forget_coupler(self, address: str) -> None:
+        """The device at ``address`` gets downloaded, restarted or replaced: when it is a coupler,
+        it may pass other frames afterwards."""
+        with contextlib.suppress(CouldNotParseAddress):
+            self.coupler_answers.forget(IndividualAddress(address))
 
     def end_operation(
         self, outcome: str = "finished", message: str | None = None
@@ -1107,7 +1125,10 @@ class ConnectionService(ConnectionStateMonitor):
     def dispatch_link_state(self, established: bool) -> None:
         if established:
             self._link_lost_at = None
-        elif self._link_lost_at is None:
+        else:
+            # Whatever interrupted it, a coupler may be another one afterwards.
+            self.coupler_answers.forget_all()
+        if not established and self._link_lost_at is None:
             # Reported again with every failed attempt to reconnect: the first one counts.
             self._link_lost_at = time.monotonic()
         for cb in self._link_state_listeners:
@@ -1245,6 +1266,7 @@ class ConnectionService(ConnectionStateMonitor):
         self._loop = loop
         self._device_sends = asyncio.Lock()
         self._link_lost_at = None
+        self.coupler_answers.forget_all()
         if xknx is None:
             self.local_device = None
             self.interface_max_apdu_length = None
@@ -1622,7 +1644,15 @@ class ConnectionService(ConnectionStateMonitor):
         )
 
     @_connects("assign_individual_address")
-    def assign_individual_address(self, address: str) -> Future[Any] | None:
+    def assign_individual_address(
+        self,
+        address: str,
+        *,
+        security: DeviceSecurity | None = None,
+        project_serial_number: bytes | None = None,
+    ) -> Future[Any] | None:
+        """Write ``address`` to the device in programming mode. With ``security`` it has to be the
+        one with ``project_serial_number``: another one is refused."""
         if self.writes_refused("assign_individual_address") or self.not_connected(
             "assign_individual_address"
         ):
@@ -1631,6 +1661,7 @@ class ConnectionService(ConnectionStateMonitor):
             # No broadcast reaches it: the interface's own device gets it as its address.
             return self._write_local_device_address(address, address)
         self._log.debug("Assigning individual address", address=address)
+        self._forget_coupler(address)
         # Write the address to the device in programming mode without restarting it. xknx's
         # nm_individual_address_write restarts the device here, which leaves it briefly unreachable
         # and races a following download; program_individual_address writes directly and leaves the
@@ -1638,7 +1669,12 @@ class ConnectionService(ConnectionStateMonitor):
         from xknxeditor.download.commissioning import program_individual_address
 
         return self._run_with_led_off(
-            program_individual_address(self._connected_xknx, address)
+            program_individual_address(
+                self._connected_xknx,
+                address,
+                security=security,
+                project_serial_number=project_serial_number,
+            )
         )
 
     def individual_address_occupied(self, address: str) -> Future[Any] | None:
@@ -1660,12 +1696,25 @@ class ConnectionService(ConnectionStateMonitor):
         return self.run_async(occupied())
 
     def assign_individual_address_for_device(
-        self, device: Device
+        self, device: Device, project_serial_number: bytes | None = None
     ) -> Future[Any] | None:
         if not device.individual_address:
             self._refuse_no_address(device, "Device has no individual address assigned")
             return None
-        return self.assign_individual_address(device.individual_address)
+        security = None
+        if project_serial_number is not None:
+            security = self._security_for(device)
+            if (
+                security is None
+                and self._rf_domain_address(device) is None
+                and self._ip_domain_address(device)[0] is None
+            ):
+                security = self._factory_security(device)
+        return self.assign_individual_address(
+            device.individual_address,
+            security=security,
+            project_serial_number=project_serial_number,
+        )
 
     @_connects("restart_device")
     def restart_device(self, device: Device) -> Future[Any] | None:
@@ -2001,8 +2050,6 @@ class ConnectionService(ConnectionStateMonitor):
     ) -> None:
         """Send a restart ``payload`` over a connection secured with the device's Tool Key; the
         device drops the connection while restarting, so the closing is not checked."""
-        import contextlib
-
         from xknx.telegram.address import IndividualAddress
 
         from xknxeditor.download.session import management_session
@@ -2274,6 +2321,7 @@ class ConnectionService(ConnectionStateMonitor):
         confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
         project_serial_number: bytes | None = None,
         confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
+        confirm_forget: Callable[[int | None], Awaitable[bool]] | None = None,
     ) -> Future[Any] | None:
         """Download the device's configured application/parameters onto the bus.
 
@@ -2291,8 +2339,11 @@ class ConnectionService(ConnectionStateMonitor):
         mode gets the address before the one with ``serial_number``, unless it is a new one that
         is not the project's secured device; ``confirm_serial_number``
         (found, stored) is asked when the secured device in programming mode has another serial
-        number, ``confirm_other_device`` when the device at the address has another one than
-        ``project_serial_number``; an unload then fails without a question.
+        number (an address download without ``serial_number`` compares it with
+        ``project_serial_number``), ``confirm_other_device`` when the device at the address has
+        another one than ``project_serial_number``; an unload then fails without a question.
+        ``confirm_forget`` is asked when a DALI gateway would forget so many lamps and sensors,
+        which the project does not know; without it the download fails then.
         """
         if self.writes_refused("program_device") or self.not_connected(
             "program_device"
@@ -2317,6 +2368,7 @@ class ConnectionService(ConnectionStateMonitor):
                 waiting,
                 None if overwrite else serial_number,
                 confirm_serial_number,
+                None if overwrite else project_serial_number,
             )
         from xknxeditor.app.device_plugins import download_needs_plugin_confirmation
         from xknxeditor.app.plugin_providers import provider_for
@@ -2395,6 +2447,7 @@ class ConnectionService(ConnectionStateMonitor):
                 in_programming_mode=in_programming_mode,
                 waiting=waiting,
                 route_couplers=couplers,
+                coupler_answers=self.coupler_answers,
                 rf_domain_address=self._rf_domain_address(device),
                 rf_interface_domain=self._interface_domain_address(device) is not None,
                 ip_domain_address=ip_domain[0],
@@ -2403,6 +2456,7 @@ class ConnectionService(ConnectionStateMonitor):
                 confirm_serial_number=confirm_serial_number,
                 project_serial_number=project_serial_number,
                 confirm_other_device=confirm_other_device,
+                confirm_forget=confirm_forget,
             )
         )
         if future is not None:
@@ -2507,6 +2561,7 @@ class ConnectionService(ConnectionStateMonitor):
         waiting: Callable[[], None] | None,
         serial_number: bytes | None,
         confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
+        project_serial_number: bytes | None = None,
     ) -> Future[Any] | None:
         from xknxeditor.download.commissioning import download_individual_address
         from xknxeditor.download.download import DownloadResult
@@ -2523,6 +2578,8 @@ class ConnectionService(ConnectionStateMonitor):
         if not self.begin_operation("program", device.individual_address):
             self._refuse_busy(device=device.name)
             return None
+        if current_address:
+            self._forget_coupler(current_address)
         security = self._security_for(device)
         current_security = (
             self._current_address_security(device, current_address, security)
@@ -2533,7 +2590,7 @@ class ConnectionService(ConnectionStateMonitor):
         ip_domain_address, ip_system_broadcast = self._ip_domain_address(device)
         if (
             security is None
-            and serial_number is not None
+            and (serial_number is not None or project_serial_number is not None)
             and current_address is None
             and domain_address is None
             and ip_domain_address is None
@@ -2576,6 +2633,7 @@ class ConnectionService(ConnectionStateMonitor):
                         ip_system_broadcast=ip_system_broadcast,
                         serial_number_known=self._serial_number_known(device),
                         confirm_serial_number=confirm_serial_number,
+                        project_serial_number=project_serial_number,
                         mask_check=DeviceMaskCheck(app, self.master)
                         if app is not None
                         else None,
@@ -3035,6 +3093,7 @@ class ConnectionService(ConnectionStateMonitor):
                 second_application=_second_application(device),
                 access_key=self._access_key(),
                 route_couplers=self._route_couplers(device),
+                coupler_answers=self.coupler_answers,
             )
         )
         if future is not None:

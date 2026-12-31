@@ -25,6 +25,7 @@ from typing import NamedTuple
 
 from xknxeditor.namespaces.intermediate import (
     ApplicationProgram,
+    Assign,
     Module,
     ModuleDef,
     Repeat,
@@ -103,6 +104,7 @@ from xknxeditor.namespaces.intermediate.segment_base_t import SegmentBase
 from xknxeditor.namespaces.intermediate.union_parameter_t import UnionParameter
 
 from ..errors import EncodingError
+from ..plugin_ids import is_byte_swapper
 from ._name import apply_text_args
 from .application_indexer import ApplicationIndexer
 from .ip_text import parse_ip_address
@@ -159,8 +161,13 @@ TypedPropertyKey = tuple[int | None, int | None, int, int]
 def _program_little_endian(app: ApplicationProgram) -> bool:
     """Whether the application program encodes parameter values little-endian.
 
-    Read from the static options' ``ParameterByteOrder`` (default big-endian).
+    Read from the static options' ``ParameterByteOrder`` (default big-endian). A program that
+    names ABB's byte swapper as its download plug-in is little-endian whatever its options say:
+    the device holds its numbers that way.
     """
+    extension = getattr(app.static, "extension", None)
+    if is_byte_swapper(getattr(extension, "ets_download_plugin", None)):
+        return True
     options = getattr(app.static, "options", None)
     order = getattr(options, "parameter_byte_order", None)
     return order is not None and order.value == "LittleEndian"
@@ -1911,6 +1918,13 @@ class WrittenField(NamedTuple):
         return self.write.offset * 8 + self.write.bit_offset
 
     @property
+    def octets(self) -> range:
+        """The octets of its segment or property the field has bits in."""
+        return range(
+            self.start_bit // 8, (self.start_bit + self.size_in_bit - 1) // 8 + 1
+        )
+
+    @property
     def property_key(self) -> TypedPropertyKey | None:
         """The property the field is in, keyed as by :func:`encode_to_typed_properties`;
         ``None`` for one in memory."""
@@ -2065,12 +2079,30 @@ class SharedPlaces:
 
     def shared(self, field: WrittenField) -> bool:
         """Whether another parameter can be stored over bits of ``field``."""
+        return self._shared_between(
+            field, field.start_bit, field.start_bit + field.size_in_bit
+        )
+
+    def shared_octets(self, field: WrittenField) -> Iterator[int]:
+        """The octets of ``field``'s segment or property in which another parameter can be
+        stored over bits of ``field``: a longer one may share only some of its octets."""
+        if not self.shared(field):
+            return
+        start, end = field.start_bit, field.start_bit + field.size_in_bit
+        for octet in field.octets:
+            if self._shared_between(
+                field, max(start, octet * 8), min(end, octet * 8 + 8)
+            ):
+                yield octet
+
+    def _shared_between(self, field: WrittenField, start: int, end: int) -> bool:
+        """Whether another parameter can be stored over the bits ``start`` to ``end`` (not
+        included) of ``field``, counted from the start of its segment or property."""
         own = field.write.param_id
         if own in self._allocated:
             return True
         space = _space_of(field.write)
         fields, reach = self._sorted.get(space, []), self._reach.get(space, [])
-        start, end = field.start_bit, field.start_bit + field.size_in_bit
         at = bisect_left(fields, (end,)) - 1
         while at >= 0 and reach[at] > start:
             _first, last, other = fields[at]
@@ -2202,10 +2234,32 @@ class WrittenFields:
         """Whether the application can store other settings at the same place (see
         :class:`SharedPlaces`): a device set up otherwise holds another setting's value
         there."""
+        return self._places().shared(field)
+
+    def _places(self) -> SharedPlaces:
         places = self._idx.shared_places
         if places is None:
             places = self._idx.shared_places = SharedPlaces(self._app, self._idx)
-        return places.shared(field)
+        return places
+
+    def cells_following_settings(self) -> set[tuple[str, int]]:
+        """The bytes ``(segment id, offset)`` of memory where the value the download writes can
+        follow from a setting even if nobody can set the parameter there: another parameter can
+        be stored on the same bits of the byte, or a calculation or an Assign writes the
+        parameter."""
+        places = self._places()
+        computed = computed_parameters(self._app, self._idx)
+        cells: set[tuple[str, int]] = set()
+        for field in self.fields:
+            w = field.write
+            if isinstance(w, MemWrite):
+                octets = (
+                    field.octets
+                    if w.param_id in computed
+                    else places.shared_octets(field)
+                )
+                cells.update((w.seg_id, octet) for octet in octets)
+        return cells
 
     def ui_parameter(self, field: WrittenField) -> UiParameter:
         """The parameter of ``field`` as the parameter view would show it, for one it does not
@@ -2230,6 +2284,67 @@ class WrittenFields:
             suffix=text(parameter.suffix_text, (ref.suffix_text for ref in refs))
             or None,
         )
+
+
+# A named JavaScript function, with the end of its body where that has only comments.
+_FUNCTION = re.compile(
+    r"\bfunction\s+([\w$]+)\s*\([^)]*\)\s*\{(?:\s|//[^\n]*+|/\*.*?\*/)*+(\})?",
+    re.DOTALL,
+)
+
+
+def _empty_functions(script: str) -> set[str]:
+    """The names of the functions of ``script`` that do nothing: products name one for the
+    direction of a calculation they do not use."""
+    empty: set[str] = set()
+    filled: set[str] = set()
+    for name, end in _FUNCTION.findall(script):
+        (empty if end else filled).add(name)
+    return empty - filled
+
+
+def computed_parameters(
+    app: ApplicationProgram, idx: ApplicationIndexer
+) -> frozenset[str]:
+    """The ids of the parameters a calculation or an Assign of the application or of a module
+    definition can write, whatever is selected (worked out once per indexer)."""
+    found = idx.computed_parameters
+    if found is not None:
+        return found
+    unused = _empty_functions(idx.script or "")
+
+    def computes(func: str | None, inline: str | None) -> bool:
+        return func not in unused if func else bool(inline)
+
+    refs = {
+        ref_id
+        for ref_id in idx.parameter_refs
+        if any(
+            computes(c.lrtransformation_func, c.lrtransformation)
+            for c in idx.calculations_for_r(ref_id)
+        )
+        or any(
+            computes(c.rltransformation_func, c.rltransformation)
+            for c in idx.calculations_for_l(ref_id)
+        )
+    }
+    walking: list[object] = [
+        app.dynamic,
+        *(md.dynamic for md in idx.module_defs.values()),
+    ]
+    while walking:
+        element = walking.pop()
+        if isinstance(element, Assign):
+            refs.add(element.target_param_ref_ref)
+            continue
+        walking.extend(getattr(element, "when", None) or ())
+        walking.extend(getattr(element, "choice", None) or ())
+    found = idx.computed_parameters = frozenset(
+        idx.parameter_refs[ref_id].ref_id
+        for ref_id in refs
+        if ref_id in idx.parameter_refs
+    )
+    return found
 
 
 def written_parameter_cells(
@@ -2384,6 +2499,98 @@ def stored_bit_mask(
                 mask[pos // 8] |= 1 << (7 - pos % 8)
         own = idx.stored_bits = {seg_id: bytes(mask) for seg_id, mask in masks.items()}
     return own
+
+
+class StoredParameter(NamedTuple):
+    """A parameter stored at a byte (see :func:`parameters_stored_at`)."""
+
+    param_id: str
+    # Its param-refs, those of a module instance qualified with it.
+    ref_ids: tuple[str, ...]
+    # Its text, else that of one of its refs, else its name.
+    label: str
+    # The bits of the byte it is stored at.
+    mask: int
+
+
+def parameters_stored_at(
+    app: ApplicationProgram,
+    idx: ApplicationIndexer,
+    state: GlobalState,
+    cells: Collection[tuple[str | TypedPropertyKey, int]],
+) -> dict[tuple[str | TypedPropertyKey, int], list[StoredParameter]]:
+    """The parameters stored at each of the bytes ``cells`` (the segment id or the property key
+    with the offset): those :func:`stored_parameter_cells` and :func:`stored_property_layout`
+    name there, active or not and of module instances too, with the bits each one takes."""
+    refs_of = _refs_of_parameters(idx)
+    wanted: dict[str | TypedPropertyKey, list[int]] = {}
+    for place, offset in sorted(cells, key=lambda cell: cell[1]):
+        wanted.setdefault(place, []).append(offset)
+    found: dict[tuple[str | TypedPropertyKey, int], list[StoredParameter]] = {}
+
+    def add(writes: Writes, ms: ModuleState | None) -> None:
+        for w in (*writes.mem, *writes.prop):
+            in_memory = isinstance(w, MemWrite)
+            place = (
+                w.seg_id
+                if in_memory
+                else (w.object_index, w.object_type, w.property_id, w.occurrence)
+            )
+            offsets = wanted.get(place)
+            pt = idx.parameter_types.get(w.parameter_type)
+            if offsets is None or pt is None:
+                continue
+            size = type_size_in_bit(pt.choice, for_property=not in_memory)
+            if not size:
+                continue
+            start = w.offset * 8 + w.bit_offset
+            end = start + size
+            label: str | None = None
+            ref_ids: tuple[str, ...] = ()
+            for n in range(bisect_left(offsets, start // 8), len(offsets)):
+                offset = offsets[n]
+                if offset * 8 >= end:
+                    break
+                if label is None:
+                    refs = refs_of.get(w.param_id, [])
+                    ref_ids = tuple(refs if ms is None else map(ms.qualify, refs))
+                    parameter = idx.parameters[w.param_id]
+                    texts = (
+                        *(idx.parameter_refs[ref].text for ref in refs),
+                        parameter.text,
+                    )
+                    label = apply_text_args(
+                        next(filter(None, texts), ""),
+                        {} if ms is None else ms.get_arg_defaults(),
+                    ).strip()
+                    label = label or parameter.name
+                first = max(start - offset * 8, 0)
+                last = min(end - offset * 8, 8)
+                mask = (0xFF >> first) & (0xFF << (8 - last)) & 0xFF
+                found.setdefault((place, offset), []).append(
+                    StoredParameter(w.param_id, ref_ids, label, mask)
+                )
+
+    # Without a state every parameter is written, and a union member whenever it has a value.
+    add(collect_writes(app, idx, dict.fromkeys(idx.parameters, "0"), None), None)
+
+    def walk(ms: ModuleState) -> None:
+        md = idx.module_defs.get(ms.ref_id) if ms.ref_id is not None else None
+        if md is not None and md.static.parameters is not None:
+            writes = Writes()
+            for item in md.static.parameters.choice:
+                if isinstance(item, ModuleDefStaticParametersParameter):
+                    _collect_param(item, {}, ms, writes)
+                else:
+                    members = {up.id: up.value for up in item.parameter}
+                    _collect_union(item, members, ms, writes)
+            add(writes, ms)
+        for child in ms.module_children():
+            walk(child)
+
+    for ms in state.module_children():
+        walk(ms)
+    return found
 
 
 class PropertyLayout(NamedTuple):

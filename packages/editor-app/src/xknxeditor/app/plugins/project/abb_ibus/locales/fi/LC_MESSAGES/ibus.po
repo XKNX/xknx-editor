@@ -295,6 +295,9 @@ msgstr "Aina"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "Hätävalomuunnin: sen arvot ovat sivulla ”Hätäkäyttö”"
 
+msgid "An operation is still running."
+msgstr "Toiminto on vielä käynnissä."
+
 msgid "Analog (0-10 V)"
 msgstr "Analoginen (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Jäähdytysventtiili"
 msgid "Cooling without sun"
 msgstr "Jäähdytys ilman aurinkoa"
 
+msgid "Correct the values entered first."
+msgstr "Korjaa ensin syötetyt arvot."
+
 msgid "Counter pulses"
 msgstr "Laskuripulssit"
 
@@ -1116,6 +1122,9 @@ msgstr "Energian yleiskatsaus"
 
 msgid "Energy Today"
 msgstr "Energia tänään"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "Syötä luku väliltä {minimum}–{maximum}."
 
 msgid "Error"
 msgstr "Virhe"
@@ -1923,6 +1932,9 @@ msgstr "Ei tuettu"
 
 msgid "Not used"
 msgstr "Ei käytetty"
+
+msgid "Nothing has been changed."
+msgstr "Mitään ei ole muutettu."
 
 msgid "Number"
 msgstr "Numero"
@@ -3372,6 +3384,9 @@ msgstr "Tiistai"
 
 msgid "Tungsten (falling edge)"
 msgstr "Hehkulamppu (takareuna)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Ota ensin käyttöön ”{option}”."
 
 msgid "Twilight"
 msgstr "Hämärä"

@@ -418,6 +418,9 @@ msgstr "Byte de referência:"
 msgid "Not in the reference"
 msgstr "Não está na referência"
 
+msgid "Not determined"
+msgstr "Não determinado"
+
 msgid "{size} B"
 msgstr "{size} B"
 

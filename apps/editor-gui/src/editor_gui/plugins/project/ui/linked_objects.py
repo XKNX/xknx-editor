@@ -16,6 +16,7 @@ from editor_gui.plugins.project.ui.paste_special import (
     delete_pressed,
     render_delete_item,
 )
+from editor_gui.plugins.project.ui.selection_items import render_selection_items
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -318,22 +319,16 @@ class LinkedObjectsList:
             if imgui.menu_item(WIDGET_S.GA_SENDING, "", link.is_sending, can_send)[0]:
                 actions.send(link.com_object_id, link.group_address_id)
             imgui.separator()
-        self._render_selection_items(link.id)
+        render_selection_items(
+            selected=link.id in self._selection.chosen,
+            can_extend=self._selection.can_extend,
+            toggle=lambda: self._selection.toggle(link.id),
+            extend=lambda: self._selection.extend(link.id),
+        )
         imgui.separator()
         if render_delete_item(S.GA_LINKS_REMOVE if several else S.GA_LINK_REMOVE):
             self._remove(taken)
         imgui.end_popup()
-
-    def _render_selection_items(self, link_id: int) -> None:
-        """What Ctrl+click and Shift+click do, for touch, which has no keys."""
-        if link_id not in self._selection.chosen:
-            if imgui.menu_item(S.GA_ADD_TO_SELECTION, "", False)[0]:
-                self._selection.toggle(link_id)
-        elif imgui.menu_item(S.GA_REMOVE_FROM_SELECTION, "", False)[0]:
-            self._selection.toggle(link_id)
-        can_extend = self._selection.can_extend
-        if imgui.menu_item(S.GA_SELECT_UP_TO_HERE, "", False, can_extend)[0]:
-            self._selection.extend(link_id)
 
     def _remove(self, link_ids: tuple[int, ...]) -> None:
         """Remove the links ("Remove Link" in their menu, or the Delete key); several after a

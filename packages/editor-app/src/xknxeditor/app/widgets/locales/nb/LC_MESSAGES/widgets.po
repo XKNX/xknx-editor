@@ -410,6 +410,9 @@ msgstr "Referansebyte:"
 msgid "Not in the reference"
 msgstr "Ikke i referansen"
 
+msgid "Not determined"
+msgstr "Ikke bestemt"
+
 msgid "{size} B"
 msgstr "{size} B"
 

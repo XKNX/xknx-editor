@@ -279,6 +279,12 @@ def test_the_parameter_maps_key_a_user_memory_segment_apart() -> None:
     def written_bit_mask() -> dict[str, bytes]:
         return {"AS-0100": b"\x40", "AS-U0100": b"\x01"}
 
+    # Which octets follow from a setting: none, or the one of the user memory.
+    following: set[tuple[str, int]] = set()
+
+    def written_fields() -> SimpleNamespace:
+        return SimpleNamespace(cells_following_settings=lambda: following)
+
     def written_parameter_cells() -> dict[tuple[str, int], set[str]]:
         return {("AS-0100", 0): {"P-1"}, ("AS-U0100", 0): {"P-2"}}
 
@@ -298,12 +304,14 @@ def test_the_parameter_maps_key_a_user_memory_segment_apart() -> None:
             dynamic_ui=SimpleNamespace(
                 written_bit_mask=written_bit_mask,
                 written_parameter_cells=written_parameter_cells,
+                written_fields=written_fields,
                 segment_base_addrs=segment_base_addrs,
             ),
             app=SimpleNamespace(
+                id="M-0001_A-0001-01-0000",
                 program=SimpleNamespace(
                     mask_version="MV-07B0", static=SimpleNamespace(code=code)
-                )
+                ),
             ),
         ),
     )
@@ -315,8 +323,8 @@ def test_the_parameter_maps_key_a_user_memory_segment_apart() -> None:
         "xknxeditor.prod.parser_v2.application_indexer.ApplicationIndexer",
         lambda _program: SimpleNamespace(
             parameters={
-                "P-1": SimpleNamespace(access=Access.NONE),
-                "P-2": SimpleNamespace(access=Access.NONE),
+                "P-1": SimpleNamespace(access=Access.NONE, name="A"),
+                "P-2": SimpleNamespace(access=Access.NONE, name="B"),
             },
             parameter_refs={},
         ),
@@ -325,6 +333,8 @@ def test_the_parameter_maps_key_a_user_memory_segment_apart() -> None:
             0x100,
             memory_key(0x100, user=True),
         }
+        following.add(("AS-U0100", 0))
+        assert runtime_managed_addresses(device) == {0x100}
 
 
 @pytest.mark.parametrize(
