@@ -77,7 +77,7 @@ def _plugin(
     monkeypatch.setattr(
         settings_store,
         "save_changed_settings",
-        lambda name, data, _defaults: plugin.saved.append(data),
+        lambda name, data, _defaults, **_options: plugin.saved.append(data),
     )
     return plugin
 

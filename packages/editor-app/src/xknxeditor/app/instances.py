@@ -202,10 +202,7 @@ class Registry:
         self._folder = folder or _folder()
         self._on_request = on_request
         self._bus_writes_blocked = bus_writes_blocked
-        sock = bind_port("127.0.0.1", 0)
-        if sock is None:
-            raise OSError("no local port for the editor's requests")
-        self._sock = sock
+        self._sock = sock = bind_port("127.0.0.1", 0)
         self.entry = Instance(
             os.getpid(),
             mode,

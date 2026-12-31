@@ -13,10 +13,14 @@ import pytest
 
 from xknxeditor.app.device_info import serial_to_project
 from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.service_mixins import downloads
 from xknxeditor.download.download import DownloadResult
+from xknxeditor.proj.core.fdsk import Fdsk
 
 
 def _record(scope: str, serial: bytes | None = None) -> MagicMock:
@@ -94,6 +98,38 @@ def test_a_factory_reset_by_an_unload_gives_the_device_its_fdsk_back() -> None:
         None,
     )
     service.record_factory_reset.assert_called_once_with(device)
+
+
+def test_a_device_switched_to_plain_holds_no_tool_key_any_more(tmp_path: Path) -> None:
+    """Else every later download would reach it with that key and switch it to plain again."""
+    _, project, _ = _project_with_device(tmp_path)
+    fdsk = Fdsk(bytes.fromhex("00FA12345678"), bytes(range(16)))
+    project.set_project_password("test")
+    project.add_device_certificate(fdsk.label)
+    (device,) = project.devices
+    project.set_device_commissioning(
+        device.node_id, serial_number=serial_to_project(fdsk.serial_number)
+    )
+    project.set_secure_commissioning(device, True)
+    tool_key = _tool_key(project, device)
+    project.record_secure_download(
+        device, DownloadResult(tool_key_loaded=True, secured=True), tool_key
+    )
+    project.set_secure_commissioning(device, False)
+
+    # Without the certificate the device keeps the key, and the project knows it.
+    kept = DownloadResult(secured=True, answered_key=tool_key)
+    project.record_secure_download(device, kept, None)
+    keys = project.device_keys(device)
+    assert keys is not None and keys.held == (tool_key,)
+
+    restored = DownloadResult(
+        secured=True, answered_key=fdsk.key, factory_key_restored=True
+    )
+    project.record_secure_download(device, restored, None)
+    keys = project.device_keys(device)
+    assert keys is not None and (keys.held, keys.fdsk) == ((), fdsk.key)
+    project.close()
 
 
 def test_unknown_scope_records_nothing() -> None:
@@ -394,6 +430,32 @@ def test_a_changed_ip_secure_password_has_to_be_loaded(
         # The same again changes nothing.
         service.set_ip_secure_settings(device, **change)
         assert service.pending_downloads() == {}
+
+
+def test_an_unloaded_group_table_makes_the_next_partial_download_load_the_application(
+    loaded: tuple[ProjectService, Any],
+) -> None:
+    from xknxeditor.download.scope import DownloadScope
+
+    service, device = loaded
+    node = device.node_id
+    service.record_download(node, "full", _SERIAL)
+    # Recorded while the queue still holds the device.
+    service.set_programming_guard(lambda _: "busy")
+    service.record_group_tables_not_loaded(node)
+    service.set_programming_guard(lambda _: None)
+
+    lost = {"application_program", "group_communication"}
+    assert set(service.pending_downloads()[node]) == lost
+    parts = service.download_parts(node, DownloadScope.PARTIAL)
+    assert parts.scope is DownloadScope.APPLICATION
+    info = service.get_device_info(node)
+    assert info is not None and info.individual_address_loaded
+    # The device told it, so undo leaves it.
+    assert service.undo()
+    assert set(service.pending_downloads()[node]) == lost
+    service.record_download(node, "ap1")
+    assert service.pending_downloads() == {}
 
 
 @pytest.mark.parametrize(

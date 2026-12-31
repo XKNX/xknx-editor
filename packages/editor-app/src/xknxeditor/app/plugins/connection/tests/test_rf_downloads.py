@@ -119,6 +119,73 @@ def test_the_address_of_a_device_never_downloaded_securely_goes_with_its_factory
     assert (None if security is None else list(security.keys)) == secured
 
 
+@pytest.mark.parametrize("domain", [None, DOMAIN_ADDRESS])
+def test_an_address_download_compares_the_pressed_device_with_the_project_s(
+    monkeypatch: pytest.MonkeyPatch, domain: bytes | None
+) -> None:
+    """Also without a serial number to go by, with the factory key when it was never downloaded
+    securely."""
+    service, calls, _ = _service(monkeypatch, domain)
+    service.project_keys = lambda _device: DeviceKeys(_TOOL_KEY, None, _FDSK)
+    service.program_device(
+        cast(Any, _DEVICE),
+        DownloadScope.INDIVIDUAL_ADDRESS,
+        project_serial_number=_SERIAL,
+    )
+    (kwargs,) = calls
+    assert kwargs["serial_number"] is None
+    assert kwargs["project_serial_number"] == _SERIAL
+    # A KNX RF device never downloaded securely is reached as before.
+    security = kwargs["security"]
+    assert (None if security is None else list(security.keys)) == (
+        [_FDSK, _TOOL_KEY] if domain is None else None
+    )
+
+
+def test_an_overwrite_goes_to_the_device_at_the_current_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, calls, _ = _service(monkeypatch, None)
+    service.program_device(
+        cast(Any, _DEVICE),
+        DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS,
+        current_address="1.2.21",
+        project_serial_number=_SERIAL,
+    )
+    assert calls[0]["project_serial_number"] is None
+
+
+@pytest.mark.parametrize(
+    ("keys", "serial", "domain", "secured"),
+    [
+        (DeviceKeys(_TOOL_KEY, None, _FDSK), _SERIAL, None, [_FDSK, _TOOL_KEY]),
+        (DeviceKeys(_TOOL_KEY, _LOADED, _FDSK), _SERIAL, None, [_LOADED, _FDSK]),
+        (DeviceKeys(_TOOL_KEY, None, _FDSK), None, None, None),
+        (DeviceKeys(_TOOL_KEY, None, _FDSK), _SERIAL, DOMAIN_ADDRESS, None),
+        (None, _SERIAL, None, None),
+    ],
+)
+def test_an_assignment_without_the_queue_compares_the_pressed_device(
+    monkeypatch: pytest.MonkeyPatch,
+    keys: DeviceKeys | None,
+    serial: bytes | None,
+    domain: bytes | None,
+    secured: list[bytes] | None,
+) -> None:
+    service, calls, _ = _service(monkeypatch, domain)
+
+    async def capture(*_args: Any, **kwargs: Any) -> None:
+        calls.append(kwargs)
+
+    monkeypatch.setattr(commissioning, "program_individual_address", capture)
+    service.project_keys = lambda _device: keys
+    service.assign_individual_address_for_device(cast(Any, _DEVICE), serial)
+    (kwargs,) = calls
+    assert kwargs["project_serial_number"] == serial
+    security = kwargs["security"]
+    assert (None if security is None else list(security.keys)) == secured
+
+
 def test_without_a_project_there_is_no_domain_address(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -167,7 +234,9 @@ async def test_download_device_sets_the_domain_address_first(
         order.append(f"download {kwargs['commission_domain_address']!r}")
         return SimpleNamespace()
 
-    async def no_route(xknx: object, couplers: object, limit: int | None) -> int | None:
+    async def no_route(
+        xknx: object, couplers: object, limit: int | None, kept: object
+    ) -> int | None:
         return limit
 
     monkeypatch.setattr(usb, "ensure_rf_domain_address", ensure)
@@ -312,7 +381,9 @@ async def test_download_device_keeps_a_local_interfaces_domain(
     async def download(*args: Any, **kwargs: Any) -> object:
         return SimpleNamespace()
 
-    async def no_route(xknx: object, couplers: object, limit: int | None) -> int | None:
+    async def no_route(
+        xknx: object, couplers: object, limit: int | None, kept: object
+    ) -> int | None:
         return limit
 
     monkeypatch.setattr(usb, "ensure_rf_domain_address", ensure)
@@ -405,7 +476,9 @@ async def test_download_device_commissions_an_ip_device(
         seen.append(kwargs)
         return SimpleNamespace()
 
-    async def no_route(xknx: object, couplers: object, limit: int | None) -> int | None:
+    async def no_route(
+        xknx: object, couplers: object, limit: int | None, kept: object
+    ) -> int | None:
         return limit
 
     monkeypatch.setattr(programming, "download", download)
@@ -425,3 +498,30 @@ async def test_download_device_commissions_an_ip_device(
     )
     assert seen[0]["commission_domain_address"] == domain
     assert seen[0]["commission_ip_system_broadcast"] is True
+
+
+@pytest.mark.parametrize(
+    ("keys", "disable", "expected"),
+    [
+        (DeviceKeys(None, _LOADED, _FDSK), True, _FDSK),
+        # Its certificate is not in the project.
+        (DeviceKeys(None, _LOADED, None), True, None),
+        (DeviceKeys(_LOADED, _LOADED, _FDSK), False, None),
+    ],
+)
+def test_only_a_device_switched_to_plain_gets_its_factory_key_back(
+    monkeypatch: pytest.MonkeyPatch,
+    keys: DeviceKeys,
+    disable: bool,
+    expected: bytes | None,
+) -> None:
+    service, calls, _ = _service(monkeypatch, None)
+    service.project_keys = lambda _device: keys
+    service.program_device(
+        cast(Any, _DEVICE),
+        DownloadScope.APPLICATION,
+        tool_key=keys.tool_key,
+        disable_security=disable,
+    )
+    (kwargs,) = calls
+    assert (kwargs["disable_security"], kwargs["factory_key"]) == (disable, expected)

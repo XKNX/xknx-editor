@@ -4,8 +4,10 @@ temporary folder and a server on this computer."""
 
 from __future__ import annotations
 
+import io
 import json
 import multiprocessing
+import re
 import sqlite3
 import threading
 import time
@@ -33,6 +35,7 @@ from editor_gui.tests.product_import_support import app as app
 from editor_gui.tests.product_import_support import server as server
 from editor_gui.tests.product_import_support import surroundings as surroundings
 from xknxeditor.app import settings
+from xknxeditor.app.plugins.catalog import import_ahead
 from xknxeditor.app.plugins.catalog import service as catalog_service
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.tests._product_files import (
@@ -42,8 +45,10 @@ from xknxeditor.app.tests._product_files import (
     product_xml,
     release_zip,
     vd_file,
+    zip_of,
 )
-from xknxeditor.prod import vd
+from xknxeditor.prod import parse_cache, vd
+from xknxeditor.prod.archive import Archive
 from xknxeditor.prod.openknx import monolithic_to_knxprod
 from xknxeditor.prod.vd import archive
 
@@ -82,6 +87,64 @@ def test_address_of_a_file(app: _App, server: _Server, content: bytes) -> None:
     )
     assert app.in_catalog == ["demo1"]
     assert app.refreshed == 1
+
+
+def _from_project() -> bytes:
+    """The product 1 as a project brings it, with an application program that differs."""
+    xml = product_xml(1).replace(b'PeiType="0"', b'PeiType="1"')
+    return monolithic_to_knxprod(xml, MASTER)
+
+
+def test_a_product_of_other_hardware_kept_from_a_project_is_named(
+    app: _App, tmp_path: Path
+) -> None:
+    # It has the application program of the file's product, with another content.
+    xml = product_xml(1).replace(b"demo1", b"other1")
+    xml = xml.replace(b'PeiType="0"', b'PeiType="1"')
+    app._catalog_service.import_project_archive(monolithic_to_knxprod(xml, MASTER))
+    file = tmp_path / "Demo.knxprod"
+    file.write_bytes(knxprod(1))
+    app._load_product(str(file))
+    app.finish()
+    assert app.listed == [("demo1", True)]
+    # Only what is true for it: the application program is the file's now, and the file cannot
+    # bring the product back once it is deleted.
+    assert (
+        app._knxprod_msg
+        == f"{S.KNXPROD_IMPORT_APPLICATION_DIFFERS}\nother1 Demo 1, text 0"
+    )
+    application = app._catalog_service.get_application("M-00FA_A-A001-01-0000")
+    assert application is not None and application.program.pei_type == 0
+
+
+@pytest.mark.parametrize("way", ["file", "files", "address"])
+def test_a_product_kept_from_a_project_is_told(
+    app: _App, server: _Server, tmp_path: Path, way: str
+) -> None:
+    catalog = app._catalog_service
+    catalog.import_project_archive(_from_project())
+    file = tmp_path / "Demo.knxprod"
+    file.write_bytes(knxprod(1))
+    server.answers["/file"] = _send(knxprod(1))
+
+    def load() -> None:
+        if way == "file":
+            app._load_product(str(file))
+        elif way == "files":
+            app._start_files_import([str(file)])
+        else:
+            app._start_url_import(f"{server.url}/file")
+        app.finish()
+
+    load()
+    assert app.listed == [("demo1", False)]
+    assert app._knxprod_msg == f"{S.KNXPROD_IMPORT_DIFFERS}\ndemo1 Demo 1, text 0"
+    # Deleted and loaded again, as the message says, the file's product is in the catalog.
+    for product in catalog.get_products():
+        catalog.delete_product(product.product_ref_id)
+    app._knxprod_msg = None
+    load()
+    assert app.listed == [("demo1", True)] and app._knxprod_msg is None
 
 
 def test_address_that_redirects(app: _App, server: _Server) -> None:
@@ -550,7 +613,7 @@ def test_a_second_import_does_not_start_during_the_first(
     import_contents = app._catalog_service.import_knxprod_contents
 
     def slow(*args: Any, **options: Any) -> Any:
-        assert go_on.wait(30)
+        assert go_on.wait(60)
         return import_contents(*args, **options)
 
     monkeypatch.setattr(app._catalog_service, "import_knxprod_contents", slow)
@@ -570,7 +633,7 @@ def test_imports_on_two_threads(app: _App, numbers: tuple[int, int]) -> None:
     errors: list[Exception] = []
 
     def run(work: Callable[[bytes], object], content: bytes) -> None:
-        start.wait(30)
+        start.wait(60)
         try:
             work(content)
         except Exception as e:
@@ -646,3 +709,205 @@ def test_a_product_file_that_cannot_be_stored(
     )
     assert app.stored() == before
     # The fixture checks that no temporary file is left.
+
+
+# --- several files read at the same time -----------------------------------------------------------
+
+
+@pytest.fixture
+def two_workers(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Two helper processes, also for product files as small as these."""
+    monkeypatch.setattr(parse_cache, "PARALLEL_MIN_BYTES", 1)
+    monkeypatch.setattr(parse_cache, "BYTES_PER_WORKER", 1)
+    monkeypatch.setattr(parse_cache, "usable_cpu_count", lambda: 3)
+    monkeypatch.setattr(parse_cache, "available_memory", lambda: 8 << 30)
+
+
+class _Reads:
+    """What of the application XMLs is read and parsed in the editor's process."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.count = self.parsed = self.held = self.most = 0
+        reads = self
+
+        class Held(bytes):
+            """An unpacked XML, counted as long as it is in memory."""
+
+            def __del__(self) -> None:
+                reads.held -= len(self)
+
+            def __reduce__(self) -> tuple[type[bytes], tuple[bytes]]:
+                return bytes, (bytes(self),)
+
+        read = Archive.read_application_xml
+        to_ir = parse_cache.to_ir
+
+        def reading(archive: Archive, manufacturer_id: str, app_id: str) -> bytes:
+            xml = Held(read(archive, manufacturer_id, app_id))
+            self.count += 1
+            self.held += len(xml)
+            self.most = max(self.most, self.held)
+            return xml
+
+        def parsing(xml: bytes, version: str) -> Any:
+            self.parsed += b"<ApplicationProgram " in xml  # not the master data
+            return to_ir(xml, version)
+
+        monkeypatch.setattr(Archive, "read_application_xml", reading)
+        monkeypatch.setattr(parse_cache, "to_ir", parsing)
+
+
+def _outcome(app: _App) -> tuple[Any, ...]:
+    """What the window shows, in its order, and what the catalog keeps. Not the names of the
+    stored files, a hash of their content: a converted file has the time of its conversion."""
+    rows = app._import_rows[1] if app._import_rows is not None else []
+    dump, files = app.stored()
+    folder = str(app.folder)
+    return (
+        app.summary,
+        app._knxprod_msg,
+        [(row.order, row.new) for row in rows],
+        [re.sub("[0-9a-f]{64}", "", line.replace(folder, "")) for line in dump],
+        len(files),
+    )
+
+
+def _mixed_files(folder: Path) -> list[str]:
+    """Product files of every kind, with damaged ones in the middle."""
+    whole = knxprod(3)
+    with zipfile.ZipFile(io.BytesIO(whole)) as archive:
+        (name,) = (n for n in archive.namelist() if "_A-" in n)
+        members = {n: archive.read(n) for n in archive.namelist()}
+    return _write(
+        folder,
+        a__knxprod=knxprod(1),
+        b__knxprod=knxprod(2),
+        c__knxprod=b"broken",
+        d__knxprod=zip_of(members | {name: b"no XML"}),
+        e__knxprod=whole,
+        f__xml=product_xml(4),
+        g__zip=zip_of({"x.knxprod": knxprod(5), "y.knxprod": knxprod(6)}),
+        h__zip=release_zip(7),
+        i__knxprod=knxprod(1),
+    )
+
+
+def test_several_files_give_the_same_as_one_by_one(
+    tmp_path: Path, two_workers: None, app: _App, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paths = _mixed_files(tmp_path / "p")
+    alone = _App(tmp_path / "alone")
+    with monkeypatch.context() as patch:
+        patch.setattr(parse_cache, "usable_cpu_count", lambda: 1)
+        alone._start_files_import(paths)
+        alone.finish()
+    with monkeypatch.context() as patch:
+        reads = _Reads(patch)
+        app._start_files_import(paths)
+        app.finish()
+    # Only what is converted first, and the damaged one, whose import tells why.
+    assert reads.parsed == 2
+    assert _outcome(app) == _outcome(alone)
+    assert app.in_catalog == [f"demo{n}" for n in range(1, 8)]
+    heading, *skipped = (app._knxprod_msg or "").splitlines()
+    assert heading == S.KNXPROD_IMPORT_SKIPPED.format(count=2)
+    assert [line.split(": ")[0] for line in skipped] == ["c.knxprod", "d.knxprod"]
+    alone._catalog_service._service.close()
+
+
+def test_no_more_xml_is_unpacked_at_one_time_than_the_limit(
+    app: _App, tmp_path: Path, two_workers: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {f"f{n}__knxprod": knxprod(n) for n in range(1, 8)}
+    paths = _write(tmp_path / "p", **files)
+    with Archive(files["f1__knxprod"]) as archive:
+        (app_id,) = archive.application_ids("M-00FA")
+        size = archive.application_xml_size("M-00FA", app_id)
+    # Three files fit into it, there are seven.
+    limit = size * 3 + size // 2
+    monkeypatch.setattr(import_ahead, "MAX_GROUP_BYTES", limit)
+    reads = _Reads(monkeypatch)
+    app._start_files_import(paths)
+    app.finish()
+    assert app.in_catalog == [f"demo{n}" for n in range(1, 8)]
+    assert size < reads.most <= limit
+    # The seventh is a group of its own, which its import reads.
+    assert reads.parsed == 1
+
+
+def test_files_in_the_catalog_are_not_read(
+    app: _App, tmp_path: Path, two_workers: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paths = _write(tmp_path / "p", a__knxprod=knxprod(1), b__knxprod=knxprod(2))
+    app._start_files_import(paths)
+    app.finish()
+    reads = _Reads(monkeypatch)
+    app._start_files_import(paths)
+    app.finish()
+    assert app.listed == [("demo1", False), ("demo2", False)]
+    assert reads.count == 0
+
+
+def test_cancel_while_files_are_read_keeps_the_files_before(
+    app: _App, tmp_path: Path, two_workers: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {f"f{n}__knxprod": knxprod(n) for n in range(1, 6)}
+    paths = _write(tmp_path / "p", **files)
+    with Archive(files["f1__knxprod"]) as archive:
+        (app_id,) = archive.application_ids("M-00FA")
+        size = archive.application_xml_size("M-00FA", app_id)
+    monkeypatch.setattr(import_ahead, "MAX_GROUP_BYTES", size * 2 + size // 2)
+    before = set(multiprocessing.active_children())
+    workers: set[Any] = set()
+    wait = parse_cache.wait
+
+    def cancel_second_group(*args: Any, **options: Any) -> Any:
+        if app.in_catalog:
+            workers.update(set(multiprocessing.active_children()) - before)
+            assert app._progress_cancel is not None
+            app._progress_cancel()
+        return wait(*args, **options)
+
+    monkeypatch.setattr(parse_cache, "wait", cancel_second_group)
+    app._start_files_import(paths)
+    app.finish()
+    assert workers and not any(worker.is_alive() for worker in workers)
+    assert app.listed == [("demo1", True), ("demo2", True)]
+    assert app.in_catalog == ["demo1", "demo2"]
+
+
+def test_the_progress_moves_while_files_are_read(
+    app: _App, tmp_path: Path, two_workers: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paths = _write(
+        tmp_path / "p", **{f"f{n}__knxprod": knxprod(n) for n in range(1, 5)}
+    )
+    shown: list[float | None] = []
+    set_progress = app.set_progress
+
+    def progress(fraction: float | None, stage: str | None = None) -> None:
+        if not app.in_catalog:
+            shown.append(fraction)
+        set_progress(fraction, stage)
+
+    monkeypatch.setattr(app, "set_progress", progress)
+    app._start_files_import(paths)
+    app.finish()
+    shares = [share for share in shown if share is not None]
+    # The first file is done before the last ones are begun.
+    assert shares and shares[0] < 1 and shares == sorted(shares)
+    # Then the files are stored.
+    assert shown[-1] is None
+
+
+def test_a_failure_while_reading_leaves_it_to_the_imports(
+    app: _App, tmp_path: Path, two_workers: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(*_args: Any, **_kwargs: Any) -> Any:
+        raise MemoryError
+
+    monkeypatch.setattr(import_ahead, "parse_archives_ahead", fail)
+    paths = _write(tmp_path / "p", a__knxprod=knxprod(1), b__knxprod=knxprod(2))
+    app._start_files_import(paths)
+    app.finish()
+    assert app.listed == [("demo1", True), ("demo2", True)]

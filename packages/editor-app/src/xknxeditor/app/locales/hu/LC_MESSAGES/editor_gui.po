@@ -978,6 +978,9 @@ msgstr "Jelszó megismétlése"
 msgid "The passwords do not match."
 msgstr "A jelszavak nem egyeznek."
 
+msgid "Creating the project…"
+msgstr "Projekt létrehozása…"
+
 msgid "Saving the project…"
 msgstr "Projekt mentése…"
 
@@ -1158,8 +1161,8 @@ msgstr "Hivatkozás másolása"
 msgid "Install Update"
 msgstr "Frissítés telepítése"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "A „Frissítés telepítése” letölti a telepítőt, bezárja az XKNX Editort, majd újraindítja a megnyitott projekttel."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "A „Frissítés telepítése” letölti a frissítést, bezárja az XKNX Editort, majd újraindítja a megnyitott projekttel."
 
 msgid "Downloading the update…"
 msgstr "A frissítés letöltése…"
@@ -1391,6 +1394,9 @@ msgstr "Túl sok hibás jelszó. Próbálja újra néhány perc múlva."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "A port már használatban van egy másik programnál, ezért a böngészős felület nem indulhat el rajta: {port}. Indítsa más porttal (pl. --web={example}), vagy port nélkül, hogy szabad portot válasszon."
 
+msgid "The browser UI could not start: {error}"
+msgstr "A böngészős felület nem indulhatott el: {error}"
+
 msgid "Load Products from URL or Folder…"
 msgstr "Termékek betöltése URL-ről vagy mappából…"
 
@@ -1480,6 +1486,15 @@ msgstr "A port már használatban van egy másik programnál, ezért az MCP-kisz
 
 msgid "The MCP server could not start: {error}"
 msgstr "Az MCP-kiszolgáló nem indulhatott el: {error}"
+
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Ennek a számítógépnek nincs ilyen címe: {host}. Használja valamelyik saját címét, vagy a 127.0.0.1 címet csak ehhez a számítógéphez."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "A cím nem található: {host}. Ellenőrizze az írásmódját, vagy használja a 127.0.0.1 címet csak ehhez a számítógéphez."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "A rendszer nem engedi, hogy a szerkesztő ezt a portot használja: {port}. Válasszon másik portot, általában 1023 felett."
 
 msgid "Open in Browser"
 msgstr "Megnyitás böngészőben"
@@ -1917,6 +1932,21 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} kommunikációs objektum olyan csoportcímekhez van kapcsolva, amelyek nincsenek a projektben. Ezek a kapcsolatok kimaradtak: {objects}"
 msgstr[1] "{count} kommunikációs objektum olyan csoportcímekhez van kapcsolva, amelyek nincsenek a projektben. Ezek a kapcsolatok kimaradtak: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} termékfájl sérült az eredeti fájlban: {files}. Emiatt a projekt nem exportálható. Szerezzen be egy ép másolatot az eredeti fájlról, és azt importálja."
+msgstr[1] "{count} termékfájl sérült az eredeti fájlban: {files}. Ezek miatt a projekt nem exportálható. Szerezzen be egy ép másolatot az eredeti fájlról, és azt importálja."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} termékfájl már abban a fájlban is sérült volt, amelyből ezt a projektet importálták. Importálja újra a projektet a fájl egy ép másolatából:"
+msgstr[1] "{count} termékfájl már abban a fájlban is sérült volt, amelyből ezt a projektet importálták. Importálja újra a projektet a fájl egy ép másolatából:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "Az eredeti fájl {count} készüléktanúsítványa nem használható, mert a sorozatszáma vagy a kulcsa érvénytelen: {serials}. Adja hozzá újra a készülék címkéjéről, mielőtt a készüléket biztonságosan üzembe helyezi."
+msgstr[1] "Az eredeti fájl {count} készüléktanúsítványa nem használható, mert a sorozatszámuk vagy a kulcsuk érvénytelen: {serials}. Adja hozzá őket újra a készülékek címkéjéről, mielőtt a készülékeket biztonságosan üzembe helyezi."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} és további {count}"
@@ -2003,6 +2033,12 @@ msgstr[1] "{count} termékverzió innen: {name}, már a katalógusban:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{versions} importálva ({name}), {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Ezek a termékek egy projektből kerültek a katalógusba, és más termékadataik vannak, mint ennek a fájlnak. A katalógus megtartja a projekt adatait. A fájl adatainak használatához törölje a termékeket a katalógusból, és töltse be újra a fájlt:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Ezek a termékek egy projektből kerültek a katalógusba, és van közös alkalmazási programjuk ezzel a fájllal, de annak tartalma eltér. Az ezt az alkalmazási programot használó készülékek vagy a projektből, vagy a fájlból származó változatot használják:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} termékverzió"
@@ -2084,6 +2120,12 @@ msgstr "Utolsó projekt megnyitása indításkor"
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Ha indításkor nincs megadva projekt, megnyitja a legutóbb megnyitott projektet. A védett projekt kéri a jelszavát, hacsak a --password-file meg nem adja."
+
+msgid "Show the description of a device before its name"
+msgstr "A készülék leírásának megjelenítése a neve előtt"
+
+msgid "In Topology and Buildings."
+msgstr "A Topológia és az Épületek nézetben."
 
 msgid "Tool catalog"
 msgstr "Eszközkatalógus"
@@ -2312,3 +2354,26 @@ msgstr "Klasszikus"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "A felhasználói felület a szerkesztő következő indításakor változik meg."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} eszköz nincs vonalhoz rendelve, ezért hiányzik az exportált ETS-projektből. Először helyezze egy vonalra, majd exportálja újra."
+msgstr[1] "{count} eszköz nincs vonalhoz rendelve, ezért hiányoznak az exportált ETS-projektből. Először helyezze őket egy vonalra, majd exportálja újra."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Adja hozzá a hiányzó termékadatokat a katalógushoz, majd exportáljon újra: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Az ebben a mappában lévő projekt nem cserélhető le. Semmi sem változott. Zárja be az ETS-ben és más programokban, majd exportáljon újra: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "A projektet nem sikerült visszatenni a helyére. Hiánytalanul megvan ebben a mappában, és a következő exportálás visszateszi: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Egy korábbi exportálás megszakadt, és a helyén egy azonos számú projekt van. A korábbi projekt még ebben a mappában van. Helyezze át a mappát máshová, majd exportáljon újra: {folder}"
+
+msgid "Save Imported Project As"
+msgstr "Importált projekt mentése másként"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Semmi sem lett megnyitva. Az importáláshoz meg kell adni az új projektfájl helyét."

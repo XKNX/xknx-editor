@@ -301,9 +301,10 @@ def test_the_parameter_maps_key_a_user_memory_segment_apart() -> None:
                 segment_base_addrs=segment_base_addrs,
             ),
             app=SimpleNamespace(
+                id="M-0001_A-0001-01-0000",
                 program=SimpleNamespace(
                     mask_version="MV-07B0", static=SimpleNamespace(code=code)
-                )
+                ),
             ),
         ),
     )
@@ -315,8 +316,8 @@ def test_the_parameter_maps_key_a_user_memory_segment_apart() -> None:
         "xknxeditor.prod.parser_v2.application_indexer.ApplicationIndexer",
         lambda _program: SimpleNamespace(
             parameters={
-                "P-1": SimpleNamespace(access=Access.NONE),
-                "P-2": SimpleNamespace(access=Access.NONE),
+                "P-1": SimpleNamespace(access=Access.NONE, name="A"),
+                "P-2": SimpleNamespace(access=Access.NONE, name="B"),
             },
             parameter_refs={},
         ),

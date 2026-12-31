@@ -22,6 +22,8 @@ from packages.proj.tests.project_store_serialize_support import (
 )
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.project_store_serialize import (
+    MissingStoreReferences,
+    audit_store_refs,
     build_store_streams,
     next_free_pid,
     store_pid_exists,
@@ -31,6 +33,8 @@ from xknxeditor.proj.models import (
     ComObject,
     Device,
     DeviceAdditionalAddress,
+    ModuleInstance,
+    Parameter,
 )
 
 
@@ -417,3 +421,296 @@ def test_a_newly_active_object_needs_its_tree() -> None:
     node = di.find("GrpObjTree/Nodes/Node")
     assert node is not None
     assert node.get("GroupObjectInstances") == "O-2_R-2 O-3_R-3"
+
+
+def test_module_instance_writes_module_ref_id_not_definition_id() -> None:
+    """In the project database, ModuleInstance.ref_id holds the ModuleDef id (MD-1), while
+    instance_id holds the module and instance (MD-1_M-100_MI-1). The store must emit the Module
+    id (MD-1_M-100) as @RefId, matching the .knxproj export."""
+    with _session() as session:
+        project, inst = _project(session)
+        device = session.query(Device).one()
+        device.module_instances[0].instance_id = "MD-1_M-100_MI-1"
+        device.module_instances[0].ref_id = "MD-1"
+        session.flush()
+        built = build_store_streams(project, inst)
+    di = _di(built.streams, f"{PID}-0_A-2")
+    modinst = di.find("ModInsts/ModInst")
+    assert modinst is not None
+    assert modinst.get("Id") == "MD-1_M-100_MI-1"
+    assert modinst.get("RefId") == "MD-1_M-100"
+
+
+def test_unassigned_device_in_space_leaves_no_dangling_dir() -> None:
+    """A device on no line (segment_id=None) is not emitted in any area stream, so buildings must
+    not emit a dangling <DIR> pointing at it."""
+    with _session() as session:
+        project, inst = _project(session)
+        room = next(s for s in inst.spaces if s.space_type == "Room")
+        loose = Device(
+            segment_id=None,
+            address=None,
+            name="Unassigned",
+            product_ref_id="M-0083_H-1_P-X",
+            hardware2program_ref_id="M-0083_H-1_HP-Y",
+            space=room,
+        )
+        session.add(loose)
+        session.flush()
+        built = build_store_streams(project, inst)
+    emitted_dis = {
+        el.get("Id")
+        for name, data in built.streams.items()
+        if data and "_A-" in name
+        for el in ET.fromstring(data.decode("utf-8-sig")).findall(".//DI")
+    }
+    building_refs = {
+        el.get("RefId")
+        for el in ET.fromstring(built.streams["B"].decode("utf-8-sig")).findall(
+            ".//DIR"
+        )
+    }
+    assert building_refs <= emitted_dis
+    assert len(building_refs) == 1
+    assert built.omitted_unassigned_devices == 1
+
+
+def test_omitted_unassigned_devices_counts_both_loose_and_xml() -> None:
+    """omitted_unassigned_devices counts editor loose devices and imported unassigned_devices_xml."""
+    with _session() as session:
+        project, inst = _project(session)
+        inst.unassigned_devices_xml = ['<DeviceInstance Id="P-9001-0_DI-99" />']
+        session.add(
+            Device(
+                segment_id=None,
+                address=None,
+                name="Loose",
+                product_ref_id="M-0083_H-1_P-X",
+                hardware2program_ref_id="M-0083_H-1_HP-Y",
+            )
+        )
+        session.flush()
+        built = build_store_streams(project, inst)
+    assert built.omitted_unassigned_devices == 2
+
+
+def test_module_arguments_repeat_index_ordering_and_orphan_filtering() -> None:
+    """When module_arguments and product_members are supplied, build_store_streams fills missing
+    instances, arguments and RepeatIndex, orders submodules before their parents, and drops
+    parameters and com-objects belonging to inactive module instances."""
+    app_id = "M-0083_A-1"
+    app_xml = (
+        f'<?xml version="1.0" encoding="utf-8"?>'
+        f'<KNX xmlns="http://knx.org/xml/project/23"><ManufacturerData>'
+        f'<Manufacturer RefId="M-0083"><ApplicationPrograms>'
+        f'<ApplicationProgram Id="{app_id}" ApplicationNumber="1" ApplicationVersion="1"'
+        f' ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test"'
+        f' LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="en-US"'
+        f' DynamicTableManagement="false" Linkable="false" MinEtsVersion="5.0">'
+        f"<ModuleDefs>"
+        f'<ModuleDef Id="{app_id}_MD-1" Name="Outer"><Dynamic>'
+        f'<Module Id="{app_id}_MD-1_SM-1_M-1" RefId="{app_id}_MD-2" />'
+        f"</Dynamic></ModuleDef>"
+        f'<ModuleDef Id="{app_id}_MD-2" Name="Inner"><Dynamic /></ModuleDef>'
+        f"</ModuleDefs>"
+        f"<Dynamic>"
+        f'<Module Id="{app_id}_MD-1_M-1" RefId="{app_id}_MD-1" />'
+        f"</Dynamic>"
+        f"</ApplicationProgram></ApplicationPrograms></Manufacturer>"
+        f"</ManufacturerData></KNX>"
+    ).encode()
+    outer = f"{app_id}_MD-1_M-1_MI-1"
+    inner = f"{app_id}_MD-1_M-1_MI-1_SM-1_M-1_MI-1"
+    with _session() as session:
+        project, inst = _project(session)
+        device = session.query(Device).one()
+        device.application_program_ref_id = app_id
+        # Parent stored before submodule, with empty repeat_index/arguments and ModuleDef ref_id.
+        device.module_instances = [
+            ModuleInstance(instance_id="MD-1_M-1_MI-1", ref_id="MD-1"),
+            ModuleInstance(instance_id="MD-1_M-1_MI-1_SM-1_M-1_MI-1", ref_id="MD-2"),
+        ]
+        device.parameters = [
+            Parameter(ref_id=f"{outer}_P-1_R-1", value="1"),
+            Parameter(ref_id=f"{app_id}_MD-1_M-9_MI-1_P-1_R-1", value="stale"),
+        ]
+        device.com_objects.append(
+            ComObject(
+                ref_id="MD-1_O-9_R-9",
+                instance_ref_id="MD-1_M-9_MI-1_O-9_R-9",
+            )
+        )
+        session.flush()
+        built = build_store_streams(
+            project,
+            inst,
+            module_arguments={
+                device.id: {
+                    outer: [("MD-1_A-1", "42")],
+                    inner: [("MD-2_A-1", "7")],
+                }
+            },
+            product_members={f"M-0083/{app_id}.xml": app_xml},
+        )
+    di = _di(built.streams, f"{PID}-0_A-2")
+    mods = di.findall("ModInsts/ModInst")
+    # Submodule instance comes before its enclosing instance.
+    assert [m.get("Id") for m in mods] == [
+        "MD-1_M-1_MI-1_SM-1_M-1_MI-1",
+        "MD-1_M-1_MI-1",
+    ]
+    assert [m.get("RefId") for m in mods] == ["MD-1_M-1", "MD-1_M-1"]
+    assert all(m.get("RepeatIndex") for m in mods)
+    assert [
+        [(a.get("RefId"), a.get("Value")) for a in m.findall("Arguments/Argument")]
+        for m in mods
+    ] == [[("MD-2_A-1", "7")], [("MD-1_A-1", "42")]]
+    # Orphan parameter and com-object of removed module instance M-9 were dropped.
+    assert [p.get("RefId") for p in di.findall("PIs/PI")] == [f"{outer}_P-1_R-1"]
+    assert "MD-1_M-9_MI-1_O-9_R-9" not in {c.get("RefId") for c in di.findall("CIs/CI")}
+
+
+def test_audit_and_require_store_references(tmp_path: Path) -> None:
+    """write_project_store(require_references=True) refuses to touch disk when a device's
+    Hardware2Program, Product or ApplicationProgram XML is absent."""
+    hardware_xml = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b'<KNX xmlns="http://knx.org/xml/project/23"><ManufacturerData>'
+        b'<Manufacturer RefId="M-0083"><Hardware><Hardware Id="M-0083_H-1">'
+        b'<Products><Product Id="M-0083_H-1_P-X" /></Products>'
+        b'<Hardware2Programs><Hardware2Program Id="M-0083_H-1_HP-Y">'
+        b'<ApplicationProgramRef RefId="M-0083_A-1" />'
+        b"</Hardware2Program></Hardware2Programs>"
+        b"</Hardware></Hardware></Manufacturer></ManufacturerData></KNX>"
+    )
+    with _session() as session:
+        project, inst = _project(session)
+        # Missing everything: refused before writing dest_dir.
+        dest = tmp_path / PID
+        with pytest.raises(MissingStoreReferences) as exc:
+            write_project_store(
+                dest,
+                project,
+                inst,
+                INSTALLER_GUID,
+                product_members={},
+                require_references=True,
+            )
+        assert not dest.exists()
+        assert "hardware2program M-0083_H-1_HP-Y" in exc.value.references
+        assert "application program M-0083_A-1" in exc.value.references
+        assert "product M-0083_H-1_P-X" in exc.value.references
+
+        # Hardware.xml present, application XML missing (even without parameters): still caught.
+        device = session.query(Device).one()
+        device.parameters.clear()
+        session.flush()
+        built = build_store_streams(project, inst)
+        assert audit_store_refs(
+            built.streams, {"M-0083/Hardware.xml": hardware_xml}
+        ) == ["application program M-0083_A-1"]
+
+        # Complete product data: succeeds.
+        written = write_project_store(
+            dest,
+            project,
+            inst,
+            INSTALLER_GUID,
+            product_members={
+                "M-0083/Hardware.xml": hardware_xml,
+                "M-0083/M-0083_A-1.xml": b"<KNX/>",
+            },
+            require_references=True,
+        )
+        assert written.missing_references == []
+        assert (dest / f"{PID}.store").is_file()
+
+
+def test_overwrite_uses_preserved_destination_product_data_and_refuses_when_absent(
+    tmp_path: Path,
+) -> None:
+    """Overwriting an existing P-XXXX folder preserves untouched M-XXXX folders already on disk,
+    so their product files satisfy require_references=True. When this export replaces that M-XXXX
+    folder with incomplete data, or neither source has the data, the export is refused without
+    touching the existing folder."""
+    hardware_xml = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b'<KNX xmlns="http://knx.org/xml/project/23"><ManufacturerData>'
+        b'<Manufacturer RefId="M-0083"><Hardware><Hardware Id="M-0083_H-1">'
+        b'<Products><Product Id="M-0083_H-1_P-X" /></Products>'
+        b'<Hardware2Programs><Hardware2Program Id="M-0083_H-1_HP-Y">'
+        b'<ApplicationProgramRef RefId="M-0083_A-1" />'
+        b"</Hardware2Program></Hardware2Programs>"
+        b"</Hardware></Hardware></Manufacturer></ManufacturerData></KNX>"
+    )
+    incomplete_hw = (
+        b'<?xml version="1.0" encoding="utf-8"?>'
+        b'<KNX xmlns="http://knx.org/xml/project/23"><ManufacturerData>'
+        b'<Manufacturer RefId="M-0083"><Hardware /></Manufacturer>'
+        b"</ManufacturerData></KNX>"
+    )
+    with _session() as session:
+        project, inst = _project(session)
+        dest = tmp_path / PID
+        write_project_store(
+            dest,
+            project,
+            inst,
+            INSTALLER_GUID,
+            product_members={
+                "M-0083/Hardware.xml": hardware_xml,
+                "M-0083/M-0083_A-1.xml": b"<KNX/>",
+            },
+            require_references=True,
+        )
+        sentinel = dest / "keep.txt"
+        sentinel.write_bytes(b"existing")
+
+        # 1. Data present only in destination (export has no M-0083 members): succeeds & preserves.
+        reexported = write_project_store(
+            dest,
+            project,
+            inst,
+            INSTALLER_GUID,
+            product_members={},
+            overwrite=True,
+            require_references=True,
+        )
+        assert reexported.missing_references == []
+        assert (dest / "M-0083" / "Hardware.xml").read_bytes() == hardware_xml
+        assert sentinel.read_bytes() == b"existing"
+
+        # 2. Export supplies an M-0083/Hardware.xml lacking HP-Y (which would replace dest's
+        #    M-0083 wholesale): refused, and existing folder stays untouched.
+        p_before = (dest / "P").read_bytes()
+        with pytest.raises(MissingStoreReferences):
+            write_project_store(
+                dest,
+                project,
+                inst,
+                INSTALLER_GUID,
+                project_name="Should Not Be Written",
+                product_members={"M-0083/Hardware.xml": incomplete_hw},
+                overwrite=True,
+                require_references=True,
+            )
+        assert (dest / "P").read_bytes() == p_before
+        assert (dest / "M-0083" / "Hardware.xml").read_bytes() == hardware_xml
+        assert sentinel.read_bytes() == b"existing"
+
+        # 3. Data in neither export nor destination: refused, existing folder untouched.
+        (dest / "M-0083" / "Hardware.xml").unlink()
+        (dest / "M-0083" / "M-0083_A-1.xml").unlink()
+        with pytest.raises(MissingStoreReferences):
+            write_project_store(
+                dest,
+                project,
+                inst,
+                INSTALLER_GUID,
+                project_name="Should Not Be Written",
+                product_members={},
+                overwrite=True,
+                require_references=True,
+            )
+        assert (dest / "P").read_bytes() == p_before
+        assert sentinel.read_bytes() == b"existing"

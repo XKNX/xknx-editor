@@ -19,6 +19,7 @@ A folder without `apps/` or `packages/` before it, such as `monitor/`, is a plug
 - **Product Data** (`project/`): product data in the project, Compact Project, KNX master data — [product-data.md](docs/features/product-data.md)
 - **Project Tools** (`project/ui/`): `tools.py` (Project Diff, Extended Copy), `device_compare.py`, `mass_linker.py`, `program_queue.py` (Operations)
 - **DALI** (`packages/dali`): gateways; `project/ui/`: `dali_commissioning.py`, `gira_dali.py`, `siemens_dali.py`, `siemens_dali2.py`, `e64pro.py`
+- **B.E.G. DALI Gateways** (`packages/dali/src/xknxeditor/dali/beg`): device tab, offline — [beg-dali.md](docs/features/beg-dali.md)
 - **Catalog** (`catalog/`): local products and the online catalog — [catalog.md](docs/features/catalog.md)
 - **Connection** (`connection/`): tunneling, routing, timeouts, protected addresses, Data Secure — [connection.md](docs/features/connection.md)
 - **KNX USB** (`connection/`): interfaces, RF, couplers on the way, KNXnet/IP server — [usb.md](docs/features/usb.md)
@@ -39,6 +40,7 @@ A folder without `apps/` or `packages/` before it, such as `monitor/`, is a plug
 - **Carel Gateway** (`packages/vendor/src/xknxeditor/vendor/carel`): device tab — [carel.md](docs/features/carel.md)
 - **Gira SmartSensor** (`packages/vendor/src/xknxeditor/vendor/lkext`): Plugin Config — [gira-smartsensor.md](docs/features/gira-smartsensor.md)
 - **Griesser Actuators** (`packages/vendor/src/xknxeditor/vendor/griesser`): device tab — [griesser.md](docs/features/griesser.md)
+- **Griesser JAX** (`packages/vendor/src/xknxeditor/vendor/griesser/jax`): device tab, read only — [griesser-jax.md](docs/features/griesser-jax.md)
 - **Other Manufacturers' Tools** (`packages/vendor`, `plugin_providers/` in `packages/editor-app`): PowerTool, MDT, SMARTtouch (RCP), Siemens, triton
 
 A new feature adds one line of at most about 150 characters here. Write details into `docs/features/` only where the code does not show them: reasons, special cases, what must never happen.

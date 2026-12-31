@@ -194,7 +194,7 @@ async def test_write2_needs_one_device_in_programming_mode(
 async def test_write2_refused_by_the_check(monkeypatch: pytest.MonkeyPatch) -> None:
     xknx, bus, _ = _fake_bus(monkeypatch, [[_FACTORY]])
 
-    def refuse(found: IndividualAddress) -> None:
+    async def refuse(found: IndividualAddress) -> None:
         raise AddressInUseError(str(found))
 
     with pytest.raises(AddressInUseError):
@@ -281,7 +281,7 @@ def _commissioning_bus(
             calls.append(("as broadcast", address))
         check = kwargs.get("check")
         if check is not None:
-            check(found)
+            await check(found)
         return found, _SERIAL
 
     async def fake_domain_by_serial(

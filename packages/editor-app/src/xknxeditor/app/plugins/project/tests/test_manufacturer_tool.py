@@ -58,7 +58,13 @@ def _device(app_id: str | None, *, ui_plugin: str | None = None) -> Any:
         ("M-019C_A-C02F-40-462D-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
         ("M-019C_A-C030-40-B402-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
         ("M-006C_A-C02F-40-06FB-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-0064_A-7311-21-35AD-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-006C_A-C031-21-DA28-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-019C_A-C031-21-9348-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
+        ("M-0077_A-DA11-21-A287-O00EF", Coverage.READ_ONLY, ToolTab.DALI),
         ("M-019C_A-C02F-11-0000-O00EF", Coverage.NONE, None),
+        ("M-0064_A-7311-20-0000-O00EF", Coverage.NONE, None),
+        ("M-00B6_A-DA11-21-0000-O00EF", Coverage.NONE, None),
         # Only their saved DALI data is shown: the Merten gateway, and version 1.0 of the Pro64,
         # Theben P64 and IPAS e64 Pro.
         ("M-0083_A-0153-10-297A-O00EF", Coverage.READ_ONLY, ToolTab.PLUGIN_CONFIG),
@@ -79,8 +85,12 @@ def _device(app_id: str | None, *, ui_plugin: str | None = None) -> Any:
         ("M-0001_A-9A1C-03-0000", Coverage.PARTIAL, ToolTab.SIEMENS_DALI),
         # Busch-Jaeger triton with display.
         ("M-0007_A-6323-10-0000", Coverage.PARTIAL, ToolTab.PLUGIN_CONFIG),
+        # The B.E.G. DALI gateways: the configuration is changed here, programmed by the app.
+        # Another B.E.G. gateway is none of them.
+        ("M-00C8_A-7405-10-DD7F", Coverage.PARTIAL, ToolTab.BEG_DALI),
+        ("M-00C8_A-7401-10-DCDD", Coverage.PARTIAL, ToolTab.BEG_DALI),
+        ("M-00C8_A-7415-10-0000", Coverage.NONE, None),
         # The Plugin Config tab only sorts the standard parameters of these.
-        ("M-00C8_A-7405-10-0000", Coverage.NONE, None),
         ("M-0071_A-3391-10-0000", Coverage.NONE, None),
         # An ABB i-bus Tool device: whether its app is that tool is not known.
         ("M-0002_A-A0AC-10-0000", Coverage.NONE, None),
@@ -88,6 +98,9 @@ def _device(app_id: str | None, *, ui_plugin: str | None = None) -> Any:
         ("M-0008_A-9999-10-0000", Coverage.NONE, None),
         ("M-018A_A-0002-11-0000", Coverage.NONE, None),
         ("M-00EE_A-6109-21-0000", Coverage.NONE, None),
+        # The JAX app's configuration is shown and programmed, not changed.
+        ("M-00EE_A-7009-21-6483", Coverage.PARTIAL, ToolTab.GRIESSER_JAX),
+        ("M-00EE_A-7001-11-0000", Coverage.PARTIAL, ToolTab.GRIESSER_JAX),
         (None, Coverage.NONE, None),
     ],
 )

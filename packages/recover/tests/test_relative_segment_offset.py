@@ -38,6 +38,15 @@ def _application() -> Any:
             program=SimpleNamespace(
                 static=SimpleNamespace(
                     address_table=None,
+                    # Each segment holds a parameter, else it would not be read.
+                    parameters=SimpleNamespace(
+                        choice=[
+                            SimpleNamespace(
+                                choice=SimpleNamespace(code_segment=segment)
+                            )
+                            for segment in segments
+                        ]
+                    ),
                     code=SimpleNamespace(
                         relative_segment=[
                             SimpleNamespace(

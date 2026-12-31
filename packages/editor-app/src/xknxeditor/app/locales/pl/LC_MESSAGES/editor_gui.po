@@ -220,6 +220,15 @@ msgstr "Port {port} jest już używany przez inny program, więc nie można uruc
 msgid "The MCP server could not start: {error}"
 msgstr "Nie można uruchomić serwera MCP: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Ten komputer nie ma adresu {host}. Należy użyć jednego z jego własnych adresów lub 127.0.0.1 tylko dla tego komputera."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Nie znaleziono adresu {host}. Należy sprawdzić jego pisownię lub użyć 127.0.0.1 tylko dla tego komputera."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "System nie pozwala edytorowi używać portu {port}. Należy wybrać inny port, zwykle powyżej 1023."
+
 msgid "Start Server"
 msgstr "Uruchom serwer"
 
@@ -1102,6 +1111,9 @@ msgstr "Powtórz hasło"
 msgid "The passwords do not match."
 msgstr "Hasła nie pasują."
 
+msgid "Creating the project…"
+msgstr "Tworzenie projektu…"
+
 msgid "Saving the project…"
 msgstr "Zapisywanie projektu…"
 
@@ -1132,8 +1144,8 @@ msgstr "Pobierz"
 msgid "Install Update"
 msgstr "Instaluj aktualizację"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "„Instaluj aktualizację” pobiera instalator, zamyka XKNX Editor i uruchamia go ponownie z otwartym projektem."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "„Instaluj aktualizację” pobiera aktualizację, zamyka XKNX Editor i uruchamia go ponownie z otwartym projektem."
 
 msgid "Downloading the update…"
 msgstr "Pobieranie aktualizacji…"
@@ -1416,6 +1428,9 @@ msgstr "Zbyt wiele błędnych haseł. Należy spróbować ponownie za kilka minu
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} jest już używany przez inny program, więc nie można tam uruchomić interfejsu przeglądarkowego. Należy uruchomić go z innym portem (np. --web={example}) lub bez portu, aby użyć wolnego."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Nie można uruchomić interfejsu przeglądarkowego: {error}"
 
 msgid "Open in Browser"
 msgstr "Otwórz w przeglądarce"
@@ -1864,6 +1879,24 @@ msgstr[0] "{count} obiekt grupy jest połączony z adresami grupowymi, których 
 msgstr[1] "{count} obiekty grupy są połączone z adresami grupowymi, których nie ma w projekcie. Te połączenia pominięto: {objects}"
 msgstr[2] "{count} obiektów grupy jest połączonych z adresami grupowymi, których nie ma w projekcie. Te połączenia pominięto: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} plik produktu jest uszkodzony w oryginalnym pliku: {files}. Z tego powodu nie można wyeksportować projektu. Zdobądź nieuszkodzoną kopię oryginalnego pliku i ją zaimportuj."
+msgstr[1] "{count} pliki produktów są uszkodzone w oryginalnym pliku: {files}. Z tego powodu nie można wyeksportować projektu. Zdobądź nieuszkodzoną kopię oryginalnego pliku i ją zaimportuj."
+msgstr[2] "{count} plików produktów jest uszkodzonych w oryginalnym pliku: {files}. Z tego powodu nie można wyeksportować projektu. Zdobądź nieuszkodzoną kopię oryginalnego pliku i ją zaimportuj."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} plik produktu był uszkodzony już w pliku, z którego zaimportowano ten projekt. Zaimportuj projekt ponownie z nieuszkodzonej kopii tego pliku:"
+msgstr[1] "{count} pliki produktów były uszkodzone już w pliku, z którego zaimportowano ten projekt. Zaimportuj projekt ponownie z nieuszkodzonej kopii tego pliku:"
+msgstr[2] "{count} plików produktów było uszkodzonych już w pliku, z którego zaimportowano ten projekt. Zaimportuj projekt ponownie z nieuszkodzonej kopii tego pliku:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} certyfikatu urządzenia z oryginalnego pliku nie można użyć, ponieważ jego numer seryjny lub klucz jest nieprawidłowy: {serials}. Przed bezpiecznym uruchomieniem urządzenia należy dodać go ponownie z etykiety urządzenia."
+msgstr[1] "{count} certyfikatów urządzeń z oryginalnego pliku nie można użyć, ponieważ ich numery seryjne lub klucze są nieprawidłowe: {serials}. Przed bezpiecznym uruchomieniem urządzeń należy dodać je ponownie z etykiet urządzeń."
+msgstr[2] "{count} certyfikatów urządzeń z oryginalnego pliku nie można użyć, ponieważ ich numery seryjne lub klucze są nieprawidłowe: {serials}. Przed bezpiecznym uruchomieniem urządzeń należy dodać je ponownie z etykiet urządzeń."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} i jeszcze {count}"
@@ -1963,6 +1996,12 @@ msgstr[2] "{count} wersji produktów z {name}, wszystkie już w katalogu:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Zaimportowano {versions} z {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Te produkty trafiły do katalogu z projektu i mają inne dane produktu niż ten plik. Katalog zachowuje dane z projektu. Aby użyć danych z pliku, usuń produkty z katalogu i wczytaj plik ponownie:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Te produkty trafiły do katalogu z projektu i mają wspólny program aplikacyjny z tym plikiem, ale jego zawartość jest inna. Urządzenia z tym programem aplikacyjnym używają wersji z projektu albo wersji z pliku:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} wersję produktu"
@@ -2046,6 +2085,12 @@ msgstr "Otwórz ostatni projekt przy uruchomieniu"
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Gdy przy uruchomieniu nie podano projektu, otwiera ostatnio otwarty projekt. Chroniony projekt pyta o hasło, chyba że podaje je --password-file."
+
+msgid "Show the description of a device before its name"
+msgstr "Pokazuj opis urządzenia przed jego nazwą"
+
+msgid "In Topology and Buildings."
+msgstr "W widokach Topologia i Budynki."
 
 msgid "Tool catalog"
 msgstr "Katalog narzędzi"
@@ -2274,3 +2319,27 @@ msgstr "Klasyczny"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Interfejs użytkownika zmieni się przy następnym uruchomieniu edytora."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} urządzenie nie jest przypisane do żadnej linii i brakuje go w wyeksportowanym projekcie ETS. Najpierw umieść je na linii i wyeksportuj ponownie."
+msgstr[1] "{count} urządzenia nie są przypisane do żadnej linii i brakuje ich w wyeksportowanym projekcie ETS. Najpierw umieść je na linii i wyeksportuj ponownie."
+msgstr[2] "{count} urządzeń nie jest przypisanych do żadnej linii i brakuje ich w wyeksportowanym projekcie ETS. Najpierw umieść je na linii i wyeksportuj ponownie."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Dodaj brakujące dane produktów do katalogu i ponów eksport: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Nie można zastąpić projektu w tym folderze. Nic nie zostało zmienione. Zamknij go w ETS i w innych programach, a następnie ponów eksport: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Nie udało się przywrócić projektu na jego miejsce. Jest kompletny w tym folderze, a następny eksport go przywróci: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Wcześniejszy eksport został przerwany, a jego miejsce zajmuje projekt o tym samym numerze. Wcześniejszy projekt nadal jest w tym folderze. Przenieś folder w inne miejsce, a następnie ponów eksport: {folder}"
+
+msgid "Save Imported Project As"
+msgstr "Zapisz zaimportowany projekt jako"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nic nie otwarto. Import wymaga miejsca na nowy plik projektu."

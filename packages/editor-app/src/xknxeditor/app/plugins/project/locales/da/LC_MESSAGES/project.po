@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Enhed"
 
+msgid "First Label"
+msgstr "Første etiket"
+
 msgid "Manufacturer"
 msgstr "Producent"
 
@@ -63,6 +66,12 @@ msgstr "Tilføj objekter med \"{add_device}\" eller \"{add_objects}\"."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Vælg en gruppeadresse pr. række, eller udfyld alle med \"{match}\" eller \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Række {row}, kolonne {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Den etiket, som det første ark begynder med, til et ark, der allerede er taget hul på. Tælles række for række fra øverst til venstre."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\" sammenkæder hver række, der har en."
@@ -302,6 +311,9 @@ msgstr "Plugindata {name}"
 
 msgid "Found DALI devices and their assignments"
 msgstr "Fundne DALI-enheder og deres tildelinger"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Gemte DALI-scener, tidsstyring og navne (kanal {channel})"
 
 msgid "Line and individual address"
 msgstr "Linje og individuel adresse"
@@ -677,6 +689,12 @@ msgstr "Projekt-id"
 
 msgid "Original Project ID"
 msgstr "Oprindeligt projekt-id"
+
+msgid "Project Number"
+msgstr "Projektnummer"
+
+msgid "Contract Number"
+msgstr "Kontraktnummer"
 
 msgid "Master Data (Signed)"
 msgstr "Stamdata (signeret)"
@@ -1448,6 +1466,22 @@ msgstr "Slet mappe"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Vil du slette denne mappe og alle gruppeadresser i den? Dette kan fortrydes."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Denne mappe er tom. Vil du slette den? Dette kan fortrydes."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "{count} gruppe i den slettes også."
+msgstr[1] "{count} grupper i den slettes også."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} gruppeadresse slettes."
+msgstr[1] "{count} gruppeadresser slettes."
+
+msgid "There is no group address in it."
+msgstr "Der er ingen gruppeadresser i den."
+
 msgid "Invalid address or already in use."
 msgstr "Ugyldig adresse, eller den er allerede i brug."
 
@@ -1763,17 +1797,35 @@ msgstr "Vil du overtage dens serienummer? Programmeringen starter så forfra med
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Enheden på adressen {address} har serienummeret {found}, projektet har {stored} for denne enhed."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Vil du overtage dens serienummer og programmere denne enhed? Programmeringen starter så forfra og overskriver den. Med Nej skrives der intet."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Vil du overtage dens serienummer og programmere denne enhed? Programmeringen starter så forfra og indlæser alt i den: applikationsprogram, parametre, gruppekommunikation og, hvis den har en, mediekonfigurationen (IP-indstillinger). Med Nej skrives der intet."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overtaget: programmeringen starter forfra med det."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Serienummer {serial} blev ikke overtaget, og ingen programmering starter."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Projektet blev lukket, eller enheden blev ændret i mellemtiden."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Serienummer {serial} overtaget: programmeringen starter forfra og indlæser alt i enheden ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Ønsker du at overskrive applikationsprogrammet (det kan tage flere minutter)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Det applikationsprogram, der er indlæst i enheden, stemmer ikke overens med det projekterede applikationsprogram. Du kan prøve en fuld download i stedet for en delvis."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Ikke indlæst i enheden: {tables}. En delvis download indlæser ikke dette, så intet blev skrevet. Indlæs hele applikationen ({scope})."
+
+msgid "address table"
+msgstr "adressetabel"
+
+msgid "association table"
+msgstr "tilknytningstabel"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Denne enhed kræver KNX-stamdata, som endnu ikke kunne downloades. Start handlingen igen, når editoren har internetforbindelse."
@@ -1804,6 +1856,18 @@ msgstr "Startet af en MCP-klient."
 
 msgid "failed"
 msgstr "mislykkedes"
+
+msgid "Show Device"
+msgstr "Vis enhed"
+
+msgid "This is no operation on a device of the project"
+msgstr "Dette er ikke en handling på en enhed i projektet"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Denne handling hører til et projekt, der var åbent tidligere"
+
+msgid "The device was deleted from the project"
+msgstr "Enheden er blevet slettet fra projektet"
 
 msgid "No details available"
 msgstr "Der er ingen detaljer"
@@ -1924,6 +1988,10 @@ msgstr "Aktiveret"
 
 msgid "Deactivated"
 msgstr "Deaktiveret"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: gruppeobjekt {object} har datatypen {object_type}, gruppeadressen {address} beholder {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2511,6 +2579,21 @@ msgstr "Kun i {name}"
 msgid "Different"
 msgstr "Forskellig"
 
+msgid "All differences"
+msgstr "Alle forskelle"
+
+msgid "Filter differences…"
+msgstr "Filtrer forskelle…"
+
+msgid "No difference fits the filter."
+msgstr "Ingen forskel passer til filteret."
+
+msgid "This element was deleted since the comparison."
+msgstr "Dette element er blevet slettet siden sammenligningen."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projektet bruges af en anden opgave. Prøv igen om et øjeblik."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' i det åbne projekt, '{other}' i {name}"
@@ -2644,8 +2727,14 @@ msgstr "Tilfældig adresse"
 msgid "Read DALI Bus"
 msgstr "Læs DALI-bus"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Skrivebeskyttet visning. Hierarkiet er en bedst mulig rekonstruktion ud fra parameternavnes præfiks; navne og grupperinger kan være omtrentlige. Skrivning af værdier er endnu ikke tilgængelig."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Indstillingerne gemmes kun i projektet, en download sender dem ikke. Brug {button} og producentens program for at få dem over på displayet."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Ændringer gemmes i projektet. Send de gemte DALI-data til gatewayen med {button}: en normal download sender kun enhedens parametre."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Ændringer gemmes i projektet. Send de gemte DALI-data til gatewayen med programmeringsknapperne på fanen {tab}: en normal download sender kun enhedens parametre."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Læser DALI-bussen fra objekt {object_index}…"
@@ -3833,6 +3922,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} gruppe fik en anden beskrivelse."
 msgstr[1] "{count} grupper fik en anden beskrivelse."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} gruppe fik et andet navn:"
+msgstr[1] "{count} grupper fik et andet navn:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} gruppeadresse fik et andet navn:"
+msgstr[1] "{count} gruppeadresser fik et andet navn:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7021,6 +7120,15 @@ msgstr "Kanaltildelinger"
 msgid "No channel assignments saved on this line."
 msgstr "Ingen kanaltildelinger gemt på denne linje."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (gemt for adresse {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Gemt for en anden enhed ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Fjern tildeling\" fjerner tildelingen, der er gemt for adresse {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Ingen kanaler af denne type er aktiveret i enhedsparametrene."
 
@@ -7122,6 +7230,17 @@ msgstr "Hverken sender eller modtager"
 msgid "The product data of the device is missing"
 msgstr "Enhedens produktdata mangler"
 
+msgid "Not linked yet"
+msgstr "Endnu ikke forbundet"
+
+msgid "Sender: {devices}"
+msgstr "Afsender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} forbundet gruppeobjekt"
+msgstr[1] "{count} forbundne gruppeobjekter"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} gruppeobjekt mere i gruppeadresser"
@@ -7192,3 +7311,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} enhed blev udeladt: den er blevet flyttet eller slettet i mellemtiden."
 msgstr[1] "{count} enheder blev udeladt: de er blevet flyttet eller slettet i mellemtiden."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} af {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (strømforsyningens strøm er ukendt)"

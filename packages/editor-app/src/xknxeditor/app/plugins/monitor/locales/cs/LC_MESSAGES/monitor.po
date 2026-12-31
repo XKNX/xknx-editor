@@ -163,6 +163,9 @@ msgstr "Spustit sběrnicový monitor"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Sběrnicový monitor připojí rozhraní v režimu sběrnicového monitoru. Po dobu běhu sběrnicového monitoru je normální připojení ukončeno: v této době nelze nic odesílat ani nahrávat. Zastavením sběrnicového monitoru se normální připojení obnoví.\n\nSpustit sběrnicový monitor?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Sběrnicový monitor nepodporuje KNX IP Secure, se kterým bylo toto rozhraní naposledy připojeno."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Sběrnicový monitor není pro tento typ připojení podporován. Vyžaduje tunelovací připojení."
 
@@ -615,3 +618,42 @@ msgstr "Sobota"
 
 msgid "Sunday"
 msgstr "Neděle"
+
+msgid "{type} (from group objects)"
+msgstr "{type} (ze skupinových objektů)"
+
+msgid "Address not in the project"
+msgstr "Adresa není v projektu"
+
+msgid "No data type"
+msgstr "Bez datového typu"
+
+msgid "The linked group objects have different data types"
+msgstr "Propojené skupinové objekty mají různé datové typy"
+
+msgid "Not a valid value of the data type"
+msgstr "Neplatná hodnota datového typu"
+
+msgid "Data type not supported"
+msgstr "Datový typ není podporován"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Šifrováno, klíč chybí nebo je nesprávný"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Nesprávná délka: přijato {received}, potřeba {needed}"
+
+msgid "at most 6 bits"
+msgstr "nejvýše 6 bitů"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} bajt"
+msgstr[1] "{count} bajty"
+msgstr[2] "{count} bajtů"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} bity"
+msgstr[2] "{count} bitů"

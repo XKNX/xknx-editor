@@ -1,0 +1,155 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg_dali 1.0\n"
+"Language: sq\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This gateway is set up with B.E.G.'s DALI app, which XKNX Editor can't run. The configuration the app stores in the project is shown in the {tab} tab and can be changed there, but only the app programs it into the gateway and its DALI devices."
+msgstr "Ky gateway është konfiguruar me aplikacionin DALI të B.E.G., të cilin XKNX Editor nuk mund ta ekzekutojë. Konfigurimi që aplikacioni ruan në projekt shfaqet në skedën {tab} dhe mund të ndryshohet aty, por vetëm aplikacioni e programon atë në gateway dhe në pajisjet e tij DALI."
+
+msgid "The device is not a B.E.G. DALI KNX gateway."
+msgstr "Pajisja nuk është gateway B.E.G. DALI KNX."
+
+msgid "B.E.G.'s DALI app has stored no configuration for this gateway yet."
+msgstr "Aplikacioni DALI i B.E.G. nuk ka ruajtur ende asnjë konfigurim për këtë gateway."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Konfigurimi i ruajtur nuk mund të lexohet: {error}"
+
+msgid "Gateway"
+msgstr "Gateway"
+
+msgid "Model"
+msgstr "Modeli"
+
+msgid "Name"
+msgstr "Emri"
+
+msgid "Description"
+msgstr "Përshkrimi"
+
+msgid "Hardware Version"
+msgstr "Versioni i harduerit"
+
+msgid "The application's parameters of device number {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgid_plural "The application's parameters of device numbers {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgstr[0] "Parametrat e programit aplikativ për numrin e pajisjes {numbers} nuk përputhen me caktimin e ruajtur këtu. Vendosni “Device” dhe “Device Type” në faqet e parametrave."
+msgstr[1] "Parametrat e programit aplikativ për numrat e pajisjeve {numbers} nuk përputhen me caktimin e ruajtur këtu. Vendosni “Device” dhe “Device Type” në faqet e parametrave."
+
+msgid "The editor does not know this version of the application, so its parameters “Device” and “Device Type” are not compared with the binding."
+msgstr "Editori nuk e njeh këtë version të programit aplikativ, prandaj parametrat e tij “Device” dhe “Device Type” nuk krahasohen me caktimin."
+
+msgid "DALI Devices"
+msgstr "Pajisjet DALI"
+
+msgid "The configuration has no DALI devices."
+msgstr "Konfigurimi nuk ka pajisje DALI."
+
+msgid "Type"
+msgstr "Lloji"
+
+msgid "Short Address"
+msgstr "Adresa e shkurtër"
+
+msgid "Device Number"
+msgstr "Numri i pajisjes"
+
+msgid "Location"
+msgstr "Vendndodhja"
+
+msgid "Groups"
+msgstr "Grupet"
+
+msgid "Scenes"
+msgstr "Skenat"
+
+msgid "None"
+msgstr "Asnjë"
+
+msgid "Select a DALI device to see and change its settings."
+msgstr "Zgjidhni një pajisje DALI për të parë dhe ndryshuar cilësimet e saj."
+
+msgid "Group {number}"
+msgstr "Grupi {number}"
+
+msgid "The device sends to one group, without one to all DALI devices."
+msgstr "Pajisja dërgon te një grup, ndërsa pa grup te të gjitha pajisjet DALI."
+
+msgid "Each channel chooses the group it sends to in the parameters below."
+msgstr "Secili kanal zgjedh në parametrat më poshtë grupin te i cili dërgon."
+
+msgid "Scene"
+msgstr "Skena"
+
+msgid "In Scene"
+msgstr "Në skenë"
+
+msgid "Level"
+msgstr "Niveli"
+
+msgid "Parameters"
+msgstr "Parametrat"
+
+msgid "Parameter"
+msgstr "Parametri"
+
+msgid "Value"
+msgstr "Vlera"
+
+msgid "Change DALI parameter"
+msgstr "Ndrysho parametrin DALI"
+
+msgid "Change DALI group"
+msgstr "Ndrysho grupin DALI"
+
+msgid "Change DALI scene"
+msgstr "Ndrysho skenën DALI"
+
+msgid "Change DALI location"
+msgstr "Ndrysho vendndodhjen DALI"
+
+msgid "Change DALI gateway"
+msgstr "Ndrysho gateway-in DALI"
+
+msgid "Not bound"
+msgstr "E pacaktuar"
+
+msgid "Device {number}"
+msgstr "Pajisja {number}"
+
+msgid "The device number must be from 0 to {maximum}."
+msgstr "Numri i pajisjes duhet të jetë nga 0 deri në {maximum}."
+
+msgid "Device number {number} is already bound to {device}."
+msgstr "Numri i pajisjes {number} është caktuar tashmë për {device}."
+
+msgid "Change DALI device number"
+msgstr "Ndrysho numrin e pajisjes DALI"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} ditë"
+msgstr[1] "{count} ditë"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} javë"
+msgstr[1] "{count} javë"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} orë"
+msgstr[1] "{count} orë"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minutë"
+msgstr[1] "{count} minuta"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} sekondë"
+msgstr[1] "{count} sekonda"

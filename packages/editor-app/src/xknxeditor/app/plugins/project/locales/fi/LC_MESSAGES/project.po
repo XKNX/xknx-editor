@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Laite"
 
+msgid "First Label"
+msgstr "Ensimmäinen tarra"
+
 msgid "Manufacturer"
 msgstr "Valmistaja"
 
@@ -63,6 +66,12 @@ msgstr "Lisää objekteja toiminnolla \"{add_device}\" tai \"{add_objects}\"."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Valitse ryhmäosoite riveittäin tai täytä kaikki toiminnolla \"{match}\" tai \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Rivi {row}, sarake {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Tarra, josta ensimmäinen arkki alkaa, kun arkki on jo osittain käytetty. Lasketaan riveittäin vasemmasta yläkulmasta."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\" linkittää jokaisen rivin, jolla sellainen on."
@@ -302,6 +311,9 @@ msgstr "Plugin-tiedot {name}"
 
 msgid "Found DALI devices and their assignments"
 msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Tallennetut DALI-tilanteet, aikaohjaus ja nimet (kanava {channel})"
 
 msgid "Line and individual address"
 msgstr "Linja ja yksilöllinen osoite"
@@ -677,6 +689,12 @@ msgstr "Projektin tunnus"
 
 msgid "Original Project ID"
 msgstr "Alkuperäinen projektin tunnus"
+
+msgid "Project Number"
+msgstr "Projektin numero"
+
+msgid "Contract Number"
+msgstr "Sopimusnumero"
 
 msgid "Master Data (Signed)"
 msgstr "Perustiedot (allekirjoitettu)"
@@ -1448,6 +1466,22 @@ msgstr "Poista kansio"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Poistetaanko tämä kansio ja kaikki sen ryhmäosoitteet? Tämän voi kumota."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Tämä kansio on tyhjä. Poistetaanko se? Tämän voi kumota."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Myös {count} sen sisältämä ryhmä poistetaan."
+msgstr[1] "Myös {count} sen sisältämää ryhmää poistetaan."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "{count} ryhmäosoite poistetaan."
+msgstr[1] "{count} ryhmäosoitetta poistetaan."
+
+msgid "There is no group address in it."
+msgstr "Siinä ei ole yhtään ryhmäosoitetta."
+
 msgid "Invalid address or already in use."
 msgstr "Virheellinen osoite tai jo käytössä."
 
@@ -1763,17 +1797,35 @@ msgstr "Haluatko ottaa sen sarjanumeron käyttöön? Ohjelmointi alkaa silloin u
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Osoitteessa {address} olevan laitteen sarjanumero on {found}, projektissa tälle laitteelle on {stored}."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Haluatko ottaa sen sarjanumeron käyttöön ja ohjelmoida tämän laitteen? Ohjelmointi alkaa silloin uudelleen ja korvaa laitteen sisällön. Jos valitset Ei, mitään ei kirjoiteta."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Haluatko ottaa sen sarjanumeron käyttöön ja ohjelmoida tämän laitteen? Ohjelmointi alkaa silloin uudelleen ja lataa laitteeseen kaiken: sovellusohjelman, parametrit, ryhmäkommunikoinnin ja mahdollisen siirtotien määrityksen (IP-asetukset). Jos valitset Ei, mitään ei kirjoiteta."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sarjanumero {serial} otettu käyttöön: ohjelmointi alkaa uudelleen sillä."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Sarjanumeroa {serial} ei otettu käyttöön, eikä ohjelmointia aloiteta."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Projekti suljettiin tai laitetta muutettiin sillä välin."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Sarjanumero {serial} otettu käyttöön: ohjelmointi alkaa uudelleen ja lataa laitteeseen kaiken ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Haluatko korvata sovellusohjelman (tämä voi viedä muutaman minuutin)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Laitteeseen ladattu sovellusohjelma ei vastaa projisoitua sovellusohjelmaa. Voit kokeilla osittaisen latauksen sijaan täyttä latausta."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Ei ladattuna laitteessa: {tables}. Osittainen lataus ei lataa tätä, joten mitään ei kirjoitettu. Lataa koko sovellus ({scope})."
+
+msgid "address table"
+msgstr "osoitetaulukko"
+
+msgid "association table"
+msgstr "liitostaulukko"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Tämä laite tarvitsee KNX-perustiedot, joita ei ole vielä voitu ladata. Käynnistä toiminto uudelleen, kun editorilla on internetyhteys."
@@ -1804,6 +1856,18 @@ msgstr "MCP-asiakkaan käynnistämä."
 
 msgid "failed"
 msgstr "epäonnistui"
+
+msgid "Show Device"
+msgstr "Näytä laite"
+
+msgid "This is no operation on a device of the project"
+msgstr "Tämä toiminto ei koske projektin laitetta"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Tämä toiminto kuuluu aiemmin avattuun projektiin"
+
+msgid "The device was deleted from the project"
+msgstr "Laite on poistettu projektista"
 
 msgid "No details available"
 msgstr "Ei yksityiskohtia käytettävissä"
@@ -1924,6 +1988,10 @@ msgstr "Aktivoitu"
 
 msgid "Deactivated"
 msgstr "Deaktivoitu"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: ryhmäobjektin {object} tietotyyppi on {object_type}, ryhmäosoite {address} säilyttää tyypin {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2511,6 +2579,21 @@ msgstr "Vain kohteessa {name}"
 msgid "Different"
 msgstr "Erilainen"
 
+msgid "All differences"
+msgstr "Kaikki erot"
+
+msgid "Filter differences…"
+msgstr "Suodata eroja…"
+
+msgid "No difference fits the filter."
+msgstr "Mikään ero ei vastaa suodatinta."
+
+msgid "This element was deleted since the comparison."
+msgstr "Tämä elementti on poistettu vertailun jälkeen."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Toinen tehtävä käyttää projektia. Yritä hetken kuluttua uudelleen."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' avoimessa projektissa, '{other}' kohteessa {name}"
@@ -2644,8 +2727,14 @@ msgstr "Satunnainen osoite"
 msgid "Read DALI Bus"
 msgstr "Lue DALI-väylä"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Vain luku -näkymä. Hierarkia on parhaan kyvyn mukaan parametrinimien etuliitteistä rakennettu; nimet ja ryhmittelyt voivat olla karkeita. Arvojen kirjoitus ei ole vielä käytettävissä."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Asetukset tallennetaan vain projektiin, lataus ei lähetä niitä. Siirrä ne näyttöön valitsemalla {button} ja käyttämällä valmistajan ohjelmaa."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Muutokset tallennetaan projektiin. Lähetä tallennetut DALI-tiedot yhdyskäytävälle valitsemalla {button}: tavallinen lataus lähettää vain laitteen parametrit."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Muutokset tallennetaan projektiin. Lähetä tallennetut DALI-tiedot yhdyskäytävälle välilehden {tab} ohjelmointipainikkeilla: tavallinen lataus lähettää vain laitteen parametrit."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Luetaan DALI-väylää objektista {object_index}…"
@@ -3833,6 +3922,16 @@ msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} ryhmä sai toisen kuvauksen."
 msgstr[1] "{count} ryhmää sai toisen kuvauksen."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} ryhmä sai toisen nimen:"
+msgstr[1] "{count} ryhmää sai toisen nimen:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} ryhmäosoite sai toisen nimen:"
+msgstr[1] "{count} ryhmäosoitetta sai toisen nimen:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7021,6 +7120,15 @@ msgstr "Kanavamääritykset"
 msgid "No channel assignments saved on this line."
 msgstr "Tälle linjalle ei ole tallennettu kanavamäärityksiä."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (tallennettu osoitteelle {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Tallennettu toiselle laitteelle ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "”Poista liitos” poistaa osoitteelle {short_address} tallennetun määrityksen ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Tämän tyypin kanavia ei ole otettu käyttöön laitteen parametreissa."
 
@@ -7122,6 +7230,17 @@ msgstr "Ei lähetä eikä vastaanota"
 msgid "The product data of the device is missing"
 msgstr "Laitteen tuotetiedot puuttuvat"
 
+msgid "Not linked yet"
+msgstr "Ei vielä linkitetty"
+
+msgid "Sender: {devices}"
+msgstr "Lähettäjä: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} linkitetty ryhmäobjekti"
+msgstr[1] "{count} linkitettyä ryhmäobjektia"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} ryhmäobjekti lisää ryhmäosoitteissa"
@@ -7192,3 +7311,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} laite jätettiin pois: se on sillä välin siirretty tai poistettu."
 msgstr[1] "{count} laitetta jätettiin pois: ne on sillä välin siirretty tai poistettu."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (virtalähteen virta tuntematon)"

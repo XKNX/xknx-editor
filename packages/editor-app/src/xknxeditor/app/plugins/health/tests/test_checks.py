@@ -15,6 +15,7 @@ from xknx.telegram import IndividualAddress
 from xknxeditor.app.csv_file import separator
 from xknxeditor.app.plugins.health.messages import S
 from xknxeditor.app.plugins.health.service import (
+    CHECK_BUS_CURRENT,
     CHECK_COUPLER_WITHOUT_FILTER_TABLE,
     CHECK_DOWNLOAD_PENDING,
     CHECK_DUPLICATE_ADDRESS,
@@ -48,6 +49,7 @@ from xknxeditor.app.plugins.health.tests.service_support import (
     _Device,
     _Ga,
     _link,
+    _no_source_project,
     _Project,
 )
 from xknxeditor.app.plugins.project.service_mixins.downloads import (
@@ -58,11 +60,16 @@ from xknxeditor.app.plugins.project.service_mixins.group_links import (
     OutgrownGroupTables,
 )
 from xknxeditor.app.plugins.project.service_mixins.security import OutgrownTables
+from xknxeditor.app.plugins.project.service_mixins.topology import UnderpoweredSegment
+from xknxeditor.proj.core.bus_load import BusCurrents
 
 
 def _every_kind() -> _Project:
     """A project with a finding of every check."""
     return _Project(
+        underpowered=[
+            UnderpoweredSegment(2, 12, "1.1 Line", BusCurrents(700.0, 700.0, 640.0, 1))
+        ],
         devices=[
             _Device(
                 1,
@@ -136,6 +143,7 @@ def test_every_check_has_its_findings_and_a_name() -> None:
         (3, "1.1.3  Full: places for group addresses: 4, needed: 5")
     ]
     assert by_check[CHECK_SIZE_MISMATCH].device_node_id == 1
+    assert by_check[CHECK_BUS_CURRENT].segment_id == 12
     assert by_check[CHECK_DOWNLOAD_PENDING].category == "download-pending"
     # Each device, also several of one product, and one whose product data is damaged.
     missing = [f for f in findings if f.check == CHECK_MISSING_APPLICATION]
@@ -227,17 +235,6 @@ def test_groups_count_their_findings_most_severe_first_then_by_name() -> None:
     ]
     assert [f.message for f in groups[1].findings] == ["a", "d"]
     assert groups[1].name == S.CHECK_NO_ADDRESS
-
-
-def _no_source_project() -> _Project:
-    return _Project(
-        devices=[_Device(1, "Device", [_ComObject(12), _ComObject(13)], "1.1.1")],
-        group_addresses=[
-            _Ga(2, "1/1/2", "Visualisation", "1.001", raw=0x0902),
-            _Ga(3, "1/1/3", "Nobody", "1.001", raw=0x0903),
-        ],
-        links=[_link(12, 2, sending=False), _link(13, 3, sending=False)],
-    )
 
 
 def _no_source(health: HealthService) -> list[int | None]:
@@ -377,6 +374,7 @@ def test_only_a_check_whose_name_does_not_tell_it_all_has_a_tooltip() -> None:
     assert described == [
         CHECK_SECURE_TABLES_TOO_SMALL,
         CHECK_GROUP_TABLES_TOO_SMALL,
+        CHECK_BUS_CURRENT,
         CHECK_UNLINKED_OBJECTS,
         CHECK_NO_VALUE_SOURCE,
     ]

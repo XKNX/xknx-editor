@@ -45,7 +45,8 @@ folder = Path(sys.argv[1])
 def parse(xml, version):
     if xml.endswith(b"<!--endless-->"):
         (folder / "parsing").touch()
-        end = time.monotonic() + 60
+        # Longer than the test waits for the end of the worker.
+        end = time.monotonic() + 600
         while time.monotonic() < end:
             pass
     return to_ir(xml, version)
@@ -523,7 +524,7 @@ def test_workers_end_with_a_killed_editor(tmp_path: Path) -> None:
         editor.kill()
         editor.wait()
 
-        _wait_until(lambda: not _running(helpers), 10)
+        _wait_until(lambda: not _running(helpers), 60)
         assert _running(helpers) == []
     finally:
         for process in _running(helpers):

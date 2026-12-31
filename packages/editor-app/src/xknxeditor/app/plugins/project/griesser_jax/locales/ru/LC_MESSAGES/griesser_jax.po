@@ -1,0 +1,626 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Это устройство настроено в приложении JAX от Griesser, которое XKNX Editor не может запустить. Сделанная в нём конфигурация отображается на вкладке {tab} и программируется обычной загрузкой, но изменить её можно только в этом приложении."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "Устройство не является актуатором Griesser JAX."
+
+msgid "Mode"
+msgstr "Режим"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Настроено в приложении производителя"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Классический режим: конфигурацией являются параметры, сохранённая приложением конфигурация не используется"
+
+msgid "Stored Configuration"
+msgstr "Сохранённая конфигурация"
+
+msgid "None"
+msgstr "Нет"
+
+msgid "Stored with the device"
+msgstr "Сохранена вместе с устройством"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Создана другим приложением производителя ({app})"
+
+msgid "Storage Version"
+msgstr "Версия формата хранения"
+
+msgid "App Version"
+msgstr "Версия приложения"
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "They hold the stored configuration"
+msgstr "Содержат сохранённую конфигурацию"
+
+msgid "They do not hold the stored configuration"
+msgstr "Не содержат сохранённую конфигурацию"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "Параметры не содержат сохранённую конфигурацию. Загрузка программирует параметры в их текущем виде; чтобы снова записать в них конфигурацию, откройте устройство в приложении производителя."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "Не удаётся прочитать конфигурацию в параметрах: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "Сохранённая конфигурация записана более старой версией приложения производителя (версия формата хранения {version}). Откройте устройство один раз в приложении, чтобы обновить её."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "Сохранённая конфигурация записана более новой версией приложения производителя (версия формата хранения {version}), которую XKNX Editor пока не может прочитать."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Не удаётся прочитать сохранённую конфигурацию: {error}"
+
+msgid "Device"
+msgstr "Устройство"
+
+msgid "Channel {number}"
+msgstr "Канал {number}"
+
+msgid "Inactive"
+msgstr "неактивен"
+
+msgid "No functions"
+msgstr "Нет функций"
+
+msgid "High priority"
+msgstr "Высокий приоритет"
+
+msgid "Low priority"
+msgstr "Низкий приоритет"
+
+msgid "Local Inputs"
+msgstr "Локальные входы"
+
+msgid "LEDs"
+msgstr "LED-индикаторы"
+
+msgid "Inputs"
+msgstr "Входы"
+
+msgid "Outputs"
+msgstr "Выходы"
+
+msgid "Group Objects"
+msgstr "Групповые объекты"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "Групповые объекты, которые использует конфигурация, в том виде, в каком их задают параметры. Щёлкните строку, чтобы показать объект на вкладке «Групповые объекты»."
+
+msgid "Firmware Modules"
+msgstr "Модули микропрограммы"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "Модули микропрограммы устройства, необходимые для конфигурации."
+
+msgid "Setting"
+msgstr "Настройка"
+
+msgid "Value"
+msgstr "Значение"
+
+msgid "Kind"
+msgstr "Вид"
+
+msgid "Number"
+msgstr "Номер"
+
+msgid "Group Object"
+msgstr "Групповой объект"
+
+msgid "Name"
+msgstr "Имя"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Function"
+msgstr "Функция"
+
+msgid "Channels"
+msgstr "Каналы"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Показывает групповой объект на вкладке «Групповые объекты»."
+
+msgid "The device has no group object with this number."
+msgstr "У устройства нет группового объекта с этим номером."
+
+msgid "Yes"
+msgstr "Да"
+
+msgid "No"
+msgstr "Нет"
+
+msgid "Stack"
+msgstr "Стек"
+
+msgid "Functions of Equal Priority"
+msgstr "Функции равного приоритета"
+
+msgid "Path"
+msgstr "Путь"
+
+msgid "Channel Settings"
+msgstr "Настройки канала"
+
+msgid "Operation"
+msgstr "Управление"
+
+msgid "Automatic Mode"
+msgstr "Автоматический режим"
+
+msgid "Command Input"
+msgstr "Командный вход"
+
+msgid "Safety Command Input"
+msgstr "Командный вход (безопасность)"
+
+msgid "BMS Control"
+msgstr "Управление от BMS"
+
+msgid "Safety BMS Control"
+msgstr "Управление от BMS (безопасность)"
+
+msgid "Scene"
+msgstr "Сцена"
+
+msgid "Switch 2-Fold"
+msgstr "Двухклавишный выключатель"
+
+msgid "Switch 4-Fold"
+msgstr "Четырёхклавишный выключатель"
+
+msgid "Griesser Object: Operation"
+msgstr "Объект Griesser: управление"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Объект Griesser: автоматический режим"
+
+msgid "Griesser Object: Time"
+msgstr "Объект Griesser: время"
+
+msgid "Griesser Object: Safety"
+msgstr "Объект Griesser: безопасность"
+
+msgid "Room Template"
+msgstr "Шаблон помещения"
+
+msgid "Group object (input)"
+msgstr "Групповой объект (вход)"
+
+msgid "Local input"
+msgstr "Локальный вход"
+
+msgid "Radio input"
+msgstr "Радиовход"
+
+msgid "Group object (output)"
+msgstr "Групповой объект (выход)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Блокировка"
+
+msgid "Limitation"
+msgstr "Ограничение"
+
+msgid "Command Behaviour"
+msgstr "Поведение команд"
+
+msgid "Facade Product"
+msgstr "Фасадный продукт"
+
+msgid "Motor"
+msgstr "Двигатель"
+
+msgid "Shading Positions"
+msgstr "Позиции затенения"
+
+msgid "Initial Behaviour"
+msgstr "Поведение при инициализации"
+
+msgid "Feedback"
+msgstr "Обратная связь"
+
+msgid "Status Feedback"
+msgstr "Обратная связь по состоянию"
+
+msgid "Operating Data"
+msgstr "Эксплуатационные данные"
+
+msgid "Building Management"
+msgstr "Управление зданием"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Device LED"
+msgstr "LED устройства"
+
+msgid "Limitations of Lower Functions"
+msgstr "Ограничения нижележащих функций"
+
+msgid "Operating Philosophy"
+msgstr "Концепция управления"
+
+msgid "Diagnostic Logging"
+msgstr "Журнал диагностики"
+
+msgid "Debug Logging"
+msgstr "Отладочный журнал"
+
+msgid "Lock-Out Ends After"
+msgstr "Блокировка снимается через"
+
+msgid "Limited To"
+msgstr "Ограничение по"
+
+msgid "Free Positions"
+msgstr "Разрешённые позиции"
+
+msgid "Free Height"
+msgstr "Разрешённая высота"
+
+msgid "Free Angle"
+msgstr "Разрешённый угол"
+
+msgid "Commands For"
+msgstr "Команды для"
+
+msgid "Repeat After Lock-Out"
+msgstr "Повтор после блокировки"
+
+msgid "Commands Reset"
+msgstr "Сброс команд"
+
+msgid "Input"
+msgstr "Вход"
+
+msgid "Contacts"
+msgstr "Контакты"
+
+msgid "LED Display"
+msgstr "Индикация LED"
+
+msgid "Bus Objects"
+msgstr "Объекты шины"
+
+msgid "Product"
+msgstr "Продукт"
+
+msgid "Product Family"
+msgstr "Семейство продуктов"
+
+msgid "Product Type"
+msgstr "Тип продукта"
+
+msgid "Slat Turnover Time"
+msgstr "Время поворота ламелей"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Время поворота ламелей (открытие)"
+
+msgid "Step Time"
+msgstr "Время шага"
+
+msgid "Step Behaviour"
+msgstr "Поведение шага"
+
+msgid "Positioning"
+msgstr "Позиционирование"
+
+msgid "Play at Turnover"
+msgstr "Люфт при повороте"
+
+msgid "Limit Switches"
+msgstr "Концевые выключатели"
+
+msgid "Edition"
+msgstr "Исполнение"
+
+msgid "Relay Switch Time"
+msgstr "Время переключения реле"
+
+msgid "Transit Time Measurement"
+msgstr "Измерение времени хода"
+
+msgid "Transit Time Up"
+msgstr "Время хода вверх"
+
+msgid "Transit Time Down"
+msgstr "Время хода вниз"
+
+msgid "Follow-Up Time Up"
+msgstr "Дополнительное время хода вверх"
+
+msgid "Follow-Up Time Down"
+msgstr "Дополнительное время хода вниз"
+
+msgid "Start-Up Delay"
+msgstr "Задержка запуска"
+
+msgid "Swapped Inputs"
+msgstr "Переставленные входы"
+
+msgid "Shading Position"
+msgstr "Позиция затенения"
+
+msgid "Position Correction"
+msgstr "Коррекция позиции"
+
+msgid "On Bus Failure"
+msgstr "При сбое шины"
+
+msgid "On Bus Return"
+msgstr "При восстановлении шины"
+
+msgid "On Power Return"
+msgstr "При восстановлении питания"
+
+msgid "After a Reset"
+msgstr "После сброса"
+
+msgid "Send Position"
+msgstr "Отправка позиции"
+
+msgid "Position Feedback"
+msgstr "Обратная связь по позиции"
+
+msgid "Send Again"
+msgstr "Повторная отправка"
+
+msgid "Sending Step"
+msgstr "Шаг отправки"
+
+msgid "Motor Operating Hours"
+msgstr "Часы работы двигателя"
+
+msgid "Blind Operating Hours"
+msgstr "Часы работы жалюзи"
+
+msgid "Motor Cycles"
+msgstr "Циклы двигателя"
+
+msgid "Relay Cycles"
+msgstr "Циклы реле"
+
+msgid "Motor Overcurrent"
+msgstr "Сверхток двигателя"
+
+msgid "Motor Power"
+msgstr "Мощность двигателя"
+
+msgid "Device Voltage"
+msgstr "Напряжение устройства"
+
+msgid "Send BMS Object"
+msgstr "Отправка объекта BMS"
+
+msgid "BMS Coding"
+msgstr "Кодирование BMS"
+
+msgid "Upper End Position"
+msgstr "Верхнее конечное положение"
+
+msgid "Lower End Position"
+msgstr "Нижнее конечное положение"
+
+msgid "In the Shading Area"
+msgstr "В зоне затенения"
+
+msgid "Target Reached"
+msgstr "Заданная позиция достигнута"
+
+msgid "Position Unknown"
+msgstr "Позиция неизвестна"
+
+msgid "Up Not Possible"
+msgstr "Движение вверх невозможно"
+
+msgid "Angle Not Possible"
+msgstr "Изменение угла невозможно"
+
+msgid "Restricted Operation"
+msgstr "Ограниченный режим работы"
+
+msgid "Check Motor"
+msgstr "Проверить двигатель"
+
+msgid "Check Installation"
+msgstr "Проверить монтаж"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Блокировка автоматического режима"
+
+msgid "Operation Lock-Out"
+msgstr "Блокировка управления"
+
+msgid "Safety Lock-Out"
+msgstr "Блокировка безопасности"
+
+msgid "Channel Defect"
+msgstr "Неисправность канала"
+
+msgid "On"
+msgstr "Вкл"
+
+msgid "Off"
+msgstr "Выкл"
+
+msgid "Always on"
+msgstr "Всегда включён"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "В течение 30 минут после сброса или нажатия тестовой кнопки"
+
+msgid "Always off"
+msgstr "Всегда выключен"
+
+msgid "Taken into account"
+msgstr "Учитываются"
+
+msgid "Not taken into account"
+msgstr "Не учитываются"
+
+msgid "KNX standard"
+msgstr "Стандарт KNX"
+
+msgid "Off (eco mode)"
+msgstr "Выкл (эко-режим)"
+
+msgid "Positions P1 to P4"
+msgstr "Позиции P1-P4"
+
+msgid "Height"
+msgstr "Высота"
+
+msgid "Angle"
+msgstr "Угол"
+
+msgid "Height and angle"
+msgstr "Высота и угол"
+
+msgid "Safety"
+msgstr "Безопасность"
+
+msgid "Automatic mode"
+msgstr "Автоматический режим"
+
+msgid "Those before the lock-out"
+msgstr "Поступившие до блокировки"
+
+msgid "All"
+msgstr "Все"
+
+msgid "Never"
+msgstr "Никогда"
+
+msgid "When a lock-out starts"
+msgstr "При начале блокировки"
+
+msgid "When a lock-out ends"
+msgstr "При окончании блокировки"
+
+msgid "Bus"
+msgstr "Шина"
+
+msgid "Radio"
+msgstr "Радио"
+
+msgid "Up"
+msgstr "Вверх"
+
+msgid "Down 1"
+msgstr "Вниз 1"
+
+msgid "Down"
+msgstr "Вниз"
+
+msgid "Status of the channel"
+msgstr "Состояние канала"
+
+msgid "From the bus"
+msgstr "С шины"
+
+msgid "Only 1-bit objects"
+msgstr "Только 1-битные объекты"
+
+msgid "All objects"
+msgstr "Все объекты"
+
+msgid "From the top"
+msgstr "Сверху"
+
+msgid "From the bottom"
+msgstr "Снизу"
+
+msgid "From the top or the bottom"
+msgstr "Сверху или снизу"
+
+msgid "2 limit switches"
+msgstr "2 концевых выключателя"
+
+msgid "3 limit switches"
+msgstr "3 концевых выключателя"
+
+msgid "Down 1 and Down 2"
+msgstr "Вниз 1 и вниз 2"
+
+msgid "Up and Down"
+msgstr "Вверх и вниз"
+
+msgid "Down 2"
+msgstr "Вниз 2"
+
+msgid "Not active"
+msgstr "Не активно"
+
+msgid "No positioning"
+msgstr "Без позиционирования"
+
+msgid "Shading position"
+msgstr "Позиция затенения"
+
+msgid "Position P1 to P4"
+msgstr "Позиция P1-P4"
+
+msgid "Only when read"
+msgstr "Только при чтении"
+
+msgid "When the target is reached"
+msgstr "При достижении заданной позиции"
+
+msgid "When the position changes"
+msgstr "При изменении позиции"
+
+msgid "Can be suppressed"
+msgstr "Может подавляться"
+
+msgid "Always active"
+msgstr "Всегда активна"
+
+msgid "1-bit object"
+msgstr "1-битный объект"
+
+msgid "RGB object"
+msgstr "RGB-объект"
+
+msgid "RGB and 1-bit objects"
+msgstr "RGB- и 1-битные объекты"
+
+msgid "When the limit is exceeded"
+msgstr "При превышении предела"
+
+msgid "When a fault changes"
+msgstr "При изменении состояния неисправности"
+
+msgid "On every change"
+msgstr "При каждом изменении"
+
+msgid "{position} Time"
+msgstr "Время {position}"
+
+msgid "{position} Measured From"
+msgstr "{position}: отсчёт от"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "Совместно с каналом {channels}"
+msgstr[1] "Совместно с каналами {channels}"
+msgstr[2] "Совместно с каналами {channels}"

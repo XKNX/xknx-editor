@@ -58,6 +58,13 @@ _SIBLINGS = {
     ),  # Johnson Controls, two lines
     "M-006C_A-C02F-40-06FB-O00EF": ("IC01D01DAL", 1),  # Eelectron, one line
 }
+# Siblings of the Theben P64 V2, all with one line.
+_P64_SIBLINGS = {
+    "M-0064_A-7311-21-35AD-O00EF": "MTN6725-0101",  # Schneider
+    "M-006C_A-C031-21-DA28-O00EF": "IC01D03DAL",  # Eelectron
+    "M-019C_A-C031-21-9348-O00EF": "GRDALI-TW13-KNX",  # Johnson Controls
+    "M-0077_A-DA11-21-A287-O00EF": "INKNXDAL0640300",  # Intesis
+}
 
 
 def test_gating_matches_only_dali_dca_apps() -> None:
@@ -98,11 +105,24 @@ def test_the_siblings_of_other_brands_have_the_tab_and_their_lines(app_id: str) 
         "M-00B6_A-DA23-10-0000-O00EF",
         "M-00B6_A-DA21-10-0000-O00EF",
         "M-019C_A-C02F-11-0000-O00EF",
+        "M-0064_A-7311-20-0000-O00EF",
+        "M-006C_A-C031-22-0000-O00EF",
+        "M-00B6_A-DA11-21-0000-O00EF",
     ],
 )
 def test_other_versions_of_the_siblings_have_no_tab(app_id: str) -> None:
     assert not is_dali_dca_app(app_id)
     assert dali_channel_count("", app_id=app_id) == 1
+
+
+@pytest.mark.parametrize(("app_id", "order_number"), _P64_SIBLINGS.items())
+def test_the_siblings_of_the_theben_p64_have_the_tab_with_one_line(
+    app_id: str, order_number: str
+) -> None:
+    assert is_dali_dca_app(app_id)
+    assert dali_object_index_base(app_id) == 7
+    for number in (order_number, "", None):
+        assert dali_channel_count(number, app_id=app_id) == 1
 
 
 def test_object_index_base_is_vendor_specific() -> None:
@@ -868,7 +888,7 @@ def test_the_tab_saves_the_gateway_tables_of_a_new_blob() -> None:
         ("M-0064_A-7312-11-E511-O00EF", True),
         ("M-0048_A-DA22-21-9D41-O00EF", True),
         ("M-0048_A-DA23-21-174E-O00EF", True),
-        *((app_id, True) for app_id in _SIBLINGS),
+        *((app_id, True) for app_id in (*_SIBLINGS, *_P64_SIBLINGS)),
         ("M-0083_A-0153-21-8829-O00EF", False),
         ("M-0083_A-0154-40-0F69-O00EF", False),
     ],

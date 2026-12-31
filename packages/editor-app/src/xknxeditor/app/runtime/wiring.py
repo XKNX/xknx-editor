@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from xknxeditor.app.plugins.base import Logger, PluginAPI
 from xknxeditor.app.plugins.monitor import frames
+from xknxeditor.app.plugins.monitor.group_keys import GroupKeys
 from xknxeditor.app.plugins.monitor.persistence import ProjectLog
 from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
 from xknxeditor.app.settings import load_settings, save_settings
@@ -17,6 +18,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.connection.service import ConnectionService
     from xknxeditor.app.plugins.health.service import HealthService
     from xknxeditor.app.plugins.keyring.service import KeyringService
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue
     from xknxeditor.app.plugins.project.service import ProjectService
 
 
@@ -42,17 +44,60 @@ def use_project_lookups(
     # editor's own connection: from the project, else from the loaded keyring.
     connection.project_tunnels = project.secure_tunnels
     connection.project_backbone = project.secure_backbone
+    connection.project_secures_tunnels = project.secures_tunnels
+    connection.project_secures_routing = lambda: project.backbone_security() == "On"
     connection.project_data_secure = project.data_secure_tables
     connection.project_secure_sender = lambda address, write: (
         project.secure_group_sender(address, write=write)
     )
 
 
+def keep_failed_coupler_answers(
+    connection: ConnectionService, queue: ProgramQueue
+) -> None:
+    """A coupler that did not tell what it passes is not asked again for the devices that wait in
+    the queue, only by the next queue."""
+    answers = connection.coupler_answers
+    answers.keep_failed = lambda: queue.waiting_count > 0
+    queue.on_empty = answers.forget_failed
+
+
+def _group_keys(api: PluginAPI) -> GroupKeys:
+    """The keys to show secured telegrams with: the project's, else the loaded keyring's, as the
+    connection has them, but read without making the ones that are missing."""
+    project, connection = api.project, api.connection
+
+    def stamp() -> tuple[int, ...] | None:
+        stored = project.data_secure_stamp()
+        if stored is None:
+            return None
+        keyring = connection.keyring
+        return (*stored, keyring.changes if keyring is not None else 0)
+
+    def read() -> dict[int, bytes] | None:
+        # Never waits for a thread that took the project meanwhile.
+        with project.reading() as held:
+            if not held:
+                return None
+            if keys := project.stored_group_keys():
+                return keys
+        keyring = connection.keyring
+        tables = keyring.data_secure_tables() if keyring is not None else None
+        return tables[0] if tables is not None else {}
+
+    return GroupKeys(stamp, read)
+
+
 def build_monitor(api: PluginAPI) -> tuple[MonitorService, ProjectLog]:
     """Start recording before the connection can open."""
     connection = api.connection
-    frames.secure_group_keys = connection.secure_group_keys
+    keys = _group_keys(api)
+    frames.secure_group_keys = keys.current
+    frames.group_keys_version = lambda: keys.version
+    # The connection makes the keys that are missing, and receives telegrams with them at once.
+    connection.on_group_keys = keys.use
     service = MonitorService(connection)
+    service.refresh_group_keys = keys.refresh
     logger = Logger(api.log, "monitor")
     service.set_logger(logger)
     settings = load_settings("monitor")
@@ -76,6 +121,8 @@ def build_monitor(api: PluginAPI) -> tuple[MonitorService, ProjectLog]:
         going_on=lambda: service.going_on(MonitorKind.GROUP),
     )
     api.project.subscribe("closing", service.clear_address_filters)
+    # Not with the keys of a project that is no longer open.
+    api.project.subscribe("closing", keys.forget)
     connection.add_raw_cemi_listener(service.on_raw_cemi)
     connection.add_sent_cemi_listener(service.on_sent_cemi)
     connection.add_connected_listener(service.on_connected)

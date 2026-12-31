@@ -126,17 +126,22 @@ def test_a_taken_over_serial_number_queues_the_download_again(at_address: bool) 
         ),
     )
     plugin._group_communication_for = lambda d: None
-    plugin._program_again_with = lambda item, taken, **how: again.append(
-        (item, taken, how)
-    )
+
+    def program_again(item: object, taken: bytes, **how: object) -> str:
+        again.append((item, taken, how))
+        return "what happened"
+
+    plugin._program_again_with = program_again
     item = SimpleNamespace(
         script=None,
         read_serial=None,
         download_target=DownloadTarget(1, 7, "1.0.58", None),
+        generation=1,
         action=None,
         canceled_by_user=False,
         device_info=None,
         scope=DownloadScope.FULL,
+        scope_after_takeover=DownloadScope.FULL,
         test=False,
         node_id=7,
         medium_config=False,
@@ -152,7 +157,7 @@ def test_a_taken_over_serial_number_queues_the_download_again(at_address: bool) 
     item.finish_download(done)
     how = {"has_address": at_address, "key": b"key"}
     assert again == [(item, serial, how)]
-    assert item.message is not None and "00FA:D6B25D85" in item.message
+    assert item.message == "what happened"
 
 
 def test_the_serial_number_of_an_ip_secure_device_downloaded_securely_is_known() -> (

@@ -49,7 +49,7 @@ def _service(client: _Client) -> Any:
     service._browsed = {}
     service.imported = []
 
-    def _import(data: bytes) -> list[str]:
+    def _import(data: bytes, **_: Any) -> list[str]:
         service.imported.append(data)
         return [f"version of {data.decode()}"]
 
@@ -156,7 +156,9 @@ def test_items_already_in_the_catalog_are_no_failure() -> None:
         {"CI-BOGUS"}, OnlineCatalogError("DownloadProduct: 400 Bad Request")
     )
     service = _service(client)
-    service._import_knxprod_bytes = lambda data: []  # every version is already there
+    service._import_knxprod_bytes = (
+        lambda data, **_: []
+    )  # every version is already there
     assert (
         service.download_online_products([_POWER_SUPPLY, "CI-BOGUS", "CI-ROUTER"]) == []
     )
@@ -167,7 +169,7 @@ def test_an_unreadable_archive_does_not_stop_the_others() -> None:
     service = _service(client)
     store = service._import_knxprod_bytes
 
-    def _import(data: bytes) -> list[str]:
+    def _import(data: bytes, **_: Any) -> list[str]:
         if data == b"CI-BROKEN":
             raise ArchiveError("Invalid ZIP archive")
         return store(data)

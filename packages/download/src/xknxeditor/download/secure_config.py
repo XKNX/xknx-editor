@@ -368,12 +368,12 @@ def _proxy_position(controls: Sequence[object]) -> int:
     return len(controls)
 
 
-def plain_controls(*, p2p: bool) -> list[object]:
+def plain_controls(*, p2p: bool, factory_key: bytes | None = None) -> list[object]:
     """Switch a device that was commissioned securely to plain communication, over the secured
     connection with its Tool Key: its security tables are emptied (the Point-to-point Key Table
     only with ``p2p``, a device that has one), its group objects lose their security flags and the
-    Security Mode is switched off (3/5/1 6.3.5) - the last step, so the rest of the download is
-    still secured."""
+    Security Mode is switched off (3/5/1 6.3.5). Last it gets its ``factory_key`` (FDSK) back as
+    its Tool Key, when that is known, as ETS does: so the certificate on its label fits again."""
     controls: list[object] = [
         LdCtrlUnload(obj_type=SECURITY_OBJECT, applies_to=LdCtrlProcType.ALL),
         LdCtrlLoad(obj_type=SECURITY_OBJECT, applies_to=LdCtrlProcType.ALL),
@@ -392,6 +392,10 @@ def plain_controls(*, p2p: bool) -> list[object]:
             applies_to=LdCtrlProcType.ALL,
         ),
     ]
+    if factory_key is not None:
+        controls.append(
+            _write(PID_TOOL_KEY, 1, factory_key, applies_to=LdCtrlProcType.ALL)
+        )
     return controls
 
 

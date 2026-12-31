@@ -26,7 +26,7 @@ class ReplayItem:
 @dataclass(frozen=True, slots=True)
 class ReplayPlan:
     items: list[ReplayItem]
-    # Data Secure telegrams, which are not sent.
+    # Data Secure telegrams and those to a secured group address, which are not sent.
     skipped_secure: int
     # Why the replay did not start ("" when it did or had nothing to send), e.g. a telegram to a
     # protected group address among them. The user was told.
@@ -36,8 +36,13 @@ class ReplayPlan:
     blocked: bool = False
 
 
-def build_plan(records: Iterable[MonitorRecord]) -> ReplayPlan:
-    """The group telegrams among ``records`` as L_Data.req, timed relative to the first one."""
+def build_plan(
+    records: Iterable[MonitorRecord],
+    is_secured: Callable[[GroupAddress], bool] = lambda address: False,
+) -> ReplayPlan:
+    """The group telegrams among ``records`` as L_Data.req, timed relative to the first one.
+    One to an address that ``is_secured`` now is left out, also when it was recorded in the clear
+    or decrypted: it would go out in the clear."""
     items: list[ReplayItem] = []
     skipped = 0
     first: int | None = None
@@ -53,9 +58,11 @@ def build_plan(records: Iterable[MonitorRecord]) -> ReplayPlan:
             continue
         if frame.apci is None or frame.destination is None:
             continue
-        telegram = Telegram(
-            destination_address=GroupAddress(frame.destination), payload=frame.apci
-        )
+        destination = GroupAddress(frame.destination)
+        if is_secured(destination):
+            skipped += 1
+            continue
+        telegram = Telegram(destination_address=destination, payload=frame.apci)
         raw = CEMIFrame(
             code=CEMIMessageCode.L_DATA_REQ,
             data=CEMILData.init_from_telegram(telegram),

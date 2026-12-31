@@ -1,5 +1,5 @@
-"""The Griesser tab of the device editor: the facade product and the motor of each channel
-of a Griesser actuator, changed through the project service's ``griesser_set``."""
+"""The Griesser tab of the device editor: draws the project service's ``griesser_view`` and
+changes the channels through its ``griesser_set`` and ``griesser_copy``."""
 
 from __future__ import annotations
 
@@ -17,13 +17,17 @@ from editor_gui.widgets.tables import (
     columns_width,
     data_table_headers,
 )
-from xknxeditor.app.plugins.project.griesser.strings import S
-from xknxeditor.vendor import griesser
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
+    from xknxeditor.app.plugins.project.griesser.view import (
+        GriesserLabels,
+        GriesserView,
+        MotorView,
+        ProductOption,
+        ProductView,
+    )
     from xknxeditor.app.plugins.project.service import ProjectService
-    from xknxeditor.app.plugins.project.service_mixins.griesser import GriesserChannel
 
 _log = structlog.get_logger(__name__)
 
@@ -36,31 +40,11 @@ _TABLE_FLAGS = (
 )
 
 
-def product_name(product: griesser.Product) -> str:
-    """A product's name; a hidden one with its id, as a product of the same name can be
-    offered beside it."""
-    name = S.product_name(product.name)
-    return f"{name} ({product.id})" if product.hidden else name
+def _shown(choice: ProductView | MotorView, labels: GriesserLabels) -> str:
+    return f"{choice.text} {labels.changed}" if choice.changed else choice.text
 
 
-def product_text(choice: griesser.Choice) -> str:
-    """The product of a channel as the tab shows it."""
-    if choice.product is None:
-        return S.unknown_product(choice.text)
-    return S.choice(S.library_name(choice.library), product_name(choice.product))
-
-
-def motor_text(choice: griesser.Choice) -> str:
-    if choice.motor is None:
-        return S.unknown_product(str(choice.motor_id))
-    return S.motor_name(choice.motor.name)
-
-
-def _changed(text: str, changed: bool) -> str:
-    return f"{text} {S.CHANGED}" if changed else text
-
-
-def _needed_width(channels: tuple[GriesserChannel, ...]) -> float:
+def _needed_width(view: GriesserView) -> float:
     """What the table needs for every channel's texts uncut, its stretched columns sharing
     their width by their weights: on a narrow screen it scrolls sideways instead."""
     style = imgui.get_style()
@@ -70,11 +54,11 @@ def _needed_width(channels: tuple[GriesserChannel, ...]) -> float:
     def widest(texts: list[str]) -> float:
         return max((imgui.calc_text_size(text).x for text in texts), default=0.0)
 
-    choices = [c.choice for c in channels]
+    channels, labels = view.channels, view.labels
     stretched = (
-        widest([S.DESCRIPTION, *(c.description for c in channels)]),
-        widest([_changed(product_text(c), c.product_changed) for c in choices]) + field,
-        widest([_changed(motor_text(c), c.motor_changed) for c in choices]) + field,
+        widest([labels.description, *(c.description for c in channels)]),
+        widest([_shown(c.product, labels) for c in channels]) + field,
+        widest([_shown(c.motor, labels) for c in channels]) + field,
     )
     total = sum(_WEIGHTS)
     share = max(
@@ -82,9 +66,9 @@ def _needed_width(channels: tuple[GriesserChannel, ...]) -> float:
     )
     return columns_width(
         [
-            widest([S.CHANNEL, *(str(c.number) for c in channels)]),
+            widest([labels.channel, *(str(c.number) for c in channels)]),
             *(share * weight / total for weight in _WEIGHTS),
-            imgui.calc_text_size(S.COPY_TO_ALL).x + 2 * style.frame_padding.x,
+            imgui.calc_text_size(labels.copy_to_all).x + 2 * style.frame_padding.x,
         ]
     )
 
@@ -101,18 +85,18 @@ class GriesserPanel:
             self._generation = project.generation
         node_id = device.node_id
         try:
-            channels = project.griesser(node_id)
+            view = project.griesser_view(node_id)
         except ValueError as exc:
             imgui.text_wrapped(str(exc))
             return
         imgui.push_id(f"griesser_{project.generation}_{node_id}")
         try:
-            imgui.text_wrapped(S.HINT)
+            imgui.text_wrapped(view.hint)
             if error := self._errors.get(node_id):
                 imgui.push_style_color(imgui.Col_.text, status_color("error"))
                 imgui.text_wrapped(error)
                 imgui.pop_style_color()
-            self._table(project, node_id, channels)
+            self._table(project, node_id, view)
         finally:
             imgui.pop_id()
 
@@ -132,27 +116,27 @@ class GriesserPanel:
         self,
         project: ProjectService,
         node_id: int,
-        channels: tuple[GriesserChannel, ...],
+        view: GriesserView,
     ) -> None:
+        labels = view.labels
         if not begin_data_table(
             "griesser_channels",
             5,
             _TABLE_FLAGS,
             scroll_when_narrow=True,
-            needed_width=_needed_width(channels),
+            needed_width=_needed_width(view),
         ):
             return
-        imgui.table_setup_column(S.CHANNEL, imgui.TableColumnFlags_.width_fixed)
+        imgui.table_setup_column(labels.channel, imgui.TableColumnFlags_.width_fixed)
         for label, weight in zip(
-            (S.DESCRIPTION, S.PRODUCT, S.MOTOR), _WEIGHTS, strict=True
+            (labels.description, labels.product, labels.motor), _WEIGHTS, strict=True
         ):
             imgui.table_setup_column(
                 label, imgui.TableColumnFlags_.width_stretch, weight
             )
         imgui.table_setup_column("##copy", imgui.TableColumnFlags_.width_fixed)
         data_table_headers()
-        numbers = [c.number for c in channels]
-        for channel in channels:
+        for channel in view.channels:
             imgui.push_id(channel.number)
             imgui.table_next_row()
             imgui.table_next_column()
@@ -162,20 +146,19 @@ class GriesserPanel:
             imgui.align_text_to_frame_padding()
             imgui.text(channel.description)
             imgui.table_next_column()
-            if (picked := self._product_combo(channel)) is not None:
-                library, product = picked
+            if (picked := self._product_combo(channel.product, labels)) is not None:
                 self._run(
                     node_id,
                     partial(
                         project.griesser_set,
                         node_id,
                         [channel.number],
-                        library=library,
-                        product=product.id,
+                        library=picked.library,
+                        product=picked.product,
                     ),
                 )
             imgui.table_next_column()
-            if (motor := self._motor_combo(channel)) is not None:
+            if (motor := self._motor_combo(channel.motor, labels)) is not None:
                 self._run(
                     node_id,
                     partial(
@@ -183,57 +166,48 @@ class GriesserPanel:
                     ),
                 )
             imgui.table_next_column()
-            others = [n for n in numbers if n != channel.number]
-            imgui.begin_disabled(not others)
-            if imgui.button(S.COPY_TO_ALL):
+            imgui.begin_disabled(not channel.copy_to)
+            if imgui.button(labels.copy_to_all):
                 self._run(
                     node_id,
-                    partial(project.griesser_copy, node_id, channel.number, others),
+                    partial(
+                        project.griesser_copy, node_id, channel.number, channel.copy_to
+                    ),
                 )
-            imgui.set_item_tooltip(S.COPY_TO_ALL_TIP)
+            imgui.set_item_tooltip(labels.copy_to_all_note)
             imgui.end_disabled()
             imgui.pop_id()
         imgui.end_table()
 
     @staticmethod
     def _product_combo(
-        channel: GriesserChannel,
-    ) -> tuple[str, griesser.Product] | None:
+        product: ProductView, labels: GriesserLabels
+    ) -> ProductOption | None:
         """The product chosen in the channel's drop-down, also the current one again."""
-        choice = channel.choice
-        picked: tuple[str, griesser.Product] | None = None
+        picked: ProductOption | None = None
         imgui.set_next_item_width(-1)
-        preview = _changed(product_text(choice), choice.product_changed)
-        if begin_combo("##product", preview):
-            for library in griesser.LIBRARIES:
-                imgui.separator_text(S.library_name(library.key))
-                for product in library.products:
-                    current = (
-                        choice.library == library.key and choice.product == product
-                    )
-                    if product.hidden and not current:
-                        continue
-                    label = f"{product_name(product)}##{library.key}{product.id}"
-                    if combo_entry(label, current):
-                        picked = (library.key, product)
+        if begin_combo("##product", _shown(product, labels)):
+            for group in product.groups:
+                imgui.separator_text(group.label)
+                for option in group.options:
+                    label = f"{option.label}##{option.library}{option.product}"
+                    if combo_entry(label, option.current):
+                        picked = option
             end_combo()
-        elif choice.product_changed:
-            imgui.set_item_tooltip(S.PRODUCT_CHANGED)
+        elif product.note:
+            imgui.set_item_tooltip(product.note)
         return picked
 
     @staticmethod
-    def _motor_combo(channel: GriesserChannel) -> int | None:
+    def _motor_combo(motor: MotorView, labels: GriesserLabels) -> int | None:
         """The id of the motor chosen in the channel's drop-down, also the current one again."""
-        choice = channel.choice
         picked: int | None = None
         imgui.set_next_item_width(-1)
-        preview = _changed(motor_text(choice), choice.motor_changed)
-        if begin_combo("##motor", preview):
-            for motor in channel.motors():
-                current = motor.id == choice.motor_id
-                if combo_entry(f"{S.motor_name(motor.name)}##{motor.id}", current):
-                    picked = motor.id
+        if begin_combo("##motor", _shown(motor, labels)):
+            for option in motor.options:
+                if combo_entry(f"{option.label}##{option.motor}", option.current):
+                    picked = option.motor
             end_combo()
-        elif choice.motor_changed:
-            imgui.set_item_tooltip(S.MOTOR_CHANGED)
+        elif motor.note:
+            imgui.set_item_tooltip(motor.note)
         return picked

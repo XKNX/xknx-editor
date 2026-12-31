@@ -969,6 +969,184 @@ async def test_the_time_control_of_a_gateway_with_two_channels_is_planned(
         project.close()
 
 
+@pytest.mark.parametrize(
+    "app_id",
+    [
+        "M-0064_A-7311-21-35AD-O00EF",
+        "M-006C_A-C031-21-DA28-O00EF",
+        "M-019C_A-C031-21-9348-O00EF",
+        "M-0077_A-DA11-21-A287-O00EF",
+    ],
+)
+async def test_a_read_only_gateway_like_the_p64_is_not_changed_over_mcp(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app_id: str
+) -> None:
+    import asyncio
+    from concurrent.futures import Future
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from xknxeditor.app.plugins.recover.tests.dali_recover_support import _application
+
+    app = _application(app_id, 1)
+    data = (
+        Path(__file__).parents[5]
+        / "packages/dali/tests/fixtures/ipas_e64pro_backup.dat"
+    ).read_bytes()
+    ctx = _build_ctx(tmp_path)
+    project, service = ctx.api.project, ctx.api.connection
+    project.new(tmp_path / "project.xknx")
+    monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
+    monkeypatch.setattr(project, "_application_source", lambda *args: None)
+    monkeypatch.setattr(service, "_xknx", object())
+    commissioner = SimpleNamespace(
+        maintenance=AsyncMock(return_value={"names": ["Hall", *([""] * 15)]}),
+        read_inputs=AsyncMock(return_value=()),
+    )
+    run_dali = service.run_dali
+
+    def run(device: Any, op: Any, *, channel: int = 0, writes: bool = True) -> Any:
+        if writes:  # the real service, which has to refuse it
+            return run_dali(device, op, channel=channel, writes=writes)
+        future: Future[Any] = Future()
+        future.set_result(asyncio.run(op(commissioner)))
+        return future
+
+    monkeypatch.setattr(service, "run_dali", run)
+    try:
+        node_id = project.add_device("P-1", "HP-1", "Gateway", app)
+        assert node_id is not None
+        device = project.find_device_by_node_id(node_id)
+        assert device is not None
+        assert project.set_device_individual_address(
+            node_id, device.individual_address, "1.1.20"
+        )
+        device = project.find_device_by_node_id(node_id)
+        assert device is not None
+        project.persist_device_blob(device, "Dalie64-Backup-Store", data)
+        cursor = project.cursor
+        path = tmp_path / "slot.xml"
+        async with Client(build_server(ctx)) as client:
+            state: Any = await _data(client, "project_e64pro_read", node_id=node_id)
+            assert state["editable"] is False
+            export: Any = await _data(
+                client, "project_e64pro_read", node_id=node_id, as_export=True
+            )
+            call = {"node_id": node_id, "revision": state["revision"]}
+            description = {
+                "section": "groups",
+                "slot": "0",
+                "action": "description",
+                "value": "Hall",
+            }
+            edits = (
+                {"section": "effects", "slot": "0", "action": "clear"},
+                {"section": "gis", "slot": "0", "action": "assign", "row": 0},
+                {
+                    "section": "groups",
+                    "slot": "",
+                    "action": "import_descriptions",
+                    "field": "txt",
+                    "value": "Hall",
+                },
+                description,
+            )
+            for edit in edits:
+                with pytest.raises(Exception, match="not supported"):
+                    await _data(client, "project_e64pro_edit", **call, **edit)
+            for section in ("scenes", "effects", "templates"):
+                xml: Any = await _data(
+                    client,
+                    "project_e64pro_export_slot",
+                    node_id=node_id,
+                    section=section,
+                    slot="0",
+                )
+                path.write_text(xml, encoding="utf-8")
+                with pytest.raises(Exception, match="not supported"):
+                    await _data(
+                        client,
+                        "project_e64pro_import_slot",
+                        **call,
+                        section=section,
+                        slot="1",
+                        path=str(path),
+                    )
+            with pytest.raises(Exception, match="not supported"):
+                await _data(client, "project_e64pro_import", **call, xml=export["xml"])
+            operation = {
+                "op": "edit_e64pro",
+                "params": {**call, "edits": [description]},
+            }
+            try:
+                batch: Any = await _data(
+                    client, "project_batch", operations=[operation]
+                )
+            except Exception as exc:
+                batch = exc
+            assert "not supported" in str(batch)
+
+            # Over the bus: whatever writes is refused, what is read is not saved.
+            for tool, options in (
+                ("connection_dali_program_configuration", {}),
+                ("connection_dali_replace", {}),
+                *(
+                    (
+                        "connection_dali_workspace",
+                        {"action": action, "section": section},
+                    )
+                    for action, section in (
+                        ("write", "scenes"),
+                        ("write", "effects"),
+                        ("write", "templates"),
+                        ("write", "inputs"),
+                        ("test", "scenes"),
+                        ("start", "effects"),
+                        ("stop", "effects"),
+                        ("discover", "inputs"),
+                        ("identify", "inputs"),
+                        ("function", "ecgs"),
+                        ("inhibit", "ecgs"),
+                        ("write_names", "groups"),
+                        ("write_memory", "mds"),
+                    )
+                ),
+            ):
+                with pytest.raises(Exception, match="only read this DALI"):
+                    await _data(client, tool, **call, **options)
+            for section in ("scenes", "effects", "templates"):
+                with pytest.raises(Exception, match="not supported"):
+                    await _data(
+                        client,
+                        "connection_dali_workspace",
+                        **call,
+                        action="read",
+                        section=section,
+                    )
+            result: Any = await _data(
+                client,
+                "connection_dali_workspace",
+                **call,
+                action="read_names",
+                section="groups",
+            )
+            assert result["names"][0] == "Hall"
+            result = await _data(
+                client,
+                "connection_dali_workspace",
+                **call,
+                action="read",
+                section="inputs",
+            )
+            assert result == {"devices": []}
+        assert project.cursor == cursor
+        device = project.find_device_by_node_id(node_id)
+        assert device is not None
+        assert project.device_binary_data(device, "Dalie64-Backup-Store") == data
+    finally:
+        project.close()
+
+
 @pytest.mark.parametrize("batch", [False, True])
 async def test_a_gateway_without_saved_data_is_planned(tmp_path, monkeypatch, batch):
     from xknxeditor.app.plugins.recover.tests.dali_recover_support import _application

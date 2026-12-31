@@ -14,9 +14,9 @@ import functools
 import inspect
 import itertools
 import logging
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple, NoReturn
 
 from xknx.exceptions import (
     ManagementConnectionError,
@@ -56,7 +56,7 @@ from .ip_config import (
     with_ip_config_controls,
 )
 from .ip_config import applies as ip_config_applies
-from .ip_secure import IpSecureConfig, ip_secure_controls
+from .ip_secure import IpSecureConfig, ip_plain_controls, ip_secure_controls
 from .mask_check import DeviceMaskCheck, IncompatibleMaskVersion
 from .merge import (
     device_mask_version,
@@ -91,7 +91,13 @@ from .secure_config import (
     table_controls,
     with_security_proxy,
 )
-from .serial_numbers import suspicious_serial_number
+from .serial_check import (
+    PID_SERIAL_NUMBER,
+    SERIAL_NUMBER_READS,
+    SerialNumberCheck,
+    other_device,
+    tells_apart,
+)
 from .session import apdu_overhead, management_session
 
 logger = logging.getLogger(__name__)
@@ -104,6 +110,7 @@ if TYPE_CHECKING:
 
     from .data_secure import DeviceSecurity
     from .image import DownloadImage, GroupCommunication
+    from .partial import TableState
     from .preflight import PreflightReport
     from .programmer import ConnectionManager
     from .project_data import SeedDevice
@@ -141,6 +148,9 @@ class DownloadResult:
     # Whether the device uses the Tool Key the download was given, at its end (secure
     # commissioning wrote it, or the device already had it).
     tool_key_loaded: bool = False
+    # Whether the device uses its FDSK again at the end of a download that switched it to plain
+    # communication: it holds no Tool Key of the project any more.
+    factory_key_restored: bool = False
     # The key the device answered to in a secured download. Not in the text of the result, which
     # may be logged.
     answered_key: bytes | None = field(default=None, repr=False)
@@ -191,7 +201,6 @@ _IP_CONFIG_SCOPES = frozenset(
 _MAC_ADDRESS_LENGTH = 6
 # The device object's management descriptor: the configuration of a System 300 device.
 _PID_MANAGEMENT_DESCRIPTOR = 72
-_PID_SERIAL_NUMBER = 11
 
 
 # A memory write that got no answer, long or short, or a long standard memory read.
@@ -229,14 +238,15 @@ def _resolve_controls(
     disable_security: bool = False,
     routing_blocking: bool | None = None,
     application2: Application | None = None,
+    factory_key: bytes | None = None,
 ) -> list[object]:
     """Select and materialize the scoped procedure before any device mutation.
 
     A secured download of a device with secured group addresses writes its security tables
     before the final restart; with ``tool_key`` it starts with the Security Mode and the Tool
     Key, and empties the tables of a device without secured group addresses; with
-    ``disable_security`` it ends with emptied tables and the Security Mode off (see
-    :mod:`.secure_config`). ``application2`` is the product's second application program.
+    ``disable_security`` it ends with emptied tables, the Security Mode off and the
+    ``factory_key`` as the Tool Key (see :mod:`.secure_config`). ``application2`` is the product's second application program.
     ``ip_config`` is written by a full or application download and by a partial one it is
     passed to (the medium configuration changed since the device was loaded)."""
     controls = _resolve_procedure(application, master, image, scope, application2)
@@ -257,7 +267,8 @@ def _resolve_controls(
         p2p = bool(application.program.max_security_p2_pkey_table_entries)
         return [
             *controls[:position],
-            *plain_controls(p2p=p2p),
+            *ip_plain_controls(application, factory_key),
+            *plain_controls(p2p=p2p, factory_key=factory_key),
             *controls[position:],
         ]
     if routing_blocking is not None:
@@ -363,9 +374,10 @@ def _full_procedure(
     image: DownloadImage,
     application2: Application | None,
 ) -> list[object] | None:
-    """The application's full Load procedure, for a preview of a partial one: a property it
-    writes with different values is a step of the procedure even where the partial one writes
-    it once (e.g. a handshake whose start is left out). ``None`` when it does not resolve."""
+    """The application's full Load procedure, for the group tables a partial one does not load
+    and for its preview: a property it writes with different values is a step of the procedure
+    even where the partial one writes it once (e.g. a handshake whose start is left out).
+    ``None`` when it does not resolve."""
     try:
         return resolve_download_controls(
             application,
@@ -376,7 +388,7 @@ def _full_procedure(
             module_controls=image.module_load_controls,
         )
     except DownloadError as exc:
-        logger.debug("preflight: full procedure not resolved: %s", exc)
+        logger.debug("full procedure not resolved: %s", exc)
         return None
 
 
@@ -407,12 +419,15 @@ async def _partial_scope(
     confirm_full_download: Callable[[str], Awaitable[bool]] | None,
     application2: Application | None = None,
     mask_check: DeviceMaskCheck | None = None,
+    tables: Sequence[TableState] = (),
 ) -> _ScopeCheck:
     """The scope to download after checking the device's application (and the product's second
-    application program ``application2``), and its mask with ``mask_check``."""
+    application program ``application2``), and its mask with ``mask_check``. For a partial
+    scope also ``tables``, the group tables it does not load."""
     from .partial import (
         DifferentProgramLoaded,
         FullDownloadDeclined,
+        check_group_tables,
         partial_download_mismatch,
     )
     from .programmer import DeviceProgrammer
@@ -440,6 +455,8 @@ async def _partial_scope(
         reason = await partial_download_mismatch(
             programmer, application, resources, application2, mask_check
         )
+        if reason is None and scope in _PARTIAL_SCOPES:
+            await check_group_tables(programmer, tables)
     except ManagementConnectionError as exc:
         if not prefer:
             raise
@@ -470,6 +487,31 @@ async def _partial_scope(
             "Aborting on user request (PromptBeforeFullDownload)"
         )
     return _ScopeCheck(scope)
+
+
+def _tables_left_out(
+    application: Application,
+    master: MasterData | None,
+    image: DownloadImage,
+    scope: DownloadScope,
+    controls: Sequence[object],
+    application2: Application | None,
+) -> tuple[TableState, ...]:
+    """The group tables a partial download with ``controls`` relies on being loaded; none for
+    another scope."""
+    if scope not in _PARTIAL_SCOPES:
+        return ()
+    from .partial import tables_left_out
+
+    full = _full_procedure(application, master, image, application2)
+    if full is None:
+        return ()
+    return tables_left_out(
+        full,
+        controls,
+        _object_types(application, master),
+        device_mask_version(application),
+    )
 
 
 _TABLE_SCOPES = frozenset(
@@ -873,22 +915,28 @@ async def _device_descriptor(
 
 
 async def _device_serial_number(
-    xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+    xknx: XKNX,
+    address: IndividualAddress,
+    security: DeviceSecurity | None,
+    stored: bytes | None,
 ) -> tuple[bytes | None, bytes | None]:
     """The serial number of the device at ``address``, or ``None`` when it cannot be read: the
     download goes on without it. On a connection of its own, so a device that does not answer
-    disturbs nothing else. Also the key the device was reached with (None in the clear)."""
-    manager = _connection_manager(xknx, address, security)
-    try:
-        programmer = DeviceProgrammer(await manager.open())
-        serial = await programmer.read_property(0, _PID_SERIAL_NUMBER) or None
-        key = getattr(manager, "active_key", None) if security is not None else None
-        return serial, key
-    except (ManagementConnectionError, DownloadError) as exc:
-        logger.info("download: serial number of %s not readable: %s", address, exc)
-        return None, None
-    finally:
-        await manager.close()
+    disturbs nothing else; on a second one when the first read fails and there is a number to
+    compare it with (``stored``, the project's). Also the key the device was reached with (None
+    in the clear)."""
+    for _ in range(SERIAL_NUMBER_READS if tells_apart(stored) else 1):
+        manager = _connection_manager(xknx, address, security)
+        try:
+            programmer = DeviceProgrammer(await manager.open())
+            serial = await programmer.read_property(0, PID_SERIAL_NUMBER) or None
+            key = getattr(manager, "active_key", None) if security is not None else None
+            return serial, key
+        except (ManagementConnectionError, DownloadError) as exc:
+            logger.info("download: serial number of %s not readable: %s", address, exc)
+        finally:
+            await manager.close()
+    return None, None
 
 
 async def _check_serial_number(
@@ -905,24 +953,29 @@ async def _check_serial_number(
     raises :class:`SerialNumberTakenOver` (the download starts again with it; ``key`` see
     there), no :class:`SerialNumberDeclined`; without ``confirm``
     :class:`SerialNumberMismatchError`."""
-    if found is None or stored is None or found == stored:
-        return
-    if suspicious_serial_number(found) or suspicious_serial_number(stored):
-        return
-    numbers = f"{found.hex().upper()}, the project has {stored.hex().upper()} for it"
+    error = other_device(address, found, stored)
+    if error is not None:
+        await _ask_about_other_device(address, error, confirm, key=key)
+
+
+async def _ask_about_other_device(
+    address: IndividualAddress,
+    error: SerialNumberDiffers,
+    confirm: Callable[[bytes, bytes], Awaitable[bool]] | None,
+    *,
+    key: bytes | None = None,
+) -> NoReturn:
+    """Ask ``confirm`` whether to take over the serial number of the other device, see
+    :func:`_check_serial_number`. With no connection open, as the answer may take long."""
     if confirm is None:
-        raise SerialNumberDiffers(
-            f"The device at {address} has the serial number {numbers}. Nothing was written.",
-            found,
-            stored,
-        )
-    logger.info("download: the device at %s has the serial number %s", address, numbers)
-    if not await confirm(found, stored):
+        raise error
+    logger.info("download: %s", error)
+    if not await confirm(error.found, error.stored):
         raise SerialNumberDeclined(
-            f"The serial number {found.hex().upper()} of the device at {address} was not "
-            "taken over."
-        )
-    raise SerialNumberTakenOver(found, has_address=True, key=key)
+            f"The serial number {error.found.hex().upper()} of the device at {address} was "
+            "not taken over."
+        ) from error
+    raise SerialNumberTakenOver(error.found, has_address=True, key=key) from error
 
 
 async def _learn_device_mask(
@@ -1013,6 +1066,7 @@ async def download(
     tool_key: bytes | None = None,
     ip_secure: IpSecureConfig | None = None,
     disable_security: bool = False,
+    factory_key: bytes | None = None,
     routing_blocking: bool | None = None,
     memory_service_count: int | None = None,
     interface_max_apdu_length: int | None = None,
@@ -1021,6 +1075,7 @@ async def download(
     in_programming_mode: bool = False,
     waiting: Callable[[], None] | None = None,
     memory_progress: Callable[[int, int], None] | None = None,
+    long_frame_lost: Callable[[], None] | None = None,
 ) -> DownloadResult:
     """Download ``application`` into the device at ``individual_address``.
 
@@ -1062,11 +1117,14 @@ async def download(
     A device that got the address through programming mode, or is in that mode when it has the
     address already or gets it by serial number, is restarted and waited for before its application is loaded, as ETS does; not a
     KNX RF device.
-    When a device answers at the address with another serial number than
-    ``project_serial_number``, ``confirm_other_device`` is asked with both before anything is
-    written (see :func:`_check_serial_number`).
     Without it, the device must already carry ``individual_address`` (a partial
     download always requires that). ``xknx`` has to be started.
+
+    When a device answers at the address with another serial number than
+    ``project_serial_number``, ``confirm_other_device`` is asked with both before anything is
+    written (see :func:`_check_serial_number`); an unload asks nobody and fails with
+    :class:`~.errors.SerialNumberDiffers`. A partial download asks only about a device that runs
+    the application.
 
     A :data:`~.scope.DownloadScope.UNLOAD_ALL` download runs the Unload procedure
     over the device address and then resets the individual address to the default
@@ -1078,7 +1136,9 @@ async def download(
     sent ends it with that result, as the reset can't be called back.
 
     A partial download first checks that the device runs the application and fails with
-    :class:`~.partial.DifferentProgramLoaded` otherwise. An application that prefers a
+    :class:`~.partial.DifferentProgramLoaded` otherwise, and with
+    :class:`~.partial.GroupTablesNotLoaded` when the device tells that its address or
+    association table is not loaded and the download does not load it. An application that prefers a
     partial download (``PreferPartialDownloadIfApplicationLoaded``) gets one on a full
     download when that check passes; when it does not, the full download asks
     ``confirm_full_download`` with the reason first if the application wants that
@@ -1092,6 +1152,8 @@ async def download(
 
     ``disable_security`` switches a device whose secure commissioning was deactivated to plain
     communication, over the secured connection with the key it still holds (``security``).
+    ``factory_key`` is its FDSK, when it is known: the device gets it back as its Tool Key then,
+    and the result tells whether it uses it at the end (``factory_key_restored``).
 
     ``routing_blocking`` blocks (``True``) or routes (``False``) point-to-point and broadcast
     messages on both sides of a coupler with the security extensions (KNX AN192); ``None``
@@ -1111,7 +1173,8 @@ async def download(
 
     ``progress`` is called ``(done, total)`` in load controls after each control,
     ``memory_progress`` ``(done, total)`` in octets while a control writes memory (see
-    :meth:`.procedure.LoadProcedureRunner.run`).
+    :meth:`.procedure.LoadProcedureRunner.run`). ``long_frame_lost`` is called after an attempt
+    in which a long frame got no answer: something on the way may pass less than it told.
     """
     if tool_key is not None and security is None:
         raise DownloadError("writing the Tool Key needs a secured download")
@@ -1120,6 +1183,10 @@ async def download(
     if disable_security and (security is None or tool_key is not None):
         raise DownloadError(
             "switching a device to plain communication needs its key and no new Tool Key"
+        )
+    if factory_key is not None and not disable_security:
+        raise DownloadError(
+            "a device only gets its FDSK back when it is switched to plain communication"
         )
     prepared_steps: list[object] = []
     if prepared is not None:
@@ -1174,6 +1241,7 @@ async def download(
         disable_security,
         routing_blocking if security is not None else None,
         application2,
+        factory_key,
     )
     if prepared is not None:
         controls = prepared_steps
@@ -1183,6 +1251,13 @@ async def download(
     )
     object_types = _object_types(application, master)
     authorize_levels = _authorize_levels(application, master, security)
+    commissioning = commission and scope is DownloadScope.FULL
+    # Commissioning compares the serial number before it assigns the address.
+    serial_check = SerialNumberCheck(
+        address,
+        None if commissioning else project_serial_number,
+        property_services=_property_services(application, master, security),
+    )
 
     def new_runner(
         image: DownloadImage,
@@ -1201,6 +1276,7 @@ async def download(
             scope=scope,
             expected_descriptor=expected_descriptor,
             mask_check=mask_check,
+            serial_check=serial_check,
             negotiate_apdu=negotiate_apdu,
             apdu_overhead=_apdu_overhead(security),
             authorize_levels=authorize_levels,
@@ -1217,7 +1293,9 @@ async def download(
         mask_check.check(descriptor)
         if not _property_services(application, master, security):
             return
-        serial, _ = await _device_serial_number(xknx, address, None)
+        serial, _ = await _device_serial_number(
+            xknx, address, None, project_serial_number
+        )
         await _check_serial_number(
             address, serial, project_serial_number, confirm_other_device
         )
@@ -1225,14 +1303,16 @@ async def download(
     commissioned_serial: bytes | None = None
     found = (
         await _device_descriptor(xknx, address, security, other_key)
-        if commission and scope is DownloadScope.FULL
+        if commissioning
         else None
     )
     answering_serial: bytes | None = None
     if found is not None:
         mask_check.check(found)
         if _property_services(application, master, security):
-            answering_serial, key = await _device_serial_number(xknx, address, security)
+            answering_serial, key = await _device_serial_number(
+                xknx, address, security, project_serial_number
+            )
             await _check_serial_number(
                 address,
                 answering_serial,
@@ -1245,7 +1325,7 @@ async def download(
 
             # Not a KNX RF device: that one is left running, as with a new address.
             await restart_in_programming_mode(xknx, address, security)
-    elif commission and scope is DownloadScope.FULL:
+    elif commissioning:
         from .commissioning import distinct_serial_number, program_individual_address
 
         # A procedure that cannot run is found before the device gets the address.
@@ -1295,6 +1375,7 @@ async def download(
             confirm_full_download,
             application2,
             mask_check,
+            _tables_left_out(application, master, image, scope, controls, application2),
         )
     )
     application_loaded = checked.application_loaded
@@ -1312,6 +1393,7 @@ async def download(
             disable_security,
             routing_blocking if security is not None else None,
             application2,
+            factory_key,
         )
     adapted = (
         image
@@ -1332,6 +1414,7 @@ async def download(
             disable_security,
             routing_blocking if security is not None else None,
             application2,
+            factory_key,
         )
     logger.debug(
         "download: %s -> %d load controls, apdu=%s secure=%s",
@@ -1360,6 +1443,8 @@ async def download(
     key_loaded = False
     key_sent = False
     canceled = False
+    different: SerialNumberDiffers | None = None
+    different_key: bytes | None = None
     try:
         memory_cap = memory_service_count
         for attempt in itertools.count():
@@ -1375,6 +1460,13 @@ async def download(
             except IncompatibleMaskVersion:
                 # Found on the first connection, before anything was written.
                 raise
+            except SerialNumberDiffers as exc:
+                # So was this one. Asked about below, once the connection is closed.
+                runner.state_mutated = False
+                different = exc
+                if security is not None:
+                    different_key = getattr(manager, "active_key", None)
+                break
             except Exception as exc:
                 # Four attempts at most when none of them can be shorter.
                 again = _next_memory_cap(
@@ -1416,6 +1508,8 @@ async def download(
                 writes_begun = writes_begun or runner.state_mutated
                 key_loaded = key_loaded or runner.tool_key_loaded
                 key_sent = key_sent or runner.tool_key_sent
+                if long_frame_lost is not None and runner.lost_long_frames:
+                    long_frame_lost()
                 # Ensure the connection is closed even if the procedure omits a trailing
                 # Disconnect or fails partway through.
                 await manager.close()
@@ -1436,6 +1530,14 @@ async def download(
         logger.warning("%s: canceled after the reset was sent", address)
         canceled = True
 
+    if different is not None:
+        await _ask_about_other_device(
+            address,
+            different,
+            None if scope in _UNLOAD_SCOPES else confirm_other_device,
+            key=different_key,
+        )
+
     # The loop only reaches here via a successful run, or an unload canceled after its reset.
     assert runner is not None and manager is not None
 
@@ -1454,6 +1556,14 @@ async def download(
     if scope in _UNLOAD_SCOPES and not master_reset:
         try:
             if not canceled:
+                if serial_check.pending:
+                    # The procedure had nothing to do on the device.
+                    serial, _ = await _device_serial_number(
+                        xknx, address, security, project_serial_number
+                    )
+                    await _check_serial_number(
+                        address, serial, project_serial_number, None
+                    )
                 await _after_unload_procedure(
                     xknx,
                     address,
@@ -1485,6 +1595,8 @@ async def download(
         else None,
         tool_key_loaded=tool_key is not None
         and getattr(manager, "active_key", None) == tool_key,
+        factory_key_restored=factory_key is not None
+        and getattr(manager, "active_key", None) == factory_key,
         answered_key=getattr(manager, "active_key", None),
         sequence_number=getattr(manager, "device_sequence_number", None),
         secured=security is not None,
@@ -1520,6 +1632,7 @@ async def preflight(
     application2: Application | None = None,
     access_key: int = FREE_ACCESS_KEY,
     read_more: ReadMore | None = None,
+    long_frame_lost: Callable[[], None] | None = None,
 ) -> PreflightReport:
     """Report what :func:`download` would change on the device, changing nothing.
 
@@ -1534,7 +1647,8 @@ async def preflight(
     shorter ones. ``xknx`` has to be started. ``application2`` is the product's second
     application program and ``access_key`` the project's access key, as for :func:`download`.
     ``read_more`` gets the finished report and the connection, to read more of the device and
-    add it (only to read: a preview writes nothing).
+    add it (only to read: a preview writes nothing). ``long_frame_lost`` is called as for
+    :func:`download`.
     """
     prepared_steps: list[object] = []
     if prepared is not None:
@@ -1632,4 +1746,6 @@ async def preflight(
                 exc,
             )
         finally:
+            if long_frame_lost is not None and runner.lost_long_frames:
+                long_frame_lost()
             await manager.close()

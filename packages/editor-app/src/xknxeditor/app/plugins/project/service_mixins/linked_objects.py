@@ -22,6 +22,7 @@ __all__ = [
     "FunctionAddress",
     "LinkedGroupObject",
     "LinkedObjectsMixin",
+    "ValueType",
     "link_direction",
     "linked_device_text",
 ]
@@ -46,6 +47,15 @@ class LinkedGroupObject:
     sends: bool
     receives: bool
     is_sending: bool
+
+
+@dataclass(frozen=True, slots=True)
+class ValueType:
+    """The data point type (``token``) the values of a group address are shown in, and whether it is
+    that of the linked group objects (``from_objects``), as the address has none itself."""
+
+    token: str
+    from_objects: bool = False
 
 
 @dataclass(frozen=True)
@@ -85,10 +95,7 @@ class LinkedObjectsMixin(Declared):
     def linked_group_objects(self, ga_id: int) -> tuple[LinkedGroupObject, ...] | None:
         """The group objects linked with a group address, by device and object number, those of
         devices without product data last. None while another thread holds the project."""
-        devices = {
-            device.node_id: (index, device)
-            for index, device in enumerate([*self.devices, *self.unloaded_devices])
-        }
+        devices = self._devices_in_order()
         loaded = len(self.devices)
         known = self._objects_by_id()
         found: list[tuple[tuple[bool, int, int], LinkedGroupObject]] = []
@@ -115,6 +122,61 @@ class LinkedObjectsMixin(Declared):
         found.sort(key=lambda entry: entry[0])
         return tuple(linked for _order, linked in found)
 
+    @io_guarded(dict)
+    @revision_cached
+    def value_types(self) -> dict[int, ValueType]:
+        """The type to show the values of each group address in, by the address's id: its own, else
+        the one type all group objects linked with it have. None is given for an address when
+        they have different subtypes, or one has only a main type, no type or no product data.
+
+        Only for showing a value: what is sent goes by the type of the address alone."""
+        types = {
+            ga.id: ValueType(ga.datapoint_type)
+            for ga in self.group_addresses
+            if ga.datapoint_type
+        }
+        objects = self._objects_by_id()
+        # None: the objects do not agree.
+        agreed: dict[int, str | None] = {}
+        for link in self.device_links():
+            ga_id = link.group_address_id
+            if ga_id in types:
+                continue
+            entry = objects.get(link.com_object_id)
+            dpt = entry[1].dpt if entry is not None else None
+            token = dpt.token if dpt is not None and dpt.has_subtype else None
+            if agreed.setdefault(ga_id, token) != token:
+                agreed[ga_id] = None
+        for ga_id, token in agreed.items():
+            if token is not None:
+                types[ga_id] = ValueType(token, from_objects=True)
+        return types
+
+    @io_guarded(frozenset)
+    @revision_cached
+    def addresses_with_differing_objects(self) -> frozenset[int]:
+        """The ids of the group addresses without a type of their own whose linked group objects
+        have different ones: another main type or another subtype. An object with only the main
+        type, or without any, differs from none."""
+        typed = {ga.id for ga in self.group_addresses if ga.datapoint_type}
+        objects = self._objects_by_id()
+        mains: defaultdict[int, set[int]] = defaultdict(set)
+        subtypes: defaultdict[int, set[int]] = defaultdict(set)
+        for link in self.device_links():
+            ga_id = link.group_address_id
+            entry = objects.get(link.com_object_id)
+            dpt = entry[1].dpt if entry is not None else None
+            if ga_id in typed or dpt is None or dpt.token is None:
+                continue
+            mains[ga_id].add(dpt.major)
+            if dpt.has_subtype:
+                subtypes[ga_id].add(dpt.minor)
+        return frozenset(
+            ga_id
+            for ga_id, found in mains.items()
+            if len(found) > 1 or len(subtypes[ga_id]) > 1
+        )
+
     @io_guarded(lambda: None)
     @revision_cached_by_args
     def function_group_objects(
@@ -136,6 +198,14 @@ class LinkedObjectsMixin(Declared):
             )
             for ref in function.group_addresses
         )
+
+    @revision_cached
+    def _devices_in_order(self) -> dict[int, tuple[int, Device | UnloadedDevice]]:
+        """Every device by its node id with its place, those without product data last."""
+        return {
+            device.node_id: (index, device)
+            for index, device in enumerate([*self.devices, *self.unloaded_devices])
+        }
 
     @revision_cached
     def _links_by_group_address(self) -> dict[int, list[DeviceLinkInfo]]:

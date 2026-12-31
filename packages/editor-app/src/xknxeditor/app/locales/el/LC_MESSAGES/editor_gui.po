@@ -220,6 +220,15 @@ msgstr "Η θύρα {port} χρησιμοποιείται ήδη από άλλο
 msgid "The MCP server could not start: {error}"
 msgstr "Ο διακομιστής MCP δεν μπόρεσε να ξεκινήσει: {error}"
 
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Αυτός ο υπολογιστής δεν έχει τη διεύθυνση {host}. Χρησιμοποιήστε μία από τις δικές του διευθύνσεις ή 127.0.0.1 μόνο για αυτόν τον υπολογιστή."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Η διεύθυνση {host} δεν βρέθηκε. Ελέγξτε πώς είναι γραμμένη ή χρησιμοποιήστε 127.0.0.1 μόνο για αυτόν τον υπολογιστή."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Το σύστημα δεν επιτρέπει στον επεξεργαστή να χρησιμοποιήσει τη θύρα {port}. Επιλέξτε άλλη θύρα, συνήθως πάνω από 1023."
+
 msgid "Start Server"
 msgstr "Εκκίνηση Διακομιστή"
 
@@ -1098,6 +1107,9 @@ msgstr "Επανάληψη Κωδικού"
 msgid "The passwords do not match."
 msgstr "Οι κωδικοί δεν ταιριάζουν."
 
+msgid "Creating the project…"
+msgstr "Δημιουργία του έργου…"
+
 msgid "Saving the project…"
 msgstr "Αποθήκευση του έργου…"
 
@@ -1128,8 +1140,8 @@ msgstr "Λήψη"
 msgid "Install Update"
 msgstr "Εγκατάσταση Ενημέρωσης"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "Η «Εγκατάσταση Ενημέρωσης» κατεβάζει το πρόγραμμα εγκατάστασης, κλείνει το XKNX Editor και το εκκινεί ξανά με το ανοιχτό έργο."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "Η «Εγκατάσταση Ενημέρωσης» κατεβάζει την ενημέρωση, κλείνει το XKNX Editor και το εκκινεί ξανά με το ανοιχτό έργο."
 
 msgid "Downloading the update…"
 msgstr "Λήψη της ενημέρωσης…"
@@ -1411,6 +1423,9 @@ msgstr "Πάρα πολλοί λανθασμένοι κωδικοί. Δοκιμ�
 
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Η θύρα {port} χρησιμοποιείται ήδη από άλλο πρόγραμμα, οπότε το περιβάλλον browser δεν μπορεί να ξεκινήσει εκεί. Εκκινήστε το με άλλη θύρα (π.χ. --web={example}) ή χωρίς θύρα για να χρησιμοποιηθεί μια ελεύθερη."
+
+msgid "The browser UI could not start: {error}"
+msgstr "Το περιβάλλον browser δεν μπόρεσε να ξεκινήσει: {error}"
 
 msgid "Open in Browser"
 msgstr "Άνοιγμα στο Πρόγραμμα Περιήγησης"
@@ -1848,6 +1863,21 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} αντικείμενο επικοινωνίας συνδέεται με διευθύνσεις ομάδας που δεν υπάρχουν στο έργο. Αυτές οι συνδέσεις παραλείφθηκαν: {objects}"
 msgstr[1] "{count} αντικείμενα επικοινωνίας συνδέονται με διευθύνσεις ομάδας που δεν υπάρχουν στο έργο. Αυτές οι συνδέσεις παραλείφθηκαν: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} αρχείο προϊόντος είναι κατεστραμμένο στο αρχικό αρχείο: {files}. Εξαιτίας του δεν είναι δυνατή η εξαγωγή του έργου. Βρείτε ένα άθικτο αντίγραφο του αρχικού αρχείου και εισαγάγετε εκείνο."
+msgstr[1] "{count} αρχεία προϊόντων είναι κατεστραμμένα στο αρχικό αρχείο: {files}. Εξαιτίας τους δεν είναι δυνατή η εξαγωγή του έργου. Βρείτε ένα άθικτο αντίγραφο του αρχικού αρχείου και εισαγάγετε εκείνο."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} αρχείο προϊόντος ήταν ήδη κατεστραμμένο στο αρχείο από το οποίο εισήχθη αυτό το έργο. Εισαγάγετε ξανά το έργο από ένα άθικτο αντίγραφο αυτού του αρχείου:"
+msgstr[1] "{count} αρχεία προϊόντων ήταν ήδη κατεστραμμένα στο αρχείο από το οποίο εισήχθη αυτό το έργο. Εισαγάγετε ξανά το έργο από ένα άθικτο αντίγραφο αυτού του αρχείου:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} πιστοποιητικό συσκευής του αρχικού αρχείου δεν μπορεί να χρησιμοποιηθεί, επειδή ο σειριακός αριθμός ή το κλειδί του δεν είναι έγκυρα: {serials}. Προσθέστε το ξανά από την ετικέτα της συσκευής πριν τη θέσετε σε ασφαλή λειτουργία."
+msgstr[1] "{count} πιστοποιητικά συσκευών του αρχικού αρχείου δεν μπορούν να χρησιμοποιηθούν, επειδή οι σειριακοί αριθμοί ή τα κλειδιά τους δεν είναι έγκυρα: {serials}. Προσθέστε τα ξανά από τις ετικέτες των συσκευών πριν τις θέσετε σε ασφαλή λειτουργία."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} και {count} ακόμη"
@@ -1934,6 +1964,12 @@ msgstr[1] "{count} εκδόσεις προϊόντος από το {name}, όλ�
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Εισαγωγή από το {name}: {versions}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Αυτά τα προϊόντα βρίσκονται στον κατάλογο από ένα έργο, με διαφορετικά δεδομένα προϊόντος από αυτό το αρχείο. Ο κατάλογος διατηρεί τα δεδομένα του έργου. Για να χρησιμοποιήσετε τα δεδομένα του αρχείου, διαγράψτε τα προϊόντα από τον κατάλογο και φορτώστε ξανά το αρχείο:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Αυτά τα προϊόντα βρίσκονται στον κατάλογο από ένα έργο και έχουν κοινό πρόγραμμα εφαρμογής με αυτό το αρχείο, αλλά το περιεχόμενό του διαφέρει. Οι συσκευές με αυτό το πρόγραμμα εφαρμογής χρησιμοποιούν είτε την έκδοση του έργου είτε την έκδοση του αρχείου:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} έκδοση προϊόντος"
@@ -2015,6 +2051,12 @@ msgstr "Άνοιγμα τελευταίου έργου κατά την εκκί�
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Όταν δεν δίνεται έργο κατά την εκκίνηση, ανοίγει το έργο που ήταν ανοιχτό τελευταίο. Ένα προστατευμένο έργο ζητά τον κωδικό του, εκτός αν τον δίνει το --password-file."
+
+msgid "Show the description of a device before its name"
+msgstr "Εμφάνιση της περιγραφής μιας συσκευής πριν από το όνομά της"
+
+msgid "In Topology and Buildings."
+msgstr "Στην Τοπολογία και στα Κτίρια."
 
 msgid "Tool catalog"
 msgstr "Κατάλογος εργαλείων"
@@ -2243,3 +2285,26 @@ msgstr "Κλασικό"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Το περιβάλλον χρήστη θα αλλάξει την επόμενη φορά που θα ξεκινήσετε το πρόγραμμα επεξεργασίας."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} συσκευή δεν βρίσκεται σε γραμμή και λείπει από το εξαγόμενο έργο ETS. Τοποθετήστε τη πρώτα σε μια γραμμή και εξαγάγετε ξανά."
+msgstr[1] "{count} συσκευές δεν βρίσκονται σε γραμμή και λείπουν από το εξαγόμενο έργο ETS. Τοποθετήστε τις πρώτα σε μια γραμμή και εξαγάγετε ξανά."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Προσθέστε τα δεδομένα προϊόντων που λείπουν στον κατάλογο και επαναλάβετε την εξαγωγή: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Το έργο σε αυτόν τον φάκελο δεν μπορεί να αντικατασταθεί. Δεν άλλαξε τίποτα. Κλείστε το στο ETS και σε άλλα προγράμματα και επαναλάβετε την εξαγωγή: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Δεν ήταν δυνατή η επαναφορά του έργου στη θέση του. Βρίσκεται ολόκληρο σε αυτόν τον φάκελο και η επόμενη εξαγωγή θα το επαναφέρει: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Μια προηγούμενη εξαγωγή διακόπηκε και στη θέση της υπάρχει έργο με τον ίδιο αριθμό. Το προηγούμενο έργο βρίσκεται ακόμη σε αυτόν τον φάκελο. Μετακινήστε τον φάκελο αλλού και επαναλάβετε την εξαγωγή: {folder}"
+
+msgid "Save Imported Project As"
+msgstr "Αποθήκευση Εισαγόμενου Έργου ως"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Δεν άνοιξε τίποτα. Η εισαγωγή χρειάζεται μια τοποθεσία για το νέο αρχείο έργου."

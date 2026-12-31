@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogError
 from xknxeditor.app.plugins.recover.matching import OnlineVersion
@@ -98,7 +99,7 @@ def test_imported_product_is_checked_against_actual_device_mask(monkeypatch) -> 
     monkeypatch.setattr(
         catalog,
         "download_online_products",
-        lambda ids: catalog.items.append(product(version=0x24, mask="MV-0701")),
+        lambda ids, **_: catalog.items.append(product(version=0x24, mask="MV-0701")),
         raising=False,
     )
     service._load_other_version("1.1.5", option)
@@ -111,7 +112,7 @@ def test_failed_import_keeps_the_offer_for_retry(monkeypatch) -> None:
     option = OnlineVersion("v24", "Actuator", "ABC", 0x24)
     service.entries[0].online_versions = (option,)
 
-    def fail(ids):
+    def fail(ids, **_):
         raise OnlineCatalogError("not in any market")
 
     monkeypatch.setattr(catalog, "download_online_products", fail, raising=False)
@@ -168,7 +169,10 @@ async def test_verification_does_not_remove_the_version_warning_or_auto_apply(
     service, entry = identify(Catalog(product(version=0x24)), master=master_data())
     entry.recovered = recovered(entry.application.id)
     entry.selected = True
-    service._api.connection.xknx = object()
+    service._api.connection.xknx = SimpleNamespace(
+        current_address=IndividualAddress("1.1.250")
+    )
+    service._api.connection.interface_max_apdu_length = None
     service._api.project = SimpleNamespace(is_open=True)
     verify = AsyncMock(return_value=PreflightReport(segments=(), properties=()))
     monkeypatch.setattr(

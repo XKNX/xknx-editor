@@ -6,7 +6,7 @@
 - "Bus Monitor" (a real KNXnet/IP bus monitor tunnel, CRI layer 80h, via `packages/editor-app/src/xknxeditor/app/plugins/connection/busmonitor.py`, or a USB interface in bus monitor mode, `usb.UsbBusmonitorConnection`; not with routing or local device access; closes the normal connection while it runs, sending/downloads are refused).
 - "Bus Activity" (the connection's communication other than group telegrams: every frame the app sends, hooked in `ObservableKNXIPInterface*.send_cemi`, plus every received frame that is not a group telegram and not a positive L_Data.con; Group Monitor + Bus Activity hold every frame of the normal connection).
 
-The values of main type 1, 2.001 to 2.012 and 20.102 are translated in `xknxeditor.app.value_texts` for all windows; over MCP they stay English.
+The values of main type 1, 2.001 to 2.012 and 20.102 are translated in `xknxeditor.app.value_texts` for all windows; over MCP they stay English. The values of an address without a data type are shown in the one type all its linked group objects have, here, in the Timeline and over MCP (`ProjectService.value_types`); what is sent never takes it. With a project open, a value the monitor tables cannot decode has the reason behind its octets (`monitor/raw_reason.py`, over MCP `raw_reason`); only a wrong length has the warning color.
 
 ## Recordings and Filters
 

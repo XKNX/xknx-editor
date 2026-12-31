@@ -50,7 +50,7 @@ async def test_recovery_offers_and_loads_one_other_version(
     service.entries = [entry]
     downloads = []
 
-    def download(ids):
+    def download(ids, **_):
         downloads.append(ids)
         return []
 

@@ -302,6 +302,13 @@ class MonitorStrings:
         )
 
     @property
+    def BUSMON_NOT_SECURED(self) -> str:
+        return _(
+            "The bus monitor does not support KNX IP Secure, which this interface was last connected "
+            "with."
+        )
+
+    @property
     def BUSMON_NO_ADDRESS(self) -> str:
         return _("No gateway address is set.")
 

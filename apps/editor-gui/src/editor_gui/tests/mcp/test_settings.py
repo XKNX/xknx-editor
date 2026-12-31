@@ -64,3 +64,39 @@ async def test_mcp_changes_language_even_with_settings_open(tmp_path: Path) -> N
     async with Client(build_server(ctx)) as client:
         await _data(client, "settings_set", key="language", value="de")
     app._choose_language.assert_called_once_with("de", ask=False)
+
+
+async def test_the_description_first_setting_is_read_and_changed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    app = MagicMock()
+    app._project_plugin.description_first = False
+    app._set_description_first = lambda enabled: KnxGuiApp._set_description_first(  # pyright: ignore[reportPrivateUsage]
+        app, enabled
+    )
+    setting = next(
+        s
+        for s in KnxGuiApp._general_settings(app)  # pyright: ignore[reportPrivateUsage]
+        if s.key == "description_first"
+    )
+    ctx = _build_ctx(tmp_path)
+    ctx.settings = SettingsModel(
+        lambda: [SettingsPage("general", lambda: "General", [setting])]
+    )
+    async with Client(build_server(ctx)) as client:
+        found = await _data(client, "settings_get", query="description of a device")
+        (entry,) = found["pages"][0]["settings"]
+        assert (entry["kind"], entry["value"], entry["writable"]) == (
+            "bool",
+            False,
+            True,
+        )
+        for value in (True, False):
+            changed = await _data(
+                client, "settings_set", key="description_first", value=value
+            )
+            assert changed["value"] is value
+            # The trees ask for it on every frame.
+            assert app._project_plugin.description_first is value
+            assert load_settings("app")["description_first"] is value

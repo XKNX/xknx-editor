@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Dispositivo"
 
+msgid "First Label"
+msgstr "Prima etichetta"
+
 msgid "Manufacturer"
 msgstr "Costruttore"
 
@@ -63,6 +66,12 @@ msgstr "Aggiungere oggetti con \"{add_device}\" o \"{add_objects}\"."
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Scegliere un indirizzo di gruppo per riga, oppure compilarli tutti con \"{match}\" o \"{sequential}\"."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Riga {row}, colonna {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "L'etichetta da cui inizia il primo foglio, per un foglio già iniziato. Si conta riga per riga dall'angolo in alto a sinistra."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\" collega ogni riga che ne ha uno."
@@ -303,6 +312,9 @@ msgstr "Dati del plugin {name}"
 
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivi DALI trovati e relative assegnazioni"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Scene DALI salvate, programmazione oraria e nomi (canale {channel})"
 
 msgid "Line and individual address"
 msgstr "Linea e indirizzo individuale"
@@ -679,6 +691,12 @@ msgstr "ID Progetto"
 
 msgid "Original Project ID"
 msgstr "ID progetto originale"
+
+msgid "Project Number"
+msgstr "Numero Progetto"
+
+msgid "Contract Number"
+msgstr "Numero Contratto"
 
 msgid "Master Data (Signed)"
 msgstr "Dati master (firmati)"
@@ -1454,6 +1472,24 @@ msgstr "Elimina cartella"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Eliminare questa cartella e tutti gli indirizzi di gruppo che contiene? L'operazione può essere annullata."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Questa cartella è vuota. Eliminarla? L'operazione può essere annullata."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Viene eliminato anche {count} gruppo che contiene."
+msgstr[1] "Vengono eliminati anche {count} di gruppi che contiene."
+msgstr[2] "Vengono eliminati anche {count} gruppi che contiene."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Viene eliminato {count} indirizzo di gruppo."
+msgstr[1] "Vengono eliminati {count} di indirizzi di gruppo."
+msgstr[2] "Vengono eliminati {count} indirizzi di gruppo."
+
+msgid "There is no group address in it."
+msgstr "Non contiene alcun indirizzo di gruppo."
+
 msgid "Invalid address or already in use."
 msgstr "Indirizzo non valido o già in uso."
 
@@ -1769,17 +1805,35 @@ msgstr "Vuoi adottare il suo numero di serie? La programmazione riparte allora c
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Il dispositivo all'indirizzo {address} ha il numero di serie {found}, il progetto ha {stored} per questo dispositivo."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Vuoi adottare il suo numero di serie e programmare questo dispositivo? La programmazione riparte allora e lo sovrascrive. Con No non viene scritto nulla."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Vuoi adottare il suo numero di serie e programmare questo dispositivo? La programmazione riparte allora e vi carica tutto: programma applicativo, parametri, comunicazione di gruppo e, se presente, la configurazione del mezzo (impostazioni IP). Con No non viene scritto nulla."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numero di serie {serial} adottato: la programmazione riparte con esso."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Il numero di serie {serial} non è stato adottato e non parte alcuna programmazione."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Nel frattempo il progetto è stato chiuso o il dispositivo è stato modificato."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Numero di serie {serial} adottato: la programmazione riparte e carica tutto nel dispositivo ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Sovrascrivere il programma applicativo (l'operazione può richiedere diversi minuti)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Il programma applicativo caricato nel dispositivo non corrisponde al programma applicativo progettato. Provare uno scaricamento completo invece di quello parziale."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Non caricato nel dispositivo: {tables}. Uno scaricamento parziale non carica questo elemento, quindi non è stato scritto nulla. Caricare l'intera applicazione ({scope})."
+
+msgid "address table"
+msgstr "tabella indirizzi"
+
+msgid "association table"
+msgstr "tabella associazioni"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Questo dispositivo richiede i dati master KNX, che non è stato ancora possibile scaricare. Riavviare l'operazione non appena l'editor dispone di una connessione a Internet."
@@ -1810,6 +1864,18 @@ msgstr "Avviato da un client MCP."
 
 msgid "failed"
 msgstr "non riuscito"
+
+msgid "Show Device"
+msgstr "Mostra dispositivo"
+
+msgid "This is no operation on a device of the project"
+msgstr "Questa non è un'operazione su un dispositivo del progetto"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Questa operazione appartiene a un progetto aperto in precedenza"
+
+msgid "The device was deleted from the project"
+msgstr "Il dispositivo è stato eliminato dal progetto"
 
 msgid "No details available"
 msgstr "Nessun dettaglio disponibile"
@@ -1930,6 +1996,10 @@ msgstr "Attivato"
 
 msgid "Deactivated"
 msgstr "Disattivato"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: l'oggetto di comunicazione {object} ha il tipo di dato {object_type}, l'indirizzo di gruppo {address} mantiene {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2519,6 +2589,21 @@ msgstr "Solo in {name}"
 msgid "Different"
 msgstr "Diverso"
 
+msgid "All differences"
+msgstr "Tutte le differenze"
+
+msgid "Filter differences…"
+msgstr "Filtra differenze…"
+
+msgid "No difference fits the filter."
+msgstr "Nessuna differenza corrisponde al filtro."
+
+msgid "This element was deleted since the comparison."
+msgstr "Questo elemento è stato eliminato dopo il confronto."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Il progetto è in uso da un'altra attività. Riprovare tra un momento."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' nel progetto aperto, '{other}' in {name}"
@@ -2652,8 +2737,14 @@ msgstr "Indirizzo casuale"
 msgid "Read DALI Bus"
 msgstr "Leggi bus DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Vista in sola lettura. La gerarchia è una ricostruzione al meglio dai prefissi dei nomi dei parametri; nomi e raggruppamenti potrebbero essere approssimativi. La scrittura dei valori non è ancora disponibile."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Le impostazioni vengono salvate solo nel progetto, un download non le invia. Per trasferirle al display, usa {button} e il programma del produttore."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Le modifiche vengono salvate nel progetto. Invia i dati DALI salvati al gateway con {button}: un normale download invia solo i parametri del dispositivo."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Le modifiche vengono salvate nel progetto. Invia i dati DALI salvati al gateway con i pulsanti di programmazione nella scheda {tab}: un normale download invia solo i parametri del dispositivo."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Lettura del bus DALI dall'oggetto {object_index}…"
@@ -3896,6 +3987,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} gruppo ha ricevuto un'altra descrizione."
 msgstr[1] "{count} di gruppi hanno ricevuto un'altra descrizione."
 msgstr[2] "{count} gruppi hanno ricevuto un'altra descrizione."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} gruppo ha ricevuto un altro nome:"
+msgstr[1] "{count} di gruppi hanno ricevuto un altro nome:"
+msgstr[2] "{count} gruppi hanno ricevuto un altro nome:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} indirizzo di gruppo ha ricevuto un altro nome:"
+msgstr[1] "{count} di indirizzi di gruppo hanno ricevuto un altro nome:"
+msgstr[2] "{count} indirizzi di gruppo hanno ricevuto un altro nome:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7126,6 +7229,15 @@ msgstr "Assegnazioni canali"
 msgid "No channel assignments saved on this line."
 msgstr "Nessuna assegnazione di canale salvata su questa linea."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (salvato per l'indirizzo {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Salvato per un altro dispositivo ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "«Rimuovi assegnazione» rimuove l'assegnazione salvata per l'indirizzo {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Nessun canale di questo tipo è abilitato nei parametri del dispositivo."
 
@@ -7231,6 +7343,18 @@ msgstr "Non invia e non riceve"
 msgid "The product data of the device is missing"
 msgstr "Mancano i dati di prodotto del dispositivo"
 
+msgid "Not linked yet"
+msgstr "Non ancora collegato"
+
+msgid "Sender: {devices}"
+msgstr "Mittente: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} oggetto di comunicazione collegato"
+msgstr[1] "{count} di oggetti di comunicazione collegati"
+msgstr[2] "{count} oggetti di comunicazione collegati"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} altro oggetto di comunicazione negli indirizzi di gruppo"
@@ -7305,3 +7429,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} dispositivo è stato tralasciato: nel frattempo è stato spostato o eliminato."
 msgstr[1] "{count} di dispositivi sono stati tralasciati: nel frattempo sono stati spostati o eliminati."
 msgstr[2] "{count} dispositivi sono stati tralasciati: nel frattempo sono stati spostati o eliminati."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} di {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (corrente dell'alimentatore sconosciuta)"

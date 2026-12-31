@@ -30,11 +30,18 @@ from xknxeditor.catalog.core.product_members import (
     has_other_members,
     product_members,
 )
+from xknxeditor.catalog.core.project_products import (
+    DifferingProgram,
+    programs_differing_from,
+)
 from xknxeditor.catalog.core.stored_files import (
+    PROJECT_MARK,
     is_available,
+    mark_project_file,
     resolve_stored,
     stored_name,
     stored_paths,
+    unmark_project_file,
 )
 from xknxeditor.catalog.core.translated_names import (
     mark_names_read,
@@ -518,6 +525,7 @@ def upload_knxprod(
     provided: ArchiveVersions | None = None,
     parsed: ParsedMembers | None = None,
     unreadable: Callable[[str], None] | None = None,
+    differing: Callable[[DifferingProgram], None] | None = None,
 ) -> Path:
     """Ingest .knxprod bytes into the database behind ``engine``. Returns the path the content is
         stored at, or would be: an archive no hardware program or product refers to is not stored.
@@ -540,13 +548,17 @@ def upload_knxprod(
         Only the product data is stored (see :func:`product_members`): a ``.knxproj`` is stored without
         its project, and the content hash is that of what is stored. If ``provided`` is supplied,
         ``content`` must already contain only product data and ``provided`` must be its inventory
-        under the same ``require_catalog`` setting. ``parsed`` is what :func:`parse_ahead` parsed
-        of the same ``content`` before.
+        under the same ``require_catalog`` setting. ``parsed`` is what :func:`parse_ahead` (or,
+        of several files, ``parse_archives_ahead``) parsed of the same ``content`` before.
 
         An application program that cannot be read ends the ingest of a ``.knxprod`` with its error.
         From a ``.knxproj`` it is left out with its hardware programs, and all others are stored:
         ``unreadable`` hears the id of each hardware program left out that the catalog does not have
         with an application from elsewhere. A later import of a file that has it adds it.
+
+        ``differing`` hears each hardware program the catalog has from a project with
+        other application programs or another factory image than the ``.knxprod`` has, also of one
+        that only shares an application program with it. It stays as it is.
     """
     if provided is None:
         content = product_members(content)
@@ -590,6 +602,7 @@ def upload_knxprod(
                 len(set(registry.manufacturer_to_hardware)),
                 len(registry.hardware),
             )
+            known_file = _referenced(session, path)
             _ingest_manufacturers(session, registry)
             _ingest_applications(session, registry)
             _ingest_hardware(
@@ -631,6 +644,8 @@ def upload_knxprod(
                     reference.remember(
                         archive_application_source(path, stat, manufacturer_id, app_id)
                     )
+            if not require_catalog and not known_file and _referenced(session, path):
+                mark_project_file(path)
             missing = [
                 program_id
                 for program_id in sorted(left_out)
@@ -648,6 +663,16 @@ def upload_knxprod(
                 # Deleted from the list since, or not listed by an older version.
                 _list_uncataloged(session, provided.uncataloged)
                 session.commit()
+        if require_catalog:
+            # Loaded as a product file now, whatever brought the same content before.
+            unmark_project_file(path)
+            for program in programs_differing_from(session, content, path, cache_dir):
+                logger.warning(
+                    "the product file has other data than %s, which is from a project",
+                    program.program_id,
+                )
+                if differing is not None:
+                    differing(program)
     return path
 
 
@@ -903,7 +928,8 @@ def _remove_unreferenced(
         return 0
     for file in files:
         unused = file.suffix == ".tmp" or (
-            file.suffix == ".knxprod" and file.name not in referenced
+            file.suffix in (".knxprod", PROJECT_MARK)
+            and file.with_suffix(".knxprod").name not in referenced
         )
         if not unused:
             continue

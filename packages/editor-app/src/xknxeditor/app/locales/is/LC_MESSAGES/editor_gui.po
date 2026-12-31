@@ -978,6 +978,9 @@ msgstr "Endurtaka aðgangsorð"
 msgid "The passwords do not match."
 msgstr "Aðgangsorðin passa ekki saman."
 
+msgid "Creating the project…"
+msgstr "Bý til verkefnið…"
+
 msgid "Saving the project…"
 msgstr "Vista verkefnið…"
 
@@ -1158,8 +1161,8 @@ msgstr "Afrita hlekk"
 msgid "Install Update"
 msgstr "Setja upp uppfærslu"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "„Setja upp uppfærslu“ sækir uppsetningarforritið, lokar XKNX Editor og ræsir hann aftur með opna verkefninu."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "„Setja upp uppfærslu“ sækir uppfærsluna, lokar XKNX Editor og ræsir hann aftur með opna verkefninu."
 
 msgid "Downloading the update…"
 msgstr "Sækir uppfærsluna…"
@@ -1391,6 +1394,9 @@ msgstr "Of mörg röng aðgangsorð. Reyndu aftur eftir nokkrar mínútur."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} er þegar í notkun af öðru forriti svo vafraviðmótið getur ekki ræst þar. Ræstu það með öðru porti (t.d. --web={example}) eða án ports til að taka laust port."
 
+msgid "The browser UI could not start: {error}"
+msgstr "Vafraviðmótið gat ekki ræst: {error}"
+
 msgid "Load Products from URL or Folder…"
 msgstr "Hlaða vörum af URL-slóð eða úr möppu…"
 
@@ -1480,6 +1486,15 @@ msgstr "Port {port} er þegar í notkun af öðru forriti svo MCP-þjónninn get
 
 msgid "The MCP server could not start: {error}"
 msgstr "MCP-þjónninn gat ekki ræst: {error}"
+
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Þessi tölva er ekki með vistfangið {host}. Notaðu eitt af hennar eigin vistföngum, eða 127.0.0.1 aðeins fyrir þessa tölvu."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Vistfangið {host} fannst ekki. Athugaðu hvernig það er skrifað, eða notaðu 127.0.0.1 aðeins fyrir þessa tölvu."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Kerfið leyfir ritlinum ekki að nota port {port}. Veldu annað port, venjulega yfir 1023."
 
 msgid "Open in Browser"
 msgstr "Opna í vafra"
@@ -1917,6 +1932,21 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} samskiptahlutur er tengdur hópvistföngum sem eru ekki í verkefninu. Þessum tengingum var sleppt: {objects}"
 msgstr[1] "{count} samskiptahlutir eru tengdir hópvistföngum sem eru ekki í verkefninu. Þessum tengingum var sleppt: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} vöruskrá er skemmd í upprunalegu skránni: {files}. Ekki er hægt að flytja verkefnið út vegna hennar. Útvegaðu óskemmt afrit af upprunalegu skránni og flyttu það inn."
+msgstr[1] "{count} vöruskrár eru skemmdar í upprunalegu skránni: {files}. Ekki er hægt að flytja verkefnið út vegna þeirra. Útvegaðu óskemmt afrit af upprunalegu skránni og flyttu það inn."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} vöruskrá var þegar skemmd í skránni sem þetta verkefni var flutt inn úr. Flyttu verkefnið aftur inn úr óskemmdu afriti af þeirri skrá:"
+msgstr[1] "{count} vöruskrár voru þegar skemmdar í skránni sem þetta verkefni var flutt inn úr. Flyttu verkefnið aftur inn úr óskemmdu afriti af þeirri skrá:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "Ekki er hægt að nota {count} tækjavottorð úr upprunalegu skránni, þar sem raðnúmer þess eða lykill er ógildur: {serials}. Bættu því við aftur af merkimiða tækisins áður en þú tekur tækið í notkun á öruggan hátt."
+msgstr[1] "Ekki er hægt að nota {count} tækjavottorð úr upprunalegu skránni, þar sem raðnúmer þeirra eða lyklar eru ógild: {serials}. Bættu þeim við aftur af merkimiðum tækjanna áður en þú tekur tækin í notkun á öruggan hátt."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} og {count} í viðbót"
@@ -2003,6 +2033,12 @@ msgstr[1] "{count} vöruútgáfur úr {name}, allar þegar í vörulistanum:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{versions} fluttar inn úr {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Þessar vörur eru í vörulistanum úr verkefni, með önnur vörugögn en eru í þessari skrá. Vörulistinn heldur gögnunum úr verkefninu. Til að nota gögn skrárinnar skaltu eyða vörunum úr vörulistanum og hlaða skránni aftur:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Þessar vörur eru í vörulistanum úr verkefni og eiga verkforrit sameiginlegt með þessari skrá, en innihald þess er annað. Tæki með þetta verkforrit nota annaðhvort útgáfuna úr verkefninu eða þá úr skránni:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} vöruútgáfa"
@@ -2084,6 +2120,12 @@ msgstr "Opna síðasta verkefni við ræsingu"
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Þegar ekkert verkefni er gefið við ræsingu er síðasta opna verkefnið opnað. Varið verkefni biður um lykilorð sitt nema --password-file gefi það."
+
+msgid "Show the description of a device before its name"
+msgstr "Sýna lýsingu tækis á undan heiti þess"
+
+msgid "In Topology and Buildings."
+msgstr "Í Grannfræði og Byggingum."
 
 msgid "Tool catalog"
 msgstr "Verkfæraskrá"
@@ -2312,3 +2354,26 @@ msgstr "Hefðbundið"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Notandaviðmótið breytist næst þegar þú ræsir ritilinn."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} tæki er ekki á neinni línu og vantar í útflutta ETS-verkefnið. Settu það fyrst á línu og fluttu út aftur."
+msgstr[1] "{count} tæki eru ekki á neinni línu og vantar í útflutta ETS-verkefnið. Settu þau fyrst á línu og fluttu út aftur."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Bættu vörugögnunum sem vantar við vörulistann og fluttu út aftur: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Ekki er hægt að skipta út verkefninu í þessari möppu. Engu var breytt. Lokaðu því í ETS og öðrum forritum og fluttu út aftur: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Ekki tókst að setja verkefnið aftur á sinn stað. Það er heilt í þessari möppu og næsti útflutningur setur það til baka: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Fyrri útflutningur var truflaður og verkefni með sama númeri er komið á sama stað. Fyrra verkefnið er enn í þessari möppu. Færðu möppuna annað og fluttu út aftur: {folder}"
+
+msgid "Save Imported Project As"
+msgstr "Vista innflutt verkefni sem"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Ekkert var opnað. Innflutningur þarf staðsetningu fyrir nýju verkefnaskrána."

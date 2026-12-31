@@ -82,6 +82,7 @@ from .errors import (
     DownloadError,
     ImageError,
     InsufficientApduLength,
+    InterfaceObjectNotFound,
     LoadStateError,
     LoadStateMachineInError,
     ManagementAckTimeout,
@@ -94,7 +95,6 @@ from .errors import (
     UnexpectedAnswer,
     VerificationError,
 )
-from .function_property import EmptyFunctionPropertyStateResponse
 from .log_text import data_text, payload_text
 from .master_reset import MasterResetResult, request_master_reset
 
@@ -343,6 +343,9 @@ class DeviceProgrammer:
         self._object_index_cache: dict[tuple[int, int], int] = {}
         # Object type per interface object index as read so far; None past the last object.
         self._object_types: dict[int, int | None] = {}
+        # Indexes whose type read failed with an error rather than an empty answer: an object not
+        # found then may still be there, whatever the IO list or the mask tell.
+        self._unclear_objects: dict[int, Exception] = {}
         self._io_list_read = False
         # Some devices cap an A_Memory_Read reply below the negotiated APDU. Once a
         # short reply reveals that cap, later reads request no more than it, so a
@@ -885,14 +888,14 @@ class DeviceProgrammer:
         return bytes(result)
 
     async def _read_block(
-        self, address: int, count: int, *, user: bool = False
+        self, address: int, count: int, *, user: bool = False, repeat: bool = True
     ) -> bytes:
         """Read one block via A_Memory_Read or A_UserMemory_Read by address, always via
         A_UserMemory_Read in the user memory (``user``).
 
         Returns the response octets, which may be fewer than ``count`` (a valid
         short reply); the caller handles that. Only more octets than requested is
-        a protocol violation.
+        a protocol violation. ``repeat`` asks again when no response came.
         """
         if user or address >= _USER_MEMORY_BOUNDARY:
             request: APCI = UserMemoryRead(address=address, count=count)
@@ -900,10 +903,12 @@ class DeviceProgrammer:
         else:
             request = MemoryRead(address=address, count=count)
             expected = MemoryResponse
+
+        def send() -> Awaitable[Telegram]:
+            return self.connection.request(request, expected)
+
         try:
-            telegram = await self._retry_transient(
-                lambda: self.connection.request(request, expected)
-            )
+            telegram = await (self._retry_transient(send) if repeat else send())
         except ManagementConnectionError as exc:
             # A response longer than a standard frame can be dropped by the interface or a
             # coupler; the caller retries with standard-size blocks then.
@@ -1687,9 +1692,10 @@ class DeviceProgrammer:
         ):
             raise UnexpectedAnswer(f"no function property response for {target}")
         if payload.return_code != ReturnCode.E_SUCCESS:
-            raise LoadStateError(
-                f"function property {target} returned {payload.return_code.name}"
-            )
+            code = payload.return_code
+            # a code only this function defines comes as a number
+            name = f"{code:#04x}" if isinstance(code, int) else code.name
+            raise LoadStateError(f"function property {target} returned {name}")
         return payload.data
 
     async def function_property_raw(
@@ -1719,7 +1725,7 @@ class DeviceProgrammer:
                 f"no function property response for object {object_index} "
                 f"property {property_id}"
             )
-        if isinstance(payload, EmptyFunctionPropertyStateResponse):
+        if payload.return_code is None:
             return b""
         return bytes([payload.return_code]) + payload.data
 
@@ -1758,7 +1764,7 @@ class DeviceProgrammer:
                 f"no function property response for object type {object_type} "
                 f"instance {instance} property {property_id}"
             )
-        # an enum member, or a function-specific code as an int (newer xknx)
+        # an enum member, or a function-specific code as an int
         raw = payload.return_code
         code: int = raw if isinstance(raw, int) else raw.value
         return bytes([code]) + payload.data
@@ -1908,7 +1914,7 @@ class DeviceProgrammer:
                 f"no function property response for object {object_index} "
                 f"property {property_id}"
             )
-        if isinstance(payload, EmptyFunctionPropertyStateResponse):
+        if payload.return_code is None:
             raise UnexpectedAnswer(
                 f"no function property return code for object {object_index} "
                 f"property {property_id}"
@@ -2003,9 +2009,14 @@ class DeviceProgrammer:
         if index is None and self._object_types.get(_MAX_OBJECT_INDEX) is not None:
             index = await self._locate_extended_object(object_type, occurrence + 1)
         if index is None:
-            raise LoadStateError(
+            missing = (
                 f"interface object type {object_type} occurrence {occurrence} not found"
             )
+            for unclear, error in self._unclear_objects.items():
+                raise LoadStateError(
+                    f"{missing}: the type of object {unclear} could not be read ({error})"
+                ) from error
+            raise InterfaceObjectNotFound(missing)
         self._object_index_cache[(object_type, occurrence)] = index
         return index
 
@@ -2019,10 +2030,18 @@ class DeviceProgrammer:
             return None
         try:
             data = await self.read_property_ext(object_type, instance, PID_OBJECT_TYPE)
-        except (VerificationError, DownloadError):
+        except (VerificationError, DownloadError) as error:
+            raise LoadStateError(
+                f"interface object type {object_type} instance {instance} could not be "
+                f"looked for ({error})"
+            ) from error
+        if not data:
             return None
         if len(data) < 2 or int.from_bytes(data[:2], "big") != object_type:
-            return None
+            raise LoadStateError(
+                f"interface object type {object_type} instance {instance} answered "
+                f"with the type {data.hex()}"
+            )
         return extended_object_index(object_type, instance)
 
     async def _scan_objects(self, object_type: int, occurrence: int) -> int | None:
@@ -2058,9 +2077,15 @@ class DeviceProgrammer:
         """Read the type of the object at ``index``; ``False`` when it tells none."""
         try:
             data = await self.read_property(index, PID_OBJECT_TYPE)
-        except (VerificationError, DownloadError):
+        except (VerificationError, DownloadError) as error:
+            self._unclear_objects[index] = error
+            return False
+        if not data:
             return False
         if len(data) < 2:
+            self._unclear_objects[index] = UnexpectedAnswer(
+                f"object {index} told its type in {len(data)} octet"
+            )
             return False
         self._object_types[index] = int.from_bytes(data[:2], "big")
         return True
@@ -2243,10 +2268,14 @@ class DeviceProgrammer:
             )
 
     async def read_memory_load_state(
-        self, address: int, object_index: int
+        self, address: int, object_index: int, *, once: bool = False
     ) -> load_state.LoadState:
-        """Read a memory-mapped Load State Machine status byte."""
-        data = await self.read_memory(address, 1)
+        """Read a memory-mapped Load State Machine status byte; with ``once`` in a single
+        telegram, not asked again when no response comes."""
+        if once:
+            data = await self._read_block(address, 1, repeat=False)
+        else:
+            data = await self.read_memory(address, 1)
         if not data:
             raise LoadStateError(
                 f"empty load state at {address:#06x} for object {object_index}"

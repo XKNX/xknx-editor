@@ -52,6 +52,7 @@ from editor_gui.widgets.tables import (
 )
 from editor_gui.widgets.text_util import fit_text
 from xknxeditor.app.plugins.connection.service import BusmonitorState
+from xknxeditor.app.plugins.monitor import frames
 from xknxeditor.app.plugins.monitor.address_filter import (
     AddressFilter,
     AddressFilters,
@@ -65,6 +66,7 @@ from xknxeditor.app.plugins.monitor.formatting import (
     PRINT_WEIGHTS,
     Column,
     ProjectIndex,
+    raw_reason,
     record_cells,
     sample_text,
     shared_cells,
@@ -72,6 +74,7 @@ from xknxeditor.app.plugins.monitor.formatting import (
 from xknxeditor.app.plugins.monitor.frames import individual_address_text
 from xknxeditor.app.plugins.monitor.keys import key_removed, record_without_key
 from xknxeditor.app.plugins.monitor.messages import S as M
+from xknxeditor.app.plugins.monitor.raw_reason import RawReason
 from xknxeditor.app.plugins.monitor.records import LogState, MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind
 from xknxeditor.app.plugins.monitor.xmlio import export_xml, import_xml
@@ -117,6 +120,7 @@ _FILE_NAMES = {
 _WRAPPED_COLUMNS = {
     COLUMN_INDEX["source_name"],
     COLUMN_INDEX["destination_name"],
+    COLUMN_INDEX["dpt"],
     COLUMN_INDEX["info"],
     COLUMN_INDEX["raw_data"],
     COLUMN_INDEX["building_part"],
@@ -181,6 +185,11 @@ class _Place:
     height: float
     # The end is in view, and stays so when telegrams arrive.
     at_end: bool = False
+
+
+def _cells_key(index: ProjectIndex) -> object:
+    """What the cells of a telegram depend on besides the telegram."""
+    return index.revision, get_locale(), frames.group_keys_version()
 
 
 @dataclass(frozen=True)
@@ -326,7 +335,7 @@ class TelegramView:
     def update_view(self, index: ProjectIndex) -> None:
         """Bring the shown rows up to date with the log, filtering in small steps."""
         log = self._channel.log
-        key = (index.revision, get_locale())
+        key = _cells_key(index)
         words = search_words(self.filter)
         addresses = self.address_filters
         other_filter: bool = (
@@ -897,6 +906,8 @@ class TelegramView:
                 local=(local.address if local is not None else None)
                 or connection_strings.LOCAL_DEVICE_ADDRESS_UNKNOWN
             )
+        if error == "secured":
+            return S.BUSMON_NOT_SECURED
         text = {
             "unsupported": S.BUSMON_UNSUPPORTED,
             "busy": S.BUSMON_BUSY,
@@ -1028,7 +1039,7 @@ class TelegramView:
         if scrolled:
             self._anchor = self._target = None  # the user scrolled
         self._scroll = scroll
-        key = (index.revision, get_locale())
+        key = _cells_key(index)
         rows = self._view
         ms_flags = (
             imgui.MultiSelectFlags_.clear_on_escape
@@ -1129,7 +1140,13 @@ class TelegramView:
             if not text:
                 continue
             width = imgui.get_content_region_avail().x
-            if color is not None and column != COLUMN_INDEX["number"]:
+            if (
+                column == COLUMN_INDEX["info"]
+                and record.raw_reason is RawReason.WRONG_LENGTH
+            ):
+                # The other reasons are no fault of the telegram.
+                imgui.text_colored(status_color("warning"), text)
+            elif color is not None and column != COLUMN_INDEX["number"]:
                 imgui.text_colored(color, text)
             else:
                 imgui.text_unformatted(text)
@@ -1190,7 +1207,7 @@ class TelegramView:
         records = [r for r in self._view if r.number in self.selected] or self._view
         columns = self._enabled_columns
         index = self._get_current_index()
-        key = (index.revision, get_locale())
+        key = _cells_key(index)
         lines = ["\t".join(COLUMNS[column].label for column in columns)]
         for record in records:
             cells = (
@@ -1306,12 +1323,19 @@ class TelegramView:
                     [cells[i] for i in PRINT_COLUMNS]
                     for cells in (shared_cells(record, index) for record in records)
                 ]
+                # Else the reason, which stands behind the octets, would be cut off.
+                wrapped = {
+                    row
+                    for row, record in enumerate(records)
+                    if raw_reason(record, index) is not None
+                }
                 data = table_pdf(
                     headers,
                     rows,
                     PRINT_WEIGHTS,
                     page_label=lambda page: page_text.format(page=page),
                     title=title,
+                    wrapped=wrapped,
                 )
                 stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
                 # A folder only the user can read (mode 0700). It stays until the editor ends, as

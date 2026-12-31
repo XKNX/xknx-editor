@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "Пристрій"
 
+msgid "First Label"
+msgstr "Перша етикетка"
+
 msgid "Manufacturer"
 msgstr "Виробник"
 
@@ -63,6 +66,12 @@ msgstr "Додайте об'єкти за допомогою «{add_device}» а
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "Виберіть групову адресу для кожного рядка або заповніть усі за допомогою «{match}» чи «{sequential}»."
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "Рядок {row}, колонка {column} ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "Етикетка, з якої починається перший аркуш, якщо аркуш уже розпочато. Лічба ведеться по рядках від лівого верхнього кута."
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "«{link_all}» зв'язує кожен рядок, у якому вона вибрана."
@@ -303,6 +312,9 @@ msgstr "Дані плагіна {name}"
 
 msgid "Found DALI devices and their assignments"
 msgstr "Знайдені пристрої DALI та їхні призначення"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Збережені сцени DALI, керування за часом та імена (канал {channel})"
 
 msgid "Line and individual address"
 msgstr "Лінія та індивідуальна адреса"
@@ -679,6 +691,12 @@ msgstr "ID проєкту"
 
 msgid "Original Project ID"
 msgstr "Початковий ID проєкту"
+
+msgid "Project Number"
+msgstr "Номер проєкту"
+
+msgid "Contract Number"
+msgstr "Номер договору"
 
 msgid "Master Data (Signed)"
 msgstr "Майстер-дані (підписані)"
@@ -1453,6 +1471,24 @@ msgstr "Видалити папку"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Видалити цю папку та всі групові адреси в ній? Цю дію можна скасувати."
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "Ця папка порожня. Видалити її? Цю дію можна скасувати."
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "Також буде видалено {count} групу в ній."
+msgstr[1] "Також буде видалено {count} групи в ній."
+msgstr[2] "Також буде видалено {count} груп у ній."
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "Буде видалено {count} групову адресу."
+msgstr[1] "Буде видалено {count} групові адреси."
+msgstr[2] "Буде видалено {count} групових адрес."
+
+msgid "There is no group address in it."
+msgstr "У ній немає групових адрес."
+
 msgid "Invalid address or already in use."
 msgstr "Неприпустима адреса або вона вже використовується."
 
@@ -1768,17 +1804,35 @@ msgstr "Прийняти його серійний номер? Тоді прог
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "Пристрій з адресою {address} має серійний номер {found}, у проєкті для цього пристрою вказано {stored}."
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "Прийняти його серійний номер і запрограмувати цей пристрій? Тоді програмування почнеться знову й перезапише його. Якщо вибрати «Ні», нічого не буде записано."
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "Прийняти його серійний номер і запрограмувати цей пристрій? Тоді програмування почнеться знову й завантажить у нього все: прикладну програму, параметри, групові зв'язки та, якщо вона є, конфігурацію середовища (налаштування IP). Якщо вибрати «Ні», нічого не буде записано."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Серійний номер {serial} прийнято: програмування починається знову з ним."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Серійний номер {serial} не прийнято, і програмування не починається."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Тим часом проєкт було закрито або пристрій змінився."
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "Серійний номер {serial} прийнято: програмування починається знову й завантажує в пристрій усе ({scope})."
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "Ви бажаєте перезаписати прикладну програму (це може зайняти кілька хвилин)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Прикладна програма, завантажена в пристрій, не відповідає прикладній програмі в проєкті. Спробуйте повне завантаження замість часткового."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Не завантажено в пристрої: {tables}. Часткове завантаження цього не завантажує, тому нічого не було записано. Завантажте весь застосунок ({scope})."
+
+msgid "address table"
+msgstr "таблиця групових адрес"
+
+msgid "association table"
+msgstr "таблиця групових зв'язків"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Цьому пристрою потрібні майстер-дані KNX, які поки не вдалося завантажити. Запустіть операцію знову, коли редактор матиме підключення до інтернету."
@@ -1809,6 +1863,18 @@ msgstr "Запущено клієнтом MCP."
 
 msgid "failed"
 msgstr "збій"
+
+msgid "Show Device"
+msgstr "Показати пристрій"
+
+msgid "This is no operation on a device of the project"
+msgstr "Ця операція не стосується пристрою проєкту"
+
+msgid "This operation belongs to a project opened before"
+msgstr "Ця операція належить до раніше відкритого проєкту"
+
+msgid "The device was deleted from the project"
+msgstr "Пристрій видалено з проєкту"
 
 msgid "No details available"
 msgstr "Немає деталей для відображення"
@@ -1929,6 +1995,10 @@ msgstr "Активовано"
 
 msgid "Deactivated"
 msgstr "Деактивовано"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}: груповий об'єкт {object} має тип даних {object_type}, групова адреса {address} зберігає {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2518,6 +2588,21 @@ msgstr "Лише в: {name}"
 msgid "Different"
 msgstr "Відрізняється"
 
+msgid "All differences"
+msgstr "Усі відмінності"
+
+msgid "Filter differences…"
+msgstr "Фільтр відмінностей…"
+
+msgid "No difference fits the filter."
+msgstr "Жодна відмінність не відповідає фільтру."
+
+msgid "This element was deleted since the comparison."
+msgstr "Цей елемент видалено після порівняння."
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Проєкт використовує інше завдання. Спробуйте ще раз за мить."
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}: '{current}' у відкритому проєкті, '{other}' в: {name}"
@@ -2651,8 +2736,14 @@ msgstr "Випадкова адреса"
 msgid "Read DALI Bus"
 msgstr "Прочитати шину DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Перегляд лише для читання. Ієрархія — найкраща можлива реконструкція з префіксів імен параметрів; імена та групування можуть бути приблизними. Запис значень поки недоступний."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Налаштування зберігаються лише у проєкті, завантаження їх не передає. Щоб перенести їх на дисплей, використовуйте {button} і програму виробника."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Зміни зберігаються у проєкті. Надішліть збережені дані DALI до шлюзу за допомогою {button}: звичайне завантаження передає лише параметри пристрою."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Зміни зберігаються у проєкті. Надішліть збережені дані DALI до шлюзу кнопками програмування на вкладці {tab}: звичайне завантаження передає лише параметри пристрою."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Читання шини DALI з об'єкта {object_index}…"
@@ -3895,6 +3986,18 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} група отримала інший опис."
 msgstr[1] "{count} групи отримали інший опис."
 msgstr[2] "{count} груп отримали інший опис."
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} група отримала іншу назву:"
+msgstr[1] "{count} групи отримали іншу назву:"
+msgstr[2] "{count} груп отримали іншу назву:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} групова адреса отримала іншу назву:"
+msgstr[1] "{count} групові адреси отримали іншу назву:"
+msgstr[2] "{count} групових адрес отримали іншу назву:"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -7119,6 +7222,15 @@ msgstr "Призначення каналів"
 msgid "No channel assignments saved on this line."
 msgstr "На цій лінії немає збережених призначень каналів."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (збережено для адреси {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Збережено для іншого пристрою ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "«Зняти призначення» видаляє призначення, збережене для адреси {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "У параметрах пристрою не ввімкнено жодного каналу цього типу."
 
@@ -7224,6 +7336,18 @@ msgstr "Не надсилає й не приймає"
 msgid "The product data of the device is missing"
 msgstr "Відсутні дані продукту пристрою"
 
+msgid "Not linked yet"
+msgstr "Ще не зв'язано"
+
+msgid "Sender: {devices}"
+msgstr "Відправник: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} зв'язаний груповий об'єкт"
+msgstr[1] "{count} зв'язані групові об'єкти"
+msgstr[2] "{count} зв'язаних групових об'єктів"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Ще {count} груповий об'єкт у групових адресах"
@@ -7298,3 +7422,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} пристрій пропущено: тим часом його було переміщено або видалено."
 msgstr[1] "{count} пристрої пропущено: тим часом їх було переміщено або видалено."
 msgstr[2] "{count} пристроїв пропущено: тим часом їх було переміщено або видалено."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} з {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (струм блока живлення невідомий)"

@@ -986,6 +986,9 @@ msgstr "Ponovite geslo"
 msgid "The passwords do not match."
 msgstr "Gesli se ne ujemata."
 
+msgid "Creating the project…"
+msgstr "Ustvarjanje projekta…"
+
 msgid "Saving the project…"
 msgstr "Shranjevanje projekta…"
 
@@ -1166,8 +1169,8 @@ msgstr "Kopiraj povezavo"
 msgid "Install Update"
 msgstr "Namesti posodobitev"
 
-msgid "Install Update downloads the installer, closes XKNX Editor and starts it again with the open project."
-msgstr "»Namesti posodobitev« prenese namestitveni program, zapre XKNX Editor in ga znova zažene z odprtim projektom."
+msgid "Install Update downloads the update, closes XKNX Editor and starts it again with the open project."
+msgstr "»Namesti posodobitev« prenese posodobitev, zapre XKNX Editor in ga znova zažene z odprtim projektom."
 
 msgid "Downloading the update…"
 msgstr "Prenašanje posodobitve…"
@@ -1401,6 +1404,9 @@ msgstr "Preveč napačnih gesel. Poskusite znova čez nekaj minut."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Vrata {port} že uporablja drug program, zato se brskalniški vmesnik tam ne more zagnati. Zaženite ga z drugimi vrati (npr. --web={example}) ali brez vrat, da se izberejo prosta."
 
+msgid "The browser UI could not start: {error}"
+msgstr "Brskalniškega vmesnika ni bilo mogoče zagnati: {error}"
+
 msgid "Load Products from URL or Folder…"
 msgstr "Naloži izdelke z URL-ja ali iz mape…"
 
@@ -1490,6 +1496,15 @@ msgstr "Vrata {port} že uporablja drug program, zato se strežnik MCP ne more z
 
 msgid "The MCP server could not start: {error}"
 msgstr "Strežnika MCP ni bilo mogoče zagnati: {error}"
+
+msgid "This computer does not have the address {host}. Use one of its own addresses, or 127.0.0.1 for this computer only."
+msgstr "Ta računalnik nima naslova {host}. Uporabite enega od njegovih naslovov ali 127.0.0.1 samo za ta računalnik."
+
+msgid "The address {host} was not found. Check how it is written, or use 127.0.0.1 for this computer only."
+msgstr "Naslova {host} ni bilo mogoče najti. Preverite, kako je zapisan, ali uporabite 127.0.0.1 samo za ta računalnik."
+
+msgid "The system does not allow the editor to use port {port}. Choose another port, usually above 1023."
+msgstr "Sistem urejevalniku ne dovoli uporabe vrat {port}. Izberite druga vrata, običajno nad 1023."
 
 msgid "Open in Browser"
 msgstr "Odpri v brskalniku"
@@ -1949,6 +1964,27 @@ msgstr[1] "{count} komunikacijska objekta sta povezana s skupinskimi naslovi, ki
 msgstr[2] "{count} komunikacijski objekti so povezani s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
 msgstr[3] "{count} komunikacijskih objektov je povezanih s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} datoteka izdelka je v izvirni datoteki poškodovana: {files}. Projekta zato ni mogoče izvoziti. Priskrbite si nepoškodovano kopijo izvirne datoteke in jo uvozite."
+msgstr[1] "{count} datoteki izdelkov sta v izvirni datoteki poškodovani: {files}. Projekta zato ni mogoče izvoziti. Priskrbite si nepoškodovano kopijo izvirne datoteke in jo uvozite."
+msgstr[2] "{count} datoteke izdelkov so v izvirni datoteki poškodovane: {files}. Projekta zato ni mogoče izvoziti. Priskrbite si nepoškodovano kopijo izvirne datoteke in jo uvozite."
+msgstr[3] "{count} datotek izdelkov je v izvirni datoteki poškodovanih: {files}. Projekta zato ni mogoče izvoziti. Priskrbite si nepoškodovano kopijo izvirne datoteke in jo uvozite."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} datoteka izdelka je bila poškodovana že v datoteki, iz katere je bil uvožen ta projekt. Projekt znova uvozite iz nepoškodovane kopije te datoteke:"
+msgstr[1] "{count} datoteki izdelkov sta bili poškodovani že v datoteki, iz katere je bil uvožen ta projekt. Projekt znova uvozite iz nepoškodovane kopije te datoteke:"
+msgstr[2] "{count} datoteke izdelkov so bile poškodovane že v datoteki, iz katere je bil uvožen ta projekt. Projekt znova uvozite iz nepoškodovane kopije te datoteke:"
+msgstr[3] "{count} datotek izdelkov je bilo poškodovanih že v datoteki, iz katere je bil uvožen ta projekt. Projekt znova uvozite iz nepoškodovane kopije te datoteke:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} potrdila naprave iz izvirne datoteke ni mogoče uporabiti, ker njegova serijska številka ali ključ ni veljaven: {serials}. Pred varnim zagonom naprave ga znova dodajte z nalepke naprave."
+msgstr[1] "{count} potrdil naprav iz izvirne datoteke ni mogoče uporabiti, ker njune serijske številke ali ključi niso veljavni: {serials}. Pred varnim zagonom naprav ju znova dodajte z nalepk naprav."
+msgstr[2] "{count} potrdil naprav iz izvirne datoteke ni mogoče uporabiti, ker njihove serijske številke ali ključi niso veljavni: {serials}. Pred varnim zagonom naprav jih znova dodajte z nalepk naprav."
+msgstr[3] "{count} potrdil naprav iz izvirne datoteke ni mogoče uporabiti, ker njihove serijske številke ali ključi niso veljavni: {serials}. Pred varnim zagonom naprav jih znova dodajte z nalepk naprav."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} in še {count}"
@@ -2061,6 +2097,12 @@ msgstr[3] "{count} različic izdelkov iz {name}, vse že v katalogu:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Iz {name} uvoženo: {versions}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Ti izdelki so v katalogu iz projekta in imajo drugačne podatke o izdelku kot ta datoteka. Katalog ohrani podatke iz projekta. Če želite uporabiti podatke iz datoteke, izbrišite izdelke iz kataloga in znova naložite datoteko:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Ti izdelki so v katalogu iz projekta in imajo s to datoteko skupen aplikacijski program, vendar se njegova vsebina razlikuje. Naprave s tem aplikacijskim programom uporabljajo različico iz projekta ali različico iz datoteke:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} različica izdelka"
@@ -2146,6 +2188,12 @@ msgstr "Ob zagonu odpri zadnji projekt"
 
 msgid "When no project is given at the start, opens the project that was open last. A protected project asks for its password, unless --password-file gives it."
 msgstr "Če ob zagonu ni podan noben projekt, odpre nazadnje odprti projekt. Zaščiten projekt vpraša za geslo, razen če ga poda --password-file."
+
+msgid "Show the description of a device before its name"
+msgstr "Prikaži opis naprave pred njenim imenom"
+
+msgid "In Topology and Buildings."
+msgstr "V pogledih Topologija in Stavbe."
 
 msgid "Tool catalog"
 msgstr "Katalog orodij"
@@ -2374,3 +2422,28 @@ msgstr "Klasični"
 
 msgid "The user interface will change the next time you start the editor."
 msgstr "Uporabniški vmesnik se bo spremenil ob naslednjem zagonu urejevalnika."
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} naprava ni na nobeni liniji in manjka v izvoženem projektu ETS. Najprej jo postavite na linijo in znova izvozite."
+msgstr[1] "{count} napravi nista na nobeni liniji in manjkata v izvoženem projektu ETS. Najprej ju postavite na linijo in znova izvozite."
+msgstr[2] "{count} naprave niso na nobeni liniji in manjkajo v izvoženem projektu ETS. Najprej jih postavite na linijo in znova izvozite."
+msgstr[3] "{count} naprav ni na nobeni liniji in manjkajo v izvoženem projektu ETS. Najprej jih postavite na linijo in znova izvozite."
+
+msgid "Add the missing product data to the catalog and export again: {references}"
+msgstr "Dodajte manjkajoče podatke o izdelkih v katalog in ponovite izvoz: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Projekta v tej mapi ni mogoče zamenjati. Nič ni bilo spremenjeno. Zaprite ga v ETS in v drugih programih ter ponovite izvoz: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Projekta ni bilo mogoče vrniti na njegovo mesto. V tej mapi je v celoti in naslednji izvoz ga bo vrnil: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Prejšnji izvoz je bil prekinjen in na njegovem mestu je projekt z isto številko. Prejšnji projekt je še vedno v tej mapi. Premaknite mapo drugam in ponovite izvoz: {folder}"
+
+msgid "Save Imported Project As"
+msgstr "Shranjevanje uvoženega projekta kot"
+
+msgid "Nothing was opened. Importing needs a location for the new project file."
+msgstr "Nič ni bilo odprto. Uvoz potrebuje mesto za novo datoteko projekta."

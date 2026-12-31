@@ -10,6 +10,9 @@ msgstr ""
 msgid "Device"
 msgstr "设备"
 
+msgid "First Label"
+msgstr "第一个标签"
+
 msgid "Manufacturer"
 msgstr "厂家"
 
@@ -63,6 +66,12 @@ msgstr "使用“{add_device}”或“{add_objects}”添加对象。"
 
 msgid "Pick a group address per row, or fill all with \"{match}\" or \"{sequential}\"."
 msgstr "为每一行选择一个组地址，或使用“{match}”或“{sequential}”全部填充。"
+
+msgid "Row {row}, column {column} ({number}/{last})"
+msgstr "第 {row} 行，第 {column} 列 ({number}/{last})"
+
+msgid "The label the first sheet begins at, for a sheet that was started before. Counted row by row from the top left."
+msgstr "第一张标签页从此标签开始打印，用于已用过一部分的标签页。从左上角开始逐行计数。"
 
 msgid "\"{link_all}\" links every row that has one."
 msgstr "“{link_all}”链接所有已选择组地址的行。"
@@ -301,6 +310,9 @@ msgstr "插件数据 {name}"
 
 msgid "Found DALI devices and their assignments"
 msgstr "找到的 DALI 设备及其分配"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "已保存的 DALI 场景、定时控制和名称（通道 {channel}）"
 
 msgid "Line and individual address"
 msgstr "支线和物理地址"
@@ -675,6 +687,12 @@ msgstr "项目 ID"
 
 msgid "Original Project ID"
 msgstr "原始项目 ID"
+
+msgid "Project Number"
+msgstr "项目编号"
+
+msgid "Contract Number"
+msgstr "合同编号"
 
 msgid "Master Data (Signed)"
 msgstr "主数据（已签名）"
@@ -1440,6 +1458,20 @@ msgstr "删除文件夹"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "删除此文件夹及其中的所有组地址？此操作可以撤消。"
 
+msgid "This folder is empty. Delete it? This can be undone."
+msgstr "此文件夹为空。要删除它吗？此操作可以撤消。"
+
+msgid "{count} group in it is deleted too."
+msgid_plural "{count} groups in it are deleted too."
+msgstr[0] "还将删除其中的 {count} 个组。"
+
+msgid "{count} group address is deleted."
+msgid_plural "{count} group addresses are deleted."
+msgstr[0] "将删除 {count} 个组地址。"
+
+msgid "There is no group address in it."
+msgstr "其中没有组地址。"
+
 msgid "Invalid address or already in use."
 msgstr "地址无效或已被使用。"
 
@@ -1755,17 +1787,35 @@ msgstr "要采用它的序列号吗？下载将使用该序列号重新开始，
 msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
 msgstr "地址为 {address} 的设备的序列号为 {found}，而项目中此设备的序列号为 {stored}。"
 
-msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
-msgstr "要采用它的序列号并对该设备进行下载吗？下载将重新开始并覆盖该设备。选择“否”则不写入任何内容。"
+msgid "Do you want to take over its serial number and load this device? The download then starts again and loads everything into it: application program, parameters, group communication and, if it has one, the medium configuration (IP settings). With No, nothing is written."
+msgstr "要采用它的序列号并对该设备进行下载吗？下载将重新开始，并将全部内容写入该设备：应用程序、参数、组通讯以及介质配置（IP 设置，如有）。选择“否”则不写入任何内容。"
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "已采用序列号 {serial}：下载将使用它重新开始。"
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "未采用序列号 {serial}，不会开始下载。"
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "在此期间项目已关闭或设备已更改。"
+
+msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
+msgstr "已采用序列号 {serial}：下载将重新开始，并将全部内容写入该设备（{scope}）。"
 
 msgid "Do you want to overwrite the application program (this may take several minutes)?"
 msgstr "是否覆盖应用程序（可能需要几分钟）？"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "设备中当前加载的应用程序与项目中的应用程序不符。可尝试完整下载而不是部分下载。"
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "设备中未加载：{tables}。部分下载不会加载此内容，因此未写入任何数据。请加载整个应用程序（{scope}）。"
+
+msgid "address table"
+msgstr "地址表"
+
+msgid "association table"
+msgstr "关联表"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "此设备需要 KNX 主数据，但尚未能下载。请在编辑器连接到互联网后重新开始该操作。"
@@ -1796,6 +1846,18 @@ msgstr "由 MCP 客户端启动。"
 
 msgid "failed"
 msgstr "失败"
+
+msgid "Show Device"
+msgstr "显示设备"
+
+msgid "This is no operation on a device of the project"
+msgstr "这不是对项目中设备的操作"
+
+msgid "This operation belongs to a project opened before"
+msgstr "此操作属于之前打开的项目"
+
+msgid "The device was deleted from the project"
+msgstr "该设备已从项目中删除"
 
 msgid "No details available"
 msgstr "没有可用的详细信息"
@@ -1916,6 +1978,10 @@ msgstr "已激活"
 
 msgid "Deactivated"
 msgstr "已停用"
+
+#, python-brace-format
+msgid "{device}: group object {object} has the data type {object_type}, group address {address} keeps {type}"
+msgstr "{device}：组对象 {object} 的数据类型为 {object_type}，组地址 {address} 保留 {type}"
 
 msgid "{count} group address now communicates in the clear:"
 msgid_plural "{count} group addresses now communicate in the clear:"
@@ -2501,6 +2567,21 @@ msgstr "仅在 {name} 中"
 msgid "Different"
 msgstr "不同"
 
+msgid "All differences"
+msgstr "所有差异"
+
+msgid "Filter differences…"
+msgstr "过滤差异…"
+
+msgid "No difference fits the filter."
+msgstr "没有符合过滤器的差异。"
+
+msgid "This element was deleted since the comparison."
+msgstr "此元素在比较之后已被删除。"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "项目正被另一个任务使用。请稍后重试。"
+
 #, python-brace-format
 msgid "{field}: '{current}' in the open project, '{other}' in {name}"
 msgstr "{field}：打开的项目中为 '{current}'，{name} 中为 '{other}'"
@@ -2634,8 +2715,14 @@ msgstr "随机地址"
 msgid "Read DALI Bus"
 msgstr "读取 DALI 总线"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "只读视图。层级结构根据参数名前缀尽力重建;名称和分组可能较为粗略。值的写入尚不可用。"
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "设置仅保存在项目中，下载不会发送它们。要传输到显示屏，请使用 {button} 和厂家的程序。"
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "更改会保存到项目中。请使用 {button} 将保存的 DALI 数据发送到网关：常规下载仅发送设备的参数。"
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "更改会保存到项目中。请使用{tab}选项卡中的编程按钮将保存的 DALI 数据发送到网关：常规下载仅发送设备的参数。"
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "正在从对象 {object_index} 读取 DALI 总线…"
@@ -3768,6 +3855,14 @@ msgstr[0] "已更新 {count} 个"
 msgid "{count} group got another description."
 msgid_plural "{count} groups got another description."
 msgstr[0] "{count} 个组的说明已更改。"
+
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} 个组的名称已更改："
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} 个组地址的名称已更改："
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6919,6 +7014,15 @@ msgstr "通道分配"
 msgid "No channel assignments saved on this line."
 msgstr "此线路上未保存任何通道分配。"
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel}（为地址 {short_address} 保存）"
+
+msgid "Saved for another device ({address})"
+msgstr "为其他设备保存（{address}）"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "“取消分配”会移除为地址 {short_address} 保存的分配（{address}）。"
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "设备参数中未启用此类型的通道。"
 
@@ -7016,6 +7120,16 @@ msgstr "既不发送也不接收"
 msgid "The product data of the device is missing"
 msgstr "缺少设备的产品数据"
 
+msgid "Not linked yet"
+msgstr "尚未链接"
+
+msgid "Sender: {devices}"
+msgstr "发送者：{devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} 个已链接的组对象"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "组地址中还有 {count} 个组对象"
@@ -7082,3 +7196,9 @@ msgstr[0] "已将 {count} 个设备分配到“{target}”。"
 msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "已跳过 {count} 个设备：在此期间已被移动或删除。"
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed}（电源电流未知）"

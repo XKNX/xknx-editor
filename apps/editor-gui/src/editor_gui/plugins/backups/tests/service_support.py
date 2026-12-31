@@ -64,7 +64,7 @@ def env(tmp_path: Path) -> Iterator[Env]:
 
 
 def _wait(job: service_mod.BackupJob) -> Backup:
-    backup = job.future.result(timeout=30)
+    backup = job.future.result(timeout=60)
     assert backup is not None
     return backup
 

@@ -1,0 +1,161 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg_dali 1.0\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This gateway is set up with B.E.G.'s DALI app, which XKNX Editor can't run. The configuration the app stores in the project is shown in the {tab} tab and can be changed there, but only the app programs it into the gateway and its DALI devices."
+msgstr "Tato brána je nastavena aplikací DALI společnosti B.E.G., kterou XKNX Editor nedokáže spustit. Konfigurace, kterou aplikace ukládá do projektu, se zobrazuje na kartě {tab} a lze ji tam měnit, do brány a jejích zařízení DALI ji však naprogramuje jen tato aplikace."
+
+msgid "The device is not a B.E.G. DALI KNX gateway."
+msgstr "Zařízení není brána B.E.G. DALI KNX."
+
+msgid "B.E.G.'s DALI app has stored no configuration for this gateway yet."
+msgstr "Aplikace DALI společnosti B.E.G. pro tuto bránu zatím neuložila žádnou konfiguraci."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Uloženou konfiguraci nelze přečíst: {error}"
+
+msgid "Gateway"
+msgstr "Brána"
+
+msgid "Model"
+msgstr "Model"
+
+msgid "Name"
+msgstr "Název"
+
+msgid "Description"
+msgstr "Popis"
+
+msgid "Hardware Version"
+msgstr "Verze hardwaru"
+
+msgid "The application's parameters of device number {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgid_plural "The application's parameters of device numbers {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgstr[0] "Parametry aplikačního programu u čísla zařízení {numbers} neodpovídají zde uloženému přiřazení. Nastavte na stránkách parametrů „Device“ a „Device Type“."
+msgstr[1] "Parametry aplikačního programu u čísel zařízení {numbers} neodpovídají zde uloženému přiřazení. Nastavte na stránkách parametrů „Device“ a „Device Type“."
+msgstr[2] "Parametry aplikačního programu u čísel zařízení {numbers} neodpovídají zde uloženému přiřazení. Nastavte na stránkách parametrů „Device“ a „Device Type“."
+
+msgid "The editor does not know this version of the application, so its parameters “Device” and “Device Type” are not compared with the binding."
+msgstr "Editor tuto verzi aplikačního programu nezná, a proto jeho parametry „Device“ a „Device Type“ s přiřazením neporovnává."
+
+msgid "DALI Devices"
+msgstr "Zařízení DALI"
+
+msgid "The configuration has no DALI devices."
+msgstr "Konfigurace neobsahuje žádná zařízení DALI."
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Short Address"
+msgstr "Krátká adresa"
+
+msgid "Device Number"
+msgstr "Číslo zařízení"
+
+msgid "Location"
+msgstr "Umístění"
+
+msgid "Groups"
+msgstr "Skupiny"
+
+msgid "Scenes"
+msgstr "Scény"
+
+msgid "None"
+msgstr "Žádné"
+
+msgid "Select a DALI device to see and change its settings."
+msgstr "Vyberte zařízení DALI, jehož nastavení chcete zobrazit a změnit."
+
+msgid "Group {number}"
+msgstr "Skupina {number}"
+
+msgid "The device sends to one group, without one to all DALI devices."
+msgstr "Zařízení vysílá do jedné skupiny, bez skupiny do všech zařízení DALI."
+
+msgid "Each channel chooses the group it sends to in the parameters below."
+msgstr "Skupinu, do které vysílá, si každý kanál volí v parametrech níže."
+
+msgid "Scene"
+msgstr "Scéna"
+
+msgid "In Scene"
+msgstr "Ve scéně"
+
+msgid "Level"
+msgstr "Úroveň"
+
+msgid "Parameters"
+msgstr "Parametry"
+
+msgid "Parameter"
+msgstr "Parametr"
+
+msgid "Value"
+msgstr "Hodnota"
+
+msgid "Change DALI parameter"
+msgstr "Změnit parametr DALI"
+
+msgid "Change DALI group"
+msgstr "Změnit skupinu DALI"
+
+msgid "Change DALI scene"
+msgstr "Změnit scénu DALI"
+
+msgid "Change DALI location"
+msgstr "Změnit umístění DALI"
+
+msgid "Change DALI gateway"
+msgstr "Změnit bránu DALI"
+
+msgid "Not bound"
+msgstr "Nepřiřazeno"
+
+msgid "Device {number}"
+msgstr "Zařízení {number}"
+
+msgid "The device number must be from 0 to {maximum}."
+msgstr "Číslo zařízení musí být od 0 do {maximum}."
+
+msgid "Device number {number} is already bound to {device}."
+msgstr "Číslo zařízení {number} je již přiřazeno k {device}."
+
+msgid "Change DALI device number"
+msgstr "Změnit číslo zařízení DALI"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} den"
+msgstr[1] "{count} dny"
+msgstr[2] "{count} dní"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} týden"
+msgstr[1] "{count} týdny"
+msgstr[2] "{count} týdnů"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} hodina"
+msgstr[1] "{count} hodiny"
+msgstr[2] "{count} hodin"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minuta"
+msgstr[1] "{count} minuty"
+msgstr[2] "{count} minut"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} sekunda"
+msgstr[1] "{count} sekundy"
+msgstr[2] "{count} sekund"

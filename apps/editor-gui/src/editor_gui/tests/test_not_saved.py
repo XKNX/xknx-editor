@@ -17,6 +17,7 @@ from editor_gui.widgets.toasts import Toasts, log_toast
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.proj import (
+    ProjectStorageError,
     ProjectUnreachableError,
     ProjectWriteError,
     WriteProblem,
@@ -51,7 +52,12 @@ def test_a_change_that_is_not_saved_is_told_once_while_it_shows() -> None:
 
 
 @pytest.mark.parametrize(
-    "error", [OSError("no space"), sqlite3.OperationalError("disk is full")]
+    "error",
+    [
+        OSError("no space"),
+        sqlite3.OperationalError("disk is full"),
+        ProjectStorageError("house.xknx was not replaced, as no backup could be made"),
+    ],
 )
 def test_a_failed_save_as_is_told(error: Exception) -> None:
     project = MagicMock(download_generation=1)
