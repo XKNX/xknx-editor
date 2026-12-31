@@ -2294,6 +2294,15 @@ msgstr[1] "{count} cihaz hiçbir hatta değil ve dışa aktarılan ETS projesind
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Eksik ürün verilerini kataloğa ekleyin ve yeniden dışa aktarın: {references}"
 
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Bu klasördeki proje değiştirilemiyor. Hiçbir şey değiştirilmedi. Projeyi ETS'de ve diğer programlarda kapatıp yeniden dışa aktarın: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Proje yerine geri konulamadı. Proje bu klasörde eksiksiz duruyor ve bir sonraki dışa aktarma onu yerine koyacak: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Önceki bir dışa aktarma yarıda kesildi ve yerinde aynı numaralı bir proje var. Önceki proje hâlâ bu klasörde. Klasörü başka bir yere taşıyıp yeniden dışa aktarın: {folder}"
+
 msgid "Save Imported Project As"
 msgstr "İçe Aktarılan Projeyi Farklı Kaydet"
 

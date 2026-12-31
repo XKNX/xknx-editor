@@ -10,14 +10,17 @@ network call or a large product does not freeze the UI frame.
 from __future__ import annotations
 
 import base64
+import contextlib
 import hashlib
 import json
+import logging
 import re
+import threading
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
 from time import monotonic
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import quote_plus, urlparse
 
 from fastmcp.exceptions import ToolError
@@ -43,7 +46,7 @@ from xknxeditor.app.plugins.catalog.search_words import (
     product_search_text,
 )
 from xknxeditor.prod.vd import is_vd_file
-from xknxeditor.proj.core.whole_file import write_whole
+from xknxeditor.proj.core.whole_file import write_whole, write_whole_text
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -51,6 +54,8 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogItem
     from xknxeditor.catalog import DifferingProgram, ProductSummary
     from xknxeditor.prod.vd import LeftOut
+
+_LOG = logging.getLogger(__name__)
 
 _SLOW = 300.0
 # Hits of a search in the online catalog when the client names no limit: a common word finds
@@ -228,11 +233,15 @@ def _http_get(url: str) -> bytes:
 # important facts, so we keep ALL fetched PDFs (not an LRU): once downloaded, later reads are instant
 # and work offline. A per-process byte cache sits on top for hot reuse (outline → find → page).
 _MEM_CACHE: dict[str, bytes] = {}
+# Two manuals fetched at the same time both change the list of the cached ones.
+_index_lock = threading.Lock()
 
 
 def _docs_cache_dir() -> Path:
     d = docs_cache_dir()
-    d.mkdir(parents=True, exist_ok=True)
+    # Without the folder nothing is kept, which is told when a manual is written.
+    with contextlib.suppress(OSError):
+        d.mkdir(parents=True, exist_ok=True)
     return d
 
 
@@ -249,17 +258,38 @@ def _index_path() -> Path:
 
 
 def _read_index() -> dict[str, str]:
+    """The URL of each cached file by its name; empty when the list is missing or damaged. Raises
+    ``OSError`` when it is there and cannot be read."""
     try:
-        return json.loads(_index_path().read_text())
-    except (OSError, ValueError):
+        stored: object = json.loads(_index_path().read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
         return {}
+    if not isinstance(stored, dict):
+        return {}
+    entries = cast("dict[str, object]", stored)
+    return {name: url for name, url in entries.items() if isinstance(url, str)}
+
+
+def _list_doc(path: Path, url: str) -> None:
+    """Note in the list of the cached files that ``path`` came from ``url``. A list that cannot be
+    read or written stays as it is; the file is listed when it is read from the cache again."""
+    try:
+        with _index_lock:
+            index = _read_index()
+            if index.get(path.name) == url:
+                return
+            index[path.name] = url
+            write_whole_text(_index_path(), json.dumps(index, indent=2, sort_keys=True))
+    except OSError as exc:
+        _LOG.warning("The manual %s is not in the list of cached ones: %s", url, exc)
 
 
 def _download_doc(url: str, refresh: bool = False) -> bytes:
     """Return a documentation file's bytes, cached on disk (allowlisted hosts, size-capped).
 
     Accepts PDF manuals and markdown/text docs (e.g. OpenKNX Applikationsbeschreibungen on GitHub).
-    Downloaded once and kept; ``refresh=True`` forces a re-download (e.g. after a doc update)."""
+    Downloaded once and kept; ``refresh=True`` forces a re-download (e.g. after a doc update). One
+    that cannot be kept (a full disk) is returned all the same."""
     if not _host_allowed(url):
         raise ToolError(
             "url host not allowed; catalog_docs_fetch only downloads from knx.org, known "
@@ -268,6 +298,7 @@ def _download_doc(url: str, refresh: bool = False) -> bytes:
     if not refresh and url in _MEM_CACHE:
         return _MEM_CACHE[url]
     path = _cache_path(url)
+    kept = True
     if not refresh and path.exists():
         data = path.read_bytes()
     else:
@@ -281,10 +312,14 @@ def _download_doc(url: str, refresh: bool = False) -> bytes:
                 "the URL did not return a PDF or a markdown/text document (it may be an HTML page). "
                 "Use catalog_docs to find the actual document link, or open the page yourself."
             )
-        path.write_bytes(data)
-        index = _read_index()
-        index[path.name] = url
-        _index_path().write_text(json.dumps(index, indent=2, sort_keys=True))
+        try:
+            write_whole(path, data)
+        except OSError as exc:
+            _LOG.warning("The manual %s could not be kept: %s", url, exc)
+            kept = False
+    if kept:
+        # Also one that was cached already: the list may have been damaged since.
+        _list_doc(path, url)
     _MEM_CACHE[url] = data
     return data
 
@@ -613,7 +648,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """List documentation files cached on the editor host. Returns {items, count}; each item has
         {filename, url, size_bytes}. Pass url to catalog_docs_fetch to reuse a PDF or text/Markdown
         file offline without searching or downloading again."""
-        index = _read_index()
+        try:
+            index = _read_index()
+        except OSError:
+            index = {}
         cache_dir = _docs_cache_dir()
         items: list[dict[str, Any]] = []
         for name, src in sorted(index.items()):

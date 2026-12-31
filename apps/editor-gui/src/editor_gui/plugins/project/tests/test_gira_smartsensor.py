@@ -34,6 +34,7 @@ from xknxeditor.app.plugins.project.tests.gira_smartsensor_support import (
     model,
     sensor,
 )
+from xknxeditor.app.tests.full_disk_support import fill_disk
 from xknxeditor.proj import export_knxproj
 from xknxeditor.vendor.lkext.blob import (
     Section,
@@ -164,6 +165,26 @@ def test_the_character_set_is_imported_from_its_file_or_a_configuration(
         archive.writestr("P-0001/BinaryData/b.dat", with_charset(other))
     lkext.PROVIDER.import_product_data((str(project_file),))
     assert (config / lkext.CHARSET_FILE).read_bytes() == other
+
+
+def test_a_failed_import_keeps_the_character_set_that_is_there(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, config: Path
+) -> None:
+    source = tmp_path / "CharsetSmartSensor.ezs"
+    source.write_bytes(CHARSET)
+    target = config / lkext.CHARSET_FILE
+    for before in (None, CHARSET):
+        if before is not None:
+            lkext.PROVIDER.import_product_data((str(source),))
+            source.write_bytes(
+                CHARSET.replace(b"S107000001020304EE", b"S107000005060708DE")
+            )
+        with monkeypatch.context() as patch:
+            fill_disk(patch)
+            with pytest.raises(OSError, match="disk full"):
+                lkext.PROVIDER.import_product_data((str(source),))
+        assert (target.read_bytes() if target.exists() else None) == before
+        assert list(config.iterdir()) == ([] if before is None else [target])
 
 
 def test_edits_go_through_the_plugin_rules(
