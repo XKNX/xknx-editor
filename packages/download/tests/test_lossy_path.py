@@ -5,11 +5,9 @@ sent."""
 
 from __future__ import annotations
 
-import functools
 import hashlib
 import importlib
 from collections.abc import Callable
-from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -26,11 +24,9 @@ from xknx.telegram.apci import (
     MemoryRead,
     MemoryWrite,
     PropertyDescriptionRead,
-    PropertyDescriptionResponse,
     PropertyValueRead,
     PropertyValueWrite,
 )
-from xsdata.formats.dataclass.parsers import XmlParser
 
 from xknxeditor.download.data_secure import SECURE_APDU_OVERHEAD, DeviceSecurity
 from xknxeditor.download.download import DownloadResult
@@ -39,103 +35,25 @@ from xknxeditor.download.errors import (
     ManagementAckTimeout,
     PartialDownloadError,
 )
-from xknxeditor.download.image import DownloadImage, RelativeSegment, build_image
 from xknxeditor.download.long_frames import LongFrames
 from xknxeditor.download.procedure import LoadProcedureRunner, MemoryServices
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
-from xknxeditor.namespaces.intermediate.load_procedure_style_t import LoadProcedureStyle
-from xknxeditor.namespaces.intermediate.load_procedures_t import LoadProcedures
-from xknxeditor.prod import Application, MasterData
+from xknxeditor.prod import MasterData
 
 from .conftest import FakeDevice
-from .group_communication_support import MAPPING
-from .wire_audit_support import WIRE, CaptureDevice, capture_master, seeded_application
+from .long_frame_support import (
+    DATA,
+    LongFrameDevice,
+    long_frame_application,
+    long_frame_master,
+)
+from .wire_audit_support import WIRE
 
 _ADDRESS = "1.1.5"
-_SIZE = 600
-_DATA = bytes((7 * n + n // 256) % 256 for n in range(_SIZE))
-_MCB_ENTRIES = 7
-_PID_MAX_APDU_LENGTH = 56
-_PID_MCB_TABLE = 27
 _KEY = bytes(range(16))
 
 _download = importlib.import_module("xknxeditor.download.download")
-_master = functools.cache(capture_master)
-
-
-@functools.cache
-def _application(
-    extended: bool, capture: str = ""
-) -> tuple[Application, DownloadImage]:
-    """The captured System B application with a segment that takes several long frames, and a
-    read of its seven memory control blocks in one control (an answer of 61 octets). ``capture``
-    is a load control before it."""
-    app, ui = seeded_application((4, 0, _DATA))
-    app.load_procedure_style = LoadProcedureStyle.MERGED_PROCEDURE  # type: ignore[misc]
-    app.program.id = "M-00FA_A-1000-10-0001"
-    assert app.program.static.options is not None
-    app.program.static.options.supports_extended_memory_services = extended
-    app.program.is_secure_enabled = False
-    fragments = (
-        (Path(__file__).parent / "fixtures/systemb_fragments.xml")
-        .read_text()
-        .replace('Size="16"', f'Size="{_SIZE}"')
-        .replace(
-            '<LdCtrlLoadImageProp ObjIdx="4" PropId="27"',
-            f'{capture}<LdCtrlLoadImageProp ObjIdx="4" PropId="27" Count="{_MCB_ENTRIES}"',
-        )
-        .replace("00000010003200000000", f"{_SIZE:08X}003200000000")
-    )
-    app.load_procedures = XmlParser().from_string(fragments, LoadProcedures)  # type: ignore[misc]
-    built = build_image(app, ui=ui)
-    return app, DownloadImage(
-        built.segments,
-        built.properties,
-        tuple(
-            RelativeSegment(MAPPING[i], bytes.fromhex(WIRE[str(i)]["data"]))
-            for i in (1, 2, 3)
-        ),
-        object_segments=built.object_segments,
-        application_segments=built.application_segments,
-    )
-
-
-class _Device(CaptureDevice):
-    """A System B device that takes and gives frames of up to ``apdu`` octets."""
-
-    def __init__(self, apdu: int) -> None:
-        super().__init__()
-        self.apdu = apdu
-        # The property type it describes each property with, when given.
-        self.described: int | None = None
-        self.properties[0, _PID_MAX_APDU_LENGTH] = apdu.to_bytes(2, "big")
-        # Its segments lie apart, and hold other data than the download writes.
-        self.table_references = {i: 0x1000 * i for i in range(1, 5)}
-        self.memory = {0x1000 * i + n: 0xA5 for i in range(1, 5) for n in range(_SIZE)}
-
-    def state(self) -> tuple[object, ...]:
-        properties = {k: v for k, v in self.properties.items() if k != (0, 14)}
-        return dict(self.memory), properties, dict(self.load_states), self.restarted
-
-    async def send_data(self, payload: APCI, wait_for_ack: bool = True) -> None:
-        await FakeDevice.send_data(self, payload, wait_for_ack)
-
-    async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
-        answer = await FakeDevice.request(self, payload, expected)
-        if isinstance(answer.payload, PropertyDescriptionResponse) and self.described:
-            answer.payload.type_ = self.described
-        if (
-            isinstance(payload, PropertyValueRead)
-            and payload.property_id == _PID_MCB_TABLE
-            and payload.object_index == 4
-        ):
-            # It holds all seven entries, the ones after the first empty.
-            entries = self.properties[4, _PID_MCB_TABLE].ljust(_MCB_ENTRIES * 8, b"\0")
-            start = (payload.start_index - 1) * 8
-            assert answer.payload is not None
-            answer.payload.data = entries[start : start + payload.count * 8]  # type: ignore[attr-defined]
-        return answer
 
 
 class _Path:
@@ -145,7 +63,7 @@ class _Path:
 
     def __init__(
         self,
-        device: _Device,
+        device: LongFrameDevice,
         limit: int = 254,
         *,
         answers_only: bool = False,
@@ -221,7 +139,7 @@ async def _run(
     capture: str = "",
     **options: Any,
 ) -> DownloadResult:
-    app, image = _application(extended, capture)
+    app, image = long_frame_application(extended, capture)
     if path.overhead:
         options["security"] = DeviceSecurity(IndividualAddress(_ADDRESS), _KEY)
     return await _download.download(
@@ -229,17 +147,19 @@ async def _run(
         _ADDRESS,
         app,
         image=image,
-        master=cast(MasterData, SimpleNamespace(raw=_master())),
+        master=cast(MasterData, SimpleNamespace(raw=long_frame_master())),
         scope=scope,
         **options,
     )
 
 
-async def _undisturbed(apdu: int, *, extended: bool, overhead: int = 0) -> _Device:
-    device = _Device(apdu)
+async def _undisturbed(
+    apdu: int, *, extended: bool, overhead: int = 0
+) -> LongFrameDevice:
+    device = LongFrameDevice(apdu)
     await _run(_Path(device, overhead=overhead), extended=extended)
     for index, data in [
-        (4, _DATA),
+        (4, DATA),
         *((i, bytes.fromhex(WIRE[str(i)]["data"])) for i in (1, 2, 3)),
     ]:
         base = device.table_references[index]
@@ -268,7 +188,7 @@ _UNDISTURBED = {
 async def test_an_undisturbed_download_sends_what_it_always_sent(
     extended: bool, apdu: int, overhead: int
 ) -> None:
-    path = _Path(_Device(apdu), overhead=overhead)
+    path = _Path(LongFrameDevice(apdu), overhead=overhead)
     result = await _run(path, extended=extended)
     assert path.digest() == _UNDISTURBED[extended, apdu, overhead]
     assert result.memory_service_count is None
@@ -285,7 +205,7 @@ async def test_an_undisturbed_download_sends_what_it_always_sent(
 async def test_a_path_that_loses_long_frames_is_downloaded_over(
     apdu: int, limit: int, attempts: int, extended: bool, answers_only: bool
 ) -> None:
-    path = _Path(_Device(apdu), limit, answers_only=answers_only)
+    path = _Path(LongFrameDevice(apdu), limit, answers_only=answers_only)
     result = await _run(path, extended=extended)
     assert path.device.state() == (await _undisturbed(apdu, extended=extended)).state()
     assert path.connections == path.lost + 1 <= attempts
@@ -302,7 +222,10 @@ async def test_a_secured_download_over_a_path_that_passes_55_octets(
     extended: bool, answers_only: bool
 ) -> None:
     path = _Path(
-        _Device(254), 55, answers_only=answers_only, overhead=SECURE_APDU_OVERHEAD
+        LongFrameDevice(254),
+        55,
+        answers_only=answers_only,
+        overhead=SECURE_APDU_OVERHEAD,
     )
     result = await _run(path, extended=extended)
     plain = await _undisturbed(254, extended=extended, overhead=SECURE_APDU_OVERHEAD)
@@ -311,7 +234,7 @@ async def test_a_secured_download_over_a_path_that_passes_55_octets(
 
 
 async def test_a_secured_session_is_not_shortened_below_what_it_needs() -> None:
-    path = _Path(_Device(254), 40, overhead=SECURE_APDU_OVERHEAD)
+    path = _Path(LongFrameDevice(254), 40, overhead=SECURE_APDU_OVERHEAD)
     with pytest.raises(PartialDownloadError):
         await _run(path, extended=True)
     # Nothing shorter than 55 octets would make a difference to the extended services, so the
@@ -331,7 +254,7 @@ async def test_one_lost_memory_write_does_not_end_the_download(
         writes += isinstance(payload, MemoryWrite | MemoryExtendedWrite)
         return writes == 3 and isinstance(payload, MemoryWrite | MemoryExtendedWrite)
 
-    path = _Path(_Device(apdu), lose=third_write)
+    path = _Path(LongFrameDevice(apdu), lose=third_write)
     result = await _run(path, extended=extended)
     assert path.device.state() == (await _undisturbed(apdu, extended=extended)).state()
     # Repeated once: shorter where that is possible, else as it was.
@@ -339,11 +262,11 @@ async def test_one_lost_memory_write_does_not_end_the_download(
 
 
 async def test_the_next_attempt_is_shorter_than_the_lost_frame() -> None:
-    app, image = _application(False)
+    app, image = long_frame_application(False)
     runner = LoadProcedureRunner(
         app,
         image,
-        connection_manager=_Path(_Device(254)),
+        connection_manager=_Path(LongFrameDevice(254)),
         controls=[],
         max_apdu_length=239,
     )
@@ -375,11 +298,11 @@ def test_what_gets_shorter_depends_on_the_memory_services(
     monkeypatch.setattr(
         "xknxeditor.download.procedure.memory_services", lambda _: services
     )
-    app, image = _application(False)
+    app, image = long_frame_application(False)
     runner = LoadProcedureRunner(
         app,
         image,
-        connection_manager=_Path(_Device(254)),
+        connection_manager=_Path(LongFrameDevice(254)),
         controls=[],
         max_apdu_length=239 if not overhead else 55,
         apdu_overhead=overhead,
@@ -388,7 +311,9 @@ def test_what_gets_shorter_depends_on_the_memory_services(
 
 
 async def test_a_standard_frame_is_not_repeated_for_ever() -> None:
-    path = _Path(_Device(15), lose=lambda _count, sent: isinstance(sent, MemoryWrite))
+    path = _Path(
+        LongFrameDevice(15), lose=lambda _count, sent: isinstance(sent, MemoryWrite)
+    )
     with pytest.raises(PartialDownloadError):
         await _run(path, extended=False)
     assert path.connections == 4
@@ -407,7 +332,7 @@ async def test_several_disturbances_do_not_end_a_download_with_standard_frames(
         writes += 1
         return writes in (3, 8, 13)
 
-    path = _Path(_Device(15), lose=now_and_then)
+    path = _Path(LongFrameDevice(15), lose=now_and_then)
     result = await _run(path, extended=extended)
     assert (path.connections, result.memory_service_count) == (4, None)
     assert path.device.state() == (await _undisturbed(15, extended=extended)).state()
@@ -421,7 +346,7 @@ async def test_shorter_frames_do_not_need_a_property_description(
     """A type without a known size, or a description that never comes: the property is read as
     one, as at full length."""
     capture = '<LdCtrlLoadImageProp ObjIdx="4" PropId="200" Count="4"/>'
-    device = _Device(254)
+    device = LongFrameDevice(254)
     device.properties[4, 200] = bytes(range(8))
     device.property_element_sizes[4, 200] = 2
     device.described = described
@@ -445,7 +370,8 @@ async def test_shorter_frames_do_not_need_a_property_description(
 
 async def test_a_lost_short_property_exchange_is_no_reason_for_shorter_frames() -> None:
     path = _Path(
-        _Device(254), lose=lambda _count, sent: isinstance(sent, PropertyValueWrite)
+        LongFrameDevice(254),
+        lose=lambda _count, sent: isinstance(sent, PropertyValueWrite),
     )
     with pytest.raises(PartialDownloadError):
         await _run(path, extended=False)
@@ -454,12 +380,12 @@ async def test_a_lost_short_property_exchange_is_no_reason_for_shorter_frames() 
 
 @pytest.mark.parametrize("extended", [False, True])
 async def test_a_known_limit_is_kept_to_from_the_start(extended: bool) -> None:
-    path = _Path(_Device(254), 55)
+    path = _Path(LongFrameDevice(254), 55)
     result = await _run(path, extended=extended, memory_service_count=52)
     assert (path.connections, path.lost) == (1, 0)
     assert result.memory_service_count == 52
     # A limit the device's own length is within already is none.
-    path = _Path(_Device(15))
+    path = _Path(LongFrameDevice(15))
     result = await _run(path, extended=extended, memory_service_count=52)
     assert result.memory_service_count is None
 
@@ -471,18 +397,18 @@ async def test_a_preview_over_a_path_that_loses_long_frames(
     limit: int, extended: bool, answers_only: bool
 ) -> None:
     async def preview(path: _Path) -> object:
-        app, image = _application(extended)
+        app, image = long_frame_application(extended)
         return await _download.preflight(
             cast(XKNX, path),
             _ADDRESS,
             app,
             image=image,
-            master=cast(MasterData, SimpleNamespace(raw=_master())),
+            master=cast(MasterData, SimpleNamespace(raw=long_frame_master())),
         )
 
-    path = _Path(_Device(254), limit, answers_only=answers_only)
+    path = _Path(LongFrameDevice(254), limit, answers_only=answers_only)
     before = path.device.state()
-    assert await preview(path) == await preview(_Path(_Device(254)))
+    assert await preview(path) == await preview(_Path(LongFrameDevice(254)))
     assert path.lost
     assert path.device.state() == before
 
@@ -504,14 +430,14 @@ async def test_a_preview_over_a_path_that_loses_long_frames(
 def test_each_attempt_is_shorter_than_the_one_before(
     extended: bool, overhead: int, apdu: int, caps: list[int]
 ) -> None:
-    app, image = _application(extended)
+    app, image = long_frame_application(extended)
     tried: list[int] = []
     cap: int | None = None
     while True:
         runner = LoadProcedureRunner(
             app,
             image,
-            connection_manager=_Path(_Device(254)),
+            connection_manager=_Path(LongFrameDevice(254)),
             controls=[],
             max_apdu_length=apdu,
             apdu_overhead=overhead,
@@ -546,11 +472,11 @@ async def test_a_long_property_element_still_goes_up_to_the_negotiated_length() 
 async def test_a_shortened_session_knows_the_length_it_may_go_up_to(
     negotiate: bool,
 ) -> None:
-    app, image = _application(False)
+    app, image = long_frame_application(False)
     runner = LoadProcedureRunner(
         app,
         image,
-        connection_manager=_Path(_Device(55)),
+        connection_manager=_Path(LongFrameDevice(55)),
         controls=[],
         max_apdu_length=239 if negotiate else 55,
         negotiate_apdu=negotiate,
@@ -561,6 +487,36 @@ async def test_a_shortened_session_knows_the_length_it_may_go_up_to(
     assert programmer.property_chunk_size(16) == 1
     with pytest.raises(InsufficientApduLength, match="restricted to 55"):
         programmer.property_chunk_size(51)
+
+
+@pytest.mark.parametrize("extended", [False, True])
+@pytest.mark.parametrize("limit", [254, 55])
+async def test_a_lost_long_frame_is_told(limit: int, extended: bool) -> None:
+    told: list[str] = []
+    await _run(
+        _Path(LongFrameDevice(254), limit),
+        extended=extended,
+        long_frame_lost=lambda: told.append("download"),
+    )
+    app, image = long_frame_application(extended)
+    await _download.preflight(
+        cast(XKNX, _Path(LongFrameDevice(254), limit)),
+        _ADDRESS,
+        app,
+        image=image,
+        master=cast(MasterData, SimpleNamespace(raw=long_frame_master())),
+        long_frame_lost=lambda: told.append("preview"),
+    )
+    assert told == ([] if limit == 254 else ["download", "preview"])
+
+
+def test_a_long_frame_lost_once_stays_known() -> None:
+    frames = LongFrames()
+    frames.failed(MemoryRead(address=0x100, count=12))
+    assert not frames.ever_lost
+    frames.failed(MemoryRead(address=0x100, count=52))
+    frames.passed(MemoryRead(address=0x100, count=12))
+    assert (frames.lost, frames.ever_lost) == (0, True)
 
 
 def test_a_lost_frame_is_forgotten_once_an_exchange_gets_through() -> None:
@@ -595,7 +551,7 @@ def test_a_long_write_that_ended_the_connection_shows_in_the_exchange_after_it()
 
 
 async def test_a_lost_long_answer_shows_in_the_exchange_after_it() -> None:
-    path = _Path(_Device(254), 55)
+    path = _Path(LongFrameDevice(254), 55)
     frames = LongFrames()
     connection = frames.watch(await path.open())
     short = PropertyValueRead(object_index=4, property_id=5, count=1, start_index=1)

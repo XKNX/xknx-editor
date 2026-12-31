@@ -97,6 +97,8 @@ class LongFrames:
         # The longest frame a device only acknowledged since its last answer: it may have ended
         # the connection over it, which the next exchange finds out.
         self._acknowledged = 0
+        # Whether any of these was lost, also when the download went on with shorter ones.
+        self.ever_lost = False
 
     def watch(self, connection: BusConnection) -> BusConnection:
         """``connection``, with its frames noted here."""
@@ -119,6 +121,7 @@ class LongFrames:
         self.lost = max(
             self.lost, self._acknowledged, self._long(payload, _answer_length(payload))
         )
+        self.ever_lost = self.ever_lost or self.lost > 0
 
     def _long(self, payload: APCI, answer: int) -> int:
         """The length of ``payload`` or of an answer of ``answer`` octets to it, 0 when that is

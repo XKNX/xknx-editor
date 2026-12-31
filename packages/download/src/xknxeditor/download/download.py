@@ -1043,6 +1043,7 @@ async def download(
     in_programming_mode: bool = False,
     waiting: Callable[[], None] | None = None,
     memory_progress: Callable[[int, int], None] | None = None,
+    long_frame_lost: Callable[[], None] | None = None,
 ) -> DownloadResult:
     """Download ``application`` into the device at ``individual_address``.
 
@@ -1138,7 +1139,8 @@ async def download(
 
     ``progress`` is called ``(done, total)`` in load controls after each control,
     ``memory_progress`` ``(done, total)`` in octets while a control writes memory (see
-    :meth:`.procedure.LoadProcedureRunner.run`).
+    :meth:`.procedure.LoadProcedureRunner.run`). ``long_frame_lost`` is called after an attempt
+    in which a long frame got no answer: something on the way may pass less than it told.
     """
     if tool_key is not None and security is None:
         raise DownloadError("writing the Tool Key needs a secured download")
@@ -1471,6 +1473,8 @@ async def download(
                 writes_begun = writes_begun or runner.state_mutated
                 key_loaded = key_loaded or runner.tool_key_loaded
                 key_sent = key_sent or runner.tool_key_sent
+                if long_frame_lost is not None and runner.lost_long_frames:
+                    long_frame_lost()
                 # Ensure the connection is closed even if the procedure omits a trailing
                 # Disconnect or fails partway through.
                 await manager.close()
@@ -1593,6 +1597,7 @@ async def preflight(
     application2: Application | None = None,
     access_key: int = FREE_ACCESS_KEY,
     read_more: ReadMore | None = None,
+    long_frame_lost: Callable[[], None] | None = None,
 ) -> PreflightReport:
     """Report what :func:`download` would change on the device, changing nothing.
 
@@ -1607,7 +1612,8 @@ async def preflight(
     shorter ones. ``xknx`` has to be started. ``application2`` is the product's second
     application program and ``access_key`` the project's access key, as for :func:`download`.
     ``read_more`` gets the finished report and the connection, to read more of the device and
-    add it (only to read: a preview writes nothing).
+    add it (only to read: a preview writes nothing). ``long_frame_lost`` is called as for
+    :func:`download`.
     """
     prepared_steps: list[object] = []
     if prepared is not None:
@@ -1705,4 +1711,6 @@ async def preflight(
                 exc,
             )
         finally:
+            if long_frame_lost is not None and runner.lost_long_frames:
+                long_frame_lost()
             await manager.close()
