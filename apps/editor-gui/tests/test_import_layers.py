@@ -162,9 +162,10 @@ wake_frame()
     subprocess.run([sys.executable, "-I", "-c", code], check=True, timeout=60)
 
 
-# The files of the GUI that still read manufacturers' code. Do not add any: take one off the list
-# when its rules, state and texts have moved to the services.
-_READ_MANUFACTURERS_CODE = {
+# The files of the GUI that still import our libraries for manufacturers' tools directly
+# (xknxeditor.vendor and xknxeditor.dali). Do not add any: take one off the list when its rules,
+# state and texts have moved to the services.
+_IMPORT_TOOL_LIBRARIES = {
     "plugins/project/plugin.py",
     "plugins/project/ui/beg_dali.py",
     "plugins/project/ui/carel.py",
@@ -187,7 +188,7 @@ _READ_MANUFACTURERS_CODE = {
 }
 
 
-def test_windows_do_not_read_manufacturers_code() -> None:
+def test_windows_do_not_import_the_tool_libraries() -> None:
     """A manufacturer's tool works in every user interface: its rules, state, questions and
     texts are in ``xknxeditor.app``, and a window only draws them. See the packages ``griesser``
     and, with access to the bus, ``abb_ibus`` in ``xknxeditor/app/plugins/project``."""
@@ -196,10 +197,10 @@ def test_windows_do_not_read_manufacturers_code() -> None:
         for line, name in _imports(ast.parse(path.read_bytes())):
             if _blocked(name, ("xknxeditor.vendor", "xknxeditor.dali")):
                 found.setdefault(path.relative_to(_GUI).as_posix(), f"{line}: {name}")
-    new = {f"{f}:{found[f]}" for f in found.keys() - _READ_MANUFACTURERS_CODE}
+    new = {f"{f}:{found[f]}" for f in found.keys() - _IMPORT_TOOL_LIBRARIES}
     assert not new, f"take this from a service in xknxeditor.app instead: {new}"
-    done = _READ_MANUFACTURERS_CODE - found.keys()
-    assert not done, f"take these off the list, they no longer read it: {done}"
+    done = _IMPORT_TOOL_LIBRARIES - found.keys()
+    assert not done, f"take these off the list, they no longer import them: {done}"
 
 
 def test_translation_imports() -> None:
