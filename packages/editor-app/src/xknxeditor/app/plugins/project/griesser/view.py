@@ -1,5 +1,5 @@
 """What the Griesser tab shows and offers, as plain values: a user interface only draws them.
-Changes go through ``ProjectService.griesser_set`` and ``griesser_copy``."""
+Changes go through a ``GriesserSession``."""
 
 from __future__ import annotations
 
@@ -8,86 +8,33 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from xknxeditor.app.plugins.project.griesser.strings import S
+from xknxeditor.app.plugins.project.tab_blocks import (
+    ActionView,
+    CellView,
+    ChoiceView,
+    ColumnView,
+    InputView,
+    Notice,
+    RowView,
+    TableView,
+)
 from xknxeditor.vendor import griesser
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service_mixins.griesser import GriesserChannel
 
-
-@dataclass(frozen=True)
-class ProductOption:
-    """A product the channel can be given, by its ``library`` and ``product`` id."""
-
-    library: str
-    product: int
-    label: str
-    current: bool
-
-
-@dataclass(frozen=True)
-class ProductGroup:
-    """The products of one library, in its order."""
-
-    label: str
-    options: tuple[ProductOption, ...]
-
-
-@dataclass(frozen=True)
-class ProductView:
-    """``changed``: a setting has another value than the product gives; ``note`` says so."""
-
-    text: str
-    changed: bool
-    note: str
-    groups: tuple[ProductGroup, ...]
-
-
-@dataclass(frozen=True)
-class MotorOption:
-    motor: int
-    label: str
-    current: bool
-
-
-@dataclass(frozen=True)
-class MotorView:
-    """``changed`` and ``note`` as in :class:`ProductView`."""
-
-    text: str
-    changed: bool
-    note: str
-    options: tuple[MotorOption, ...]
-
-
-@dataclass(frozen=True)
-class ChannelView:
-    number: int
-    description: str
-    product: ProductView
-    motor: MotorView
-    # The other channels, for Copy to All Channels. It is refused as a whole when one of them
-    # cannot have the product (a hidden one).
-    copy_to: tuple[int, ...]
-
-
-@dataclass(frozen=True)
-class GriesserLabels:
-    """The texts that are the same for every channel; ``changed`` follows a changed choice."""
-
-    channel: str
-    description: str
-    product: str
-    motor: str
-    changed: str
-    copy_to_all: str
-    copy_to_all_note: str
+# The keys of the columns with a choice, and of the button.
+PRODUCT = "product"
+MOTOR = "motor"
+COPY = "copy_to_all"
 
 
 @dataclass(frozen=True)
 class GriesserView:
-    hint: str
-    labels: GriesserLabels
-    channels: tuple[ChannelView, ...]
+    """The rows are the channels, by their number."""
+
+    notices: tuple[Notice, ...]
+    blocks: tuple[TableView, ...]
 
 
 def _product_name(product: griesser.Product) -> str:
@@ -97,78 +44,140 @@ def _product_name(product: griesser.Product) -> str:
     return f"{name} ({product.id})" if product.hidden else name
 
 
-def _product(channel: GriesserChannel) -> ProductView:
-    choice = channel.choice
-    return ProductView(
-        text=(
-            S.unknown_product(choice.text)
-            if choice.product is None
-            else S.choice(S.library_name(choice.library), _product_name(choice.product))
-        ),
-        changed=choice.product_changed,
-        note=S.PRODUCT_CHANGED if choice.product_changed else "",
-        groups=tuple(
-            ProductGroup(
-                label=S.library_name(library.key),
-                options=tuple(
-                    ProductOption(
-                        library=library.key,
-                        product=product.id,
-                        label=_product_name(product),
-                        current=channel.has(library.key, product),
-                    )
-                    for product in library.products
-                    if channel.may_have(library.key, product)
-                ),
-            )
-            for library in griesser.LIBRARIES
-        ),
+def _product_key(library: str, product: griesser.Product) -> str:
+    return f"{library}:{product.id}"
+
+
+def product_of(key: object) -> tuple[str, int]:
+    """The library and the id of the product with this choice's value."""
+    library, _, product = str(key).rpartition(":")
+    if not library or not product.isdecimal():
+        raise ValueError(S.UNKNOWN_PRODUCT)
+    return library, int(product)
+
+
+def motor_of(key: object) -> int:
+    """The id of the motor with this choice's value."""
+    if type(key) is not int:
+        raise ValueError(S.UNKNOWN_MOTOR)
+    return key
+
+
+def _product_choice(library: str, product: griesser.Product) -> ChoiceView:
+    return ChoiceView(
+        value=_product_key(library, product),
+        text=_product_name(product),
+        group=S.library_name(library),
     )
 
 
-def _motor(channel: GriesserChannel) -> MotorView:
+def _cell(
+    key: str,
+    title: str,
+    value: str | int | None,
+    text: str,
+    note: str,
+    choices: tuple[ChoiceView, ...],
+) -> CellView:
+    """A drop-down; ``note`` when a setting has another value than the choice gives."""
+    return CellView(
+        column=key,
+        text=f"{text} {S.CHANGED}" if note else text,
+        input=InputView(
+            key=key,
+            kind="choice",
+            text=title,
+            value=value,
+            minimum=0,
+            maximum=0,
+            choices=choices,
+            error="",
+            # The settings are set anew.
+            again=True,
+        ),
+        editable=True,
+        note=note,
+    )
+
+
+def _product(channel: GriesserChannel) -> CellView:
     choice = channel.choice
-    return MotorView(
-        text=(
-            S.unknown_product(str(choice.motor_id))
-            if choice.motor is None
-            else S.motor_name(choice.motor.name)
-        ),
-        changed=choice.motor_changed,
-        note=S.MOTOR_CHANGED if choice.motor_changed else "",
-        options=tuple(
-            MotorOption(
-                motor=motor.id,
-                label=S.motor_name(motor.name),
-                current=motor.id == choice.motor_id,
-            )
-            for motor in channel.motors()
-        ),
+    product = choice.product
+    return _cell(
+        PRODUCT,
+        S.PRODUCT,
+        None if product is None else _product_key(choice.library, product),
+        S.unknown_product(choice.text)
+        if product is None
+        else S.choice(S.library_name(choice.library), _product_name(product)),
+        S.PRODUCT_CHANGED if choice.product_changed else "",
+        # A hidden product is offered only where it is.
+        (_product_choice(choice.library, product),)
+        if product is not None and product.hidden
+        else (),
+    )
+
+
+def _motor(channel: GriesserChannel) -> CellView:
+    choice = channel.choice
+    return _cell(
+        MOTOR,
+        S.MOTOR,
+        None if choice.motor is None else choice.motor.id,
+        S.unknown_product(str(choice.motor_id))
+        if choice.motor is None
+        else S.motor_name(choice.motor.name),
+        S.MOTOR_CHANGED if choice.motor_changed else "",
+        tuple(ChoiceView(m.id, S.motor_name(m.name)) for m in channel.motors()),
     )
 
 
 def griesser_view(channels: Sequence[GriesserChannel]) -> GriesserView:
     """``channels`` in the current language."""
-    numbers = [c.number for c in channels]
+    copy = ActionView(
+        key=COPY,
+        text=S.COPY_TO_ALL,
+        enabled=len(channels) > 1,
+        reason="" if len(channels) > 1 else S.ONLY_CHANNEL,
+        inputs=(),
+        note=S.COPY_TO_ALL_TIP,
+    )
     return GriesserView(
-        hint=S.HINT,
-        labels=GriesserLabels(
-            channel=S.CHANNEL,
-            description=S.DESCRIPTION,
-            product=S.PRODUCT,
-            motor=S.MOTOR,
-            changed=S.CHANGED,
-            copy_to_all=S.COPY_TO_ALL,
-            copy_to_all_note=S.COPY_TO_ALL_TIP,
-        ),
-        channels=tuple(
-            ChannelView(
-                number=channel.number,
-                description=channel.description,
-                product=_product(channel),
-                motor=_motor(channel),
-                copy_to=tuple(n for n in numbers if n != channel.number),
-            )
-            for channel in channels
+        notices=(Notice("hint", S.HINT),),
+        blocks=(
+            TableView(
+                key="channels",
+                title="",
+                row_title=S.CHANNEL,
+                columns=(
+                    ColumnView("description", S.DESCRIPTION),
+                    ColumnView(
+                        PRODUCT,
+                        S.PRODUCT,
+                        tuple(
+                            _product_choice(library.key, product)
+                            for library in griesser.LIBRARIES
+                            for product in library.products
+                            if not product.hidden
+                        ),
+                    ),
+                    ColumnView(MOTOR, S.MOTOR),
+                    ColumnView(COPY, ""),
+                ),
+                rows=tuple(
+                    RowView(
+                        key=str(channel.number),
+                        text=str(channel.number),
+                        selected=False,
+                        cells=(
+                            CellView("description", channel.description, None, False),
+                            _product(channel),
+                            _motor(channel),
+                            CellView(COPY, "", None, False, action=copy),
+                        ),
+                    )
+                    for channel in channels
+                ),
+            ),
         ),
     )

@@ -311,6 +311,9 @@ msgstr "プラグインデータ {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "検出された DALI デバイスとその割り当て"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "B.E.G. DALI ゲートウェイの保存済み設定"
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "ゲートウェイ内にあり、プロジェクトにない照明とセンサー: {count}。このダウンロードを行うと、ゲートウェイからこれらの情報が失われます。残すには、先に「{tab}」タブで DALI ラインを読み取り、結果をプロジェクトに取り込んでください。"
 

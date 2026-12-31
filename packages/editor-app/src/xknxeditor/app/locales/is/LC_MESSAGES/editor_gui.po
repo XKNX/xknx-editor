@@ -1724,6 +1724,12 @@ msgstr "Nota þessa óprófuðu ETS-útgáfu samt"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Flutt út með ETS og vottað fyrir {name}."
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Bæta verkefninu við ETS 6 í stað þess að vista skrá"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "Verkefnið er nú í ETS 6 með auðkennið {project}, með leyfi fyrir {name}. Opnaðu það í ETS 6."
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Engin uppsett ETS fannst, eða þetta er ekki Windows."
 

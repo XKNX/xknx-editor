@@ -312,6 +312,9 @@ msgstr "Plugin-tiedot {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "B.E.G.:n DALI-yhdyskäytävän tallennettu määritys"
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Yhdyskäytävän valaisimet ja anturit, joita projekti ei tunne: {count}. Tämä lataus saa yhdyskäytävän unohtamaan ne. Jos haluat säilyttää ne, lue ensin DALI-linja välilehdellä \"{tab}\" ja ota tulos projektiin."
 

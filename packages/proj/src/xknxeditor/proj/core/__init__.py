@@ -9,6 +9,7 @@ if TYPE_CHECKING:
 
 from xknxeditor.proj.core.compact import CompactCancelled, CompactChanged, CompactResult
 from xknxeditor.proj.core.ets_export import (
+    EtsAddResult,
     EtsDetection,
     EtsExportError,
     EtsInstall,
@@ -18,6 +19,7 @@ from xknxeditor.proj.core.ets_export import (
     detect_local_ets,
     ets5_local_available,
     ets5_local_sign,
+    ets_local_add,
     ets_local_available,
     ets_local_sign,
 )
@@ -102,6 +104,7 @@ __all__ = [
     "CompactCancelled",
     "CompactChanged",
     "CompactResult",
+    "EtsAddResult",
     "EtsDetection",
     "EtsExportError",
     "EtsInstall",
@@ -131,6 +134,7 @@ __all__ = [
     "encrypt_comment",
     "ets5_local_available",
     "ets5_local_sign",
+    "ets_local_add",
     "ets_local_available",
     "ets_local_sign",
     "export_knxproj",

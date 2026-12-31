@@ -313,6 +313,9 @@ msgstr "Dati del plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivi DALI trovati e relative assegnazioni"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Configurazione salvata del gateway DALI di B.E.G."
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Lampade e sensori nel gateway che il progetto non conosce: {count}. Con questo download il gateway li dimentica. Per mantenerli, leggere prima la linea DALI nella scheda \"{tab}\" e riportare il risultato nel progetto."
 

@@ -60,7 +60,7 @@ namespace EtsSignExport
       catch (Exception ex)
       {
         Error(Text.OneLine(ex.Message));
-        code = 1;
+        code = ex is FailureException failure ? failure.ExitCode : 1;
       }
       Console.Out.Flush();
       Environment.Exit(code);
@@ -83,6 +83,9 @@ namespace EtsSignExport
       }
     }
 
+    private const string StoreChanged =
+      "ETS data changed during the run; is ETS running? Close ETS and try again. Nothing was added to ETS.";
+
     internal static void EnsureEtsClosed()
     {
       foreach (var name in new[] { "ETS6N", "ETS6", "ets5n" })
@@ -99,9 +102,9 @@ namespace EtsSignExport
     private static int Run(string[] args)
     {
       string etsDir, input, output, password;
-      bool acceptUntested;
+      bool acceptUntested, keepInEts;
       string parseError;
-      if (!ParseArgs(args, out etsDir, out input, out output, out password, out acceptUntested, out parseError))
+      if (!ParseArgs(args, out etsDir, out input, out output, out password, out acceptUntested, out keepInEts, out parseError))
       {
         DiagnosticIdentity.AddRange(new[] { password });
         Error(parseError);
@@ -118,7 +121,8 @@ namespace EtsSignExport
         + System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture + " process, "
         + System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription);
       Log("options: password " + (string.IsNullOrEmpty(password) ? "not given" : "given")
-        + ", untested versions " + (acceptUntested ? "accepted" : "refused"));
+        + ", untested versions " + (acceptUntested ? "accepted" : "refused")
+        + (keepInEts ? ", into the ETS project store" : ""));
 
       EnsureEtsClosed();
 
@@ -145,11 +149,14 @@ namespace EtsSignExport
         return 3;
       }
 
-      string inputFull, outputFull;
+      string inputFull, outputFull = null;
       try
       {
         inputFull = Path.GetFullPath(input);
-        outputFull = Path.GetFullPath(output);
+        if (!keepInEts)
+        {
+          outputFull = Path.GetFullPath(output);
+        }
       }
       catch (Exception ex)
       {
@@ -162,16 +169,19 @@ namespace EtsSignExport
         Error("the input file '" + inputFull + "' does not exist");
         return 2;
       }
-      if (string.Equals(inputFull, outputFull, StringComparison.OrdinalIgnoreCase))
+      if (!keepInEts)
       {
-        Error("the output file must differ from the input file; the input is never modified");
-        return 2;
-      }
-      var outputParent = Path.GetDirectoryName(outputFull);
-      if (string.IsNullOrEmpty(outputParent) || !Directory.Exists(outputParent))
-      {
-        Error("the output folder does not exist");
-        return 2;
+        if (string.Equals(inputFull, outputFull, StringComparison.OrdinalIgnoreCase))
+        {
+          Error("the output file must differ from the input file; the input is never modified");
+          return 2;
+        }
+        var outputParent = Path.GetDirectoryName(outputFull);
+        if (string.IsNullOrEmpty(outputParent) || !Directory.Exists(outputParent))
+        {
+          Error("the output folder does not exist");
+          return 2;
+        }
       }
 
       ArchiveShape shape;
@@ -218,9 +228,12 @@ namespace EtsSignExport
         WorkDirectory = workDir,
         Password = password,
         CloudRestore = tested,
+        KeepInEts = keepInEts,
+        InputProjectId = shape.ProtectedProjectIds.Concat(shape.PlainProjectIds).Single(),
       };
 
       ExportResult result;
+      var unloaded = true;
       var setup = new AppDomainSetup
       {
         ApplicationBase = etsDir,
@@ -240,7 +253,7 @@ namespace EtsSignExport
         Environment.SetEnvironmentVariable("TMP", previousTmp);
         Environment.SetEnvironmentVariable("TEMP", previousTemp);
         try { AppDomain.Unload(domain); }
-        catch (CannotUnloadAppDomainException) { }
+        catch (CannotUnloadAppDomainException) { unloaded = false; }
       }
 
       if (!result.Success)
@@ -249,26 +262,71 @@ namespace EtsSignExport
         return result.ExitCode != 0 ? result.ExitCode : 1;
       }
 
-      string publishError;
       var notes = new List<string>(result.Notes ?? new List<string>());
-      if (!Publish(workDir, outputFull, inputFull, inputHashBefore, result, password, out publishError))
+      if (!keepInEts)
       {
-        Error(Text.OneLine(publishError));
-        return 1;
+        string publishError;
+        if (!Publish(workDir, outputFull, inputFull, inputHashBefore, result, password, out publishError))
+        {
+          Error(Text.OneLine(publishError));
+          return 1;
+        }
       }
 
       var fingerprintAfter = StoreFingerprint.Take();
       if (!StoreFingerprint.Same(fingerprintBefore, fingerprintAfter))
       {
         Log("ETS stores changed during the run: " + string.Join("; ", fingerprintAfter.Except(fingerprintBefore)));
+        if (keepInEts)
+        {
+          Error(StoreChanged);
+          return 3;
+        }
         notes.Add("ETS data changed during the run; is ETS running? This tool writes nothing to the global ETS stores.");
+      }
+
+      string keptId = null;
+      if (keepInEts)
+      {
+        if (!result.Closed || !unloaded)
+        {
+          Error("ETS did not close the project cleanly; nothing was added to ETS.");
+          return 1;
+        }
+        if (!File.Exists(inputFull) || !string.Equals(Digest.OfFile(inputFull), inputHashBefore, StringComparison.Ordinal))
+        {
+          Error("the input file changed during the run; nothing was added to ETS");
+          return 1;
+        }
+        keptId = ProjectStoreCopy.Add(Path.Combine(workDir, "ProjectStore"), result.ProjectStore, result.ProjectGuid, () =>
+        {
+          var stores = StoreFingerprint.Take();
+          var store = StoreFingerprint.Of(result.ProjectStore);
+          if (!StoreFingerprint.Same(fingerprintBefore, stores) || store != result.StoreBefore)
+          {
+            Log("ETS stores changed during the run: "
+              + string.Join("; ", stores.Except(fingerprintBefore).Concat(new[] { store }.Except(new[] { result.StoreBefore }))));
+            throw new FailureException(StoreChanged, 3);
+          }
+          EnsureEtsClosed();
+        });
+        Log("added the project to the ETS project store as " + keptId);
       }
 
       Console.Out.WriteLine("LICENSE_NAME=" + Text.OneLine(result.LicenseName));
       Console.Out.WriteLine("LICENSE_NUMBER=" + Text.OneLine(result.LicenseNumber));
       Console.Out.WriteLine("LICENSED_DEVICES=" + result.LicensedDevices.ToString(CultureInfo.InvariantCulture));
-      Console.Out.WriteLine("CERT=" + (result.Certificate ? "true" : "false"));
-      Console.Out.WriteLine("VALIDATION=" + (result.Validation ? "true" : "false"));
+      if (keepInEts)
+      {
+        Console.Out.WriteLine("PROJECT_ID=" + keptId);
+        Console.Out.WriteLine("PROJECT_PATH=" + Text.OneLine(Path.Combine(result.ProjectStore, keptId)));
+        Console.Out.WriteLine("KEPT_IN_ETS=true");
+      }
+      else
+      {
+        Console.Out.WriteLine("CERT=" + (result.Certificate ? "true" : "false"));
+        Console.Out.WriteLine("VALIDATION=" + (result.Validation ? "true" : "false"));
+      }
       foreach (var note in notes)
       {
         var line = Text.OneLine(note);
@@ -287,10 +345,10 @@ namespace EtsSignExport
     }
 
     private static bool ParseArgs(string[] args, out string etsDir, out string input,
-      out string output, out string password, out bool acceptUntested, out string error)
+      out string output, out string password, out bool acceptUntested, out bool keepInEts, out string error)
     {
       etsDir = input = output = password = null;
-      acceptUntested = false;
+      acceptUntested = keepInEts = false;
       error = null;
       var positional = new List<string>();
       for (var i = 0; i < args.Length; i++)
@@ -305,6 +363,10 @@ namespace EtsSignExport
         {
           acceptUntested = true;
         }
+        else if (arg == "--keep-in-ets")
+        {
+          keepInEts = true;
+        }
         else if (arg.StartsWith("--", StringComparison.Ordinal))
         {
           error = "unknown argument '" + arg + "'";
@@ -315,14 +377,14 @@ namespace EtsSignExport
           positional.Add(arg);
         }
       }
-      if (positional.Count != 3)
+      if (positional.Count != (keepInEts ? 2 : 3))
       {
-        error = "usage: <exe> <ets-dir> <input.knxproj> <output.knxproj> [--password-stdin] [--accept-untested]";
+        error = "usage: <exe> <ets-dir> <input.knxproj> (<output.knxproj> | --keep-in-ets) [--password-stdin] [--accept-untested]";
         return false;
       }
       etsDir = positional[0];
       input = positional[1];
-      output = positional[2];
+      output = keepInEts ? null : positional[2];
       return true;
     }
 
@@ -557,6 +619,9 @@ namespace EtsSignExport
     public string Password;
     // The cloud licence is restored only on the tested ETS version; elsewhere only a dongle is used.
     public bool CloudRestore;
+    // The saved project goes into the user's project store instead of an exported file.
+    public bool KeepInEts;
+    public string InputProjectId;
   }
 
   [Serializable]
@@ -570,6 +635,10 @@ namespace EtsSignExport
     public int LicensedDevices;
     public bool Certificate;
     public bool Validation;
+    public string ProjectStore = "";
+    public string StoreBefore = "";
+    public string ProjectGuid = "";
+    public bool Closed = true;
     public int Devices;
     public int InputDevices = -1;
     public int GroupAddresses;
@@ -874,6 +943,11 @@ namespace EtsSignExport
             FlushEtsLog();
           }
 
+          if (_request.KeepInEts)
+          {
+            ReadProjectStore();
+          }
+
           _progress.Report("importing");
           InspectArchive();
           if (_inputProtected)
@@ -886,11 +960,14 @@ namespace EtsSignExport
           _progress.Report("licence");
           ReadLicence();
 
-          _progress.Report("exporting");
+          _progress.Report(_request.KeepInEts ? "saving" : "exporting");
           ExportProject();
 
-          _progress.Report("verifying");
-          VerifyOutput();
+          if (!_request.KeepInEts)
+          {
+            _progress.Report("verifying");
+            VerifyOutput();
+          }
 
           _result.Success = true;
         }
@@ -1133,6 +1210,26 @@ namespace EtsSignExport
       {
         throw new FailureException("the ETS root uses the store '" + storePath + "' instead of the isolated one; stopping");
       }
+    }
+
+    // The project store the user's settings name, as the user's own root uses it.
+    private void ReadProjectStore()
+    {
+      var settingsType = Reflect.Type(A("Knx.Ets.ViewModel"), "Knx.Ets.ViewModel.Interfaces.IEtsUserSettings");
+      var settings = _autofac.Resolve(_container, settingsType);
+      var dataStorage = Reflect.Get(settings, "DataStorage") ?? throw new FailureException("the ETS settings name no data storage");
+      var store = Reflect.Get(dataStorage, "AbsoluteProjectStoreLocation") as string;
+      if (string.IsNullOrEmpty(store))
+      {
+        throw new FailureException("the ETS settings name no project store");
+      }
+      _result.ProjectStore = Path.GetFullPath(store);
+      Log("ETS project store: " + _result.ProjectStore);
+      if (ProjectStoreCopy.Has(_result.ProjectStore, _request.InputProjectId))
+      {
+        throw new FailureException(ProjectStoreCopy.Taken(_request.InputProjectId), 2);
+      }
+      _result.StoreBefore = StoreFingerprint.Of(_result.ProjectStore);
     }
 
     private void InspectArchive()
@@ -2045,6 +2142,11 @@ namespace EtsSignExport
 
       var save = Reflect.Method(project.GetType(), "Save", false, "System.Boolean");
       OnDispatcher(() => Reflect.Call(save, project, true));
+      if (_request.KeepInEts)
+      {
+        _result.ProjectGuid = Convert.ToString(Reflect.Get(project, "ProjectGuid"), CultureInfo.InvariantCulture) ?? "";
+        return;
+      }
 
       var exporterType = Reflect.Type(A("Knx.Ets.ObjectModel"), "Knx.Ets.ObjectModel.Import.IExporter");
       var exporter = _autofac.Resolve(_container, exporterType);
@@ -2319,6 +2421,7 @@ namespace EtsSignExport
       {
         Log("closing the ETS project failed: " + Scrub(ex.ToString()));
         _result.Notes.Add("closing the ETS project failed: " + ex.GetType().Name);
+        _result.Closed = false;
       }
       try
       {
@@ -2331,6 +2434,7 @@ namespace EtsSignExport
       {
         Log("Root.Shutdown failed: " + Scrub(ex.ToString()));
         _result.Notes.Add("Root.Shutdown failed: " + ex.GetType().Name);
+        _result.Closed = false;
       }
       for (var i = _disposables.Count - 1; i >= 0; i--)
       {
@@ -2972,6 +3076,147 @@ namespace EtsSignExport
     }
   }
 
+  // Moves the one project a run saved into the user's project store. Nothing there is replaced: a
+  // project or restore point with the same ID (also one an interrupted export put aside), a project
+  // with the same GUID, or one whose GUID cannot be read stops it. The folder is copied beside the others and then renamed, which fails
+  // if the name was taken meanwhile.
+  internal static class ProjectStoreCopy
+  {
+    public const string StagingPrefix = ".xknx-";
+    private const string ExportInstead =
+      " Export a .knxproj instead: when you import it, ETS offers to replace that project or to add a copy.";
+    private static readonly Regex ProjectFolder = new Regex("^P-[0-9A-Fa-f]{4}$", RegexOptions.CultureInvariant);
+
+    public static bool Has(string store, string projectId)
+    {
+      if (!Directory.Exists(store))
+      {
+        return false;
+      }
+      return Directory.Exists(Path.Combine(store, projectId)) || File.Exists(Path.Combine(store, projectId))
+        || Directory.Exists(Path.Combine(store, "." + projectId + ".xknxtmp"))
+        || Directory.EnumerateFileSystemEntries(store, projectId + "_*").Any();
+    }
+
+    public static string Taken(string projectId)
+    {
+      return "ETS already has a project or restore points with the ID " + projectId + "; nothing was added." + ExportInstead;
+    }
+
+    public static string Add(string savedStore, string store, string projectGuid, Action beforeMove)
+    {
+      var saved = Directory.GetDirectories(savedStore).Where(d => ProjectFolder.IsMatch(Path.GetFileName(d))).ToArray();
+      if (saved.Length != 1)
+      {
+        throw new FailureException("ETS saved " + saved.Length + " projects instead of one; nothing was added to ETS");
+      }
+      Guid guid;
+      if (!Guid.TryParse(projectGuid ?? "", out guid))
+      {
+        throw new FailureException("ETS reported no project GUID; nothing was added to ETS");
+      }
+      var projectId = Path.GetFileName(saved[0]);
+      Refuse(store, projectId, guid);
+      Directory.CreateDirectory(store);
+      var staging = Path.Combine(store, StagingPrefix + Guid.NewGuid().ToString("N"));
+      try
+      {
+        Copy(saved[0], staging);
+        Refuse(store, projectId, guid);
+        beforeMove();
+        Directory.Move(staging, Path.Combine(store, projectId));
+      }
+      catch (Exception ex)
+      {
+        var left = Remove(staging) ? "" : " A partial copy is left in " + staging + "; delete it.";
+        var failure = ex as FailureException;
+        if (failure != null)
+        {
+          throw new FailureException(failure.Message + left, failure.ExitCode);
+        }
+        throw new FailureException(
+          (Has(store, projectId) ? Taken(projectId) : "the project could not be added to ETS: " + ex.Message) + left);
+      }
+      return projectId;
+    }
+
+    private static void Refuse(string store, string projectId, Guid guid)
+    {
+      if (Has(store, projectId))
+      {
+        throw new FailureException(Taken(projectId));
+      }
+      if (!Directory.Exists(store))
+      {
+        return;
+      }
+      foreach (var folder in Directory.GetDirectories(store).Where(d => ProjectFolder.IsMatch(Path.GetFileName(d))))
+      {
+        Guid other;
+        if (!TryReadGuid(Path.Combine(folder, "P"), out other))
+        {
+          throw new FailureException("the GUID of the project " + Path.GetFileName(folder)
+            + " in ETS could not be read; nothing was added. Export a .knxproj instead and import it in ETS.");
+        }
+        if (other == guid)
+        {
+          throw new FailureException("ETS already has this project as " + Path.GetFileName(folder) + "; nothing was added." + ExportInstead);
+        }
+      }
+    }
+
+    // The GUID in the ProjInfo of a project's P file.
+    private static bool TryReadGuid(string info, out Guid guid)
+    {
+      guid = Guid.Empty;
+      var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
+      try
+      {
+        using (var reader = XmlReader.Create(info, settings))
+        {
+          return reader.ReadToFollowing("ProjInfo") && Guid.TryParse(reader.GetAttribute("Guid") ?? "", out guid);
+        }
+      }
+      catch (Exception ex) when (ex is XmlException || ex is IOException || ex is UnauthorizedAccessException)
+      {
+        return false;
+      }
+    }
+
+    private static void Copy(string source, string target)
+    {
+      Directory.CreateDirectory(target);
+      foreach (var file in Directory.GetFiles(source))
+      {
+        File.Copy(file, Path.Combine(target, Path.GetFileName(file)));
+      }
+      foreach (var directory in Directory.GetDirectories(source))
+      {
+        Copy(directory, Path.Combine(target, Path.GetFileName(directory)));
+      }
+    }
+
+    private static bool Remove(string directory)
+    {
+      for (var attempt = 0; attempt < 6; attempt++)
+      {
+        try
+        {
+          if (Directory.Exists(directory))
+          {
+            Directory.Delete(directory, true);
+          }
+          return true;
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        {
+          Thread.Sleep(400);
+        }
+      }
+      return false;
+    }
+  }
+
   internal static class StoreFingerprint
   {
     public static string[] Take()
@@ -2989,21 +3234,26 @@ namespace EtsSignExport
         locations.Add(Path.Combine(localAppData, "KNX", "ETS6", "My Products"));
       }
 
-      var result = new List<string>();
-      foreach (var location in locations)
+      return locations.Select(Of).ToArray();
+    }
+
+    // The file count, size and newest write in a folder. A missing folder counts as an empty one,
+    // and the folders a project is staged in are left out.
+    public static string Of(string location)
+    {
+      long files = 0;
+      long bytes = 0;
+      var newest = DateTime.MinValue;
+      if (Directory.Exists(location))
       {
-        if (!Directory.Exists(location))
-        {
-          result.Add(location + " missing");
-          continue;
-        }
-        long files = 0;
-        long bytes = 0;
-        var newest = DateTime.MinValue;
         try
         {
           foreach (var file in Directory.EnumerateFiles(location, "*", SearchOption.AllDirectories))
           {
+            if (file.IndexOf(Path.DirectorySeparatorChar + ProjectStoreCopy.StagingPrefix, StringComparison.Ordinal) >= 0)
+            {
+              continue;
+            }
             try
             {
               var info = new FileInfo(file);
@@ -3019,13 +3269,11 @@ namespace EtsSignExport
         }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
         {
-          result.Add(location + " unreadable");
-          continue;
+          return location + " unreadable";
         }
-        result.Add(location + " files=" + files + " bytes=" + bytes + " newest="
-          + (files == 0 ? "none" : newest.ToString("o", CultureInfo.InvariantCulture)));
       }
-      return result.ToArray();
+      return location + " files=" + files + " bytes=" + bytes + " newest="
+        + (files == 0 ? "none" : newest.ToString("o", CultureInfo.InvariantCulture));
     }
 
     public static bool Same(string[] before, string[] after)

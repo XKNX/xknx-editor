@@ -62,6 +62,7 @@ class _ExportApp(_App):
         self._ets_detection = None
         self._ets_is5 = False
         self._ets_accept_untested = False
+        self._ets_add_to_store = False
         self._signing_warning_acknowledged = False
         self._signing_warning_pending = None
         self._projectstore_format = StoreFormat.ETS6

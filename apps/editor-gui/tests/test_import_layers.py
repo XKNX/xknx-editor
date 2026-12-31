@@ -162,7 +162,7 @@ wake_frame()
     subprocess.run([sys.executable, "-I", "-c", code], check=True, timeout=60)
 
 
-@pytest.mark.parametrize("panel", ["griesser"])
+@pytest.mark.parametrize("panel", ["abb_ibus", "griesser"])
 def test_panels_do_not_read_manufacturer_data(panel: str) -> None:
     """These panels take the choices they offer from the services, where every user
     interface finds them."""
