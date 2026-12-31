@@ -70,6 +70,9 @@ msgstr "es. 1/2/3"
 msgid "Data Type:"
 msgstr "Tipo dato:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Tasti Su e Giù: richiamare quanto inviato in precedenza"
+
 msgid "Enter a group address to send to it."
 msgstr "Inserire un indirizzo di gruppo a cui inviare."
 
@@ -253,6 +256,9 @@ msgstr "Caricamento non riuscito: {error}"
 msgid "Printing failed: {error}"
 msgstr "Stampa non riuscita: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Alcuni caratteri appaiono come un riquadro nel PDF, perché l'editor non ha un font per essi"
+
 msgid "Page {page}"
 msgstr "Pagina {page}"
 
@@ -351,6 +357,9 @@ msgstr "Tipo di telegramma"
 
 msgid "Telegram Type (Short)"
 msgstr "Tipo di telegramma (breve)"
+
+msgid "Response"
+msgstr "Risposta"
 
 msgid "DPT"
 msgstr "DPT"

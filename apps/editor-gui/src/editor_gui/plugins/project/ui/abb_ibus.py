@@ -41,6 +41,7 @@ from xknxeditor.app.plugins.project.abb_ibus.view import (
 from xknxeditor.app.plugins.project.tab_blocks import (
     ActionView,
     CellView,
+    InputValue,
     InputView,
     RowView,
     TableView,
@@ -87,7 +88,7 @@ def input_widget(
     typed_key: Hashable,
     *,
     width: float | None = None,
-) -> bool | float | None:
+) -> InputValue | None:
     """The input ``field``; returns the value entered, None for a whole number that is not in
     the range, which ``typed`` keeps under ``typed_key``. In a table cell (``width`` -1) a
     checkbox has no text."""
@@ -389,7 +390,7 @@ class AbbIbusPanel:
         if begin_data_table(
             "rows", len(table.columns) + 1, flags, imgui.ImVec2(0, height)
         ):
-            imgui.table_setup_column("#")
+            imgui.table_setup_column(table.row_title)
             for column in table.columns:
                 imgui.table_setup_column(column.text)
             data_table_headers()

@@ -11,7 +11,10 @@ from typing import TYPE_CHECKING, Any
 from xknxeditor.app.device import ComObject, Device, com_object_display_name
 from xknxeditor.app.dpt import dpt_from_token, lookup_or_make_dpt
 from xknxeditor.app.plugins.project.application_update import channel_names
-from xknxeditor.app.plugins.project.dali_data import is_dali_backup, plugin_data_name
+from xknxeditor.app.plugins.project.dali_data import (
+    is_saved_dali_data,
+    plugin_data_name,
+)
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.object_meaning import ObjectMeaning
 from xknxeditor.app.plugins.project.paste import (
@@ -536,11 +539,11 @@ class CarryOverMixin(Declared):
         if self._svc.p2p_security(self._pid, row.id):
             lost.append(S.TOOLS_REPLACE_P2P_LINKS)
         # The replacement has that of its template, if any.
-        lost += [
+        lost += dict.fromkeys(
             plugin_data_name(entry.name)
             for entry in row.binary_data
-            if entry.data and is_dali_backup(entry.name)
-        ]
+            if entry.data and is_saved_dali_data(entry.name)
+        )
         return lost
 
     def _hidden_links(self, row: DeviceRow) -> list[str]:

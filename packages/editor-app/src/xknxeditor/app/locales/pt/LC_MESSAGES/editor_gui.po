@@ -1660,6 +1660,12 @@ msgstr "Usar mesmo assim esta versão da ETS não testada"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Exportado através da ETS e certificado para {name}."
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Adicionar o projeto ao ETS 6 em vez de guardar um ficheiro"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "O projeto está agora no ETS 6 com o ID {project}, licenciado para {name}. Abra-o no ETS 6."
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Não foi encontrada nenhuma ETS instalada, ou isto não é Windows."
 

@@ -1729,6 +1729,12 @@ msgstr "Napriek tomu použiť túto neotestovanú verziu ETS"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Exportované cez ETS a certifikované pre {name}."
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Pridať projekt do ETS 6 namiesto uloženia súboru"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "Projekt je teraz v ETS 6 s ID {project}, licencovaný pre {name}. Otvorte ho v ETS 6."
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Nenašiel sa žiadny nainštalovaný ETS alebo toto nie je Windows."
 

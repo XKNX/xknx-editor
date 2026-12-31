@@ -479,6 +479,9 @@ from xknxeditor.proj import (
     ets5_local_sign as ets5_local_sign,
 )
 from xknxeditor.proj import (
+    ets_local_add as ets_local_add,
+)
+from xknxeditor.proj import (
     ets_local_sign as ets_local_sign,
 )
 from xknxeditor.proj import (

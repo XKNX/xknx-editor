@@ -283,6 +283,7 @@ class WiringMixin(Declared):
         self._ets_is5 = False
         self._ets_detection: EtsDetection | None = None
         self._ets_accept_untested = False
+        self._ets_add_to_store = False
         # Width of the login fields' titles column in the Export Project window (set each frame).
         self._sign_title_w = 0.0
         # OAuth client credentials (client id/secret) for the device-code flow: entered by hand or

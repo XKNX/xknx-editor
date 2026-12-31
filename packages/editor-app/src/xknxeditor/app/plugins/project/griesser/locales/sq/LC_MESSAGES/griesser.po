@@ -97,6 +97,12 @@ msgstr "Jepni një produkt, një motor ose të dyja."
 msgid "No library has this product."
 msgstr "Asnjë bibliotekë nuk e ka këtë produkt."
 
+msgid "The device has no other channel."
+msgstr "Pajisja nuk ka kanal tjetër."
+
+msgid "There is no such motor."
+msgstr "Nuk ka motor të tillë."
+
 msgid "The device has no channel {channel}."
 msgstr "Pajisja nuk ka kanalin {channel}."
 

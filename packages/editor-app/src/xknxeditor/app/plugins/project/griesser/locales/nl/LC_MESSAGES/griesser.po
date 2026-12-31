@@ -97,6 +97,12 @@ msgstr "Geef een product, een motor of beide op."
 msgid "No library has this product."
 msgstr "Geen bibliotheek heeft dit product."
 
+msgid "The device has no other channel."
+msgstr "Het apparaat heeft geen ander kanaal."
+
+msgid "There is no such motor."
+msgstr "Deze motor bestaat niet."
+
 msgid "The device has no channel {channel}."
 msgstr "Het apparaat heeft geen kanaal {channel}."
 

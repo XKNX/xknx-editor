@@ -1655,6 +1655,12 @@ msgstr "Käytä tätä testaamatonta ETS-versiota silti"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Viety ETS:n kautta ja varmennettu nimelle {name}."
 
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Lisää projekti ETS 6:een tiedoston tallentamisen sijaan"
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "Projekti on nyt ETS 6:ssa tunnuksella {project}, lisensoitu nimelle {name}. Avaa se ETS 6:ssa."
+
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Asennettua ETS:ää ei löytynyt, tai tämä ei ole Windows."
 

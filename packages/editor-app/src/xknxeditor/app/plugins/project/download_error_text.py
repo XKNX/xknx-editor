@@ -18,6 +18,7 @@ from xknx.exceptions import (
 
 from xknxeditor.app.device_info import serial_text
 from xknxeditor.app.plugins.connection.lost_connection import connection_lost
+from xknxeditor.app.plugins.project.device_info_view import load_state_text
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.download.communication_path import (
     CommunicationPathError,
@@ -63,10 +64,12 @@ from xknxeditor.download.errors import (
     TooManyEntries,
     UnexpectedAnswer,
 )
+from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.partial import (
     DifferentProgramLoaded,
     GroupTablesNotLoaded,
     IncompatibleMaskVersion,
+    ProgramNotLoaded,
 )
 from xknxeditor.download.preflight import LoadablePart
 from xknxeditor.download.programmer import ApduRestriction
@@ -208,6 +211,18 @@ def _address_error_text(
 
 def _device_error_text(error: BaseException) -> str | None:
     """An error of the device, its application or its keys."""
+    if isinstance(error, ProgramNotLoaded):
+        text = (
+            S.PEI_PROGRAM_NOT_LOADED
+            if error.pei_program
+            else S.APPLICATION_PROGRAM_NOT_LOADED
+        )
+        state = (
+            load_state_text(error.state)
+            if isinstance(error.state, LoadState)
+            else S.LOAD_STATE_UNKNOWN.format(number=error.state)
+        )
+        return text.format(state=state, scope=S.SCOPE_APPLICATION)
     if isinstance(error, DifferentProgramLoaded):
         return S.DIFFERENT_PROGRAM_LOADED
     if isinstance(error, GroupTablesNotLoaded):
