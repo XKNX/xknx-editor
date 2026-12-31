@@ -1223,6 +1223,17 @@ class MenuStrings:
         return _("Add the project to ETS 6 instead of saving a file")
 
     @property
+    def MYKNX_ETS_REPLACE_IN_STORE(self) -> str:
+        return _("Replace an earlier state of the project in ETS 6")
+
+    @property
+    def MYKNX_ETS_REPLACE_HINT(self) -> str:
+        return _(
+            "ETS 6 then has only this state: what was changed there since is lost, also the keys "
+            "of KNX Secure devices programmed there."
+        )
+
+    @property
     def MYKNX_ETS_DONE_ADDED(self) -> str:
         return _(
             "The project is in ETS 6 now, with the ID {project}, licensed for {name}. "

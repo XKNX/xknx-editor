@@ -1732,6 +1732,12 @@ msgstr "Exportat prin ETS și certificat pentru {name}."
 msgid "Add the project to ETS 6 instead of saving a file"
 msgstr "Adaugă proiectul în ETS 6 în loc să salvezi un fișier"
 
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "Înlocuiește o stare anterioară a proiectului în ETS 6"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "ETS 6 va avea apoi doar această stare: ce s-a modificat acolo între timp se pierde, inclusiv cheile dispozitivelor KNX Secure programate acolo."
+
 msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
 msgstr "Proiectul este acum în ETS 6, cu ID-ul {project}, licențiat pentru {name}. Deschideți-l în ETS 6."
 

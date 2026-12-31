@@ -1653,6 +1653,12 @@ msgstr "ETS 経由でエクスポートし、{name} 用に証明しました。"
 msgid "Add the project to ETS 6 instead of saving a file"
 msgstr "ファイルを保存する代わりにプロジェクトを ETS 6 に追加する"
 
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "ETS 6 にあるプロジェクトの以前の状態を置き換える"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "ETS 6 にはこの状態だけが残ります。その後 ETS 6 で変更した内容は失われ、そこでプログラムした KNX Secure デバイスのキーも失われます。"
+
 msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
 msgstr "プロジェクトは ID {project} で ETS 6 に追加されました（{name} のライセンス）。ETS 6 で開いてください。"
 

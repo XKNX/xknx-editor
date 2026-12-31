@@ -1658,6 +1658,12 @@ msgstr "Exporterad via ETS och certifierad för {name}."
 msgid "Add the project to ETS 6 instead of saving a file"
 msgstr "Lägg till projektet i ETS 6 i stället för att spara en fil"
 
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "Ersätt en tidigare version av projektet i ETS 6"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "ETS 6 har då bara den här versionen: det som har ändrats där sedan dess går förlorat, även nycklarna till KNX Secure-enheter som programmerats där."
+
 msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
 msgstr "Projektet finns nu i ETS 6 med ID:t {project}, licensierat för {name}. Öppna det i ETS 6."
 
