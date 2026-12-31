@@ -6,7 +6,7 @@ import io
 
 from pypdf import PdfReader
 
-from editor_gui.plugins.monitor.pdf import fit_text, table_pdf, text_width
+from editor_gui.plugins.monitor.pdf import fit_text, table_pdf, text_width, wrap_text
 
 
 def test_text_width_uses_helvetica_metrics() -> None:
@@ -51,3 +51,39 @@ def test_empty_table_has_one_page() -> None:
     reader = PdfReader(io.BytesIO(data))
     assert len(reader.pages) == 1
     assert "Seite 1" in reader.pages[0].extract_text()
+
+
+def test_wrapped_text_keeps_every_word() -> None:
+    text = "0C 1A 00 – Wrong length: 3 bytes received, 2 bytes needed"  # noqa: RUF001
+    lines = wrap_text(text, 60, 5.5)
+    assert len(lines) > 1
+    assert " ".join(lines) == text
+    assert all(text_width(line, 5.5) <= 60 for line in lines)
+    assert wrap_text("short", 60, 5.5) == ["short"]
+    assert wrap_text("", 60, 5.5) == [""]
+    [cut] = wrap_text("x" * 200, 60, 5.5)
+    assert cut.endswith("…")
+
+
+def test_only_the_wrapped_rows_of_a_table_take_more_lines() -> None:
+    long = "one two three four five six seven eight nine ten eleven twelve"
+    rows = [[str(i), long] for i in range(200)]
+
+    def pages(wrapped: set[int]) -> list[str]:
+        data = table_pdf(
+            ["#", "Info"],
+            rows,
+            [9, 1],
+            page_label=lambda page: f"Page {page}",
+            wrapped=wrapped,
+        )
+        return [page.extract_text() for page in PdfReader(io.BytesIO(data)).pages]
+
+    one = "\n".join(pages({1}))
+    assert one.count("twelve") == 1
+    assert one.count("…") == len(rows) - 1
+    every = pages(set(range(len(rows))))
+    assert len(every) > len(pages(set()))
+    assert "\n".join(every).count("twelve") == len(rows)
+    # No row is torn apart between two pages.
+    assert all(page.count("one") == page.count("twelve") for page in every)

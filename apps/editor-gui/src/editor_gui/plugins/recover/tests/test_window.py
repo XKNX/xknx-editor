@@ -17,6 +17,7 @@ from xknxeditor.app.plugins.recover.service import Verification
 from xknxeditor.download.preflight import PreflightReport, SegmentDiff
 from xknxeditor.recover import (
     AppId,
+    DifferingByte,
     LinkWarning,
     RecoveredDevice,
     RecoveredParameters,
@@ -332,6 +333,30 @@ def test_an_incomplete_result_does_not_replace_a_complete_one(window: Window) ->
     assert window.entry("1.1.3").recovered is earlier
     assert window.state("1.1.3") == M.STATE_RECOVERED
     assert any(M.KEPT_COMPLETE in shown for shown in window.texts)
+
+
+def test_the_row_of_an_incomplete_device_names_the_differing_bytes(
+    window: Window,
+) -> None:
+    found = DifferingByte(
+        offset=96,
+        device=0,
+        planned=255,
+        segment_id="M-0008_A-7072-21-0000_AS-5000",
+        address=0x5060,
+        parameters=("ETS-Download",),
+        setting=False,
+    )
+    window.bus.parameters = RecoveredParameters(
+        {}, [], differing_bytes=1, differences=(found,)
+    )
+    window.read(d3=KNOWN)
+    window.frame()
+    assert any(
+        "offset 96 in memory area AS-5000 (address 0x5060): device 0x00, planned 0xFF"
+        in shown
+        for shown in window.texts
+    )
 
 
 _UNREAD = ("association table", "memory segment M-0008_A-7072-21-0000_AS-4400")

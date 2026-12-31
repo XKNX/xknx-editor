@@ -272,3 +272,19 @@ msgid ""
 msgstr ""
 "Αντικείμενα επικοινωνίας χωρίς διεύθυνση ομάδας.\n"
 "Όσα έχουν ανενεργό το flag Επικοινωνία δεν μετρώνται, καθώς ούτε στέλνουν ούτε λαμβάνουν."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: σύμφωνα με τα δεδομένα προϊόντος οι συσκευές χρειάζονται {needed}, τα τροφοδοτικά παρέχουν {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Ανεπαρκές ρεύμα bus"
+
+msgid "Go to Line"
+msgstr "Μετάβαση στη Γραμμή"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Γραμμές και τμήματα των οποίων οι συσκευές χρειάζονται περισσότερο ρεύμα bus από όσο παρέχουν τα τροφοδοτικά τους.\n"
+"Μετρούν μόνο τιμές από τα δεδομένα προϊόντος. Χωρίς τροφοδοτικό, ή όταν το ρεύμα κάποιου είναι άγνωστο, δεν αναφέρεται τίποτα."

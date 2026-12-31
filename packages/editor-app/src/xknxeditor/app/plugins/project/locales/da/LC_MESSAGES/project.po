@@ -312,6 +312,18 @@ msgstr "Plugindata {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Fundne DALI-enheder og deres tildelinger"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lamper og sensorer i gatewayen, som projektet ikke kender: {count}. Denne download får gatewayen til at glemme dem. Hvis de skal bevares, så læs først DALI-linjen på fanen \"{tab}\", og overtag resultatet i projektet."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Gatewayen oplyste ikke alle de lamper og sensorer, den kender. Denne download får den til at glemme dem, som projektet ikke kender."
+
+msgid "Download anyway?"
+msgstr "Download alligevel?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Gemte DALI-scener, tidsstyring og navne (kanal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linje og individuel adresse"
 
@@ -1800,6 +1812,12 @@ msgstr "Vil du overtage dens serienummer og programmere denne enhed? Programmeri
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overtaget: programmeringen starter forfra med det."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Serienummer {serial} blev ikke overtaget, og ingen programmering starter."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Projektet blev lukket, eller enheden blev ændret i mellemtiden."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Serienummer {serial} overtaget: programmeringen starter forfra og indlæser alt i enheden ({scope})."
 
@@ -1808,6 +1826,15 @@ msgstr "Ønsker du at overskrive applikationsprogrammet (det kan tage flere minu
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Det applikationsprogram, der er indlæst i enheden, stemmer ikke overens med det projekterede applikationsprogram. Du kan prøve en fuld download i stedet for en delvis."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Ikke indlæst i enheden: {tables}. En delvis download indlæser ikke dette, så intet blev skrevet. Indlæs hele applikationen ({scope})."
+
+msgid "address table"
+msgstr "adressetabel"
+
+msgid "association table"
+msgstr "tilknytningstabel"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Denne enhed kræver KNX-stamdata, som endnu ikke kunne downloades. Start handlingen igen, når editoren har internetforbindelse."
@@ -2709,8 +2736,14 @@ msgstr "Tilfældig adresse"
 msgid "Read DALI Bus"
 msgstr "Læs DALI-bus"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Skrivebeskyttet visning. Hierarkiet er en bedst mulig rekonstruktion ud fra parameternavnes præfiks; navne og grupperinger kan være omtrentlige. Skrivning af værdier er endnu ikke tilgængelig."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Indstillingerne gemmes kun i projektet, en download sender dem ikke. Brug {button} og producentens program for at få dem over på displayet."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Ændringer gemmes i projektet. Send de gemte DALI-data til gatewayen med {button}: en normal download sender kun enhedens parametre."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Ændringer gemmes i projektet. Send de gemte DALI-data til gatewayen med programmeringsknapperne på fanen {tab}: en normal download sender kun enhedens parametre."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Læser DALI-bussen fra objekt {object_index}…"
@@ -3850,6 +3883,14 @@ msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} byte"
 msgstr[1] "{count} byte"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Ikke bestemt af dette hukommelsesbillede: {count} byte (\"--\", sammenlignes ikke, gemmes som 00)"
+msgstr[1] "Ikke bestemt af dette hukommelsesbillede: {count} byte (\"--\", sammenlignes ikke, gemmes som 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Gruppetabellerne kan ikke opbygges: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Afvigelse: {bytes} fra enheden på {locations}."
@@ -7287,3 +7328,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} enhed blev udeladt: den er blevet flyttet eller slettet i mellemtiden."
 msgstr[1] "{count} enheder blev udeladt: de er blevet flyttet eller slettet i mellemtiden."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} af {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (strømforsyningens strøm er ukendt)"

@@ -26,6 +26,7 @@ from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.recover.service import RecoverService
 from xknxeditor.app.runtime.wiring import (
     build_monitor,
+    keep_failed_coupler_answers,
     use_health_senders,
     use_project_lookups,
 )
@@ -208,6 +209,7 @@ def build_runtime(
 
     connection.tell = tell
     api.operations = OperationsService(api)
+    keep_failed_coupler_answers(connection, api.operations.program_queue)
     recover = RecoverService(api)
     recover.set_logger(Logger(log, "recover"))
     backups = BackupService(project, catalog.io_lock, Logger(log, "backups"))

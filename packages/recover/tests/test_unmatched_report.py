@@ -127,6 +127,11 @@ def test_the_returned_settings_are_reported(
     assert result.values.get(_MODE, "0") == "0"
     assert not result.limited
     assert result.differing_bytes == 1
+    # The result writes the same 7 there: listed, but not as a difference.
+    (found,) = result.differences
+    assert found.implausible
+    assert (found.offset, found.device, found.planned) == (0, 7, 7)
+    assert (found.parameters, found.setting) == (("LevelValue",), True)
     assert [r.getMessage() for r in caplog.records] == [
         f"parameter calculation {_APP}_PC-1 gives no settings for the stored values "
         f"{_LEVEL_VALUE}=7"

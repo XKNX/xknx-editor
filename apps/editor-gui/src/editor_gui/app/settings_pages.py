@@ -512,6 +512,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 hint=lambda: S.MCP_HOST_HINT,
                 render=self._render_mcp_host_setting,
                 shown=configurable,
+                mcp_may_set=self._mcp_config.client_may_set_host,
             ),
             Setting(
                 "mcp_port",
@@ -529,6 +530,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 set=self._mcp_config.set_token,
                 shown=configurable,
                 secret=True,
+                mcp_may_set=self._mcp_config.client_may_set_token,
             ),
             Setting(
                 "mcp_read_only",

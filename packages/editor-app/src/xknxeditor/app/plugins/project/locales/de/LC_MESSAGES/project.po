@@ -762,6 +762,18 @@ msgstr "Plugin-Daten {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Gefundene DALI-Geräte und ihre Zuordnungen"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Lampen und Sensoren im Gateway, die das Projekt nicht kennt: {count}. Durch diesen Download vergisst das Gateway sie. Um sie zu behalten, lesen Sie zuerst die DALI-Linie im Tab „{tab}“ ein und übernehmen Sie das Ergebnis ins Projekt."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Das Gateway hat nicht alle Lampen und Sensoren genannt, die es kennt. Durch diesen Download vergisst es diejenigen, die das Projekt nicht kennt."
+
+msgid "Download anyway?"
+msgstr "Trotzdem herunterladen?"
+
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Gespeicherte DALI-Szenen, Zeitsteuerung und Namen (Kanal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linie und physikalische Adresse"
 
@@ -1360,6 +1372,12 @@ msgstr "Möchten Sie seine Seriennummer übernehmen und dieses Gerät programmie
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Seriennummer {serial} übernommen: Die Programmierung beginnt erneut mit ihr."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Seriennummer {serial} wurde nicht übernommen, und es beginnt keine Programmierung."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Das Projekt wurde inzwischen geschlossen oder das Gerät geändert."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Seriennummer {serial} übernommen: Die Programmierung beginnt erneut und lädt alles in das Gerät ({scope})."
 
@@ -1368,6 +1386,15 @@ msgstr "Möchten Sie das Applikationsprogramm überschreiben (dies kann einige M
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Das im Gerät geladene Applikationsprogramm stimmt nicht mit dem projektierten Applikationsprogramm überein. Anstatt der partiellen können Sie eine vollständige Programmierung versuchen."
+
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Im Gerät nicht geladen: {tables}. Eine partielle Programmierung lädt dies nicht, daher wurde nichts geschrieben. Laden Sie die ganze Applikation ({scope})."
+
+msgid "address table"
+msgstr "Adresstabelle"
+
+msgid "association table"
+msgstr "Assoziationstabelle"
 
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Dieses Gerät benötigt die KNX-Masterdaten, die noch nicht heruntergeladen werden konnten. Starten Sie den Vorgang erneut, sobald der Editor eine Internetverbindung hat."
@@ -2821,8 +2848,14 @@ msgstr "Für dieses Gerät ist noch keine Plugin-Zuordnung hinterlegt. Die Param
 msgid "The application has no static parameters."
 msgstr "Die Applikation hat keine statischen Parameter."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Nur-Lesen-Ansicht. Die Hierarchie ist eine Best-effort-Rekonstruktion aus Parameternamen-Prefixen; Namen und Gruppen können grob sein. Werteschreiben ist noch nicht verfügbar."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Die Einstellungen werden nur im Projekt gespeichert, ein Download überträgt sie nicht. Um sie auf das Display zu bringen, verwende {button} und das Programm des Herstellers."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Änderungen werden im Projekt gespeichert. Sende die gespeicherten DALI-Daten mit {button} an das Gateway: Ein normaler Download überträgt nur die Parameter des Geräts."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Änderungen werden im Projekt gespeichert. Sende die gespeicherten DALI-Daten mit den Programmier-Schaltflächen im Reiter {tab} an das Gateway: Ein normaler Download überträgt nur die Parameter des Geräts."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -3974,6 +4007,14 @@ msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} Byte"
 msgstr[1] "{count} Bytes"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Von diesem Abbild nicht bestimmt: {count} Byte (\"--\", nicht verglichen, als 00 gespeichert)"
+msgstr[1] "Von diesem Abbild nicht bestimmt: {count} Bytes (\"--\", nicht verglichen, als 00 gespeichert)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Die Gruppentabellen können nicht erstellt werden: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Abweichung: {bytes} sich vom Gerät an {locations}."
@@ -7418,3 +7459,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} Gerät wurde ausgelassen: Es wurde inzwischen verschoben oder gelöscht."
 msgstr[1] "{count} Geräte wurden ausgelassen: Sie wurden inzwischen verschoben oder gelöscht."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} von {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (Strom der Spannungsversorgung unbekannt)"

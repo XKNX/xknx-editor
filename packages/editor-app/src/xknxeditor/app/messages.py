@@ -184,6 +184,28 @@ class EditorMessages:
             count,
         )
 
+    def IMPORT_NOTE_DAMAGED_PRODUCT_FILES(self, count: int) -> str:
+        return _.plural(
+            "{count} product file is damaged in the original file: {files}. The project "
+            "cannot be exported because of it. Get an undamaged copy of the original file "
+            "and import that one.",
+            "{count} product files are damaged in the original file: {files}. The project "
+            "cannot be exported because of them. Get an undamaged copy of the original "
+            "file and import that one.",
+            count,
+        )
+
+    def IMPORT_NOTE_UNUSABLE_CERTIFICATES(self, count: int) -> str:
+        return _.plural(
+            "{count} device certificate of the original file cannot be used, as its serial "
+            "number or key is not valid: {serials}. Add it again from the label of the "
+            "device before you commission the device securely.",
+            "{count} device certificates of the original file cannot be used, as their "
+            "serial numbers or keys are not valid: {serials}. Add them again from the "
+            "labels of the devices before you commission the devices securely.",
+            count,
+        )
+
     def IMPORT_NOTE_AND_MORE(self, count: int) -> str:
         return _.plural("{items} and {count} more", "{items} and {count} more", count)
 

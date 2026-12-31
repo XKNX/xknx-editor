@@ -611,3 +611,37 @@ msgstr "Pazar"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (grup nesnelerinden)"
+
+msgid "Address not in the project"
+msgstr "Adres projede yok"
+
+msgid "No data type"
+msgstr "Veri tipi yok"
+
+msgid "The linked group objects have different data types"
+msgstr "Bağlı grup nesnelerinin veri tipleri farklı"
+
+msgid "Not a valid value of the data type"
+msgstr "Veri tipi için geçerli bir değer değil"
+
+msgid "Data type not supported"
+msgstr "Veri tipi desteklenmiyor"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Şifreli, anahtar eksik veya yanlış"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Yanlış uzunluk: {received} alındı, {needed} gerekli"
+
+msgid "at most 6 bits"
+msgstr "en fazla 6 bit"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} bayt"
+msgstr[1] "{count} bayt"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} bit"

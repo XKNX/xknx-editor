@@ -62,6 +62,7 @@ from xknxeditor.proj import (
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.compact import device_products
 from xknxeditor.proj.core.control_characters import CleanedText, UnwritableText
+from xknxeditor.proj.core.damaged_files import DamagedProductFiles, imported_members
 from xknxeditor.proj.core.knxproj_export import ExportResult, heal_extra_files
 from xknxeditor.proj.core.manufacturer_xml import (
     combine_product_members,
@@ -71,11 +72,16 @@ from xknxeditor.proj.core.missing_products import MissingProduct
 from xknxeditor.proj.core.packed_members import PackedMembers
 from xknxeditor.proj.core.product_data import stored_members
 from xknxeditor.proj.core.project_secrets import ProjectCipher
+from xknxeditor.proj.core.project_store_exchange import (
+    ProjectFolderInUse,
+    ProjectInTwoPlaces,
+    ProjectNotPutBack,
+    restore_interrupted_exports,
+)
 from xknxeditor.proj.core.project_store_serialize import (
     MissingStoreReferences,
     next_free_pid,
     store_pid_exists,
-    unzip_members,
     write_project_store,
 )
 from xknxeditor.proj.db import make_engine, url_for
@@ -132,6 +138,17 @@ def _failure_reason(error: Exception) -> str:
         values = "\n".join(str(value) for value in error.values[:_TEXTS_NAMED])
         more = "\n…" if len(error.values) > _TEXTS_NAMED else ""
         return f"{S.EXPORT_FAILED_CONTROL_CHARACTERS}\n\n{values}{more}"
+    if isinstance(error, DamagedProductFiles):
+        files = "\n".join(error.files[:_TEXTS_NAMED])
+        more = "\n…" if len(error.files) > _TEXTS_NAMED else ""
+        reason = S.EXPORT_FAILED_DAMAGED_FILES(len(error.files))
+        return f"{reason}\n\n{files}{more}"
+    if isinstance(error, ProjectFolderInUse):
+        return S.PROJECTSTORE_IN_USE.format(folder=error.folder)
+    if isinstance(error, ProjectNotPutBack):
+        return S.PROJECTSTORE_NOT_PUT_BACK.format(folder=error.folder)
+    if isinstance(error, ProjectInTwoPlaces):
+        return S.PROJECTSTORE_IN_TWO_PLACES.format(folder=error.folder)
     return str(error) or type(error).__name__
 
 
@@ -543,6 +560,15 @@ class KnxprojExportMixin(Declared):
         self, store: Path, installer_guid: str, session: int
     ) -> None:
         """Export now, or ask the user when a folder for this project id already exists."""
+        try:
+            # Before the question, as a project that an interrupted export left aside exists too.
+            restore_interrupted_exports(store)
+        except OSError as e:
+            self._log.error(
+                "ProjectStore export preparation failed", error=str(e), shown="dialog"
+            )
+            self._show_export_failure(str(store), _failure_reason(e))
+            return
         pid = self._project_service.pid
         if pid is not None and store_pid_exists(store, pid):
             # Let the user decide: replace that folder or write a separate, renamed copy.
@@ -649,7 +675,7 @@ class KnxprojExportMixin(Declared):
                         # merged in (combining Hardware.xml/Catalog.xml/Baggages.xml across sources
                         # rather than dropping same-manufacturer additions) and healed to the store
                         # schema, matching export_knxproj.
-                        own = unzip_members(project.imported_product_members)
+                        own = imported_members(project)
                         sources = stored_members(session)
                         if catalog_members:
                             sources = merge_members(sources, catalog_members)

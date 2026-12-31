@@ -621,3 +621,39 @@ msgstr "Неділя"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (з групових об'єктів)"
+
+msgid "Address not in the project"
+msgstr "Адреси немає в проєкті"
+
+msgid "No data type"
+msgstr "Немає типу даних"
+
+msgid "The linked group objects have different data types"
+msgstr "Пов'язані групові об'єкти мають різні типи даних"
+
+msgid "Not a valid value of the data type"
+msgstr "Неприпустиме значення для типу даних"
+
+msgid "Data type not supported"
+msgstr "Тип даних не підтримується"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Зашифровано, ключ відсутній або неправильний"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Неправильна довжина: отримано {received}, потрібно {needed}"
+
+msgid "at most 6 bits"
+msgstr "щонайбільше 6 бітів"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} байт"
+msgstr[1] "{count} байти"
+msgstr[2] "{count} байтів"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} біт"
+msgstr[1] "{count} біти"
+msgstr[2] "{count} бітів"

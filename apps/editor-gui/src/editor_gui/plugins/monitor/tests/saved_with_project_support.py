@@ -40,6 +40,7 @@ class Editor:
             unloaded_devices=[],
             group_addresses=[],
             value_types=dict,
+            addresses_with_differing_objects=frozenset,
             group_address_style=None,
             get_space_tree=list,
             get_project_metadata=lambda: SimpleNamespace(name="House"),

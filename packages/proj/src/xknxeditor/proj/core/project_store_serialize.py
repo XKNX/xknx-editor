@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import datetime
 import re
-import shutil
 import xml.etree.ElementTree as ET
 from collections import ChainMap
 from collections.abc import Callable, Mapping, Sequence
@@ -65,6 +64,12 @@ from xknxeditor.proj.core.project_store import (
     write_store_descriptor,
     write_store_stream,
     write_store_version,
+)
+from xknxeditor.proj.core.project_store_exchange import (
+    exchange,
+    keep_the_rest,
+    new_project_folder,
+    restore_interrupted_exports,
 )
 from xknxeditor.proj.models import (
     UNDEFINED_STATUS,
@@ -836,7 +841,7 @@ def _effective_product_members(
     overwrite: bool,
 ) -> Mapping[str, bytes]:
     """Product files that will exist in ``dest_dir`` after writing: ``product_members`` plus any
-    existing ``M-*`` folder in ``dest_dir`` that :func:`_install_into_existing` preserves untouched.
+    existing ``M-*`` folder in ``dest_dir`` that :func:`write_project_store` keeps as it is.
 
     Folders in ``manufacturer_folders`` are replaced wholesale (including their ``Hardware.xml``),
     so their old files in ``dest_dir`` are not counted.
@@ -957,13 +962,14 @@ def write_project_store(
     :func:`store_pid_exists` and :func:`next_free_pid` to decide the id and avoid clobbering an
     unrelated project).
 
-    The folder is built in a sibling temp directory and only installed into ``dest_dir`` once
-    complete, so a failed write never destroys an existing store. ``overwrite`` controls what
-    happens when ``dest_dir`` already exists: ``True`` **merges** the freshly built folder into it
-    (see :func:`_install_into_existing` -- this writer only owns the streams/descriptors/folders it
-    knows how to build; anything else already in ``dest_dir``, such as a real ``BinaryData``
-    attachment, a stream type this writer does not model yet, or a manufacturer folder it could not
-    resolve, is left exactly as ETS wrote it rather than being deleted along with the rest).
+    The new state is put together completely in a work folder beside ``dest_dir`` and takes its
+    place at the end, so the project is completely new or, when any step fails, completely as before
+    (see :mod:`~xknxeditor.proj.core.project_store_exchange`, also for an editor that ended in
+    between). ``overwrite`` controls what happens when ``dest_dir`` already exists: ``True`` takes
+    over from it what this writer does not own -- a stream type it does not model yet, a manufacturer
+    folder it could not resolve, the files in ``BinaryData``/``UserFiles``/``AddinData``. Without
+    them ETS reports the project as damaged. Not taken over are the streams of areas that are gone
+    (only this writer names files so) and the old files of a manufacturer whose folder is written.
     ``False`` (for a new copy) refuses when the slot is already taken, so a slot occupied between
     picking the id and writing is never clobbered.
 
@@ -975,6 +981,12 @@ def write_project_store(
     ``binary_data_transform`` updates or adds named binary attachments from each device.
     Its exceptions abort serialization before any destination files are written.
     """
+    # Guard every path derived from the id: a project id from an imported archive is untrusted and
+    # a traversal value (e.g. "../victim") would otherwise escape the store.
+    pid = pid or project.id
+    if not _PID_RE.fullmatch(pid):
+        raise ValueError(f"unsafe project id for a store folder: {pid!r}")
+    restore_interrupted_exports(dest_dir.parent)
     product_members = product_members or {}
     member_names = list(safe_members(product_members, "the product data"))
     manufacturer_folders = {
@@ -1012,96 +1024,43 @@ def write_project_store(
         )
         check_secrets(*built.streams.values())
     log_cleaned(built.cleaned_texts)
-    # Guard every path derived from the id: a project id from an imported archive is untrusted and
-    # a traversal value (e.g. "../victim") would otherwise escape the store and misdirect rmtree.
-    if not _PID_RE.fullmatch(built.pid):
-        raise ValueError(f"unsafe project id for a store folder: {built.pid!r}")
     mask = project_mask(built.guid, built.pid)
 
-    staging = dest_dir.with_name(f".{dest_dir.name}.xknxtmp")
-    if staging.exists():
-        shutil.rmtree(staging)
-    staging.mkdir(parents=True)
-    for name, data in built.streams.items():
-        write_store_stream(staging, name, data, mask)
-    write_store_version(staging, store_format)
-    write_store_descriptor(staging, built.pid, installer_guid)
+    with new_project_folder(dest_dir) as new:
+        for name, data in built.streams.items():
+            write_store_stream(new, name, data, mask)
+        write_store_version(new, store_format)
+        write_store_descriptor(new, built.pid, installer_guid)
 
-    # One after the other: together they can be hundreds of MB.
-    for member in member_names:
-        target = staging / member
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(product_members[member])
-    for folder in manufacturer_folders:
-        write_store_descriptor(staging / folder, folder, installer_guid)
+        # One after the other: together they can be hundreds of MB.
+        for member in member_names:
+            target = new / member
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(product_members[member])
+        for folder in manufacturer_folders:
+            write_store_descriptor(new / folder, folder, installer_guid)
 
-    for folder in ("BinaryData", "UserFiles", "AddinData"):
-        (staging / folder).mkdir(exist_ok=True)
-    for name, data in built.binary_data.items():
-        write_store_stream(staging / "BinaryData", name, data, mask)
-        if not data:
-            (staging / "BinaryData" / name).write_bytes(b"")
-    for name, data in built.addin_data.items():
-        target = staging / name
-        write_store_stream(target.parent, target.name, data, mask)
-        if not data:
-            target.write_bytes(b"")
+        for folder in ("BinaryData", "UserFiles", "AddinData"):
+            (new / folder).mkdir(exist_ok=True)
+        for name, data in built.binary_data.items():
+            write_store_stream(new / "BinaryData", name, data, mask)
+            if not data:
+                (new / "BinaryData" / name).write_bytes(b"")
+        for name, data in built.addin_data.items():
+            target = new / name
+            write_store_stream(target.parent, target.name, data, mask)
+            if not data:
+                target.write_bytes(b"")
 
-    if dest_dir.exists():
-        if not overwrite:
-            shutil.rmtree(staging)
-            raise FileExistsError(f"store folder already exists: {dest_dir}")
-        _install_into_existing(staging, dest_dir, built.pid, manufacturer_folders)
-        shutil.rmtree(staging)
-    else:
-        staging.rename(dest_dir)
+        if dest_dir.exists():
+            if not overwrite:
+                raise FileExistsError(f"store folder already exists: {dest_dir}")
+            area = re.compile(rf"{re.escape(built.pid)}-0_A-\d+(\.ets5hash)?\Z")
+            keep_the_rest(
+                dest_dir,
+                new,
+                dropped=lambda name: area.match(name) is not None,
+                replaced=manufacturer_folders,
+            )
+        exchange(dest_dir, new, replace=overwrite)
     return built
-
-
-def _install_into_existing(
-    staging: Path, dest_dir: Path, pid: str, manufacturer_folders: set[str]
-) -> None:
-    """Install a freshly built store folder into an already-existing ``dest_dir``, without
-    destroying content this writer does not own.
-
-    Earlier versions of this function unconditionally ``rmtree``'d ``dest_dir`` and swapped
-    ``staging`` in. That deletes every stream type this writer does not emit yet (the legacy
-    ``AI``/``BA``/``D``/``HE``/``IPSD``/``S``/``T``/``UF`` streams a genuine ETS install may have
-    created), every manufacturer folder this export could not resolve, and any real
-    ``BinaryData``/``UserFiles``/``AddinData`` content -- then ETS reports the project as damaged.
-    This merges instead, replacing only what the writer actually (re)built:
-
-    - the per-area streams of *this* pid (a stale ``{pid}-0_A-N`` this writer wrote on an earlier
-      export but no longer emits, e.g. because an area was deleted, is removed -- this writer is the
-      sole owner of that naming scheme, so cleaning it up is safe);
-    - each manufacturer folder in ``manufacturer_folders`` is replaced wholesale (so stale files
-      from an earlier, different version of that manufacturer's data do not linger) -- but a
-      manufacturer folder *not* in that set (one this export could not resolve) is left untouched;
-    - everything else staging provides (``P``/``I``/``U``/``B``/``G``/``PT``, the current areas,
-      ``storeVersion``, ``{pid}.store``, each manufacturer ``.store``, the three placeholder
-      folders) is copied in, overwriting same-named entries.
-
-    Anything already in ``dest_dir`` that staging does not mention at all -- an unmodelled stream,
-    an unresolved manufacturer, a real binary attachment -- is never touched.
-    """
-    area_re = re.compile(rf"^{re.escape(pid)}-0_A-\d+(\.ets5hash)?$")
-    for existing in dest_dir.iterdir():
-        if area_re.match(existing.name) and not (staging / existing.name).exists():
-            existing.unlink()
-    for folder in manufacturer_folders:
-        target = dest_dir / folder
-        if target.exists():
-            shutil.rmtree(target)
-    _merge_tree(staging, dest_dir)
-
-
-def _merge_tree(src: Path, dst: Path) -> None:
-    """Copy ``src``'s tree into ``dst``, overwriting same-named files but never deleting anything
-    in ``dst`` that ``src`` does not provide."""
-    dst.mkdir(parents=True, exist_ok=True)
-    for item in src.iterdir():
-        target = dst / item.name
-        if item.is_dir():
-            _merge_tree(item, target)
-        else:
-            shutil.copy2(item, target)

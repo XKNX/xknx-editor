@@ -63,6 +63,15 @@ PRODUCTS = {
     "secure ip interface": Product(
         "MV-091A", hardware='IsIPEnabled="true"', secure=("Tunneling",)
     ),
+    "actuator": Product("MV-0705", hardware='BusCurrent="350"'),
+    "power supply": Product(
+        "MV-0705", hardware='BusCurrent="640" IsPowerSupply="true"'
+    ),
+    # Its product data tells the current it needs itself, or none.
+    "own need supply": Product(
+        "MV-0705", hardware='BusCurrent="10" IsPowerSupply="true"'
+    ),
+    "no value supply": Product("MV-0705", hardware='IsPowerSupply="true"'),
 }
 
 
