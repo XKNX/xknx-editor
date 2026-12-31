@@ -5,8 +5,9 @@ undo step. Only the app programs the configuration into the gateway and its DALI
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass
+import re
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -14,6 +15,7 @@ from xknxeditor.app.concurrency import revision_cached_by_args
 from xknxeditor.app.device import device_label
 from xknxeditor.app.plugins.project.beg_dali.strings import S, vendor_texts
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
+from xknxeditor.app.title_case import title_case
 from xknxeditor.dali.beg import editing, ets
 from xknxeditor.dali.beg.blob import (
     SCENE_COUNT,
@@ -33,17 +35,28 @@ from xknxeditor.dali.beg.parameters import (
     is_light,
     is_pb,
     opened_rows,
+    parameter_enabled,
     scene_key,
+    shown_value,
     value_text,
 )
 from xknxeditor.dali.beg.texts import text
+from xknxeditor.proj.core.service import BinaryDataEntry
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
+    from xknxeditor.dali.beg.blob import ParameterRow
     from xknxeditor.dali.beg.catalog import ParameterDefinition
 
 BLOB_NAME = "BegDaliKnxGateway"
+# Older versions of the app named the entry after the gateway's individual address.
+_OLDER_NAME = f"{BLOB_NAME}_"
+# A sensor keeps both in one value: 0 to 2 is the operating mode, 3 is channel 1 off.
+_OPERATING_MODE = "LNG_PARAM_MASTER_OPERATING_MODE"
+_CHANNEL_1_OFF = 3
 _APPLICATIONS = ("M-00C8_A-7401-", "M-00C8_A-7405-")
+# A value text of the app with a duration in words, which is shown in the UI language.
+_DURATION = re.compile(r"(\d+)(day|week|hours|minutes|seconds)")
 
 
 def is_beg_dali(device: Device | None) -> bool:
@@ -53,6 +66,33 @@ def is_beg_dali(device: Device | None) -> bool:
         and device.app is not None
         and device.app.id.startswith(_APPLICATIONS)
     )
+
+
+def is_beg_record(name: str) -> bool:
+    """Whether a binary data entry holds the configuration of B.E.G.'s DALI app."""
+    return name == BLOB_NAME or name.startswith(_OLDER_NAME)
+
+
+def beg_record(
+    entries: Iterable[BinaryDataEntry], address: str
+) -> BinaryDataEntry | None:
+    """The entry the app reads the configuration of the gateway at the individual address
+    ``address`` from: the one under the name it gives it, else the one older versions of the
+    app named after that address; None when neither holds data. Another one is out of
+    date."""
+    held = {entry.name: entry for entry in entries if entry.data}
+    return held.get(BLOB_NAME) or held.get(f"{_OLDER_NAME}{address}")
+
+
+def beg_for_another_gateway(
+    data: bytes, address: str, application_id: str
+) -> tuple[bytes, bool]:
+    """The configuration for another gateway of the application at ``address`` (see
+    ``editing.for_another_gateway``) and whether DALI devices found on the bus were left
+    out. Raises ``ValueError`` for data that cannot be read."""
+    project = editing.for_application(parse_blob(data), application_id)
+    copied, found = editing.for_another_gateway(project, address)
+    return serialize_blob(copied), found
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,14 +105,19 @@ class BegChoice:
 class BegParameter:
     """A parameter of a DALI device: ``key`` names it in a change (its section and name in the
     app), ``kind`` is "choice" (one of ``choices``), "switch" (0 or 1), "level" (0 to 100 %, or
-    101: not set) or "number" (``minimum`` to ``maximum``); ``text`` is the value as the app
-    shows it."""
+    101: not set) or "number" (``minimum`` to ``maximum``). ``value`` is the value stored,
+    ``shown_value`` the one the app shows and selects (channel 1 of a sensor stores its
+    operating mode while it is on, and shows it as on), ``text`` the value as the app shows
+    it, with its unit. ``enabled`` False: it cannot be changed now (the operating mode while
+    channel 1 is off)."""
 
     key: str
     section: str
     name: str
     value: int
+    shown_value: int
     text: str
+    enabled: bool
     kind: str
     minimum: int
     maximum: int
@@ -142,30 +187,60 @@ def _kind(definition: ParameterDefinition) -> str:
     return "number"
 
 
+def _label(key: str) -> str:
+    """A label or heading of the app in the UI language; one in English (the app has
+    none in the language) in title case."""
+    shown = text(key, vendor_texts)
+    return title_case(shown) if shown == text(key) else shown
+
+
 def _section(definition: ParameterDefinition) -> str:
-    section = text(definition.base_section, vendor_texts)
+    section = _label(definition.base_section)
     return (
         section if definition.instance is None else f"{section} {definition.instance}"
     )
 
 
-def _parameter(definition: ParameterDefinition, value: int) -> BegParameter:
+def _value_text(definition: ParameterDefinition, value: int) -> str:
+    """The value as the app shows it, a duration in words in the UI language."""
+    shown = value_text(definition, value, vendor_texts)
+    duration = _DURATION.fullmatch(shown)
+    if duration is None:
+        return shown
+    count, unit = int(duration[1]), duration[2]
+    return S.duration(unit, count)
+
+
+def _parameter(
+    definition: ParameterDefinition, rows: dict[str, ParameterRow]
+) -> BegParameter:
     kind = _kind(definition)
-    choices = definition.choices if kind == "choice" else None
+    choices = [
+        BegChoice(choice.id, text(choice.text, vendor_texts))
+        for choice in (definition.choices or () if kind == "choice" else ())
+    ]
+    value = rows[definition.key].value
+    shown = shown_value(definition, value)
+    shown_text = _value_text(definition, shown)
+    if kind == "choice" and all(choice.value != shown for choice in choices):
+        off = definition.name == _OPERATING_MODE and shown == _CHANNEL_1_OFF
+        shown_text = text("LNG_PARAM_CH1_DEACTIVE", vendor_texts) if off else str(shown)
+        choices.append(BegChoice(shown, shown_text))
+    elif kind == "level" and value == MASK:
+        shown_text = text("LNG_PARAM_DEACTIVE", vendor_texts)
     return BegParameter(
         key=definition.key,
         section=_section(definition),
-        name=text(definition.base_name, vendor_texts),
+        name=_label(definition.base_name),
         value=value,
-        text=value_text(definition, value, vendor_texts),
+        shown_value=shown,
+        text=shown_text,
+        enabled=parameter_enabled(definition.key, rows),
         kind=kind,
         minimum=definition.minimum,
         maximum=definition.maximum,
         unit=definition.unit,
-        choices=tuple(
-            BegChoice(choice.id, text(choice.text, vendor_texts))
-            for choice in choices or ()
-        ),
+        choices=tuple(choices),
     )
 
 
@@ -178,7 +253,7 @@ def _role(device_type: int) -> str:
 def _device(gateway: Gateway, device: DaliDevice) -> BegDevice:
     rows = opened_rows(device)
     parameters = tuple(
-        _parameter(definition, rows[definition.key].value)
+        _parameter(definition, rows)
         for definition in device_definitions(device)
         if definition.dca and definition.key in rows
     )
@@ -228,18 +303,43 @@ class BegDaliMixin(Declared):
             raise ValueError(S.NOT_A_GATEWAY)
         return device
 
-    def _beg_project(self, device: Device) -> tuple[Project, bool]:
-        """The stored configuration (True) or the empty one the app starts with (False)."""
+    def without_beg_binding(
+        self, device: Device, params: Iterable[tuple[str, str]]
+    ) -> list[tuple[str, str]]:
+        """The parameter values ``params`` for ``device``: without those that follow the device
+        numbers of its configuration when it has one of its own, which it keeps."""
+        own: frozenset[str] = frozenset()
+        if is_beg_dali(device) and self._beg_record(device)[0] is not None:
+            assert device.app is not None
+            own = ets.binding_refs(device.app.id)
+        return [(ref, value) for ref, value in params if ref not in own]
+
+    @staticmethod
+    def _beg_record(
+        device: Device,
+    ) -> tuple[BinaryDataEntry | None, tuple[str, ...]]:
+        """The entry the configuration is read from (see ``beg_record``), and the entries of
+        the older name, which the app deletes when it stores the configuration."""
+        entries = [BinaryDataEntry.of(row) for row in device.binary_data]
+        older = tuple(e.name for e in entries if e.name.startswith(_OLDER_NAME))
+        return beg_record(entries, device.individual_address), older
+
+    def _beg_project(
+        self, device: Device
+    ) -> tuple[Project, BinaryDataEntry | None, tuple[str, ...]]:
+        """The stored configuration with its entry, or the empty one the app starts with and
+        None, with the entries of the older name (see ``_beg_record``)."""
         assert device.app is not None
-        data = self.device_binary_data(device, BLOB_NAME)
-        if not data:
+        record, older = self._beg_record(device)
+        if record is None:
             date = datetime.now()
             address = device.individual_address
-            return editing.new_project(device.app.id, address, date), False
-        project = parse_blob(data)
+            return editing.new_project(device.app.id, address, date), None, older
+        # The app takes the hardware version of the application, not the stored one.
+        project = editing.for_application(parse_blob(record.data), device.app.id)
         if not project.gateways:
             raise ValueError("no gateway")
-        return project, True
+        return project, record, older
 
     def _beg_mismatches(
         self, device: Device, gateway: Gateway
@@ -266,13 +366,13 @@ class BegDaliMixin(Declared):
         assert device.app is not None
         model = _model(device.app.id)
         try:
-            project, stored = self._beg_project(device)
+            project, record, _older = self._beg_project(device)
         except ValueError as exc:
             return BegSummary(True, str(exc), model, "", "", "", (), (), False, ())
         gateway = project.gateways[0]
         mismatches = self._beg_mismatches(device, gateway)
         return BegSummary(
-            stored=stored,
+            stored=record is not None,
             error=None,
             model=model,
             hardware_version=gateway.hw_version,
@@ -288,21 +388,38 @@ class BegDaliMixin(Declared):
         self, node_id: int, label: str, change: Callable[[Project], Project]
     ) -> None:
         """Make ``change`` on the configuration (the app's empty one when none is stored) and
-        store it as one undo step labelled ``label``."""
+        store it as one undo step labelled ``label``; nothing when ``change`` gives the
+        configuration itself."""
         device = self._beg_device(node_id)
         try:
-            project, _stored = self._beg_project(device)
+            project, record, older = self._beg_project(device)
         except ValueError as exc:
             raise ValueError(S.UNREADABLE.format(error=exc)) from exc
         changed = change(project)
+        if changed is project:
+            return
         # The app keeps the gateway's individual address in the configuration as well.
         changed = editing.update_gateway(changed, address=device.individual_address)
-        self.persist_device_blob(
-            device,
-            BLOB_NAME,
-            serialize_blob(changed),
-            label=f"{device_label(device)}: {label}",
-        )
+        data = serialize_blob(changed)
+        step = f"{device_label(device)}: {label}"
+        if not older:
+            self.persist_device_blob(device, BLOB_NAME, data, label=step)
+            return
+        # Stored under the name the app gives it now, the older entries deleted with it.
+        if self._pid is None or self._edit_blocked(node_id):
+            return
+        entry = BinaryDataEntry(BLOB_NAME, data)
+        if record is not None:
+            entry = replace(record, name=BLOB_NAME, data=data)
+        with self.grouped_steps(step, structural=False):
+            with self._io_lock:
+                self._svc.copy_device_binary_data(
+                    self._pid,
+                    node_id,
+                    [entry],
+                    remove=older,
+                )
+            self._refresh_device(node_id)
 
     def beg_dali_set_parameter(
         self, node_id: int, dali_device: int, key: str, value: int

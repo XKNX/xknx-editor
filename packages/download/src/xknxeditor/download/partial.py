@@ -3,20 +3,35 @@
 A partial download (parameters and/or group communication) only fits a device that
 runs the projected application. Before such a download the device's mask version,
 application load state, application id and PEI program state are compared with the
-application, using the locations the mask version's resources define.
+application, using the locations the mask version's resources define. So are the load states of
+the group tables the partial download leaves as they are.
 """
 
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from xknx.exceptions import ManagementConnectionError
+
+from xknxeditor.namespaces.intermediate.ld_ctrl_load_completed_t import (
+    LdCtrlLoadCompleted,
+)
+from xknxeditor.namespaces.intermediate.ld_ctrl_load_t import LdCtrlLoad
+from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
 from xknxeditor.namespaces.intermediate.resource_addr_space_t import ResourceAddrSpace
 from xknxeditor.namespaces.intermediate.resource_name_t import ResourceName
 
 from .errors import DownloadError, PropertyAccessRejected
+from .load_state import LoadState
 from .mask_check import DeviceMaskCheck
 from .mask_check import IncompatibleMaskVersion as IncompatibleMaskVersion
+from .preflight import LoadablePart
+from .resources import bundled_mask_resources, property_mapped_lsms
+from .scope import DownloadScope, scoped_controls, target_object_type
 
 if TYPE_CHECKING:
     from xknxeditor.prod import Application
@@ -29,6 +44,17 @@ logger = logging.getLogger(__name__)
 # Load state value of a loaded application or PEI program.
 _LOADED = 1
 _UNLOADED = 0
+# The group tables by their object type, with the status a mask without load states in
+# properties keeps in memory.
+_GROUP_TABLES: Mapping[int, tuple[LoadablePart, ResourceName]] = MappingProxyType(
+    {
+        1: (LoadablePart.ADDRESS_TABLE, ResourceName.GROUP_ADDRESS_TABLE_LOAD_STATUS),
+        2: (
+            LoadablePart.ASSOCIATION_TABLE,
+            ResourceName.GROUP_ASSOCIATION_TABLE_LOAD_STATUS,
+        ),
+    }
+)
 # Manufacturer id the legacy task segment patch accepts on the device.
 _PATCHED_MANUFACTURER = 0x0002
 
@@ -44,6 +70,19 @@ class DifferentProgramLoaded(DownloadError):
             "partial download."
         )
         self.reason = reason
+
+
+class GroupTablesNotLoaded(DownloadError):
+    """Group tables the partial download does not load itself are not loaded in the device, so
+    it would not react to its group addresses afterwards. Nothing was written."""
+
+    def __init__(self, tables: Sequence[tuple[LoadablePart, LoadState]]) -> None:
+        super().__init__(
+            "Partial download not possible because of the load state of "
+            + ", ".join(f"the {part.label} ({state.name})" for part, state in tables)
+            + ". Nothing was written. Load the whole application."
+        )
+        self.tables = tuple(part for part, _ in tables)
 
 
 class FullDownloadDeclined(DownloadError):
@@ -186,6 +225,102 @@ async def partial_download_mismatch(
         logger.warning("Accepted because loaded PEI program is 00 0000 00")
         return None
     return reason
+
+
+@dataclass(frozen=True, slots=True)
+class TableState:
+    """Where a device tells the load state of a group table: property 5 of the object
+    ``object_index``, or the octet at ``address`` in memory."""
+
+    part: LoadablePart
+    object_index: int
+    address: int | None = None
+
+    async def read(self, programmer: DeviceProgrammer) -> LoadState:
+        if self.address is None:
+            return await programmer.read_load_state(self.object_index)
+        return await programmer.read_memory_load_state(self.address, self.object_index)
+
+
+def tables_left_out(
+    full: Sequence[object],
+    partial: Sequence[object],
+    object_types: Mapping[int, int],
+    mask_version: str,
+) -> tuple[TableState, ...]:
+    """The group tables the application's ``full`` procedure loads and ``partial``, the controls
+    of a partial download, does not. Their states are where the full download has them
+    confirmed; a table for which that is not known is left out."""
+    resources = bundled_mask_resources(mask_version)
+    if resources is None:
+        return ()
+    in_properties = property_mapped_lsms(mask_version)
+    loaded = _loaded_tables(partial, object_types)
+    result: list[TableState] = []
+    complete = scoped_controls(full, DownloadScope.FULL, object_types)
+    for object_type, control in sorted(_loaded_tables(complete, object_types).items()):
+        if object_type in loaded:
+            continue
+        part, status = _GROUP_TABLES[object_type]
+        if control.obj_type is None:
+            index = control.lsm_idx
+            if index is not None:
+                index = resources.lsm_object(index)
+        else:
+            # Found without asking the device for its objects.
+            indices = [i for i, kind in object_types.items() if kind == object_type]
+            index = indices[0] if len(indices) == 1 else None
+        if index is None:
+            continue
+        address = None if in_properties else resources.memory_address(status)
+        if in_properties or address is not None:
+            result.append(TableState(part, index, address))
+    return tuple(result)
+
+
+def _loaded_tables(
+    controls: Sequence[object], object_types: Mapping[int, int]
+) -> dict[int, LdCtrlLoadCompleted]:
+    """The object types of the group tables that are loaded once ``controls`` have run, with
+    the control that completes each."""
+    result: dict[int, LdCtrlLoadCompleted] = {}
+    for control in controls:
+        if not isinstance(control, (LdCtrlUnload, LdCtrlLoad, LdCtrlLoadCompleted)):
+            continue
+        object_type = target_object_type(control, object_types)
+        if (
+            object_type is None
+            or object_type not in _GROUP_TABLES
+            or control.occurrence
+        ):
+            continue
+        if isinstance(control, LdCtrlLoadCompleted):
+            result[object_type] = control
+        else:
+            result.pop(object_type, None)
+    return result
+
+
+async def check_group_tables(
+    programmer: DeviceProgrammer, tables: Sequence[TableState]
+) -> None:
+    """Raise :class:`GroupTablesNotLoaded` when the device tells that one of ``tables`` is not
+    loaded. A state it does not tell stops nothing."""
+    not_loaded: list[tuple[LoadablePart, LoadState]] = []
+    for table in tables:
+        try:
+            state = await table.read(programmer)
+        except DownloadError as exc:
+            logger.info("partial download: no state of %s: %s", table.part.label, exc)
+        except ManagementConnectionError as exc:
+            # The connection may have ended, and the download opens a new one: not asked on.
+            logger.info("partial download: no state of %s: %s", table.part.label, exc)
+            break
+        else:
+            if state is not LoadState.LOADED:
+                not_loaded.append((table.part, state))
+    if not_loaded:
+        raise GroupTablesNotLoaded(not_loaded)
 
 
 def program_id(data: bytes) -> tuple[int, int, int] | None:

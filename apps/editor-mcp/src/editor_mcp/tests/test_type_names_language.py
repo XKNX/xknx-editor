@@ -13,7 +13,10 @@ from fastmcp import Client
 from editor_mcp.server import build_server
 from editor_mcp.tests.lookup_filters_support import _project_with_device
 from editor_mcp.tests.server_support import _FIXTURE, _build_ctx, _data
+from editor_mcp.tools.project import com_object_dict
 from xknxeditor.app import i18n
+from xknxeditor.app.device import ComObject, ComObjectFlags
+from xknxeditor.app.dpt import dpt_from_token
 from xknxeditor.app.dpt_formats import shown_master_names
 from xknxeditor.prod import parse_master_xml
 
@@ -48,3 +51,9 @@ async def test_names_and_exports_do_not_follow_the_language_of_the_window(
     assert any(o["dpt_name"] == "Switch" for o in answers[0][0]["items"])
     assert b"DPST-1-1" in answers[0][1]
     assert answers[0] == answers[1]
+
+
+def test_a_type_xknx_does_not_know_keeps_its_text() -> None:
+    dpt = dpt_from_token("DPST-20-111")
+    found = com_object_dict(ComObject("o", "Fan", dpt, ComObjectFlags()))
+    assert (found["dpt"], found["dpt_name"]) == ("20.111", "DPT 20.111")

@@ -236,16 +236,25 @@ async def test_an_absent_instance_past_the_one_octet_index_is_not_found() -> Non
         await programmer.locate_object(_RECORD, _RECORDS)
 
 
-async def test_an_instance_past_the_index_answered_for_another_is_not_missing() -> None:
-    class OtherInstance(RecordsDevice):
+@pytest.mark.parametrize(
+    ("answer", "message"),
+    [("instance", "could not be looked for"), ("type", "answered with the type")],
+)
+async def test_an_instance_past_the_index_answered_otherwise_is_not_missing(
+    answer: str, message: str
+) -> None:
+    class OtherAnswer(RecordsDevice):
         async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
             telegram = await super().request(payload, expected)
             if isinstance(telegram.payload, PropertyExtValueResponse):
-                telegram.payload.object_instance += 1
+                if answer == "instance":
+                    telegram.payload.object_instance += 1
+                else:
+                    telegram.payload.data = (_RECORD + 1).to_bytes(2, "big")
             return telegram
 
-    programmer = DeviceProgrammer(OtherInstance())
-    with pytest.raises(LoadStateError, match="could not be looked for") as error:
+    programmer = DeviceProgrammer(OtherAnswer())
+    with pytest.raises(LoadStateError, match=message) as error:
         await programmer.locate_object(_RECORD, 251)
     assert not isinstance(error.value, InterfaceObjectNotFound)
 

@@ -128,3 +128,28 @@ msgstr "A(z) {number} készülékszám már hozzá van rendelve ehhez: {device}.
 
 msgid "Change DALI device number"
 msgstr "DALI-készülékszám módosítása"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} nap"
+msgstr[1] "{count} nap"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} hét"
+msgstr[1] "{count} hét"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} óra"
+msgstr[1] "{count} óra"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} perc"
+msgstr[1] "{count} perc"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} másodperc"
+msgstr[1] "{count} másodperc"

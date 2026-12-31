@@ -127,3 +127,23 @@ msgstr "デバイス番号 {number} はすでに {device} に割り当てられ�
 
 msgid "Change DALI device number"
 msgstr "DALI デバイス番号を変更"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} 日"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} 週間"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} 時間"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} 分"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} 秒"

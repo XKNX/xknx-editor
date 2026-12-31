@@ -1381,8 +1381,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - edit_beg_dali: device, action -> {node_id}. One change of a B.E.G. DALI KNX
           gateway's configuration, as project_beg_dali_edit with its arguments: "set_parameter"
           (dali_device, key, value), "set_group" (dali_device, group, member [channel]),
-          "set_scene" (dali_device, scene [level]), "set_device_number" (dali_device
-          [device_number]), "set_location" (dali_device, location) or "set_gateway" ([name]
+          "set_scene" (dali_device, scene, level or remove=true), "set_device_number"
+          (dali_device, device_number or remove=true), "set_location" (dali_device, location) or "set_gateway" ([name]
           [description]).
         - edit_smarttouch: device, action -> {node_id, id}. One change of a Busch-Jaeger
           (or ABB) touch panel, as the project_smarttouch_* tool of the same name: action

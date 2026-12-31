@@ -25,6 +25,8 @@ from xknxeditor.app import settings
 from xknxeditor.app.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
 from xknxeditor.app.plugins.connection.service import BusmonitorState
 from xknxeditor.app.plugins.monitor import persistence
+from xknxeditor.app.plugins.monitor.formatting import raw_reason
+from xknxeditor.app.plugins.monitor.raw_reason import RawReason
 from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind
 
@@ -96,6 +98,30 @@ def test_the_names_follow_the_project(monkeypatch: pytest.MonkeyPatch) -> None:
     assert editor.plugin._project_index().devices[0x1101].name == "Dimmer"
     project.is_open = False
     assert editor.plugin._project_index().devices == {}
+
+
+def test_a_project_without_group_addresses_is_not_no_project(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    editor = Editor(monkeypatch, persist=False)
+    project = _project(editor)
+    record = _telegram(0)
+
+    def reason() -> RawReason | None:
+        return raw_reason(record, editor.plugin._project_index())
+
+    assert reason() is RawReason.NOT_IN_PROJECT
+    ga = SimpleNamespace(
+        id=7, address="3/0/32", name="", datapoint_type=None, raw=0x1820, description=""
+    )
+    project.group_addresses = [ga]
+    project.revision += 1
+    assert reason() is RawReason.NO_TYPE
+    project.addresses_with_differing_objects = lambda: frozenset({7})
+    project.revision += 1
+    assert reason() is RawReason.OBJECTS_DIFFER
+    project.is_open, project.group_addresses = False, []
+    assert reason() is None
 
 
 def test_the_filtered_rows_stay_while_the_project_changes(
