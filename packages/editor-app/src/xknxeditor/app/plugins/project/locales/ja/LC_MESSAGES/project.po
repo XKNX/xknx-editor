@@ -3827,6 +3827,13 @@ msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} バイト"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "このイメージで決まらない値：{count} バイト（\"--\" と表示、比較対象外、00 として保存）"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "グループテーブルを作成できません：{reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "不一致：{locations}で {bytes}。"
 

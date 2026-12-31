@@ -3939,6 +3939,15 @@ msgstr[0] "{count} bajt"
 msgstr[1] "{count} bajty"
 msgstr[2] "{count} bajtů"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Tímto obrazem není určeno: {count} bajt (\"--\", neporovnává se, uloží se jako 00)"
+msgstr[1] "Tímto obrazem není určeno: {count} bajty (\"--\", neporovnává se, uloží se jako 00)"
+msgstr[2] "Tímto obrazem není určeno: {count} bajtů (\"--\", neporovnává se, uloží se jako 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Skupinové tabulky nelze sestavit: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Neshoda: {bytes} od zařízení {locations}."
 

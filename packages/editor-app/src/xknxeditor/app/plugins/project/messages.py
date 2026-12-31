@@ -4444,6 +4444,10 @@ class ProjectMessages:
         return _("Import project file")
 
     @property
+    def MEMORY_TABLES_NO_ADDRESS(self) -> str:
+        return _("The device has no individual address.")
+
+    @property
     def SMARTTOUCH_NO_ADDRESS(self) -> str:
         return _("The device has no individual address.")
 
