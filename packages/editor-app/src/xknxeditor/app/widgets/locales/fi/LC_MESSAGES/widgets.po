@@ -497,3 +497,15 @@ msgid "{count} of them has the flag “{flag}” off, so Health does not count i
 msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
 msgstr[0] "{count} niistä on sellainen, jonka merkki ”{flag}” on pois päältä, joten Kuntotarkistus ei laske sitä."
 msgstr[1] "{count} niistä on sellaisia, joiden merkki ”{flag}” on pois päältä, joten Kuntotarkistus ei laske niitä."
+
+msgid "Input (receives)"
+msgstr "Tulo (vastaanottaa)"
+
+msgid "Output (sends)"
+msgstr "Lähtö (lähettää)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Tulo ja lähtö (lähettää ja vastaanottaa)"
+
+msgid "Neither sends nor receives"
+msgstr "Ei lähetä eikä vastaanota"

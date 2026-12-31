@@ -22,12 +22,14 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
 )
+from editor_gui.widgets.direction_icon import direction_icon
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.project_session import Reading
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tables import begin_data_table, table_header, table_header_menu
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from editor_gui.widgets.tree import keyboard_moved_here, row_selectable
+from xknxeditor.app.device import ComObjectFlags, object_direction
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service import Assignment
@@ -46,13 +48,15 @@ class LinkActions:
 
 
 class ObjectNames(NamedTuple):
-    """A group object as the list names it: its device's text and node id, its name, and where it
-    comes in the list (the device's place, the object's number)."""
+    """A group object as the list names it: its device's text and node id, its name, where it
+    comes in the list (the device's place, the object's number), and its flags: the object's own,
+    as they can change without a new list."""
 
     device: str
     name: str
     node_id: int
     order: tuple[int, int]
+    flags: ComObjectFlags
 
 
 class LinkSelection:
@@ -272,6 +276,8 @@ class LinkedObjectsList:
         imgui.table_set_column_index(1)
         imgui.text_disabled(str(names.order[1]) if names is not None else "")
         imgui.table_set_column_index(2)
+        if names is not None:
+            direction_icon(object_direction(names.flags))
         text_clipped_tooltip(names.name if names is not None else "?", disabled=True)
         imgui.table_set_column_index(3)
         if link.is_sending:

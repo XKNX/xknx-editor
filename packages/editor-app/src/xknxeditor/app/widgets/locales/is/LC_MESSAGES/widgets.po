@@ -506,3 +506,15 @@ msgid "{count} of them has the flag “{flag}” off, so Health does not count i
 msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
 msgstr[0] "Slökkt er á flagginu „{flag}“ hjá {count} þeirra, svo Heilbrigðisathugun telur hann ekki með."
 msgstr[1] "Slökkt er á flagginu „{flag}“ hjá {count} þeirra, svo Heilbrigðisathugun telur þá ekki með."
+
+msgid "Input (receives)"
+msgstr "Inngangur (tekur við)"
+
+msgid "Output (sends)"
+msgstr "Útgangur (sendir)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Inngangur og útgangur (sendir og tekur við)"
+
+msgid "Neither sends nor receives"
+msgstr "Hvorki sendir né tekur við"

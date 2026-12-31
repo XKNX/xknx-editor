@@ -497,3 +497,15 @@ msgid "{count} of them has the flag “{flag}” off, so Health does not count i
 msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
 msgstr[0] "Bunlardan {count} tanesinin “{flag}” bayrağı kapalı, bu yüzden Durum Kontrolü saymaz."
 msgstr[1] "Bunlardan {count} tanesinin “{flag}” bayrağı kapalı, bu yüzden Durum Kontrolü saymaz."
+
+msgid "Input (receives)"
+msgstr "Giriş (alır)"
+
+msgid "Output (sends)"
+msgstr "Çıkış (gönderir)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Giriş ve çıkış (gönderir ve alır)"
+
+msgid "Neither sends nor receives"
+msgstr "Ne gönderir ne alır"

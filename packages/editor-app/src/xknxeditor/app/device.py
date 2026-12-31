@@ -54,6 +54,30 @@ class ComObjectFlags:
         return cls(communication=True, read=True, transmit=True)
 
 
+class ObjectDirection(Enum):
+    """How a group object uses the bus: ``INPUT`` receives, ``OUTPUT`` sends."""
+
+    INPUT = "input"
+    OUTPUT = "output"
+    INPUT_OUTPUT = "input_output"
+    NONE = "none"
+
+
+def object_direction(flags: ComObjectFlags) -> ObjectDirection:
+    """The direction of a group object by its flags: it sends with Transmit or Read, receives with
+    Write or Update, and does neither without Communication. Which of its group addresses is the
+    sending one does not matter here (see ``link_direction`` for a single link)."""
+    if not flags.communication:
+        return ObjectDirection.NONE
+    sends = flags.transmit or flags.read
+    receives = flags.write or flags.update
+    if sends and receives:
+        return ObjectDirection.INPUT_OUTPUT
+    if sends:
+        return ObjectDirection.OUTPUT
+    return ObjectDirection.INPUT if receives else ObjectDirection.NONE
+
+
 def default_flags_for(direction: PinDir) -> ComObjectFlags:
     if direction == PinDir.INPUT:
         return ComObjectFlags.default_input()

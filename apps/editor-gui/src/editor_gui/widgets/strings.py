@@ -317,6 +317,24 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     def GA_RECEIVING(self) -> str:
         return _("Receiving Group Address")
 
+    # The direction of a group object by its flags, the tooltip of the arrow before its name: also
+    # on a phone, so short.
+    @property
+    def GROUP_OBJECT_INPUT(self) -> str:
+        return _("Input (receives)")
+
+    @property
+    def GROUP_OBJECT_OUTPUT(self) -> str:
+        return _("Output (sends)")
+
+    @property
+    def GROUP_OBJECT_INPUT_OUTPUT(self) -> str:
+        return _("Input and output (sends and receives)")
+
+    @property
+    def GROUP_OBJECT_NO_DIRECTION(self) -> str:
+        return _("Neither sends nor receives")
+
     @property
     def GROUP_OBJECTS_VALUE_SENT(self) -> str:
         return _("sent")

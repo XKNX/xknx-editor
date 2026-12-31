@@ -487,3 +487,15 @@ msgstr "显示：{shown}/{total}"
 msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
 msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
 msgstr[0] "其中 {count} 个的标志“{flag}”已关闭，因此健康检查不计入。"
+
+msgid "Input (receives)"
+msgstr "输入（接收）"
+
+msgid "Output (sends)"
+msgstr "输出（发送）"
+
+msgid "Input and output (sends and receives)"
+msgstr "输入和输出（发送和接收）"
+
+msgid "Neither sends nor receives"
+msgstr "既不发送也不接收"

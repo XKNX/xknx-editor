@@ -487,3 +487,15 @@ msgstr "表示：{shown}/{total}"
 msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
 msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
 msgstr[0] "このうち {count} 個はフラグ「{flag}」がオフのため、ヘルスチェックでは数えられません。"
+
+msgid "Input (receives)"
+msgstr "入力（受信）"
+
+msgid "Output (sends)"
+msgstr "出力（送信）"
+
+msgid "Input and output (sends and receives)"
+msgstr "入力と出力（送信と受信）"
+
+msgid "Neither sends nor receives"
+msgstr "送信も受信もしません"

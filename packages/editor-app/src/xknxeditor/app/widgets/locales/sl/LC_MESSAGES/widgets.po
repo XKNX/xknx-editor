@@ -526,3 +526,15 @@ msgstr[0] "{count} od njih ima zastavico „{flag}“ izklopljeno, zato ga Stanj
 msgstr[1] "{count} od njih imata zastavico „{flag}“ izklopljeno, zato ju Stanje ne šteje."
 msgstr[2] "{count} od njih imajo zastavico „{flag}“ izklopljeno, zato jih Stanje ne šteje."
 msgstr[3] "{count} od njih ima zastavico „{flag}“ izklopljeno, zato jih Stanje ne šteje."
+
+msgid "Input (receives)"
+msgstr "Vhod (prejema)"
+
+msgid "Output (sends)"
+msgstr "Izhod (pošilja)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Vhod in izhod (pošilja in prejema)"
+
+msgid "Neither sends nor receives"
+msgstr "Ne pošilja in ne prejema"

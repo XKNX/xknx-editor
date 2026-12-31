@@ -172,7 +172,8 @@ async def test_each_edit_is_one_undo_step_and_returns_the_fields_described(
         comment = {"kind", "element_id", "field", "text", "paragraphs"}
         group_object = {
             *("ref_id", "db_id", "linkable", "name", "number", "dpt", "dpt_name"),
-            *("object_size", "flags", "locked_flags", "description", "priority"),
+            *("object_size", "flags", "locked_flags", "direction"),
+            *("description", "priority"),
         }
         copied = {"node_ids", "new_ip_addresses", "not_copied"}
         backbone = {
@@ -878,6 +879,7 @@ async def test_reading_changes_nothing(tmp_path: Path) -> None:
             "is_sending",
             "flags",
             "locked_flags",
+            "direction",
         }
         await house.refused("coupler_filter_table", "no coupler", node_id=ids["device"])
         assert house.project.revision == revision

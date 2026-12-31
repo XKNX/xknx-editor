@@ -497,3 +497,15 @@ msgid "{count} of them has the flag “{flag}” off, so Health does not count i
 msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
 msgstr[0] "{count} af dem har flaget »{flag}« slået fra, så Tilstandskontrol tæller det ikke med."
 msgstr[1] "{count} af dem har flaget »{flag}« slået fra, så Tilstandskontrol tæller dem ikke med."
+
+msgid "Input (receives)"
+msgstr "Indgang (modtager)"
+
+msgid "Output (sends)"
+msgstr "Udgang (sender)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Indgang og udgang (sender og modtager)"
+
+msgid "Neither sends nor receives"
+msgstr "Hverken sender eller modtager"

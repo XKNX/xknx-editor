@@ -507,3 +507,15 @@ msgid_plural "{count} of them have the flag “{flag}” off, so Health does not
 msgstr[0] "{count} d'entre eux a l'indicateur « {flag} » désactivé, le Contrôle d'état ne le compte donc pas."
 msgstr[1] "{count} d'entre eux ont l'indicateur « {flag} » désactivé, le Contrôle d'état ne les compte donc pas."
 msgstr[2] "{count} d'entre eux ont l'indicateur « {flag} » désactivé, le Contrôle d'état ne les compte donc pas."
+
+msgid "Input (receives)"
+msgstr "Entrée (reçoit)"
+
+msgid "Output (sends)"
+msgstr "Sortie (envoie)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Entrée et sortie (envoie et reçoit)"
+
+msgid "Neither sends nor receives"
+msgstr "N'envoie ni ne reçoit"

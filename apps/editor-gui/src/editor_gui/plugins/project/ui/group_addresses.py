@@ -2148,6 +2148,7 @@ class GroupAddressesPanel:
                         com_object_display_name(co),
                         device.node_id,
                         (index, co.number),
+                        co.flags,
                     )
         self._com_names_cache = names
         self._com_names_key = key

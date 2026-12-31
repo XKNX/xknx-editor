@@ -497,3 +497,15 @@ msgid "{count} of them has the flag “{flag}” off, so Health does not count i
 msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
 msgstr[0] "{count} prej tyre e ka flamurin “{flag}” të çaktivizuar, prandaj Shëndeti nuk e numëron."
 msgstr[1] "{count} prej tyre e kanë flamurin “{flag}” të çaktivizuar, prandaj Shëndeti nuk i numëron."
+
+msgid "Input (receives)"
+msgstr "Hyrje (merr)"
+
+msgid "Output (sends)"
+msgstr "Dalje (dërgon)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Hyrje dhe dalje (dërgon dhe merr)"
+
+msgid "Neither sends nor receives"
+msgstr "As nuk dërgon, as nuk merr"

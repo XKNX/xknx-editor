@@ -27,6 +27,7 @@ from editor_mcp.tools.project import (
     require_device,
     require_group_address_id,
 )
+from xknxeditor.app.device import ComObjectFlags, object_direction
 from xknxeditor.app.plugins.bus_diagram.flow import (
     GroupObject,
     Member,
@@ -214,6 +215,15 @@ def set_description(
     if project.element_details(kind, element_id) is None:
         raise ToolError(f"no {kind} with id {element_id}")
     project.set_element_description(kind, element_id, description)
+
+
+def _link_object_direction(link: DeviceLinkInfo) -> str | None:
+    """The direction of the group object of ``link`` by its flags; None when the project does not
+    know one of them, as the product data is missing."""
+    flags = (link.communication, link.read, link.write, link.transmit, link.update)
+    if None in flags:
+        return None
+    return object_direction(ComObjectFlags(*map(bool, flags))).value
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -713,8 +723,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         code ("5.001") or a DPST token ("DPST-5-1") of the KNX master data. All changes are one
         undo step (project_undo); when one is refused, none is made.
         Returns {ref_id, db_id, linkable, name, number, dpt, dpt_name, object_size, flags,
-        locked_flags (the flags the product locks, whose change is refused), description,
-        priority}."""
+        locked_flags (the flags the product locks, whose change is refused), direction ("input", "output",
+        "input_output" or "none", by the flags), description, priority}."""
         require_project(ctx)
         if description is None and priority is None and datapoint_type is None:
             raise ToolError("pass description, priority, datapoint_type or several")
@@ -832,9 +842,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project's style). Read a long list in parts with offset and limit: total counts all links
         that match, count those returned. An edit between two parts can move entries.
         Returns {items, count, total}; each item has {node_id, com_object_ref_id,
-        com_object_number, group_address_id, is_sending, flags, locked_flags}, flags being the group object's effective communication, read, write,
+        com_object_number, group_address_id, is_sending, flags, locked_flags, direction}, flags being the group object's effective communication, read, write,
         transmit and update flags, locked_flags the names of the flags the product locks, whose
-        change is refused (also read_on_init). com_object_ref_id, com_object_number and
+        change is refused (also read_on_init), direction "input" (receives), "output" (sends),
+        "input_output" or "none" by these flags alone (null when a flag is not known). com_object_ref_id, com_object_number and
         locked_flags are null for an object the device's parameters hide."""
         require_project(ctx)
         check_part(offset, limit)
@@ -882,6 +893,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "update": link.update,
                     },
                     "locked_flags": locked_flags(co) if co else None,
+                    "direction": _link_object_direction(link),
                 }
 
             return list_part(links, offset, limit, _entry)
