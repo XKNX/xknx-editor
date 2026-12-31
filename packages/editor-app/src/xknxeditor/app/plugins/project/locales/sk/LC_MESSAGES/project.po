@@ -2733,8 +2733,14 @@ msgstr "Pre toto zariadenie zatiaľ nie je k dispozícii mapovanie pluginu. Para
 msgid "The application has no static parameters."
 msgstr "Aplikácia nemá žiadne statické parametre."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Zobrazenie len na čítanie. Hierarchia je rekonštruovaná z predpôn názvov parametrov; názvy a zoskupenia môžu byť približné. Zápis hodnôt zatiaľ nie je k dispozícii."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Nastavenia sa ukladajú iba do projektu, nahratie ich neprenáša. Na prenos do displeja použite {button} a program výrobcu."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Zmeny sa ukladajú do projektu. Uložené údaje DALI odošlite do brány pomocou {button}: bežné nahratie prenáša iba parametre zariadenia."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Zmeny sa ukladajú do projektu. Uložené údaje DALI odošlite do brány programovacími tlačidlami na karte {tab}: bežné nahratie prenáša iba parametre zariadenia."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"

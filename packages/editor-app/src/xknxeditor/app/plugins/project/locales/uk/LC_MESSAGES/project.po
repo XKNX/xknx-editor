@@ -2718,8 +2718,14 @@ msgstr "Випадкова адреса"
 msgid "Read DALI Bus"
 msgstr "Прочитати шину DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Перегляд лише для читання. Ієрархія — найкраща можлива реконструкція з префіксів імен параметрів; імена та групування можуть бути приблизними. Запис значень поки недоступний."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Налаштування зберігаються лише у проєкті, завантаження їх не передає. Щоб перенести їх на дисплей, використовуйте {button} і програму виробника."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Зміни зберігаються у проєкті. Надішліть збережені дані DALI до шлюзу за допомогою {button}: звичайне завантаження передає лише параметри пристрою."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Зміни зберігаються у проєкті. Надішліть збережені дані DALI до шлюзу кнопками програмування на вкладці {tab}: звичайне завантаження передає лише параметри пристрою."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Читання шини DALI з об'єкта {object_index}…"

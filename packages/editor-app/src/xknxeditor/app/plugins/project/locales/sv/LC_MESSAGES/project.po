@@ -2709,8 +2709,14 @@ msgstr "Slumpmässig adress"
 msgid "Read DALI Bus"
 msgstr "Läs DALI-buss"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Skrivskyddad vy. Hierarkin är en bästa möjliga rekonstruktion från parameternamnens prefix; namn och grupperingar kan vara ungefärliga. Skrivning av värden är ännu inte tillgänglig."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Inställningarna sparas bara i projektet, en nedladdning skickar dem inte. Använd {button} och tillverkarens program för att få över dem till displayen."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Ändringar sparas i projektet. Skicka sparade DALI-data till gatewayen med {button}: en vanlig nedladdning skickar bara enhetens parametrar."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Ändringar sparas i projektet. Skicka sparade DALI-data till gatewayen med programmeringsknapparna på fliken {tab}: en vanlig nedladdning skickar bara enhetens parametrar."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Läser DALI-bussen från objekt {object_index}…"
