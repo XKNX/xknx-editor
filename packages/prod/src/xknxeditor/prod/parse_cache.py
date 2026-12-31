@@ -79,8 +79,9 @@ _CANCEL_POLL = 0.2
 # "LegacyVarData"; 4: compact pickles and equal texts shared; 5: flat tree indexes;
 # 6: slotted evaluation nodes and tuple branches; 7: the sub type of a master data procedure is an
 # enum of the IR, so reading the master data no longer imports the model of its schema version;
-# 8: a text with a colour pattern is a TypeColor in every schema version, not only in v10/v11).
-CACHE_VERSION = "8"
+# 8: a text with a colour pattern is a TypeColor in every schema version, not only in v10/v11;
+# 9: an empty data type of a ComObjectRef is kept apart from a missing one).
+CACHE_VERSION = "9"
 # The cache folders whose entries of other cache versions this process removed.
 _SWEPT: set[Path] = set()
 # The cache folders this process has logged as not usable (see _private_folder).

@@ -18,6 +18,10 @@ Some product data places parameters, separators, buttons or assigns directly in 
 ``choose`` inside a channel, where the schemas allow pages and group objects only. Such a file
 fails to bind; it is bound again without those items (:func:`drop_channel_when_items`): the
 product imports, and the items never show.
+
+A ``ComObjectRef`` with an empty ``DatapointType=""`` has no data type, also when its ``ComObject``
+has one. Bound, an empty attribute looks like a missing one, so :func:`cleared_data_types` looks
+for it in the XML.
 """
 
 from __future__ import annotations
@@ -43,6 +47,11 @@ _SIZE = re.compile(rb'\bSizeInBit\s*=\s*"(\d+)"')
 _VARIABLE_SIZE = re.compile(
     rb"""(?P<head>\sObjectSize\s*=\s*)(?P<quote>["'])Variable(?P=quote)"""
 )
+
+# An empty DatapointType attribute, of whatever element, and the attributes of a start tag.
+_EMPTY_DATA_TYPE = re.compile(rb"""DatapointType\s*=\s*(?:"\s*"|'\s*')""")
+_ATTRIBUTE = re.compile(rb"""\s([^\s=<>"']+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+_COM_OBJECT_REF = re.compile(rb"<ComObjectRef(?=\s)")
 
 # Best-effort upper bound when the element carries no SizeInBit to derive one from.
 _FALLBACK_MAX = 2147483647
@@ -130,6 +139,27 @@ def drop_channel_when_items(xml_bytes: bytes) -> bytes | None:
     if namespace:
         ElementTree.register_namespace("", namespace)
     return ElementTree.tostring(root, encoding="utf-8")
+
+
+def cleared_data_types(xml_bytes: bytes) -> frozenset[str]:
+    """The ids of the ``ComObjectRef`` elements whose ``DatapointType`` is there but empty (or
+    only blanks). Only the empty attributes are looked at, so other files cost one search."""
+    found: set[str] = set()
+    for match in _EMPTY_DATA_TYPE.finditer(xml_bytes):
+        # An attribute value never holds a plain "<", so the last one begins this tag.
+        start = xml_bytes.rfind(b"<", 0, match.start())
+        tag = _COM_OBJECT_REF.match(xml_bytes, start) if start >= 0 else None
+        if tag is None:
+            continue
+        attributes: dict[bytes, bytes] = {}
+        position = tag.end()
+        while (item := _ATTRIBUTE.match(xml_bytes, position)) is not None:
+            attributes[item[1]] = (item[2] if item[2] is not None else item[3]).strip()
+            position = item.end()
+        # The match can also be a part of a text; the attribute itself decides.
+        if attributes.get(b"DatapointType") == b"" and b"Id" in attributes:
+            found.add(attributes[b"Id"].decode(errors="replace"))
+    return frozenset(found)
 
 
 def heal_application_xml(xml_bytes: bytes) -> bytes:
