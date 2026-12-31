@@ -323,6 +323,9 @@ def add_item(
         # Use "1" as a default activation value when the field is numeric; the enum-case
         # (ConnectedSensors.Active = BI_TRUE) is handled via the "active" value lookup.
         activation = "BI_TRUE" if "Active" in spec.activity_field else "1"
+        if spec.numbered_by_slot:
+            slot = container.findall(_NS + spec.item_tag).index(item)
+            activation = str(slot + 1)
         _set_leaf_value(item, spec.activity_field, activation)
         for field_tag, field_value in spec.seed_fields:
             _ensure_children(item, field_tag)
@@ -376,7 +379,7 @@ def remove_item(blob: bytes, binding: CollectionBinding, item_id: str) -> bytes:
     if container is None:
         raise EditError(f"container not found: {binding.container_locator}")
     removed = False
-    for item in container.findall(f"{_NS}{spec.item_tag}"):
+    for slot, item in enumerate(container.findall(f"{_NS}{spec.item_tag}")):
         if _value(item.find(f"{_NS}{spec.id_field}")) != item_id:
             continue
         _set_leaf_value(item, spec.activity_field, spec.activity_inactive_value)
@@ -395,11 +398,23 @@ def remove_item(blob: bytes, binding: CollectionBinding, item_id: str) -> bytes:
             _release_channels(blob_root, line_idx, number)
         if binding.container_tag in ("BinaryInput", "Presence", "Brightness"):
             _reset_channel(item, spec.item_tag)
+        if binding.container_tag == "Group":
+            _release_group(blob_root, binding.container_locator[-1][1], slot)
         removed = True
         break
     if not removed:
         raise EditError(f"item {item_id} not found in {binding.container_tag}")
     return _encode(root)
+
+
+def _release_group(blob: ET.Element, line: int, group: int) -> None:
+    """Take the lamps out of a group that is removed; they keep their settings."""
+    ecgs = _resolve_locator(blob, (("GenericEcg", line),))
+    if ecgs is None:
+        return
+    for ecg in ecgs.findall(_NS + "GenericEcgEcg"):
+        if _value(ecg.find(_NS + "GenericEcgEcgGroupAddress")) == str(group):
+            _set_leaf_value(ecg, "GenericEcgEcgGroupAddress", "255")
 
 
 def _find_free_item_slot(
