@@ -108,7 +108,7 @@ from editor_gui.widgets.tree import (
 )
 from xknxeditor.app.device import com_object_display_name
 from xknxeditor.app.dpt import dpt_from_token
-from xknxeditor.app.dpt_formats import translated_name
+from xknxeditor.app.dpt_formats import english_type_name, translated_name
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
@@ -243,7 +243,7 @@ def _type_text(datapoint_type: str | None, names: Mapping[str, str]) -> str:
         texts.append(type_label(token, names))
         dpt = dpt_from_token(token)
         if translated_name(dpt.token, names):
-            texts.append(dpt.name)
+            texts.append(english_type_name(dpt, names))
     return "\n".join(texts)
 
 
