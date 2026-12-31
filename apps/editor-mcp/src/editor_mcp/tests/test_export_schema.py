@@ -26,7 +26,7 @@ from xknxeditor.app.plugins.project.tests.newer_product_support import (
     NEW_NAME,
     newer_product_project,
 )
-from xknxeditor.proj import EtsExportError, export_knxproj
+from xknxeditor.proj import EtsAddResult, EtsExportError, export_knxproj
 
 
 @pytest.mark.parametrize(("chosen", "placeholder"), [("20", True), ("23", False)])
@@ -156,6 +156,87 @@ async def test_local_export_uses_the_export_format(
         (label,) = asked
         assert "out 2.0.knxproj" in label
         assert stage.call_args.kwargs["outdated_couplers"] == {7}
+    finally:
+        project.close()
+
+
+@pytest.mark.parametrize("replace", [False, True])
+async def test_a_project_is_added_to_ets_instead_of_a_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replace: bool
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "project.xknx")
+    stage = Mock(
+        return_value=SimpleNamespace(
+            missing_references=[],
+            missing_products=[],
+            unverifiable_files=[],
+            cleaned_texts=[],
+        )
+    )
+    added = EtsAddResult(
+        project_id="P-02DF",
+        project_path=r"C:\ProgramData\KNX\ETS6\ProjectStore\P-02DF",
+        license_name="Owner",
+        license_number="42",
+        licensed_devices=255,
+        replaced=replace,
+    )
+    add = Mock(return_value=added)
+    sign = Mock()
+    monkeypatch.setattr("xknxeditor.proj.ets_local_available", lambda: True)
+    monkeypatch.setattr("xknxeditor.proj.ets_local_add", add)
+    monkeypatch.setattr("xknxeditor.proj.ets_local_sign", sign)
+    monkeypatch.setattr("xknxeditor.proj.export_knxproj", stage)
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(
+                client,
+                "project_export_via_ets",
+                dest=str(tmp_path / "ignored"),
+                add_to_ets=True,
+                replace_in_ets=replace,
+            )
+        assert result["status"] == "added_to_ets"
+        assert result["replaced"] is replace
+        assert add.call_args.kwargs["replace"] is replace
+        assert result["project_id"] == "P-02DF"
+        assert result["project_path"] == added.project_path
+        assert result["license"] == "Owner"
+        assert "dest" not in result
+        assert "ets_result" not in result
+        add.assert_called_once()
+        sign.assert_not_called()
+        assert not (tmp_path / "ignored.knxproj").exists()
+    finally:
+        project.close()
+
+
+@pytest.mark.parametrize(
+    ("ets6", "options", "message"),
+    [
+        (False, {"add_to_ets": True}, "installed ETS 6"),
+        (True, {}, "dest is needed"),
+        (True, {"dest": "out", "replace_in_ets": True}, "needs add_to_ets"),
+    ],
+)
+async def test_adding_to_ets_needs_ets6_and_a_file_needs_a_destination(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    ets6: bool,
+    options: dict[str, Any],
+    message: str,
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "project.xknx")
+    monkeypatch.setattr("xknxeditor.proj.ets_local_available", lambda: ets6)
+    monkeypatch.setattr("xknxeditor.proj.ets5_local_available", lambda: True)
+    try:
+        async with Client(build_server(ctx)) as client:
+            with pytest.raises(ToolError, match=message):
+                await client.call_tool("project_export_via_ets", options)
     finally:
         project.close()
 

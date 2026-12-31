@@ -96,6 +96,8 @@ from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 if TYPE_CHECKING:
     from editor_gui.classic import KnxGuiApp
     from editor_gui.integration_plugin import IntegrationPlugin
+    from editor_gui.plugins.project.ui.configure import DeviceTab
+    from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
         SuggestedGroupAddresses,
@@ -283,6 +285,8 @@ class WiringMixin(Declared):
         self._ets_is5 = False
         self._ets_detection: EtsDetection | None = None
         self._ets_accept_untested = False
+        self._ets_add_to_store = False
+        self._ets_replace_in_store = False
         # Width of the login fields' titles column in the Export Project window (set each frame).
         self._sign_title_w = 0.0
         # OAuth client credentials (client id/secret) for the device-code flow: entered by hand or
@@ -691,6 +695,7 @@ class WiringMixin(Declared):
         self._project_plugin.restore_step = self._backups_plugin.restore_step
         self._project_plugin.group_address_extras = self._render_group_address_extras
         self._project_plugin.suggest_tunnel_group_addresses = self._addresses_for_tunnel
+        self._project_plugin.integration_tabs = self._integration_tabs
         # The Settings window, its pages built once (their settings read the live state).
         self._settings_page_list: list[SettingsPage] | None = None
         self._settings_window = SettingsWindow(
@@ -723,6 +728,13 @@ class WiringMixin(Declared):
     def _render_group_address_extras(self, raw: int) -> None:
         for integration in self._integrations:
             integration.render_group_address(raw)
+
+    def _integration_tabs(self, device: "Device") -> list["DeviceTab"]:
+        return [
+            (label, integration.name, integration.render_device_tab)
+            for integration in self._integrations
+            if (label := integration.device_tab(device)) is not None
+        ]
 
     def _addresses_for_tunnel(
         self, interface: "BusInterfaceInfo"

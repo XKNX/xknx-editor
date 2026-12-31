@@ -571,7 +571,9 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 lambda: S.SETTING_MCP_CLIENTS,
                 "custom",
                 get=lambda: {
-                    app.name: "\n".join(filter(None, (app.text, app.snippet, app.note)))
+                    app.name: "\n".join(
+                        filter(None, (app.text, app.snippet, app.command, app.note))
+                    )
                     for app in self._ai_apps(placeholder=True)
                 },
                 # Found by the names of the apps too.
@@ -650,6 +652,12 @@ class SettingsPagesMixin(SettingsValuesMixin):
             self._open_ai_app(chosen)
         if text_with_copy_button(f"mcp_cmd_{chosen.name}", chosen.snippet):
             self._flash_toast(S.COPIED)
+        if chosen.command:
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text(S.MCP_APP_OR_COMMAND)
+            imgui.pop_text_wrap_pos()
+            if text_with_copy_button(f"mcp_term_{chosen.name}", chosen.command):
+                self._flash_toast(S.COPIED)
         if chosen.note:
             imgui.push_text_wrap_pos(0.0)
             imgui.text_disabled(chosen.note)

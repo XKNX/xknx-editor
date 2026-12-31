@@ -28,7 +28,7 @@ def _headers(token: str) -> dict[str, Any]:
 
 @pytest.mark.parametrize("token", ["", _TOKEN])
 def test_cursor(token: str) -> None:
-    app = _apps(token)["Cursor (Grok Build)"]
+    app = _apps(token)["Grok Build (Cursor)"]
     entry = {"url": _URL, **_headers(token)}
     assert json.loads(app.snippet) == {"mcpServers": {"xknx-editor": entry}}
     assert app.link is not None
@@ -56,10 +56,10 @@ def test_vs_code(token: str) -> None:
     assert json.loads(unquote(config)) == {"name": "xknx-editor", **entry}
 
 
-@pytest.mark.parametrize("name", ["ChatGPT", "Codex"])
-def test_chatgpt_and_codex_share_a_file_for_the_token(name: str) -> None:
-    app = _apps(_TOKEN)[name]
+def test_chatgpt_and_codex_share_a_file_for_the_token() -> None:
+    app = _apps(_TOKEN)["ChatGPT (Codex)"]
     assert "~/.codex/config.toml" in app.text
+    assert app.command == ""
     assert tomllib.loads(app.snippet) == {
         "mcp_servers": {
             "xknx-editor": {
@@ -72,8 +72,9 @@ def test_chatgpt_and_codex_share_a_file_for_the_token(name: str) -> None:
 
 def test_without_a_token() -> None:
     apps = _apps("")
-    assert apps["ChatGPT"].snippet == _URL
-    assert apps["Codex"].snippet == f"codex mcp add xknx-editor --url {_URL}"
+    chatgpt = apps["ChatGPT (Codex)"]
+    assert chatgpt.snippet == _URL
+    assert chatgpt.command == f"codex mcp add xknx-editor --url {_URL}"
     assert "Authorization" not in "".join(app.snippet for app in apps.values())
 
 
@@ -93,11 +94,11 @@ def test_a_shell_does_not_change_the_token() -> None:
 
 def test_the_file_notes() -> None:
     apps = _apps(_TOKEN)
-    assert all("%USERPROFILE%" in apps[n].note for n in ("ChatGPT", "Codex", "VS Code"))
+    assert all("%USERPROFILE%" in apps[n].note for n in ("ChatGPT (Codex)", "VS Code"))
     # Only a JSON file has one list of servers that others may be in.
     assert "mcpServers" in apps["VS Code"].note
-    assert "mcpServers" not in apps["Codex"].note
-    assert _apps("")["Codex"].note == ""
+    assert "mcpServers" not in apps["ChatGPT (Codex)"].note
+    assert _apps("")["ChatGPT (Codex)"].note == ""
 
 
 def test_without_links_the_file_is_the_way() -> None:

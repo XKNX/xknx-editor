@@ -55,6 +55,7 @@ from xknxeditor.proj import (
     MyKnxError,
     ProjectPasswordRequired,
     ets5_local_sign,
+    ets_local_add,
     ets_local_sign,
     export_knxproj,
     signing_key_is_placeholder,
@@ -1073,12 +1074,19 @@ class KnxprojExportMixin(Declared):
         end_dialog()
 
     def _do_export_via_ets(
-        self, dest: str, session: int, *, accept_untested: bool
+        self,
+        dest: str,
+        session: int,
+        *,
+        accept_untested: bool,
+        add_to_store: bool = False,
+        replace: bool = False,
     ) -> None:
         """Export the project of ``session`` to a temp file, then re-export it through the installed
-        ETS to ``dest``.
+        ETS to ``dest``, or with ``add_to_store`` put it into the project store of ETS 6 instead,
+        with ``replace`` also in place of an earlier state of the same project.
 
-        The installed tool uses the user's licence and must produce a validated certificate.
+        The installed tool uses the user's licence; a file must carry a validated certificate.
         Runs off the UI thread because a run can take minutes.
         """
         if self._myknx_thread and self._myknx_thread.is_alive():
@@ -1162,31 +1170,54 @@ class KnxprojExportMixin(Declared):
                 unsigned_files = result.unverifiable_files
                 # The ETS run itself cannot be interrupted; honour a cancel issued during the
                 # staging export before it starts.
+                self._progress_cancel = None
                 if cancel_requested.is_set():
                     raise ExportCancelled
-                sign = sign_local(
-                    staged,
-                    dest,
-                    build_dir=helper_build_dir(),
-                    password=prepared.password or None,
-                    accept_untested=accept_untested,
-                    progress=stage,
-                )
-                self._last_export_path = dest
-                file_dialogs.saved(dest)
-                self._log.info(
-                    "project exported through the installed ETS",
-                    path=dest,
-                    certificate=sign.certificate_written,
-                    validation=sign.validation_ok,
-                    license=sign.license_name,
-                    devices=sign.licensed_devices,
-                    notes="; ".join(sign.notes),
-                )
-                message = (
-                    f"{through_ets(target).text}\n\n"
-                    f"{S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)}"
-                )
+                if add_to_store:
+                    added = ets_local_add(
+                        staged,
+                        build_dir=helper_build_dir(),
+                        password=prepared.password or None,
+                        accept_untested=accept_untested,
+                        progress=stage,
+                        replace=replace,
+                    )
+                    self._log.info(
+                        "project added to ETS through the installed ETS",
+                        project=added.project_id,
+                        replaced=added.replaced,
+                        license=added.license_name,
+                        devices=added.licensed_devices,
+                        notes="; ".join(added.notes),
+                    )
+                    message = S.MYKNX_ETS_DONE_ADDED.format(
+                        project=added.project_id, name=added.license_name
+                    )
+                    # E.g. a work folder left in the project store to delete by hand.
+                    if added.notes:
+                        message += "\n\n" + "\n".join(added.notes)
+                else:
+                    sign = sign_local(
+                        staged,
+                        dest,
+                        build_dir=helper_build_dir(),
+                        password=prepared.password or None,
+                        accept_untested=accept_untested,
+                        progress=stage,
+                    )
+                    self._last_export_path = dest
+                    file_dialogs.saved(dest)
+                    self._log.info(
+                        "project exported through the installed ETS",
+                        path=dest,
+                        certificate=sign.certificate_written,
+                        validation=sign.validation_ok,
+                        license=sign.license_name,
+                        devices=sign.licensed_devices,
+                        notes="; ".join(sign.notes),
+                    )
+                    done = S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)
+                    message = f"{through_ets(target).text}\n\n{done}"
                 if result.missing_products:
                     message += f"\n\n{missing_products_notice(result.missing_products)}"
                 if result.cleaned_texts:

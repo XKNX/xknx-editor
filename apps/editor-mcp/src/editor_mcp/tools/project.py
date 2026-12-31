@@ -3392,17 +3392,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive", open_world=True)
     def project_export_via_ets(
-        dest: HostPath, accept_untested: bool = False
+        dest: HostPath | None = None,
+        accept_untested: bool = False,
+        add_to_ets: bool = False,
+        replace_in_ets: bool = False,
     ) -> dict[str, Any]:
         """Export the open project through a locally installed, licensed ETS so it is signed and
-        certified with your own licence, lifting the import device cap. ETS 6.4 supports a licensed
+        certified with your own licence, lifting the import device cap, or, with ``add_to_ets``,
+        put it into the project store of ETS 6. ETS 6.4 supports a licensed
         dongle or your saved MyKNX cloud licence; other ETS 6 versions (with ``accept_untested``) and
         ETS 5 require a physical dongle. Keep ETS closed until
         the export finishes. For a cloud licence, first start ETS, sign in to MyKNX and close ETS.
         Restoration needs network access. If sign-in or 2FA is needed, the export stops and asks
         you to sign in in ETS. A locked cloud licence can be recovered at my.knx.org under
         Account > Products > Cloud License: deactivate the active session, then press Refresh
-        in ETS's licence screen. Fails if no validated certificate can be produced. Also fails,
+        in ETS's licence screen. A file export fails if no validated certificate can be
+        produced. Every export also fails,
         before ETS is started and without writing ``dest``, if the project refers to product data
         that is not in the catalog; the error lists the missing references. Add these products to
         the catalog and export again.
@@ -3413,20 +3418,42 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project/20 for version 5, with the same project history entry as project_export_knxproj.
         Returns {status, dest, certificate, validation, license,
         devices, ets_result as in project_export_knxproj} and, only when not empty,
-        cleaned_texts and missing_products as in project_export_knxproj."""
+        cleaned_texts and missing_products as in project_export_knxproj.
+
+        ``add_to_ets=True`` (ETS 6 only, ``dest`` is ignored) puts the project into the project
+        store of the installed ETS 6 instead of writing a file, after the same licence check; ETS
+        shows it at its next start. It fails without changing anything when ETS has a project with
+        the same ID or GUID, or restore points of that ID; export a file then, whose import in ETS
+        offers to replace it or add a copy. With ``replace_in_ets=True`` as well, an earlier state
+        of the same project (the same ID and GUID) is replaced as a whole: ETS then has only this
+        state, and what was changed in ETS since is lost, also the keys of KNX Secure devices
+        programmed there; another project with the ID still stops it. Returns {status:
+        "added_to_ets", project_id, project_path, license, devices, replaced} plus notes,
+        cleaned_texts and missing_products as above."""
         require_project(ctx)
         import shutil
         import tempfile
 
         from xknxeditor.proj import (
+            EtsAddResult,
             EtsExportError,
+            EtsSignResult,
             ets5_local_available,
             ets5_local_sign,
+            ets_local_add,
             ets_local_available,
             ets_local_sign,
             export_knxproj,
         )
 
+        if add_to_ets and not ets_local_available():
+            raise ToolError(
+                "adding to ETS needs Windows with an installed ETS 6 on this same machine"
+            )
+        if not add_to_ets and dest is None:
+            raise ToolError("dest is needed unless add_to_ets is true")
+        if replace_in_ets and not add_to_ets:
+            raise ToolError("replace_in_ets needs add_to_ets")
         if ets_local_available():
             sign_local, target = ets_local_sign, ExportTarget.ETS6
             schema = export_schema()
@@ -3437,9 +3464,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(
                 "no local ETS export available here (needs Windows with an ETS installation)"
             )
-        dest = str(with_ending(dest, ".knxproj"))
+        dest = (
+            None if add_to_ets or dest is None else str(with_ending(dest, ".knxproj"))
+        )
         work = Path(tempfile.mkdtemp(prefix="xknx_etsexport_"))
-        staged = work / Path(dest).name
+        staged = work / (Path(dest).name if dest is not None else "project.knxproj")
 
         unsigned_files: list[str] = []
         cleaned_texts: list[dict[str, str]] = []
@@ -3447,7 +3476,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         try:
             with running_tasks.running(
-                APP_S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name)
+                APP_S.EXPORT_PROGRESS_TEXT.format(name=staged.name)
             ):
                 # The slow ETS run happens after this, when the next export can start.
                 with _exported_copy() as prepared:
@@ -3478,12 +3507,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 without_product.extend(
                     missing_products_data(staged_export.missing_products)
                 )
-                sign = sign_local(
-                    staged,
-                    dest,
-                    build_dir=helper_build_dir(),
-                    password=prepared.password or None,
-                    accept_untested=accept_untested,
+                outcome: EtsAddResult | EtsSignResult = (
+                    ets_local_add(
+                        staged,
+                        build_dir=helper_build_dir(),
+                        password=prepared.password or None,
+                        accept_untested=accept_untested,
+                        replace=replace_in_ets,
+                    )
+                    if dest is None
+                    else sign_local(
+                        staged,
+                        dest,
+                        build_dir=helper_build_dir(),
+                        password=prepared.password or None,
+                        accept_untested=accept_untested,
+                    )
                 )
         except EtsExportError as exc:
             if not unsigned_files:
@@ -3496,7 +3535,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         finally:
             shutil.rmtree(work, ignore_errors=True)
 
-        result: dict[str, Any] = {
+        if isinstance(outcome, EtsAddResult):
+            result: dict[str, Any] = {
+                "status": "added_to_ets",
+                "project_id": outcome.project_id,
+                "project_path": outcome.project_path,
+                "license": outcome.license_name,
+                "devices": outcome.licensed_devices,
+                "replaced": outcome.replaced,
+            }
+            if outcome.notes:
+                result["notes"] = list(outcome.notes)
+            if without_product:
+                result["missing_products"] = without_product
+            if cleaned_texts:
+                result["cleaned_texts"] = cleaned_texts
+            return result
+        sign = outcome
+        result = {
             "status": "exported",
             "dest": dest,
             "certificate": sign.certificate_written,

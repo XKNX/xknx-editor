@@ -250,6 +250,9 @@ msgstr "Öppna Inställningar > MCP-servrar > Lägg till server i ChatGPT-appen 
 msgid "Enter this command in a terminal:"
 msgstr "Ange det här kommandot i en terminal:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Eller ange det här kommandot i en terminal. ChatGPT och Codex använder samma inställningar:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Lägg till detta i filen {file} och starta sedan om appen:"
 
@@ -1654,6 +1657,18 @@ msgstr "Använd den här otestade ETS-versionen ändå"
 
 msgid "Exported through ETS and certified for {name}."
 msgstr "Exporterad via ETS och certifierad för {name}."
+
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Lägg till projektet i ETS 6 i stället för att spara en fil"
+
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "Ersätt en tidigare version av projektet i ETS 6"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "ETS 6 har då bara den här versionen: det som har ändrats där sedan dess går förlorat, även nycklarna till KNX Secure-enheter som programmerats där."
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "Projektet finns nu i ETS 6 med ID:t {project}, licensierat för {name}. Öppna det i ETS 6."
 
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Ingen installerad ETS hittades, eller så är detta inte Windows."

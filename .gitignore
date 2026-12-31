@@ -59,6 +59,7 @@ packages/*/src/**/*.json
 !packages/vendor/src/xknxeditor/vendor/mdt/display-text-widths.json
 !packages/vendor/src/xknxeditor/vendor/mdt/layout-map.json
 !packages/vendor/src/xknxeditor/vendor/mdt/status-map.json
+!packages/gira-x1/src/xknxeditor/gira_x1/gira_logic/dpt_table.json
 
 # Local runtime data (settings + imgui layout, catalog .knxprod store)
 config/

@@ -7,11 +7,14 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from editor_gui import host
+from editor_gui.plugins.gira_x1.plugin import GiraX1Plugin
 from editor_gui.plugins.home_assistant.plugin import (
     HomeAssistantPlugin,
     active_host_link,
     host_socket,
 )
+from xknxeditor.gira_x1.wiring import build_gira_x1
+from xknxeditor.gira_x1.wiring import register_tools as gira_x1_tools
 from xknxeditor.home_assistant.wiring import build_home_assistant, register_tools
 
 if TYPE_CHECKING:
@@ -42,6 +45,7 @@ INTEGRATIONS: tuple[GuiIntegration, ...] = (
         register_tools,
         program_socket=host_socket,
     ),
+    GuiIntegration(lambda: True, build_gira_x1, GiraX1Plugin.attach, gira_x1_tools),
 )
 
 

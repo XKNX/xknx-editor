@@ -43,6 +43,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
+from editor_gui.widgets.fonts import text_font_files
 from editor_gui.widgets.icon_button import ICON_INFO
 from editor_gui.widgets.tables import (
     begin_data_table,
@@ -1316,6 +1317,11 @@ class TelegramView:
             MonitorKind.ACTIVITY: S.MONITOR_TAB_ACTIVITY,
         }[self.kind]
         page_text = S.PRINT_PAGE
+        fonts = text_font_files()
+        self._message = None
+
+        def tell_missing(_characters: set[str]) -> None:
+            self._message = (S.PRINT_CHARACTERS_MISSING, True)
 
         def work() -> None:
             try:
@@ -1336,6 +1342,8 @@ class TelegramView:
                     page_label=lambda page: page_text.format(page=page),
                     title=title,
                     wrapped=wrapped,
+                    fonts=fonts,
+                    on_missing=tell_missing,
                 )
                 stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
                 # A folder only the user can read (mode 0700). It stays until the editor ends, as

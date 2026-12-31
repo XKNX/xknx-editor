@@ -361,6 +361,9 @@ msgstr "V aplikaciji ChatGPT v tem računalniku odprite Nastavitve > Strežniki 
 msgid "Enter this command in a terminal:"
 msgstr "Vnesite ta ukaz v terminal:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Ali pa vnesite ta ukaz v terminal. ChatGPT in Codex uporabljata iste nastavitve:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Dodajte to v datoteko {file} in nato znova zaženite aplikacijo:"
 
@@ -1733,6 +1736,18 @@ msgstr "Vseeno uporabi to nepreizkušeno različico ETS"
 
 msgid "Exported through ETS and certified for {name}."
 msgstr "Izvoženo prek ETS in potrjeno za {name}."
+
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Dodaj projekt v ETS 6 namesto shranjevanja datoteke"
+
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "Zamenjaj prejšnje stanje projekta v ETS 6"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "ETS 6 bo nato imel samo to stanje: kar je bilo tam od takrat spremenjeno, se izgubi, tudi ključi naprav KNX Secure, ki so bile tam programirane."
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "Projekt je zdaj v ETS 6 z ID {project}, licenciran za {name}. Odprite ga v ETS 6."
 
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Nameščenega ETS ni bilo mogoče najti ali pa to ni Windows."

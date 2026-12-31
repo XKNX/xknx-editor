@@ -969,7 +969,9 @@ def write_project_store(
     over from it what this writer does not own -- a stream type it does not model yet, a manufacturer
     folder it could not resolve, the files in ``BinaryData``/``UserFiles``/``AddinData``. Without
     them ETS reports the project as damaged. Not taken over are the streams of areas that are gone
-    (only this writer names files so) and the old files of a manufacturer whose folder is written.
+    (only this writer names files so), the old file of a section that is empty now (``U``, ``PT``;
+    those in ``_ETS5_LEGACY_STREAMS`` keep theirs) and the old files of a manufacturer whose folder
+    is written.
     ``False`` (for a new copy) refuses when the slot is already taken, so a slot occupied between
     picking the id and writing is never clobbered.
 
@@ -1056,10 +1058,14 @@ def write_project_store(
             if not overwrite:
                 raise FileExistsError(f"store folder already exists: {dest_dir}")
             area = re.compile(rf"{re.escape(built.pid)}-0_A-\d+(\.ets5hash)?\Z")
+            # These have only their hash (see write_store_stream): the old file does not belong to it.
+            emptied = {name for name, data in built.streams.items() if not data}
+            # Of these the old file can hold data of ETS that the editor does not have.
+            emptied.difference_update(_ETS5_LEGACY_STREAMS)
             keep_the_rest(
                 dest_dir,
                 new,
-                dropped=lambda name: area.match(name) is not None,
+                dropped=lambda name: name in emptied or area.match(name) is not None,
                 replaced=manufacturer_folders,
             )
         exchange(dest_dir, new, replace=overwrite)

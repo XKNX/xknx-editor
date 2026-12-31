@@ -250,6 +250,9 @@ msgstr "Nell'app ChatGPT su questo computer, aprire Impostazioni > Server MCP > 
 msgid "Enter this command in a terminal:"
 msgstr "Inserire questo comando in un terminale:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Oppure inserire questo comando in un terminale. ChatGPT e Codex usano le stesse impostazioni:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Aggiungere questo al file {file}, quindi riavviare l'app:"
 
@@ -1659,6 +1662,18 @@ msgstr "Usa comunque questa versione di ETS non testata"
 
 msgid "Exported through ETS and certified for {name}."
 msgstr "Esportato tramite ETS e certificato per {name}."
+
+msgid "Add the project to ETS 6 instead of saving a file"
+msgstr "Aggiungi il progetto a ETS 6 invece di salvare un file"
+
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "Sostituisci uno stato precedente del progetto in ETS 6"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "ETS 6 avrà poi solo questo stato: ciò che è stato modificato lì nel frattempo va perso, anche le chiavi dei dispositivi KNX Secure programmati lì."
+
+msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
+msgstr "Il progetto è ora in ETS 6 con l’ID {project}, con licenza per {name}. Aprirlo in ETS 6."
 
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Nessuna ETS installata trovata, oppure questo non è Windows."

@@ -22,6 +22,7 @@ from xknxeditor.proj.core.ets_export import (
     detect_ets,
     detect_ets5,
     ets5_local_sign,
+    ets_local_add,
     ets_local_sign,
 )
 
@@ -359,8 +360,61 @@ def test_timeout_reports_uncertain_session_and_preserves_files(
         ets_local_sign(source, dest, build_dir=tmp_path)
     assert stopped.is_set()
     assert "deactivate the active session" in str(exc.value)
+    assert ".xknxtmp" not in str(exc.value)
     assert dest.read_bytes() == b"previous export"
     assert source.read_bytes() == b"input"
+
+
+def test_a_timeout_in_the_project_store_tells_what_to_look_at(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "in.knxproj"
+    source.write_bytes(b"input")
+    stopped = Event()
+
+    class BlockingProc:
+        @property
+        def stdout(self) -> Iterator[str]:
+            yield "STAGE=export\n"
+            stopped.wait(60)
+
+        def kill(self) -> None:
+            stopped.set()
+
+    _patch_run(monkeypatch, tmp_path, [], write_output=False)
+    monkeypatch.setattr(ets_export.subprocess, "Popen", lambda *a, **k: BlockingProc())
+    monkeypatch.setattr(ets_export, "_RUN_TIMEOUT", 0.02)
+    with pytest.raises(EtsExportError, match=r"ending in \.xknxtmp with a folder old"):
+        ets_local_add(source, build_dir=tmp_path, replace=True)
+    assert stopped.is_set()
+
+
+def test_a_helper_that_hangs_after_finishing_still_succeeds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "in.knxproj"
+    source.write_bytes(b"input")
+    stopped = Event()
+
+    class HangingProc:
+        @property
+        def stdout(self) -> Iterator[str]:
+            yield "LICENSE_NAME=Owner\n"
+            yield "PROJECT_ID=P-02DF\n"
+            yield "PROJECT_PATH=C:\\store\\P-02DF\n"
+            yield "KEPT_IN_ETS=true\n"
+            yield "STATUS=ok\n"
+            stopped.wait(60)
+
+        def kill(self) -> None:
+            stopped.set()
+
+    _patch_run(monkeypatch, tmp_path, [], write_output=False)
+    monkeypatch.setattr(ets_export.subprocess, "Popen", lambda *a, **k: HangingProc())
+    monkeypatch.setattr(ets_export, "_RUN_TIMEOUT", 0.05)
+    added = ets_local_add(source, build_dir=tmp_path)
+    assert stopped.is_set()
+    assert (added.project_id, added.project_path) == ("P-02DF", "C:\\store\\P-02DF")
 
 
 def test_run_is_logged_without_the_password(
@@ -553,3 +607,90 @@ def test_the_helpers_take_no_password_on_the_command_line(name: str) -> None:
     source = Path(ets_export.__file__).with_name(name).read_text(encoding="utf-8")
     assert 'arg == "--password-stdin"' in source
     assert '"--password"' not in source
+
+
+@pytest.mark.parametrize(
+    ("replace", "option"), [(False, "--keep-in-ets"), (True, "--replace-in-ets")]
+)
+def test_a_project_is_added_to_ets_without_an_output_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replace: bool, option: str
+) -> None:
+    source = tmp_path / "in.knxproj"
+    source.write_bytes(b"zip")
+    _patch_run(
+        monkeypatch,
+        tmp_path,
+        [
+            "STAGE=saving",
+            "LICENSE_NAME=Owner",
+            "LICENSE_NUMBER=42",
+            "LICENSED_DEVICES=255",
+            "PROJECT_ID=P-02DF",
+            r"PROJECT_PATH=C:\ProgramData\KNX\ETS6\ProjectStore\P-02DF",
+            "KEPT_IN_ETS=true",
+            f"REPLACED={'true' if replace else 'false'}",
+            "NOTE=done",
+            "STATUS=ok",
+        ],
+        write_output=False,
+    )
+    commands: list[list[str]] = []
+    popen = ets_export.subprocess.Popen
+
+    def record(cmd: list[str], *args: Any, **options: Any) -> Any:
+        commands.append(cmd)
+        return popen(cmd, *args, **options)
+
+    monkeypatch.setattr(ets_export.subprocess, "Popen", record)
+    stages: list[str] = []
+    result = ets_local_add(
+        source, build_dir=tmp_path, progress=stages.append, replace=replace
+    )
+    assert result == ets_export.EtsAddResult(
+        project_id="P-02DF",
+        project_path=r"C:\ProgramData\KNX\ETS6\ProjectStore\P-02DF",
+        license_name="Owner",
+        license_number="42",
+        licensed_devices=255,
+        notes=("done",),
+        replaced=replace,
+    )
+    (cmd,) = commands
+    assert cmd[2:] == [str(source.resolve()), option]
+    assert stages == ["saving"]
+
+
+@pytest.mark.parametrize(
+    ("lines", "message"),
+    [
+        (
+            [
+                "ERROR=ETS already has a project with the ID P-02DF; nothing was added.",
+                "STATUS=failed",
+            ],
+            "ETS already has a project with the ID P-02DF",
+        ),
+        (
+            ["LICENSE_NAME=Owner", "STATUS=ok"],
+            "did not confirm that ETS has the project",
+        ),
+        (
+            ["KEPT_IN_ETS=true", r"PROJECT_PATH=C:\store\P-02DF", "STATUS=ok"],
+            "did not confirm that ETS has the project",
+        ),
+    ],
+)
+def test_adding_to_ets_fails_unless_the_helper_confirms_it(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    lines: list[str],
+    message: str,
+) -> None:
+    source = tmp_path / "in.knxproj"
+    source.write_bytes(b"zip")
+    failed = lines[-1] != "STATUS=ok"
+    _patch_run(
+        monkeypatch, tmp_path, lines, returncode=2 if failed else 0, write_output=False
+    )
+    with pytest.raises(EtsExportError, match=message):
+        ets_local_add(source, build_dir=tmp_path)

@@ -22,7 +22,7 @@ The launcher sets up the host and languages. Each interface must show `Start.mes
 
 ## Plugin architecture
 
-Features live under `src/editor_gui/plugins/<name>/`, one directory per plugin. Current plugins: `catalog`, `project`, `connection`, `monitor`, `keyring`, `signing`, `backups`, `recover`, `cockpit`, `health`, `bus_diagram`, `timeline`, `logger`, `home_assistant` (plus `base`, and the MCP server in `apps/editor-mcp`). (The old `proxy`, `virtual`, `cat` and `network` plugins were removed; the network capture is now the Monitor's Group Monitor + Bus Activity.) A plugin typically has:
+Features live under `src/editor_gui/plugins/<name>/`, one directory per plugin. Current plugins: `catalog`, `project`, `connection`, `monitor`, `keyring`, `signing`, `backups`, `recover`, `cockpit`, `health`, `bus_diagram`, `timeline`, `logger`, `home_assistant`, `gira_x1` (plus `base`, and the MCP server in `apps/editor-mcp`). (The old `proxy`, `virtual`, `cat` and `network` plugins were removed; the network capture is now the Monitor's Group Monitor + Bus Activity.) A plugin typically has:
 - `plugin.py` — lifecycle class implementing the `Plugin` protocol (`packages/editor-app/src/xknxeditor/app/plugins/base/registry.py`): `__init__(self, api: PluginAPI)`, a `panels` property, `on_load`/`on_unload`
 - `service.py` — plugin logic decoupled from imgui, sometimes exposed to other plugins as a shared service on `PluginAPI` (e.g. `connection`, `catalog`, `project`, `log`)
 - `strings.py` — user-facing strings for this plugin's i18n domain (see below)

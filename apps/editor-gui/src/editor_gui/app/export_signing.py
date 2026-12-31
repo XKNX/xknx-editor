@@ -174,6 +174,8 @@ class ExportSigningMixin(Declared):
         ``session`` to ``dest``."""
         self._export_pending = (dest, session)
         self._myknx_prompt_requested = True
+        # Replacing loses what was changed in ETS, so it is asked for again on every export.
+        self._ets_replace_in_store = False
         # Re-probe for a local ETS each time the dialog opens, so installing ETS (or the .NET SDK)
         # between opens is picked up without restarting the app.
         self._ets_install_checked = False
@@ -380,15 +382,22 @@ class ExportSigningMixin(Declared):
             self._render_myknx_oauth_modal()
         imgui.spacing()
         self._render_remove_unused()
+        # Version 6 can take the project into its project store instead of a file.
+        add_to_store = (
+            way is ExportWay.ETS
+            and target is ExportTarget.ETS6
+            and self._ets_add_to_store
+        )
         imgui.spacing()
-        _render_outcome(way_outcome(target, way, signing_key=has_key))
+        if not add_to_store:
+            _render_outcome(way_outcome(target, way, signing_key=has_key))
         if target is not ExportTarget.EDITOR and way.needs_key:
             _dim_text(S.EXPORT_BEFORE_NOTE)
 
         dongle = way is ExportWay.DONGLE
         ready = way is not ExportWay.MYKNX or (bool(selected_pid) and not logging_in)
         clicked = dialog_buttons(
-            S.MYKNX_DONGLE_EXPORT_STORE if dongle else S.BTN_EXPORT,
+            S.MYKNX_DONGLE_EXPORT_STORE if dongle or add_to_store else S.BTN_EXPORT,
             S.BTN_CANCEL,
             enabled=[ready, True],
         )
@@ -401,7 +410,11 @@ class ExportSigningMixin(Declared):
                 # certificate.
                 self._ets_is5 = target is ExportTarget.ETS5
                 self._do_export_via_ets(
-                    dest, session, accept_untested=self._ets_accept_untested
+                    dest,
+                    session,
+                    accept_untested=self._ets_accept_untested,
+                    add_to_store=add_to_store,
+                    replace=add_to_store and self._ets_replace_in_store,
                 )
             elif dongle:
                 # The dongle way writes the project into the ETS 6 ProjectStore instead of a file.
@@ -759,6 +772,18 @@ class ExportSigningMixin(Declared):
             _, self._ets_accept_untested = checkbox(
                 S.MYKNX_ETS_ACCEPT_UNTESTED, self._ets_accept_untested
             )
+        if not is5:
+            _, self._ets_add_to_store = checkbox(
+                S.MYKNX_ETS_ADD_TO_STORE, self._ets_add_to_store
+            )
+            if self._ets_add_to_store:
+                imgui.indent()
+                _, self._ets_replace_in_store = checkbox(
+                    S.MYKNX_ETS_REPLACE_IN_STORE, self._ets_replace_in_store
+                )
+                if self._ets_replace_in_store:
+                    _dim_text(S.MYKNX_ETS_REPLACE_HINT)
+                imgui.unindent()
 
     def _render_signing_key_modal(self) -> None:
         """Signing-key manager (view/edit/save/extract) as a dialog, opened from Settings,
