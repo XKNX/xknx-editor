@@ -88,7 +88,8 @@ _KEY_PROPERTY = "|".join(map(str, sorted(_KEY_PROPERTIES)))
 _PROPERTY_DATA = re.compile(
     rf"(\bproperty_id=\"?(?:{_KEY_PROPERTY})\b[^<>()]*?\bdata=)"
     rf"(?:\"(?P<hex>[0-9a-f]{{{2 * _KEY_LENGTH},}})\""
-    r"|(?P<repr>b(?P<quote>['\"]).*?(?P=quote)(?=[,)])))",
+    # An octet can be a quote (escaped) or a comma: the text ends at the first bare quote.
+    r"|(?P<repr>b(?P<quote>['\"])(?:\\.|(?!(?P=quote))[^\\])*(?P=quote)))",
     re.DOTALL,
 )
 
