@@ -21,12 +21,14 @@ from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.csv_file import csv_text
 from xknxeditor.app.device import UnloadedDevice, device_label
+from xknxeditor.app.hardware_text import current_text
 from xknxeditor.app.i18n import get_locale, in_locale
 from xknxeditor.app.plugins.health.messages import S
 from xknxeditor.app.plugins.health.type_sizes import find_size_mismatches
 from xknxeditor.app.plugins.project.ip_text import ip_fault_text
 from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.proj.core.addressing import is_group_address, parse_ia
+from xknxeditor.proj.core.bus_load import BusCurrents
 from xknxeditor.proj.core.ip_settings import (
     IpFault,
     address_fault,
@@ -64,6 +66,7 @@ CHECK_ROUTER_WITHOUT_SECURED_ROUTING = "router_without_secured_routing"
 CHECK_SECURE_TABLES_TOO_SMALL = "secure_tables_too_small"
 CHECK_GROUP_TABLES_TOO_SMALL = "group_tables_too_small"
 CHECK_SIZE_MISMATCH = "size_mismatch"
+CHECK_BUS_CURRENT = "bus_current_too_low"
 CHECK_MISSING_APPLICATION = "missing_application"
 CHECK_DOWNLOAD_PENDING = "download_pending"
 CHECK_UNLINKED_OBJECTS = "unlinked_objects"
@@ -85,6 +88,7 @@ CHECKS = (
     CHECK_SECURE_TABLES_TOO_SMALL,
     CHECK_GROUP_TABLES_TOO_SMALL,
     CHECK_SIZE_MISMATCH,
+    CHECK_BUS_CURRENT,
     CHECK_NO_ADDRESS,
     CHECK_MISSING_APPLICATION,
     CHECK_DOWNLOAD_PENDING,
@@ -133,6 +137,7 @@ def check_names() -> Mapping[str, str]:
             CHECK_SECURE_TABLES_TOO_SMALL: S.CHECK_SECURE_TABLES_TOO_SMALL,
             CHECK_GROUP_TABLES_TOO_SMALL: S.CHECK_GROUP_TABLES_TOO_SMALL,
             CHECK_SIZE_MISMATCH: S.CHECK_SIZE_MISMATCH,
+            CHECK_BUS_CURRENT: S.CHECK_BUS_CURRENT,
             CHECK_NO_ADDRESS: S.CHECK_NO_ADDRESS,
             CHECK_MISSING_APPLICATION: S.CHECK_MISSING_APPLICATION,
             CHECK_DOWNLOAD_PENDING: S.CHECK_DOWNLOAD_PENDING,
@@ -154,6 +159,8 @@ def check_description(check: str) -> str:
     tell it all ("" for the others)."""
     if check == CHECK_UNLINKED_OBJECTS:
         return S.CHECK_UNLINKED_OBJECTS_HINT
+    if check == CHECK_BUS_CURRENT:
+        return S.CHECK_BUS_CURRENT_HINT
     if check == CHECK_NO_VALUE_SOURCE:
         return S.CHECK_NO_VALUE_SOURCE_HINT
     if check == CHECK_SECURE_TABLES_TOO_SMALL:
@@ -180,6 +187,11 @@ class Finding:
     device_node_id: int | None = None  # navigation target (select this device) when set
     ga_id: int | None = None  # navigation target (select this group address) when set
     check: str = ""  # one of CHECKS
+    # A line or segment without enough bus current: its line, the segment (navigation target)
+    # and the currents.
+    line_id: int | None = None
+    segment_id: int | None = None
+    bus_currents: BusCurrents | None = None
 
 
 @dataclass(frozen=True)
@@ -507,7 +519,10 @@ class HealthService:
         # thousands of queries after each edit.
         links = self._project.device_links()
         return HealthSnapshot(
-            tuple(self._device_findings(devices, links, active_objects)),
+            (
+                *self._device_findings(devices, links, active_objects),
+                *self._check_bus_currents(),
+            ),
             tuple(
                 (
                     ga.id,
@@ -823,6 +838,25 @@ class HealthService:
             )
         ]
 
+    def _check_bus_currents(self) -> list[Finding]:
+        """Segments whose devices need more bus current than their power supplies give."""
+        return [
+            Finding(
+                Severity.WARNING,
+                "bus-current",
+                S.HEALTH_BUS_CURRENT.format(
+                    line=segment.label,
+                    needed=current_text(segment.currents.known_ma, False, ""),
+                    supplied=current_text(segment.currents.supplied_ma, False, ""),
+                ),
+                check=CHECK_BUS_CURRENT,
+                line_id=segment.line_id,
+                segment_id=segment.segment_id,
+                bus_currents=segment.currents,
+            )
+            for segment in self._project.underpowered_segments()
+        ]
+
     def _check_missing_apps(self) -> list[Finding]:
         """Every device whose product data is missing or damaged, as the trees mark it."""
         return [
@@ -886,6 +920,7 @@ type _Address = tuple[int, str, str, bool, int, bool]
 class HealthSnapshot:
     """Request-local values only. A late result never updates the panel's cache."""
 
+    # Those of the devices, lines and segments.
     device_findings: tuple[Finding, ...]
     addresses: tuple[_Address, ...]
     links: tuple[DeviceLinkInfo, ...]

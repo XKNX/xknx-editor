@@ -159,11 +159,13 @@ if TYPE_CHECKING:
     from concurrent.futures import Future
 
     from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
+    from editor_gui.plugins.project.ui.beg_dali import BegDaliPanel
     from editor_gui.plugins.project.ui.carel import CarelPanel
     from editor_gui.plugins.project.ui.configure import ProgramRequest
     from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
     from editor_gui.plugins.project.ui.griesser import GriesserPanel
+    from editor_gui.plugins.project.ui.griesser_jax import GriesserJaxPanel
     from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
     from editor_gui.plugins.project.ui.siemens_dali import SiemensDaliPanel
     from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
@@ -463,6 +465,8 @@ class ProjectPlugin(ParamEdits):
             render_abb_ibus=self._render_abb_ibus_tab,
             render_carel=self._render_carel_tab,
             render_griesser=self._render_griesser_tab,
+            render_griesser_jax=self._render_griesser_jax_tab,
+            render_beg_dali=self._render_beg_dali_tab,
             render_plugin_params=self._render_plugin_params_tab,
             has_plugin_params=lambda d: (
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
@@ -1762,13 +1766,15 @@ class ProjectPlugin(ParamEdits):
     @functools.cached_property
     def _abb_ibus_panel(self) -> "AbbIbusPanel":
         from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
+        from xknxeditor.app.plugins.project.abb_ibus.session import AbbIbusSessions
 
         api = self._api
         return AbbIbusPanel(
-            self._run_abb_ibus,
-            _generation=lambda: api.project.generation,
-            _project=api.project,
-            _connection_open=lambda: api.connection.xknx is not None,
+            AbbIbusSessions(
+                self._run_abb_ibus,
+                api.project,
+                connection_open=lambda: api.connection.xknx is not None,
+            )
         )
 
     def _render_abb_ibus_tab(self, device: "Device") -> None:
@@ -1796,6 +1802,24 @@ class ProjectPlugin(ParamEdits):
 
     def _render_griesser_tab(self, device: "Device") -> None:
         self._griesser_panel.render(device, self._api.project)
+
+    @functools.cached_property
+    def _griesser_jax_panel(self) -> "GriesserJaxPanel":
+        from editor_gui.plugins.project.ui.griesser_jax import GriesserJaxPanel
+
+        return GriesserJaxPanel()
+
+    def _render_griesser_jax_tab(self, device: "Device") -> None:
+        self._griesser_jax_panel.render(device, self._api.project)
+
+    @functools.cached_property
+    def _beg_dali_panel(self) -> "BegDaliPanel":
+        from editor_gui.plugins.project.ui.beg_dali import BegDaliPanel
+
+        return BegDaliPanel()
+
+    def _render_beg_dali_tab(self, device: "Device") -> None:
+        self._beg_dali_panel.render(device, self._api.project)
 
     def _run_abb_ibus(
         self,

@@ -12,8 +12,12 @@ from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import (
     line_count as siemens_classic_line_count,
 )
 from xknxeditor.app.plugin_params import mapping_for_device
+from xknxeditor.app.plugins.project.service_mixins.beg_dali import is_beg_dali
 from xknxeditor.app.plugins.project.service_mixins.carel import is_carel
 from xknxeditor.app.plugins.project.service_mixins.griesser import is_griesser
+from xknxeditor.app.plugins.project.service_mixins.griesser_jax import (
+    is_griesser_jax,
+)
 from xknxeditor.app.plugins.project.smarttouch import is_smarttouch
 from xknxeditor.dali.gira_model import line_count as gira_dali_line_count
 from xknxeditor.dali.profiles import (
@@ -45,6 +49,8 @@ class ToolTab(Enum):
     SIEMENS_DALI = "DALI (Siemens)"
     CAREL = "Carel"
     GRIESSER = "Griesser"
+    GRIESSER_JAX = "Griesser JAX"
+    BEG_DALI = "B.E.G. DALI"
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,9 +82,15 @@ def manufacturer_tool(
         return ManufacturerTool(coverage, ToolTab.PLUGIN_CONFIG)
     if is_carel(device):
         return ManufacturerTool(Coverage.FULL, ToolTab.CAREL)
+    if is_griesser_jax(device):
+        # Its configuration is shown and programmed, but changed only with the app.
+        return ManufacturerTool(Coverage.PARTIAL, ToolTab.GRIESSER_JAX)
     if is_griesser(device):
         # The manufacturer also programs the device with its plug-in.
         return ManufacturerTool(Coverage.PARTIAL, ToolTab.GRIESSER)
+    if is_beg_dali(device):
+        # Its configuration is changed here, but programmed only with the manufacturer's app.
+        return ManufacturerTool(Coverage.PARTIAL, ToolTab.BEG_DALI)
     if is_dali_dca_app(app_id):
         coverage = Coverage.READ_ONLY if is_read_only(app_id) else Coverage.PARTIAL
         return ManufacturerTool(coverage, ToolTab.DALI)

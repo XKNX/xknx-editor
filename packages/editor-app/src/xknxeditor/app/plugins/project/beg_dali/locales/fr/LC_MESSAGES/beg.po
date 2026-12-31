@@ -1,0 +1,917 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg 1.0\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "%-value down"
+msgstr "valeur % diminution"
+
+msgid "%-value up"
+msgstr "valeur % augmentation"
+
+msgid "0 s"
+msgstr "0 sec"
+
+msgid "0-10V mode active"
+msgstr "Mode 0-10 V actif"
+
+msgid "1"
+msgstr "1"
+
+msgid "10 s (at 10%)"
+msgstr "10 sec (à 10%)"
+
+msgid "2"
+msgstr "2"
+
+msgid "3"
+msgstr "3"
+
+msgid "4"
+msgstr "4"
+
+msgid "Activated"
+msgstr "activée"
+
+msgid "Activated | Master mode"
+msgstr "Activée | Master mode"
+
+msgid "Active LED stripes"
+msgstr "Bandes LED actives"
+
+msgid "Alarm 0"
+msgstr "Alarme 0"
+
+msgid "Alarm 0 Enable"
+msgstr "Activer l'alarme 0"
+
+msgid "Alarm 0 hystersis"
+msgstr "Hystérésis de l'alarme 0"
+
+msgid "Alarm 0 type"
+msgstr "Type d'alarme 0"
+
+msgid "Alarm 1"
+msgstr "Alarme 1"
+
+msgid "Alarm 1 Enable"
+msgstr "Activer l'alarme 1"
+
+msgid "Alarm 1 hystersis"
+msgstr "Hystérésis de l'alarme 1"
+
+msgid "Alarm 1 type"
+msgstr "Type d'alarme 1"
+
+msgid "Alarm 2"
+msgstr "Alarme 2"
+
+msgid "Alarm 2 Enable"
+msgstr "Activer l'alarme 2"
+
+msgid "Alarm 2 hystersis"
+msgstr "Hystérésis de l'alarme 2"
+
+msgid "Alarm 2 type"
+msgstr "Type d'alarme 2"
+
+msgid "Alarm 3"
+msgstr "Alarme 3"
+
+msgid "Alarm 3 Enable"
+msgstr "Activer l'alarme 3"
+
+msgid "Alarm 3 hystersis"
+msgstr "Hystérésis de l'alarme 3"
+
+msgid "Alarm 3 type"
+msgstr "Type d'alarme 3"
+
+msgid "Alarm Report Enable"
+msgstr "Activer le rapport d'alarme"
+
+msgid "Alarm report time"
+msgstr "Heure du rapport d'alarme"
+
+msgid "Ambient light measurement"
+msgstr "Mesure de la luminosité ambiante"
+
+msgid "Application controller"
+msgstr "Contrôleur d'application"
+
+msgid "B.E.G. Relay"
+msgstr "Relais B.E.G."
+
+msgid "Back LED"
+msgstr "LED à l'arrière"
+
+msgid "Basic settings"
+msgstr "Paramètres de base"
+
+msgid "Behaviour upon voltage loss"
+msgstr "Comportement à la défaillance de tension"
+
+msgid "Behaviour when locking"
+msgstr "Comportement lors du verrouillage"
+
+msgid "Behaviour when unlocking"
+msgstr "Comportement lors du déverrouillage"
+
+msgid "Blackboard light"
+msgstr "Lumière de tableau"
+
+msgid "Brightness set value 2"
+msgstr "Valeur de consigne de luminosité 2"
+
+msgid "Brightness set value 3"
+msgstr "Valeur de consigne de luminosité 3"
+
+msgid "Brightness set value 4"
+msgstr "Valeur de consigne de luminosité 4"
+
+msgid "Brightness set-value"
+msgstr "Valeur de consigne luminosité"
+
+msgid "Brightness-dependent switch-off"
+msgstr "Extinction en fonction de la luminosité"
+
+msgid "Brightness-dependent switch-on"
+msgstr "Allumage en fonction de la luminosité"
+
+msgid "Broadcast"
+msgstr "Broadcast"
+
+msgid "Burn-in time (hours)"
+msgstr "Temps de rodage (heures)"
+
+msgid "Button Press Enable"
+msgstr "Bouton-poussoir pression active"
+
+msgid "Button Release Enable"
+msgstr "Bouton-poussoir relâchement actif"
+
+msgid "Button lock detection active"
+msgstr "Bouton détection de verrouillage activé"
+
+msgid "Calculated"
+msgstr "Calculée"
+
+msgid "Celsius:"
+msgstr "Celsius :"
+
+msgid "Central-off"
+msgstr "OFF central"
+
+msgid "Central-off delay"
+msgstr "Délai OFF central"
+
+msgid "Channel 1"
+msgstr "Canal 1"
+
+msgid "Channel 2"
+msgstr "Canal 2"
+
+msgid "Channel 3"
+msgstr "Canal 3"
+
+msgid "Colour Sensor"
+msgstr "Capteur de couleur"
+
+msgid "Colour control"
+msgstr "Contrôle de couleur"
+
+msgid "Control Device General"
+msgstr "Appareil de contrôle - général -"
+
+msgid "Control type"
+msgstr "Type de contrôle"
+
+msgid "Coolest colour temperature"
+msgstr "Température de couleur la plus froide"
+
+msgid "Current monitor Active"
+msgstr "Surveillance de courant active"
+
+msgid "Cut-Off"
+msgstr "Cut-Off"
+
+msgid "DA-BMS-230/KNX REG DALI-2"
+msgstr "DA-BMS-230/KNX REG DALI-2"
+
+msgid "DA-MM-230/KNX REG DALI-2"
+msgstr "DA-MM-230/KNX REG DALI-2"
+
+msgid "DA-SM-DUO-230/KNX REG DALI-2"
+msgstr "DA-SM-DUO-230/KNX REG DALI-2"
+
+msgid "DA64-230/KNX REG"
+msgstr "DA64-230/KNX REG"
+
+msgid "DISABLE"
+msgstr "DESACTIVER"
+
+msgid "DT Delay"
+msgstr "Retard TD"
+
+msgid "DT Interval"
+msgstr "Intervalle TD"
+
+msgid "Days:"
+msgstr "Jours :"
+
+msgid "Deactivated"
+msgstr "désactivée"
+
+msgid "Deactivated | Slave mode"
+msgstr "Désactivée | Slave mode"
+
+msgid "Dead Time"
+msgstr "Durée temps mort"
+
+msgid "Delayed off (min)"
+msgstr "Délai d'extinction en minutes"
+
+msgid "Delayed off (s)"
+msgstr "Délai d'extinction en secondes"
+
+msgid "Delayed off time"
+msgstr "Durée de délai d'extinction"
+
+msgid "Delayed on"
+msgstr "Délai d'allumage"
+
+msgid "Device Type does not match!"
+msgstr "Le type d'unité ne correspond pas !"
+
+msgid "Dimming speed"
+msgstr "Vitesse de gradation"
+
+msgid "Double Press Enable"
+msgstr "Double pression active"
+
+msgid "Double Time"
+msgstr "Durée double"
+
+msgid "EM Level"
+msgstr "Niveau ES"
+
+msgid "Emergency Light Control"
+msgstr "Contrôle d'éclairage de secours"
+
+msgid "Emergency light"
+msgstr "Luminaire de secours"
+
+msgid "Emergency light (B.E.G.)"
+msgstr "Luminaire de sécurité (B.E.G.)"
+
+msgid "Event Priority 2"
+msgstr "Evènement Priorité 2"
+
+msgid "Event Priority 3"
+msgstr "Evènement Priorité 3"
+
+msgid "Event Priority 4"
+msgstr "Evènement Priorité 4"
+
+msgid "Event Priority 5"
+msgstr "Evènement Priorité 5"
+
+msgid "Event Scheme 0 (Instant Type and Instance Number)"
+msgstr "Evènement Schéma 0 (Instance Type et Instance Numéro)"
+
+msgid "Event Scheme 1 (Short Address and Instant Type)"
+msgstr "Evènement Schéma 1 (Adresse coute et Instance Type)"
+
+msgid "Event Scheme 2 (Short Address and Instant Number)"
+msgstr "Evènement Schéma 2 (Adresse coute et Instance Numéro)"
+
+msgid "Event Scheme 3 (Device Group and Instance Type)"
+msgstr "Evènement Schéma 3 (Groupe d'appareil et Instance Type)"
+
+msgid "Event Scheme 4 (Instant Group and Instance Type)"
+msgstr "Evènement Schéma 4 (Instance Groupe et Instance Type)"
+
+msgid "Extended settings (1)"
+msgstr "Réglages étendus (1)"
+
+msgid "Extended settings (2)"
+msgstr "Réglages étendus (2)"
+
+msgid "FT Delay"
+msgstr "Retard TF"
+
+msgid "FT Interval"
+msgstr "Intervalle TF"
+
+msgid "Fade rate"
+msgstr "Ratio de fondu"
+
+msgid "Fade time"
+msgstr "Temps de fondu"
+
+msgid "Falling edge"
+msgstr "Front descendant"
+
+msgid "Falling edge OFF"
+msgstr "Front descendant OFF"
+
+msgid "Falling edge ON"
+msgstr "Front descendant ON"
+
+msgid "Fast"
+msgstr "Vite"
+
+msgid "Fast Fade Time"
+msgstr "Temps de fondu rapide"
+
+msgid "Fluorescent lamp"
+msgstr "Lampe fluorescente"
+
+msgid "Follow-up time"
+msgstr "Temporisation"
+
+msgid "Follow-up time Active"
+msgstr "Activer la temporisation"
+
+msgid "Front LED"
+msgstr "LED à l'avant"
+
+msgid "Front and back LED"
+msgstr "LED à l'avant et à l'arrière"
+
+msgid "Full automatic"
+msgstr "Automatique"
+
+msgid "Go to brightness set value 1"
+msgstr "Vers la valeur de consigne de luminosité 1"
+
+msgid "Go to brightness set value 2"
+msgstr "Vers la valeur de consigne de luminosité 2"
+
+msgid "Go to brightness set value 3"
+msgstr "Vers la valeur de consigne de luminosité 3"
+
+msgid "Go to brightness set value 4"
+msgstr "Vers la valeur de consigne de luminosité 4"
+
+msgid "Group"
+msgstr "Groupe"
+
+msgid "Group 0"
+msgstr "Groupe 0"
+
+msgid "Group 1"
+msgstr "Groupe 1"
+
+msgid "Group 10"
+msgstr "Groupe 10"
+
+msgid "Group 11"
+msgstr "Groupe 11"
+
+msgid "Group 12"
+msgstr "Groupe 12"
+
+msgid "Group 13"
+msgstr "Groupe 13"
+
+msgid "Group 14"
+msgstr "Groupe 14"
+
+msgid "Group 15"
+msgstr "Groupe 15"
+
+msgid "Group 2"
+msgstr "Groupe 2"
+
+msgid "Group 3"
+msgstr "Groupe 3"
+
+msgid "Group 4"
+msgstr "Groupe 4"
+
+msgid "Group 5"
+msgstr "Groupe 5"
+
+msgid "Group 6"
+msgstr "Groupe 6"
+
+msgid "Group 7"
+msgstr "Groupe 7"
+
+msgid "Group 8"
+msgstr "Groupe 8"
+
+msgid "Group 9"
+msgstr "Groupe 9"
+
+msgid "Guided Light"
+msgstr "Lumière Guidée (Guided Light)"
+
+msgid "HVAC"
+msgstr "CVC"
+
+msgid "High"
+msgstr "Haute"
+
+msgid "High limit"
+msgstr "Limite supérieure"
+
+msgid "Hold Time"
+msgstr "Durée de maintien"
+
+msgid "Humidity Sensor"
+msgstr "Capteur d'humidité"
+
+msgid "Hystersis"
+msgstr "Hystérèse"
+
+msgid "Hystersis Min"
+msgstr "Hystérèse Min"
+
+msgid "Ignore"
+msgstr "Ignorer"
+
+msgid "Instance Active"
+msgstr "Instance Active"
+
+msgid "Instance Filter"
+msgstr "Instance Filtre"
+
+msgid "Instance Priority"
+msgstr "Instance Priorité"
+
+msgid "Instance Scheme"
+msgstr "Instance Schéma"
+
+msgid "Internal pull-up on"
+msgstr "Pull-up interne activé"
+
+msgid "Joint control group for channels 1-3"
+msgstr "Groupe de contrôle commun pour les canaux 1 à 3"
+
+msgid "Kelvin:"
+msgstr "Kelvin :"
+
+msgid "LED Module"
+msgstr "Module LED"
+
+msgid "LED indication"
+msgstr "Affichage LED"
+
+msgid "LED module"
+msgstr "Module LED"
+
+msgid "Lamp"
+msgstr "Lampe"
+
+msgid "Light Sensor"
+msgstr "Capteur de luminosité"
+
+msgid "Linear Dim Curve Active"
+msgstr "courbe de variation linéaire active"
+
+msgid "Listen to group"
+msgstr "Écouter le groupe"
+
+msgid "Lock"
+msgstr "Verrouillage"
+
+msgid "Lockable"
+msgstr "Verrouillable"
+
+msgid "Long Press"
+msgstr "Longue pression"
+
+msgid "Long Press Duration"
+msgstr "Durée d'une longue pression"
+
+msgid "Long Press Repeat Enable"
+msgstr "Pression longue Répétition active"
+
+msgid "Long Press Start Enable"
+msgstr "Pression longue Démarrage actif"
+
+msgid "Long Press Stop Enable"
+msgstr "Pression longue Arrêt actif"
+
+msgid "Low"
+msgstr "Basse"
+
+msgid "Low limit"
+msgstr "Limite inférieure"
+
+msgid "Lux Event Enable"
+msgstr "Evènement Lux actif"
+
+msgid "Main Light"
+msgstr "Lumière principale"
+
+msgid "Master Operation mode"
+msgstr "Mode d'opération Maître"
+
+msgid "Max Level"
+msgstr "Niveau maximum"
+
+msgid "Maximum level"
+msgstr "Niveau maximum"
+
+msgid "Maximum regulation value"
+msgstr "Valeur maximale de réglage"
+
+msgid "Medium"
+msgstr "Moyen"
+
+msgid "Min Level"
+msgstr "Niveau minimum"
+
+msgid "Minimum regulation value"
+msgstr "Valeur minimale de réglage"
+
+msgid "Motion Sensor"
+msgstr "Capteur de mouvement"
+
+msgid "Motion in BC behaviour:"
+msgstr "Comportement sur un mouvement en BC"
+
+msgid "Motion in G0 behaviour:"
+msgstr "Comportement sur un mouvement dans G0"
+
+msgid "Motion in G1 behaviour:"
+msgstr "Comportement sur un mouvement dans G1"
+
+msgid "Motion in G10 behaviour:"
+msgstr "Comportement sur un mouvement dans G10"
+
+msgid "Motion in G11 behaviour:"
+msgstr "Comportement sur un mouvement dans G11"
+
+msgid "Motion in G12 behaviour:"
+msgstr "Comportement sur un mouvement dans G12"
+
+msgid "Motion in G13 behaviour:"
+msgstr "Comportement sur un mouvement dans G13"
+
+msgid "Motion in G14 behaviour:"
+msgstr "Comportement sur un mouvement dans G14"
+
+msgid "Motion in G15 behaviour:"
+msgstr "Comportement sur un mouvement dans G15"
+
+msgid "Motion in G2 behaviour:"
+msgstr "Comportement sur un mouvement dans G2"
+
+msgid "Motion in G3 behaviour:"
+msgstr "Comportement sur un mouvement dans G3"
+
+msgid "Motion in G4 behaviour:"
+msgstr "Comportement sur un mouvement dans G4"
+
+msgid "Motion in G5 behaviour:"
+msgstr "Comportement sur un mouvement dans G5"
+
+msgid "Motion in G6 behaviour:"
+msgstr "Comportement sur un mouvement dans G6"
+
+msgid "Motion in G7 behaviour:"
+msgstr "Comportement sur un mouvement dans G7"
+
+msgid "Motion in G8 behaviour:"
+msgstr "Comportement sur un mouvement dans G8"
+
+msgid "Motion in G9 behaviour:"
+msgstr "Comportement sur un mouvement dans G9"
+
+msgid "Motion-independent"
+msgstr "Independant de mouvement"
+
+msgid "Movement Trigger Enable"
+msgstr "Déclencheur mouvement actif"
+
+msgid "Multi-Channel control"
+msgstr "Contrôle multi-canaux"
+
+msgid "No Action"
+msgstr "Aucune action"
+
+msgid "No Movement Trigger Enable"
+msgstr "Déclencheur aucun mouvement actif"
+
+msgid "Occupied Trigger Enable"
+msgstr "Déclencheur occupé actif"
+
+msgid "Off"
+msgstr "Off"
+
+msgid "Offset Channel 2"
+msgstr "Décalage Canal 2"
+
+msgid "Offset Channel 3"
+msgstr "Décalage Canal 3"
+
+msgid "On"
+msgstr "On"
+
+msgid "Operation mode"
+msgstr "Mode d'opération"
+
+msgid "Operation mode (Blackboard light)"
+msgstr "Mode d’opération (lumière de tableau)"
+
+msgid "Orien.Light"
+msgstr "Lumière d'orientation"
+
+msgid "Orientation light"
+msgstr "Lumière d'orientation"
+
+msgid "Orientation light follow-up time"
+msgstr "Temporisation de la lumière d'orientation"
+
+msgid "Orientation light value"
+msgstr "Valeur de la lumière d'orientation"
+
+msgid "Percentage:"
+msgstr "Pourcentage :"
+
+msgid "Permanent"
+msgstr "Permanent"
+
+msgid "Physical min level"
+msgstr "Valeur physique minimale"
+
+msgid "Position Event Enable"
+msgstr "Evènement position actif"
+
+msgid "Power LED"
+msgstr "LED de fonctionnement"
+
+msgid "Power-on behaviour"
+msgstr "Comportement à la mise-sous tension"
+
+msgid "PowerOn Level"
+msgstr "Niveau à la mise sous tension"
+
+msgid "Project"
+msgstr "Projet"
+
+msgid "Prolong Time"
+msgstr "Temps de prolongation"
+
+msgid "Pulse"
+msgstr "Impulsion"
+
+msgid "Push-button"
+msgstr "Bouton-poussoir"
+
+msgid "Push-button (normally open)"
+msgstr "Bouton-poussoir (normalement ouvert)"
+
+msgid "Recall Max Level"
+msgstr "Rappel Niveau Maximum"
+
+msgid "Reflection factor"
+msgstr "Facteur de réflexion"
+
+msgid "Regulation"
+msgstr "Régulation"
+
+msgid "Regulation (blackboard light)"
+msgstr "Régulation (éclairage tableau)"
+
+msgid "Regulation lag time"
+msgstr "Délai de régulation"
+
+msgid "Regulation speed"
+msgstr "Vitesse de régulation"
+
+msgid "Relay (DT7)"
+msgstr "Relais (DT7)"
+
+msgid "Repeat Time"
+msgstr "Durée répétition"
+
+msgid "Repeat Trigger Enable"
+msgstr "Déclencheur répétition actif"
+
+msgid "Repeater function"
+msgstr "Fonction répéteur"
+
+msgid "Report Time"
+msgstr "Durée report"
+
+msgid "Rising edge"
+msgstr "Front montant"
+
+msgid "Rising edge OFF"
+msgstr "Front montant OFF"
+
+msgid "Rising edge ON"
+msgstr "Front montant ON"
+
+msgid "Scene"
+msgstr "Scénario"
+
+msgid "Scene 0"
+msgstr "Scénario 0"
+
+msgid "Scene 1"
+msgstr "Scénario 1"
+
+msgid "Scene 10"
+msgstr "Scénario 10"
+
+msgid "Scene 11"
+msgstr "Scénario 11"
+
+msgid "Scene 12"
+msgstr "Scénario 12"
+
+msgid "Scene 13"
+msgstr "Scénario 13"
+
+msgid "Scene 14"
+msgstr "Scénario 14"
+
+msgid "Scene 15"
+msgstr "Scénario 15"
+
+msgid "Scene 2"
+msgstr "Scénario 2"
+
+msgid "Scene 3"
+msgstr "Scénario 3"
+
+msgid "Scene 4"
+msgstr "Scénario 4"
+
+msgid "Scene 5"
+msgstr "Scénario 5"
+
+msgid "Scene 6"
+msgstr "Scénario 6"
+
+msgid "Scene 7"
+msgstr "Scénario 7"
+
+msgid "Scene 8"
+msgstr "Scénario 8"
+
+msgid "Scene 9"
+msgstr "Scénario 8"
+
+msgid "Scene behaviour"
+msgstr "Comportement à l'activation du scénario"
+
+msgid "Second:"
+msgstr "Seconde:"
+
+msgid "Semi-automatic"
+msgstr "Semi-automatique"
+
+msgid "Send motion"
+msgstr "Envoyer mouvement"
+
+msgid "Sensitivity motion sensor 1"
+msgstr "Sensibilité du capteur de mouvement 1"
+
+msgid "Sensitivity motion sensor 2"
+msgstr "Sensibilité du capteur de mouvement 2"
+
+msgid "Sensitivity motion sensor 3"
+msgstr "Sensibilité du capteur de mouvement 3"
+
+msgid "Sensitivity motion sensor 4"
+msgstr "Sensibilité du capteur de mouvement 4"
+
+msgid "Short Press"
+msgstr "Courte pression"
+
+msgid "Short Press Enable"
+msgstr "Pression courte active"
+
+msgid "Short Time"
+msgstr "Durée courte"
+
+msgid "Slow"
+msgstr "Lent"
+
+msgid "Step down"
+msgstr "Etape vers le bas"
+
+msgid "Step up"
+msgstr "Etape vers le haut"
+
+msgid "Suspend regulation"
+msgstr "Suspension de la régulation"
+
+msgid "Switch"
+msgstr "Interrupteur"
+
+msgid "Switch-off delay (brightness)"
+msgstr "Délai d'extinction (luminosité)"
+
+msgid "Switch-off hysteresis (brightness)"
+msgstr "Hystérésis d'extinction (luminosité)"
+
+msgid "Switch-on delay (brightness)"
+msgstr "Délai d'allumage (luminosité)"
+
+msgid "Switch-on value"
+msgstr "Valeur d´allumage"
+
+msgid "Sytem Failure Level"
+msgstr "Niveau au défaillance du système"
+
+msgid "Target address"
+msgstr "Adresse cible"
+
+msgid "Target group"
+msgstr "Groupe cible"
+
+msgid "Temperature Sensor"
+msgstr "Capteur de température"
+
+msgid "Test TimeOut"
+msgstr "Test Durée d'interruption"
+
+msgid "Time button lock detection"
+msgstr "Durée bouton détection de verrouillage"
+
+msgid "Time-limited"
+msgstr "limité dans le temps"
+
+msgid "Toggle (%-value up/down)"
+msgstr "Inverseur (valeur % augmenter/diminuer)"
+
+msgid "Toggle (%-value/Off)"
+msgstr "Inverseur (Valeur %/Off)"
+
+msgid "Toggle (%-value/Soft Off)"
+msgstr "Inverseur (valeur % /Soft Off)"
+
+msgid "Toggle (Max/Off)"
+msgstr "Inverseur (Max/Off)"
+
+msgid "Toggle (Max/Soft Off)"
+msgstr "Inverseur (Max/Soft off)"
+
+msgid "Toggle (Scene/Off)"
+msgstr "Inverseur (Scénario/Off)"
+
+msgid "Toggle (Scene/Soft Off)"
+msgstr "Inverseur (Scénario/Soft Off)"
+
+msgid "Toggle (lock/unlock)"
+msgstr "Inverseur (verrouillage/déverrouillage)"
+
+msgid "Toggle (step up/down)"
+msgstr "Inverseur (étape vers le haut/bas)"
+
+msgid "Toggle (up/down)"
+msgstr "Inverseur (Vers le haut/Vers le bas)"
+
+msgid "Unknown"
+msgstr "inconnu"
+
+msgid "Unlock"
+msgstr "Déverrouillage"
+
+msgid "VOC Sensor"
+msgstr "Capteur COV"
+
+msgid "Vacant Trigger Enable"
+msgstr "Déclencheur non-occupé actif"
+
+msgid "Value"
+msgstr "Valeur"
+
+msgid "Value (%)"
+msgstr "Valeur (%)"
+
+msgid "Value Dead Time"
+msgstr "Temps mort de la valeur"
+
+msgid "Value Hystersis"
+msgstr "Hystérésis de la valeur"
+
+msgid "Value Hystersis Min"
+msgstr "Hystérésis min. de la valeur"
+
+msgid "Value Report Enable"
+msgstr "Activer le rapport de valeur"
+
+msgid "Value Report Time"
+msgstr "Heure du rapport de valeur"
+
+msgid "Warmest colour temperature"
+msgstr "Température de couleur la plus chaude"
+
+msgid "Week:"
+msgstr "Semaine :"
+
+msgid "with Channel 1"
+msgstr "avec Canal 1"

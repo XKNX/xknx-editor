@@ -1,0 +1,155 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg_dali 1.0\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This gateway is set up with B.E.G.'s DALI app, which XKNX Editor can't run. The configuration the app stores in the project is shown in the {tab} tab and can be changed there, but only the app programs it into the gateway and its DALI devices."
+msgstr "Ezt az átjárót a B.E.G. DALI alkalmazásával állították be, amelyet az XKNX Editor nem tud futtatni. Az alkalmazás által a projektben tárolt konfiguráció a(z) {tab} lapon látható, és ott módosítható is, de az átjáróba és annak DALI-készülékeibe csak az alkalmazás tudja beprogramozni."
+
+msgid "The device is not a B.E.G. DALI KNX gateway."
+msgstr "A készülék nem B.E.G. DALI KNX átjáró."
+
+msgid "B.E.G.'s DALI app has stored no configuration for this gateway yet."
+msgstr "A B.E.G. DALI alkalmazása még nem tárolt konfigurációt ehhez az átjáróhoz."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "A tárolt konfiguráció nem olvasható: {error}"
+
+msgid "Gateway"
+msgstr "Átjáró"
+
+msgid "Model"
+msgstr "Modell"
+
+msgid "Name"
+msgstr "Név"
+
+msgid "Description"
+msgstr "Leírás"
+
+msgid "Hardware Version"
+msgstr "Hardververzió"
+
+msgid "The application's parameters of device number {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgid_plural "The application's parameters of device numbers {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgstr[0] "Az alkalmazási program paraméterei a(z) {numbers} készülékszámnál nem egyeznek az itt tárolt hozzárendeléssel. Állítsa be a „Device” és a „Device Type” paramétert a paraméteroldalakon."
+msgstr[1] "Az alkalmazási program paraméterei a(z) {numbers} készülékszámoknál nem egyeznek az itt tárolt hozzárendeléssel. Állítsa be a „Device” és a „Device Type” paramétert a paraméteroldalakon."
+
+msgid "The editor does not know this version of the application, so its parameters “Device” and “Device Type” are not compared with the binding."
+msgstr "A szerkesztő nem ismeri az alkalmazási program ezen verzióját, ezért annak „Device” és „Device Type” paraméterét nem veti össze a hozzárendeléssel."
+
+msgid "DALI Devices"
+msgstr "DALI-készülékek"
+
+msgid "The configuration has no DALI devices."
+msgstr "A konfigurációban nincsenek DALI-készülékek."
+
+msgid "Type"
+msgstr "Típus"
+
+msgid "Short Address"
+msgstr "Rövid cím"
+
+msgid "Device Number"
+msgstr "Készülékszám"
+
+msgid "Location"
+msgstr "Hely"
+
+msgid "Groups"
+msgstr "Csoportok"
+
+msgid "Scenes"
+msgstr "Jelenetek"
+
+msgid "None"
+msgstr "Nincs"
+
+msgid "Select a DALI device to see and change its settings."
+msgstr "Válasszon ki egy DALI-készüléket a beállításai megtekintéséhez és módosításához."
+
+msgid "Group {number}"
+msgstr "Csoport {number}"
+
+msgid "The device sends to one group, without one to all DALI devices."
+msgstr "A készülék egy csoportnak küld, csoport nélkül pedig az összes DALI-készüléknek."
+
+msgid "Each channel chooses the group it sends to in the parameters below."
+msgstr "Minden csatorna az alábbi paraméterekben választja ki, melyik csoportnak küld."
+
+msgid "Scene"
+msgstr "Jelenet"
+
+msgid "In Scene"
+msgstr "Jelenetben"
+
+msgid "Level"
+msgstr "Szint"
+
+msgid "Parameters"
+msgstr "Paraméterek"
+
+msgid "Parameter"
+msgstr "Paraméter"
+
+msgid "Value"
+msgstr "Érték"
+
+msgid "Change DALI parameter"
+msgstr "DALI-paraméter módosítása"
+
+msgid "Change DALI group"
+msgstr "DALI-csoport módosítása"
+
+msgid "Change DALI scene"
+msgstr "DALI-jelenet módosítása"
+
+msgid "Change DALI location"
+msgstr "DALI-hely módosítása"
+
+msgid "Change DALI gateway"
+msgstr "DALI-átjáró módosítása"
+
+msgid "Not bound"
+msgstr "Nincs hozzárendelve"
+
+msgid "Device {number}"
+msgstr "Készülék {number}"
+
+msgid "The device number must be from 0 to {maximum}."
+msgstr "A készülékszámnak 0 és {maximum} között kell lennie."
+
+msgid "Device number {number} is already bound to {device}."
+msgstr "A(z) {number} készülékszám már hozzá van rendelve ehhez: {device}."
+
+msgid "Change DALI device number"
+msgstr "DALI-készülékszám módosítása"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} nap"
+msgstr[1] "{count} nap"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} hét"
+msgstr[1] "{count} hét"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} óra"
+msgstr[1] "{count} óra"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} perc"
+msgstr[1] "{count} perc"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} másodperc"
+msgstr[1] "{count} másodperc"

@@ -86,6 +86,8 @@ class Device:
     # It refuses every connection.
     busy: bool = False
     takes_addresses: bool = True
+    # Whether it tells its serial number to the broadcast for the devices in programming mode.
+    tells_serial_in_programming_mode: bool = True
     # It answers a read of any serial number, with its own.
     answers_any_serial: bool = False
     restarts: int = 0
@@ -255,7 +257,7 @@ class AddressBus:
             if device.in_programming_mode and takes:
                 device.domain = payload.domain_address
         elif isinstance(payload, apci.SystemNetworkParameterRead):
-            if device.in_programming_mode:
+            if device.in_programming_mode and device.tells_serial_in_programming_mode:
                 self._answer_broadcast(
                     device,
                     apci.SystemNetworkParameterResponse(

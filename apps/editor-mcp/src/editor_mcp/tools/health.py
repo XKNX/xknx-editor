@@ -90,12 +90,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         findings that match the filters, ``count`` those returned. An edit between two parts can
         move entries.
         Returns {items, count, total, groups, hidden_checks}; each item has {severity, category,
-        message, device_node_id, ga_id, check}. ``check`` names the check that found it, one of
+        message, device_node_id, ga_id, check, line_id, segment_id,
+        bus_currents}. ``check`` names the check that found it, one of
         duplicate_address, invalid_address (individual addresses), coupler_without_filter_table,
         duplicate_group_address, invalid_group_address, incomplete_ip_settings,
         duplicate_ip_address, invalid_ip_address,
         invalid_subnet_mask, gateway_outside_network, router_without_secured_routing,
-        secure_tables_too_small, group_tables_too_small, size_mismatch, no_address,
+        secure_tables_too_small, group_tables_too_small, size_mismatch,
+        bus_current_too_low, no_address,
         missing_application, download_pending, unlinked_objects, no_datapoint_type,
         no_value_source, several_senders; Health groups its list by it. A duplicate has a finding
         for each device or group address that shares it. duplicate_address counts the additional
@@ -128,13 +130,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         1.001), with both device_node_id and ga_id; a group address without a datapoint type has
         none. missing_application is on each device whose product data is missing or damaged
         (product_data_missing in project_list_devices).
+        bus_current_too_low (a warning) is on each line or segment whose devices need more bus
+        current by their product data than the power supplies in the same segment give. Only this
+        check sets line_id, segment_id (ids from project_topology; the line's main_segment_id
+        when it is about the line itself, which project_get_element reads as the line) and bus_currents ({needed_ma, known_ma, supplied_ma, power_supplies} as in
+        project_get_element; known_ma is compared), null for the others. There is none without a
+        power supply in the segment, or when what one gives is unknown.
         ``groups`` are those groups as Health shows them, by name:
         {check, name, description, severity, count, hidden}; ``severity`` is the most severe of
         its findings, ``description`` what the check counts where its name does not tell it all
         (the tooltip of its group; empty for the others). ``hidden_checks`` are the checks hidden
         for this project (project_health_set_checks_hidden).
         Optional filters, combined: ``category`` (address, ip-settings, security, catalog,
-        com-object, group-address or download-pending), ``severities`` (any of error, warning and info —
+        com-object, bus-current, group-address or download-pending), ``severities`` (any of error, warning and info —
         Health's "Hints"), ``checks`` (any of the checks above); ``include_hidden`` false
         leaves out the findings of hidden checks, as Health's list does. Download findings have one
         entry per device, naming its missing parts;
@@ -194,7 +202,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         duplicate_group_address,
         invalid_group_address, incomplete_ip_settings, duplicate_ip_address, invalid_ip_address,
         invalid_subnet_mask, gateway_outside_network, router_without_secured_routing,
-        secure_tables_too_small, group_tables_too_small, size_mismatch, no_address,
+        secure_tables_too_small, group_tables_too_small, size_mismatch,
+        bus_current_too_low, no_address,
         missing_application, download_pending, unlinked_objects, no_datapoint_type,
         no_value_source, several_senders. Returns {hidden_checks, names}: the checks hidden now
         and the name of each check as Health shows it."""

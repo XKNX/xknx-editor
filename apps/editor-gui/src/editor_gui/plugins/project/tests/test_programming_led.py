@@ -70,6 +70,7 @@ def _secured(editor: LedEditor, *devices: LedDevice) -> None:
 
 @_MASKS
 def test_the_led_goes_on_and_off(editor: LedEditor) -> None:
+    started = time.monotonic()
     item = editor.switch(editor.first)
     assert item.state is OperationState.FINISHED
     assert item.action is not None and item.action.text == S.BTN_PROGRAMMING_LED_ON
@@ -77,7 +78,10 @@ def test_the_led_goes_on_and_off(editor: LedEditor) -> None:
     led = editor.led
     assert led is not None and not led.unconfirmed
     assert (led.node_id, led.address) == (editor.first.node_id, _FIRST)
-    assert 595 <= led.seconds_left <= 600
+    # Ten minutes, less at most what the test took so far.
+    seconds_left = led.seconds_left
+    elapsed = time.monotonic() - started
+    assert round(600 - elapsed) <= seconds_left <= 600
     assert editor.switch(editor.first, on=False).state is OperationState.FINISHED
     assert editor.leds.events == [(_FIRST, True), (_FIRST, False)]
     assert editor.led is None
