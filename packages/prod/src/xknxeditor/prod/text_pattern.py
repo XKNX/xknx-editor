@@ -15,7 +15,8 @@ rest). The expression is translated to Python's ``re`` once per pattern:
 - ``{,n}`` is the literal text, as in .NET; so are ``[``, ``&``, ``|`` and ``~`` in a character class.
 
 An expression this cannot translate (a Unicode block, character class subtraction, a balancing
-group) or that does not compile is not checked: every value matches.
+group) or that does not compile is not checked: every value matches. Neither is one whose search
+takes too long (see :mod:`~xknxeditor.prod.regex_guard`), from the first such value on.
 """
 
 from __future__ import annotations
@@ -25,6 +26,8 @@ import re
 import unicodedata
 from functools import cache, lru_cache
 
+from .regex_guard import SearchTooLong, SearchUnavailable, find, harmless_length
+
 logger = logging.getLogger(__name__)
 
 # The general categories .NET knows, and the one-letter groups of them.
@@ -32,6 +35,8 @@ _CATEGORIES = frozenset(
     re.findall("..", "LuLlLtLmLoMnMcMeNdNlNoZsZlZpCcCfCsCoCnPcPdPsPePiPfPoSmScSkSo")
 )
 _GROUPS = frozenset("LMNZCPS")
+# The patterns not checked any more because a search took too long.
+_TOO_SLOW: set[str] = set()
 _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|[0-9]+")
 
 
@@ -42,9 +47,26 @@ class _Unsupported(ValueError):
 def is_match(pattern: str, value: str) -> bool:
     """Whether ``value`` matches the text pattern ``pattern`` as ``Regex.IsMatch`` checks it.
 
-    A pattern that cannot be translated or compiled lets every value through."""
+    A pattern that cannot be translated or compiled lets every value through, and so does one
+    whose search takes too long or cannot be limited."""
     compiled = compile_pattern(pattern)
-    return compiled is None or compiled.search(value) is not None
+    if compiled is None or pattern in _TOO_SLOW:
+        return True
+    if len(value) <= harmless_length(compiled.pattern):
+        return compiled.search(value) is not None
+    try:
+        return _find(compiled.pattern, value)
+    except SearchUnavailable:
+        return True
+    except SearchTooLong:
+        logger.warning("text pattern %r not checked: it takes too long", pattern)
+        _TOO_SLOW.add(pattern)
+        return True
+
+
+@lru_cache(maxsize=4096)
+def _find(expression: str, value: str) -> bool:
+    return find(expression, value)
 
 
 @lru_cache(maxsize=1024)
