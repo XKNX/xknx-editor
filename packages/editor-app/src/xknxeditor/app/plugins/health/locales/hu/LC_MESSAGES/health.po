@@ -272,3 +272,19 @@ msgid ""
 msgstr ""
 "Kommunikációs objektumok csoportcím nélkül.\n"
 "Azok, amelyeknél a Kommunikáció flag ki van kapcsolva, nem számítanak, mivel nem küldenek és nem is fogadnak."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: a termékadatok szerint a készülékek igénye {needed}, a tápegységek árama {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Kevés a buszáram"
+
+msgid "Go to Line"
+msgstr "Ugrás a vonalra"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Vonalak és szakaszok, amelyek készülékeinek több buszáram kell, mint amennyit a bennük lévő tápegységek adnak.\n"
+"Csak a termékadatokból származó értékek számítanak. Tápegység nélkül, vagy ha valamelyik árama ismeretlen, nincs jelzés."

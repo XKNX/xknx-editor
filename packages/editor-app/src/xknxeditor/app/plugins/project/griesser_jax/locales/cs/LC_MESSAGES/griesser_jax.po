@@ -1,0 +1,626 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Toto zařízení je nakonfigurováno aplikací JAX společnosti Griesser, kterou XKNX Editor nedokáže spustit. Konfigurace v ní vytvořená se zobrazuje na kartě {tab} a do zařízení se zapíše běžným nahráním, změnit ji však lze jen v této aplikaci."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "Zařízení není aktor Griesser JAX."
+
+msgid "Mode"
+msgstr "Režim"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Nakonfigurováno aplikací výrobce"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Klasický režim: konfigurací jsou parametry, konfigurace uložená aplikací se nepoužívá"
+
+msgid "Stored Configuration"
+msgstr "Uložená konfigurace"
+
+msgid "None"
+msgstr "Žádné"
+
+msgid "Stored with the device"
+msgstr "Uložena se zařízením"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Vytvořena jinou aplikací výrobce ({app})"
+
+msgid "Storage Version"
+msgstr "Verze uložení"
+
+msgid "App Version"
+msgstr "Verze aplikace"
+
+msgid "Parameters"
+msgstr "Parametry"
+
+msgid "They hold the stored configuration"
+msgstr "Obsahují uloženou konfiguraci"
+
+msgid "They do not hold the stored configuration"
+msgstr "Neobsahují uloženou konfiguraci"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "Parametry neobsahují uloženou konfiguraci. Nahrání naprogramuje parametry tak, jak jsou; chcete-li do nich konfiguraci znovu zapsat, otevřete zařízení v aplikaci výrobce."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "Konfiguraci v parametrech nelze přečíst: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "Uloženou konfiguraci uložila starší verze aplikace výrobce (verze uložení {version}). Otevřete zařízení jednou v aplikaci, aby se aktualizovala."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "Uloženou konfiguraci uložila novější verze aplikace výrobce (verze uložení {version}), takže ji XKNX Editor zatím neumí přečíst."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Uloženou konfiguraci nelze přečíst: {error}"
+
+msgid "Device"
+msgstr "Zařízení"
+
+msgid "Channel {number}"
+msgstr "Kanál {number}"
+
+msgid "Inactive"
+msgstr "neaktivní"
+
+msgid "No functions"
+msgstr "Žádné funkce"
+
+msgid "High priority"
+msgstr "Vysoká priorita"
+
+msgid "Low priority"
+msgstr "Nízká priorita"
+
+msgid "Local Inputs"
+msgstr "Místní vstupy"
+
+msgid "LEDs"
+msgstr "LED diody"
+
+msgid "Inputs"
+msgstr "Vstupy"
+
+msgid "Outputs"
+msgstr "Výstupy"
+
+msgid "Group Objects"
+msgstr "Skupinové objekty"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "Skupinové objekty, které konfigurace používá, jak je udávají parametry. Kliknutím na řádek zobrazíte objekt na kartě „Skupinové objekty“."
+
+msgid "Firmware Modules"
+msgstr "Moduly firmwaru"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "Moduly firmwaru zařízení, které konfigurace potřebuje."
+
+msgid "Setting"
+msgstr "Nastavení"
+
+msgid "Value"
+msgstr "Hodnota"
+
+msgid "Kind"
+msgstr "Druh"
+
+msgid "Number"
+msgstr "Číslo"
+
+msgid "Group Object"
+msgstr "Skupinový objekt"
+
+msgid "Name"
+msgstr "Název"
+
+msgid "Size"
+msgstr "Velikost"
+
+msgid "Function"
+msgstr "Funkce"
+
+msgid "Channels"
+msgstr "Kanály"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Zobrazí skupinový objekt na kartě „Skupinové objekty“."
+
+msgid "The device has no group object with this number."
+msgstr "Zařízení nemá skupinový objekt s tímto číslem."
+
+msgid "Yes"
+msgstr "Ano"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "Stack"
+msgstr "Zásobník"
+
+msgid "Functions of Equal Priority"
+msgstr "Funkce se stejnou prioritou"
+
+msgid "Path"
+msgstr "Cesta"
+
+msgid "Channel Settings"
+msgstr "Nastavení kanálu"
+
+msgid "Operation"
+msgstr "Ovládání"
+
+msgid "Automatic Mode"
+msgstr "Automatický režim"
+
+msgid "Command Input"
+msgstr "Příkazový vstup"
+
+msgid "Safety Command Input"
+msgstr "Bezpečnostní příkazový vstup"
+
+msgid "BMS Control"
+msgstr "Řízení z BMS"
+
+msgid "Safety BMS Control"
+msgstr "Bezpečnostní řízení z BMS"
+
+msgid "Scene"
+msgstr "Scéna"
+
+msgid "Switch 2-Fold"
+msgstr "Dvojnásobný spínač"
+
+msgid "Switch 4-Fold"
+msgstr "Čtyřnásobný spínač"
+
+msgid "Griesser Object: Operation"
+msgstr "Objekt Griesser: ovládání"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Objekt Griesser: automatický režim"
+
+msgid "Griesser Object: Time"
+msgstr "Objekt Griesser: čas"
+
+msgid "Griesser Object: Safety"
+msgstr "Objekt Griesser: bezpečnost"
+
+msgid "Room Template"
+msgstr "Šablona místnosti"
+
+msgid "Group object (input)"
+msgstr "Skupinový objekt (vstup)"
+
+msgid "Local input"
+msgstr "Místní vstup"
+
+msgid "Radio input"
+msgstr "Rádiový vstup"
+
+msgid "Group object (output)"
+msgstr "Skupinový objekt (výstup)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Blokování"
+
+msgid "Limitation"
+msgstr "Omezení"
+
+msgid "Command Behaviour"
+msgstr "Chování příkazů"
+
+msgid "Facade Product"
+msgstr "Fasádní produkt"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "Shading Positions"
+msgstr "Polohy zastínění"
+
+msgid "Initial Behaviour"
+msgstr "Počáteční chování"
+
+msgid "Feedback"
+msgstr "Zpětné hlášení"
+
+msgid "Status Feedback"
+msgstr "Hlášení stavu"
+
+msgid "Operating Data"
+msgstr "Provozní data"
+
+msgid "Building Management"
+msgstr "Systém řízení budovy"
+
+msgid "Description"
+msgstr "Popis"
+
+msgid "Device LED"
+msgstr "LED zařízení"
+
+msgid "Limitations of Lower Functions"
+msgstr "Omezení funkcí s nižší prioritou"
+
+msgid "Operating Philosophy"
+msgstr "Filozofie ovládání"
+
+msgid "Diagnostic Logging"
+msgstr "Diagnostické protokolování"
+
+msgid "Debug Logging"
+msgstr "Ladicí protokolování"
+
+msgid "Lock-Out Ends After"
+msgstr "Blokování končí po"
+
+msgid "Limited To"
+msgstr "Omezeno na"
+
+msgid "Free Positions"
+msgstr "Volné polohy"
+
+msgid "Free Height"
+msgstr "Volná výška"
+
+msgid "Free Angle"
+msgstr "Volný úhel"
+
+msgid "Commands For"
+msgstr "Příkazy pro"
+
+msgid "Repeat After Lock-Out"
+msgstr "Opakování po blokování"
+
+msgid "Commands Reset"
+msgstr "Reset příkazů"
+
+msgid "Input"
+msgstr "Vstup"
+
+msgid "Contacts"
+msgstr "Kontakty"
+
+msgid "LED Display"
+msgstr "Zobrazení LED"
+
+msgid "Bus Objects"
+msgstr "Objekty sběrnice"
+
+msgid "Product"
+msgstr "Produkt"
+
+msgid "Product Family"
+msgstr "Produktová řada"
+
+msgid "Product Type"
+msgstr "Typ produktu"
+
+msgid "Slat Turnover Time"
+msgstr "Doba natočení lamel"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Doba natočení lamel (otevření)"
+
+msgid "Step Time"
+msgstr "Doba kroku"
+
+msgid "Step Behaviour"
+msgstr "Chování kroku"
+
+msgid "Positioning"
+msgstr "Polohování"
+
+msgid "Play at Turnover"
+msgstr "Vůle při natočení"
+
+msgid "Limit Switches"
+msgstr "Koncové spínače"
+
+msgid "Edition"
+msgstr "Provedení"
+
+msgid "Relay Switch Time"
+msgstr "Doba přepnutí relé"
+
+msgid "Transit Time Measurement"
+msgstr "Měření doby chodu"
+
+msgid "Transit Time Up"
+msgstr "Doba chodu nahoru"
+
+msgid "Transit Time Down"
+msgstr "Doba chodu dolů"
+
+msgid "Follow-Up Time Up"
+msgstr "Doba doběhu nahoru"
+
+msgid "Follow-Up Time Down"
+msgstr "Doba doběhu dolů"
+
+msgid "Start-Up Delay"
+msgstr "Zpoždění rozběhu"
+
+msgid "Swapped Inputs"
+msgstr "Prohozené vstupy"
+
+msgid "Shading Position"
+msgstr "Poloha zastínění"
+
+msgid "Position Correction"
+msgstr "Korekce polohy"
+
+msgid "On Bus Failure"
+msgstr "Při výpadku sběrnice"
+
+msgid "On Bus Return"
+msgstr "Při obnovení sběrnice"
+
+msgid "On Power Return"
+msgstr "Při obnovení napájení"
+
+msgid "After a Reset"
+msgstr "Po resetu"
+
+msgid "Send Position"
+msgstr "Odesílání polohy"
+
+msgid "Position Feedback"
+msgstr "Hlášení polohy"
+
+msgid "Send Again"
+msgstr "Opakované odeslání"
+
+msgid "Sending Step"
+msgstr "Krok odesílání"
+
+msgid "Motor Operating Hours"
+msgstr "Provozní hodiny motoru"
+
+msgid "Blind Operating Hours"
+msgstr "Provozní hodiny stínění"
+
+msgid "Motor Cycles"
+msgstr "Cykly motoru"
+
+msgid "Relay Cycles"
+msgstr "Cykly relé"
+
+msgid "Motor Overcurrent"
+msgstr "Nadproud motoru"
+
+msgid "Motor Power"
+msgstr "Výkon motoru"
+
+msgid "Device Voltage"
+msgstr "Napětí zařízení"
+
+msgid "Send BMS Object"
+msgstr "Odesílání objektu BMS"
+
+msgid "BMS Coding"
+msgstr "Kódování BMS"
+
+msgid "Upper End Position"
+msgstr "Horní koncová poloha"
+
+msgid "Lower End Position"
+msgstr "Dolní koncová poloha"
+
+msgid "In the Shading Area"
+msgstr "V oblasti zastínění"
+
+msgid "Target Reached"
+msgstr "Cíl dosažen"
+
+msgid "Position Unknown"
+msgstr "Poloha neznámá"
+
+msgid "Up Not Possible"
+msgstr "Pohyb nahoru není možný"
+
+msgid "Angle Not Possible"
+msgstr "Natočení není možné"
+
+msgid "Restricted Operation"
+msgstr "Omezený provoz"
+
+msgid "Check Motor"
+msgstr "Zkontrolovat motor"
+
+msgid "Check Installation"
+msgstr "Zkontrolovat instalaci"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Blokování automatického režimu"
+
+msgid "Operation Lock-Out"
+msgstr "Blokování ovládání"
+
+msgid "Safety Lock-Out"
+msgstr "Bezpečnostní blokování"
+
+msgid "Channel Defect"
+msgstr "Porucha kanálu"
+
+msgid "On"
+msgstr "Zapnuto"
+
+msgid "Off"
+msgstr "Vypnuto"
+
+msgid "Always on"
+msgstr "Vždy zapnuto"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "30 minut po resetu nebo stisku testovacího tlačítka"
+
+msgid "Always off"
+msgstr "Vždy vypnuto"
+
+msgid "Taken into account"
+msgstr "Zohledňují se"
+
+msgid "Not taken into account"
+msgstr "Nezohledňují se"
+
+msgid "KNX standard"
+msgstr "Standard KNX"
+
+msgid "Off (eco mode)"
+msgstr "Vypnuto (úsporný režim)"
+
+msgid "Positions P1 to P4"
+msgstr "Polohy P1 až P4"
+
+msgid "Height"
+msgstr "Výška"
+
+msgid "Angle"
+msgstr "Úhel"
+
+msgid "Height and angle"
+msgstr "Výška a úhel"
+
+msgid "Safety"
+msgstr "Bezpečnost"
+
+msgid "Automatic mode"
+msgstr "Automatický režim"
+
+msgid "Those before the lock-out"
+msgstr "Příkazy před blokováním"
+
+msgid "All"
+msgstr "Všechny"
+
+msgid "Never"
+msgstr "Nikdy"
+
+msgid "When a lock-out starts"
+msgstr "Při zahájení blokování"
+
+msgid "When a lock-out ends"
+msgstr "Při ukončení blokování"
+
+msgid "Bus"
+msgstr "Sběrnice"
+
+msgid "Radio"
+msgstr "Rádio"
+
+msgid "Up"
+msgstr "Nahoru"
+
+msgid "Down 1"
+msgstr "Dolů 1"
+
+msgid "Down"
+msgstr "Dolů"
+
+msgid "Status of the channel"
+msgstr "Stav kanálu"
+
+msgid "From the bus"
+msgstr "Ze sběrnice"
+
+msgid "Only 1-bit objects"
+msgstr "Jen 1bitové objekty"
+
+msgid "All objects"
+msgstr "Všechny objekty"
+
+msgid "From the top"
+msgstr "Shora"
+
+msgid "From the bottom"
+msgstr "Zdola"
+
+msgid "From the top or the bottom"
+msgstr "Shora nebo zdola"
+
+msgid "2 limit switches"
+msgstr "2 koncové spínače"
+
+msgid "3 limit switches"
+msgstr "3 koncové spínače"
+
+msgid "Down 1 and Down 2"
+msgstr "Dolů 1 a dolů 2"
+
+msgid "Up and Down"
+msgstr "Nahoru a dolů"
+
+msgid "Down 2"
+msgstr "Dolů 2"
+
+msgid "Not active"
+msgstr "Neaktivní"
+
+msgid "No positioning"
+msgstr "Bez polohování"
+
+msgid "Shading position"
+msgstr "Poloha zastínění"
+
+msgid "Position P1 to P4"
+msgstr "Poloha P1 až P4"
+
+msgid "Only when read"
+msgstr "Jen při čtení"
+
+msgid "When the target is reached"
+msgstr "Po dosažení cíle"
+
+msgid "When the position changes"
+msgstr "Při změně polohy"
+
+msgid "Can be suppressed"
+msgstr "Lze potlačit"
+
+msgid "Always active"
+msgstr "Vždy aktivní"
+
+msgid "1-bit object"
+msgstr "1bitový objekt"
+
+msgid "RGB object"
+msgstr "Objekt RGB"
+
+msgid "RGB and 1-bit objects"
+msgstr "Objekt RGB a 1bitové objekty"
+
+msgid "When the limit is exceeded"
+msgstr "Při překročení limitu"
+
+msgid "When a fault changes"
+msgstr "Při změně poruchy"
+
+msgid "On every change"
+msgstr "Při každé změně"
+
+msgid "{position} Time"
+msgstr "Čas {position}"
+
+msgid "{position} Measured From"
+msgstr "{position} měřeno od"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "Sdíleno s kanálem {channels}"
+msgstr[1] "Sdíleno s kanály {channels}"
+msgstr[2] "Sdíleno s kanály {channels}"

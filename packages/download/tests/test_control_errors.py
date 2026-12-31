@@ -12,6 +12,8 @@ from xknx.telegram.apci import (
 
 from xknxeditor.download.errors import (
     CompareMismatch,
+    InterfaceObjectNotFound,
+    LoadStateError,
     PropertyAccessRejected,
     VerificationError,
     product_message,
@@ -225,3 +227,114 @@ def test_product_message_is_marked_and_quoted():
         'zusammen".'
     )
     assert product_message("Not loaded") == 'Product message: "Not loaded".'
+
+
+@pytest.mark.parametrize("preview", [False, True])
+@pytest.mark.parametrize(
+    ("answer", "unclear"),
+    [
+        # The type read of the compared object is answered for another object.
+        ("misaddressed", 2),
+        # It is answered with one octet.
+        ("short", 2),
+        # The device object's is answered for another object, so the objects come from the
+        # mask, which ends before the compared object.
+        ("system_b", 0),
+        # It is answered with one octet, and an IO list that leaves the object out goes on.
+        ("io_list", 2),
+    ],
+)
+async def test_an_object_whose_type_could_not_be_read_is_not_missing(
+    preview, answer, unclear
+):
+    class UnclearAnswer(FakeDevice):
+        async def request(self, payload, expected):
+            if (
+                isinstance(payload, PropertyValueRead)
+                and payload.property_id == 1
+                and payload.object_index == unclear
+            ):
+                return self._telegram(
+                    PropertyValueResponse(
+                        object_index=unclear + (answer not in ("short", "io_list")),
+                        property_id=1,
+                        start_index=payload.start_index,
+                        count=1,
+                        data=b"\xc3\x5d"
+                        if answer in ("misaddressed", "system_b")
+                        else b"\xc3",
+                    )
+                )
+            return await super().request(payload, expected)
+
+    if answer == "system_b":
+        device = UnclearAnswer({0: 0, 1: 1, 2: 2, 3: 9, 4: 3, 5: 4, 6: 50013}, 0x07B0)
+    else:
+        device = UnclearAnswer({0: 0, 1: 1, 2: 50013})
+    if answer == "io_list":
+        device.properties[0, 71] = bytes.fromhex("000000010009")
+        device.property_element_sizes[0, 71] = 2
+    app, _ = seeded_application()
+    runner = LoadProcedureRunner(
+        app,
+        DownloadImage((), ()),
+        DeviceProgrammer(device),
+        controls=[
+            LdCtrlCompareProp(
+                obj_type=50013,
+                occurrence=0,
+                prop_id=67,
+                inline_data=b"\x02",
+                on_error=[
+                    IGNORE,
+                    LdCtrlBaseOnError(
+                        cause=LdCtrlErrorCause.RESOURCE_NOT_FOUND, ignore=True
+                    ),
+                ],
+            )
+        ],
+    )
+    with pytest.raises(
+        LoadStateError, match=f"type of object {unclear} could not be read"
+    ) as error:
+        await (runner.preflight() if preview else runner.run())
+    assert not isinstance(error.value, InterfaceObjectNotFound)
+
+
+@pytest.mark.parametrize("preview", [False, True])
+@pytest.mark.parametrize("handled", ["ignore", "none", "fail"])
+async def test_a_missing_object_goes_to_the_resource_not_found_handler(
+    preview, handled
+):
+    app, _ = seeded_application()
+    on_error = {
+        "ignore": [
+            IGNORE,
+            LdCtrlBaseOnError(cause=LdCtrlErrorCause.RESOURCE_NOT_FOUND, ignore=True),
+        ],
+        "none": [IGNORE],
+        "fail": [LdCtrlBaseOnError(cause=LdCtrlErrorCause.RESOURCE_NOT_FOUND)],
+    }[handled]
+    mapping = {0: 0, 1: 1}
+    runner = LoadProcedureRunner(
+        app,
+        DownloadImage((), ()),
+        DeviceProgrammer(FakeDevice(mapping)),
+        controls=[
+            LdCtrlCompareProp(
+                obj_type=50013,
+                occurrence=0,
+                prop_id=67,
+                inline_data=b"\x02",
+                on_error=on_error,
+            )
+        ],
+        object_types=mapping,
+    )
+    if handled == "ignore":
+        await (runner.preflight() if preview else runner.run())
+    else:
+        with pytest.raises(
+            InterfaceObjectNotFound, match="type 50013 occurrence 0 not found"
+        ):
+            await (runner.preflight() if preview else runner.run())

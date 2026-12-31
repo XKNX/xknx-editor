@@ -89,13 +89,15 @@ async def verify_recovered(
     application: Application,
     *,
     master: MasterData | None = None,
+    interface_max_apdu_length: int | None = None,
 ) -> PreflightReport:
     """Read-only re-encode-and-diff of the recovered group communication vs. device.
 
     Returns a :class:`PreflightReport`; ``total_changed_bytes == 0`` means the
     recovered tables re-encode exactly to what is on the device, as far as the report
     compared it (``incomplete``, ``nothing_compared``). ``xknx`` must be
-    started; nothing is written.
+    started; nothing is written. ``interface_max_apdu_length`` (what the interface and the
+    couplers on the way pass) limits the frames.
     """
     group_communication = build_group_communication(recovered, application)
     return await preflight(
@@ -105,4 +107,5 @@ async def verify_recovered(
         master=master,
         group_communication=group_communication,
         scope=DownloadScope.GROUP_COMMUNICATION,
+        interface_max_apdu_length=interface_max_apdu_length,
     )

@@ -295,6 +295,9 @@ msgstr "Altijd"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "Een noodlichtconverter: de waarden staan op de pagina 'Noodbedrijf'"
 
+msgid "An operation is still running."
+msgstr "Er loopt nog een bewerking."
+
 msgid "Analog (0-10 V)"
 msgstr "Analoog (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Koelventiel"
 msgid "Cooling without sun"
 msgstr "Koelen zonder zon"
 
+msgid "Correct the values entered first."
+msgstr "Corrigeer eerst de ingevoerde waarden."
+
 msgid "Counter pulses"
 msgstr "Telpulsen"
 
@@ -1116,6 +1122,9 @@ msgstr "Energieoverzicht"
 
 msgid "Energy Today"
 msgstr "Energie vandaag"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "Voer een getal van {minimum} tot {maximum} in."
 
 msgid "Error"
 msgstr "Fout"
@@ -1923,6 +1932,9 @@ msgstr "Niet ondersteund"
 
 msgid "Not used"
 msgstr "Niet gebruikt"
+
+msgid "Nothing has been changed."
+msgstr "Er is niets gewijzigd."
 
 msgid "Number"
 msgstr "Nummer"
@@ -3372,6 +3384,9 @@ msgstr "Dinsdag"
 
 msgid "Tungsten (falling edge)"
 msgstr "Gloeilamp (fase-afsnijding)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Schakel eerst '{option}' in."
 
 msgid "Twilight"
 msgstr "Schemering"
