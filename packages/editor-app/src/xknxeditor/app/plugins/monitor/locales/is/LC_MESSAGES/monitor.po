@@ -201,6 +201,9 @@ msgstr[1] "{count} sk."
 msgid "Data Type:"
 msgstr "Gagnagerð:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Örvalyklar upp og niður: sækja aftur það sem var sent áður"
+
 msgid "Enter a group address to send to it."
 msgstr "Sláðu inn hópvistfang til að senda á það."
 
@@ -221,6 +224,9 @@ msgstr "Vöktun"
 
 msgid "Printing failed: {error}"
 msgstr "Prentun mistókst: {error}"
+
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Sumir stafir birtast sem kassi í PDF-skjalinu þar sem ritillinn hefur ekkert letur fyrir þá"
 
 msgid "Page {page}"
 msgstr "Síða {page}"
@@ -395,6 +401,9 @@ msgstr "Gerð skeytis"
 
 msgid "Telegram Type (Short)"
 msgstr "Gerð skeytis (stutt)"
+
+msgid "Response"
+msgstr "Svar"
 
 msgid "Address"
 msgstr "Vistfang"

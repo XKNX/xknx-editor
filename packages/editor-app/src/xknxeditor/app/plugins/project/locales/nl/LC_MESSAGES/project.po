@@ -378,6 +378,9 @@ msgstr "Plug-ingegevens {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Gevonden DALI-apparaten en hun toewijzingen"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Opgeslagen configuratie van de DALI-gateway van B.E.G."
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Lampen en sensoren in de gateway die het project niet kent: {count}. Door deze download vergeet de gateway ze. Om ze te behouden, leest u eerst de DALI-lijn in het tabblad \"{tab}\" en neemt u het resultaat over in het project."
 
@@ -953,6 +956,15 @@ msgstr "Wilt u het applicatieprogramma overschrijven (dit kan enkele minuten dur
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Het applicatieprogramma dat in het apparaat geladen is, komt niet overeen met het geprojecteerde applicatieprogramma. Probeer een volledige in plaats van een gedeeltelijke download."
+
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Het applicatieprogramma in het apparaat is niet volledig geladen (laadstatus: {state}), dus er is niets geschreven. Laad de hele applicatie ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Het PEI-programma in het apparaat is niet volledig geladen (laadstatus: {state}), dus er is niets geschreven. Laad de hele applicatie ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Onbekend, {number}"
 
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Niet geladen in het apparaat: {tables}. Een gedeeltelijke download laadt dit niet, dus er is niets geschreven. Laad de hele applicatie ({scope})."

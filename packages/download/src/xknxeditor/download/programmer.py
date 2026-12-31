@@ -93,6 +93,7 @@ from .errors import (
     RestartUnconfirmed,
     SegmentNotAllocated,
     UnexpectedAnswer,
+    UnknownLoadState,
     VerificationError,
 )
 from .log_text import data_text, payload_text
@@ -2489,6 +2490,4 @@ def _decode_load_state(value: int, object_index: int) -> load_state.LoadState:
     try:
         return load_state.LoadState(value)
     except ValueError as exc:
-        raise LoadStateError(
-            f"object {object_index} reported unknown load state {value:#04x}"
-        ) from exc
+        raise UnknownLoadState(value, object_index) from exc

@@ -312,6 +312,9 @@ msgstr "Të dhënat e plugin-it {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Konfigurimi i ruajtur i gateway-it DALI të B.E.G."
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Llamba dhe sensorë në gateway që projekti nuk i njeh: {count}. Me këtë shkarkim gateway-i i harron. Për t'i ruajtur, lexoni më parë linjën DALI në skedën \"{tab}\" dhe merreni rezultatin në projekt."
 
@@ -1829,6 +1832,15 @@ msgstr "Të mbishkruhet programi aplikativ (kjo mund të zgjasë disa minuta)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Programi aplikativ i ngarkuar aktualisht në pajisje nuk përputhet me programin aplikativ të projektuar. Mund të provoni një programim të plotë në vend të një të pjesshmi."
+
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Programi aplikativ në pajisje nuk është ngarkuar plotësisht (gjendja e ngarkimit: {state}), prandaj nuk u shkrua asgjë. Ngarkoni të gjithë aplikacionin ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Programi PEI në pajisje nuk është ngarkuar plotësisht (gjendja e ngarkimit: {state}), prandaj nuk u shkrua asgjë. Ngarkoni të gjithë aplikacionin ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "E panjohur, {number}"
 
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Nuk është ngarkuar në pajisje: {tables}. Një programim i pjesshëm nuk e ngarkon këtë, prandaj nuk u shkrua asgjë. Ngarkoni të gjithë aplikacionin ({scope})."

@@ -1250,6 +1250,28 @@ def without_line_data(
     ]
 
 
+def single_device_values(
+    device: Device, params: Iterable[tuple[str, str]], lines: Iterable[int]
+) -> dict[str, str]:
+    """The short addresses of all single devices of the DALI ``lines``, each with its status, by
+    reference, as a gateway with the application of ``device`` and the stored values ``params``
+    has them: what is not stored there is at its default."""
+    dynamic = device.dynamic_ui
+    if dynamic is None:
+        return {}
+    stored = dict(params)
+    values: dict[str, str] = {}
+    for line in lines:
+        idx = _line_index(device, line)
+        if idx is None:
+            continue
+        for ref in (*idx.single_sa_refs.values(), *idx.single_assigned_refs.values()):
+            value = stored.get(ref, dynamic.indexer.default_value(ref))
+            if value is not None:
+                values[ref] = value
+    return values
+
+
 def build_line_edits(
     device: Device, line_data: GiraDaliLineData
 ) -> list[tuple[str, str]]:
@@ -1645,6 +1667,7 @@ __all__ = [
     "save_sensor_name",
     "scan_for_project",
     "single_device_type_label",
+    "single_device_values",
     "sync_bus_to_project",
     "validate_group_assignment",
     "validate_single_device_assignment",

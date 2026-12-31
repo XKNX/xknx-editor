@@ -313,6 +313,9 @@ msgstr "Dati del plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivi DALI trovati e relative assegnazioni"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Configurazione salvata del gateway DALI di B.E.G."
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Lampade e sensori nel gateway che il progetto non conosce: {count}. Con questo download il gateway li dimentica. Per mantenerli, leggere prima la linea DALI nella scheda \"{tab}\" e riportare il risultato nel progetto."
 
@@ -1834,6 +1837,15 @@ msgstr "Sovrascrivere il programma applicativo (l'operazione può richiedere div
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Il programma applicativo caricato nel dispositivo non corrisponde al programma applicativo progettato. Provare uno scaricamento completo invece di quello parziale."
+
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Il programma applicativo nel dispositivo non è caricato completamente (stato caricamento: {state}), quindi non è stato scritto nulla. Caricare l'intera applicazione ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Il programma PEI nel dispositivo non è caricato completamente (stato caricamento: {state}), quindi non è stato scritto nulla. Caricare l'intera applicazione ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Sconosciuto, {number}"
 
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Non caricato nel dispositivo: {tables}. Uno scaricamento parziale non carica questo elemento, quindi non è stato scritto nulla. Caricare l'intera applicazione ({scope})."

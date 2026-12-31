@@ -115,7 +115,7 @@ def _line(app_id: str, line: int, *, switched: bool) -> tuple[str, str, str, str
         for device in range(1, SINGLES + 1)
     )
     module = f"""<ModuleDef Id="{md}" Name="ModuleDef_{s}_GruppeGerät">
-      <Arguments><Argument Id="{md}_A-3" Name="NO"/><Argument Id="{md}_A-7" Name="SINGLE"/></Arguments>
+      <Arguments><Argument Id="{md}_A-3" Name="NO"/><Argument Id="{md}_A-7" Name="SINGLE"/><Argument Id="{md}_A-9" Name="OBJECT"/></Arguments>
       <Static>
         <Parameters>
           <Parameter Id="{md}_P-1" Name="_K_A_Bezeichnung" Text="Name" Value="" ParameterType="{app_id}_PT-Text"/>
@@ -129,6 +129,12 @@ def _line(app_id: str, line: int, *, switched: bool) -> tuple[str, str, str, str
         <ParameterRefs>
           {"".join(f'<ParameterRef Id="{md}_P-{n}_R-{n}" RefId="{md}_P-{n}"/>' for n in range(1, 8))}
         </ParameterRefs>
+        <ComObjects><ComObject Id="{md}_O-0-1" Name="Switch" Text="Switch" Number="0"
+          BaseNumber="{md}_A-9" FunctionText="Switch" ObjectSize="1 Bit" ReadFlag="Disabled"
+          WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled"
+          UpdateFlag="Disabled" ReadOnInitFlag="Disabled"/></ComObjects>
+        <ComObjectRefs><ComObjectRef Id="{md}_O-0-1_R-1" RefId="{md}_O-0-1"
+          Text="Switch {{{{0}}}}" TextParameterRefId="{md}_P-7_R-7"/></ComObjectRefs>
         <ParameterCalculations>
           <ParameterCalculation Id="{md}_PC-1" Name="Texts" Language="JavaScript">
             <RLTransformation></RLTransformation>
@@ -150,6 +156,7 @@ def _line(app_id: str, line: int, *, switched: bool) -> tuple[str, str, str, str
           <choose ParamRefId="{md}_P-5_R-5"><when test="1">
             <choose ParamRefId="{md}_P-4_R-4">{assigns}</choose>
           </when></choose>
+          <ComObjectRefRef RefId="{md}_O-0-1_R-1"/>
         </ParameterBlock>
       </Dynamic>
     </ModuleDef>"""
@@ -159,7 +166,8 @@ def _line(app_id: str, line: int, *, switched: bool) -> tuple[str, str, str, str
             f'<choose ParamRefId="{count_ref}"><when test="&gt;={n}">'
             f'<Module Id="{md}_M-{first + n}" RefId="{md}">'
             f'<NumericArg RefId="{md}_A-3" Value="{n}"/>'
-            f'<NumericArg RefId="{md}_A-7" Value="{single}"/></Module></when></choose>'
+            f'<NumericArg RefId="{md}_A-7" Value="{single}"/>'
+            f'<NumericArg RefId="{md}_A-9" Value="{100 * line + first + n}"/></Module></when></choose>'
             for n in range(1, count + 1)
         )
 

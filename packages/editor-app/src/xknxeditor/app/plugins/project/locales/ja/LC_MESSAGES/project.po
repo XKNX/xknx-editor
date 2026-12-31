@@ -311,6 +311,9 @@ msgstr "プラグインデータ {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "検出された DALI デバイスとその割り当て"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "B.E.G. DALI ゲートウェイの保存済み設定"
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "ゲートウェイ内にあり、プロジェクトにない照明とセンサー: {count}。このダウンロードを行うと、ゲートウェイからこれらの情報が失われます。残すには、先に「{tab}」タブで DALI ラインを読み取り、結果をプロジェクトに取り込んでください。"
 
@@ -1817,6 +1820,15 @@ msgstr "アプリケーションプログラムを上書きしますか（数分
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "現在デバイスにロードされているアプリケーションプログラムは、プロジェクトのアプリケーションプログラムと一致しません。部分ダウンロードの代わりに完全ダウンロードをお試しください。"
+
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "デバイスのアプリケーションプログラムは完全にはロードされていないため（ロード状態：{state}）、何も書き込まれませんでした。アプリケーション全体をロードしてください（{scope}）。"
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "デバイスの PEI プログラムは完全にはロードされていないため（ロード状態：{state}）、何も書き込まれませんでした。アプリケーション全体をロードしてください（{scope}）。"
+
+msgid "Unknown, {number}"
+msgstr "不明、{number}"
 
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "デバイスにロードされていません：{tables}。部分ダウンロードではロードされないため、何も書き込まれませんでした。アプリケーション全体をロードしてください（{scope}）。"
