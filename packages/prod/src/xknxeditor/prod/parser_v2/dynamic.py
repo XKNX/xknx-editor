@@ -50,6 +50,7 @@ from xknxeditor.namespaces.intermediate.parameter_type_t_type_float import (
     ParameterTypeTypeFloat,
 )
 from xknxeditor.namespaces.intermediate.property_union_t import PropertyUnion
+from xknxeditor.namespaces.intermediate.union_parameter_t import UnionParameter
 
 from ..application import EvaluationPin, pin_program
 from ..errors import EncodingError
@@ -3091,6 +3092,40 @@ class DynamicUI:
         except ValueError:
             return False
         return _same_value(first, second, tc, self.text_encoding)
+
+    def initial_texts(self) -> list[tuple[str, str]]:
+        """The texts a new device in this state starts with (see
+        :meth:`~xknxeditor.prod.parser_v2.application_indexer.ApplicationIndexer.initial_texts`),
+        by qualified ref: hidden and read-only ones too, and those of the module instances the
+        tree makes. Not evaluated for an application without any.
+
+        Left out are a text an Assign writes, one that is the value of a module argument, and
+        a hidden member of a union of the application: a download writes the bytes of such a
+        member as soon as it has a value of its own."""
+        texts = self._idx.initial_texts()
+        if not texts:
+            return []
+        active = self.active_parameter_ref_ids()
+        assigned = self.assign_targets()
+        result: list[tuple[str, str]] = []
+        for ref_id in self.parameter_ref_ids():
+            local = self.local_ref_id(ref_id)
+            text = texts.get(local)
+            if (
+                text is None
+                or ref_id in assigned
+                or self.argument_value(ref_id) is not None
+            ):
+                continue
+            parameter = self._idx.parameters.get(self._idx.parameter_refs[local].ref_id)
+            if (
+                isinstance(parameter, UnionParameter)
+                and self._idx.ref_owner.get(local) is None
+                and ref_id not in active
+            ):
+                continue
+            result.append((ref_id, text))
+        return result
 
     def argument_value(self, ref_id: str) -> str | None:
         """The value of the module argument the module-qualified parameter ``ref_id`` takes its

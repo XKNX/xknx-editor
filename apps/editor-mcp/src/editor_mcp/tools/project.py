@@ -5275,6 +5275,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         below a main line (e.g. 1.1, not 1.0 or 0.0), and only if there is none on a main line
         or the backbone. In a project without lines it goes on none and has no individual
         address.
+        A new device starts with the initial texts its product brings (e.g. the captions on a
+        display), stored as its values.
         A product without an application program (e.g. a power supply) is added as a device with
         a name and an address only. A coupler is refused when a KNX Secure table of another
         device would outgrow what its application allows, because it sends as Security Proxy (the
