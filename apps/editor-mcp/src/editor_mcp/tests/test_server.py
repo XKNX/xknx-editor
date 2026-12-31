@@ -2229,7 +2229,11 @@ async def test_programming_tools_record_the_download(
     from xknxeditor.download.errors import PartialDownloadError, RestartUnconfirmed
     from xknxeditor.download.load_state import LoadState
     from xknxeditor.download.master_reset import MasterResetResult
-    from xknxeditor.download.partial import GroupTablesNotLoaded, ProgramNotLoaded
+    from xknxeditor.download.partial import (
+        DifferentProgramLoaded,
+        GroupTablesNotLoaded,
+        ProgramNotLoaded,
+    )
     from xknxeditor.download.preflight import LoadablePart
 
     ctx = _build_ctx(tmp_path)
@@ -2397,7 +2401,7 @@ async def test_programming_tools_record_the_download(
         )
         marked: list[int] = []
         monkeypatch.setattr(
-            ctx.api.project, "record_group_tables_not_loaded", marked.append
+            ctx.api.project, "record_application_not_loaded", marked.append
         )
         monkeypatch.setattr(connection, "program_device", lambda *a, **k: refused)
         with pytest.raises(Exception, match="address table"):
@@ -2407,22 +2411,57 @@ async def test_programming_tools_record_the_download(
         assert marked == [node_id]
         assert len(interrupted) == 1
 
-        # Without a queue the client gets the text of the error itself.
-        not_loaded: Future[Any] = Future()
-        not_loaded.set_exception(ProgramNotLoaded("load status=2", LoadState.LOADING))
-        monkeypatch.setattr(connection, "program_device", lambda *a, **k: not_loaded)
-        with pytest.raises(
-            Exception,
-            match=r"not completely loaded \(load state: LOADING\).*whole application",
+        # Without a queue the client gets the text of the error itself. A program that is not
+        # completely loaded is marked too, another one is not.
+        for error, text, marks in (
+            (
+                ProgramNotLoaded("load status=2", LoadState.LOADING),
+                r"application program.*\(load state: LOADING\).*whole application",
+                [node_id],
+            ),
+            (
+                ProgramNotLoaded("load status=3", LoadState.ERROR, pei_program=True),
+                r"PEI program.*\(load state: ERROR\).*whole application",
+                [node_id],
+            ),
+            (
+                ProgramNotLoaded("load status=7", 7),
+                r"load state: unknown, 7",
+                [node_id],
+            ),
+            (DifferentProgramLoaded("other program"), "does not comply", []),
         ):
-            await client.call_tool(
-                "connection_program_device", {"node_id": node_id, "scope": "PARAMETERS"}
+            not_loaded: Future[Any] = Future()
+            not_loaded.set_exception(error)
+            marked.clear()
+            monkeypatch.setattr(
+                connection, "program_device", lambda *a, _f=not_loaded, **k: _f
             )
-        assert marked == [node_id]
-        assert len(interrupted) == 1
+            with pytest.raises(Exception, match=text):
+                await client.call_tool(
+                    "connection_program_device",
+                    {"node_id": node_id, "scope": "PARAMETERS"},
+                )
+            assert marked == marks
+            assert len(interrupted) == 1
 
         # The headless server has no queue. Never apply the first project's results
         # to a second project opened before the bus operation finishes.
+        def refuse_in_another_project(*_args: Any, **_kwargs: Any) -> Future[Any]:
+            ctx.api.project.new(tmp_path / "third.xknx")
+            future: Future[Any] = Future()
+            future.set_exception(ProgramNotLoaded("load status=0", LoadState.UNLOADED))
+            return future
+
+        marked.clear()
+        monkeypatch.setattr(connection, "program_device", refuse_in_another_project)
+        with pytest.raises(Exception, match="not completely loaded"):
+            await client.call_tool(
+                "connection_program_device", {"node_id": node_id, "scope": "PARAMETERS"}
+            )
+        assert marked == []
+        await _data(client, "project_open", path=str(tmp_path / "p.xknx"))
+
         def switch_project(*_args: Any, **_kwargs: Any) -> Future[Any]:
             ctx.api.project.new(tmp_path / "other.xknx")
             return done()
