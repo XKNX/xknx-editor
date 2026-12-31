@@ -9,6 +9,7 @@ access is read-only.
 
 from __future__ import annotations
 
+from .differences import DifferingByte
 from .dossier import DeviceDossier, read_dossier
 from .errors import RecoverError
 from .identify import (
@@ -68,6 +69,7 @@ __all__ = [
     "DecodedGroupObject",
     "DecodedLink",
     "DeviceDossier",
+    "DifferingByte",
     "DiscoveredDevice",
     "LinkWarning",
     "Probe",

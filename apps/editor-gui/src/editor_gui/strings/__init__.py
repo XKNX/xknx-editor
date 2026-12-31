@@ -1001,6 +1001,16 @@ class MenuStrings:
             "hold. Enter the values again, then repeat the export:"
         )
 
+    def EXPORT_FAILED_DAMAGED_FILES(self, count: int) -> str:
+        # The names of the files follow.
+        return _.plural(
+            "{count} product file was already damaged in the file this project was imported "
+            "from. Import the project again from an undamaged copy of that file:",
+            "{count} product files were already damaged in the file this project was imported "
+            "from. Import the project again from an undamaged copy of that file:",
+            count,
+        ).format(count=count)
+
     @property
     def EXPORT_CANCELLED(self) -> str:
         return _("Export cancelled, no file was written")
@@ -1466,6 +1476,28 @@ class MenuStrings:
     def PROJECTSTORE_MISSING(self) -> str:
         return _(
             "Add the missing product data to the catalog and export again: {references}"
+        )
+
+    @property
+    def PROJECTSTORE_IN_USE(self) -> str:
+        return _(
+            "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS "
+            "and in other programs, then export again: {folder}"
+        )
+
+    @property
+    def PROJECTSTORE_NOT_PUT_BACK(self) -> str:
+        return _(
+            "The project could not be put back into its place. It is complete in this folder, and "
+            "the next export puts it back: {folder}"
+        )
+
+    @property
+    def PROJECTSTORE_IN_TWO_PLACES(self) -> str:
+        return _(
+            "An earlier export was interrupted, and its place is taken by a project with the same "
+            "number. The earlier project is still in this folder. Move the folder to another "
+            "place, then export again: {folder}"
         )
 
     def PROJECTSTORE_UNASSIGNED_OMITTED(self, count: int) -> str:

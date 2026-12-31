@@ -88,7 +88,7 @@ def row_keys(findings: list[Finding]) -> list[str]:
     seen: Counter[str] = Counter()
     keys: list[str] = []
     for f in findings:
-        element = f"{f.check}_{f.device_node_id}_{f.ga_id}"
+        element = f"{f.check}_{f.device_node_id}_{f.ga_id}_{f.segment_id}"
         keys.append(f"{element}_{seen[element]}")
         seen[element] += 1
     return keys
@@ -108,9 +108,11 @@ class HealthPanel:
         on_mark_written: Callable[[list[int]], None] = lambda _ids: None,
         get_session: GetSession = one_session,
         on_navigate_without_link: Callable[[int], None] | None = None,
+        on_navigate_segment: Callable[[int], None] = lambda _id: None,
     ) -> None:
         """``on_navigate_without_link`` shows the group objects of a device that have no link, for
-        the finding that counts them (None: ``on_navigate``). ``on_mark_written`` marks the group
+        the finding that counts them (None: ``on_navigate``), ``on_navigate_segment`` a line or
+        segment by its segment's id. ``on_mark_written`` marks the group
         addresses (ids) as written by another program, in one undo step. In another
         ``get_session`` no menu stays open: it is about a finding of the project before."""
         self._session = SessionWatch(get_session)
@@ -118,6 +120,7 @@ class HealthPanel:
         self._on_navigate = on_navigate
         self._on_navigate_ga = on_navigate_ga
         self._on_navigate_without_link = on_navigate_without_link or on_navigate
+        self._on_navigate_segment = on_navigate_segment
         self._on_mark_written = on_mark_written
         self._is_open = is_open
         # The kinds of findings shown (all, until a checkbox hides one).
@@ -310,13 +313,17 @@ class HealthPanel:
 
     def _render_row(self, key: str, f: Finding) -> None:
         severity_icon(f.severity)
-        # Clickable when it can navigate to a device or a group address; else a plain line.
+        # Clickable when it can navigate to a device, a group address or a line; else a plain
+        # line.
         if f.device_node_id is not None:
             if imgui.selectable(f"{f.message}###health{key}", False)[0]:
                 self._go_to_device(f.check, f.device_node_id)
         elif f.ga_id is not None:
             if imgui.selectable(f"{f.message}###health{key}", False)[0]:
                 self._on_navigate_ga(f.ga_id)
+        elif f.segment_id is not None:
+            if imgui.selectable(f"{f.message}###health{key}", False)[0]:
+                self._on_navigate_segment(f.segment_id)
         else:
             imgui.text_wrapped(f.message)
         if imgui.begin_popup_context_item(f"##health_row_menu{key}"):
@@ -330,8 +337,8 @@ class HealthPanel:
             self._on_navigate(node_id)
 
     def _render_row_menu(self, f: Finding) -> None:
-        """A finding's context menu (a long press on a touch screen): go to its device or group
-        address, mark a group address without a value source as written by another program,
+        """A finding's context menu (a long press on a touch screen): go to its device, group
+        address or line, mark a group address without a value source as written by another program,
         hide its check."""
         if f.device_node_id is not None and imgui.menu_item_simple(
             S.HEALTH_GO_TO_DEVICE
@@ -344,6 +351,8 @@ class HealthPanel:
                 S.HEALTH_MARK_WRITTEN
             ):
                 self._on_mark_written([f.ga_id])
+        if f.segment_id is not None and imgui.menu_item_simple(S.HEALTH_GO_TO_LINE):
+            self._on_navigate_segment(f.segment_id)
         if f.check and imgui.menu_item_simple(S.HEALTH_HIDE_CHECK):
             self._service.set_checks_hidden([f.check], True)
 

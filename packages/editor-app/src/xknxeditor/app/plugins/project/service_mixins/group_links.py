@@ -73,6 +73,7 @@ from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
 
 if TYPE_CHECKING:
+    from xknxeditor.app.memory_read import PlannedMemory, PreviewTables
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.project_data import GroupObjectLink
     from xknxeditor.proj.core.service import (
@@ -1158,6 +1159,38 @@ class GroupLinksMixin(Declared):
             domain_address=domain_address,
             repeater_present=repeater_present,
         )
+
+    def planned_memory(self, device: Device) -> "PlannedMemory":
+        """The memory preview of ``device``: its segments as a full download writes them."""
+        from xknxeditor.app.memory_read import planned_memory
+
+        current = self.find_device_by_node_id(device.node_id) or device
+        prepared = self.prepared_download(current)
+        tables = self.preview_tables(current) if prepared is None else None
+        return planned_memory(current, prepared, tables)
+
+    def preview_tables(self, device: Device) -> "PreviewTables | None":
+        """What the group tables in the memory preview of ``device`` are built from; None when
+        the preview holds none. The Memory Preview asks in every frame: the links are read once
+        per change of the project, and only for a device that shows its tables."""
+        return self._preview_tables(device.node_id)
+
+    @revision_cached_by_args
+    def _preview_tables(self, node_id: int) -> "PreviewTables | None":
+        from xknxeditor.app.memory_read import PreviewTables, shows_group_tables
+
+        device = self.find_device_by_node_id(node_id)
+        if (
+            self._pid is None
+            or device is None
+            or device.app is None
+            or not shows_group_tables(device.app)
+        ):
+            return None
+        program = self._svc.device_programs(self._pid).get(node_id)
+        if self._coupler_device(program) is not None:
+            return None
+        return PreviewTables(self.group_communication_for(device))
 
     def group_links_for(
         self, device: Device, speakers: Collection[tuple[str, int]] = ()

@@ -2017,6 +2017,21 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} Kommunikationsobjekt ist mit Gruppenadressen verknüpft, die nicht im Projekt sind. Diese Verknüpfungen wurden weggelassen: {objects}"
 msgstr[1] "{count} Kommunikationsobjekte sind mit Gruppenadressen verknüpft, die nicht im Projekt sind. Diese Verknüpfungen wurden weggelassen: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} Produktdatei ist in der Originaldatei beschädigt: {files}. Das Projekt lässt sich deshalb nicht exportieren. Besorgen Sie eine unbeschädigte Kopie der Originaldatei und importieren Sie diese."
+msgstr[1] "{count} Produktdateien sind in der Originaldatei beschädigt: {files}. Das Projekt lässt sich deshalb nicht exportieren. Besorgen Sie eine unbeschädigte Kopie der Originaldatei und importieren Sie diese."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} Produktdatei war schon in der Datei beschädigt, aus der dieses Projekt importiert wurde. Importieren Sie das Projekt neu aus einer unbeschädigten Kopie dieser Datei:"
+msgstr[1] "{count} Produktdateien waren schon in der Datei beschädigt, aus der dieses Projekt importiert wurde. Importieren Sie das Projekt neu aus einer unbeschädigten Kopie dieser Datei:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} Gerätezertifikat der Originaldatei kann nicht verwendet werden, da seine Seriennummer oder sein Schlüssel ungültig ist: {serials}. Fügen Sie es vom Etikett des Geräts neu hinzu, bevor Sie das Gerät sicher in Betrieb nehmen."
+msgstr[1] "{count} Gerätezertifikate der Originaldatei können nicht verwendet werden, da ihre Seriennummern oder Schlüssel ungültig sind: {serials}. Fügen Sie sie von den Etiketten der Geräte neu hinzu, bevor Sie die Geräte sicher in Betrieb nehmen."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} und {count} weiteres"
@@ -2432,6 +2447,15 @@ msgstr[1] "{count} Geräte liegen auf keiner Linie und fehlen im exportierten ET
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Fügen Sie die fehlenden Produktdaten zum Katalog hinzu und exportieren Sie erneut: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Das Projekt in diesem Ordner kann nicht ersetzt werden. Es wurde nichts geändert. Schließen Sie es in der ETS und in anderen Programmen und exportieren Sie erneut: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Das Projekt konnte nicht an seinen Platz zurückgelegt werden. Es liegt vollständig in diesem Ordner, und der nächste Export legt es zurück: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Ein früherer Export wurde unterbrochen, und an seinem Platz liegt ein Projekt mit derselben Nummer. Das frühere Projekt liegt noch in diesem Ordner. Verschieben Sie den Ordner an einen anderen Ort und exportieren Sie erneut: {folder}"
 
 msgid "Save Imported Project As"
 msgstr "Importiertes Projekt speichern unter"

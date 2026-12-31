@@ -410,6 +410,9 @@ msgstr "Referensbyte:"
 msgid "Not in the reference"
 msgstr "Inte i referensen"
 
+msgid "Not determined"
+msgstr "Inte bestämt"
+
 msgid "{size} B"
 msgstr "{size} B"
 

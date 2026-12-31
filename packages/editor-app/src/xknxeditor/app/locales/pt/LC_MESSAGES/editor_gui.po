@@ -1882,6 +1882,24 @@ msgstr[0] "{count} objeto de grupo está ligado a endereços de grupo que não e
 msgstr[1] "{count} de objetos de grupo estão ligados a endereços de grupo que não estão no projeto. Estas ligações foram omitidas: {objects}"
 msgstr[2] "{count} objetos de grupo estão ligados a endereços de grupo que não estão no projeto. Estas ligações foram omitidas: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} ficheiro de produto está danificado no ficheiro original: {files}. Por isso, o projeto não pode ser exportado. Obtenha uma cópia intacta do ficheiro original e importe-a."
+msgstr[1] "{count} de ficheiros de produto estão danificados no ficheiro original: {files}. Por isso, o projeto não pode ser exportado. Obtenha uma cópia intacta do ficheiro original e importe-a."
+msgstr[2] "{count} ficheiros de produto estão danificados no ficheiro original: {files}. Por isso, o projeto não pode ser exportado. Obtenha uma cópia intacta do ficheiro original e importe-a."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} ficheiro de produto já estava danificado no ficheiro a partir do qual este projeto foi importado. Importe o projeto novamente a partir de uma cópia intacta desse ficheiro:"
+msgstr[1] "{count} de ficheiros de produto já estavam danificados no ficheiro a partir do qual este projeto foi importado. Importe o projeto novamente a partir de uma cópia intacta desse ficheiro:"
+msgstr[2] "{count} ficheiros de produto já estavam danificados no ficheiro a partir do qual este projeto foi importado. Importe o projeto novamente a partir de uma cópia intacta desse ficheiro:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} certificado de dispositivo do ficheiro original não pode ser utilizado, porque o seu número de série ou a sua chave não é válida: {serials}. Adicione-o novamente a partir da etiqueta do dispositivo antes de o colocar em serviço de forma segura."
+msgstr[1] "{count} de certificados de dispositivo do ficheiro original não podem ser utilizados, porque os seus números de série ou as suas chaves não são válidos: {serials}. Adicione-os novamente a partir das etiquetas dos dispositivos antes de os colocar em serviço de forma segura."
+msgstr[2] "{count} certificados de dispositivo do ficheiro original não podem ser utilizados, porque os seus números de série ou as suas chaves não são válidos: {serials}. Adicione-os novamente a partir das etiquetas dos dispositivos antes de os colocar em serviço de forma segura."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} e mais {count}"
@@ -2313,6 +2331,15 @@ msgstr[2] "{count} dispositivos não estão em nenhuma linha e estão em falta n
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Adicione os dados de produto em falta ao catálogo e exporte novamente: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "O projeto nesta pasta não pode ser substituído. Nada foi alterado. Feche-o no ETS e noutros programas e exporte novamente: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Não foi possível repor o projeto no seu lugar. Está completo nesta pasta e a próxima exportação irá repô-lo: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Uma exportação anterior foi interrompida e o seu lugar está ocupado por um projeto com o mesmo número. O projeto anterior ainda está nesta pasta. Mova a pasta para outro local e exporte novamente: {folder}"
 
 msgid "Save Imported Project As"
 msgstr "Guardar Projeto Importado Como"

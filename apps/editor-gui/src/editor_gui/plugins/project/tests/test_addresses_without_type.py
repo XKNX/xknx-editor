@@ -119,6 +119,17 @@ def test_every_type_of_one_with_several_is_found() -> None:
     assert group_addresses._type_text(None, {}) == ""
 
 
+def test_a_type_xknx_does_not_know_is_found_by_its_names(user: TreeUser) -> None:
+    user.project.set_group_address_dpt(_ga(user, "Four"), "DPST-20-111")
+    english = {"DPST-20-111": "fan mode"}
+    _speak(user, english)
+    assert _found(user, "fan") == ["Four"]
+    _speak(user, TypeNames(english, {"DPST-20-111": "Lüfterbetriebsart"}))
+    assert _found(user, "lüfter") == ["Four"]
+    # The English one too, as for the types xknx knows.
+    assert _found(user, "fan mode") == ["Four"]
+
+
 # -- the switch --------------------------------------------------------------------------------
 
 

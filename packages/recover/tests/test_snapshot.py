@@ -10,6 +10,7 @@ import pytest
 from xknxeditor.recover import (
     AppId,
     DeviceDossier,
+    DifferingByte,
     RecoveredDevice,
     RecoveredParameters,
     RecoveryEffort,
@@ -47,6 +48,26 @@ def _device() -> RecoveredDevice:
             differing_bytes=2,
             differing_objects=1,
             limited=True,
+            differences=(
+                DifferingByte(
+                    offset=2,
+                    device=0,
+                    planned=255,
+                    segment_id="M-0083_A-008A-28-7B00_RS-04-00000",
+                    parameters=("Delay", "Mode"),
+                    more_parameters=3,
+                    setting=False,
+                ),
+                DifferingByte(
+                    offset=0,
+                    device=7,
+                    planned=7,
+                    object_type=50001,
+                    occurrence=1,
+                    property_id=51,
+                    implausible=True,
+                ),
+            ),
         ),
         mask_version=0x07B0,
         dossier=DeviceDossier(serial_number="0083:12345678", order_info="BE-GT2Tx.01"),
@@ -135,6 +156,17 @@ def test_a_snapshot_without_the_unread_parts_still_reads() -> None:
         del record["unread"]
     (device,) = devices_from_snapshot(json.dumps(document))
     assert device == replace(_device(), unread=())
+
+
+def test_a_snapshot_without_the_places_of_differing_bytes_still_reads() -> None:
+    # Written before the places were kept: only their number is known.
+    document = json.loads(snapshots_json([_device()]))
+    for record in document["devices"]:
+        del record["parameters"]["differences"]
+    (device,) = devices_from_snapshot(json.dumps(document))
+    assert device.parameters.differences == ()
+    assert device.parameters.differing_bytes == 2
+    assert device.parameters.unlocated_bytes == 2
 
 
 @pytest.mark.parametrize(

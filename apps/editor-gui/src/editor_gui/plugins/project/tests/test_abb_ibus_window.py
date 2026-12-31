@@ -14,10 +14,10 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.project.tests._abb_ibus_window import Window, window
 from editor_gui.plugins.project.tests.abb_ibus_support import APP
-from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
 from xknxeditor.app.plugins.project.abb_ibus.strings import S
 from xknxeditor.app.plugins.project.messages import S as PROJECT
 from xknxeditor.app.plugins.project.program_queue import OperationState
+from xknxeditor.app.plugins.project.tests.abb_ibus_support import ibus_sessions
 from xknxeditor.vendor.ibus import device_for, light, ngfc, sahs
 from xknxeditor.vendor.ibus.model import (
     Action,
@@ -561,7 +561,7 @@ def test_a_refresh_repeats_the_page_until_it_is_switched_off(
     shown: Window, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     now = [100.0]
-    monkeypatch.setattr(shown.panel, "_clock", lambda: now[0])
+    monkeypatch.setattr(shown.panel.sessions, "clock", lambda: now[0])
     shown.click(S.AUTO_REFRESH)
     shown.finish()
     assert len(shown.sessions) == 1 and shown.last.background
@@ -610,7 +610,7 @@ def test_a_refresh_does_not_cut_off_a_number_being_typed(
     shown: Window, monkeypatch: pytest.MonkeyPatch, before: str
 ) -> None:
     now = [100.0]
-    monkeypatch.setattr(shown.panel, "_clock", lambda: now[0])
+    monkeypatch.setattr(shown.panel.sessions, "clock", lambda: now[0])
     monkeypatch.setattr(shown.device, "pages", lambda: (_ECG,))
     shown.frame(2)
     shown.click(S.AUTO_REFRESH)
@@ -648,7 +648,7 @@ def test_a_refresh_does_not_cut_off_the_input_of_an_action(
     shown: Window, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     now = [100.0]
-    monkeypatch.setattr(shown.panel, "_clock", lambda: now[0])
+    monkeypatch.setattr(shown.panel.sessions, "clock", lambda: now[0])
     shown.click(S.AUTO_REFRESH)
     shown.finish()
     shown.click("##times", "blink", "times")
@@ -666,15 +666,18 @@ def test_a_refresh_does_not_cut_off_the_input_of_an_action(
 async def test_an_addressing_that_fails_forgets_what_the_rows_were() -> None:
     """The gateway may have given lamps other addresses before it failed."""
     calls: list[tuple[Any, ...]] = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
+    sessions = ibus_sessions(lambda *args: calls.append(args))
     device: Any = SimpleNamespace(
         node_id=3, name="", individual_address="1.1.20", app=SimpleNamespace(id=APP)
     )
-    state = panel._state(device)  # pyright: ignore[reportPrivateUsage]
+    state = sessions.of(device)
+    state.allow(True)
     key = ("dali", 0, None, "ecgs")
     state.edits[key] = {"0": {"group": 1}}
     state.selected[key] = "0"
-    panel.start(device, "dali", "", action="start_addressing")
+    state.run("dali", "start_addressing", seen=state.seen)
+    assert state.question is not None
+    state.answer(state.question.number, True)
     with pytest.raises(IbusError):
         await calls[-1][1](_Unplugged())
     assert not state.edits and not state.selected and state.error

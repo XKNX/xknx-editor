@@ -1,0 +1,627 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: sl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Ta naprava je konfigurirana z aplikacijo JAX podjetja Griesser, ki je XKNX Editor ne more zagnati. Konfiguracija, narejena z njo, je prikazana na zavihku {tab} in se v napravo zapiše z običajnim programiranjem, spremeniti pa jo je mogoče samo s to aplikacijo."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "Naprava ni aktuator Griesser JAX."
+
+msgid "Mode"
+msgstr "Način"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Konfigurirano z aplikacijo proizvajalca"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Klasični način: konfiguracijo predstavljajo parametri, konfiguracija, ki jo je shranila aplikacija, se ne uporablja"
+
+msgid "Stored Configuration"
+msgstr "Shranjena konfiguracija"
+
+msgid "None"
+msgstr "Brez"
+
+msgid "Stored with the device"
+msgstr "Shranjena z napravo"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Narejena z drugo aplikacijo proizvajalca ({app})"
+
+msgid "Storage Version"
+msgstr "Različica zapisa"
+
+msgid "App Version"
+msgstr "Različica aplikacije"
+
+msgid "Parameters"
+msgstr "Parametri"
+
+msgid "They hold the stored configuration"
+msgstr "Vsebujejo shranjeno konfiguracijo"
+
+msgid "They do not hold the stored configuration"
+msgstr "Ne vsebujejo shranjene konfiguracije"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "Parametri ne vsebujejo shranjene konfiguracije. Programiranje zapiše parametre takšne, kot so; če želite vanje znova zapisati konfiguracijo, odprite napravo v aplikaciji proizvajalca."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "Konfiguracije v parametrih ni mogoče prebrati: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "Shranjeno konfiguracijo je shranila starejša različica aplikacije proizvajalca (različica zapisa {version}). Napravo enkrat odprite v aplikaciji, da se konfiguracija posodobi."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "Shranjeno konfiguracijo je shranila novejša različica aplikacije proizvajalca (različica zapisa {version}), zato je XKNX Editor še ne more prebrati."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Shranjene konfiguracije ni mogoče prebrati: {error}"
+
+msgid "Device"
+msgstr "Naprava"
+
+msgid "Channel {number}"
+msgstr "Kanal {number}"
+
+msgid "Inactive"
+msgstr "neaktiven"
+
+msgid "No functions"
+msgstr "Brez funkcij"
+
+msgid "High priority"
+msgstr "Visoka prioriteta"
+
+msgid "Low priority"
+msgstr "Nizka prioriteta"
+
+msgid "Local Inputs"
+msgstr "Lokalni vhodi"
+
+msgid "LEDs"
+msgstr "Lučke LED"
+
+msgid "Inputs"
+msgstr "Vhodi"
+
+msgid "Outputs"
+msgstr "Izhodi"
+
+msgid "Group Objects"
+msgstr "Komunikacijski objekti"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "Komunikacijski objekti, ki jih uporablja konfiguracija, kot jih podajajo parametri. Kliknite vrstico, da prikažete objekt na zavihku »Komunikacijski objekti«."
+
+msgid "Firmware Modules"
+msgstr "Moduli vdelane programske opreme"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "Moduli vdelane programske opreme naprave, ki jih potrebuje konfiguracija."
+
+msgid "Setting"
+msgstr "Nastavitev"
+
+msgid "Value"
+msgstr "Vrednost"
+
+msgid "Kind"
+msgstr "Vrsta"
+
+msgid "Number"
+msgstr "Številka"
+
+msgid "Group Object"
+msgstr "Komunikacijski objekt"
+
+msgid "Name"
+msgstr "Ime"
+
+msgid "Size"
+msgstr "Velikost"
+
+msgid "Function"
+msgstr "Funkcija"
+
+msgid "Channels"
+msgstr "Kanali"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Prikaže komunikacijski objekt na zavihku »Komunikacijski objekti«."
+
+msgid "The device has no group object with this number."
+msgstr "Naprava nima komunikacijskega objekta s to številko."
+
+msgid "Yes"
+msgstr "Da"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "Stack"
+msgstr "Sklad"
+
+msgid "Functions of Equal Priority"
+msgstr "Funkcije z enako prioriteto"
+
+msgid "Path"
+msgstr "Pot"
+
+msgid "Channel Settings"
+msgstr "Nastavitve kanala"
+
+msgid "Operation"
+msgstr "Upravljanje"
+
+msgid "Automatic Mode"
+msgstr "Samodejni način"
+
+msgid "Command Input"
+msgstr "Ukazni vhod"
+
+msgid "Safety Command Input"
+msgstr "Varnostni ukazni vhod"
+
+msgid "BMS Control"
+msgstr "Krmiljenje prek BMS"
+
+msgid "Safety BMS Control"
+msgstr "Varnostno krmiljenje prek BMS"
+
+msgid "Scene"
+msgstr "Scena"
+
+msgid "Switch 2-Fold"
+msgstr "Dvojno stikalo"
+
+msgid "Switch 4-Fold"
+msgstr "Četverno stikalo"
+
+msgid "Griesser Object: Operation"
+msgstr "Objekt Griesser: upravljanje"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Objekt Griesser: samodejni način"
+
+msgid "Griesser Object: Time"
+msgstr "Objekt Griesser: čas"
+
+msgid "Griesser Object: Safety"
+msgstr "Objekt Griesser: varnost"
+
+msgid "Room Template"
+msgstr "Predloga prostora"
+
+msgid "Group object (input)"
+msgstr "Komunikacijski objekt (vhod)"
+
+msgid "Local input"
+msgstr "Lokalni vhod"
+
+msgid "Radio input"
+msgstr "Radijski vhod"
+
+msgid "Group object (output)"
+msgstr "Komunikacijski objekt (izhod)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Blokada"
+
+msgid "Limitation"
+msgstr "Omejitev"
+
+msgid "Command Behaviour"
+msgstr "Obnašanje ukazov"
+
+msgid "Facade Product"
+msgstr "Fasadni izdelek"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "Shading Positions"
+msgstr "Položaji senčenja"
+
+msgid "Initial Behaviour"
+msgstr "Začetno obnašanje"
+
+msgid "Feedback"
+msgstr "Povratna informacija"
+
+msgid "Status Feedback"
+msgstr "Povratna informacija o stanju"
+
+msgid "Operating Data"
+msgstr "Obratovalni podatki"
+
+msgid "Building Management"
+msgstr "Sistem za upravljanje stavbe"
+
+msgid "Description"
+msgstr "Opis"
+
+msgid "Device LED"
+msgstr "Lučka LED naprave"
+
+msgid "Limitations of Lower Functions"
+msgstr "Omejitve funkcij z nižjo prioriteto"
+
+msgid "Operating Philosophy"
+msgstr "Filozofija upravljanja"
+
+msgid "Diagnostic Logging"
+msgstr "Diagnostično beleženje"
+
+msgid "Debug Logging"
+msgstr "Beleženje za razhroščevanje"
+
+msgid "Lock-Out Ends After"
+msgstr "Blokada se konča po"
+
+msgid "Limited To"
+msgstr "Omejeno na"
+
+msgid "Free Positions"
+msgstr "Prosti položaji"
+
+msgid "Free Height"
+msgstr "Prosta višina"
+
+msgid "Free Angle"
+msgstr "Prosti kot"
+
+msgid "Commands For"
+msgstr "Ukazi za"
+
+msgid "Repeat After Lock-Out"
+msgstr "Ponovitev po blokadi"
+
+msgid "Commands Reset"
+msgstr "Ponastavitev ukazov"
+
+msgid "Input"
+msgstr "Vhod"
+
+msgid "Contacts"
+msgstr "Kontakti"
+
+msgid "LED Display"
+msgstr "Prikaz LED"
+
+msgid "Bus Objects"
+msgstr "Objekti vodila"
+
+msgid "Product"
+msgstr "Izdelek"
+
+msgid "Product Family"
+msgstr "Družina izdelkov"
+
+msgid "Product Type"
+msgstr "Vrsta izdelka"
+
+msgid "Slat Turnover Time"
+msgstr "Čas obračanja lamel"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Čas obračanja lamel (odpiranje)"
+
+msgid "Step Time"
+msgstr "Čas koraka"
+
+msgid "Step Behaviour"
+msgstr "Obnašanje koraka"
+
+msgid "Positioning"
+msgstr "Pozicioniranje"
+
+msgid "Play at Turnover"
+msgstr "Zračnost pri obračanju"
+
+msgid "Limit Switches"
+msgstr "Končna stikala"
+
+msgid "Edition"
+msgstr "Izvedba"
+
+msgid "Relay Switch Time"
+msgstr "Preklopni čas releja"
+
+msgid "Transit Time Measurement"
+msgstr "Merjenje časa pomika"
+
+msgid "Transit Time Up"
+msgstr "Čas pomika navzgor"
+
+msgid "Transit Time Down"
+msgstr "Čas pomika navzdol"
+
+msgid "Follow-Up Time Up"
+msgstr "Čas naknadnega teka navzgor"
+
+msgid "Follow-Up Time Down"
+msgstr "Čas naknadnega teka navzdol"
+
+msgid "Start-Up Delay"
+msgstr "Zakasnitev zagona"
+
+msgid "Swapped Inputs"
+msgstr "Zamenjani vhodi"
+
+msgid "Shading Position"
+msgstr "Položaj senčenja"
+
+msgid "Position Correction"
+msgstr "Popravek položaja"
+
+msgid "On Bus Failure"
+msgstr "Ob izpadu vodila"
+
+msgid "On Bus Return"
+msgstr "Ob vrnitvi vodila"
+
+msgid "On Power Return"
+msgstr "Ob vrnitvi napajanja"
+
+msgid "After a Reset"
+msgstr "Po ponastavitvi"
+
+msgid "Send Position"
+msgstr "Pošiljanje položaja"
+
+msgid "Position Feedback"
+msgstr "Povratna informacija o položaju"
+
+msgid "Send Again"
+msgstr "Ponovno pošiljanje"
+
+msgid "Sending Step"
+msgstr "Korak pošiljanja"
+
+msgid "Motor Operating Hours"
+msgstr "Obratovalne ure motorja"
+
+msgid "Blind Operating Hours"
+msgstr "Obratovalne ure senčila"
+
+msgid "Motor Cycles"
+msgstr "Cikli motorja"
+
+msgid "Relay Cycles"
+msgstr "Cikli releja"
+
+msgid "Motor Overcurrent"
+msgstr "Nadtok motorja"
+
+msgid "Motor Power"
+msgstr "Moč motorja"
+
+msgid "Device Voltage"
+msgstr "Napetost naprave"
+
+msgid "Send BMS Object"
+msgstr "Pošiljanje objekta BMS"
+
+msgid "BMS Coding"
+msgstr "Kodiranje BMS"
+
+msgid "Upper End Position"
+msgstr "Zgornji končni položaj"
+
+msgid "Lower End Position"
+msgstr "Spodnji končni položaj"
+
+msgid "In the Shading Area"
+msgstr "V območju senčenja"
+
+msgid "Target Reached"
+msgstr "Cilj dosežen"
+
+msgid "Position Unknown"
+msgstr "Položaj neznan"
+
+msgid "Up Not Possible"
+msgstr "Pomik navzgor ni mogoč"
+
+msgid "Angle Not Possible"
+msgstr "Nastavitev kota ni mogoča"
+
+msgid "Restricted Operation"
+msgstr "Omejeno delovanje"
+
+msgid "Check Motor"
+msgstr "Preveri motor"
+
+msgid "Check Installation"
+msgstr "Preveri inštalacijo"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Blokada samodejnega načina"
+
+msgid "Operation Lock-Out"
+msgstr "Blokada upravljanja"
+
+msgid "Safety Lock-Out"
+msgstr "Varnostna blokada"
+
+msgid "Channel Defect"
+msgstr "Okvara kanala"
+
+msgid "On"
+msgstr "Vklopljeno"
+
+msgid "Off"
+msgstr "Izklopljeno"
+
+msgid "Always on"
+msgstr "Vedno vklopljeno"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "30 minut po ponastavitvi ali pritisku preizkusne tipke"
+
+msgid "Always off"
+msgstr "Vedno izklopljeno"
+
+msgid "Taken into account"
+msgstr "Upoštevajo se"
+
+msgid "Not taken into account"
+msgstr "Ne upoštevajo se"
+
+msgid "KNX standard"
+msgstr "Standard KNX"
+
+msgid "Off (eco mode)"
+msgstr "Izklopljeno (varčni način)"
+
+msgid "Positions P1 to P4"
+msgstr "Položaji od P1 do P4"
+
+msgid "Height"
+msgstr "Višina"
+
+msgid "Angle"
+msgstr "Kot"
+
+msgid "Height and angle"
+msgstr "Višina in kot"
+
+msgid "Safety"
+msgstr "Varnost"
+
+msgid "Automatic mode"
+msgstr "Samodejni način"
+
+msgid "Those before the lock-out"
+msgstr "Ukazi pred blokado"
+
+msgid "All"
+msgstr "Vsi"
+
+msgid "Never"
+msgstr "Nikoli"
+
+msgid "When a lock-out starts"
+msgstr "Ob začetku blokade"
+
+msgid "When a lock-out ends"
+msgstr "Ob koncu blokade"
+
+msgid "Bus"
+msgstr "Vodilo"
+
+msgid "Radio"
+msgstr "Radio"
+
+msgid "Up"
+msgstr "Gor"
+
+msgid "Down 1"
+msgstr "Dol 1"
+
+msgid "Down"
+msgstr "Dol"
+
+msgid "Status of the channel"
+msgstr "Stanje kanala"
+
+msgid "From the bus"
+msgstr "Z vodila"
+
+msgid "Only 1-bit objects"
+msgstr "Samo 1-bitni objekti"
+
+msgid "All objects"
+msgstr "Vsi objekti"
+
+msgid "From the top"
+msgstr "Od zgoraj"
+
+msgid "From the bottom"
+msgstr "Od spodaj"
+
+msgid "From the top or the bottom"
+msgstr "Od zgoraj ali od spodaj"
+
+msgid "2 limit switches"
+msgstr "2 končni stikali"
+
+msgid "3 limit switches"
+msgstr "3 končna stikala"
+
+msgid "Down 1 and Down 2"
+msgstr "Dol 1 in dol 2"
+
+msgid "Up and Down"
+msgstr "Gor in dol"
+
+msgid "Down 2"
+msgstr "Dol 2"
+
+msgid "Not active"
+msgstr "Neaktivno"
+
+msgid "No positioning"
+msgstr "Brez pozicioniranja"
+
+msgid "Shading position"
+msgstr "Položaj senčenja"
+
+msgid "Position P1 to P4"
+msgstr "Položaj od P1 do P4"
+
+msgid "Only when read"
+msgstr "Samo ob branju"
+
+msgid "When the target is reached"
+msgstr "Ko je cilj dosežen"
+
+msgid "When the position changes"
+msgstr "Ob spremembi položaja"
+
+msgid "Can be suppressed"
+msgstr "Lahko se prepreči"
+
+msgid "Always active"
+msgstr "Vedno aktivno"
+
+msgid "1-bit object"
+msgstr "1-bitni objekt"
+
+msgid "RGB object"
+msgstr "Objekt RGB"
+
+msgid "RGB and 1-bit objects"
+msgstr "Objekt RGB in 1-bitni objekti"
+
+msgid "When the limit is exceeded"
+msgstr "Ob prekoračitvi meje"
+
+msgid "When a fault changes"
+msgstr "Ob spremembi napake"
+
+msgid "On every change"
+msgstr "Ob vsaki spremembi"
+
+msgid "{position} Time"
+msgstr "Čas {position}"
+
+msgid "{position} Measured From"
+msgstr "{position} merjeno od"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "Deljeno s kanalom {channels}"
+msgstr[1] "Deljeno s kanaloma {channels}"
+msgstr[2] "Deljeno s kanali {channels}"
+msgstr[3] "Deljeno s kanali {channels}"

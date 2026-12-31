@@ -1866,6 +1866,21 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} gruppeobjekt er forbundet med gruppeadresser, der ikke er i projektet. Disse forbindelser blev udeladt: {objects}"
 msgstr[1] "{count} gruppeobjekter er forbundet med gruppeadresser, der ikke er i projektet. Disse forbindelser blev udeladt: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} produktfil er beskadiget i den oprindelige fil: {files}. Projektet kan ikke eksporteres på grund af den. Skaf en ubeskadiget kopi af den oprindelige fil, og importer den."
+msgstr[1] "{count} produktfiler er beskadiget i den oprindelige fil: {files}. Projektet kan ikke eksporteres på grund af dem. Skaf en ubeskadiget kopi af den oprindelige fil, og importer den."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} produktfil var allerede beskadiget i den fil, som projektet blev importeret fra. Importer projektet igen fra en ubeskadiget kopi af filen:"
+msgstr[1] "{count} produktfiler var allerede beskadiget i den fil, som projektet blev importeret fra. Importer projektet igen fra en ubeskadiget kopi af filen:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} enhedscertifikat i den oprindelige fil kan ikke bruges, da dets serienummer eller nøgle ikke er gyldig: {serials}. Tilføj det igen fra enhedens etiket, før du idriftsætter enheden sikkert."
+msgstr[1] "{count} enhedscertifikater i den oprindelige fil kan ikke bruges, da deres serienumre eller nøgler ikke er gyldige: {serials}. Tilføj dem igen fra enhedernes etiketter, før du idriftsætter enhederne sikkert."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} og {count} mere"
@@ -2281,6 +2296,15 @@ msgstr[1] "{count} enheder er ikke på nogen linje og mangler i det eksporterede
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Føj de manglende produktdata til kataloget, og eksportér igen: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Projektet i denne mappe kan ikke erstattes. Intet er ændret. Luk det i ETS og i andre programmer, og eksportér igen: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Projektet kunne ikke lægges tilbage på sin plads. Det ligger komplet i denne mappe, og næste eksport lægger det tilbage: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "En tidligere eksport blev afbrudt, og på dens plads ligger et projekt med samme nummer. Det tidligere projekt ligger stadig i denne mappe. Flyt mappen et andet sted hen, og eksportér igen: {folder}"
 
 msgid "Save Imported Project As"
 msgstr "Gem importeret projekt som"

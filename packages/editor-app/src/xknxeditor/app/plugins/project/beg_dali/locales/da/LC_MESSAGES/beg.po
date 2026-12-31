@@ -1,0 +1,917 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg 1.0\n"
+"Language: da\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "%-value down"
+msgstr "%-værdi ned"
+
+msgid "%-value up"
+msgstr "%-værdi op"
+
+msgid "0 s"
+msgstr "0"
+
+msgid "0-10V mode active"
+msgstr "0-10V-tilstand aktiv"
+
+msgid "1"
+msgstr "1"
+
+msgid "10 s (at 10%)"
+msgstr "10 s (ved 10 %)"
+
+msgid "2"
+msgstr "2"
+
+msgid "3"
+msgstr "3"
+
+msgid "4"
+msgstr "4"
+
+msgid "Activated"
+msgstr "Aktiveret"
+
+msgid "Activated | Master mode"
+msgstr "Aktiveret | Master mode"
+
+msgid "Active LED stripes"
+msgstr "Aktive LED-striber"
+
+msgid "Alarm 0"
+msgstr "Alarm 0"
+
+msgid "Alarm 0 Enable"
+msgstr "Alarm 0 Aktiver"
+
+msgid "Alarm 0 hystersis"
+msgstr "Alarm 0 hysterese"
+
+msgid "Alarm 0 type"
+msgstr "Alarm 0 type"
+
+msgid "Alarm 1"
+msgstr "Alarm 1"
+
+msgid "Alarm 1 Enable"
+msgstr "Alarm 1 Aktiver"
+
+msgid "Alarm 1 hystersis"
+msgstr "Alarm 1 hysterese"
+
+msgid "Alarm 1 type"
+msgstr "Alarm 1 type"
+
+msgid "Alarm 2"
+msgstr "Alarm 2"
+
+msgid "Alarm 2 Enable"
+msgstr "Alarm 2 Aktiver"
+
+msgid "Alarm 2 hystersis"
+msgstr "Alarm 2 hysterese"
+
+msgid "Alarm 2 type"
+msgstr "Alarm 2 type"
+
+msgid "Alarm 3"
+msgstr "Alarm 3"
+
+msgid "Alarm 3 Enable"
+msgstr "Alarm 3 Aktiver"
+
+msgid "Alarm 3 hystersis"
+msgstr "Alarm 3 hysterese"
+
+msgid "Alarm 3 type"
+msgstr "Alarm 3 type"
+
+msgid "Alarm Report Enable"
+msgstr "Alarmrapport aktiveret"
+
+msgid "Alarm report time"
+msgstr "Alarmrapporttid"
+
+msgid "Ambient light measurement"
+msgstr "Måling af omgivende lys"
+
+msgid "Application controller"
+msgstr "Applikationscontroller"
+
+msgid "B.E.G. Relay"
+msgstr "B.E.G. relæ"
+
+msgid "Back LED"
+msgstr "Bageste LED"
+
+msgid "Basic settings"
+msgstr "Grundlæggende indstillinger"
+
+msgid "Behaviour upon voltage loss"
+msgstr "Adfærd ved spændingstab"
+
+msgid "Behaviour when locking"
+msgstr "Adfærd ved låsning"
+
+msgid "Behaviour when unlocking"
+msgstr "Adfærd ved oplåsning"
+
+msgid "Blackboard light"
+msgstr "Tavlebelysning"
+
+msgid "Brightness set value 2"
+msgstr "Indstillet lysstyrke 2"
+
+msgid "Brightness set value 3"
+msgstr "Indstillet lysstyrke 3"
+
+msgid "Brightness set value 4"
+msgstr "Lysstyrkeindstilling 4"
+
+msgid "Brightness set-value"
+msgstr "Indstillet lysstyrke"
+
+msgid "Brightness-dependent switch-off"
+msgstr "Lysafhængig slukning"
+
+msgid "Brightness-dependent switch-on"
+msgstr "Lysstyrkeafhængig tænding"
+
+msgid "Broadcast"
+msgstr "Broadcast"
+
+msgid "Burn-in time (hours)"
+msgstr "Indbrændingstid (timer)"
+
+msgid "Button Press Enable"
+msgstr "Aktiver knaptryk"
+
+msgid "Button Release Enable"
+msgstr "Aktiver knapfrigivelse"
+
+msgid "Button lock detection active"
+msgstr "Knaplåse-detektion aktiv"
+
+msgid "Calculated"
+msgstr "Beregnet"
+
+msgid "Celsius:"
+msgstr "Celsius:"
+
+msgid "Central-off"
+msgstr "Central-sluk"
+
+msgid "Central-off delay"
+msgstr "Central slukforsinkelse"
+
+msgid "Channel 1"
+msgstr "Kanal 1"
+
+msgid "Channel 2"
+msgstr "Kanal 2"
+
+msgid "Channel 3"
+msgstr "Kanal 3"
+
+msgid "Colour Sensor"
+msgstr "Farvesensor"
+
+msgid "Colour control"
+msgstr "Farvekontrol"
+
+msgid "Control Device General"
+msgstr "Kontrolenhed Generelt"
+
+msgid "Control type"
+msgstr "Kontroltype"
+
+msgid "Coolest colour temperature"
+msgstr "Koldeste farvetemperatur"
+
+msgid "Current monitor Active"
+msgstr "Strømovervågning Aktiv"
+
+msgid "Cut-Off"
+msgstr "Afskæring"
+
+msgid "DA-BMS-230/KNX REG DALI-2"
+msgstr "DA-BMS-230/KNX REG DALI-2"
+
+msgid "DA-MM-230/KNX REG DALI-2"
+msgstr "DA-MM-230/KNX REG DALI-2"
+
+msgid "DA-SM-DUO-230/KNX REG DALI-2"
+msgstr "DA-SM-DUO-230/KNX REG DALI-2"
+
+msgid "DA64-230/KNX REG"
+msgstr "DA64-230/KNX REG"
+
+msgid "DISABLE"
+msgstr "DEAKTIVER"
+
+msgid "DT Delay"
+msgstr "DT Forsinkelse"
+
+msgid "DT Interval"
+msgstr "DT-interval"
+
+msgid "Days:"
+msgstr "Dage:"
+
+msgid "Deactivated"
+msgstr "Deaktiveret"
+
+msgid "Deactivated | Slave mode"
+msgstr "Deaktiveret | Slave mode"
+
+msgid "Dead Time"
+msgstr "Dødtid"
+
+msgid "Delayed off (min)"
+msgstr "Forsinket slukning (min)"
+
+msgid "Delayed off (s)"
+msgstr "Forsinket slukning (s)"
+
+msgid "Delayed off time"
+msgstr "Forsinket slukning"
+
+msgid "Delayed on"
+msgstr "Forsinket tænding"
+
+msgid "Device Type does not match!"
+msgstr "Enhedstype stemmer ikke overens!"
+
+msgid "Dimming speed"
+msgstr "Dæmpningshastighed"
+
+msgid "Double Press Enable"
+msgstr "Dobbelt tryk aktiveret"
+
+msgid "Double Time"
+msgstr "Dobbelt tid"
+
+msgid "EM Level"
+msgstr "EM-niveau"
+
+msgid "Emergency Light Control"
+msgstr "Nødlysstyring"
+
+msgid "Emergency light"
+msgstr "Nødlys"
+
+msgid "Emergency light (B.E.G.)"
+msgstr "Nødlys (B.E.G.)"
+
+msgid "Event Priority 2"
+msgstr "Begivenhedsprioritet 2"
+
+msgid "Event Priority 3"
+msgstr "Begivenhedsprioritet 3"
+
+msgid "Event Priority 4"
+msgstr "Begivenhedsprioritet 4"
+
+msgid "Event Priority 5"
+msgstr "Begivenhedsprioritet 5"
+
+msgid "Event Scheme 0 (Instant Type and Instance Number)"
+msgstr "Begivenhedsschema 0 (øjeblikkelig type og instansnummer)"
+
+msgid "Event Scheme 1 (Short Address and Instant Type)"
+msgstr "Begivenhedsschema 1 (kort adresse og øjeblikkelig type)"
+
+msgid "Event Scheme 2 (Short Address and Instant Number)"
+msgstr "Begivenhedsschema 2 (kort adresse og øjeblikkelig nummer)"
+
+msgid "Event Scheme 3 (Device Group and Instance Type)"
+msgstr "Begivenhedsschema 3 (enhedsgruppe og instanstype)"
+
+msgid "Event Scheme 4 (Instant Group and Instance Type)"
+msgstr "Begivenhedsschema 4 (øjeblikkelig gruppe og instanstype)"
+
+msgid "Extended settings (1)"
+msgstr "Udvidede indstillinger (1)"
+
+msgid "Extended settings (2)"
+msgstr "Udvidede indstillinger (2)"
+
+msgid "FT Delay"
+msgstr "FT Forsinkelse"
+
+msgid "FT Interval"
+msgstr "FT-interval"
+
+msgid "Fade rate"
+msgstr "Fadehastighed"
+
+msgid "Fade time"
+msgstr "Fade-tid"
+
+msgid "Falling edge"
+msgstr "Faldende kant"
+
+msgid "Falling edge OFF"
+msgstr "Faldende kant OFF"
+
+msgid "Falling edge ON"
+msgstr "Faldende kant TIL"
+
+msgid "Fast"
+msgstr "Hurtig"
+
+msgid "Fast Fade Time"
+msgstr "Hurtig fade-tid"
+
+msgid "Fluorescent lamp"
+msgstr "Lysstofrør"
+
+msgid "Follow-up time"
+msgstr "Opfølgningstid"
+
+msgid "Follow-up time Active"
+msgstr "Opfølgningstid Aktiv"
+
+msgid "Front LED"
+msgstr "Front-LED"
+
+msgid "Front and back LED"
+msgstr "Forreste og bageste LED"
+
+msgid "Full automatic"
+msgstr "Fuldautomatisk"
+
+msgid "Go to brightness set value 1"
+msgstr "Gå til indstillet lysstyrke 1"
+
+msgid "Go to brightness set value 2"
+msgstr "Gå til lysstyrkeindstilling 2"
+
+msgid "Go to brightness set value 3"
+msgstr "Gå til lysstyrkeindstilling 3"
+
+msgid "Go to brightness set value 4"
+msgstr "Gå til lysstyrkeindstilling 4"
+
+msgid "Group"
+msgstr "Gruppe"
+
+msgid "Group 0"
+msgstr "Gruppe 0"
+
+msgid "Group 1"
+msgstr "Gruppe 1"
+
+msgid "Group 10"
+msgstr "Gruppe 10"
+
+msgid "Group 11"
+msgstr "Gruppe 11"
+
+msgid "Group 12"
+msgstr "Gruppe 12"
+
+msgid "Group 13"
+msgstr "Gruppe 13"
+
+msgid "Group 14"
+msgstr "Gruppe 14"
+
+msgid "Group 15"
+msgstr "Gruppe 15"
+
+msgid "Group 2"
+msgstr "Gruppe 2"
+
+msgid "Group 3"
+msgstr "Gruppe 3"
+
+msgid "Group 4"
+msgstr "Gruppe 4"
+
+msgid "Group 5"
+msgstr "Gruppe 5"
+
+msgid "Group 6"
+msgstr "Gruppe 6"
+
+msgid "Group 7"
+msgstr "Gruppe 7"
+
+msgid "Group 8"
+msgstr "Gruppe 8"
+
+msgid "Group 9"
+msgstr "Gruppe 9"
+
+msgid "Guided Light"
+msgstr "Guidet lys"
+
+msgid "HVAC"
+msgstr "HVAC"
+
+msgid "High"
+msgstr "Høj"
+
+msgid "High limit"
+msgstr "Øvre grænse"
+
+msgid "Hold Time"
+msgstr "Holdetid"
+
+msgid "Humidity Sensor"
+msgstr "Fugtighedssensor"
+
+msgid "Hystersis"
+msgstr "Hysterese"
+
+msgid "Hystersis Min"
+msgstr "Hysterese min."
+
+msgid "Ignore"
+msgstr "Ignorer"
+
+msgid "Instance Active"
+msgstr "Instans aktiv"
+
+msgid "Instance Filter"
+msgstr "Instansfilter"
+
+msgid "Instance Priority"
+msgstr "Instansprioritet"
+
+msgid "Instance Scheme"
+msgstr "Instansskema"
+
+msgid "Internal pull-up on"
+msgstr "Intern pull-up aktiveret"
+
+msgid "Joint control group for channels 1-3"
+msgstr "Fælles kontrolgruppe for kanal 1-3"
+
+msgid "Kelvin:"
+msgstr "Kelvin:"
+
+msgid "LED Module"
+msgstr "LED-modul"
+
+msgid "LED indication"
+msgstr "LED-indikation"
+
+msgid "LED module"
+msgstr "LED-modul"
+
+msgid "Lamp"
+msgstr "Lampe"
+
+msgid "Light Sensor"
+msgstr "Lyssensor"
+
+msgid "Linear Dim Curve Active"
+msgstr "Lineær dæmpningskurve aktiv"
+
+msgid "Listen to group"
+msgstr "Lyt til gruppe"
+
+msgid "Lock"
+msgstr "Lås"
+
+msgid "Lockable"
+msgstr "Låsbar"
+
+msgid "Long Press"
+msgstr "Langt tryk"
+
+msgid "Long Press Duration"
+msgstr "Langt tryk Varighed"
+
+msgid "Long Press Repeat Enable"
+msgstr "Langt tryk gentag aktiveret"
+
+msgid "Long Press Start Enable"
+msgstr "Langt tryk start aktiveret"
+
+msgid "Long Press Stop Enable"
+msgstr "Langt tryk Stop aktiveret"
+
+msgid "Low"
+msgstr "Lav"
+
+msgid "Low limit"
+msgstr "Lav grænse"
+
+msgid "Lux Event Enable"
+msgstr "Lux-begivenhed aktiveret"
+
+msgid "Main Light"
+msgstr "Hovedlys"
+
+msgid "Master Operation mode"
+msgstr "Master Driftsmode"
+
+msgid "Max Level"
+msgstr "Maks. niveau"
+
+msgid "Maximum level"
+msgstr "Maksimalt niveau"
+
+msgid "Maximum regulation value"
+msgstr "Maksimal reguleringsværdi"
+
+msgid "Medium"
+msgstr "Mellem"
+
+msgid "Min Level"
+msgstr "Minimumniveau"
+
+msgid "Minimum regulation value"
+msgstr "Minimum reguleringsværdi"
+
+msgid "Motion Sensor"
+msgstr "Bevægelsessensor"
+
+msgid "Motion in BC behaviour:"
+msgstr "Bevægelse i BC-adfærd:"
+
+msgid "Motion in G0 behaviour:"
+msgstr "Bevægelse i G0-adfærd:"
+
+msgid "Motion in G1 behaviour:"
+msgstr "Bevægelse i G1-adfærd:"
+
+msgid "Motion in G10 behaviour:"
+msgstr "Bevægelse i G10-adfærd:"
+
+msgid "Motion in G11 behaviour:"
+msgstr "Bevægelse i G11-adfærd:"
+
+msgid "Motion in G12 behaviour:"
+msgstr "Bevægelse i G12-adfærd:"
+
+msgid "Motion in G13 behaviour:"
+msgstr "Bevægelse i G13-adfærd:"
+
+msgid "Motion in G14 behaviour:"
+msgstr "Bevægelse i G14-adfærd:"
+
+msgid "Motion in G15 behaviour:"
+msgstr "Bevægelse i G15-adfærd:"
+
+msgid "Motion in G2 behaviour:"
+msgstr "Bevægelse i G2-adfærd:"
+
+msgid "Motion in G3 behaviour:"
+msgstr "Bevægelse i G3-adfærd:"
+
+msgid "Motion in G4 behaviour:"
+msgstr "Bevægelse i G4-adfærd:"
+
+msgid "Motion in G5 behaviour:"
+msgstr "Bevægelse i G5-adfærd:"
+
+msgid "Motion in G6 behaviour:"
+msgstr "Bevægelse i G6-adfærd:"
+
+msgid "Motion in G7 behaviour:"
+msgstr "Bevægelse i G7-adfærd:"
+
+msgid "Motion in G8 behaviour:"
+msgstr "Bevægelse i G8-adfærd:"
+
+msgid "Motion in G9 behaviour:"
+msgstr "Bevægelse i G9-adfærd:"
+
+msgid "Motion-independent"
+msgstr "Bevægelsesuafhængig"
+
+msgid "Movement Trigger Enable"
+msgstr "Bevægelsesudløser aktiveret"
+
+msgid "Multi-Channel control"
+msgstr "Flerkanalsstyring"
+
+msgid "No Action"
+msgstr "Ingen handling"
+
+msgid "No Movement Trigger Enable"
+msgstr "Ingen bevægelsesudløser aktiveret"
+
+msgid "Occupied Trigger Enable"
+msgstr "Aktiveret trigger for optaget"
+
+msgid "Off"
+msgstr "Fra"
+
+msgid "Offset Channel 2"
+msgstr "Offset Kanal 2"
+
+msgid "Offset Channel 3"
+msgstr "Forskydning kanal 3"
+
+msgid "On"
+msgstr "Til"
+
+msgid "Operation mode"
+msgstr "Driftsfunktion"
+
+msgid "Operation mode (Blackboard light)"
+msgstr "Driftsmodus (tavlebelysning)"
+
+msgid "Orien.Light"
+msgstr "Orien.Light"
+
+msgid "Orientation light"
+msgstr "Orienteringlys"
+
+msgid "Orientation light follow-up time"
+msgstr "Orienteringlysets opfølgningstid"
+
+msgid "Orientation light value"
+msgstr "Orientering lysværdi"
+
+msgid "Percentage:"
+msgstr "Procent"
+
+msgid "Permanent"
+msgstr "Permanent"
+
+msgid "Physical min level"
+msgstr "Fysisk minimumsniveau"
+
+msgid "Position Event Enable"
+msgstr "Positionshændelse aktiveret"
+
+msgid "Power LED"
+msgstr "Strøm-LED"
+
+msgid "Power-on behaviour"
+msgstr "Adfærd ved tænding"
+
+msgid "PowerOn Level"
+msgstr "PowerOn-niveau"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Prolong Time"
+msgstr "Forlænget tid"
+
+msgid "Pulse"
+msgstr "Puls"
+
+msgid "Push-button"
+msgstr "Trykknap"
+
+msgid "Push-button (normally open)"
+msgstr "Trykknap (normalt åben)"
+
+msgid "Recall Max Level"
+msgstr "Hent maksimalt niveau"
+
+msgid "Reflection factor"
+msgstr "Reflektionsfaktor"
+
+msgid "Regulation"
+msgstr "Regulering"
+
+msgid "Regulation (blackboard light)"
+msgstr "Regulering (tavlebelysning)"
+
+msgid "Regulation lag time"
+msgstr "Reguleringsforsinkelse"
+
+msgid "Regulation speed"
+msgstr "Reguleringshastighed"
+
+msgid "Relay (DT7)"
+msgstr "Relæ (DT7)"
+
+msgid "Repeat Time"
+msgstr "Gentagelsestid"
+
+msgid "Repeat Trigger Enable"
+msgstr "Gentag trigger aktiveret"
+
+msgid "Repeater function"
+msgstr "Repeaterfunktion"
+
+msgid "Report Time"
+msgstr "Rapporteringstid"
+
+msgid "Rising edge"
+msgstr "Stigende kant"
+
+msgid "Rising edge OFF"
+msgstr "Stigende kant OFF"
+
+msgid "Rising edge ON"
+msgstr "Stigende kant TIL"
+
+msgid "Scene"
+msgstr "Scene"
+
+msgid "Scene 0"
+msgstr "Scene 0"
+
+msgid "Scene 1"
+msgstr "Scene 1"
+
+msgid "Scene 10"
+msgstr "Scene 10"
+
+msgid "Scene 11"
+msgstr "Scene 11"
+
+msgid "Scene 12"
+msgstr "Scene 12"
+
+msgid "Scene 13"
+msgstr "Scene 13"
+
+msgid "Scene 14"
+msgstr "Scene 14"
+
+msgid "Scene 15"
+msgstr "Scene 15"
+
+msgid "Scene 2"
+msgstr "Scene 2"
+
+msgid "Scene 3"
+msgstr "Scene 3"
+
+msgid "Scene 4"
+msgstr "Scene 4"
+
+msgid "Scene 5"
+msgstr "Scene 5"
+
+msgid "Scene 6"
+msgstr "Scene 6"
+
+msgid "Scene 7"
+msgstr "Scene 7"
+
+msgid "Scene 8"
+msgstr "Scene 8"
+
+msgid "Scene 9"
+msgstr "Scene 9"
+
+msgid "Scene behaviour"
+msgstr "Sceneadfærd"
+
+msgid "Second:"
+msgstr "Sekund:"
+
+msgid "Semi-automatic"
+msgstr "Halvautomatisk"
+
+msgid "Send motion"
+msgstr "Send bevægelse"
+
+msgid "Sensitivity motion sensor 1"
+msgstr "Følsomhed bevægelsessensor 1"
+
+msgid "Sensitivity motion sensor 2"
+msgstr "Følsomhed bevægelsessensor 2"
+
+msgid "Sensitivity motion sensor 3"
+msgstr "Følsomhed bevægelsessensor 3"
+
+msgid "Sensitivity motion sensor 4"
+msgstr "Følsomhed bevægelsessensor 4"
+
+msgid "Short Press"
+msgstr "Kort tryk"
+
+msgid "Short Press Enable"
+msgstr "Kort tryk aktiveret"
+
+msgid "Short Time"
+msgstr "Kort tid"
+
+msgid "Slow"
+msgstr "Langsom"
+
+msgid "Step down"
+msgstr "Trin ned"
+
+msgid "Step up"
+msgstr "Trin op"
+
+msgid "Suspend regulation"
+msgstr "Suspender regulering"
+
+msgid "Switch"
+msgstr "Afbryder"
+
+msgid "Switch-off delay (brightness)"
+msgstr "Slukningsforsinkelse (lysstyrke)"
+
+msgid "Switch-off hysteresis (brightness)"
+msgstr "Slukningshysterese (lysstyrke)"
+
+msgid "Switch-on delay (brightness)"
+msgstr "Tændingsforsinkelse (lysstyrke)"
+
+msgid "Switch-on value"
+msgstr "Tændingsværdi"
+
+msgid "Sytem Failure Level"
+msgstr "Systemfejlniveau"
+
+msgid "Target address"
+msgstr "Måladresse"
+
+msgid "Target group"
+msgstr "Målgruppe"
+
+msgid "Temperature Sensor"
+msgstr "Temperaturføler"
+
+msgid "Test TimeOut"
+msgstr "Test-timeout"
+
+msgid "Time button lock detection"
+msgstr "Detektion af tidsknaplås"
+
+msgid "Time-limited"
+msgstr "Tidsbegrænset"
+
+msgid "Toggle (%-value up/down)"
+msgstr "Skift (%-værdi op/ned)"
+
+msgid "Toggle (%-value/Off)"
+msgstr "Skift (%-værdi/Fra)"
+
+msgid "Toggle (%-value/Soft Off)"
+msgstr "Skift (%-værdi/Soft Off)"
+
+msgid "Toggle (Max/Off)"
+msgstr "Skift (Maks./Fra)"
+
+msgid "Toggle (Max/Soft Off)"
+msgstr "Skift (Max/Soft Off)"
+
+msgid "Toggle (Scene/Off)"
+msgstr "Skift (Scene/Fra)"
+
+msgid "Toggle (Scene/Soft Off)"
+msgstr "Skift (Scene/Soft Off)"
+
+msgid "Toggle (lock/unlock)"
+msgstr "Skift (lås/oplås)"
+
+msgid "Toggle (step up/down)"
+msgstr "Skift (trin op/ned)"
+
+msgid "Toggle (up/down)"
+msgstr "Skift (op/ned)"
+
+msgid "Unknown"
+msgstr "Ukendt"
+
+msgid "Unlock"
+msgstr "Lås op"
+
+msgid "VOC Sensor"
+msgstr "VOC-sensor"
+
+msgid "Vacant Trigger Enable"
+msgstr "Aktiver tom trigger"
+
+msgid "Value"
+msgstr "Værdi"
+
+msgid "Value (%)"
+msgstr "Værdi (%)"
+
+msgid "Value Dead Time"
+msgstr "Værdi dødtid"
+
+msgid "Value Hystersis"
+msgstr "Værdi hysterese"
+
+msgid "Value Hystersis Min"
+msgstr "Værdi Hysterese min."
+
+msgid "Value Report Enable"
+msgstr "Værdirapport aktiveret"
+
+msgid "Value Report Time"
+msgstr "Værdirapporttid"
+
+msgid "Warmest colour temperature"
+msgstr "Varmeste farvetemperatur"
+
+msgid "Week:"
+msgstr "Uge:"
+
+msgid "with Channel 1"
+msgstr "med kanal 1"

@@ -1935,6 +1935,21 @@ msgid_plural "{count} group objects are linked to group addresses that are not i
 msgstr[0] "{count} samskiptahlutur er tengdur hópvistföngum sem eru ekki í verkefninu. Þessum tengingum var sleppt: {objects}"
 msgstr[1] "{count} samskiptahlutir eru tengdir hópvistföngum sem eru ekki í verkefninu. Þessum tengingum var sleppt: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} vöruskrá er skemmd í upprunalegu skránni: {files}. Ekki er hægt að flytja verkefnið út vegna hennar. Útvegaðu óskemmt afrit af upprunalegu skránni og flyttu það inn."
+msgstr[1] "{count} vöruskrár eru skemmdar í upprunalegu skránni: {files}. Ekki er hægt að flytja verkefnið út vegna þeirra. Útvegaðu óskemmt afrit af upprunalegu skránni og flyttu það inn."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} vöruskrá var þegar skemmd í skránni sem þetta verkefni var flutt inn úr. Flyttu verkefnið aftur inn úr óskemmdu afriti af þeirri skrá:"
+msgstr[1] "{count} vöruskrár voru þegar skemmdar í skránni sem þetta verkefni var flutt inn úr. Flyttu verkefnið aftur inn úr óskemmdu afriti af þeirri skrá:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "Ekki er hægt að nota {count} tækjavottorð úr upprunalegu skránni, þar sem raðnúmer þess eða lykill er ógildur: {serials}. Bættu því við aftur af merkimiða tækisins áður en þú tekur tækið í notkun á öruggan hátt."
+msgstr[1] "Ekki er hægt að nota {count} tækjavottorð úr upprunalegu skránni, þar sem raðnúmer þeirra eða lyklar eru ógild: {serials}. Bættu þeim við aftur af merkimiðum tækjanna áður en þú tekur tækin í notkun á öruggan hátt."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} og {count} í viðbót"
@@ -2350,6 +2365,15 @@ msgstr[1] "{count} tæki eru ekki á neinni línu og vantar í útflutta ETS-ver
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Bættu vörugögnunum sem vantar við vörulistann og fluttu út aftur: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Ekki er hægt að skipta út verkefninu í þessari möppu. Engu var breytt. Lokaðu því í ETS og öðrum forritum og fluttu út aftur: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Ekki tókst að setja verkefnið aftur á sinn stað. Það er heilt í þessari möppu og næsti útflutningur setur það til baka: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Fyrri útflutningur var truflaður og verkefni með sama númeri er komið á sama stað. Fyrra verkefnið er enn í þessari möppu. Færðu möppuna annað og fluttu út aftur: {folder}"
 
 msgid "Save Imported Project As"
 msgstr "Vista innflutt verkefni sem"

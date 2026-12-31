@@ -1850,6 +1850,18 @@ msgid "{count} group object is linked to group addresses that are not in the pro
 msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
 msgstr[0] "有 {count} 个组对象链接到项目中不存在的组地址，这些链接已略去：{objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "原始文件中有 {count} 个产品文件已损坏：{files}。因此无法导出该项目。请获取原始文件的完好副本并导入该副本。"
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "在导入此项目所用的文件中，已有 {count} 个产品文件损坏。请从该文件的完好副本重新导入项目："
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "原始文件中的 {count} 个设备证书无法使用，因为其序列号或密钥无效：{serials}。在对设备进行安全调试之前，请根据设备标签重新添加。"
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} 以及另外 {count} 个"
@@ -2249,6 +2261,15 @@ msgstr[0] "{count} 台设备未分配到任何线路，因此在导出的 ETS �
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "请将缺失的产品数据添加到目录中，然后重新导出: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "无法替换此文件夹中的项目。未做任何更改。请在 ETS 和其他程序中关闭该项目，然后重新导出: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "无法将项目放回原位。项目完整保存在此文件夹中，下次导出时会将其放回: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "之前的导出被中断，其位置已被具有相同编号的项目占用。之前的项目仍在此文件夹中。请将该文件夹移到其他位置，然后重新导出: {folder}"
 
 msgid "Save Imported Project As"
 msgstr "将导入的项目另存为"

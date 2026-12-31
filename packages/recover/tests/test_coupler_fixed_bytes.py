@@ -145,3 +145,7 @@ def test_the_value_the_encoding_leaves_there_still_differs(
     recovered = recover_parameters(application, device)
     assert not recovered.complete
     assert recovered.differing_bytes == 1
+    # Listed with the value the download writes, not the one of the encoding.
+    (found,) = recovered.differences
+    assert (found.offset, found.address) == (0x12, 0x112)
+    assert (found.device, found.planned) == (0, 0xC3)
