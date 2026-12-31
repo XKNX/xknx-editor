@@ -24,6 +24,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
 from xknxeditor.app.device import ComObject, Device
+from xknxeditor.app.plugins.project.dali_data import is_dali_backup
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.beg_dali import (
@@ -44,7 +45,7 @@ from xknxeditor.app.siemens_dali2_assignments import (
     mapping_parameter_ref_ids,
 )
 from xknxeditor.dali.backup_copy import for_another_gateway
-from xknxeditor.dali.profiles import PROFILES, siemens_dali2_line_count
+from xknxeditor.dali.profiles import siemens_dali2_line_count
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.events import COM_OBJECT_FLAGS
 from xknxeditor.proj.core.service import BinaryDataEntry, ComObjectRef
@@ -71,7 +72,6 @@ __all__ = [
 # Told what a copy does not get: the name of its source, and what it is.
 OnLost = Callable[[str, str], None]
 
-_DALI_BACKUPS = tuple({profile.backup_blob_base for profile in PROFILES})
 # The Siemens plug-ins' data: the sensors and control gears found, with their addresses.
 _SIEMENS_DALI = ("BLOB_PARA", "Dali2DcaBinaryData")
 
@@ -116,13 +116,9 @@ def _names(devices: Counter[str]) -> str:
     return S.COPY_AND_MORE_DEVICES(more).format(names=shown, count=more)
 
 
-def _is_dali_backup(name: str) -> bool:
-    return name.startswith(_DALI_BACKUPS)
-
-
 def _of_installation(name: str) -> bool:
     """Whether the entry tells which DALI devices are on the line of its gateway."""
-    return _is_dali_backup(name) or name in _SIEMENS_DALI or is_beg_record(name)
+    return is_dali_backup(name) or name in _SIEMENS_DALI or is_beg_record(name)
 
 
 @dataclass(frozen=True)
@@ -583,7 +579,7 @@ class PluginCopyMixin(Declared):
         if not entry.data:
             return entry.data, {}
         address = self._svc.individual_address(self._pid, node_id) or ""
-        if _is_dali_backup(entry.name):
+        if is_dali_backup(entry.name):
             payload, found = for_another_gateway(
                 entry.data,
                 individual_address=address,

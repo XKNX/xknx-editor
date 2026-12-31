@@ -19,6 +19,7 @@ from editor_gui import web
 from editor_gui.classic import KnxGuiApp, create_docking_splits
 from editor_gui.stored_layout import drop_damaged_layout
 from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.tests.full_disk_support import fill_disk
 
 _PANELS = {
     "buildings": "LeftSpace",
@@ -400,6 +401,20 @@ def test_a_layout_file_cut_off_anywhere_has_no_broken_sections(tmp_path: Path) -
         left = ini.read_text(encoding="utf-8")
         # All of the sections or none.
         assert left.count("DockNode") in (0, 4), length
+
+
+def test_the_rest_of_a_damaged_layout_file_survives_a_full_disk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ini = tmp_path / "layout.ini"
+    ini.write_text("[Table]\nwidths\n\n[Docking][Data]\nbroken\n", encoding="utf-8")
+    before = ini.read_bytes()
+    with monkeypatch.context() as patch:
+        fill_disk(patch)
+        assert not drop_damaged_layout(ini)
+    assert ini.read_bytes() == before
+    assert drop_damaged_layout(ini)
+    assert ini.read_text(encoding="utf-8") == "[Table]\nwidths\n\n"
 
 
 def test_a_missing_layout_file_is_no_damaged_one(tmp_path: Path) -> None:

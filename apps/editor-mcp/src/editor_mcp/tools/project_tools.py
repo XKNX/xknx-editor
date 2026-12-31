@@ -1077,7 +1077,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the full device);
         mapped counts the objects whose links moved. When it was replaced, errors lists what was
         not taken over: linked or changed objects without a match, and e.g. channel names,
-        additional addresses the new device does not have, or the plug-in data of the template
+        additional addresses the new device does not have, the saved DALI data of the replaced
+        gateway (it has that of the template, if any), or the plug-in data of the template
         that is not copied (e.g. the DALI devices found on the template's line).
         differing_links is [{old_object, new_object, group_addresses, differences}]: the links that
         were moved, but to an object that is something else in its product, so they may act on the
@@ -2051,7 +2052,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Create a default Busch-Jaeger triton LCD display configuration on a display device.
 
         Needed once before the display lines can be read/edited via project_plugin_parameters /
-        project_set_plugin_parameter (every line starts unused). Identify the device by node_id OR
+        project_set_plugin_parameter (every line starts unused). The configuration is saved in the
+        project only, a download does not send it to the display: write it to a file for the
+        manufacturer's program with project_export_triton_prj. Identify the device by node_id OR
         device_address. Requires a triton LCD plugin mapping. The display type is guessed from the
         application id, then the device's naming; pass ``device_type``
         (one of "6136UP", "triton-6323", "triton-6325") to set it explicitly or when the guess

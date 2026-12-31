@@ -1879,6 +1879,24 @@ msgstr[0] "{count} груповий об'єкт пов'язаний із гру�
 msgstr[1] "{count} групові об'єкти пов'язані з груповими адресами, яких немає в проєкті. Ці зв'язки пропущено: {objects}"
 msgstr[2] "{count} групових об'єктів пов'язані з груповими адресами, яких немає в проєкті. Ці зв'язки пропущено: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} файл продукту пошкоджено в початковому файлі: {files}. Через це проєкт не можна експортувати. Знайдіть непошкоджену копію початкового файлу та імпортуйте її."
+msgstr[1] "{count} файли продуктів пошкоджено в початковому файлі: {files}. Через це проєкт не можна експортувати. Знайдіть непошкоджену копію початкового файлу та імпортуйте її."
+msgstr[2] "{count} файлів продуктів пошкоджено в початковому файлі: {files}. Через це проєкт не можна експортувати. Знайдіть непошкоджену копію початкового файлу та імпортуйте її."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} файл продукту було пошкоджено вже у файлі, з якого імпортовано цей проєкт. Імпортуйте проєкт ще раз із непошкодженої копії цього файлу:"
+msgstr[1] "{count} файли продуктів було пошкоджено вже у файлі, з якого імпортовано цей проєкт. Імпортуйте проєкт ще раз із непошкодженої копії цього файлу:"
+msgstr[2] "{count} файлів продуктів було пошкоджено вже у файлі, з якого імпортовано цей проєкт. Імпортуйте проєкт ще раз із непошкодженої копії цього файлу:"
+
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} сертифікат пристрою з початкового файлу не можна використати, оскільки його серійний номер або ключ недійсний: {serials}. Додайте його знову з етикетки пристрою, перш ніж безпечно вводити пристрій в експлуатацію."
+msgstr[1] "{count} сертифікати пристроїв з початкового файлу не можна використати, оскільки їхні серійні номери або ключі недійсні: {serials}. Додайте їх знову з етикеток пристроїв, перш ніж безпечно вводити пристрої в експлуатацію."
+msgstr[2] "{count} сертифікатів пристроїв з початкового файлу не можна використати, оскільки їхні серійні номери або ключі недійсні: {serials}. Додайте їх знову з етикеток пристроїв, перш ніж безпечно вводити пристрої в експлуатацію."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} і ще {count}"
@@ -2310,6 +2328,15 @@ msgstr[2] "{count} пристроїв не розміщено на жодній 
 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Додайте відсутні дані про продукти до каталогу та повторіть експорт: {references}"
+
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Проєкт у цій папці не вдається замінити. Нічого не змінено. Закрийте його в ETS та інших програмах і повторіть експорт: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Не вдалося повернути проєкт на місце. Він повністю збережений у цій папці, і наступний експорт поверне його: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Попередній експорт було перервано, а його місце зайняв проєкт із тим самим номером. Попередній проєкт досі в цій папці. Перемістіть папку в інше місце та повторіть експорт: {folder}"
 
 msgid "Save Imported Project As"
 msgstr "Зберегти імпортований проєкт як"

@@ -21,6 +21,7 @@ from xknxeditor.dali.gira_codecs import (
     with_ecg_groups,
     with_group_members,
     with_project_id,
+    with_project_types,
 )
 from xknxeditor.dali.gira_commissioning import (
     delete_group_assignments,
@@ -148,4 +149,5 @@ __all__ = [
     "with_ecg_groups",
     "with_group_members",
     "with_project_id",
+    "with_project_types",
 ]

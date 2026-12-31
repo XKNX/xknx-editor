@@ -34,6 +34,7 @@ from xknxeditor.dali.gira import (
     with_ecg_groups,
     with_group_members,
     with_project_id,
+    with_project_types,
 )
 from xknxeditor.dali.gira_codecs import decode_long_addresses
 from xknxeditor.dali.gira_model import UNASSIGNED_LONG_ADDRESS
@@ -1332,15 +1333,49 @@ def save_project_line(
     return len(edits)
 
 
+def scan_for_project(
+    project: ProjectService,
+    device: Device,
+    scan: GiraDaliBusLine,
+    *,
+    programmed: bool = False,
+) -> tuple[GiraDaliLineData, tuple[int, ...]]:
+    """``scan`` as the project takes it over, and the short addresses at which the gateway has
+    other types than the project until the next download.
+
+    ``programmed``: the scan was made after programming short addresses or groups, so the ECGs
+    keep the types of the project (see :func:`~xknxeditor.dali.gira.with_project_types`). Those
+    for which the gateway told other ones then keep them in later scans too, while the project
+    is open."""
+    lamps = project.dali_lamps
+    only = None if programmed else lamps.own_types(device.node_id, scan.line)
+    current = project.find_device_by_node_id(device.node_id)
+    project_line = None if current is None else read_project_line(current, scan.line)
+    if project_line is None or (only is not None and not only):
+        return scan, ()
+    line_data, kept = with_project_types(scan, project_line, only=only)
+    if programmed:
+        lamps.keep_own_types(
+            device.node_id,
+            scan.line,
+            (ecg.long_address for ecg in line_data.ecgs if ecg.short_address in kept),
+        )
+    return line_data, kept
+
+
 def sync_bus_to_project(
     project: ProjectService,
     device: Device,
     scan: GiraDaliBusLine,
     *,
     label: str,
-) -> int:
-    """Persist ``scan`` into ``device``'s ``IBN.*`` project parameters as one undo step."""
-    return save_project_line(project, device, scan, label=label)
+    programmed: bool = False,
+) -> tuple[int, tuple[int, ...]]:
+    """Persist ``scan`` into ``device``'s ``IBN.*`` project parameters as one undo step, with the
+    types of :func:`scan_for_project`. Returns the number of parameters updated and the short
+    addresses at which the gateway has other types until the next download."""
+    line_data, kept = scan_for_project(project, device, scan, programmed=programmed)
+    return save_project_line(project, device, line_data, label=label), kept
 
 
 def _load_project_line_for_edit(
@@ -1630,6 +1665,7 @@ __all__ = [
     "save_ecg_name",
     "save_project_line",
     "save_sensor_name",
+    "scan_for_project",
     "single_device_type_label",
     "single_device_values",
     "sync_bus_to_project",

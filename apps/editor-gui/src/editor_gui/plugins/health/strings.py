@@ -63,6 +63,10 @@ class HealthStrings:
     def HEALTH_GO_TO_DEVICE(self) -> str:
         return _("Go to Device")
 
+    @property
+    def HEALTH_GO_TO_LINE(self) -> str:
+        return _("Go to Line")
+
     # --- export ---
 
     @property

@@ -899,6 +899,17 @@ class DownloadsMixin(Declared):
             parameters_loaded=False if "parameters_loaded" in parts else None,
         )
 
+    def record_group_tables_not_loaded(self, node_id: int) -> None:
+        """Record that a partial download wrote nothing, as the device told that a group table is
+        not loaded: the next partial download then loads the application completely."""
+        self.set_device_commissioning(
+            node_id,
+            download=True,
+            clear_load_data=True,
+            application_program_loaded=False,
+            communication_part_loaded=False,
+        )
+
     def note_running_download(
         self, node_id: int, scope_value: str, *, medium_config: bool = False
     ) -> None:

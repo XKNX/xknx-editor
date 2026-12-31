@@ -32,6 +32,7 @@ from editor_gui.plugins.project.ui.paste_special import (
     render_copy_name_path_items,
     render_delete_item,
 )
+from editor_gui.plugins.project.ui.selection_items import render_selection_items
 from editor_gui.plugins.project.ui.tree_branches import Branches, TreeBranches
 from editor_gui.plugins.project.ui.tree_drag import (
     Dragged,
@@ -67,6 +68,7 @@ from editor_gui.widgets.project_session import (
 from editor_gui.widgets.tree import (
     begin_tree_area,
     context_menu,
+    ctrl_space_here,
     keyboard_moved_here,
     leaf_rows,
     node_label,
@@ -951,9 +953,9 @@ class TopologyPanel:
                 on_delete=lambda: self._ask_delete_devices(self._devices_of(dragged)),
                 on_rename=lambda: self._select_again(device),
             )
-        if imgui.is_item_clicked() or keyboard_moved_here():
+        if imgui.is_item_clicked() or keyboard_moved_here() or ctrl_space_here():
             self._handle_device_click(device, ordered_ids)
-        self._render_device_context_menu(device, device_path)
+        self._render_device_context_menu(device, device_path, ordered_ids)
         self._render_device_drag_source(device)
         # A note/security/pending marker takes the hover (it has its own tooltip).
         if self._render_description(device):
@@ -1102,24 +1104,49 @@ class TopologyPanel:
         io = imgui.get_io()
         ctrl = io.key_ctrl or io.key_super
         shift = io.key_shift
-        current = self._selected_node_ids()
-        nid = device.node_id
-        if not ctrl and not shift and len(self.marked_with(nid)) > 1:
+        if shift:
+            self._select_up_to(device, ordered_ids, add=ctrl)
+        elif ctrl:
+            self._toggle_device(device)
+        elif len(self.marked_with(device.node_id)) > 1:
             # A press on one of several selected devices may start dragging them all: it
             # selects only this one when the button comes up without a drag.
             self._press_in_selection = device
-            return
-        if shift and self._last_selected in ordered_ids and nid in ordered_ids:
-            i0 = ordered_ids.index(self._last_selected)
-            i1 = ordered_ids.index(nid)
-            lo, hi = sorted((i0, i1))
-            rng = set(ordered_ids[lo : hi + 1])
-            # The range starts at the same device until one is chosen without Shift.
-            current = (current | rng) if ctrl else rng
         else:
-            current = current ^ {nid} if ctrl else {nid}
-            self._last_selected = nid
-        self._on_select_devices(device, sorted(current))
+            self._select_from(device, {device.node_id})
+
+    def _select_from(self, device: Device, node_ids: set[int]) -> None:
+        """Select ``node_ids`` and show ``device``, where the next range starts."""
+        self._last_selected = device.node_id
+        if self._on_select_devices is not None:
+            self._on_select_devices(device, sorted(node_ids))
+
+    def _toggle_device(self, device: Device) -> None:
+        """Add ``device`` to the selection, or take it out."""
+        self._select_from(device, self._selected_node_ids() ^ {device.node_id})
+
+    def _select_up_to(
+        self, device: Device, ordered_ids: list[int], *, add: bool = False
+    ) -> None:
+        """Select the range from the device chosen last without it to ``device``, in addition to
+        what is selected with ``add``; without one shown, a click on ``device`` alone (or with
+        Ctrl)."""
+        if self._last_selected not in ordered_ids or device.node_id not in ordered_ids:
+            if add:
+                self._toggle_device(device)
+            else:
+                self._select_from(device, {device.node_id})
+            return
+        ends = (
+            ordered_ids.index(self._last_selected),
+            ordered_ids.index(device.node_id),
+        )
+        found = set(ordered_ids[min(ends) : max(ends) + 1])
+        if add:
+            found |= self._selected_node_ids()
+        # The range starts at the same device until one is chosen without Shift.
+        if self._on_select_devices is not None:
+            self._on_select_devices(device, sorted(found))
 
     def _settle_press_in_selection(self) -> None:
         """A press on one of several selected devices: a drag takes them all along; released
@@ -1131,16 +1158,17 @@ class TopologyPanel:
             self._press_in_selection = None
         elif not imgui.is_mouse_down(imgui.MouseButton_.left):
             self._press_in_selection = None
-            self._last_selected = device.node_id
-            if self._on_select_devices is not None:
-                self._on_select_devices(device, [device.node_id])
+            self._select_from(device, {device.node_id})
 
-    def _render_device_context_menu(self, device: Device, path: str) -> None:
+    def _render_device_context_menu(
+        self, device: Device, path: str, ordered_ids: list[int]
+    ) -> None:
         if context_menu(f"##dev_ctx_{device.node_id}"):
             # Its configuration; where it is and its address; reading, comparing and
-            # unlinking; then Copy / Cut / Paste and "Delete". On one of several selected
-            # devices only what acts on all of them: pasting a configuration into them, moving,
-            # parking and unlinking them, Copy / Cut / Paste and deleting them.
+            # unlinking; selecting several; then Copy / Cut / Paste and "Delete". On one of
+            # several selected devices only what acts on all of them (pasting a configuration
+            # into them, moving, parking and unlinking them, Copy / Cut / Paste and deleting
+            # them) and what selects.
             dragged = self._dragged_devices(device)
             several = len(dragged.ids) > 1
             if not several and render_copy_name_path_items(device.name or "", path):
@@ -1197,6 +1225,15 @@ class TopologyPanel:
             ):
                 self._filter_table_dialog.open(device.node_id)
             self._render_unlink_item(dragged.ids, groups.show)
+            groups.next()
+            if self._on_select_devices is not None and groups.show():
+                render_selection_items(
+                    selected=device.node_id in self._marked,
+                    can_remove=len(self._marked) > 1,
+                    can_extend=self._last_selected in ordered_ids,
+                    toggle=lambda: self._toggle_device(device),
+                    extend=lambda: self._select_up_to(device, ordered_ids),
+                )
             # Devices pasted on a device go to its segment.
             segment = self._get_device_segments().get(device.node_id)
             self._render_clipboard_items(
