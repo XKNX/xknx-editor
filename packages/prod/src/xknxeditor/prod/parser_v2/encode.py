@@ -109,7 +109,7 @@ from ._name import apply_text_args
 from .application_indexer import ApplicationIndexer
 from .ip_text import parse_ip_address
 from .state import GlobalState, ModuleState
-from .text_encoding import text_parameter_encoding
+from .text_encoding import encode_text_bytes, text_parameter_encoding
 from .ui import UiParameter, resolve_widget
 
 log = logging.getLogger(__name__)
@@ -635,7 +635,7 @@ def _encode_float(
 
 
 def _encode_text(str_value: str, size_in_bit: int, encoding: str = "latin-1") -> int:
-    """Text parameter payload, truncated and zero-padded to the field width.
+    """Text parameter payload, truncated between characters and zero-padded to the field width.
 
     The ``encoding`` is the application's in its project (see
     :func:`~xknxeditor.prod.parser_v2.text_encoding.text_parameter_encoding`). A character the
@@ -644,9 +644,8 @@ def _encode_text(str_value: str, size_in_bit: int, encoding: str = "latin-1") ->
     terminator implicitly (the KNX standard relies on the zero-initialised buffer for
     termination).
     """
-    encoded = str_value.encode(encoding, errors="replace")
     n_bytes = size_in_bit // 8
-    padded = encoded[:n_bytes].ljust(n_bytes, b"\x00")
+    padded = encode_text_bytes(str_value, n_bytes, encoding).ljust(n_bytes, b"\x00")
     return int.from_bytes(padded, "big")
 
 
