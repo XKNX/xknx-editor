@@ -239,7 +239,7 @@ class _Url:
         self._knxprod_result = ""
         self._catalog_service = SimpleNamespace(
             import_knxprod_contents=lambda *_args, **_kwargs: SimpleNamespace(
-                products=[], left_out=[], new=set()
+                products=[], left_out=[], new=set(), differing=set()
             )
         )
         self._project_service = SimpleNamespace(

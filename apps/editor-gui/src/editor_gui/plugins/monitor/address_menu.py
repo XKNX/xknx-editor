@@ -7,17 +7,15 @@ from collections.abc import Iterable
 from typing import NamedTuple
 
 from imgui_bundle import imgui
-from imgui_bundle.imgui import internal
 
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
+from editor_gui.widgets.row_press import RowPress
 from xknxeditor.app.plugins.base import PluginAPI
 from xknxeditor.app.plugins.monitor.address_filter import AddressKind
 from xknxeditor.app.plugins.monitor.formatting import ProjectIndex
 from xknxeditor.app.plugins.monitor.frames import individual_address_text
 from xknxeditor.app.plugins.monitor.project_places import devices_at, group_address_at
-
-_RIGHT = imgui.MouseButton_.right
 
 
 class Address(NamedTuple):
@@ -102,33 +100,23 @@ class RowMenu:
     def __init__(self, places: ProjectPlaces | None, popup: str) -> None:
         self._places = places
         self._popup = popup
-        # The address pressed in this frame, and the one of the click that goes on.
-        self._hit: Address | None = None
-        self._pressed: Address | None = None
+        self._press = RowPress[Address]()
         self._entries: ShowEntries | None = None
 
     def note_row(self, address: Address) -> None:
         """Call right after the item that spans the row."""
         # As imgui's own context menus: also with a menu open.
-        if imgui.is_mouse_clicked(_RIGHT) and imgui.is_item_hovered(
+        if self._press.starts() and imgui.is_item_hovered(
             imgui.HoveredFlags_.allow_when_blocked_by_popup
         ):
-            self._hit = address
+            self._press.hit(address)
 
     def render(self, index: ProjectIndex) -> None:
         """Call after the table, in the window around it."""
-        if imgui.is_mouse_clicked(_RIGHT):
-            self._pressed = self._hit
-        self._hit = None
-        if imgui.is_mouse_released(_RIGHT):
-            pressed, self._pressed = self._pressed, None
-            if (
-                pressed is not None
-                and self._places is not None
-                and not internal.is_mouse_drag_past_threshold(_RIGHT)
-            ):
-                self._entries = ShowEntries(self._places, [pressed])
-                imgui.open_popup(self._popup)
+        clicked = self._press.clicked()
+        if clicked is not None and self._places is not None:
+            self._entries = ShowEntries(self._places, [clicked])
+            imgui.open_popup(self._popup)
         if self._entries is None or not imgui.begin_popup(self._popup):
             self._entries = None
             return

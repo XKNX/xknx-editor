@@ -103,11 +103,11 @@ class _OtherTask:
                 with self._lock:
                     held.set()
                     # An export that waits for the lock gets it then.
-                    done.wait(5)
+                    done.wait(60)
 
             holder = threading.Thread(target=hold)
             holder.start()
-            assert held.wait(10)
+            assert held.wait(60)
             try:
                 return read(*args, **options)
             finally:

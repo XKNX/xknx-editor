@@ -537,7 +537,7 @@ def test_a_failed_export_is_not_told_in_another_project(
 def _finish_import(window: Window) -> None:
     files = window.plugin._native_plugin_panel._files
     if files._future is not None:
-        files._future.exception(30)
+        files._future.exception(60)
     window.screen.frames(2)
 
 

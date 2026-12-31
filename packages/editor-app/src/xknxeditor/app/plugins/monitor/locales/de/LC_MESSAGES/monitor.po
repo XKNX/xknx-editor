@@ -40,6 +40,9 @@ msgstr "Es ist keine Gateway-Adresse eingestellt."
 msgid "The interface does not support bus monitor mode."
 msgstr "Die Schnittstelle unterstützt den Busmonitor-Modus nicht."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Der Busmonitor unterstützt KNX IP Secure nicht, mit dem diese Schnittstelle zuletzt verbunden war."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Der Busmonitor wird für diesen Verbindungstyp nicht unterstützt. Er benötigt eine Tunneling-Verbindung."
 

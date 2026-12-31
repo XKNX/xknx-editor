@@ -165,6 +165,9 @@ msgstr "Käynnistä väylän seuranta"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Väylän seuranta yhdistää rajapinnan väylän seurantatilassa. Normaali yhteys on suljettuna väylän seurannan ajan: sinä aikana mitään ei voi lähettää tai ladata. Kun väylän seuranta lopetetaan, normaali yhteys palautetaan.\n\nKäynnistetäänkö väylän seuranta?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Väylän seuranta ei tue KNX IP Securea, jolla tähän rajapintaan oltiin viimeksi yhteydessä."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Väylän seurantaa ei tueta tällä yhteystyypillä. Se vaatii tunnelointiyhteyden."
 

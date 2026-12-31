@@ -7,7 +7,7 @@ from concurrent.futures import Future
 from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any, cast
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from xknx.cemi.cemi_frame import CEMILData
@@ -19,10 +19,18 @@ from xknx.telegram import GroupAddress, IndividualAddress
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite, SecureAPDU
 from xknx.telegram.tpci import TDataGroup
 
+from xknxeditor.app.plugins.connection import session as session_module
 from xknxeditor.app.plugins.connection.group_security import ConnectionDataSecure
 from xknxeditor.app.plugins.connection.messages import S
+from xknxeditor.app.plugins.connection.secured import (
+    UnsecuredConnectionError,
+    routing_key,
+)
 from xknxeditor.app.plugins.connection.service import ConnectionService, SecureTunnel
-from xknxeditor.app.plugins.connection.session import ConnectionSession
+from xknxeditor.app.plugins.connection.session import (
+    ConnectionSession,
+    MissingCredentialsError,
+)
 from xknxeditor.app.plugins.connection.write_guard import set_protected
 from xknxeditor.app.plugins.keyring.service import KeyringIpSecrets
 
@@ -189,7 +197,7 @@ def _plugin(gateway: Any, *, routing: bool = False, **connection: Any) -> Any:
             log_and_tell=lambda log, event, _text, **fields: log(event, **fields),
             **connection,
         ),
-        project=SimpleNamespace(is_open=False),
+        project=SimpleNamespace(is_open=False, loading=False),
     )
     plugin._credentials_error = None
     plugin._tunnel_users = {}
@@ -276,6 +284,232 @@ def test_reopened_when_the_interface_now_requires_secure_tunnelling() -> None:
     # Without credentials it is tried once, to show why it fails.
     plugin = _plugin(_gateway(), secure_tunnel=lambda *a: None)
     assert _reopening(plugin, secured) == [False]
+
+
+def _secured_plugin(**connection: Any) -> Any:
+    """A plugin connected with KNX IP Secure to an interface that requires it."""
+    service = ConnectionService()
+    service.project_tunnels = lambda host: _TUNNELS
+    plugin = _plugin(
+        _gateway(tunnelling_requires_secure=True),
+        secure_tunnel=service.secure_tunnel,
+        interface_address="1.1.10",
+        **connection,
+    )
+    plugin._config = plugin._connection_config(plugin._selected_gateway)
+    plugin._note_secured(plugin._config)
+    return plugin
+
+
+@pytest.mark.parametrize("description", [_gateway(), None])
+def test_an_interface_secured_before_is_not_connected_without_it(
+    description: Any,
+) -> None:
+    plugin = _secured_plugin()
+    with pytest.raises(UnsecuredConnectionError):
+        plugin._connection_config(description)
+    # Over either protocol, but another interface at the same address is another one.
+    plugin._connection_type = ConnectionType.TUNNELING_TCP
+    with pytest.raises(UnsecuredConnectionError):
+        plugin._connection_config(description)
+    plugin._controller_ip = "192.0.2.1:3700"
+    config = plugin._connection_config(description)
+    assert config.connection_type is ConnectionType.TUNNELING_TCP
+
+
+def test_a_lost_secured_connection_goes_on_only_secured() -> None:
+    # Shown as failed and tried again, as the interface may be secured again.
+    assert _reopening(_secured_plugin(), _gateway(), link_up=False) == [True]
+    # A connection whose link is up does not end for a description.
+    assert _reopening(_secured_plugin(), _gateway()) == []
+
+
+def test_not_secured_after_the_own_download_once_the_interface_says_so() -> None:
+    secures = {"1.1.10": True}
+    plugin = _secured_plugin(tunnels_secured=secures.__getitem__)
+    plugin._session = 1
+    secured = _gateway(tunnelling_requires_secure=True)
+
+    def downloaded() -> None:
+        asyncio.run(plugin._on_main_thread(lambda: plugin._note_downloaded(1)))
+
+    downloaded()
+    with pytest.raises(UnsecuredConnectionError):
+        plugin._connection_config(_gateway())
+    secures["1.1.10"] = False
+    downloaded()
+    # Not while it restarts, nor when it is still secured.
+    with pytest.raises(UnsecuredConnectionError):
+        plugin._connection_config(None)
+    config = plugin._connection_config(secured)
+    assert config.connection_type is ConnectionType.TUNNELING_TCP_SECURE
+    assert set(plugin._secured_interfaces.values()) == {True}
+    # Another interface is not meant, and a connection secured again ends it.
+    plugin._controller_ip = "192.0.2.2"
+    plugin._note_secured(plugin._connection_config(secured))
+    with pytest.raises(UnsecuredConnectionError):
+        plugin._connection_config(_gateway())
+    plugin._controller_ip = "192.0.2.1"
+    plugin._note_secured(config)
+    with pytest.raises(UnsecuredConnectionError):
+        plugin._connection_config(_gateway())
+    downloaded()
+    config = plugin._connection_config(_gateway())
+    assert config.connection_type is ConnectionType.TUNNELING
+    assert plugin._secured_interfaces == {"192.0.2.2:3671": True}
+
+
+async def test_a_download_keeps_the_interface_secured_until_it_answers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 0)
+    plugin = _secured_plugin(tunnels_secured=lambda address: False)
+    plugin._session, plugin._link_up = 1, True
+    plugin._log = Mock()
+    plugin._reopen = AsyncMock()
+    noted: list[dict[str, bool]] = []
+    descriptions = [None, _gateway()]
+
+    async def description() -> Any:
+        noted.append(dict(plugin._secured_interfaces))
+        return descriptions.pop(0)
+
+    plugin._gateway_description = description
+    await plugin._reopen_when_answered(1)
+    assert noted == [{"192.0.2.1:3671": True}] * 2
+    assert plugin._secured_interfaces == {}
+    plugin._reopen.assert_awaited_once_with(1, retry=True)
+
+
+def test_passwords_alone_do_not_require_a_secured_tunnel() -> None:
+    service = ConnectionService()
+    service.project_tunnels = lambda host: _TUNNELS
+    plugin = _plugin(_gateway(), secure_tunnel=service.secure_tunnel)
+    for description in (_gateway(), None):
+        config = plugin._connection_config(description)
+        assert config.connection_type is ConnectionType.TUNNELING
+
+
+_KEY, _OTHER_KEY = bytes(range(16)), bytes(range(16, 32))
+
+
+def _routing_plugin(keys: list[bytes], *, switched_on: bool = False) -> Any:
+    """A plugin that routes; the project has the first of ``keys``, or none."""
+    return _plugin(
+        _gateway(),
+        routing=True,
+        interface_address="1.1.10",
+        secure_backbone=lambda: (keys[0], 1500) if keys else None,
+        backbone_must_be_secured=lambda: switched_on,
+    )
+
+
+@pytest.mark.parametrize("switched_on", [True, False])
+def test_routing_goes_on_without_the_backbone_key_only_when_allowed(
+    switched_on: bool,
+) -> None:
+    keys = [_KEY]
+    plugin = _routing_plugin(keys, switched_on=switched_on)
+
+    def refused() -> str:
+        with pytest.raises(UnsecuredConnectionError) as error:
+            plugin._connection_config(_gateway())
+        return error.value.interface
+
+    def allow(interface: str) -> None:
+        plugin._secured_interfaces = {**plugin._secured_interfaces, interface: False}
+
+    def assert_not_secured() -> Any:
+        config = plugin._connection_config(_gateway())
+        assert config.connection_type is ConnectionType.ROUTING
+        return config
+
+    if switched_on:
+        refused()
+    else:
+        assert_not_secured()
+    plugin._note_secured(plugin._connection_config(None))
+    interface = refused()
+    assert all(_KEY.hex() not in key for key in plugin._secured_interfaces)
+    # Another installation in the group follows a secured one only when that is allowed too.
+    keys[0] = _OTHER_KEY
+    assert refused() != interface
+    allow(interface)
+    other = refused()
+    keys[0] = _KEY
+    assert_not_secured()
+    keys[0] = _OTHER_KEY
+    allow(other)
+    plugin._note_secured(assert_not_secured())
+    # From then on the last connection was not secured, which a third one may follow.
+    assert plugin.last_secured is False
+    keys[0] = bytes(range(32, 48))
+    if switched_on:
+        refused()
+    else:
+        assert_not_secured()
+
+
+def test_routing_secured_before_asks_for_a_missing_key() -> None:
+    keys = [_KEY]
+    plugin = _routing_plugin(keys)
+    plugin._note_secured(plugin._connection_config(None))
+    keys.clear()
+    for loading, is_open, reason in (
+        (False, False, S.CONNECT_SECURE_NO_CREDENTIALS),
+        (True, True, S.CONNECT_SECURE_NO_CREDENTIALS),
+        # The project of another installation, or it no longer secures the routing.
+        (False, True, S.CONNECT_SECURED_BEFORE),
+    ):
+        plugin._api.project = SimpleNamespace(is_open=is_open, loading=loading)
+        with pytest.raises(MissingCredentialsError) as missing:
+            plugin._connection_config(_gateway())
+        assert missing.value.interface == routing_key("224.0.23.12")
+        assert str(missing.value) == reason
+    # Allowed without the key, it still counts with it.
+    plugin._secured_interfaces = {
+        **plugin._secured_interfaces,
+        routing_key("224.0.23.12"): False,
+    }
+    config = plugin._connection_config(_gateway())
+    assert config.connection_type is ConnectionType.ROUTING
+    keys.append(_KEY)
+    with pytest.raises(UnsecuredConnectionError):
+        plugin._connection_config(_gateway())
+
+
+def test_routing_stays_secured_after_the_download_of_one_interface() -> None:
+    keys = [_KEY]
+    plugin = _routing_plugin(keys)
+    plugin._session = 1
+    plugin._config = plugin._connection_config(None)
+    plugin._note_secured(plugin._config)
+    keys.clear()
+    plugin._note_downloaded(1)
+    with pytest.raises(MissingCredentialsError):
+        plugin._connection_config(_gateway())
+    assert set(plugin._secured_interfaces.values()) == {True}
+
+
+def test_what_the_project_and_the_keyring_secure() -> None:
+    service = ConnectionService()
+    assert service.tunnels_secured("1.1.10")
+    assert not service.backbone_must_be_secured()
+    service.project_secures_tunnels = lambda address: address != "1.1.10"
+    service.project_secures_routing = lambda: True
+    assert not service.tunnels_secured("1.1.10")
+    assert service.tunnels_secured("1.1.11")
+    assert service.backbone_must_be_secured()
+    for secrets, secured in (
+        (None, False),
+        (KeyringIpSecrets(None, None, []), False),
+        (KeyringIpSecrets("code", None, []), True),
+        (KeyringIpSecrets(None, None, [(2, "1.1.250", "one")]), True),
+    ):
+        service.keyring = cast(
+            Any, SimpleNamespace(ip_secrets=lambda _host, found=secrets: found)
+        )
+        assert service.tunnels_secured("1.1.10") is secured
 
 
 def test_a_tcp_connection_is_checked_against_what_the_interface_requires_now() -> None:
@@ -377,8 +611,10 @@ def test_connected_once_the_credentials_are_there() -> None:
     )
     started: list[object] = []
     plugin._state = ConnectionState.ERROR
+    plugin._session = 1
     plugin._awaiting_credentials = _gateway(tunnelling_requires_secure=True)
     plugin._retry_on_credentials = True
+    plugin._attempt = plugin._current_attempt()
     plugin._credentials_check_at = 0.0
     plugin._log = SimpleNamespace(info=lambda *a, **k: None)  # pyright: ignore[reportUnknownLambdaType]
     plugin._run_async = lambda coro: (started.append(coro), coro.close())
@@ -402,6 +638,7 @@ def _waiting(project: Any) -> tuple[Any, list[tuple[str, str]]]:
     plugin._state = ConnectionState.ERROR
     plugin._awaiting_credentials = _gateway(tunnelling_requires_secure=True)
     plugin._retry_on_credentials = True
+    plugin._attempt = plugin._current_attempt()
     plugin._credentials_check_at = 0.0
     plugin._log = SimpleNamespace(
         info=lambda event, **_: logged.append(("info", event)),

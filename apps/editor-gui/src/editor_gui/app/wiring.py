@@ -456,9 +456,11 @@ class WiringMixin(Declared):
         self._update_notes_selection = TextSelection("update_notes")
         self._update_prompt_requested = False
         self._update_thread: threading.Thread | None = None
-        # "user"/"machine" when running from an installation of the Windows installer, which
-        # updates in place (self_update.py); None opens the release page instead.
-        self._update_scope = self_update.installed_scope()
+        # Present when this app runs from a Windows installer, a writable macOS .app bundle or a
+        # writable Linux AppImage, which update in place (self_update.py); None opens the release
+        # page instead.
+        self._update_installation = self_update.current_installation()
+        self._update_other_editors = False
         # A project passed on the command line, opened once the window is up, and the file with
         # its password (--password-file).
         self.startup_file: str | None = None
@@ -474,8 +476,10 @@ class WiringMixin(Declared):
         self._finder_file_waits = 0
         # Frames in a row without a task or a dialog (see _can_run_bg).
         self._idle_frames = 0
-        # --no-connect: this start connects to no KNX interface, whatever the setting says.
+        # --no-connect / --no-bus-writes: this start keeps them active until exit (and passes them
+        # on across a macOS/Linux self-update).
         self.no_connect = False
+        self.no_bus_writes = False
         # Keeps the computer awake while bus operations run or wait (set every frame).
         self._keep_awake = KeepAwake()
         # The user wants to exit while bus operations run or wait: asked about first.
@@ -633,6 +637,9 @@ class WiringMixin(Declared):
         self._project_plugin.show_context_help = bool(
             load_settings("app").get("show_context_help", True)
         )
+        self._project_plugin.description_first = bool(
+            load_settings("app").get("description_first", False)
+        )
         self._highlight_changes = bool(
             load_settings("app").get("highlight_changes", True)
         )
@@ -727,7 +734,12 @@ class WiringMixin(Declared):
         return None
 
     def setup(self) -> None:
-        self._log.info("editor started", installation=self._update_scope or "none")
+        self._log.info(
+            "editor started",
+            installation=self._update_installation.label
+            if self._update_installation is not None
+            else "none",
+        )
         if web.active_hub is None:
             # Imgui raises what it finds wrong (see draw_guard), so it neither prints it as well,
             # in every frame, nor shows its tooltip for developers. The web mode sets its own.
@@ -766,8 +778,8 @@ class WiringMixin(Declared):
         if trace_key_store.apply_cached_key():
             self._log.info("trace key loaded")
         self._register_editor()
-        if self._update_scope is not None:
-            self_update.remove_old_downloads()
+        if self._update_installation is not None:
+            self_update.remove_old_downloads(self._update_installation.staging_dir)
         # Best-effort check for a newer release on GitHub (unless the user disabled it).
         if self._update_check_enabled():
             self._start_update_check(manual=False)
@@ -777,6 +789,7 @@ class WiringMixin(Declared):
 
     def block_bus_writes_this_start(self) -> None:
         """``--no-bus-writes``: nothing is written to the bus until the editor ends."""
+        self.no_bus_writes = True
         self._connection_session.block_bus_writes_this_start()
 
     def tell_start_options(self, messages: list[str]) -> None:

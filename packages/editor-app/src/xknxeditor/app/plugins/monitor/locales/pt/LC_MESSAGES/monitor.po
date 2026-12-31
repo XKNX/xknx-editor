@@ -166,6 +166,9 @@ msgstr "Iniciar Monitor de Bus"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "O monitor de bus conecta a interface em modo de monitor de bus. A conexão normal fica fechada enquanto o monitor de bus estiver em execução: durante esse tempo não é possível enviar nem baixar nada. Ao parar o monitor de bus, a conexão normal é restaurada.\n\nIniciar o monitor de bus?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "O monitor de bus não suporta KNX IP Secure, com o qual esta interface esteve ligada pela última vez."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "O monitor de bus não é suportado neste tipo de conexão. Requer uma conexão de tunneling."
 

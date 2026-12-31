@@ -159,6 +159,11 @@ class FrameInfo:
         return self.apci_code == APCI_SECURE_SERVICE
 
     @property
+    def undecrypted(self) -> bool:
+        """A KNX Data Secure group telegram that could not be read, but can be with its key."""
+        return self.group and self.data_secure and not self.decrypted
+
+    @property
     def checksum_error(self) -> bool:
         frame = self.tp1 or self.rf
         return frame is not None and not frame.checksum_valid
@@ -235,6 +240,9 @@ class FrameInfo:
 #: The keys of the secured group addresses (raw address -> key), to show their telegrams
 #: decrypted; set by the monitor from the open project or the loaded keyring.
 secure_group_keys: Callable[[], Mapping[int, bytes]] | None = None
+#: Another number whenever ``secure_group_keys`` gives other keys, set together with it: a
+#: telegram that could not be decrypted is tried again then. Always 0 until it is set.
+group_keys_version: Callable[[], int] = int
 
 
 def _plain_apdu(

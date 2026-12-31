@@ -55,6 +55,12 @@ class FakeConnection:
     def secure_sender_refusal(self, _address: str, *, write: bool) -> str:
         return self.secure_reason
 
+    # the group addresses that are sent secured
+    secured: frozenset[str] = frozenset()
+
+    def is_secured(self, address: GroupAddress) -> bool:
+        return str(address) in self.secured
+
     def start_busmonitor(self) -> None:
         self.busmonitor_requests.append("start")
 

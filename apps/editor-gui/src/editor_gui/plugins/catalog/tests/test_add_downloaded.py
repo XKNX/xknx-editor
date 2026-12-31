@@ -25,7 +25,7 @@ from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.runtime import RuntimeHooks, build_runtime
 from xknxeditor.prod import MasterData
 
-_WAIT = 10.0
+_WAIT = 60.0
 
 
 class Editor:
