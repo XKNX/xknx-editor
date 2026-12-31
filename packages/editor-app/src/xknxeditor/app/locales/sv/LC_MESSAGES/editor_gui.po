@@ -1873,6 +1873,11 @@ msgid_plural "{count} product files were already damaged in the file this projec
 msgstr[0] "{count} produktfil var redan skadad i filen som projektet importerades från. Importera projektet igen från en oskadad kopia av filen:"
 msgstr[1] "{count} produktfiler var redan skadade i filen som projektet importerades från. Importera projektet igen från en oskadad kopia av filen:"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} apparatcertifikat i originalfilen kan inte användas, eftersom dess serienummer eller nyckel inte är giltig: {serials}. Lägg till det igen från apparatens etikett innan du driftsätter apparaten säkert."
+msgstr[1] "{count} apparatcertifikat i originalfilen kan inte användas, eftersom deras serienummer eller nycklar inte är giltiga: {serials}. Lägg till dem igen från apparaternas etiketter innan du driftsätter apparaterna säkert."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} och {count} till"

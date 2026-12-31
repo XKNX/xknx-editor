@@ -1891,6 +1891,12 @@ msgstr[0] "{count} файл продукту було пошкоджено вж�
 msgstr[1] "{count} файли продуктів було пошкоджено вже у файлі, з якого імпортовано цей проєкт. Імпортуйте проєкт ще раз із непошкодженої копії цього файлу:"
 msgstr[2] "{count} файлів продуктів було пошкоджено вже у файлі, з якого імпортовано цей проєкт. Імпортуйте проєкт ще раз із непошкодженої копії цього файлу:"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} сертифікат пристрою з початкового файлу не можна використати, оскільки його серійний номер або ключ недійсний: {serials}. Додайте його знову з етикетки пристрою, перш ніж безпечно вводити пристрій в експлуатацію."
+msgstr[1] "{count} сертифікати пристроїв з початкового файлу не можна використати, оскільки їхні серійні номери або ключі недійсні: {serials}. Додайте їх знову з етикеток пристроїв, перш ніж безпечно вводити пристрої в експлуатацію."
+msgstr[2] "{count} сертифікатів пристроїв з початкового файлу не можна використати, оскільки їхні серійні номери або ключі недійсні: {serials}. Додайте їх знову з етикеток пристроїв, перш ніж безпечно вводити пристрої в експлуатацію."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} і ще {count}"

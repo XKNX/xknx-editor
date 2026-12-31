@@ -2024,6 +2024,11 @@ msgid_plural "{count} product files were already damaged in the file this projec
 msgstr[0] "{count} Produktdatei war schon in der Datei beschädigt, aus der dieses Projekt importiert wurde. Importieren Sie das Projekt neu aus einer unbeschädigten Kopie dieser Datei:"
 msgstr[1] "{count} Produktdateien waren schon in der Datei beschädigt, aus der dieses Projekt importiert wurde. Importieren Sie das Projekt neu aus einer unbeschädigten Kopie dieser Datei:"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} Gerätezertifikat der Originaldatei kann nicht verwendet werden, da seine Seriennummer oder sein Schlüssel ungültig ist: {serials}. Fügen Sie es vom Etikett des Geräts neu hinzu, bevor Sie das Gerät sicher in Betrieb nehmen."
+msgstr[1] "{count} Gerätezertifikate der Originaldatei können nicht verwendet werden, da ihre Seriennummern oder Schlüssel ungültig sind: {serials}. Fügen Sie sie von den Etiketten der Geräte neu hinzu, bevor Sie die Geräte sicher in Betrieb nehmen."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} und {count} weiteres"

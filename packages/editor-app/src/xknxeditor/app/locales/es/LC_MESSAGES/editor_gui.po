@@ -1891,6 +1891,12 @@ msgstr[0] "{count} archivo de producto ya estaba dañado en el archivo del que s
 msgstr[1] "{count} de archivos de producto ya estaban dañados en el archivo del que se importó este proyecto. Importe el proyecto de nuevo desde una copia intacta de ese archivo:"
 msgstr[2] "{count} archivos de producto ya estaban dañados en el archivo del que se importó este proyecto. Importe el proyecto de nuevo desde una copia intacta de ese archivo:"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "No se puede usar {count} certificado de dispositivo del archivo original, porque su número de serie o su clave no son válidos: {serials}. Añádalo de nuevo desde la etiqueta del dispositivo antes de ponerlo en marcha de forma segura."
+msgstr[1] "No se pueden usar {count} de certificados de dispositivo del archivo original, porque sus números de serie o sus claves no son válidos: {serials}. Añádalos de nuevo desde las etiquetas de los dispositivos antes de ponerlos en marcha de forma segura."
+msgstr[2] "No se pueden usar {count} certificados de dispositivo del archivo original, porque sus números de serie o sus claves no son válidos: {serials}. Añádalos de nuevo desde las etiquetas de los dispositivos antes de ponerlos en marcha de forma segura."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} y {count} más"

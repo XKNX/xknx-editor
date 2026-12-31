@@ -53,6 +53,10 @@ def note_text(note: ImportLoss) -> str:
         return S.IMPORT_NOTE_DAMAGED_PRODUCT_FILES(note.count).format(
             count=note.count, files=_first_ones(note)
         )
+    if note.code == import_notes.UNUSABLE_CERTIFICATES:
+        return S.IMPORT_NOTE_UNUSABLE_CERTIFICATES(note.count).format(
+            count=note.count, serials=note.detail
+        )
     if (
         note.code == import_notes.DIFFERENT_COUNTS
         and (difference := CountDifference.parse(note.detail)) is not None

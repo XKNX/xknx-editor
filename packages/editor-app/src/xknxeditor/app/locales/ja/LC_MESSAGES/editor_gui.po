@@ -1855,6 +1855,10 @@ msgid "{count} product file was already damaged in the file this project was imp
 msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
 msgstr[0] "このプロジェクトのインポート元のファイルで、{count}個の製品ファイルがすでに破損していました。そのファイルの破損していないコピーから、プロジェクトをもう一度インポートしてください:"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "元のファイルにある{count}個のデバイス証明書は、シリアル番号またはキーが無効なため使用できません：{serials}。デバイスをセキュアに試運転する前に、デバイスのラベルからもう一度追加してください。"
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items}、他{count}個"

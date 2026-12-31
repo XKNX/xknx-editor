@@ -1960,6 +1960,12 @@ msgstr[0] "{count} súbor produktu bol poškodený už v súbore, z ktorého bol
 msgstr[1] "{count} súbory produktov boli poškodené už v súbore, z ktorého bol tento projekt importovaný. Importujte projekt znova z nepoškodenej kópie tohto súboru:"
 msgstr[2] "{count} súborov produktov bolo poškodených už v súbore, z ktorého bol tento projekt importovaný. Importujte projekt znova z nepoškodenej kópie tohto súboru:"
 
+msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
+msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
+msgstr[0] "{count} certifikát zariadenia z pôvodného súboru nemožno použiť, pretože jeho sériové číslo alebo kľúč nie je platný: {serials}. Pred zabezpečeným uvedením zariadenia do prevádzky ho pridajte znova zo štítka zariadenia."
+msgstr[1] "{count} certifikáty zariadení z pôvodného súboru nemožno použiť, pretože ich sériové čísla alebo kľúče nie sú platné: {serials}. Pred zabezpečeným uvedením zariadení do prevádzky ich pridajte znova zo štítkov zariadení."
+msgstr[2] "{count} certifikátov zariadení z pôvodného súboru nemožno použiť, pretože ich sériové čísla alebo kľúče nie sú platné: {serials}. Pred zabezpečeným uvedením zariadení do prevádzky ich pridajte znova zo štítkov zariadení."
+
 msgid "{items} and {count} more"
 msgid_plural "{items} and {count} more"
 msgstr[0] "{items} a {count} ďalší"

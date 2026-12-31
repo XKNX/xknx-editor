@@ -66,6 +66,7 @@ from xknxeditor.proj.core.broken_buildings import (
     broken_buildings_read,
 )
 from xknxeditor.proj.core.damaged_files import damaged_files, damaged_members
+from xknxeditor.proj.core.fdsk import InvalidFdskError, parse_certificate
 from xknxeditor.proj.core.group_range_search import GroupRangeSearch
 from xknxeditor.proj.core.import_counts import (
     DEVICES,
@@ -88,6 +89,7 @@ from xknxeditor.proj.core.import_notes import (
     SKIPPED_DEVICES,
     SKIPPED_INSTALLATIONS,
     UNASSIGNED_DEVICES,
+    UNUSABLE_CERTIFICATES,
     ImportLoss,
     dumps,
 )
@@ -1656,9 +1658,47 @@ def _populate_project_metadata(contents: _ProjectContents, extras: _RawExtras) -
         lambda: _read_project_meta(project_root),
         ("", [], {}, {}, {}),
     )
+    extras.losses.extend(
+        _best_effort(
+            "device certificates",
+            lambda: _unusable_certificates(
+                extras.project_info_subtrees.get("DeviceCertificates")
+            ),
+            [],
+        )
+    )
     extras.source_project_id, extras.last_used_puid = _best_effort(
         "project identity", lambda: _read_project_identity(project_root), ("", None)
     )
+
+
+def _unusable_certificates(raw: str | None) -> list[ImportLoss]:
+    """A note with the serial numbers of the device certificates that cannot be used."""
+    if not raw:
+        return []
+    serials: list[str] = []
+    for entry in ET.fromstring(raw).iter("DeviceCertificate"):
+        serial = entry.get("SerialNumber", "")
+        try:
+            parse_certificate(serial, entry.get("FDSK", ""))
+        except InvalidFdskError:
+            serials.append(_serial_number_text(serial))
+    if not serials:
+        return []
+    return [ImportLoss(UNUSABLE_CERTIFICATES, len(serials), ", ".join(serials))]
+
+
+def _serial_number_text(stored: str) -> str:
+    """A stored serial number as devices show it, ``MMMM:SSSSSSSS``. One that is not valid is told
+    as it is stored, but "?" when it is long enough to be a key in the wrong place."""
+    try:
+        data = base64.b64decode(stored, validate=True)
+    except ValueError:
+        data = b""
+    if len(data) == 6:
+        text = data.hex().upper()
+        return f"{text[:4]}:{text[4:]}"
+    return stored if 0 < len(stored) <= 12 else "?"
 
 
 def _read_project_xml(contents: _ProjectContents) -> ET.Element | None:
