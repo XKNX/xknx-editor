@@ -312,6 +312,9 @@ msgstr "Plugindata {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Hittade DALI-enheter och deras tilldelningar"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Sparad konfiguration av DALI-gatewayen från B.E.G."
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Lampor och sensorer i gatewayen som projektet inte känner till: {count}. Den här nedladdningen gör att gatewayen glömmer dem. Om du vill behålla dem läser du först DALI-linjen på fliken \"{tab}\" och tar över resultatet i projektet."
 
@@ -1826,6 +1829,15 @@ msgstr "Vill du skriva över applikationsprogrammet (det kan ta flera minuter)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Applikationsprogrammet som är laddat i apparaten överensstämmer inte med det projekterade applikationsprogrammet. Du kan försöka med en fullständig i stället för en delvis programmering."
+
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Applikationsprogrammet i apparaten är inte fullständigt laddat (programmeringstillstånd: {state}), så ingenting skrevs. Ladda hela applikationen ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "PEI-programmet i apparaten är inte fullständigt laddat (programmeringstillstånd: {state}), så ingenting skrevs. Ladda hela applikationen ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Okänt, {number}"
 
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Inte laddat i apparaten: {tables}. En delvis programmering laddar inte detta, så ingenting skrevs. Ladda hela applikationen ({scope})."

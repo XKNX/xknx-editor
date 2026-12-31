@@ -2480,6 +2480,11 @@ class ProjectMessages:
         return _("Saved DALI scenes, time control and names (channel {channel})")
 
     @property
+    def BEG_SAVED_DATA(self) -> str:
+        # What the project keeps for a B.E.G. DALI gateway, when a device does not get it.
+        return _("Saved configuration of the B.E.G. DALI gateway")
+
+    @property
     def COPY_LOST_LINE(self) -> str:
         # What the copy of a device does not get when the medium of the line does not suit it.
         return _("Line and individual address")
@@ -2906,6 +2911,24 @@ class ProjectMessages:
             "with the projected application program. You may try a full instead of a "
             "partial download."
         )
+
+    @property
+    def APPLICATION_PROGRAM_NOT_LOADED(self) -> str:
+        return _(
+            "The application program in the device is not completely loaded (load state: "
+            "{state}), so nothing was written. Load the whole application ({scope})."
+        )
+
+    @property
+    def PEI_PROGRAM_NOT_LOADED(self) -> str:
+        return _(
+            "The PEI program in the device is not completely loaded (load state: {state}), so "
+            "nothing was written. Load the whole application ({scope})."
+        )
+
+    @property
+    def LOAD_STATE_UNKNOWN(self) -> str:
+        return _("Unknown, {number}")
 
     @property
     def GROUP_TABLES_NOT_LOADED(self) -> str:

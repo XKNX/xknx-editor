@@ -311,6 +311,9 @@ msgstr "插件数据 {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "找到的 DALI 设备及其分配"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "B.E.G. DALI 网关的已保存配置"
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "网关中有而项目中没有的灯具和传感器：{count}。此次下载会使网关忘记它们。若要保留，请先在“{tab}”选项卡中读取 DALI 线路，并将结果导入项目。"
 
@@ -1816,6 +1819,15 @@ msgstr "是否覆盖应用程序（可能需要几分钟）？"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "设备中当前加载的应用程序与项目中的应用程序不符。可尝试完整下载而不是部分下载。"
+
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "设备中的应用程序未完全加载（加载状态：{state}），因此未写入任何数据。请加载整个应用程序（{scope}）。"
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "设备中的 PEI 程序未完全加载（加载状态：{state}），因此未写入任何数据。请加载整个应用程序（{scope}）。"
+
+msgid "Unknown, {number}"
+msgstr "未知，{number}"
 
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "设备中未加载：{tables}。部分下载不会加载此内容，因此未写入任何数据。请加载整个应用程序（{scope}）。"

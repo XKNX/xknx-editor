@@ -28,6 +28,14 @@ class TypeChoice:
         """Drop the choice."""
         self._token = ""
 
+    def set(self, address: Hashable, token: str | None, given: str | None) -> None:
+        """Go to ``address`` with ``token`` chosen for it, unless the project has a type for it
+        (``given``)."""
+        self._address = address
+        self._token = "" if given else token or ""
+        self._counts = given or self._token or None
+        self.replaced = False
+
     def of(self, address: Hashable) -> str | None:
         """The type chosen for ``address``, None without one."""
         return (self._token or None) if address == self._address else None

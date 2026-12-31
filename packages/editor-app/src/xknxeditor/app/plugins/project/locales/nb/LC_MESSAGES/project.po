@@ -312,6 +312,9 @@ msgstr "Plugindata {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "DALI-enheter som ble funnet, og tildelingene deres"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Lagret konfigurasjon av DALI-gatewayen fra B.E.G."
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Lamper og sensorer i gatewayen som prosjektet ikke kjenner: {count}. Denne nedlastingen får gatewayen til å glemme dem. For å beholde dem må du først lese DALI-linjen i fanen «{tab}» og overta resultatet i prosjektet."
 
@@ -1826,6 +1829,15 @@ msgstr "Vil du overskrive applikasjonsprogrammet (dette kan ta flere minutter)?"
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Applikasjonsprogrammet som er lastet inn i enheten, samsvarer ikke med det prosjekterte applikasjonsprogrammet. Du kan prøve en full nedlasting i stedet for en delvis."
+
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Applikasjonsprogrammet i enheten er ikke fullstendig lastet inn (nedlastningsstatus: {state}), så ingenting ble skrevet. Last inn hele applikasjonen ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "PEI-programmet i enheten er ikke fullstendig lastet inn (nedlastningsstatus: {state}), så ingenting ble skrevet. Last inn hele applikasjonen ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Ukjent, {number}"
 
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Ikke lastet inn i enheten: {tables}. En delvis nedlasting laster ikke inn dette, så ingenting ble skrevet. Last inn hele applikasjonen ({scope})."

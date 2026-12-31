@@ -832,11 +832,17 @@ class DevicesMixin(Declared):
         without getting others in their place (see :meth:`_links_lost`), ``missing`` those left
         out as their group addresses are deleted (see :meth:`paste_com_object_links`).
         A DALI line of a Gira / Insta gateway that has lamps or sensors keeps them all, with their
-        names, groups and single devices.
+        names, groups and single devices; another gets the short addresses of all single devices
+        from the source, also those at their default there.
         The links of a configuration copied in another project are left out: their ids are other
         group addresses here. A B.E.G. DALI gateway that has a configuration keeps it, with the
         parameters that follow its device numbers."""
-        from xknxeditor.app.gira_dali import lines_with_devices, without_line_data
+        from xknxeditor.app.gira_dali import (
+            lines_with_devices,
+            single_device_values,
+            without_line_data,
+        )
+        from xknxeditor.dali.gira import line_count
 
         if self._pid is None or self._edit_blocked(node_id):
             return (False, 0, 0)
@@ -854,6 +860,12 @@ class DevicesMixin(Declared):
         gone: list[MissingLinks] = []
         own_lines = lines_with_devices(device) if include_params else frozenset[int]()
         params = without_line_data(device, clip.params, own_lines)
+        # Only some of them could give one lamp to two single devices.
+        singles = single_device_values(
+            device, params, set(range(line_count(clip.app_id))) - own_lines
+        )
+        stored = {ref for ref, _ in params}
+        params += [item for item in singles.items() if item[0] not in stored]
 
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
@@ -867,6 +879,8 @@ class DevicesMixin(Declared):
                 params_changed = (
                     self._apply_params(node_id, params) if include_params else 0
                 )
+                if include_params:
+                    params_changed += self._apply_hidden_params(node_id, singles)
                 if carel:
                     self.keep_resized_objects(node_id, carel_objects)
                     self.apply_carel_objects(node_id, clip.carel_types)
@@ -1238,6 +1252,16 @@ class DevicesMixin(Declared):
         return sum(
             1 for ref, (old, now) in changed.items() if ref in given and old != now
         )
+
+    def _apply_hidden_params(self, node_id: int, values: dict[str, str]) -> int:
+        """Set those of ``values`` the device did not take as their parameters are not shown now,
+        with what is calculated from them. Returns their number."""
+        device = self.find_device_by_node_id(node_id)
+        if device is None or not (edits := _differing(device, list(values.items()))):
+            return 0
+        self.edit_params(device, edits, mode="raw")
+        self.recalculate_params(node_id, [ref for ref, _ in edits])
+        return len(edits)
 
     def set_device_individual_address(
         self,

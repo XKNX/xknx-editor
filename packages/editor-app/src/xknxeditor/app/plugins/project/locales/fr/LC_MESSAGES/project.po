@@ -313,6 +313,9 @@ msgstr "Données du plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Appareils DALI trouvés et leurs affectations"
 
+msgid "Saved configuration of the B.E.G. DALI gateway"
+msgstr "Configuration enregistrée de la passerelle DALI de B.E.G."
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Lampes et capteurs de la passerelle que le projet ne connaît pas : {count}. Avec ce téléchargement, la passerelle les oubliera. Pour les conserver, lisez d'abord la ligne DALI dans l'onglet « {tab} » et reprenez le résultat dans le projet."
 
@@ -1833,6 +1836,15 @@ msgstr "Souhaitez-vous écraser le programme d'application (cela peut prendre pl
 
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Le programme d'application actuellement chargé dans le participant ne correspond pas au programme d'application projeté. Vous pouvez essayer un téléchargement complet au lieu d'un téléchargement partiel."
+
+msgid "The application program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Le programme d'application dans le participant n'est pas entièrement chargé (état de chargement : {state}), rien n'a donc été écrit. Chargez l'application entière ({scope})."
+
+msgid "The PEI program in the device is not completely loaded (load state: {state}), so nothing was written. Load the whole application ({scope})."
+msgstr "Le programme PEI dans le participant n'est pas entièrement chargé (état de chargement : {state}), rien n'a donc été écrit. Chargez l'application entière ({scope})."
+
+msgid "Unknown, {number}"
+msgstr "Inconnu, {number}"
 
 msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
 msgstr "Non chargé dans le participant : {tables}. Un téléchargement partiel ne charge pas cet élément, rien n'a donc été écrit. Chargez l'application entière ({scope})."

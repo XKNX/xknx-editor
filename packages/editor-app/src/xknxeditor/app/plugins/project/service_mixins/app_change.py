@@ -637,9 +637,14 @@ class AppChangeMixin(Declared):
         settings = [
             names[lost.id] for lost in lost_objects if has_carried_settings(lost)
         ]
-        data = [
-            plugin_data_name(r.name) for r in row.binary_data if r.name not in kept_data
-        ]
+        # Older versions of B.E.G.'s app left more than one entry.
+        data = list(
+            dict.fromkeys(
+                plugin_data_name(r.name)
+                for r in row.binary_data
+                if r.name not in kept_data
+            )
+        )
         data += [r.app_id for r in row.addin_data]
         return ApplicationUpdateLoss(
             parameters=tuple(parameters),
