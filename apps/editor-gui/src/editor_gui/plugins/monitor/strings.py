@@ -641,6 +641,15 @@ class MonitorStrings:
         return _("Value")
 
     @property
+    def OBJECTS_COL_KIND(self) -> str:
+        return _("Telegram Type")
+
+    @property
+    def OBJECTS_RESPONSE(self) -> str:
+        # The kind of a telegram: the answer to a read, beside "Write".
+        return _("Response")
+
+    @property
     def ACTIVITY_COL_TIME(self) -> str:
         return _("Time")
 

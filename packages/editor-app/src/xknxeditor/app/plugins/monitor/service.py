@@ -144,6 +144,8 @@ class MonitorService:
         # address string -> latest value seen. Written on the interface thread, read on the UI
         # thread; dict item assignment is atomic under the GIL, which is enough here.
         self._values: dict[str, LiveValue] = {}
+        # Grows after every change of the latest values (see latest_values).
+        self._values_version = 0
         self.channels = {kind: Channel(kind) for kind in MonitorKind}
         # Monotonic timestamps of every bus frame, for the bus-load (telegrams/s) readout. Kept
         # separate from the logs so clearing a log doesn't reset the load.
@@ -218,8 +220,9 @@ class MonitorService:
                 kind = (
                     "Write" if isinstance(frame.apci, GroupValueWrite) else "Response"
                 )
-                self._values[str(XGroupAddress(frame.destination))] = LiveValue(
-                    payload=payload, timestamp=datetime.now(), service=kind
+                self._keep_value(
+                    str(XGroupAddress(frame.destination)),
+                    LiveValue(payload=payload, timestamp=datetime.now(), service=kind),
                 )
         if is_group_monitor_frame(code, frame):
             self._append(self.channels[MonitorKind.GROUP], record)
@@ -281,8 +284,8 @@ class MonitorService:
                 kind = (
                     "Write" if isinstance(frame.apci, GroupValueWrite) else "Response"
                 )
-                self._values[key] = LiveValue(
-                    payload=payload, timestamp=when, service=kind
+                self._keep_value(
+                    key, LiveValue(payload=payload, timestamp=when, service=kind)
                 )
         channel = self.channels[MonitorKind.GROUP]
         if not log or not channel.recording:
@@ -327,6 +330,16 @@ class MonitorService:
         # The first one left out is the start entry.
         return len(records) - max(left_out - 1, 0)
 
+    def _keep_value(self, key: str, value: LiveValue) -> None:
+        with self._lock:
+            self._values[key] = value
+            self._values_version += 1
+
+    def _forget_values(self) -> None:
+        with self._lock:
+            self._values = {}
+            self._values_version += 1
+
     def _append(self, channel: Channel, record: MonitorRecord) -> None:
         if not channel.session:
             if channel.kind is MonitorKind.BUS or not channel.recording:
@@ -345,7 +358,7 @@ class MonitorService:
     # --- connection events ------------------------------------------------
 
     def on_connected(self) -> None:
-        self._values = {}
+        self._forget_values()
         self._link_restored()
         for kind in LINK_LAYER_KINDS:
             channel = self.channels[kind]
@@ -543,6 +556,21 @@ class MonitorService:
             key = address
         return self._values.get(key)
 
+    @property
+    def values_version(self) -> int:
+        """Another number after every change of the latest values."""
+        return self._values_version
+
+    def latest_values(self) -> tuple[int, dict[str, LiveValue]]:
+        """All latest values by :meth:`value_key`, and the :attr:`values_version` they are of."""
+        with self._lock:
+            return self._values_version, dict(self._values)
+
+    @staticmethod
+    def value_key(raw: int) -> str:
+        """The key of the group address ``raw`` in :meth:`latest_values`."""
+        return str(XGroupAddress(raw))
+
     def latest_text(
         self, address: str, dpt: str | None
     ) -> tuple[str, str, float] | None:
@@ -685,7 +713,7 @@ class MonitorService:
 
     def clear(self) -> None:
         """Clear the latest values and the Group Monitor's telegrams."""
-        self._values = {}
+        self._forget_values()
         self.clear_log(MonitorKind.GROUP)
 
     def missing(self, kind: MonitorKind) -> Missing:

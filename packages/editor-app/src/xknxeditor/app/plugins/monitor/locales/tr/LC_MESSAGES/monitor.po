@@ -354,6 +354,9 @@ msgstr "Telegram Tipi"
 msgid "Telegram Type (Short)"
 msgstr "Telegram Tipi (Kısa)"
 
+msgid "Response"
+msgstr "Yanıt"
+
 msgid "DPT"
 msgstr "DPT"
 

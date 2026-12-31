@@ -355,6 +355,9 @@ msgstr "Tipo de Telegrama"
 msgid "Telegram Type (Short)"
 msgstr "Tipo de Telegrama (Curto)"
 
+msgid "Response"
+msgstr "Resposta"
+
 msgid "DPT"
 msgstr "DPT"
 

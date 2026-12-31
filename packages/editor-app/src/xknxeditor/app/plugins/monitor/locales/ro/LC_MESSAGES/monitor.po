@@ -400,6 +400,9 @@ msgstr "Tip telegramă"
 msgid "Telegram Type (Short)"
 msgstr "Tip telegramă (scurt)"
 
+msgid "Response"
+msgstr "Răspuns"
+
 msgid "Address"
 msgstr "Adresă"
 

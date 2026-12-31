@@ -399,6 +399,9 @@ msgstr "Távirattípus"
 msgid "Telegram Type (Short)"
 msgstr "Távirattípus (rövid)"
 
+msgid "Response"
+msgstr "Válasz"
+
 msgid "Address"
 msgstr "Cím"
 

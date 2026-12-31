@@ -354,6 +354,9 @@ msgstr "Telegramtype"
 msgid "Telegram Type (Short)"
 msgstr "Telegramtype (kort)"
 
+msgid "Response"
+msgstr "Svar"
+
 msgid "DPT"
 msgstr "DPT"
 
