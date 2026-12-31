@@ -404,6 +404,8 @@ def test_single_plugin_tab_includes_comparison_only_devices(
         _render_abb_ibus=None,
         _render_carel=None,
         _render_griesser=None,
+        _render_griesser_jax=None,
+        _render_beg_dali=None,
         _render_gira_dali=None,
         _render_plugin_params=rendered.append,
         _has_plugin_params=lambda _device: mapped or comparable,

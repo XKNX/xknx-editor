@@ -1,0 +1,626 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "To urządzenie jest skonfigurowane aplikacją JAX firmy Griesser, której XKNX Editor nie może uruchomić. Konfiguracja utworzona w tej aplikacji jest wyświetlana na karcie {tab} i zapisywana w urządzeniu podczas zwykłego programowania, ale można ją zmienić tylko w tej aplikacji."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "Urządzenie nie jest aktorem Griesser JAX."
+
+msgid "Mode"
+msgstr "Tryb"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Skonfigurowane w aplikacji producenta"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Tryb klasyczny: konfiguracją są parametry, konfiguracja zapisana przez aplikację nie jest używana"
+
+msgid "Stored Configuration"
+msgstr "Zapisana konfiguracja"
+
+msgid "None"
+msgstr "Brak"
+
+msgid "Stored with the device"
+msgstr "Zapisana razem z urządzeniem"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Utworzona w innej aplikacji producenta ({app})"
+
+msgid "Storage Version"
+msgstr "Wersja zapisu"
+
+msgid "App Version"
+msgstr "Wersja aplikacji"
+
+msgid "Parameters"
+msgstr "Parametry"
+
+msgid "They hold the stored configuration"
+msgstr "Zawierają zapisaną konfigurację"
+
+msgid "They do not hold the stored configuration"
+msgstr "Nie zawierają zapisanej konfiguracji"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "Parametry nie zawierają zapisanej konfiguracji. Programowanie zapisuje parametry w obecnej postaci; aby ponownie zapisać w nich konfigurację, otwórz urządzenie w aplikacji producenta."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "Nie można odczytać konfiguracji zawartej w parametrach: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "Zapisaną konfigurację utworzyła starsza wersja aplikacji producenta (wersja zapisu {version}). Otwórz urządzenie raz w aplikacji, aby ją zaktualizować."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "Zapisaną konfigurację utworzyła nowsza wersja aplikacji producenta (wersja zapisu {version}), więc XKNX Editor nie potrafi jej jeszcze odczytać."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Nie można odczytać zapisanej konfiguracji: {error}"
+
+msgid "Device"
+msgstr "Urządzenie"
+
+msgid "Channel {number}"
+msgstr "Kanał {number}"
+
+msgid "Inactive"
+msgstr "nieaktywny"
+
+msgid "No functions"
+msgstr "Brak funkcji"
+
+msgid "High priority"
+msgstr "Wysoki priorytet"
+
+msgid "Low priority"
+msgstr "Niski priorytet"
+
+msgid "Local Inputs"
+msgstr "Wejścia lokalne"
+
+msgid "LEDs"
+msgstr "Diody LED"
+
+msgid "Inputs"
+msgstr "Wejścia"
+
+msgid "Outputs"
+msgstr "Wyjścia"
+
+msgid "Group Objects"
+msgstr "Obiekty grupy"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "Obiekty grupy używane przez konfigurację, tak jak podają je parametry. Kliknij wiersz, aby wyświetlić obiekt na karcie „Obiekty grupy”."
+
+msgid "Firmware Modules"
+msgstr "Moduły oprogramowania układowego"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "Moduły oprogramowania układowego urządzenia, których wymaga konfiguracja."
+
+msgid "Setting"
+msgstr "Ustawienie"
+
+msgid "Value"
+msgstr "Wartość"
+
+msgid "Kind"
+msgstr "Rodzaj"
+
+msgid "Number"
+msgstr "Numer"
+
+msgid "Group Object"
+msgstr "Obiekt grupy"
+
+msgid "Name"
+msgstr "Nazwa"
+
+msgid "Size"
+msgstr "Rozmiar"
+
+msgid "Function"
+msgstr "Funkcja"
+
+msgid "Channels"
+msgstr "Kanały"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Wyświetla obiekt grupy na karcie „Obiekty grupy”."
+
+msgid "The device has no group object with this number."
+msgstr "Urządzenie nie ma obiektu grupy o tym numerze."
+
+msgid "Yes"
+msgstr "Tak"
+
+msgid "No"
+msgstr "Nie"
+
+msgid "Stack"
+msgstr "Stos"
+
+msgid "Functions of Equal Priority"
+msgstr "Funkcje o równym priorytecie"
+
+msgid "Path"
+msgstr "Ścieżka"
+
+msgid "Channel Settings"
+msgstr "Ustawienia kanału"
+
+msgid "Operation"
+msgstr "Obsługa"
+
+msgid "Automatic Mode"
+msgstr "Tryb automatyczny"
+
+msgid "Command Input"
+msgstr "Wejście poleceń"
+
+msgid "Safety Command Input"
+msgstr "Wejście poleceń bezpieczeństwa"
+
+msgid "BMS Control"
+msgstr "Sterowanie z BMS"
+
+msgid "Safety BMS Control"
+msgstr "Sterowanie bezpieczeństwa z BMS"
+
+msgid "Scene"
+msgstr "Scena"
+
+msgid "Switch 2-Fold"
+msgstr "Przełącznik 2-krotny"
+
+msgid "Switch 4-Fold"
+msgstr "Przełącznik 4-krotny"
+
+msgid "Griesser Object: Operation"
+msgstr "Obiekt Griesser: obsługa"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Obiekt Griesser: tryb automatyczny"
+
+msgid "Griesser Object: Time"
+msgstr "Obiekt Griesser: czas"
+
+msgid "Griesser Object: Safety"
+msgstr "Obiekt Griesser: bezpieczeństwo"
+
+msgid "Room Template"
+msgstr "Szablon pomieszczenia"
+
+msgid "Group object (input)"
+msgstr "Obiekt grupy (wejście)"
+
+msgid "Local input"
+msgstr "Wejście lokalne"
+
+msgid "Radio input"
+msgstr "Wejście radiowe"
+
+msgid "Group object (output)"
+msgstr "Obiekt grupy (wyjście)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Blokada"
+
+msgid "Limitation"
+msgstr "Ograniczenie"
+
+msgid "Command Behaviour"
+msgstr "Zachowanie poleceń"
+
+msgid "Facade Product"
+msgstr "Produkt fasadowy"
+
+msgid "Motor"
+msgstr "Silnik"
+
+msgid "Shading Positions"
+msgstr "Pozycje zacienienia"
+
+msgid "Initial Behaviour"
+msgstr "Zachowanie początkowe"
+
+msgid "Feedback"
+msgstr "Informacja zwrotna"
+
+msgid "Status Feedback"
+msgstr "Informacja o stanie"
+
+msgid "Operating Data"
+msgstr "Dane eksploatacyjne"
+
+msgid "Building Management"
+msgstr "Zarządzanie budynkiem"
+
+msgid "Description"
+msgstr "Opis"
+
+msgid "Device LED"
+msgstr "Dioda LED urządzenia"
+
+msgid "Limitations of Lower Functions"
+msgstr "Ograniczenia funkcji o niższym priorytecie"
+
+msgid "Operating Philosophy"
+msgstr "Filozofia obsługi"
+
+msgid "Diagnostic Logging"
+msgstr "Rejestrowanie diagnostyczne"
+
+msgid "Debug Logging"
+msgstr "Rejestrowanie debugowania"
+
+msgid "Lock-Out Ends After"
+msgstr "Koniec blokady po"
+
+msgid "Limited To"
+msgstr "Ograniczone do"
+
+msgid "Free Positions"
+msgstr "Wolne pozycje"
+
+msgid "Free Height"
+msgstr "Wolna wysokość"
+
+msgid "Free Angle"
+msgstr "Wolny kąt"
+
+msgid "Commands For"
+msgstr "Polecenia dla"
+
+msgid "Repeat After Lock-Out"
+msgstr "Powtórzenie po blokadzie"
+
+msgid "Commands Reset"
+msgstr "Reset poleceń"
+
+msgid "Input"
+msgstr "Wejście"
+
+msgid "Contacts"
+msgstr "Styki"
+
+msgid "LED Display"
+msgstr "Wskazanie LED"
+
+msgid "Bus Objects"
+msgstr "Obiekty magistrali"
+
+msgid "Product"
+msgstr "Produkt"
+
+msgid "Product Family"
+msgstr "Rodzina produktów"
+
+msgid "Product Type"
+msgstr "Typ produktu"
+
+msgid "Slat Turnover Time"
+msgstr "Czas obrotu lamel"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Czas obrotu lamel (otwieranie)"
+
+msgid "Step Time"
+msgstr "Czas kroku"
+
+msgid "Step Behaviour"
+msgstr "Zachowanie kroku"
+
+msgid "Positioning"
+msgstr "Pozycjonowanie"
+
+msgid "Play at Turnover"
+msgstr "Luz przy obrocie"
+
+msgid "Limit Switches"
+msgstr "Wyłączniki krańcowe"
+
+msgid "Edition"
+msgstr "Wykonanie"
+
+msgid "Relay Switch Time"
+msgstr "Czas przełączania przekaźnika"
+
+msgid "Transit Time Measurement"
+msgstr "Pomiar czasu przejazdu"
+
+msgid "Transit Time Up"
+msgstr "Czas przejazdu w górę"
+
+msgid "Transit Time Down"
+msgstr "Czas przejazdu w dół"
+
+msgid "Follow-Up Time Up"
+msgstr "Czas dobiegu w górę"
+
+msgid "Follow-Up Time Down"
+msgstr "Czas dobiegu w dół"
+
+msgid "Start-Up Delay"
+msgstr "Opóźnienie rozruchu"
+
+msgid "Swapped Inputs"
+msgstr "Zamienione wejścia"
+
+msgid "Shading Position"
+msgstr "Pozycja zacienienia"
+
+msgid "Position Correction"
+msgstr "Korekta pozycji"
+
+msgid "On Bus Failure"
+msgstr "Przy zaniku magistrali"
+
+msgid "On Bus Return"
+msgstr "Przy powrocie magistrali"
+
+msgid "On Power Return"
+msgstr "Przy powrocie zasilania"
+
+msgid "After a Reset"
+msgstr "Po resecie"
+
+msgid "Send Position"
+msgstr "Wysyłanie pozycji"
+
+msgid "Position Feedback"
+msgstr "Informacja o pozycji"
+
+msgid "Send Again"
+msgstr "Ponowne wysyłanie"
+
+msgid "Sending Step"
+msgstr "Krok wysyłania"
+
+msgid "Motor Operating Hours"
+msgstr "Godziny pracy silnika"
+
+msgid "Blind Operating Hours"
+msgstr "Godziny pracy osłony"
+
+msgid "Motor Cycles"
+msgstr "Cykle silnika"
+
+msgid "Relay Cycles"
+msgstr "Cykle przekaźnika"
+
+msgid "Motor Overcurrent"
+msgstr "Przetężenie silnika"
+
+msgid "Motor Power"
+msgstr "Moc silnika"
+
+msgid "Device Voltage"
+msgstr "Napięcie urządzenia"
+
+msgid "Send BMS Object"
+msgstr "Wysyłanie obiektu BMS"
+
+msgid "BMS Coding"
+msgstr "Kodowanie BMS"
+
+msgid "Upper End Position"
+msgstr "Górne położenie krańcowe"
+
+msgid "Lower End Position"
+msgstr "Dolne położenie krańcowe"
+
+msgid "In the Shading Area"
+msgstr "W obszarze zacienienia"
+
+msgid "Target Reached"
+msgstr "Cel osiągnięty"
+
+msgid "Position Unknown"
+msgstr "Pozycja nieznana"
+
+msgid "Up Not Possible"
+msgstr "Ruch w górę niemożliwy"
+
+msgid "Angle Not Possible"
+msgstr "Zmiana kąta niemożliwa"
+
+msgid "Restricted Operation"
+msgstr "Ograniczona praca"
+
+msgid "Check Motor"
+msgstr "Sprawdź silnik"
+
+msgid "Check Installation"
+msgstr "Sprawdź instalację"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Blokada trybu automatycznego"
+
+msgid "Operation Lock-Out"
+msgstr "Blokada obsługi"
+
+msgid "Safety Lock-Out"
+msgstr "Blokada bezpieczeństwa"
+
+msgid "Channel Defect"
+msgstr "Usterka kanału"
+
+msgid "On"
+msgstr "Włączone"
+
+msgid "Off"
+msgstr "Wyłączone"
+
+msgid "Always on"
+msgstr "Zawsze włączona"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "Przez 30 minut po resecie lub naciśnięciu przycisku testowego"
+
+msgid "Always off"
+msgstr "Zawsze wyłączona"
+
+msgid "Taken into account"
+msgstr "Uwzględniane"
+
+msgid "Not taken into account"
+msgstr "Nieuwzględniane"
+
+msgid "KNX standard"
+msgstr "Standard KNX"
+
+msgid "Off (eco mode)"
+msgstr "Wyłączone (tryb oszczędny)"
+
+msgid "Positions P1 to P4"
+msgstr "Pozycje od P1 do P4"
+
+msgid "Height"
+msgstr "Wysokość"
+
+msgid "Angle"
+msgstr "Kąt"
+
+msgid "Height and angle"
+msgstr "Wysokość i kąt"
+
+msgid "Safety"
+msgstr "Bezpieczeństwo"
+
+msgid "Automatic mode"
+msgstr "Tryb automatyczny"
+
+msgid "Those before the lock-out"
+msgstr "Polecenia sprzed blokady"
+
+msgid "All"
+msgstr "Wszystkie"
+
+msgid "Never"
+msgstr "Nigdy"
+
+msgid "When a lock-out starts"
+msgstr "Przy rozpoczęciu blokady"
+
+msgid "When a lock-out ends"
+msgstr "Przy zakończeniu blokady"
+
+msgid "Bus"
+msgstr "Magistrala"
+
+msgid "Radio"
+msgstr "Radio"
+
+msgid "Up"
+msgstr "W górę"
+
+msgid "Down 1"
+msgstr "W dół 1"
+
+msgid "Down"
+msgstr "W dół"
+
+msgid "Status of the channel"
+msgstr "Stan kanału"
+
+msgid "From the bus"
+msgstr "Z magistrali"
+
+msgid "Only 1-bit objects"
+msgstr "Tylko obiekty 1-bitowe"
+
+msgid "All objects"
+msgstr "Wszystkie obiekty"
+
+msgid "From the top"
+msgstr "Od góry"
+
+msgid "From the bottom"
+msgstr "Od dołu"
+
+msgid "From the top or the bottom"
+msgstr "Od góry lub od dołu"
+
+msgid "2 limit switches"
+msgstr "2 wyłączniki krańcowe"
+
+msgid "3 limit switches"
+msgstr "3 wyłączniki krańcowe"
+
+msgid "Down 1 and Down 2"
+msgstr "W dół 1 i w dół 2"
+
+msgid "Up and Down"
+msgstr "W górę i w dół"
+
+msgid "Down 2"
+msgstr "W dół 2"
+
+msgid "Not active"
+msgstr "Nieaktywne"
+
+msgid "No positioning"
+msgstr "Bez pozycjonowania"
+
+msgid "Shading position"
+msgstr "Pozycja zacienienia"
+
+msgid "Position P1 to P4"
+msgstr "Pozycja od P1 do P4"
+
+msgid "Only when read"
+msgstr "Tylko przy odczycie"
+
+msgid "When the target is reached"
+msgstr "Po osiągnięciu celu"
+
+msgid "When the position changes"
+msgstr "Przy zmianie pozycji"
+
+msgid "Can be suppressed"
+msgstr "Można wstrzymać"
+
+msgid "Always active"
+msgstr "Zawsze aktywna"
+
+msgid "1-bit object"
+msgstr "Obiekt 1-bitowy"
+
+msgid "RGB object"
+msgstr "Obiekt RGB"
+
+msgid "RGB and 1-bit objects"
+msgstr "Obiekt RGB i obiekty 1-bitowe"
+
+msgid "When the limit is exceeded"
+msgstr "Po przekroczeniu limitu"
+
+msgid "When a fault changes"
+msgstr "Przy zmianie usterki"
+
+msgid "On every change"
+msgstr "Przy każdej zmianie"
+
+msgid "{position} Time"
+msgstr "Czas {position}"
+
+msgid "{position} Measured From"
+msgstr "{position} mierzona od"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "Współdzielone z kanałem {channels}"
+msgstr[1] "Współdzielone z kanałami {channels}"
+msgstr[2] "Współdzielone z kanałami {channels}"

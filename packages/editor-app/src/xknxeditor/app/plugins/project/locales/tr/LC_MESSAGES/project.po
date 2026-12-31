@@ -312,6 +312,9 @@ msgstr "Eklenti verisi {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Bulunan DALI cihazları ve atamaları"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Kayıtlı DALI sahneleri, zaman kontrolü ve adlar (kanal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linye ve bireysel adres"
 
@@ -1800,6 +1803,12 @@ msgstr "Seri numarasını devralıp bu cihazı programlamak istiyor musunuz? Pro
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "{serial} seri numarası devralındı: programlama bu numarayla yeniden başlıyor."
 
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "{serial} seri numarası devralınmadı ve hiçbir programlama başlamıyor."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Bu sırada proje kapatıldı veya cihaz değiştirildi."
+
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "{serial} seri numarası devralındı: programlama yeniden başlıyor ve cihaza her şeyi yüklüyor ({scope})."
 
@@ -2718,8 +2727,14 @@ msgstr "Rastgele adres"
 msgid "Read DALI Bus"
 msgstr "DALI veri yolunu oku"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Salt okunur görünüm. Hiyerarşi, parametre adı öneklerinden mümkün olan en iyi yeniden yapılandırmadır; adlar ve gruplamalar yaklaşık olabilir. Değer yazma henüz kullanılamaz."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Ayarlar yalnızca projeye kaydedilir, indirme bunları göndermez. Ekrana aktarmak için {button} ve üreticinin programını kullanın."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Değişiklikler projeye kaydedilir. Kayıtlı DALI verilerini ağ geçidine {button} ile gönderin: normal indirme yalnızca cihazın parametrelerini gönderir."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Değişiklikler projeye kaydedilir. Kayıtlı DALI verilerini ağ geçidine {tab} sekmesindeki programlama düğmeleriyle gönderin: normal indirme yalnızca cihazın parametrelerini gönderir."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "{object_index} nesnesinden DALI veri yolu okunuyor…"
@@ -7296,3 +7311,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} cihaz dışarıda bırakıldı: bu arada taşındı veya silindi."
 msgstr[1] "{count} cihaz dışarıda bırakıldı: bu arada taşındı veya silindi."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} / {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (güç kaynağının akımı bilinmiyor)"

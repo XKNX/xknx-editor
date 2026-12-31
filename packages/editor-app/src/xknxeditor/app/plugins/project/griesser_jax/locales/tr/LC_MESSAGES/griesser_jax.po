@@ -1,0 +1,625 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Bu cihaz, Griesser'in JAX uygulamasıyla yapılandırılmıştır; XKNX Editor bu uygulamayı çalıştıramaz. Bu uygulamayla yapılan yapılandırma {tab} sekmesinde gösterilir ve normal yükleme ile programlanır, ancak yalnızca o uygulamayla değiştirilebilir."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "Cihaz bir Griesser JAX aktüatörü değil."
+
+msgid "Mode"
+msgstr "Mod"
+
+msgid "Configured with the manufacturer's app"
+msgstr "Üreticinin uygulamasıyla yapılandırıldı"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Klasik mod: yapılandırma parametrelerin kendisidir, uygulamanın kaydettiği bir yapılandırma kullanılmaz"
+
+msgid "Stored Configuration"
+msgstr "Kayıtlı Yapılandırma"
+
+msgid "None"
+msgstr "Hiçbiri"
+
+msgid "Stored with the device"
+msgstr "Cihazla birlikte kaydedildi"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "Üreticinin başka bir uygulamasıyla yapıldı ({app})"
+
+msgid "Storage Version"
+msgstr "Kayıt Sürümü"
+
+msgid "App Version"
+msgstr "Uygulama Sürümü"
+
+msgid "Parameters"
+msgstr "Parametreler"
+
+msgid "They hold the stored configuration"
+msgstr "Kayıtlı yapılandırmayı içeriyorlar"
+
+msgid "They do not hold the stored configuration"
+msgstr "Kayıtlı yapılandırmayı içermiyorlar"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "Parametreler kayıtlı yapılandırmayı içermiyor. Yükleme, parametreleri oldukları gibi programlar; yapılandırmayı yeniden parametrelere yazmak için cihazı üreticinin uygulamasında açın."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "Parametrelerdeki yapılandırma okunamıyor: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "Kayıtlı yapılandırma, üreticinin uygulamasının daha eski bir sürümüyle kaydedilmiş (kayıt sürümü {version}). Güncellemek için cihazı bir kez uygulamada açın."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "Kayıtlı yapılandırma, üreticinin uygulamasının daha yeni bir sürümüyle kaydedilmiş (kayıt sürümü {version}); XKNX Editor bunu henüz okuyamıyor."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Kayıtlı yapılandırma okunamıyor: {error}"
+
+msgid "Device"
+msgstr "Cihaz"
+
+msgid "Channel {number}"
+msgstr "Kanal {number}"
+
+msgid "Inactive"
+msgstr "Pasif"
+
+msgid "No functions"
+msgstr "Fonksiyon yok"
+
+msgid "High priority"
+msgstr "Yüksek öncelik"
+
+msgid "Low priority"
+msgstr "Düşük öncelik"
+
+msgid "Local Inputs"
+msgstr "Yerel Girişler"
+
+msgid "LEDs"
+msgstr "LED'ler"
+
+msgid "Inputs"
+msgstr "Girişler"
+
+msgid "Outputs"
+msgstr "Çıkışlar"
+
+msgid "Group Objects"
+msgstr "Grup Nesneleri"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "Yapılandırmanın kullandığı grup nesneleri, parametrelerin verdiği şekilde. Nesneyi Grup Nesneleri sekmesinde göstermek için bir satıra tıklayın."
+
+msgid "Firmware Modules"
+msgstr "Ürün Yazılımı Modülleri"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "Yapılandırmanın ihtiyaç duyduğu, cihazın ürün yazılımındaki modüller."
+
+msgid "Setting"
+msgstr "Ayar"
+
+msgid "Value"
+msgstr "Değer"
+
+msgid "Kind"
+msgstr "Tür"
+
+msgid "Number"
+msgstr "Numara"
+
+msgid "Group Object"
+msgstr "Grup Nesnesi"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Size"
+msgstr "Boyut"
+
+msgid "Function"
+msgstr "Fonksiyon"
+
+msgid "Channels"
+msgstr "Kanallar"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Grup nesnesini Grup Nesneleri sekmesinde gösterir."
+
+msgid "The device has no group object with this number."
+msgstr "Cihazda bu numaraya sahip bir grup nesnesi yok."
+
+msgid "Yes"
+msgstr "Evet"
+
+msgid "No"
+msgstr "Hayır"
+
+msgid "Stack"
+msgstr "Yığın"
+
+msgid "Functions of Equal Priority"
+msgstr "Eşit Öncelikli Fonksiyonlar"
+
+msgid "Path"
+msgstr "Yol"
+
+msgid "Channel Settings"
+msgstr "Kanal Ayarları"
+
+msgid "Operation"
+msgstr "Kumanda"
+
+msgid "Automatic Mode"
+msgstr "Otomatik Mod"
+
+msgid "Command Input"
+msgstr "Komut Girişi"
+
+msgid "Safety Command Input"
+msgstr "Güvenlik Komut Girişi"
+
+msgid "BMS Control"
+msgstr "BMS Kontrolü"
+
+msgid "Safety BMS Control"
+msgstr "Güvenlik BMS Kontrolü"
+
+msgid "Scene"
+msgstr "Sahne"
+
+msgid "Switch 2-Fold"
+msgstr "2'li Anahtar"
+
+msgid "Switch 4-Fold"
+msgstr "4'lü Anahtar"
+
+msgid "Griesser Object: Operation"
+msgstr "Griesser Nesnesi: Kumanda"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Griesser Nesnesi: Otomatik Mod"
+
+msgid "Griesser Object: Time"
+msgstr "Griesser Nesnesi: Zaman"
+
+msgid "Griesser Object: Safety"
+msgstr "Griesser Nesnesi: Güvenlik"
+
+msgid "Room Template"
+msgstr "Oda Şablonu"
+
+msgid "Group object (input)"
+msgstr "Grup nesnesi (giriş)"
+
+msgid "Local input"
+msgstr "Yerel giriş"
+
+msgid "Radio input"
+msgstr "Kablosuz giriş"
+
+msgid "Group object (output)"
+msgstr "Grup nesnesi (çıkış)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Kilitleme"
+
+msgid "Limitation"
+msgstr "Sınırlama"
+
+msgid "Command Behaviour"
+msgstr "Komut Davranışı"
+
+msgid "Facade Product"
+msgstr "Cephe Ürünü"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "Shading Positions"
+msgstr "Gölgeleme Konumları"
+
+msgid "Initial Behaviour"
+msgstr "Başlangıç Davranışı"
+
+msgid "Feedback"
+msgstr "Geri Bildirim"
+
+msgid "Status Feedback"
+msgstr "Durum Geri Bildirimi"
+
+msgid "Operating Data"
+msgstr "Çalışma Verileri"
+
+msgid "Building Management"
+msgstr "Bina Yönetimi"
+
+msgid "Description"
+msgstr "Açıklama"
+
+msgid "Device LED"
+msgstr "Cihaz LED'i"
+
+msgid "Limitations of Lower Functions"
+msgstr "Alt Fonksiyonların Sınırlamaları"
+
+msgid "Operating Philosophy"
+msgstr "Kumanda Felsefesi"
+
+msgid "Diagnostic Logging"
+msgstr "Tanılama Kaydı"
+
+msgid "Debug Logging"
+msgstr "Hata Ayıklama Kaydı"
+
+msgid "Lock-Out Ends After"
+msgstr "Kilitlemenin Sona Ereceği Süre"
+
+msgid "Limited To"
+msgstr "Sınırlandırılan"
+
+msgid "Free Positions"
+msgstr "Serbest Konumlar"
+
+msgid "Free Height"
+msgstr "Serbest Yükseklik"
+
+msgid "Free Angle"
+msgstr "Serbest Açı"
+
+msgid "Commands For"
+msgstr "Komut Kullanımı"
+
+msgid "Repeat After Lock-Out"
+msgstr "Kilitlemeden Sonra Tekrarla"
+
+msgid "Commands Reset"
+msgstr "Komutların Sıfırlanması"
+
+msgid "Input"
+msgstr "Giriş"
+
+msgid "Contacts"
+msgstr "Kontaklar"
+
+msgid "LED Display"
+msgstr "LED Göstergesi"
+
+msgid "Bus Objects"
+msgstr "Bus Nesneleri"
+
+msgid "Product"
+msgstr "Ürün"
+
+msgid "Product Family"
+msgstr "Ürün Ailesi"
+
+msgid "Product Type"
+msgstr "Ürün Tipi"
+
+msgid "Slat Turnover Time"
+msgstr "Lamel Dönüş Süresi"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Lamel Dönüş Süresi (Açık)"
+
+msgid "Step Time"
+msgstr "Adım Süresi"
+
+msgid "Step Behaviour"
+msgstr "Adım Davranışı"
+
+msgid "Positioning"
+msgstr "Konumlandırma"
+
+msgid "Play at Turnover"
+msgstr "Dönüşteki Boşluk"
+
+msgid "Limit Switches"
+msgstr "Limit Şalterleri"
+
+msgid "Edition"
+msgstr "Seri"
+
+msgid "Relay Switch Time"
+msgstr "Röle Anahtarlama Süresi"
+
+msgid "Transit Time Measurement"
+msgstr "Hareket Süresi Ölçümü"
+
+msgid "Transit Time Up"
+msgstr "Yukarı Hareket Süresi"
+
+msgid "Transit Time Down"
+msgstr "Aşağı Hareket Süresi"
+
+msgid "Follow-Up Time Up"
+msgstr "Yukarı Ek Çalışma Süresi"
+
+msgid "Follow-Up Time Down"
+msgstr "Aşağı Ek Çalışma Süresi"
+
+msgid "Start-Up Delay"
+msgstr "Başlatma Gecikmesi"
+
+msgid "Swapped Inputs"
+msgstr "Yer Değiştirilmiş Girişler"
+
+msgid "Shading Position"
+msgstr "Gölgeleme Konumu"
+
+msgid "Position Correction"
+msgstr "Konum Düzeltme"
+
+msgid "On Bus Failure"
+msgstr "Bus Kesintisinde"
+
+msgid "On Bus Return"
+msgstr "Bus Geri Geldiğinde"
+
+msgid "On Power Return"
+msgstr "Elektrik Geri Geldiğinde"
+
+msgid "After a Reset"
+msgstr "Sıfırlamadan Sonra"
+
+msgid "Send Position"
+msgstr "Konumu Gönder"
+
+msgid "Position Feedback"
+msgstr "Konum Geri Bildirimi"
+
+msgid "Send Again"
+msgstr "Yeniden Gönder"
+
+msgid "Sending Step"
+msgstr "Gönderme Adımı"
+
+msgid "Motor Operating Hours"
+msgstr "Motor Çalışma Saatleri"
+
+msgid "Blind Operating Hours"
+msgstr "Jaluzi Çalışma Saatleri"
+
+msgid "Motor Cycles"
+msgstr "Motor Döngüleri"
+
+msgid "Relay Cycles"
+msgstr "Röle Döngüleri"
+
+msgid "Motor Overcurrent"
+msgstr "Motor Aşırı Akımı"
+
+msgid "Motor Power"
+msgstr "Motor Gücü"
+
+msgid "Device Voltage"
+msgstr "Cihaz Gerilimi"
+
+msgid "Send BMS Object"
+msgstr "BMS Nesnesini Gönder"
+
+msgid "BMS Coding"
+msgstr "BMS Kodlaması"
+
+msgid "Upper End Position"
+msgstr "Üst Son Konum"
+
+msgid "Lower End Position"
+msgstr "Alt Son Konum"
+
+msgid "In the Shading Area"
+msgstr "Gölgeleme Alanında"
+
+msgid "Target Reached"
+msgstr "Hedefe Ulaşıldı"
+
+msgid "Position Unknown"
+msgstr "Konum Bilinmiyor"
+
+msgid "Up Not Possible"
+msgstr "Yukarı Hareket Mümkün Değil"
+
+msgid "Angle Not Possible"
+msgstr "Açı Ayarı Mümkün Değil"
+
+msgid "Restricted Operation"
+msgstr "Kısıtlı Çalışma"
+
+msgid "Check Motor"
+msgstr "Motoru Kontrol Edin"
+
+msgid "Check Installation"
+msgstr "Kurulumu Kontrol Edin"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Otomatik Mod Kilitlemesi"
+
+msgid "Operation Lock-Out"
+msgstr "Kumanda Kilitlemesi"
+
+msgid "Safety Lock-Out"
+msgstr "Güvenlik Kilitlemesi"
+
+msgid "Channel Defect"
+msgstr "Kanal Arızası"
+
+msgid "On"
+msgstr "Açık"
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "Always on"
+msgstr "Her zaman açık"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "Bir sıfırlamadan veya test düğmesine basıldıktan sonra 30 dakika boyunca"
+
+msgid "Always off"
+msgstr "Her zaman kapalı"
+
+msgid "Taken into account"
+msgstr "Dikkate alınır"
+
+msgid "Not taken into account"
+msgstr "Dikkate alınmaz"
+
+msgid "KNX standard"
+msgstr "KNX standardı"
+
+msgid "Off (eco mode)"
+msgstr "Kapalı (eko modu)"
+
+msgid "Positions P1 to P4"
+msgstr "P1 ile P4 arası konumlar"
+
+msgid "Height"
+msgstr "Yükseklik"
+
+msgid "Angle"
+msgstr "Açı"
+
+msgid "Height and angle"
+msgstr "Yükseklik ve açı"
+
+msgid "Safety"
+msgstr "Güvenlik"
+
+msgid "Automatic mode"
+msgstr "Otomatik mod"
+
+msgid "Those before the lock-out"
+msgstr "Kilitlemeden öncekiler"
+
+msgid "All"
+msgstr "Tümü"
+
+msgid "Never"
+msgstr "Hiçbir zaman"
+
+msgid "When a lock-out starts"
+msgstr "Bir kilitleme başladığında"
+
+msgid "When a lock-out ends"
+msgstr "Bir kilitleme bittiğinde"
+
+msgid "Bus"
+msgstr "Bus"
+
+msgid "Radio"
+msgstr "Kablosuz"
+
+msgid "Up"
+msgstr "Yukarı"
+
+msgid "Down 1"
+msgstr "Aşağı 1"
+
+msgid "Down"
+msgstr "Aşağı"
+
+msgid "Status of the channel"
+msgstr "Kanalın durumu"
+
+msgid "From the bus"
+msgstr "Bus üzerinden"
+
+msgid "Only 1-bit objects"
+msgstr "Yalnızca 1 bitlik nesneler"
+
+msgid "All objects"
+msgstr "Tüm nesneler"
+
+msgid "From the top"
+msgstr "Yukarıdan"
+
+msgid "From the bottom"
+msgstr "Aşağıdan"
+
+msgid "From the top or the bottom"
+msgstr "Yukarıdan veya aşağıdan"
+
+msgid "2 limit switches"
+msgstr "2 limit şalteri"
+
+msgid "3 limit switches"
+msgstr "3 limit şalteri"
+
+msgid "Down 1 and Down 2"
+msgstr "Aşağı 1 ve Aşağı 2"
+
+msgid "Up and Down"
+msgstr "Yukarı ve Aşağı"
+
+msgid "Down 2"
+msgstr "Aşağı 2"
+
+msgid "Not active"
+msgstr "Etkin değil"
+
+msgid "No positioning"
+msgstr "Konumlandırma yok"
+
+msgid "Shading position"
+msgstr "Gölgeleme konumu"
+
+msgid "Position P1 to P4"
+msgstr "P1 ile P4 arası konum"
+
+msgid "Only when read"
+msgstr "Yalnızca okunduğunda"
+
+msgid "When the target is reached"
+msgstr "Hedefe ulaşıldığında"
+
+msgid "When the position changes"
+msgstr "Konum değiştiğinde"
+
+msgid "Can be suppressed"
+msgstr "Engellenebilir"
+
+msgid "Always active"
+msgstr "Her zaman etkin"
+
+msgid "1-bit object"
+msgstr "1 bitlik nesne"
+
+msgid "RGB object"
+msgstr "RGB nesnesi"
+
+msgid "RGB and 1-bit objects"
+msgstr "RGB ve 1 bitlik nesneler"
+
+msgid "When the limit is exceeded"
+msgstr "Sınır aşıldığında"
+
+msgid "When a fault changes"
+msgstr "Bir arıza değiştiğinde"
+
+msgid "On every change"
+msgstr "Her değişiklikte"
+
+msgid "{position} Time"
+msgstr "{position} Süresi"
+
+msgid "{position} Measured From"
+msgstr "{position} Ölçüm Başlangıcı"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "{channels} numaralı kanalla paylaşılıyor"
+msgstr[1] "{channels} numaralı kanallarla paylaşılıyor"

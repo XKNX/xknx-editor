@@ -378,6 +378,9 @@ msgstr "Plug-ingegevens {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Gevonden DALI-apparaten en hun toewijzingen"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Opgeslagen DALI-scènes, tijdsturing en namen (kanaal {channel})"
+
 msgid "Line and individual address"
 msgstr "Lijn en individueel adres"
 
@@ -926,6 +929,12 @@ msgstr "Wilt u het serienummer overnemen en dit apparaat programmeren? De progra
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overgenomen: de programmering begint opnieuw met dat nummer."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Serienummer {serial} is niet overgenomen en er begint geen programmering."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Het project is intussen gesloten of het apparaat is gewijzigd."
 
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Serienummer {serial} overgenomen: de programmering begint opnieuw en laadt alles in het apparaat ({scope})."
@@ -2735,8 +2744,14 @@ msgstr "Voor dit apparaat is nog geen plug-intoewijzing beschikbaar. De paramete
 msgid "The application has no static parameters."
 msgstr "De applicatie heeft geen statische parameters."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Alleen-lezen weergave. De hiërarchie is een best-effort reconstructie uit prefixen van parameternamen; namen en groepen kunnen grof zijn. Schrijven van waarden is nog niet beschikbaar."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "De instellingen worden alleen in het project opgeslagen, een download verstuurt ze niet. Gebruik {button} en het programma van de fabrikant om ze op het display te zetten."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Wijzigingen worden in het project opgeslagen. Verstuur de opgeslagen DALI-gegevens naar de gateway met {button}: een normale download verstuurt alleen de parameters van het apparaat."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Wijzigingen worden in het project opgeslagen. Verstuur de opgeslagen DALI-gegevens naar de gateway met de programmeerknoppen op het tabblad {tab}: een normale download verstuurt alleen de parameters van het apparaat."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -7330,3 +7345,9 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} apparaat is overgeslagen: het is intussen verplaatst of verwijderd."
 msgstr[1] "{count} apparaten zijn overgeslagen: ze zijn intussen verplaatst of verwijderd."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} van {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (stroom van de voeding onbekend)"

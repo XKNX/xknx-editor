@@ -123,6 +123,18 @@ class CouplerBus(ScanBus):
             self.service.entries, self.telegrams, self.clock.now - begin, self.lost
         )
 
+    def verify(self) -> Read:
+        """Compare all devices read back with the bus, as the window's Verify does."""
+        self.telegrams, self.lost, begin = [], 0, self.clock.now
+        for entry in self.service.entries:
+            entry.selected = True
+        self.service.start_verify()
+        self._result.set_result(self.clock.run_until_complete(self._scan))
+        self.service.advance()
+        return Read(
+            self.service.entries, self.telegrams, self.clock.now - begin, self.lost
+        )
+
     def _passes(self, address: str, payload: apci.APCI) -> bool:
         way = route_couplers(self.xknx.current_address, IndividualAddress(address))
         limits = [self.couplers[str(c)].passes for c in way if str(c) in self.couplers]

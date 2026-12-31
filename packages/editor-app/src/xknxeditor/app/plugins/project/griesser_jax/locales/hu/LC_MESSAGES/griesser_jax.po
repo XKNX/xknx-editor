@@ -1,0 +1,625 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "Ezt a készüléket a Griesser JAX alkalmazásával konfigurálták, amelyet az XKNX Editor nem tud futtatni. Az ezzel készült konfiguráció a(z) {tab} lapon látható, és a szokásos programozás írja a készülékbe, de csak ezzel az alkalmazással módosítható."
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "A készülék nem Griesser JAX aktor."
+
+msgid "Mode"
+msgstr "Mód"
+
+msgid "Configured with the manufacturer's app"
+msgstr "A gyártó alkalmazásával konfigurálva"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "Klasszikus mód: a paraméterek alkotják a konfigurációt, az alkalmazás által tárolt konfiguráció nincs használatban"
+
+msgid "Stored Configuration"
+msgstr "Tárolt konfiguráció"
+
+msgid "None"
+msgstr "Nincs"
+
+msgid "Stored with the device"
+msgstr "A készülékkel együtt tárolva"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "A gyártó egy másik alkalmazásával készült ({app})"
+
+msgid "Storage Version"
+msgstr "Tárolási verzió"
+
+msgid "App Version"
+msgstr "Alkalmazásverzió"
+
+msgid "Parameters"
+msgstr "Paraméterek"
+
+msgid "They hold the stored configuration"
+msgstr "Tartalmazzák a tárolt konfigurációt"
+
+msgid "They do not hold the stored configuration"
+msgstr "Nem tartalmazzák a tárolt konfigurációt"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "A paraméterek nem tartalmazzák a tárolt konfigurációt. A programozás a paramétereket a jelenlegi állapotukban írja a készülékbe; a konfiguráció ismételt beírásához nyissa meg a készüléket a gyártó alkalmazásában."
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "A paraméterekben lévő konfiguráció nem olvasható: {error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "A tárolt konfigurációt a gyártó alkalmazásának egy régebbi verziója mentette (tárolási verzió: {version}). A frissítéshez nyissa meg egyszer a készüléket az alkalmazásban."
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "A tárolt konfigurációt a gyártó alkalmazásának egy újabb verziója mentette (tárolási verzió: {version}), ezt az XKNX Editor még nem tudja beolvasni."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "A tárolt konfiguráció nem olvasható: {error}"
+
+msgid "Device"
+msgstr "Készülék"
+
+msgid "Channel {number}"
+msgstr "{number}. csatorna"
+
+msgid "Inactive"
+msgstr "Inaktív"
+
+msgid "No functions"
+msgstr "Nincsenek funkciók"
+
+msgid "High priority"
+msgstr "Magas prioritás"
+
+msgid "Low priority"
+msgstr "Alacsony prioritás"
+
+msgid "Local Inputs"
+msgstr "Helyi bemenetek"
+
+msgid "LEDs"
+msgstr "LED-ek"
+
+msgid "Inputs"
+msgstr "Bemenetek"
+
+msgid "Outputs"
+msgstr "Kimenetek"
+
+msgid "Group Objects"
+msgstr "Kommunikációs objektumok"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "A konfiguráció által használt kommunikációs objektumok, ahogy a paraméterek megadják őket. Egy sorra kattintva az objektum megjelenik a „Kommunikációs objektumok” lapon."
+
+msgid "Firmware Modules"
+msgstr "Firmware-modulok"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "A készülék firmware-ének azon moduljai, amelyekre a konfigurációnak szüksége van."
+
+msgid "Setting"
+msgstr "Beállítás"
+
+msgid "Value"
+msgstr "Érték"
+
+msgid "Kind"
+msgstr "Fajta"
+
+msgid "Number"
+msgstr "Szám"
+
+msgid "Group Object"
+msgstr "Kommunikációs objektum"
+
+msgid "Name"
+msgstr "Név"
+
+msgid "Size"
+msgstr "Méret"
+
+msgid "Function"
+msgstr "Funkció"
+
+msgid "Channels"
+msgstr "Csatornák"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "Megjeleníti a kommunikációs objektumot a „Kommunikációs objektumok” lapon."
+
+msgid "The device has no group object with this number."
+msgstr "A készüléknek nincs ilyen számú kommunikációs objektuma."
+
+msgid "Yes"
+msgstr "Igen"
+
+msgid "No"
+msgstr "Nem"
+
+msgid "Stack"
+msgstr "Verem"
+
+msgid "Functions of Equal Priority"
+msgstr "Azonos prioritású funkciók"
+
+msgid "Path"
+msgstr "Útvonal"
+
+msgid "Channel Settings"
+msgstr "Csatornabeállítások"
+
+msgid "Operation"
+msgstr "Kezelés"
+
+msgid "Automatic Mode"
+msgstr "Automatikus üzemmód"
+
+msgid "Command Input"
+msgstr "Parancsbemenet"
+
+msgid "Safety Command Input"
+msgstr "Biztonsági parancsbemenet"
+
+msgid "BMS Control"
+msgstr "BMS-vezérlés"
+
+msgid "Safety BMS Control"
+msgstr "Biztonsági BMS-vezérlés"
+
+msgid "Scene"
+msgstr "Jelenet"
+
+msgid "Switch 2-Fold"
+msgstr "Kétszeres kapcsoló"
+
+msgid "Switch 4-Fold"
+msgstr "Négyszeres kapcsoló"
+
+msgid "Griesser Object: Operation"
+msgstr "Griesser-objektum: kezelés"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Griesser-objektum: automatikus üzemmód"
+
+msgid "Griesser Object: Time"
+msgstr "Griesser-objektum: időzítő"
+
+msgid "Griesser Object: Safety"
+msgstr "Griesser-objektum: biztonság"
+
+msgid "Room Template"
+msgstr "Helyiségsablon"
+
+msgid "Group object (input)"
+msgstr "Kommunikációs objektum (bemenet)"
+
+msgid "Local input"
+msgstr "Helyi bemenet"
+
+msgid "Radio input"
+msgstr "Rádiós bemenet"
+
+msgid "Group object (output)"
+msgstr "Kommunikációs objektum (kimenet)"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "Reteszelés"
+
+msgid "Limitation"
+msgstr "Korlátozás"
+
+msgid "Command Behaviour"
+msgstr "Parancsviselkedés"
+
+msgid "Facade Product"
+msgstr "Homlokzati termék"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "Shading Positions"
+msgstr "Árnyékolási pozíciók"
+
+msgid "Initial Behaviour"
+msgstr "Kezdeti viselkedés"
+
+msgid "Feedback"
+msgstr "Visszajelzés"
+
+msgid "Status Feedback"
+msgstr "Állapot-visszajelzés"
+
+msgid "Operating Data"
+msgstr "Üzemi adatok"
+
+msgid "Building Management"
+msgstr "Épületfelügyelet"
+
+msgid "Description"
+msgstr "Leírás"
+
+msgid "Device LED"
+msgstr "Készülék-LED"
+
+msgid "Limitations of Lower Functions"
+msgstr "Alsóbb funkciók korlátozásai"
+
+msgid "Operating Philosophy"
+msgstr "Kezelési filozófia"
+
+msgid "Diagnostic Logging"
+msgstr "Diagnosztikai naplózás"
+
+msgid "Debug Logging"
+msgstr "Hibakeresési naplózás"
+
+msgid "Lock-Out Ends After"
+msgstr "Reteszelés vége ennyi idő múlva"
+
+msgid "Limited To"
+msgstr "Korlátozás tárgya"
+
+msgid "Free Positions"
+msgstr "Szabad pozíciók"
+
+msgid "Free Height"
+msgstr "Szabad magasság"
+
+msgid "Free Angle"
+msgstr "Szabad szög"
+
+msgid "Commands For"
+msgstr "Parancsok a következőkhöz"
+
+msgid "Repeat After Lock-Out"
+msgstr "Ismétlés a reteszelés után"
+
+msgid "Commands Reset"
+msgstr "Parancsok visszaállítása"
+
+msgid "Input"
+msgstr "Bemenet"
+
+msgid "Contacts"
+msgstr "Érintkezők"
+
+msgid "LED Display"
+msgstr "LED-kijelzés"
+
+msgid "Bus Objects"
+msgstr "Buszobjektumok"
+
+msgid "Product"
+msgstr "Termék"
+
+msgid "Product Family"
+msgstr "Termékcsalád"
+
+msgid "Product Type"
+msgstr "Terméktípus"
+
+msgid "Slat Turnover Time"
+msgstr "Lamellafordítási idő"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "Lamellafordítási idő (nyitott)"
+
+msgid "Step Time"
+msgstr "Lépésidő"
+
+msgid "Step Behaviour"
+msgstr "Lépésviselkedés"
+
+msgid "Positioning"
+msgstr "Pozicionálás"
+
+msgid "Play at Turnover"
+msgstr "Holtjáték fordításkor"
+
+msgid "Limit Switches"
+msgstr "Végálláskapcsolók"
+
+msgid "Edition"
+msgstr "Kivitel"
+
+msgid "Relay Switch Time"
+msgstr "Relé kapcsolási ideje"
+
+msgid "Transit Time Measurement"
+msgstr "Menetidő-mérés"
+
+msgid "Transit Time Up"
+msgstr "Menetidő felfelé"
+
+msgid "Transit Time Down"
+msgstr "Menetidő lefelé"
+
+msgid "Follow-Up Time Up"
+msgstr "Utánfutási idő felfelé"
+
+msgid "Follow-Up Time Down"
+msgstr "Utánfutási idő lefelé"
+
+msgid "Start-Up Delay"
+msgstr "Indítási késleltetés"
+
+msgid "Swapped Inputs"
+msgstr "Felcserélt bemenetek"
+
+msgid "Shading Position"
+msgstr "Árnyékolási pozíció"
+
+msgid "Position Correction"
+msgstr "Pozíciókorrekció"
+
+msgid "On Bus Failure"
+msgstr "Buszkimaradáskor"
+
+msgid "On Bus Return"
+msgstr "Busz visszatérésekor"
+
+msgid "On Power Return"
+msgstr "Tápfeszültség visszatérésekor"
+
+msgid "After a Reset"
+msgstr "Újraindítás után"
+
+msgid "Send Position"
+msgstr "Pozíció küldése"
+
+msgid "Position Feedback"
+msgstr "Pozíció-visszajelzés"
+
+msgid "Send Again"
+msgstr "Ismételt küldés"
+
+msgid "Sending Step"
+msgstr "Küldési lépésköz"
+
+msgid "Motor Operating Hours"
+msgstr "Motor üzemórái"
+
+msgid "Blind Operating Hours"
+msgstr "Árnyékoló üzemórái"
+
+msgid "Motor Cycles"
+msgstr "Motorciklusok"
+
+msgid "Relay Cycles"
+msgstr "Reléciklusok"
+
+msgid "Motor Overcurrent"
+msgstr "Motortúláram"
+
+msgid "Motor Power"
+msgstr "Motorteljesítmény"
+
+msgid "Device Voltage"
+msgstr "Készülékfeszültség"
+
+msgid "Send BMS Object"
+msgstr "BMS-objektum küldése"
+
+msgid "BMS Coding"
+msgstr "BMS-kódolás"
+
+msgid "Upper End Position"
+msgstr "Felső végállás"
+
+msgid "Lower End Position"
+msgstr "Alsó végállás"
+
+msgid "In the Shading Area"
+msgstr "Árnyékolási tartományban"
+
+msgid "Target Reached"
+msgstr "Cél elérve"
+
+msgid "Position Unknown"
+msgstr "Ismeretlen pozíció"
+
+msgid "Up Not Possible"
+msgstr "Felfelé mozgás nem lehetséges"
+
+msgid "Angle Not Possible"
+msgstr "Szögállítás nem lehetséges"
+
+msgid "Restricted Operation"
+msgstr "Korlátozott működés"
+
+msgid "Check Motor"
+msgstr "Motor ellenőrzése szükséges"
+
+msgid "Check Installation"
+msgstr "Telepítés ellenőrzése szükséges"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "Automatikus üzemmód reteszelése"
+
+msgid "Operation Lock-Out"
+msgstr "Kezelés reteszelése"
+
+msgid "Safety Lock-Out"
+msgstr "Biztonsági reteszelés"
+
+msgid "Channel Defect"
+msgstr "Csatornahiba"
+
+msgid "On"
+msgstr "Be"
+
+msgid "Off"
+msgstr "Ki"
+
+msgid "Always on"
+msgstr "Mindig bekapcsolva"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "Újraindítás vagy a tesztgomb megnyomása után 30 percig"
+
+msgid "Always off"
+msgstr "Mindig kikapcsolva"
+
+msgid "Taken into account"
+msgstr "Figyelembe véve"
+
+msgid "Not taken into account"
+msgstr "Nincs figyelembe véve"
+
+msgid "KNX standard"
+msgstr "KNX szabvány"
+
+msgid "Off (eco mode)"
+msgstr "Ki (eco mód)"
+
+msgid "Positions P1 to P4"
+msgstr "Pozíciók P1-től P4-ig"
+
+msgid "Height"
+msgstr "Magasság"
+
+msgid "Angle"
+msgstr "Szög"
+
+msgid "Height and angle"
+msgstr "Magasság és szög"
+
+msgid "Safety"
+msgstr "Biztonság"
+
+msgid "Automatic mode"
+msgstr "Automatikus üzemmód"
+
+msgid "Those before the lock-out"
+msgstr "A reteszelés előttiek"
+
+msgid "All"
+msgstr "Mind"
+
+msgid "Never"
+msgstr "Soha"
+
+msgid "When a lock-out starts"
+msgstr "Reteszelés kezdetekor"
+
+msgid "When a lock-out ends"
+msgstr "Reteszelés végén"
+
+msgid "Bus"
+msgstr "Busz"
+
+msgid "Radio"
+msgstr "Rádió"
+
+msgid "Up"
+msgstr "Fel"
+
+msgid "Down 1"
+msgstr "Le 1"
+
+msgid "Down"
+msgstr "Le"
+
+msgid "Status of the channel"
+msgstr "A csatorna állapota"
+
+msgid "From the bus"
+msgstr "A buszról"
+
+msgid "Only 1-bit objects"
+msgstr "Csak 1 bites objektumok"
+
+msgid "All objects"
+msgstr "Minden objektum"
+
+msgid "From the top"
+msgstr "Fentről"
+
+msgid "From the bottom"
+msgstr "Lentről"
+
+msgid "From the top or the bottom"
+msgstr "Fentről vagy lentről"
+
+msgid "2 limit switches"
+msgstr "2 végálláskapcsoló"
+
+msgid "3 limit switches"
+msgstr "3 végálláskapcsoló"
+
+msgid "Down 1 and Down 2"
+msgstr "Le 1 és Le 2"
+
+msgid "Up and Down"
+msgstr "Fel és Le"
+
+msgid "Down 2"
+msgstr "Le 2"
+
+msgid "Not active"
+msgstr "Nem aktív"
+
+msgid "No positioning"
+msgstr "Nincs pozicionálás"
+
+msgid "Shading position"
+msgstr "Árnyékolási pozíció"
+
+msgid "Position P1 to P4"
+msgstr "Pozíció P1-től P4-ig"
+
+msgid "Only when read"
+msgstr "Csak olvasáskor"
+
+msgid "When the target is reached"
+msgstr "A cél elérésekor"
+
+msgid "When the position changes"
+msgstr "A pozíció változásakor"
+
+msgid "Can be suppressed"
+msgstr "Letiltható"
+
+msgid "Always active"
+msgstr "Mindig aktív"
+
+msgid "1-bit object"
+msgstr "1 bites objektum"
+
+msgid "RGB object"
+msgstr "RGB-objektum"
+
+msgid "RGB and 1-bit objects"
+msgstr "RGB- és 1 bites objektumok"
+
+msgid "When the limit is exceeded"
+msgstr "A határérték túllépésekor"
+
+msgid "When a fault changes"
+msgstr "Hiba változásakor"
+
+msgid "On every change"
+msgstr "Minden változáskor"
+
+msgid "{position} Time"
+msgstr "{position} ideje"
+
+msgid "{position} Measured From"
+msgstr "{position} mérésének kiindulópontja"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "Közös ezzel a csatornával: {channels}"
+msgstr[1] "Közös ezekkel a csatornákkal: {channels}"

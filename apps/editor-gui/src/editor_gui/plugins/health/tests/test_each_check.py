@@ -28,6 +28,7 @@ from editor_gui.plugins.project.tests.device_resolution_support import _open
 from xknxeditor.app.device import ComObject, Device
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.health.service import (
+    CHECK_BUS_CURRENT,
     CHECK_COUPLER_WITHOUT_FILTER_TABLE,
     CHECK_DOWNLOAD_PENDING,
     CHECK_DUPLICATE_ADDRESS,
@@ -53,6 +54,7 @@ from xknxeditor.app.plugins.health.service import (
     HealthService,
     Severity,
 )
+from xknxeditor.app.plugins.project.tests._couplers import segment_of
 from xknxeditor.app.plugins.project.tests.device_resolution_support import _fixture
 from xknxeditor.app.plugins.project.tests.duplicate_group_addresses_support import (
     make_duplicate,
@@ -78,6 +80,8 @@ class Steps:
     targets: list[Target]
     # Puts it right in one undo step; None where the cause itself is undone and redone.
     fix: Callable[[], object] | None
+    # The row of the Topology the finding leads to, for one about a line or a segment.
+    topology: tuple[str, int] | None = None
 
 
 def _no_address(e: Editor) -> Steps:
@@ -339,6 +343,23 @@ def _no_value_source(e: Editor) -> Steps:
     )
 
 
+def _bus_current(e: Editor) -> Steps:
+    line = next(
+        ln
+        for area in e.project.get_areas()
+        for ln in e.project.get_lines(area.id)
+        if ln.main_segment_id == segment_of(e.project, 1, 1)
+    )
+    e.add("power supply", 1)
+    e.add("actuator", 2)
+    return Steps(
+        lambda: e.add("actuator", 3),
+        [(None, None)],
+        lambda: e.add("power supply", 4),
+        ("line", line.id),
+    )
+
+
 def _several_senders(e: Editor) -> Steps:
     device, sender, receiver = _sender_and_receiver(e)
     ga = e.group_address("1/1/1")
@@ -366,6 +387,7 @@ _CASES: dict[str, tuple[Severity, Callable[[Editor], Steps]]] = {
     CHECK_SECURE_TABLES_TOO_SMALL: (Severity.ERROR, _secure_tables),
     CHECK_GROUP_TABLES_TOO_SMALL: (Severity.ERROR, _group_tables),
     CHECK_SIZE_MISMATCH: (Severity.ERROR, _size_mismatch),
+    CHECK_BUS_CURRENT: (Severity.WARNING, _bus_current),
     CHECK_NO_ADDRESS: (Severity.WARNING, _no_address),
     CHECK_MISSING_APPLICATION: (Severity.WARNING, _missing_application),
     CHECK_DOWNLOAD_PENDING: (Severity.WARNING, _download_pending),
@@ -434,6 +456,13 @@ def test_a_click_leads_to_the_element_named(
     steps = prepare(editor)
     steps.cause()
     editor.show_only(check)
+    if steps.topology is not None:
+        editor.press(editor.found(check)[0].message)
+        editor.release()
+        assert editor.project.take_requested_topology() == steps.topology
+        assert editor.project.take_focus_topology()
+        assert editor.led_to() == (None, None)
+        return
     if steps.targets == [(None, None)]:
         # A plain line: it names no element.
         assert editor.rows == {}
@@ -684,6 +713,15 @@ async def test_an_empty_project_and_one_with_nothing_wrong(editor: Editor) -> No
     assert editor.health.findings() == []
     assert S.HEALTH_ALL_GOOD in editor.disabled
     await editor.assert_same_everywhere()
+
+
+def test_the_menu_leads_to_the_line_too(editor: Editor) -> None:
+    steps = _bus_current(editor)
+    steps.cause()
+    editor.show_only(CHECK_BUS_CURRENT)
+    message = editor.found(CHECK_BUS_CURRENT)[0].message
+    assert _menu(editor, message, S.HEALTH_GO_TO_LINE, before=lambda: None)
+    assert editor.project.take_requested_topology() == steps.topology
 
 
 def _type_of(co: ComObject) -> str:

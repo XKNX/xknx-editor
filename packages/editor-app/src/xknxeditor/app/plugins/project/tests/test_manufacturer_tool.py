@@ -85,8 +85,12 @@ def _device(app_id: str | None, *, ui_plugin: str | None = None) -> Any:
         ("M-0001_A-9A1C-03-0000", Coverage.PARTIAL, ToolTab.SIEMENS_DALI),
         # Busch-Jaeger triton with display.
         ("M-0007_A-6323-10-0000", Coverage.PARTIAL, ToolTab.PLUGIN_CONFIG),
+        # The B.E.G. DALI gateways: the configuration is changed here, programmed by the app.
+        # Another B.E.G. gateway is none of them.
+        ("M-00C8_A-7405-10-DD7F", Coverage.PARTIAL, ToolTab.BEG_DALI),
+        ("M-00C8_A-7401-10-DCDD", Coverage.PARTIAL, ToolTab.BEG_DALI),
+        ("M-00C8_A-7415-10-0000", Coverage.NONE, None),
         # The Plugin Config tab only sorts the standard parameters of these.
-        ("M-00C8_A-7405-10-0000", Coverage.NONE, None),
         ("M-0071_A-3391-10-0000", Coverage.NONE, None),
         # An ABB i-bus Tool device: whether its app is that tool is not known.
         ("M-0002_A-A0AC-10-0000", Coverage.NONE, None),
@@ -94,6 +98,9 @@ def _device(app_id: str | None, *, ui_plugin: str | None = None) -> Any:
         ("M-0008_A-9999-10-0000", Coverage.NONE, None),
         ("M-018A_A-0002-11-0000", Coverage.NONE, None),
         ("M-00EE_A-6109-21-0000", Coverage.NONE, None),
+        # The JAX app's configuration is shown and programmed, not changed.
+        ("M-00EE_A-7009-21-6483", Coverage.PARTIAL, ToolTab.GRIESSER_JAX),
+        ("M-00EE_A-7001-11-0000", Coverage.PARTIAL, ToolTab.GRIESSER_JAX),
         (None, Coverage.NONE, None),
     ],
 )

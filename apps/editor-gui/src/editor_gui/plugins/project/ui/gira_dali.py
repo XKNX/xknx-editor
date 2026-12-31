@@ -1945,6 +1945,8 @@ class GiraDaliPanel:
                                 assigned_lbl = (
                                     f"{sa_lbl} ({e_name})" if e_name else sa_lbl
                                 )
+                                if not sd.assigned:
+                                    assigned_lbl = f"{S.E64_UNASSIGNED} ({sa_lbl})"
                             else:
                                 assigned_lbl = S.E64_UNASSIGNED
                             head = (
@@ -1955,9 +1957,8 @@ class GiraDaliPanel:
                             imgui.push_id(f"sd_{sd.device_no}")
                             try:
                                 imgui.text_unformatted(head)
-                                can_assign = (
-                                    selected_ecg is not None
-                                    and sd.short_address != selected_sa
+                                can_assign = selected_ecg is not None and (
+                                    sd.short_address != selected_sa or not sd.assigned
                                 )
                                 imgui.begin_disabled(not can_assign)
                                 if (

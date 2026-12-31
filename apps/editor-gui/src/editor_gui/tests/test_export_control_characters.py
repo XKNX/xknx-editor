@@ -1,9 +1,13 @@
-"""What the exports of a project tell about characters its file cannot hold: the texts written
-without them, and the parameter values that stop the export."""
+"""What the exports of a project tell about characters its file cannot hold (the texts written
+without them, and the parameter values that stop the export) and about damaged product files."""
 
 from __future__ import annotations
 
+import io
+import sqlite3
+import zipfile
 from collections.abc import Iterator
+from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -147,3 +151,32 @@ def test_a_parameter_value_stops_the_export_and_is_named(
     assert lines[0] == S.EXPORT_FAILED_CONTROL_CHARACTERS
     assert lines[2] == f'{address} Display: "Hello 1"'
     assert lines[-2:] == [f'{address} Display: "Hello 5"', "…"]
+
+
+@_MODES
+@pytest.mark.parametrize("count", [1, 7])
+def test_damaged_product_files_stop_the_export_and_are_named(
+    app: Any, tmp_path: Path, mode: str, count: int
+) -> None:
+    names = [f"M-0001/Baggages/{n}.bin" for n in range(count)]
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name in names:
+            archive.writestr(name, b"product data")
+    damaged = buffer.getvalue().replace(b"product data", b"product_data")
+    project = app._project_service
+    path = project.path
+    project.close()
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("UPDATE projects SET imported_product_members = ?", (damaged,))
+        db.commit()
+    project.open(path)
+
+    _export(app, mode, tmp_path)
+
+    _dest, reason = app._show_export_failure.call_args.args
+    assert not list(tmp_path.glob("store/*"))
+    assert not (tmp_path / "out.knxproj").exists()
+    heading, _blank, *listed = reason.split("\n")
+    assert heading == S.EXPORT_FAILED_DAMAGED_FILES(count)
+    assert listed == (names if count == 1 else [*names[:5], "…"])
