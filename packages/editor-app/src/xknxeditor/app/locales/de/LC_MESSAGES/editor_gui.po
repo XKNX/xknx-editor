@@ -425,6 +425,9 @@ msgstr "Öffnen Sie in der ChatGPT-App auf diesem Computer Einstellungen > MCP-S
 msgid "Enter this command in a terminal:"
 msgstr "Geben Sie diesen Befehl in einem Terminal ein:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Oder geben Sie diesen Befehl in einem Terminal ein. ChatGPT und Codex verwenden dieselben Einstellungen:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Fügen Sie dies in die Datei {file} ein und starten Sie die App anschließend neu:"
 

@@ -361,6 +361,9 @@ msgstr "A ChatGPT-alkalmazásban ezen a számítógépen nyissa meg a Beállít�
 msgid "Enter this command in a terminal:"
 msgstr "Írja be ezt a parancsot egy terminálba:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Vagy írja be ezt a parancsot egy terminálba. A ChatGPT és a Codex ugyanazokat a beállításokat használja:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Illessze be ezt a következő fájlba: {file}, majd indítsa újra az alkalmazást:"
 

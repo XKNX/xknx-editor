@@ -250,6 +250,9 @@ msgstr "Στην εφαρμογή ChatGPT σε αυτόν τον υπολογι�
 msgid "Enter this command in a terminal:"
 msgstr "Εισαγάγετε αυτή την εντολή σε ένα τερματικό:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Ή εισαγάγετε αυτή την εντολή σε ένα τερματικό. Το ChatGPT και το Codex χρησιμοποιούν τις ίδιες ρυθμίσεις:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Προσθέστε το παρακάτω στο αρχείο {file} και επανεκκινήστε την εφαρμογή:"
 

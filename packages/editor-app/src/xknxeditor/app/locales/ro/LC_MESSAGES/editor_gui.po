@@ -361,6 +361,9 @@ msgstr "În aplicația ChatGPT de pe acest computer, deschideți Setări > Serve
 msgid "Enter this command in a terminal:"
 msgstr "Introduceți această comandă într-un terminal:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Sau introduceți această comandă într-un terminal. ChatGPT și Codex folosesc aceleași setări:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Adăugați următorul text în fișierul {file}, apoi reporniți aplicația:"
 

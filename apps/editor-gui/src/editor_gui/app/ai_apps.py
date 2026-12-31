@@ -16,13 +16,14 @@ SERVER_NAME = "xknx-editor"
 @dataclass(frozen=True)
 class AiApp:
     """``text`` says what to do with ``snippet``, the address, command or configuration to copy.
-    ``link`` opens the app and asks there whether to add the server, ``note`` tells more about
-    the file the snippet goes into."""
+    ``link`` opens the app and asks there whether to add the server, ``command`` does the same as
+    ``text`` in a terminal, ``note`` tells more about the file the snippet goes into."""
 
     name: str
     text: str
     snippet: str
     link: str | None = None
+    command: str = ""
     note: str = ""
 
 
@@ -41,26 +42,14 @@ def ai_apps(url: str, token: str, *, links: bool = True) -> list[AiApp]:
     vs_code_link = "vscode:mcp/install?" + quote(
         json.dumps({"name": SERVER_NAME, **vs_code}, separators=(",", ":")), safe=""
     )
-    chatgpt = (
-        _codex_app("ChatGPT", url, token)
-        if token
-        else AiApp("ChatGPT", S.MCP_APP_CHATGPT.format(name=SERVER_NAME), url)
-    )
-    codex = (
-        _codex_app("Codex", url, token)
-        if token
-        else AiApp(
-            "Codex", S.MCP_APP_COMMAND, f"codex mcp add {SERVER_NAME} --url {url}"
-        )
-    )
     claude_command = (
         f"claude mcp add --scope user --transport http {SERVER_NAME} {url}"
         + (f" --header {_quoted(f'Authorization: Bearer {token}')}" if token else "")
     )
     return [
-        chatgpt,
+        _chatgpt(url, token),
         _file_app(
-            "Cursor (Grok Build)",
+            "Grok Build (Cursor)",
             "~/.cursor/mcp.json",
             entry,
             cursor_link if links else None,
@@ -72,7 +61,6 @@ def ai_apps(url: str, token: str, *, links: bool = True) -> list[AiApp]:
             vs_code_link if links else None,
         ),
         AiApp("Claude Code", S.MCP_APP_COMMAND, claude_command),
-        codex,
     ]
 
 
@@ -80,7 +68,7 @@ def _file_app(name: str, file: str, entry: dict[str, Any], link: str | None) -> 
     text = S.MCP_APP_FILE if link is None else S.MCP_APP_LINK
     snippet = json.dumps({"mcpServers": {SERVER_NAME: entry}}, indent=2)
     note = f"{S.MCP_APP_FILE_NOTE} {S.MCP_APP_JSON_NOTE.format(name=SERVER_NAME)}"
-    return AiApp(name, text.format(file=file), snippet, link, note)
+    return AiApp(name, text.format(file=file), snippet, link, note=note)
 
 
 def _quoted(text: str) -> str:
@@ -89,9 +77,18 @@ def _quoted(text: str) -> str:
     return shlex.quote(text) if set(text) & set('"$`!\\') else f'"{text}"'
 
 
-def _codex_app(name: str, url: str, token: str) -> AiApp:
-    """With a token: ChatGPT and Codex share this file, and the command only takes the name of
-    an environment variable for it."""
+def _chatgpt(url: str, token: str) -> AiApp:
+    """The ChatGPT app has Codex in it, and shares its settings with Codex in the terminal and in
+    other editors. With a token only their file is left: neither the app nor the command takes
+    one."""
+    name = "ChatGPT (Codex)"
+    if not token:
+        return AiApp(
+            name,
+            S.MCP_APP_CHATGPT.format(name=SERVER_NAME),
+            url,
+            command=f"codex mcp add {SERVER_NAME} --url {url}",
+        )
     # A JSON string is a TOML string too.
     snippet = (
         f"[mcp_servers.{SERVER_NAME}]\n"

@@ -250,6 +250,9 @@ msgstr "Avaa tämän tietokoneen ChatGPT-sovelluksessa Asetukset > MCP-palvelime
 msgid "Enter this command in a terminal:"
 msgstr "Anna tämä komento päätteessä:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Tai anna tämä komento päätteessä. ChatGPT ja Codex käyttävät samoja asetuksia:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Lisää tämä tiedostoon {file} ja käynnistä sitten sovellus uudelleen:"
 

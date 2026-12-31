@@ -250,6 +250,9 @@ msgstr "在此计算机上的 ChatGPT 应用中，打开 设置 > MCP 服务器 
 msgid "Enter this command in a terminal:"
 msgstr "请在终端中输入以下命令："
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "或者在终端中输入以下命令。ChatGPT 和 Codex 使用相同的设置："
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "请将以下内容添加到文件 {file}，然后重新启动该应用："
 
