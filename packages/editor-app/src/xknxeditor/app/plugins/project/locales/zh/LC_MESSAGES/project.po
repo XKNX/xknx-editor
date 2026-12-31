@@ -3317,6 +3317,9 @@ msgstr "已达到组范围的最大数量。"
 msgid "There is no group for the new group addresses."
 msgstr "没有用于新组地址的组。"
 
+msgid "Restored '{device}' from a backup."
+msgstr "已从备份恢复 '{device}'。"
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "已将“{name}”复制到“{target}”。"
 

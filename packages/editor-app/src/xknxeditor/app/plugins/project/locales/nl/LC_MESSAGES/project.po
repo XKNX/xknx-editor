@@ -3360,6 +3360,9 @@ msgstr "Het maximale aantal groepsbereiken is bereikt."
 msgid "There is no group for the new group addresses."
 msgstr "Er is geen groep voor de nieuwe groepsadressen."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' hersteld uit een back-up."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' gekopieerd naar '{target}'."
 

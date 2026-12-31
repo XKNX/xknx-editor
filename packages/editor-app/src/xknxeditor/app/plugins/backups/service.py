@@ -65,6 +65,9 @@ from xknxeditor.app.plugins.project.local_copy import (
     is_damaged,
     tells_damage,
 )
+from xknxeditor.app.plugins.project.service_mixins.device_restore import (
+    DeviceNotRestored,
+)
 from xknxeditor.app.plugins.project.service_mixins.project_file import (
     DeviceWithKey,
     KeysLost,
@@ -74,6 +77,10 @@ from xknxeditor.proj import ProjectStorageError
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.base import Logger
     from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service_mixins.device_restore import (
+        RestoredDevice,
+    )
+    from xknxeditor.proj.core.device_restore import StoredDeviceInfo
 
 # How often (seconds) the interval backup looks whether one is due.
 _INTERVAL_CHECK = 60.0
@@ -122,6 +129,16 @@ class ProjectDamaged(Exception):
         self.path = path
         self.keys_known_lost = keys_lost
         self.keys_lost = keys_lost if complete else None
+
+
+@dataclass(frozen=True)
+class UnpackedBackup:
+    """The project of ``backup`` in the temporary file ``path``, found intact, with its
+    ``password`` (see :meth:`BackupService.unpacked`)."""
+
+    backup: Backup
+    path: Path
+    password: str | None
 
 
 class StepsChanged(Exception):
@@ -1053,6 +1070,60 @@ class BackupService:
                 backup=str(backup.path),
                 error=f"{type(e).__name__}: {reason}",
                 shown=True,
+            )
+            raise BackupError(reason, logged=True) from e
+
+    @contextlib.contextmanager
+    def unpacked(
+        self, backup: Backup, password: str | None = None
+    ) -> Generator[UnpackedBackup]:
+        """The project of ``backup`` in a temporary file, which is deleted at the end, for
+        :meth:`devices_in` and :meth:`restore_device`. ``password`` opens a backup protected with
+        another password than the project's now (raises ``ProjectPasswordRequired`` /
+        ``InvalidProjectPassword``). Raises :class:`BackupError` for a damaged backup. Takes a
+        while for a large project and does not read the open one, so it can be called on any
+        thread."""
+        with tempfile.TemporaryDirectory(prefix="xknx-restore-") as tmp:
+            path = Path(tmp) / "restored.xknx"
+            password = self._extract(backup, path, password, None)
+            yield UnpackedBackup(backup, path, password)
+
+    def devices_in(self, unpacked: UnpackedBackup) -> list[StoredDeviceInfo]:
+        """The devices in a backup, in the order of their addresses, each with the same one in the
+        open project. Changes nothing. Called where the project may be read."""
+        with self._telling_device_failures(
+            unpacked.backup, "devices of a backup not read"
+        ):
+            return self._project.devices_in_backup(unpacked.path, unpacked.password)
+
+    def restore_device(
+        self, unpacked: UnpackedBackup, device_id: int
+    ) -> RestoredDevice:
+        """Bring one device of a backup, with the id ``device_id`` there (see
+        :meth:`devices_in`), back into the open project as one undo step (see
+        ``ProjectService.restore_device``). The rest of the project stays as it is, so no backup of
+        it is made first. Raises :class:`BackupError` with the reason when it cannot be restored;
+        nothing is changed then. Called where the project may be changed."""
+        with self._telling_device_failures(unpacked.backup, "device not restored"):
+            return self._project.restore_device(
+                unpacked.path, device_id, unpacked.password
+            )
+
+    @contextlib.contextmanager
+    def _telling_device_failures(self, backup: Backup, event: str) -> Generator[None]:
+        """What goes wrong inside is a :class:`BackupError`, and logged unless it is a refusal."""
+        try:
+            yield
+        except DeviceNotRestored as e:
+            raise BackupError(str(e)) from e
+        except KeyError as e:
+            raise BackupError("the backup has no device with this id") from e
+        except ProjectStorageError:
+            raise
+        except Exception as e:
+            reason = _reason(e)
+            self._log.error(
+                event, backup=str(backup.path), error=f"{type(e).__name__}: {reason}"
             )
             raise BackupError(reason, logged=True) from e
 

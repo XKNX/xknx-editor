@@ -924,6 +924,10 @@ class ProjectMessages:
     def HISTORY_EV_COPIED(self) -> str:
         return _("Copied '{name}' to '{target}'.")
 
+    @property
+    def HISTORY_RESTORED_DEVICE(self) -> str:
+        return _("Restored '{device}' from a backup.")
+
     def HISTORY_EV_COPIED_DEVICES(self, count: int) -> str:
         return _.plural(
             "Copied {count} device to '{target}'.",

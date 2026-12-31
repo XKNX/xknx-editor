@@ -3334,6 +3334,9 @@ msgstr "U arrit numri maksimal i diapazoneve të grupeve."
 msgid "There is no group for the new group addresses."
 msgstr "Nuk ka asnjë grup për adresat e reja të grupeve."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' u rikthye nga një kopje rezervë."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' u kopjua në '{target}'."
 

@@ -3369,6 +3369,9 @@ msgstr "S-a atins numărul maxim de domenii de grupuri."
 msgid "There is no group for the new group addresses."
 msgstr "Nu există niciun grup pentru noile adrese de grup."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' restaurat dintr-o copie de rezervă."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' a fost copiat în '{target}'."
 

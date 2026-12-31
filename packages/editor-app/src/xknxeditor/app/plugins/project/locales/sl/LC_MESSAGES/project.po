@@ -3380,6 +3380,9 @@ msgstr "Doseženo je največje število obsegov skupin."
 msgid "There is no group for the new group addresses."
 msgstr "Za nove skupinske naslove ni nobene skupine."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' obnovljeno iz varnostne kopije."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "»{name}« je kopirano v »{target}«."
 

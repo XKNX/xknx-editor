@@ -3357,6 +3357,9 @@ msgstr "Hámarksfjölda hópasviða hefur verið náð."
 msgid "There is no group for the new group addresses."
 msgstr "Enginn hópur er til fyrir nýju hópvistföngin."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' endurheimt úr öryggisafriti."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' afritað í '{target}'."
 

@@ -3331,6 +3331,9 @@ msgstr "Det maksimale antal gruppeområder er nået."
 msgid "There is no group for the new group addresses."
 msgstr "Der er ingen gruppe til de nye gruppeadresser."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' gendannet fra en sikkerhedskopi."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' kopieret til '{target}'."
 

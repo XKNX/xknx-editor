@@ -3358,6 +3358,9 @@ msgstr "Elérte a csoporttartományok maximális számát."
 msgid "There is no group for the new group addresses."
 msgstr "Nincs csoport az új csoportcímekhez."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' visszaállítva egy biztonsági mentésből."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "„{name}” átmásolva ide: „{target}”."
 

@@ -3318,6 +3318,9 @@ msgstr "グループ範囲の最大数に達しました。"
 msgid "There is no group for the new group addresses."
 msgstr "新しいグループ・アドレス用のグループがありません。"
 
+msgid "Restored '{device}' from a backup."
+msgstr "バックアップから '{device}' を復元しました。"
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' を '{target}' にコピーしました。"
 

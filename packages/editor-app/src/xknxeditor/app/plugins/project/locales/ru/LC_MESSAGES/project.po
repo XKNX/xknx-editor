@@ -3342,6 +3342,9 @@ msgstr "Достигнуто максимальное количество ди�
 msgid "There is no group for the new group addresses."
 msgstr "Нет группы для новых групповых адресов."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' восстановлено из резервной копии."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' скопировано в '{target}'."
 
