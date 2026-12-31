@@ -92,6 +92,7 @@ class Declared:
         _elsewhere: tuple[str, list[Instance], str | None, str | None] | None
         _ets_accept_untested: bool
         _ets_add_to_store: bool
+        _ets_replace_in_store: bool
         _ets_detection: EtsDetection | None
         _ets_install_checked: bool
         _ets_is5: bool
@@ -368,6 +369,7 @@ class Declared:
             *,
             accept_untested: bool,
             add_to_store: bool = False,
+            replace: bool = False,
         ) -> None: ...
         def _do_import_ga_export(self, source: str, dest: str) -> None: ...
         def _do_import_knxproj(self, source: str, dest: str) -> None: ...

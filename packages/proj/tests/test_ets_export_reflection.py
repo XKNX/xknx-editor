@@ -132,6 +132,20 @@ def test_a_project_is_added_to_the_ets_store_but_never_over_one(
     assert result.stdout.strip() == "PASS store"
 
 
+def test_only_the_same_project_is_replaced_in_the_ets_store(
+    reflection_checks: tuple[str, Path],
+) -> None:
+    dotnet, checks = reflection_checks
+    result = subprocess.run(
+        [dotnet, str(checks), "store_replace"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.strip() == "PASS store_replace"
+
+
 def test_text_from_ets_loses_secrets(reflection_checks: tuple[str, Path]) -> None:
     dotnet, checks = reflection_checks
     result = subprocess.run(
@@ -170,6 +184,7 @@ def test_helper_reads_the_password_from_the_standard_input(
     assert run.stdout.decode().strip() == result
 
 
+@pytest.mark.parametrize("option", ["--keep-in-ets", "--replace-in-ets"])
 @pytest.mark.parametrize(
     ("helper", "positional", "result"),
     [
@@ -183,10 +198,11 @@ def test_only_the_ets6_helper_keeps_the_project_in_ets_without_an_output(
     helper: str,
     positional: list[str],
     result: str,
+    option: str,
 ) -> None:
     dotnet, checks = reflection_checks
     run = subprocess.run(
-        [dotnet, str(checks), "arguments", helper, *positional, "--keep-in-ets"],
+        [dotnet, str(checks), "arguments", helper, *positional, option],
         capture_output=True,
         timeout=60,
     )

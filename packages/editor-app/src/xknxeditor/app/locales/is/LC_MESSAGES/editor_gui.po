@@ -361,6 +361,9 @@ msgstr "Opnaðu Stillingar > MCP-þjónar > Bæta við þjóni í ChatGPT-forrit
 msgid "Enter this command in a terminal:"
 msgstr "Sláðu inn þessa skipun í skjáhermi:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Eða sláðu inn þessa skipun í skjáhermi. ChatGPT og Codex nota sömu stillingar:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Bættu þessu við skrána {file} og endurræstu síðan forritið:"
 
@@ -1726,6 +1729,12 @@ msgstr "Flutt út með ETS og vottað fyrir {name}."
 
 msgid "Add the project to ETS 6 instead of saving a file"
 msgstr "Bæta verkefninu við ETS 6 í stað þess að vista skrá"
+
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "Skipta út eldri stöðu verkefnisins í ETS 6"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "ETS 6 hefur þá aðeins þessa stöðu: það sem hefur breyst þar síðan glatast, líka lyklar KNX Secure-tækja sem voru forrituð þar."
 
 msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
 msgstr "Verkefnið er nú í ETS 6 með auðkennið {project}, með leyfi fyrir {name}. Opnaðu það í ETS 6."

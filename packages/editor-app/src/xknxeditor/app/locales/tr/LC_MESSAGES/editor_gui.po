@@ -250,6 +250,9 @@ msgstr "Bu bilgisayardaki ChatGPT uygulamasında Ayarlar > MCP sunucuları > Sun
 msgid "Enter this command in a terminal:"
 msgstr "Şu komutu bir terminale girin:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Ya da şu komutu bir terminale girin. ChatGPT ve Codex aynı ayarları kullanır:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Aşağıdakini {file} dosyasına ekleyin, ardından uygulamayı yeniden başlatın:"
 
@@ -1657,6 +1660,12 @@ msgstr "ETS ile dışa aktarıldı ve {name} için sertifikalandı."
 
 msgid "Add the project to ETS 6 instead of saving a file"
 msgstr "Dosya kaydetmek yerine projeyi ETS 6'ya ekle"
+
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "Projenin ETS 6'daki önceki durumunu değiştir"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "ETS 6'da bundan sonra yalnızca bu durum olur: orada o zamandan beri değiştirilenler kaybolur, orada programlanan KNX Secure cihazlarının anahtarları da."
 
 msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
 msgstr "Proje artık {project} kimliğiyle ETS 6’da, {name} için lisanslı. Projeyi ETS 6’da açın."

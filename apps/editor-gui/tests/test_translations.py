@@ -16,9 +16,11 @@ import pytest
 from xknxeditor.app.languages import TRANSLATED
 
 _APP = Path(__file__).resolve().parents[3] / "packages/editor-app/src/xknxeditor/app"
-_HA = (
-    Path(__file__).resolve().parents[3]
-    / "packages/home-assistant/src/xknxeditor/home_assistant"
+_PACKAGES = Path(__file__).resolve().parents[3] / "packages"
+# Integrations, each with the texts of its window in the plugin of the same name.
+_INTEGRATIONS = (
+    _PACKAGES / "home-assistant/src/xknxeditor/home_assistant",
+    _PACKAGES / "gira-x1/src/xknxeditor/gira_x1",
 )
 _ROOT = Path(__file__).resolve().parents[1] / "src" / "editor_gui"
 _LANGUAGES = TRANSLATED
@@ -28,7 +30,11 @@ def _modules() -> list[tuple[Path, str, Path]]:
     """``(module, domain, locale dir)`` of every strings module with a translator."""
     found: list[tuple[Path, str, Path]] = []
     for module in sorted(
-        [*_ROOT.rglob("*.py"), *_APP.rglob("*.py"), *_HA.rglob("*.py")]
+        [
+            *_ROOT.rglob("*.py"),
+            *_APP.rglob("*.py"),
+            *(path for root in _INTEGRATIONS for path in root.rglob("*.py")),
+        ]
     ):
         if "tests" in module.parts or not (
             module.name in ("strings.py", "messages.py")
@@ -41,7 +47,7 @@ def _modules() -> list[tuple[Path, str, Path]]:
         base = module.parent.parent if module.name == "__init__.py" else module.parent
         found.append((module, match.group(1), base / "locales"))
         if module.name == "messages.py":
-            if base == _HA:
+            if base in _INTEGRATIONS:
                 relative = Path("plugins") / base.name
             else:
                 relative = base.relative_to(
@@ -138,7 +144,15 @@ def test_no_text_is_left_in_english(
 
 def test_all_strings_modules_found() -> None:
     domains = {domain for _module, domain, _dir in _modules()}
-    assert {"project", "editor_gui", "widgets", "monitor", "home_assistant"} <= domains
+    wanted = {
+        "project",
+        "editor_gui",
+        "widgets",
+        "monitor",
+        "home_assistant",
+        "gira_x1",
+    }
+    assert wanted <= domains
 
 
 def _plurals(module: Path) -> set[tuple[str, str]]:

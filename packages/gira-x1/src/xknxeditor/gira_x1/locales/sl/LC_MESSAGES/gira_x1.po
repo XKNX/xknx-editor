@@ -1,0 +1,279 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: sl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "Odpri projekt logike…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "Projekt .gpa iz Gira Project Assistant ali izvoz iz X1"
+
+msgid "Save Edited Logic As…"
+msgstr "Shrani urejeno logiko kot…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "Spremembe se zapišejo v novo datoteko; odprta datoteka ostane nespremenjena. Orodja UI urejajo logiko, podatkovne točke in ploščice prek MCP."
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Projekti Gira (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "Nobena logika ni naložena. Odprite projekt .gpa ali izvoz iz X1."
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} sprememba ni shranjena"
+msgstr[1] "{count} spremembi nista shranjeni"
+msgstr[2] "{count} spremembe niso shranjene"
+msgstr[3] "{count} sprememb ni shranjenih"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "Projekt je bil zaprt; {count} sprememba logike Gira X1 ni bila shranjena"
+msgstr[1] "Projekt je bil zaprt; {count} spremembi logike Gira X1 nista bili shranjeni"
+msgstr[2] "Projekt je bil zaprt; {count} spremembe logike Gira X1 niso bile shranjene"
+msgstr[3] "Projekt je bil zaprt; {count} sprememb logike Gira X1 ni bilo shranjenih"
+
+msgid "Logic Pages"
+msgstr "Strani logike"
+
+msgid "Checks"
+msgstr "Preverjanja"
+
+msgid "Group Addresses"
+msgstr "Skupinski naslovi"
+
+msgid "Name"
+msgstr "Ime"
+
+msgid "State"
+msgstr "Stanje"
+
+msgid "Nodes"
+msgstr "Bloki"
+
+msgid "Connections"
+msgstr "Povezave"
+
+msgid "Severity"
+msgstr "Resnost"
+
+msgid "Code"
+msgstr "Koda"
+
+msgid "Page"
+msgstr "Stran"
+
+msgid "Node"
+msgstr "Blok"
+
+msgid "Message"
+msgstr "Sporočilo"
+
+msgid "Address"
+msgstr "Naslov"
+
+msgid "Name in Project"
+msgstr "Ime v projektu"
+
+msgid "Data Points"
+msgstr "Podatkovne točke"
+
+msgid "Sent By"
+msgstr "Pošilja"
+
+msgid "Triggers"
+msgstr "Sproži"
+
+msgid "Use"
+msgstr "Uporaba"
+
+msgid "Runs"
+msgstr "Teče"
+
+msgid "Switched off"
+msgstr "Izklopljeno"
+
+msgid "On no device"
+msgstr "Na nobeni napravi"
+
+msgid "Error"
+msgstr "Napaka"
+
+msgid "Warning"
+msgstr "Opozorilo"
+
+msgid "Info"
+msgstr "Informacije"
+
+msgid "No findings"
+msgstr "Ni ugotovitev"
+
+msgid "Not in the project"
+msgstr "Ni v projektu"
+
+msgid "The running logic pages use no group addresses."
+msgstr "Strani logike, ki tečejo, ne uporabljajo skupinskih naslovov."
+
+msgid "Sends on it"
+msgstr "Pošilja nanj"
+
+msgid "Triggered by it"
+msgstr "Ga sproži"
+
+msgid "Logic loaded: {name}"
+msgstr "Logika naložena: {name}"
+
+msgid "Logic saved to {path}"
+msgstr "Logika shranjena v {path}"
+
+msgid "Discard Logic Edits"
+msgstr "Zavrzi spremembe logike"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "Naložena logika ima neshranjene spremembe. Odpreti drugo datoteko in jih zavreči?"
+
+msgid "Discard and Open"
+msgstr "Zavrzi in odpri"
+
+msgid "Loading the Gira X1 logic"
+msgstr "Nalaganje logike Gira X1"
+
+msgid "Saving the Gira X1 logic"
+msgstr "Shranjevanje logike Gira X1"
+
+msgid "Tiles"
+msgstr "Ploščice"
+
+msgid "Sends On"
+msgstr "Pošilja na"
+
+msgid "Reads From"
+msgstr "Bere z"
+
+msgid "Listens To"
+msgstr "Posluša na"
+
+msgid "Type"
+msgstr "Vrsta"
+
+msgid "Logical Name"
+msgstr "Logično ime"
+
+msgid "Device"
+msgstr "Naprava"
+
+msgid "Status"
+msgstr "Stanje"
+
+msgid "New Name"
+msgstr "Novo ime"
+
+msgid "Timers"
+msgstr "Časovniki"
+
+msgid "Rooms"
+msgstr "Prostori"
+
+msgid "Check"
+msgstr "Preverjanje"
+
+msgid "Details"
+msgstr "Podrobnosti"
+
+msgid "The project has no KNX data points."
+msgstr "Projekt nima podatkovnih točk KNX."
+
+msgid "The project has no tiles."
+msgstr "Projekt nima ploščic."
+
+msgid "Same"
+msgstr "Enako"
+
+msgid "Different"
+msgstr "Različno"
+
+msgid "Only the spaces differ"
+msgstr "Razlikujejo se le presledki"
+
+msgid "Its group addresses have different names"
+msgstr "Njegovi skupinski naslovi imajo različna imena"
+
+msgid "Another data point sends on its group address too"
+msgstr "Na njegov skupinski naslov pošilja tudi druga podatkovna točka"
+
+msgid "Take Names from the KNX Project…"
+msgstr "Prevzemi imena iz projekta KNX…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "Preimenuje podatkovne točke, katerih skupinski naslov ima v projektu KNX drugo ime. Njihova logična imena ostanejo, zato jih ploščice in logika ohranijo."
+
+msgid "Take Names from the KNX Project"
+msgstr "Prevzemi imena iz projekta KNX"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} podatkovna točka dobi ime svojega skupinskega naslova v projektu KNX."
+msgstr[1] "{count} podatkovni točki dobita imeni svojih skupinskih naslovov v projektu KNX."
+msgstr[2] "{count} podatkovne točke dobijo imena svojih skupinskih naslovov v projektu KNX."
+msgstr[3] "{count} podatkovnih točk dobi imena svojih skupinskih naslovov v projektu KNX."
+
+msgid "Rename"
+msgstr "Preimenovanje"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "{count} podatkovna točka preimenovana"
+msgstr[1] "{count} podatkovni točki preimenovani"
+msgstr[2] "{count} podatkovne točke preimenovane"
+msgstr[3] "{count} podatkovnih točk preimenovanih"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "Podatkovne točke so se medtem spremenile; znova preglejte njihova imena."
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "Preimenovanje podatkovnih točk Gira X1"
+
+msgid "Export CSV…"
+msgstr "Izvozi CSV…"
+
+msgid "Export Data Points"
+msgstr "Izvoz podatkovnih točk"
+
+msgid "Data points exported to {path}"
+msgstr "Podatkovne točke izvožene v {path}"
+
+msgid "Data Points and Tiles"
+msgstr "Podatkovne točke in ploščice"
+
+msgid "Data points of different types on one address"
+msgstr "Podatkovne točke različnih vrst na enem naslovu"
+
+msgid "Several data points send on one address"
+msgstr "Več podatkovnih točk pošilja na en naslov"
+
+msgid "Data point without a group address"
+msgstr "Podatkovna točka brez skupinskega naslova"
+
+msgid "Data point nothing uses"
+msgstr "Podatkovna točka, ki je nič ne uporablja"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "Mesto ploščice brez povezane podatkovne točke"
+
+msgid "Password of the Gira Project"
+msgstr "Geslo projekta Gira"
+
+msgid "The file is protected by a password."
+msgstr "Datoteka je zaščitena z geslom."
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "Odprto z geslom; urejena logika se shrani brez gesla."

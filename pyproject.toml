@@ -9,6 +9,7 @@ dependencies = [
     "xknx-editor-app",
     "xknx-editor-mcp",
     "xknxeditor-home-assistant",
+    "xknxeditor-gira-x1",
     "xknxeditor-namespaces",
     "xknxeditor-prod",
     "xknxeditor-proj",
@@ -63,11 +64,14 @@ source = [
     "apps/editor-mcp/src",
     "packages/editor-app/src",
     "packages/home-assistant/src",
+    "packages/gira-x1/src",
 ]
 omit = [
     "*/files/*",
     "*/intermediate/*",
     "*/tests/*",
+    # an unchanged copy of another project
+    "*/gira_logic/*",
     # parts for Windows and macOS only: CI measures on Linux
     "*/web/tray/windows.py",
     "*/web/tray/macos.py",
@@ -93,6 +97,7 @@ members = ["packages/*", "apps/*"]
 xknx-editor-app = { workspace = true }
 xknx-editor-mcp = { workspace = true }
 xknxeditor-home-assistant = { workspace = true }
+xknxeditor-gira-x1 = { workspace = true }
 xknxeditor-namespaces = { workspace = true }
 xknxeditor-prod = { workspace = true }
 xknxeditor-proj = { workspace = true }

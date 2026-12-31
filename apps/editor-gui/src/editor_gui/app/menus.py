@@ -280,7 +280,11 @@ class MenusMixin(Declared):
             (S.MENU_VIEW, self._render_view_menu),
             (self._connection_plugin.menu_label, self._connection_plugin.render_menu),
             (S.MENU_MCP, self._render_mcp_menu),
-            *((plugin.menu_label, plugin.render_menu) for plugin in self._integrations),
+            *(
+                (label, plugin.render_menu)
+                for plugin in self._integrations
+                if (label := plugin.menu_label) is not None
+            ),
             (self._keyring_plugin.menu_label, self._keyring_plugin.render_menu),
             (S.MENU_HELP, self._render_help_menu),
         ]

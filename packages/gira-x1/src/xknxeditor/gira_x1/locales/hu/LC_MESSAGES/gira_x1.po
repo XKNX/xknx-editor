@@ -1,0 +1,271 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "Logikai projekt megnyitása…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "A Gira Project Assistant .gpa projektje vagy az X1 exportja"
+
+msgid "Save Edited Logic As…"
+msgstr "Szerkesztett logika mentése másként…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "A módosítások új fájlba íródnak; a megnyitott fájl változatlan marad. A MI-eszközök MCP-n keresztül szerkesztik a logikát, az adatpontokat és a csempéket."
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Gira-projektek (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "Nincs betöltött logika. Nyisson meg egy .gpa projektet vagy az X1 exportját."
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} módosítás nincs mentve"
+msgstr[1] "{count} módosítás nincs mentve"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "A projekt bezárult; a Gira X1 logika {count} módosítása nem lett mentve"
+msgstr[1] "A projekt bezárult; a Gira X1 logika {count} módosítása nem lett mentve"
+
+msgid "Logic Pages"
+msgstr "Logikai oldalak"
+
+msgid "Checks"
+msgstr "Ellenőrzések"
+
+msgid "Group Addresses"
+msgstr "Csoportcímek"
+
+msgid "Name"
+msgstr "Név"
+
+msgid "State"
+msgstr "Állapot"
+
+msgid "Nodes"
+msgstr "Blokkok"
+
+msgid "Connections"
+msgstr "Kapcsolatok"
+
+msgid "Severity"
+msgstr "Súlyosság"
+
+msgid "Code"
+msgstr "Kód"
+
+msgid "Page"
+msgstr "Oldal"
+
+msgid "Node"
+msgstr "Blokk"
+
+msgid "Message"
+msgstr "Üzenet"
+
+msgid "Address"
+msgstr "Cím"
+
+msgid "Name in Project"
+msgstr "Név a projektben"
+
+msgid "Data Points"
+msgstr "Adatpontok"
+
+msgid "Sent By"
+msgstr "Küldi"
+
+msgid "Triggers"
+msgstr "Indítja"
+
+msgid "Use"
+msgstr "Használat"
+
+msgid "Runs"
+msgstr "Fut"
+
+msgid "Switched off"
+msgstr "Kikapcsolva"
+
+msgid "On no device"
+msgstr "Egy eszközön sincs"
+
+msgid "Error"
+msgstr "Hiba"
+
+msgid "Warning"
+msgstr "Figyelmeztetés"
+
+msgid "Info"
+msgstr "Információ"
+
+msgid "No findings"
+msgstr "Nincs megállapítás"
+
+msgid "Not in the project"
+msgstr "Nincs a projektben"
+
+msgid "The running logic pages use no group addresses."
+msgstr "A futó logikai oldalak nem használnak csoportcímeket."
+
+msgid "Sends on it"
+msgstr "Erre küld"
+
+msgid "Triggered by it"
+msgstr "Ez indítja"
+
+msgid "Logic loaded: {name}"
+msgstr "Logika betöltve: {name}"
+
+msgid "Logic saved to {path}"
+msgstr "Logika mentve ide: {path}"
+
+msgid "Discard Logic Edits"
+msgstr "Logikai módosítások elvetése"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "A betöltött logikának nem mentett módosításai vannak. Megnyitja a másik fájlt, és elveti őket?"
+
+msgid "Discard and Open"
+msgstr "Elvetés és megnyitás"
+
+msgid "Loading the Gira X1 logic"
+msgstr "A Gira X1 logika betöltése"
+
+msgid "Saving the Gira X1 logic"
+msgstr "A Gira X1 logika mentése"
+
+msgid "Tiles"
+msgstr "Csempék"
+
+msgid "Sends On"
+msgstr "Küld erre"
+
+msgid "Reads From"
+msgstr "Olvas innen"
+
+msgid "Listens To"
+msgstr "Figyel erre"
+
+msgid "Type"
+msgstr "Típus"
+
+msgid "Logical Name"
+msgstr "Logikai név"
+
+msgid "Device"
+msgstr "Készülék"
+
+msgid "Status"
+msgstr "Állapot"
+
+msgid "New Name"
+msgstr "Új név"
+
+msgid "Timers"
+msgstr "Időzítők"
+
+msgid "Rooms"
+msgstr "Helyiségek"
+
+msgid "Check"
+msgstr "Ellenőrzés"
+
+msgid "Details"
+msgstr "Részletek"
+
+msgid "The project has no KNX data points."
+msgstr "A projektben nincsenek KNX-adatpontok."
+
+msgid "The project has no tiles."
+msgstr "A projektben nincsenek csempék."
+
+msgid "Same"
+msgstr "Azonos"
+
+msgid "Different"
+msgstr "Eltérő"
+
+msgid "Only the spaces differ"
+msgstr "Csak a szóközök térnek el"
+
+msgid "Its group addresses have different names"
+msgstr "A csoportcímeinek eltérő nevük van"
+
+msgid "Another data point sends on its group address too"
+msgstr "Egy másik adatpont is küld a csoportcímére"
+
+msgid "Take Names from the KNX Project…"
+msgstr "Nevek átvétele a KNX-projektből…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "Átnevezi azokat az adatpontokat, amelyek csoportcímének más neve van a KNX-projektben. A logikai nevük megmarad, így a csempék és a logika megtartják őket."
+
+msgid "Take Names from the KNX Project"
+msgstr "Nevek átvétele a KNX-projektből"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} adatpont megkapja a csoportcíme nevét a KNX-projektből."
+msgstr[1] "{count} adatpont megkapja a csoportcímei nevét a KNX-projektből."
+
+msgid "Rename"
+msgstr "Átnevezés"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "{count} adatpont átnevezve"
+msgstr[1] "{count} adatpont átnevezve"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "Az adatpontok időközben megváltoztak; nézze meg újra a nevüket."
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "A Gira X1 adatpontjainak átnevezése"
+
+msgid "Export CSV…"
+msgstr "CSV exportálása…"
+
+msgid "Export Data Points"
+msgstr "Adatpontok exportálása"
+
+msgid "Data points exported to {path}"
+msgstr "Adatpontok exportálva ide: {path}"
+
+msgid "Data Points and Tiles"
+msgstr "Adatpontok és csempék"
+
+msgid "Data points of different types on one address"
+msgstr "Különböző típusú adatpontok egy címen"
+
+msgid "Several data points send on one address"
+msgstr "Több adatpont küld egy címre"
+
+msgid "Data point without a group address"
+msgstr "Adatpont csoportcím nélkül"
+
+msgid "Data point nothing uses"
+msgstr "Adatpont, amelyet semmi sem használ"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "Csempe helye kapcsolt adatpont nélkül"
+
+msgid "Password of the Gira Project"
+msgstr "A Gira-projekt jelszava"
+
+msgid "The file is protected by a password."
+msgstr "A fájl jelszóval védett."
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "A jelszavával megnyitva; a szerkesztett logika jelszó nélkül mentődik."

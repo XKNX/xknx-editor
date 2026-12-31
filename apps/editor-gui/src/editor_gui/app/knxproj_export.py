@@ -1080,9 +1080,11 @@ class KnxprojExportMixin(Declared):
         *,
         accept_untested: bool,
         add_to_store: bool = False,
+        replace: bool = False,
     ) -> None:
         """Export the project of ``session`` to a temp file, then re-export it through the installed
-        ETS to ``dest``, or with ``add_to_store`` put it into the project store of ETS 6 instead.
+        ETS to ``dest``, or with ``add_to_store`` put it into the project store of ETS 6 instead,
+        with ``replace`` also in place of an earlier state of the same project.
 
         The installed tool uses the user's licence; a file must carry a validated certificate.
         Runs off the UI thread because a run can take minutes.
@@ -1178,10 +1180,12 @@ class KnxprojExportMixin(Declared):
                         password=prepared.password or None,
                         accept_untested=accept_untested,
                         progress=stage,
+                        replace=replace,
                     )
                     self._log.info(
                         "project added to ETS through the installed ETS",
                         project=added.project_id,
+                        replaced=added.replaced,
                         license=added.license_name,
                         devices=added.licensed_devices,
                         notes="; ".join(added.notes),
@@ -1189,6 +1193,9 @@ class KnxprojExportMixin(Declared):
                     message = S.MYKNX_ETS_DONE_ADDED.format(
                         project=added.project_id, name=added.license_name
                     )
+                    # E.g. a work folder left in the project store to delete by hand.
+                    if added.notes:
+                        message += "\n\n" + "\n".join(added.notes)
                 else:
                     sign = sign_local(
                         staged,

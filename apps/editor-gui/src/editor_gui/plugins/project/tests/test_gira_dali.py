@@ -340,16 +340,15 @@ async def test_gira_dali_panel_test_edit_and_commissioning() -> None:
         assert executed[-1][1] is True
 
 
-def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def _shown_tabs(
+    monkeypatch: pytest.MonkeyPatch, device: Any, opened: str, **renders: Any
+) -> list[str]:
+    """The tabs the device editor shows for ``device``; the one whose key is ``opened`` open."""
     tabs: list[str] = []
-    rendered: list[Any] = []
-    device, _ = _fake_gira_device("M-0008_A-C031-21-ABCD")
 
     def tab(label: str, *_args: Any) -> tuple[bool, bool]:
         tabs.append(label)
-        return label.endswith("###editor_tab_gira_dali"), False
+        return label.endswith(f"###{opened}"), False
 
     monkeypatch.setattr(configure_module, "begin_tab_bar", lambda _id: True)
     monkeypatch.setattr(configure_module.imgui, "begin_tab_item", tab)
@@ -375,12 +374,43 @@ def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
         _render_griesser=None,
         _render_griesser_jax=None,
         _render_beg_dali=None,
-        _render_gira_dali=rendered.append,
+        _render_gira_dali=None,
         _render_plugin_params=None,
+        _integration_tabs=lambda _device: (),
     )
+    for name, render in renders.items():
+        setattr(panel, name, render)
     ConfigurePanel.render(cast(Any, panel))
+    return tabs
+
+
+def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rendered: list[Any] = []
+    device, _ = _fake_gira_device("M-0008_A-C031-21-ABCD")
+    tabs = _shown_tabs(
+        monkeypatch, device, "editor_tab_gira_dali", _render_gira_dali=rendered.append
+    )
     assert rendered == [device]
     assert any("editor_tab_gira_dali" in t for t in tabs)
+
+
+def test_configure_panel_shows_the_tabs_of_integrations(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rendered: list[Any] = []
+    device, _ = _fake_gira_device("M-0008_A-F010-10-83A8")
+    tabs = _shown_tabs(
+        monkeypatch,
+        device,
+        "editor_tab_integration_gira_x1",
+        _integration_tabs=lambda shown: (
+            [("Gira X1", "gira_x1", rendered.append)] if shown is device else []
+        ),
+    )
+    assert "Gira X1###editor_tab_integration_gira_x1" in tabs
+    assert rendered == [device]
 
 
 def test_gira_dali_ecg_sensor_and_group_names() -> None:

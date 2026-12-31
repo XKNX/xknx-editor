@@ -102,9 +102,10 @@ namespace EtsSignExport
     private static int Run(string[] args)
     {
       string etsDir, input, output, password;
-      bool acceptUntested, keepInEts;
+      bool acceptUntested, keepInEts, replaceInEts;
       string parseError;
-      if (!ParseArgs(args, out etsDir, out input, out output, out password, out acceptUntested, out keepInEts, out parseError))
+      if (!ParseArgs(args, out etsDir, out input, out output, out password, out acceptUntested, out keepInEts,
+        out replaceInEts, out parseError))
       {
         DiagnosticIdentity.AddRange(new[] { password });
         Error(parseError);
@@ -122,7 +123,7 @@ namespace EtsSignExport
         + System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription);
       Log("options: password " + (string.IsNullOrEmpty(password) ? "not given" : "given")
         + ", untested versions " + (acceptUntested ? "accepted" : "refused")
-        + (keepInEts ? ", into the ETS project store" : ""));
+        + (replaceInEts ? ", into the ETS project store, replacing an earlier state" : keepInEts ? ", into the ETS project store" : ""));
 
       EnsureEtsClosed();
 
@@ -229,6 +230,7 @@ namespace EtsSignExport
         Password = password,
         CloudRestore = tested,
         KeepInEts = keepInEts,
+        ReplaceInEts = replaceInEts,
         InputProjectId = shape.ProtectedProjectIds.Concat(shape.PlainProjectIds).Single(),
       };
 
@@ -286,6 +288,7 @@ namespace EtsSignExport
       }
 
       string keptId = null;
+      var replaced = false;
       if (keepInEts)
       {
         if (!result.Closed || !unloaded)
@@ -298,19 +301,25 @@ namespace EtsSignExport
           Error("the input file changed during the run; nothing was added to ETS");
           return 1;
         }
-        keptId = ProjectStoreCopy.Add(Path.Combine(workDir, "ProjectStore"), result.ProjectStore, result.ProjectGuid, () =>
+        string leftover;
+        keptId = ProjectStoreCopy.Put(Path.Combine(workDir, "ProjectStore"), result.ProjectStore, result.ProjectGuid, replaceInEts, () =>
         {
           var stores = StoreFingerprint.Take();
           var store = StoreFingerprint.Of(result.ProjectStore);
-          if (!StoreFingerprint.Same(fingerprintBefore, stores) || store != result.StoreBefore)
+          if (!StoreFingerprint.Same(fingerprintBefore, stores) || store != result.StoreBefore
+            || store.EndsWith(StoreFingerprint.Unreadable, StringComparison.Ordinal))
           {
             Log("ETS stores changed during the run: "
               + string.Join("; ", stores.Except(fingerprintBefore).Concat(new[] { store }.Except(new[] { result.StoreBefore }))));
             throw new FailureException(StoreChanged, 3);
           }
           EnsureEtsClosed();
-        });
-        Log("added the project to the ETS project store as " + keptId);
+        }, out replaced, out leftover);
+        Log((replaced ? "replaced the project in" : "added the project to") + " the ETS project store as " + keptId);
+        if (leftover != null)
+        {
+          notes.Add("a work folder is left in " + leftover + "; delete it");
+        }
       }
 
       Console.Out.WriteLine("LICENSE_NAME=" + Text.OneLine(result.LicenseName));
@@ -321,6 +330,7 @@ namespace EtsSignExport
         Console.Out.WriteLine("PROJECT_ID=" + keptId);
         Console.Out.WriteLine("PROJECT_PATH=" + Text.OneLine(Path.Combine(result.ProjectStore, keptId)));
         Console.Out.WriteLine("KEPT_IN_ETS=true");
+        Console.Out.WriteLine("REPLACED=" + (replaced ? "true" : "false"));
       }
       else
       {
@@ -345,10 +355,11 @@ namespace EtsSignExport
     }
 
     private static bool ParseArgs(string[] args, out string etsDir, out string input,
-      out string output, out string password, out bool acceptUntested, out bool keepInEts, out string error)
+      out string output, out string password, out bool acceptUntested, out bool keepInEts, out bool replaceInEts,
+      out string error)
     {
       etsDir = input = output = password = null;
-      acceptUntested = keepInEts = false;
+      acceptUntested = keepInEts = replaceInEts = false;
       error = null;
       var positional = new List<string>();
       for (var i = 0; i < args.Length; i++)
@@ -367,6 +378,10 @@ namespace EtsSignExport
         {
           keepInEts = true;
         }
+        else if (arg == "--replace-in-ets")
+        {
+          keepInEts = replaceInEts = true;
+        }
         else if (arg.StartsWith("--", StringComparison.Ordinal))
         {
           error = "unknown argument '" + arg + "'";
@@ -379,7 +394,7 @@ namespace EtsSignExport
       }
       if (positional.Count != (keepInEts ? 2 : 3))
       {
-        error = "usage: <exe> <ets-dir> <input.knxproj> (<output.knxproj> | --keep-in-ets) [--password-stdin] [--accept-untested]";
+        error = "usage: <exe> <ets-dir> <input.knxproj> (<output.knxproj> | --keep-in-ets | --replace-in-ets) [--password-stdin] [--accept-untested]";
         return false;
       }
       etsDir = positional[0];
@@ -621,6 +636,7 @@ namespace EtsSignExport
     public bool CloudRestore;
     // The saved project goes into the user's project store instead of an exported file.
     public bool KeepInEts;
+    public bool ReplaceInEts;
     public string InputProjectId;
   }
 
@@ -1225,7 +1241,7 @@ namespace EtsSignExport
       }
       _result.ProjectStore = Path.GetFullPath(store);
       Log("ETS project store: " + _result.ProjectStore);
-      if (ProjectStoreCopy.Has(_result.ProjectStore, _request.InputProjectId))
+      if (!_request.ReplaceInEts && ProjectStoreCopy.Has(_result.ProjectStore, _request.InputProjectId))
       {
         throw new FailureException(ProjectStoreCopy.Taken(_request.InputProjectId), 2);
       }
@@ -3076,16 +3092,26 @@ namespace EtsSignExport
     }
   }
 
-  // Moves the one project a run saved into the user's project store. Nothing there is replaced: a
-  // project or restore point with the same ID (also one an interrupted export put aside), a project
-  // with the same GUID, or one whose GUID cannot be read stops it. The folder is copied beside the others and then renamed, which fails
-  // if the name was taken meanwhile.
+  // Puts the one project a run saved into the user's project store. It is put together in the work
+  // folder ".P-XXXX.xknxtmp" beside the projects: the new state in "new", and a project it replaces
+  // in "old" until "new" has taken its place. A project is replaced only when asked and only by the
+  // same project (the same GUID). Otherwise a project or restore points with the same ID, the same
+  // project under another ID, a project whose GUID cannot be read, or an interrupted exchange of
+  // any project of the store stop it.
   internal static class ProjectStoreCopy
   {
-    public const string StagingPrefix = ".xknx-";
     private const string ExportInstead =
       " Export a .knxproj instead: when you import it, ETS offers to replace that project or to add a copy.";
-    private static readonly Regex ProjectFolder = new Regex("^P-[0-9A-Fa-f]{4}$", RegexOptions.CultureInvariant);
+    // Windows does not tell upper from lower case in names.
+    private static readonly Regex ProjectFolder =
+      new Regex("^P-[0-9A-F]{4}$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    private static readonly Regex WorkFolder =
+      new Regex("^\\.(P-[0-9A-F]+)\\.xknxtmp$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+    public static bool IsWorkFolder(string name)
+    {
+      return WorkFolder.IsMatch(name);
+    }
 
     public static bool Has(string store, string projectId)
     {
@@ -3094,7 +3120,6 @@ namespace EtsSignExport
         return false;
       }
       return Directory.Exists(Path.Combine(store, projectId)) || File.Exists(Path.Combine(store, projectId))
-        || Directory.Exists(Path.Combine(store, "." + projectId + ".xknxtmp"))
         || Directory.EnumerateFileSystemEntries(store, projectId + "_*").Any();
     }
 
@@ -3103,8 +3128,11 @@ namespace EtsSignExport
       return "ETS already has a project or restore points with the ID " + projectId + "; nothing was added." + ExportInstead;
     }
 
-    public static string Add(string savedStore, string store, string projectGuid, Action beforeMove)
+    public static string Put(string savedStore, string store, string projectGuid, bool replace, Action beforeMove,
+      out bool replaced, out string leftover)
     {
+      replaced = false;
+      leftover = null;
       var saved = Directory.GetDirectories(savedStore).Where(d => ProjectFolder.IsMatch(Path.GetFileName(d))).ToArray();
       if (saved.Length != 1)
       {
@@ -3116,53 +3144,148 @@ namespace EtsSignExport
         throw new FailureException("ETS reported no project GUID; nothing was added to ETS");
       }
       var projectId = Path.GetFileName(saved[0]);
-      Refuse(store, projectId, guid);
+      var target = Path.Combine(store, projectId);
+      var work = Path.Combine(store, "." + projectId + ".xknxtmp");
+      var fresh = Path.Combine(work, "new");
+      var old = Path.Combine(work, "old");
+      Refuse(store, projectId, guid, replace);
       Directory.CreateDirectory(store);
-      var staging = Path.Combine(store, StagingPrefix + Guid.NewGuid().ToString("N"));
+      if (!Remove(work))
+      {
+        throw new FailureException("the work folder " + work + " could not be deleted; nothing was added to ETS");
+      }
+      // Whether the project of before is in "old" and not back in its place.
+      var aside = false;
       try
       {
-        Copy(saved[0], staging);
-        Refuse(store, projectId, guid);
+        Copy(saved[0], fresh);
+        var exchange = Refuse(store, projectId, guid, replace);
         beforeMove();
-        Directory.Move(staging, Path.Combine(store, projectId));
+        Guid copied;
+        if (!TryReadGuid(Path.Combine(fresh, "P"), out copied) || copied != guid)
+        {
+          throw new FailureException("the copy of the project changed during the run; nothing was changed in ETS");
+        }
+        if (exchange)
+        {
+          Rename(target, old);
+          aside = true;
+          Guid moved;
+          if (!TryReadGuid(Path.Combine(old, "P"), out moved) || moved != guid)
+          {
+            Rename(old, target);
+            aside = false;
+            throw new FailureException("the project in place of " + projectId + " changed during the run; nothing was replaced");
+          }
+          try
+          {
+            Rename(fresh, target);
+          }
+          catch (Exception)
+          {
+            Rename(old, target);
+            aside = false;
+            throw;
+          }
+          aside = false;
+          replaced = true;
+        }
+        else
+        {
+          Rename(fresh, target);
+        }
       }
       catch (Exception ex)
       {
-        var left = Remove(staging) ? "" : " A partial copy is left in " + staging + "; delete it.";
+        if (aside)
+        {
+          throw new FailureException("the project could not be put back into its place; it is complete in " + old);
+        }
+        var left = Remove(work) ? "" : " A partial copy is left in " + work + "; delete it.";
         var failure = ex as FailureException;
         if (failure != null)
         {
           throw new FailureException(failure.Message + left, failure.ExitCode);
         }
         throw new FailureException(
-          (Has(store, projectId) ? Taken(projectId) : "the project could not be added to ETS: " + ex.Message) + left);
+          (Has(store, projectId) && !replace ? Taken(projectId) : "the project could not be put into ETS: " + ex.Message) + left);
+      }
+      if (!Remove(work))
+      {
+        leftover = work;
       }
       return projectId;
     }
 
-    private static void Refuse(string store, string projectId, Guid guid)
+    // Whether the project in the place of the ID is to be replaced; throws when nothing may be put there.
+    private static bool Refuse(string store, string projectId, Guid guid, bool replace)
     {
-      if (Has(store, projectId))
+      if (!Directory.Exists(store))
+      {
+        return false;
+      }
+      // "old" is the only copy of a project beside "new", or when the place of the project is empty.
+      foreach (var work in Directory.GetDirectories(store).Where(d => IsWorkFolder(Path.GetFileName(d))))
+      {
+        var id = WorkFolder.Match(Path.GetFileName(work)).Groups[1].Value;
+        if (Directory.Exists(Path.Combine(work, "old"))
+          && (Directory.Exists(Path.Combine(work, "new")) || !Directory.Exists(Path.Combine(store, id))))
+        {
+          throw new FailureException("an earlier export of " + id + " was interrupted, and the project of before is in "
+            + Path.Combine(work, "old") + ". Nothing was changed. Move it back in place of " + id
+            + ", or elsewhere if that place is taken, then try again.");
+        }
+      }
+      var target = Path.Combine(store, projectId);
+      var exchange = replace && Directory.Exists(target);
+      if (exchange)
+      {
+        if ((File.GetAttributes(target) & FileAttributes.ReparsePoint) != 0)
+        {
+          throw new FailureException("the project folder " + target + " is a link; nothing was replaced");
+        }
+        Guid there;
+        if (!TryReadGuid(Path.Combine(target, "P"), out there))
+        {
+          throw new FailureException(Unreadable(projectId));
+        }
+        if (there != guid)
+        {
+          throw new FailureException("ETS has another project with the ID " + projectId + "; nothing was replaced." + ExportInstead);
+        }
+      }
+      else if (Has(store, projectId))
       {
         throw new FailureException(Taken(projectId));
       }
-      if (!Directory.Exists(store))
-      {
-        return;
-      }
       foreach (var folder in Directory.GetDirectories(store).Where(d => ProjectFolder.IsMatch(Path.GetFileName(d))))
       {
+        var name = Path.GetFileName(folder);
+        if (string.Equals(name, projectId, StringComparison.OrdinalIgnoreCase))
+        {
+          if (exchange)
+          {
+            continue;
+          }
+          throw new FailureException(Taken(projectId));
+        }
         Guid other;
         if (!TryReadGuid(Path.Combine(folder, "P"), out other))
         {
-          throw new FailureException("the GUID of the project " + Path.GetFileName(folder)
-            + " in ETS could not be read; nothing was added. Export a .knxproj instead and import it in ETS.");
+          throw new FailureException(Unreadable(name));
         }
         if (other == guid)
         {
-          throw new FailureException("ETS already has this project as " + Path.GetFileName(folder) + "; nothing was added." + ExportInstead);
+          throw new FailureException("ETS already has this project as " + name + "; nothing was added." + ExportInstead);
         }
       }
+      return exchange;
+    }
+
+    private static string Unreadable(string projectId)
+    {
+      return "the GUID of the project " + projectId
+        + " in ETS could not be read; nothing was changed. Export a .knxproj instead and import it in ETS.";
     }
 
     // The GUID in the ProjInfo of a project's P file.
@@ -3193,6 +3316,24 @@ namespace EtsSignExport
       foreach (var directory in Directory.GetDirectories(source))
       {
         Copy(directory, Path.Combine(target, Path.GetFileName(directory)));
+      }
+    }
+
+    // A virus scanner or an indexer can hold a file for a moment, which makes a rename fail.
+    private static void Rename(string source, string target)
+    {
+      for (var attempt = 0; ; attempt++)
+      {
+        try
+        {
+          Directory.Move(source, target);
+          return;
+        }
+        catch (Exception ex) when ((ex is IOException || ex is UnauthorizedAccessException) && attempt < 24
+          && !Directory.Exists(target) && !File.Exists(target))
+        {
+          Thread.Sleep(50);
+        }
       }
     }
 
@@ -3238,7 +3379,7 @@ namespace EtsSignExport
     }
 
     // The file count, size and newest write in a folder. A missing folder counts as an empty one,
-    // and the folders a project is staged in are left out.
+    // and the work folders a project is put together in are left out.
     public static string Of(string location)
     {
       long files = 0;
@@ -3248,32 +3389,42 @@ namespace EtsSignExport
       {
         try
         {
-          foreach (var file in Directory.EnumerateFiles(location, "*", SearchOption.AllDirectories))
-          {
-            if (file.IndexOf(Path.DirectorySeparatorChar + ProjectStoreCopy.StagingPrefix, StringComparison.Ordinal) >= 0)
-            {
-              continue;
-            }
-            try
-            {
-              var info = new FileInfo(file);
-              files++;
-              bytes += info.Length;
-              if (info.LastWriteTimeUtc > newest)
-              {
-                newest = info.LastWriteTimeUtc;
-              }
-            }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
-          }
+          Count(location, ref files, ref bytes, ref newest);
         }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
         {
-          return location + " unreadable";
+          return location + Unreadable;
         }
       }
       return location + " files=" + files + " bytes=" + bytes + " newest="
         + (files == 0 ? "none" : newest.ToString("o", CultureInfo.InvariantCulture));
+    }
+
+    public const string Unreadable = " unreadable";
+
+    private static void Count(string folder, ref long files, ref long bytes, ref DateTime newest)
+    {
+      foreach (var file in Directory.EnumerateFiles(folder))
+      {
+        try
+        {
+          var info = new FileInfo(file);
+          files++;
+          bytes += info.Length;
+          if (info.LastWriteTimeUtc > newest)
+          {
+            newest = info.LastWriteTimeUtc;
+          }
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
+      }
+      foreach (var directory in Directory.EnumerateDirectories(folder))
+      {
+        if (!ProjectStoreCopy.IsWorkFolder(Path.GetFileName(directory)))
+        {
+          Count(directory, ref files, ref bytes, ref newest);
+        }
+      }
     }
 
     public static bool Same(string[] before, string[] after)
