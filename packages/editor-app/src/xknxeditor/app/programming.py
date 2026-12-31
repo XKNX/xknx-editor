@@ -335,7 +335,10 @@ def runtime_managed_addresses(device: Device) -> set[int]:
 
     These are parameters with access "None" (not user configurable, also not through a
     reference with an access of its own), e.g. a download-detection byte the application
-    firmware overwrites after a download. A byte shared with a setting is none of them.
+    firmware overwrites after a download. A byte shared with a setting is none of them, nor
+    is one whose value follows from a setting although its parameters are hidden: one of
+    several variants on the same bits, or the result of a calculation or an Assign (see
+    :meth:`~xknxeditor.prod.parser_v2.encode.WrittenFields.cells_following_settings`).
     A pre-flight difference at such an address is expected and benign, so the
     result view can annotate it instead of flagging a real change. An address in the
     user memory or a relative segment is kept by its ``memory_key``. A TP1 line coupler
@@ -363,10 +366,14 @@ def runtime_managed_addresses(device: Device) -> set[int]:
         for parameter_id, parameter in indexer.parameters.items()
         if getattr(parameter, "access", None) is Access.NONE
     } - settable
-    for (segment_id, offset), parameters in ui.written_parameter_cells().items():
-        key = keys.get(segment_id)
-        if key is not None and parameters <= system:
-            addresses.add(key + offset)
+    hidden = {
+        cell
+        for cell, parameters in ui.written_parameter_cells().items()
+        if cell[0] in keys and parameters <= system
+    }
+    if hidden:
+        hidden -= ui.written_fields().cells_following_settings()
+    addresses.update(keys[segment_id] + offset for segment_id, offset in hidden)
     return addresses
 
 
