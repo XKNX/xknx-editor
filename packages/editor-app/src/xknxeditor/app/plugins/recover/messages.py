@@ -36,6 +36,19 @@ class RecoverMessages:
         )
 
     @property
+    def CATALOG_LOGIN_DEVICE(self) -> str:
+        # A line per device below CATALOG_LOGIN_REQUIRED. %(number)s: the application number.
+        return _(
+            "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+        )
+
+    def CATALOG_LOGIN_MORE(self, count: int) -> str:
+        # The last line below CATALOG_LOGIN_REQUIRED when not every device is named.
+        return _.plural(
+            "and %(count)d more device", "and %(count)d more devices", count
+        )
+
+    @property
     def VERSION_MISMATCH(self) -> str:
         return _(
             "Different application version: device %(installed)s, recovery %(used)s. "

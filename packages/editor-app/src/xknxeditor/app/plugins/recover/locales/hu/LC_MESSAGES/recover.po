@@ -263,6 +263,14 @@ msgstr "A maszkok kompatibilitási adatai nem érhetők el; csak az azonos maszk
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "A helyi katalógusból hiányzó alkalmazásverzió megtalálható az alternatív katalógusban. A letöltéshez fiók szükséges az alternatív katalógushoz. Regisztráljon egyet, vagy adja meg felhasználónevét és jelszavát a Beállítások > Katalógus menüpontban."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, alkalmazás: %(number)s, verzió: %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "és még %(count)d eszköz"
+msgstr[1] "és még %(count)d eszköz"
+
 msgid "Other Application Versions"
 msgstr "Más alkalmazásverziók"
 

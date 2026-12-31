@@ -257,6 +257,14 @@ msgstr "Data om maskekompatibilitet mangler; bare identiske masker kontrollert"
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
 msgstr "Applikasjonsversjonen som mangler i den lokale katalogen, ble funnet i den alternative katalogen. Nedlasting krever en konto for den alternative katalogen. Registrer en, eller angi brukernavn og passord, under Innstillinger > Katalog."
 
+msgid "%(address)s: %(manufacturer)s, application %(number)s, version %(version)s"
+msgstr "%(address)s: %(manufacturer)s, applikasjon %(number)s, versjon %(version)s"
+
+msgid "and %(count)d more device"
+msgid_plural "and %(count)d more devices"
+msgstr[0] "og %(count)d enhet til"
+msgstr[1] "og %(count)d enheter til"
+
 msgid "Other Application Versions"
 msgstr "Andre applikasjonsversjoner"
 
