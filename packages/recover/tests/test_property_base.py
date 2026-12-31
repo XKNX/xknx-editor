@@ -240,3 +240,16 @@ def test_a_shown_setting_is_read_over_the_factory_contents(
     assert recovered.complete
     assert recovered.values[_CHANNEL] == "1"
     assert recovered.values[_DELAY] == "7"
+
+
+def test_a_differing_byte_of_a_property_is_named_with_its_object(
+    application: Application,
+) -> None:
+    recovered = recover_parameters(application, {}, {_KEY: b"\x00\x63"})
+    (found,) = recovered.differences
+    assert recovered.differing_bytes == 1
+    assert found.segment_id is None and found.address is None
+    assert (found.object_index, found.object_type) == (_KEY[0], None)
+    assert (found.property_id, found.occurrence, found.offset) == (52, _KEY[3], 1)
+    assert found.device == 0x63
+    assert (found.parameters, found.setting) == (("Delay",), True)

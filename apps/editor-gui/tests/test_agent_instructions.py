@@ -32,6 +32,7 @@ _NOT_IN_THE_REPOSITORY = {
     "ProjectInformation/ProjectTraces",  # elements of a project file
     "config/",  # beside the program
     "proj/core/_prebuilt/",  # built by CI
+    "tree_branches/",  # in the data folder
     "untitled/",  # in the folder of the settings
 }
 

@@ -227,7 +227,7 @@ CHANGES: dict[str, Any] = {
     "backup_keep_newest": 4,
     # Last: the two before are off without it.
     "backup_expire": False,
-    "mcp_host": "0.0.0.0",
+    "mcp_host": "localhost",
     "mcp_port": "8801",
     "mcp_token": "t0ken",
     "mcp_read_only": True,

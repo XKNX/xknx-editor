@@ -1,5 +1,6 @@
 """Settings for the embedded MCP server and its tool list."""
 
+import os
 from collections.abc import Callable
 from typing import Any
 
@@ -12,6 +13,8 @@ from xknxeditor.app.settings import (
 
 _DEFAULTS = {"host": "127.0.0.1", "port": "8765", "token": "", "running": False}
 _DISCOVERY = ("all", "search", "catalog")
+# The addresses only programs on this computer reach.
+LOCAL_HOSTS = ("127.0.0.1", "::1", "localhost")
 
 
 def should_autostart(stored: dict[str, Any], warn: Callable[[str], None]) -> bool:
@@ -76,6 +79,17 @@ class McpSettings:
     def set_token(self, value: object) -> None:
         self.token = str(value)
         self.save()
+
+    def client_may_set_host(self, value: object) -> bool:
+        """Whether an MCP client may set the host to ``value``: only to this computer alone, or
+        to what it is. Only the user makes the server reachable from the network."""
+        return str(value).strip() in (*LOCAL_HOSTS, self.host.strip())
+
+    def client_may_set_token(self, value: object) -> bool:
+        """Whether an MCP client may set the token to ``value``: only where none protects the
+        server yet. It never removes or replaces one."""
+        token = self.token.strip() or os.environ.get("XKNX_MCP_AUTH_TOKEN", "").strip()
+        return not token or str(value) == self.token
 
     def set_discovery(self, value: object) -> None:
         if value not in _DISCOVERY:
