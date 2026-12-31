@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 from fastmcp import Client
+from xknx.telegram import IndividualAddress
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
@@ -74,7 +75,11 @@ def _verify(
     monkeypatch.setattr(recover_service, "verify_recovered", compare)
     monkeypatch.setattr(recover_service, "_SETTLE_SECONDS", 0)
     monkeypatch.setattr(
-        type(service._api.connection), "xknx", property(lambda _self: object())
+        type(service._api.connection),
+        "xknx",
+        property(
+            lambda _self: SimpleNamespace(current_address=IndividualAddress("1.1.250"))
+        ),
     )
     entry = _entry()
     service.entries = [entry]

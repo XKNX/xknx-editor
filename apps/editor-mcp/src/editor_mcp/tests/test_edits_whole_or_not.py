@@ -841,7 +841,11 @@ async def test_reading_changes_nothing(tmp_path: Path) -> None:
             *(
                 ("project_get_element", {"kind": kind, "element_id": ids[kind]}, fields)
                 for kind, fields in (
-                    ("area", numbered | {"status", "device_count", "bus_current"}),
+                    (
+                        "area",
+                        numbered
+                        | {"status", "device_count", "bus_current", "bus_currents"},
+                    ),
                     (
                         "line",
                         numbered | {"status", "medium", "device_count", "bus_current"},

@@ -48,6 +48,9 @@ UNKNOWN_SPACE_TYPES = "unknown_space_types"
 # Group objects without the links to group addresses that are not in the project; ``detail`` names the
 # first ones with their device and the missing references, ``more`` is how many follow.
 MISSING_LINK_ADDRESSES = "missing_link_addresses"
+# Product files that are damaged in the archive. They are kept as they are, and an export fails
+# because of them; ``detail`` names the first ones, ``more`` is how many follow.
+DAMAGED_PRODUCT_FILES = "damaged_product_files"
 # Device certificates (FDSK) that are kept but cannot be used, as their serial number or key is not
 # valid; ``detail`` lists the serial numbers, never a key.
 UNUSABLE_CERTIFICATES = "unusable_certificates"
@@ -67,6 +70,7 @@ MISSING_DATA = frozenset(
         UNREADABLE_PRODUCTS,
         MISSING_FUNCTION_ADDRESSES,
         MISSING_LINK_ADDRESSES,
+        DAMAGED_PRODUCT_FILES,
         DIFFERENT_COUNTS,
     }
 )

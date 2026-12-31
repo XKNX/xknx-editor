@@ -276,3 +276,19 @@ msgid ""
 msgstr ""
 "Групповые объекты без группового адреса.\n"
 "Объекты с выключенным флагом «Коммуникация» не учитываются, так как они ничего не отправляют и не принимают."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}: по данным продукта устройствам требуется {needed}, блоки питания дают {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Недостаточный ток шины"
+
+msgid "Go to Line"
+msgstr "Перейти к линии"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Линии и сегменты, устройствам которых требуется больше тока шины, чем дают их блоки питания.\n"
+"Учитываются только значения из данных продукта. Без блока питания или если ток одного из них неизвестен, ничего не сообщается."

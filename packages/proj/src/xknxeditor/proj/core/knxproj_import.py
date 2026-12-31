@@ -65,6 +65,7 @@ from xknxeditor.proj.core.broken_buildings import (
     BrokenBuildings,
     broken_buildings_read,
 )
+from xknxeditor.proj.core.damaged_files import damaged_files, damaged_members
 from xknxeditor.proj.core.fdsk import InvalidFdskError, parse_certificate
 from xknxeditor.proj.core.group_range_search import GroupRangeSearch
 from xknxeditor.proj.core.import_counts import (
@@ -76,6 +77,7 @@ from xknxeditor.proj.core.import_counts import (
     unexplained,
 )
 from xknxeditor.proj.core.import_notes import (
+    DAMAGED_PRODUCT_FILES,
     DROPPED_DUPLICATE_LINES,
     INCOMPLETE_DEVICES,
     MISSING_LINK_ADDRESSES,
@@ -231,7 +233,9 @@ def import_knxproj(
     parser, extras = _parse_checked(source, password, language)
     # Capture the archive's own product data (signed master + manufacturer members) so a later export
     # can re-emit it verbatim; ETS re-issues product ids on import, so the catalog cannot resolve them.
-    master_xml, product_members = _capture_product_provenance(source)
+    master_xml, product_members, damaged = _capture_product_provenance(source)
+    if damaged:
+        extras.losses.append(_damaged_files_note(damaged))
     # A random one when the file is gone meanwhile: then it is taken for no other state.
     origin = _best_effort("source digest", lambda: _file_digest(source), str(uuid4()))
     # Project IDs are "P-" + 4 hex digits (spec Project Scheme §4.2.3, e.g. "P-02D7"); a longer
@@ -339,17 +343,18 @@ def _parse_checked(
 
 def _capture_product_provenance(
     source: Path | str,
-) -> tuple[bytes | None, bytes | None]:
+) -> tuple[bytes | None, bytes | None, list[str]]:
     """Capture the imported archive's verbatim product data for a byte-faithful re-export.
 
-    Returns ``(knx_master_xml, product_members)``: the archive's signed ``knx_master.xml`` and a ZIP
-    of its manufacturer members (``M-XXXX/*`` and ``M-XXXX.signature``), both exactly as the source
-    carried them. ETS re-issues product ids on import, so resolving them through the catalog on export
-    misses most folders; only these original members keep a re-exported project importable. The
-    manufacturer data is never password protected, so it reads without the project password.
-    Best-effort: returns ``None`` for either part on a read failure (the export then falls back to the
-    catalog bundle / fetched master).
+    Returns ``(knx_master_xml, product_members, damaged)``: the archive's signed ``knx_master.xml``
+    and a ZIP of its manufacturer members (``M-XXXX/*`` and ``M-XXXX.signature``), both exactly as the
+    source carried them, and the names of the members that are damaged there. ETS re-issues product
+    ids on import, so resolving them through the catalog on export misses most folders; only these
+    original members keep a re-exported project importable. The manufacturer data is never password
+    protected, so it reads without the project password. Best-effort: returns ``None`` for the first
+    two on a read failure (the export then falls back to the catalog bundle / fetched master).
     """
+    damaged: list[str] = []
     try:
         with zipfile.ZipFile(source) as zf:
             names = zf.namelist()
@@ -363,11 +368,15 @@ def _capture_product_provenance(
                 source,
             )
             if not member_names:
-                return master, None
+                return master, None, []
             # As they are stored: unpacking and packing them again takes long and holds all of
             # them unpacked (up to a GB) at once.
             members = copy_members(zf, member_names)
-            if members is None:
+            if members is not None:
+                # In the copy: what an export will read.
+                damaged = damaged_files(members)
+            else:
+                damaged = damaged_members(zf, member_names)
                 buffer = io.BytesIO()
                 with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as out:
                     for name in member_names:
@@ -375,13 +384,33 @@ def _capture_product_provenance(
                 members = buffer.getvalue()
     except (OSError, zipfile.BadZipFile, RuntimeError, zlib.error) as exc:
         logger.warning("could not capture product data from %s (%s)", source, exc)
-        return None, None
+        return None, None, damaged
     logger.debug(
         "captured product data: master=%s members=%d",
         "yes" if master else "no",
         len(member_names),
     )
-    return master, members
+    return master, members, damaged
+
+
+# How many of the damaged product files are named.
+_NAMED_FILES = 10
+
+
+def _damaged_files_note(damaged: list[str]) -> ImportLoss:
+    """The note for the product files ``damaged`` in the archive, which are also logged."""
+    logger.warning(
+        "%d product files are damaged in the imported file: %s",
+        len(damaged),
+        ", ".join(damaged),
+    )
+    named = damaged[:_NAMED_FILES]
+    return ImportLoss(
+        DAMAGED_PRODUCT_FILES,
+        len(damaged),
+        ", ".join(named),
+        more=len(damaged) - len(named),
+    )
 
 
 @dataclass(frozen=True, slots=True)

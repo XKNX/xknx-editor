@@ -1,0 +1,40 @@
+{
+  "Project": [
+    {
+      "Id": "0",
+      "Name": "Project",
+      "Date": "30/12/2026 19:20:23",
+      "Customer": "",
+      "IntegratorCompany": "",
+      "IntegratorPerson": "",
+      "ProgrammingVersion": "",
+      "Description": "",
+      "Devices": [
+        {
+          "name": "DA64-230/KNX REG",
+          "MainEquipType": "2",
+          "sub_name": "",
+          "IsOnline": "True",
+          "IsVirtual": "False",
+          "version": "",
+          "hwVersion": "1.2",
+          "Ip": "1.1.18",
+          "id": "",
+          "isFromBle": "f",
+          "SavedSceneName": "Scene 0,Scene 1,Scene 2,Scene 3,Scene 4,Scene 5,Scene 6,Scene 7,Scene 8,Scene 9,Scene 10,Scene 11,Scene 12,Scene 13,Scene 14,Scene 15",
+          "uuid": "",
+          "devices": [
+            "devices/1_colour_control_in_a_batch.json",
+            "devices/2_colour_control.json",
+            "devices/3_relay.json",
+            "devices/4_fluorescent_lamp.json",
+            "devices/5_emergency_light.json",
+            "devices/6_led_module.json",
+            "devices/7_push_button_coupler.json",
+            "devices/8_sensor_changed_in_the_app.json"
+          ]
+        }
+      ]
+    }
+  ]
+}

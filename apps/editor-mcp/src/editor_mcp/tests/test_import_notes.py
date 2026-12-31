@@ -10,10 +10,12 @@ from pathlib import Path
 
 import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.export_schema_support import _export_offline
 from editor_mcp.tests.server_support import _build_ctx, _data
+from packages.proj.tests.import_changes_support import DATA, damaged_copy
 from packages.proj.tests.project_model_fixture import knxproj_fixture, knxproj_variant
 from xknxeditor.app.plugins.project.tests.import_unreadable_product_support import (
     broken,
@@ -71,6 +73,45 @@ async def test_what_is_missing_is_in_the_results(
     assert "(1.xml)" in notes[2]["message"]
     assert exported["import_notes"] == notes
     assert info["import_notes"] == notes
+
+
+async def test_a_damaged_product_file_is_named_by_the_import_and_the_export(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+    )
+    name = "M-0002/Baggages/help.bin"
+    source = damaged_copy(
+        knxproj_fixture(),
+        tmp_path / "p.knxproj",
+        {name: DATA},
+        added={name: bytes(range(256)) * 20},
+    )
+    ctx = _build_ctx(tmp_path)
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(
+                client,
+                "project_import_knxproj",
+                source=str(source),
+                dest=str(tmp_path / "p.xknx"),
+            )
+            info = await _data(client, "project_info")
+            with pytest.raises(ToolError, match=name):
+                await _data(
+                    client, "project_export_knxproj", dest=str(tmp_path / "out.knxproj")
+                )
+    finally:
+        ctx.api.project.close()
+
+    assert result["open"]
+    (note,) = result["import_notes"]
+    assert (note["code"], note["count"]) == ("damaged_product_files", 1)
+    assert note["detail"] == name
+    assert name in note["message"]
+    assert info["import_notes"] == [note]
+    assert not (tmp_path / "out.knxproj").exists()
 
 
 async def test_nothing_to_say_about_a_known_format(tmp_path: Path) -> None:

@@ -62,6 +62,7 @@ from xknxeditor.proj import (
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.compact import device_products
 from xknxeditor.proj.core.control_characters import CleanedText, UnwritableText
+from xknxeditor.proj.core.damaged_files import DamagedProductFiles, imported_members
 from xknxeditor.proj.core.knxproj_export import ExportResult, heal_extra_files
 from xknxeditor.proj.core.manufacturer_xml import (
     combine_product_members,
@@ -75,7 +76,6 @@ from xknxeditor.proj.core.project_store_serialize import (
     MissingStoreReferences,
     next_free_pid,
     store_pid_exists,
-    unzip_members,
     write_project_store,
 )
 from xknxeditor.proj.db import make_engine, url_for
@@ -132,6 +132,11 @@ def _failure_reason(error: Exception) -> str:
         values = "\n".join(str(value) for value in error.values[:_TEXTS_NAMED])
         more = "\n…" if len(error.values) > _TEXTS_NAMED else ""
         return f"{S.EXPORT_FAILED_CONTROL_CHARACTERS}\n\n{values}{more}"
+    if isinstance(error, DamagedProductFiles):
+        files = "\n".join(error.files[:_TEXTS_NAMED])
+        more = "\n…" if len(error.files) > _TEXTS_NAMED else ""
+        reason = S.EXPORT_FAILED_DAMAGED_FILES(len(error.files))
+        return f"{reason}\n\n{files}{more}"
     return str(error) or type(error).__name__
 
 
@@ -649,7 +654,7 @@ class KnxprojExportMixin(Declared):
                         # merged in (combining Hardware.xml/Catalog.xml/Baggages.xml across sources
                         # rather than dropping same-manufacturer additions) and healed to the store
                         # schema, matching export_knxproj.
-                        own = unzip_members(project.imported_product_members)
+                        own = imported_members(project)
                         sources = stored_members(session)
                         if catalog_members:
                             sources = merge_members(sources, catalog_members)

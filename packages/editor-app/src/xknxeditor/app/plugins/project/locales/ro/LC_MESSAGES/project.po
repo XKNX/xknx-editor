@@ -684,6 +684,9 @@ msgstr "Date plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispozitivele DALI găsite și alocările lor"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Scene DALI salvate, control orar și nume (canal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linie și adresă fizică"
 
@@ -1274,6 +1277,12 @@ msgstr "Doriți să preluați numărul său de serie și să programați acest d
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numărul de serie {serial} a fost preluat: programarea pornește din nou cu acesta."
+
+msgid "Serial number {serial} was not taken over, and no download starts."
+msgstr "Numărul de serie {serial} nu a fost preluat și nu pornește nicio programare."
+
+msgid "The project was closed or the device was changed meanwhile."
+msgstr "Între timp, proiectul a fost închis sau dispozitivul a fost modificat."
 
 msgid "Serial number {serial} taken over: the download starts again and loads everything into the device ({scope})."
 msgstr "Numărul de serie {serial} a fost preluat: programarea pornește din nou și încarcă totul în dispozitiv ({scope})."
@@ -2733,8 +2742,14 @@ msgstr "Pentru acest dispozitiv nu există încă o asociere de plugin. Parametr
 msgid "The application has no static parameters."
 msgstr "Aplicația nu are parametri statici."
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Vizualizare doar în citire. Ierarhia este o reconstrucție aproximativă din prefixele numelor parametrilor; numele și grupările pot fi imprecise. Scrierea valorilor nu este încă disponibilă."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Setările sunt salvate doar în proiect, o programare nu le transmite. Pentru a le transfera pe afișaj, folosește {button} și programul producătorului."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Modificările sunt salvate în proiect. Transmite datele DALI salvate către gateway cu {button}: o programare normală transmite doar parametrii dispozitivului."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Modificările sunt salvate în proiect. Transmite datele DALI salvate către gateway cu butoanele de programare din fila {tab}: o programare normală transmite doar parametrii dispozitivului."
 
 msgid "##plugin_params_filter"
 msgstr "##plugin_params_filter"
@@ -7424,3 +7439,9 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} dispozitiv a fost omis: a fost mutat sau șters între timp."
 msgstr[1] "{count} dispozitive au fost omise: au fost mutate sau șterse între timp."
 msgstr[2] "{count} de dispozitive au fost omise: au fost mutate sau șterse între timp."
+
+msgid "{needed} of {supplied}"
+msgstr "{needed} din {supplied}"
+
+msgid "{needed} (current of the power supply unknown)"
+msgstr "{needed} (curentul sursei de alimentare necunoscut)"

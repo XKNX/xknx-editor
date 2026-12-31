@@ -1948,6 +1948,18 @@ msgstr[0] "{count} obiect de comunicare este legat la adrese de grup care nu sun
 msgstr[1] "{count} obiecte de comunicare sunt legate la adrese de grup care nu sunt în proiect. Aceste legături au fost omise: {objects}"
 msgstr[2] "{count} de obiecte de comunicare sunt legate la adrese de grup care nu sunt în proiect. Aceste legături au fost omise: {objects}"
 
+msgid "{count} product file is damaged in the original file: {files}. The project cannot be exported because of it. Get an undamaged copy of the original file and import that one."
+msgid_plural "{count} product files are damaged in the original file: {files}. The project cannot be exported because of them. Get an undamaged copy of the original file and import that one."
+msgstr[0] "{count} fișier de produs este deteriorat în fișierul original: {files}. Din această cauză proiectul nu poate fi exportat. Obțineți o copie nedeteriorată a fișierului original și importați-o."
+msgstr[1] "{count} fișiere de produs sunt deteriorate în fișierul original: {files}. Din această cauză proiectul nu poate fi exportat. Obțineți o copie nedeteriorată a fișierului original și importați-o."
+msgstr[2] "{count} de fișiere de produs sunt deteriorate în fișierul original: {files}. Din această cauză proiectul nu poate fi exportat. Obțineți o copie nedeteriorată a fișierului original și importați-o."
+
+msgid "{count} product file was already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgid_plural "{count} product files were already damaged in the file this project was imported from. Import the project again from an undamaged copy of that file:"
+msgstr[0] "{count} fișier de produs era deja deteriorat în fișierul din care a fost importat acest proiect. Importați din nou proiectul dintr-o copie nedeteriorată a acelui fișier:"
+msgstr[1] "{count} fișiere de produs erau deja deteriorate în fișierul din care a fost importat acest proiect. Importați din nou proiectul dintr-o copie nedeteriorată a acelui fișier:"
+msgstr[2] "{count} de fișiere de produs erau deja deteriorate în fișierul din care a fost importat acest proiect. Importați din nou proiectul dintr-o copie nedeteriorată a acelui fișier:"
+
 msgid "{count} device certificate of the original file cannot be used, as its serial number or key is not valid: {serials}. Add it again from the label of the device before you commission the device securely."
 msgid_plural "{count} device certificates of the original file cannot be used, as their serial numbers or keys are not valid: {serials}. Add them again from the labels of the devices before you commission the devices securely."
 msgstr[0] "{count} certificat de dispozitiv din fișierul original nu poate fi folosit, deoarece numărul de serie sau cheia lui nu este validă: {serials}. Adăugați-l din nou de pe eticheta dispozitivului înainte de a-l pune în funcțiune securizat."
