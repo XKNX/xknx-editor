@@ -276,3 +276,19 @@ msgid ""
 msgstr ""
 "Objets de groupe sans adresse de groupe.\n"
 "Ceux dont l'indicateur Communication est désactivé ne sont pas comptés, car ils n'envoient ni ne reçoivent rien."
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line} : selon les données produit, les participants ont besoin de {needed}, les alimentations fournissent {supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "Courant du bus insuffisant"
+
+msgid "Go to Line"
+msgstr "Aller à la ligne"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"Lignes et segments dont les participants ont besoin de plus de courant du bus que leurs alimentations n'en fournissent.\n"
+"Seules les valeurs des données produit comptent. Rien n'est signalé sans alimentation, ou si le courant de l'une d'elles est inconnu."

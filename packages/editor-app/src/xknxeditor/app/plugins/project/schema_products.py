@@ -7,7 +7,8 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from xknxeditor.proj.core.product_data import unzip_members, zip_members
+from xknxeditor.proj.core.damaged_files import imported_members
+from xknxeditor.proj.core.product_data import zip_members
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import Device, ProductData, Project
 
@@ -75,7 +76,7 @@ def leave_out_manufacturers(
                     session.delete(row)
             project = session.query(Project).first()
             if project is not None and project.imported_product_members:
-                members = unzip_members(project.imported_product_members)
+                members = imported_members(project)
                 kept = {
                     name: members[name]
                     for name in members

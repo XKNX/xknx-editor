@@ -11,8 +11,9 @@ from __future__ import annotations
 
 import contextlib
 import logging
-from collections.abc import Awaitable, Callable, Iterable
+from collections.abc import Awaitable, Callable, Hashable, Iterable
 from dataclasses import dataclass
+from threading import Lock
 
 from xknx.exceptions import XKNXException
 from xknx.profile.const import (
@@ -133,6 +134,9 @@ async def route_max_apdu_length(
     connect_plain: Callable[[IndividualAddress], ConnectionManager | None] = lambda _: (
         None
     ),
+    *,
+    kept: KeptAnswers | None = None,
+    keys: Callable[[IndividualAddress], Hashable] = lambda _: None,
 ) -> int | None:
     """The largest APDU all ``couplers`` pass: the smallest of what each of them passes (see
     :func:`read_max_routing_apdu_length`).
@@ -143,13 +147,19 @@ async def route_max_apdu_length(
     coupler that cannot be reached (no connection, no device descriptor) does not limit the route
     (``None`` when none does): the memory-service fallback of the download still finds the size
     such a line takes. One that answers but fails to tell what it passes passes 15 octets. Once
-    the route is down to 15, the couplers after it are not asked.
+    the route is down to 15, the couplers after it are not asked. A coupler whose answer is
+    ``kept`` is not asked again, unless it is reached with other ``keys`` now.
     """
+    kept = kept if kept is not None else KeptAnswers()
     limits: list[int] = []
     for coupler in couplers:
         if limits and min(limits) <= DEFAULT_MAX_APDU_LENGTH:
             break
-        answer = await ask_coupler(coupler, connect, connect_plain)
+        answer = await kept.answer(
+            coupler,
+            keys(coupler),
+            lambda coupler: ask_coupler(coupler, connect, connect_plain),
+        )
         if answer.length is not None:
             limits.append(answer.length)
         elif answer.reached:
@@ -189,6 +199,65 @@ async def ask_coupler(
         answer.length if answer.length is not None else "unknown",
     )
     return answer
+
+
+class KeptAnswers:
+    """What the couplers told, for the downloads and tests that follow over the same connection.
+
+    A length is kept until :meth:`forget` or :meth:`forget_all`. That a coupler did not tell one,
+    or was not reached, may only have been a disturbance: it is kept while ``keep_failed`` says so
+    (operations wait that would ask the same again) and until :meth:`forget_failed`. Answers are
+    asked for on the connection's event loop and may be forgotten from any thread."""
+
+    def __init__(self) -> None:
+        self.keep_failed: Callable[[], bool] = lambda: False
+        self._answers: dict[IndividualAddress, tuple[Hashable, CouplerAnswer]] = {}
+        self._lock = Lock()
+        # Counts what was forgotten: an answer asked for before that is not kept.
+        self._forgotten = 0
+
+    async def answer(
+        self,
+        coupler: IndividualAddress,
+        keys: Hashable,
+        ask: Callable[[IndividualAddress], Awaitable[CouplerAnswer]],
+    ) -> CouplerAnswer:
+        """What ``coupler`` told when it was reached with the same ``keys``, else what it tells
+        ``ask`` now."""
+        with self._lock:
+            known = self._answers.get(coupler)
+            forgotten = self._forgotten
+        if known is not None and known[0] == keys:
+            return known[1]
+        answer = await ask(coupler)
+        keep = answer.length is not None or self.keep_failed()
+        with self._lock:
+            if keep and forgotten == self._forgotten:
+                self._answers[coupler] = keys, answer
+            elif known is not None:
+                self._answers.pop(coupler, None)
+        return answer
+
+    def forget(self, *couplers: IndividualAddress) -> None:
+        """These may pass something else now: ask them again."""
+        with self._lock:
+            self._forgotten += 1
+            for coupler in couplers:
+                self._answers.pop(coupler, None)
+
+    def forget_all(self) -> None:
+        with self._lock:
+            self._forgotten += 1
+            self._answers.clear()
+
+    def forget_failed(self) -> None:
+        """Ask those again that told no length."""
+        with self._lock:
+            self._answers = {
+                coupler: known
+                for coupler, known in self._answers.items()
+                if known[1].length is not None
+            }
 
 
 class RouteLimits:

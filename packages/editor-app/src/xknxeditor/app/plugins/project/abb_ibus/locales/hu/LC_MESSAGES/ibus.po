@@ -295,6 +295,9 @@ msgstr "Mindig"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "Vészvilágítási átalakító: az értékei a „Vészüzem” oldalon találhatók"
 
+msgid "An operation is still running."
+msgstr "Egy művelet még fut."
+
 msgid "Analog (0-10 V)"
 msgstr "Analóg (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Hűtési szelep"
 msgid "Cooling without sun"
 msgstr "Hűtés napsütés nélkül"
 
+msgid "Correct the values entered first."
+msgstr "Először javítsa a megadott értékeket."
+
 msgid "Counter pulses"
 msgstr "Számlálóimpulzusok"
 
@@ -1116,6 +1122,9 @@ msgstr "Energia-áttekintés"
 
 msgid "Energy Today"
 msgstr "Mai energia"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "Adjon meg egy számot {minimum} és {maximum} között."
 
 msgid "Error"
 msgstr "Hiba"
@@ -1923,6 +1932,9 @@ msgstr "Nem támogatott"
 
 msgid "Not used"
 msgstr "Nem használt"
+
+msgid "Nothing has been changed."
+msgstr "Semmi sem változott."
 
 msgid "Number"
 msgstr "Szám"
@@ -3372,6 +3384,9 @@ msgstr "Kedd"
 
 msgid "Tungsten (falling edge)"
 msgstr "Izzólámpa (lefutó él)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Először kapcsolja be ezt: „{option}”."
 
 msgid "Twilight"
 msgstr "Szürkület"

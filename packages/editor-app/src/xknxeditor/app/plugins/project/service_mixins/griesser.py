@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from xknxeditor.app.concurrency import revision_cached_by_args
 from xknxeditor.app.device import Device, device_label
 from xknxeditor.app.plugins.project.griesser.strings import S
+from xknxeditor.app.plugins.project.griesser.view import GriesserView, griesser_view
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.vendor import griesser
 
@@ -70,15 +71,13 @@ class GriesserChannel:
             m for m in griesser.MOTORS if product is None or m.id in product.motors
         )
 
+    def has(self, library: str, product: griesser.Product) -> bool:
+        return self.choice.library == library and self.choice.product == product
 
-def _may_have(
-    channel: GriesserChannel, library: str, product: griesser.Product
-) -> bool:
-    """Whether ``channel`` can be given ``product`` of ``library``: a hidden product only
-    where it is already."""
-    return not product.hidden or (
-        channel.choice.library == library and channel.choice.product == product
-    )
+    def may_have(self, library: str, product: griesser.Product) -> bool:
+        """Whether the channel can be given ``product`` of ``library``: a hidden product
+        only where it is already."""
+        return not product.hidden or self.has(library, product)
 
 
 class GriesserMixin(Declared):
@@ -115,6 +114,12 @@ class GriesserMixin(Declared):
             for n in griesser_channels(device)
             if refs[griesser.parameter(griesser.PRODUCT, n)] in active
         )
+
+    @revision_cached_by_args
+    def griesser_view(self, node_id: int) -> GriesserView:
+        """What the Griesser tab shows and offers for each channel, in the current
+        language."""
+        return griesser_view(self.griesser(node_id))
 
     def _griesser_channels(
         self, node_id: int, numbers: Sequence[int]
@@ -160,7 +165,7 @@ class GriesserMixin(Declared):
             chosen = (library, found)
         names: dict[str, str] = {}
         for channel in self._griesser_channels(node_id, channels):
-            if chosen is not None and not _may_have(channel, *chosen):
+            if chosen is not None and not channel.may_have(*chosen):
                 raise ValueError(S.UNKNOWN_PRODUCT)
             target = chosen[1] if chosen is not None else channel.choice.product
             allowed = (
@@ -197,8 +202,8 @@ class GriesserMixin(Declared):
         for channel in self._griesser_channels(node_id, channels):
             if channel.number == origin.number:
                 continue
-            if product is not None and not _may_have(
-                channel, origin.choice.library, product
+            if product is not None and not channel.may_have(
+                origin.choice.library, product
             ):
                 raise ValueError(S.UNKNOWN_PRODUCT)
             names.update(griesser.copied(value, origin.number, channel.number))

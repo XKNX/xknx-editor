@@ -36,7 +36,13 @@ import threading
 import zlib
 from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
-from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
+from concurrent.futures import (
+    FIRST_COMPLETED,
+    BrokenExecutor,
+    Future,
+    ProcessPoolExecutor,
+    wait,
+)
 from dataclasses import dataclass, field
 from enum import Enum
 from operator import attrgetter
@@ -73,6 +79,8 @@ type XmlSource = tuple[int, Callable[[], bytes]]
 
 # How often a wait for a worker looks whether the import was cancelled, in seconds.
 _CANCEL_POLL = 0.2
+# How long to wait for a worker that is ended, in seconds.
+_STOP_TIMEOUT = 5.0
 
 # Bump when the IR shape, the conversion into it or pickle compatibility changes, to abandon old
 # cache entries (2: a v10/v11 colour text is a TypeColor; 3: an object size "Variable" is
@@ -956,21 +964,33 @@ def _counted_parse(xml_bytes: bytes, cache_dir: Path) -> Knx:
 
 def _wait(
     running: Collection[Future[tuple[ApplicationHeader, ...]]],
-    pool: ProcessPoolExecutor,
     cancel: threading.Event | None,
     tick: Callable[[], None] | None = None,
 ) -> Future[tuple[ApplicationHeader, ...]]:
-    """Wait for any parse to finish, calling ``tick`` meanwhile. When cancelled, drop the
-    parses not started yet and raise :class:`~.errors.ImportCancelled`."""
+    """Wait for any parse to finish, calling ``tick`` meanwhile. Raises
+    :class:`~.errors.ImportCancelled` when cancelled."""
     while True:
-        if cancel is not None and cancel.is_set():
-            pool.shutdown(wait=False, cancel_futures=True)
-            raise ImportCancelled
+        check_cancelled(cancel)
         finished, _ = wait(running, timeout=_CANCEL_POLL, return_when=FIRST_COMPLETED)
         if finished:
             return next(iter(finished))
         if tick is not None:
             tick()
+
+
+def _stop_workers(pool: ProcessPoolExecutor, cache_dir: Path) -> None:
+    """End the worker processes of ``pool`` in the middle of what they parse, and remove the
+    entries they were writing. A parse can take many seconds, and nobody waits for it any more."""
+    # Python 3.14 has ProcessPoolExecutor.terminate_workers for this.
+    processes = list((pool._processes or {}).values())  # pyright: ignore[reportPrivateUsage]
+    pool.shutdown(wait=False, cancel_futures=True)
+    for process in processes:
+        process.terminate()
+    for process in processes:
+        process.join(_STOP_TIMEOUT)
+        for partial in cache_dir.glob(f"*.{process.pid}.tmp"):
+            with contextlib.suppress(OSError):
+                partial.unlink()
 
 
 @dataclass
@@ -1000,13 +1020,16 @@ def fill_cache(
     progress: Callable[[int, int], None] | None = None,
     parsed_bytes: Callable[[int], None] | None = None,
     failure_level: int = logging.WARNING,
+    skip_failed: bool = False,
 ) -> PreparedApplications:
     """Find cache entries and parse sufficiently many uncached XMLs in workers.
 
     Keep the largest misses up to a fixed byte budget so hashing and parsing can reuse their
     XML. An archive read error is reported to the caller. Progress reports worker results;
     existing cache hits count when the caller loads them in-process. A worker that fails is logged
-    with ``failure_level``; what it left is not in the result.
+    with ``failure_level``; what it left is not in the result. With ``skip_failed`` (XMLs of
+    several files, which have nothing to do with each other) one that cannot be read or parsed is
+    only left out of the result, and the others are parsed.
     """
     prepared = PreparedApplications()
     # The workers hand their parses over in the cache.
@@ -1019,8 +1042,14 @@ def fill_cache(
     buffer_left = LONE_WORKER_MIN_BYTES + PARALLEL_MIN_BYTES
     for size, read in sorted(xmls, key=lambda source: source[0], reverse=True):
         check_cancelled(cancel)
-        xml = read()
-        version = detect_version(xml)
+        try:
+            xml = read()
+            version = detect_version(xml)
+        except Exception as exc:
+            if not skip_failed:
+                raise
+            logger.log(failure_level, "application XML left out: %s", exc)
+            continue
         path = _cache_path(xml, version, cache_dir)
         prepared.references[read] = CacheReference(path, version, len(xml))
         if path not in missing and not path.exists():
@@ -1060,11 +1089,14 @@ def fill_cache(
 
     def finish_one() -> bool:
         nonlocal done, extra_bytes
-        finished = _wait(running, pool, cancel, tick)
+        finished = _wait(running, cancel, tick)
         try:
             headers = finished.result()
         except Exception as exc:
             logger.log(failure_level, "parallel application parsing failed: %s", exc)
+            if skip_failed and not isinstance(exc, BrokenExecutor):
+                del running[finished]
+                return True
             return False
         path = running.pop(finished)
         prepared.worker_parsed[path] = headers
@@ -1077,21 +1109,29 @@ def fill_cache(
         return True
 
     with pool:
-        for path, (_size, read) in missing.items():
-            if len(running) == workers and not finish_one():
-                return prepared
-            if cancel is not None and cancel.is_set():
-                pool.shutdown(wait=False, cancel_futures=True)
-                raise ImportCancelled
-            xml = prepared.read(read)
-            try:
-                running[pool.submit(_parse_into_cache, xml, cache_dir)] = path
-            except (OSError, RuntimeError, ValueError) as exc:
-                logger.log(
-                    failure_level, "parallel application parsing failed: %s", exc
-                )
-                return prepared
-            del xml
-        while running and finish_one():
-            pass
+        try:
+            for path, (_size, read) in missing.items():
+                if len(running) == workers and not finish_one():
+                    return prepared
+                check_cancelled(cancel)
+                try:
+                    xml = prepared.read(read)
+                except Exception as exc:
+                    if not skip_failed:
+                        raise
+                    logger.log(failure_level, "application XML left out: %s", exc)
+                    continue
+                try:
+                    running[pool.submit(_parse_into_cache, xml, cache_dir)] = path
+                except (OSError, RuntimeError, ValueError) as exc:
+                    logger.log(
+                        failure_level, "parallel application parsing failed: %s", exc
+                    )
+                    return prepared
+                del xml
+            while running and finish_one():
+                pass
+        except ImportCancelled:
+            _stop_workers(pool, cache_dir)
+            raise
     return prepared

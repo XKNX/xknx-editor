@@ -1,0 +1,155 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor beg_dali 1.0\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This gateway is set up with B.E.G.'s DALI app, which XKNX Editor can't run. The configuration the app stores in the project is shown in the {tab} tab and can be changed there, but only the app programs it into the gateway and its DALI devices."
+msgstr "Bu ağ geçidi, B.E.G.'nin DALI uygulamasıyla yapılandırılmıştır; XKNX Editor bu uygulamayı çalıştıramaz. Uygulamanın projede kaydettiği yapılandırma {tab} sekmesinde gösterilir ve orada değiştirilebilir, ancak onu ağ geçidine ve DALI cihazlarına yalnızca uygulama programlar."
+
+msgid "The device is not a B.E.G. DALI KNX gateway."
+msgstr "Cihaz bir B.E.G. DALI KNX ağ geçidi değil."
+
+msgid "B.E.G.'s DALI app has stored no configuration for this gateway yet."
+msgstr "B.E.G.'nin DALI uygulaması bu ağ geçidi için henüz bir yapılandırma kaydetmedi."
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "Kayıtlı yapılandırma okunamıyor: {error}"
+
+msgid "Gateway"
+msgstr "Ağ Geçidi"
+
+msgid "Model"
+msgstr "Model"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Description"
+msgstr "Açıklama"
+
+msgid "Hardware Version"
+msgstr "Donanım Sürümü"
+
+msgid "The application's parameters of device number {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgid_plural "The application's parameters of device numbers {numbers} do not match the binding stored here. Set “Device” and “Device Type” on the parameter pages."
+msgstr[0] "{numbers} numaralı cihazın uygulama programı parametreleri burada kayıtlı eşlemeyle uyuşmuyor. Parametre sayfalarında “Device” ve “Device Type” değerlerini ayarlayın."
+msgstr[1] "{numbers} numaralı cihazların uygulama programı parametreleri burada kayıtlı eşlemeyle uyuşmuyor. Parametre sayfalarında “Device” ve “Device Type” değerlerini ayarlayın."
+
+msgid "The editor does not know this version of the application, so its parameters “Device” and “Device Type” are not compared with the binding."
+msgstr "Düzenleyici uygulama programının bu sürümünü tanımıyor, bu nedenle “Device” ve “Device Type” parametreleri eşlemeyle karşılaştırılmıyor."
+
+msgid "DALI Devices"
+msgstr "DALI Cihazları"
+
+msgid "The configuration has no DALI devices."
+msgstr "Yapılandırmada DALI cihazı yok."
+
+msgid "Type"
+msgstr "Tip"
+
+msgid "Short Address"
+msgstr "Kısa Adres"
+
+msgid "Device Number"
+msgstr "Cihaz Numarası"
+
+msgid "Location"
+msgstr "Konum"
+
+msgid "Groups"
+msgstr "Gruplar"
+
+msgid "Scenes"
+msgstr "Sahneler"
+
+msgid "None"
+msgstr "Yok"
+
+msgid "Select a DALI device to see and change its settings."
+msgstr "Ayarlarını görmek ve değiştirmek için bir DALI cihazı seçin."
+
+msgid "Group {number}"
+msgstr "Grup {number}"
+
+msgid "The device sends to one group, without one to all DALI devices."
+msgstr "Cihaz tek bir gruba gönderir; grup seçilmezse tüm DALI cihazlarına gönderir."
+
+msgid "Each channel chooses the group it sends to in the parameters below."
+msgstr "Her kanal, gönderdiği grubu aşağıdaki parametrelerde seçer."
+
+msgid "Scene"
+msgstr "Sahne"
+
+msgid "In Scene"
+msgstr "Sahnede"
+
+msgid "Level"
+msgstr "Seviye"
+
+msgid "Parameters"
+msgstr "Parametreler"
+
+msgid "Parameter"
+msgstr "Parametre"
+
+msgid "Value"
+msgstr "Değer"
+
+msgid "Change DALI parameter"
+msgstr "DALI parametresini değiştir"
+
+msgid "Change DALI group"
+msgstr "DALI grubunu değiştir"
+
+msgid "Change DALI scene"
+msgstr "DALI sahnesini değiştir"
+
+msgid "Change DALI location"
+msgstr "DALI konumunu değiştir"
+
+msgid "Change DALI gateway"
+msgstr "DALI ağ geçidini değiştir"
+
+msgid "Not bound"
+msgstr "Atanmadı"
+
+msgid "Device {number}"
+msgstr "Cihaz {number}"
+
+msgid "The device number must be from 0 to {maximum}."
+msgstr "Cihaz numarası 0 ile {maximum} arasında olmalıdır."
+
+msgid "Device number {number} is already bound to {device}."
+msgstr "Cihaz numarası {number} zaten {device} cihazına atanmış."
+
+msgid "Change DALI device number"
+msgstr "DALI cihaz numarasını değiştir"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} gün"
+msgstr[1] "{count} gün"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} hafta"
+msgstr[1] "{count} hafta"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} saat"
+msgstr[1] "{count} saat"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} dakika"
+msgstr[1] "{count} dakika"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} saniye"
+msgstr[1] "{count} saniye"

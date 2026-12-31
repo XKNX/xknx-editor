@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.regional import regional_format
-from xknxeditor.proj.core.bus_load import Hardware, shown_current
+from xknxeditor.proj.core.bus_load import BusLoad, Hardware, shown_current
 
 if TYPE_CHECKING:
     from xknxeditor.catalog import ProductSummary
@@ -40,6 +41,21 @@ def current_text(value: float | None, estimated: bool, estimated_label: str) -> 
         return "-"
     text = f"{_number_text(value)} mA"
     return f"{text} {estimated_label}" if estimated else text
+
+
+def bus_load_text(load: BusLoad) -> str:
+    """The bus current the devices of a segment need, beside the one its power supplies give:
+    "185 mA of 640 mA"; without a power supply only the first."""
+    needed = current_text(load.current, load.estimated, S.BUS_CURRENT_ESTIMATED)
+    if not load.power_supplies:
+        return needed
+    if load.supplied is None:
+        return S.BUS_CURRENT_SUPPLY_UNKNOWN.format(needed=needed)
+    if load.current <= 0:
+        needed = "0 mA"
+    return S.BUS_CURRENT_OF_SUPPLY.format(
+        needed=needed, supplied=current_text(load.supplied, False, "")
+    )
 
 
 def bus_current_text(product: ProductSummary | None, estimated_label: str) -> str:

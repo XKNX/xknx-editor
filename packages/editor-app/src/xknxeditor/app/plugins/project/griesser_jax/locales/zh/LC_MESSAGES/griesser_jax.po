@@ -1,0 +1,624 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser_jax 1.0\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This device is configured with Griesser's JAX app, which XKNX Editor can't run. The configuration made with it is shown in the {tab} tab and programmed by the normal download, but it can only be changed with that app."
+msgstr "此设备使用 Griesser 的 JAX 应用进行配置，XKNX Editor 无法运行该应用。用该应用所做的配置显示在“{tab}”选项卡中，并通过常规下载进行编程，但只能使用该应用进行更改。"
+
+msgid "The device is not a Griesser JAX actuator."
+msgstr "该设备不是 Griesser JAX 执行器。"
+
+msgid "Mode"
+msgstr "模式"
+
+msgid "Configured with the manufacturer's app"
+msgstr "使用厂家应用配置"
+
+msgid "Classic mode: the parameters are the configuration, a configuration stored by the app is not used"
+msgstr "经典模式：参数即为配置，不使用应用存储的配置"
+
+msgid "Stored Configuration"
+msgstr "已存储的配置"
+
+msgid "None"
+msgstr "无"
+
+msgid "Stored with the device"
+msgstr "随设备存储"
+
+msgid "Made with another app of the manufacturer ({app})"
+msgstr "由厂家的其他应用创建（{app}）"
+
+msgid "Storage Version"
+msgstr "存储格式版本"
+
+msgid "App Version"
+msgstr "应用版本"
+
+msgid "Parameters"
+msgstr "参数"
+
+msgid "They hold the stored configuration"
+msgstr "包含已存储的配置"
+
+msgid "They do not hold the stored configuration"
+msgstr "不包含已存储的配置"
+
+msgid "The parameters do not hold the stored configuration. A download programs the parameters as they are; open the device in the manufacturer's app to write the configuration into them again."
+msgstr "参数不包含已存储的配置。下载会按参数的当前状态进行编程；要将配置重新写入参数，请在厂家应用中打开该设备。"
+
+msgid "The configuration in the parameters cannot be read: {error}"
+msgstr "无法读取参数中的配置：{error}"
+
+msgid "The stored configuration was saved by an older version of the manufacturer's app (storage version {version}). Open the device once in the app to update it."
+msgstr "已存储的配置由旧版本的厂家应用保存（存储格式版本 {version}）。请在该应用中打开一次设备以进行更新。"
+
+msgid "The stored configuration was saved by a newer version of the manufacturer's app (storage version {version}), which XKNX Editor cannot read yet."
+msgstr "已存储的配置由新版本的厂家应用保存（存储格式版本 {version}），XKNX Editor 目前还无法读取。"
+
+msgid "The stored configuration cannot be read: {error}"
+msgstr "无法读取已存储的配置：{error}"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "Channel {number}"
+msgstr "通道 {number}"
+
+msgid "Inactive"
+msgstr "未激活"
+
+msgid "No functions"
+msgstr "无功能"
+
+msgid "High priority"
+msgstr "高优先级"
+
+msgid "Low priority"
+msgstr "低优先级"
+
+msgid "Local Inputs"
+msgstr "本地输入"
+
+msgid "LEDs"
+msgstr "LED 指示灯"
+
+msgid "Inputs"
+msgstr "输入"
+
+msgid "Outputs"
+msgstr "输出"
+
+msgid "Group Objects"
+msgstr "组对象"
+
+msgid "The group objects the configuration uses, as the parameters give them. Click a row to show the object in the Group Objects tab."
+msgstr "配置所使用的组对象，按参数中的设定显示。单击某一行可在“组对象”选项卡中显示该对象。"
+
+msgid "Firmware Modules"
+msgstr "固件模块"
+
+msgid "The modules of the device's firmware the configuration needs."
+msgstr "配置所需的设备固件模块。"
+
+msgid "Setting"
+msgstr "设置"
+
+msgid "Value"
+msgstr "值"
+
+msgid "Kind"
+msgstr "种类"
+
+msgid "Number"
+msgstr "编号"
+
+msgid "Group Object"
+msgstr "组对象"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Function"
+msgstr "功能"
+
+msgid "Channels"
+msgstr "通道"
+
+msgid "Shows the group object in the Group Objects tab."
+msgstr "在“组对象”选项卡中显示该组对象。"
+
+msgid "The device has no group object with this number."
+msgstr "该设备没有此编号的组对象。"
+
+msgid "Yes"
+msgstr "是"
+
+msgid "No"
+msgstr "否"
+
+msgid "Stack"
+msgstr "堆栈"
+
+msgid "Functions of Equal Priority"
+msgstr "同等优先级的功能"
+
+msgid "Path"
+msgstr "路径"
+
+msgid "Channel Settings"
+msgstr "通道设置"
+
+msgid "Operation"
+msgstr "操作"
+
+msgid "Automatic Mode"
+msgstr "自动模式"
+
+msgid "Command Input"
+msgstr "命令输入"
+
+msgid "Safety Command Input"
+msgstr "安全命令输入"
+
+msgid "BMS Control"
+msgstr "BMS 控制"
+
+msgid "Safety BMS Control"
+msgstr "安全 BMS 控制"
+
+msgid "Scene"
+msgstr "场景"
+
+msgid "Switch 2-Fold"
+msgstr "双联开关"
+
+msgid "Switch 4-Fold"
+msgstr "四联开关"
+
+msgid "Griesser Object: Operation"
+msgstr "Griesser 对象：操作"
+
+msgid "Griesser Object: Automatic Mode"
+msgstr "Griesser 对象：自动模式"
+
+msgid "Griesser Object: Time"
+msgstr "Griesser 对象：时间"
+
+msgid "Griesser Object: Safety"
+msgstr "Griesser 对象：安全"
+
+msgid "Room Template"
+msgstr "房间模板"
+
+msgid "Group object (input)"
+msgstr "组对象（输入）"
+
+msgid "Local input"
+msgstr "本地输入"
+
+msgid "Radio input"
+msgstr "无线输入"
+
+msgid "Group object (output)"
+msgstr "组对象（输出）"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "Lock-Out"
+msgstr "锁定"
+
+msgid "Limitation"
+msgstr "限制"
+
+msgid "Command Behaviour"
+msgstr "命令行为"
+
+msgid "Facade Product"
+msgstr "立面产品"
+
+msgid "Motor"
+msgstr "电机"
+
+msgid "Shading Positions"
+msgstr "遮阳位置"
+
+msgid "Initial Behaviour"
+msgstr "初始行为"
+
+msgid "Feedback"
+msgstr "反馈"
+
+msgid "Status Feedback"
+msgstr "状态反馈"
+
+msgid "Operating Data"
+msgstr "运行数据"
+
+msgid "Building Management"
+msgstr "楼宇管理"
+
+msgid "Description"
+msgstr "描述"
+
+msgid "Device LED"
+msgstr "设备 LED"
+
+msgid "Limitations of Lower Functions"
+msgstr "下级功能的限制"
+
+msgid "Operating Philosophy"
+msgstr "操作方式"
+
+msgid "Diagnostic Logging"
+msgstr "诊断日志"
+
+msgid "Debug Logging"
+msgstr "调试日志"
+
+msgid "Lock-Out Ends After"
+msgstr "锁定持续时间"
+
+msgid "Limited To"
+msgstr "限制为"
+
+msgid "Free Positions"
+msgstr "允许的位置"
+
+msgid "Free Height"
+msgstr "允许的高度"
+
+msgid "Free Angle"
+msgstr "允许的角度"
+
+msgid "Commands For"
+msgstr "命令用途"
+
+msgid "Repeat After Lock-Out"
+msgstr "锁定后重复执行"
+
+msgid "Commands Reset"
+msgstr "命令复位"
+
+msgid "Input"
+msgstr "输入"
+
+msgid "Contacts"
+msgstr "触点"
+
+msgid "LED Display"
+msgstr "LED 显示"
+
+msgid "Bus Objects"
+msgstr "总线对象"
+
+msgid "Product"
+msgstr "产品"
+
+msgid "Product Family"
+msgstr "产品系列"
+
+msgid "Product Type"
+msgstr "产品类型"
+
+msgid "Slat Turnover Time"
+msgstr "叶片翻转时间"
+
+msgid "Slat Turnover Time (Open)"
+msgstr "叶片翻转时间（打开）"
+
+msgid "Step Time"
+msgstr "步进时间"
+
+msgid "Step Behaviour"
+msgstr "步进行为"
+
+msgid "Positioning"
+msgstr "定位"
+
+msgid "Play at Turnover"
+msgstr "翻转间隙"
+
+msgid "Limit Switches"
+msgstr "限位开关"
+
+msgid "Edition"
+msgstr "规格"
+
+msgid "Relay Switch Time"
+msgstr "继电器切换时间"
+
+msgid "Transit Time Measurement"
+msgstr "运行时间测量"
+
+msgid "Transit Time Up"
+msgstr "上升运行时间"
+
+msgid "Transit Time Down"
+msgstr "下降运行时间"
+
+msgid "Follow-Up Time Up"
+msgstr "上升附加运行时间"
+
+msgid "Follow-Up Time Down"
+msgstr "下降附加运行时间"
+
+msgid "Start-Up Delay"
+msgstr "启动延迟"
+
+msgid "Swapped Inputs"
+msgstr "互换的输入"
+
+msgid "Shading Position"
+msgstr "遮阳位置"
+
+msgid "Position Correction"
+msgstr "位置校正"
+
+msgid "On Bus Failure"
+msgstr "总线故障时"
+
+msgid "On Bus Return"
+msgstr "总线恢复时"
+
+msgid "On Power Return"
+msgstr "电源恢复时"
+
+msgid "After a Reset"
+msgstr "复位后"
+
+msgid "Send Position"
+msgstr "发送位置"
+
+msgid "Position Feedback"
+msgstr "位置反馈"
+
+msgid "Send Again"
+msgstr "重新发送"
+
+msgid "Sending Step"
+msgstr "发送步长"
+
+msgid "Motor Operating Hours"
+msgstr "电机运行小时数"
+
+msgid "Blind Operating Hours"
+msgstr "遮阳帘运行小时数"
+
+msgid "Motor Cycles"
+msgstr "电机循环次数"
+
+msgid "Relay Cycles"
+msgstr "继电器循环次数"
+
+msgid "Motor Overcurrent"
+msgstr "电机过电流"
+
+msgid "Motor Power"
+msgstr "电机功率"
+
+msgid "Device Voltage"
+msgstr "设备电压"
+
+msgid "Send BMS Object"
+msgstr "发送 BMS 对象"
+
+msgid "BMS Coding"
+msgstr "BMS 编码"
+
+msgid "Upper End Position"
+msgstr "上限位置"
+
+msgid "Lower End Position"
+msgstr "下限位置"
+
+msgid "In the Shading Area"
+msgstr "处于遮阳区域"
+
+msgid "Target Reached"
+msgstr "已到达目标位置"
+
+msgid "Position Unknown"
+msgstr "位置未知"
+
+msgid "Up Not Possible"
+msgstr "无法上升"
+
+msgid "Angle Not Possible"
+msgstr "无法调整角度"
+
+msgid "Restricted Operation"
+msgstr "受限运行"
+
+msgid "Check Motor"
+msgstr "检查电机"
+
+msgid "Check Installation"
+msgstr "检查安装"
+
+msgid "Automatic Mode Lock-Out"
+msgstr "自动模式锁定"
+
+msgid "Operation Lock-Out"
+msgstr "操作锁定"
+
+msgid "Safety Lock-Out"
+msgstr "安全锁定"
+
+msgid "Channel Defect"
+msgstr "通道故障"
+
+msgid "On"
+msgstr "开"
+
+msgid "Off"
+msgstr "关"
+
+msgid "Always on"
+msgstr "始终开启"
+
+msgid "For 30 minutes after a reset or a test button"
+msgstr "复位或按下测试按钮后 30 分钟内"
+
+msgid "Always off"
+msgstr "始终关闭"
+
+msgid "Taken into account"
+msgstr "考虑"
+
+msgid "Not taken into account"
+msgstr "不考虑"
+
+msgid "KNX standard"
+msgstr "KNX 标准"
+
+msgid "Off (eco mode)"
+msgstr "关（节能模式）"
+
+msgid "Positions P1 to P4"
+msgstr "位置 P1 至 P4"
+
+msgid "Height"
+msgstr "高度"
+
+msgid "Angle"
+msgstr "角度"
+
+msgid "Height and angle"
+msgstr "高度和角度"
+
+msgid "Safety"
+msgstr "安全"
+
+msgid "Automatic mode"
+msgstr "自动模式"
+
+msgid "Those before the lock-out"
+msgstr "锁定前收到的命令"
+
+msgid "All"
+msgstr "全部"
+
+msgid "Never"
+msgstr "从不"
+
+msgid "When a lock-out starts"
+msgstr "锁定开始时"
+
+msgid "When a lock-out ends"
+msgstr "锁定结束时"
+
+msgid "Bus"
+msgstr "总线"
+
+msgid "Radio"
+msgstr "无线"
+
+msgid "Up"
+msgstr "上升"
+
+msgid "Down 1"
+msgstr "下降 1"
+
+msgid "Down"
+msgstr "下降"
+
+msgid "Status of the channel"
+msgstr "通道状态"
+
+msgid "From the bus"
+msgstr "来自总线"
+
+msgid "Only 1-bit objects"
+msgstr "仅 1 位对象"
+
+msgid "All objects"
+msgstr "所有对象"
+
+msgid "From the top"
+msgstr "从上方"
+
+msgid "From the bottom"
+msgstr "从下方"
+
+msgid "From the top or the bottom"
+msgstr "从上方或下方"
+
+msgid "2 limit switches"
+msgstr "2 个限位开关"
+
+msgid "3 limit switches"
+msgstr "3 个限位开关"
+
+msgid "Down 1 and Down 2"
+msgstr "下降 1 和下降 2"
+
+msgid "Up and Down"
+msgstr "上升和下降"
+
+msgid "Down 2"
+msgstr "下降 2"
+
+msgid "Not active"
+msgstr "未激活"
+
+msgid "No positioning"
+msgstr "不定位"
+
+msgid "Shading position"
+msgstr "遮阳位置"
+
+msgid "Position P1 to P4"
+msgstr "位置 P1 至 P4"
+
+msgid "Only when read"
+msgstr "仅在读取时"
+
+msgid "When the target is reached"
+msgstr "到达目标位置时"
+
+msgid "When the position changes"
+msgstr "位置改变时"
+
+msgid "Can be suppressed"
+msgstr "可抑制"
+
+msgid "Always active"
+msgstr "始终有效"
+
+msgid "1-bit object"
+msgstr "1 位对象"
+
+msgid "RGB object"
+msgstr "RGB 对象"
+
+msgid "RGB and 1-bit objects"
+msgstr "RGB 和 1 位对象"
+
+msgid "When the limit is exceeded"
+msgstr "超过限值时"
+
+msgid "When a fault changes"
+msgstr "故障状态改变时"
+
+msgid "On every change"
+msgstr "每次改变时"
+
+msgid "{position} Time"
+msgstr "{position} 时间"
+
+msgid "{position} Measured From"
+msgstr "{position} 测量起点"
+
+msgid "Shared with channel {channels}"
+msgid_plural "Shared with channels {channels}"
+msgstr[0] "与通道 {channels} 共用"
