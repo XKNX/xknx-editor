@@ -44,6 +44,7 @@ from xknxeditor.app.plugins.monitor.records import (
     MonitorRecord,
     RecordKind,
 )
+from xknxeditor.app.plugins.project.project_items import natural_key
 from xknxeditor.app.regional import regional_format
 from xknxeditor.app.title_case import field_title, option_text
 from xknxeditor.app.value_texts import translated_forced_value, translated_value
@@ -544,6 +545,61 @@ def explained_value(
     if isinstance(value, str):
         return DecodedValue(value)
     return DecodedValue("", reason=RawReason.NOT_SUPPORTED)
+
+
+# Orders the values of one type: whether it has no number, the number, the text, the octets.
+type ValueOrder = tuple[bool, float, tuple[tuple[int, int, str], ...], tuple[int, ...]]
+
+
+def value_order(
+    payload: Any, token: str | None, formats: Mapping[str, DptFormat]
+) -> tuple[bool, int, int, ValueOrder]:
+    """What a table of values is sorted by: values of the same type stand together and are ordered
+    by their number (or date, or text); those shown as raw octets come after all others."""
+    raw = getattr(payload, "value", None)
+    octets = (
+        tuple(int(octet) for octet in cast("Sequence[int]", raw))
+        if isinstance(raw, tuple | list | bytes)
+        else (int(raw or 0),)
+    )
+    numbers = dpt_numbers(token)
+    if (
+        numbers is None
+        or explained_value(payload, token, formats, ".").reason is not None
+    ):
+        return True, 0, 0, (True, 0.0, (), octets)
+    main, sub = numbers
+    place = (False, main, -1 if sub is None else sub)
+    if sub is None:
+        sub = _written_subtype(main, formats)
+    if main == 11 and len(octets) == 3:
+        day, month, year = octets
+        return *place, (True, 0.0, (), (year + 100 * (year < 90), month, day))
+    fmt = formats.get(f"DPST-{main}-{sub}") if sub is not None else None
+    raw_int = _payload_int(raw)
+    if (
+        isinstance(fmt, NumberFormat)
+        and fmt.coefficient is not None
+        and raw_int is not None
+    ):
+        if fmt.signed and isinstance(raw, tuple):
+            bits = 8 * len(octets)
+            raw_int -= (raw_int >> (bits - 1)) << bits
+        return *place, (False, raw_int * fmt.coefficient, (), octets)
+    transcoder = transcoder_for(
+        f"DPST-{main}-{sub}" if sub is not None else f"DPT-{main}"
+    )
+    try:
+        value = transcoder.from_knx(payload) if transcoder is not None else None
+    except Exception:
+        # A type of several fields that only its main type is known of.
+        value = None
+    if isinstance(value, str):
+        return *place, (True, 0.0, tuple(natural_key(value)), octets)
+    if isinstance(value, int | float) and not math.isnan(value):
+        # The octets tell values apart that xknx rounds to the same number.
+        return *place, (False, value, (), octets)
+    return *place, (True, 0.0, (), octets)
 
 
 def _written_subtype(main: int, formats: Mapping[str, DptFormat]) -> int | None:

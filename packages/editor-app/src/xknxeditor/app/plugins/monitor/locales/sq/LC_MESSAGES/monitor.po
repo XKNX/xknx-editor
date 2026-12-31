@@ -69,6 +69,9 @@ msgstr "p.sh. 1/2/3"
 msgid "Data Type:"
 msgstr "Lloji i të dhënave:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Tastet Lart dhe Poshtë: rikthe atë që u dërgua më parë"
+
 msgid "Enter a group address to send to it."
 msgstr "Vendosni një adresë grupi për t'i dërguar një vlerë."
 
@@ -252,6 +255,9 @@ msgstr "Ngarkimi dështoi: {error}"
 msgid "Printing failed: {error}"
 msgstr "Printimi dështoi: {error}"
 
+msgid "Some characters are shown as a box in the PDF, as the editor has no font for them"
+msgstr "Disa shkronja shfaqen si kuti në PDF, sepse editori nuk ka font për to"
+
 msgid "Page {page}"
 msgstr "Faqja {page}"
 
@@ -350,6 +356,9 @@ msgstr "Lloji i telegramit"
 
 msgid "Telegram Type (Short)"
 msgstr "Lloji i telegramit (shkurt)"
+
+msgid "Response"
+msgstr "Përgjigje"
 
 msgid "DPT"
 msgstr "DPT"
