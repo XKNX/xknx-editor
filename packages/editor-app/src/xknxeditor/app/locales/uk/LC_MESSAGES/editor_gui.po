@@ -2329,6 +2329,15 @@ msgstr[2] "{count} пристроїв не розміщено на жодній 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Додайте відсутні дані про продукти до каталогу та повторіть експорт: {references}"
 
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Проєкт у цій папці не вдається замінити. Нічого не змінено. Закрийте його в ETS та інших програмах і повторіть експорт: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Не вдалося повернути проєкт на місце. Він повністю збережений у цій папці, і наступний експорт поверне його: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Попередній експорт було перервано, а його місце зайняв проєкт із тим самим номером. Попередній проєкт досі в цій папці. Перемістіть папку в інше місце та повторіть експорт: {folder}"
+
 msgid "Save Imported Project As"
 msgstr "Зберегти імпортований проєкт як"
 

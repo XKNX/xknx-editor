@@ -8,8 +8,9 @@ rather than being baked onto objects, so the registry resolves them.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from contextlib import nullcontext
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -29,7 +30,12 @@ from .catalog import parse_catalog_xml
 from .errors import ImportCancelled, check_cancelled
 from .hardware import parse_hardware_xml
 from .master import parse_master_xml
-from .parse_cache import CacheReference, PreparedApplications, fill_cache
+from .parse_cache import (
+    CacheReference,
+    PreparedApplications,
+    fill_cache,
+    parse_workers,
+)
 from .registry import Registry
 
 if TYPE_CHECKING:
@@ -206,6 +212,73 @@ def parse_ahead(
         return _parsed_by_workers(readers, prepared)
 
 
+@dataclass(frozen=True)
+class ArchiveApplications:
+    """The application XMLs of one product archive for :func:`parse_archives_ahead`: their sizes
+    in bytes, and how to open the archive. It is not kept open or in memory."""
+
+    sizes: dict[_Member, int]
+    open: Callable[[], Archive]
+
+    @property
+    def size(self) -> int:
+        return sum(self.sizes.values())
+
+    def read(self, member: _Member) -> bytes:
+        with self.open() as archive:
+            return archive.read_application_xml(*member)
+
+
+def archive_applications(
+    open_archive: Callable[[], Archive], known: Callable[[str], bool]
+) -> ArchiveApplications:
+    """The application XMLs of the archive ``open_archive`` opens, without reading them, but those
+    ``known`` says yes to (by their id)."""
+    with open_archive() as archive:
+        sizes, _readers = _application_members(archive)
+    return ArchiveApplications(
+        {member: size for member, size in sizes.items() if not known(member[1])},
+        open_archive,
+    )
+
+
+def parse_archives_ahead(
+    archives: Sequence[ArchiveApplications],
+    cache_dir: Path,
+    *,
+    cancel: threading.Event | None = None,
+    parsed_share: Callable[[float], None] | None = None,
+) -> list[ParsedMembers]:
+    """Parse the application XMLs of several archives at the same time into the cache, for
+    :func:`load` to get the result of each archive as ``parsed``. Nothing is parsed when it takes
+    less than two helper processes (little XML, one core, little free memory): :func:`load` parses
+    one after the other then, as it does with an XML that cannot be read or parsed here. At most
+    the XMLs of all ``archives`` are unpacked at one time. ``parsed_share`` hears the share (0 to
+    1) of all XMLs parsed, and 1 at the end."""
+    sizes = [size for archive in archives for size in archive.sizes.values()]
+    if parse_workers(sizes) < 2:
+        return [{} for _ in archives]
+    readers = [
+        {member: partial(archive.read, member) for member in archive.sizes}
+        for archive in archives
+    ]
+    share = _ParsedShare(parsed_share, sum(sizes))
+    prepared = fill_cache(
+        [
+            (archive.sizes[member], read)
+            for archive, of_archive in zip(archives, readers, strict=True)
+            for member, read in of_archive.items()
+        ],
+        cache_dir,
+        cancel=cancel,
+        parsed_bytes=share if parsed_share is not None else None,
+        failure_level=logging.DEBUG,
+        skip_failed=True,
+    )
+    share(sum(sizes))
+    return [_parsed_by_workers(of_archive, prepared) for of_archive in readers]
+
+
 def load(
     source: str | bytes | Path,
     *,
@@ -233,7 +306,8 @@ def load(
     of the archive's application programs are parsed, out of how many, after each one;
     ``parsed_share`` the share (0 to 1) of their XML parsed, while it is parsed.
     If given, ``cached_members`` receives each XML cache reference by manufacturer id and member id.
-    ``parsed`` is what :func:`parse_ahead` parsed of the same archive into the same cache.
+    ``parsed`` is what :func:`parse_ahead` or :func:`parse_archives_ahead` parsed of the same
+    archive into the same cache.
     An application XML that cannot be read ends the load with its error. With ``unreadable`` it is
     left out instead, and ``unreadable`` hears its id and the error; a cancelled load, too little
     memory and errors of the disk still end it.

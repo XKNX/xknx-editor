@@ -2363,6 +2363,15 @@ msgstr[1] "{count} eszköz nincs vonalhoz rendelve, ezért hiányoznak az export
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Adja hozzá a hiányzó termékadatokat a katalógushoz, majd exportáljon újra: {references}"
 
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Az ebben a mappában lévő projekt nem cserélhető le. Semmi sem változott. Zárja be az ETS-ben és más programokban, majd exportáljon újra: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "A projektet nem sikerült visszatenni a helyére. Hiánytalanul megvan ebben a mappában, és a következő exportálás visszateszi: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Egy korábbi exportálás megszakadt, és a helyén egy azonos számú projekt van. A korábbi projekt még ebben a mappában van. Helyezze át a mappát máshová, majd exportáljon újra: {folder}"
+
 msgid "Save Imported Project As"
 msgstr "Importált projekt mentése másként"
 

@@ -1644,7 +1644,15 @@ class ConnectionService(ConnectionStateMonitor):
         )
 
     @_connects("assign_individual_address")
-    def assign_individual_address(self, address: str) -> Future[Any] | None:
+    def assign_individual_address(
+        self,
+        address: str,
+        *,
+        security: DeviceSecurity | None = None,
+        project_serial_number: bytes | None = None,
+    ) -> Future[Any] | None:
+        """Write ``address`` to the device in programming mode. With ``security`` it has to be the
+        one with ``project_serial_number``: another one is refused."""
         if self.writes_refused("assign_individual_address") or self.not_connected(
             "assign_individual_address"
         ):
@@ -1661,7 +1669,12 @@ class ConnectionService(ConnectionStateMonitor):
         from xknxeditor.download.commissioning import program_individual_address
 
         return self._run_with_led_off(
-            program_individual_address(self._connected_xknx, address)
+            program_individual_address(
+                self._connected_xknx,
+                address,
+                security=security,
+                project_serial_number=project_serial_number,
+            )
         )
 
     def individual_address_occupied(self, address: str) -> Future[Any] | None:
@@ -1683,12 +1696,25 @@ class ConnectionService(ConnectionStateMonitor):
         return self.run_async(occupied())
 
     def assign_individual_address_for_device(
-        self, device: Device
+        self, device: Device, project_serial_number: bytes | None = None
     ) -> Future[Any] | None:
         if not device.individual_address:
             self._refuse_no_address(device, "Device has no individual address assigned")
             return None
-        return self.assign_individual_address(device.individual_address)
+        security = None
+        if project_serial_number is not None:
+            security = self._security_for(device)
+            if (
+                security is None
+                and self._rf_domain_address(device) is None
+                and self._ip_domain_address(device)[0] is None
+            ):
+                security = self._factory_security(device)
+        return self.assign_individual_address(
+            device.individual_address,
+            security=security,
+            project_serial_number=project_serial_number,
+        )
 
     @_connects("restart_device")
     def restart_device(self, device: Device) -> Future[Any] | None:
@@ -2312,8 +2338,9 @@ class ConnectionService(ConnectionStateMonitor):
         mode gets the address before the one with ``serial_number``, unless it is a new one that
         is not the project's secured device; ``confirm_serial_number``
         (found, stored) is asked when the secured device in programming mode has another serial
-        number, ``confirm_other_device`` when the device at the address has another one than
-        ``project_serial_number``; an unload then fails without a question.
+        number (an address download without ``serial_number`` compares it with
+        ``project_serial_number``), ``confirm_other_device`` when the device at the address has
+        another one than ``project_serial_number``; an unload then fails without a question.
         """
         if self.writes_refused("program_device") or self.not_connected(
             "program_device"
@@ -2338,6 +2365,7 @@ class ConnectionService(ConnectionStateMonitor):
                 waiting,
                 None if overwrite else serial_number,
                 confirm_serial_number,
+                None if overwrite else project_serial_number,
             )
         from xknxeditor.app.device_plugins import download_needs_plugin_confirmation
         from xknxeditor.app.plugin_providers import provider_for
@@ -2529,6 +2557,7 @@ class ConnectionService(ConnectionStateMonitor):
         waiting: Callable[[], None] | None,
         serial_number: bytes | None,
         confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
+        project_serial_number: bytes | None = None,
     ) -> Future[Any] | None:
         from xknxeditor.download.commissioning import download_individual_address
         from xknxeditor.download.download import DownloadResult
@@ -2557,7 +2586,7 @@ class ConnectionService(ConnectionStateMonitor):
         ip_domain_address, ip_system_broadcast = self._ip_domain_address(device)
         if (
             security is None
-            and serial_number is not None
+            and (serial_number is not None or project_serial_number is not None)
             and current_address is None
             and domain_address is None
             and ip_domain_address is None
@@ -2600,6 +2629,7 @@ class ConnectionService(ConnectionStateMonitor):
                         ip_system_broadcast=ip_system_broadcast,
                         serial_number_known=self._serial_number_known(device),
                         confirm_serial_number=confirm_serial_number,
+                        project_serial_number=project_serial_number,
                         mask_check=DeviceMaskCheck(app, self.master)
                         if app is not None
                         else None,

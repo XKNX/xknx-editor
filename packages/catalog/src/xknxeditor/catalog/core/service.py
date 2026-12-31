@@ -814,10 +814,13 @@ class CatalogService:
         cancel: threading.Event | None = None,
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
+        parsed: ParsedMembers | None = None,
         differing: Callable[[DifferingProgram], None] | None = None,
     ) -> tuple[list[ProductSummary], frozenset[tuple[str, str]]]:
         """Import a product archive and return every product version it provides, and which of them
-        (product and hardware program) are new in the catalog. ``differing`` hears the hardware
+        (product and hardware program) are new in the catalog. ``parsed`` is what
+        ``parse_archives_ahead`` parsed of the same content into :attr:`parse_cache_dir`.
+        ``differing`` hears the hardware
         programs the catalog has from a project with other product data than the archive."""
         content = product_members(content)
         provided = archive_versions(content)
@@ -831,6 +834,7 @@ class CatalogService:
                 cancel=cancel,
                 progress=progress,
                 parsed_share=parsed_share,
+                parsed=parsed,
                 provided=provided,
                 differing=differing,
             )

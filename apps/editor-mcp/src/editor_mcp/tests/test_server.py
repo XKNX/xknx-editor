@@ -2236,6 +2236,7 @@ async def test_programming_tools_record_the_download(
     connection = ctx.api.connection
     recorded: list[tuple[Any, ...]] = []
     tables: list[bytes | None] = []
+    compared: list[bytes | None] = []
 
     def done(result: Any = None) -> Future[Any]:
         future: Future[Any] = Future()
@@ -2246,7 +2247,10 @@ async def test_programming_tools_record_the_download(
     monkeypatch.setattr(
         connection,
         "assign_individual_address_for_device",
-        lambda device: done(b"\x00\xfa\x01\x02\x03\x05"),
+        lambda device, serial: (
+            compared.append(serial),
+            done(b"\x00\xfa\x01\x02\x03\x05"),
+        )[1],
     )
     monkeypatch.setattr(
         connection,
@@ -2308,7 +2312,15 @@ async def test_programming_tools_record_the_download(
                 lambda device: SimpleNamespace(filter_table=b"table"),
             )
             await _data(client, "connection_program_device", node_id=node_id)
+        await _data(
+            client,
+            "project_set_serial_number",
+            node_id=node_id,
+            serial_number="00FA01020306",
+        )
         await _data(client, "connection_assign_individual_address", node_id=node_id)
+        # The device in programming mode is compared with the project's.
+        assert compared == [bytes.fromhex("00FA01020306")]
         await _data(
             client,
             "connection_master_reset_device",
@@ -2467,7 +2479,7 @@ async def test_programming_runs_in_the_operations_queue(
     def program_device(*args: object, **kwargs: object) -> None:
         direct.append("program")
 
-    def assign_individual_address(device: object) -> None:
+    def assign_individual_address(*args: object) -> None:
         direct.append("ia")
 
     def evaluate_device(*args: object) -> None:

@@ -280,6 +280,30 @@ def test_a_takeover_does_not_look_for_the_device_in_another_project() -> None:
     connection.program_device.assert_called_once()
 
 
+def test_an_address_download_compares_again_after_the_takeover() -> None:
+    """It still goes to the device in programming mode, compared with the number taken over."""
+    service, project, connection = _setup()
+    project.download_parts.return_value = PartialDownload(
+        DownloadScope.INDIVIDUAL_ADDRESS
+    )
+    numbers = [b"123456", b"654321"]
+    project.get_device_info.side_effect = lambda _node_id: SimpleNamespace(
+        serial_number=serial_to_project(numbers[connection.program_device.call_count])
+    )
+    first: Future[Any] = Future()
+    connection.program_device.side_effect = [first, Future[Any]()]
+    service.enqueue_program(7, DownloadScope.INDIVIDUAL_ADDRESS, origin=ORIGIN_MCP)
+    first.set_exception(SerialNumberTakenOver(numbers[1]))
+    service.tick()
+    service.tick()
+    calls = [call.kwargs for call in connection.program_device.call_args_list]
+    assert [call.args[1] for call in connection.program_device.call_args_list] == [
+        DownloadScope.INDIVIDUAL_ADDRESS
+    ] * 2
+    assert [call["serial_number"] for call in calls] == [None, None]
+    assert [call["project_serial_number"] for call in calls] == numbers
+
+
 def test_a_cancel_after_the_takeover_starts_no_download_again() -> None:
     """The user answers Yes and cancels before the editor has started the download again."""
     service, project, connection = _setup()
