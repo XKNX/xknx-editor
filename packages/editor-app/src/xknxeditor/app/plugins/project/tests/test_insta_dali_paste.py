@@ -183,8 +183,20 @@ def _module_ref(project: ProjectService, node_id: int, module: str, n: int) -> s
     return f"{app.id}_{module}_MI-1_P-{n}_R-{n}"
 
 
+def _object_name(
+    project: ProjectService, node_id: int, line: int, device_no: int
+) -> str:
+    """The name of the group object of a single device."""
+    number = 100 * line + device_no
+    (name,) = (
+        co.name for co in _device(project, node_id).com_objects if co.number == number
+    )
+    return name
+
+
 def _check_pages(project: ProjectService, node_id: int, line: int) -> None:
-    """The page of a single device shows the address that is loaded, also in its texts."""
+    """The page of a single device shows the address that is loaded, also in its texts and in the
+    name of its group object."""
     device = _device(project, node_id)
     pages = _pages(project, node_id, line)
     assert pages and pages == _loaded(project, node_id, line)[: len(pages)]
@@ -196,6 +208,9 @@ def _check_pages(project: ProjectService, node_id: int, line: int) -> None:
             for n in (3, 1, 6, 7)
         )
         assert (text, full) == (address, f"{address} {name or ''}")
+        assert _object_name(project, node_id, line, single.device_no) == (
+            f"Switch {full}".rstrip()
+        )
     first, name, text, full = (
         device.get_param_value(_ref(project, node_id, n))
         for n in (1041, 1021, 8001, 8002)
@@ -275,16 +290,16 @@ def test_a_target_without_lamps_gets_all_of_the_source(
     for line in range(lines):
         base = 1000 * (line + 1)
         _set(project, source, {base + 42: "42", base + 62: "1"})
-        # At its default in the source, so not transferred, and the page shows what is loaded.
-        _set(project, target, {base + 41: "21"})
+        # At its default in the source, so not stored there.
+        _set(project, target, {base + 41: "21", base + 61: "1"})
 
     assert _paste(project, source, target) == []
 
     for line in range(lines):
-        assert _state(project, target, line)[:3] == _state(project, source, line)[:3]
-        assert _loaded(project, target, line) == ["21", "42", "3"]
+        assert _state(project, target, line) == _state(project, source, line)
+        assert _loaded(project, target, line) == ["1", "42", "3"]
         assert _status(project, target, line) == ["0", "1", "0"]
-        assert _pages(project, target, line) == ["21", "42"]
+        assert _pages(project, target, line) == ["1", "42"]
         _check_pages(project, target, line)
 
 
@@ -534,3 +549,128 @@ def test_one_paste_brings_short_addresses_shown_only_with_their_device(
     assert [_state(project, target, line) for line in range(2)] == before
     assert project.redo()
     assert [_state(project, target, line) for line in range(2)] == after
+
+
+@pytest.mark.parametrize("switched", [False, True], ids=["all shown", "switched"])
+@pytest.mark.parametrize("own", [None, 0, 1], ids=["new", "lamps on 1", "lamps on 2"])
+def test_no_two_single_devices_get_the_same_lamp(
+    project: ProjectService,
+    monkeypatch: pytest.MonkeyPatch,
+    own: int | None,
+    switched: bool,
+) -> None:
+    """Two changed places in the source, two others in the target: what the source has at its
+    default is not stored there, but the target gets it too."""
+    app = insta_gateway_app(2, switched=switched)
+    monkeypatch.setattr(project, "_resolve_app", lambda *_args: app)
+    source = _gateway(project, "Source", _all_lamps(2, 0x111100, {1: (1,)}))
+    target = _gateway(project, "Target", {})
+    for line in range(2):
+        base = 1000 * (line + 1)
+        _set(project, source, {base + 11: "3"})
+        _set(project, target, {base + 11: "3"})
+        _set(project, source, {base + 41: "2", base + 42: "1", base + 61: "1"})
+        _set(project, target, {base + 41: "3", base + 43: "1", base + 63: "1"})
+    if own is not None:
+        _set(project, target, _lamps(own, 0x222200, {2: (1, 2)}))
+    before = [_state(project, target, line) for line in range(2)]
+
+    assert _paste(project, source, target) == (
+        [] if own is None else _told(project, source)
+    )
+
+    after = [_state(project, target, line) for line in range(2)]
+    for line in range(2):
+        if line == own:
+            assert after[line] == before[line]
+            assert _loaded(project, target, line) == ["3", "2", "1"]
+        else:
+            assert after[line] == _state(project, source, line)
+            assert _loaded(project, target, line) == ["2", "1", "3"]
+            assert _status(project, target, line) == ["1", "0", "0"]
+        _check_pages(project, target, line)
+    clip = project.copy_device_config(source)
+    assert clip is not None
+    assert project.paste_device_config(target, clip) == (True, 0, 0)
+    assert project.undo()
+    assert [_state(project, target, line) for line in range(2)] == before
+    for line in range(2):
+        _check_pages(project, target, line)
+    assert project.redo()
+    assert [_state(project, target, line) for line in range(2)] == after
+
+
+def test_single_devices_that_are_switched_off_get_the_address_too(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Their short addresses are not shown, but would be there twice once they are switched on."""
+    app = insta_gateway_app(1, switched=True)
+    monkeypatch.setattr(project, "_resolve_app", lambda *_args: app)
+    source = _gateway(project, "Source", {1011: "3"})
+    _set(project, source, {1042: "3", 1043: "2", 1063: "1"})
+    _set(project, source, {1011: "1"})
+    target = _gateway(project, "Target", {1011: "3"})
+    _set(project, target, {1041: "3", 1043: "1", 1062: "1"})
+    _set(project, target, {1011: "1"})
+    before = _state(project, target, 0)
+
+    assert _paste(project, source, target) == []
+
+    assert _loaded(project, target, 0) == ["1", "3", "2"]
+    assert _status(project, target, 0) == ["0", "0", "1"]
+    _check_pages(project, target, 0)
+    assert project.undo()
+    assert _state(project, target, 0) == before
+    assert project.redo()
+    _set(project, target, {1011: "3"})
+    assert _pages(project, target, 0) == ["1", "3", "2"]
+    _check_pages(project, target, 0)
+
+
+def test_the_texts_follow_an_address_that_is_not_shown(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app = insta_gateway_app(1, switched=True)
+    monkeypatch.setattr(project, "_resolve_app", lambda *_args: app)
+    source = _gateway(project, "Source", {1011: "0"})
+    target = _gateway(project, "Target", {1011: "3"})
+    _set(project, target, {1041: "3", 1043: "1"})
+    _set(project, target, {1011: "0"})
+
+    def texts() -> list[str | None]:
+        device = _device(project, target)
+        return [device.get_param_value(_ref(project, target, n)) for n in (8001, 8002)]
+
+    assert texts() == ["3", "3 "]
+    assert _paste(project, source, target) == []
+    assert _loaded(project, target, 0) == ["1", "2", "3"]
+    assert texts() == ["1", "1 "]
+    assert project.undo()
+    assert _loaded(project, target, 0) == ["3", "2", "1"]
+    assert texts() == ["3", "3 "]
+
+
+def test_a_source_at_its_default_gives_its_addresses(project: ProjectService) -> None:
+    source = _gateway(project, "Source", {})
+    target = _gateway(project, "Target", {1041: "2", 1042: "1", 1061: "1"})
+    assert _paste(project, source, target) == []
+    assert _state(project, target, 0) == _state(project, source, 0)
+    assert _loaded(project, target, 0) == ["1", "2", "3"]
+    _check_pages(project, target, 0)
+
+
+def test_a_target_at_its_default_gets_the_changed_addresses(
+    project: ProjectService,
+) -> None:
+    source = _gateway(project, "Source", {1041: "2", 1042: "1", 1061: "1"})
+    target = _gateway(project, "Target", {})
+    assert _paste(project, source, target) == []
+    assert _state(project, target, 0) == _state(project, source, 0)
+    _check_pages(project, target, 0)
+
+
+def test_without_parameters_the_addresses_stay(project: ProjectService) -> None:
+    source = _gateway(project, "Source", {})
+    target = _gateway(project, "Target", {1041: "2", 1042: "1"})
+    _paste(project, source, target, include_params=False)
+    assert _loaded(project, target, 0) == ["2", "1", "3"]

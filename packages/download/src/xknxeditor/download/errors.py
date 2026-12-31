@@ -105,6 +105,17 @@ class LoadStateError(DownloadError):
     """A Load State Machine did not reach the expected state."""
 
 
+class UnknownLoadState(LoadStateError):
+    """The object ``object_index`` reported the number ``state``, which is no load state."""
+
+    def __init__(self, state: int, object_index: int) -> None:
+        super().__init__(
+            f"object {object_index} reported unknown load state {state:#04x}"
+        )
+        self.state = state
+        self.object_index = object_index
+
+
 class InterfaceObjectNotFound(LoadStateError):
     """The device has no interface object of the type a load control addresses. A control's
     ``OnError(Cause=ResourceNotFound)`` handler decides about it."""

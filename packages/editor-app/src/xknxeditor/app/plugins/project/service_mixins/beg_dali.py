@@ -59,13 +59,32 @@ _APPLICATIONS = ("M-00C8_A-7401-", "M-00C8_A-7405-")
 _DURATION = re.compile(r"(\d+)(day|week|hours|minutes|seconds)")
 
 
+def _application_number(device: Device | None) -> str | None:
+    """The start of the gateway's application id, which all versions share; None for another
+    device."""
+    app_id = "" if device is None or device.app is None else device.app.id
+    return next((start for start in _APPLICATIONS if app_id.startswith(start)), None)
+
+
 def is_beg_dali(device: Device | None) -> bool:
     """Whether the device is a B.E.G. DALI KNX gateway (93302: application 7401, 93338: 7405)."""
-    return (
-        device is not None
-        and device.app is not None
-        and device.app.id.startswith(_APPLICATIONS)
-    )
+    return _application_number(device) is not None
+
+
+def beg_kept_by_update(
+    old: Device, updated: Device, entries: Iterable[BinaryDataEntry]
+) -> dict[str, BinaryDataEntry]:
+    """The entries of B.E.G.'s DALI app among ``entries`` (those of ``old``) for ``updated``, the
+    same gateway with another version of its application, by name; none for the other gateway.
+    They stay as they are, only a reference to data of the old application is left out."""
+    before, after = _application_number(old), _application_number(updated)
+    if before is None or before != after:
+        return {}
+    return {
+        entry.name: replace(entry, ref_id="")
+        for entry in entries
+        if is_beg_record(entry.name)
+    }
 
 
 def is_beg_record(name: str) -> bool:

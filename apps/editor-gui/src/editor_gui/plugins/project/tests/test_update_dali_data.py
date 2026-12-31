@@ -30,8 +30,14 @@ from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins.app_change import (
     UpdateApplicationResult,
 )
+from xknxeditor.app.plugins.project.service_mixins.beg_dali import BLOB_NAME as BEG
+from xknxeditor.app.plugins.project.tests.beg_dali_support import (
+    gateway_project,
+    synthetic,
+)
 from xknxeditor.catalog.core.hardware import ProgramSummary
 from xknxeditor.dali.backup_store import BackupStore, dump_backup_store
+from xknxeditor.dali.beg.blob import serialize_blob
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.proj.models import Device as DeviceRow
 
@@ -50,6 +56,12 @@ MDT_E64PRO = ("M-0083_A-0153-21-AAAA", "M-0083_A-0153-21-BBBB")
 # The first version has no profile.
 NEW_PROFILE = ("M-0083_A-0153-10-AAAA", "M-0083_A-0153-21-BBBB")
 OTHER_KIND = ("M-0083_A-0154-10-AAAA", "M-0083_A-0153-21-BBBB")
+
+BEG_7405 = ("M-00C8_A-7405-10-DD7F", "M-00C8_A-7405-12-10BC")
+BEG_7401 = ("M-00C8_A-7401-10-DCDD", "M-00C8_A-7401-10-D0BF")
+# Of a version the editor does not know the parameters of.
+BEG_UNKNOWN = ("M-00C8_A-7405-12-10BC", "M-00C8_A-7405-20-FFFF")
+BEG_OTHER = ("M-00C8_A-7401-10-DCDD", "M-00C8_A-7405-12-10BC")
 
 LAMP = "MD-2_M-1_MI-1_P-{0}_R-{0}"
 LAMP_NAME, LAMP_TYPE = LAMP.format(1), LAMP.format(3)
@@ -93,6 +105,13 @@ class Gateways:
             )[0]
             for app_id, xml in zip(versions, (old_xml, XML), strict=True)
         }
+        self._updates(versions)
+
+    def beg_versions(self, versions: tuple[str, str]) -> None:
+        self.apps = {app_id: synthetic(app_id) for app_id in versions}
+        self._updates(versions)
+
+    def _updates(self, versions: tuple[str, str]) -> None:
         self.old, self.new = versions
         target = ProgramSummary(
             id=self._program(self.new),
@@ -426,3 +445,55 @@ async def test_a_replacement_over_mcp_names_it_too(gateways: Gateways) -> None:
         )
     assert result["replaced"]
     assert result["errors"] == list(_named(2))
+
+
+BEG_DATA = serialize_blob(gateway_project())
+
+
+@pytest.mark.parametrize("versions", [BEG_7405, BEG_7401, BEG_UNKNOWN])
+@pytest.mark.parametrize("name", [BEG, f"{BEG}_1.1.1"])
+def test_the_configuration_of_a_beg_gateway_stays(
+    gateways: Gateways, versions: tuple[str, str], name: str
+) -> None:
+    gateways.beg_versions(versions)
+    node = gateways.add()
+    gateways.store(node, name, BEG_DATA, ref_id="BD-1", do_not_copy=True)
+    before = gateways.project.beg_dali(node)
+    assert before.stored and len(before.devices) == 4
+    assert gateways.update(node).lost.plugin_data == ()
+    assert gateways.rows(node) == {name: (BEG_DATA, "", True)}
+    # The lamps found stay as well.
+    assert gateways.project.beg_dali(node).devices == before.devices
+
+
+def test_the_binding_of_a_beg_gateway_still_matches(gateways: Gateways) -> None:
+    gateways.beg_versions(BEG_7405)
+    node = gateways.add()
+    gateways.store(node, BEG, BEG_DATA)
+    gateways.set(node, {"P-180_R-180": "1"})
+    assert gateways.project.beg_dali(node).mismatches == ()
+    gateways.update(node)
+    summary = gateways.project.beg_dali(node)
+    assert summary.binding_checked and summary.mismatches == ()
+
+
+def test_the_other_beg_gateway_does_not_get_the_configuration(
+    gateways: Gateways,
+) -> None:
+    gateways.beg_versions(BEG_OTHER)
+    node = gateways.add()
+    gateways.store(node, BEG, BEG_DATA)
+    # Left by an older version of the app.
+    gateways.store(node, f"{BEG}_1.1.9", BEG_DATA)
+    assert gateways.update(node).lost.plugin_data == (S.BEG_SAVED_DATA,)
+    assert gateways.data(node) == {}
+
+
+def test_a_replacement_names_the_configuration_of_a_beg_gateway(
+    gateways: Gateways,
+) -> None:
+    gateways.beg_versions(BEG_7405)
+    old, template = gateways.add(), gateways.add()
+    gateways.store(old, BEG, BEG_DATA)
+    _, errors = _plugin(gateways.project).tools_replace_device(old, template)
+    assert errors == [S.BEG_SAVED_DATA]

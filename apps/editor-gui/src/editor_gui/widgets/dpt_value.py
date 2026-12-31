@@ -147,8 +147,53 @@ def _index_of(value: object, options: Sequence[object]) -> int:
     return options.index(value) if value in options else -1
 
 
+@dataclass
+class ValueKeys:
+    """Up and Down in the text fields of a value on one line, where they mean nothing else."""
+
+    # The key pressed since it was asked last: -1 for Up, 1 for Down.
+    _pressed: int = 0
+    # Whether the next text field drawn takes the keyboard.
+    focus: bool = False
+
+    def take(self) -> int:
+        """The key pressed since the last call, 0 without one."""
+        pressed, self._pressed = self._pressed, 0
+        return pressed
+
+    def field(self, label: str, hint: str, text: str) -> tuple[bool, str]:
+        """A text field; ``True`` when Enter was pressed in it."""
+
+        def on_key(data: imgui.InputTextCallbackData) -> int:
+            self._pressed = -1 if data.event_key == imgui.Key.up_arrow else 1
+            return 0
+
+        if self.focus:
+            self.focus = False
+            imgui.set_keyboard_focus_here()
+        flags = (
+            imgui.InputTextFlags_.enter_returns_true
+            | imgui.InputTextFlags_.callback_history
+        )
+        return imgui.input_text_with_hint(label, hint, text, flags, on_key)
+
+
+def _text_field(
+    label: str, text: str, keys: ValueKeys | None, hint: str | None = None
+) -> tuple[bool, str]:
+    """A text field; ``True`` when Enter was pressed in it."""
+    if keys is not None:
+        return keys.field(label, hint or "", text)
+    flags = imgui.InputTextFlags_.enter_returns_true
+    if hint is None:
+        return imgui.input_text(label, text, flags)
+    return imgui.input_text_with_hint(label, hint, text, flags)
+
+
 class _Editor:
-    def render(self, widget_id: str, *, inline: bool) -> bool:
+    def render(
+        self, widget_id: str, *, inline: bool, keys: ValueKeys | None = None
+    ) -> bool:
         raise NotImplementedError
 
     def payload(self) -> Payload:
@@ -163,7 +208,9 @@ class _Choice(_Editor):
     options: list[tuple[str, Payload]]
     selected: int = 0  # -1: a value from the bus that is none of the options
 
-    def render(self, widget_id: str, *, inline: bool) -> bool:
+    def render(
+        self, widget_id: str, *, inline: bool, keys: ValueKeys | None = None
+    ) -> bool:
         if len(self.options) == 2:
             for index, (label, _) in enumerate(self.options):
                 if index:
@@ -199,12 +246,12 @@ class _Number(_Editor):
     unit: str
     text: str = ""
 
-    def render(self, widget_id: str, *, inline: bool) -> bool:
+    def render(
+        self, widget_id: str, *, inline: bool, keys: ValueKeys | None = None
+    ) -> bool:
         hint = _range_hint(*number_limits(self.transcoder))
         imgui.set_next_item_width(px(140.0 if inline else 200.0))
-        submitted, self.text = imgui.input_text_with_hint(
-            f"##{widget_id}", hint, self.text, imgui.InputTextFlags_.enter_returns_true
-        )
+        submitted, self.text = _text_field(f"##{widget_id}", self.text, keys, hint)
         if self.unit:
             imgui.same_line()
             imgui.text_disabled(self.unit)
@@ -240,11 +287,11 @@ class _Text(_Editor):
     transcoder: type[DPTBase]
     text: str = ""
 
-    def render(self, widget_id: str, *, inline: bool) -> bool:
+    def render(
+        self, widget_id: str, *, inline: bool, keys: ValueKeys | None = None
+    ) -> bool:
         imgui.set_next_item_width(px(180.0 if inline else 260.0))
-        submitted, self.text = imgui.input_text(
-            f"##{widget_id}", self.text, imgui.InputTextFlags_.enter_returns_true
-        )
+        submitted, self.text = _text_field(f"##{widget_id}", self.text, keys)
         return submitted
 
     def payload(self) -> Payload:
@@ -269,11 +316,11 @@ class _Free(_Editor):
     transcoder: type[DPTBase]
     text: str = ""
 
-    def render(self, widget_id: str, *, inline: bool) -> bool:
+    def render(
+        self, widget_id: str, *, inline: bool, keys: ValueKeys | None = None
+    ) -> bool:
         imgui.set_next_item_width(px(160.0 if inline else 260.0))
-        submitted, self.text = imgui.input_text(
-            f"##{widget_id}", self.text, imgui.InputTextFlags_.enter_returns_true
-        )
+        submitted, self.text = _text_field(f"##{widget_id}", self.text, keys)
         return submitted
 
     def payload(self) -> Payload:
@@ -380,7 +427,12 @@ class _Fields(_Editor):
         return [f.title for f in self.fields]
 
     def render(
-        self, widget_id: str, *, inline: bool, column: float | None = None
+        self,
+        widget_id: str,
+        *,
+        inline: bool,
+        keys: ValueKeys | None = None,
+        column: float | None = None,
     ) -> bool:
         if inline and len(self.fields) > 3:
             return _edit_in_dialog(
@@ -415,9 +467,7 @@ class _Fields(_Editor):
             else:
                 hint = _range_hint(item.minimum, item.maximum)
                 imgui.set_next_item_width(px(60.0 if inline else 180.0))
-                done, item.text = imgui.input_text_with_hint(
-                    item_id, hint, item.text, imgui.InputTextFlags_.enter_returns_true
-                )
+                done, item.text = _text_field(item_id, item.text, keys, hint)
                 submitted = submitted or done
         return submitted
 
@@ -523,7 +573,9 @@ class _MasterField:
             maximum = round(self.shown(high), 2)
         return minimum, maximum
 
-    def render(self, widget_id: str, *, inline: bool) -> bool:
+    def render(
+        self, widget_id: str, *, inline: bool, keys: ValueKeys | None = None
+    ) -> bool:
         kind = self.fmt.kind
         if kind == "bit":
             for index, label in enumerate(
@@ -550,16 +602,11 @@ class _MasterField:
             return False
         if kind == "string":
             imgui.set_next_item_width(px(180.0 if inline else 260.0))
-            submitted, self.text = imgui.input_text(
-                f"##{widget_id}", self.text, imgui.InputTextFlags_.enter_returns_true
-            )
+            submitted, self.text = _text_field(f"##{widget_id}", self.text, keys)
             return submitted
         imgui.set_next_item_width(px(140.0 if inline else 200.0))
-        submitted, self.text = imgui.input_text_with_hint(
-            f"##{widget_id}",
-            _range_hint(*self.limits()),
-            self.text,
-            imgui.InputTextFlags_.enter_returns_true,
+        submitted, self.text = _text_field(
+            f"##{widget_id}", self.text, keys, _range_hint(*self.limits())
         )
         if self.fmt.unit:
             imgui.same_line()
@@ -682,11 +729,16 @@ class _Master(_Editor):
         return submitted
 
     def render(
-        self, widget_id: str, *, inline: bool, column: float | None = None
+        self,
+        widget_id: str,
+        *,
+        inline: bool,
+        keys: ValueKeys | None = None,
+        column: float | None = None,
     ) -> bool:
         shown = self.shown_fields
         if len(shown) == 1:
-            return shown[0].render(widget_id, inline=inline)
+            return shown[0].render(widget_id, inline=inline, keys=keys)
         if inline:
             return _edit_in_dialog(
                 widget_id, self.fields, lambda: self._render_fields(widget_id)
@@ -825,6 +877,57 @@ def _translate_again(editor: _Editor | None, new: _Editor | None) -> None:
             item.label, item.option_labels = other.label, other.option_labels
 
 
+def _payload_of(editor: _Editor) -> Payload | None:
+    """What is entered, None when it is no value of the type."""
+    try:
+        return editor.payload()
+    except (ConversionError, OverflowError, ValueError):
+        return None
+
+
+def _takes(editor: _Editor, payload: Payload, same_main: bool) -> bool:
+    """Whether ``payload`` has the size of the type of ``editor``. A few bits do not tell theirs:
+    they are only taken from a type with the same main number (``same_main``)."""
+    if isinstance(payload, DPTBinary):
+        return same_main
+    size = len(payload.value)
+    if isinstance(editor, _Master):
+        if any(item.fmt.kind == "string" for item in editor.fields):
+            return same_main
+        width = sum(item.fmt.width for item in editor.fields)
+        return width > 6 and width == size * 8
+    if isinstance(editor, (_Number, _Text, _Free, _Fields)):
+        transcoder = editor.transcoder
+        return transcoder.payload_type is DPTArray and transcoder.payload_length == size
+    return False
+
+
+@dataclass(frozen=True)
+class KeptValue:
+    """What was entered in a :class:`DptValueInput`, as it was entered."""
+
+    token: str
+    formats: int
+    separators: tuple[str, str]
+    locale: str
+    editor: _Editor
+    payload: Payload | None
+    """The value encoded, None when it was not (yet) one of the type."""
+
+    def same(self, other: KeptValue) -> bool:
+        """Whether both are the same value of the same type."""
+        if self.token != other.token:
+            return False
+        if self.payload is not None and other.payload is not None:
+            return self.payload == other.payload
+        return self.editor == other.editor
+
+
+def _separators() -> tuple[str, str]:
+    regional = regional_format()
+    return regional.decimal, regional.group
+
+
 @dataclass
 class DptValueInput:
     """Keeps the entered value of one input; the editor follows the DPT shown."""
@@ -857,6 +960,48 @@ class DptValueInput:
         self._editor = None
         self.error = ""
 
+    def keep(self, token: str) -> KeptValue | None:
+        """What is entered for the type ``token``, for :meth:`bring_back`; None while another type
+        is shown, or one no value can be entered for."""
+        if self._key is None or self._key[0] != token or self._editor is None:
+            return None
+        return KeptValue(
+            token,
+            self._key[1],
+            _separators(),
+            self._locale,
+            copy.deepcopy(self._editor),
+            _payload_of(self._editor),
+        )
+
+    def bring_back(
+        self,
+        token: str | None,
+        formats: Mapping[str, DptFormat],
+        kept: KeptValue | None,
+    ) -> None:
+        """Show what was ``kept`` as a value of the type ``token``: as it was entered while that
+        is still the type, else the same octets. Empty when they do not fit ``token``."""
+        # Always a new editor: imgui would keep the text of a field that has the keyboard.
+        self.reset()
+        if token is None:
+            return
+        self._sync(token, formats)
+        if self._editor is None or kept is None:
+            return
+        if self._key == (kept.token, kept.formats) and kept.separators == _separators():
+            self._editor = copy.deepcopy(kept.editor)
+            self._locale = kept.locale
+            self._sync(token, formats)
+        elif isinstance(self._editor, _Choice):
+            self._editor.selected = -1
+            if kept.payload is not None:
+                self._editor.set_payload(kept.payload)
+        elif kept.payload is not None:
+            same_main = dpt_from_token(token).major == dpt_from_token(kept.token).major
+            if _takes(self._editor, kept.payload, same_main):
+                self.set_payload(token, formats, kept.payload)
+
     def can_write(self, token: str | None, formats: Mapping[str, DptFormat]) -> bool:
         self._sync(token, formats)
         return self._editor is not None
@@ -877,8 +1022,10 @@ class DptValueInput:
         *,
         inline: bool = False,
         column: float | None = None,
+        keys: ValueKeys | None = None,
     ) -> bool:
-        """Draw the input; ``True`` when Enter was pressed in one of its text fields.
+        """Draw the input; ``True`` when Enter was pressed in one of its text fields. ``keys``
+        gets Up and Down pressed in one, with ``inline`` only.
 
         With ``column``, the fields of a compound value are drawn below each other with their
         labels at the line start and the inputs at ``column`` (see :meth:`field_labels`)."""
@@ -890,7 +1037,9 @@ class DptValueInput:
         if column is not None and isinstance(self._editor, (_Fields, _Master)):
             submitted = self._editor.render(self.widget_id, inline=False, column=column)
         else:
-            submitted = self._editor.render(self.widget_id, inline=inline)
+            submitted = self._editor.render(
+                self.widget_id, inline=inline, keys=keys if inline else None
+            )
         imgui.pop_id()
         return submitted
 
