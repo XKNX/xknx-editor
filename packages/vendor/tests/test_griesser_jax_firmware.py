@@ -320,19 +320,21 @@ def test_a_position_keeps_negative_heights_and_angles():
     assert decode(blind.BlindModelPositionV0, unsigned).alpha == -32
 
 
+# The angles are signed; the factor from angle to motor rotation (times 1280, up to 65535)
+# and the angle tolerance are not.
 @pytest.mark.parametrize(
     "shutter",
     [
         blind.BlindModelShutterStandardV0(
-            a_lift=-32, a_work=-4, a_close=511, a_to_phi=-14933, a_tol=-1
+            a_lift=-32, a_work=-4, a_close=511, a_to_phi=39936, a_tol=32768
         ),
         blind.BlindModelShutterStandardV1(
-            a_open=-512, a_work=-8, a_close=-1, a_to_phi=-1948, a_tol=-49
+            a_open=-512, a_work=-8, a_close=-1, a_to_phi=65535, a_tol=40000
         ),
         blind.BlindModelShutterMurksV1(
-            a_open=-360, a_work=-2, a_close=-3, a_to_phi=-4, a_tol=-5
+            a_open=-360, a_work=-2, a_close=-3, a_to_phi=39936, a_tol=65535
         ),
-        blind.BlindModelShutterRolllamelleV1(a_close=-6, a_open=-512, a_to_phi=-7),
+        blind.BlindModelShutterRolllamelleV1(a_close=-6, a_open=-512, a_to_phi=39936),
     ],
     ids=lambda shutter: type(shutter).__name__,
 )
@@ -342,6 +344,15 @@ def test_the_angles_of_a_shutter_can_be_negative(shutter: Any):
     back = decode(type(shutter), data)
     assert back == shutter
     assert encode(back) == data
+
+
+def test_the_factor_from_angle_to_rotation_is_unsigned():
+    # Product 19 with a 26 rpm motor: 80 degrees in 16 s of turnover.
+    shutter = blind.BlindModelShutterStandardV0(a_to_phi=39936)
+    data = encode(shutter)
+    # Version, layer, axis, three angles, then the factor with its high bit set.
+    assert data[10:12] == bytes.fromhex("9c00")
+    assert decode(blind.BlindModelShutterStandardV0, data).a_to_phi == 39936
 
 
 def test_a_size_prefixed_module_counts_its_own_bytes():

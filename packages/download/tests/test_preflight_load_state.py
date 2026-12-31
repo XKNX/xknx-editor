@@ -4,6 +4,7 @@ download and still not run it, after an unload or a download that ended before i
 from __future__ import annotations
 
 import importlib
+from collections.abc import Mapping
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -12,6 +13,8 @@ from xknx.exceptions import ManagementConnectionTimeout
 from xknx.telegram import IndividualAddress, Telegram
 from xknx.telegram.apci import (
     APCI,
+    MemoryRead,
+    MemoryResponse,
     MemoryWrite,
     PropertyValueRead,
     PropertyValueResponse,
@@ -211,17 +214,177 @@ async def test_a_rejected_read_leaves_only_that_load_state_unknown() -> None:
     }
 
 
-@pytest.mark.parametrize("mask", ["MV-0700", "MV-0701"])
-async def test_a_memory_mapped_mask_does_not_tell_its_load_states(mask: str) -> None:
-    device = FakeDevice(dict(_OBJECT_TYPES))
-    await _runner(device, mask=mask).run()
+_M112 = "MV-0701"
+# Where mask 0701 shows the load states of the address table, the association table and the
+# application.
+_STATES_IN_MEMORY = {1: 0xB6EA, 2: 0xB6EB, 3: 0xB6EC}
+
+
+async def _programmed_m112(device: FakeDevice | None = None) -> FakeDevice:
+    device = device or FakeDevice(dict(_OBJECT_TYPES), 0x0701)
+    await _runner(device, mask=_M112).run()
+    device.sent.clear()
+    return device
+
+
+def _memory_state_reads(device: FakeDevice) -> list[int]:
+    return [
+        p.address
+        for p in device.sent
+        if isinstance(p, MemoryRead) and p.address in _STATES_IN_MEMORY.values()
+    ]
+
+
+async def test_mask_0700_does_not_tell_its_load_states() -> None:
+    device = FakeDevice(dict(_OBJECT_TYPES), 0x0700)
+    await _runner(device, mask="MV-0700").run()
     device.sent.clear()
 
-    report = await _runner(device, mask=mask).preflight()
+    report = await _runner(device, mask="MV-0700").preflight()
 
     assert _states(report) == dict.fromkeys((APPLICATION, ADDRESSES, ASSOCIATIONS))
     assert report.not_loaded == ()
     assert _load_state_reads(device) == []
+    assert _memory_state_reads(device) == []
+
+
+@pytest.mark.parametrize("object_types", [_OBJECT_TYPES, None])
+async def test_a_loaded_device_with_mask_0701_matches(
+    object_types: dict[int, int] | None,
+) -> None:
+    device = await _programmed_m112()
+    report = await _runner(device, mask=_M112, object_types=object_types).preflight()
+    assert not report.has_changes
+    assert _states(report) == dict.fromkeys(
+        (APPLICATION, ADDRESSES, ASSOCIATIONS), LoadState.LOADED
+    )
+    assert report.not_loaded == ()
+
+
+@pytest.mark.parametrize(
+    ("index", "part"), [(1, ADDRESSES), (2, ASSOCIATIONS), (3, APPLICATION)]
+)
+async def test_mask_0701_tells_the_part_that_is_unloaded(
+    index: int, part: LoadablePart
+) -> None:
+    device = await _programmed_m112()
+    await _runner(device, [LdCtrlUnload(lsm_idx=index)], mask=_M112).run()
+
+    report = await _runner(device, mask=_M112).preflight()
+
+    assert not report.has_changes
+    assert report.not_loaded == (PartLoadState(part, LoadState.UNLOADED),)
+
+
+async def test_mask_0701_tells_an_unload_of_everything() -> None:
+    device = await _programmed_m112()
+    await _runner(
+        device, [LdCtrlUnload(lsm_idx=i) for i in _SEGMENTS], mask=_M112
+    ).run()
+
+    report = await _runner(device, mask=_M112).preflight()
+
+    assert not report.has_changes
+    assert [entry.part for entry in report.not_loaded] == [
+        APPLICATION,
+        ADDRESSES,
+        ASSOCIATIONS,
+    ]
+    assert "application program (unloaded)" in report.summary()
+
+
+async def test_mask_0701_tells_a_download_that_ended_early() -> None:
+    device = FakeDevice(dict(_OBJECT_TYPES), 0x0701)
+    await _runner(device, _controls()[:-1], mask=_M112).run()
+
+    report = await _runner(device, mask=_M112).preflight()
+
+    assert not report.has_changes
+    assert report.not_loaded == (PartLoadState(APPLICATION, LoadState.LOADING),)
+
+
+async def test_mask_0701_reads_only_one_octet_more_per_part() -> None:
+    """Compared with mask 0700, whose load states are not read. A part the procedure
+    completes twice is asked once."""
+    controls = [*_controls(), LdCtrlLoadCompleted(lsm_idx=3)]
+    device = await _programmed_m112()
+    await _runner(device, controls, mask="MV-0700").preflight()
+    before = [repr(p) for p in device.sent]
+    device.sent.clear()
+
+    await _runner(device, controls, mask=_M112).preflight()
+
+    assert [repr(p) for p in device.sent] == before + [
+        repr(MemoryRead(address=address, count=1))
+        for address in _STATES_IN_MEMORY.values()
+    ]
+
+
+async def test_mask_0701_asks_nothing_about_a_part_the_download_does_not_load() -> None:
+    device = await _programmed_m112()
+    device.load_states[2] = LoadState.UNLOADED
+    controls = [c for c in _controls() if getattr(c, "lsm_idx", None) != 2]
+
+    report = await _runner(device, controls, mask=_M112).preflight()
+
+    assert set(_states(report)) == {APPLICATION, ADDRESSES}
+    assert _memory_state_reads(device) == [0xB6EA, 0xB6EC]
+
+
+class _QuietMemory(FakeDevice):
+    """A device whose answer to a read of a load state in memory is replaced: an exception
+    is raised, octets are returned."""
+
+    answers: Mapping[int, Exception | bytes] = {}
+
+    async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
+        if isinstance(payload, MemoryRead) and payload.address in self.answers:
+            self.sent.append(payload)
+            answer = self.answers[payload.address]
+            if isinstance(answer, Exception):
+                raise answer
+            return self._telegram(MemoryResponse(address=payload.address, data=answer))
+        return await super().request(payload, expected)
+
+
+async def test_mask_0701_is_not_waited_for_once_per_part() -> None:
+    device = _QuietMemory(dict(_OBJECT_TYPES), 0x0701)
+    await _programmed_m112(device)
+    device.answers = dict.fromkeys(
+        _STATES_IN_MEMORY.values(), ManagementConnectionTimeout("no response")
+    )
+    asked: list[PreflightReport] = []
+
+    async def read_more(_bus: object, report: PreflightReport) -> PreflightReport:
+        asked.append(report)
+        return report
+
+    report = await _runner(device, mask=_M112).preflight(read_more)
+
+    assert _states(report) == dict.fromkeys((APPLICATION, ADDRESSES, ASSOCIATIONS))
+    assert report.not_loaded == ()
+    assert _memory_state_reads(device) == [0xB6EA]
+    # The rest of the comparison goes on.
+    assert asked and not report.has_changes and not report.incomplete
+
+
+@pytest.mark.parametrize("answer", [b"", b"\x77"], ids=["refused", "unknown value"])
+async def test_mask_0701_leaves_only_what_it_does_not_tell_unknown(
+    answer: bytes,
+) -> None:
+    device = _QuietMemory(dict(_OBJECT_TYPES), 0x0701)
+    await _programmed_m112(device)
+    device.answers = {0xB6EA: answer}
+    device.load_states[2] = LoadState.ERROR
+
+    report = await _runner(device, mask=_M112).preflight()
+
+    assert _states(report) == {
+        APPLICATION: LoadState.LOADED,
+        ADDRESSES: None,
+        ASSOCIATIONS: LoadState.ERROR,
+    }
+    assert _memory_state_reads(device) == list(_STATES_IN_MEMORY.values())
 
 
 async def test_a_part_the_download_does_not_load_is_left_out() -> None:

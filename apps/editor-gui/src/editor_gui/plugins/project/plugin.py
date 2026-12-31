@@ -1766,13 +1766,15 @@ class ProjectPlugin(ParamEdits):
     @functools.cached_property
     def _abb_ibus_panel(self) -> "AbbIbusPanel":
         from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
+        from xknxeditor.app.plugins.project.abb_ibus.session import AbbIbusSessions
 
         api = self._api
         return AbbIbusPanel(
-            self._run_abb_ibus,
-            _generation=lambda: api.project.generation,
-            _project=api.project,
-            _connection_open=lambda: api.connection.xknx is not None,
+            AbbIbusSessions(
+                self._run_abb_ibus,
+                api.project,
+                connection_open=lambda: api.connection.xknx is not None,
+            )
         )
 
     def _render_abb_ibus_tab(self, device: "Device") -> None:

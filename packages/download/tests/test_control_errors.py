@@ -230,27 +230,55 @@ def test_product_message_is_marked_and_quoted():
 
 
 @pytest.mark.parametrize("preview", [False, True])
-async def test_an_object_whose_type_could_not_be_read_is_not_missing(preview):
-    # Object 2 is the one compared, but its type read is answered for another object.
-    class MisaddressedAnswer(FakeDevice):
+@pytest.mark.parametrize(
+    ("answer", "unclear"),
+    [
+        # The type read of the compared object is answered for another object.
+        ("misaddressed", 2),
+        # It is answered with one octet.
+        ("short", 2),
+        # The device object's is answered for another object, so the objects come from the
+        # mask, which ends before the compared object.
+        ("system_b", 0),
+        # It is answered with one octet, and an IO list that leaves the object out goes on.
+        ("io_list", 2),
+    ],
+)
+async def test_an_object_whose_type_could_not_be_read_is_not_missing(
+    preview, answer, unclear
+):
+    class UnclearAnswer(FakeDevice):
         async def request(self, payload, expected):
-            if isinstance(payload, PropertyValueRead) and payload.object_index == 2:
+            if (
+                isinstance(payload, PropertyValueRead)
+                and payload.property_id == 1
+                and payload.object_index == unclear
+            ):
                 return self._telegram(
                     PropertyValueResponse(
-                        object_index=3,
-                        property_id=payload.property_id,
+                        object_index=unclear + (answer not in ("short", "io_list")),
+                        property_id=1,
                         start_index=payload.start_index,
                         count=1,
-                        data=b"\xc3\x5d",
+                        data=b"\xc3\x5d"
+                        if answer in ("misaddressed", "system_b")
+                        else b"\xc3",
                     )
                 )
             return await super().request(payload, expected)
 
+    if answer == "system_b":
+        device = UnclearAnswer({0: 0, 1: 1, 2: 2, 3: 9, 4: 3, 5: 4, 6: 50013}, 0x07B0)
+    else:
+        device = UnclearAnswer({0: 0, 1: 1, 2: 50013})
+    if answer == "io_list":
+        device.properties[0, 71] = bytes.fromhex("000000010009")
+        device.property_element_sizes[0, 71] = 2
     app, _ = seeded_application()
     runner = LoadProcedureRunner(
         app,
         DownloadImage((), ()),
-        DeviceProgrammer(MisaddressedAnswer({0: 0, 1: 1, 2: 50013})),
+        DeviceProgrammer(device),
         controls=[
             LdCtrlCompareProp(
                 obj_type=50013,
@@ -267,7 +295,7 @@ async def test_an_object_whose_type_could_not_be_read_is_not_missing(preview):
         ],
     )
     with pytest.raises(
-        LoadStateError, match="type of object 2 could not be read"
+        LoadStateError, match=f"type of object {unclear} could not be read"
     ) as error:
         await (runner.preflight() if preview else runner.run())
     assert not isinstance(error.value, InterfaceObjectNotFound)

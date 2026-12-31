@@ -494,9 +494,8 @@ def _gateway_from_json(item: Mapping[str, JsonValue]) -> Gateway:
         else DEFAULT_SCENE_NAMES,
         devices=_with_unique_ids(
             [
-                device_from_json(cast("dict[str, JsonValue]", device))
-                for device in cast("list[JsonValue]", devices)
-                if isinstance(device, dict)
+                device_from_json(_object(device, f"device {index}"))
+                for index, device in enumerate(cast("list[JsonValue]", devices))
             ]
         ),
         uuid=None if uuid == mac else uuid,
@@ -508,6 +507,14 @@ def _without(
     item: Mapping[str, JsonValue], keys: Sequence[str]
 ) -> dict[str, JsonValue]:
     return {key: value for key, value in item.items() if key not in keys}
+
+
+def _object(item: JsonValue, what: str) -> dict[str, JsonValue]:
+    """An entry of a list of gateways or devices; one that is no object is refused, as
+    leaving it out would lose it at the next save."""
+    if not isinstance(item, dict):
+        raise BegBlobError(f"{what} is not an object")
+    return cast("dict[str, JsonValue]", item)
 
 
 def _with_unique_ids(devices: list[DaliDevice]) -> tuple[DaliDevice, ...]:
@@ -551,9 +558,8 @@ def _project_from_json(root: JsonValue) -> Project:
         programming_version=_str(root.get("ProgrammingVersion")),
         description=_str(root.get("Description")),
         gateways=tuple(
-            _gateway_from_json(cast("dict[str, JsonValue]", item))
-            for item in cast("list[JsonValue]", gateways)
-            if isinstance(item, dict)
+            _gateway_from_json(_object(item, f"gateway {index}"))
+            for index, item in enumerate(cast("list[JsonValue]", gateways))
         ),
         extra=_without(root, (*_PROJECT_KEYS, "Devices")),
         others=others,

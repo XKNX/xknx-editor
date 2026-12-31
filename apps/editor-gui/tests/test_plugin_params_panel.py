@@ -8,6 +8,7 @@ table.
 from __future__ import annotations
 
 from collections.abc import Iterator
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, ClassVar
 
@@ -22,7 +23,13 @@ from editor_gui.plugins.project.ui.plugin_params_panel import (
 )
 from imgui_bundle import imgui
 
-from xknxeditor.app.plugin_params import PluginParameter, PluginSectionView
+from xknxeditor.app.plugin_params import (
+    PluginParameter,
+    PluginSectionView,
+    mapping_for,
+)
+
+_FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def _row(**kw: object) -> _SectionRow:
@@ -570,6 +577,111 @@ def test_e64_panel_retains_header_note_and_program_gate(
     assert labels == ["DALI", S.PLUGIN_PARAMS_EDIT_NOTE]
     assert rendered == [device]
     assert programmed == []
+
+
+_GC16 = ("DaliGC16-Backup-Store", "dali_gc16_backup.dat")
+_E64 = ("Dalie64-Backup-Store", "dali_e64pro_backup.dat")
+_DCA = ppp.S.PLUGIN_PARAMS_DCA_NOTE
+_DALI = ppp.S.PLUGIN_PARAMS_DALI_NOTE.format(tab="DALI (Bus)")
+_NORMAL = ppp.S.PLUGIN_PARAMS_EDIT_NOTE
+
+
+@pytest.mark.parametrize(
+    ("app_id", "saved", "note"),
+    [
+        pytest.param(
+            "M-0007_A-6325-10-0000",
+            ("TritonLcd-Config", None),
+            ppp.S.PLUGIN_PARAMS_LVS_NOTE.format(button="Export LVS Project (.prj)…"),
+            id="triton",
+        ),
+        pytest.param("M-0083_A-0154-40-0000", _GC16, _DALI, id="mdt"),
+        pytest.param(
+            "M-0083_A-0154-40-0000",
+            ("DaliGC16-Backup-Store.1", _GC16[1]),
+            _DALI,
+            id="mdt-only-channel-2-saved",
+        ),
+        pytest.param("M-006C_A-C030-40-0000", _GC16, _DALI, id="eelectron"),
+        pytest.param("M-0064_A-7313-40-0000", _GC16, _DALI, id="schneider"),
+        *(
+            pytest.param(
+                app_id, _E64, _DCA.format(button="Program DCA State…"), id=name
+            )
+            for app_id, name in (
+                ("M-0083_A-0153-21-8829-O00EF", "mdt-pro64"),
+                ("M-0048_A-DA11-21-9400", "theben-p64"),
+                ("M-00EF_A-DA11-22-A545", "ipas-e64"),
+            )
+        ),
+        *(
+            pytest.param(
+                app_id,
+                ("BLOB_PARA", None),
+                _DCA.format(button="Program DCA State"),
+                id=name,
+            )
+            for app_id, name in (
+                ("M-0001_A-9837-10-0000", "siemens-n141-03"),
+                ("M-0001_A-9834-10-0000", "siemens-n141-21"),
+            )
+        ),
+        # Without saved DALI data.
+        pytest.param("M-0083_A-0154-40-0000", None, _NORMAL, id="mdt-nothing-saved"),
+        pytest.param("M-0048_A-DA11-21-9400", None, _NORMAL, id="theben-nothing-saved"),
+        pytest.param(
+            "M-0001_A-9837-10-0000", None, _NORMAL, id="siemens-nothing-saved"
+        ),
+        # Only read, so there are no buttons to program them.
+        pytest.param("M-0048_A-DA22-21-0000", _GC16, _NORMAL, id="theben-s-read-only"),
+        pytest.param(
+            "M-0064_A-7313-11-0000", _GC16, _NORMAL, id="schneider-old-read-only"
+        ),
+        pytest.param("M-0064_A-7311-21-0000", _E64, _NORMAL, id="e64-read-only"),
+        pytest.param("M-0083_A-0153-10-297A-O00EF", _E64, _NORMAL, id="pro64-v1"),
+        # The others.
+        pytest.param(
+            "M-0001_A-9A1B-10-0000",
+            ("Dali2DcaBinaryData", None),
+            _NORMAL,
+            id="siemens-dali-2",
+        ),
+    ],
+)
+def test_the_note_says_how_the_settings_get_to_the_device(
+    context: None,
+    monkeypatch: pytest.MonkeyPatch,
+    app_id: str,
+    saved: tuple[str, str | None] | None,
+    note: str,
+) -> None:
+    """With the real mapping of each application, in the panel as it is drawn."""
+    entries: list[object] = []
+    if saved is not None:
+        name, file = saved
+        data = (_FIXTURES / file).read_bytes() if file is not None else b"saved"
+        entries.append(SimpleNamespace(name=name, data=data))
+    device = SimpleNamespace(
+        node_id=5,
+        individual_address="1.1.5",
+        app=SimpleNamespace(id=app_id),
+        binary_data=entries,
+        parameter_instance_refs=[],
+    )
+    panel = PluginParamsPanel(
+        lambda *_: None,
+        _mapping_for=lambda current: mapping_for(current.app.id),
+        _sections_for=lambda *_: [PluginSectionView("Section")],
+    )
+    texts: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", texts.append)
+    _render_panel(panel, device)
+    notes = {
+        text
+        for text in texts
+        if "normal download" in text or "a download does not send" in text
+    }
+    assert notes == {note}
 
 
 def test_version_1_of_the_mdt_pro64_does_not_open_the_e64_workspace(

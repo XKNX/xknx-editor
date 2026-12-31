@@ -295,6 +295,9 @@ msgstr "Всегда"
 msgid "An emergency converter: its values are on the emergency page"
 msgstr "Аварийный преобразователь: его значения находятся на странице «Аварийный режим»"
 
+msgid "An operation is still running."
+msgstr "Операция ещё выполняется."
+
 msgid "Analog (0-10 V)"
 msgstr "Аналоговый (0-10 V)"
 
@@ -805,6 +808,9 @@ msgstr "Клапан охлаждения"
 msgid "Cooling without sun"
 msgstr "Охлаждение без солнца"
 
+msgid "Correct the values entered first."
+msgstr "Сначала исправьте введённые значения."
+
 msgid "Counter pulses"
 msgstr "Импульсы счётчика"
 
@@ -1116,6 +1122,9 @@ msgstr "Обзор энергии"
 
 msgid "Energy Today"
 msgstr "Энергия за сегодня"
+
+msgid "Enter a number from {minimum} to {maximum}."
+msgstr "Введите число от {minimum} до {maximum}."
 
 msgid "Error"
 msgstr "Ошибка"
@@ -1923,6 +1932,9 @@ msgstr "Не поддерживается"
 
 msgid "Not used"
 msgstr "Не используется"
+
+msgid "Nothing has been changed."
+msgstr "Ничего не изменено."
 
 msgid "Number"
 msgstr "Номер"
@@ -3372,6 +3384,9 @@ msgstr "Вторник"
 
 msgid "Tungsten (falling edge)"
 msgstr "Лампы накаливания (задний фронт)"
+
+msgid "Turn on \"{option}\" first."
+msgstr "Сначала включите «{option}»."
 
 msgid "Twilight"
 msgstr "Сумерки"

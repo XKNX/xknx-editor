@@ -128,3 +128,28 @@ msgstr "Ο αριθμός συσκευής {number} έχει ήδη αντιστ
 
 msgid "Change DALI device number"
 msgstr "Αλλαγή αριθμού συσκευής DALI"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} ημέρα"
+msgstr[1] "{count} ημέρες"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} εβδομάδα"
+msgstr[1] "{count} εβδομάδες"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} ώρα"
+msgstr[1] "{count} ώρες"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} λεπτό"
+msgstr[1] "{count} λεπτά"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} δευτερόλεπτο"
+msgstr[1] "{count} δευτερόλεπτα"

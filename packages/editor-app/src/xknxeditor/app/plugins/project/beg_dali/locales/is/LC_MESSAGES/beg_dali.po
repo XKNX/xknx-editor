@@ -128,3 +128,28 @@ msgstr "Tækjanúmer {number} er þegar tengt við {device}."
 
 msgid "Change DALI device number"
 msgstr "Breyta DALI-tækjanúmeri"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} dagur"
+msgstr[1] "{count} dagar"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} vika"
+msgstr[1] "{count} vikur"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} klukkustund"
+msgstr[1] "{count} klukkustundir"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} mínúta"
+msgstr[1] "{count} mínútur"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} sekúnda"
+msgstr[1] "{count} sekúndur"

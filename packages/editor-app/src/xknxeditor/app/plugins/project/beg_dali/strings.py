@@ -158,6 +158,17 @@ class BegDaliStrings:
     def LEVEL(self) -> str:
         return _("Level")
 
+    def duration(self, unit: str, count: int) -> str:
+        """A duration the app gives in ``unit`` (day, week, hours, minutes or seconds)."""
+        texts = {
+            "day": lambda: _.plural("{count} day", "{count} days", count),
+            "week": lambda: _.plural("{count} week", "{count} weeks", count),
+            "hours": lambda: _.plural("{count} hour", "{count} hours", count),
+            "minutes": lambda: _.plural("{count} minute", "{count} minutes", count),
+            "seconds": lambda: _.plural("{count} second", "{count} seconds", count),
+        }
+        return texts[unit]().format(count=count)
+
     @property
     def PARAMETERS(self) -> str:
         return _("Parameters")

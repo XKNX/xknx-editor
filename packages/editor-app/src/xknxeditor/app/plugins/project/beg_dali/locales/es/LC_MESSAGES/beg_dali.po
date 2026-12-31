@@ -129,3 +129,33 @@ msgstr "El número de dispositivo {number} ya está asignado a {device}."
 
 msgid "Change DALI device number"
 msgstr "Cambiar número de dispositivo DALI"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} día"
+msgstr[1] "{count} de días"
+msgstr[2] "{count} días"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} semana"
+msgstr[1] "{count} de semanas"
+msgstr[2] "{count} semanas"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} hora"
+msgstr[1] "{count} de horas"
+msgstr[2] "{count} horas"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minuto"
+msgstr[1] "{count} de minutos"
+msgstr[2] "{count} minutos"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} segundo"
+msgstr[1] "{count} de segundos"
+msgstr[2] "{count} segundos"

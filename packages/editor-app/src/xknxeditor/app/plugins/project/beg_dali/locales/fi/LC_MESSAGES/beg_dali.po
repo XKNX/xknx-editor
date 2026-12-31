@@ -128,3 +128,28 @@ msgstr "Laitenumero {number} on jo sidottu laitteeseen {device}."
 
 msgid "Change DALI device number"
 msgstr "Muuta DALI-laitenumeroa"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} päivä"
+msgstr[1] "{count} päivää"
+
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} viikko"
+msgstr[1] "{count} viikkoa"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} tunti"
+msgstr[1] "{count} tuntia"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minuutti"
+msgstr[1] "{count} minuuttia"
+
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} sekunti"
+msgstr[1] "{count} sekuntia"

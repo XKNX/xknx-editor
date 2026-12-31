@@ -30,6 +30,18 @@ class DPT:
             return f"DPST-{self.major}-{self.minor}"
         return f"DPT-{self.major}"
 
+    @property
+    def known(self) -> bool:
+        """Whether xknx has the type; the ``name`` of another one is only made up from its
+        number (``DPT 20.111``)."""
+        return _known(self.major, self.minor if self.has_subtype else None)
+
+
+@lru_cache(maxsize=512)
+def _known(major: int, minor: int | None) -> bool:
+    code = f"DPT-{major}" if minor is None else f"{major}.{minor}"
+    return DPTBase.parse_transcoder(code) is not None
+
 
 DPT_UNKNOWN = DPT(0, 0, "Unknown", "?", has_subtype=False)
 

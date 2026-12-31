@@ -171,6 +171,9 @@ async def test_each_change_is_one_undo_step(gateway_server) -> None:
         ({"action": "set_scene", "dali_device": 3, "scene": 1, "level": 5}, "has no scenes"),
         ({"action": "set_device_number", "dali_device": 2, "device_number": 0}, "already bound"),
         ({"action": "set_location", "dali_device": 1}, "location is a text"),
+        ({"action": "set_scene", "dali_device": 1, "scene": 1, "value": 5}, "either level or remove=true"),
+        ({"action": "set_scene", "dali_device": 1, "scene": 1, "level": 5, "remove": True}, "either level or remove=true"),
+        ({"action": "set_device_number", "dali_device": 1, "value": 5}, "either device_number or remove=true"),
         ({"action": "set_gateway"}, "needs a name or a description"),
     ],
 )  # fmt: skip
@@ -185,6 +188,63 @@ async def test_a_refused_change_changes_nothing(
                 "project_beg_dali_edit", {"node_id": node_id, **arguments}
             )
     assert len(project.history()) == before
+
+
+async def test_a_scene_and_a_device_number_are_removed_when_asked(
+    gateway_server,
+) -> None:
+    server, project, node_id = gateway_server
+    project.beg_dali_set_scene(node_id, 1, 5, 60)
+    async with Client(server) as client:
+        for arguments in (
+            {"action": "set_scene", "scene": 5},
+            {"action": "set_device_number"},
+        ):
+            read = await _data(
+                client,
+                "project_beg_dali_edit",
+                node_id=node_id,
+                dali_device=1,
+                remove=True,
+                **arguments,
+            )
+    lamp = _lamp(read)
+    assert lamp["scenes"][5] is None and lamp["device_number"] is None
+
+
+_CHANNEL = "LNG_PARAM_COMMON_PARAMETERSLNG_PARAM_ENABLE_CH1"
+_MODE = "LNG_PARAM_COMMON_PARAMETERSLNG_PARAM_MASTER_OPERATING_MODE"
+
+
+async def test_channel_1_and_the_operating_mode(gateway_server) -> None:
+    server, _project, node_id = gateway_server
+
+    async def change(key: str, value: int) -> tuple[tuple[int, int, bool], ...]:
+        read = await _data(
+            client,
+            "project_beg_dali_edit",
+            node_id=node_id,
+            action="set_parameter",
+            dali_device=3,
+            key=key,
+            value=value,
+        )
+        sensor = read["devices"][2]
+        return tuple(
+            (p["value"], p["shown_value"], p["enabled"])
+            for k in (_CHANNEL, _MODE)
+            for p in [_parameter(sensor, k)]
+        )
+
+    async with Client(server) as client:
+        # Semi-automatic: channel 1 stores it and shows "on".
+        assert await change(_MODE, 1) == ((1, 0, True), (1, 1, True))
+        assert await change(_CHANNEL, 0) == ((1, 0, True), (1, 1, True))
+        assert await change(_CHANNEL, 3) == ((3, 3, True), (3, 3, False))
+        with pytest.raises(Exception, match="while channel 1 is off"):
+            await change(_MODE, 2)
+        assert await change(_CHANNEL, 0) == ((0, 0, True), (0, 0, True))
+        assert await change(_MODE, 2) == ((2, 0, True), (2, 2, True))
 
 
 async def test_the_batch_op_changes_and_rolls_back(gateway_server) -> None:

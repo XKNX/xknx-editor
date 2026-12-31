@@ -15,6 +15,7 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.gira_dali_clicks_support import _queued_plugin
 from editor_gui.plugins.project.ui import gira_dali as ui
 from xknxeditor.app.gira_dali import (
+    edit_ecg_groups,
     read_ecg_names,
     read_line_config,
     read_project_line,
@@ -324,6 +325,29 @@ def test_the_single_device_clicked_is_changed(window: GiraWindow) -> None:
     window.frame(S.GIRA_DALI_ASSIGN, connected=False, skip=2)
     assert (window.values["R_SA_1"], window.values["R_SA_2"]) == ("8", "10")
     assert len(window.edits) == 2
+
+
+def test_the_address_a_single_device_has_by_default_can_be_assigned(
+    project_window: GiraWindow,
+) -> None:
+    """Until then the gateway does not control the ECG."""
+    window = project_window
+
+    def first() -> tuple[int | None, bool]:
+        window.device = window.project.devices[0]
+        single = read_line_config(window.device, 0).single_devices[0]
+        return single.short_address, single.assigned
+
+    # An ECG in a group cannot be a single device too.
+    edit_ecg_groups(window.project, window.project.devices[0], 0, 0, (), label="Groups")
+    assert first() == (0, False)
+    window.frame(connected=False)
+    window.frame(_row(0), connected=False)
+    window.frame(S.GIRA_DALI_ASSIGN, connected=False)
+    assert first() == (0, True)
+    # Now the button of the second one is the first to press.
+    window.frame(S.GIRA_DALI_ASSIGN, connected=False)
+    assert first() == (1, False)
 
 
 def test_the_sensor_clicked_is_named(window: GiraWindow) -> None:
