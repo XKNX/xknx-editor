@@ -312,6 +312,9 @@ msgstr "Plugindata {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Fundne DALI-enheder og deres tildelinger"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Gemte DALI-scener, tidsstyring og navne (kanal {channel})"
+
 msgid "Line and individual address"
 msgstr "Linje og individuel adresse"
 

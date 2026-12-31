@@ -313,6 +313,9 @@ msgstr "Дані плагіна {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Знайдені пристрої DALI та їхні призначення"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Збережені сцени DALI, керування за часом та імена (канал {channel})"
+
 msgid "Line and individual address"
 msgstr "Лінія та індивідуальна адреса"
 

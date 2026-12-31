@@ -313,6 +313,9 @@ msgstr "Dati del plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivi DALI trovati e relative assegnazioni"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Scene DALI salvate, programmazione oraria e nomi (canale {channel})"
+
 msgid "Line and individual address"
 msgstr "Linea e indirizzo individuale"
 

@@ -1077,7 +1077,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the full device);
         mapped counts the objects whose links moved. When it was replaced, errors lists what was
         not taken over: linked or changed objects without a match, and e.g. channel names,
-        additional addresses the new device does not have, or the plug-in data of the template
+        additional addresses the new device does not have, the saved DALI data of the replaced
+        gateway (it has that of the template, if any), or the plug-in data of the template
         that is not copied (e.g. the DALI devices found on the template's line).
         differing_links is [{old_object, new_object, group_addresses, differences}]: the links that
         were moved, but to an object that is something else in its product, so they may act on the

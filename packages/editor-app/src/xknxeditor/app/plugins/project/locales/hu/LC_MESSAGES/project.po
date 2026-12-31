@@ -683,6 +683,9 @@ msgstr "Beépülőmodul-adatok: {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "Mentett DALI-jelenetek, idővezérlés és nevek ({channel}. csatorna)"
+
 msgid "Line and individual address"
 msgstr "Vonal és fizikai cím"
 

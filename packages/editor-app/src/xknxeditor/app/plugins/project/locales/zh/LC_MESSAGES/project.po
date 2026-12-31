@@ -311,6 +311,9 @@ msgstr "插件数据 {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "找到的 DALI 设备及其分配"
 
+msgid "Saved DALI scenes, time control and names (channel {channel})"
+msgstr "已保存的 DALI 场景、定时控制和名称（通道 {channel}）"
+
 msgid "Line and individual address"
 msgstr "支线和物理地址"
 
