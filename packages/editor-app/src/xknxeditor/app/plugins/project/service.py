@@ -43,6 +43,7 @@ from xknxeditor.app.plugins.project.service_mixins.app_change import (
 from xknxeditor.app.plugins.project.service_mixins.app_change import (
     UpdateApplicationResult as UpdateApplicationResult,
 )
+from xknxeditor.app.plugins.project.service_mixins.beg_dali import BegDaliMixin
 from xknxeditor.app.plugins.project.service_mixins.buildings import BuildingsMixin
 from xknxeditor.app.plugins.project.service_mixins.buildings import (
     format_bus_access as format_bus_access,
@@ -76,6 +77,9 @@ from xknxeditor.app.plugins.project.service_mixins.downloads import (
 )
 from xknxeditor.app.plugins.project.service_mixins.functions import FunctionsMixin
 from xknxeditor.app.plugins.project.service_mixins.griesser import GriesserMixin
+from xknxeditor.app.plugins.project.service_mixins.griesser_jax import (
+    GriesserJaxMixin,
+)
 from xknxeditor.app.plugins.project.service_mixins.group_addresses import (
     GroupAddressesMixin,
     _addresses_in,
@@ -264,6 +268,8 @@ _PROJECT_NONCE = secrets.token_hex(16)
 class ProjectService(
     CarelMixin,
     GriesserMixin,
+    GriesserJaxMixin,
+    BegDaliMixin,
     DaliMixin,
     MdtMixin,
     SmartTouchMixin,

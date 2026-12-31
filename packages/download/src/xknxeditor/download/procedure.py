@@ -122,6 +122,7 @@ from .errors import (
     CompareMismatch,
     DownloadError,
     ImageError,
+    InterfaceObjectNotFound,
     LoadStateError,
     LoadStateMachineInError,
     PropertyAccessRejected,
@@ -881,7 +882,11 @@ class LoadProcedureRunner:
                 # The recovery steps are not subject to the error mappings.
                 await self._recover_load(error.object_index, control)
                 self._executed.append(control)
-            except (CompareMismatch, PropertyAccessRejected) as error:
+            except (
+                CompareMismatch,
+                PropertyAccessRejected,
+                InterfaceObjectNotFound,
+            ) as error:
                 if not self._handle_control_error(control, error):
                     raise
             else:
@@ -945,7 +950,9 @@ class LoadProcedureRunner:
             programmer.check_property_fits(SECURITY_PROPERTY_WIDTHS[PID_TOOL_KEY])
 
     def _handle_control_error(
-        self, control: object, error: CompareMismatch | PropertyAccessRejected
+        self,
+        control: object,
+        error: CompareMismatch | PropertyAccessRejected | InterfaceObjectNotFound,
     ) -> bool:
         """Continue only when this control explicitly handles the typed failure.
 
@@ -977,7 +984,7 @@ class LoadProcedureRunner:
             cause = None
             if isinstance(error, CompareMismatch):
                 cause = LdCtrlErrorCause.COMPARE_MISMATCH
-            elif error.error_code in (
+            elif isinstance(error, InterfaceObjectNotFound) or error.error_code in (
                 RESOURCE_READ_PROTECTED_ERROR,
                 RESOURCE_WRITE_PROTECTED_ERROR,
                 0xC0042B28,
@@ -1011,6 +1018,8 @@ class LoadProcedureRunner:
                             error_code=error.error_code,
                             product_text=message,
                         ) from error
+                    if isinstance(error, InterfaceObjectNotFound):
+                        raise InterfaceObjectNotFound(f"{quoted} {error}") from error
                     details = error.details
                     raise error.with_message(
                         f"{quoted} {details}" if details else quoted, message
@@ -1023,6 +1032,8 @@ class LoadProcedureRunner:
                 error,
             )
             return True
+        if isinstance(error, InterfaceObjectNotFound):
+            return False
 
         code = 5 if isinstance(control, LdCtrlUnload) else -1
         mapped = next(
@@ -1115,7 +1126,11 @@ class LoadProcedureRunner:
                 self._active_control = control
                 try:
                     await self._preflight_control(control, segments, properties)
-                except (CompareMismatch, PropertyAccessRejected) as error:
+                except (
+                    CompareMismatch,
+                    PropertyAccessRejected,
+                    InterfaceObjectNotFound,
+                ) as error:
                     if not self._handle_control_error(control, error):
                         raise
             report = PreflightReport(
@@ -1444,6 +1459,12 @@ class LoadProcedureRunner:
         """The length of the long frame the run ended at because it got no answer, when shorter
         ones carry the same, else 0 (see :class:`~.long_frames.LongFrames`)."""
         return self._long_frames.lost
+
+    @property
+    def lost_long_frames(self) -> bool:
+        """Whether any long frame of the run got no answer, also when the run went on with
+        shorter ones."""
+        return self._long_frames.ever_lost
 
     @property
     def longest_frame(self) -> int:

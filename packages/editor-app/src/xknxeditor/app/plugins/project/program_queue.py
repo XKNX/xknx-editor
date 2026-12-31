@@ -427,6 +427,8 @@ class ProgramQueue:
         report_fields: Callable[[QueueItem], dict[str, str]] | None = None,
         private_names: Callable[[QueueItem], Sequence[str]] | None = None,
     ) -> None:
+        # Called when the last operation has ended and none waits.
+        self.on_empty: Callable[[], None] | None = None
         self._io_lock = io_lock
         self._report_fields = report_fields
         self._private_names = private_names
@@ -812,6 +814,8 @@ class ProgramQueue:
                     self._advance(item, future)
             while self._current is None and self._queued and not self._is_busy():
                 self._start_next()
+            if self._current is None and not self._queued and self.on_empty is not None:
+                self.on_empty()
         finally:
             if self._io_lock is not None:
                 self._io_lock.release()

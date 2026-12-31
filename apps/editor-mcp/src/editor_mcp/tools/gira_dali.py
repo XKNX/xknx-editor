@@ -122,6 +122,7 @@ def _single_devices_list(
             "device_type": sd.device_type,
             "device_type_label": single_device_type_label(sd.device_type),
             "short_address": sd.short_address,
+            "assigned": sd.assigned,
         }
         for sd in single_devices
     ]
@@ -738,7 +739,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         short_address 0..63), ``rename_ecg`` (short_address + name), or
         ``rename_sensor`` (short_address + name). A single device always has a short address:
         it cannot be cleared, ``remove_ecg`` leaves it, and assigning one that another single
-        device has swaps the two (see ``single_devices`` in the result). Enforces addressing
+        device has swaps the two (see ``single_devices`` in the result: ``assigned`` false means
+        the gateway does not control the ECG yet, assign it). Enforces addressing
         mode, DT8 scope/type, multi-group, single-device exclusion, and group 17..32 limits.
         Never touches the KNX bus.
         """

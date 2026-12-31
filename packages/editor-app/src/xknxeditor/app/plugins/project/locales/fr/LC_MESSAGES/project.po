@@ -2718,8 +2718,14 @@ msgstr "Adresse aléatoire"
 msgid "Read DALI Bus"
 msgstr "Lire le bus DALI"
 
-msgid "Read-only view. The hierarchy is a best-effort reconstruction from parameter name prefixes; names and groupings may be rough. Writing values is not available yet."
-msgstr "Vue en lecture seule. La hiérarchie est une reconstruction au mieux à partir des préfixes de noms de paramètres ; noms et regroupements peuvent être approximatifs. L'écriture de valeurs n'est pas encore disponible."
+msgid "The settings are saved in the project only, a download does not send them. To get them to the display, use {button} and the manufacturer's program."
+msgstr "Les réglages sont enregistrés uniquement dans le projet, un téléchargement ne les envoie pas. Pour les transférer à l'écran, utilisez {button} et le programme du fabricant."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with {button}: a normal download sends only the device's parameters."
+msgstr "Les modifications sont enregistrées dans le projet. Envoyez les données DALI enregistrées à la passerelle avec {button} : un téléchargement normal n'envoie que les paramètres de l'appareil."
+
+msgid "Changes are saved in the project. Send the saved DALI data to the gateway with the program buttons in the {tab} tab: a normal download sends only the device's parameters."
+msgstr "Les modifications sont enregistrées dans le projet. Envoyez les données DALI enregistrées à la passerelle avec les boutons de programmation de l'onglet {tab} : un téléchargement normal n'envoie que les paramètres de l'appareil."
 
 msgid "Reading the DALI bus from object {object_index}…"
 msgstr "Lecture du bus DALI depuis l'objet {object_index}…"

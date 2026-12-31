@@ -621,3 +621,39 @@ msgstr "Niedziela"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (z obiektów grupy)"
+
+msgid "Address not in the project"
+msgstr "Adresu nie ma w projekcie"
+
+msgid "No data type"
+msgstr "Brak typu danych"
+
+msgid "The linked group objects have different data types"
+msgstr "Połączone obiekty grupy mają różne typy danych"
+
+msgid "Not a valid value of the data type"
+msgstr "Nieprawidłowa wartość dla typu danych"
+
+msgid "Data type not supported"
+msgstr "Nieobsługiwany typ danych"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Zaszyfrowany, brak klucza lub klucz jest nieprawidłowy"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Nieprawidłowa długość: odebrano {received}, potrzeba {needed}"
+
+msgid "at most 6 bits"
+msgstr "najwyżej 6 bitów"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} bajt"
+msgstr[1] "{count} bajty"
+msgstr[2] "{count} bajtów"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} bity"
+msgstr[2] "{count} bitów"

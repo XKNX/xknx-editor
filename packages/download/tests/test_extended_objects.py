@@ -27,7 +27,7 @@ from xknx.telegram.apci import (
     ReturnCode,
 )
 
-from xknxeditor.download.errors import LoadStateError
+from xknxeditor.download.errors import InterfaceObjectNotFound, LoadStateError
 from xknxeditor.download.image import DownloadImage
 from xknxeditor.download.load_state import LoadState, start_loading
 from xknxeditor.download.procedure import LoadProcedureRunner
@@ -232,8 +232,31 @@ async def test_an_object_past_the_one_octet_index_is_located_by_type_and_instanc
 
 async def test_an_absent_instance_past_the_one_octet_index_is_not_found() -> None:
     programmer = DeviceProgrammer(RecordsDevice())
-    with pytest.raises(LoadStateError, match="occurrence 300 not found"):
+    with pytest.raises(InterfaceObjectNotFound, match="occurrence 300 not found"):
         await programmer.locate_object(_RECORD, _RECORDS)
+
+
+@pytest.mark.parametrize(
+    ("answer", "message"),
+    [("instance", "could not be looked for"), ("type", "answered with the type")],
+)
+async def test_an_instance_past_the_index_answered_otherwise_is_not_missing(
+    answer: str, message: str
+) -> None:
+    class OtherAnswer(RecordsDevice):
+        async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
+            telegram = await super().request(payload, expected)
+            if isinstance(telegram.payload, PropertyExtValueResponse):
+                if answer == "instance":
+                    telegram.payload.object_instance += 1
+                else:
+                    telegram.payload.data = (_RECORD + 1).to_bytes(2, "big")
+            return telegram
+
+    programmer = DeviceProgrammer(OtherAnswer())
+    with pytest.raises(LoadStateError, match=message) as error:
+        await programmer.locate_object(_RECORD, 251)
+    assert not isinstance(error.value, InterfaceObjectNotFound)
 
 
 async def test_a_device_with_fewer_objects_is_not_asked_by_type() -> None:

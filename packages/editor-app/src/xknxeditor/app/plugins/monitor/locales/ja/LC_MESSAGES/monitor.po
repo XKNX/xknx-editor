@@ -601,3 +601,35 @@ msgstr "日曜日"
 
 msgid "{type} (from group objects)"
 msgstr "{type}(グループ・オブジェクトから)"
+
+msgid "Address not in the project"
+msgstr "アドレスがプロジェクトにありません"
+
+msgid "No data type"
+msgstr "データ型なし"
+
+msgid "The linked group objects have different data types"
+msgstr "リンクされたグループ・オブジェクトのデータ型が異なります"
+
+msgid "Not a valid value of the data type"
+msgstr "データ型の有効な値ではありません"
+
+msgid "Data type not supported"
+msgstr "データ型は非対応です"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "暗号化済み、キーがないか間違っています"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "長さが不正: 受信 {received}、必要 {needed}"
+
+msgid "at most 6 bits"
+msgstr "最大 6 ビット"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} バイト"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} ビット"
