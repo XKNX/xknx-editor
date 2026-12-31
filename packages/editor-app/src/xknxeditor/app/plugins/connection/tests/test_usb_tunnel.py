@@ -29,7 +29,6 @@ from xknxeditor.app.plugins.connection.tests.conftest import (
     SPACELOGIC_ENUMERATION,
     FakeHIDModule,
     FakeInterface,
-    until,
 )
 from xknxeditor.app.plugins.connection.tests.usb_tunnel_support import (
     GROUP_WRITE,
@@ -59,6 +58,7 @@ from xknxeditor.app.plugins.connection.xknx_usb.hid_device import (
     HIDDevice,
     USBDeviceInfo,
 )
+from xknxeditor.app.tests.waiting import until
 
 USB_KEYRING = Path(__file__).parent / "resources" / "DataSecure_usb.knxkeys"
 
@@ -627,11 +627,9 @@ class TestUSBTunnel:
         self.states.clear()
         interface.reset()
         # Both wait until requests without an answer are given up.
-        await until(self.was_disconnected, timeout=10)
+        await until(self.was_disconnected)
         interface.answers = True
-        await until(
-            lambda: self.states[-1][0] is XknxConnectionState.CONNECTED, timeout=10
-        )
+        await until(lambda: self.states[-1][0] is XknxConnectionState.CONNECTED)
         assert interface.open_count >= 2
         await tunnel.stop_reconnect()
         await tunnel.disconnect()
@@ -901,7 +899,7 @@ class TestUSBTunnel:
             USBTunnel, "_connect", AsyncMock(side_effect=RuntimeError("boom"))
         ) as connect:
             fake_hid.interface.unplugged.set()
-            await until(lambda: connect.await_count >= 2, timeout=6.0)
+            await until(lambda: connect.await_count >= 2)
             # disconnecting ends the reconnect
             await tunnel.disconnect()
             count = connect.await_count

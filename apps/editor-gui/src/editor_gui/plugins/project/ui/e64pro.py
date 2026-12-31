@@ -257,9 +257,10 @@ class XmlExchange:
         selection: tuple[str, str] | None = None,
         target: str = "",
         locked: bool = False,
+        read_only: bool = False,
     ) -> None:
         """``target`` names the ``selection``; ``locked`` disables the buttons, not a question
-        that is open already."""
+        that is open already. ``read_only``: only the export is offered."""
         if self.visible_selection != selection:
             self.message = ""
             self.visible_selection = selection
@@ -298,12 +299,13 @@ class XmlExchange:
             self.format = pick(
                 "##description_format", self.format, {"xml": "XML", "txt": "TXT"}
             )
-        if imgui.button(import_label):
-            self.expected = data
-            self.selection = selection
-            self.target = target
-            self.open_dialog = file_dialogs.open_file(import_label, filters=filters)
-        same_line_if_fits(button_width(export_label))
+        if not read_only:
+            if imgui.button(import_label):
+                self.expected = data
+                self.selection = selection
+                self.target = target
+                self.open_dialog = file_dialogs.open_file(import_label, filters=filters)
+            same_line_if_fits(button_width(export_label))
         imgui.begin_disabled(data is None)
         if imgui.button(export_label):
             self.selection = selection
@@ -632,7 +634,10 @@ class Workspace:
         if section == "ecgs":
             self.gear(root)
         elif section == "inputs":
-            self.inputs(root, lambda edit: write(device, data, edit))
+            self.inputs(
+                root,
+                None if self.read_only else lambda edit: write(device, data, edit),
+            )
         elif section == "descriptions":
             self.edit_descriptions(device, data, root, write, project)
         else:
@@ -678,6 +683,7 @@ class Workspace:
                         project,
                         (section, idx),
                         f"{label}: {named('', idx, item)}",
+                        read_only=self.read_only,
                     )
                 self._configuration(root, section, item, targets(root), submit)
             finally:
@@ -800,6 +806,7 @@ class Workspace:
     def inputs(
         self, root: ET.Element, write: Callable[[dca.Edit], object] | None = None
     ) -> None:
+        """Without ``write`` the assignments are only shown."""
         for tag, label in (
             ("mds", S.E64_MOTION_BRIGHTNESS),
             ("gis", S.E64_GENERAL_INPUTS),
@@ -866,8 +873,14 @@ class Workspace:
                                 current = instance.get("ref-idx", "-1")
                                 if current in ("-1", "254", "255"):
                                     current = ""
-                                imgui.set_next_item_width(-1)
-                                selected = pick("##assignment", current, options)
+                                selected = current
+                                if write is None:
+                                    imgui.text_unformatted(
+                                        options.get(current, current)
+                                    )
+                                else:
+                                    imgui.set_next_item_width(-1)
+                                    selected = pick("##assignment", current, options)
                                 if selected != current and write is not None:
                                     try:
                                         write(
@@ -909,7 +922,8 @@ class Workspace:
             "templates": S.E64_TIME_CONTROL,
         }
         section = self.choice("description_section", S.E64_TYPE, labels)
-        imgui.text_wrapped(S.E64_DESCRIPTIONS_HINT)
+        if not self.read_only:
+            imgui.text_wrapped(S.E64_DESCRIPTIONS_HINT)
         with table(
             "descriptions",
             [S.E64_INSTANCE, S.E64_DESCRIPTION],
@@ -923,6 +937,9 @@ class Workspace:
                     imgui.text_unformatted(number(index))
                     imgui.table_next_column()
                     stored = item.get("description", "")
+                    if self.read_only:
+                        imgui.text_unformatted(stored)
+                        continue
                     value = self.descriptions.get((section, index), stored)
                     imgui.set_next_item_width(-1)
                     changed, value = imgui.input_text(f"##{section}-{index}", value)
@@ -931,6 +948,27 @@ class Workspace:
                             self.descriptions.pop((section, index), None)
                         else:
                             self.descriptions[section, index] = value
+        if not self.read_only:
+            self._description_buttons(device, root, data, write, section)
+        if project is not None and section in ("groups", "ecgs", "mds", "pbs", "gis"):
+            self.description_xml.render(
+                device,
+                data,
+                project,
+                (section, ""),
+                labels[section],
+                locked=bool(self.descriptions),
+                read_only=self.read_only,
+            )
+
+    def _description_buttons(
+        self,
+        device: Device,
+        root: ET.Element,
+        data: bytes,
+        write: EditHandler,
+        section: str,
+    ) -> None:
         imgui.begin_disabled(not self.descriptions)
         if imgui.button(S.E64_APPLY):
             try:
@@ -963,15 +1001,6 @@ class Workspace:
                     self.descriptions[section, index] = ""
                 else:
                     self.descriptions.pop((section, index), None)
-        if project is not None and section in ("groups", "ecgs", "mds", "pbs", "gis"):
-            self.description_xml.render(
-                device,
-                data,
-                project,
-                (section, ""),
-                labels[section],
-                locked=bool(self.descriptions),
-            )
 
     def _configuration(
         self,

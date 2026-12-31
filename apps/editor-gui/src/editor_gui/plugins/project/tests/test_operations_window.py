@@ -13,6 +13,7 @@ from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.program_queue import ProgramQueuePanel
+from editor_gui.widgets.menu_action import MenuAction
 from editor_gui.widgets.tabs import forget_shown_tab_bars
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.project.program_queue import (
@@ -47,7 +48,14 @@ class _Window:
             on_cancel_all=self.queue.cancel_all,
             on_clear_history=self.queue.clear_history,
             on_report=self.reported.append,
+            show_device=self._show_device,
+            get_bus_operation=lambda: self.bus_operation,
         )
+        self.bus_operation: tuple[str, str] | None = None
+        # What the context menu was opened for, and what it showed.
+        self.asked: list[QueueItem | None] = []
+        self.shown: list[QueueItem | None] = []
+        self.why_not = ""
         # What the last frame drew: the entries, and where each button and state line is.
         self.drawn: list[QueueItem] = []
         self.spots: dict[tuple[QueueItem | None, str], Spot] = {}
@@ -60,6 +68,7 @@ class _Window:
         from editor_gui.plugins.project.ui import program_queue as ui
 
         button, tree_node = imgui.button, ui.tree_node
+        menu_item = imgui.menu_item
         render_item, end_child = self.panel._render_item, imgui.end_child  # pyright: ignore[reportPrivateUsage]
 
         def note(label: str) -> None:
@@ -75,6 +84,11 @@ class _Window:
             is_open = tree_node(label, *args)
             note("status")
             return is_open
+
+        def noted_menu_item(label: str, *args: Any) -> tuple[bool, bool]:
+            result = menu_item(label, *args)
+            note(label)
+            return result
 
         def noted_item(item: QueueItem, *, active: bool) -> None:
             self.drawn.append(item)
@@ -92,9 +106,19 @@ class _Window:
             end_child()
 
         monkeypatch.setattr(imgui, "button", noted_button)
+        monkeypatch.setattr(imgui, "menu_item", noted_menu_item)
         monkeypatch.setattr(imgui, "end_child", scrolled_child)
         monkeypatch.setattr(ui, "tree_node", noted_node)
         monkeypatch.setattr(self.panel, "_render_item", noted_item)
+
+    def _show_device(self, item: QueueItem | None) -> MenuAction:
+        self.asked.append(item)
+        return MenuAction(
+            _SHOW,
+            lambda: self.shown.append(item),
+            enabled=not self.why_not,
+            why_not=self.why_not,
+        )
 
     def _start(self, item: QueueItem) -> Future[Any]:
         self.started.append(item)
@@ -118,22 +142,22 @@ class _Window:
             imgui.end()
             imgui.end_frame()
 
-    def _mouse(self, down: bool) -> None:
-        imgui.get_io().add_mouse_button_event(0, down)
+    def _mouse(self, down: bool, button: int) -> None:
+        imgui.get_io().add_mouse_button_event(button, down)
         self.frame()
 
-    def press(self, item: QueueItem | None, label: str) -> None:
+    def press(self, item: QueueItem | None, label: str, button: int = 0) -> None:
         imgui.get_io().add_mouse_pos_event(*self.spots[item, label])
         self.frame(2)
-        self._mouse(True)
+        self._mouse(True, button)
 
-    def release(self) -> None:
-        self._mouse(False)
+    def release(self, button: int = 0) -> None:
+        self._mouse(False, button)
 
-    def click(self, item: QueueItem | None, label: str) -> None:
-        self.press(item, label)
-        self.release()
-        self.frame()
+    def click(self, item: QueueItem | None, label: str, button: int = 0) -> None:
+        self.press(item, label, button)
+        self.release(button)
+        self.frame(2)
 
 
 @pytest.fixture
@@ -149,6 +173,8 @@ def window(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Window]:
 
 
 _CANCEL = "X##cancel"
+_SHOW = "Show Device"
+_RIGHT = 1
 
 
 def test_the_cancel_button_of_a_waiting_operation_ends_that_one(
@@ -357,3 +383,90 @@ def test_an_open_entry_keeps_its_room_out_of_view(window: _Window) -> None:
     window.frame(3)
     assert window.queue.history[0] not in window.drawn
     assert window.scroll_max == pytest.approx(opened, abs=2)
+
+
+@pytest.mark.parametrize("ended", [True, False])
+def test_the_menu_of_an_entry_shows_its_device(window: _Window, ended: bool) -> None:
+    first, second = window.add(1), window.add(2)
+    window.frame(3)
+    if ended:
+        window.queue.cancel_all()
+        window.futures[first].cancel()
+    window.frame(3)
+    for item in (second, first):
+        window.click(item, "status", _RIGHT)
+        # Opening the menu neither opens the entry nor shows anything.
+        assert (None, _SHOW) in window.spots and item not in window.shown
+        window.click(None, _SHOW)
+        assert window.shown[-1] is item
+        assert (None, _SHOW) not in window.spots
+    # Looked up once for each menu, not in every frame.
+    assert window.asked == window.shown == [second, first]
+    assert ended or window.queue.active == [first, second]
+
+
+def test_the_menu_opens_on_the_buttons_and_the_open_details_too(
+    window: _Window,
+) -> None:
+    item = window.add(1)
+    window.frame(3)
+    window.click(item, _CANCEL, _RIGHT)
+    assert window.asked == [item] and not item.canceled_by_user
+    window.futures[item].set_exception(RuntimeError("reason"))
+    window.frame(3)
+    # Another click elsewhere closes the menu first.
+    window.click(item, "status")
+    window.click(item, "status")
+    window.frame(3)
+    window.click(item, f"{S.PROBLEM_REPORT}##report_problem", _RIGHT)
+    assert window.asked == [item, item] and window.reported == []
+
+
+def test_the_menu_belongs_to_the_entry_pressed_on(window: _Window) -> None:
+    first, second, third = (window.add(n) for n in (1, 2, 3))
+    window.frame(3)
+    window.press(second, "status", _RIGHT)
+    # The list moves up before the button is let go, and again while the menu is open.
+    window.futures[first].set_result(None)
+    window.frame(2)
+    window.release(_RIGHT)
+    window.frame(2)
+    window.futures[second].set_result(None)
+    window.futures[third].set_result(None)
+    window.frame(3)
+    window.click(None, _SHOW)
+    assert window.asked == window.shown == [second]
+
+
+def test_a_gray_menu_item_does_nothing(window: _Window) -> None:
+    item = window.add(1)
+    window.why_not = "The device was deleted"
+    window.frame(3)
+    window.click(item, "status", _RIGHT)
+    window.click(None, _SHOW)
+    assert window.asked == [item] and window.shown == []
+
+
+def test_a_bus_operation_without_an_entry_has_the_menu_too(window: _Window) -> None:
+    window.bus_operation = ("recover", "1.0.1..1.0.20")
+    window.frame(3)
+    for y in range(40, 120, 10):
+        imgui.get_io().add_mouse_pos_event(30, y)
+        window.frame(2)
+        window._mouse(True, _RIGHT)  # pyright: ignore[reportPrivateUsage]
+        window.release(_RIGHT)
+        window.frame(2)
+        if window.asked:
+            break
+    assert window.asked == [None]
+
+
+def test_a_right_click_below_the_entries_opens_no_menu(window: _Window) -> None:
+    window.add(1)
+    window.frame(3)
+    imgui.get_io().add_mouse_pos_event(100, 380)
+    window.frame(2)
+    window._mouse(True, _RIGHT)  # pyright: ignore[reportPrivateUsage]
+    window.release(_RIGHT)
+    window.frame(2)
+    assert window.asked == [] and (None, _SHOW) not in window.spots

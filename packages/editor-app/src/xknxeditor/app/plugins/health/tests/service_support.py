@@ -133,3 +133,14 @@ def _link(
         update=False,
         com_object_id=com_object_id,
     )
+
+
+def _no_source_project() -> _Project:
+    return _Project(
+        devices=[_Device(1, "Device", [_ComObject(12), _ComObject(13)], "1.1.1")],
+        group_addresses=[
+            _Ga(2, "1/1/2", "Visualisation", "1.001", raw=0x0902),
+            _Ga(3, "1/1/3", "Nobody", "1.001", raw=0x0903),
+        ],
+        links=[_link(12, 2, sending=False), _link(13, 3, sending=False)],
+    )

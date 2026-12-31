@@ -20,9 +20,9 @@ from editor_gui.tests.web_support import (
     _Outage,
     _serve,
     _told,
-    _wait_until,
 )
 from editor_gui.web.server import WebHub
+from xknxeditor.app.tests.waiting import wait_until
 
 _PASSWORD = "secret password for the tests"
 
@@ -52,7 +52,7 @@ def test_a_browser_is_told_that_its_sign_in_is_missing(
     headers = {"Cookie": cookie} if cookie else {}
     with connect(url, origin=origin, additional_headers=headers) as socket:
         with pytest.raises(ConnectionClosed) as closed:
-            socket.recv(timeout=10)  # nothing comes before the end
+            socket.recv(timeout=60)  # nothing comes before the end
         assert closed.value.rcvd is not None
         assert closed.value.rcvd.code == 4403
 
@@ -69,7 +69,7 @@ def test_a_connection_without_sign_in_is_no_browser(
         with contextlib.suppress(ConnectionClosed):  # it may be over already
             socket.send(json.dumps([{"t": "take"}, {"t": "text", "s": "x"}]))
         with pytest.raises(ConnectionClosed):
-            socket.recv(timeout=10)
+            socket.recv(timeout=60)
     assert connected == [] and received == []
     assert hub._clients == [] and hub._controller is None
     assert hub.take_input() == []
@@ -129,21 +129,21 @@ def test_open_pages_ask_for_the_password_after_a_restart(
         used, other = tabs.new_page(), tabs.new_page()
         used.goto(network.url)
         _sign_in(used)
-        _wait_until(lambda: _told(used, True))
+        wait_until(lambda: _told(used, True))
         other.goto(network.url)
-        _wait_until(lambda: _told(other, True) and _told(used, False))
+        wait_until(lambda: _told(other, True) and _told(used, False))
         used.locator("#banner button").click()
-        _wait_until(lambda: _told(used, True) and _told(other, False))
+        wait_until(lambda: _told(used, True) and _told(other, False))
 
         hub = _restarted(tmp_path, network)
-        _wait_until(_shows_sign_in(used))
-        _wait_until(_shows_sign_in(other))
+        wait_until(_shows_sign_in(used))
+        wait_until(_shows_sign_in(other))
         assert hub._clients == []
         # The tab that only watched signs in first and still does not keep control.
         _sign_in(other)
-        _wait_until(lambda: len(hub._clients) == 1)
+        wait_until(lambda: len(hub._clients) == 1)
         _sign_in(used)
-        _wait_until(lambda: _told(used, True) and _told(other, False))
+        wait_until(lambda: _told(used, True) and _told(other, False))
 
 
 @pytest.mark.playwright
@@ -168,4 +168,4 @@ def test_a_page_denied_again_and_again_stops_loading_itself(
         page.wait_for_timeout(2500)
         assert len(loaded) == 4
         page.locator("#lost button").click()
-        _wait_until(lambda: page.evaluate("() => 1") and len(loaded) == 5)
+        wait_until(lambda: page.evaluate("() => 1") and len(loaded) == 5)

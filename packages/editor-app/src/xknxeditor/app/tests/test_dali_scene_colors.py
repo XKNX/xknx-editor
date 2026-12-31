@@ -21,7 +21,7 @@ from xknxeditor.dali.model import DaliBusState, Scene, SceneValue
 from xknxeditor.dali.profiles import backup_blob_name, profile_for
 
 _MDT = "M-0083_A-0154-40-0000"
-_EELECTRON = "M-006C_A-C030-40-0000"
+_SCHNEIDER = "M-0064_A-7313-40-0000"
 _KELVIN = (3000).to_bytes(4, "little")
 _RGBW = bytes((1, 2, 3, 4))
 
@@ -84,7 +84,7 @@ async def _replace(device: Device, scenes: list[Scene], channel: int) -> bytes:
     return blob
 
 
-@pytest.mark.parametrize("app_id", [_MDT, _EELECTRON])
+@pytest.mark.parametrize("app_id", [_MDT, _SCHNEIDER])
 @pytest.mark.parametrize(
     ("group_type", "kind", "color"),
     [

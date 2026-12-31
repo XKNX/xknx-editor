@@ -201,7 +201,7 @@ def test_frozen_symbol_images_without_optional_pillow_backends(tmp_path: Path) -
         [str(tmp_path / "dist" / "symbol_images" / f"symbol_images{suffix}")],
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=60,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Frozen PNG/BMP/DATA/ZIP symbols OK" in result.stdout

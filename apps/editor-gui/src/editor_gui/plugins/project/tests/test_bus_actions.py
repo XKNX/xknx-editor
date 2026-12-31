@@ -63,7 +63,13 @@ class _Connection:
         self.calls.append(("restart", device.node_id))
         return self._future() if self.xknx is not None else None
 
-    def master_reset_device(self, device: Any, erase_code: int) -> Future[Any]:
+    def master_reset_device(
+        self,
+        device: Any,
+        erase_code: int,
+        *,
+        project_serial_number: bytes | None = None,
+    ) -> Future[Any]:
         self.calls.append(("reset", device.node_id, erase_code))
         return self._future()
 
@@ -115,7 +121,9 @@ def _plugin(
             io_lock=threading.RLock(),
             require_unchanged=lambda: None,
             find_device_by_node_id=lambda node_id: device if node_id == 1 else None,
-            get_device_info=lambda node_id: SimpleNamespace(order_number=order_number),
+            get_device_info=lambda node_id: SimpleNamespace(
+                order_number=order_number, serial_number=None
+            ),
             record_master_reset=lambda d, code, *, confirmed: recorded.append(
                 (d.node_id, code, confirmed)
             ),

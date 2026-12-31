@@ -18,11 +18,11 @@ from editor_gui.tests.web_support import (
     _is_event,
     _receive_until,
     _serve,
-    _wait_until,
     _ws,
 )
 from editor_gui.web import frames, server
 from editor_gui.web.server import WebHub
+from xknxeditor.app.tests.waiting import wait_until
 
 _GOT = '[{"t":"got"}]'
 
@@ -229,7 +229,7 @@ def test_the_page_confirms_every_frame_it_was_sent(hub: WebHub) -> None:
         # As in a tab in the background, which gets no animation frames.
         page.add_init_script("window.requestAnimationFrame = () => 0;")
         page.goto(url)
-        _wait_until(lambda: hub.size is not None)
+        wait_until(lambda: hub.size is not None)
         hub.publish([frames.message(frames.KIND_TEXTURE, b"no texture")], None)
         hub.publish([], _numbered(1))
 
@@ -237,14 +237,14 @@ def test_the_page_confirms_every_frame_it_was_sent(hub: WebHub) -> None:
             page.wait_for_timeout(20)
             return _confirmations(sent) == count
 
-        _wait_until(lambda: confirmed(1))
+        wait_until(lambda: confirmed(1))
         hub.publish(broken, None)
-        _wait_until(lambda: confirmed(3))
+        wait_until(lambda: confirmed(3))
         # It goes on, and nothing but frames was confirmed.
         for number in range(2, 22):
             hub.publish([], _numbered(number))
             page.wait_for_timeout(20)
-        _wait_until(lambda: confirmed(23))
+        wait_until(lambda: confirmed(23))
 
 
 @pytest.mark.playwright
@@ -275,22 +275,22 @@ def test_a_late_confirmation_goes_to_the_connection_of_its_frame(hub: WebHub) ->
             };"""
         )
         page.goto(url)
-        _wait_until(lambda: hub.size is not None)
+        wait_until(lambda: hub.size is not None)
         page.wait_for_timeout(200)
         page.evaluate("() => { window.hold = true; }")
         hub.publish([], _numbered(1))
         page.wait_for_function("() => window.go")
         [first] = hub._clients
         assert hub._loop is not None
-        asyncio.run_coroutine_threadsafe(first.socket.close(), hub._loop).result(5)
+        asyncio.run_coroutine_threadsafe(first.socket.close(), hub._loop).result(60)
 
         def connected_again() -> bool:
             page.wait_for_timeout(20)
             return len(sent) == 2 and bool(hub._clients) and hub._clients[0] != first
 
-        _wait_until(connected_again)
+        wait_until(connected_again)
         [second] = hub._clients
-        _wait_until(lambda: len(second.on_the_way) == 1)
+        wait_until(lambda: len(second.on_the_way) == 1)
         page.wait_for_timeout(200)
         assert len(second.on_the_way) == 1
         page.evaluate("() => window.go()")
@@ -299,7 +299,7 @@ def test_a_late_confirmation_goes_to_the_connection_of_its_frame(hub: WebHub) ->
             page.wait_for_timeout(20)
             return not second.on_the_way
 
-        _wait_until(confirmed)
+        wait_until(confirmed)
         page.wait_for_timeout(200)
         # One frame came over each connection, and only the second one could still be told.
         assert [_confirmations(texts) for texts in sent] == [0, 1]

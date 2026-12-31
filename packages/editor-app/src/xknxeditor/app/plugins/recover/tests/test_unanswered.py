@@ -20,7 +20,7 @@ _Make = Callable[[dict[str, str]], ScanBus]
 def bus(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Make]:
     # One address after the other, for the exact telegrams and times. test_overlapping_scan.py
     # tests several at a time.
-    monkeypatch.setattr(recover_service, "_SEARCH_PARALLEL", 1)
+    monkeypatch.setattr(recover_service, "_SEARCH_BLOCK", 1)
     made: list[ScanBus] = []
 
     def make(devices: dict[str, str]) -> ScanBus:

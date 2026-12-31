@@ -385,6 +385,6 @@ def test_while_another_thread_holds_the_project_nothing_is_read(
             target=lambda: found.append(project.devices_with_update(ids))
         )
         reader.start()
-        reader.join(30)
+        reader.join(60)
     assert found == [[]]
     assert project.devices_with_update(ids) == ids

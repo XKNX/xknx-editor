@@ -6,10 +6,13 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from sqlalchemy import event
+import pytest
+from sqlalchemy import event, text
 from sqlalchemy.engine import Engine
 
 from xknxeditor.proj import ProjectService
+from xknxeditor.proj.core.project_secrets import ProjectCipher
+from xknxeditor.proj.models import GroupAddress
 
 _PASSWORD = "Projekt-Passwort-9"
 
@@ -49,6 +52,59 @@ def test_group_key_digests(tmp_path: Path) -> None:
     svc.close(pid)
     assert path.read_bytes() == before
     assert third not in digests
+
+
+def test_stored_group_keys(tmp_path: Path) -> None:
+    path = tmp_path / "p.xknx"
+    svc, pid, (first, second, _) = _project(path)
+    svc.set_group_address_security(pid, first, "On")
+    svc.set_group_address_security(pid, second, "On")
+    keys = svc.group_keys(pid)
+    # One in use without a key, one whose key is not in use.
+    session = svc._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    session.get_one(GroupAddress, first).security_key = None
+    session.commit()
+    svc.set_group_address_security(pid, second, "Off")
+    svc.close(pid)
+    before = path.read_bytes()
+    pid = svc.open(path, _PASSWORD)
+    assert svc.stored_group_keys(pid) == {0x0802: keys[0x0802]}
+    svc.close(pid)
+    # Only group_keys makes the missing one.
+    assert path.read_bytes() == before
+    pid = svc.open(path, _PASSWORD)
+    assert set(svc.group_keys(pid)) == {0x0801, 0x0802}
+    svc.close(pid)
+
+
+@pytest.mark.parametrize("damage", ["truncated", "foreign", "bytes"])
+def test_a_damaged_group_key_is_left_out_only_on_request(
+    tmp_path: Path, damage: str
+) -> None:
+    svc, pid, (first, second, _) = _project(tmp_path / "p.xknx")
+    svc.set_group_address_security(pid, first, "On")
+    svc.set_group_address_security(pid, second, "On")
+    keys = svc.group_keys(pid)
+    session = svc._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    stored = session.get_one(GroupAddress, first).security_key
+    assert stored is not None
+    damaged = {
+        "truncated": stored[:12],
+        "foreign": ProjectCipher(bytes(32)).seal("AAAA"),
+        "bytes": stored.encode(),
+    }[damage]
+    session.execute(
+        text("UPDATE group_addresses SET security_key = :key WHERE id = :id"),
+        {"key": damaged, "id": first},
+    )
+    session.commit()
+    assert svc.stored_group_keys(pid, skip_damaged=True) == {0x0802: keys[0x0802]}
+    # What a connection sends and receives with does not go on without it.
+    with pytest.raises((ValueError, TypeError)):
+        svc.stored_group_keys(pid)
+    with pytest.raises((ValueError, TypeError)):
+        svc.group_keys(pid)
+    svc.close(pid)
 
 
 def test_backbone_key_digest(tmp_path: Path) -> None:

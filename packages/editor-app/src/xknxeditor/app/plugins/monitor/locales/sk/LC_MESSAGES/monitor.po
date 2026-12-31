@@ -40,6 +40,9 @@ msgstr "Nie je nastavená žiadna adresa brány."
 msgid "The interface does not support bus monitor mode."
 msgstr "Rozhranie nepodporuje režim monitora zbernice."
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Monitor zbernice nepodporuje KNX IP Secure, s ktorým bolo toto rozhranie naposledy pripojené."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Monitor zbernice nie je pre tento typ pripojenia podporovaný. Vyžaduje tunelovacie pripojenie."
 
