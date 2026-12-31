@@ -884,6 +884,9 @@ class Declared:
             skip_invalid: bool = False,
             together: bool = False,
         ) -> "ChangeSet": ...
+        def recalculate_params(
+            self, node_id: int, ref_ids: list[str], *, stored: bool = False
+        ) -> "ChangeSet": ...
         def parameter_driven_com_objects(self, device: Device) -> set[str]: ...
         def commit_param_changes(
             self,
