@@ -3966,6 +3966,15 @@ msgstr[0] "{count} octet"
 msgstr[1] "{count} octeți"
 msgstr[2] "{count} de octeți"
 
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Nedeterminat de această imagine: {count} octet (\"--\", nu se compară, se salvează ca 00)"
+msgstr[1] "Nedeterminat de această imagine: {count} octeți (\"--\", nu se compară, se salvează ca 00)"
+msgstr[2] "Nedeterminat de această imagine: {count} de octeți (\"--\", nu se compară, se salvează ca 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Tabelele de grup nu pot fi create: {reason}"
+
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Nepotrivire: {bytes} față de dispozitiv în {locations}."
 
