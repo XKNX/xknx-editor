@@ -84,6 +84,7 @@ from .encode import (
     PropertyKey,
     PropertyLayout,
     PropWrite,
+    StoredParameter,
     TypedPropertyKey,
     Writes,
     WrittenField,
@@ -104,6 +105,7 @@ from .encode import (
     encode_to_typed_properties,
     encode_to_typed_properties_masked,
     parameter_ref_order,
+    parameters_stored_at,
     resolve_param_values,
     segment_seed,
     stored_bit_mask,
@@ -173,6 +175,7 @@ __all__ = [
     "PropertyKey",
     "RenameNode",
     "RepeatNode",
+    "StoredParameter",
     "TypedPropertyKey",
     "Writes",
     "WrittenField",
@@ -2064,6 +2067,14 @@ class DynamicUI:
         segment (without module instances); see
         :func:`~xknxeditor.prod.parser_v2.encode.stored_bit_mask`."""
         return stored_bit_mask(self._app, self._idx)
+
+    def parameters_stored_at(
+        self, cells: Collection[tuple[str | TypedPropertyKey, int]]
+    ) -> dict[tuple[str | TypedPropertyKey, int], list[StoredParameter]]:
+        """The parameters stored at each of the bytes ``cells`` of memory and properties,
+        active or not; see :func:`~xknxeditor.prod.parser_v2.encode.parameters_stored_at`."""
+        self.ui()
+        return parameters_stored_at(self._app, self._idx, self._state, cells)
 
     def stored_property_layout(self) -> PropertyLayout:
         """The param-refs stored at each byte of each property, active or not, and what the

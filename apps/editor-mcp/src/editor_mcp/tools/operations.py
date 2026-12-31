@@ -69,6 +69,8 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
         "canceled_by_user": item.canceled_by_user,
         "awaiting_overwrite_answer": item.open_overwrite_question is not None,
     }
+    if item.open_overwrite_question is not None and item.devices_to_forget != 0:
+        entry["devices_to_forget"] = item.devices_to_forget
     if (
         item.open_serial_number_question is not None
         and item.serial_number_asked is not None
@@ -227,7 +229,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (the result sections of a device info: [{section, rows: [{label, value, tone?}]}], tone
         "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
         canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the
-        application in the device: answer with connection_answer_overwrite), when asked
+        application in the device, or with devices_to_forget whether a DALI gateway may forget so
+        many lamps and sensors, null when it did not tell all: answer with connection_answer_overwrite), when asked
         awaiting_serial_number_answer {found, stored, at_address, scope_after_yes, other_device} (the secured device
         in programming mode, or with at_address the device that answers at the address, has another
         serial number; scope_after_yes is the scope of the download a yes starts: that of this one,
@@ -302,14 +305,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address (absolute address or object-relative offset), object_index (null
         for absolute memory), user_memory, size and planned bytes as hex. Use a
         segment id with connection_read_memory to read the same range from the device.
+
+        ``planned`` is the image of a full download into a device whose application is not
+        loaded, for tables at fixed addresses with the group address, association and group
+        object table built from the links. A download can send fewer bytes, for example when
+        the application is already loaded, or for a segment that holds only code, which is
+        left out also when it is not. ``undetermined`` lists the ranges {offset, size} of
+        ``planned`` the image does not determine, such as the device's own address or the free
+        rest of a table: ``planned`` is 00 there without meaning it, so leave them out of a
+        comparison with the device. ``tables_error`` says why the group tables are not
+        determined at all (no individual address, too many links), else null.
         """
-        from xknxeditor.app.memory_read import preview_segments
 
         def read() -> dict[str, Any]:
             project = ctx.api.project
             device = require_device(project, node_id, device_address)
-            segments = preview_segments(device, project.prepared_download(device))
+            memory = project.planned_memory(device)
             return {
+                "tables_error": memory.tables_error,
                 "segments": [
                     {
                         "id": key,
@@ -318,9 +331,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "user_memory": segment.request.user_memory,
                         "size": len(segment.data),
                         "planned": segment.data.hex(),
+                        "undetermined": [
+                            {"offset": offset, "size": size}
+                            for offset, size in segment.undetermined_ranges()
+                        ],
                     }
-                    for key, segment in segments.items()
-                ]
+                    for key, segment in memory.segments.items()
+                ],
             }
 
         return ctx.run_locked(read)
@@ -496,7 +513,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Answer the question a running download (``operation_id`` of connection_operations, or
         its device by ``node_id`` or ``device_address``) asks in the Operations panel when the device holds another
         application (awaiting_overwrite_answer in connection_operations): ``overwrite`` true
-        is its Yes (a full download overwrites the application), false its No. Returns
+        is its Yes (a full download overwrites the application), false its No. With
+        ``devices_to_forget`` there, it asks instead whether a DALI gateway may forget so many
+        lamps and sensors the project does not know: true downloads all the same. Returns
         {answered: true}."""
         service = _operations()
 

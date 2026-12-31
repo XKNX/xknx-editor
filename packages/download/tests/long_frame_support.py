@@ -40,7 +40,7 @@ def long_frame_application(
     is a load control before it."""
     app, ui = seeded_application((4, 0, DATA))
     app.load_procedure_style = LoadProcedureStyle.MERGED_PROCEDURE  # type: ignore[misc]
-    app.program.id = "M-00FA_A-1000-10-0001"
+    app.id = app.program.id = "M-00FA_A-1000-10-0001"  # type: ignore[misc]
     assert app.program.static.options is not None
     app.program.static.options.supports_extended_memory_services = extended
     app.program.is_secure_enabled = False

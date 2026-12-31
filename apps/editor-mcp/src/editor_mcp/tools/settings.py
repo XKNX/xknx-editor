@@ -83,6 +83,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         a text for text and password. It takes effect as when changed in the Settings window:
         the user interface changes on the next editor start, a new language rebuilds the device
         views, a new MCP host, port or bearer token applies when the server is started next.
+        Some values only the user can set: what lifts a protection (Block Bus Writes, Protected
+        Group Addresses, Read Only), an MCP host other computers reach, and another or no bearer
+        token once there is one.
         Returns the setting as it is now."""
 
         def change() -> dict[str, Any]:
@@ -94,8 +97,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(f"the setting {key!r} cannot be changed now")
             new = _coerce(setting, value)
             if not setting.mcp_may_set(new):
+                to = "this value" if setting.secret else repr(new)
                 raise ToolError(
-                    f"only the user can set {key!r} to {new!r}, in the Settings window"
+                    f"only the user can set {key!r} to {to}, in the Settings window"
                 )
             try:
                 setting.set(new)

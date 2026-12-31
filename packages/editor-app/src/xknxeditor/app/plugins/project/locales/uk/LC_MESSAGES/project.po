@@ -313,6 +313,15 @@ msgstr "Дані плагіна {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Знайдені пристрої DALI та їхні призначення"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Світильники та датчики у шлюзі, яких немає у проєкті: {count}. Після цього завантаження шлюз їх забуде. Щоб зберегти їх, спочатку прочитайте лінію DALI на вкладці «{tab}» і перенесіть результат у проєкт."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Шлюз повідомив не про всі відомі йому світильники та датчики. Після цього завантаження він забуде ті, яких немає у проєкті."
+
+msgid "Download anyway?"
+msgstr "Усе одно завантажити?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Збережені сцени DALI, керування за часом та імена (канал {channel})"
 
@@ -3929,6 +3938,15 @@ msgid_plural "{count} bytes"
 msgstr[0] "{count} байт"
 msgstr[1] "{count} байти"
 msgstr[2] "{count} байтів"
+
+msgid "Not determined by this image: {count} byte (\"--\", not compared, saved as 00)"
+msgid_plural "Not determined by this image: {count} bytes (\"--\", not compared, saved as 00)"
+msgstr[0] "Не визначено цим образом: {count} байт (\"--\", не порівнюється, зберігається як 00)"
+msgstr[1] "Не визначено цим образом: {count} байти (\"--\", не порівнюється, зберігається як 00)"
+msgstr[2] "Не визначено цим образом: {count} байтів (\"--\", не порівнюється, зберігається як 00)"
+
+msgid "The group tables cannot be built: {reason}"
+msgstr "Не вдається побудувати групові таблиці: {reason}"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Розбіжність: {bytes} від пристрою {locations}."

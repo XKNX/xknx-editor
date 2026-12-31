@@ -83,3 +83,23 @@ def test_each_instance_adds_its_refs_where_its_arguments_place_them() -> None:
         assert cells[(_SEGMENT, 2)] == {_OWN, f"{other}UP-2_R-2", f"{other}UP-3_R-3"}
         assert cells[(_SEGMENT, 3)] == {f"{other}P-1_R-1"}
         assert all(isinstance(refs, frozenset) for refs in cells.values())
+
+
+def test_the_parameters_of_chosen_bytes_are_those_stored_there() -> None:
+    ui = _ui_with_two_instances()
+    cells = ui.stored_parameter_cells()
+    found = ui.parameters_stored_at(cells.keys())
+    assert {
+        cell: {ref for parameter in parameters for ref in parameter.ref_ids}
+        for cell, parameters in found.items()
+    } == cells
+    # The bits of the application's own parameters together are those of its mask.
+    masks = ui.stored_bit_mask()[_SEGMENT]
+    for (_segment, offset), parameters in found.items():
+        own = 0
+        for parameter in parameters:
+            assert parameter.label
+            if not any("_MI-" in ref for ref in parameter.ref_ids):
+                own |= parameter.mask
+        assert own == (masks[offset] if offset < len(masks) else 0)
+    assert ui.parameters_stored_at([(_SEGMENT, 2)]).keys() == {(_SEGMENT, 2)}

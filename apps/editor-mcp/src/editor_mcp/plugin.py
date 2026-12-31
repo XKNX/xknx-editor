@@ -17,6 +17,7 @@ import threading
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
+from editor_mcp.settings import LOCAL_HOSTS
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.ports import PortInUseError, bind_port
 
@@ -238,7 +239,7 @@ class McpServerPlugin:
             self._log.error("MCP server port in use", host=host, port=port)
             raise
         token = (token or os.environ.get("XKNX_MCP_AUTH_TOKEN", "")).strip()
-        if not token and host not in ("127.0.0.1", "::1", "localhost"):
+        if not token and host not in LOCAL_HOSTS:
             # No token on a non-loopback bind means anyone who can reach this host can read/edit the
             # project and drive the KNX bus. Surface it loudly; do not silently expose it.
             self._log.warning(

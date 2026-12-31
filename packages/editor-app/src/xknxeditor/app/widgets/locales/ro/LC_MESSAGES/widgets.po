@@ -427,6 +427,9 @@ msgstr "Octet de referință:"
 msgid "Not in the reference"
 msgstr "Nu este în referință"
 
+msgid "Not determined"
+msgstr "Nedeterminat"
+
 msgid "{size} B"
 msgstr "{size} B"
 

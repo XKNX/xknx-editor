@@ -228,6 +228,30 @@ async def test_a_canceled_download_takes_no_answer(tmp_path: Path) -> None:
         assert not overwrite.done() and not serial.done()
 
 
+async def test_a_question_about_forgotten_lamps_tells_their_number(
+    tmp_path: Path,
+) -> None:
+    _ctx, mcp, plugin, _started = _setup(tmp_path)
+    async with Client(mcp) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        item = _item(node_id, "1.1.5")
+        plugin.program_queue.enqueue(item)
+        question: Future[bool] = Future()
+        item.full_download_question = question
+        entry = (await _data(client, "connection_operations"))["active"][0]
+        assert entry["awaiting_overwrite_answer"] and "devices_to_forget" not in entry
+        item.devices_to_forget = 2
+        entry = (await _data(client, "connection_operations"))["active"][0]
+        assert entry["awaiting_overwrite_answer"] and entry["devices_to_forget"] == 2
+        item.devices_to_forget = None
+        entry = (await _data(client, "connection_operations"))["active"][0]
+        assert entry["devices_to_forget"] is None
+        await _data(
+            client, "connection_answer_overwrite", overwrite=False, node_id=node_id
+        )
+        assert question.result(timeout=0) is False
+
+
 async def test_force_stop_leaves_the_waiting_operations(tmp_path: Path) -> None:
     _ctx, mcp, plugin, _started = _setup(tmp_path)
     async with Client(mcp) as client:
