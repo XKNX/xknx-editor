@@ -2294,6 +2294,15 @@ msgstr[1] "{count} laitetta ei ole millään linjalla ja ne puuttuvat viedystä 
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Lisää puuttuvat tuotetiedot luetteloon ja vie uudelleen: {references}"
 
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Tämän kansion projektia ei voi korvata. Mitään ei muutettu. Sulje se ETS:ssä ja muissa ohjelmissa ja vie uudelleen: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Projektia ei voitu palauttaa paikalleen. Se on kokonaisena tässä kansiossa, ja seuraava vienti palauttaa sen: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Aiempi vienti keskeytyi, ja sen paikalla on samannumeroinen projekti. Aiempi projekti on yhä tässä kansiossa. Siirrä kansio muualle ja vie uudelleen: {folder}"
+
 msgid "Save Imported Project As"
 msgstr "Talleta tuotu projekti nimellä"
 

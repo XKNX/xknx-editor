@@ -2363,6 +2363,15 @@ msgstr[1] "{count} tæki eru ekki á neinni línu og vantar í útflutta ETS-ver
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Bættu vörugögnunum sem vantar við vörulistann og fluttu út aftur: {references}"
 
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Ekki er hægt að skipta út verkefninu í þessari möppu. Engu var breytt. Lokaðu því í ETS og öðrum forritum og fluttu út aftur: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Ekki tókst að setja verkefnið aftur á sinn stað. Það er heilt í þessari möppu og næsti útflutningur setur það til baka: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Fyrri útflutningur var truflaður og verkefni með sama númeri er komið á sama stað. Fyrra verkefnið er enn í þessari möppu. Færðu möppuna annað og fluttu út aftur: {folder}"
+
 msgid "Save Imported Project As"
 msgstr "Vista innflutt verkefni sem"
 

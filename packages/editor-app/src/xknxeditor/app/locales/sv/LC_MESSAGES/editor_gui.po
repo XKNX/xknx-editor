@@ -2294,6 +2294,15 @@ msgstr[1] "{count} enheter finns inte på någon linje och saknas i det exporter
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Lägg till produktdata som saknas i katalogen och exportera igen: {references}"
 
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Projektet i den här mappen kan inte ersättas. Inget har ändrats. Stäng det i ETS och i andra program och exportera igen: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Projektet kunde inte läggas tillbaka på sin plats. Det finns komplett i den här mappen och nästa export lägger tillbaka det: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "En tidigare export avbröts och på dess plats finns ett projekt med samma nummer. Det tidigare projektet finns kvar i den här mappen. Flytta mappen till en annan plats och exportera igen: {folder}"
+
 msgid "Save Imported Project As"
 msgstr "Spara importerat projekt som"
 

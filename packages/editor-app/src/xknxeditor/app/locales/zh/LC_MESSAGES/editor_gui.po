@@ -2259,6 +2259,15 @@ msgstr[0] "{count} 台设备未分配到任何线路，因此在导出的 ETS �
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "请将缺失的产品数据添加到目录中，然后重新导出: {references}"
 
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "无法替换此文件夹中的项目。未做任何更改。请在 ETS 和其他程序中关闭该项目，然后重新导出: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "无法将项目放回原位。项目完整保存在此文件夹中，下次导出时会将其放回: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "之前的导出被中断，其位置已被具有相同编号的项目占用。之前的项目仍在此文件夹中。请将该文件夹移到其他位置，然后重新导出: {folder}"
+
 msgid "Save Imported Project As"
 msgstr "将导入的项目另存为"
 

@@ -2398,6 +2398,15 @@ msgstr[2] "{count} zariadení nie je na žiadnej linke a chýbajú v exportovano
 msgid "Add the missing product data to the catalog and export again: {references}"
 msgstr "Pridajte chýbajúce údaje o produktoch do katalógu a zopakujte export: {references}"
 
+msgid "The project in this folder cannot be replaced. Nothing was changed. Close it in ETS and in other programs, then export again: {folder}"
+msgstr "Projekt v tomto priečinku nemožno nahradiť. Nič sa nezmenilo. Zatvorte ho v ETS aj v iných programoch a exportujte znova: {folder}"
+
+msgid "The project could not be put back into its place. It is complete in this folder, and the next export puts it back: {folder}"
+msgstr "Projekt sa nepodarilo vrátiť na jeho miesto. Je celý v tomto priečinku a ďalší export ho vráti: {folder}"
+
+msgid "An earlier export was interrupted, and its place is taken by a project with the same number. The earlier project is still in this folder. Move the folder to another place, then export again: {folder}"
+msgstr "Predchádzajúci export bol prerušený a na jeho mieste je projekt s rovnakým číslom. Predchádzajúci projekt je stále v tomto priečinku. Presuňte priečinok inam a exportujte znova: {folder}"
+
 msgid "Save Imported Project As"
 msgstr "Uložiť importovaný projekt ako"
 
