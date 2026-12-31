@@ -26,6 +26,7 @@ from xknxeditor.app.plugins.connection.tests.led_bus import LedBus, no_pauses
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 from xknxeditor.app.plugins.project.tests.identification_stop_support import _WAIT
+from xknxeditor.app.plugins.project.tests.programming_led_support import short_stop
 from xknxeditor.download.scope import DownloadScope
 
 from ._clicks import Clicks
@@ -85,7 +86,9 @@ def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_LedOnl
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     monkeypatch.setattr(session_module, "BusmonitorConnection", _Monitor)
     no_pauses(monkeypatch)
-    monkeypatch.setattr(programming_led, "STOP_TIMEOUT", 0.4)
+    # The editor tries only once, and a busy runner may stall for seconds. A test with a silent
+    # device shortens this (:func:`short_stop`).
+    monkeypatch.setattr(programming_led, "STOP_TIMEOUT", _WAIT)
     editor = _LedOnline(tmp_path, monkeypatch)
     editor.told = []  # type: ignore[attr-defined]
     editor.api.warn = editor.told.append  # type: ignore[attr-defined]
@@ -111,15 +114,16 @@ def test_it_goes_off_before_the_connection_closes(
 
 
 def test_a_device_that_does_not_answer_holds_the_disconnect_up_only_briefly(
-    editor: _LedOnline,
+    editor: _LedOnline, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     editor.lit()
     assert editor.leds is not None
     (device,) = editor.leds.devices
     device.silent = True
     started = time.monotonic()
-    editor.plugin.disconnect()
-    editor.until(lambda: editor.closed)
+    with short_stop(monkeypatch):
+        editor.plugin.disconnect()
+        editor.until(lambda: editor.closed)
     assert time.monotonic() - started < _WAIT / 4
     editor.until(lambda: bool(cast(Any, editor).told))
     (told,) = cast(Any, editor).told

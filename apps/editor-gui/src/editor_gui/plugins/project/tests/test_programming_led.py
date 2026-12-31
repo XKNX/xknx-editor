@@ -30,6 +30,7 @@ from xknxeditor.app.plugins.project.tests.programming_led_support import (
     _FIRST,
     _SECOND,
     LedEditor,
+    short_stop,
 )
 from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.scope import DownloadScope
@@ -51,7 +52,9 @@ def _editor(
 ) -> Iterator[LedEditor]:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     no_pauses(monkeypatch)
-    monkeypatch.setattr(programming_led, "STOP_TIMEOUT", 0.4)
+    # The editor tries only once, and a busy runner may stall for seconds. A test with a silent
+    # device shortens this (:func:`short_stop`).
+    monkeypatch.setattr(programming_led, "STOP_TIMEOUT", _WAIT)
     monkeypatch.setattr(programming_led, "_SCAN_SECONDS", 0.05)
     editor = LedEditor(tmp_path, monkeypatch, mask)
     yield editor
@@ -133,12 +136,13 @@ def test_it_goes_off_before_the_project_closes(
 
 @pytest.mark.parametrize("closing", ["open", "quit"])
 def test_a_device_that_does_not_answer_holds_nothing_up_and_is_named(
-    editor: LedEditor, closing: str
+    editor: LedEditor, closing: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     editor.lit(editor.first)
     editor.at_first.silent = True
     started = time.monotonic()
-    _CLOSINGS[closing](editor)
+    with short_stop(monkeypatch):
+        _CLOSINGS[closing](editor)
     assert time.monotonic() - started < 3
     # In the log at once: the window may be gone.
     (record,) = [r for r in editor.log.get_records() if "may still be on" in r.event]
@@ -501,7 +505,8 @@ def test_a_device_left_on_takes_no_address_of_the_next_project(
 ) -> None:
     editor.lit(editor.first)
     editor.at_first.silent = True
-    editor.project.close()
+    with short_stop(monkeypatch):
+        editor.project.close()
     device = editor.new_project("next", "1.1.40")
     # Only while the device is silent: one that answers has the real time for it.
     with monkeypatch.context() as patch:
@@ -520,10 +525,13 @@ def test_a_device_left_on_takes_no_address_of_the_next_project(
     editor.finish(item)
 
 
-def test_in_the_next_project_the_led_is_known_by_its_address(editor: LedEditor) -> None:
+def test_in_the_next_project_the_led_is_known_by_its_address(
+    editor: LedEditor, monkeypatch: pytest.MonkeyPatch
+) -> None:
     editor.lit(editor.first)
     editor.at_first.silent = True
-    editor.project.close()
+    with short_stop(monkeypatch):
+        editor.project.close()
     editor.at_first.silent = False
     other = editor.new_project("next", "1.1.40")
     same = editor.add_gateway(_FIRST)

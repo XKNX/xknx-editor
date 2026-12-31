@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +15,14 @@ from xknxeditor.app.plugins.project.program_queue import OperationState, QueueIt
 from .identification_stop_support import _Editor
 
 _FIRST, _SECOND = "1.1.30", "1.1.31"
+
+
+@contextmanager
+def short_stop(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Give up soon on a device that does not answer when its LED has to go off."""
+    with monkeypatch.context() as patch:
+        patch.setattr(programming_led, "STOP_TIMEOUT", 0.4)
+        yield
 
 
 class LedEditor(_Editor):

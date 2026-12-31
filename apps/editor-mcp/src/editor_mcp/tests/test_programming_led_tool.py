@@ -63,7 +63,8 @@ class _McpEditor(LedEditor):
 def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_McpEditor]:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     no_pauses(monkeypatch)
-    monkeypatch.setattr(programming_led, "STOP_TIMEOUT", 0.4)
+    # The editor tries only once, and a busy runner may stall for seconds.
+    monkeypatch.setattr(programming_led, "STOP_TIMEOUT", _WAIT)
     monkeypatch.setattr(programming_led, "_SCAN_SECONDS", 0.05)
     editor = _McpEditor(tmp_path, monkeypatch)
     editor.api.catalog = CatalogService(tmp_path / "tools.xknxcatalog")
