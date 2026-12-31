@@ -152,3 +152,28 @@ def test_optional_original_timer_and_matrix_edit_compiles(family):
         result.image.write()
         == compile_project(stored, database, individual_address=0x1101).image.write()
     )
+
+
+@pytest.mark.parametrize("text", ["1,5 s", "1.5 s", "1,5s", " 1,5 "])
+def test_duration_takes_a_comma_or_a_point(text):
+    assert parse_duration(text) == 1_500_000
+
+
+@pytest.mark.parametrize("text", ["1.000,5 s", "1_0 s", "abc", ""])
+def test_duration_refuses_other_text(text):
+    with pytest.raises(ValueError, match="Duration must be"):
+        parse_duration(text)
+
+
+def test_duration_outside_its_range_names_the_bounds_in_seconds():
+    database = timing_database()
+    editor = Editor(create_project(database, 7), database)
+    edit = {"action": "parameter", "channel": "Device+Channel", "parameter": "Delay"}
+    with pytest.raises(ValueError, match="at least 0 s and at most 25 s"):
+        editor.apply([{**edit, "value": "25,5 s"}])
+    editor.apply([{**edit, "value": "0,3 s"}])
+    assert editor.field(editor.channel("Device+Channel"), "Delay").value == "0.3 s"
+    saved = Editor(Project(editor.project.stream()), database)
+    for same in ("0,3 s", "0.30 s"):
+        saved.apply([{**edit, "value": same}])
+        assert not saved.project.changed

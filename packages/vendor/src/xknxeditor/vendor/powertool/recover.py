@@ -23,6 +23,8 @@ from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Protocol
 
+from xknxeditor.vendor.numbers import float32
+
 from .codec import CompiledPowerToolImage, float16_bytes
 from .family import FamilyConfig, FamilyEvaluation, Node, Scalar, check_stored
 from .family_codec import parameter_written, parameters
@@ -35,7 +37,6 @@ from .model import (
     channel_exists,
     channel_functions,
     channel_number,
-    float32,
     functions,
     timer_code,
 )

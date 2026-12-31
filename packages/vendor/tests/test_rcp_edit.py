@@ -1,5 +1,7 @@
 """Conditional native edits retain identities and fail atomically."""
 
+from uuid import UUID
+
 import pytest
 
 from packages.vendor.tests.rcp_defaults_support import factory, product_database
@@ -8,7 +10,7 @@ from packages.vendor.tests.rcp_fixtures import local_raw_projects
 from xknxeditor.vendor.rcp.compile_model import ProjectView
 from xknxeditor.vendor.rcp.defaults import create_project
 from xknxeditor.vendor.rcp.edit import Editor, edit_project
-from xknxeditor.vendor.rcp.pdb.model import Case, Expression, Method
+from xknxeditor.vendor.rcp.pdb.model import Case, Definition, Expression, Method
 from xknxeditor.vendor.rcp.project import Project
 
 
@@ -554,3 +556,103 @@ def test_optional_original_application_change_and_field_round_trip() -> None:
     assert read_panel(changed)
     assert Project(changed).stream(force=True)
     assert editor.context(candidate)[1].type_name.endswith("App_HPControl")
+
+
+def decimal_database(**bounds: object):
+    """:func:`product_database` with the parameter as a 32-bit float (kind 18)."""
+    database = product_database()
+    prefix = "BJE.RCP.ProductDatabase."
+    factory(
+        database.definitions[prefix + "Unused+Value"],
+        Type=18,
+        FloatValue=20.5,
+        Variable="Bounds",
+    )
+    variable = Definition(
+        prefix + "Unused+Bounds",
+        "BJE.pp.ProductData.Variable_Float",
+        "variable",
+        prefix + "Unused",
+    )
+    factory(variable, ItemID=Expression("guid", (str(UUID(int=30)),)), **bounds)
+    database.definitions[variable.type_name] = variable
+    return database
+
+
+def test_a_decimal_parameter_takes_a_comma_or_a_point() -> None:
+    database = decimal_database(Min=-12.8, Max=30.1)
+    original = create_project(database, 7).as_container()
+
+    def change(data: bytes, value: str) -> bytes:
+        return edit_project(
+            data,
+            database,
+            [
+                {
+                    "action": "parameter",
+                    "channel": "Device+Channel",
+                    "parameter": "Value",
+                    "value": value,
+                }
+            ],
+        )
+
+    def shown(data: bytes) -> tuple[str, str]:
+        editor = Editor(Project(data), database)
+        field = editor.field(editor.channel("Device+Channel"), "Value")
+        return field.value, field.default
+
+    assert shown(original) == ("20.5", "20.5")
+    updated = change(original, "0,1")
+    assert updated == change(original, "0.1") != original
+    assert shown(updated) == ("0.1", "20.5")
+    for same in ("0.1", "0,1", "0,10"):
+        assert change(updated, same) == updated
+    assert shown(change(original, "-12,8"))[0] == "-12.8"
+    assert shown(change(original, "30.1"))[0] == "30.1"
+    for text in ("abc", "1.000,5", "1_0", "nan", "inf"):
+        with pytest.raises(ValueError, match="is not a number"):
+            change(original, text)
+    for text in ("30,2", "-13", "1e39"):
+        with pytest.raises(ValueError, match=r"at least -12\.8 and at most 30\.1$"):
+            change(original, text)
+
+
+@pytest.mark.parametrize(
+    ("bounds", "text", "message"),
+    [
+        ({"Min": 1.5}, "1", r"must be at least 1\.5$"),
+        ({"Max": 1.5}, "2", r"must be at most 1\.5$"),
+        ({}, "1e39", r"outside the allowed range: Value$"),
+    ],
+)
+def test_a_range_with_an_open_end_names_the_bound_it_has(bounds, text, message) -> None:
+    database = decimal_database(**bounds)
+    with pytest.raises(ValueError, match=message):
+        Editor(create_project(database, 7), database).apply(
+            [
+                {
+                    "action": "parameter",
+                    "channel": "Device+Channel",
+                    "parameter": "Value",
+                    "value": text,
+                }
+            ]
+        )
+
+
+def test_a_whole_number_takes_no_decimals() -> None:
+    database = product_database()
+    editor = Editor(create_project(database, 7), database)
+    for text in ("1,5", "1.5", "1_0", "abc"):
+        with pytest.raises(ValueError, match="is not a whole number"):
+            editor.apply(
+                [
+                    {
+                        "action": "parameter",
+                        "channel": "Device+Channel",
+                        "parameter": "Value",
+                        "value": text,
+                    }
+                ]
+            )
