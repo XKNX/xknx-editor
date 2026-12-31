@@ -312,6 +312,15 @@ msgstr "Të dhënat e plugin-it {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Llamba dhe sensorë në gateway që projekti nuk i njeh: {count}. Me këtë shkarkim gateway-i i harron. Për t'i ruajtur, lexoni më parë linjën DALI në skedën \"{tab}\" dhe merreni rezultatin në projekt."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Gateway-i nuk i tregoi të gjitha llambat dhe sensorët që njeh. Me këtë shkarkim ai harron ato që projekti nuk i njeh."
+
+msgid "Download anyway?"
+msgstr "Të shkarkohet gjithsesi?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Skenat DALI të ruajtura, kontrolli kohor dhe emrat (kanali {channel})"
 

@@ -313,6 +313,15 @@ msgstr "Data pluginu {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Nalezená zařízení DALI a jejich přiřazení"
 
+msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
+msgstr "Svítidla a senzory v bráně, které projekt nezná: {count}. Tímto stažením je brána zapomene. Chcete-li je zachovat, nejprve načtěte linku DALI na kartě „{tab}“ a převezměte výsledek do projektu."
+
+msgid "The gateway did not tell all lamps and sensors it knows. This download makes it forget those the project does not know."
+msgstr "Brána nesdělila všechna svítidla a senzory, které zná. Tímto stažením zapomene ty, které projekt nezná."
+
+msgid "Download anyway?"
+msgstr "Přesto stáhnout?"
+
 msgid "Saved DALI scenes, time control and names (channel {channel})"
 msgstr "Uložené scény DALI, časové řízení a názvy (kanál {channel})"
 

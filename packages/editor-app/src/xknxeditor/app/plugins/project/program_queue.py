@@ -227,6 +227,9 @@ class QueueItem:
     waiting_for_button: bool = False
     # Answered by the user: overwrite the application a download found in the device.
     full_download_question: Future[bool] | None = field(default=None, repr=False)
+    # The same question for another reason: a DALI gateway would forget so many lamps and
+    # sensors the project does not know (None: it did not tell all).
+    devices_to_forget: int | None = 0
     # Answered by the user: take over the serial number of the secured device in programming
     # mode, or of the one at the address, which is not the one stored for the device (found,
     # stored); and the other device of the project that has the number found.
