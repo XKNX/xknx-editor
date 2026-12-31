@@ -63,22 +63,24 @@ def _lamps(count: int = 2, hw_version: str = "1.2") -> Project:
 
 
 @pytest.mark.parametrize(
-    ("name", "batches"),
+    ("name", "batches", "changed"),
     [
-        ("gateway_7405_10.json", ((8, 4), (7, 8), (102, 3))),
-        ("gateway_7401_10.json", ((0, 1), (1, 1), (6, 1), (8, 1), (102, 1))),
+        ("gateway.json", ((8, 2), (7, 1), (0, 1), (1, 1), (6, 1), (102, 1)), 1),
+        ("gateway_7405_10.json", ((8, 4), (7, 8), (102, 3)), 0),
+        ("gateway_7401_10.json", ((0, 1), (1, 1), (6, 1), (8, 1), (102, 1)), 0),
     ],
 )
 def test_added_devices_match_the_ones_the_app_added(
-    name: str, batches: tuple[tuple[int, int], ...]
+    name: str, batches: tuple[tuple[int, int], ...], changed: int
 ) -> None:
-    # The last device of each batch is stored with its default table.
+    # The last device of each batch is stored with its default table; the last ``changed``
+    # devices were changed in the app.
     gateway = parse_blob(fixture(name)).gateways[0]
-    stored = gateway.devices
     project = empty_project(gateway.hw_version)
     for device_type, count in batches:
         project = add_virtual_devices(project, device_type, count)
     made = project.gateways[0].devices
+    stored = gateway.devices[: len(gateway.devices) - changed]
     assert len(made) == len(stored)
     for mine, theirs in zip(made, stored, strict=True):
         assert dumps(device_to_json(mine)) == dumps(dict(theirs.fields)), theirs.id

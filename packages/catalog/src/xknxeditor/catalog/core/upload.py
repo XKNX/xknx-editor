@@ -548,8 +548,8 @@ def upload_knxprod(
         Only the product data is stored (see :func:`product_members`): a ``.knxproj`` is stored without
         its project, and the content hash is that of what is stored. If ``provided`` is supplied,
         ``content`` must already contain only product data and ``provided`` must be its inventory
-        under the same ``require_catalog`` setting. ``parsed`` is what :func:`parse_ahead` parsed
-        of the same ``content`` before.
+        under the same ``require_catalog`` setting. ``parsed`` is what :func:`parse_ahead` (or,
+        of several files, ``parse_archives_ahead``) parsed of the same ``content`` before.
 
         An application program that cannot be read ends the ingest of a ``.knxprod`` with its error.
         From a ``.knxproj`` it is left out with its hardware programs, and all others are stored:

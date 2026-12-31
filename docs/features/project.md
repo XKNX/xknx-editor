@@ -4,6 +4,7 @@
 
 - Topology tree (`ui/topology.py`).
 - The General setting "Show the description of a device before its name" for the device rows of Topology and Buildings (`widgets/description.py::described_row_label`).
+- Several devices selected with Ctrl/Shift+click, Ctrl+Space or, for touch, the items of their menu (`ui/selection_items.py`, shared with Group Addresses and its linked objects).
 - Buildings/Spaces: editable: create/rename/set-type/move/delete building→floor→room via context menu, assign devices to rooms + "Without space" section.
 
 ## Building Functions

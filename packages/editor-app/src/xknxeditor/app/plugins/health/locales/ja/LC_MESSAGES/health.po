@@ -268,3 +268,19 @@ msgid ""
 msgstr ""
 "グループ・アドレスのないグループ・オブジェクト。\n"
 "通信フラグがオフのものは、送信も受信もしないため数えられません。"
+
+msgid "{line}: by their product data the devices need {needed}, the power supplies give {supplied}"
+msgstr "{line}：製品データによるデバイスの必要電流：{needed}、電源の供給電流：{supplied}"
+
+msgid "Not Enough Bus Current"
+msgstr "バス電流不足"
+
+msgid "Go to Line"
+msgstr "ラインへ移動"
+
+msgid ""
+"Lines and segments whose devices need more bus current than the power supplies in them give.\n"
+"Only values from product data count. Nothing is reported without a power supply, or when the current of one is unknown."
+msgstr ""
+"デバイスが必要とするバス電流が、その中の電源の供給電流を超えているラインとセグメント。\n"
+"製品データの値だけを数えます。電源がない場合や、電源の電流が不明な場合は報告しません。"

@@ -432,6 +432,32 @@ def test_a_changed_ip_secure_password_has_to_be_loaded(
         assert service.pending_downloads() == {}
 
 
+def test_an_unloaded_group_table_makes_the_next_partial_download_load_the_application(
+    loaded: tuple[ProjectService, Any],
+) -> None:
+    from xknxeditor.download.scope import DownloadScope
+
+    service, device = loaded
+    node = device.node_id
+    service.record_download(node, "full", _SERIAL)
+    # Recorded while the queue still holds the device.
+    service.set_programming_guard(lambda _: "busy")
+    service.record_group_tables_not_loaded(node)
+    service.set_programming_guard(lambda _: None)
+
+    lost = {"application_program", "group_communication"}
+    assert set(service.pending_downloads()[node]) == lost
+    parts = service.download_parts(node, DownloadScope.PARTIAL)
+    assert parts.scope is DownloadScope.APPLICATION
+    info = service.get_device_info(node)
+    assert info is not None and info.individual_address_loaded
+    # The device told it, so undo leaves it.
+    assert service.undo()
+    assert set(service.pending_downloads()[node]) == lost
+    service.record_download(node, "ap1")
+    assert service.pending_downloads() == {}
+
+
 @pytest.mark.parametrize(
     ("scope", "medium", "lost"),
     [
