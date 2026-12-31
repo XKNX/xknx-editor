@@ -1,4 +1,4 @@
-"""The ABB i-bus tab: operations, the panel's state and its rendering."""
+"""The ABB i-bus tab: operations, the tab's rendering and dialogs."""
 
 from concurrent.futures import Future
 from types import SimpleNamespace
@@ -14,6 +14,9 @@ from editor_gui.plugins.project.ui.abb_ibus import (
     value_text,
 )
 from packages.vendor.tests.ibus_epos_support import Fn, description_files
+from xknxeditor.app.plugins.project.abb_ibus.session import (
+    DescriptionLoader,
+)
 from xknxeditor.app.plugins.project.abb_ibus.strings import S, label, yes_no
 from xknxeditor.app.plugins.project.tests.abb_ibus_support import (
     _DETAIL,
@@ -23,18 +26,15 @@ from xknxeditor.app.plugins.project.tests.abb_ibus_support import (
     REPORT,
     REPORT_PAGE,
     FakeDevice,
+    ibus_sessions,
 )
 from xknxeditor.app.programming_abb_ibus import (
     DESCRIPTIONS_FILE,
-    keep_descriptions,
-    prepare_operation,
     report_text,
-    restore_descriptions,
 )
-from xknxeditor.vendor.ibus import _epos, missing_descriptions, ngfc, sahs
+from xknxeditor.vendor.ibus import _epos, missing_descriptions, sahs
 from xknxeditor.vendor.ibus.model import (
     Action,
-    IbusError,
     Label,
     Page,
     PageState,
@@ -64,183 +64,22 @@ def device(app_id=APP):
     )
 
 
+def _panel(run, folder=None, **options):
+    loader = None if folder is None else DescriptionLoader(lambda: folder)
+    return AbbIbusPanel(ibus_sessions(run, **options), loader)
+
+
 async def _finish(calls):
     result = await calls[-1][1](object())
     calls[-1][3]()
     return result
 
 
-@pytest.mark.parametrize(
-    "kwargs",
-    [
-        {"page": "nothing"},
-        {"page": "status", "channel": 2},
-        {"page": "status", "action": "nothing"},
-        {"page": "status", "action": "blink", "args": {"times": 6}},
-        {"page": "status", "action": "blink", "args": {"times": 1.5}},
-        {"page": "status", "action": "blink", "args": {"other": 1}},
-        {"page": "items", "action": "switch"},
-        {"page": "items", "action": "write"},
-        {"page": "items", "action": "write", "edits": {"0": {"kind": 1}}},
-        {"page": "items", "action": "write", "edits": {"0": {"level": 101}}},
-        {"page": "items", "action": "write", "edits": {"0": {"on": 1}}},
-        {"page": "detail", "item": 2},
-        {"page": "status", "item": 0},
-        {"page": "status", "args": {"times": 2}},
-        {"page": "items", "row": "0"},
-        {"page": "status", "action": "blink", "row": "0"},
-        {"page": "status", "action": "blink", "edits": {"0": {"level": 1}}},
-        {"page": "items", "action": "switch", "row": "0", "edits": {"0": {"level": 1}}},
-        {
-            "page": "items",
-            "action": "write",
-            "row": "0",
-            "edits": {"0": {"level": 50}},
-        },
-        {"page": "detail", "action": "set", "args": {"level": float("nan")}},
-    ],
-)
-def test_invalid_operations_are_refused(fake, kwargs):
-    page = kwargs.pop("page")
-    with pytest.raises(ValueError):
-        prepare_operation(APP, page, **kwargs)
-
-
-def test_other_applications_are_refused(fake):
-    with pytest.raises(ValueError, match="i-bus"):
-        prepare_operation("M-0002_A-1234-14-0000", "status")
-
-
-def test_operation_checks_and_keeps_its_arguments(fake):
-    blink = prepare_operation(APP, "status", channel=1, action="blink")
-    # Every request is written into the device, reads too.
-    assert blink.writes and blink.args == {"times": 2} and blink.channel == 1
-    # The device has to run the application of a manufacturer that has it.
-    assert blink.manufacturers == {0x0002, 0x0007}
-    switch = prepare_operation(APP, "items", action="switch", row="1")
-    assert switch.row == "1"
-    write = prepare_operation(
-        APP,
-        "items",
-        action="write",
-        edits={"0": {"level": 50.0, "on": True}},
-    )
-    assert write.row is None and write.edits == {"0": {"level": 50, "on": True}}
-    detail = prepare_operation(APP, "detail")
-    assert detail.item == 0
-
-
-async def test_panel_reads_writes_edits_and_runs_row_actions(fake):
-    calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
-    target = device()
-    state = panel._state(target)
-    state.channel = 1
-    panel.start(target, "items", "read")
-    assert calls[-1][4:] == (True, False)  # writes, not in the background
-    await _finish(calls)
-    assert [r.key for r in state.pages[("items", 1, None)].rows["rows"]] == ["0", "1"]
-    assert not state.busy
-    state.edits[("items", 1, None, "rows")] = {"0": {"level": 50}}
-    state.edits[("items", 0, None, "rows")] = {"0": {"level": 10}}  # another channel
-    panel.start(target, "items", "write", action="write")
-    await _finish(calls)
-    assert fake.calls[-1] == (
-        "run",
-        "items",
-        "write",
-        1,
-        {},
-        None,
-        {"0": {"level": 50}},
-        None,
-    )
-    assert ("items", 1, None, "rows") not in state.edits
-    assert state.edits[("items", 0, None, "rows")] == {"0": {"level": 10}}
-    panel.start(target, "items", "switch", action="switch", row="1")
-    await _finish(calls)
-    assert fake.calls[-1][5] == "1"
-
-
-async def test_edits_of_rows_gone_are_dropped(fake):
-    calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
-    target = device()
-    state = panel._state(target)
-    state.edits[("items", 0, None, "rows")] = {"0": {"level": 5}, "7": {"level": 5}}
-    panel.start(target, "items", "read")
-    await _finish(calls)
-    assert state.edits[("items", 0, None, "rows")] == {"0": {"level": 5}}
-
-
-async def test_a_failed_operation_keeps_the_edits_and_shows_the_error(fake):
-    async def fail(*args, **kwargs):
-        raise RuntimeError("no answer")
-
-    fake.run = fail
-    calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
-    target = device()
-    state = panel._state(target)
-    state.edits[("items", 0, None, "rows")] = {"0": {"level": 50}}
-    panel.start(target, "items", "write", action="write")
-    with pytest.raises(RuntimeError):
-        await calls[-1][1](object())
-    calls[-1][3]()
-    assert state.error == "no answer" and state.edits == {
-        ("items", 0, None, "rows"): {"0": {"level": 50}}
-    }
-    assert not state.busy
-
-
-async def test_edits_belong_to_the_item_they_were_made_for(fake):
-    calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
-    target = device()
-    state = panel._state(target)
-    state.edits[("groups", 0, 0, "members")] = {"0": {"level": 5}}
-    state.items["groups"] = 1
-    panel.start(target, "groups", "store", action="store")
-    assert not calls and "No changes" in state.error
-    state.items["groups"] = 0
-    panel.start(target, "groups", "store", action="store")
-    await _finish(calls)
-    assert fake.calls[-1][6] == {"0": {"level": 5}} and fake.calls[-1][7] == 0
-
-
-async def test_written_changes_are_dropped_also_without_a_new_state(fake):
-    calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
-    target = device()
-    state = panel._state(target)
-    state.pages[("groups", 0, 0)] = PageState()
-    state.edits[("groups", 0, 0, "members")] = {"0": {"level": 5}}
-    panel.start(target, "groups", "store", action="store")
-    assert await _finish(calls) is None
-    # What was shown before the write is no longer what the device has.
-    assert not state.edits and ("groups", 0, 0) not in state.pages
-
-
-async def test_a_page_action_with_a_new_state_drops_the_edits_and_the_selection(fake):
-    calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
-    target = device()
-    state = panel._state(target)
-    state.allow_changes = True
-    state.edits[("groups", 0, 0, "members")] = {"0": {"level": 5}}
-    state.selected[("groups", 0, 0, "members")] = "0"
-    state.edits[("groups", 0, 1, "members")] = {"0": {"level": 7}}
-    panel.start(target, "groups", "renumber", action="renumber")
-    await _finish(calls)
-    assert state.edits == {("groups", 0, 1, "members"): {"0": {"level": 7}}}
-    assert not state.selected and state.pages[("groups", 0, 0)].rows["members"]
-
-
 def test_showing_values_changes_nothing(fake, monkeypatch):
     monkeypatch.setattr(fake, "pages", lambda: (_GROUPS,))
-    panel = AbbIbusPanel(lambda *args: None)
+    panel = _panel(lambda *args: None)
     target = device()
-    state = panel._state(target)
+    state = panel.sessions.of(target)
     state.allow_changes = True
     state.pages[("groups", 0, 0)] = PageState(
         rows={"members": [Row("0", 1, {"level": 3, "factor": 0.1, "mode": 7})]}
@@ -251,51 +90,14 @@ def test_showing_values_changes_nothing(fake, monkeypatch):
 
 def test_a_device_without_an_individual_address_is_not_read(fake):
     calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args), _clock=lambda: 100.0)
+    panel = _panel(lambda *args: calls.append(args), clock=lambda: 100.0)
     target = device()
     target.individual_address = ""
-    state = panel._state(target)
+    state = panel.sessions.of(target)
     state.auto_refresh = True
     state.page = "status"
     _render(panel, target)
     assert not calls
-
-
-def test_an_invalid_start_shows_the_error_and_queues_nothing(fake):
-    calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
-    target = device()
-    panel.start(target, "items", "write", action="write")
-    assert not calls and "No changes" in panel._state(target).error
-
-
-def test_a_failed_queuing_frees_the_panel(fake):
-    def refuse(*args):
-        raise RuntimeError("queue full")
-
-    panel = AbbIbusPanel(refuse)
-    target = device()
-    panel.start(target, "status", "read")
-    state = panel._state(target)
-    assert state.error == "queue full" and not state.busy
-
-
-def test_panel_refuses_an_operation_while_one_runs(fake):
-    calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
-    target = device()
-    panel.start(target, "status", "read")
-    panel.start(target, "status", "read")
-    assert len(calls) == 1
-
-
-def test_panel_states_follow_the_project_generation(fake):
-    generation = [1]
-    panel = AbbIbusPanel(lambda *args: None, _generation=lambda: generation[0])
-    target = device()
-    panel._state(target).pages[("status", 0, None)] = PageState()
-    generation[0] = 2
-    assert not panel._state(target).pages
 
 
 def test_a_device_gone_before_queuing_does_not_stay_busy():
@@ -340,7 +142,7 @@ def _render(panel, target, width=800, frames=3, connected=True):
 
 
 def _filled(panel, target):
-    state = panel._state(target)
+    state = panel.sessions.of(target)
     state.pages[("status", 0, None)] = PageState(
         values={"info": {"count": 3, "temp": 21.5}}, notes=[Label("Check the lamps")]
     )
@@ -361,7 +163,7 @@ def test_panel_renders_every_block_in_narrow_and_wide_windows(
 ):
     # A device with one page shows it without tabs.
     monkeypatch.setattr(fake, "pages", lambda: (page,))
-    panel = AbbIbusPanel(lambda *args: None)
+    panel = _panel(lambda *args: None)
     target = device()
     state = _filled(panel, target)
     state.allow_changes = True
@@ -371,7 +173,7 @@ def test_panel_renders_every_block_in_narrow_and_wide_windows(
 
 
 def test_panel_renders_the_real_dali_gateway_pages():
-    panel = AbbIbusPanel(lambda *args: None)
+    panel = _panel(lambda *args: None)
     target = device()
     _render(panel, target)
 
@@ -416,9 +218,9 @@ def test_panel_renders_every_page_of_every_device(monkeypatch, example, page):
     monkeypatch.setattr(
         "xknxeditor.app.programming_abb_ibus.device_for", lambda app_id: example
     )
-    panel = AbbIbusPanel(lambda *args: None)
+    panel = _panel(lambda *args: None)
     target = device()
-    state = panel._state(target)
+    state = panel.sessions.of(target)
     state.allow_changes = True
     item = None if page.item is None else page.item.default
     state.pages[(page.key, 0, item)] = _filled_state(page)
@@ -432,9 +234,9 @@ def test_panel_renders_every_page_of_every_device(monkeypatch, example, page):
 
 def test_panel_for_another_application_shows_nothing(fake):
     calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
+    panel = _panel(lambda *args: calls.append(args))
     _render(panel, device("M-0002_A-1234-14-0000"))
-    assert not calls and not panel._states
+    assert not calls and not list(panel.sessions)
 
 
 def _click(monkeypatch, text, *, dialog=None, title="abb_ibus_confirm"):
@@ -453,7 +255,7 @@ def _click(monkeypatch, text, *, dialog=None, title="abb_ibus_confirm"):
 
 def test_actions_that_change_the_installation_need_the_consent(fake, monkeypatch):
     calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
+    panel = _panel(lambda *args: calls.append(args))
     target = device()
     _click(monkeypatch, "Blink")
     monkeypatch.setattr(fake, "pages", lambda: (_STATUS,))
@@ -461,121 +263,38 @@ def test_actions_that_change_the_installation_need_the_consent(fake, monkeypatch
     # Blink changes nothing: it runs without the consent.
     assert len(calls) == 1 and calls[0][2] == "Blink"
     calls.clear()
-    panel._state(target).busy = False
+    panel.sessions.of(target).busy = False
     _click(monkeypatch, "Reset", dialog=0)
     _render(panel, target, frames=1)
-    assert not calls and panel._state(target).pending is None
+    assert not calls and panel.sessions.of(target).question is None
 
 
 def test_a_confirmed_action_runs_after_the_dialog(fake, monkeypatch):
     calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
+    panel = _panel(lambda *args: calls.append(args))
     target = device()
-    state = panel._state(target)
+    state = panel.sessions.of(target)
     state.allow_changes = True
     monkeypatch.setattr(fake, "pages", lambda: (_STATUS,))
     # A button that asks first ends with "…".
     _click(monkeypatch, "Reset…")
     _render(panel, target, frames=1)
-    assert not calls and state.pending is not None
+    assert not calls and state.question is not None
     _click(monkeypatch, "", dialog=0)
     _render(panel, target, frames=1)
-    assert len(calls) == 1 and calls[0][2] == "Reset" and state.pending is None
-
-
-async def _read_with_changes(panel, target, state, calls):
-    for page in ("items", "status"):
-        panel.start(target, page, "read")
-        await _finish(calls)
-    key = ("items", 0, None, "rows")
-    state.edits[key] = {"0": {"level": 50}}
-    state.selected[key] = "0"
-    return key
-
-
-@pytest.mark.parametrize("row", ["0", "1"])  # the swap fails for row 1
-async def test_a_renumbering_action_forgets_what_the_rows_were(fake, row):
-    calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
-    target = device()
-    state = panel._state(target)
-    key = await _read_with_changes(panel, target, state, calls)
-    for action in ("switch", "identify"):
-        panel.start(target, "items", action, action=action, row="0")
-        await _finish(calls)
-    # Commands that leave the rows as they are keep what was changed and read.
-    assert state.edits[key] and state.selected[key] == "0"
-    assert ("items", 0, None) in state.pages
-    panel.start(target, "items", "swap", action="swap", row=row)
-    try:
-        await _finish(calls)
-    except IbusError:
-        calls[-1][3]()
-    # The rows may stand for other devices now, also after a swap gone wrong.
-    assert key not in state.edits and key not in state.selected
-    assert not state.pages
-
-
-async def test_a_read_after_new_addresses_keeps_no_other_page(fake):
-    """MCP gave the lamps other addresses while the read waited, and no frame was drawn since."""
-    calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
-    target = device()
-    state = panel._state(target)
-    key = await _read_with_changes(panel, target, state, calls)
-    panel._lamps.changed(target.node_id, 1)
-    panel.start(target, "status", "Read")
-    await _finish(calls)
-    # The other channel has lamps of its own.
-    assert state.edits[key] and ("items", 0, None) in state.pages
-    panel.start(target, "status", "Read")
-    panel._lamps.changed(target.node_id, 0)
-    await _finish(calls)
-    assert list(state.pages) == [("status", 0, None)]
-    assert key not in state.edits and key not in state.selected
-    assert not state.outdated
-
-
-@pytest.mark.parametrize("action", ["identify", "write"])
-async def test_a_click_on_rows_shown_before_new_addresses_is_refused(fake, action):
-    """MCP gave the lamps other addresses between the last frame and the click."""
-    calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
-    target = device()
-    state = panel._state(target)
-    key = await _read_with_changes(panel, target, state, calls)
-    panel._lamps.changed(target.node_id, 0)
-    row = "0" if action == "identify" else None
-    panel.start(target, "items", action, action=action, row=row)
-    with pytest.raises(ValueError, match="other addresses now"):
-        await _finish(calls)
-    assert not [call for call in fake.calls if call[0] == "run"]
-    assert key not in state.edits and not state.pages
-
-
-async def test_a_page_action_that_changes_the_device_drops_what_was_read(fake):
-    calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
-    target = device()
-    state = panel._state(target)
-    key = await _read_with_changes(panel, target, state, calls)
-    state.allow_changes = True
-    panel.start(target, "status", "reset", action="reset")
-    await _finish(calls)
-    # Every page may show other values now; changes not written stay.
-    assert not state.pages and state.edits[key]
+    assert len(calls) == 1 and calls[0][2] == "Reset" and state.question is None
 
 
 def test_a_periodic_refresh_waits_for_an_open_connection(fake, monkeypatch):
     calls = []
     open_ = [False]
-    panel = AbbIbusPanel(
+    panel = _panel(
         lambda *args: calls.append(args),
-        _clock=lambda: 100.0,
-        _connection_open=lambda: open_[0],
+        clock=lambda: 100.0,
+        connection_open=lambda: open_[0],
     )
     target = device()
-    state = panel._state(target)
+    state = panel.sessions.of(target)
     state.auto_refresh = True
     monkeypatch.setattr(fake, "pages", lambda: (_STATUS,))
     _render(panel, target, frames=1)
@@ -596,15 +315,15 @@ def test_inputs_and_buttons_tell_their_units_and_dialogs():
 
 
 def test_the_consent_is_asked_for(fake, monkeypatch):
-    panel = AbbIbusPanel(lambda *args: None)
+    panel = _panel(lambda *args: None)
     target = device()
-    state = panel._state(target)
+    state = panel.sessions.of(target)
     monkeypatch.setattr(
         imgui, "checkbox", lambda text, value: (text == S.ALLOW_CHANGES_OPTION, True)
     )
     _click(monkeypatch, "", dialog=None)
     _render(panel, target, frames=1)
-    assert state.asking_changes is False and state.allow_changes is False
+    assert panel.shown(state).asking_changes is False and state.allow_changes is False
     monkeypatch.setattr(imgui, "checkbox", lambda text, value: (False, value))
     _click(monkeypatch, "", dialog=0, title="abb_ibus_allow")
     _render(panel, target, frames=1)
@@ -614,9 +333,9 @@ def test_the_consent_is_asked_for(fake, monkeypatch):
 def test_auto_refresh_reads_the_page_again(fake, monkeypatch):
     calls = []
     now = [100.0]
-    panel = AbbIbusPanel(lambda *args: calls.append(args), _clock=lambda: now[0])
+    panel = _panel(lambda *args: calls.append(args), clock=lambda: now[0])
     target = device()
-    state = panel._state(target)
+    state = panel.sessions.of(target)
     state.auto_refresh = True
     state.finished = 98.0
     monkeypatch.setattr(fake, "pages", lambda: (_STATUS,))
@@ -661,10 +380,11 @@ class _Chosen:
 def _load(monkeypatch, panel, target, read):
     """Press Load Device Descriptions, choose a file and let ``read`` read it."""
     prefix = "editor_gui.plugins.project.ui.abb_ibus"
+    session = "xknxeditor.app.plugins.project.abb_ibus.session"
     monkeypatch.setattr(
         f"{prefix}.file_dialogs.open_file", lambda *_, **__: _Chosen(["tool.msi"])
     )
-    monkeypatch.setattr(f"{prefix}.read_descriptions", read)
+    monkeypatch.setattr(f"{session}.read_descriptions", read)
 
     def now(work):
         future = Future()
@@ -674,7 +394,7 @@ def _load(monkeypatch, panel, target, read):
             future.set_exception(exc)
         return future
 
-    monkeypatch.setattr(f"{prefix}._in_thread", now)
+    monkeypatch.setattr(f"{session}._in_thread", now)
     _click(monkeypatch, S.LOAD_DESCRIPTIONS)
     _render(panel, target, frames=1)
     monkeypatch.setattr(imgui, "button", lambda *_: False)
@@ -684,9 +404,9 @@ def _load(monkeypatch, panel, target, read):
 def test_the_descriptions_a_device_lacks_are_loaded_and_kept(
     lacking, monkeypatch, tmp_path
 ):
-    panel = AbbIbusPanel(lambda *args: None, _folder=lambda: tmp_path)
+    panel = _panel(lambda *args: None, folder=tmp_path)
     target = device()
-    state = panel._state(target)
+    state = panel.sessions.of(target)
     state.pages[("dali", 0, None)] = PageState(notes=[sahs.DESCRIPTIONS_NEEDED])
     _load(monkeypatch, panel, target, lambda path: _files(lacking.definition))
     assert missing_descriptions(lacking) is None
@@ -696,14 +416,14 @@ def test_the_descriptions_a_device_lacks_are_loaded_and_kept(
 
 
 def test_a_file_without_descriptions_shows_why(lacking, monkeypatch, tmp_path):
-    panel = AbbIbusPanel(lambda *args: None, _folder=lambda: tmp_path)
+    panel = _panel(lambda *args: None, folder=tmp_path)
 
     def refuse(path):
         raise ValueError("No device descriptions of ABB's i-bus Tool found")
 
     _load(monkeypatch, panel, device(), refuse)
-    assert panel._loading.failed
-    assert panel._loading.message == S.DESCRIPTIONS_FAILED.format(
+    assert panel._loader.failed
+    assert panel._loader.message == S.DESCRIPTIONS_FAILED.format(
         error="No device descriptions of ABB's i-bus Tool found"
     )
     assert missing_descriptions(lacking) is not None
@@ -711,13 +431,13 @@ def test_a_file_without_descriptions_shows_why(lacking, monkeypatch, tmp_path):
 
 
 def test_a_damaged_file_does_not_end_the_tab(lacking, monkeypatch, tmp_path):
-    panel = AbbIbusPanel(lambda *args: None, _folder=lambda: tmp_path)
+    panel = _panel(lambda *args: None, folder=tmp_path)
 
     def damaged(path):
         raise IndexError("no such section")
 
     _load(monkeypatch, panel, device(), damaged)
-    assert panel._loading.failed and "no such section" in panel._loading.message
+    assert panel._loader.failed and "no such section" in panel._loader.message
     # Another file can be chosen.
     _load(monkeypatch, panel, device(), lambda path: _files(lacking.definition))
     assert missing_descriptions(lacking) is None
@@ -726,10 +446,10 @@ def test_a_damaged_file_does_not_end_the_tab(lacking, monkeypatch, tmp_path):
 def test_descriptions_of_other_devices_are_kept_but_named(
     lacking, monkeypatch, tmp_path
 ):
-    panel = AbbIbusPanel(lambda *args: None, _folder=lambda: tmp_path)
+    panel = _panel(lambda *args: None, folder=tmp_path)
     _load(monkeypatch, panel, device(), lambda path: _files("T_1_0"))
-    assert not panel._loading.failed
-    assert panel._loading.message == S.DESCRIPTIONS_NOT_FOR_DEVICE.format(
+    assert not panel._loader.failed
+    assert panel._loader.message == S.DESCRIPTIONS_NOT_FOR_DEVICE.format(
         families=sahs.FAMILY
     )
     assert missing_descriptions(lacking) is not None
@@ -744,57 +464,8 @@ def test_a_device_with_its_descriptions_offers_nothing_to_load(lacking, monkeypa
         lambda *args, **kwargs: opened.append(args),
     )
     _click(monkeypatch, S.LOAD_DESCRIPTIONS)
-    _render(AbbIbusPanel(lambda *args: None), device(), frames=1)
+    _render(_panel(lambda *args: None), device(), frames=1)
     assert not opened
-
-
-def test_the_kept_descriptions_load_at_the_next_start(lacking, tmp_path):
-    assert restore_descriptions(tmp_path) == ()
-    assert keep_descriptions(_files(lacking.definition), tmp_path) == (sahs.FAMILY,)
-    _epos.clear_descriptions()
-    assert restore_descriptions(tmp_path) == (sahs.FAMILY,)
-    assert missing_descriptions(lacking) is None
-    assert missing_descriptions(ngfc.examples()[0]) is not None
-    (tmp_path / DESCRIPTIONS_FILE).write_bytes(b"damaged")
-    _epos.clear_descriptions()
-    assert restore_descriptions(tmp_path) == ()
-
-
-def test_descriptions_that_cannot_be_kept_are_not_loaded(lacking, tmp_path):
-    other = ngfc.examples()[0]
-    kept = description_files(
-        ngfc.FAMILY, other.definition, (Fn(0xE001),), {1: (0xE001,)}
-    )
-    assert keep_descriptions(kept, tmp_path) == (ngfc.FAMILY,)
-    with pytest.raises(OSError):
-        keep_descriptions(_files(lacking.definition), tmp_path / "gone")
-    # As at the next start: the descriptions kept before, not the new ones.
-    assert missing_descriptions(lacking) is not None
-    assert missing_descriptions(other) is None
-    assert not (tmp_path / "gone").exists()
-
-
-def test_report_text():
-    assert report_text(REPORT, str, "Gateway", "1.1.20") == (
-        "Gateway\n"
-        "Individual Address: 1.1.20\n"
-        "\n"
-        "Output A\n"
-        "Check the lamps\n"
-        "\n"
-        "Information\n"
-        "Count: 3\n"
-        "Temperature: 21.5 °C\n"
-        "\n"
-        "Rows\n"
-        "#   Level (%)  Kind\n"
-        "1   40         Lamp\n"
-        "12  100\n"
-    )
-    # Every label goes through the translation, the values read do not.
-    translated = report_text(REPORT, str.upper, "", "1.1.20").splitlines()
-    assert translated[:3] == ["INDIVIDUAL ADDRESS: 1.1.20", "", "OUTPUT A"]
-    assert "COUNT: 3" in translated and "1   40         LAMP" in translated
 
 
 class _Saved:
@@ -812,10 +483,10 @@ class _Saved:
 async def test_a_report_read_is_saved_as_text(fake, monkeypatch, tmp_path):
     monkeypatch.setattr(fake, "pages", lambda: (REPORT_PAGE,))
     calls = []
-    panel = AbbIbusPanel(lambda *args: calls.append(args))
+    panel = _panel(lambda *args: calls.append(args))
     target = device()
-    state = panel._state(target)
-    panel.start(target, "report", "Save Report…", action="save_report")
+    state = panel.sessions.of(target)
+    state.run("report", "save_report", seen=state.seen)
     assert await _finish(calls) is REPORT
     assert state.report is REPORT and not state.pages
     asked = []
@@ -832,21 +503,28 @@ async def test_a_report_read_is_saved_as_text(fake, monkeypatch, tmp_path):
     assert asked == [(S.SAVE_REPORT, "Report_1.txt", [S.TEXT_FILES, "*.txt"])]
     saved = tmp_path / "dali.txt"
     assert saved.read_text("utf-8") == report_text(REPORT, label, "Gateway", "1.1.20")
-    assert state.report is None and not state.saving.failed
-    assert state.saving.message == S.REPORT_SAVED.format(path=str(saved))
+    assert state.report is None and not panel.shown(state).saving.failed
+    assert panel.shown(state).saving.message == S.REPORT_SAVED.format(path=str(saved))
     # A folder that is not there.
     dialog = _Saved(str(tmp_path / "missing" / "dali.txt"))
     state.report = REPORT
     _render(panel, target, frames=1)
-    assert state.saving.failed and "missing" in state.saving.message
+    assert (
+        panel.shown(state).saving.failed
+        and "missing" in panel.shown(state).saving.message
+    )
     # A report read while the dialog is open waits for it; a cancelled one saves nothing.
     dialog = _Saved("", ready=False)
     state.report = REPORT
     _render(panel, target, frames=1)
     state.report = REPORT
     _render(panel, target, frames=1)
-    assert len(asked) == 3 and state.report is REPORT and not state.saving.message
+    assert (
+        len(asked) == 3
+        and state.report is REPORT
+        and not panel.shown(state).saving.message
+    )
     dialog.is_ready = True
     _render(panel, target, frames=1)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["dali.txt"]
-    assert not state.saving.message and not state.saving.text
+    assert not panel.shown(state).saving.message and not panel.shown(state).saving.text

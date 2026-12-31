@@ -329,8 +329,13 @@ def _dali() -> Callable[[], None]:
 
 
 def _abb() -> Callable[[], None]:
-    state: Any = SimpleNamespace(pending=MagicMock())
-    return lambda: AbbIbusPanel._confirm(MagicMock(), MagicMock(), state)
+    session = MagicMock()
+
+    def answer(_question: object, _yes: bool) -> None:
+        session.question = None
+
+    session.answer = answer
+    return lambda: AbbIbusPanel._confirm(MagicMock(), session)
 
 
 def _siemens() -> Callable[[], None]:
