@@ -1,0 +1,271 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "Mantık Projesini Aç…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "Gira Project Assistant'ın bir .gpa projesi veya X1'in bir dışa aktarımı"
+
+msgid "Save Edited Logic As…"
+msgstr "Düzenlenen Mantığı Farklı Kaydet…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "Değişiklikler yeni bir dosyaya yazılır; açılan dosya değişmeden kalır. Yapay zekâ araçları mantığı, veri noktalarını ve kutucukları MCP üzerinden düzenler."
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Gira projeleri (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "Yüklü mantık yok. Bir .gpa projesi veya X1'in bir dışa aktarımını açın."
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} değişiklik kaydedilmedi"
+msgstr[1] "{count} değişiklik kaydedilmedi"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "Proje kapatıldı; Gira X1 mantığındaki {count} değişiklik kaydedilmedi"
+msgstr[1] "Proje kapatıldı; Gira X1 mantığındaki {count} değişiklik kaydedilmedi"
+
+msgid "Logic Pages"
+msgstr "Mantık Sayfaları"
+
+msgid "Checks"
+msgstr "Denetimler"
+
+msgid "Group Addresses"
+msgstr "Grup Adresleri"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "State"
+msgstr "Durum"
+
+msgid "Nodes"
+msgstr "Bloklar"
+
+msgid "Connections"
+msgstr "Bağlantılar"
+
+msgid "Severity"
+msgstr "Önem Derecesi"
+
+msgid "Code"
+msgstr "Kod"
+
+msgid "Page"
+msgstr "Sayfa"
+
+msgid "Node"
+msgstr "Blok"
+
+msgid "Message"
+msgstr "Mesaj"
+
+msgid "Address"
+msgstr "Adres"
+
+msgid "Name in Project"
+msgstr "Projedeki Ad"
+
+msgid "Data Points"
+msgstr "Veri Noktaları"
+
+msgid "Sent By"
+msgstr "Gönderen"
+
+msgid "Triggers"
+msgstr "Tetikler"
+
+msgid "Use"
+msgstr "Kullanım"
+
+msgid "Runs"
+msgstr "Çalışıyor"
+
+msgid "Switched off"
+msgstr "Kapalı"
+
+msgid "On no device"
+msgstr "Hiçbir cihazda değil"
+
+msgid "Error"
+msgstr "Hata"
+
+msgid "Warning"
+msgstr "Uyarı"
+
+msgid "Info"
+msgstr "Bilgi"
+
+msgid "No findings"
+msgstr "Bulgu yok"
+
+msgid "Not in the project"
+msgstr "Projede yok"
+
+msgid "The running logic pages use no group addresses."
+msgstr "Çalışan mantık sayfaları grup adresi kullanmıyor."
+
+msgid "Sends on it"
+msgstr "Bu adrese gönderir"
+
+msgid "Triggered by it"
+msgstr "Onun tarafından tetiklenir"
+
+msgid "Logic loaded: {name}"
+msgstr "Mantık yüklendi: {name}"
+
+msgid "Logic saved to {path}"
+msgstr "Mantık kaydedildi: {path}"
+
+msgid "Discard Logic Edits"
+msgstr "Mantık Değişikliklerini At"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "Yüklenen mantıkta kaydedilmemiş değişiklikler var. Diğer dosya açılsın ve değişiklikler atılsın mı?"
+
+msgid "Discard and Open"
+msgstr "At ve Aç"
+
+msgid "Loading the Gira X1 logic"
+msgstr "Gira X1 mantığı yükleniyor"
+
+msgid "Saving the Gira X1 logic"
+msgstr "Gira X1 mantığı kaydediliyor"
+
+msgid "Tiles"
+msgstr "Kutucuklar"
+
+msgid "Sends On"
+msgstr "Gönderdiği Adres"
+
+msgid "Reads From"
+msgstr "Okuduğu Adres"
+
+msgid "Listens To"
+msgstr "Dinlediği Adres"
+
+msgid "Type"
+msgstr "Tip"
+
+msgid "Logical Name"
+msgstr "Mantıksal Ad"
+
+msgid "Device"
+msgstr "Cihaz"
+
+msgid "Status"
+msgstr "Durum"
+
+msgid "New Name"
+msgstr "Yeni Ad"
+
+msgid "Timers"
+msgstr "Zamanlayıcılar"
+
+msgid "Rooms"
+msgstr "Odalar"
+
+msgid "Check"
+msgstr "Kontrol"
+
+msgid "Details"
+msgstr "Detaylar"
+
+msgid "The project has no KNX data points."
+msgstr "Projede KNX veri noktası yok."
+
+msgid "The project has no tiles."
+msgstr "Projede kutucuk yok."
+
+msgid "Same"
+msgstr "Aynı"
+
+msgid "Different"
+msgstr "Farklı"
+
+msgid "Only the spaces differ"
+msgstr "Yalnızca boşluklar farklı"
+
+msgid "Its group addresses have different names"
+msgstr "Grup adreslerinin adları farklı"
+
+msgid "Another data point sends on its group address too"
+msgstr "Başka bir veri noktası da grup adresine gönderiyor"
+
+msgid "Take Names from the KNX Project…"
+msgstr "Adları KNX Projesinden Al…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "Grup adresi KNX projesinde başka bir ada sahip veri noktalarını yeniden adlandırır. Mantıksal adları kalır, böylece kutucuklar ve mantık onları korur."
+
+msgid "Take Names from the KNX Project"
+msgstr "Adları KNX Projesinden Al"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} veri noktası KNX projesindeki grup adresinin adını alır."
+msgstr[1] "{count} veri noktası KNX projesindeki grup adreslerinin adlarını alır."
+
+msgid "Rename"
+msgstr "Yeniden Adlandır"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "{count} veri noktası yeniden adlandırıldı"
+msgstr[1] "{count} veri noktası yeniden adlandırıldı"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "Veri noktaları bu arada değişti; adlarına yeniden bakın."
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "Gira X1 veri noktaları yeniden adlandırılıyor"
+
+msgid "Export CSV…"
+msgstr "CSV Dışa Aktar…"
+
+msgid "Export Data Points"
+msgstr "Veri Noktalarını Dışa Aktar"
+
+msgid "Data points exported to {path}"
+msgstr "Veri noktaları {path} konumuna aktarıldı"
+
+msgid "Data Points and Tiles"
+msgstr "Veri Noktaları ve Kutucuklar"
+
+msgid "Data points of different types on one address"
+msgstr "Bir adreste farklı türde veri noktaları"
+
+msgid "Several data points send on one address"
+msgstr "Birden çok veri noktası bir adrese gönderiyor"
+
+msgid "Data point without a group address"
+msgstr "Grup adresi olmayan veri noktası"
+
+msgid "Data point nothing uses"
+msgstr "Hiçbir şeyin kullanmadığı veri noktası"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "Veri noktasına bağlı olmayan kutucuk yuvası"
+
+msgid "Password of the Gira Project"
+msgstr "Gira Projesinin Parolası"
+
+msgid "The file is protected by a password."
+msgstr "Dosya bir parolayla korunuyor."
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "Parolasıyla açıldı; düzenlenen mantık parolasız kaydedilir."
