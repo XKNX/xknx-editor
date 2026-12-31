@@ -201,6 +201,9 @@ msgstr[1] "{count} távirat"
 msgid "Data Type:"
 msgstr "Adattípus:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Fel és Le billentyű: a korábban elküldöttek visszahozása"
+
 msgid "Enter a group address to send to it."
 msgstr "Adjon meg egy csoportcímet, hogy küldhessen rá."
 
@@ -398,6 +401,9 @@ msgstr "Távirattípus"
 
 msgid "Telegram Type (Short)"
 msgstr "Távirattípus (rövid)"
+
+msgid "Response"
+msgstr "Válasz"
 
 msgid "Address"
 msgstr "Cím"

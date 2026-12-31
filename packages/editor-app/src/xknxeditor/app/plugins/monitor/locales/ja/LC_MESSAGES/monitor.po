@@ -68,6 +68,9 @@ msgstr "例：1/2/3"
 msgid "Data Type:"
 msgstr "データ・タイプ："
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "上下キー：以前に送信した内容を呼び出す"
+
 msgid "Enter a group address to send to it."
 msgstr "送信先のグループ・アドレスを入力してください。"
 
@@ -352,6 +355,9 @@ msgstr "テレグラム・タイプ"
 
 msgid "Telegram Type (Short)"
 msgstr "テレグラム・タイプ（短縮）"
+
+msgid "Response"
+msgstr "応答"
 
 msgid "DPT"
 msgstr "DPT"

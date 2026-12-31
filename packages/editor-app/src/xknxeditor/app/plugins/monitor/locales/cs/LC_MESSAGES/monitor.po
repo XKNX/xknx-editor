@@ -70,6 +70,9 @@ msgstr "např. 1/2/3"
 msgid "Data Type:"
 msgstr "Datový typ:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Klávesy Nahoru a Dolů: vrátit dříve odeslané"
+
 msgid "Enter a group address to send to it."
 msgstr "Zadejte skupinovou adresu, na kterou se má odeslat."
 
@@ -354,6 +357,9 @@ msgstr "Typ telegramu"
 
 msgid "Telegram Type (Short)"
 msgstr "Typ telegramu (krátce)"
+
+msgid "Response"
+msgstr "Odpověď"
 
 msgid "DPT"
 msgstr "DPT"

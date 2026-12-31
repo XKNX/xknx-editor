@@ -69,6 +69,9 @@ msgstr "π.χ. 1/2/3"
 msgid "Data Type:"
 msgstr "Τύπος δεδομένων:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Πλήκτρα Πάνω και Κάτω: επαναφορά όσων στάλθηκαν προηγουμένως"
+
 msgid "Enter a group address to send to it."
 msgstr "Εισαγάγετε μια διεύθυνση ομάδας για αποστολή σε αυτήν."
 
@@ -353,6 +356,9 @@ msgstr "Τύπος Τηλεγραφήματος"
 
 msgid "Telegram Type (Short)"
 msgstr "Τύπος Τηλεγραφήματος (Σύντομος)"
+
+msgid "Response"
+msgstr "Απάντηση"
 
 msgid "DPT"
 msgstr "DPT"

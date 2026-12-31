@@ -69,6 +69,9 @@ msgstr "t.ex. 1/2/3"
 msgid "Data Type:"
 msgstr "Datatyp:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Tangenterna Uppil och Nedpil: hämta tillbaka det som skickats tidigare"
+
 msgid "Enter a group address to send to it."
 msgstr "Ange en gruppadress för att skicka till den."
 
@@ -353,6 +356,9 @@ msgstr "Telegramtyp"
 
 msgid "Telegram Type (Short)"
 msgstr "Telegramtyp (kort)"
+
+msgid "Response"
+msgstr "Svar"
 
 msgid "DPT"
 msgstr "DPT"

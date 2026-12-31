@@ -143,6 +143,10 @@ class MonitorStrings:
         return _("e.g. 1/2/3")
 
     @property
+    def MONITOR_HISTORY_KEYS(self) -> str:
+        return _("Up and Down keys: bring back what was sent before")
+
+    @property
     def MONITOR_TYPE_LABEL(self) -> str:
         return _("Data Type:")
 
@@ -641,6 +645,15 @@ class MonitorStrings:
     @property
     def ACTIVITY_COL_VALUE(self) -> str:
         return _("Value")
+
+    @property
+    def OBJECTS_COL_KIND(self) -> str:
+        return _("Telegram Type")
+
+    @property
+    def OBJECTS_RESPONSE(self) -> str:
+        # The kind of a telegram: the answer to a read, beside "Write".
+        return _("Response")
 
     @property
     def ACTIVITY_COL_TIME(self) -> str:

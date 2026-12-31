@@ -70,6 +70,9 @@ msgstr "np. 1/2/3"
 msgid "Data Type:"
 msgstr "Typ danych:"
 
+msgid "Up and Down keys: bring back what was sent before"
+msgstr "Klawisze W górę i W dół: przywołanie wcześniej wysłanych danych"
+
 msgid "Enter a group address to send to it."
 msgstr "Aby wysłać telegram, należy wpisać adres grupowy."
 
@@ -354,6 +357,9 @@ msgstr "Typ telegramu"
 
 msgid "Telegram Type (Short)"
 msgstr "Typ telegramu (krótki)"
+
+msgid "Response"
+msgstr "Odpowiedź"
 
 msgid "DPT"
 msgstr "DPT"
