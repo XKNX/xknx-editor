@@ -162,7 +162,7 @@ def _program_little_endian(app: ApplicationProgram) -> bool:
 
     Read from the static options' ``ParameterByteOrder`` (default big-endian). A program that
     names ABB's byte swapper as its download plug-in is little-endian whatever its options say:
-    its data is big-endian, and the plug-in swaps it for the device.
+    the device holds its numbers that way.
     """
     extension = getattr(app.static, "extension", None)
     if is_byte_swapper(getattr(extension, "ets_download_plugin", None)):

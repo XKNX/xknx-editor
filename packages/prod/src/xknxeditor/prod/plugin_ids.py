@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import re
 
-# ABB's download plug-in for programs from before ETS4: it swaps the octets of the numbers while
-# it downloads, so the device holds them little-endian.
+# ABB's download plug-in for programs from before ETS4, the byte swapper: a device with such a
+# program holds its numbers little-endian.
 BYTE_SWAPPER = frozenset(
     {"15053D1A12DE462AAEE9E967A27EFF5B", "A81BCB7611334316929D1409CEA0EC4D"}
 )
