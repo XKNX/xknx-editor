@@ -1285,6 +1285,15 @@ msgstr "Viltu skrifa yfir verkforritið (þetta getur tekið nokkrar mínútur)?
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Verkforritið sem er hlaðið í tækið samræmist ekki verkforritinu í verkefninu. Þú getur reynt fulla niðurhleðslu í stað hlutaniðurhleðslu."
 
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Ekki hlaðið í tækinu: {tables}. Hlutaniðurhleðsla hleður þessu ekki, svo ekkert var skrifað. Hlaðið öllu forritinu ({scope})."
+
+msgid "address table"
+msgstr "vistfangatafla"
+
+msgid "association table"
+msgstr "tengitafla"
+
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Þetta tæki þarf KNX-grunngögnin, sem ekki hefur enn tekist að sækja. Ræstu aðgerðina aftur þegar ritillinn er kominn með nettengingu."
 

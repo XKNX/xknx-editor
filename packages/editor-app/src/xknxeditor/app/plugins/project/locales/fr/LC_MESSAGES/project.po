@@ -1825,6 +1825,15 @@ msgstr "Souhaitez-vous écraser le programme d'application (cela peut prendre pl
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Le programme d'application actuellement chargé dans le participant ne correspond pas au programme d'application projeté. Vous pouvez essayer un téléchargement complet au lieu d'un téléchargement partiel."
 
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "Non chargé dans le participant : {tables}. Un téléchargement partiel ne charge pas cet élément, rien n'a donc été écrit. Chargez l'application entière ({scope})."
+
+msgid "address table"
+msgstr "table d'adresses"
+
+msgid "association table"
+msgstr "table d'association"
+
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "Ce participant nécessite les données de base KNX, qui n'ont pas encore pu être téléchargées. Relancez l'opération dès que l'éditeur dispose d'une connexion Internet."
 

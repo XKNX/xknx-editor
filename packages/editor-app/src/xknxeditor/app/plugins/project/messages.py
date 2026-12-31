@@ -2888,6 +2888,21 @@ class ProjectMessages:
         )
 
     @property
+    def GROUP_TABLES_NOT_LOADED(self) -> str:
+        return _(
+            "Not loaded in the device: {tables}. A partial download does not load this, so "
+            "nothing was written. Load the whole application ({scope})."
+        )
+
+    @property
+    def TABLE_NAME_ADDRESS(self) -> str:
+        return _("address table")
+
+    @property
+    def TABLE_NAME_ASSOCIATION(self) -> str:
+        return _("association table")
+
+    @property
     def MASTER_DATA_REQUIRED(self) -> str:
         return _(
             "This device needs the KNX master data, which could not be downloaded yet. "

@@ -1809,6 +1809,15 @@ msgstr "アプリケーションプログラムを上書きしますか（数分
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "現在デバイスにロードされているアプリケーションプログラムは、プロジェクトのアプリケーションプログラムと一致しません。部分ダウンロードの代わりに完全ダウンロードをお試しください。"
 
+msgid "Not loaded in the device: {tables}. A partial download does not load this, so nothing was written. Load the whole application ({scope})."
+msgstr "デバイスにロードされていません：{tables}。部分ダウンロードではロードされないため、何も書き込まれませんでした。アプリケーション全体をロードしてください（{scope}）。"
+
+msgid "address table"
+msgstr "アドレス・テーブル"
+
+msgid "association table"
+msgstr "関連テーブル"
+
 msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
 msgstr "このデバイスには KNX マスターデータが必要ですが、まだダウンロードできていません。エディターがインターネットに接続されたら、操作をもう一度開始してください。"
 
