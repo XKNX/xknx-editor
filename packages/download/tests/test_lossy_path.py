@@ -56,6 +56,13 @@ _KEY = bytes(range(16))
 _download = importlib.import_module("xknxeditor.download.download")
 
 
+def _reads_manufacturer(payload: APCI) -> bool:
+    return isinstance(payload, PropertyValueRead) and (
+        payload.object_index,
+        payload.property_id,
+    ) == (0, 12)
+
+
 class _Path:
     """The way to the device. It loses the frames longer than ``limit`` octets, or only the
     device's (``answers_only``), and the exchange ``lose`` picks. A lost frame ends the connection:
@@ -120,8 +127,11 @@ class _Path:
         return answer
 
     def digest(self) -> tuple[int, str]:
-        octets = b"".join(bytes(payload.to_knx()) for payload in self.sent)
-        return len(self.sent), hashlib.sha256(octets).hexdigest()[:16]
+        """Of what was sent, without the one read of the manufacturer."""
+        sent = [payload for payload in self.sent if not _reads_manufacturer(payload)]
+        assert len(sent) == len(self.sent) - 1
+        octets = b"".join(bytes(payload.to_knx()) for payload in sent)
+        return len(sent), hashlib.sha256(octets).hexdigest()[:16]
 
 
 @pytest.fixture(autouse=True)

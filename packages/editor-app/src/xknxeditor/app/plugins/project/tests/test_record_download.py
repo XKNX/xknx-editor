@@ -432,7 +432,7 @@ def test_a_changed_ip_secure_password_has_to_be_loaded(
         assert service.pending_downloads() == {}
 
 
-def test_an_unloaded_group_table_makes_the_next_partial_download_load_the_application(
+def test_a_device_that_is_not_loaded_gets_the_application_with_the_next_partial_download(
     loaded: tuple[ProjectService, Any],
 ) -> None:
     from xknxeditor.download.scope import DownloadScope
@@ -442,7 +442,7 @@ def test_an_unloaded_group_table_makes_the_next_partial_download_load_the_applic
     service.record_download(node, "full", _SERIAL)
     # Recorded while the queue still holds the device.
     service.set_programming_guard(lambda _: "busy")
-    service.record_group_tables_not_loaded(node)
+    service.record_application_not_loaded(node)
     service.set_programming_guard(lambda _: None)
 
     lost = {"application_program", "group_communication"}

@@ -2,11 +2,8 @@
 
 **Connection** (`connection/`):
 
-- Tunneling/routing connect.
-- `GatewayScanner` discovery.
-- **Startup auto-connect** to preferred/first gateway (`autostart()`).
-- Settings persisted via `packages/editor-app/src/xknxeditor/app/settings.py`.
-- Management procedures (individual address read/write, serial write).
+- **Startup** (`autostart()`): on the first start nothing is searched or connected before the user has answered whether to; later Connect at Startup decides, and `--no-connect` always prevents it. It takes the interface used last, else the gateway clicked last, else the first one found. When the last one was a USB interface, no gateway takes its place.
+- **Settings**: `packages/editor-app/src/xknxeditor/app/plugins/connection/settings_store.py` reads and writes them, without applying them to the open connection.
 
 ## Timeouts
 
@@ -27,6 +24,6 @@ An interface once connected with **KNX IP Secure** (`packages/editor-app/src/xkn
 **KNX Data Secure** of the connection (`ConnectionService.data_secure`, `group_security.ConnectionDataSecure`): the keys of every project group address that has one, else the keyring's.
 
 - Plain telegrams are always taken, secured ones decrypted (also from senders not known yet).
-- A read or write on a group address secured in every domain it takes part in, or on one secured in some domains only when secured in the domain of the connection's own line, is sent by a device commissioned securely that sends on it (`ProjectService.secure_group_sender`, Group Object Diagnostics `xknxeditor.download.group_object_diagnostics`; refused when none can, `secure_sender_refusal`).
+- A read or write on a group address secured in every domain it takes part in, or on one secured in some domains only when secured in the domain of the connection's own line (through an RF interface: of the RF segment with its domain address), is sent by a device commissioned securely that sends on it (`ProjectService.secure_group_sender`, Group Object Diagnostics `xknxeditor.download.group_object_diagnostics`; refused when none can, `secure_sender_refusal`).
 - With only a keyring the connection secures it itself.
 - MCP `project_get_group_address_security` explains a group address's security per domain.

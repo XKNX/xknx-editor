@@ -5,10 +5,10 @@ objects, and the imported variables in the device's binary data. Each change is 
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from functools import cached_property
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from xknxeditor.app.concurrency import revision_cached_by_args
 from xknxeditor.app.device import ComObject, Device, device_label
@@ -37,6 +37,7 @@ if TYPE_CHECKING:
 _TOKEN = re.compile(r"^DPS?T-(\d+)(?:-(\d+))?$")
 _FLAGS = ("communication", "read", "write", "transmit", "update", "read_on_init")
 _MOVED_FLAGS = ("read", "transmit", "update", "write")
+_TEXTS = ("text_override", "function_text_override")
 
 
 class CarelConfirmation(Exception):
@@ -85,7 +86,10 @@ class _ObjectState:
     flags: dict[str, bool]
     datapoint_type: str | None
     links: list[tuple[int, bool]]
-    priority: str
+    # As stored: None is the application's default.
+    priority: str | None
+    description: str | None
+    texts: dict[str, str | None]
 
 
 # The keys of the last applications, by the identity of their indexer (it has no weak
@@ -271,11 +275,14 @@ class CarelMixin(Declared):
         co = _object_of(device, number)
         if co is None:
             return None
+        row = self._find_com_object_row(co.db_id) if co.db_id is not None else None
         return _ObjectState(
             {f: getattr(co.flags, f) for f in _FLAGS},
             co.datapoint_type_override,
             self._carel_links(device, number),
-            co.priority,
+            priority=row.priority if row is not None else None,
+            description=row.description_override if row is not None else None,
+            texts={name: getattr(row, name, None) for name in _TEXTS},
         )
 
     def _carel_set_flags(
@@ -287,11 +294,40 @@ class CarelMixin(Declared):
             if co is not None and getattr(co.flags, flag) != value:
                 self.set_flag(device, co.id, flag, value)
 
-    def _carel_set_priority(self, node_id: int, number: int, priority: str) -> None:
-        device = self._carel_device(node_id)
-        co = _object_of(device, number)
-        if co is not None and priority and co.priority != priority:
-            self.set_com_object_priority(device, co.id, priority)
+    def _carel_set_own(
+        self, node_id: int, states: Mapping[int, _ObjectState | None]
+    ) -> None:
+        """Give the objects the priority, the description and the texts of ``states`` by number;
+        what a state does not have (None: nothing) goes back to the application's default."""
+        if self._pid is None or not states:
+            return
+        objects = {co.number: co for co in self._carel_device(node_id).com_objects}
+        texts: list[list[Any]] = []
+        for number, state in states.items():
+            co = objects.get(number)
+            row = (
+                self._find_com_object_row(co.db_id)
+                if co is not None and co.db_id is not None
+                else None
+            )
+            if row is None:
+                continue
+            target = self._object_history_target_of(row.id)
+            self._svc.set_com_object_priority(
+                self._pid, row.id, state.priority if state else None, target=target
+            )
+            self._svc.set_com_object_description(
+                self._pid, row.id, state.description if state else None, target=target
+            )
+            changed = {
+                name: value
+                for name in _TEXTS
+                if getattr(row, name) != (value := state.texts[name] if state else None)
+            }
+            if changed:
+                texts.append(["com_object", row.id, changed])
+        self._svc.set_fields(self._pid, texts)
+        self._bump_device(node_id)
 
     def _carel_set_type(self, node_id: int, number: int, token: str | None) -> None:
         device = self._carel_device(node_id)
@@ -499,8 +535,8 @@ class CarelMixin(Declared):
         self, node_id: int, number: int, *, confirmed: bool = False
     ) -> None:
         """Delete the datapoint on object ``number``: the later ones move down by one object
-        with their group objects' flags, data point types and links (asks first when the
-        deleted one has links)."""
+        with what is set on their group objects: flags, data point types, links, priority,
+        description and texts. Asks first when the deleted one has links."""
         device = self._carel_device(node_id)
         if self._carel_links(device, number):
             self._carel_confirm(confirmed, S.REMOVE_LINKS_TITLE, S.CONFIRM_REMOVE_LINKS)
@@ -528,6 +564,9 @@ class CarelMixin(Declared):
                 )
                 self._carel_set_type(node_id, target, state.datapoint_type)
                 self._carel_set_links(node_id, target, state.links)
+            self._carel_set_own(
+                node_id, {target: before.get(source) for source, target in moves}
+            )
 
         self._carel_change(node_id, S.HISTORY_DELETE, change, objects=objects)
 
@@ -553,7 +592,7 @@ class CarelMixin(Declared):
     ) -> None:
         """Set the KNX type of a datapoint by its data point type (``DPT-9``, ``DPST-5-1``):
         a type of another size changes the group object (asks first when it has links), whose
-        flags stay."""
+        flags, priority, description and texts stay."""
         main, sub = _parse_type(token)
         knx_type = rules.knx_type_of(main, sub)
         device = self._carel_device(node_id)
@@ -572,7 +611,7 @@ class CarelMixin(Declared):
         def objects(_result: None) -> None:
             if resized and state is not None:
                 self._carel_set_flags(node_id, number, state.flags)
-                self._carel_set_priority(node_id, number, state.priority)
+                self._carel_set_own(node_id, {number: state})
             self._carel_set_type(node_id, number, rules.datapoint_type(main, sub))
 
         self._carel_change(node_id, S.HISTORY_CHANGE, change, objects=objects)

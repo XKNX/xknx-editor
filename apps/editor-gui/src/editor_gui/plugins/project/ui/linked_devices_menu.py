@@ -1,0 +1,63 @@
+"""The "Program Linked Devices" submenu of the Group Addresses tree."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+
+from imgui_bundle import imgui
+
+from editor_gui.plugins.project.strings import S
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import LinkedDevice
+from xknxeditor.download.scope import DownloadScope
+
+
+@dataclass(frozen=True, slots=True)
+class LinkedDownloads:
+    """``devices`` gives the devices linked with group addresses (None: not known now),
+    ``blocked`` why nothing can be downloaded at the moment, and ``program`` downloads devices,
+    given by their node ids."""
+
+    devices: Callable[[Sequence[int]], tuple[LinkedDevice, ...] | None]
+    blocked: Callable[[], str | None]
+    program: Callable[[Sequence[int], DownloadScope], None]
+
+
+def render_program_linked_menu(
+    downloads: LinkedDownloads, ga_ids: Sequence[int]
+) -> None:
+    """The submenu for the group addresses ``ga_ids``: a partial or full download of every linked
+    device that can be programmed, and of only those that need one when others do not. Grayed out
+    with the reason when nothing can be programmed."""
+    linked = downloads.devices(ga_ids)
+    ready = [d for d in linked or () if d.obstacle is None]
+    reason = downloads.blocked()
+    if reason is None and linked is not None and not ready:
+        reason = S.GA_NO_LINKED_TO_PROGRAM
+    if not imgui.begin_menu(S.GA_PROGRAM_LINKED, reason is None and bool(ready)):
+        if reason is not None:
+            imgui.set_item_tooltip(reason)
+        return
+    pending = [d for d in ready if d.pending]
+    _render_scopes(downloads, ready, "all")
+    if 0 < len(pending) < len(ready):
+        imgui.separator_text(S.GA_ONLY_PENDING)
+        _render_scopes(downloads, pending, "pending")
+    left_out = len(linked or ()) - len(ready)
+    if left_out:
+        imgui.separator()
+        imgui.text_disabled(S.GA_LINKED_LEFT_OUT(left_out).format(count=left_out))
+    imgui.end_menu()
+
+
+def _render_scopes(
+    downloads: LinkedDownloads, devices: Sequence[LinkedDevice], key: str
+) -> None:
+    count = M.DRAG_DEVICES(len(devices)).format(count=len(devices))
+    for text, scope in (
+        (S.GA_PARTIAL_DOWNLOAD, DownloadScope.PARTIAL),
+        (S.GA_FULL_DOWNLOAD, DownloadScope.FULL),
+    ):
+        if imgui.menu_item(f"{text}##{key}_{scope.value}", count, False)[0]:
+            downloads.program([d.node_id for d in devices], scope)

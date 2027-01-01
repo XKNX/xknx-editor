@@ -502,9 +502,15 @@ class Edit:
 
 
 def edit_from_ref(
-    data: bytes, ref_id: str, value: str, fmt: Format = E64PRO
+    data: bytes,
+    ref_id: str,
+    value: str,
+    fmt: Format = E64PRO,
+    *,
+    root: ET.Element | None = None,
 ) -> Edit | None:
-    """Translate a detail row reference to the structured edit addressing."""
+    """Translate a detail row reference to the structured edit addressing. A caller that has
+    parsed ``data`` already may supply it as ``root``, which stays as it is."""
     from xknxeditor.app.plugin_blob_readers.dali_backup import nested_leaves
     from xknxeditor.app.plugins.project.messages import S
 
@@ -518,7 +524,7 @@ def edit_from_ref(
         return None
     if len(parts) == 5:
         return Edit(section, index, "header", field=parts[4], value=value)
-    slot = slot_element(document(data, fmt), section, index)
+    slot = slot_element(document(data, fmt) if root is None else root, section, index)
     leaves = nested_leaves(slot)
     if parts[4] != "leaf" or not parts[5].isdecimal() or int(parts[5]) >= len(leaves):
         raise ValueError(S.E64_INVALID_SELECTION)
@@ -924,12 +930,14 @@ def apply(
     edit: Edit,
     fmt: Format = E64PRO,
     colour_types: Mapping[int, int] | None = None,
+    *,
+    root: ET.Element | None = None,
 ) -> bytes:
     """``data`` after ``edit``, or ``data`` itself when that changes nothing. For
-    ``colour_types`` see :func:`colour_modes`."""
+    ``colour_types`` see :func:`colour_modes`, for ``root`` :func:`edit_from_ref`."""
     from xknxeditor.app.plugins.project.messages import S
 
-    before = document(data, fmt)
+    before = document(data, fmt) if root is None else root
     if not fmt.complete and (
         edit.action not in _ACTIONS.get(edit.section, ())
         or (

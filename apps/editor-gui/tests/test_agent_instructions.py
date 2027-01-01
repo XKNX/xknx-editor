@@ -1,5 +1,5 @@
-"""Keep the AGENTS.md files within what every coding agent loads, and their index of the features
-and skills complete.
+"""Keep the AGENTS.md files within what every coding agent loads, their index of the features
+and skills complete, and the paths they and the files of the features name right.
 
 Codex loads 32 KB of instructions, from the main folder down to the one it works in, and cuts off
 the rest without a word. Gemini (Antigravity) takes 24,000 bytes of a file. The sources of both
@@ -9,7 +9,8 @@ limits are in https://github.com/XKNX/xknx-editor/issues/1661.
 import os
 import re
 import subprocess
-from pathlib import Path
+from collections.abc import Collection
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -25,17 +26,34 @@ _SKILLS = ".agents/skills"
 _WHAT_TO_DO = f"Shorten a rule, or move details of a feature to a file in {_DETAILS}/."
 
 
-def _agents_files(root: Path) -> list[str]:
-    """Every AGENTS.md, also a new one, but none that Git ignores (worktrees, environments)."""
+# Named in the texts, but no path of the repository.
+_NOT_IN_THE_REPOSITORY = {
+    "7/",  # a protected main group
+    "7/0/",  # a protected middle group
+    "ProjectInformation/ProjectTraces",  # elements of a project file
+    "config/",  # beside the program
+    "proj/core/_prebuilt/",  # built by CI
+    "tree_branches/",  # in the data folder
+    "untitled/",  # in the folder of the settings
+}
+
+
+def _git_files(root: Path, *patterns: str) -> list[str]:
+    """The files of the repository, also new ones, but none that Git ignores (worktrees,
+    environments)."""
     # A Git hook that runs the tests sets variables which point to its own repository.
     env = {key: value for key, value in os.environ.items() if key[:4] != "GIT_"}
     command = ["git", "ls-files", "-z", "--cached", "--others"]
-    command += ["--exclude-per-directory=.gitignore", "--", ":(glob)**/AGENTS.md"]
+    command += ["--exclude-per-directory=.gitignore", "--", *patterns]
     output = subprocess.run(
         command, cwd=root, env=env, check=True, capture_output=True
     ).stdout.decode()
     # A file deleted but not committed yet is still listed.
     return sorted({name for name in output.split("\0") if (root / name).is_file()})
+
+
+def _agents_files(root: Path) -> list[str]:
+    return _git_files(root, ":(glob)**/AGENTS.md")
 
 
 def _read(path: Path) -> bytes:
@@ -84,6 +102,55 @@ def _index_problems(root: Path) -> list[str]:
     ] + [
         f'{name} is not in the index: add a line with a link to it to "Features" in {_INDEX}.'
         for name in sorted(files - named)
+    ]
+
+
+def _named_paths(text: str) -> list[str]:
+    """What `text` names in backticks as a path: with a slash, or the name of a source file.
+    Commands, patterns, placeholders and the paths of a URL are none."""
+    text = re.sub(r"^```.*?^```", "", text, flags=re.DOTALL | re.MULTILINE)
+    # "app/palette.py::function" names a member of the file.
+    named = [name.split("::")[0] for name in re.findall(r"`([^`\n]+)`", text)]
+    return [
+        name
+        for name in dict.fromkeys(named)
+        if re.fullmatch(r"[\w.-][\w./-]*", name)
+        and ("/" in name or re.search(r"\w\.(py|md|toml|yml)$", name))
+        and name not in _NOT_IN_THE_REPOSITORY
+    ]
+
+
+def _exists(name: str, source: str, paths: Collection[str]) -> bool:
+    """Whether `name`, in the file `source`, is one of `paths`: from the main folder, from the
+    folder of `source`, or a short path that starts in a folder further down. One that starts
+    with a folder of the main folder is not taken for a short one."""
+    path = PurePosixPath(name)
+    if str(path) in paths or str(PurePosixPath(source).parent / path) in paths:
+        return True
+    if len(path.parts) > 1 and path.parts[0] in paths:
+        return False
+    return any(other.endswith(f"/{path}") for other in paths)
+
+
+def _path_problems(root: Path) -> list[str]:
+    """The paths named in the AGENTS.md files and in the files of the features that do not
+    exist."""
+    files = _git_files(root, ".")
+    paths = {
+        *files,
+        *(str(folder) for f in files for folder in PurePosixPath(f).parents),
+    }
+    sources = [
+        name
+        for name in files
+        if PurePosixPath(name).name == "AGENTS.md" or name.startswith(f"{_DETAILS}/")
+    ]
+    return [
+        f"{source} names `{name}`, but there is no such file or folder. Correct the path, or add "
+        f"it to _NOT_IN_THE_REPOSITORY in {Path(__file__).name} when it is none of the repository."
+        for source in sources
+        for name in _named_paths(_read(root / source).decode())
+        if not _exists(name, source, paths)
     ]
 
 
@@ -145,6 +212,11 @@ def test_instructions_are_within_what_agents_load(checkout: Path) -> None:
 
 def test_index_names_every_file_of_a_feature(checkout: Path) -> None:
     problems = _index_problems(checkout)
+    assert not problems, "\n".join(problems)
+
+
+def test_named_paths_exist(checkout: Path) -> None:
+    problems = _path_problems(checkout)
     assert not problems, "\n".join(problems)
 
 
@@ -253,6 +325,36 @@ def test_index_and_files_have_to_match(repo: Path) -> None:
     _write(repo, "AGENTS.md", index + "docs/features/tools/new.md\n")
     [problem] = _index_problems(repo)
     assert problem.startswith("docs/features/tools/new.md is not in the index")
+
+
+def test_named_paths_have_to_exist(repo: Path) -> None:
+    _write(repo, ".gitignore", "built/\n")
+    _write(repo, "built/out.py", "")
+    _write(repo, "apps/one/src/plugins/usb/ui.py", "")
+    _write(repo, "apps/one/AGENTS.md", "See `src/plugins/` and `ui.py`.\n")
+    good = (
+        "`apps/one/src/plugins/usb/ui.py::draw`, `apps/one/src/`, `usb/`, `usb/ui.py`"
+    )
+    _write(repo, "docs/features/usb.md", f"# USB\r\n\r\n{good}\r\n")
+    assert _path_problems(repo) == []
+
+    # One that Git ignores and another spelling do not count.
+    for bad in ["usb/gone.py", "gone.py", "gone/", "built/out.py", "usb/UI.py"]:
+        _write(repo, "docs/features/usb.md", f"{good}\n- **USB** (`{bad}`)\n")
+        [problem] = _path_problems(repo)
+        assert problem.startswith(f"docs/features/usb.md names `{bad}`")
+    # A path from the main folder is not found further down.
+    _write(repo, "docs/features/usb.md", good)
+    _write(repo, "apps/two/apps/one/new.py", "")
+    _write(repo, "apps/one/AGENTS.md", "`apps/one/new.py`")
+    [problem] = _path_problems(repo)
+    assert problem.startswith("apps/one/AGENTS.md names `apps/one/new.py`")
+
+
+def test_what_is_no_path_is_not_checked(repo: Path) -> None:
+    text = "`uv run pytest apps/x`, `packages/<name>/`, `**/files/`, `/mcp`, `a.b`, `7/`, `.po`"
+    _write(repo, "AGENTS.md", f"{text}\n\n```bash\nrun `gone/file.py`\n```\n")
+    assert _path_problems(repo) == []
 
 
 def test_skills_and_their_links_have_to_match(repo: Path) -> None:

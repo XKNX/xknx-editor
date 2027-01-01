@@ -9,11 +9,13 @@ only in this blob, not in the KNX parameters - so it is findable in the editor.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
 
 from xknxeditor.app.plugin_blob_readers.dali_backup import PluginParameter, read
+from xknxeditor.app.plugins.project.messages import S
 
 _FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -33,7 +35,7 @@ def test_fade_time_choices_use_seconds_and_write_the_code():
     )
     assert restored.value == "9"
     assert apply_edit(changed, row.ref_id, restored.value) == changed
-    with pytest.raises(ValueError, match="supported time"):
+    with pytest.raises(ValueError, match=re.escape(S.E64_INVALID_VALUE)):
         apply_edit(data, row.ref_id, "10")
 
 
@@ -180,14 +182,14 @@ def test_nested_scene_value_is_editable_and_round_trips() -> None:
         if ":leaf:" in p.ref_id and p.ref_id.endswith(":value") and p.writable
     )
     assert apply_edit(data, row.ref_id, row.value) == data  # no-op byte-exact
-    out = apply_edit(data, row.ref_id, "200")
+    out = apply_edit(data, row.ref_id, "55")
     again = next(
         p
         for s in read(out, name="DaliGC16-Backup-Store")
         for p in s.parameters
         if p.ref_id == row.ref_id
     )
-    assert again.value == "200"
+    assert again.value == "55"
 
 
 def test_boolean_field_is_a_true_false_select_box() -> None:

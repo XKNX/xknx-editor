@@ -46,6 +46,8 @@ def test_reopen_restores_devices_without_loading_their_application(
     for node_id, device in devices.items():
         assert device.app is not None
         assert not device.app.loaded
+        # A download accepts the manufacturer of its product.
+        assert (device.hardware2program_ref or "").startswith("M-0008_H-")
         assert _state(device) == expected[node_id][0]
         assert proj.secure_commissioning(device) == (
             False if device.app.facts.is_secure_enabled else None
