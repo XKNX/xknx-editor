@@ -1634,7 +1634,12 @@ class OperationsService:
                 plugin_confirmation,
             )
 
-            if download_needs_plugin_confirmation(device) and not item.without_plugin:
+            if (
+                download_needs_plugin_confirmation(device)
+                and not item.without_plugin
+                # Then that is the reason, and the connection tells it.
+                and not self._api.connection.writes_blocked()
+            ):
                 self._api.connection.take_refusal()  # said in more detail
                 item.message = {
                     PluginConfirmation.HARDWARE: S.PLUGIN_DOWNLOAD_REQUIRED,

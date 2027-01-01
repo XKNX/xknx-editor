@@ -462,6 +462,31 @@ def test_a_reason_the_panel_says_in_more_detail_stays(
     assert told == []
 
 
+@pytest.mark.parametrize("connected", [False, True])
+@pytest.mark.parametrize("needs_plugin", [False, True])
+def test_blocked_writes_are_the_reason_in_the_panel(
+    connected: bool, needs_plugin: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.app import device_plugins
+
+    monkeypatch.setattr(
+        device_plugins, "download_needs_plugin_confirmation", lambda _d: needs_plugin
+    )
+    service, connection, told, _log = _queue("1.1.7")
+    connection.block_bus_writes = True
+    opened = Mock()
+    connection.operation_connector = cast(
+        Any, SimpleNamespace(open=opened, opened_for_operations=lambda: False)
+    )
+    if not connected:
+        connection.set_connection(None, None)
+    item = service.enqueue_program(7, DownloadScope.FULL, origin=None)
+    assert item is not None and item.state is OperationState.FAILED
+    assert item.message == CONNECTION.REFUSED_WRITES_BLOCKED
+    opened.assert_not_called()
+    assert told == []
+
+
 def test_a_queued_operation_that_waits_for_its_connection_tells_it_in_the_panel() -> (
     None
 ):
