@@ -10,10 +10,39 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+from sqlalchemy.orm import Session
+
 from xknxeditor.app import __version__, settings
 from xknxeditor.app.messages import S
 from xknxeditor.app.plugins.backups.store import BackupError
-from xknxeditor.proj import ExportCancelled, ExportInputs, export_knxproj
+from xknxeditor.app.plugins.project.knxproj_manufacturer import (
+    catalog_export_sources,
+    collect_manufacturer_bundle,
+)
+from xknxeditor.proj import (
+    ExportCancelled,
+    ExportInputs,
+    InvalidProjectPassword,
+    ProjectPasswordRequired,
+    export_knxproj,
+)
+from xknxeditor.proj.core.compact import device_products
+from xknxeditor.proj.core.damaged_files import imported_members
+from xknxeditor.proj.core.knxproj_export import heal_extra_files
+from xknxeditor.proj.core.manufacturer_xml import (
+    combine_product_members,
+    merge_members,
+)
+from xknxeditor.proj.core.packed_members import PackedMembers
+from xknxeditor.proj.core.product_data import stored_members
+from xknxeditor.proj.core.project_secrets import ProjectCipher
+from xknxeditor.proj.core.project_store import StoreFormat
+from xknxeditor.proj.core.project_store_serialize import (
+    next_free_pid,
+    write_project_store,
+)
+from xknxeditor.proj.db import make_engine, url_for
+from xknxeditor.proj.models import Installation, Project
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Mapping
@@ -30,6 +59,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj import ExportResult
     from xknxeditor.proj.core.knxproj_export import CertificateSigner
     from xknxeditor.proj.core.manufacturer_xml import DeviceProduct
+    from xknxeditor.proj.core.project_store_serialize import StoreStreams
 
 
 DELETED_MEANWHILE = "a product of the project was deleted from the catalog meanwhile"
@@ -81,10 +111,6 @@ class CapturedSources:
     ) -> tuple[Mapping[str, bytes], bytes | None, bool]:
         """The product data of the catalog for ``export_knxproj``, as the catalog was when the
         project was copied (see :func:`catalog_export_sources`)."""
-        from xknxeditor.app.plugins.project.knxproj_manufacturer import (
-            catalog_export_sources,
-        )
-
         found = catalog_export_sources(
             devices,
             missing,
@@ -194,6 +220,82 @@ class ExportSnapshot:
             editor_version=__version__,
         )
 
+    def write_to_store(
+        self,
+        store: Path,
+        inputs: ExportInputs,
+        *,
+        installer_guid: str,
+        store_format: StoreFormat,
+        copy_suffix: str | None = None,
+        log: Logger,
+    ) -> StoreStreams:
+        """Write the copy as a ``P-XXXX`` folder into the project store ``store`` of the ETS with
+        ``installer_guid``, with the ``inputs`` that :meth:`evaluate` gave (see
+        :func:`write_project_store`). It takes the place of the folder with the project's id. With
+        ``copy_suffix`` it gets a free id instead, and the suffix in its name, so that the user
+        can tell it from the original in ETS. Raises :class:`MissingStoreReferences` when product
+        data is missing."""
+        from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
+
+        catalog_members = self._catalog_members(log)
+        self.products.check()
+        engine = make_engine(url_for(self.source))
+        try:
+            with Session(engine, autoflush=False) as session:
+                project = session.query(Project).first()
+                if project is None:
+                    raise ValueError("the copy is not a project (no project row)")
+                reveal = self._cipher(project).reveal if project.password_salt else None
+                installation = (
+                    session.query(Installation).order_by(Installation.index).first()
+                )
+                members = _store_members(session, project, catalog_members)
+                schema = "20" if store_format is StoreFormat.ETS5 else "23"
+                heal_extra_files(members, schema, lambda: None)
+                if copy_suffix is None:
+                    pid, name = project.id, None
+                else:
+                    pid, name = next_free_pid(store), f"{project.name} ({copy_suffix})"
+                return write_project_store(
+                    store / pid,
+                    project,
+                    installation,
+                    installer_guid,
+                    pid=pid,
+                    project_name=name,
+                    product_members=members,
+                    overwrite=copy_suffix is None,
+                    reveal=reveal,
+                    store_format=store_format,
+                    module_arguments=inputs.module_arguments,
+                    group_object_trees=inputs.group_object_trees,
+                    binary_data_transform=binary_data_for_export,
+                    require_references=True,
+                )
+        finally:
+            engine.dispose()
+
+    def _catalog_members(self, log: Logger) -> PackedMembers:
+        """The files of the manufacturers that the catalog has for the project's devices. None
+        when they cannot be read: the project may have all it needs itself."""
+        try:
+            bundle = collect_manufacturer_bundle(self.program_refs, self.catalog)
+            return _in_manufacturer_folders(bundle.extra_files)
+        except Exception as e:
+            log.warning("manufacturer bundle failed", error=f"{type(e).__name__}: {e}")
+            return PackedMembers()
+
+    def _cipher(self, project: Project) -> ProjectCipher:
+        """What decrypts the keys of the protected ``project``, with the password it was opened
+        with."""
+        if not self.password:
+            raise ProjectPasswordRequired("the project is password-protected")
+        cipher = ProjectCipher.derive(self.password, project.password_salt or "")
+        if not cipher.verify(project.password_check or ""):
+            raise InvalidProjectPassword("wrong project password")
+        return cipher
+
     @property
     def catalog(self) -> CatalogService:
         """What the export reads of the catalog."""
@@ -220,6 +322,28 @@ class ExportSnapshot:
 
     def cleanup(self) -> None:
         self.directory.cleanup()
+
+
+def _in_manufacturer_folders(members: PackedMembers) -> PackedMembers:
+    """Only the files in the folder of a manufacturer, ``M-XXXX/…``."""
+    return members.select(
+        name for name in members if "/" in name and name.startswith("M-")
+    )
+
+
+def _store_members(
+    session: Session, project: Project, catalog_members: PackedMembers
+) -> PackedMembers:
+    """The product data for the project store, put together as ``export_knxproj`` does: what was
+    imported with the project wins, and the rows stored in it and the files of the catalog add
+    what it lacks."""
+    own = imported_members(project)
+    sources = stored_members(session)
+    if catalog_members:
+        sources = merge_members(sources, catalog_members)
+    if sources:
+        own = combine_product_members(own, sources, device_products(session))
+    return _in_manufacturer_folders(own)
 
 
 def capture_export(

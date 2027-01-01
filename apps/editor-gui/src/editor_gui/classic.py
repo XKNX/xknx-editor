@@ -36,7 +36,6 @@ _screenshot_patch._get_caller_filename = lambda depth: ""  # type: ignore[assign
 
 from imgui_bundle import hello_imgui, imgui
 from sqlalchemy.exc import SQLAlchemyError as SQLAlchemyError
-from sqlalchemy.orm import Session as Session
 
 from editor_gui import (
     file_dialogs as file_dialogs,
@@ -372,15 +371,9 @@ from xknxeditor.app.plugins.monitor import persistence as persistence
 from xknxeditor.app.plugins.project.knxproj_manufacturer import (
     catalog_export_sources as catalog_export_sources,
 )
-from xknxeditor.app.plugins.project.knxproj_manufacturer import (
-    collect_manufacturer_bundle as collect_manufacturer_bundle,
-)
 from xknxeditor.app.plugins.project.local_copy import Choice as Choice
 from xknxeditor.app.plugins.project.local_copy import (
     LocalCopyConflict as LocalCopyConflict,
-)
-from xknxeditor.app.plugins.project.plugin_export import (
-    binary_data_for_export as binary_data_for_export,
 )
 from xknxeditor.app.plugins.project.program_queue import (
     operations_pending as operations_pending,
@@ -452,9 +445,6 @@ from xknxeditor.proj import (
     ExportResult as ExportResult,
 )
 from xknxeditor.proj import (
-    InvalidProjectPassword as InvalidProjectPassword,
-)
-from xknxeditor.proj import (
     MyKnxError as MyKnxError,
 )
 from xknxeditor.proj import (
@@ -511,7 +501,6 @@ from xknxeditor.proj.core.ga_export import CSV_LAYOUTS as CSV_LAYOUTS
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS as CSV_SEPARATORS
 from xknxeditor.proj.core.ga_export import GaCsvExport as GaCsvExport
 from xknxeditor.proj.core.import_notes import ImportLoss as ImportLoss
-from xknxeditor.proj.core.product_data import stored_members as stored_members
 from xknxeditor.proj.core.product_prune import (
     STEP_DEVICES as STEP_DEVICES,
 )
@@ -524,27 +513,16 @@ from xknxeditor.proj.core.product_prune import (
 from xknxeditor.proj.core.product_prune import (
     STEP_VACUUM as STEP_VACUUM,
 )
-from xknxeditor.proj.core.project_secrets import ProjectCipher as ProjectCipher
-from xknxeditor.proj.core.project_store_serialize import (
-    next_free_pid as next_free_pid,
-)
 from xknxeditor.proj.core.project_store_serialize import (
     store_pid_exists as store_pid_exists,
 )
 from xknxeditor.proj.core.project_store_serialize import (
     unzip_members as unzip_members,
 )
-from xknxeditor.proj.core.project_store_serialize import (
-    write_project_store as write_project_store,
-)
 from xknxeditor.proj.core.repeat_index_cache import (
     repeat_index_cache as repeat_index_cache,
 )
 from xknxeditor.proj.db import frame_db_profiler
-from xknxeditor.proj.db import make_engine as make_engine
-from xknxeditor.proj.db import url_for as url_for
-from xknxeditor.proj.models import Installation as Installation
-from xknxeditor.proj.models import Project as Project
 
 if _collecting:
     gc.enable()
