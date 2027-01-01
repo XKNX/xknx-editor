@@ -10,6 +10,7 @@ contract against real data.
 
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
 import zlib
 from functools import partial
 from pathlib import Path
@@ -20,6 +21,7 @@ from xknxeditor.app.plugin_blob_readers.siemens_dali import download, reader, wr
 from xknxeditor.app.plugin_blob_readers.siemens_dali.download import (
     compile_configuration,
 )
+from xknxeditor.app.plugin_params import CollectionBinding
 from xknxeditor.prod.inflate import inflate
 
 _BLOB = Path(__file__).parent / "fixtures" / "siemens_n141_blob_para.dat"
@@ -82,6 +84,68 @@ def test_add_and_remove_collection_item_round_trip() -> None:
     # Removing the freshly-added slot (nr 1 on a previously empty SensorList) stays valid.
     removed = writer.remove_item(added, binding, "1")
     assert reader.read(removed)
+
+
+def _groups(data: bytes, line: int) -> tuple[list[str], CollectionBinding]:
+    """The groups of a DALI line as the list shows them, and the list."""
+    section = [
+        s
+        for s in reader.read(data)
+        if s.collection is not None and s.collection.container_tag == "Group"
+    ][line]
+    assert section.collection is not None
+    return [p.label for p in section.parameters], section.collection
+
+
+def _lamps_in_groups(data: bytes) -> list[str]:
+    """The group (from 0, 255: none) of each lamp of the first DALI line."""
+    root = ET.fromstring(inflate(data).decode("utf-16-le"))
+    table = next(e for e in root.iter() if e.tag.endswith("}GenericEcg"))
+    return [
+        e.get("Value", "")
+        for e in table.iter()
+        if e.tag.endswith("}GenericEcgEcgGroupAddress")
+    ]
+
+
+def test_only_the_groups_in_use_are_listed() -> None:
+    data = _blob()
+    assert _groups(data, 0)[0] == [
+        "#1: Group 1",
+        "#2: Group 2",
+        "#3: Group 3",
+        "#4: Group 4",
+    ]
+    assert _groups(data, 1)[0] == []
+
+
+def test_the_chosen_group_is_removed_and_its_lamps_leave_it() -> None:
+    data = _blob()
+    lamps = [
+        p.ref_id
+        for p in _all_rows(reader.read(data))
+        if "GenericEcgEcgGroupAddress" in p.ref_id
+    ]
+    for lamp, group in zip(lamps, ("1", "0", "1"), strict=False):
+        data = writer.apply_edit(data, lamp, group)
+    before = _lamps_in_groups(data)
+    assert before[:3] == ["1", "0", "1"]
+    removed = writer.remove_item(data, _groups(data, 0)[1], "2")
+    assert _groups(removed, 0)[0] == ["#1: Group 1", "#3: Group 3", "#4: Group 4"]
+    assert _lamps_in_groups(removed) == ["255" if g == "1" else g for g in before]
+
+
+def test_a_new_group_takes_the_first_free_number() -> None:
+    data = _blob()
+    added = writer.add_item(data, _groups(data, 0)[1], "", "Kitchen")
+    assert _groups(added, 0)[0][-1] == "#5: Kitchen"
+    removed = writer.remove_item(added, _groups(added, 0)[1], "2")
+    again = writer.add_item(removed, _groups(removed, 0)[1], "", "Hall")
+    assert _groups(again, 0)[0][1] == "#2: Hall"
+    # The other line has groups of its own.
+    other = writer.add_item(again, _groups(again, 1)[1], "", "Attic")
+    assert _groups(other, 1)[0] == ["#1: Attic"]
+    assert len(_groups(other, 0)[0]) == 5
 
 
 def test_download_builds_complete_property_map() -> None:

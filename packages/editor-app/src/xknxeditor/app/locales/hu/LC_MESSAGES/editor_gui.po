@@ -361,6 +361,9 @@ msgstr "A ChatGPT-alkalmazásban ezen a számítógépen nyissa meg a Beállít�
 msgid "Enter this command in a terminal:"
 msgstr "Írja be ezt a parancsot egy terminálba:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Vagy írja be ezt a parancsot egy terminálba. A ChatGPT és a Codex ugyanazokat a beállításokat használja:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Illessze be ezt a következő fájlba: {file}, majd indítsa újra az alkalmazást:"
 
@@ -1726,6 +1729,12 @@ msgstr "ETS-sel exportálva és tanúsítva ehhez: {name}."
 
 msgid "Add the project to ETS 6 instead of saving a file"
 msgstr "A projekt hozzáadása az ETS 6-hoz fájl mentése helyett"
+
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "A projekt egy korábbi állapotának cseréje az ETS 6-ban"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "Az ETS 6-ban ezután csak ez az állapot lesz meg: ami ott azóta megváltozott, elvész, az ott programozott KNX Secure eszközök kulcsai is."
 
 msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
 msgstr "A projekt most már az ETS 6-ban van {project} azonosítóval, {name} licencével. Nyissa meg az ETS 6-ban."

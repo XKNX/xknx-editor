@@ -1,0 +1,275 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "Открыть проект логики…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "Проект .gpa из Gira Project Assistant или экспорт из X1"
+
+msgid "Save Edited Logic As…"
+msgstr "Сохранить изменённую логику как…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "Изменения записываются в новый файл; открытый файл остаётся без изменений. Инструменты ИИ редактируют логику, точки данных и плитки через MCP."
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Проекты Gira (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "Логика не загружена. Откройте проект .gpa или экспорт из X1."
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} изменение не сохранено"
+msgstr[1] "{count} изменения не сохранены"
+msgstr[2] "{count} изменений не сохранено"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "Проект закрыт; {count} изменение логики Gira X1 не сохранено"
+msgstr[1] "Проект закрыт; {count} изменения логики Gira X1 не сохранены"
+msgstr[2] "Проект закрыт; {count} изменений логики Gira X1 не сохранено"
+
+msgid "Logic Pages"
+msgstr "Страницы логики"
+
+msgid "Checks"
+msgstr "Проверки"
+
+msgid "Group Addresses"
+msgstr "Групповые адреса"
+
+msgid "Name"
+msgstr "Имя"
+
+msgid "State"
+msgstr "Состояние"
+
+msgid "Nodes"
+msgstr "Блоки"
+
+msgid "Connections"
+msgstr "Соединения"
+
+msgid "Severity"
+msgstr "Серьёзность"
+
+msgid "Code"
+msgstr "Код"
+
+msgid "Page"
+msgstr "Страница"
+
+msgid "Node"
+msgstr "Блок"
+
+msgid "Message"
+msgstr "Сообщение"
+
+msgid "Address"
+msgstr "Адрес"
+
+msgid "Name in Project"
+msgstr "Имя в проекте"
+
+msgid "Data Points"
+msgstr "Точки данных"
+
+msgid "Sent By"
+msgstr "Отправляет"
+
+msgid "Triggers"
+msgstr "Запускает"
+
+msgid "Use"
+msgstr "Использование"
+
+msgid "Runs"
+msgstr "Работает"
+
+msgid "Switched off"
+msgstr "Выключено"
+
+msgid "On no device"
+msgstr "Ни на одном устройстве"
+
+msgid "Error"
+msgstr "Ошибка"
+
+msgid "Warning"
+msgstr "Предупреждение"
+
+msgid "Info"
+msgstr "Информация"
+
+msgid "No findings"
+msgstr "Замечаний нет"
+
+msgid "Not in the project"
+msgstr "Нет в проекте"
+
+msgid "The running logic pages use no group addresses."
+msgstr "Работающие страницы логики не используют групповые адреса."
+
+msgid "Sends on it"
+msgstr "Передаёт на него"
+
+msgid "Triggered by it"
+msgstr "Запускается ею"
+
+msgid "Logic loaded: {name}"
+msgstr "Логика загружена: {name}"
+
+msgid "Logic saved to {path}"
+msgstr "Логика сохранена в {path}"
+
+msgid "Discard Logic Edits"
+msgstr "Отменить изменения логики"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "В загруженной логике есть несохранённые изменения. Открыть другой файл и отменить их?"
+
+msgid "Discard and Open"
+msgstr "Отменить и открыть"
+
+msgid "Loading the Gira X1 logic"
+msgstr "Загрузка логики Gira X1"
+
+msgid "Saving the Gira X1 logic"
+msgstr "Сохранение логики Gira X1"
+
+msgid "Tiles"
+msgstr "Плитки"
+
+msgid "Sends On"
+msgstr "Отправляет на"
+
+msgid "Reads From"
+msgstr "Читает с"
+
+msgid "Listens To"
+msgstr "Слушает"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Logical Name"
+msgstr "Логическое имя"
+
+msgid "Device"
+msgstr "Устройство"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "New Name"
+msgstr "Новое имя"
+
+msgid "Timers"
+msgstr "Таймеры"
+
+msgid "Rooms"
+msgstr "Комнаты"
+
+msgid "Check"
+msgstr "Проверка"
+
+msgid "Details"
+msgstr "Детали"
+
+msgid "The project has no KNX data points."
+msgstr "В проекте нет точек данных KNX."
+
+msgid "The project has no tiles."
+msgstr "В проекте нет плиток."
+
+msgid "Same"
+msgstr "Совпадает"
+
+msgid "Different"
+msgstr "Различается"
+
+msgid "Only the spaces differ"
+msgstr "Отличаются только пробелы"
+
+msgid "Its group addresses have different names"
+msgstr "Его групповые адреса имеют разные имена"
+
+msgid "Another data point sends on its group address too"
+msgstr "На его групповой адрес отправляет и другая точка данных"
+
+msgid "Take Names from the KNX Project…"
+msgstr "Взять имена из проекта KNX…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "Переименовывает точки данных, групповой адрес которых имеет в проекте KNX другое имя. Их логические имена сохраняются, поэтому плитки и логика их сохраняют."
+
+msgid "Take Names from the KNX Project"
+msgstr "Взять имена из проекта KNX"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} точка данных получит имя своего группового адреса из проекта KNX."
+msgstr[1] "{count} точки данных получат имена своих групповых адресов из проекта KNX."
+msgstr[2] "{count} точек данных получат имена своих групповых адресов из проекта KNX."
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "{count} точка данных переименована"
+msgstr[1] "{count} точки данных переименованы"
+msgstr[2] "{count} точек данных переименовано"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "Тем временем точки данных изменились; проверьте их имена ещё раз."
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "Переименование точек данных Gira X1"
+
+msgid "Export CSV…"
+msgstr "Экспорт CSV…"
+
+msgid "Export Data Points"
+msgstr "Экспорт точек данных"
+
+msgid "Data points exported to {path}"
+msgstr "Точки данных экспортированы в {path}"
+
+msgid "Data Points and Tiles"
+msgstr "Точки данных и плитки"
+
+msgid "Data points of different types on one address"
+msgstr "Точки данных разных типов на одном адресе"
+
+msgid "Several data points send on one address"
+msgstr "Несколько точек данных отправляют на один адрес"
+
+msgid "Data point without a group address"
+msgstr "Точка данных без группового адреса"
+
+msgid "Data point nothing uses"
+msgstr "Точка данных, которую ничто не использует"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "Слот плитки без связанной точки данных"
+
+msgid "Password of the Gira Project"
+msgstr "Пароль проекта Gira"
+
+msgid "The file is protected by a password."
+msgstr "Файл защищён паролем."
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "Открыт с паролем; отредактированная логика сохраняется без пароля."

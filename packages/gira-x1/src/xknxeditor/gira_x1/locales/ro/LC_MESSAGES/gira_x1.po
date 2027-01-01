@@ -1,0 +1,275 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "Deschideți proiectul de logică…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "Un proiect .gpa din Gira Project Assistant sau un export din X1"
+
+msgid "Save Edited Logic As…"
+msgstr "Salvați logica editată ca…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "Modificările se scriu într-un fișier nou; fișierul deschis rămâne neschimbat. Instrumentele AI editează logica, punctele de date și dalele prin MCP."
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Proiecte Gira (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "Nu este încărcată nicio logică. Deschideți un proiect .gpa sau un export din X1."
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} modificare nu este salvată"
+msgstr[1] "{count} modificări nu sunt salvate"
+msgstr[2] "{count} de modificări nu sunt salvate"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "Proiectul a fost închis; {count} modificare a logicii Gira X1 nu a fost salvată"
+msgstr[1] "Proiectul a fost închis; {count} modificări ale logicii Gira X1 nu au fost salvate"
+msgstr[2] "Proiectul a fost închis; {count} de modificări ale logicii Gira X1 nu au fost salvate"
+
+msgid "Logic Pages"
+msgstr "Pagini de logică"
+
+msgid "Checks"
+msgstr "Verificări"
+
+msgid "Group Addresses"
+msgstr "Adrese de grup"
+
+msgid "Name"
+msgstr "Nume"
+
+msgid "State"
+msgstr "Stare"
+
+msgid "Nodes"
+msgstr "Blocuri"
+
+msgid "Connections"
+msgstr "Conexiuni"
+
+msgid "Severity"
+msgstr "Gravitate"
+
+msgid "Code"
+msgstr "Cod"
+
+msgid "Page"
+msgstr "Pagină"
+
+msgid "Node"
+msgstr "Bloc"
+
+msgid "Message"
+msgstr "Mesaj"
+
+msgid "Address"
+msgstr "Adresă"
+
+msgid "Name in Project"
+msgstr "Nume în proiect"
+
+msgid "Data Points"
+msgstr "Puncte de date"
+
+msgid "Sent By"
+msgstr "Trimis de"
+
+msgid "Triggers"
+msgstr "Declanșează"
+
+msgid "Use"
+msgstr "Utilizare"
+
+msgid "Runs"
+msgstr "Rulează"
+
+msgid "Switched off"
+msgstr "Oprit"
+
+msgid "On no device"
+msgstr "Pe niciun dispozitiv"
+
+msgid "Error"
+msgstr "Eroare"
+
+msgid "Warning"
+msgstr "Avertisment"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "No findings"
+msgstr "Nicio constatare"
+
+msgid "Not in the project"
+msgstr "Nu este în proiect"
+
+msgid "The running logic pages use no group addresses."
+msgstr "Paginile de logică care rulează nu folosesc adrese de grup."
+
+msgid "Sends on it"
+msgstr "Trimite pe aceasta"
+
+msgid "Triggered by it"
+msgstr "Declanșat de ea"
+
+msgid "Logic loaded: {name}"
+msgstr "Logică încărcată: {name}"
+
+msgid "Logic saved to {path}"
+msgstr "Logică salvată în {path}"
+
+msgid "Discard Logic Edits"
+msgstr "Renunțați la modificările logicii"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "Logica încărcată are modificări nesalvate. Deschideți celălalt fișier și renunțați la ele?"
+
+msgid "Discard and Open"
+msgstr "Renunțați și deschideți"
+
+msgid "Loading the Gira X1 logic"
+msgstr "Se încarcă logica Gira X1"
+
+msgid "Saving the Gira X1 logic"
+msgstr "Se salvează logica Gira X1"
+
+msgid "Tiles"
+msgstr "Dale"
+
+msgid "Sends On"
+msgstr "Trimite pe"
+
+msgid "Reads From"
+msgstr "Citește de la"
+
+msgid "Listens To"
+msgstr "Ascultă pe"
+
+msgid "Type"
+msgstr "Tip"
+
+msgid "Logical Name"
+msgstr "Nume logic"
+
+msgid "Device"
+msgstr "Dispozitiv"
+
+msgid "Status"
+msgstr "Stare"
+
+msgid "New Name"
+msgstr "Nume nou"
+
+msgid "Timers"
+msgstr "Temporizatoare"
+
+msgid "Rooms"
+msgstr "Camere"
+
+msgid "Check"
+msgstr "Verificare"
+
+msgid "Details"
+msgstr "Detalii"
+
+msgid "The project has no KNX data points."
+msgstr "Proiectul nu are puncte de date KNX."
+
+msgid "The project has no tiles."
+msgstr "Proiectul nu are dale."
+
+msgid "Same"
+msgstr "La fel"
+
+msgid "Different"
+msgstr "Diferit"
+
+msgid "Only the spaces differ"
+msgstr "Diferă doar spațiile"
+
+msgid "Its group addresses have different names"
+msgstr "Adresele sale de grup au nume diferite"
+
+msgid "Another data point sends on its group address too"
+msgstr "Și un alt punct de date trimite pe adresa sa de grup"
+
+msgid "Take Names from the KNX Project…"
+msgstr "Preia numele din proiectul KNX…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "Redenumește punctele de date a căror adresă de grup are alt nume în proiectul KNX. Numele lor logice rămân, astfel încât dalele și logica le păstrează."
+
+msgid "Take Names from the KNX Project"
+msgstr "Preia numele din proiectul KNX"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} punct de date primește numele adresei sale de grup din proiectul KNX."
+msgstr[1] "{count} puncte de date primesc numele adreselor lor de grup din proiectul KNX."
+msgstr[2] "{count} de puncte de date primesc numele adreselor lor de grup din proiectul KNX."
+
+msgid "Rename"
+msgstr "Redenumire"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "{count} punct de date redenumit"
+msgstr[1] "{count} puncte de date redenumite"
+msgstr[2] "{count} de puncte de date redenumite"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "Între timp, punctele de date s-au schimbat; verificați din nou numele lor."
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "Se redenumesc punctele de date ale Gira X1"
+
+msgid "Export CSV…"
+msgstr "Export CSV…"
+
+msgid "Export Data Points"
+msgstr "Export puncte de date"
+
+msgid "Data points exported to {path}"
+msgstr "Puncte de date exportate în {path}"
+
+msgid "Data Points and Tiles"
+msgstr "Puncte de date și dale"
+
+msgid "Data points of different types on one address"
+msgstr "Puncte de date de tipuri diferite pe o adresă"
+
+msgid "Several data points send on one address"
+msgstr "Mai multe puncte de date trimit pe o adresă"
+
+msgid "Data point without a group address"
+msgstr "Punct de date fără adresă de grup"
+
+msgid "Data point nothing uses"
+msgstr "Punct de date pe care nu îl folosește nimic"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "Poziție a unei dale fără punct de date legat"
+
+msgid "Password of the Gira Project"
+msgstr "Parola proiectului Gira"
+
+msgid "The file is protected by a password."
+msgstr "Fișierul este protejat cu o parolă."
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "Deschis cu parola sa; logica editată se salvează fără parolă."

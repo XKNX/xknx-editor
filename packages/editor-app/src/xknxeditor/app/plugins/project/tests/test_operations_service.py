@@ -9,6 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 from xknx.exceptions import ConfirmationError, ManagementConnectionTimeout
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.device_info import serial_text, serial_to_project
 from xknxeditor.app.identifying import Identifying
@@ -20,6 +21,7 @@ from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP, OperationSt
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import (
     DownloadError,
+    OtherManufacturer,
     PartialDownloadError,
     SerialNumberDeclined,
     SerialNumberDiffers,
@@ -182,6 +184,7 @@ def test_a_takeover_loads_everything_into_the_other_device(
     [
         SerialNumberDeclined("not taken over"),
         SerialNumberDiffers("another device", b"654321", b"123456"),
+        OtherManufacturer(IndividualAddress("1.1.7"), 8, 0x64, "GIRA", "Example"),
     ],
 )
 def test_a_refused_device_does_not_stop_the_downloads_behind_it(
@@ -207,6 +210,10 @@ def test_a_refused_device_does_not_stop_the_downloads_behind_it(
     service.tick()
     assert refused.state in (OperationState.FAILED, OperationState.CANCELED)
     assert loaded.state is OperationState.FINISHED
+    if isinstance(error, OtherManufacturer):
+        # What connection_operations returns, too.
+        assert refused.message is not None
+        assert "GIRA" in refused.message and "Example" in refused.message
 
 
 def test_a_master_reset_knows_the_serial_number_of_the_project() -> None:
