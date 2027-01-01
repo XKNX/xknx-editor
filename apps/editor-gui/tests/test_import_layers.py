@@ -163,15 +163,45 @@ wake_frame()
     subprocess.run([sys.executable, "-I", "-c", code], check=True, timeout=60)
 
 
-@pytest.mark.parametrize("panel", ["abb_ibus", "griesser"])
-def test_panels_do_not_read_manufacturer_data(panel: str) -> None:
-    """These panels take the choices they offer from the services, where every user
-    interface finds them."""
-    path = _GUI / "plugins/project/ui" / f"{panel}.py"
-    for line, name in _imports(ast.parse(path.read_bytes())):
-        assert not _blocked(name, ("xknxeditor.vendor", "xknxeditor.dali")), (
-            f"{path}:{line}: {name}"
-        )
+# The files of the GUI that still import our libraries for manufacturers' tools directly
+# (xknxeditor.vendor and xknxeditor.dali). Do not add any: take one off the list when its rules,
+# state and texts have moved to the services.
+_IMPORT_TOOL_LIBRARIES = {
+    "plugins/project/plugin.py",
+    "plugins/project/ui/beg_dali.py",
+    "plugins/project/ui/carel.py",
+    "plugins/project/ui/configure.py",
+    "plugins/project/ui/dali_commissioning.py",
+    "plugins/project/ui/e64pro.py",
+    "plugins/project/ui/e64pro_bus.py",
+    "plugins/project/ui/e64pro_report.py",
+    "plugins/project/ui/generic_plugin_panel.py",
+    "plugins/project/ui/gira_dali.py",
+    "plugins/project/ui/gira_gateway.py",
+    "plugins/project/ui/griesser_jax.py",
+    "plugins/project/ui/mdt_dca.py",
+    "plugins/project/ui/mdt_firmware.py",
+    "plugins/project/ui/plugin_params_panel.py",
+    "plugins/project/ui/siemens_dali.py",
+    "plugins/project/ui/siemens_dali2.py",
+    "plugins/project/ui/smarttouch.py",
+    "widgets/mdt_display_text.py",
+}
+
+
+def test_windows_do_not_import_the_tool_libraries() -> None:
+    """A manufacturer's tool works in every user interface: its rules, state, questions and
+    texts are in ``xknxeditor.app``, and a window only draws them. See the packages ``griesser``
+    and, with access to the bus, ``abb_ibus`` in ``xknxeditor/app/plugins/project``."""
+    found: dict[str, str] = {}
+    for path in _sources(_GUI):
+        for line, name in _imports(ast.parse(path.read_bytes())):
+            if _blocked(name, ("xknxeditor.vendor", "xknxeditor.dali")):
+                found.setdefault(path.relative_to(_GUI).as_posix(), f"{line}: {name}")
+    new = {f"{f}:{found[f]}" for f in found.keys() - _IMPORT_TOOL_LIBRARIES}
+    assert not new, f"take this from a service in xknxeditor.app instead: {new}"
+    done = _IMPORT_TOOL_LIBRARIES - found.keys()
+    assert not done, f"take these off the list, they no longer import them: {done}"
 
 
 def test_translation_imports() -> None:

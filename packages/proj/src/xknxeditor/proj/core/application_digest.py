@@ -216,28 +216,25 @@ class SecurityDigest:
     def flags(self, ref_id: str) -> dict[str, bool]:
         """The flags of a group object by their FLAG_NAMES; empty for one the application does
         not have."""
-        found = self.refs.get(ref_id)
-        if found is None:
-            # An object of a module has the module instance in its id when it was made in the
-            # editor.
-            found = self.refs.get(re.sub(r"_M-[^_]+_MI-[^_]+", "", ref_id))
+        found = self._bits(ref_id)
         if found is None:
             return {}
         return {name: bool(found >> bit & 1) for bit, name in enumerate(FLAG_NAMES)}
 
     def requires_security(self, ref_id: str) -> bool:
-        """Whether a group object must be secured (its ``SecurityRequired``, 3/5/1). ``ref_id``
-        is matched directly and, for a module instance, by its trailing ``O-…_R-…`` segment; an
-        unknown object need not be."""
+        """Whether a group object must be secured (its ``SecurityRequired``, 3/5/1); one the
+        application does not have need not be."""
+        found = self._bits(ref_id)
+        return found is not None and bool(found & _REQUIRES_SECURITY)
+
+    def _bits(self, ref_id: str) -> int | None:
+        """The entry of ``refs`` for a group object. The id of a module's object names the
+        module instance, which the application does not. The rest has to match as a whole:
+        modules number their objects alike (``MD-1_O-2-0_R-1``, ``MD-2_O-2-0_R-1``)."""
         found = self.refs.get(ref_id)
         if found is None:
-            match = re.search(r"(O-[^_]+_R-[^_]+)$", ref_id)
-            if match is not None:
-                found = next(
-                    (v for i, v in self.refs.items() if i.endswith(match.group(1))),
-                    None,
-                )
-        return found is not None and bool(found & _REQUIRES_SECURITY)
+            found = self.refs.get(re.sub(r"_M-[^_]+_MI-[^_]+", "", ref_id))
+        return found
 
 
 type _DigestKey = tuple[int | str, str, str, str, str, str]

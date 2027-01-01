@@ -82,6 +82,7 @@ from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
 )
 from xknxeditor.proj.core.event_store import NotAsOneEvent
+from xknxeditor.proj.core.events import is_readable
 from xknxeditor.proj.core.medium import (
     MediumError,
 )
@@ -106,6 +107,13 @@ class UndoPasteMixin(Declared):
         info = self.get_device_info(node_id)
         return info.name if info is not None else ""
 
+    def _step_unreadable(self, kind: str, data: dict[str, Any]) -> bool:
+        """Whether a newer version made the step, so that this one can neither undo nor redo it:
+        the user is told then."""
+        return not is_readable(kind, data) and self._refuse_edit(
+            S.STEP_OF_NEWER_VERSION
+        )
+
     def undo(self) -> bool:
         if self._pid is None:
             return False
@@ -114,7 +122,8 @@ class UndoPasteMixin(Declared):
         peek = self._svc.peek_undo(self._pid)
         pid = self._pid
         if peek is not None and (
-            self._history_blocked(*peek)
+            self._step_unreadable(*peek)
+            or self._history_blocked(*peek)
             or self._step_blocked(lambda: self._svc.undo(pid))
         ):
             return False
@@ -133,7 +142,8 @@ class UndoPasteMixin(Declared):
         peek = self._svc.peek_redo(self._pid)
         pid = self._pid
         if peek is not None and (
-            self._history_blocked(*peek)
+            self._step_unreadable(*peek)
+            or self._history_blocked(*peek)
             or self._step_blocked(lambda: self._svc.redo(pid))
         ):
             return False
@@ -842,7 +852,9 @@ class UndoPasteMixin(Declared):
         application = False
         for entry in self._svc.history(self._pid):
             if low < entry.id <= high:
-                if self._history_blocked(entry.event_type, entry.data):
+                if self._step_unreadable(
+                    entry.event_type, entry.data
+                ) or self._history_blocked(entry.event_type, entry.data):
                     return
                 calculated |= _parameter_devices(entry.event_type, entry.data)
                 application |= _changes_application(entry.event_type, entry.data)
