@@ -55,6 +55,17 @@ def _text(p: Mapping[str, Any], name: str) -> str:
     return value
 
 
+# What each action of edit takes besides the device.
+ACTION_PARAMS: dict[str, tuple[str, ...]] = {
+    "set_parameter": ("dali_device", "key", "value"),
+    "set_group": ("dali_device", "group", "member", "channel"),
+    "set_scene": ("dali_device", "scene", "level", "remove"),
+    "set_device_number": ("dali_device", "device_number", "remove"),
+    "set_location": ("dali_device", "location"),
+    "set_gateway": ("name", "description"),
+}
+
+
 def edit(project: ProjectService, node_id: int, p: Mapping[str, Any]) -> None:
     """The change of project_beg_dali_edit (and the batch op edit_beg_dali) with its
     arguments."""

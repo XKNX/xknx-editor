@@ -70,6 +70,19 @@ EDIT_PARAMS: dict[str, tuple[str, ...]] = {
     "repair": (),
     "set_mounting": ("vertical",),
 }
+_OPTIONAL_PARAMS: dict[str, tuple[str, ...]] = {
+    "add": ("parent_id", "name", "function_code", "position"),
+    "move": ("parent_id",),
+    "resize_control": ("rows",),
+    "copy": ("position",),
+    "cut": ("position",),
+    "add_favourite": ("name",),
+}
+# All each action takes besides the device.
+ACTION_PARAMS = {
+    action: (*required, *_OPTIONAL_PARAMS.get(action, ()))
+    for action, required in EDIT_PARAMS.items()
+}
 
 
 def add_item(
