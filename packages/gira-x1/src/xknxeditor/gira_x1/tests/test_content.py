@@ -9,6 +9,7 @@ import pytest
 
 from xknxeditor.gira_x1 import content
 from xknxeditor.gira_x1.content import Archive, NotFound, compare_names, read
+from xknxeditor.gira_x1.edits import EditError, update_tile
 from xknxeditor.gira_x1.gira_logic.project import Project
 from xknxeditor.gira_x1.tests.gpa_support import (
     HALL_ADDRESS,
@@ -306,6 +307,29 @@ def test_secret_attributes_and_parameters_are_masked() -> None:
     )
     shown = content.redacted(parameter)
     assert not any(f"sample{i}" in shown for i in (1, 2, 3))
+
+
+def test_a_login_inside_the_address_of_a_tile_is_masked() -> None:
+    tile = f"{ROOT}/channelviews/${TILE}.xml"
+    address = '<Camera defaultValue="http://a:pw1@cam" xmlns="">http://b:pw2@cam/live</Camera>'
+    changes = _changed(
+        tile, "</conf:FunctionParameters>", address + "</conf:FunctionParameters>"
+    )
+    found = read(gpa(), changes, None).tiles[TILE]
+    camera = next(p for p in found.parameters if p.name == "Camera")
+    assert camera.value == "http://***@cam/live"
+    assert camera.default == "http://***@cam"
+    archive = Archive(gpa(), changes)
+    record = archive.record(found.path)
+    assert record is not None
+    shown = content.redacted(record)
+    assert "pw1" not in shown and "pw2" not in shown and "@cam/live" in shown
+    # What was shown never replaces the secret in the file.
+    assert not update_tile(archive, found, parameters={"Camera": camera.value}).entries
+    with pytest.raises(EditError, match="give the whole value"):
+        update_tile(archive, found, parameters={"Camera": "http://***@cam/other"})
+    edit = update_tile(archive, found, parameters={"Camera": "http://b:pw3@cam"})
+    assert b"http://b:pw3@cam" in (edit.entries[f"{found.path}.xml"] or b"")
 
 
 def test_names_with_spaces_around_them_and_names_that_differ_in_spaces() -> None:
