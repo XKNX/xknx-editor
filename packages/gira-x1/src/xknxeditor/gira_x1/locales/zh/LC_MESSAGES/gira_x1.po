@@ -1,0 +1,267 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "打开逻辑项目…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "Gira Project Assistant 的 .gpa 项目或 X1 的导出"
+
+msgid "Save Edited Logic As…"
+msgstr "将编辑后的逻辑另存为…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "修改会写入新文件；打开的文件保持不变。AI 工具通过 MCP 编辑逻辑、数据点和磁贴。"
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Gira 项目 (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "未加载逻辑。请打开 .gpa 项目或 X1 的导出。"
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} 项更改未保存"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "项目已关闭；Gira X1 逻辑的 {count} 项更改未保存"
+
+msgid "Logic Pages"
+msgstr "逻辑页面"
+
+msgid "Checks"
+msgstr "检查"
+
+msgid "Group Addresses"
+msgstr "组地址"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "State"
+msgstr "状态"
+
+msgid "Nodes"
+msgstr "功能块"
+
+msgid "Connections"
+msgstr "连接"
+
+msgid "Severity"
+msgstr "严重程度"
+
+msgid "Code"
+msgstr "代码"
+
+msgid "Page"
+msgstr "页面"
+
+msgid "Node"
+msgstr "功能块"
+
+msgid "Message"
+msgstr "消息"
+
+msgid "Address"
+msgstr "地址"
+
+msgid "Name in Project"
+msgstr "项目中的名称"
+
+msgid "Data Points"
+msgstr "数据点"
+
+msgid "Sent By"
+msgstr "发送方"
+
+msgid "Triggers"
+msgstr "触发"
+
+msgid "Use"
+msgstr "使用"
+
+msgid "Runs"
+msgstr "运行中"
+
+msgid "Switched off"
+msgstr "已关闭"
+
+msgid "On no device"
+msgstr "不在任何设备上"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Info"
+msgstr "信息"
+
+msgid "No findings"
+msgstr "无发现"
+
+msgid "Not in the project"
+msgstr "不在项目中"
+
+msgid "The running logic pages use no group addresses."
+msgstr "正在运行的逻辑页面未使用组地址。"
+
+msgid "Sends on it"
+msgstr "在该地址上发送"
+
+msgid "Triggered by it"
+msgstr "由其触发"
+
+msgid "Logic loaded: {name}"
+msgstr "已加载逻辑：{name}"
+
+msgid "Logic saved to {path}"
+msgstr "逻辑已保存到 {path}"
+
+msgid "Discard Logic Edits"
+msgstr "放弃逻辑更改"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "已加载的逻辑有未保存的更改。打开另一个文件并放弃这些更改？"
+
+msgid "Discard and Open"
+msgstr "放弃并打开"
+
+msgid "Loading the Gira X1 logic"
+msgstr "正在加载 Gira X1 逻辑"
+
+msgid "Saving the Gira X1 logic"
+msgstr "正在保存 Gira X1 逻辑"
+
+msgid "Tiles"
+msgstr "磁贴"
+
+msgid "Sends On"
+msgstr "发送到"
+
+msgid "Reads From"
+msgstr "读取自"
+
+msgid "Listens To"
+msgstr "监听"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Logical Name"
+msgstr "逻辑名称"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "New Name"
+msgstr "新名称"
+
+msgid "Timers"
+msgstr "定时器"
+
+msgid "Rooms"
+msgstr "房间"
+
+msgid "Check"
+msgstr "检查"
+
+msgid "Details"
+msgstr "详细信息"
+
+msgid "The project has no KNX data points."
+msgstr "项目中没有 KNX 数据点。"
+
+msgid "The project has no tiles."
+msgstr "项目中没有磁贴。"
+
+msgid "Same"
+msgstr "相同"
+
+msgid "Different"
+msgstr "不同"
+
+msgid "Only the spaces differ"
+msgstr "仅空格不同"
+
+msgid "Its group addresses have different names"
+msgstr "其组地址的名称不同"
+
+msgid "Another data point sends on its group address too"
+msgstr "另一个数据点也向其组地址发送"
+
+msgid "Take Names from the KNX Project…"
+msgstr "从 KNX 项目获取名称…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "重命名组地址在 KNX 项目中名称不同的数据点。它们的逻辑名称保持不变，因此磁贴和逻辑仍会保留它们。"
+
+msgid "Take Names from the KNX Project"
+msgstr "从 KNX 项目获取名称"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} 个数据点将获得其在 KNX 项目中组地址的名称。"
+
+msgid "Rename"
+msgstr "重命名"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "已重命名 {count} 个数据点"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "数据点在此期间已更改；请重新查看它们的名称。"
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "正在重命名 Gira X1 的数据点"
+
+msgid "Export CSV…"
+msgstr "导出 CSV…"
+
+msgid "Export Data Points"
+msgstr "导出数据点"
+
+msgid "Data points exported to {path}"
+msgstr "数据点已导出到 {path}"
+
+msgid "Data Points and Tiles"
+msgstr "数据点和磁贴"
+
+msgid "Data points of different types on one address"
+msgstr "一个地址上有不同类型的数据点"
+
+msgid "Several data points send on one address"
+msgstr "多个数据点向一个地址发送"
+
+msgid "Data point without a group address"
+msgstr "没有组地址的数据点"
+
+msgid "Data point nothing uses"
+msgstr "没有任何对象使用的数据点"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "未链接数据点的磁贴插槽"
+
+msgid "Password of the Gira Project"
+msgstr "Gira 项目的密码"
+
+msgid "The file is protected by a password."
+msgstr "文件受密码保护。"
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "已使用密码打开；编辑后的逻辑将不带密码保存。"

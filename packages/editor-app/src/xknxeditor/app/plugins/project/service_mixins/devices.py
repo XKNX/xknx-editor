@@ -82,7 +82,7 @@ if TYPE_CHECKING:
         DeviceInfo,
     )
 
-__all__ = ["DevicesMixin", "_preferred_medium"]
+__all__ = ["DevicesMixin", "_preferred_medium", "_stored_values"]
 
 
 def _preferred_medium(media: set[str]) -> str:
@@ -91,6 +91,15 @@ def _preferred_medium(media: set[str]) -> str:
     if MEDIUM_TP in media:
         return MEDIUM_TP
     return next((medium for medium in MEDIUM_NAMES if medium in media), min(media))
+
+
+def _stored_values(device: Device) -> list[tuple[str, str]]:
+    """The parameter values ``device`` was built with."""
+    return [
+        (ref.ref_id, ref.value)
+        for ref in device.parameter_instance_refs
+        if ref.value is not None
+    ]
 
 
 # How often in a row a paste sets values again although no further one was taken.
@@ -193,19 +202,22 @@ class DevicesMixin(Declared):
 
     def _initial_rows(
         self, name: str, app: Application, parameters: list[tuple[str, str]] | None
-    ) -> tuple[list[tuple[str, str]], list[ComObject]]:
-        """The module instances and active group objects of a new device of ``app`` with
-        ``parameters``."""
+    ) -> tuple[list[tuple[str, str]], list[ComObject], list[tuple[str, str]]]:
+        """The module instances, active group objects and stored parameter values of a new
+        device of ``app`` with ``parameters`` (see :meth:`_initial_device`)."""
         init_device = self._initial_device(name, app, parameters)
         module_instances = init_device.get_module_instances()
         com_objects = list(init_device.com_objects)
+        values = _stored_values(init_device)
         init_device.release_dynamic_ui()
-        return module_instances, com_objects
+        return module_instances, com_objects, values
 
     def _initial_device(
         self, name: str, app: Application, parameters: list[tuple[str, str]] | None
     ) -> Device:
-        """A new device of ``app`` with ``parameters``, its module instances materialized."""
+        """A new device of ``app`` with ``parameters``, its module instances materialized.
+        ``None``: one added new, which starts with the initial texts of its product as stored
+        values. A list, also an empty one, is what the device has: nothing is added to it."""
         pirs = _parameter_instance_refs(parameters)
         # A module-scoped parameter override (…_M-100_MI-1_P-…) only routes into its module scope
         # once that scope has been materialized — building with parameter_instance_refs alone leaves
@@ -213,7 +225,8 @@ class DevicesMixin(Declared):
         # the persisted com-object set is stale (its refs no longer exist once the override applies,
         # so _build_device prunes those channels on reload). Discover the module instances from a
         # first build, then rebuild with them so overrides take effect and the persisted set is
-        # symmetric with _build_device. Non-module devices see an empty list and skip the second pass.
+        # symmetric with _build_device. Non-module devices see an empty list and skip the second pass,
+        # unless they start with initial texts, which only the first build finds.
         probe = Device(
             node_id=0,
             name=name,
@@ -222,27 +235,30 @@ class DevicesMixin(Declared):
             parameter_instance_refs=pirs,
         )
         module_instances = probe.get_module_instances()
-        if module_instances and parameters:
-            from xknxeditor.namespaces.intermediate.module_instance_t import (
-                ModuleInstance as _MI,
-            )
+        ui = probe.dynamic_ui
+        if parameters is None and ui is not None and (texts := ui.initial_texts()):
+            pirs = _parameter_instance_refs(texts)
+        elif not (module_instances and parameters):
+            return probe
+        from xknxeditor.namespaces.intermediate.module_instance_t import (
+            ModuleInstance as _MI,
+        )
 
-            # Drop the probe's heavy DynamicUI before building the second one, so peak memory holds
-            # one evaluator, not two.
-            probe.release_dynamic_ui()
-            init_device = Device(
-                node_id=0,
-                name=name,
-                app=app,
-                individual_address="",
-                parameter_instance_refs=pirs,
-                module_instances=[
-                    _MI(id=instance_id, ref_id=ref_id)
-                    for instance_id, ref_id in module_instances
-                ],
-            )
-            return init_device
-        return probe
+        # Drop the probe's heavy DynamicUI before building the second one, so peak memory holds
+        # one evaluator, not two.
+        del ui
+        probe.release_dynamic_ui()
+        return Device(
+            node_id=0,
+            name=name,
+            app=app,
+            individual_address="",
+            parameter_instance_refs=pirs,
+            module_instances=[
+                _MI(id=instance_id, ref_id=ref_id)
+                for instance_id, ref_id in module_instances
+            ],
+        )
 
     def add_device(
         self,
@@ -279,6 +295,8 @@ class DevicesMixin(Declared):
         ``unassigned`` adds it on no line, as does a project without lines. Raises
         ``MediumError`` when the device's hardware does not support the medium of the segment
         (not with ``check_medium`` off).
+        ``parameters`` are the values the device has; with ``None`` it is a new one, which starts
+        with the initial texts of its product.
         ``copied`` is what a copy has from its source. ``app`` is ``None`` for a product without an
         application program (e.g. a power supply): the device has its name and address only.
         Refused (``None``) when the device is a coupler that would make the security tables of
@@ -321,9 +339,13 @@ class DevicesMixin(Declared):
                 )
             except ValueError:
                 address = None
-        module_instances, init_objects = (
-            self._initial_rows(name, app, parameters) if app is not None else ([], [])
-        )
+        module_instances, init_objects = [], []
+        if app is not None:
+            module_instances, init_objects, values = self._initial_rows(
+                name, app, parameters
+            )
+            if parameters is None:
+                parameters = values
         com_objects: list[tuple[str, str | None]] = [
             (co.id, None) for co in init_objects
         ]

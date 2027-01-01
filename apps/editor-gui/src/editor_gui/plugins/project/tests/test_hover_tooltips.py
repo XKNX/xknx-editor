@@ -12,7 +12,7 @@ from editor_gui.plugins.project.ui.spaces import SpacesPanel
 from editor_gui.plugins.project.ui.topology import TopologyPanel
 from editor_gui.widgets import description
 from editor_gui.widgets.dpt_value import dpt_label
-from xknxeditor.app.device import Device, UnloadedDevice
+from xknxeditor.app.device import ComObjectFlags, Device, UnloadedDevice
 from xknxeditor.app.dpt_formats import TypeNames
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -131,7 +131,13 @@ def test_group_address_hover_lists_linked_objects(
 ) -> None:
     from types import SimpleNamespace
 
-    co = SimpleNamespace(db_id=10, number=1, name="Switch", function_text="")
+    co = SimpleNamespace(
+        db_id=10,
+        number=1,
+        name="Switch",
+        function_text="",
+        flags=ComObjectFlags.default_output(),
+    )
     device = SimpleNamespace(
         display_name="Taster", individual_address="1.1.5", node_id=7, com_objects=[co]
     )

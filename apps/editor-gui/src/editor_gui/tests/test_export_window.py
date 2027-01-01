@@ -478,17 +478,21 @@ def test_the_files_are_those_the_former_window_wrote(
         assert app._ets_result.startswith(f"{said}\n")
 
 
+@pytest.mark.parametrize("replace", [False, True])
 def test_the_installed_ets_6_can_take_the_project_instead_of_a_file(
     app: _ExportApp,
     dialog: _FileDialog,
     target: Path,
     seen: _Seen,
     monkeypatch: pytest.MonkeyPatch,
+    replace: bool,
 ) -> None:
     _key(monkeypatch, True)
     app._signing_warning_acknowledged = True
     app._ets_detection = _detected()
     app._ets_add_to_store = True
+    # Ticked at the export before.
+    app._ets_replace_in_store = True
     cancel_offered: list[bool] = []
 
     def add_to_ets(*args: object, **kwargs: object) -> EtsAddResult:
@@ -500,6 +504,7 @@ def test_the_installed_ets_6_can_take_the_project_instead_of_a_file(
             license_name="Owner",
             license_number="42",
             licensed_devices=255,
+            notes=("a work folder is left in X; delete it",),
         )
 
     add = MagicMock(side_effect=add_to_ets)
@@ -507,16 +512,21 @@ def test_the_installed_ets_6_can_take_the_project_instead_of_a_file(
     patch_app_global(monkeypatch, "ets_local_add", add)
     patch_app_global(monkeypatch, "ets_local_sign", sign)
     _choose(app, dialog, target)
+    # Losing what was changed in ETS is asked for again on every export.
+    assert not app._ets_replace_in_store
+    app._ets_replace_in_store = replace
     seen.look(app, "for_ets6")
     seen.look(app, "way_ets")
     assert app.press(S.MYKNX_DONGLE_EXPORT_STORE)
     add.assert_called_once()
+    assert add.call_args.kwargs["replace"] is replace
     sign.assert_not_called()
     assert not target.exists()
     assert cancel_offered == [False]
     # Only what ETS has now, nothing about a file ETS opens.
-    assert app._ets_result == S.MYKNX_ETS_DONE_ADDED.format(
-        project="P-02DF", name="Owner"
+    assert app._ets_result == (
+        S.MYKNX_ETS_DONE_ADDED.format(project="P-02DF", name="Owner")
+        + "\n\na work folder is left in X; delete it"
     )
 
 
@@ -541,3 +551,40 @@ def test_only_ets_6_offers_to_take_the_project(
     imgui.end()
     imgui.end_frame()
     assert (S.MYKNX_ETS_ADD_TO_STORE in labels) is offered
+
+
+@pytest.mark.parametrize(
+    ("add", "replace", "offered", "warned"),
+    [
+        (False, True, False, False),
+        (True, False, True, False),
+        (True, True, True, True),
+    ],
+)
+def test_replacing_in_ets_6_is_offered_with_adding_and_warns(
+    app: _ExportApp,
+    monkeypatch: pytest.MonkeyPatch,
+    add: bool,
+    replace: bool,
+    offered: bool,
+    warned: bool,
+) -> None:
+    app._ets_detection = _detected()
+    app._ets_add_to_store = add
+    app._ets_replace_in_store = replace
+    labels: list[str] = []
+    hints: list[str] = []
+
+    def checkbox(label: str, value: bool) -> tuple[bool, bool]:
+        labels.append(label)
+        return False, value
+
+    monkeypatch.setattr(export_signing, "checkbox", checkbox)
+    monkeypatch.setattr(export_signing, "_dim_text", hints.append)
+    imgui.new_frame()
+    imgui.begin("Window")
+    app._render_ets_local_tab(ETS6)
+    imgui.end()
+    imgui.end_frame()
+    assert (S.MYKNX_ETS_REPLACE_IN_STORE in labels) is offered
+    assert (S.MYKNX_ETS_REPLACE_HINT in hints) is warned

@@ -1,0 +1,275 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "Otevřít projekt logiky…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "Projekt .gpa z Gira Project Assistant nebo export z X1"
+
+msgid "Save Edited Logic As…"
+msgstr "Uložit upravenou logiku jako…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "Změny se zapíší do nového souboru; otevřený soubor zůstane beze změny. Nástroje AI upravují logiku, datové body a dlaždice přes MCP."
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Projekty Gira (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "Není načtena žádná logika. Otevřete projekt .gpa nebo export z X1."
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} změna není uložena"
+msgstr[1] "{count} změny nejsou uloženy"
+msgstr[2] "{count} změn není uloženo"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "Projekt byl zavřen; {count} změna logiky Gira X1 nebyla uložena"
+msgstr[1] "Projekt byl zavřen; {count} změny logiky Gira X1 nebyly uloženy"
+msgstr[2] "Projekt byl zavřen; {count} změn logiky Gira X1 nebylo uloženo"
+
+msgid "Logic Pages"
+msgstr "Stránky logiky"
+
+msgid "Checks"
+msgstr "Kontroly"
+
+msgid "Group Addresses"
+msgstr "Skupinové adresy"
+
+msgid "Name"
+msgstr "Název"
+
+msgid "State"
+msgstr "Stav"
+
+msgid "Nodes"
+msgstr "Bloky"
+
+msgid "Connections"
+msgstr "Spojení"
+
+msgid "Severity"
+msgstr "Závažnost"
+
+msgid "Code"
+msgstr "Kód"
+
+msgid "Page"
+msgstr "Stránka"
+
+msgid "Node"
+msgstr "Blok"
+
+msgid "Message"
+msgstr "Zpráva"
+
+msgid "Address"
+msgstr "Adresa"
+
+msgid "Name in Project"
+msgstr "Název v projektu"
+
+msgid "Data Points"
+msgstr "Datové body"
+
+msgid "Sent By"
+msgstr "Odesílá"
+
+msgid "Triggers"
+msgstr "Spouští"
+
+msgid "Use"
+msgstr "Využití"
+
+msgid "Runs"
+msgstr "Běží"
+
+msgid "Switched off"
+msgstr "Vypnuto"
+
+msgid "On no device"
+msgstr "Na žádném zařízení"
+
+msgid "Error"
+msgstr "Chyba"
+
+msgid "Warning"
+msgstr "Varování"
+
+msgid "Info"
+msgstr "Informace"
+
+msgid "No findings"
+msgstr "Žádná zjištění"
+
+msgid "Not in the project"
+msgstr "Není v projektu"
+
+msgid "The running logic pages use no group addresses."
+msgstr "Běžící stránky logiky nepoužívají žádné skupinové adresy."
+
+msgid "Sends on it"
+msgstr "Vysílá na ni"
+
+msgid "Triggered by it"
+msgstr "Spouštěno jí"
+
+msgid "Logic loaded: {name}"
+msgstr "Logika načtena: {name}"
+
+msgid "Logic saved to {path}"
+msgstr "Logika uložena do {path}"
+
+msgid "Discard Logic Edits"
+msgstr "Zahodit změny logiky"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "Načtená logika má neuložené změny. Otevřít druhý soubor a změny zahodit?"
+
+msgid "Discard and Open"
+msgstr "Zahodit a otevřít"
+
+msgid "Loading the Gira X1 logic"
+msgstr "Načítání logiky Gira X1"
+
+msgid "Saving the Gira X1 logic"
+msgstr "Ukládání logiky Gira X1"
+
+msgid "Tiles"
+msgstr "Dlaždice"
+
+msgid "Sends On"
+msgstr "Odesílá na"
+
+msgid "Reads From"
+msgstr "Čte z"
+
+msgid "Listens To"
+msgstr "Poslouchá na"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Logical Name"
+msgstr "Logický název"
+
+msgid "Device"
+msgstr "Zařízení"
+
+msgid "Status"
+msgstr "Stav"
+
+msgid "New Name"
+msgstr "Nový název"
+
+msgid "Timers"
+msgstr "Časovače"
+
+msgid "Rooms"
+msgstr "Místnosti"
+
+msgid "Check"
+msgstr "Kontrola"
+
+msgid "Details"
+msgstr "Podrobnosti"
+
+msgid "The project has no KNX data points."
+msgstr "Projekt nemá žádné datové body KNX."
+
+msgid "The project has no tiles."
+msgstr "Projekt nemá žádné dlaždice."
+
+msgid "Same"
+msgstr "Stejné"
+
+msgid "Different"
+msgstr "Rozdílné"
+
+msgid "Only the spaces differ"
+msgstr "Liší se jen mezery"
+
+msgid "Its group addresses have different names"
+msgstr "Jeho skupinové adresy mají různé názvy"
+
+msgid "Another data point sends on its group address too"
+msgstr "Na jeho skupinovou adresu odesílá i jiný datový bod"
+
+msgid "Take Names from the KNX Project…"
+msgstr "Převzít názvy z projektu KNX…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "Přejmenuje datové body, jejichž skupinová adresa má v projektu KNX jiný název. Jejich logické názvy zůstanou, takže je dlaždice a logika zachovají."
+
+msgid "Take Names from the KNX Project"
+msgstr "Převzít názvy z projektu KNX"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} datový bod dostane název své skupinové adresy v projektu KNX."
+msgstr[1] "{count} datové body dostanou názvy svých skupinových adres v projektu KNX."
+msgstr[2] "{count} datových bodů dostane názvy svých skupinových adres v projektu KNX."
+
+msgid "Rename"
+msgstr "Přejmenovat"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "{count} datový bod přejmenován"
+msgstr[1] "{count} datové body přejmenovány"
+msgstr[2] "{count} datových bodů přejmenováno"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "Datové body se mezitím změnily; zkontrolujte znovu jejich názvy."
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "Přejmenovávají se datové body Gira X1"
+
+msgid "Export CSV…"
+msgstr "Exportovat CSV…"
+
+msgid "Export Data Points"
+msgstr "Export datových bodů"
+
+msgid "Data points exported to {path}"
+msgstr "Datové body exportovány do {path}"
+
+msgid "Data Points and Tiles"
+msgstr "Datové body a dlaždice"
+
+msgid "Data points of different types on one address"
+msgstr "Datové body různých typů na jedné adrese"
+
+msgid "Several data points send on one address"
+msgstr "Na jednu adresu odesílá více datových bodů"
+
+msgid "Data point without a group address"
+msgstr "Datový bod bez skupinové adresy"
+
+msgid "Data point nothing uses"
+msgstr "Datový bod, který nic nepoužívá"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "Slot dlaždice bez propojeného datového bodu"
+
+msgid "Password of the Gira Project"
+msgstr "Heslo projektu Gira"
+
+msgid "The file is protected by a password."
+msgstr "Soubor je chráněn heslem."
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "Otevřeno s heslem; upravená logika se uloží bez hesla."

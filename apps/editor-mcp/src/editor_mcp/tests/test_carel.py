@@ -262,6 +262,53 @@ async def test_batch_changes_and_their_rollback(gateway_server) -> None:
         assert len(project.carel(node_id).datapoints) == 1
 
 
+@pytest.mark.parametrize("batch", [False, True])
+async def test_delete_moves_priority_and_description(gateway_server, batch) -> None:
+    server, project, node_id, variables = gateway_server
+
+    def objects() -> dict[int, tuple[str, str]]:
+        found = project.find_device_by_node_id(node_id).com_objects
+        return {co.number: (co.priority, co.description) for co in found}
+
+    async with Client(server) as client:
+        await _data(
+            client,
+            "project_carel_import",
+            node_id=node_id,
+            path=str(variables),
+            crosstable=1,
+        )
+        for variable in (0, 2, 1):
+            await _data(client, "project_carel_add", node_id=node_id, variable=variable)
+        await _data(
+            client,
+            "project_carel_set_knx_type",
+            node_id=node_id,
+            number=2,
+            datapoint_type="DPT-9",
+        )
+        device = project.find_device_by_node_id(node_id)
+        second = next(co for co in device.com_objects if co.number == 2)
+        project.set_com_object_priority(device, second.id, "High")
+        project.set_com_object_description(device, second.id, "Note")
+        before = objects()
+        assert before == {1: ("Low", ""), 2: ("High", "Note"), 3: ("Low", "")}
+        steps = len(project.history())
+        if batch:
+            params = {"node_id": node_id, "action": "delete", "number": 1}
+            await _data(
+                client,
+                "project_batch",
+                operations=[{"op": "edit_carel", "params": params}],
+            )
+        else:
+            await _data(client, "project_carel_delete", node_id=node_id, number=1)
+        assert len(project.history()) == steps + 1
+        assert objects() == {1: ("High", "Note"), 2: ("Low", "")}
+        project.undo()
+        assert objects() == before
+
+
 def test_a_string_table_is_one_of_eight_or_none() -> None:
     from editor_mcp.tools.carel import _field_value  # pyright: ignore[reportPrivateUsage]
 

@@ -1,12 +1,16 @@
 """Blob edits refresh the shared parameter view and survive undo and reopening."""
 
+import re
+
 import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.plugin_blob_cache_support import FIXTURES
 from editor_mcp.tests.server_support import _build_ctx, _data
 from xknxeditor.app import plugin_params
+from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.tests.powertool_support import (
     current,
     native_project,
@@ -50,6 +54,47 @@ async def test_dali_fade_choice_keeps_wire_code_through_mcp(tmp_path, monkeypatc
             assert changed.value == "9"
             project.undo()
             assert project.device_binary_data(current(project, node), name) == original
+    finally:
+        project.close()
+
+
+async def test_scene_value_out_of_range_is_refused_through_mcp(tmp_path, monkeypatch):
+    ctx = _build_ctx(tmp_path)
+    project, node = native_project(tmp_path, monkeypatch, ctx.api.project)
+    mapping = plugin_params.PluginMapping((), "DALI", (), blob_reader="dali_backup")
+    monkeypatch.setattr(plugin_params, "mapping_for_device", lambda _: mapping)
+    name = "DaliGC16-Backup-Store"
+    original = (FIXTURES / "dali_gc16_backup.dat").read_bytes()
+    project.persist_device_blob(current(project, node), name, original)
+    cursor = project.cursor
+    try:
+        async with Client(build_server(ctx)) as client:
+            listed = await _data(client, "project_plugin_parameters", node_id=node)
+            refs = [
+                p["ref_id"]
+                for s in listed["sections"]
+                for p in s["parameters"]
+                if ":scenes:" in p["ref_id"]
+            ]
+            scene = next(ref for ref in refs if ref.endswith(":knxScene"))
+            level = next(ref for ref in refs if ref.endswith(":value"))
+            for ref, values, minimum, maximum in (
+                (level, ("101", "-1", "abc"), 0, 100),
+                (scene, ("0", "65", "abc"), 1, 64),
+            ):
+                message = S.E64_NUMBER_RANGE.format(minimum=minimum, maximum=maximum)
+                for value in values:
+                    with pytest.raises(ToolError, match=re.escape(message)):
+                        await _data(
+                            client,
+                            "project_set_plugin_parameter",
+                            node_id=node,
+                            ref_id=ref,
+                            value=value,
+                        )
+                    stored = project.device_binary_data(current(project, node), name)
+                    assert stored == original
+                    assert project.cursor == cursor
     finally:
         project.close()
 

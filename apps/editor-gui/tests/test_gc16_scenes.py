@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -168,6 +169,69 @@ def test_the_list_of_all_data_keeps_a_color_that_fits_its_type() -> None:
     rows = [p for section in read(COLOUR) for p in section.parameters]
     settings = [p for p in rows if p.label.endswith(": Setting")]
     assert settings and not any(p.writable for p in settings)
+
+
+SCENE_REF = "dali_backup:DaliGC16-Backup-Store:scenes:0:"
+
+
+@pytest.mark.parametrize(
+    ("field", "edit", "values", "limits"),
+    [
+        (
+            "leaf:0:value",
+            Edit("scenes", "0", "set", 0, "value"),
+            ("101", "150", "-1", "abc", "", "5.5"),
+            (0, 100),
+        ),
+        (
+            "knxScene",
+            Edit("scenes", "0", "header", field="knxScene"),
+            ("0", "65", "99", "abc", ""),
+            (1, 64),
+        ),
+    ],
+)
+def test_the_list_of_all_data_takes_only_numbers_in_range(
+    field: str, edit: Edit, values: tuple[str, ...], limits: tuple[int, int]
+) -> None:
+    minimum, maximum = limits
+    message = S.E64_NUMBER_RANGE.format(minimum=minimum, maximum=maximum)
+    for value in values:
+        with pytest.raises(ValueError, match=re.escape(message)):
+            apply_edit(COLOUR, SCENE_REF + field, value)
+    # Neither limit is stored yet, so that both are a change.
+    clean = apply(COLOUR, replace(edit, value="7"), GC16).replace(
+        'isDirty="True"'.encode("utf-16-le"), 'isDirty="False"'.encode("utf-16-le")
+    )
+    for limit in limits:
+        changed = apply_edit(clean, SCENE_REF + field, str(limit))
+        assert changed == apply(clean, replace(edit, value=str(limit)), GC16)
+        scene = document(changed, GC16).findall("scenes/Scene")[0]
+        element = scene[0] if ":" in field else scene
+        assert element.get(edit.field) == str(limit)
+        assert scene.get("isDirty") == "True"
+        scenes_from_xml(document(changed, GC16))
+
+
+def test_the_list_of_all_data_takes_only_known_fade_times() -> None:
+    edit = Edit("scenes", "0", "header", field="fadeTime", value="9")
+    changed = apply_edit(COLOUR, SCENE_REF + "fadeTime", "9")
+    assert changed == apply(COLOUR, edit, GC16) != COLOUR
+    for value in ("10", "abc", ""):
+        with pytest.raises(ValueError, match=re.escape(S.E64_INVALID_VALUE)):
+            apply_edit(COLOUR, SCENE_REF + "fadeTime", value)
+
+
+def test_a_number_out_of_range_that_is_there_is_kept() -> None:
+    text = COLOUR.decode("utf-16-le")
+    scene = re.search(r'<Scene index="0"[^>]*>', text)
+    assert scene is not None
+    odd = re.sub(r'knxScene="[0-9]+"', 'knxScene="99"', scene[0])
+    data = text.replace(scene[0], odd).encode("utf-16-le")
+    assert apply_edit(data, SCENE_REF + "knxScene", "99") is data
+    assert 'knxScene="99"' in apply_edit(data, SCENE_REF + "fadeTime", "9").decode(
+        "utf-16-le"
+    )
 
 
 @pytest.mark.parametrize("typed", ["0.4000;0.3300;1.0000", "0,4000;0,3300;1,0000"])

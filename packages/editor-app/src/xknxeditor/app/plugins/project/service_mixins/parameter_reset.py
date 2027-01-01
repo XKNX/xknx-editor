@@ -16,6 +16,7 @@ from xknxeditor.app.plugins.project.service_mixins.device_compute import (
     _module_instance_changes,
     _without_objects_of,
 )
+from xknxeditor.app.plugins.project.service_mixins.devices import _stored_values
 from xknxeditor.app.plugins.project.service_mixins.plugin_config import (
     _qualified_com_object_ref,
 )
@@ -79,8 +80,9 @@ class ParameterReset:
 
 @dataclass(frozen=True)
 class _NewDevice:
-    """A device added new from the application: its evaluated parameters, the values its
-    calculations store, its module instances and its group objects."""
+    """A device added new from the application: its evaluated parameters, the values it stores
+    (its initial texts and what its calculations write), its module instances and its group
+    objects."""
 
     device: Device
     ui: DynamicUI
@@ -256,7 +258,7 @@ class ParameterResetMixin(Declared):
         """A device added new from the application of ``device``, with what its first calculation
         makes of it (see Device.calculate_anew)."""
         assert device.app is not None
-        new = self._initial_device(device.name, device.app, [])
+        new = self._initial_device(device.name, device.app, None)
         new.project_code_page = device.project_code_page
         ui = new.dynamic_ui
         if ui is None:
@@ -280,7 +282,9 @@ class ParameterResetMixin(Declared):
                 com_objects,
             )
             com_objects = com_objects if target is None else target
-        return _NewDevice(new, ui, values, com_objects)
+        # What a calculation writes into a text counts, not the text it started with.
+        stored = {**dict(_stored_values(new)), **dict(values)}
+        return _NewDevice(new, ui, list(stored.items()), com_objects)
 
     @staticmethod
     def _labelled_values(row: DeviceRow, new: _NewDevice) -> list[tuple[str, str]]:

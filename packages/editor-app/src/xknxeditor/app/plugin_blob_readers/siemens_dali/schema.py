@@ -526,6 +526,8 @@ class CollectionSpec:
     item_types: tuple[ItemTypeSpec, ...] = ()
     # Fields the Add form seeds on a new item in addition to id/name (e.g. ChannelNr=1).
     seed_fields: tuple[tuple[str, str], ...] = ()
+    # ``id_field`` of a used slot is the number of the slot, from 1 (0: unused).
+    numbered_by_slot: bool = False
 
 
 # --- Siemens sensor-type catalog (10 types from PluginInterface.resources.dll) -----------
@@ -644,11 +646,12 @@ COLLECTIONS: dict[str, CollectionSpec] = {
         container_tag="Group",
         item_tag="GroupGroup",
         display_label="Groups",
-        activity_field="GroupGroupStartupMode",  # non-default -> group in use
-        activity_inactive_value="",
-        id_field="GroupGroupStartupMode",
+        activity_field="GroupGroupNr",
+        activity_inactive_value="0",
+        id_field="GroupGroupNr",
         name_field="GroupGroupName",
         capacity=16,
+        numbered_by_slot=True,
     ),
 }
 

@@ -1854,6 +1854,9 @@ msgstr "Den här apparaten behöver KNX-masterdata, som ännu inte har kunnat h�
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibel maskversion: {found} i stället för {expected}"
 
+msgid "The application is from the manufacturer {expected}, but the device that answered is from {found}. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Applikationen är från tillverkaren {expected}, men enheten som svarade är från {found}. Dess applikation ändrades inte. Kontrollera att det är rätt enhet och att ingen annan enhet använder dess adress."
+
 msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
 msgstr "Enheten som svarade är av en annan typ än enheten i projektet. Dess applikation ändrades inte. Kontrollera att det är rätt enhet och att ingen annan enhet använder dess adress."
 
@@ -7340,6 +7343,26 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} enhet utelämnades: den har flyttats eller tagits bort under tiden."
 msgstr[1] "{count} enheter utelämnades: de har flyttats eller tagits bort under tiden."
+
+msgid "Program Linked Devices"
+msgstr "Programmera förbundna apparater"
+
+msgid "Partial Download"
+msgstr "Delvis programmering"
+
+msgid "Full Download"
+msgstr "Fullständig programmering"
+
+msgid "Only with a Pending Download"
+msgstr "Endast med väntande programmering"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Ingen förbunden apparat kan programmeras: den behöver en individuell adress och produktdata."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} förbunden apparat utelämnas: den saknar individuell adress eller produktdata."
+msgstr[1] "{count} förbundna apparater utelämnas: de saknar individuell adress eller produktdata."
 
 msgid "{needed} of {supplied}"
 msgstr "{needed} av {supplied}"

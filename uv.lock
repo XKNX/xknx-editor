@@ -20,6 +20,7 @@ members = [
     "xknxeditor-dali",
     "xknxeditor-datasecure",
     "xknxeditor-download",
+    "xknxeditor-gira-x1",
     "xknxeditor-gui",
     "xknxeditor-home-assistant",
     "xknxeditor-monorepo",
@@ -2365,6 +2366,24 @@ requires-dist = [
 ]
 
 [[package]]
+name = "xknxeditor-gira-x1"
+source = { editable = "packages/gira-x1" }
+dependencies = [
+    { name = "fastmcp" },
+    { name = "xknx-editor-app" },
+    { name = "xknx-editor-mcp" },
+    { name = "xknxeditor-proj" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fastmcp", specifier = ">=4.2.6" },
+    { name = "xknx-editor-app", editable = "packages/editor-app" },
+    { name = "xknx-editor-mcp", editable = "apps/editor-mcp" },
+    { name = "xknxeditor-proj", editable = "packages/proj" },
+]
+
+[[package]]
 name = "xknxeditor-gui"
 source = { editable = "apps/editor-gui" }
 dependencies = [
@@ -2394,6 +2413,7 @@ dependencies = [
     { name = "xknxeditor-dali" },
     { name = "xknxeditor-datasecure" },
     { name = "xknxeditor-download" },
+    { name = "xknxeditor-gira-x1" },
     { name = "xknxeditor-home-assistant" },
     { name = "xknxeditor-namespaces" },
     { name = "xknxeditor-prod" },
@@ -2447,6 +2467,7 @@ requires-dist = [
     { name = "xknxeditor-dali", editable = "packages/dali" },
     { name = "xknxeditor-datasecure", editable = "packages/datasecure" },
     { name = "xknxeditor-download", editable = "packages/download" },
+    { name = "xknxeditor-gira-x1", editable = "packages/gira-x1" },
     { name = "xknxeditor-home-assistant", editable = "packages/home-assistant" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
     { name = "xknxeditor-prod", editable = "packages/prod" },
@@ -2496,6 +2517,7 @@ dependencies = [
     { name = "xknxeditor-dali" },
     { name = "xknxeditor-datasecure" },
     { name = "xknxeditor-download" },
+    { name = "xknxeditor-gira-x1" },
     { name = "xknxeditor-gui" },
     { name = "xknxeditor-home-assistant" },
     { name = "xknxeditor-namespaces" },
@@ -2526,6 +2548,7 @@ requires-dist = [
     { name = "xknxeditor-dali", editable = "packages/dali" },
     { name = "xknxeditor-datasecure", editable = "packages/datasecure" },
     { name = "xknxeditor-download", editable = "packages/download" },
+    { name = "xknxeditor-gira-x1", editable = "packages/gira-x1" },
     { name = "xknxeditor-gui", editable = "apps/editor-gui" },
     { name = "xknxeditor-home-assistant", editable = "packages/home-assistant" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
