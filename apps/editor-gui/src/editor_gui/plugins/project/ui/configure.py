@@ -11,6 +11,7 @@ from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import IndividualAddress
 
 from editor_gui import web
+from editor_gui.imgui_context import current_context
 from editor_gui.os_open import open_url
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
@@ -319,7 +320,7 @@ def _same_line_if_fits_checkbox(label: str) -> None:
 def edit_being_stored() -> bool:
     """Whether a field that was edited lost the focus and reports it (to store the edit) in this
     frame or the next."""
-    data = imgui.get_current_context().deactivated_item_data
+    data = current_context().deactivated_item_data
     return (
         data.id_ != 0
         and data.has_been_edited_before
@@ -344,7 +345,7 @@ class _EditTargets:
 def leave_text_field() -> bool:
     """End the typing in a text field of the window being drawn, as clicking elsewhere does: the
     field reports its edit when it is drawn next, also in this frame. Whether there was one."""
-    context = imgui.get_current_context()
+    context = current_context()
     window = context.active_id_window
     # The bindings type both as non-optional, but they are None without an active text field.
     if (
@@ -853,7 +854,7 @@ class ConfigurePanel:
     def _field_in_use(self) -> bool:
         """Whether a field of the panel's windows has the focus. The same field of another device
         would take over the text in it."""
-        context = imgui.get_current_context()
+        context = current_context()
         window = context.active_id_window
         return (
             context.active_id != 0

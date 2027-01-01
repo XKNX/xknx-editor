@@ -21,7 +21,7 @@ from urllib.parse import urlencode
 
 import httpx
 import pytest
-from imgui_bundle import hello_imgui, imgui
+from imgui_bundle import hello_imgui, imgui, imgui_touch
 from imgui_bundle import portable_file_dialogs as pfd
 from starlette.requests import Request
 from starlette.testclient import TestClient
@@ -2394,14 +2394,15 @@ def test_the_browser_runs_without_a_window_and_with_its_own_touch_gestures() -> 
     """The touch input arrives already turned into mouse input: Hello ImGui's own gestures,
     which would act on it a second time, are off."""
     params = hello_imgui.RunnerParams()
-    assert params.touch_scroll_mode == hello_imgui.TouchScrollMode.auto
+    assert params.touch_config.scroll_mode == imgui_touch.ScrollMode_.auto
     web.windowless(params)
     assert params.platform_backend_type == hello_imgui.PlatformBackendType.null
     assert params.renderer_backend_type == hello_imgui.RendererBackendType.null
-    assert params.touch_scroll_mode == hello_imgui.TouchScrollMode.disabled
-    assert not params.touch_long_press_is_right_click
-    assert not params.touch_thin_scrollbars
-    assert params.touch_pinch_mode == hello_imgui.TouchPinchMode.disabled
+    touch = params.touch_config
+    assert touch.scroll_mode == imgui_touch.ScrollMode_.disabled
+    assert not touch.long_press_is_right_click
+    assert not touch.thin_scrollbars
+    assert not touch.pinch_scales_font
 
 
 def test_lines_and_corners_from_the_texture_stay_in_place() -> None:
