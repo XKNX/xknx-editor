@@ -49,6 +49,7 @@ from xknxeditor.download.errors import (
     NoAnswerAfterRestart,
     NoDeviceInProgrammingMode,
     OtherDeviceInProgrammingMode,
+    OtherManufacturer,
     PartialDownloadError,
     ProgrammingModeLeftOn,
     ProgrammingModeStillOn,
@@ -239,6 +240,10 @@ def _device_error_text(error: BaseException) -> str | None:
     if isinstance(error, IncompatibleMaskVersion):
         return S.INCOMPATIBLE_MASK_VERSION.format(
             found=error.found, expected=error.expected
+        )
+    if isinstance(error, OtherManufacturer):
+        return S.OTHER_MANUFACTURER.format(
+            found=error.found_name, expected=error.expected_name
         )
     if isinstance(error, MasterResetRefused):
         match error.error_code:

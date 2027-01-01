@@ -2953,6 +2953,14 @@ class ProjectMessages:
         return _("Incompatible mask version: {found} instead of {expected}")
 
     @property
+    def OTHER_MANUFACTURER(self) -> str:
+        return _(
+            "The application is from the manufacturer {expected}, but the device that "
+            "answered is from {found}. Its application was not changed. Check that it is the "
+            "right device and that no other device uses its address."
+        )
+
+    @property
     def OTHER_DEVICE_TYPE_HINT(self) -> str:
         return _(
             "The device that answered is of another type than the one in the project. Its "

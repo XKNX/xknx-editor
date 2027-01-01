@@ -425,6 +425,8 @@ class Device:
     second_application: Callable[[], Application | None] | None = field(
         default=None, repr=False, compare=False
     )
+    # The ``Hardware2ProgramRefId`` of its product, whose manufacturer a download accepts too.
+    hardware2program_ref: str | None = field(default=None, repr=False, compare=False)
     plugin_baggage: Callable[[str], bytes | None] | None = field(
         default=None, repr=False, compare=False
     )

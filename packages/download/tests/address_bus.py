@@ -74,6 +74,7 @@ class Device:
     address: IndividualAddress
     serial: bytes
     mask: int = 0x07B0
+    manufacturer: int = 0x00FA
     programming_mode: bool = False
     domain: bytes | None = None
     key: bytes | None = None
@@ -437,6 +438,14 @@ class AddressBus:
             device.off_until = asyncio.get_running_loop().time() + device.restart_time
             device.release_the_button()
             return None
+        if isinstance(payload, apci.PropertyValueRead) and payload.property_id == 12:
+            return apci.PropertyValueResponse(
+                object_index=0,
+                property_id=12,
+                count=1,
+                start_index=1,
+                data=device.manufacturer.to_bytes(2, "big"),
+            )
         if isinstance(payload, apci.PropertyValueRead):
             assert (payload.object_index, payload.property_id) == (0, 54)
             return apci.PropertyValueResponse(
