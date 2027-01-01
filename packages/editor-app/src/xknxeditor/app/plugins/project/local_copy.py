@@ -43,6 +43,8 @@ _CHUNK = 1 << 20
 
 # The version to go on with when both changed.
 Choice = Literal["local", "network"]
+# What to do with a project that a newer version of the editor has written.
+Newer = Literal["copy", "anyway"]
 # Why a project could not be opened, as far as its files tell.
 OpenProblem = Literal["missing", "inaccessible", "damaged", "damaged copy", "other"]
 # What became of a copy when its project was closed.

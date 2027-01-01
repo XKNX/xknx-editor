@@ -3032,15 +3032,15 @@ class _Writer:
         none.
 
         The captured subtrees carry project/20+ elements (e.g. GroupObjectTree, IPConfig), so they
-        are only emitted for schemas that define them; for project/14 the container is skipped rather
-        than writing XML the importer would reject."""
+        are left out of a project/14 rather than writing XML the importer would reject. The devices
+        on no line are written as those on a line are, with what the schema defines."""
         stored = installation.unassigned_devices_xml or []
+        schema = self._ns.rsplit("/", 1)[-1]
+        if stored and not (schema.isdigit() and int(schema) >= 20):
+            logger.debug("captured unassigned devices left out for schema %s", schema)
+            stored = []
         loose = _loose_devices(installation)
         if not stored and not loose:
-            return
-        schema = self._ns.rsplit("/", 1)[-1]
-        if not (schema.isdigit() and int(schema) >= 20):
-            logger.debug("schema %s has no UnassignedDevices; skipping", schema)
             return
         container = self._el(topo, "UnassignedDevices")
         for device, parameters in _devices_for_export(loose):

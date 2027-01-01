@@ -93,6 +93,7 @@ from xknxeditor.proj.core.project_secrets import (
     ProjectPasswordRequired,
 )
 from xknxeditor.proj.db import (
+    NewerProject,
     ProjectStorageError,
     ProjectUnreachableError,
     ProjectWriteError,
@@ -125,6 +126,7 @@ __all__ = [
     "KeyExtractionError",
     "MyKnxError",
     "MyKnxSession",
+    "NewerProject",
     "ProductPruneReport",
     "ProjectPasswordRequired",
     "ProjectService",

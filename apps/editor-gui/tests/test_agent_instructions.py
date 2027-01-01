@@ -1,5 +1,5 @@
 """Keep the AGENTS.md files within what every coding agent loads, their index of the features
-complete, and the paths they and the files of the features name right.
+and skills complete, and the paths they and the files of the features name right.
 
 Codex loads 32 KB of instructions, from the main folder down to the one it works in, and cuts off
 the rest without a word. Gemini (Antigravity) takes 24,000 bytes of a file. The sources of both
@@ -21,6 +21,7 @@ _GEMINI_LIMIT = 24_000
 
 _INDEX = "AGENTS.md"
 _DETAILS = "docs/features"
+_SKILLS = ".agents/skills"
 
 _WHAT_TO_DO = f"Shorten a rule, or move details of a feature to a file in {_DETAILS}/."
 
@@ -153,6 +154,24 @@ def _path_problems(root: Path) -> list[str]:
     ]
 
 
+def _skill_problems(root: Path) -> list[str]:
+    """The skills AGENTS.md names but do not exist, and the other way round. Claude Code does not
+    look in .agents/skills, so it only finds a skill that is named there."""
+    text = _read(root / _INDEX).decode()
+    named = set(re.findall(rf"\]\(({re.escape(_SKILLS)}/[^)#]+)", text))
+    files = {
+        path.relative_to(root).as_posix()
+        for path in (root / _SKILLS).glob("*/SKILL.md")
+    }
+    return [
+        f"{_INDEX} names {name}, but there is no such file."
+        for name in sorted(named - files)
+    ] + [
+        f'{name} is not named: add a line with a link to it to "Skills" in {_INDEX}.'
+        for name in sorted(files - named)
+    ]
+
+
 def _claude_problems(root: Path) -> list[str]:
     """Claude Code reads CLAUDE.md, so each AGENTS.md needs one that loads it."""
     problems: list[str] = []
@@ -198,6 +217,11 @@ def test_index_names_every_file_of_a_feature(checkout: Path) -> None:
 
 def test_named_paths_exist(checkout: Path) -> None:
     problems = _path_problems(checkout)
+    assert not problems, "\n".join(problems)
+
+
+def test_agents_md_names_every_skill(checkout: Path) -> None:
+    problems = _skill_problems(checkout)
     assert not problems, "\n".join(problems)
 
 
@@ -331,6 +355,21 @@ def test_what_is_no_path_is_not_checked(repo: Path) -> None:
     text = "`uv run pytest apps/x`, `packages/<name>/`, `**/files/`, `/mcp`, `a.b`, `7/`, `.po`"
     _write(repo, "AGENTS.md", f"{text}\n\n```bash\nrun `gone/file.py`\n```\n")
     assert _path_problems(repo) == []
+
+
+def test_skills_and_their_links_have_to_match(repo: Path) -> None:
+    _write(repo, "AGENTS.md", "- Import: [import](.agents/skills/import/SKILL.md)\n")
+    [problem] = _skill_problems(repo)
+    assert problem.startswith("AGENTS.md names .agents/skills/import/SKILL.md, but")
+
+    _write(repo, ".agents/skills/import/SKILL.md", "# Import\n")
+    # A file that belongs to a skill needs no line of its own.
+    _write(repo, ".agents/skills/import/reference.md", "# Details\n")
+    assert _skill_problems(repo) == []
+
+    _write(repo, ".agents/skills/export/SKILL.md", "# Export\n")
+    [problem] = _skill_problems(repo)
+    assert problem.startswith(".agents/skills/export/SKILL.md is not named")
 
 
 def test_claude_md_is_needed_beside_each_agents_md(repo: Path) -> None:

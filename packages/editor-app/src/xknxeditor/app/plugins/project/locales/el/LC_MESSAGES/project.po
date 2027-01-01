@@ -6393,6 +6393,18 @@ msgstr "Δεν επιβεβαιώθηκε"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (τοπικό αντίγραφο του επεξεργαστή)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "Άνοιξε ένα αντίγραφο του έργου: {path}. Το έργο της νεότερης έκδοσης παραμένει ως έχει."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Δεν ήταν δυνατή η αντιγραφή του έργου στο {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "Μια νεότερη έκδοση του επεξεργαστή έχει γράψει αυτό το αντίγραφο ασφαλείας και αυτή η έκδοση δεν γνωρίζει όλα όσα περιέχει: οι αλλαγές που κάνετε εδώ μπορεί να προκαλέσουν απώλεια δεδομένων. Το αντίγραφο ασφαλείας παραμένει ως έχει."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Αυτό το βήμα έγινε από νεότερη έκδοση του επεξεργαστή, οπότε αυτή η έκδοση δεν μπορεί να το αναιρέσει ούτε να το επαναλάβει. Για να γίνει αυτό, ενημερώστε τον επεξεργαστή."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Η άλλη έκδοση του έργου διατηρείται ως {path}."
 

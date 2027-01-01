@@ -1,5 +1,5 @@
-"""Opening a project whose file on the network drive and local copy both changed: the user chooses
-the version to go on with, also when the project asks for its password after that."""
+"""Opening a project that asks a question first, also when it asks for its password after that: its
+file on the network drive and local copy both changed, or a newer version has written it."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.toasts import Toasts
 from xknxeditor.app.plugins.project.local_copy import LocalCopyConflict
-from xknxeditor.proj import ProjectPasswordRequired
+from xknxeditor.proj import NewerProject, ProjectPasswordRequired
 
 
 @pytest.fixture(autouse=True)
@@ -37,6 +37,8 @@ class _App:
         self.path = path
         self.opened: list[tuple[str | None, str | None]] = []
         self.password: str | None = None
+        # Written by a newer version, instead of changed at two places.
+        self.newer = False
         app = self.app = KnxGuiApp.__new__(KnxGuiApp)
         parts: dict[str, Any] = {
             "_project_service": SimpleNamespace(
@@ -54,6 +56,8 @@ class _App:
             "_add_recent": lambda _path: None,
             "_require_password_if_secure": lambda: None,
             "_copy_conflict": None,
+            "_newer_project": None,
+            "_open_password_newer": None,
             "_open_password_path": None,
             "_open_password_requested": False,
             "_open_password": "",
@@ -64,13 +68,20 @@ class _App:
             setattr(app, name, value)
 
     def _open(
-        self, path: Path, password: str | None, *, on_conflict: str | None
+        self,
+        path: Path,
+        password: str | None,
+        *,
+        on_conflict: str | None,
+        newer: str | None,
     ) -> None:
-        if on_conflict is None:
+        if self.newer and newer is None:
+            raise NewerProject(path)
+        if not self.newer and on_conflict is None:
             raise LocalCopyConflict(self.path, path)
         if password != self.password:
             raise ProjectPasswordRequired("password")
-        self.opened.append((password, on_conflict))
+        self.opened.append((password, newer if self.newer else on_conflict))
 
     def start(self) -> None:
         self.app._open_xknx(str(self.path), lambda *_: None)  # pyright: ignore[reportPrivateUsage]
@@ -164,3 +175,38 @@ def test_messages_about_local_copies_are_shown_once() -> None:
         ("error", "not written"),
         ("warning", "kept"),
     ]
+
+
+@pytest.mark.parametrize(
+    ("button", "opened"), [(0, [(None, "copy")]), (1, [(None, "anyway")]), (2, [])]
+)
+def test_a_project_of_a_newer_version(
+    app: _App,
+    monkeypatch: pytest.MonkeyPatch,
+    button: int,
+    opened: list[tuple[str | None, str | None]],
+) -> None:
+    app.newer = True
+    render = app.app._render_newer_project_modal  # pyright: ignore[reportPrivateUsage]
+    app.start()
+    shown = _answer(monkeypatch, None)
+    (dialog,) = _frames(render)
+    assert dialog.startswith(S.NEWER_PROJECT_TITLE)
+    assert shown[-1] == [S.NEWER_PROJECT_COPY, S.PROJECT_OPEN_ANYWAY, S.BTN_CANCEL]
+    _answer(monkeypatch, button)
+    _frames(render, 1)
+    assert app.opened == opened
+    assert _frames(render) == []
+
+
+def test_that_answer_holds_while_the_password_is_asked_for(
+    app: _App, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app.newer, app.password = True, "secret"
+    app.start()
+    _answer(monkeypatch, 0)
+    _frames(app.app._render_newer_project_modal)  # pyright: ignore[reportPrivateUsage]
+    assert app.opened == []
+    app.app._open_password = "secret"  # pyright: ignore[reportPrivateUsage]
+    _frames(app.app._render_open_password_modal)  # pyright: ignore[reportPrivateUsage]
+    assert app.opened == [("secret", "copy")]

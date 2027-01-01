@@ -71,7 +71,7 @@ from xknxeditor.app.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
 )
 from xknxeditor.app.plugins.base import Logger, PanelDefinition
-from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
+from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict, Newer
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.app.runtime import RuntimeHooks, RuntimeOptions, build_runtime
 from xknxeditor.app.settings import export_schema, load_settings
@@ -87,6 +87,7 @@ from xknxeditor.proj import (
     EtsDetection,
     ExportResult,
     MyKnxSession,
+    NewerProject,
 )
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -311,6 +312,11 @@ class WiringMixin(Declared):
         self._open_password_error: str | None = None
         # The version chosen before the password was asked for (see _copy_conflict).
         self._open_password_conflict: Choice | None = None
+        # The answer for a project of a newer version, given before it too.
+        self._open_password_newer: Newer | None = None
+        # A newer version has written the project: whether to open a copy of it is asked, and the
+        # function then opens it.
+        self._newer_project: tuple[NewerProject, Callable[[Newer], None]] | None = None
         # The file on a network drive and its local copy both changed: which one to open is asked,
         # and the function then opens it.
         self._copy_conflict: (

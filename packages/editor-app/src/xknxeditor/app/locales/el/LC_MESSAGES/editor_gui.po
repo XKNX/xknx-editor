@@ -73,6 +73,15 @@ msgstr "Μη Εγγράψιμος Φάκελος"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "Ο επεξεργαστής δεν μπορεί να γράψει σε αυτόν τον φάκελο:\n{folder}\n\nΕπιλέξτε άλλον φάκελο για το έργο."
 
+msgid "Project of a Newer Version"
+msgstr "Έργο νεότερης έκδοσης"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Μια νεότερη έκδοση του επεξεργαστή έχει γράψει το {name}. Αυτή η έκδοση δεν γνωρίζει όλα όσα περιέχει: οι αλλαγές που κάνετε εδώ μπορεί να προκαλέσουν απώλεια δεδομένων. Είναι προτιμότερο να ενημερώσετε πρώτα τον επεξεργαστή.\n\n{copy}: Το αντίγραφο δημιουργείται δίπλα στο έργο, το οποίο παραμένει ως έχει."
+
+msgid "Open a Copy"
+msgstr "Άνοιγμα αντιγράφου"
+
 msgid "Two Versions of the Project"
 msgstr "Δύο Εκδόσεις του Έργου"
 

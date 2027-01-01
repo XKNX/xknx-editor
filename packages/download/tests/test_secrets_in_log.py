@@ -139,6 +139,18 @@ def test_the_text_of_a_telegram_leaves_the_key_out(payload: APCI) -> None:
     assert without_keys(f"for {telegram}, repeated").endswith(" />, repeated")
 
 
+@pytest.mark.parametrize("start", [b"',\"", b"')\"", b"\\',\"", b"',", b"\\"])
+def test_a_key_with_quotes_in_it_is_left_out_as_a_whole(start: bytes) -> None:
+    """Its text has escaped quotes, which do not end it."""
+    key = start.ljust(len(KEY), b"S")
+    payload = PropertyValueWrite(object_index=5, property_id=56, data=key)
+    text = (
+        f"Unhandled: {Telegram(IndividualAddress('1.1.1'), payload=payload)!r}, dropped"
+    )
+    assert repr(key) in text
+    assert without_keys(text) == text.replace(repr(key), "<redacted>")
+
+
 def test_the_text_of_other_telegrams_is_unchanged() -> None:
     for payload in (
         MemoryRead(address=0x4000, count=4),

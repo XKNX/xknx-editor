@@ -2,6 +2,8 @@
   var X = g.__xknx__;
   var host = X.host;
   var ABORT = X.abort;
+  // Called directly where a script must not get between (it can replace Function.prototype.call).
+  var callPython = g.call_python, rApply = Reflect.apply;
 
   var NObject = Object, NFunction = Function, NArray = Array, NString = String, NNumber = Number;
   var NDate = Date, NRegExp = RegExp, NError = Error, NMath = Math, NEval = eval;
@@ -13,6 +15,7 @@
   var nativeFreeze = Object.freeze;
   var setPrototypeOf = Object.setPrototypeOf;
   var getPrototypeOf = Object.getPrototypeOf;
+  var createObject = Object.create, ownDescriptor = Object.getOwnPropertyDescriptor;
   var isArray = Array.isArray;
   var NWeakMap = WeakMap;
   var OP = Object.prototype, AP = Array.prototype, SP = String.prototype, NP = Number.prototype;
@@ -27,6 +30,8 @@
   var rSource = Object.getOwnPropertyDescriptor(RP, "source").get;
   var rFlags = Object.getOwnPropertyDescriptor(RP, "flags").get;
   var rGlobal = Object.getOwnPropertyDescriptor(RP, "global").get;
+  var rIgnoreCase = Object.getOwnPropertyDescriptor(RP, "ignoreCase").get;
+  var rMultiline = Object.getOwnPropertyDescriptor(RP, "multiline").get;
   var nToString = NP.toString;
   var dGetTime = DP.getTime, dSetTime = DP.setTime;
   var dGetUTCFullYear = DP.getUTCFullYear, dGetUTCMonth = DP.getUTCMonth, dGetUTCDate = DP.getUTCDate;
@@ -613,8 +618,76 @@
     setStatic("lastIndex", m.index + m[0].length);
   }
 
+  // The engine cannot stop a search, and the whole program waits for it. One that is not certain
+  // to be short is tried in another process first (see regex_guard.py).
+  var harmless = createObject(null);
+  var tried = { source: "", flags: "", text: "", begins: createObject(null) };
+
+  // No code of the script runs meanwhile, nor changes what is handed over: the arguments become
+  // JSON, which calls toJSON of an array.
+  function python(args) {
+    var hidden = [];
+    var owners = [AP, OP];
+    for (var i = 0; i < owners.length; i++) {
+      var own = ownDescriptor(owners[i], "toJSON");
+      if (own === undefined) continue;
+      hidden[hidden.length] = [owners[i], own];
+      delete owners[i].toJSON;
+    }
+    var r;
+    try {
+      if ("toJSON" in args) throw regexError("The regular expression cannot be checked", -2146823271);
+      r = rApply(callPython, null, args);
+    } finally {
+      for (var j = 0; j < hidden.length; j++) defineProperty(hidden[j][0], "toJSON", hidden[j][1]);
+    }
+    if (rApply(hasOwn, r, ["a"])) throw ABORT;
+    if (rApply(hasOwn, r, ["e"])) throw jerr(NError, r.e.message, r.e.number);
+    return r.v;
+  }
+
+  // From here to the search no code of the script may run: it could change the expression.
+  function searchable(re, s) {
+    var source = rApply(rSource, re, []);
+    var limit = harmless["/" + source];
+    if (limit === undefined) limit = harmless["/" + source] = python(["re.limit", source]);
+    if (s.length <= limit) return;
+    var global = rApply(rGlobal, re, []);
+    var flags = (global ? "g" : "") + (rApply(rIgnoreCase, re, []) ? "i" : "") + (rApply(rMultiline, re, []) ? "m" : "");
+    var at = 0;
+    if (global) {
+      at = floor(+re.lastIndex) || 0;
+      if (at < 0) at = 0;
+      if (at > s.length) return;
+    }
+    if (tried.source === source && tried.flags === flags && tried.text === s && tried.begins[at]) return;
+    var found = python(["re.scan", source, flags, s, at]);
+    var begins = createObject(null);
+    for (var i = 0; i < found.length; i++) begins[found[i]] = true;
+    tried = { source: source, flags: flags, text: s, begins: begins };
+  }
+
+  function search(re, s) {
+    // An object's valueOf is code of the script, so it is asked first and only once.
+    var at = re.lastIndex;
+    if (at === null || (typeof at !== "object" && typeof at !== "function")) {
+      searchable(re, s);
+      return rApply(rExec, re, [s]);
+    }
+    var number = +at;
+    var kept = re.lastIndex;
+    re.lastIndex = number;
+    try {
+      searchable(re, s);
+      return rApply(rExec, re, [s]);
+    } finally {
+      // Only a global expression changes it.
+      if (!rApply(rGlobal, re, [])) re.lastIndex = kept;
+    }
+  }
+
   function jexec(re, s) {
-    var m = fnCall.call(rExec, re, s);
+    var m = search(re, s);
     if (m === null) return null;
     for (var i = 1; i < m.length; i++) if (m[i] === undefined) m[i] = "";
     if (fnCall.call(rGlobal, re) && m[0].length === 0 && re.lastIndex === m.index) re.lastIndex = m.index + 1;
@@ -772,7 +845,7 @@
     var len = s.length;
     while (q <= len) {
       re.lastIndex = q;
-      var m = fnCall.call(rExec, re, s);
+      var m = search(re, s);
       if (m === null) break;
       var mi = m.index;
       var ml = m[0].length;

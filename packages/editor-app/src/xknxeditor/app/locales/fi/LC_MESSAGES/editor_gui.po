@@ -73,6 +73,15 @@ msgstr "Kansioon ei voi kirjoittaa"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "Editori ei voi kirjoittaa tähän kansioon:\n{folder}\n\nValitse projektille toinen kansio."
 
+msgid "Project of a Newer Version"
+msgstr "Uudemman version projekti"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Editorin uudempi versio on kirjoittanut tiedoston {name}. Tämä versio ei tunne kaikkea sen sisältöä: täällä tehdyt muutokset voivat hävittää tietoja. Editori kannattaa päivittää ensin.\n\n{copy}: Kopio luodaan projektin viereen, ja projekti säilyy ennallaan."
+
+msgid "Open a Copy"
+msgstr "Avaa kopio"
+
 msgid "Two Versions of the Project"
 msgstr "Projektin kaksi versiota"
 

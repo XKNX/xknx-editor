@@ -3,10 +3,10 @@ name: fix-application-download
 description: >-
   Compare an ETS group-monitor dump of a successful KNX application download
   with the image xknx-editor would write, and fix the download code until they
-  match. Use when device programming fails, LoadCompleted or another load
-  object enters ERROR, a download leaves a device partially loaded, or the
-  user supplies an ETS telegram log, group monitor export, or .log.xml of a
-  working programming.
+  match. Use when a device rejects what a download wrote (LoadCompleted or
+  another load object enters ERROR), or the user supplies an ETS telegram log,
+  group monitor export, or .log.xml of a working programming. Not for timeouts,
+  lost connections, or a download refused before anything was written.
 ---
 
 # Fix an application download

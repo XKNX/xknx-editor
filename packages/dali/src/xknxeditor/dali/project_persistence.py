@@ -193,13 +193,27 @@ def _cmd_from_live(cmd: TemplateCommand) -> BackupTplCommand:
 def drop_grouped_members(store: BackupStore) -> None:
     """Leave out the ECGs of a group as members of their own in the templates: the gateway may
     still hold them, but they must not be programmed (see :func:`.configuration.templates_from_xml`)."""
-    grouped = {e.index for e in store.ecgs if e.groupindex & 0x3F < MAX_GROUP}
+    _drop_members(store, _grouped(store))
+
+
+def _grouped(store: BackupStore) -> set[int]:
+    return {e.index for e in store.ecgs if e.groupindex & 0x3F < MAX_GROUP}
+
+
+def _drop_members(store: BackupStore, ecgs: set[int]) -> None:
     for row in store.templates:
         row.members = [
             m
             for m in row.members
-            if not (m.itemtype.endswith(".ECG") and m.itemindex in grouped)
+            if not (m.itemtype.endswith(".ECG") and m.itemindex in ecgs)
         ]
+
+
+def _take_out_grouped(store: BackupStore, ecgs: set[int]) -> None:
+    """Take ``ecgs``, just put in a group, out of the saved scenes and templates: programming
+    refuses an ECG of a group there (see :func:`drop_grouped_members`)."""
+    _drop_members(store, ecgs)
+    _drop_scene_values(store, ecgs)
 
 
 def patch_assignments_in_blob(
@@ -250,6 +264,7 @@ def patch_assignments(root: ET.Element, assignments: Sequence[EcgAssignment]) ->
         if a is None:
             if _int_attr(ecg, "short-address") in by_slot:
                 ecg.set("short-address", str(SHORT_ADDR_UNASSIGNED))
+                ecg.set("groupindex", str(GROUP_UNASSIGNED))
                 ecg.set("flags", "1")
             continue
         ecg.set("groupindex", str(a.group_index))
@@ -271,12 +286,15 @@ def _commissioning_flag(group: int) -> int:
 def _drop_grouped_scene_values(store: BackupStore) -> None:
     """Leave out the scene values of an ECG that is in a group: the gateway may still hold them,
     but they must not be programmed (see :func:`.configuration.scenes_from_xml`)."""
-    grouped = {e.index for e in store.ecgs if e.groupindex & 0x3F < MAX_GROUP}
+    _drop_scene_values(store, _grouped(store))
+
+
+def _drop_scene_values(store: BackupStore, ecgs: set[int]) -> None:
     for scene in store.scenes:
         scene.items = [
             item
             for item in scene.items
-            if not (item.itemtype.endswith(".ECG") and item.itemindex in grouped)
+            if not (item.itemtype.endswith(".ECG") and item.itemindex in ecgs)
         ]
 
 
@@ -374,6 +392,11 @@ def merge_commissioning_blob(
     _apply_group_assignments(store, assignments)
     if existing is None:
         drop_grouped_members(store)
+    else:
+        _take_out_grouped(
+            store,
+            {a.ets_index for a in assignments if a.group_index & 0x3F < MAX_GROUP},
+        )
     _apply_scene_edits(store, scenes, color_types or {})
     if not scene_levels:
         return dump_backup_store(store)
@@ -487,6 +510,7 @@ def _apply_group_assignments(
         if a is None:
             if row.short_address in by_slot:
                 row.short_address = SHORT_ADDR_UNASSIGNED
+                row.groupindex = GROUP_UNASSIGNED
                 row.flags = 1
             continue
         row.groupindex = a.group_index

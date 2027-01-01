@@ -19,6 +19,14 @@
 - Deleting a group deletes the group addresses below it and their links, as one undo step. A group object that loses its sending address gets another of its addresses for it (`_append_keeping_senders`).
 - "Link Group Objects…" above the list of linked objects and in the menu of one address links ticked objects of several devices (`ui/link_objects_dialog.py`, listing what the Mass Linker lists, linked through `mass_link_group_addresses`; MCP `project_link_group_addresses`).
 
+## Project of a Newer Version
+
+A file whose number (`PRAGMA user_version`) is higher than `SCHEMA_VERSION` is asked about on opening (`NewerProject`, like `LocalCopyConflict`; over MCP `newer` of `project_open`): a copy beside it, or the project itself. Restoring a backup of a newer version does not ask, as the backup stays, but tells it.
+
+- The number is never lowered: else the next older version does not ask, and the newer one takes the file for one it has to convert.
+- When to raise it: at `SCHEMA_VERSION` in `proj/db.py`. Versions up to 0.19.1 do not ask and lower it.
+- A step this version does not know (`UnreadableStep`) is told by itself, without the number, and only when it is to be undone or redone.
+
 ## Project Log
 
 **Project Log** (`ui/project_log.py`) shows the `ProjectInformation/ProjectTraces` of an imported project. Their comments are encrypted and stored and exported as they came. They are only decrypted for display, with a key the editor does not ship: the user extracts it from the `Knx.Ets.Common.dll` of an own ETS (`packages/editor-app/src/xknxeditor/app/trace_key.py`), and until then they are shown as encrypted.

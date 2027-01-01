@@ -27,6 +27,7 @@ from xknxeditor.app.plugins.project.application_update import (
     has_other_value,
 )
 from xknxeditor.app.plugins.project.dali_data import kept_by_update, plugin_data_name
+from xknxeditor.app.plugins.project.kept_data import tool_data_kept
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.com_objects import (
@@ -546,6 +547,7 @@ class AppChangeMixin(Declared):
                 for new, old in parameters.old_refs.items()
                 if old in chosen and new_values.get(new) == chosen[old]
             },
+            target.id,
         )
         probe.release_dynamic_ui()
         instances, new_objects, _ = self._initial_rows(device.name, new_app, values)
@@ -699,16 +701,22 @@ class AppChangeMixin(Declared):
         updated: Device,
         row: "DeviceRow",
         chosen: "Mapping[str, str]",
+        program: str,
     ) -> "dict[str, BinaryDataEntry]":
         """The binary data of ``updated``, ``device`` (stored as ``row``) after an application
         update: the saved data of a DALI gateway, with the parameter values ``chosen`` (see
-        :func:`.dali_data.kept_by_update`), and a SmartTouch panel's navigation data, with what
-        only the old one holds."""
+        :func:`.dali_data.kept_by_update`), that of other manufacturers' tools that fits the new
+        version (see :func:`.kept_data.tool_data_kept`; ``program`` is its hardware program), and
+        a SmartTouch panel's navigation data, with what only the old one holds."""
         from xknxeditor.vendor.smarttouch.blob import BLOB_NAME
 
-        kept = kept_by_update(
-            device, updated, map(BinaryDataEntry.of, row.binary_data), chosen
-        )
+        entries = [BinaryDataEntry.of(entry) for entry in row.binary_data]
+        kept = {
+            **kept_by_update(device, updated, entries, chosen),
+            **tool_data_kept(
+                device, updated, entries, self.plugin_baggage_source(program)
+            ),
+        }
         if not self.is_smarttouch(updated):
             return kept
         navigation = self._smarttouch_blob(
