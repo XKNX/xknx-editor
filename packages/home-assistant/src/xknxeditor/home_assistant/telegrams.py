@@ -77,7 +77,8 @@ def telegram_frame(telegram: dict[str, Any]) -> tuple[bytes, datetime] | None:
         )
         raw = frame.to_knx()
         if when.tzinfo is not None:
-            when = when.astimezone().replace(tzinfo=None)
+            # Unlike astimezone(), sets ``fold`` in the hour that comes twice when summer time ends.
+            when = datetime.fromtimestamp(when.timestamp())
     # OSError: a date out of range, on Windows.
     except (KeyError, ValueError, OverflowError, OSError, XKNXException):
         return None

@@ -271,7 +271,9 @@ class MonitorService:
         if payload is not None and frame.group_value and frame.destination is not None:
             key = str(XGroupAddress(frame.destination))
             known = self._values.get(key)
-            if known is None or known.timestamp <= when:
+            # By timestamp(): comparing local times ignores which of the two hours is meant when
+            # summer time ends.
+            if known is None or known.timestamp.timestamp() <= when.timestamp():
                 kind = (
                     "Write" if isinstance(frame.apci, GroupValueWrite) else "Response"
                 )
@@ -296,7 +298,7 @@ class MonitorService:
         recorded (``link``), as a loaded recording is (recording stops). Returns how many of them
         the monitor has now: the newest, up to its cap."""
         records: list[MonitorRecord] = []
-        for raw, when in sorted(frames, key=lambda item: item[1]):
+        for raw, when in sorted(frames, key=lambda item: item[1].timestamp()):
             record = MonitorRecord(
                 kind=RecordKind.TELEGRAM,
                 ticks=datetime_to_ticks(when),

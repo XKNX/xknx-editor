@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from datetime import datetime
 from types import SimpleNamespace
 from typing import Any, cast
@@ -414,6 +415,35 @@ def test_home_assistants_history_replaces_the_group_monitor() -> None:
     assert records[1].ticks < records[2].ticks
     assert records[0].connector_type == "IpRouting"
     assert not service.channel(MonitorKind.GROUP).recording
+
+
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="no tzset on Windows")
+def test_another_programs_telegrams_in_the_hour_repeated_when_summer_time_ends(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("TZ", "Europe/Berlin")
+    time.tzset()
+    try:
+        first = datetime(2026, 10, 25, 2, 50)
+        second = datetime(2026, 10, 25, 2, 5, fold=1)
+        older, newer = _ha_frame("1/2/3", 0), _ha_frame("1/2/3", 1)
+
+        service = MonitorService(FakeConnection())  # type: ignore[arg-type]
+        for raw, when in ((older, first), (newer, second), (older, first)):
+            service.on_foreign_cemi(raw, when, _HOME_ASSISTANT)
+        latest = service.latest("1/2/3")
+        assert latest is not None
+        assert (latest.timestamp, latest.timestamp.fold) == (second, 1)
+        assert latest.payload == DPTBinary(1)
+
+        service.load_foreign([(newer, second), (older, first)], _HOME_ASSISTANT)
+        assert [t.timestamp.timestamp() for t in service.telegrams()] == [
+            first.timestamp(),
+            second.timestamp(),
+        ]
+    finally:
+        monkeypatch.undo()
+        time.tzset()
 
 
 def test_without_a_connection_group_telegrams_go_over_another_programs() -> None:
