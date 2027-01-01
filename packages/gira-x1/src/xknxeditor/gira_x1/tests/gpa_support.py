@@ -365,6 +365,7 @@ SECRET_PARAMETERS = "".join(
         ("Password", "sample one, two", "STRING"),
         ("Url", "http://me:sample3@cam/?token=sample4", "STRING"),
         ("LicenseKey", "sample-5", "LICENSE"),
+        ("ICSUri", "https://cal/ical/me/private-sample7/basic.ics", "STRING"),
         ("Threshold", "42", "STRING"),
     )
 )

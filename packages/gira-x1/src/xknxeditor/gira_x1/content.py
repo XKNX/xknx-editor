@@ -45,6 +45,8 @@ SECRET_NAME = re.compile(
     r"|(?:licen[cs]e|api|access|private|shared|activation|product|encryption)[ _-]?key",
     re.IGNORECASE,
 )
+# The secret address of a private Google calendar: its key is part of the path.
+SECRET_PATH = re.compile(r"(/private-)[^/\s\"'<>]+(?=/)", re.IGNORECASE)
 _HIDDEN_USERS = frozenset({"System"})
 _PLACE_KINDS = frozenset({"Location", "Trade"})
 _TILE_LINKS = ("locations", "trades", "devices", "users")
@@ -66,7 +68,7 @@ def shown_value(name: str, value: str) -> str:
 
     if value and is_secret(name):
         return "***"
-    return mask_value(name, value)
+    return SECRET_PATH.sub(r"\1***", mask_value(name, value))
 
 
 def entity_id(path: str) -> str:

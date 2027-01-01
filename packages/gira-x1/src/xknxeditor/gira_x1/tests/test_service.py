@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from xknxeditor.gira_x1 import service as service_module
+from xknxeditor.gira_x1.content import shown_value
 from xknxeditor.gira_x1.gira_logic import livepage, server
 from xknxeditor.gira_x1.service import (
     LEFT_OUT,
@@ -229,8 +230,8 @@ def test_an_added_node_shows_no_secret_of_the_node_it_copies(
     place = {"name": "New", "x": 1, "y": 1, "values": values}
     text = service.call("edit_logic", {"operations": [{**add, **place}, *later]})
     first = text.splitlines()[0]
-    masked = "Password=***, Url=http://***@cam/?token=***, LicenseKey=***, Threshold=42"
-    assert masked in first
+    assert "Password=***, Url=http://***@cam/?token=***, LicenseKey=***" in first
+    assert "ICSUri=https://cal/ical/me/private-***/basic.ics, Threshold=42" in first
     assert "sample" not in text
     assert "Password=***" in log.entries[-1]
     assert "sample" not in "".join(log.entries)
@@ -244,7 +245,7 @@ def test_a_described_page_and_an_error_show_no_secret(tmp_path: Path) -> None:
     service = GiraX1Service()
     service.load(str(write_gpa_with_secrets(tmp_path)))
     text = service.call("describe_logic_page", {"page": "Kitchen"})
-    assert "LicenseKey=***, Threshold=42" in text
+    assert "LicenseKey=***, ICSUri=https://cal/ical/me/private-***/basic.ics" in text
     assert "sample" not in text
     # A type the copy takes for a list of words: the error names those the project uses.
     change = {"op": "set_node", "page": "Kitchen", "node": GATE}
@@ -305,3 +306,11 @@ def test_names_the_copy_hides(name: str) -> None:
     tools()
     assert livepage.mask_value(name, "x") == "***"  # pyright: ignore[reportUnknownMemberType]
     assert livepage.mask_value("KeyCount", "3") == "3"  # pyright: ignore[reportUnknownMemberType]
+
+
+def test_only_the_key_of_a_private_calendar_is_hidden() -> None:
+    public = "https://cal/ical/me/public/basic.ics"
+    private = "https://cal/ical/me/private-***/basic.ics"
+    assert shown_value("ICSUri", public) == public
+    assert shown_value("ICSUri", private.replace("***", "1a2b")) == private
+    assert shown_value("ICSUri", private) == private

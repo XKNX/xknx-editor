@@ -78,6 +78,8 @@ def _upstream() -> _Upstream:
     known = cast("re.Pattern[str]", vars(livepage)["_SECRET_PORT"])
     names = f"{known.pattern}|{gpa_content.SECRET_NAME.pattern}"
     setattr(livepage, "_SECRET_PORT", re.compile(names, known.flags))  # noqa: B010
+    masks = cast("list[re.Pattern[str]]", vars(livepage)["_MASKS"])
+    masks.append(gpa_content.SECRET_PATH)
     return _Upstream(
         server,
         server.HANDLERS,  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
