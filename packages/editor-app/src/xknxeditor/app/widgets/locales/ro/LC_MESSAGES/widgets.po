@@ -519,3 +519,15 @@ msgid_plural "{count} of them have the flag “{flag}” off, so Health does not
 msgstr[0] "{count} dintre ele are indicatorul „{flag}” dezactivat, de aceea Verificare stare nu îl numără."
 msgstr[1] "{count} dintre ele au indicatorul „{flag}” dezactivat, de aceea Verificare stare nu le numără."
 msgstr[2] "{count} dintre ele au indicatorul „{flag}” dezactivat, de aceea Verificare stare nu le numără."
+
+msgid "Input (receives)"
+msgstr "Intrare (recepționează)"
+
+msgid "Output (sends)"
+msgstr "Ieșire (transmite)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Intrare și ieșire (transmite și recepționează)"
+
+msgid "Neither sends nor receives"
+msgstr "Nici nu transmite, nici nu recepționează"

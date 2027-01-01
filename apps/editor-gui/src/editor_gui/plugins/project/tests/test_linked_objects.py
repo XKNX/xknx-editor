@@ -21,7 +21,7 @@ from editor_gui.plugins.project.tests._tree_user import (
 )
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tests._tree_input import RIGHT
-from xknxeditor.app.device import com_object_display_name
+from xknxeditor.app.device import ObjectDirection, com_object_display_name
 from xknxeditor.app.plugins.project.messages import S as M
 
 _DEVICES = ("Alpha", "Beta", "Gamma", "Delta")
@@ -125,6 +125,53 @@ def test_the_list_shows_the_number_of_the_object(
     user.frames()
     first = drawn.index(com_object_display_name(com_object))
     assert drawn[first - 1] == str(com_object.number)
+
+
+def test_the_arrow_shows_the_direction_of_the_object(
+    user: TreeUser, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.project.ui import linked_objects
+
+    shown: list[ObjectDirection] = []
+    real = linked_objects.direction_icon
+
+    def icon(direction: ObjectDirection) -> None:
+        shown.append(direction)
+        real(direction)
+
+    monkeypatch.setattr(linked_objects, "direction_icon", icon)
+    device = user.project.find_device_by_node_id(user.id("Alpha"))
+    assert device is not None
+    com_object = next(
+        c for c in device.com_objects if c.db_id == _object(user, "Alpha")
+    )
+
+    def first() -> ObjectDirection:
+        shown.clear()
+        user.frames()
+        assert len(shown) % len(_DEVICES) == 0
+        return shown[0]
+
+    for flags, direction in (
+        ({"write": True, "transmit": False}, ObjectDirection.INPUT),
+        ({"write": False, "transmit": True}, ObjectDirection.OUTPUT),
+        ({"write": True}, ObjectDirection.INPUT_OUTPUT),
+        ({"communication": False}, ObjectDirection.NONE),
+    ):
+        for flag, value in {"read": False, "update": False, **flags}.items():
+            user.project.set_flag(device, com_object.id, flag, value)
+        assert first() is direction
+    # By the flags of the object alone: the address need not be the sending one.
+    assert user.project.undo()
+    assert first() is ObjectDirection.INPUT_OUTPUT
+    # An object without product data has none.
+    panel = user.panel("group addresses")
+    names = dict(panel._com_object_names())
+    del names[_object(user, "Beta")]
+    monkeypatch.setattr(panel._linked_objects, "_get_names", lambda: names)
+    shown.clear()
+    user.frames()
+    assert shown and len(shown) % (len(_DEVICES) - 1) == 0
 
 
 def test_the_menu_removes_a_link(user: TreeUser) -> None:

@@ -510,3 +510,15 @@ msgid_plural "{count} of them have the flag “{flag}” off, so Health does not
 msgstr[0] "{count} di questi ha il flag «{flag}» disattivato, quindi Controllo integrità non lo conta."
 msgstr[1] "{count} di questi hanno il flag «{flag}» disattivato, quindi Controllo integrità non li conta."
 msgstr[2] "{count} di questi hanno il flag «{flag}» disattivato, quindi Controllo integrità non li conta."
+
+msgid "Input (receives)"
+msgstr "Ingresso (riceve)"
+
+msgid "Output (sends)"
+msgstr "Uscita (invia)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Ingresso e uscita (invia e riceve)"
+
+msgid "Neither sends nor receives"
+msgstr "Non invia e non riceve"

@@ -509,3 +509,15 @@ msgid "{count} of them has the flag “{flag}” off, so Health does not count i
 msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
 msgstr[0] "Közülük {count} objektumnál a(z) „{flag}” flag ki van kapcsolva, ezért az Állapot nem számolja."
 msgstr[1] "Közülük {count} objektumnál a(z) „{flag}” flag ki van kapcsolva, ezért az Állapot nem számolja."
+
+msgid "Input (receives)"
+msgstr "Bemenet (fogad)"
+
+msgid "Output (sends)"
+msgstr "Kimenet (küld)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Bemenet és kimenet (küld és fogad)"
+
+msgid "Neither sends nor receives"
+msgstr "Nem küld és nem fogad"
