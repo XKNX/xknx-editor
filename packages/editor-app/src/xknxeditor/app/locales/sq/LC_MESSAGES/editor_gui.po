@@ -2332,3 +2332,72 @@ msgstr "Ruaj projektin e importuar si"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nuk u hap asgjë. Importimi ka nevojë për një vendndodhje për skedarin e ri të projektit."
+
+msgid "Not Everything Is Exported"
+msgstr "Nuk eksportohet gjithçka"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "Një eksport në ProjectStore i lë jashtë këto pjesë të këtij projekti. Projekti në editor i ruan ato dhe një skedar .knxproj i përmban."
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "Këto pjesë të projektit mungojnë në projektin e eksportuar ETS:"
+
+msgid "Devices on no line"
+msgstr "Pajisje që nuk janë në asnjë linjë"
+
+msgid "Devices with a serial number"
+msgstr "Pajisje me numër serial"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "Pajisje me shkarkimin e fundit dhe çfarë është ngarkuar"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "Pajisje me çelësa ose fjalëkalime të KNX Secure"
+
+msgid "Devices with bus interfaces"
+msgstr "Pajisje me ndërfaqe busi"
+
+msgid "Devices with installation hints"
+msgstr "Pajisje me udhëzime instalimi"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "Pajisje me emra kanalesh, cilësime radioje ose përshkrime të adresave shtesë"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "Zona dhe linja me përshkrim, koment ose emër segmenti"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "Segmente RF dhe powerline me adresë domeni"
+
+msgid "Lines with additional group addresses"
+msgstr "Linja me adresa grupi shtesë"
+
+msgid "Lines with a saved bus connection"
+msgstr "Linja me lidhje busi të ruajtur"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "Adresa multicast ose çelësi i rrugëzimit IP"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "Zona, linja, pajisje dhe dhoma me gjendje përfundimi"
+
+msgid "The project's own BCU key"
+msgstr "Çelësi BCU i vetë projektit"
+
+msgid "Device certificates"
+msgstr "Certifikatat e pajisjeve"
+
+msgid "Attached files"
+msgstr "Skedarët e bashkëngjitur"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "Detajet e projektit (numri i projektit dhe i kontratës, data e mbarimit, etiketat, detyrat dhe shënimet e historikut)"
+
+msgid "Topology"
+msgstr "Topologjia"
+
+msgid "Trades"
+msgstr "Sektorët"
+
+msgid "Secure point-to-point links"
+msgstr "Lidhje të sigurta pikë më pikë"

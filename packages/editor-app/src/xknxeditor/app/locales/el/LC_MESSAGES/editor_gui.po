@@ -2332,3 +2332,72 @@ msgstr "Αποθήκευση Εισαγόμενου Έργου ως"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Δεν άνοιξε τίποτα. Η εισαγωγή χρειάζεται μια τοποθεσία για το νέο αρχείο έργου."
+
+msgid "Not Everything Is Exported"
+msgstr "Δεν εξάγονται όλα"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "Μια εξαγωγή στο ProjectStore παραλείπει αυτά τα μέρη αυτού του έργου. Το έργο τα διατηρεί στον επεξεργαστή και ένα αρχείο .knxproj τα περιέχει."
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "Αυτά τα μέρη του έργου λείπουν από το εξαγόμενο έργο ETS:"
+
+msgid "Devices on no line"
+msgstr "Συσκευές σε καμία γραμμή"
+
+msgid "Devices with a serial number"
+msgstr "Συσκευές με σειριακό αριθμό"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "Συσκευές με την τελευταία λήψη και ό,τι είναι φορτωμένο"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "Συσκευές με κλειδιά ή κωδικούς του KNX Secure"
+
+msgid "Devices with bus interfaces"
+msgstr "Συσκευές με διεπαφές διαύλου"
+
+msgid "Devices with installation hints"
+msgstr "Συσκευές με συμβουλές εγκατάστασης"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "Συσκευές με ονόματα καναλιών, ρυθμίσεις ραδιοσυχνοτήτων ή περιγραφές πρόσθετων διευθύνσεων"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "Περιοχές και γραμμές με περιγραφή, σχόλιο ή όνομα τμήματος"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "Τμήματα RF και powerline με διεύθυνση τομέα"
+
+msgid "Lines with additional group addresses"
+msgstr "Γραμμές με πρόσθετες διευθύνσεις ομάδας"
+
+msgid "Lines with a saved bus connection"
+msgstr "Γραμμές με αποθηκευμένη σύνδεση διαύλου"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "Διεύθυνση multicast ή κλειδί της δρομολόγησης IP"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "Περιοχές, γραμμές, συσκευές και δωμάτια με κατάσταση ολοκλήρωσης"
+
+msgid "The project's own BCU key"
+msgstr "Το δικό του κλειδί BCU του έργου"
+
+msgid "Device certificates"
+msgstr "Πιστοποιητικά συσκευών"
+
+msgid "Attached files"
+msgstr "Συνημμένα αρχεία"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "Στοιχεία έργου (αριθμός έργου και σύμβασης, ημερομηνία λήξης, ετικέτες, εργασίες και καταχωρίσεις ιστορικού)"
+
+msgid "Topology"
+msgstr "Τοπολογία"
+
+msgid "Trades"
+msgstr "Ειδικότητες"
+
+msgid "Secure point-to-point links"
+msgstr "Ασφαλείς συνδέσεις σημείου προς σημείο"

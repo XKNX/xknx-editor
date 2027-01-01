@@ -2367,3 +2367,72 @@ msgstr "Sauvegarder le projet importé sous"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Rien n’a été ouvert. L’importation a besoin d’un emplacement pour le nouveau fichier de projet."
+
+msgid "Not Everything Is Exported"
+msgstr "Tout n'est pas exporté"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "Une exportation vers le ProjectStore omet ces éléments de ce projet. Le projet les conserve dans l'éditeur, et un fichier .knxproj les contient."
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "Ces éléments du projet manquent dans le projet ETS exporté :"
+
+msgid "Devices on no line"
+msgstr "Participants sur aucune ligne"
+
+msgid "Devices with a serial number"
+msgstr "Participants avec un numéro de série"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "Participants avec leur dernier téléchargement et ce qui est chargé"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "Participants avec des clés ou des mots de passe de KNX Secure"
+
+msgid "Devices with bus interfaces"
+msgstr "Participants avec des interfaces de bus"
+
+msgid "Devices with installation hints"
+msgstr "Participants avec des astuces d'installation"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "Participants avec des noms de canaux, des réglages radio ou des descriptions d'adresses supplémentaires"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "Zones et lignes avec une description, un commentaire ou un nom de segment"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "Segments RF et courant porteur avec une adresse de domaine"
+
+msgid "Lines with additional group addresses"
+msgstr "Lignes avec des adresses de groupe supplémentaires"
+
+msgid "Lines with a saved bus connection"
+msgstr "Lignes avec une connexion au bus enregistrée"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "Adresse multicast ou clé du routage IP"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "Zones, lignes, participants et pièces avec un état d'achèvement"
+
+msgid "The project's own BCU key"
+msgstr "La clé BCU propre au projet"
+
+msgid "Device certificates"
+msgstr "Certificats des participants"
+
+msgid "Attached files"
+msgstr "Fichiers joints"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "Détails du projet (numéros de projet et de contrat, date de fin, étiquettes, tâches et entrées d'historique)"
+
+msgid "Topology"
+msgstr "Topologie"
+
+msgid "Trades"
+msgstr "Métiers"
+
+msgid "Secure point-to-point links"
+msgstr "Liaisons point à point sécurisées"

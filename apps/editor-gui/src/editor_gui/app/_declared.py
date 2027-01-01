@@ -64,6 +64,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core import project_store
     from xknxeditor.proj.core.addressing import GroupAddressStyle
     from xknxeditor.proj.core.import_notes import ImportLoss
+    from xknxeditor.proj.core.project_store_left_out import LeftOut
 
 
 class Declared:
@@ -249,6 +250,7 @@ class Declared:
         _project_service: ProjectService
         _projectstore_confirm: tuple[Path, str, int] | None
         _projectstore_keys_confirm: tuple[Path, str, int] | None
+        _projectstore_left_out_confirm: tuple[Path, str, int, list[LeftOut]] | None
         _projectstore_dialog: file_dialogs.SelectFolderDialog | None
         _projectstore_format: project_store.StoreFormat
         _projectstore_session: int
@@ -484,6 +486,7 @@ class Declared:
         def _render_project_elsewhere_modal(self) -> None: ...
         def _render_projectstore_confirm_modal(self) -> None: ...
         def _render_projectstore_keys_modal(self) -> None: ...
+        def _render_projectstore_left_out_modal(self) -> None: ...
         def _render_running_editors_modal(self) -> None: ...
         def _render_settings_dialogs(self) -> None: ...
         def _render_signing_key_modal(self) -> None: ...

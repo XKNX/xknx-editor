@@ -12,7 +12,8 @@ is therefore reused from :mod:`knxproj_export` rather than duplicated.
 
 Scope of this writer (v1): topology, devices (parameter/com-object instances, module instances,
 the group-object tree), group addresses, buildings with their device assignments, and the project
-header and per-device binary attachments. Building *functions* are not emitted yet. A device's
+header and per-device binary attachments. What a project has beyond that, building *functions* for
+example, is not emitted yet: :mod:`.project_store_left_out` tells what a project loses. A device's
 ``IPConfig`` and extra individual addresses are, under the store's short names ``IP`` and ``AA``.
 """
 
@@ -50,7 +51,6 @@ from xknxeditor.proj.core.knxproj_export import (
     group_object_tree_instances,
     has_override,
     localname,
-    loose_devices,
     module_instance_of,
     relidref,
     tree_covers,
@@ -71,6 +71,12 @@ from xknxeditor.proj.core.project_store_exchange import (
     new_project_folder,
     restore_interrupted_exports,
 )
+from xknxeditor.proj.core.project_store_left_out import (
+    STORE_BCU_KEY,
+    LeftOut,
+    LeftOutKind,
+    left_out_of_store,
+)
 from xknxeditor.proj.models import (
     UNDEFINED_STATUS,
     ComObject,
@@ -83,8 +89,6 @@ from xknxeditor.proj.models import (
 )
 from xknxeditor.proj.space_usage import master_data_usage, ontology_usage
 
-#: A fixed BCU key value, as written by a genuine store (verified against two reference stores).
-_BCU_KEY = "3989547399"
 _IP_ROUTING_LATENCY_TOLERANCE = "2000"
 
 #: A valid ETS project id (``P-`` + hex). Guards any filesystem path derived from a project id.
@@ -122,6 +126,8 @@ class StoreStreams:
     #: Devices on no line (``segment_id is None`` and imported ``unassigned_devices_xml``) omitted
     #: because this writer does not emit a non-empty ``U`` stream yet.
     omitted_unassigned_devices: int = 0
+    #: What the project has and the streams lack, those devices included.
+    left_out: list[LeftOut] = field(default_factory=list[LeftOut])
     #: The texts written without the characters XML cannot hold.
     cleaned_texts: list[CleanedText] = field(default_factory=list[CleanedText])
 
@@ -336,7 +342,7 @@ class _StoreBuilder:
             root = ET.Element(
                 "I",
                 Name=name,
-                BCUKey=_BCU_KEY,
+                BCUKey=STORE_BCU_KEY,
                 DefaultLine="",
                 IPRoutingLatencyTolerance=_IP_ROUTING_LATENCY_TOLERANCE,
             )
@@ -346,7 +352,7 @@ class _StoreBuilder:
             root,
             "I",
             Name=name,
-            BCUKey=_BCU_KEY,
+            BCUKey=STORE_BCU_KEY,
             IPRoutingLatencyTolerance=_IP_ROUTING_LATENCY_TOLERANCE,
         )
         return _serialize(root, self.cleaned_texts)
@@ -787,15 +793,6 @@ def next_free_pid(store_root: Path) -> str:
         n += 1
 
 
-def _unassigned_device_count(installation: Installation | None) -> int:
-    """Devices on no line in ``installation``: loose editor rows plus imported unassigned XML."""
-    if installation is None:
-        return 0
-    return len(loose_devices(installation)) + len(
-        installation.unassigned_devices_xml or ()
-    )
-
-
 def audit_store_refs(
     streams: Mapping[str, bytes], product_members: Mapping[str, bytes]
 ) -> list[str]:
@@ -882,6 +879,7 @@ def build_store_streams(
     product_members: Mapping[str, bytes] | None = None,
     binary_data_transform: Callable[[Device, Mapping[int, str]], Mapping[str, bytes]]
     | None = None,
+    clear: Callable[[str], str | None] | None = None,
 ) -> StoreStreams:
     """Serialize ``project`` into the ETS store streams (no files written).
 
@@ -893,6 +891,7 @@ def build_store_streams(
     compute missing ``RepeatIndex`` values for module instances.
     ``binary_data_transform`` adds or replaces named attachment payloads in the returned
     ``binary_data`` mapping; it does not change the source objects.
+    ``clear`` see :func:`~xknxeditor.proj.core.project_store_left_out.left_out_of_store`.
     """
     resolved_pid = pid or project.id
     builder = _StoreBuilder(
@@ -918,13 +917,17 @@ def build_store_streams(
     for path, data in unzip_members(project.imported_project_files).items():
         if path.startswith("AddinData/") and is_safe_member(path):
             addin_files.setdefault(path, data)
+    left_out = left_out_of_store(project, installation, clear)
     return StoreStreams(
         pid=resolved_pid,
         guid=builder.guid,
         streams=streams,
         binary_data=builder.binary_data,
         addin_data=addin_files,
-        omitted_unassigned_devices=_unassigned_device_count(installation),
+        omitted_unassigned_devices=next(
+            (x.count for x in left_out if x.kind is LeftOutKind.UNASSIGNED_DEVICES), 0
+        ),
+        left_out=left_out,
         cleaned_texts=builder.cleaned_texts,
     )
 
@@ -1008,6 +1011,9 @@ def write_project_store(
             group_object_trees=group_object_trees,
             product_members=product_members,
             binary_data_transform=binary_data_transform,
+            clear=(lambda text: reveal(text.encode()).decode())
+            if reveal is not None
+            else None,
         )
     except UnwritableText as exc:
         session = object_session(project)

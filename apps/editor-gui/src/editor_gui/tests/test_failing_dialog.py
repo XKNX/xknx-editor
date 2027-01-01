@@ -41,6 +41,7 @@ from xknxeditor.app.plugins.logger.service import LogRecord, LogService
 from xknxeditor.app.plugins.project.button_runner import ButtonRunner
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 from xknxeditor.proj.core.ga_export import NewGaProject
+from xknxeditor.proj.core.project_store_left_out import LeftOut, LeftOutKind
 
 # pyright: reportPrivateUsage=false
 
@@ -260,6 +261,12 @@ def _project_store_keys() -> Callable[[], None]:
     return lambda: KnxGuiApp._render_projectstore_keys_modal(app)
 
 
+def _project_store_left_out() -> Callable[[], None]:
+    left_out = [LeftOut(LeftOutKind.FUNCTIONS, 1)]
+    app = _app(_projectstore_left_out_confirm=(Path("store"), "guid", 1, left_out))
+    return lambda: KnxGuiApp._render_projectstore_left_out_modal(app)
+
+
 def _disconnect() -> Callable[[], None]:
     plugin = SimpleNamespace(disconnect_asked=True, operation_on_connection="1.1.1")
     return lambda: ConnectionPlugin._render_disconnect_question(
@@ -378,6 +385,7 @@ _ASKED = [
     _sign_export,
     _project_store,
     _project_store_keys,
+    _project_store_left_out,
     _disconnect,
     _select_connection,
     _startup_question,

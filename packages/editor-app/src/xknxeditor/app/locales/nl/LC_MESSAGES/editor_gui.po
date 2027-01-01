@@ -2386,3 +2386,72 @@ msgstr "Geïmporteerd project opslaan als"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Er is niets geopend. Voor het importeren is een locatie voor het nieuwe projectbestand nodig."
+
+msgid "Not Everything Is Exported"
+msgstr "Niet alles wordt geëxporteerd"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "Een export naar de ProjectStore laat deze onderdelen van dit project weg. Het project in de editor behoudt ze, en een .knxproj-bestand bevat ze."
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "Deze onderdelen van het project ontbreken in het geëxporteerde ETS-project:"
+
+msgid "Devices on no line"
+msgstr "Apparaten die op geen lijn liggen"
+
+msgid "Devices with a serial number"
+msgstr "Apparaten met een serienummer"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "Apparaten met hun laatste download en wat er geladen is"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "Apparaten met sleutels of wachtwoorden van KNX Secure"
+
+msgid "Devices with bus interfaces"
+msgstr "Apparaten met businterfaces"
+
+msgid "Devices with installation hints"
+msgstr "Apparaten met installatietips"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "Apparaten met kanaalnamen, radio-instellingen of beschrijvingen van extra adressen"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "Gebieden en lijnen met een beschrijving, opmerking of segmentnaam"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "RF- en powerlinesegmenten met een domeinadres"
+
+msgid "Lines with additional group addresses"
+msgstr "Lijnen met extra groepsadressen"
+
+msgid "Lines with a saved bus connection"
+msgstr "Lijnen met een opgeslagen busverbinding"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "Multicastadres of sleutel van de IP-routing"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "Gebieden, lijnen, apparaten en ruimten met een voltooiingsstatus"
+
+msgid "The project's own BCU key"
+msgstr "De eigen BCU-sleutel van het project"
+
+msgid "Device certificates"
+msgstr "Apparaatcertificaten"
+
+msgid "Attached files"
+msgstr "Bijgevoegde bestanden"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "Projectdetails (project- en contractnummer, einddatum, tags, taken en geschiedenisitems)"
+
+msgid "Topology"
+msgstr "Topologie"
+
+msgid "Trades"
+msgstr "Technische gebouwen"
+
+msgid "Secure point-to-point links"
+msgstr "Beveiligde punt-naar-punt-koppelingen"

@@ -2401,3 +2401,72 @@ msgstr "Importált projekt mentése másként"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Semmi sem lett megnyitva. Az importáláshoz meg kell adni az új projektfájl helyét."
+
+msgid "Not Everything Is Exported"
+msgstr "Nem minden kerül exportálásra"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "A ProjectStore-ba végzett exportálás kihagyja ennek a projektnek ezeket a részeit. A szerkesztőben a projekt megtartja őket, és egy .knxproj fájl tartalmazza őket."
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "A projekt következő részei hiányoznak az exportált ETS-projektből:"
+
+msgid "Devices on no line"
+msgstr "Egyik vonalon sem lévő készülékek"
+
+msgid "Devices with a serial number"
+msgstr "Sorozatszámmal rendelkező készülékek"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "Készülékek az utolsó letöltéssel és a betöltött tartalommal"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "KNX Secure kulcsokkal vagy jelszavakkal rendelkező készülékek"
+
+msgid "Devices with bus interfaces"
+msgstr "Buszinterfészekkel rendelkező készülékek"
+
+msgid "Devices with installation hints"
+msgstr "Telepítési tudnivalókkal rendelkező készülékek"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "Csatornanevekkel, rádióbeállításokkal vagy további címek leírásával rendelkező készülékek"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "Leírással, megjegyzéssel vagy szakasznévvel rendelkező területek és vonalak"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "Domaincímmel rendelkező RF- és powerline-szakaszok"
+
+msgid "Lines with additional group addresses"
+msgstr "További csoportcímekkel rendelkező vonalak"
+
+msgid "Lines with a saved bus connection"
+msgstr "Mentett buszkapcsolattal rendelkező vonalak"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "Az IP-útválasztás multicast címe vagy kulcsa"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "Készültségi állapottal rendelkező területek, vonalak, készülékek és helyiségek"
+
+msgid "The project's own BCU key"
+msgstr "A projekt saját BCU-kulcsa"
+
+msgid "Device certificates"
+msgstr "Készüléktanúsítványok"
+
+msgid "Attached files"
+msgstr "Csatolt fájlok"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "A projekt részletei (projekt- és szerződésszám, befejezési dátum, címkék, teendők és előzménybejegyzések)"
+
+msgid "Topology"
+msgstr "Topológia"
+
+msgid "Trades"
+msgstr "Szakágak"
+
+msgid "Secure point-to-point links"
+msgstr "Biztonságos pont-pont kapcsolatok"

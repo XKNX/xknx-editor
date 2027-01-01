@@ -92,6 +92,7 @@ from xknxeditor.proj import (
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.import_notes import ImportLoss
+from xknxeditor.proj.core.project_store_left_out import LeftOut
 from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 
 if TYPE_CHECKING:
@@ -221,6 +222,10 @@ class WiringMixin(Declared):
         self._projectstore_confirm: tuple[Path, str, int] | None = None
         # The same, held until the user agrees to an export with the group keys in the clear.
         self._projectstore_keys_confirm: tuple[Path, str, int] | None = None
+        # The same, held until the user agrees to an export without these parts of the project.
+        self._projectstore_left_out_confirm: (
+            tuple[Path, str, int, list[LeftOut]] | None
+        ) = None
         self._last_export_path: str | None = None
         self._file_dialogs_available: bool | None = None
         self._file_dialog_missing: list[str] = []
