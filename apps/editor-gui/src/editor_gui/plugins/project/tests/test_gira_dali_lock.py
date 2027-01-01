@@ -35,6 +35,7 @@ from xknxeditor.app.tests.gira_bus import (
     queued_operations,
 )
 from xknxeditor.dali.gira_commissioning import reset_evgs
+from xknxeditor.dali.gira_model import PID_EVG_ADDRESSES
 
 from .gira_dali_window import GiraWindow
 from .gira_dali_window import gira_window as gira_window
@@ -83,6 +84,24 @@ def test_the_first_error_stays_and_the_lock_is_added(
     text = FIRST_ERROR if releases else f"{FIRST_ERROR} {M.GIRA_DALI_MAY_BE_LOCKED}"
     assert (item.state, item.message) == (OperationState.FAILED, text)
     assert text in window.messages
+
+
+def test_groups_refused_for_other_ecgs_tell_of_the_lock(
+    monkeypatch: pytest.MonkeyPatch, window: GiraWindow
+) -> None:
+    window.gateway._tables[11, PID_EVG_ADDRESSES] = (b"\x0a\xbc\xde" * 64, 3)
+
+    def program_groups() -> None:
+        window.frame(M.DALI_PROGRAM_GROUPS)
+        window.frame(S.DALI_CONTINUE)
+
+    programmer = LockProgrammer(window.gateway, "ends", releases=False)
+    item, _ = _run(monkeypatch, window, programmer, program_groups)
+    refused = M.GIRA_DALI_ERR_ECGS_UNKNOWN.format(addresses="0")
+    text = f"{refused} {M.GIRA_DALI_MAY_BE_LOCKED}"
+    assert (item.state, item.message) == (OperationState.FAILED, text)
+    assert text in window.messages
+    assert not window.edits
 
 
 def test_a_failed_release_alone_tells_of_the_lock(

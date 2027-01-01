@@ -1893,6 +1893,18 @@ class ProjectMessages:
         return _("Device application has no readable Gira IBN parameters.")
 
     @property
+    def GIRA_DALI_ERR_ECGS_MOVED(self) -> str:
+        return _(
+            "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+        )
+
+    @property
+    def GIRA_DALI_ERR_ECGS_UNKNOWN(self) -> str:
+        return _(
+            "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+        )
+
+    @property
     def GIRA_DALI_ERR_SHORT_ADDRESS_RANGE(self) -> str:
         return _("Short address must be in 0..{max_sa}, got {sa}.")
 

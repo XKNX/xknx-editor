@@ -43,6 +43,7 @@ from xknxeditor.app.gira_dali import (
     GiraIdentification,
     GiraIdentified,
     GiraLineConfig,
+    GiraProgrammed,
     assign_single_device_sa,
     device_type_label,
     ecg_colour_capabilities,
@@ -54,6 +55,7 @@ from xknxeditor.app.gira_dali import (
     instance_type_label,
     move_or_swap_project_ecg,
     parse_group_list,
+    program_groups,
     read_ecg_names,
     read_line_config,
     read_project_line,
@@ -91,7 +93,6 @@ from xknxeditor.dali.gira import (
     generate_project_id,
     learn_scene,
     line_count,
-    program_group_assignments,
     program_short_addresses,
     read_channel_brightness,
     read_channel_colour,
@@ -213,8 +214,8 @@ class _DeviceUi:
     allow_multi_groups: bool = False
     config_initialized_line: int | None = None
     pending_confirm: str = ""
-    # A scan to save in the project, with its version.
-    pending_auto_sync: tuple[GiraDaliBusLine, int] | None = None
+    # A scan to save in the project, with its version and what was programmed before it.
+    pending_auto_sync: tuple[GiraDaliBusLine, int, GiraProgrammed] | None = None
     needs_download: bool = False
 
 
@@ -862,7 +863,7 @@ class GiraDaliPanel:
         state: _DeviceUi,
         scan: GiraDaliBusLine,
         *,
-        programmed: bool = False,
+        programmed: GiraProgrammed | None = None,
     ) -> None:
         changed, kept_types = sync_bus_to_project(
             self._project,
@@ -1106,11 +1107,12 @@ class GiraDaliPanel:
         ],
         *,
         include_sensors: bool,
-        auto_sync: bool = False,
+        programs: GiraProgrammed | None = None,
         renumbers: bool = False,
     ) -> None:
-        """Queue ``action_op`` and a scan after it. ``renumbers``: it may give the lamps or
-        sensors other short addresses, so the scans made before it no longer count."""
+        """Queue ``action_op`` and a scan after it, which is saved in the project when it
+        ``programs`` the gateway. ``renumbers``: it may give the lamps or sensors other short
+        addresses, so the scans made before it no longer count."""
         clean_label = label.removesuffix("…")
         lamps = self._project.dali_lamps
 
@@ -1132,9 +1134,9 @@ class GiraDaliPanel:
             if isinstance(result, GiraSearchResult) and result.total_found is None:
                 with self._lock:
                     state.uncounted_search = line
-            if auto_sync:
+            if programs is not None:
                 with self._lock:
-                    state.pending_auto_sync = scan, version
+                    state.pending_auto_sync = scan, version, programs
             return scan
 
         self._start(device, clean_label, clean_label, _op, writes=True)
@@ -1197,7 +1199,6 @@ class GiraDaliPanel:
             return  # a search ran while the question was open; the window asks for a scan
 
         if action == "program_groups" and project_line is not None:
-            groups_raw = project_line.groups_raw
             self._start_commissioning_scan(
                 device,
                 state,
@@ -1208,16 +1209,15 @@ class GiraDaliPanel:
                     device.node_id,
                     line,
                     lamps.version(device.node_id, line),
-                    lambda p: program_group_assignments(
+                    lambda p: program_groups(
                         p,
-                        groups_raw,
-                        line=line,
+                        project_line,
                         project_id=generate_project_id(),
                         include_sensors=sensors,
                     ),
                 ),
                 include_sensors=sensors,
-                auto_sync=True,
+                programs=GiraProgrammed(project_line),
             )
             return
 
@@ -1240,7 +1240,7 @@ class GiraDaliPanel:
                 ),
                 include_sensors=sensors,
                 renumbers=True,
-                auto_sync=True,
+                programs=GiraProgrammed(project_line, addresses=True),
             )
             return
 
@@ -1308,9 +1308,9 @@ class GiraDaliPanel:
             state.pending_auto_sync = None
         if pending_sync is None:
             return
-        scan, version = pending_sync
+        scan, version, programmed = pending_sync
         if version == self._project.dali_lamps.version(device.node_id, scan.line):
-            self._sync_line(device, state, scan, programmed=True)
+            self._sync_line(device, state, scan, programmed=programmed)
 
     def _load_line_meta(
         self, device: Device, state: _DeviceUi, line: int

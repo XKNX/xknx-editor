@@ -23,6 +23,7 @@ from xknxeditor.app.gira_dali import (
     GiraIdentification,
     GiraIdentified,
     GiraLineConfig,
+    GiraProgrammed,
     assign_single_device_sa,
     device_type_label,
     edit_ecg_groups,
@@ -31,6 +32,7 @@ from xknxeditor.app.gira_dali import (
     group_scope_label,
     instance_type_label,
     move_or_swap_project_ecg,
+    program_groups,
     read_ecg_names,
     read_group_names,
     read_line_config,
@@ -70,7 +72,6 @@ from xknxeditor.dali.gira import (
     learn_scene,
     line_count,
     object_index_for_line,
-    program_group_assignments,
     program_short_addresses,
     read_channel_brightness,
     read_channel_colour,
@@ -1476,7 +1477,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 120,
     ) -> dict[str, Any]:
         """Write saved project DALI assignments to a live Gira/Insta gateway via PID 209.
-        ``mode='groups'`` writes group assignments; ``mode='short_addresses'`` writes EVG
+        ``mode='groups'`` writes group assignments, with ``short_address`` those of this ECG
+        only. It writes nothing when the gateway has other ECGs at the short addresses than the
+        project: then use ``mode='all'``, or ``connection_gira_dali_sync`` when it does not
+        know an ECG at all. ``mode='short_addresses'`` writes EVG
         short addresses; ``mode='all'`` writes both. Optionally stamps ``PID 212`` ProjectID
         and syncs the post-programming scan back into the project. The gateway does not move the
         types of the ECGs along with their short addresses: the project keeps them, and
@@ -1512,10 +1516,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         async def _execute(programmer: Any) -> GiraDaliBusLine:
             if mode == "groups":
-                return await program_group_assignments(
+                return await program_groups(
                     programmer,
-                    project_line.groups_raw,
-                    line=line,
+                    project_line,
                     project_id=project_id,
                     short_address=short_address,
                     include_sensors=sensors_supported,
@@ -1533,6 +1536,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 timeout=timeout,
             )
 
+        programmed = GiraProgrammed(
+            project_line, addresses=mode != "groups", short_address=short_address
+        )
         text = (
             S.DALI_PROGRAM_GROUPS.removesuffix("\u2026")
             if mode == "groups"
@@ -1568,11 +1574,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     current,
                     scan,
                     label=S.GIRA_DALI_SYNC_LABEL,
-                    programmed=True,
+                    programmed=programmed,
                 )
             else:
                 _, kept_types = scan_for_project(
-                    ctx.api.project, current, scan, programmed=True
+                    ctx.api.project, current, scan, programmed=programmed
                 )
             cur_line = read_project_line(current, line)
             diff = (

@@ -7503,3 +7503,9 @@ msgstr "ETSApp доступен в автономном редакторе."
 
 msgid "Apply ETSApp changes"
 msgstr "Применить изменения из ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Группы не записаны: в шлюзе эти ЭПРА проекта имеют другие короткие адреса: {addresses}. Сначала запрограммируйте короткие адреса."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Группы не записаны: шлюз не знает эти ЭПРА проекта: {addresses}. Просканируйте шину и синхронизируйте её с проектом, затем проверьте группы, имена и отдельные устройства."
