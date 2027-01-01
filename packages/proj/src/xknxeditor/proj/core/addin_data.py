@@ -12,6 +12,9 @@ from sqlalchemy.orm import Session, object_session
 from xknxeditor.proj.models import Device, DeviceAddinData, Installation, Project
 
 _ADDRESS_APPS = frozenset(("M0083-A0041", "M0083-A00D1"))
+BEG_DALI_ENTRY = "BegDaliKnxGateway"
+"""The binary data entry of a B.E.G. DALI gateway's configuration. Older versions of B.E.G.'s DALI
+app add ``_<individual address>`` to the name."""
 _SYMBOL_NAME = re.compile(r"(\d+)-(Lib|Symbol_\d+_(?:bmp|data))")
 
 

@@ -2137,7 +2137,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Export a device's triton LCD display configuration to a Busch-Jaeger LVS 2 ".prj" file.
 
         Writes a ".prj" to ``path`` (on the editor's machine) from the stored configuration of the
-        device identified by node_id OR device_address. The file re-reads to the same configuration;
+        device identified by node_id OR device_address, with the device's individual address (the
+        stored one only for a device without). The file re-reads to the same configuration;
         the bytes the format analysis left unresolved are zero, so it is not a byte-copy of a file
         the LVS program itself saved. Returns {path, bytes}. Fails when the device has no triton LCD
         configuration (create one first with project_setup_triton_display or project_import_triton_prj)."""

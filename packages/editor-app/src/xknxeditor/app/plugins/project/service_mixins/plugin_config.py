@@ -827,7 +827,8 @@ class PluginConfigMixin(Declared):
         return blob
 
     def export_triton_prj(self, device: Device) -> bytes | None:
-        """Build a Busch-Jaeger LVS 2 ".prj" from this device's stored LCD config.
+        """Build a Busch-Jaeger LVS 2 ".prj" from this device's stored LCD config, with the
+        device's individual address (the stored one only for a device without).
 
         Returns the ".prj" bytes, or ``None`` when the device carries no triton LCD config. The
         file re-reads to the same configuration; every byte the layout analysis left unresolved is
@@ -840,7 +841,10 @@ class PluginConfigMixin(Declared):
         blob = self.device_binary_data(device, BLOB_NAME)
         if blob is None:
             return None
-        return blank_prj([from_json_bytes(blob)])
+        display = from_json_bytes(blob)
+        # The stored address is the one the device had when the display was set up.
+        display.physical_address = device.individual_address or display.physical_address
+        return blank_prj([display])
 
     def apply_triton_prj_to_device(self, device: Device, data: bytes) -> str | None:
         """Import one display from a Busch-Jaeger LVS 2 ".prj" onto ``device`` (undoable).

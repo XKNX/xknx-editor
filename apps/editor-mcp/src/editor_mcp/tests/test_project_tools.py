@@ -1488,6 +1488,87 @@ async def test_triton_map_import_is_editable_and_retains_configuration(
         assert result["changed"] and result["value"] == "Value"
 
 
+async def test_triton_export_follows_the_address_of_the_device(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.app import plugin_params
+    from xknxeditor.app.plugin_blob_readers.triton_lcd import BLOB_NAME
+    from xknxeditor.vendor.triton import read_prj
+
+    mapping = plugin_params._load_mapping(
+        str(plugin_params._MAPPINGS_DIR / "busch_jaeger_triton.json")
+    )
+    monkeypatch.setattr(plugin_params, "mapping_for", lambda app_id: mapping)
+    mcp, project = _server(tmp_path)
+    out = tmp_path / "display.prj"
+    ref = f"triton_lcd:{BLOB_NAME}:device:physical_address"
+
+    async with Client(mcp) as client:
+
+        async def address_row() -> tuple[str, bool]:
+            read = await _data(client, "project_plugin_parameters", node_id=node_id)
+            row = next(
+                p
+                for section in read["sections"]
+                for p in section["parameters"]
+                if p["ref_id"] == ref
+            )
+            return row["value"], row["writable"]
+
+        async def exported() -> str:
+            await _data(
+                client, "project_export_triton_prj", node_id=node_id, path=str(out)
+            )
+            (display,) = read_prj(out.read_bytes())
+            return display.physical_address
+
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.1")
+        await _data(
+            client,
+            "project_setup_triton_display",
+            node_id=node_id,
+            device_type="triton-6325",
+        )
+        await _data(
+            client,
+            "project_set_individual_address",
+            node_id=node_id,
+            address="1.1.7",
+        )
+        # Another display has the address of then.
+        other = await _device(client, "1.1.1")
+
+        # Plugin Config shows what the export writes, and does not let it be changed.
+        assert await address_row() == ("1.1.7", False)
+        await _error(
+            client,
+            "project_set_plugin_parameter",
+            "cannot be changed",
+            node_id=node_id,
+            ref_id=ref,
+            value="1.1.1",
+        )
+        assert await exported() == "1.1.7"
+        result = await _data(client, "project_import_triton_prj", path=str(out))
+        assert result == {"imported": ["1.1.7"], "skipped": []}
+        other_device = project.find_device_by_node_id(other)
+        assert project.device_binary_data(other_device, BLOB_NAME) is None
+
+        # Without an address of its own the device keeps the stored one, which can be set.
+        project.park_device(node_id)
+        assert await address_row() == ("1.1.7", True)
+        assert await exported() == "1.1.7"
+        await _data(
+            client,
+            "project_set_plugin_parameter",
+            node_id=node_id,
+            ref_id=ref,
+            value="1.1.9",
+        )
+        assert await exported() == "1.1.9"
+
+
 async def test_triton_setup_rejects_invalid_existing_blob(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
