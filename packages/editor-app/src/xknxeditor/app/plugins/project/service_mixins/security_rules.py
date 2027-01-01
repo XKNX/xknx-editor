@@ -266,7 +266,8 @@ def ip_secure_users(
     The project's tunnels are numbered by :func:`tunnelling_users` (``tunnelling_interfaces``:
     ``@RefId`` -> ``@AddressIndex``; ``addresses``: the last octet of each additional address
     entry, ``None`` without an address). A keyring tunnel names its user and its address, the
-    entry with that address; it fills in a user and an entry the project leaves free. Without a
+    entry with that address; it fills in an entry the project leaves free, for a user that is
+    free too or has the same password (tunnels with the same password share one). Without a
     management password no password is returned: the hashes are written as one table, which
     would lock the management access out."""
     from xknx.exceptions import CouldNotParseAddress
@@ -292,7 +293,7 @@ def ip_secure_users(
             octet = IndividualAddress(address).raw & 0xFF
         except CouldNotParseAddress:
             continue
-        if user_id in passwords or octet not in addresses:
+        if passwords.get(user_id, password) != password or octet not in addresses:
             continue
         index = addresses.index(octet) + 1
         if any(entry == index for _user, entry in tunnelling):
