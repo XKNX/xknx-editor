@@ -1678,6 +1678,11 @@ class _ExportIds:
         if puid is not None and puid > 0:
             self._puids.setdefault(puid, owner)
 
+    def reserved(self, kind: str) -> frozenset[str]:
+        """The ids of ``kind`` claimed so far; before anything is numbered, those of the imported
+        elements that are still there."""
+        return frozenset(self._ids.get(kind, ()))
+
     def id(self, kind: str, owner: object, source_id: str = "") -> str:
         """``owner``'s id of ``kind``: its reserved one, else the next free ``{kind}-n``
         (numbered from 1)."""
@@ -2013,6 +2018,8 @@ class _Writer:
         )
         # Line row id -> its exported @Id, for the spaces' DefaultLine.
         self._line_ids: dict[int, str] = {}
+        # The imported group ranges still there, for the functions' DefaultGroupRange.
+        self._imported_ranges: frozenset[str] = frozenset()
         # Topology shape differs by schema: project/22 and /23 nest devices under a
         # <Segment> that carries MediumTypeRefId; project/14 and /20 put devices directly
         # under <Line> with MediumTypeRefId on the line. Emitting the wrong shape makes the
@@ -2110,6 +2117,8 @@ class _Writer:
         self._ids = _ExportIds(project.last_used_puid)
         if installation is not None:
             _reserve_source_identities(self._ids, installation)
+        # Taken before the new group ranges are numbered: one can get the id of a deleted range.
+        self._imported_ranges = self._ids.reserved("GR")
         ga_link_id, di_id = _assign_ids(pid, installation, self._ids)
 
         if master_xml is None:
@@ -2623,7 +2632,7 @@ class _Writer:
                 CompletionStatus=_status(fn.completion_status),
                 Implements=fn.implements or None,
                 Number=fn.number or None,
-                DefaultGroupRange=fn.default_group_range or None,
+                DefaultGroupRange=self._default_group_range(fn, pid),
                 Context=fn.context or None,
                 Puid=self._ids.puid(fn, fn.puid),
             )
@@ -2652,6 +2661,12 @@ class _Writer:
                     Context=fga.context or None,
                     Puid=self._ids.puid(fga, fga.puid),
                 )
+
+    def _default_group_range(self, function: Function, pid: str) -> str | None:
+        """The id of the function's default group range, None when that range is gone. The function
+        names it as the source did, and an imported range keeps its id."""
+        local = _local_id(function.default_group_range)
+        return f"{pid}-0_{local}" if local in self._imported_ranges else None
 
     def _build_device(
         self,
