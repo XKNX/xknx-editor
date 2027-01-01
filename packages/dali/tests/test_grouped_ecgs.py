@@ -3,6 +3,8 @@ programming refuses them, so new data leaves them out."""
 
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
+
 import pytest
 
 from xknxeditor.dali.configuration import Configuration, compile_configuration
@@ -14,10 +16,13 @@ from xknxeditor.dali.model import (
     EcgState,
     Scene,
     SceneValue,
+    Template,
+    TemplateCommand,
 )
 from xknxeditor.dali.project_persistence import (
     build_backup_store_xml,
     merge_commissioning_blob,
+    patch_assignments_in_blob,
 )
 
 
@@ -87,3 +92,55 @@ def test_data_made_from_a_scan_leaves_out_the_scene_values_of_a_grouped_ecg(
         individual_address="1.1.5",
     )
     assert compile_configuration(blob).scenes[2] == scene[0]
+
+
+def _saved() -> bytes:
+    """Saved data in which ECG 10 and ECG 11, each on its own, are in a scene and a template."""
+    command = TemplateCommand(1, 7, 0, bytes((255, 0, 0, 0)), 0, 127)
+    return build_backup_store_xml(
+        state=_state(GROUP_SINGLE),
+        scenes=_scenes(3, 16 + 9, 16 + 10),
+        templates=[Template(0, 1, groups=(1,), ecgs=(9, 10), commands=[command])],
+        individual_address="1.1.5",
+    )
+
+
+def _merged(existing: bytes, *assignments: EcgAssignment) -> bytes:
+    return merge_commissioning_blob(
+        existing=existing,
+        state=_state(GROUP_SINGLE),
+        assignments=list(assignments),
+        scenes=[],
+        individual_address="1.1.5",
+    )
+
+
+def test_an_ecg_put_in_a_group_leaves_the_scenes_and_templates_of_saved_data() -> None:
+    """Programming refuses it there, so the saved data could not be programmed any more."""
+    saved = compile_configuration(_merged(_saved(), EcgAssignment(5, 9, 3)))
+    assert saved.scenes[2] == _scenes(3, 16 + 10)[0]
+    assert saved.templates[0].ecgs == (10,)
+    assert saved.templates[0].groups == (1,)
+
+
+def test_saved_data_keeps_the_scene_values_of_an_ecg_that_stays_on_its_own() -> None:
+    saved = compile_configuration(_merged(_saved(), EcgAssignment(5, 9, GROUP_SINGLE)))
+    assert saved.scenes[2] == _scenes(3, 16 + 9, 16 + 10)[0]
+    assert saved.templates[0].ecgs == (9, 10)
+
+
+@pytest.mark.parametrize("patched", [False, True])
+def test_an_ecg_whose_lamp_goes_to_another_one_leaves_its_group(patched: bool) -> None:
+    grouped = _merged(_saved(), EcgAssignment(5, 9, 3))
+    again = [EcgAssignment(5, 11, GROUP_SINGLE)]
+    data = (
+        patch_assignments_in_blob(grouped, again)
+        if patched
+        else _merged(grouped, *again)
+    )
+    ecg = ET.fromstring(data.decode("utf-16-le")).find("ecgs/ECG[@index='9']")
+    assert ecg is not None
+    assert (ecg.get("groupindex"), ecg.get("short-address")) == (
+        str(GROUP_UNASSIGNED),
+        "255",
+    )
