@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from types import SimpleNamespace
 from typing import Any
 
@@ -80,3 +81,19 @@ def test_two_buildings_with_the_same_name_get_their_own_groups() -> None:
     assert layout.groups == [("House", 0.0), ("House", 30.0)]
     assert layout.subs == [("Kitchen", 0.0), ("Cellar", 30.0)]
     assert [d.node_id for d in layout.devices] == [1, 2]
+
+
+def test_what_is_read_while_the_project_is_busy_is_not_kept() -> None:
+    """Another thread holds the project: it gives no devices, in the same revision."""
+    devices = [_device(1, "1.1.1")]
+    busy = True
+    panel = BusDiagramPanel(
+        lambda: [] if busy else devices,
+        lambda: [],
+        lambda _id: None,
+        lambda: True,
+        reading=lambda: nullcontext(not busy),
+    )
+    assert panel._tree_layout().devices == []  # pyright: ignore[reportPrivateUsage]
+    busy = False
+    assert [box.node_id for box in panel._tree_layout().devices] == [1]  # pyright: ignore[reportPrivateUsage]

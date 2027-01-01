@@ -16,6 +16,9 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.bus_diagram import links_view
+from editor_gui.plugins.bus_diagram import plugin as bus_diagram_plugin
+from editor_gui.plugins.bus_diagram import ui as bus_diagram_ui
 from editor_gui.plugins.bus_diagram.plugin import BusDiagramPlugin
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.project_switch_support import (
@@ -957,6 +960,70 @@ def test_the_bus_diagram_shows_the_whole_other_project(editor: Editor) -> None:
     editor.project.show_in_bus_diagram(_SECOND)
     _frames(panel.render, 1)
     assert panel._links._scope == Scope("device", _SECOND)
+
+
+def _same_memory_addresses(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Python can give a new list the memory address of an old one: here every object of the Bus
+    Diagram has the same."""
+    for module in (bus_diagram_plugin, bus_diagram_ui, links_view):
+        monkeypatch.setattr(module, "id", lambda _object: 1, raising=False)
+
+
+@pytest.mark.parametrize("mode", ["physical", "building", "links"])
+def test_the_bus_diagram_keeps_nothing_of_the_project_before(
+    editor: Editor, monkeypatch: pytest.MonkeyPatch, mode: str
+) -> None:
+    for letter in "AB":
+        editor.open(letter)
+        house = editor.project.create_space(None, "Building", f"{letter} house")
+        space = editor.project.create_space(house, "Room", f"{letter} room")
+        assert space is not None
+        assert editor.project.set_device_space(_FIRST, space) is None
+        # The first device of each project links with this address already.
+        com_object = _com_object(editor.project, _SECOND, _OBJECT).db_id
+        assert com_object is not None
+        editor.project.link_com_object_to_ga(com_object, _SECOND, is_sending=True)
+    _same_memory_addresses(monkeypatch)
+    diagram: Any = BusDiagramPlugin(editor.api)
+    panel = diagram._panel
+    panel._mode = mode
+
+    def shown() -> str:
+        _frames(panel.render, 1)
+        links = panel._links
+        kept = (links._layout, links._rooms) if mode == "links" else panel._layout_cache
+        return f"{kept} {diagram._links_cache}"
+
+    revisions: list[int] = []
+    for letter, other in ("AB", "BA"):
+        editor.open(letter)
+        text = shown()
+        assert f"{letter} device 1" in text
+        assert f"{other} device" not in text and f"{other} address" not in text
+        if mode != "physical":
+            assert f"{letter} house" in text and f"{other} house" not in text
+        if mode == "links":
+            assert f"{letter} address 2" in text
+        revisions.append(editor.project.revision)
+    assert revisions[0] == revisions[1]
+
+
+def test_the_bus_diagram_follows_changes_after_save_as(
+    editor: Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The revision starts again there, while the session goes on."""
+    _same_memory_addresses(monkeypatch)
+    diagram: Any = BusDiagramPlugin(editor.api)
+    panel = diagram._panel
+    editor.project.set_device_text(_FIRST, name="Old")
+    _frames(panel.render, 1)
+    revision = editor.project.revision
+    editor.project.save_as(editor.folder / "copy.xknx")
+    while editor.project.revision < revision:
+        editor.project.set_device_text(_FIRST, name=f"New {editor.project.revision}")
+    assert editor.project.revision == revision
+    _frames(panel.render, 1)
+    assert "New" in str(panel._layout_cache) and "Old" not in str(panel._layout_cache)
 
 
 def test_connection_finds_the_device_in_the_current_project(editor: Editor) -> None:

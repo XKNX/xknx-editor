@@ -109,6 +109,16 @@ def _links_to_draw(
     return others + lit
 
 
+# Gives the open project and its revision: another value whenever the devices or the buildings can
+# be others. (The address of a list does not tell: Python uses it again.)
+GetVersion = Callable[[], tuple[int, int]]
+
+
+def one_version() -> tuple[int, int]:
+    """The version of a project that never changes."""
+    return (0, 0)
+
+
 class LinkView:
     def __init__(
         self,
@@ -119,10 +129,12 @@ class LinkView:
         on_open: Callable[[int], None],
         device_tooltip: Callable[[Device], str],
         get_group_objects: Callable[[int], Mapping[int, GroupObject]] = (lambda _n: {}),
+        get_version: GetVersion = one_version,
         reading: Reading = never_busy,
     ) -> None:
         self._get_devices = get_devices
         self._get_space_tree = get_space_tree
+        self._get_version = get_version
         self._reading = reading
         self._get_hubs = get_hubs
         self._get_group_names = get_group_names
@@ -147,6 +159,8 @@ class LinkView:
         self._rooms_key: tuple[int, int] | None = None
         self._rooms: list[tuple[str, str, list[int]]] = []
         self._room_paths: dict[str, str] = {}
+        # The devices' labels, read together with the rooms.
+        self._labels: dict[int, str] = {}
         self._layout_key: tuple[Any, ...] | None = None
         self._layout: FlowLayout | None = None
         self._fitted: dict[tuple[str, float], str] = {}
@@ -234,10 +248,10 @@ class LinkView:
         self._expanded.clear()
         self._opened.clear()
         self._closed.clear()
-        # Cached by the revision, which starts again in every project.
         self._rooms_key = None
         self._rooms.clear()
         self._room_paths.clear()
+        self._labels.clear()
         self._layout_key = None
         self._fit_pending = True
 
@@ -325,12 +339,13 @@ class LinkView:
         return S.BUS_DIAGRAM_SCOPE_GA.format(address=text)
 
     def _refresh_rooms(self) -> None:
-        """Keep the last rooms and paths while the project is busy."""
+        """Read the rooms, their paths and the devices' labels anew when the project changed; the
+        last ones stay while it is busy."""
         with self._reading() as real:
             if not real:
                 return
             tree, devices = self._get_space_tree(), self._get_devices()
-        key = (id(tree), id(devices))
+            key = self._get_version()
         if key != self._rooms_key:
             placed: set[int] = set()
             rooms: list[tuple[str, str, list[int]]] = []
@@ -354,6 +369,7 @@ class LinkView:
             if rest:
                 rooms.append(("", S.BUS_DIAGRAM_UNASSIGNED, rest))
             self._rooms_key, self._rooms, self._room_paths = key, rooms, paths
+            self._labels = {d.node_id: device_label(d) for d in devices}
 
     def _room_order(self) -> list[tuple[str, str, list[int]]]:
         """Every room as (key, label, device node ids) in building-tree order, plus a trailing
@@ -381,27 +397,26 @@ class LinkView:
             self._closed.discard(node_id)
 
     def _flow(self, scope: Scope, hubs: list[Hub]) -> FlowLayout:
-        devices = self._get_devices()
         names = self._get_group_names()
         rooms = self._room_order()
         objects = {
             nid: self._get_group_objects(nid) for nid in self._open_devices(scope)
         }
+        # Compared by their contents, which is quick while they are the same objects.
         key = (
             scope,
             self._rooms_key,
-            id(hubs),
-            id(devices),
-            id(names),
+            hubs,
+            names,
             frozenset(self._expanded),
-            frozenset((nid, id(o)) for nid, o in objects.items()),
+            objects,
         )
         if key != self._layout_key or self._layout is None:
             self._layout = build_flow(
                 hubs,
                 scope,
                 {room_key: set(ids) for room_key, _label, ids in rooms},
-                {d.node_id: device_label(d) for d in devices},
+                self._labels,
                 names,
                 self._expanded,
                 objects,

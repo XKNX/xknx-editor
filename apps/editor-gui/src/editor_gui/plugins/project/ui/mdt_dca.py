@@ -506,6 +506,7 @@ class MdtDcaPanel:
         imgui.begin_disabled(not slot["editable"])
         if imgui.button(S.MDT_IMPORT_SYMBOL):
             self._import_kind = "symbol"
+            self._import_revision = project.revision
             self._target = (
                 project.generation,
                 device.node_id,
@@ -558,6 +559,7 @@ class MdtDcaPanel:
         state = self._states.setdefault(device.node_id, _SymbolState())
         if imgui.button(S.PLUGIN_NATIVE_IMPORT):
             self._import_kind = "visucontrol"
+            self._import_revision = project.revision
             self._target = (
                 project.generation,
                 device.node_id,
@@ -971,6 +973,8 @@ class MdtDcaPanel:
                     return
                 state = self._states.setdefault(node_id, _SymbolState())
                 try:
+                    if self._import_revision != project.revision:
+                        raise ValueError(S.MDT_IMPORT_STALE)
                     if self._import_kind == "default_library":
                         from xknxeditor.vendor.mdt.symbol_resources import MAX_APP_SIZE
 
@@ -978,15 +982,12 @@ class MdtDcaPanel:
                             data = stream.read(MAX_APP_SIZE + 1)
                     else:
                         data = Path(result[0]).read_bytes()
-                    if self._import_kind in ("library", "default_library"):
-                        if self._import_revision != project.revision:
-                            raise ValueError(S.MDT_IMPORT_STALE)
-                        if self._import_kind == "default_library":
-                            project.import_mdt_default_library(node_id, data)
-                        else:
-                            project.import_mdt_symbol_library(
-                                node_id, data, invert=self._import_invert
-                            )
+                    if self._import_kind == "default_library":
+                        project.import_mdt_default_library(node_id, data)
+                    elif self._import_kind == "library":
+                        project.import_mdt_symbol_library(
+                            node_id, data, invert=self._import_invert
+                        )
                     elif self._import_kind == "visucontrol":
                         project.import_mdt_visucontrol(node_id, data)
                     else:
