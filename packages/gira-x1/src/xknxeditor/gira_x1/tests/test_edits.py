@@ -328,6 +328,23 @@ def test_a_tile_another_record_names_is_not_deleted(tmp_path: Path) -> None:
         service.change(lambda a, c: edits.delete_tile(a, c.tiles[TILE]))
 
 
+def test_a_tile_is_deleted_after_a_commissioning(tmp_path: Path) -> None:
+    # The project as it was commissioned, which names every tile of then.
+    snapshot = f"projects/${PROJECT}/commissioningsnapshots/$s/projectzips/$z.bin"
+    source = write_gpa(tmp_path)
+    commissioned = source.read_bytes()
+    with zipfile.ZipFile(source, "a") as archive:
+        archive.writestr(snapshot, commissioned)
+    service = GiraX1Service()
+    service.load(str(source))
+    service.change(lambda a, c: edits.delete_tile(a, c.tiles[TILE]))
+    target = tmp_path / "edited.gpa"
+    service.save(str(target))
+    written = _entries(target)
+    assert written[snapshot] == commissioned
+    assert not any(TILE in n for n in written)
+
+
 def test_a_project_protected_by_a_password(tmp_path: Path) -> None:
     locked = tmp_path / "locked.gpa"
     locked.write_bytes(base64.b64decode(LOCKED_GPA))

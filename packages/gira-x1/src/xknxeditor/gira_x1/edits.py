@@ -30,8 +30,9 @@ from xknxeditor.gira_x1.content import (
 )
 
 _BOM = b"\xef\xbb\xbf"
-# Entries that hold no references to records.
-_BINARY = re.compile(r"/(filecontainers|logicnodecollection)/")
+# Entries that hold no references to records: the libraries, and the copy of the whole project the
+# Project Assistant keeps of a commissioning.
+_BINARY = re.compile(r"/(filecontainers|logicnodecollection|projectzips)/")
 _LOGICAL_NUMBER = re.compile(r"^(.*-)(\d+)$")
 # What XML cannot hold, and tabs and line breaks, which are no part of a name.
 _NOT_IN_A_NAME = re.compile("[\x00-\x1f\ud800-\udfff\ufffe\uffff]")
