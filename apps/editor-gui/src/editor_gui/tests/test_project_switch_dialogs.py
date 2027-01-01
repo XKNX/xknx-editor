@@ -471,4 +471,5 @@ def test_the_project_is_exported_again_without_the_devices_after_save_as(
     # The project keeps its device.
     assert app.devices() == ["A device"]
     assert exported == ["A", "A"]
-    assert [label for _nid, label in app._export_summary_left_out] == ["A device"]
+    assert app._export_summary is not None
+    assert app._export_summary.left_out == ("A device",)

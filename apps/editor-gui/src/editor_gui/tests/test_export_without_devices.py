@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import zipfile
 from collections.abc import Callable, Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
@@ -46,7 +47,6 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_App]:
     made = _App(tmp_path, Clicks(monkeypatch, main))
     patch_app_global(monkeypatch, "dialog_buttons", main.dialog_buttons)
     made._show_export_failure = MagicMock()
-    made._export_summary_left_out = []
     project = made._project_service
     project.import_knxproj(
         newer_product_project(tmp_path / "in.knxproj"), tmp_path / "p.xknx"
@@ -77,18 +77,18 @@ def test_the_file_lacks_the_device_and_the_project_stays_as_it_is(
     assert before[1] is True
     assert NEW_NAME in app.devices()
     first = app._export_summary
-    assert first is not None and first.schema_incompatible_products == [NEW]
-    assert app._export_summary_left_out == []
+    assert first is not None and first.result.schema_incompatible_products == [NEW]
+    assert first.left_out == ()
 
     assert app.press(S.EXPORT_INCOMPAT_LEAVE_OUT(1))
     app.wait_for_export()
 
     summary = app._export_summary
     assert summary is not None and summary is not first
-    assert summary.schema_incompatible_products == []
-    assert (first.device_count, summary.device_count) == (2, 1)
+    assert summary.result.schema_incompatible_products == []
+    assert (first.result.device_count, summary.result.device_count) == (2, 1)
     assert NEW not in _folders(tmp_path / "out.knxproj")
-    ((_node_id, label),) = app._export_summary_left_out
+    (label,) = summary.left_out
     assert NEW_NAME in label
     assert _state(app) == before
     # The window tells it, and offers nothing more.
@@ -126,6 +126,7 @@ def test_what_was_left_out_before_stays_out_of_the_next_file(
     monkeypatch.setattr(
         app, "_do_export_knxproj", lambda *args: asked.append(list(args[3]))
     )
-    app._export_summary_leave_out = ["M-00F2", NEW]
+    assert app._export_summary is not None
+    app._export_summary = replace(app._export_summary, leave_out=("M-00F2", NEW))
     assert app.press(S.EXPORT_INCOMPAT_LEAVE_OUT(1))
     assert asked == [["M-00F2", NEW]]

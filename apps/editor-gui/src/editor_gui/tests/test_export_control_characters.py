@@ -110,7 +110,9 @@ def test_the_texts_are_named(app: Any, tmp_path: Path, mode: str) -> None:
     notice = f'{S.EXPORT_CLEANED_TEXTS} "Licht Küche"'
     if mode == "archive":
         # The window after the export lists them.
-        assert [str(t) for t in app._export_summary.cleaned_texts] == ["Licht Küche"]
+        assert [str(t) for t in app._export_summary.result.cleaned_texts] == [
+            "Licht Küche"
+        ]
     elif mode == "local":
         (message,) = app._show_ets_result.call_args.args
         assert message.endswith(notice)

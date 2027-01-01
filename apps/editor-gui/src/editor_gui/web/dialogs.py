@@ -47,13 +47,14 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import ICON_DOWNLOAD
 from editor_gui.widgets.replace_file import replace_file_question
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
-from editor_gui.widgets.text_util import fit_text, human_size
+from editor_gui.widgets.text_util import fit_text
 from editor_gui.widgets.x_button import (
     glyph_button,
     small_glyph_size,
     small_x_size,
     x_button,
 )
+from xknxeditor.app.file_size import human_size
 from xknxeditor.app.local_time import date_time_text
 from xknxeditor.app.settings import load_settings, save_settings
 
