@@ -3,7 +3,10 @@ text, and project/14 acknowledgement marks sit on the ``<Connectors>`` links."""
 
 from __future__ import annotations
 
+import base64
+import re
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -35,8 +38,8 @@ def test_read_additional_addresses_old_and_new_form() -> None:
     assert [entry.address for entry in entries] == [5, 7, 9, 13, None, None]
 
 
-def _ets4_with_additional_addresses(tmp_path: Path) -> Path:
-    """The fixture as a project/11 archive with two text-only extra addresses on a device."""
+def _ets4(tmp_path: Path, change: Callable[[bytes], bytes]) -> Path:
+    """The fixture as a project/11 archive, its ``0.xml`` changed by ``change``."""
     path = tmp_path / "ets4.knxproj"
     with zipfile.ZipFile(_FIXTURE) as zin, zipfile.ZipFile(path, "w") as zout:
         for item in zin.infolist():
@@ -47,23 +50,29 @@ def _ets4_with_additional_addresses(tmp_path: Path) -> Path:
                     b"knx.org/xml/project/20", b"knx.org/xml/project/11"
                 )
             if name.endswith("/0.xml"):
-                data = (
-                    data.replace(b"Locations>", b"Buildings>")
-                    .replace(
+                data = change(
+                    data.replace(b"Locations>", b"Buildings>").replace(
                         b"<Space ",
                         b'<BuildingPart Comment="Old house" CompletionStatus="Tested" ',
-                    )
-                    .replace(
-                        b"</DeviceInstance>",
-                        b"<AdditionalAddresses><Address>2</Address>"
-                        b"<Address>3</Address></AdditionalAddresses></DeviceInstance>",
-                        1,
                     )
                 )
             if name.endswith("/project.xml"):
                 name = name.replace("/project.xml", "/Project.xml")
             zout.writestr(name, data)
     return path
+
+
+def _ets4_with_additional_addresses(tmp_path: Path) -> Path:
+    """The fixture as a project/11 archive with two text-only extra addresses on a device."""
+    return _ets4(
+        tmp_path,
+        lambda data: data.replace(
+            b"</DeviceInstance>",
+            b"<AdditionalAddresses><Address>2</Address>"
+            b"<Address>3</Address></AdditionalAddresses></DeviceInstance>",
+            1,
+        ),
+    )
 
 
 def test_an_ets4_project_imports_text_additional_addresses(tmp_path: Path) -> None:
@@ -191,3 +200,142 @@ def test_an_acknowledged_link_survives_export_and_import(
     assert (round_co.id, marked_ga_id) in acked
     assert (round_co.id, unmarked_ga_id) not in acked
     rsvc.close(rpid)
+
+
+# The attributes of a ``<DeviceInstance>`` for what is loaded, and the fields of the device.
+_LOADED = {
+    "IndividualAddressLoaded": "individual_address_loaded",
+    "ApplicationProgramLoaded": "application_program_loaded",
+    "CommunicationPartLoaded": "communication_part_loaded",
+    "MediumConfigLoaded": "medium_config_loaded",
+    "ParametersLoaded": "parameters_loaded",
+}
+
+
+def _device_with(attributes: dict[str, str], place: str) -> Callable[[bytes], bytes]:
+    """Give the device of the fixture ``attributes``; ``place``: "addressed", "no address" or
+    "no line"."""
+
+    def change(data: bytes) -> bytes:
+        text = data.decode()
+        found = re.search(r"<DeviceInstance .*?</DeviceInstance>", text, re.DOTALL)
+        assert found is not None
+        added = "".join(f' {name}="{value}"' for name, value in attributes.items())
+        device = found[0].replace("<DeviceInstance", "<DeviceInstance" + added, 1)
+        if place != "addressed":
+            device = re.sub(r' Address="\d+"', "", device, count=1)
+        if place != "no line":
+            return text.replace(found[0], device).encode()
+        text = text.replace(found[0], "")
+        assert text.count("</Topology>") == 1
+        return text.replace(
+            "</Topology>",
+            f"<UnassignedDevices>{device}</UnassignedDevices></Topology>",
+        ).encode()
+
+    return change
+
+
+def _loaded_after_import(knxproj: Path, xknx: Path) -> dict[str, bool]:
+    """What the only device of the project has loaded, by the attribute's name."""
+    pid = import_knxproj(knxproj, xknx)
+    svc = ProjectService()
+    svc.open(xknx)
+    (device,) = svc.devices(pid)
+    loaded = {name: getattr(device, field) for name, field in _LOADED.items()}
+    svc.close(pid)
+    return loaded
+
+
+_PLACES = ["addressed", "no address", "no line"]
+
+
+@pytest.mark.parametrize("place", _PLACES)
+@pytest.mark.parametrize(("yes", "no"), [("1", "0"), ("true", "false")])
+def test_what_is_loaded_is_read_in_both_spellings(
+    tmp_path: Path, place: str, yes: str, no: str
+) -> None:
+    cases = [set(_LOADED), set[str](), *({name} for name in _LOADED)]
+    cases.append(set(_LOADED) - {"CommunicationPartLoaded"})
+    for number, loaded in enumerate(cases):
+        folder = tmp_path / str(number)
+        folder.mkdir()
+        attributes = {name: yes if name in loaded else no for name in _LOADED}
+        source = _ets4(folder, _device_with(attributes, place))
+        assert _loaded_after_import(source, folder / "p.xknx") == {
+            name: name in loaded for name in _LOADED
+        }
+
+
+@pytest.mark.parametrize("place", _PLACES)
+def test_a_device_that_says_nothing_has_nothing_loaded(
+    tmp_path: Path, place: str
+) -> None:
+    source = _ets4(tmp_path, _device_with({}, place))
+    assert _loaded_after_import(source, tmp_path / "p.xknx") == dict.fromkeys(
+        _LOADED, False
+    )
+
+
+@pytest.mark.parametrize("place", _PLACES)
+def test_what_is_loaded_survives_export_and_import(tmp_path: Path, place: str) -> None:
+    attributes = dict.fromkeys(_LOADED, "1") | {"CommunicationPartLoaded": "0"}
+    source = _ets4(tmp_path, _device_with(attributes, place))
+    expected = {name: value == "1" for name, value in attributes.items()}
+    assert _loaded_after_import(source, tmp_path / "p.xknx") == expected
+    out = tmp_path / "out.knxproj"
+    export_knxproj(tmp_path / "p.xknx", out, schema="20")
+    with zipfile.ZipFile(out) as archive:
+        name = next(n for n in archive.namelist() if n.endswith("/0.xml"))
+        # An attribute written twice would not parse.
+        root = ET.fromstring(archive.read(name))
+    (device,) = root.iter("{http://knx.org/xml/project/20}DeviceInstance")
+    assert {name: device.get(name) for name in _LOADED} == {
+        name: "true" if loaded else None for name, loaded in expected.items()
+    }
+    assert _loaded_after_import(out, tmp_path / "again.xknx") == expected
+
+
+def test_unreadable_raw_data_leaves_what_xknxproject_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unreadable(*_args: object) -> None:
+        raise ValueError("unreadable")
+
+    monkeypatch.setattr(knxproj_import, "_read_one_device_extras", unreadable)
+    attributes = dict.fromkeys(_LOADED, "true") | {"ParametersLoaded": "false"}
+    source = _ets4(tmp_path, _device_with(attributes, "addressed"))
+    assert _loaded_after_import(source, tmp_path / "p.xknx") == {
+        name: value == "true" for name, value in attributes.items()
+    }
+
+
+@pytest.mark.parametrize("attribute", ["AutoCopy", "DoNotCopy"])
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [("1", True), ("true", True), ("0", False), ("false", False), (None, False)],
+)
+def test_the_copy_flag_of_saved_data_is_read_in_both_spellings(
+    tmp_path: Path, attribute: str, value: str | None, expected: bool
+) -> None:
+    flag = "" if value is None else f' {attribute}="{value}"'
+    content = base64.b64encode(b"saved").decode()
+    entry = (
+        f'<BinaryData Id="B-1" Name="Store"{flag}><Data>{content}</Data></BinaryData>'
+    )
+    source = _ets4(
+        tmp_path,
+        lambda data: data.replace(
+            b"</DeviceInstance>",
+            f"<BinaryData>{entry}</BinaryData></DeviceInstance>".encode(),
+            1,
+        ),
+    )
+    xknx = tmp_path / "p.xknx"
+    pid = import_knxproj(source, xknx)
+    svc = ProjectService()
+    svc.open(xknx)
+    (device,) = svc.devices(pid)
+    (saved,) = device.binary_data
+    assert (saved.name, saved.data, saved.do_not_copy) == ("Store", b"saved", expected)
+    svc.close(pid)
