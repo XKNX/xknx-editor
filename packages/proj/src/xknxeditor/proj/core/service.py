@@ -16,6 +16,7 @@ import hashlib
 import io
 import ipaddress
 import itertools
+import logging
 import re
 import secrets
 import sqlite3
@@ -26,6 +27,7 @@ from collections import Counter
 from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
+from json import JSONDecodeError
 from pathlib import Path
 from typing import Any, NamedTuple, cast
 from uuid import uuid4
@@ -367,6 +369,8 @@ from xknxeditor.proj.models import (
     TradeDevice,
 )
 from xknxeditor.proj.models import Event as EventModel
+
+logger = logging.getLogger(__name__)
 
 _RUNNING_DOWNLOADS = Base.metadata.tables[RunningDownload.__tablename__]
 # The key of free access (no access protection).
@@ -1606,9 +1610,13 @@ class ProjectService:
                 try:
                     if seal_left_in_the_clear(session, cipher):
                         session.commit()
-                except OperationalError:
-                    # A write-protected or locked file: it opens as it is.
+                except (OperationalError, JSONDecodeError) as exc:
+                    # A write-protected, locked or damaged file: it opens as it is.
                     session.rollback()
+                    logger.warning(
+                        "secrets left in the clear were not encrypted: %s",
+                        type(exc).__name__,
+                    )
         except Exception:
             session.close()
             engine.dispose()

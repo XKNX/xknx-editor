@@ -15,7 +15,7 @@ from imgui_bundle.imgui import internal
 
 # The module, not status_color: the theme module imports the widgets package itself.
 from editor_gui import theme
-from editor_gui.color import sending_green, themed
+from editor_gui.color import sending_green
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, combo, combo_entry, end_combo
@@ -27,6 +27,7 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
 )
+from editor_gui.widgets.direction_icon import direction_color, direction_icon
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import dpt_label
 from editor_gui.widgets.filter_box import filter_box
@@ -66,10 +67,12 @@ from xknxeditor.app.device import (
     FLAG_LABELS,
     ComObject,
     Device,
+    ObjectDirection,
     com_object_display_name,
     com_object_search_texts,
     flag_letter,
     flag_name,
+    object_direction,
     object_size_text,
     priority_text,
 )
@@ -252,19 +255,6 @@ class _PickerRows:
     # The addresses the arrow keys go through, from top to bottom: what a search found (every
     # group is open then), or a list without groups.
     found: list[_PickerAddress]
-
-
-# Colour of the last value a group address was seen carrying, by what the object does with it
-# (its flags): amber = the object sends, blue = it receives, teal = both; grey-blue when the flags
-# say neither. An object's older value (a different address updated more recently) is dimmed.
-# Each as (on dark themes, on light themes).
-_SENT_COLOR = (imgui.ImVec4(0.92, 0.74, 0.42, 1.0), imgui.ImVec4(0.62, 0.36, 0.0, 1.0))
-_RECEIVED_COLOR = (
-    imgui.ImVec4(0.45, 0.7, 0.92, 1.0),
-    imgui.ImVec4(0.1, 0.38, 0.7, 1.0),
-)
-_BOTH_COLOR = (imgui.ImVec4(0.45, 0.82, 0.72, 1.0), imgui.ImVec4(0.0, 0.5, 0.42, 1.0))
-_LIVE_COLOR = (imgui.ImVec4(0.6, 0.6, 0.66, 1.0), imgui.ImVec4(0.4, 0.4, 0.46, 1.0))
 
 
 # The line above a table row takes the row's first pixel.
@@ -464,19 +454,17 @@ _PRIORITIES = ("Low", "High", "Alert")
 
 
 def _value_role(com_object: ComObject) -> tuple[str, imgui.ImVec4]:
-    """How the object uses the bus, from its flags: it sends (Transmit/Read), receives
-    (Write/Update), or both; a label and colour for its value. This is the object's actual
-    direction, distinct from which group address is marked sending."""
-    flags = com_object.flags
-    sends = flags.transmit or flags.read
-    receives = flags.write or flags.update
-    if sends and receives:
-        return S.GROUP_OBJECTS_VALUE_SENT_RECEIVED, themed(*_BOTH_COLOR)
-    if sends:
-        return S.GROUP_OBJECTS_VALUE_SENT, themed(*_SENT_COLOR)
-    if receives:
-        return S.GROUP_OBJECTS_VALUE_RECEIVED, themed(*_RECEIVED_COLOR)
-    return "", themed(*_LIVE_COLOR)
+    """What the object does with the last value of a group address, by its flags, and the colour
+    of that value. An object's older value (a different address updated more recently) is dimmed.
+    This is the object's actual direction, distinct from which group address is marked sending."""
+    direction = object_direction(com_object.flags)
+    text = {
+        ObjectDirection.INPUT: S.GROUP_OBJECTS_VALUE_RECEIVED,
+        ObjectDirection.OUTPUT: S.GROUP_OBJECTS_VALUE_SENT,
+        ObjectDirection.INPUT_OUTPUT: S.GROUP_OBJECTS_VALUE_SENT_RECEIVED,
+        ObjectDirection.NONE: "",
+    }[direction]
+    return text, direction_color(direction)
 
 
 def _object_matches(
@@ -1531,9 +1519,14 @@ class GroupObjectsTable:
         self._end_cell()
 
         imgui.table_set_column_index(1)
+        # One item, so that the menu of the row opens on the arrow too.
+        imgui.begin_group()
+        direction_icon(object_direction(com_object.flags))
         _cell_text(com_object_display_name(com_object), font)
+        on_name = imgui.is_item_hovered()
+        imgui.end_group()
         # The per-instance @Description (free-text note) has no column of its own; show it on hover.
-        if com_object.description and imgui.is_item_hovered():
+        if com_object.description and on_name:
             imgui.set_tooltip(com_object.description)
         if (
             self._on_paste_links is not None

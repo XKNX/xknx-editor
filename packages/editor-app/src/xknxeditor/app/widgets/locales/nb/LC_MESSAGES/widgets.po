@@ -500,3 +500,15 @@ msgid "{count} of them has the flag “{flag}” off, so Health does not count i
 msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
 msgstr[0] "{count} av dem har flagget «{flag}» slått av, så Tilstandssjekk teller det ikke med."
 msgstr[1] "{count} av dem har flagget «{flag}» slått av, så Tilstandssjekk teller dem ikke med."
+
+msgid "Input (receives)"
+msgstr "Inngang (mottar)"
+
+msgid "Output (sends)"
+msgstr "Utgang (sender)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Inngang og utgang (sender og mottar)"
+
+msgid "Neither sends nor receives"
+msgstr "Verken sender eller mottar"

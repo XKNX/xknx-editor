@@ -50,6 +50,7 @@ from xknxeditor.app.device import (
     UnloadedDevice,
     com_object_display_name,
     com_object_search_texts,
+    object_direction,
     object_size_text,
 )
 from xknxeditor.app.device import (
@@ -209,6 +210,7 @@ def com_object_dict(co: ComObject) -> dict[str, Any]:
         "object_size": object_size_text(co.object_size),
         "flags": _flags_dict(co),
         "locked_flags": locked_flags(co),
+        "direction": object_direction(co.flags).value,
         "description": co.description,
         "priority": co.priority,
     }
@@ -3869,12 +3871,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Read a long list in parts with ``offset`` and ``limit``: ``total`` counts all objects that
         match, ``count`` those returned. An edit between two parts can move entries.
         Returns {items, count, total}; each item has {ref_id, db_id, linkable, name, number, dpt, dpt_name,
-        object_size, flags, locked_flags, description, priority, links}. object_size is the text the tab shows
+        object_size, flags, locked_flags, direction, description, priority, links}. object_size is the text the tab shows
         ("1 Bit", "2 Bytes", "Variable" for a variable-length object). dpt and dpt_name are null
         when the product data gives no datapoint type: choose one for its group address by the
         object's name and size. flags contains
         communication, read, write, transmit, update, read_on_init; locked_flags names those the
-        product locks, whose change is refused (often none). links are the object's
+        product locks, whose change is refused (often none). direction is what the flags let the
+        object do on the bus: "input" (receives: write or update), "output" (sends: transmit or
+        read), "input_output" (both) or "none" (neither, or without communication). links are the object's
         group-address links as project_get_com_object_links returns them ({assignment_id,
         group_address_id, address, name, is_sending}); empty when it has none: one call shows which group address is on which
         object, and gives the assignment_id project_unlink_com_object takes.
@@ -3974,9 +3978,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Read a project com-object. Identify the device by ``node_id`` OR ``device_address`` (an
         individual address like "1.0.30"); pass exactly one. Pass the object's ref_id from
         project_list_com_objects as com_object_ref_id. Returns {ref_id, db_id, linkable, name, number,
-        dpt, dpt_name, object_size, flags, locked_flags, description, priority, controlled_by}; flags
+        dpt, dpt_name, object_size, flags, locked_flags, direction, description, priority, controlled_by}; flags
         contains communication, read, write, transmit, update, read_on_init; locked_flags names those
-        the product locks, whose change is refused. linkable=true is required for linking and flag edits.
+        the product locks, whose change is refused; direction is "input" (receives), "output"
+        (sends), "input_output" or "none", by the flags. linkable=true is required for linking and flag edits.
         ``controlled_by`` lists the visible parameters that decide whether the device has this
         object, from the outer to the inner one: change one of them (project_set_parameter) to
         get another object, e.g. dimming instead of switching. Each has ref_id, label, value
@@ -4774,9 +4779,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in
         the project's style); pass exactly one. Returns {items, count}; each item has
         {id, com_object_db_id, group_address_id, is_sending, node_id, individual_address,
-        com_object_ref_id, com_object_number, com_object_name, flags, locked_flags}. Device/object
+        com_object_ref_id, com_object_number, com_object_name, flags, locked_flags, direction}. Device/object
         details are null when unresolved. locked_flags names the flags the product locks, whose
-        change is refused. is_sending marks the group address an object would send on: it only
+        change is refused. direction is "input" (receives), "output" (sends), "input_output" or
+        "none", by the object's flags alone. is_sending marks the group address an object would send on: it only
         sends with the communication and transmit flags, and only takes a value with
         communication and write or update.
         Pass id as assignment_id to project_unlink_com_object, or use node_id with com_object_ref_id
@@ -4807,6 +4813,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "com_object_name": com_object_display_name(co) if co else None,
                         "flags": _flags_dict(co) if co else None,
                         "locked_flags": locked_flags(co) if co else None,
+                        "direction": object_direction(co.flags).value if co else None,
                     }
                 )
             return result
@@ -5379,6 +5386,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         below a main line (e.g. 1.1, not 1.0 or 0.0), and only if there is none on a main line
         or the backbone. In a project without lines it goes on none and has no individual
         address.
+        A new device starts with the initial texts its product brings (e.g. the captions on a
+        display), stored as its values.
         A product without an application program (e.g. a power supply) is added as a device with
         a name and an address only. A coupler is refused when a KNX Secure table of another
         device would outgrow what its application allows, because it sends as Security Proxy (the
@@ -5784,8 +5793,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         what its application allows (the error names that device).
 
         Returns {ref_id, db_id, linkable, name, number, dpt, dpt_name, object_size, flags,
-        locked_flags, description, priority}, or only {ref_id} if the updated object cannot be
-        found. flags contains the six named flags, locked_flags the names of the locked ones."""
+        locked_flags, direction, description, priority}, or only {ref_id} if the updated object cannot be
+        found. flags contains the six named flags, locked_flags the names of the locked ones;
+        direction is "input", "output", "input_output" or "none", by the flags after the change."""
 
         def _set() -> dict[str, Any]:
             device = _require_device(node_id, device_address)

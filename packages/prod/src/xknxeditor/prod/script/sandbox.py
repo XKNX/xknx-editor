@@ -9,6 +9,13 @@ from functools import cache
 from importlib import resources
 from typing import TYPE_CHECKING, Any, cast
 
+from ..regex_guard import (
+    SearchCancelled,
+    SearchTooLong,
+    SearchUnavailable,
+    harmless_length,
+    scan,
+)
 from .errors import (
     E_FAIL,
     AbortRequested,
@@ -135,6 +142,8 @@ class ScriptContext:
         if env is not None:
             functions.update(runtime.host_functions(env))
             functions["fe.texts"] = self._take_source_texts
+            functions["re.limit"] = harmless_length
+            functions["re.scan"] = self._scan
         functions.update(host or {})
         for name, fn in functions.items():
             self._interp.export_function(name, self._wrap(fn))
@@ -162,13 +171,32 @@ class ScriptContext:
         return self._abort
 
     def _tick(self) -> None:
+        self._check_deadline()
+        time.sleep(0.0005)
+
+    def _check_deadline(self) -> None:
         if (
             self._deadline is not None
             and time.monotonic() - self._start > self._deadline
         ):
             self._abort.request()
             raise AbortRequested()
-        time.sleep(0.0005)
+
+    def _scan(self, source: str, flags: str, text: str, at: float) -> list[int]:
+        """Try a search of the script that could take long (see searchable in jscript.js)."""
+        try:
+            return scan(source, flags, text, int(at), lambda: self._abort.requested)
+        except SearchCancelled:
+            raise AbortRequested() from None
+        except SearchUnavailable:
+            raise HostError(
+                "The search with the regular expression cannot be checked"
+            ) from None
+        except SearchTooLong:
+            self._check_deadline()
+            raise HostError(
+                "The search with the regular expression takes too long"
+            ) from None
 
     def _log(self, level: str, message: str) -> None:
         if self._on_log is not None:

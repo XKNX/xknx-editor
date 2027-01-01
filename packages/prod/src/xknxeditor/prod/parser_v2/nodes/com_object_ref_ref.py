@@ -58,6 +58,9 @@ def _known(value: Enum | str | None, what: str, ref_id: str) -> str:
 
 
 def dpt_codes(ref_dpts: list[str], base_dpts: list[str]) -> tuple[str, ...]:
+    """The data types of a com-object ("1.1", or "1" for a main type): the ref's, else the base
+    object's. A ref whose attribute is empty has ``[""]`` (see :func:`xknxeditor.prod.data.to_ir`):
+    no type, whatever the base object has."""
     raw = ref_dpts or base_dpts
     codes: list[str] = []
     for token in raw:

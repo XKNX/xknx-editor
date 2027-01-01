@@ -8,7 +8,7 @@ from collections.abc import Iterator
 import pytest
 from editor_gui.color import sending_green, themed
 from editor_gui.plugins.project.ui import group_addresses
-from editor_gui.widgets import group_objects_widgets
+from editor_gui.widgets import direction_icon
 from imgui_bundle import imgui
 
 
@@ -36,11 +36,8 @@ def test_sending_green_is_darker_on_light_themes() -> None:
 @pytest.mark.parametrize(
     "pair",
     [
-        # The bus values of the Group Objects list, by the object's direction.
-        group_objects_widgets._SENT_COLOR,
-        group_objects_widgets._RECEIVED_COLOR,
-        group_objects_widgets._BOTH_COLOR,
-        group_objects_widgets._LIVE_COLOR,
+        # The arrows and bus values of group objects, by the object's direction.
+        *direction_icon._COLORS.values(),
         # The bus value in the group address view.
         group_addresses._LIVE_COLOR,
     ],
