@@ -2291,6 +2291,16 @@ class ConnectionService(ConnectionStateMonitor):
         address -> key)."""
         return self._group_keys
 
+    @property
+    def data_secure_rf_domain(self) -> int | None:
+        """The domain address of the RF interface in use, by which the Data Secure tables tell what
+        the connection sends secured; set when it gets another one while the connection is open."""
+        return self._data_secure_rf_domain
+
+    @data_secure_rf_domain.setter
+    def data_secure_rf_domain(self, domain_address: int | None) -> None:
+        self._data_secure_rf_domain = domain_address
+
     def refresh_data_secure(self) -> None:
         """Give the open connection the current Data Secure tables (not while a bus operation
         runs: a secured download hooks into the same place)."""
