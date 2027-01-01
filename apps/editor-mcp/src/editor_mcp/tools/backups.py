@@ -439,6 +439,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """The devices in the backup at ``path`` (see backup_list), in the order of their
         individual addresses, e.g. to bring one back with backup_restore_device. Changes nothing.
+        Fails, as backup_restore_device does, for a backup a newer version of the editor wrote.
         ``password``: the project's password when the backup was made, when it differs from the
         current one. Returns {path, created, devices: [{node_id and individual_address (null for
         none) as they are in the backup, name, description, product_name, order_number,

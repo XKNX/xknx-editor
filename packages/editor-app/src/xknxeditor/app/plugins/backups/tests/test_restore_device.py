@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import contextlib
+import sqlite3
 import tempfile
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -14,6 +15,7 @@ from typing import Any
 import pytest
 
 from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.backups import service
 from xknxeditor.app.plugins.backups.service import BackupService
 from xknxeditor.app.plugins.backups.settings import BackupSettings
 from xknxeditor.app.plugins.backups.store import Backup, BackupError
@@ -47,6 +49,7 @@ from xknxeditor.app.runtime import RuntimeHooks, build_runtime
 from xknxeditor.prod import MasterData
 from xknxeditor.proj import InvalidProjectPassword
 from xknxeditor.proj.core.events import LOADED_FIELDS
+from xknxeditor.proj.db import SCHEMA_VERSION
 
 _PRODUCT = (
     Path(__file__).parents[8]
@@ -555,6 +558,35 @@ def test_a_damaged_backup_changes_nothing(
         env.restore(backup, node_id)
     assert env.project.project_revision == before
     assert list(temporary.iterdir()) == []
+
+
+@pytest.mark.parametrize("newer", [False, True])
+def test_a_backup_of_a_newer_version_is_refused(
+    env: Env, monkeypatch: pytest.MonkeyPatch, newer: bool
+) -> None:
+    node_id = _actuator(env)
+    backup = env.backup()
+    _change(env, node_id)
+    before, cursor = env.state(node_id), env.project.cursor
+    extract = service.extract_project
+
+    def extract_with_version(source: Path, dest: Path, *args: Any) -> None:
+        extract(source, dest, *args)
+        with contextlib.closing(sqlite3.connect(dest)) as db, db:
+            db.execute(f"PRAGMA user_version = {SCHEMA_VERSION + newer}")
+
+    monkeypatch.setattr(service, "extract_project", extract_with_version)
+    if newer:
+        with (
+            pytest.raises(BackupError, match="newer version of the editor"),
+            env.backups.unpacked(backup),
+        ):
+            pass
+        with pytest.raises(BackupError, match="newer version of the editor"):
+            env.restore(backup, node_id)
+        assert (env.state(node_id), env.project.cursor) == (before, cursor)
+    else:
+        assert env.restore(backup, node_id).changed
 
 
 def test_an_unknown_device_is_an_error(env: Env) -> None:

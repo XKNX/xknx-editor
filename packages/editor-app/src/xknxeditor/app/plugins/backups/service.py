@@ -73,6 +73,7 @@ from xknxeditor.app.plugins.project.service_mixins.project_file import (
     KeysLost,
 )
 from xknxeditor.proj import ProjectStorageError
+from xknxeditor.proj.db import is_newer
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.base import Logger
@@ -1080,12 +1081,18 @@ class BackupService:
         """The project of ``backup`` in a temporary file, which is deleted at the end, for
         :meth:`devices_in` and :meth:`restore_device`. ``password`` opens a backup protected with
         another password than the project's now (raises ``ProjectPasswordRequired`` /
-        ``InvalidProjectPassword``). Raises :class:`BackupError` for a damaged backup. Takes a
-        while for a large project and does not read the open one, so it can be called on any
-        thread."""
+        ``InvalidProjectPassword``). Raises :class:`BackupError` for a damaged backup, and for one
+        a newer version of the editor has written: what this one does not know would be missing in
+        the device without a word. Takes a while for a large project and does not read the open
+        one, so it can be called on any thread."""
         with tempfile.TemporaryDirectory(prefix="xknx-restore-") as tmp:
             path = Path(tmp) / "restored.xknx"
             password = self._extract(backup, path, password, None)
+            if is_newer(path):
+                raise BackupError(
+                    "a newer version of the editor has written this backup, so its devices "
+                    "cannot be read or restored one by one with this version"
+                )
             yield UnpackedBackup(backup, path, password)
 
     def devices_in(self, unpacked: UnpackedBackup) -> list[StoredDeviceInfo]:
