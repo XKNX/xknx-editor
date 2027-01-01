@@ -7407,3 +7407,9 @@ msgstr "{needed} af {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (straumur aflgjafa óþekktur)"
+
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Stillingin kemst ekki fyrir í tækinu. Niðurhleðslu yrði hafnað áður en nokkuð er skrifað:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: færslur {planned}, hámark {capacity}"

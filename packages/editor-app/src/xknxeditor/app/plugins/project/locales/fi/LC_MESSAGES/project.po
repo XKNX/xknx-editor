@@ -7381,3 +7381,9 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (virtalähteen virta tuntematon)"
+
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Kokoonpano ei mahdu laitteeseen. Lataus hylättäisiin ennen kuin mitään kirjoitetaan:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: merkinnät {planned}, enintään {capacity}"

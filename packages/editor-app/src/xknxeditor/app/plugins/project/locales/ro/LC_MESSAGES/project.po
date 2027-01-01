@@ -7520,3 +7520,9 @@ msgstr "{needed} din {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (curentul sursei de alimentare necunoscut)"
+
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Configurația nu încape în dispozitiv. O programare ar fi refuzată înainte de a se scrie ceva:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: intrări {planned}, maximum {capacity}"

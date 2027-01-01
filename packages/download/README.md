@@ -131,7 +131,8 @@ current bytes at every location a write would target and returns the diff withou
 changing anything (and runs the application-fingerprint compare as a gate). Run it
 before any real download to confirm the change set. The System B group
 communication path is implemented end-to-end, but preflight still lets you
-review any device before writing.
+review any device before writing. `PreflightReport.exceeded_capacities` names the
+properties the device has too little room in, for which `download` is refused.
 
 The GUI builds a **Test Programming** action directly on top of `preflight`:
 it reports per memory segment and property whether the image this library would

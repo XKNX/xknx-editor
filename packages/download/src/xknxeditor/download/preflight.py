@@ -248,6 +248,24 @@ class FunctionCall:
         return f"type {self.object_type}{number}"
 
 
+@dataclass(frozen=True, slots=True)
+class ExceededCapacity:
+    """A property the device holds fewer elements in than the download writes: the download
+    refuses to start, so the writes past the end are not compared."""
+
+    object_index: int
+    property_id: int
+    # The last element the download writes, and the last one the device has room for.
+    planned: int
+    capacity: int
+
+    def __str__(self) -> str:
+        return (
+            f"holds at most {self.capacity} elements in object {self.object_index} "
+            f"property {self.property_id}, the download writes {self.planned}"
+        )
+
+
 class LoadablePart(Enum):
     """The parts of a device whose load state a preview tells, in the order it lists them."""
 
@@ -295,6 +313,9 @@ class PreflightReport:
     device_tables: GroupTableContents | None = None
     # The function properties the download calls, each once: not compared.
     function_calls: tuple[FunctionCall, ...] = ()
+    # The properties the device has too little room in: a download is refused before it writes
+    # anything. The rest of the report tells what it would change otherwise.
+    exceeded_capacities: tuple[ExceededCapacity, ...] = ()
 
     @property
     def nothing_compared(self) -> bool:
@@ -315,7 +336,10 @@ class PreflightReport:
     def incomplete(self) -> bool:
         """Whether some of what the download writes or calls was not compared."""
         return bool(
-            self.unread_segments or self.unread_properties or self.function_calls
+            self.unread_segments
+            or self.unread_properties
+            or self.function_calls
+            or self.exceeded_capacities
         )
 
     @property
@@ -368,6 +392,8 @@ class PreflightReport:
             f"({len(changed_segments)} memory segment(s), "
             f"{len(changed_properties)} property write(s))."
         ]
+        for exceeded in self.exceeded_capacities:
+            lines.append(f"  download refused: the device {exceeded}")
         if self.not_loaded:
             parts = ", ".join(
                 f"{p.part.label} ({p.state.name.lower().replace('_', ' ')})"

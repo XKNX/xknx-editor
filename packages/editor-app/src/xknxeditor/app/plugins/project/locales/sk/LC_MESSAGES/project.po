@@ -7520,3 +7520,9 @@ msgstr "{needed} z {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (prúd napájacieho zdroja neznámy)"
+
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Konfigurácia sa do zariadenia nezmestí. Nahratie by bolo odmietnuté skôr, než sa čokoľvek zapíše:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: záznamy {planned}, maximum {capacity}"

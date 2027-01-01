@@ -7415,3 +7415,9 @@ msgstr "{needed} van {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (stroom van de voeding onbekend)"
+
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "De configuratie past niet in het apparaat. Een download zou worden geweigerd voordat er iets wordt geschreven:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: items {planned}, maximum {capacity}"

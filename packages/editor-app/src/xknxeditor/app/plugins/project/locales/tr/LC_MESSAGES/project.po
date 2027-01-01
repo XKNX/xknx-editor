@@ -7381,3 +7381,9 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (güç kaynağının akımı bilinmiyor)"
+
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Yapılandırma cihaza sığmıyor. Yükleme, herhangi bir şey yazılmadan reddedilir:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: girişler {planned}, en fazla {capacity}"

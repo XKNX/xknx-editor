@@ -147,6 +147,7 @@ from .long_frames import LongFrames
 from .master_reset import UNCONFIRMED_MASTER_RESET_COOLDOWN
 from .merge import SECOND_PROGRAM_LSM, device_mask_version, resolve_download_controls
 from .preflight import (
+    ExceededCapacity,
     FunctionCall,
     LoadablePart,
     PartLoadState,
@@ -818,6 +819,9 @@ class LoadProcedureRunner:
         self._preview_memory: list[tuple[bool, int, int]] = []
         # The function properties the preview left uncalled, each once and in their order.
         self._preview_calls: dict[FunctionCall, None] = {}
+        # The properties the previewed download writes past their end, with the number of
+        # elements the device holds there.
+        self._preview_capacities: dict[tuple[int, int], int] = {}
         # What the preview's first compare of each property element range expected (see
         # _expects_a_change).
         self._preview_compares: dict[
@@ -902,36 +906,43 @@ class LoadProcedureRunner:
         self._position = None
 
     async def _check_property_capacities(self, controls: Sequence[object]) -> None:
-        """Refuse, before anything is written, a write past the number of elements the
-        device holds in one of the image's ``capacity_properties``. A property the device
-        describes with no usable maximum is written unchecked."""
-        capacities: dict[tuple[int, int], int | None] = {}
+        """Refuse, before anything is written, what :meth:`_read_exceeded_capacities` finds."""
+        for exceeded in await self._read_exceeded_capacities(controls):
+            raise TooManyEntries(f"{self._target()} {exceeded}")
+
+    async def _read_exceeded_capacities(
+        self, controls: Sequence[object]
+    ) -> tuple[ExceededCapacity, ...]:
+        """The image's ``capacity_properties`` that ``controls`` write past the number of
+        elements the device holds. Reads the description of each one they write, and of no
+        other property. One the device describes with no usable maximum is left unchecked."""
+        planned: dict[tuple[int, int], int] = {}
         for control in controls:
-            if not isinstance(control, LdCtrlWriteProp) or control.obj_idx is None:
-                continue
-            key = (control.obj_idx, control.prop_id)
-            if key not in self.image.capacity_properties:
-                continue
-            if key not in capacities:
-                programmer = await self._bus()
-                try:
-                    _, capacities[key] = await programmer.read_property_description(
-                        *key
-                    )
-                except VerificationError as exc:
-                    logger.warning(
-                        "download: %s: %s; its writes are not checked",
-                        self._target(),
-                        exc,
-                    )
-                    capacities[key] = None
-            capacity = capacities[key]
-            last = control.start_element + control.count - 1
-            if capacity is not None and last > capacity:
-                raise TooManyEntries(
-                    f"{self._target()} holds at most {capacity} elements in "
-                    f"object {key[0]} property {key[1]}, the download writes {last}"
+            key = self._capacity_key(control)
+            if key is not None and isinstance(control, LdCtrlWriteProp):
+                planned[key] = max(planned.get(key, 0), _last_element(control))
+        exceeded: list[ExceededCapacity] = []
+        for key, last in planned.items():
+            programmer = await self._bus()
+            try:
+                _, capacity = await programmer.read_property_description(*key)
+            except VerificationError as exc:
+                logger.warning(
+                    "download: %s: %s; its writes are not checked",
+                    self._target(),
+                    exc,
                 )
+                continue
+            if last > capacity:
+                exceeded.append(ExceededCapacity(*key, last, capacity))
+        return tuple(exceeded)
+
+    def _capacity_key(self, control: object) -> tuple[int, int] | None:
+        """The one of the image's ``capacity_properties`` that ``control`` writes."""
+        if not isinstance(control, LdCtrlWriteProp) or control.obj_idx is None:
+            return None
+        key = (control.obj_idx, control.prop_id)
+        return key if key in self.image.capacity_properties else None
 
     async def _check_tool_key_fits(self, controls: Sequence[object]) -> None:
         """Refuse, before the run writes anything, to give a device a Tool Key that does not fit a
@@ -1092,9 +1103,11 @@ class LoadProcedureRunner:
         - they only read - except a compare of what the preview left unwritten before:
         it checks the device's reaction to that write (e.g. the load state after an
         unload), not its configuration; likewise a compare that expects other data of a
-        property than an earlier one (the device changes it in between). The connection is
-        opened read-only and closed again. ``read_more`` gets the finished report before
-        the connection is closed, to add what it reads from the device itself.
+        property than an earlier one (the device changes it in between). A property the
+        device has too little room in, for which the download is refused, is told
+        (:attr:`PreflightReport.exceeded_capacities`), and the rest still compared. The
+        connection is opened read-only and closed again. ``read_more`` gets the finished
+        report before the connection is closed, to add what it reads from the device itself.
         """
         segments: list[SegmentDiff] = []
         properties: list[PropertyDiff] = []
@@ -1127,6 +1140,10 @@ class LoadProcedureRunner:
             len(self._controls),
         )
         try:
+            exceeded = await self._read_exceeded_capacities(in_scope)
+            self._preview_capacities = {
+                (e.object_index, e.property_id): e.capacity for e in exceeded
+            }
             for done, control in enumerate(in_scope, start=1):
                 self._position = (done, len(in_scope))
                 self._active_control = control
@@ -1147,6 +1164,7 @@ class LoadProcedureRunner:
                 load_states=await self._read_load_states(),
                 planned_tables=self.image.group_table_contents,
                 function_calls=tuple(self._preview_calls),
+                exceeded_capacities=exceeded,
             )
             if read_more is not None:
                 report = await read_more(self._bus, report)
@@ -4349,6 +4367,12 @@ class LoadProcedureRunner:
             planned, covered = self._property_write_plan(index, control)
             if covered is not None and not any(covered):
                 return
+            key = self._capacity_key(control)
+            capacity = self._preview_capacities.get(key) if key is not None else None
+            if capacity is not None and _last_element(control) > capacity:
+                # The device has no such elements to read, and the download writes none.
+                self._preview_properties.add((index, control.prop_id))
+                return
             await self._diff_property(
                 index,
                 control.prop_id,
@@ -4839,6 +4863,11 @@ def _procedure_steps(controls: Sequence[object]) -> set[_PropertyKey]:
         if isinstance(control, LdCtrlWriteProp) and control.inline_data is not None:
             values.setdefault(_property_key(control), set()).add(control.inline_data)
     return {key for key, data in values.items() if len(data) > 1}
+
+
+def _last_element(control: LdCtrlWriteProp) -> int:
+    """The number of the last element ``control`` writes."""
+    return control.start_element + control.count - 1
 
 
 def _writes_no_elements(control: LdCtrlWriteProp) -> bool:

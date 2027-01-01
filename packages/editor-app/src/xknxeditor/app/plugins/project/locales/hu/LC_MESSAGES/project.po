@@ -7409,3 +7409,9 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (a tápegység árama ismeretlen)"
+
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "A konfiguráció nem fér el az eszközben. A programozás elutasításra kerülne, mielőtt bármi íródna:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: bejegyzések {planned}, maximum {capacity}"

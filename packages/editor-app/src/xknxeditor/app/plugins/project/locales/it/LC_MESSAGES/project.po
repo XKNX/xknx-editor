@@ -7501,3 +7501,9 @@ msgstr "{needed} di {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (corrente dell'alimentatore sconosciuta)"
+
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "La configurazione non entra nel dispositivo. Uno scaricamento verrebbe rifiutato prima di scrivere qualsiasi cosa:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: voci {planned}, massimo {capacity}"

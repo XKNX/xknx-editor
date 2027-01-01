@@ -7384,3 +7384,9 @@ msgstr "{needed} από {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (άγνωστο ρεύμα τροφοδοτικού)"
+
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Η διαμόρφωση δεν χωράει στη συσκευή. Μια φόρτιση θα απορριπτόταν πριν γραφτεί οτιδήποτε:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: καταχωρίσεις {planned}, μέγιστο {capacity}"

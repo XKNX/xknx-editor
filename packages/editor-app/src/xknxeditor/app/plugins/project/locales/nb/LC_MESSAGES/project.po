@@ -7381,3 +7381,9 @@ msgstr "{needed} av {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (strømforsyningens strøm er ukjent)"
+
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Konfigurasjonen får ikke plass i enheten. En nedlasting ville bli avvist før noe skrives:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: oppføringer {planned}, maksimum {capacity}"

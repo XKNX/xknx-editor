@@ -7494,3 +7494,9 @@ msgstr "{needed} з {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (струм блока живлення невідомий)"
+
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Конфігурація не вміщується в пристрій. Завантаження було б відхилено до запису будь-яких даних:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: записи {planned}, максимум {capacity}"

@@ -7264,3 +7264,9 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed}（电源电流未知）"
+
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "配置超出设备容量。下载会在写入任何内容之前被拒绝："
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}：条目 {planned}，最大 {capacity}"
