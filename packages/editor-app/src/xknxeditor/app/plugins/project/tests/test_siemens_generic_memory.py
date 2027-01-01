@@ -14,7 +14,7 @@ from packages.vendor.tests.siemens_generic_download_support import (
     application_xml,
     description_xml,
 )
-from xknxeditor.app.plugin_providers.siemens_generic import sources
+from xknxeditor.app.plugin_providers.siemens_generic import PROVIDER, sources
 from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.prod import parse_application_xml
 from xknxeditor.vendor.siemens_generic.configuration import default_config
@@ -86,3 +86,36 @@ def test_an_oem_application_is_described_as_the_oem_s_own():
     # A third manufacturer's is another application's.
     with pytest.raises(ValueError, match="another catalog application"):
         sources(_oem_device('Id="id-0083_9821_01"'))
+
+
+@pytest.mark.parametrize(
+    ("said", "dpt"),
+    [
+        ("", "DPST-5-1"),
+        (' DatapointType=""', ""),
+        (' DatapointType="DPST-1-1"', "DPST-1-1"),
+    ],
+)
+def test_an_object_has_the_type_of_its_reference_also_when_that_is_empty(said, dpt):
+    """The catalog's application gives the types; an empty one of a reference is none."""
+    ref, base = b"M-0001_A-9821-01-0000_O-0_R-1", b'Priority="Low"/>'
+    parameter = b"M-0001_A-9821-01-0000_P-1"
+    application = (
+        application_xml()
+        .replace(base, b'Priority="Low" DatapointType="DPST-5-1"/>')
+        .replace(
+            b'<ComObjectRef Id="%s"' % ref,
+            b'<ComObjectRef Id="%s"%s' % (ref, said.encode()),
+        )
+        .replace(
+            b"</Static></ApplicationProgram>",
+            b'</Static><Dynamic><ChannelIndependentBlock><choose ParamRefId="%s_R-1">'
+            b'<when test="1"><ComObjectRefRef RefId="%s"/></when></choose>'
+            b"</ChannelIndependentBlock></Dynamic></ApplicationProgram>"
+            % (parameter, ref),
+        )
+    )
+    device = _device((2, 0, 36))
+    device.app = parse_application_xml(application, "M-0001")[0]
+    blob = device.binary_data[0].data
+    assert [o.dpt for o in PROVIDER.decode(device, blob).objects] == [dpt]
