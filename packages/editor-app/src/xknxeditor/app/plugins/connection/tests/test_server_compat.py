@@ -5,12 +5,14 @@ frame fixes of ``xknx.knxip`` and the cEMI additions for KNX RF."""
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from xknx import XKNX
+from xknx.cemi import cemi_handler
 from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.cemi.cemi_handler import CEMIHandler
 from xknx.cemi.const import CEMIMessageCode
@@ -41,6 +43,7 @@ from xknxeditor.app.plugins.connection.xknx_server.compat import (
     hooked_cemi_handler,
     usb_interface_info,
 )
+from xknxeditor.download.timeouts import bus_timeouts, set_bus_timeouts
 
 RAW_GROUP_WRITE = bytes.fromhex("2900bce0110a0a03010081")
 REQUEST = bytes.fromhex("1100bce0110a0a03010081")
@@ -55,7 +58,7 @@ def _xknx() -> tuple[XKNX, CEMIHandlerWithHooks]:
 
 async def test_send_cemi_frame(monkeypatch: pytest.MonkeyPatch) -> None:
     """send_cemi_frame returns the raw L_Data.con, which the callbacks don't get."""
-    monkeypatch.setattr(compat, "REQUEST_TO_CONFIRMATION_TIMEOUT", 0.05)
+    monkeypatch.setattr(cemi_handler, "REQUEST_TO_CONFIRMATION_TIMEOUT", 0.05)
     xknx, handler = _xknx()
     received = MagicMock(return_value=None)
     handler.register_cemi_received_cb(received)
@@ -77,6 +80,27 @@ async def test_send_cemi_frame(monkeypatch: pytest.MonkeyPatch) -> None:
 
     with pytest.raises(ConfirmationError):
         await handler.send_cemi_frame(request)
+
+
+async def test_the_confirmation_timeout_set_applies_at_once() -> None:
+    """A frame of a client that the bus never confirms waits as long as it is set by then, also
+    when the setting changes while the server runs."""
+    _, handler = _xknx()
+    request = CEMIFrame.from_knx(REQUEST)
+    timeouts = bus_timeouts()
+    try:
+        set_bus_timeouts(replace(timeouts, confirmation=0.05))
+        async with asyncio.timeout(2):  # below the default of 3 s
+            with pytest.raises(ConfirmationError):
+                await handler.send_cemi_frame(request)
+        set_bus_timeouts(replace(timeouts, confirmation=60))
+        task = asyncio.create_task(handler.send_cemi_frame(request))
+        await asyncio.sleep(0.2)
+        assert not task.done()
+        handler.handle_raw_cemi(CONFIRMATION)
+        assert await task == CONFIRMATION
+    finally:
+        set_bus_timeouts(timeouts)
 
 
 async def test_sends_share_the_lock_of_send_telegram(

@@ -1372,14 +1372,14 @@ class ConnectionPlugin:
                 "connection_type",
                 lambda: S.SETTING_CONNECTION_TYPE,
                 "choice",
-                get=lambda: self.session.connection_type,
+                get=lambda: self.session.connection_type_setting,
                 set=self.session.set_connection_type_name,
                 choices=self._connection_type_choices,
                 hint=lambda: S.SETTING_CONNECTION_TYPE_HINT,
                 # the connection open through the USB interface is no gateway to switch to
                 read_only=lambda: (
-                    self.session.selected_usb is not None
-                    and self.session.controller.connection_open
+                    self.session.usb_target_setting is not None
+                    and self._setting_in_use()
                 ),
             ),
             Setting(
@@ -1387,8 +1387,8 @@ class ConnectionPlugin:
                 lambda: S.SETTING_USB_INTERFACE,
                 "choice",
                 get=lambda: (
-                    self.session.selected_usb.key
-                    if self.session.selected_usb is not None
+                    target.key
+                    if (target := self.session.usb_target_setting) is not None
                     else ""
                 ),
                 set=self.session.set_usb_interface_key,
@@ -1396,8 +1396,8 @@ class ConnectionPlugin:
                     (target.key, usb_target_label(target))
                     for target in self.session.usb_interface_targets()
                 ],
-                shown=lambda: self.session.selected_usb is not None,
-                read_only=lambda: self.session.controller.connection_open,
+                shown=lambda: self.session.usb_target_setting is not None,
+                read_only=self._setting_in_use,
             ),
             Setting(
                 "usb_local_device",
@@ -1406,7 +1406,7 @@ class ConnectionPlugin:
                 get=lambda: self.session.local_device_requested,
                 set=self.session.set_usb_local_device_setting,
                 hint=lambda: S.SETTING_USB_LOCAL_DEVICE_HINT,
-                shown=lambda: self.session.selected_usb is not None,
+                shown=lambda: self.session.usb_target_setting is not None,
                 # switched on the open connection in the USB Interface dialog
                 read_only=lambda: self.session.controller.connection_open,
             ),
@@ -1417,7 +1417,7 @@ class ConnectionPlugin:
                 get=self.session.gateway_ip_setting,
                 set=self.session.set_controller_ip,
                 hint=lambda: S.SETTING_GATEWAY_IP_HINT,
-                shown=lambda: self.session.selected_usb is None,
+                shown=lambda: self.session.usb_target_setting is None,
                 applied_when_done=True,
             ),
             Setting(
@@ -1512,22 +1512,26 @@ class ConnectionPlugin:
         if self._configured_in_settings:
             self._render_configured_dialog()
 
+    def _setting_in_use(self) -> bool:
+        """Whether the open connection is the one set here, not the project's Bus Connection or
+        one opened for an operation."""
+        return (
+            self.session.controller.connection_open and not self.session.settings_kept
+        )
+
     def _connection_type_choices(self) -> list[tuple[str, str]]:
         """The transports the Connection Type setting offers: the gateway's, and "USB" while a
         KNX USB interface is stored or was found (not while a gateway connection is open, which
-        would then go through another interface)."""
+        would then go through another interface, unless it is the project's or opened for an
+        operation)."""
         choices = [
             ("tunneling", M.CONN_TYPE_TUNNELING),
             ("tunneling_tcp", M.CONN_TYPE_TCP_TUNNELING),
             ("routing", M.CONN_TYPE_ROUTING),
         ]
-        usb_known = self.session.selected_usb is not None or bool(
-            self.session.found_usb
-        )
-        if usb_known and not (
-            self.session.controller.connection_open
-            and self.session.selected_usb is None
-        ):
+        usb_stored = self.session.usb_target_setting is not None
+        usb_known = usb_stored or bool(self.session.found_usb)
+        if usb_known and (usb_stored or not self._setting_in_use()):
             choices.append(("usb", S.CONN_TYPE_USB))
         return choices
 

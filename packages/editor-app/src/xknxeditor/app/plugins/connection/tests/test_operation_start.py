@@ -111,6 +111,62 @@ def test_a_device_info_reaches_the_bus(
     assert service.busy_operation is None
 
 
+class _Device:
+    """A device of the project, whose key neither the project nor the keyring has."""
+
+    def __init__(self, address: str) -> None:
+        self.individual_address = address
+        self.name = f"Device {address}"
+
+
+def test_a_missing_key_is_told_once_for_the_device_and_not_for_the_couplers(
+    loop: asyncio.AbstractEventLoop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.app import device as device_module
+
+    monkeypatch.setattr(device_module, "Device", _Device)
+    service, xknx = _service(loop)
+    warning = MagicMock()
+    service.set_logger(MagicMock(warning=warning))
+    service.keyring = cast(
+        Any, SimpleNamespace(device_security=lambda _a: None, is_loaded=lambda: True)
+    )
+    devices = {address: _Device(address) for address in ("1.1.0", "1.2.0")}
+    service.project_device = lambda address: cast(Any, devices.get(address))
+    service.project_route_couplers = lambda: [
+        RouteCoupler("1.1.0", "MT-0", "MT-0", False),
+        RouteCoupler("1.2.0", "MT-0", "MT-2", False),
+    ]
+    restarted: list[tuple[str, object]] = []
+
+    async def restart(address: str, security: object) -> None:
+        restarted.append((address, security))
+
+    monkeypatch.setattr(service, "_restart", restart)
+
+    async def read() -> None: ...
+
+    for _ in range(3):
+        future = service.run_async(read())
+        assert future is not None
+        future.result(60)
+    warning.assert_not_called()
+    # Still known as reached in the clear.
+    paths = communication_paths(xknx)
+    assert paths is not None
+    couplers = paths.installation.couplers
+    assert [str(address) for address in couplers] == ["1.1.0", "1.2.0"]
+    assert all(coupler.security is None for coupler in couplers.values())
+    # An operation for a device tells it, once, also when the device is a coupler.
+    for address in ("1.2.20", "1.2.0"):
+        warning.reset_mock()
+        future = service.restart_device(cast(Any, _Device(address)))
+        assert future is not None
+        future.result(60)
+        assert [call.kwargs["address"] for call in warning.call_args_list] == [address]
+    assert restarted == [("1.2.20", None), ("1.2.0", None)]
+
+
 def test_an_operation_that_cannot_be_prepared_is_not_started(
     loop: asyncio.AbstractEventLoop, monkeypatch: pytest.MonkeyPatch
 ) -> None:

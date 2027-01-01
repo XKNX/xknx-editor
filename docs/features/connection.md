@@ -4,6 +4,8 @@
 
 - **Startup** (`autostart()`): on the first start nothing is searched or connected before the user has answered whether to; later Connect at Startup decides, and `--no-connect` always prevents it. It takes the interface used last, else the gateway clicked last, else the first one found. When the last one was a USB interface, no gateway takes its place.
 - **Settings**: `packages/editor-app/src/xknxeditor/app/plugins/connection/settings_store.py` reads and writes them, without applying them to the open connection.
+- **Another connection in use**: while the project's Bus Connection or a connection opened for an operation replaces the one set in Settings, the settings show and save the user's own choice. It is used afterwards; the open connection is not touched. A connection the user chose after opening the project stays open when the project is closed.
+- **Missing keys**: a loaded keyring without the key of a device is told for the device an operation is for, never for the couplers on the way.
 
 ## Timeouts
 
