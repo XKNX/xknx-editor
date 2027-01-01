@@ -8,10 +8,11 @@ from typing import TYPE_CHECKING, cast
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
+from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict, Newer
 from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.proj import (
     InvalidProjectPassword,
+    NewerProject,
     ProjectPasswordRequired,
     ProjectUnreachableError,
 )
@@ -76,15 +77,24 @@ class ProjectFiles:
             self._opened()
 
     def open(
-        self, path: Path, password: str | None = None, on_conflict: Choice | None = None
+        self,
+        path: Path,
+        password: str | None = None,
+        on_conflict: Choice | None = None,
+        newer: Newer | None = None,
     ) -> None:
         project = self.project
         with project.switching_project():
             previous, generation = project.path, project.generation
             try:
-                project.open(path, password, on_conflict=on_conflict)
+                project.open(path, password, on_conflict=on_conflict, newer=newer)
                 self._opened()
-            except (ProjectPasswordRequired, InvalidProjectPassword, LocalCopyConflict):
+            except (
+                ProjectPasswordRequired,
+                InvalidProjectPassword,
+                LocalCopyConflict,
+                NewerProject,
+            ):
                 # The caller can ask for the missing answer and retry.
                 raise
             except (

@@ -73,6 +73,15 @@ msgstr "Pasta sem Permissão de Escrita"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "O editor não consegue escrever nesta pasta:\n{folder}\n\nEscolha outra pasta para o projeto."
 
+msgid "Project of a Newer Version"
+msgstr "Projeto de uma versão mais recente"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Uma versão mais recente do editor escreveu {name}. Esta versão não conhece todo o seu conteúdo: as alterações feitas aqui podem causar perda de dados. É melhor atualizar primeiro o editor.\n\n{copy}: A cópia é criada ao lado do projeto, que fica assim inalterado."
+
+msgid "Open a Copy"
+msgstr "Abrir uma cópia"
+
 msgid "Two Versions of the Project"
 msgstr "Duas Versões do Projeto"
 

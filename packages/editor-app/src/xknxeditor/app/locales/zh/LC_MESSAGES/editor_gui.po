@@ -73,6 +73,15 @@ msgstr "文件夹不可写"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "编辑器无法写入此文件夹：\n{folder}\n\n请为项目选择其他文件夹。"
 
+msgid "Project of a Newer Version"
+msgstr "较新版本的项目"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "{name} 由较新版本的编辑器写入。此版本无法识别其中的全部内容：在此处所做的更改可能导致数据丢失。建议先更新编辑器。\n\n{copy}：副本将创建在项目旁边，原项目保持不变。"
+
+msgid "Open a Copy"
+msgstr "打开副本"
+
 msgid "Two Versions of the Project"
 msgstr "项目的两个版本"
 

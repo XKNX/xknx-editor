@@ -73,6 +73,15 @@ msgstr "フォルダーに書き込めません"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "エディターはこのフォルダーに書き込めません：\n{folder}\n\nプロジェクト用に別のフォルダーを選択してください。"
 
+msgid "Project of a Newer Version"
+msgstr "新しいバージョンのプロジェクト"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "{name} は、より新しいバージョンのエディターで書き込まれています。このバージョンでは内容の一部を認識できないため、ここで変更するとデータが失われる可能性があります。先にエディターを更新することをお勧めします。\n\n{copy}: コピーはプロジェクトと同じ場所に作成され、元のプロジェクトは変更されません。"
+
+msgid "Open a Copy"
+msgstr "コピーを開く"
+
 msgid "Two Versions of the Project"
 msgstr "プロジェクトの2つのバージョン"
 

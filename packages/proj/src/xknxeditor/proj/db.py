@@ -10,6 +10,11 @@ query ("no such column"). :func:`_migrate` closes that gap by additively adding 
 that a pre-existing table is missing (``ALTER TABLE ... ADD COLUMN`` with the column's type and
 default). This handles the common additive case automatically; a non-additive change (rename, drop,
 type change, data backfill) needs an explicit numbered step keyed off ``PRAGMA user_version``.
+
+A file of a newer version keeps its number, so that every older one can tell (:func:`is_newer`), and
+the newer one does not take the file for one it has to convert. The older one still adds the columns
+it misses, so a step that moves or drops a column has to look for the column, not only at the number
+(as :func:`_rebuild_projects` does).
 """
 
 import contextlib
@@ -231,9 +236,39 @@ def ensure_sqlite_writable(path: Path) -> None:
 
 
 # Bump when adding a non-additive migration below. Additive column adds are handled generically and
-# do not require a bump. Stamped into the file's ``PRAGMA user_version`` so future migrations can
-# branch on the version a file was last written with.
+# do not require a bump. Also bump it for a change that an earlier version would damage or lose when
+# it edits the file: the user is asked then (see :class:`NewerProject`). Not for each new column or
+# kind of step, so that versions next to each other can share a project. Stamped into the file's
+# ``PRAGMA user_version`` so future migrations can branch on the highest version that wrote a file.
 SCHEMA_VERSION = 6
+
+
+class NewerProject(ValueError):
+    """A newer version of the editor has written the project at ``path``, with something this one
+    does not know: what is changed here may damage or lose that."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        super().__init__(f"{path} was written by a newer version of the editor")
+
+
+def is_newer(path: Path) -> bool:
+    """Whether the project file at ``path`` was written by a version with a higher
+    ``SCHEMA_VERSION``. Only reads the file. False also for one that cannot be read: opening it tells
+    why.
+
+    Reads ``PRAGMA user_version`` from the header of the file (bytes 60 to 63), as SQLite cannot
+    read a file that is locked, or, without writing to it, one left half written by a crash."""
+    try:
+        with path.open("rb") as file:
+            header = file.read(64)
+    except OSError:
+        return False
+    return (
+        len(header) == 64
+        and header.startswith(b"SQLite format 3\0")
+        and int.from_bytes(header[60:], signed=True) > SCHEMA_VERSION
+    )
 
 
 def _rebuild_projects(engine: Engine) -> None:
@@ -528,8 +563,8 @@ def _migrate(engine: Engine) -> None:
     export path opens a second engine on the *live* working-copy file while the UI reads it every
     frame -- an unconditional stamp there raised ``database is locked`` straight out of the render
     loop (no ``busy_timeout``, so a contending read fails instead of waiting). So the version is
-    stamped only when a column was actually added or the stored version differs; an already-current
-    database stays read-only and never contends with concurrent readers.
+    stamped only when the stored one is lower; an already-current database stays read-only and never
+    contends with concurrent readers.
     """
     inspector = inspect(engine)
     tables = set(inspector.get_table_names())
@@ -564,13 +599,14 @@ def _migrate(engine: Engine) -> None:
                 logger.info("linked the current line of %d spaces", linked)
         if (current or 0) < 5 and "devices" in tables and _devices_off_lines(conn):
             logger.info("devices may be on no line now")
-        if added or current != SCHEMA_VERSION:
+        if (current or 0) < SCHEMA_VERSION:
             conn.execute(text(f"PRAGMA user_version = {SCHEMA_VERSION}"))
+        if added or (current or 0) < SCHEMA_VERSION:
             logger.debug(
                 "migrated project db (write lock taken): added=%s user_version=%s->%s",
                 added or "none",
                 current,
-                SCHEMA_VERSION,
+                max(current or 0, SCHEMA_VERSION),
             )
     # After the missing columns were added, so they are placed before the large ones too.
     if "projects" in tables and any(

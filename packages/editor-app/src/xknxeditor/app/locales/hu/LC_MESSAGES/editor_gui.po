@@ -819,6 +819,15 @@ msgstr "A mappa nem írható"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "A szerkesztő nem tud írni ebbe a mappába:\n{folder}\n\nVálasszon másik mappát a projekthez."
 
+msgid "Project of a Newer Version"
+msgstr "Újabb verzió projektje"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "A(z) {name} fájlt a szerkesztő egy újabb verziója írta. Ez a verzió nem ismer mindent benne: az itt végzett módosítások adatvesztést okozhatnak. A legjobb, ha előbb frissíti a szerkesztőt.\n\n{copy}: A másolat a projekt mellett jön létre, a projekt így változatlan marad."
+
+msgid "Open a Copy"
+msgstr "Másolat megnyitása"
+
 msgid "Two Versions of the Project"
 msgstr "A projekt két változata"
 

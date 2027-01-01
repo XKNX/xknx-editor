@@ -6390,6 +6390,18 @@ msgstr "Onaylanmadı"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (düzenleyicinin yerel kopyası)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "Projenin bir kopyası açıldı: {path}. Daha yeni sürümün projesi olduğu gibi kalır."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Proje {path} konumuna kopyalanamadı: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "Bu yedeği düzenleyicinin daha yeni bir sürümü yazdı ve bu sürüm içindekilerin tamamını tanımıyor: burada yapacağınız değişiklikler veri kaybına yol açabilir. Yedek olduğu gibi kalır."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Bu adımı düzenleyicinin daha yeni bir sürümü yaptı, bu nedenle bu sürüm onu geri alamaz veya yineleyemez. Bunun için düzenleyiciyi güncelleyin."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Projenin diğer sürümü şu adla saklandı: {path}"
 

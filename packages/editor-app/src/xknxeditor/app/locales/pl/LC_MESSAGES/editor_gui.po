@@ -73,6 +73,15 @@ msgstr "Brak możliwości zapisu w folderze"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "Edytor nie może zapisywać w tym folderze:\n{folder}\n\nWybierz inny folder dla projektu."
 
+msgid "Project of a Newer Version"
+msgstr "Projekt nowszej wersji"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Plik {name} zapisała nowsza wersja edytora. Ta wersja nie zna całej jego zawartości: zmiany wprowadzone tutaj mogą spowodować utratę danych. Najlepiej najpierw zaktualizować edytor.\n\n{copy}: Kopia powstaje obok projektu, który pozostaje wtedy bez zmian."
+
+msgid "Open a Copy"
+msgstr "Otwórz kopię"
+
 msgid "Two Versions of the Project"
 msgstr "Dwie wersje projektu"
 
