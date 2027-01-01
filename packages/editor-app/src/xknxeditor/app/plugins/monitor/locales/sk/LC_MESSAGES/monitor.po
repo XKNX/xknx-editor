@@ -448,6 +448,9 @@ msgstr[0] "{count} telegram Data Secure sa neprehrá"
 msgstr[1] "{count} telegramy Data Secure sa neprehrajú"
 msgstr[2] "{count} telegramov Data Secure sa neprehrá"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "Telegramy na skupinové adresy, ktoré sú teraz zabezpečené, sa pri prehrávaní vynechajú"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Prehrávanie dokončené: odoslaný {count} telegram"

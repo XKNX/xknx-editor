@@ -431,6 +431,9 @@ msgid "{count} Data Secure telegram is not replayed"
 msgid_plural "{count} Data Secure telegrams are not replayed"
 msgstr[0] "{count} 条 Data Secure 电报不会回放"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "发往现已设为安全的组地址的电报不会回放"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "回放完成：已发送 {count} 条电报"

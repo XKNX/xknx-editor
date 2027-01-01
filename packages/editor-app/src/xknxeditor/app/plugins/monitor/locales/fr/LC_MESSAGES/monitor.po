@@ -445,6 +445,9 @@ msgstr[0] "{count} télégramme Data Secure n'est pas rejoué"
 msgstr[1] "{count} de télégrammes Data Secure ne sont pas rejoués"
 msgstr[2] "{count} télégrammes Data Secure ne sont pas rejoués"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "Les télégrammes vers des adresses de groupe désormais sécurisées sont exclus de la relecture"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Relecture terminée : {count} télégramme envoyé"

@@ -438,6 +438,9 @@ msgid_plural "{count} Data Secure telegrams are not replayed"
 msgstr[0] "{count} Data Secure-telegram afspilles ikke igen"
 msgstr[1] "{count} Data Secure-telegrammer afspilles ikke igen"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "Telegrammer til gruppeadresser, der nu er sikret, udelades af afspilningen"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Genafspilning færdig: {count} telegram sendt"

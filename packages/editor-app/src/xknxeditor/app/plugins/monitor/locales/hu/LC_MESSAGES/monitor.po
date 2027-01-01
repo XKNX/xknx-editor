@@ -441,6 +441,9 @@ msgid_plural "{count} Data Secure telegrams are not replayed"
 msgstr[0] "{count} Data Secure távirat nem kerül visszajátszásra"
 msgstr[1] "{count} Data Secure távirat nem kerül visszajátszásra"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "A már védett csoportcímekre küldött táviratok kimaradnak a visszajátszásból"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Visszajátszás befejezve: {count} távirat elküldve"

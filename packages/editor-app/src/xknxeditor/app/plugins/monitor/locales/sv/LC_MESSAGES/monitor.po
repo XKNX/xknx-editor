@@ -438,6 +438,9 @@ msgid_plural "{count} Data Secure telegrams are not replayed"
 msgstr[0] "{count} Data Secure-telegram spelas inte upp"
 msgstr[1] "{count} Data Secure-telegram spelas inte upp"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "Telegram till gruppadresser som nu är säkrade utelämnas från uppspelningen"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Uppspelningen klar: {count} telegram skickat"

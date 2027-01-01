@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from concurrent.futures import Future
 from typing import Any
 
 from xknx.cemi import CEMIFrame, CEMILData, CEMIMessageCode
@@ -48,6 +49,9 @@ class FakeConnection:
 
     def send_cemi(self, raw: bytes) -> None:
         self.sent.append(raw)
+
+    def cancel_operation(self, future: Future[Any]) -> None:
+        future.cancel()
 
     # why a group telegram the connection sends secured is not sent ("": it is)
     secure_reason = ""

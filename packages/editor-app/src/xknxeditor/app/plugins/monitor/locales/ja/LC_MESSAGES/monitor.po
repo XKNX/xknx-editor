@@ -431,6 +431,9 @@ msgid "{count} Data Secure telegram is not replayed"
 msgid_plural "{count} Data Secure telegrams are not replayed"
 msgstr[0] "Data Secure テレグラム {count} 件はリプレイされません"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "現在セキュアなグループ・アドレス宛てのテレグラムは、リプレイから除外されます"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "リプレイ完了：{count} 件のテレグラムを送信しました"

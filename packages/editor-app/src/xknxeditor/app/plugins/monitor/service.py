@@ -20,7 +20,7 @@ from enum import Enum
 from functools import cached_property
 from typing import TYPE_CHECKING, Any
 
-from xknx.cemi.cemi_frame import CEMIFrame
+from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.dpt.payload import DPTArray, DPTBinary
 from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import GroupAddress as XGroupAddress
@@ -50,6 +50,7 @@ from xknxeditor.app.plugins.monitor.frames import (
     FrameInfo,
     individual_address_text,
 )
+from xknxeditor.app.plugins.monitor.messages import S
 from xknxeditor.app.plugins.monitor.records import (
     LogPart,
     Missing,
@@ -61,7 +62,13 @@ from xknxeditor.app.plugins.monitor.records import (
     match_acknowledgement,
     now_ticks,
 )
-from xknxeditor.app.plugins.monitor.replay import Replayer, ReplayPlan, build_plan
+from xknxeditor.app.plugins.monitor.replay import (
+    Replayer,
+    ReplayPlan,
+    ReplaySends,
+    RunningReplay,
+    build_plan,
+)
 
 if TYPE_CHECKING:
     from xknxeditor.app.net import TelegramSource
@@ -152,7 +159,7 @@ class MonitorService:
         # Monotonic timestamps of every bus frame, for the bus-load (telegrams/s) readout. Kept
         # separate from the logs so clearing a log doesn't reset the load.
         self._load_stamps: deque[float] = deque(maxlen=8192)
-        self._replayer: Replayer | None = None
+        self._replay: RunningReplay | None = None
         # Why the running replay left telegrams out, each reason told once.
         self._replay_told: set[str] = set()
         # Outcome of the last replay: (sent, cancelled).
@@ -211,6 +218,8 @@ class MonitorService:
             kind=RecordKind.TELEGRAM, ticks=self._clock(), raw=raw_cemi
         )
         frame = record.frame
+        if (replay := self._replay) is not None:
+            replay.sends.heard(frame)
         code = raw_cemi[0]
         if frame is not None and frame.is_data and code in (L_DATA_IND, L_DATA_CON):
             self._load_stamps.append(time.monotonic())
@@ -349,6 +358,9 @@ class MonitorService:
     # --- connection events ------------------------------------------------
 
     def on_connected(self) -> None:
+        # Not the connection a replay was started on, which goes on only when that one is back
+        # (see on_link_state).
+        self.stop_replay()
         self._forget_values()
         self._link_restored()
         for kind in LINK_LAYER_KINDS:
@@ -360,6 +372,9 @@ class MonitorService:
                 self._start_session(channel, self._link_info(), Mode.LINK_LAYER)
 
     def on_disconnected(self) -> None:
+        if (replay := self._replay) is not None:
+            replay.cancel()
+            replay.sends.lose()
         self._link_lost = False
         for kind in LINK_LAYER_KINDS:
             self._stop_session(self.channels[kind])
@@ -370,10 +385,16 @@ class MonitorService:
         if not established:
             with self._lock:
                 self._link_lost = True
+                replay = self._replay
                 for channel in self.channels.values():
                     self._record_loss(channel)
+            if replay is not None:
+                replay.sends.lose()
             return
         self._link_restored()
+        # Read after that: one that started before has seen the loss.
+        if (replay := self._replay) is not None and self._reaches_target(replay):
+            replay.sends.resume()
         if self.is_connected():
             for kind in LINK_LAYER_KINDS:
                 channel = self.channels[kind]
@@ -818,15 +839,16 @@ class MonitorService:
 
     @property
     def replaying(self) -> bool:
-        return self._replayer is not None
+        return self._replay is not None
 
     def replay_progress(self) -> tuple[int, int] | None:
-        replayer = self._replayer
-        return None if replayer is None else (replayer.sent, replayer.total)
+        replay = self._replay
+        return None if replay is None else (replay.sends.sent, replay.replayer.total)
 
     def start_replay(self, records: Iterable[MonitorRecord]) -> ReplayPlan:
         """Send the group telegrams of ``records`` again with their timing, on a worker thread.
-        Data Secure telegrams and those to a secured group address are skipped."""
+        Data Secure telegrams and those to a secured group address are skipped. It ends when the
+        connection or the project is closed; what falls into an outage is left out."""
         plan = build_plan(records, self._connection.is_secured)
         if plan.skipped_secure:
             # The window tells how many, in the user's language.
@@ -835,7 +857,7 @@ class MonitorService:
                 count=plan.skipped_secure,
                 shown=SHOWN_BY_CALLER,
             )
-        if not plan.items or self._replayer is not None:
+        if not plan.items or self._replay is not None:
             return plan
         # A replay with only reads goes through, as single reads do.
         if any(
@@ -857,44 +879,78 @@ class MonitorService:
         if refused:
             self._tell_refused("replay not started", text, reason=refused)
             return replace(plan, items=[], refused=refused)
-        replayer = Replayer(self._send_replayed)
-        self._replayer = replayer
+        link = self._connection.link_info
+        sends = ReplaySends(self._connection.cancel_operation)
+        replay = RunningReplay(
+            Replayer(lambda raw: self._send_replayed(replay, raw)),
+            sends,
+            link.target if link is not None else None,
+        )
+        with self._lock:
+            self._replay = replay
+            if self._link_lost:
+                sends.lose()
         self.replay_result = None
         self._replay_told.clear()
 
         def run() -> None:
-            sent = 0
             try:
-                sent = replayer.run(plan.items)
+                replay.replayer.run(plan.items)
             finally:
-                self.replay_result = (sent, replayer.cancelled)
-                self._replayer = None
+                # Final only now: a telegram can still wait for the interface.
+                sent = sends.settle()
+                self.replay_result = (sent, replay.replayer.cancelled)
+                self._replay = None
 
         threading.Thread(target=run, name="Monitor-Replay", daemon=True).start()
         return plan
 
-    def _send_replayed(self, raw: bytes) -> bool:
-        """Send a frame of a replay; False when it was not. Block Bus Writes and the protected
-        group addresses can change, and the connection can close, while it runs."""
-        try:
-            check_frame(
-                lambda: self._connection.block_bus_writes, CEMIFrame.from_knx(raw)
-            )
-        except BusWritesBlocked as reason:
-            event, text = "replayed telegram not sent", send_failure_text(reason)
-            if text in self._replay_told:
-                # Told with the first telegram; the log has each one.
-                self._warn(event, reason=str(reason), shown=SHOWN_BY_CALLER)
-            else:
-                self._replay_told.add(text)
-                self._tell_refused(event, text, reason=str(reason))
+    def _reaches_target(self, replay: RunningReplay) -> bool:
+        """Whether the interface ``replay`` was started on is connected. Ends the replay when it
+        is another one, e.g. because the settings changed while the connection was lost."""
+        if not self.is_connected():
             return False
-        return self._connection.send_cemi(raw) is not None
+        link = self._connection.link_info
+        target = link.target if link is not None else None
+        if target == replay.target:
+            return True
+        if target is not None:
+            replay.cancel()
+        return False
+
+    def _send_replayed(self, replay: RunningReplay, raw: bytes) -> bool:
+        """Send a frame of a replay; False when it was not. Block Bus Writes, the protected group
+        addresses and the secured ones can change, and the connection can close, while it
+        runs."""
+        if not self._reaches_target(replay):
+            return False
+        frame = CEMIFrame.from_knx(raw)
+        try:
+            check_frame(lambda: self._connection.block_bus_writes, frame)
+        except BusWritesBlocked as reason:
+            self._tell_left_out(send_failure_text(reason), str(reason))
+            return False
+        destination = frame.data.dst_addr if isinstance(frame.data, CEMILData) else None
+        if isinstance(destination, XGroupAddress) and self._connection.is_secured(
+            destination
+        ):
+            self._tell_left_out(S.REPLAY_NOW_SECURED, f"{destination} is secured now")
+            return False
+        return replay.sends.send(raw, self._connection.send_cemi)
+
+    def _tell_left_out(self, text: str, reason: str) -> None:
+        """Log that a telegram of the replay is not sent; the user is told each ``text`` once."""
+        event = "replayed telegram not sent"
+        if text in self._replay_told:
+            self._warn(event, reason=reason, shown=SHOWN_BY_CALLER)
+        else:
+            self._replay_told.add(text)
+            self._tell_refused(event, text, reason=reason)
 
     def stop_replay(self) -> None:
-        replayer = self._replayer
-        if replayer is not None:
-            replayer.cancel()
+        """End the replay, also for the telegrams that wait for the interface. From any thread."""
+        if (replay := self._replay) is not None:
+            replay.cancel()
 
 
 def is_group_monitor_frame(code: int, frame: FrameInfo | None) -> bool:

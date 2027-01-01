@@ -445,6 +445,9 @@ msgstr[0] "{count} telegramma Data Secure non viene riprodotto"
 msgstr[1] "{count} di telegrammi Data Secure non vengono riprodotti"
 msgstr[2] "{count} telegrammi Data Secure non vengono riprodotti"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "I telegrammi verso indirizzi di gruppo ora protetti vengono esclusi dalla riproduzione"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Riproduzione terminata: {count} telegramma inviato"

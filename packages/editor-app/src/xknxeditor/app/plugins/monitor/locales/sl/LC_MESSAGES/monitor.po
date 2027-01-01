@@ -455,6 +455,9 @@ msgstr[1] "{count} telegrama Data Secure se ne predvajata"
 msgstr[2] "{count} telegrami Data Secure se ne predvajajo"
 msgstr[3] "{count} telegramov Data Secure se ne predvaja"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "Telegrami na skupinske naslove, ki so zdaj zavarovani, se pri predvajanju izpustijo"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Predvajanje je končano, poslan je {count} telegram"
