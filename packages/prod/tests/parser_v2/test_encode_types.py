@@ -7,6 +7,8 @@ encoder returns is packed big-endian (MSB first) by _write_bits.
 from __future__ import annotations
 
 import base64
+import math
+import struct
 
 import pytest
 
@@ -481,6 +483,104 @@ def test_decode_float_ieee_single() -> None:
     raw = _encode_value("1.5", 32, tc)
     assert raw is not None
     assert _decode_value(raw, 32, tc, little_endian=False) == "1.5"
+
+
+def test_decode_float_dpt9_gives_the_number_that_was_set() -> None:
+    tc = _float(ParameterTypeTypeFloatEncoding.DPT_9)
+    not_held: list[str] = []
+    for tenths in range(-200, 501):
+        text = str(tenths / 10)
+        raw = _encode_value(text, 16, tc)
+        assert raw is not None
+        # Above 40.94 the device holds multiples of 0.04 only.
+        if tenths > 409 and tenths * 10 % 4:
+            not_held.append(text)
+            continue
+        assert _decode_value(raw, 16, tc, little_endian=False) == text
+    assert len(not_held) == 45
+
+
+@pytest.mark.parametrize(
+    ("value", "held"), [("41.1", "41.12"), ("41.5", "41.52"), ("500", "499.84")]
+)
+def test_decode_float_dpt9_gives_the_number_the_device_holds(
+    value: str, held: str
+) -> None:
+    tc = _float(ParameterTypeTypeFloatEncoding.DPT_9)
+    raw = _encode_value(value, 16, tc)
+    assert raw is not None
+    assert _decode_value(raw, 16, tc, little_endian=False) == held
+
+
+def test_decode_float_dpt9_encodes_as_the_calculated_number() -> None:
+    # Some raw values are not the ones the encoder gives for their number (an exponent larger
+    # than needed), so the reference is the plain calculation, not the raw value.
+    tc = _float(ParameterTypeTypeFloatEncoding.DPT_9)
+    for raw in range(0x10000):
+        mantissa = (raw & 0x7FF) - (0x800 if raw & 0x8000 else 0)
+        calculated = 0.01 * mantissa * (1 << ((raw >> 11) & 0xF))
+        text = _decode_value(raw, 16, tc, little_endian=False)
+        assert text is not None
+        assert len(text.partition(".")[2]) <= 2, text
+        assert math.isclose(float(text), calculated, rel_tol=1e-12), hex(raw)
+        assert _encode_value(text, 16, tc) == _encode_value(str(calculated), 16, tc), (
+            hex(raw)
+        )
+
+
+@pytest.mark.parametrize("little_endian", [False, True])
+@pytest.mark.parametrize(
+    "text",
+    ["0.22", "0.1", "21.5", "0.33", "-0.1", "21.0", "0.0", "1234.567", "16777215.0"],
+)
+def test_decode_float_ieee_single_gives_the_number_that_was_set(
+    text: str, little_endian: bool
+) -> None:
+    tc = _float(ParameterTypeTypeFloatEncoding.IEEE_754_SINGLE)
+    raw = _encode_value(text, 32, tc, little_endian=little_endian)
+    assert raw is not None
+    assert _decode_value(raw, 32, tc, little_endian=little_endian) == text
+
+
+def test_decode_float_ieee_single_encodes_to_the_same_bytes() -> None:
+    tc = _float(ParameterTypeTypeFloatEncoding.IEEE_754_SINGLE)
+    edges = [
+        0x00000000,  # 0
+        0x00000001,  # the smallest subnormal
+        0x007FFFFF,  # the largest subnormal
+        0x00800000,  # the smallest normal
+        0x3F7FFFFF,  # just below 1
+        0x3F800001,  # just above 1
+        0x4B800001,  # above 2^24, where not every whole number exists
+        0x7F7FFFFF,  # the largest
+    ]
+    # A step coprime to 2^31 spreads the sample over all exponents and mantissas.
+    sample = edges + [i * 1000003 for i in range((1 << 31) // 1000003)]
+    checked = 0
+    for magnitude in sample:
+        for raw in (magnitude, magnitude | 0x80000000):
+            text = _decode_value(raw, 32, tc, little_endian=False)
+            if not math.isfinite(struct.unpack(">f", raw.to_bytes(4, "big"))[0]):
+                assert text is None
+                continue
+            assert text is not None
+            assert _encode_value(text, 32, tc) == raw, hex(raw)
+            checked += 1
+    assert checked > 4000
+
+
+@pytest.mark.parametrize("raw", [0x7F800000, 0xFF800000, 0x7FC00000, 0x7F800001])
+def test_decode_float_ieee_single_nan_and_inf_give_no_value(raw: int) -> None:
+    tc = _float(ParameterTypeTypeFloatEncoding.IEEE_754_SINGLE)
+    assert _decode_value(raw, 32, tc, little_endian=False) is None
+
+
+def test_decode_float_ieee_double_keeps_every_digit() -> None:
+    tc = _float(ParameterTypeTypeFloatEncoding.IEEE_754_DOUBLE)
+    for text in ("5.6", "5.6000000000000005"):
+        raw = _encode_value(text, 64, tc)
+        assert raw is not None
+        assert _decode_value(raw, 64, tc, little_endian=False) == text
 
 
 def test_decode_text() -> None:

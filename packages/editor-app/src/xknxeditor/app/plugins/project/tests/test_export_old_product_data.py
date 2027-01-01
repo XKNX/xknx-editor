@@ -443,3 +443,24 @@ def test_a_project_imported_before_gets_its_colours_when_opened_again(
         assert _colours(other) == content
     finally:
         other.close()
+
+
+def test_a_cleared_data_type_is_exported_as_it_was(tmp_path: Path) -> None:
+    """The group object has no type in the project, and the product data keeps its octets."""
+    ref = f'<ComObjectRef Id="{_APP}_O-1_R-1"'
+    application = (
+        _APPLICATION.replace("ParameterBlockRename", "Rename")
+        .replace("project/11", "project/14")
+        .replace(ref, f"{ref} DatapointType=''")
+    )
+    service = _new_project(
+        tmp_path / "p.xknx", tmp_path / "own.xknxcatalog", application, "14"
+    )
+    objects = {co.number: co for co in service.devices[0].com_objects}
+    service.close()
+    assert objects[1].dpt.token is None
+
+    dest = tmp_path / "out.knxproj"
+    _export(tmp_path / "p.xknx", tmp_path / "own.xknxcatalog", dest, "14")
+    with zipfile.ZipFile(dest) as archive:
+        assert archive.read(f"{_MID}/{_APP}.xml") == application.encode()

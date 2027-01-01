@@ -510,3 +510,15 @@ msgid_plural "{count} of them have the flag “{flag}” off, so Health does not
 msgstr[0] "У {count} из них выключен флаг «{flag}», поэтому Проверка состояния его не учитывает."
 msgstr[1] "У {count} из них выключен флаг «{flag}», поэтому Проверка состояния их не учитывает."
 msgstr[2] "У {count} из них выключен флаг «{flag}», поэтому Проверка состояния их не учитывает."
+
+msgid "Input (receives)"
+msgstr "Вход (принимает)"
+
+msgid "Output (sends)"
+msgstr "Выход (отправляет)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Вход и выход (отправляет и принимает)"
+
+msgid "Neither sends nor receives"
+msgstr "Не отправляет и не принимает"

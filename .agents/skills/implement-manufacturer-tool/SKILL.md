@@ -36,6 +36,7 @@ This decides how the tool is built.
 | In both, which have to agree | `griesser_jax` |
 | In a configuration of its own that decides on the group objects | a provider in `plugin_providers/`, such as `gira_lkext.py` |
 | Only in the device, changed over the bus | `abb_ibus` |
+| In a file of the app beside the project | `packages/gira-x1` |
 
 The best evidence are projects saved with the manufacturer's app that differ in one setting. Ask for them early.
 
@@ -58,7 +59,7 @@ If the blocks do not fit, such as for a tree or a grid of tiles, add a block tha
 These were forgotten most often:
 
 - **Copies:** what belongs to one device (address, id, lamps found) must not get into a copy (`plugin_copy.py`). What a copy does not get is told. A device that has a configuration of its own keeps what was found on its line when another one is pasted onto it.
-- **Application update:** the data stays. A version you do not know is no reason to drop it: keep it and show it read only. Only what breaks the device in the new version goes.
+- **Application update** (`kept_data.py`): the data stays. A version you do not know is no reason to drop it: keep it and show it read only. Only what breaks the device in the new version goes.
 - **Data that is lost,** here or with Replace Device, is named to the user.
 - **Another device is selected** while a dialog is open or an action runs: the answer must not go to the new one.
 - **Project data:** empty, older, damaged and of an unknown version. Export and import again.

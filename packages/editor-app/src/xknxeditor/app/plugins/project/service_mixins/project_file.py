@@ -8,6 +8,7 @@ import secrets
 import shutil
 import sqlite3
 import subprocess
+import tempfile
 import threading
 from collections.abc import (
     Callable,
@@ -34,6 +35,7 @@ from xknxeditor.app.plugins.backups.store import (
     damaged_name,
     move_aside,
     project_damage,
+    unique,
 )
 from xknxeditor.app.plugins.project.code_page import (
     assumed_code_page,
@@ -50,9 +52,11 @@ from xknxeditor.app.plugins.project.import_failure import (
 from xknxeditor.app.plugins.project.local_copy import (
     Choice,
     LocalCopy,
+    Newer,
     OpenProblem,
     WriteBack,
     copy_atomic,
+    copy_to_read,
     is_damaged,
     tells_damage,
 )
@@ -91,6 +95,7 @@ from xknxeditor.proj.core.project_secrets import (
     ProjectPasswordRequired,
     check_project_password,
 )
+from xknxeditor.proj.db import NewerProject, is_newer
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
@@ -859,6 +864,7 @@ class ProjectFileMixin(Declared):
         password: str | None = None,
         *,
         on_conflict: Choice | None = None,
+        newer: Newer | None = "anyway",
         placed: bool = False,
     ) -> None:
         """Open the project at ``path``; a password-protected one needs its ``password`` (raises
@@ -870,7 +876,11 @@ class ProjectFileMixin(Declared):
         a file of its own; without it, ``LocalCopyConflict`` is raised, with the open project
         kept. A damaged local copy is kept as a file of its own too, and the file on the drive
         opened, when that is intact and has not changed. "network" opens the file on the drive also
-        when only the copy changed. ``placed``: this editor has just put the project there, so its
+        when only the copy changed.
+
+        ``newer`` tells what to do with a project that a newer version of the editor has written:
+        "copy" opens a copy made beside it, "anyway" the project itself, None raises
+        ``NewerProject``, with the open project kept. ``placed``: this editor has just put the project there, so its
         version is the one to open, and its file may not be on the drive before the project is
         closed."""
         if placed:
@@ -898,6 +908,16 @@ class ProjectFileMixin(Declared):
                 # path or a wrong password keeps it.
                 if not opened.is_file():
                     raise FileNotFoundError(f"{path} is missing")
+                if newer != "anyway" and is_newer(opened):
+                    if newer is None:
+                        raise NewerProject(path)
+                    check_project_password(opened, password)
+                    copied = self._copy_beside(path, opened)
+                    self.open(copied, password)
+                    self._notices.append(
+                        ("warning", S.NEWER_COPY_OPENED.format(path=copied))
+                    )
+                    return
                 check_project_password(opened, password)
                 if copy is not None and incoming is not None and not replaces:
                     self._notice_kept(copy.settle(incoming))
@@ -957,6 +977,37 @@ class ProjectFileMixin(Declared):
                 elif copy is not None and (notice := self.unwritable_notice(path)):
                     self._notices.append(("warning", notice))
                     self._told_unwritable = True
+
+    def _copy_beside(self, home: Path, opened: Path) -> Path:
+        """Copy the project of ``home``, whose current state is in the file ``opened``, to a new
+        file beside ``home``. Raises ``ProjectStorageError``."""
+        name = home.with_name(f"{home.stem} (copy){home.suffix}")
+        copy, reserved = unique(name), False
+        try:
+            with tempfile.TemporaryDirectory(prefix="xknx-copy-") as folder:
+                # Not straight to the target, which can be on a network drive.
+                whole = Path(folder) / "project.xknx"
+                # ``opened`` is on this computer, also for a project on a network drive.
+                copy_to_read(opened, whole, network=False, check=lambda: None)
+                with contextlib.closing(sqlite3.connect(whole)) as db:
+                    # Restores it from the journal a crash left, which is not copied along.
+                    db.execute("SELECT count(*) FROM sqlite_master").fetchone()
+                while not reserved:
+                    try:
+                        # Another editor may take the name at the same time.
+                        copy.touch(exist_ok=False)
+                        reserved = True
+                    except FileExistsError:
+                        copy = unique(name)
+                copy_atomic(whole, copy)
+        except (OSError, sqlite3.Error) as e:
+            if reserved:
+                copy.unlink(missing_ok=True)
+            raise ProjectStorageError(
+                S.NEWER_COPY_FAILED.format(path=copy, error=e)
+            ) from e
+        self._log.info("copied a newer project", source=str(home), copy=str(copy))
+        return copy
 
     def _ensure_origin(self) -> None:
         """Give a project of an earlier version an origin (see :meth:`state_key`)."""
@@ -1713,6 +1764,8 @@ class ProjectFileMixin(Declared):
         def open_restored() -> None:
             protected = carried[0].protected
             self.open(home, password_before if protected else password, placed=True)
+            if self._working_path is not None and is_newer(self._working_path):
+                self._notices.append(("warning", S.NEWER_BACKUP))
 
         with self.switching_project():
             # What tells whether it is the same one can be damaged.

@@ -73,6 +73,15 @@ msgstr "Mappen är inte skrivbar"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "Editorn kan inte skriva till den här mappen:\n{folder}\n\nVälj en annan mapp för projektet."
 
+msgid "Project of a Newer Version"
+msgstr "Projekt från en nyare version"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "En nyare version av redigeraren har skrivit {name}. Den här versionen känner inte till allt i det: ändringar du gör här kan leda till att data går förlorade. Det är bäst att uppdatera redigeraren först.\n\n{copy}: Kopian skapas bredvid projektet, som då förblir oförändrat."
+
+msgid "Open a Copy"
+msgstr "Öppna en kopia"
+
 msgid "Two Versions of the Project"
 msgstr "Två versioner av projektet"
 

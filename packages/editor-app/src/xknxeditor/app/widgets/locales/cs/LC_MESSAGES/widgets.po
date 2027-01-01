@@ -510,3 +510,15 @@ msgid_plural "{count} of them have the flag “{flag}” off, so Health does not
 msgstr[0] "{count} z nich má vypnutý příznak „{flag}“, proto jej Kontrola stavu nepočítá."
 msgstr[1] "{count} z nich mají vypnutý příznak „{flag}“, proto je Kontrola stavu nepočítá."
 msgstr[2] "{count} z nich má vypnutý příznak „{flag}“, proto je Kontrola stavu nepočítá."
+
+msgid "Input (receives)"
+msgstr "Vstup (přijímá)"
+
+msgid "Output (sends)"
+msgstr "Výstup (odesílá)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Vstup a výstup (odesílá a přijímá)"
+
+msgid "Neither sends nor receives"
+msgstr "Neodesílá ani nepřijímá"

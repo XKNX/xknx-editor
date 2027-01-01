@@ -515,3 +515,15 @@ msgid "{count} of them has the flag “{flag}” off, so Health does not count i
 msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
 msgstr[0] "Bei {count} davon ist das Flag „{flag}“ aus, deshalb zählt die Zustandsprüfung es nicht mit."
 msgstr[1] "Bei {count} davon ist das Flag „{flag}“ aus, deshalb zählt die Zustandsprüfung sie nicht mit."
+
+msgid "Input (receives)"
+msgstr "Eingang (empfängt)"
+
+msgid "Output (sends)"
+msgstr "Ausgang (sendet)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Eingang und Ausgang (sendet und empfängt)"
+
+msgid "Neither sends nor receives"
+msgstr "Sendet nicht und empfängt nicht"
