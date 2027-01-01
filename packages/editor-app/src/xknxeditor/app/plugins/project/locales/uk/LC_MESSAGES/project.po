@@ -1861,6 +1861,9 @@ msgstr "Цьому пристрою потрібні майстер-дані KNX
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Несумісна версія маски: {found} замість {expected}"
 
+msgid "The application is from the manufacturer {expected}, but the device that answered is from {found}. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Виробник застосунку — {expected}, а виробник пристрою, що відповів, — {found}. Застосунок пристрою не змінено. Перевірте, що це потрібний пристрій і що його адресу не використовує інший пристрій."
+
 msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
 msgstr "Пристрій, що відповів, іншого типу, ніж пристрій у проєкті. Його застосунок не змінено. Перевірте, що це потрібний пристрій і що його адресу не використовує інший пристрій."
 
@@ -7455,6 +7458,27 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} пристрій пропущено: тим часом його було переміщено або видалено."
 msgstr[1] "{count} пристрої пропущено: тим часом їх було переміщено або видалено."
 msgstr[2] "{count} пристроїв пропущено: тим часом їх було переміщено або видалено."
+
+msgid "Program Linked Devices"
+msgstr "Програмувати зв'язані пристрої"
+
+msgid "Partial Download"
+msgstr "Часткове завантаження"
+
+msgid "Full Download"
+msgstr "Повне завантаження"
+
+msgid "Only with a Pending Download"
+msgstr "Лише ті, що очікують програмування"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Жоден зв'язаний пристрій не можна запрограмувати: потрібні індивідуальна адреса та дані продукту."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} зв'язаний пристрій пропущено: він не має індивідуальної адреси або даних продукту."
+msgstr[1] "{count} зв'язані пристрої пропущено: вони не мають індивідуальної адреси або даних продукту."
+msgstr[2] "{count} зв'язаних пристроїв пропущено: вони не мають індивідуальної адреси або даних продукту."
 
 msgid "{needed} of {supplied}"
 msgstr "{needed} з {supplied}"

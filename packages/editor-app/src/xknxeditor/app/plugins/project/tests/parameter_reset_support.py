@@ -182,8 +182,16 @@ function limits(input) {{ return input.lower &lt; input.upper; }}
 """
 
 
-def reset_application() -> Application:
-    return parse_application_xml(_XML.encode(), "M-00FA")[0]
+def reset_application(
+    *changes: tuple[str, str], language: str | None = None
+) -> Application:
+    """The application, with each ``(old, new)`` of ``changes`` replaced in its XML, in the
+    product language ``language``."""
+    xml = _XML
+    for old, new in changes:
+        assert xml.count(old) == 1, old
+        xml = xml.replace(old, new)
+    return parse_application_xml(xml.encode(), "M-00FA", language=language)[0]
 
 
 def open_project(folder: Path) -> ProjectService:

@@ -1,4 +1,5 @@
-"""HSV colours can reproduce the stored octets. A date missing its year cannot be recovered."""
+"""HSV colours can reproduce the stored octets, decimal numbers come back as they were set. A date
+missing its year cannot be recovered."""
 
 from __future__ import annotations
 
@@ -87,3 +88,26 @@ def test_a_date_without_a_year_stays_unrecoverable_when_the_image_differs() -> N
     assert recovered.unrecoverable == [f"{_APP}_P-1"]
     assert recovered.not_found == []
     assert not recovered.complete
+
+
+@pytest.mark.parametrize(
+    ("encoding", "value"),
+    [
+        ("DPT 9", "5.6"),
+        ("DPT 9", "19.4"),
+        ("DPT 9", "21.0"),
+        ("IEEE-754 Single", "0.22"),
+        ("IEEE-754 Single", "21.5"),
+    ],
+)
+def test_a_decimal_number_is_read_back_as_it_was_set(encoding: str, value: str) -> None:
+    xml = _XML.replace(
+        '<TypeColor Space="HSV" />',
+        f'<TypeFloat Encoding="{encoding}" minInclusive="0" maxInclusive="100" />',
+    ).replace("#000000", "1.0")
+    app = parse_application_xml(xml.encode(), "M-00FA")[0]
+    device = _device(app, value)
+    recovered = recover_parameters(app, device)
+    assert recovered.values[_REF] == value
+    assert recovered.complete
+    assert _device(app, recovered.values[_REF]) == device

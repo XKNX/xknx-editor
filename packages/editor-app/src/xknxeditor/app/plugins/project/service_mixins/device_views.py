@@ -604,6 +604,7 @@ class DeviceViewsMixin(Declared):
                 binary_data=list(getattr(row, "binary_data", []) or []),
                 visible=snapshot.visible,
                 second_application=self._second_application_source(program_ref),
+                hardware2program_ref=program_ref,
                 plugin_baggage=self.plugin_baggage_source(program_ref),
                 order_number=getattr(row, "order_number", "") or "",
             )
@@ -873,6 +874,7 @@ class DeviceViewsMixin(Declared):
             second_application=None
             if compared
             else self._second_application_source(program_ref),
+            hardware2program_ref=program_ref,
             plugin_baggage=None
             if compared
             else self.plugin_baggage_source(program_ref),

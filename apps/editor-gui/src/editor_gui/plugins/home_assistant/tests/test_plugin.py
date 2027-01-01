@@ -92,15 +92,16 @@ async def test_home_assistant_in_the_app(
     names = {tool.name for tool in await server.list_tools(run_middleware=False)}
     assert "home_assistant_project_model" in names
     assert ("home_assistant_status" in names) == inside
-    assert len(app._integrations) == int(inside)
+    # The Gira X1 is offered everywhere.
+    ours = [p for p in app._integrations if isinstance(p, HomeAssistantPlugin)]
+    assert len(ours) == int(inside)
     assert [label for label, _ in app._menus()].count(S.MENU) == int(inside)
     pages = app._settings_pages()
     assert [page.key for page in pages].count("home_assistant") == int(inside)
     suggested = SuggestedGroupAddresses({})
     if inside:
-        (plugin,) = app._integrations
-        assert isinstance(plugin, HomeAssistantPlugin)
-        assert app._runtime.integrations == (plugin.service,)
+        (plugin,) = ours
+        assert plugin.service in app._runtime.integrations
         monkeypatch.setattr(
             plugin.service, "addresses_for_tunnel", lambda _i: suggested
         )
@@ -219,7 +220,7 @@ def test_the_service_in_the_app_uses_the_link_of_the_browser_ui(
     monkeypatch.setattr(web, "active_hub", None)
     with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
         app: Any = KnxGuiApp(tmp_path / "catalog.xknxcatalog")
-    (plugin,) = app._integrations
+    (plugin,) = [p for p in app._integrations if isinstance(p, HomeAssistantPlugin)]
     before = plugin.service.link_generation
 
     # The browser UI starts after the services are built.

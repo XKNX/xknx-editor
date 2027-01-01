@@ -22,9 +22,10 @@ from editor_gui.widgets.strings import S as widget_strings
 from xknxeditor.app.languages import TRANSLATED
 
 _APP = Path(__file__).resolve().parents[3] / "packages/editor-app/src/xknxeditor/app"
-_HA = (
-    Path(__file__).resolve().parents[3]
-    / "packages/home-assistant/src/xknxeditor/home_assistant"
+_PACKAGES = Path(__file__).resolve().parents[3] / "packages"
+_INTEGRATIONS = (
+    _PACKAGES / "home-assistant/src/xknxeditor/home_assistant",
+    _PACKAGES / "gira-x1/src/xknxeditor/gira_x1",
 )
 _ROOT = Path(__file__).resolve().parents[1] / "src" / "editor_gui"
 
@@ -32,7 +33,8 @@ _ROOT = Path(__file__).resolve().parents[1] / "src" / "editor_gui"
 def _modules() -> list[ModuleType]:
     """The strings modules: ``strings/__init__.py`` and plugin or widget texts."""
     found: list[ModuleType] = []
-    for path in sorted([*_ROOT.rglob("*.py"), *_APP.rglob("*.py"), *_HA.rglob("*.py")]):
+    integrations = (path for root in _INTEGRATIONS for path in root.rglob("*.py"))
+    for path in sorted([*_ROOT.rglob("*.py"), *_APP.rglob("*.py"), *integrations]):
         if "tests" in path.parts:
             continue
         src = next(parent for parent in path.parents if parent.name == "src")
@@ -83,6 +85,9 @@ def test_texts_found() -> None:
     assert any(
         name.startswith("editor_gui.plugins.home_assistant.strings.")
         for name, *_ in _TEXTS
+    )
+    assert any(
+        name.startswith("editor_gui.plugins.gira_x1.strings.") for name, *_ in _TEXTS
     )
 
 

@@ -677,6 +677,13 @@ class MenuStrings:
         return _("Enter this command in a terminal:")
 
     @property
+    def MCP_APP_OR_COMMAND(self) -> str:
+        # Below the way through the settings of the ChatGPT app, above a command to copy.
+        return _(
+            "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+        )
+
+    @property
     def MCP_APP_FILE(self) -> str:
         return _("Add this to the file {file}, then restart the app:")
 
@@ -1221,6 +1228,17 @@ class MenuStrings:
     @property
     def MYKNX_ETS_ADD_TO_STORE(self) -> str:
         return _("Add the project to ETS 6 instead of saving a file")
+
+    @property
+    def MYKNX_ETS_REPLACE_IN_STORE(self) -> str:
+        return _("Replace an earlier state of the project in ETS 6")
+
+    @property
+    def MYKNX_ETS_REPLACE_HINT(self) -> str:
+        return _(
+            "ETS 6 then has only this state: what was changed there since is lost, also the keys "
+            "of KNX Secure devices programmed there."
+        )
 
     @property
     def MYKNX_ETS_DONE_ADDED(self) -> str:

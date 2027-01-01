@@ -1862,6 +1862,9 @@ msgstr "Este dispositivo necessita dos dados mestre KNX, que ainda não puderam 
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Versão de máscara incompatível: {found} em vez de {expected}"
 
+msgid "The application is from the manufacturer {expected}, but the device that answered is from {found}. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "A aplicação é do fabricante {expected}, mas o dispositivo que respondeu é de {found}. A sua aplicação não foi alterada. Verifique se é o dispositivo correto e se nenhum outro dispositivo usa o endereço dele."
+
 msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
 msgstr "O dispositivo que respondeu é de um tipo diferente do que está no projeto. A sua aplicação não foi alterada. Verifique se é o dispositivo correto e se nenhum outro dispositivo usa o endereço dele."
 
@@ -7460,6 +7463,27 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} dispositivo foi deixado de fora: foi movido ou excluído entretanto."
 msgstr[1] "{count} de dispositivos foram deixados de fora: foram movidos ou excluídos entretanto."
 msgstr[2] "{count} dispositivos foram deixados de fora: foram movidos ou excluídos entretanto."
+
+msgid "Program Linked Devices"
+msgstr "Programar Dispositivos Vinculados"
+
+msgid "Partial Download"
+msgstr "Programação Parcial"
+
+msgid "Full Download"
+msgstr "Programação Completa"
+
+msgid "Only with a Pending Download"
+msgstr "Apenas com Programação Pendente"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Nenhum dispositivo vinculado pode ser programado: precisa de um endereço individual e de dados do produto."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} dispositivo vinculado é ignorado: não tem endereço individual ou dados do produto."
+msgstr[1] "{count} de dispositivos vinculados são ignorados: não têm endereço individual ou dados do produto."
+msgstr[2] "{count} dispositivos vinculados são ignorados: não têm endereço individual ou dados do produto."
 
 msgid "{needed} of {supplied}"
 msgstr "{needed} de {supplied}"

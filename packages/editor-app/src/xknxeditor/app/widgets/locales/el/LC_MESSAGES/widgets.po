@@ -500,3 +500,15 @@ msgid "{count} of them has the flag “{flag}” off, so Health does not count i
 msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
 msgstr[0] "{count} από αυτά έχει ανενεργό το flag «{flag}», γι' αυτό ο Έλεγχος Κατάστασης δεν το μετρά."
 msgstr[1] "{count} από αυτά έχουν ανενεργό το flag «{flag}», γι' αυτό ο Έλεγχος Κατάστασης δεν τα μετρά."
+
+msgid "Input (receives)"
+msgstr "Είσοδος (λαμβάνει)"
+
+msgid "Output (sends)"
+msgstr "Έξοδος (στέλνει)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Είσοδος και έξοδος (στέλνει και λαμβάνει)"
+
+msgid "Neither sends nor receives"
+msgstr "Ούτε στέλνει ούτε λαμβάνει"

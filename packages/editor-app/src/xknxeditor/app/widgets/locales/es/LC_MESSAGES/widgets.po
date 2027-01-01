@@ -510,3 +510,15 @@ msgid_plural "{count} of them have the flag “{flag}” off, so Health does not
 msgstr[0] "{count} de ellos tiene desactivado el indicador «{flag}», por lo que Comprobación no lo cuenta."
 msgstr[1] "{count} de ellos tienen desactivado el indicador «{flag}», por lo que Comprobación no los cuenta."
 msgstr[2] "{count} de ellos tienen desactivado el indicador «{flag}», por lo que Comprobación no los cuenta."
+
+msgid "Input (receives)"
+msgstr "Entrada (recibe)"
+
+msgid "Output (sends)"
+msgstr "Salida (envía)"
+
+msgid "Input and output (sends and receives)"
+msgstr "Entrada y salida (envía y recibe)"
+
+msgid "Neither sends nor receives"
+msgstr "No envía ni recibe"

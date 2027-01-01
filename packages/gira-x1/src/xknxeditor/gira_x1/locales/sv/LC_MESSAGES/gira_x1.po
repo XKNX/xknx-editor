@@ -1,0 +1,271 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "Öppna logikprojekt…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "Ett .gpa-projekt från Gira Project Assistant eller en export från X1"
+
+msgid "Save Edited Logic As…"
+msgstr "Spara redigerad logik som…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "Ändringarna skrivs till en ny fil; den öppnade filen förblir oförändrad. AI-verktyg redigerar logiken, datapunkterna och panelerna via MCP."
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Gira-projekt (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "Ingen logik är inläst. Öppna ett .gpa-projekt eller en export från X1."
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} ändring är inte sparad"
+msgstr[1] "{count} ändringar är inte sparade"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "Projektet stängdes; {count} ändring i Gira X1-logiken sparades inte"
+msgstr[1] "Projektet stängdes; {count} ändringar i Gira X1-logiken sparades inte"
+
+msgid "Logic Pages"
+msgstr "Logiksidor"
+
+msgid "Checks"
+msgstr "Kontroller"
+
+msgid "Group Addresses"
+msgstr "Gruppadresser"
+
+msgid "Name"
+msgstr "Namn"
+
+msgid "State"
+msgstr "Status"
+
+msgid "Nodes"
+msgstr "Block"
+
+msgid "Connections"
+msgstr "Anslutningar"
+
+msgid "Severity"
+msgstr "Allvarlighetsgrad"
+
+msgid "Code"
+msgstr "Kod"
+
+msgid "Page"
+msgstr "Sida"
+
+msgid "Node"
+msgstr "Block"
+
+msgid "Message"
+msgstr "Meddelande"
+
+msgid "Address"
+msgstr "Adress"
+
+msgid "Name in Project"
+msgstr "Namn i projektet"
+
+msgid "Data Points"
+msgstr "Datapunkter"
+
+msgid "Sent By"
+msgstr "Skickas av"
+
+msgid "Triggers"
+msgstr "Utlöser"
+
+msgid "Use"
+msgstr "Användning"
+
+msgid "Runs"
+msgstr "Körs"
+
+msgid "Switched off"
+msgstr "Avstängd"
+
+msgid "On no device"
+msgstr "På ingen enhet"
+
+msgid "Error"
+msgstr "Fel"
+
+msgid "Warning"
+msgstr "Varning"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "No findings"
+msgstr "Inga fynd"
+
+msgid "Not in the project"
+msgstr "Inte i projektet"
+
+msgid "The running logic pages use no group addresses."
+msgstr "Logiksidorna som körs använder inga gruppadresser."
+
+msgid "Sends on it"
+msgstr "Sänder på den"
+
+msgid "Triggered by it"
+msgstr "Utlöses av den"
+
+msgid "Logic loaded: {name}"
+msgstr "Logik inläst: {name}"
+
+msgid "Logic saved to {path}"
+msgstr "Logik sparad i {path}"
+
+msgid "Discard Logic Edits"
+msgstr "Ignorera logikändringar"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "Den inlästa logiken har ändringar som inte är sparade. Öppna den andra filen och ignorera dem?"
+
+msgid "Discard and Open"
+msgstr "Ignorera och öppna"
+
+msgid "Loading the Gira X1 logic"
+msgstr "Läser in Gira X1-logiken"
+
+msgid "Saving the Gira X1 logic"
+msgstr "Sparar Gira X1-logiken"
+
+msgid "Tiles"
+msgstr "Paneler"
+
+msgid "Sends On"
+msgstr "Skickar på"
+
+msgid "Reads From"
+msgstr "Läser från"
+
+msgid "Listens To"
+msgstr "Lyssnar på"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Logical Name"
+msgstr "Logiskt namn"
+
+msgid "Device"
+msgstr "Apparat"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "New Name"
+msgstr "Nytt namn"
+
+msgid "Timers"
+msgstr "Timers"
+
+msgid "Rooms"
+msgstr "Rum"
+
+msgid "Check"
+msgstr "Kontroll"
+
+msgid "Details"
+msgstr "Detaljer"
+
+msgid "The project has no KNX data points."
+msgstr "Projektet har inga KNX-datapunkter."
+
+msgid "The project has no tiles."
+msgstr "Projektet har inga paneler."
+
+msgid "Same"
+msgstr "Samma"
+
+msgid "Different"
+msgstr "Olika"
+
+msgid "Only the spaces differ"
+msgstr "Bara mellanslagen skiljer sig"
+
+msgid "Its group addresses have different names"
+msgstr "Dess gruppadresser har olika namn"
+
+msgid "Another data point sends on its group address too"
+msgstr "En annan datapunkt skickar också på dess gruppadress"
+
+msgid "Take Names from the KNX Project…"
+msgstr "Hämta namn från KNX-projektet…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "Byter namn på datapunkterna vars gruppadress har ett annat namn i KNX-projektet. Deras logiska namn står kvar, så paneler och logik behåller dem."
+
+msgid "Take Names from the KNX Project"
+msgstr "Hämta namn från KNX-projektet"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} datapunkt får namnet på sin gruppadress i KNX-projektet."
+msgstr[1] "{count} datapunkter får namnen på sina gruppadresser i KNX-projektet."
+
+msgid "Rename"
+msgstr "Byt namn"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "{count} datapunkt har bytt namn"
+msgstr[1] "{count} datapunkter har bytt namn"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "Datapunkterna har ändrats under tiden; titta på deras namn igen."
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "Datapunkterna i Gira X1 byter namn"
+
+msgid "Export CSV…"
+msgstr "Exportera CSV…"
+
+msgid "Export Data Points"
+msgstr "Exportera datapunkter"
+
+msgid "Data points exported to {path}"
+msgstr "Datapunkter exporterade till {path}"
+
+msgid "Data Points and Tiles"
+msgstr "Datapunkter och paneler"
+
+msgid "Data points of different types on one address"
+msgstr "Datapunkter av olika typer på en adress"
+
+msgid "Several data points send on one address"
+msgstr "Flera datapunkter skickar på en adress"
+
+msgid "Data point without a group address"
+msgstr "Datapunkt utan gruppadress"
+
+msgid "Data point nothing uses"
+msgstr "Datapunkt som inget använder"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "Plats i en panel utan länkad datapunkt"
+
+msgid "Password of the Gira Project"
+msgstr "Lösenord för Gira-projektet"
+
+msgid "The file is protected by a password."
+msgstr "Filen är skyddad med ett lösenord."
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "Öppnad med sitt lösenord; den redigerade logiken sparas utan."

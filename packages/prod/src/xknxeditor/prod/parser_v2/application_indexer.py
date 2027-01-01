@@ -23,6 +23,9 @@ from xknxeditor.namespaces.intermediate.parameter_calculation_t import (
     ParameterCalculation,
 )
 from xknxeditor.namespaces.intermediate.parameter_ref_t import ParameterRef
+from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
+    ParameterTypeTypeText,
+)
 from xknxeditor.namespaces.intermediate.parameter_validation_t import (
     ParameterValidation,
 )
@@ -276,6 +279,26 @@ class ApplicationIndexer:
             return pr.value
         base = self.parameters.get(pr.ref_id)
         return base.value if base is not None else None
+
+    def initial_texts(self) -> dict[str, str]:
+        """The text a new device starts with, by ParameterRef: its ``InitialValue``, else that
+        of its parameter. Only of text parameters, and only where it differs from
+        :meth:`default_value`; one that is empty or has a placeholder (``{{Name}}``) is left
+        out."""
+        texts: dict[str, str] = {}
+        for ref_id, pr in self.parameter_refs.items():
+            text = pr.initial_value
+            if not text:
+                base = self.parameters.get(pr.ref_id)
+                text = base.initial_value if base is not None else None
+            if (
+                text
+                and "{{" not in text
+                and text != self.default_value(ref_id)
+                and isinstance(self.type_of(ref_id), ParameterTypeTypeText)
+            ):
+                texts[ref_id] = text
+        return texts
 
     def type_of(self, ref_id: str) -> object | None:
         """The ParameterType restriction (TypeNumber, TypeText, ...) of a ParameterRef."""

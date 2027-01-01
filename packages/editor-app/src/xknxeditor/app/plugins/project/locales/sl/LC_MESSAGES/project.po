@@ -1336,6 +1336,9 @@ msgstr "Ta naprava potrebuje matične podatke KNX, ki jih še ni bilo mogoče pr
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Nezdružljiva različica maske: {found} namesto {expected}"
 
+msgid "The application is from the manufacturer {expected}, but the device that answered is from {found}. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Aplikacija je proizvajalca {expected}, naprava, ki se je odzvala, pa je proizvajalca {found}. Njena aplikacija ni bila spremenjena. Preverite, ali je to prava naprava in ali njenega naslova ne uporablja druga naprava."
+
 msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
 msgstr "Naprava, ki se je odzvala, je druge vrste kot naprava v projektu. Njena aplikacija ni bila spremenjena. Preverite, ali je to prava naprava in ali njenega naslova ne uporablja druga naprava."
 
@@ -7592,6 +7595,28 @@ msgstr[0] "{count} naprava je bila izpuščena: medtem je bila premaknjena ali i
 msgstr[1] "{count} napravi sta bili izpuščeni: medtem sta bili premaknjeni ali izbrisani."
 msgstr[2] "{count} naprave so bile izpuščene: medtem so bile premaknjene ali izbrisane."
 msgstr[3] "{count} naprav je bilo izpuščenih: medtem so bile premaknjene ali izbrisane."
+
+msgid "Program Linked Devices"
+msgstr "Programiraj povezane naprave"
+
+msgid "Partial Download"
+msgstr "Delno programiranje"
+
+msgid "Full Download"
+msgstr "Popolno programiranje"
+
+msgid "Only with a Pending Download"
+msgstr "Samo s čakajočim programiranjem"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Nobene povezane naprave ni mogoče programirati: potrebuje fizični naslov in podatke o izdelku."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} povezana naprava je izpuščena: nima fizičnega naslova ali podatkov o izdelku."
+msgstr[1] "{count} povezani napravi sta izpuščeni: nimata fizičnega naslova ali podatkov o izdelku."
+msgstr[2] "{count} povezane naprave so izpuščene: nimajo fizičnega naslova ali podatkov o izdelku."
+msgstr[3] "{count} povezanih naprav je izpuščenih: nimajo fizičnega naslova ali podatkov o izdelku."
 
 msgid "{needed} of {supplied}"
 msgstr "{needed} od {supplied}"

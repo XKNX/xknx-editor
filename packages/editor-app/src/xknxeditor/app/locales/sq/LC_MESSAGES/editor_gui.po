@@ -250,6 +250,9 @@ msgstr "Në aplikacionin ChatGPT në këtë kompjuter, hapni Cilësimet > Server
 msgid "Enter this command in a terminal:"
 msgstr "Shkruani këtë komandë në një terminal:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Ose shkruani këtë komandë në një terminal. ChatGPT dhe Codex përdorin të njëjtat cilësime:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Shtoni këtë në skedarin {file}, pastaj rinisni aplikacionin:"
 
@@ -1657,6 +1660,12 @@ msgstr "U eksportua përmes ETS-së dhe u certifikua për {name}."
 
 msgid "Add the project to ETS 6 instead of saving a file"
 msgstr "Shto projektin në ETS 6 në vend që të ruash një skedar"
+
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "Zëvendëso një gjendje të mëparshme të projektit në ETS 6"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "ETS 6 do të ketë pastaj vetëm këtë gjendje: çfarë është ndryshuar atje që atëherë humbet, edhe çelësat e pajisjeve KNX Secure të programuara atje."
 
 msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
 msgstr "Projekti tani është në ETS 6 me ID-në {project}, i licencuar për {name}. Hapeni në ETS 6."

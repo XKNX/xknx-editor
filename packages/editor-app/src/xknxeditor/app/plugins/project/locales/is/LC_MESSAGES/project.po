@@ -1321,6 +1321,9 @@ msgstr "Þetta tæki þarf KNX-grunngögnin, sem ekki hefur enn tekist að sækj
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Ósamhæf útgáfa masks: {found} í stað {expected}"
 
+msgid "The application is from the manufacturer {expected}, but the device that answered is from {found}. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Forritið er frá framleiðandanum {expected}, en tækið sem svaraði er frá {found}. Forriti þess var ekki breytt. Athugaðu hvort þetta sé rétta tækið og að ekkert annað tæki noti vistfang þess."
+
 msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
 msgstr "Tækið sem svaraði er af annarri gerð en tækið í verkefninu. Forriti þess var ekki breytt. Athugaðu hvort þetta sé rétta tækið og að ekkert annað tæki noti vistfang þess."
 
@@ -7369,6 +7372,26 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} tæki var sleppt: það var fært eða því eytt í millitíðinni."
 msgstr[1] "{count} tækjum var sleppt: þau voru færð eða þeim eytt í millitíðinni."
+
+msgid "Program Linked Devices"
+msgstr "Forrita tengd tæki"
+
+msgid "Partial Download"
+msgstr "Niðurhleðsla að hluta"
+
+msgid "Full Download"
+msgstr "Full niðurhleðsla"
+
+msgid "Only with a Pending Download"
+msgstr "Aðeins með forritun í bið"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Ekki er hægt að forrita neitt tengt tæki: það þarf einstaklingsvistfang og vörugögn."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} tengdu tæki er sleppt: það vantar einstaklingsvistfang eða vörugögn."
+msgstr[1] "{count} tengdum tækjum er sleppt: þau vantar einstaklingsvistfang eða vörugögn."
 
 msgid "{needed} of {supplied}"
 msgstr "{needed} af {supplied}"

@@ -82,12 +82,14 @@ def filter_pairs(filters: list[str] | None) -> list[tuple[str, list[str]]]:
     return pairs
 
 
-def _suffix(patterns: list[str]) -> str:
-    """The extension a save adds when the name has none: ``.knxproj`` for ``*.knxproj``."""
-    for pattern in patterns:
-        if pattern.startswith("*.") and not any(c in pattern[2:] for c in "*?["):
-            return pattern[1:]
-    return ""
+def _suffixes(patterns: list[str]) -> list[str]:
+    """The extensions of a file type: ``.knxproj`` for ``*.knxproj``. A save adds the first one
+    to a name that has none of them."""
+    return [
+        pattern[1:]
+        for pattern in patterns
+        if pattern.startswith("*.") and not any(c in pattern[2:] for c in "*?[")
+    ]
 
 
 def _modified(timestamp: float) -> str:
@@ -775,9 +777,9 @@ class WebSaveFile(WebDialog):
         folder, name = typed[0], safe_name(typed[1])
         chosen = int(event.get("filter", 0) or 0)
         patterns = self.filters[chosen][1] if 0 <= chosen < len(self.filters) else []
-        suffix = _suffix(patterns)
-        if suffix and not name.lower().endswith(suffix.lower()):
-            name += suffix
+        suffixes = _suffixes(patterns)
+        if suffixes and not name.lower().endswith(tuple(x.lower() for x in suffixes)):
+            name += suffixes[0]
         return folder / safe_name(name)  # not too long with the extension either
 
     def _accept(self, event: dict[str, Any]) -> bool:

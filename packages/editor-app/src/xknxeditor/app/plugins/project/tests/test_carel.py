@@ -26,6 +26,26 @@ def value(proj, node_id, name):
     return current.get_param_value(carel_keys(current)[name])
 
 
+# The priority, the description and the two texts set on a group object.
+NOTED = ("High", "Note", "Own name", "Own function")
+NOTHING = (None, None, None, None)
+_OWN = ("priority", "description_override", "text_override", "function_text_override")
+
+
+def own(proj, node_id, number):
+    """What is stored for the group object, not what it has from the application."""
+    row = proj._find_com_object_row(com_object(proj, node_id, number).db_id)
+    return tuple(getattr(row, name) for name in _OWN)
+
+
+def set_own(proj, node_id, number, values):
+    row = proj._find_com_object_row(com_object(proj, node_id, number).db_id)
+    proj._svc.set_fields(
+        proj._pid, [["com_object", row.id, dict(zip(_OWN, values, strict=True))]]
+    )
+    proj._bump_device(node_id)
+
+
 def test_a_gateway_is_recognized(carel):
     proj, node_id = carel
     assert proj.is_carel(device(proj, node_id))
@@ -118,8 +138,11 @@ def test_delete_moves_flags_types_and_links(carel):
     proj.set_flag(
         device(proj, node_id), com_object(proj, node_id, 2).id, "read_on_init", True
     )
+    set_own(proj, node_id, 2, NOTED)
     with pytest.raises(CarelConfirmation):
         proj.carel_delete(node_id, 1)
+    before = {n: own(proj, node_id, n) for n in (1, 2, 3)}
+    assert before == {1: NOTHING, 2: NOTED, 3: NOTHING}
     steps = len(proj.history())
     proj.carel_delete(node_id, 1, confirmed=True)
     assert len(proj.history()) == steps + 1
@@ -136,13 +159,60 @@ def test_delete_moves_flags_types_and_links(carel):
     assert last.datapoint_type_override == "DPST-5-1"
     assert not last.flags.update
     assert {co.number for co in device(proj, node_id).com_objects} == {1, 2}
+    assert [own(proj, node_id, n) for n in (1, 2)] == [NOTED, NOTHING]
+    assert (moved.priority, moved.description) == ("High", "Note")
+    assert (moved.name, moved.function_text) == ("Own name", "Own function")
+    assert (last.priority, last.description) == ("Low", "")
     proj.undo()
+    assert {n: own(proj, node_id, n) for n in (1, 2, 3)} == before
     assert [p.varname for p in proj.carel(node_id).datapoints] == [
         "Temp",
         "Hours",
         "Temp",
     ]
     assert proj.get_links_for_com_object(com_object(proj, node_id, 1).db_id)
+
+
+@pytest.mark.parametrize("sizes", ["same", "different"])
+def test_delete_moves_what_was_set_on_each_object(carel, sizes):
+    proj, node_id = carel
+    imported(proj, node_id)
+    for variable in (0, 0, 0, 0):
+        proj.carel_add(node_id, variable)
+    if sizes == "different":
+        for number, token in ((2, "DPT-9"), (3, "DPT-1"), (4, "DPT-14")):
+            proj.carel_set_knx_type(node_id, number, token)
+    third = ("Alert", "Third", None, "Status")
+    # The second has nothing of its own: it must not get what the first had.
+    set_own(proj, node_id, 1, NOTED)
+    set_own(proj, node_id, 3, third)
+    before = {n: own(proj, node_id, n) for n in (1, 2, 3, 4)}
+    assert before == {1: NOTED, 2: NOTHING, 3: third, 4: NOTHING}
+    steps = len(proj.history())
+    proj.carel_delete(node_id, 1)
+    assert len(proj.history()) == steps + 1
+    assert [own(proj, node_id, n) for n in (1, 2, 3)] == [NOTHING, third, NOTHING]
+    first = com_object(proj, node_id, 1)
+    assert (first.priority, first.description) == ("Low", "")
+    assert first.name != "Own name"
+    proj.undo()
+    assert {n: own(proj, node_id, n) for n in (1, 2, 3, 4)} == before
+    proj.redo()
+    assert [own(proj, node_id, n) for n in (1, 2, 3)] == [NOTHING, third, NOTHING]
+
+
+def test_a_deleted_datapoint_leaves_nothing_behind(carel):
+    proj, node_id = carel
+    imported(proj, node_id)
+    for variable in (0, 0):
+        proj.carel_add(node_id, variable)
+    set_own(proj, node_id, 2, NOTED)
+    proj.carel_delete(node_id, 2)  # the last one: no other moves
+    assert own(proj, node_id, 1) == NOTHING
+    # A new datapoint on the object of the deleted one.
+    assert proj.carel_add(node_id, 0) == 2
+    assert own(proj, node_id, 2) == NOTHING
+    assert com_object(proj, node_id, 2).priority == "Low"
 
 
 def test_a_refused_link_leaves_the_datapoints_as_they_were(carel, monkeypatch):
@@ -153,6 +223,7 @@ def test_a_refused_link_leaves_the_datapoints_as_they_were(carel, monkeypatch):
     ga = proj.create_group_address_value(2051)
     assert ga is not None
     proj.link_com_object_to_ga(com_object(proj, node_id, 2).db_id, ga)
+    set_own(proj, node_id, 2, NOTED)
     steps = len(proj.history())
 
     def refuse(_co, _ga, _sending=False, *, on_refused=None):
@@ -165,6 +236,7 @@ def test_a_refused_link_leaves_the_datapoints_as_they_were(carel, monkeypatch):
     assert len(proj.history()) == steps
     assert [p.varname for p in proj.carel(node_id).datapoints] == ["Temp", "Hours"]
     assert value(proj, node_id, "objParam_varname_0") == "Temp"
+    assert [own(proj, node_id, n) for n in (1, 2)] == [NOTHING, NOTED]
     links = proj.get_links_for_com_object(com_object(proj, node_id, 2).db_id)
     assert [a.group_address_id for a in links] == [ga]
 
@@ -215,6 +287,7 @@ def test_a_datapoint_without_a_stored_object_moves_in_like_a_new_one(
     proj.set_flag(
         device(proj, node_id), com_object(proj, node_id, 1).id, "read_on_init", True
     )
+    set_own(proj, node_id, 1, NOTED)
     found = mixin._object_of
     monkeypatch.setattr(
         mixin,
@@ -229,6 +302,7 @@ def test_a_datapoint_without_a_stored_object_moves_in_like_a_new_one(
     flags = {f: getattr(moved.flags, f) for f in rules.flags_for_access(point.access)}
     assert flags == rules.flags_for_access(point.access)
     assert not flags["write"] and not flags["read_on_init"]
+    assert own(proj, node_id, 1) == NOTHING
 
 
 def test_descriptions_in_the_region_of_the_product_language(monkeypatch):
@@ -274,6 +348,33 @@ def test_knx_type_of_another_size_asks_and_keeps_the_flags(carel):
             proj.carel_set_knx_type(node_id, 1, token)
     with pytest.raises(ValueError):
         proj.carel_set_knx_type(node_id, 4, "DPT-9")
+
+
+def test_knx_type_of_another_size_keeps_what_was_set_on_the_object(carel):
+    proj, node_id = carel
+    imported(proj, node_id)
+    proj.carel_add(node_id, 0)
+    set_own(proj, node_id, 1, NOTED)
+    for token in ("DPT-9", "DPT-1"):
+        steps = len(proj.history())
+        old = com_object(proj, node_id, 1).id
+        proj.carel_set_knx_type(node_id, 1, token)
+        assert len(proj.history()) == steps + 1
+        co = com_object(proj, node_id, 1)
+        assert co.id != old
+        assert own(proj, node_id, 1) == NOTED
+        assert (co.priority, co.description, co.name, co.function_text) == NOTED
+    proj.undo()
+    proj.undo()
+    assert own(proj, node_id, 1) == NOTED
+
+
+def test_knx_type_of_another_size_sets_nothing_that_was_not_set(carel):
+    proj, node_id = carel
+    imported(proj, node_id)
+    proj.carel_add(node_id, 0)
+    proj.carel_set_knx_type(node_id, 1, "DPT-9")
+    assert own(proj, node_id, 1) == NOTHING
 
 
 def test_datapoint_settings(carel):

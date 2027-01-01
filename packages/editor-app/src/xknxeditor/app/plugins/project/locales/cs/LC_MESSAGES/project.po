@@ -1861,6 +1861,9 @@ msgstr "Toto zařízení potřebuje kmenová data KNX, která se zatím nepodař
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Nekompatibilní verze masky: {found} místo {expected}"
 
+msgid "The application is from the manufacturer {expected}, but the device that answered is from {found}. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Aplikace je od výrobce {expected}, ale zařízení, které odpovědělo, je od výrobce {found}. Jeho aplikace nebyla změněna. Zkontrolujte, zda jde o správné zařízení a zda jeho adresu nepoužívá jiné zařízení."
+
 msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
 msgstr "Zařízení, které odpovědělo, je jiného typu než zařízení v projektu. Jeho aplikace nebyla změněna. Zkontrolujte, zda jde o správné zařízení a zda jeho adresu nepoužívá jiné zařízení."
 
@@ -7454,6 +7457,27 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} přístroj byl vynechán: mezitím byl přesunut nebo smazán."
 msgstr[1] "{count} přístroje byly vynechány: mezitím byly přesunuty nebo smazány."
 msgstr[2] "{count} přístrojů bylo vynecháno: mezitím byly přesunuty nebo smazány."
+
+msgid "Program Linked Devices"
+msgstr "Programovat propojená zařízení"
+
+msgid "Partial Download"
+msgstr "Částečné nahrání"
+
+msgid "Full Download"
+msgstr "Úplné nahrání"
+
+msgid "Only with a Pending Download"
+msgstr "Pouze s čekajícím programováním"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Žádné propojené zařízení nelze naprogramovat: potřebuje individuální adresu a data produktu."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} propojené zařízení je vynecháno: nemá individuální adresu nebo data produktu."
+msgstr[1] "{count} propojená zařízení jsou vynechána: nemají individuální adresu nebo data produktu."
+msgstr[2] "{count} propojených zařízení je vynecháno: nemají individuální adresu nebo data produktu."
 
 msgid "{needed} of {supplied}"
 msgstr "{needed} z {supplied}"
