@@ -7265,3 +7265,14 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed}（電源の電流は不明）"
+
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "このテキストには保存できない文字が含まれています。何も変更されませんでした。"
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "ここに存在しないチャンネル {numbers} を除いて貼り付けました。"
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "ここに存在しないシーン {numbers} を除いて貼り付けました。"

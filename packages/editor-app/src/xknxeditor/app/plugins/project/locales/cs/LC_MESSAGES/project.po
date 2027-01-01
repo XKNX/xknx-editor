@@ -7493,3 +7493,18 @@ msgstr "{needed} z {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (proud napájecího zdroje neznámý)"
+
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "Tento text obsahuje znak, který nelze uložit. Nic nebylo změněno."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Vloženo bez kanálu {numbers}, který zde neexistuje."
+msgstr[1] "Vloženo bez kanálů {numbers}, které zde neexistují."
+msgstr[2] "Vloženo bez kanálů {numbers}, které zde neexistují."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Vloženo bez scény {numbers}, která zde neexistuje."
+msgstr[1] "Vloženo bez scén {numbers}, které zde neexistují."
+msgstr[2] "Vloženo bez scén {numbers}, které zde neexistují."

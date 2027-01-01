@@ -7381,3 +7381,16 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (güç kaynağının akımı bilinmiyor)"
+
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "Bu metinde kaydedilemeyen bir karakter var. Hiçbir şey değiştirilmedi."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Burada bulunmayan {numbers} numaralı kanal olmadan yapıştırıldı."
+msgstr[1] "Burada bulunmayan {numbers} numaralı kanallar olmadan yapıştırıldı."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Burada bulunmayan {numbers} numaralı sahne olmadan yapıştırıldı."
+msgstr[1] "Burada bulunmayan {numbers} numaralı sahneler olmadan yapıştırıldı."

@@ -7381,3 +7381,16 @@ msgstr "{needed} af {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (strømforsyningens strøm er ukendt)"
+
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "Denne tekst har et tegn, der ikke kan gemmes. Intet blev ændret."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Indsat uden kanal {numbers}, som ikke findes her."
+msgstr[1] "Indsat uden kanalerne {numbers}, som ikke findes her."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Indsat uden scene {numbers}, som ikke findes her."
+msgstr[1] "Indsat uden scenerne {numbers}, som ikke findes her."

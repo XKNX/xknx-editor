@@ -871,6 +871,67 @@ def copy_scene(values: Mapping[int, str], source: int, target: int) -> dict[int,
     }
 
 
+@dataclass(frozen=True, slots=True)
+class GiraGatewayLeftOut:
+    """Channels and scenes a pasted item names and the gateway does not have."""
+
+    channels: tuple[int, ...] = ()
+    scenes: tuple[int, ...] = ()
+
+    def __bool__(self) -> bool:
+        return bool(self.channels or self.scenes)
+
+
+def existing_members(
+    values: Mapping[int, str], steps: Sequence[GiraGatewayEffectStep]
+) -> tuple[tuple[GiraGatewayEffectStep, ...], GiraGatewayLeftOut]:
+    """``steps`` with only the channels and scenes ``values`` has, and what they lost."""
+    channels = {v.channel for step in steps for v in step.values}
+    scenes = {s for step in steps for s in step.scenes}
+    left_out = GiraGatewayLeftOut(
+        tuple(n for n in sorted(channels) if not _channel_exists(values, n)),
+        tuple(n for n in sorted(scenes) if not _scene_exists(values, n)),
+    )
+    return tuple(
+        replace(
+            step,
+            values=tuple(v for v in step.values if v.channel not in left_out.channels),
+            scenes=tuple(s for s in step.scenes if s not in left_out.scenes),
+        )
+        for step in steps
+    ), left_out
+
+
+def _channel_exists(values: Mapping[int, str], channel: int) -> bool:
+    return values.get(channel_parameter(channel, CHANNEL_ENABLED), "0") == "1"
+
+
+def _scene_exists(values: Mapping[int, str], scene: int) -> bool:
+    return values.get(scene * 1000 + SCENE_ENABLED, "0") == "1"
+
+
+def paste_scene(
+    source_values: Mapping[int, str],
+    values: Mapping[int, str],
+    source: int,
+    target: int,
+    *,
+    profile: GiraGatewayProfile = GIRA_TW,
+) -> tuple[dict[int, str], GiraGatewayLeftOut]:
+    """:func:`copy_scene` with only the channels ``values`` has, and those left out."""
+    result = copy_scene(source_values, source, target)
+    missing = tuple(
+        entry.channel
+        for entry in read_scene(source_values, source)
+        if not _channel_exists(values, entry.channel)
+    )
+    for channel in missing:
+        result.update(
+            set_scene_member(result, target, channel, included=False, profile=profile)
+        )
+    return result, GiraGatewayLeftOut(missing)
+
+
 def copy_effect(
     source_values: Mapping[int, str],
     values: Mapping[int, str],
@@ -878,16 +939,15 @@ def copy_effect(
     target: int,
     *,
     profile: GiraGatewayProfile = GIRA_TW,
-) -> dict[int, str]:
-    """Copy an effect and its schedule while repacking the destination's shared tables."""
+) -> tuple[dict[int, str], GiraGatewayLeftOut]:
+    """Copy an effect and its schedule while repacking the destination's shared tables. Channels
+    and scenes that ``values`` does not have are left out and returned."""
     bounded(source, 1, MAX_EFFECTS, "Source effect")
     bounded(target, 1, MAX_EFFECTS, "Target effect")
-    result = set_effect(
-        values,
-        target,
-        read_effect(source_values, source, profile=profile),
-        profile=profile,
+    steps, left_out = existing_members(
+        values, read_effect(source_values, source, profile=profile)
     )
+    result = set_effect(values, target, steps, profile=profile)
     for base in (
         EFFECT_NAME_BASE,
         EFFECT_REPEAT_BASE,
@@ -900,7 +960,7 @@ def copy_effect(
         n = EFFECT_SCHEDULE_BASE + source * 1000 + offset
         if n in source_values:
             result[EFFECT_SCHEDULE_BASE + target * 1000 + offset] = source_values[n]
-    return result
+    return result, left_out
 
 
 def renumber_ecg(

@@ -92,6 +92,7 @@ from xknxeditor.dali.gira_gateway_model import (
     SCENE_ENABLED,
     SCENE_NAME,
     GiraGatewayEffectValue,
+    GiraGatewayLeftOut,
     GiraGatewaySceneValue,
     channel_parameter,
     read_ecgs,
@@ -539,6 +540,12 @@ class GiraGatewayPanel:
                         _name_parameter(kind, number), ""
                     )
                 return
+            if command == "paste":
+                state.result = ""
+
+            def left_out(missing: GiraGatewayLeftOut) -> None:
+                state.result = M.GIRA_GATEWAY_LEFT_OUT(missing.channels, missing.scenes)
+
             self._edit(
                 state,
                 lambda shown: tree_action(
@@ -549,6 +556,7 @@ class GiraGatewayPanel:
                     number=number,
                     step=step,
                     group=shown.selected_group,
+                    on_left_out=left_out,
                 ),
             )
 

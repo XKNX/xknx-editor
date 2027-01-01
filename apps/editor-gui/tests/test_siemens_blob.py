@@ -22,6 +22,7 @@ from xknxeditor.app.plugin_blob_readers.siemens_dali.download import (
     compile_configuration,
 )
 from xknxeditor.app.plugin_params import CollectionBinding
+from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.prod.inflate import inflate
 
 _BLOB = Path(__file__).parent / "fixtures" / "siemens_n141_blob_para.dat"
@@ -239,3 +240,31 @@ def test_content_over_the_limit_is_refused(monkeypatch: pytest.MonkeyPatch) -> N
     download._compile_configuration.cache_clear()
     with pytest.raises(ValueError, match="Damaged Siemens DALI configuration"):
         download._compile_configuration(data, "M-0001_A-9837-10-0000")
+
+
+def test_a_name_xml_cannot_hold_is_refused() -> None:
+    data = _blob()
+    sections = reader.read(data)
+    row = next(p for p in _all_rows(sections) if p.value == "Group 1")
+    binding = next(s.collection for s in sections if s.collection is not None)
+    for attempt in (
+        lambda: writer.apply_edit(data, row.ref_id, "Ha\x01ll"),
+        lambda: writer.add_item(data, binding, binding.item_types[0][0], "Ha\x01ll"),
+    ):
+        with pytest.raises(writer.EditError) as refused:
+            attempt()
+        assert refused.value.reason == S.TEXT_NOT_SAVABLE
+
+
+def test_data_damaged_by_such_a_name_is_shown_and_can_be_corrected() -> None:
+    text = inflate(_blob()).decode("utf-16-le")
+    assert 'Value="Group 1"' in text
+    text = text.replace('Value="Group 1"', 'Value="Ha\x01ll"', 1)
+    compressor = zlib.compressobj(6, zlib.DEFLATED, -15)
+    damaged = compressor.compress(text.encode("utf-16-le")) + compressor.flush()
+    row = next(p for p in _all_rows(reader.read(damaged)) if p.value == "Ha ll")
+    assert compile_configuration(damaged, "M-0001_A-9837-11-449E").writes
+    corrected = writer.apply_edit(damaged, row.ref_id, "Hall")
+    ET.fromstring(inflate(corrected).decode("utf-16-le"))
+    values = {p.ref_id: p.value for p in _all_rows(reader.read(corrected))}
+    assert values[row.ref_id] == "Hall"

@@ -7384,3 +7384,16 @@ msgstr "{needed} από {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (άγνωστο ρεύμα τροφοδοτικού)"
+
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "Αυτό το κείμενο περιέχει έναν χαρακτήρα που δεν μπορεί να αποθηκευτεί. Δεν άλλαξε τίποτα."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Επικολλήθηκε χωρίς το κανάλι {numbers}, που δεν υπάρχει εδώ."
+msgstr[1] "Επικολλήθηκε χωρίς τα κανάλια {numbers}, που δεν υπάρχουν εδώ."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Επικολλήθηκε χωρίς τη σκηνή {numbers}, που δεν υπάρχει εδώ."
+msgstr[1] "Επικολλήθηκε χωρίς τις σκηνές {numbers}, που δεν υπάρχουν εδώ."

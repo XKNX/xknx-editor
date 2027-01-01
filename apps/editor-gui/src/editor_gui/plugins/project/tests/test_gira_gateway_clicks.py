@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -11,7 +12,14 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import gira_gateway as ui
 from editor_gui.strings import S as AppStrings
-from xknxeditor.app.gira_gateway import configuration, export_xml, parameter_defaults
+from xknxeditor.app.gira_gateway import (
+    configuration,
+    edit_configuration,
+    export_xml,
+    parameter_defaults,
+    save_configuration,
+)
+from xknxeditor.app.native_pages import confirmed_native_changes
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.dali.gira_gateway_model import (
     HIDE_ASSIGNED,
@@ -23,6 +31,7 @@ from xknxeditor.dali.gira_gateway_model import (
     read_ecgs,
     read_effect,
     read_scene,
+    set_effect,
 )
 
 from .gira_gateway_window import STAMP, GatewayWindow, entries
@@ -699,3 +708,88 @@ def test_the_page_is_drawn_on_after_a_number_that_does_not_exist_was_typed(
     window.inputs = {}
     window.frame(section=section)
     assert window.steps == history
+
+
+def _delete(window: GatewayWindow, **options: Any) -> None:
+    with confirmed_native_changes():
+        edit_configuration(window.project, window.device, enabled=False, **options)
+
+
+@pytest.mark.parametrize(
+    ("source", "target", "changed"),
+    [
+        ("scene-1-1-None", "scene-2-1-None", ("scene", 2)),
+        ("effect-2-1-None", "effect-1-1-None", ("effect", 1)),
+        ("step-2-1-None", "step-1-2-None", ("effect", 1)),
+    ],
+)
+def test_paste_leaves_out_what_was_deleted_and_says_so(
+    window: GatewayWindow, source: str, target: str, changed: tuple[str, int]
+) -> None:
+    def menu(row: str, entry: str) -> None:
+        window.frame(entry, menu=row)
+        assert window.clicked == entry, (row, window.messages)
+        window.frame()
+
+    steps = list(read_effect(window.values, 2))
+    steps[0] = replace(steps[0], scenes=(1, 2))
+    edit_configuration(
+        window.project, window.device, action="effect", number=2, steps=steps
+    )
+    menu(source, S.CONTEXT_COPY)
+    _delete(window, action="channel", number=35)
+    scenes: list[int] = []
+    if not source.startswith("scene"):
+        _delete(window, action="scene", number=2)
+        scenes.append(2)
+    before, history = window.values, window.steps
+    menu(target, S.CONTEXT_PASTE)
+    left_out = M.GIRA_GATEWAY_LEFT_OUT([35], scenes)
+    assert left_out in window.messages
+    if source.startswith("scene"):
+        assert [v.channel for v in read_scene(window.values, 2)] == [1]
+        assert read_scene(window.values, 2) == read_scene(before, 1)
+    else:
+        position = 1 if source.startswith("step") else 0
+        pasted = read_effect(window.values, 1)[position]
+        assert (pasted.values, pasted.scenes) == ((), (1,))
+        assert pasted.seconds == steps[0].seconds
+    check_one_step(window, before, history, changed)
+
+    # A paste that loses nothing takes the text away.
+    menu(target, S.CONTEXT_COPY)
+    menu(target, S.CONTEXT_PASTE)
+    assert left_out not in window.messages
+
+
+def test_a_deleted_channel_of_an_earlier_paste_can_be_taken_out(
+    window: GatewayWindow,
+) -> None:
+    def stored(steps: list[GiraGatewayEffectStep]) -> None:
+        save_configuration(
+            window.project, window.device, set_effect(window.values, 2, steps)
+        )
+
+    _delete(window, action="channel", number=35)
+    _delete(window, action="channel", number=2)
+    gone = tuple(GiraGatewayEffectValue(n, 50, 3000) for n in (2, 35))
+    stored([GiraGatewayEffectStep(gone, (3,)), GiraGatewayEffectStep()])
+    window.inputs = {M.E64_EFFECTS: 2}
+    window.do(section="effects")
+    window.inputs = {M.DALI_CHANNEL: 2}
+    window.do(S.GIRA_DALI_UNASSIGN)
+    step = read_effect(window.values, 2)[0]
+    assert [v.channel for v in step.values] == [35], window.messages
+
+    # None can be added, also not once more.
+    before = window.values
+    for steps, missing in (
+        ([step, GiraGatewayEffectStep((gone[0],))], "channels"),
+        ([step, GiraGatewayEffectStep((gone[1],))], "channels"),
+        ([step, GiraGatewayEffectStep(scenes=(3,))], "scenes"),
+    ):
+        with pytest.raises(ValueError, match=f"Create effect {missing} first"):
+            edit_configuration(
+                window.project, window.device, action="effect", number=2, steps=steps
+            )
+    assert window.values == before

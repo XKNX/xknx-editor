@@ -20,6 +20,7 @@ from xml.etree import ElementTree as ET
 from xknxeditor.app.plugin_blob_readers.dali_backup import (
     COLOUR_FADE,
     EDITABLE_ENUMS,
+    check_xml_text,
     parse_device,
     set_gc16_name,
 )
@@ -318,7 +319,7 @@ def _description(
         raise ValueError(S.E64_INVALID_SELECTION)
     if found[0].get("description", "") == value:
         return
-    _xml_text(value)
+    check_xml_text(value)
     validate_description(value, fmt)
     if fmt.complete or section == "templates":
         found[0].set("description", value)
@@ -460,7 +461,7 @@ def sync_parameters(device: Device, values: dict[str, str]) -> bytes | None:
             continue
         row = root.find(f"{section}/*[@index='{index}']")
         if row is not None and row.get("description", "") != value:
-            _xml_text(value)
+            check_xml_text(value)
             row.set("description", value)
             changed = True
     return ET.tostring(root, encoding="utf-16le") if changed else None
@@ -475,18 +476,6 @@ def ecg_names(device: Device) -> dict[int, str]:
         for e in document(entry[1]).findall("ecgs/ECG")
         if e.get("index", "").isdecimal()
     }
-
-
-def _xml_text(value: str) -> None:
-    from xknxeditor.app.plugins.project.messages import S
-
-    if any(
-        (cp < 32 and cp not in (9, 10, 13))
-        or 0xD800 <= cp <= 0xDFFF
-        or cp in (0xFFFE, 0xFFFF)
-        for cp in map(ord, value)
-    ):
-        raise ValueError(S.E64_INVALID_VALUE)
 
 
 @dataclass(frozen=True)
@@ -837,7 +826,7 @@ def _set(
         }
     if field not in allowed[section]:
         raise ValueError(S.E64_UNSUPPORTED_OPERATION)
-    _xml_text(value)
+    check_xml_text(value)
     if field in (
         "keepValue",
         "keepColor",

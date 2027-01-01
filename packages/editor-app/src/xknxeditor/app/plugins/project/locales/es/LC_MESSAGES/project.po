@@ -7498,3 +7498,18 @@ msgstr "{needed} de {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (corriente de la fuente de alimentación desconocida)"
+
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "Este texto contiene un carácter que no se puede guardar. No se ha cambiado nada."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Pegado sin el canal {numbers}, que no existe aquí."
+msgstr[1] "Pegado sin los canales {numbers}, que no existen aquí."
+msgstr[2] "Pegado sin los canales {numbers}, que no existen aquí."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Pegado sin la escena {numbers}, que no existe aquí."
+msgstr[1] "Pegado sin las escenas {numbers}, que no existen aquí."
+msgstr[2] "Pegado sin las escenas {numbers}, que no existen aquí."

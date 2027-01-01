@@ -7494,3 +7494,18 @@ msgstr "{needed} из {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (ток блока питания неизвестен)"
+
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "В этом тексте есть символ, который нельзя сохранить. Ничего не изменено."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Вставлено без канала {numbers}, которого здесь нет."
+msgstr[1] "Вставлено без каналов {numbers}, которых здесь нет."
+msgstr[2] "Вставлено без каналов {numbers}, которых здесь нет."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Вставлено без сцены {numbers}, которой здесь нет."
+msgstr[1] "Вставлено без сцен {numbers}, которых здесь нет."
+msgstr[2] "Вставлено без сцен {numbers}, которых здесь нет."

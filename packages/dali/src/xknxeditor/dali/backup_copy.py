@@ -5,6 +5,7 @@ from __future__ import annotations
 from xml.etree import ElementTree as ET
 
 from xknxeditor.dali.model import GROUP_MISSING, SHORT_ADDR_UNASSIGNED
+from xknxeditor.namespaces.xml_text import readable_utf16
 
 _SCENES_AND_TEMPLATES = {
     "scenes/Scene": "SceneItem",
@@ -36,7 +37,7 @@ def for_another_gateway(
     ``ValueError`` for data that is no such backup."""
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True))
     try:
-        root = ET.fromstring(data, parser=parser)
+        root = ET.fromstring(readable_utf16(data), parser=parser)
     except (ValueError, ET.ParseError) as exc:
         raise ValueError(f"invalid DALI configuration: {exc}") from exc
     if root.tag != "device" or root.get("type") not in ("gc16", "e64pro"):

@@ -296,6 +296,34 @@ class ProjectMessages:
         return _("Invalid value.")
 
     @property
+    def TEXT_NOT_SAVABLE(self) -> str:
+        return _("This text has a character that cannot be saved. Nothing was changed.")
+
+    def GIRA_GATEWAY_LEFT_OUT(
+        self, channels: Sequence[int], scenes: Sequence[int]
+    ) -> str:
+        """What a pasted scene, effect or step does not have, as the gateway has no such channel
+        or scene."""
+        lines: list[str] = []
+        if channels:
+            lines.append(
+                _.plural(
+                    "Pasted without channel {numbers}, which does not exist here.",
+                    "Pasted without channels {numbers}, which do not exist here.",
+                    len(channels),
+                ).format(numbers=", ".join(map(str, channels)))
+            )
+        if scenes:
+            lines.append(
+                _.plural(
+                    "Pasted without scene {numbers}, which does not exist here.",
+                    "Pasted without scenes {numbers}, which do not exist here.",
+                    len(scenes),
+                ).format(numbers=", ".join(map(str, scenes)))
+            )
+        return "\n".join(lines)
+
+    @property
     def E64_INVALID_COLOR(self) -> str:
         return _("Invalid or unsupported color value.")
 

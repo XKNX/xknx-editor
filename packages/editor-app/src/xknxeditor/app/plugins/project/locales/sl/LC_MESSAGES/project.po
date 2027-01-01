@@ -7632,3 +7632,20 @@ msgstr "{needed} od {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (tok napajalnika neznan)"
+
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "To besedilo vsebuje znak, ki ga ni mogoče shraniti. Nič ni bilo spremenjeno."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Prilepljeno brez kanala {numbers}, ki tukaj ne obstaja."
+msgstr[1] "Prilepljeno brez kanalov {numbers}, ki tukaj ne obstajata."
+msgstr[2] "Prilepljeno brez kanalov {numbers}, ki tukaj ne obstajajo."
+msgstr[3] "Prilepljeno brez kanalov {numbers}, ki tukaj ne obstajajo."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Prilepljeno brez scene {numbers}, ki tukaj ne obstaja."
+msgstr[1] "Prilepljeno brez scen {numbers}, ki tukaj ne obstajata."
+msgstr[2] "Prilepljeno brez scen {numbers}, ki tukaj ne obstajajo."
+msgstr[3] "Prilepljeno brez scen {numbers}, ki tukaj ne obstajajo."

@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -11,6 +12,7 @@ from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
     import_configuration,
     rows,
 )
+from xknxeditor.app.plugins.project.messages import S
 
 FIXTURE = (
     next(p for p in Path(__file__).parents if (p / "packages/dali").exists())
@@ -383,3 +385,26 @@ def test_dca_errors_are_translated():
             )
     finally:
         strings.set_locale("en")
+
+
+def test_a_name_xml_cannot_hold_is_refused_and_damaged_data_can_be_corrected():
+    from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit
+
+    data = FIXTURE.read_bytes()
+    for section in ("groups", "ecgs"):
+        ref = f"dali_backup:Dalie64-Backup-Store:{section}:0:description"
+        with pytest.raises(ValueError, match=re.escape(S.TEXT_NOT_SAVABLE)):
+            apply_edit(data, ref, "Ha\x01ll")
+    for section in ("scenes", "effects", "templates"):
+        edit = Edit(section, "0", "description", value="Ha\x01ll")
+        with pytest.raises(ValueError, match=re.escape(S.TEXT_NOT_SAVABLE)):
+            apply(data, edit)
+    ref = "dali_backup:Dalie64-Backup-Store:groups:0:description"
+    damaged = apply_edit(data, ref, "HaXll").replace(
+        "HaXll".encode("utf-16-le"), "Ha\x01ll".encode("utf-16-le")
+    )
+    group = document(damaged).find("groups/*[@index='0']")
+    assert group is not None and group.get("description") == "Ha ll"
+    corrected = document(apply_edit(damaged, ref, "Hall"))
+    group = corrected.find("groups/*[@index='0']")
+    assert group is not None and group.get("description") == "Hall"
