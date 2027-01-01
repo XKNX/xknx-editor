@@ -238,6 +238,9 @@ def _sealer(cipher: ProjectCipher) -> tuple[Callable[[str], str], Callable[[str]
         return cipher.seal(escape(text, _ATTRIBUTE_ENTITIES))
 
     def xml(text: str) -> str:
+        if not text.lstrip().startswith("<"):
+            # A text of the user (a name, a description) that only looks like an attribute.
+            return text
         return _ATTRIBUTE.sub(
             lambda m: (
                 m.group()
