@@ -1790,7 +1790,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         not raw_value. Configuration JSON import/export continues to use stored raw values.
         Identify the device by node_id OR device_address. Returns {ref_id, value, changed}:
         value as the device holds it afterwards (a row the change replaces, e.g. a renamed
-        picture's name, reports the value given); changed: whether the project changed."""
+        picture's name, reports the value given); changed: whether the project changed. When
+        group objects went with the change, lost_links lists the group address links that went
+        with them, as project_set_parameter does: [{com_object_ref_id, group_address_id,
+        address}]; it is left out or empty when no link went."""
         require_project(ctx)
 
         def _set() -> dict[str, Any]:
@@ -1828,7 +1831,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 }
             edits = ParamEdits(ctx.api)
             try:
-                edits.handle_param_change(device, ref_id, value, raise_on_error=True)
+                with project.collect_lost_links() as lost:
+                    edits.handle_param_change(
+                        device, ref_id, value, raise_on_error=True
+                    )
             except ValueError as exc:
                 raise ToolError(str(exc)) from exc
             # A parameter edit can rebuild the device: read the value back from the new one.
@@ -1837,7 +1843,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 (p.value for s in after for p in s.parameters if p.ref_id == ref_id),
                 parameter.value,
             )
-            return {"ref_id": ref_id, "value": now, "changed": now != parameter.value}
+            result = {"ref_id": ref_id, "value": now, "changed": now != parameter.value}
+            return {**result, "lost_links": lost} if lost else result
 
         return ctx.run_locked(_set)
 

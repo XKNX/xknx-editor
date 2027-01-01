@@ -378,6 +378,8 @@ class ProjectService(
         self._types_set_inside: dict[int, str] | None = None
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
+        # The same links by their ids (see collect_lost_links).
+        self._lost_links_seen: list[dict[str, Any]] | None = None
         self._refuse_removed_links = False
         # The warnings about the edits tried in as_one_event, while it runs.
         self._warnings_of_attempt: list[Callable[[], None]] | None = None

@@ -517,6 +517,8 @@ class ParametersMixin(Declared):
         with self.noticing_outgrown():
             step()
         self._report_removed_links(device, removed)
+        if self._lost_links_seen is not None:
+            self._lost_links_seen.extend(device.last_lost_links)
         self._forget_replaced_inputs(device, changes)
         # Rebuild the device so that subsequent reads of ``parameter_instance_refs`` and
         # ``module_instances`` reflect the just-committed state. Without this, panels that
@@ -563,6 +565,19 @@ class ParametersMixin(Declared):
             yield collected
         finally:
             self._removed_links_seen = outer
+
+    @contextlib.contextmanager
+    def collect_lost_links(self) -> Generator[list[dict[str, Any]]]:
+        """Like :meth:`collect_removed_links`, but each link as in ``Device.last_lost_links``,
+        with the ids to link it again. Both can collect the same change. Unlike
+        ``last_lost_links`` it never holds the links of an earlier change, and it has those of
+        every parameter change made inside, also of rejected inputs accepted because of it."""
+        outer, collected = self._lost_links_seen, list[dict[str, Any]]()
+        self._lost_links_seen = collected
+        try:
+            yield collected
+        finally:
+            self._lost_links_seen = outer
 
     @contextlib.contextmanager
     def refuse_removed_links(self) -> Generator[None]:
