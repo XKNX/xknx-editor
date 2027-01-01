@@ -66,6 +66,7 @@ class _Bench:
         self.on_ui = ctx.run_on_ui
         self.project = ctx.api.project
         self.queue = ctx.api.operations.program_queue
+        self.tick = ctx.api.operations.tick
         self.node_id = node_id
         self.device = device
 
@@ -97,6 +98,11 @@ class _Bench:
     async def error(self, call: asyncio.Task[Any]) -> str:
         with pytest.raises(ToolError) as raised:
             async with asyncio.timeout(60):
+                while not call.done():
+                    # As each frame does: an operation that ends while another thread holds the
+                    # project is recorded by a later one.
+                    await asyncio.to_thread(self.on_ui, self.tick)
+                    await asyncio.sleep(0.01)
                 await call
         return str(raised.value)
 
