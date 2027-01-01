@@ -16,6 +16,7 @@ from xknxeditor.gira_x1.tests.gpa_support import (
     HALL_BRIGHTNESS,
     HALL_LIGHT,
     HALL_ROOM,
+    INTERNAL,
     KITCHEN_ROOM,
     LIGHT,
     LIGHT_ADDRESS,
@@ -26,7 +27,10 @@ from xknxeditor.gira_x1.tests.gpa_support import (
     SWITCH,
     SWITCH_ADDRESS,
     TILE,
+    channel_link,
     gpa,
+    internal_datapoint,
+    switch_times,
 )
 
 ROOT = f"projects/${PROJECT}"
@@ -366,3 +370,39 @@ def test_a_deleted_entry_cannot_be_read() -> None:
     assert name not in archive.names
     with pytest.raises(KeyError):
         archive.read(name)
+
+
+def test_the_switch_times_of_the_x1_are_timers() -> None:
+    found = read(gpa(), {**internal_datapoint(), **switch_times()}, None)
+    # The timer the X1 keeps ready without times or data points is none.
+    assert [t.name for t in found.timers] == ["Morning", "Evening"]
+    evening = found.timers[1]
+    assert evening.datapoints == (LIGHT, INTERNAL)
+    assert found.datapoint_name(INTERNAL) == "Door State"
+    assert found.datapoint_name(LIGHT) == "Kitchen Light"
+    (schedule,) = evening.schedules
+    assert (schedule.time, schedule.kind, schedule.recurrence) == ("", "dusk", "daily")
+    assert (schedule.offset, schedule.direction) == ("00:10:00", "after")
+    assert schedule.earliest == "18:00:00"
+    assert found.references[LIGHT].timers == ("Evening",)
+
+
+def test_a_slot_linked_to_an_internal_data_point_is_not_empty() -> None:
+    found = read(gpa(), internal_datapoint(), None)
+    slot = found.tiles[TILE].slots[1]
+    assert (slot.name, slot.datapoints, slot.others) == ("Status", (), (INTERNAL,))
+    assert found.datapoint_name(INTERNAL) == "Door State"
+    assert found.check.empty_slots == ()
+
+
+def test_an_internal_link_stored_below_the_data_point_only_is_read() -> None:
+    entries = internal_datapoint()
+    entries.pop(
+        next(n for n in entries if "/datapointviews/" in n and INTERNAL not in n)
+    )
+    assert read(gpa(), entries, None).tiles[TILE].slots[1].others == (INTERNAL,)
+
+
+def test_a_tile_of_a_channel_needs_no_data_points() -> None:
+    assert read(gpa(), {}, None).check.empty_slots == ((TILE, "Status"),)
+    assert read(gpa(), channel_link(), None).check.empty_slots == ()

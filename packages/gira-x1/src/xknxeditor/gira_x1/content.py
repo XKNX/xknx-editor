@@ -50,6 +50,8 @@ SECRET_PATH = re.compile(r"(/private-)[^/\s\"'<>]+(?=/)", re.IGNORECASE)
 _HIDDEN_USERS = frozenset({"System"})
 _PLACE_KINDS = frozenset({"Location", "Trade"})
 _TILE_LINKS = ("locations", "trades", "devices", "users")
+# The timers of the tiles, and the switch times of the X1.
+_TIMERS = ("FunctionTimer", "SwitchTimeSet")
 _SLOT = re.compile(r"/channelviews/\$[^/]+/datapointviews/\$[^/]+$")
 
 
@@ -211,6 +213,10 @@ class Archive:
                 found[link.uid].append(link.file)
         return {uid: tuple(files) for uid, files in found.items()}
 
+    def record_of(self, record_id: str) -> ET.Element | None:
+        """The record with this id, wherever it is."""
+        return self.record(self._by_id.get(record_id.lower(), ""))
+
     @cached_property
     def _by_id(self) -> Mapping[str, str]:
         return {
@@ -285,6 +291,8 @@ class Slot:
     type: str
     urn: str
     datapoints: tuple[str, ...]  # ids of the linked KNX data points
+    # Ids of other data points linked: the X1's internal ones, which have no group address.
+    others: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -314,6 +322,8 @@ class Tile:
     trades: tuple[str, ...]
     devices: tuple[str, ...]  # device names
     users: tuple[str, ...]  # user names
+    # Shows a channel of the device, such as an audio player: its slots need no data points.
+    shows_channel: bool
 
 
 @dataclass(frozen=True)
@@ -329,11 +339,15 @@ class Device:
 
 @dataclass(frozen=True)
 class Schedule:
-    time: str
-    kind: str
+    time: str  # "" at dawn and dusk
+    kind: str  # "pointInTime", "dawn" or "dusk"
     weekdays: str
     recurrence: str
     enabled: bool
+    # At dawn and dusk: how long "before" or "after" it, and the earliest time of day.
+    offset: str
+    direction: str
+    earliest: str
 
 
 @dataclass(frozen=True)
@@ -342,7 +356,7 @@ class Timer:
     id: str
     name: str
     tile: str  # name of the tile that shows it, "" if none
-    datapoints: tuple[str, ...]  # ids
+    datapoints: tuple[str, ...]  # ids, also of internal data points
     schedules: tuple[Schedule, ...]
 
 
@@ -417,6 +431,12 @@ class Content:
     changes: tuple[Change, ...]  # newest first
     references: Mapping[str, References]  # by data point id
     check: ProjectCheck
+    # Names of the data points without a group address that tiles and timers use, by id.
+    others: Mapping[str, str]
+
+    def datapoint_name(self, dp_id: str) -> str:
+        dp = self.datapoints.get(dp_id)
+        return dp.name if dp is not None else self.others.get(dp_id) or dp_id
 
     def place_name(self, place_id: str) -> str:
         place = self.places.get(place_id)
@@ -523,6 +543,11 @@ def _tiles(
         for _, target in archive.linked(dp.path, "datapointviews"):
             if _SLOT.search(target):
                 from_datapoints[target].append(dp.id)
+    from_others: dict[str, list[str]] = defaultdict(list)
+    for path in archive.records(r"/internaldatapoints/\$[^/]+$"):
+        for _, target in archive.linked(path, "datapointviews"):
+            if _SLOT.search(target):
+                from_others[target].append(entity_id(path))
     found: dict[str, Tile] = {}
     for path in archive.children(f"{archive.root}/channelviews"):
         element = archive.record(path)
@@ -534,6 +559,11 @@ def _tiles(
                 for _, target in archive.linked(slot_path, "knxdatapoints")
                 if target
             ] + from_datapoints.get(slot_path, [])
+            others = [
+                entity_id(target)
+                for link, target in archive.linked(slot_path)
+                if target and link.kind != "knxdatapoints"
+            ] + from_others.get(slot_path, [])
             slots.append(
                 Slot(
                     slot_path,
@@ -542,6 +572,7 @@ def _tiles(
                     text(slot, "DataPointTypeUrn").rsplit(".", 1)[-1],
                     text(slot, "DataPointUrn"),
                     tuple(dict.fromkeys(linked)),
+                    tuple(dict.fromkeys(others)),
                 )
             )
         targets: dict[str, list[str]] = defaultdict(list)
@@ -581,6 +612,7 @@ def _tiles(
                     key=str.casefold,
                 )
             ),
+            shows_channel=any(t for _, t in archive.linked(path, "channels")),
         )
     return found
 
@@ -624,6 +656,9 @@ def _schedule(element: ET.Element) -> Schedule:
         weekdays=next(iter(values["WeekDays"]), ""),
         recurrence=kinds[1] if len(kinds) > 1 else "",
         enabled=next(iter(values["Enabled"]), "").lower() != "false",
+        offset=next(iter(values["Offset"]), ""),
+        direction=next(iter(values["Direction"]), ""),
+        earliest=next(iter(values["AtEarliest"]), ""),
     )
 
 
@@ -631,9 +666,7 @@ def _timers(archive: Archive, tiles: Mapping[str, Tile]) -> tuple[Timer, ...]:
     found: list[Timer] = []
     for path in archive.records(r"/channels/\$[^/]+$"):
         element = archive.record(path)
-        if element is None or not text(element, "ChannelTypeUrn").endswith(
-            "FunctionTimer"
-        ):
+        if element is None or not text(element, "ChannelTypeUrn").endswith(_TIMERS):
             continue
         datapoints = tuple(
             dict.fromkeys(
@@ -642,6 +675,12 @@ def _timers(archive: Archive, tiles: Mapping[str, Tile]) -> tuple[Timer, ...]:
                 if local(e.tag) == "SceneDataPoint" and e.get("EntityId")
             )
         )
+        schedules = tuple(
+            _schedule(e) for e in element.iter() if local(e.tag) == "Timer"
+        )
+        if not datapoints and not schedules:
+            # One of the hundreds the X1 keeps ready, not set up.
+            continue
         shown = [
             tiles[entity_id(target)].name
             for _, target in archive.linked(path, "channelviewtrigger")
@@ -654,7 +693,7 @@ def _timers(archive: Archive, tiles: Mapping[str, Tile]) -> tuple[Timer, ...]:
                 text(element, "EntityName"),
                 shown[0] if shown else "",
                 datapoints,
-                tuple(_schedule(e) for e in element.iter() if local(e.tag) == "Timer"),
+                schedules,
             )
         )
     return tuple(found)
@@ -767,8 +806,9 @@ def _check(
         empty_slots=tuple(
             (tile.id, slot.name)
             for tile in tiles.values()
+            if not tile.shows_channel
             for slot in tile.slots
-            if not slot.datapoints
+            if not slot.datapoints and not slot.others
         ),
     )
 
@@ -793,6 +833,10 @@ def read(
         },
         key=str.casefold,
     )
+    others = {
+        *(i for t in tiles.values() for s in t.slots for i in s.others),
+        *(i for t in timers for i in t.datapoints if i not in datapoints),
+    }
     return Content(
         project_id=entity_id(archive.root),
         project_name=text(project, "EntityName") or text(project, "ProjectName"),
@@ -807,6 +851,7 @@ def read(
         changes=_changes(archive),
         references=references,
         check=_check(datapoints, tiles, references),
+        others={i: text(archive.record_of(i), "EntityName") for i in sorted(others)},
     )
 
 

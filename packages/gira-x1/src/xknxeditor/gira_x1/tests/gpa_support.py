@@ -342,6 +342,72 @@ def gpa() -> bytes:
     return buffer.getvalue()
 
 
+INTERNAL = "11111111-0000-4000-8000-0000000000c0"
+RESERVE_TIMER, EVENING = (f"11111111-0000-4000-8000-0000000000c{i}" for i in (1, 2))
+LINK_INTERNAL, LINK_CHANNEL = (
+    f"11111111-0000-4000-8000-0000000000c{i}" for i in (3, 4)
+)
+_CHANNELS = f"projects/${PROJECT}/projectparts/${PART}/devices/${DEVICE}/subdevices/${SUB}/channels"
+STATUS_PATH = f"projects/${PROJECT}/channelviews/${TILE}/datapointviews/${SLOT_STATUS}"
+
+
+def internal_datapoint() -> dict[str, bytes | None]:
+    """The data point "Door State" of the X1 itself (no group address), linked to the slot
+    Status."""
+    path = f"{_CHANNELS}/${CHANNEL}/internaldatapoints/${INTERNAL}"
+    return {
+        f"{path}.xml": _entity("InternalDataPoint", INTERNAL, "Door State"),
+        **_link(
+            "cv2id",
+            LINK_INTERNAL,
+            (STATUS_PATH, "datapointview", "internaldatapoints"),
+            (path, "internaldatapoint", "datapointviews"),
+        ),
+    }
+
+
+def switch_times() -> dict[str, bytes | None]:
+    """The timer "Evening" of the X1, 10 minutes after dusk but not before 18:00, which sends the
+    light and Door State, and one of the timers the X1 keeps ready for its tiles, not set up."""
+    return {
+        f"{_CHANNELS}/${EVENING}.xml": _entity(
+            "Channel",
+            EVENING,
+            "Evening",
+            "<conf:ChannelTypeUrn>de.gira.schema.channels.SwitchTimeSet</conf:ChannelTypeUrn>"
+            "<conf:Configuration><conf:SceneDataPoints>"
+            f'<conf:SceneDataPoint EntityId="{LIGHT}" />'
+            f'<conf:SceneDataPoint EntityId="{INTERNAL}" />'
+            "</conf:SceneDataPoints><conf:Timers><conf:Timer><conf:Enabled>true</conf:Enabled>"
+            "<conf:TimerType><conf:Type>dusk</conf:Type><conf:Offset>00:10:00</conf:Offset>"
+            "<conf:Direction>after</conf:Direction><conf:AtEarliest>18:00:00</conf:AtEarliest>"
+            "</conf:TimerType><conf:Recurrence><conf:Type>daily</conf:Type></conf:Recurrence>"
+            "<conf:Validity><conf:Type>begin</conf:Type></conf:Validity></conf:Timer>"
+            "</conf:Timers></conf:Configuration>",
+        ),
+        f"{_CHANNELS}/${RESERVE_TIMER}.xml": _entity(
+            "Channel",
+            RESERVE_TIMER,
+            "Function-Timer-2",
+            "<conf:ChannelTypeUrn>de.gira.schema.channels.FunctionTimer</conf:ChannelTypeUrn>"
+            "<conf:Configuration><conf:SceneDataPoints /><conf:Timers /></conf:Configuration>",
+        ),
+    }
+
+
+def channel_link() -> dict[str, bytes | None]:
+    """The tile shows a channel of the X1, as the tile of an audio player does."""
+    return {
+        f"{_CHANNELS}/${CHANNEL}.xml": _entity("Channel", CHANNEL, "Audio-1"),
+        **_link(
+            "ch2cv",
+            LINK_CHANNEL,
+            (f"projects/${PROJECT}/channelviews/${TILE}", "channelview", "channels"),
+            (f"{_CHANNELS}/${CHANNEL}", "channel", "channelviews"),
+        ),
+    }
+
+
 # A .gpa protected by the password "secret" (zip -P): only its project record, "Locked".
 LOCKED_GPA = (
     "UEsDBBQACQAIAJJun100t6cUeAAAAJ8AAAAPAAAAcHJvamVjdHMvJHAueG1sJfAiI/PSMKcbsFOER7UYsKEoLp+S"

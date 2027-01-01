@@ -189,11 +189,7 @@ def _tile_rows(content: Content) -> list[tuple[str, tuple[str, ...], str]]:
     for tile in content.tiles.values():
         slots = "; ".join(
             f"{slot.name}: "
-            + ", ".join(
-                content.datapoints[i].name
-                for i in slot.datapoints
-                if i in content.datapoints
-            )
+            + ", ".join(map(content.datapoint_name, (*slot.datapoints, *slot.others)))
             for slot in tile.slots
         )
         cells = (

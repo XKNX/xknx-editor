@@ -464,7 +464,8 @@ def link_datapoint(
     slot = _slot(tile, slot_name)
     if slot.datapoints == (dp.id,):
         return Edit()
-    if slot.datapoints and not replace:
+    linked = slot.datapoints or slot.others
+    if linked and not replace:
         raise EditError(
             f"slot {slot.name!r} is linked to a data point already; replace it to link another"
         )
@@ -473,16 +474,16 @@ def link_datapoint(
         for link, target in archive.linked(slot.path, "knxdatapoints")
         if entity_id(target) in content.datapoints
     ]
-    # A link may be stored below the data point only.
-    uids = {link.uid for link, _, _ in own}
-    for linked_id in slot.datapoints:
-        other = content.datapoints.get(linked_id)
-        if other is not None:
-            uids |= {
-                link.uid
-                for link, target in archive.linked(other.path, "datapointviews")
-                if target == slot.path
-            }
+    # Also links to data points without a group address; one may be stored below the data point
+    # only.
+    uids = {link.uid for link, target in archive.linked(slot.path) if target}
+    if linked:
+        uids |= {
+            link.uid
+            for owner in archive.links
+            for link, target in archive.linked(owner, "datapointviews")
+            if target == slot.path
+        }
     edit = Edit()
     for uid in uids:
         for file in archive.link_files.get(uid, ()):
