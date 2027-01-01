@@ -28,6 +28,7 @@ from xknxeditor.proj.core.addressing import (
     numbered_start,
 )
 from xknxeditor.proj.core.coupler_rules import PlacementRules
+from xknxeditor.proj.core.ga_security import effective_mode
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.medium import MAX_LINES, MediumError
 from xknxeditor.proj.core.paste import (
@@ -391,6 +392,12 @@ class Paster:
         needs the project password and securely commissioned devices)."""
         if source.security_mode in (None, "Auto"):
             return
+        if source.security_mode == "Off" and effective_mode(source) == "On":
+            # Kept for later below a group that secures the source: where no group does that,
+            # it would put the linked copies in the clear, which one of them may not allow.
+            copy = self.row(GroupAddress, ga_id)
+            if copy.links and effective_mode(copy) != "On":
+                return
         try:
             self._core.set_group_address_security(
                 self._pid, ga_id, source.security_mode

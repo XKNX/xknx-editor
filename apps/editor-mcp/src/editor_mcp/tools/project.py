@@ -6696,7 +6696,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         generates a key; every linked device must be commissioned securely, and every tunnel it
         is assigned to secured and of such a device), "Off" (Forced off: not secured), or "Auto" (Automatic: secured while every linked device is commissioned
         securely). A main or middle group forcing On or Off overrides it (see
-        project_set_group_range_security); the mode set here then counts once no group does. A
+        project_set_group_range_security); the mode set here then counts once no group does,
+        and is accepted whatever is linked. Refused when a linked group object that requires
+        security would communicate in the clear. A
         password-protected project is needed to store a generated key. Identify the group address
         by ``group_address_id`` (id from project_list_group_addresses) OR ``group_address`` (a
         printed address like "10/1/2" in the project's style); pass exactly one. Refused when a
@@ -6729,7 +6731,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Set the "Security" of a main or middle group (id from project_list_group_ranges):
         "On" (Forced on) secures and "Off" (Forced off) unsecures every group address and group
         below it, whatever their own mode; the nearest forcing group above an address decides.
-        "Auto" (Automatic) gives them back their own modes, which stay stored meanwhile. "On"
+        "Auto" (Automatic) gives them back their own modes, which stay stored meanwhile. Refused
+        when a linked group object that requires security would communicate in the clear, also by
+        an address's own "Off" that counts again; an address whose mode stays the same refuses
+        nothing. "On"
         needs every device linked below it commissioned securely, every tunnel an address below it
         is assigned to secured and of such a device, and a password-protected project for the
         keys it generates. Refused when a KNX Secure table of a linked device

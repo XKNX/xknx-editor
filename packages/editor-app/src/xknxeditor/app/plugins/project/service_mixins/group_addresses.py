@@ -349,23 +349,19 @@ class GroupAddressesMixin(Declared):
         secures it while every linked device is commissioned securely (see the core
         ``ga_security``). Raises ``GroupAddressSecurityError`` for ``"On"`` while a linked device
         is not commissioned securely or the group address is assigned to a tunnel that is not
-        secured, or for ``"Off"`` while a linked group object requires security."""
-        from xknxeditor.proj import GroupAddressSecurityError
+        secured, or for one that puts a linked group object that requires security in the
+        clear. Below a group that forces its Security the mode is only kept for later, so
+        nothing is refused."""
 
         if self._pid is None or self._address_blocked(ga_id):
             return
-        if mode == "Off":
-            try:
-                links = self._svc.group_address(self._pid, ga_id).links
-            except KeyError:
-                links = []
-            if any(self.com_object_requires_security(link) for link in links):
-                raise GroupAddressSecurityError(
-                    "a group object on the group address requires secure communication"
-                )
         with self._io_lock:
             step = functools.partial(
-                self._svc.set_group_address_security, self._pid, ga_id, mode
+                self._svc.set_group_address_security,
+                self._pid,
+                ga_id,
+                mode,
+                requires_security=self.com_object_requires_security,
             )
             if self._step_blocked(step) or self._tables_full(step):
                 return
@@ -378,27 +374,21 @@ class GroupAddressesMixin(Declared):
         ``GroupAddressSecurityError`` for ``"On"`` while a device linked below it is not
         commissioned securely or a group address below it is assigned to a tunnel that is not
         secured, or for ``"Off"`` while a group object linked below it requires
-        security; ``ProjectPasswordRequired`` when it secures an address without a key."""
+        security; for ``"Auto"`` too when an address's own mode, which then counts again, does
+        either. An address whose mode stays the same refuses nothing.
+        ``ProjectPasswordRequired`` when it secures an address without a key."""
         if self._range_blocked(range_id):
             return
-        from xknxeditor.proj import GroupAddressSecurityError
 
         if self._pid is None:
             return
-        if mode == "Off":
-            found = _find_range(self.get_group_range_tree(), range_id, 0)
-            links = (
-                [link for ga in _addresses_in(found[0]) for link in ga.links]
-                if found is not None
-                else []
-            )
-            if any(self.com_object_requires_security(link) for link in links):
-                raise GroupAddressSecurityError(
-                    "a group object below the group requires secure communication"
-                )
         with self._io_lock:
             step = functools.partial(
-                self._svc.set_group_range_security, self._pid, range_id, mode
+                self._svc.set_group_range_security,
+                self._pid,
+                range_id,
+                mode,
+                requires_security=self.com_object_requires_security,
             )
             if self._step_blocked(step) or self._tables_full(step):
                 return
@@ -464,8 +454,11 @@ class GroupAddressesMixin(Declared):
         except GroupAddressSecurityError as exc:
             if exc.bus_interface:
                 return str(exc)
-            if mode != "On":
+            if exc.mode != "On":
                 return S.GA_SECURE_REQUIRED
+            if mode != "On":
+                # The group gives an address back its own On, which a device cannot take.
+                return self._new_place_refused(exc)
             return (
                 S.GA_SECURE_ON_REFUSED
                 if kind == "group_address"

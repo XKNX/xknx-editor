@@ -2938,6 +2938,92 @@ class ProjectService:
                 bus_interface=True,
             )
 
+    def _check_mode_step(
+        self,
+        state: _Open,
+        changing: GroupAddress | GroupRange,
+        mode: str | None,
+        requires_security: Callable[[int], bool] | None,
+    ) -> dict[int, str | None]:
+        """Refuse (``GroupAddressSecurityError``) giving a group address or a group the Security
+        ``mode`` when a group address cannot take the one that counts for it afterwards. Only
+        those for which another one counts than now are checked: a mode stored below a group
+        that forces its own changes nothing. Returns the modes that count afterwards, of the
+        group address or of all below the group, by group address id."""
+        session = state.session
+        addresses = (
+            [changing]
+            if isinstance(changing, GroupAddress)
+            else addresses_below(changing)
+        )
+        before = {ga.id: effective_mode(ga) for ga in addresses}
+        old_mode = changing.security_mode
+        # Tried on the row in memory only.
+        with session.no_autoflush:
+            changing.security_mode = mode
+            after = {ga.id: effective_mode(ga) for ga in addresses}
+            by_group = {
+                ga.id for ga in addresses if forcing_range(ga.group_range) is not None
+            }
+            changing.security_mode = old_mode
+        changed = {
+            ga_id: new
+            for ga_id, new in after.items()
+            if (new or "Auto") != (before[ga_id] or "Auto")
+        }
+        self._check_modes(session, changed, requires_security, by_group)
+        if requires_security is not None:
+            released = {
+                ga_id: new
+                for ga_id, new in changed.items()
+                if before[ga_id] == "On" and new in AUTO_MODES
+            }
+            self._check_released(session, released, requires_security)
+        return after
+
+    @staticmethod
+    def _check_released(
+        session: Session,
+        released: Mapping[int, str | None],
+        requires_security: Callable[[int], bool],
+    ) -> None:
+        """Refuse (``GroupAddressSecurityError``) leaving the Security of the group addresses
+        ``released`` (by id, with their new mode), ``On`` until now, to their links when one of
+        their group objects requires security and would communicate in the clear then. Only a
+        project with a plain device or bus interface on such an address (an imported one) has
+        that."""
+        required = [
+            (ga_id, device_id)
+            for ids in portions(released)
+            for ga_id, com_object_id, device_id in session.query(
+                ComObjectLink.group_address_id,
+                ComObjectLink.com_object_id,
+                ComObject.device_id,
+            )
+            .join(ComObject, ComObject.id == ComObjectLink.com_object_id)
+            .filter(ComObjectLink.group_address_id.in_(ids))
+            .order_by(ComObjectLink.id)
+            if requires_security(com_object_id)
+        ]
+        if not required:
+            return
+        security = ProjectSecurity(session, modes=released)
+        linked = linked_devices(session)
+        for ga_id, device_id in required:
+            if security.secured_for(device_id, ga_id):
+                continue
+            # A device without an address takes part in no domain yet.
+            if security.devices[device_id].address is None and is_secured(
+                released[ga_id], linked[ga_id], security.commissioned
+            ):
+                continue
+            raise GroupAddressSecurityError(
+                "a group object on the group address requires secure communication",
+                mode="Off",
+                group_address_id=ga_id,
+                device_id=device_id,
+            )
+
     def _check_new_place(
         self,
         state: _Open,
@@ -3326,7 +3412,12 @@ class ProjectService:
         return True
 
     def set_group_address_security(
-        self, project_id: str, group_address_id: int, mode: str | None
+        self,
+        project_id: str,
+        group_address_id: int,
+        mode: str | None,
+        *,
+        requires_security: Callable[[int], bool] | None = None,
     ) -> None:
         """Set a group address's ``@Security`` mode (``"Auto"``/``"On"``/``"Off"``, ``None`` =
         default; see :mod:`.ga_security`). Securing one for the first time generates a random AES
@@ -3334,25 +3425,19 @@ class ProjectService:
         otherwise); the key is kept once made, so toggling the mode does not change it across the
         installation. ``On`` is refused (``GroupAddressSecurityError``) while a linked device is
         not commissioned securely, or the group address is assigned to a bus interface that is not
-        secured. Below a group that forces its Security, the mode is kept for
-        when the group no longer does, and changes nothing until then."""
+        secured; a mode that puts a group object that requires security
+        (``requires_security(com object id)``) in the clear is refused too. Below a group that
+        forces its Security, the mode is kept for when the group no longer does, and changes
+        nothing until then, so it is not refused."""
         if mode not in AUTO_MODES and mode not in FORCED_MODES:
             raise ValueError(f"Unknown group address security mode {mode!r}")
         state = self._state(project_id)
         ga = state.session.get(GroupAddress, group_address_id)
         if ga is None:
             raise KeyError(f"No group address with id {group_address_id}")
-        forcing = forcing_range(ga.group_range)
-        effective = mode if forcing is None else forcing.security_mode
+        effective = self._check_mode_step(state, ga, mode, requires_security)[ga.id]
         devices = linked_devices(state.session).get(ga.id, set())
-        commissioned = commissioned_devices(state.session)
-        if forcing is None and mode == "On" and not devices <= commissioned:
-            raise GroupAddressSecurityError(
-                "a secured group address can only be linked to devices commissioned securely"
-            )
-        if forcing is None and mode == "On":
-            self._check_assignments(state.session, {ga.id})
-        secured = is_secured(effective, devices, commissioned)
+        secured = is_secured(effective, devices, commissioned_devices(state.session))
         key = ga.security_key
         if secured and key is None:
             key = self._new_group_key(state)
@@ -3366,12 +3451,21 @@ class ProjectService:
         )
 
     def set_group_range_security(
-        self, project_id: str, group_range_id: int, mode: str | None
+        self,
+        project_id: str,
+        group_range_id: int,
+        mode: str | None,
+        *,
+        requires_security: Callable[[int], bool] | None = None,
     ) -> None:
         """Set a main or middle group's ``@Security``: ``"On"``/``"Off"`` force it on every group
         address and group below it, ``"Auto"`` or ``None`` leave them their own (see
-        :mod:`.ga_security`). Forcing ``On`` is refused (``GroupAddressSecurityError``) while a
-        device linked below it is not commissioned securely; a group address it secures gets
+        :mod:`.ga_security`). Only the group addresses for which another mode counts afterwards
+        can refuse it (``GroupAddressSecurityError``): one that gets ``On`` while a linked
+        device is not commissioned securely or it is assigned to a bus interface that is not
+        secured, or one that ends up in the clear while a linked group object requires security
+        (``requires_security(com object id)``). That is so too when the group no longer forces
+        a mode and their own count again. A group address it secures gets
         its key in the same undo step, so the project then needs a password
         (:class:`ProjectPasswordRequired`)."""
         if mode not in AUTO_MODES and mode not in FORCED_MODES:
@@ -3383,24 +3477,10 @@ class ProjectService:
             raise KeyError(f"No group range with id {group_range_id}")
         if (group_range.security_mode or "Auto") == (mode or "Auto"):
             return
+        after = self._check_mode_step(state, group_range, mode, requires_security)
         addresses = addresses_below(group_range)
-        # The modes that count once the group has ``mode``: tried on the group in memory only.
-        old_mode = group_range.security_mode
-        with session.no_autoflush:
-            group_range.security_mode = mode
-            after = {ga.id: effective_mode(ga) for ga in addresses}
-            group_range.security_mode = old_mode
         linked = linked_devices(session)
         commissioned = commissioned_devices(session)
-        if any(
-            after[ga.id] == "On" and not linked.get(ga.id, set()) <= commissioned
-            for ga in addresses
-        ):
-            raise GroupAddressSecurityError(
-                "a secured group address can only be linked to devices commissioned securely"
-            )
-        forced = {ga.id for ga in addresses if after[ga.id] == "On"}
-        self._check_assignments(session, forced, forced)
         keys = {
             ga.id: self._new_group_key(state)
             for ga in addresses

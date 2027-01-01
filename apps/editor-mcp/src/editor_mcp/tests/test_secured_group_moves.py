@@ -83,3 +83,47 @@ async def test_a_plain_device_keeps_its_address_out_of_a_secured_group(
         )
         assert (batch["applied"], batch["failed"]) == (False, 1)
         assert project.history() == before
+
+
+async def test_off_is_kept_for_later_below_a_group_that_secures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.10")
+        project.set_project_password("test")
+        project.set_secure_commissioning(project.devices[0], True)
+        await _data(client, "project_create_group_address", address="1/1/1")
+        objects = await _data(client, "project_list_com_objects", node_id=node_id)
+        ref_id = next(co["ref_id"] for co in objects["items"] if co["linkable"])
+        await _data(
+            client,
+            "project_link_com_object",
+            node_id=node_id,
+            com_object_ref_id=ref_id,
+            group_address="1/1/1",
+        )
+        monkeypatch.setattr(project, "com_object_requires_security", lambda _id: True)
+        ranges = {
+            r["address"]: r["id"]
+            for r in (await _data(client, "project_list_group_ranges"))["items"]
+        }
+        tool = "project_set_group_range_security"
+        await _data(client, tool, group_range_id=ranges["1/1"], mode="On")
+        kept = await _data(
+            client,
+            "project_set_group_address_security",
+            group_address="1/1/1",
+            mode="Off",
+        )
+        assert kept["secured"] is True
+        main = await _data(client, tool, group_range_id=ranges["1"], mode="Off")
+        assert (main["security"], main["secured"]) == ("Off", ["1/1/1"])
+        before = project.history()
+        for mode in ("Auto", "Off"):
+            with pytest.raises(Exception, match="requires secure communication"):
+                await client.call_tool(
+                    tool, {"group_range_id": ranges["1/1"], "mode": mode}
+                )
+        assert project.history() == before
