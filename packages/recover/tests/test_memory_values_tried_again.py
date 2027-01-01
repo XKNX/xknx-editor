@@ -110,12 +110,13 @@ def test_the_inference_takes_a_value_tried_before_again(
 ) -> None:
     values, _unknown, inferred = _rounds(application)  # type: ignore[misc]
 
-    # A round takes the kind of one channel. The third round takes the value of the third
-    # channel tried in the second again: only the second channel's values differ.
+    # A round takes the kind of one channel. The next takes the values of the channels left
+    # tried before again, as only the values of the channel taken differ: those of channels 2
+    # to 4 in the second round, that of channel 3 (which leaves nothing to do) in the third.
     assert inferred == {_kind(1): "1", _kind(2): "1", _kind(3): "1"}
     assert [values[_high(n)] for n in (1, 2, 3)] == ["42"] * 3  # type: ignore[index]
     assert values[_low(4)] == "5"  # type: ignore[index]
-    assert taken_again == [f"{_MD}_M-3_MI-1"]
+    assert taken_again == [f"{_MD}_M-{n}_MI-1" for n in (2, 3, 4, 3)]
 
 
 @pytest.mark.usefixtures("one_by_one")
