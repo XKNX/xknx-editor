@@ -598,6 +598,18 @@ def property_mapped_lsms(mask_version: str) -> bool:
     )
 
 
+def memory_load_states(mask_version: str) -> MaskResources | None:
+    """The resources of ``mask_version`` when its load states are read from memory, at
+    ``memory_mapped_lsm_status``; None for every other mask.
+
+    Only mask 0701 (0xB6EA to 0xB6EC): real devices answer that read. Mask 0700 lists the
+    same addresses, but was not tried on a device.
+    """
+    if mask_version != "MV-0701":
+        return None
+    return bundled_mask_resources(mask_version)
+
+
 def reserved_memory(mask_version: str) -> frozenset[int]:
     """Addresses ``mask_version`` keeps out of application segment data."""
     resources = bundled_mask_resources(mask_version)

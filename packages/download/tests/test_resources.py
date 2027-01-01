@@ -153,6 +153,20 @@ def test_bundled_table_covers_known_masks() -> None:
     assert bundled_mask_resources("MV-9999-unknown") is None
 
 
+def test_only_mask_0701_has_its_load_states_read_from_memory() -> None:
+    from xknxeditor.download.resources import memory_load_states
+
+    m112 = memory_load_states("MV-0701")
+    assert m112 is not None
+    assert [m112.memory_mapped_lsm_status(i) for i in (1, 2, 3)] == [
+        0xB6EA,
+        0xB6EB,
+        0xB6EC,
+    ]
+    for mask in ("MV-0700", "MV-0705", "MV-07B0", "MV-FFFF-unknown"):
+        assert memory_load_states(mask) is None
+
+
 def test_property_mapped_lsms_distinguishes_m112_masks() -> None:
     from xknxeditor.download.resources import property_mapped_lsms
 

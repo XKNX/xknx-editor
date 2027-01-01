@@ -105,6 +105,9 @@ class _Device:
         self.object_types = _OBJECT_TYPES
         self.properties = _PROPERTIES
         self.memory: dict[int, bytes] = {}
+        self.silent_memory: set[int] = set()
+        # It ends the connection over a read of these, once.
+        self.ends_on_memory: set[int] = set()
         self.connects = 0
         self.asked: list[apci.APCI] = []
         self._connected = False
@@ -180,6 +183,13 @@ class _Device:
         if isinstance(request, apci.DeviceDescriptorRead):
             answer = apci.DeviceDescriptorResponse(descriptor=0, value=self.mask)
         elif isinstance(request, apci.MemoryRead):
+            if request.address in self.silent_memory:
+                # It acknowledges the read, but does not answer it.
+                return
+            if request.address in self.ends_on_memory:
+                self.ends_on_memory.discard(request.address)
+                self._end()
+                return
             answer = apci.MemoryResponse(
                 address=request.address, data=self.memory[request.address]
             )
@@ -582,3 +592,113 @@ async def test_long_frames_that_get_no_answer_are_followed_by_standard_ones(
     assert info.group_objects_read
     assert len(lengths) == 2
     assert device.connects == 2
+
+
+# Where mask 0701 keeps the load states of the address table, the association table and the
+# application.
+_STATES_IN_MEMORY = {
+    "address_table_load_state": 0xB6EA,
+    "association_table_load_state": 0xB6EB,
+    "application_load_state": 0xB6EC,
+}
+
+
+def _m112(mask: int = 0x0701) -> _Device:
+    """A loaded device that keeps its load states in memory: it refuses the property."""
+    device = _Device()
+    device.mask = mask
+    device.object_types = (0, 1, 2, 3)
+    device.properties = {
+        **{key: value for key, value in _PROPERTIES.items() if key[0] == 0},
+        (3, 13): _PROPERTIES[4, 13],
+    }
+    device.memory = dict.fromkeys(_STATES_IN_MEMORY.values(), b"\x01")
+    return device
+
+
+_M112_COMPLETE = dataclasses.replace(
+    _COMPLETE, mask_version=0x0701, group_object_table_load_state=None
+)
+
+
+def _memory_reads(device: _Device) -> list[int]:
+    return [r.address for r in device.asked if isinstance(r, apci.MemoryRead)]
+
+
+async def test_mask_0701_tells_its_load_states_from_memory(
+    clock: Callable[[], float],
+) -> None:
+    device = _m112()
+    assert await device.read() == _M112_COMPLETE
+    # One octet per state, each once, and no load state is asked for as a property.
+    assert [r for r in device.asked if isinstance(r, apci.MemoryRead)] == [
+        apci.MemoryRead(address=address, count=1)
+        for address in (0xB6EC, 0xB6EA, 0xB6EB)
+    ]
+    assert not [
+        r
+        for r in device.asked
+        if isinstance(r, apci.PropertyValueRead) and r.property_id == 5
+    ]
+    # Nothing is written.
+    assert {type(request) for request in device.asked} == {
+        apci.DeviceDescriptorRead,
+        apci.PropertyValueRead,
+        apci.MemoryRead,
+    }
+    assert device.connects == 1
+
+
+@pytest.mark.parametrize("field", _STATES_IN_MEMORY)
+@pytest.mark.parametrize(
+    ("value", "state"),
+    [
+        (b"\x00", LoadState.UNLOADED),
+        (b"\x02", LoadState.LOADING),
+        # No load state, and a refused read: only this one is unknown.
+        (b"\xff", None),
+        (b"", None),
+    ],
+)
+async def test_mask_0701_tells_the_part_that_is_not_loaded(
+    clock: Callable[[], float], field: str, value: bytes, state: LoadState | None
+) -> None:
+    device = _m112()
+    device.memory[_STATES_IN_MEMORY[field]] = value
+    assert await device.read() == dataclasses.replace(_M112_COMPLETE, **{field: state})
+
+
+async def test_mask_0701_is_not_waited_for_once_per_load_state(
+    clock: Callable[[], float],
+) -> None:
+    device = _m112()
+    device.silent_memory = set(_STATES_IN_MEMORY.values())
+    assert await device.read() == dataclasses.replace(
+        _M112_COMPLETE, **dict.fromkeys(_STATES_IN_MEMORY)
+    )
+    assert set(_memory_reads(device)) == {0xB6EC}
+
+
+async def test_a_connection_mask_0701_ends_once_loses_no_load_state(
+    clock: Callable[[], float],
+) -> None:
+    device = _m112()
+    device.ends_on_memory = {0xB6EC}
+    assert await device.read() == _M112_COMPLETE
+    assert device.connects == 2
+
+
+@pytest.mark.parametrize("mask", [0x0700, 0x0705, 0x07B0])
+async def test_other_masks_are_asked_for_no_load_state_in_memory(
+    clock: Callable[[], float], mask: int
+) -> None:
+    """Mask 0700 lists the same addresses, but was not tried on a device."""
+    device = _m112(mask)
+    info = await device.read()
+    assert info.mask_version == mask
+    assert info.application_load_state is None
+    assert _memory_reads(device) == []
+    # It tells the state where these masks keep it.
+    device.properties = {**device.properties, (3, 5): b"\x00"}
+    assert (await device.read()).application_load_state is LoadState.UNLOADED
+    assert _memory_reads(device) == []
