@@ -271,6 +271,8 @@ def test_every_step_is_sorted_in() -> None:
         ([["line", 1, {"comment": "x"}]], ()),
         ([["segment", 1, {"domain_address": 5}]], (UnlistedEdit("any"),)),
         ([["unknown", 1, {"x": 1}]], (UnlistedEdit("any"),)),
+        ([["parameter", 1, {"customized_text": "x"}]], ()),
+        ([["parameter", 1, {"value": "1"}]], (UnlistedEdit("any"),)),
         (
             [["com_object", 7, {"text_override": "x"}]],
             (UnlistedEdit("plugin", com_object_id=7),),

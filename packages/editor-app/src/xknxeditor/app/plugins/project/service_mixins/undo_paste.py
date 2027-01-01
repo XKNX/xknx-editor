@@ -41,6 +41,7 @@ from xknxeditor.app.plugins.project.paste import (
     PasteKind,
     Paster,
     PasteTarget,
+    parameter_label_rows,
 )
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.group_links import (
@@ -835,6 +836,8 @@ class UndoPasteMixin(Declared):
         copy = self._device_row(new_id) if new_id is not None else None
         if copy is not None and on_lost is not None:
             self.tell_not_copied(source, copy, copied, on_lost)
+        if copy is not None:
+            self._svc.set_fields(self._pid, parameter_label_rows(copy, values.labels))
         if new_id is not None:
             values.tell_lost(on_lost)
             self.copy_plugin_data(new_id, plugin_data(source.id), on_lost)

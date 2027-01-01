@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Any, cast
 from xknxeditor.app.device import ComObject, Device
 from xknxeditor.app.plugins.project.dali_data import is_dali_backup
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.paste import parameter_labels
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.beg_dali import (
     BLOB_NAME as BEG_DALI,
@@ -146,12 +147,16 @@ class PluginData:
 
 @dataclass(frozen=True)
 class CopiedParameters:
-    """The parameter values a copy of the device ``label`` gets, by reference. ``dali_devices``
-    tells that the device has assigned DALI devices, which are not among them."""
+    """The parameter values a copy of the device ``label`` gets, by reference, and the
+    :func:`.paste.parameter_labels` that go with them. ``dali_devices`` tells that the device
+    has assigned DALI devices, which are not among them."""
 
     label: str = ""
     values: tuple[tuple[str, str], ...] = ()
     dali_devices: bool = False
+    labels: Mapping[str, Mapping[str, str]] = field(
+        default_factory=dict[str, Mapping[str, str]]
+    )
 
     def tell_lost(self, on_lost: OnLost | None) -> None:
         """Tell ``on_lost`` what a copy does not get; to call once per copy."""
@@ -257,13 +262,14 @@ class PluginCopyMixin(Declared):
         if row is None:
             return None
         values = tuple((p.ref_id, p.value) for p in row.parameters)
+        labels = parameter_labels(row)
         label = self._source_label(row)
         app = self._resolve_app(
             row.hardware2program_ref_id, row.application_program_ref_id
         )
         # Asked first: the device of any other application need not be built.
         if app is None or not siemens_dali2_line_count(app.id):
-            return CopiedParameters(label, values)
+            return CopiedParameters(label, values, labels=labels)
         device = self.find_device_by_node_id(node_id)
         if device is None or device.dynamic_ui is None:
             return None
@@ -272,6 +278,7 @@ class PluginCopyMixin(Declared):
             label,
             tuple((ref, value) for ref, value in values if ref not in excluded),
             has_assignments(device),
+            {ref: own for ref, own in labels.items() if ref not in excluded},
         )
 
     def plugin_data(self, node_id: int) -> PluginData:

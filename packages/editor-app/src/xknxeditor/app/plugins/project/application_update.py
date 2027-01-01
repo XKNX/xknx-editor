@@ -2,7 +2,8 @@
 
 Parameters are matched by their ParameterRef number and group objects by their ComObjectRef
 number, each within the same module instance. A group object keeps its flags, priority,
-datapoint type, description and links only when the new object has the same size. Every parameter of the old
+datapoint type, description, acknowledged group addresses and links only when the new object has
+the same size. Its texts do not go along, as the new object may mean something else. Every parameter of the old
 device, with its value or, when it holds none, its old default, is set on the new device one
 after another, as an edit sets it (see :func:`carry_values`).
 """
@@ -19,6 +20,7 @@ from xknxeditor.namespaces.intermediate.parameter_type_t_type_float import (
     ParameterTypeTypeFloat,
 )
 from xknxeditor.prod.script import CalculationError
+from xknxeditor.proj.core.acknowledgements import acknowledges
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
@@ -59,6 +61,7 @@ _CARRIED_FIELDS = (
     "priority",
     "datapoint_type_override",
     "description_override",
+    "acknowledges",
 )
 
 
@@ -67,7 +70,8 @@ _OWN_CARRIED = (
     *(name for name in _CARRIED_FIELDS if name.endswith("_override")),
     "priority",
 )
-_OWN_SETTINGS = (*_OWN_CARRIED, "text_override", "function_text_override")
+_OWN_TEXTS = ("text_override", "function_text_override")
+_OWN_SETTINGS = (*_OWN_CARRIED, *_OWN_TEXTS)
 
 
 def has_other_value(row: ParameterRow, indexer: ApplicationIndexer) -> bool:
@@ -123,22 +127,25 @@ def channel_names(channel_instances: str | None) -> list[str]:
 
 
 def has_own_settings(row: ComObjectRow) -> bool:
-    """Whether a group object has flags, a priority, a datapoint type or texts of its own."""
-    return any(getattr(row, name) not in (None, "") for name in _OWN_SETTINGS)
+    """Whether a group object has flags, a priority, a datapoint type or texts of its own, or
+    acknowledges a group address it is linked to."""
+    return any(getattr(row, name) not in (None, "") for name in _OWN_SETTINGS) or any(
+        acknowledges(row, link.group_address) for link in row.links
+    )
 
 
-def has_carried_settings(row: ComObjectRow) -> bool:
-    """Whether a group object has settings of its own that an update carries over: flags, a
-    priority, a datapoint type or a description."""
-    return any(getattr(row, name) not in (None, "") for name in _OWN_CARRIED)
+def has_own_texts(row: ComObjectRow) -> bool:
+    """Whether the user gave a group object another name or function text, which an update does
+    not carry over."""
+    return any(getattr(row, name) not in (None, "") for name in _OWN_TEXTS)
 
 
 @dataclass(frozen=True)
 class ApplicationChangeLoss:
     """What a device loses when it is changed to another application program: its parameters
     with another value than the default or a text of their own, its group address links, the
-    settings of its group objects (the number of objects with flags, priority, datapoint type or
-    texts of their own), the names of its channels (how many have one) and the configuration of
+    settings of its group objects (the number of objects with flags, priority, datapoint type,
+    texts or an "Acknowledge" of their own), the names of its channels (how many have one) and the configuration of
     a manufacturer plugin."""
 
     parameters: int = 0
@@ -164,8 +171,9 @@ class LostParameter:
 class ApplicationUpdateLoss:
     """What an application update did not carry over: the parameters with another value than the
     default the new version did not take, and the texts parameters had of their own; the links of
-    the group objects it lacks or has in another size, and the names of those of them with flags,
-    priority, datapoint type or a description of their own; the names of the channels; and the
+    the group objects it lacks or has in another size; the names of those of them that had
+    settings of their own (:func:`has_own_settings`) and of the others that had texts of their own
+    (:func:`has_own_texts`); the names of the channels; and the
     data of configuration plug-ins, by its technical name or, that of a DALI gateway, in words."""
 
     parameters: tuple[LostParameter, ...] = ()

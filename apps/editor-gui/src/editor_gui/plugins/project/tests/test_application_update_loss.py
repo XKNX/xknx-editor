@@ -77,6 +77,77 @@ def test_an_object_without_anything_of_its_own_is_no_loss(setup: UpdateSetup) ->
     assert not setup.update()
 
 
+def _acknowledge(setup: UpdateSetup, number: int) -> tuple[int, int]:
+    """Let a group object acknowledge the group address it is linked to: the ids of both."""
+    project = setup.project
+    (obj,) = (o for o in setup.row.com_objects if o.ref_id.endswith(f"_R-{number}"))
+    (link,) = obj.links
+    assert project._pid is not None
+    project._svc.set_com_object_acknowledgement(
+        project._pid, obj.id, link.group_address_id, True
+    )
+    return obj.id, link.group_address_id
+
+
+def test_objects_keep_acknowledging_their_group_address(setup: UpdateSetup) -> None:
+    project = setup.project
+    assert project._pid is not None
+    setup.new_version(SAME)
+    setup.link_and_describe()
+    before = _acknowledge(setup, 2)
+    steps = len(project.history())
+    (device,) = project.devices
+    result = project.update_application(device)
+    assert result is not None and not result.lost
+    (after,) = project._svc.acknowledged_links(project._pid)
+    (obj,) = (o for o in setup.row.com_objects if o.id == after[0])
+    assert obj.ref_id.endswith("_R-2") and after[1] == before[1]
+    assert len(project.history()) == steps + 1
+    assert project.undo()
+    assert project._svc.acknowledged_links(project._pid) == {before}
+    assert project.redo()
+    assert project._svc.acknowledged_links(project._pid) == {after}
+
+
+def test_an_object_that_is_gone_and_acknowledged_is_named(setup: UpdateSetup) -> None:
+    setup.new_version(CHANGED)
+    (device,) = setup.project.devices
+    for obj in device.get_visible_com_objects():
+        group = setup.project.create_group_address(f"0/0/{obj.number}", "Light")
+        assert group is not None and obj.db_id is not None
+        assert setup.project.link_com_object_to_ga(obj.db_id, group)
+    _acknowledge(setup, 3)
+    change = setup.project.application_change_loss(setup.project.devices[0])
+    assert change.group_objects == 1
+    lost = setup.update()
+    assert len(lost.links) == 2
+    assert lost.group_objects == (f"{device.individual_address} #3 Object 3",)
+
+
+def test_texts_of_group_objects_are_named_and_not_carried_over(
+    setup: UpdateSetup,
+) -> None:
+    # An imported project can have them.
+    setup.new_version(CHANGED)
+    for obj in setup.row.com_objects:
+        if obj.ref_id.endswith("_R-1"):
+            obj.text_override = "Hall lamp"
+        elif obj.ref_id.endswith("_R-2"):
+            obj.function_text_override = "On and off"
+    setup.project._bump()
+    (device,) = setup.project.devices
+    address = device.individual_address
+    # The first one stays, the second one has another size.
+    lost = setup.update()
+    assert lost == ApplicationUpdateLoss(
+        group_objects=(f"{address} #1 Hall lamp", f"{address} #2 Object 2")
+    )
+    assert setup.project.redo()
+    assert not any(
+        o.text_override or o.function_text_override for o in setup.row.com_objects
+    )
+
+
 def test_hidden_objects_of_two_channels_are_told_apart(setup: UpdateSetup) -> None:
     """Channels of the same module, which the device does not show now, share the ref id."""
     setup.new_version(SAME)
@@ -136,6 +207,11 @@ async def test_the_mcp_result_names_the_same(setup: UpdateSetup) -> None:
     setup.new_version(CHANGED, {1: 3})
     setup.link_and_describe()
     setup.set({2: "1"})
+    # The first object stays, but not its text.
+    next(
+        o for o in setup.row.com_objects if o.ref_id.endswith("_R-1")
+    ).text_override = "Hall lamp"
+    setup.project._bump()
     async with Client(build_server(setup.ctx)) as client:
         result = await _data(client, "project_update_application", node_id=setup.row.id)
     address = setup.project.devices[0].individual_address
@@ -146,7 +222,7 @@ async def test_the_mcp_result_names_the_same(setup: UpdateSetup) -> None:
             {"group_object": names[0], "group_address": "0/0/2 Light"},
             {"group_object": names[1], "group_address": "0/0/3 Light"},
         ],
-        "group_objects": names,
+        "group_objects": [f"{address} #1 Hall lamp", *names],
         "channels": [],
         "plugin_data": [],
     }
