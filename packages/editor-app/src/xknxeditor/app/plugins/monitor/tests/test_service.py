@@ -225,6 +225,33 @@ def test_bus_activity_confirmations() -> None:
     assert _telegram_raws(service, MonitorKind.GROUP) == []
 
 
+def test_only_an_accepted_telegram_changes_the_latest_value() -> None:
+    service, _ = _connected()
+
+    def confirmed(value: int) -> bytes:
+        return _frame(
+            CEMIMessageCode.L_DATA_CON,
+            GroupAddress("1/2/3"),
+            GroupValueWrite(DPTBinary(value)),
+            "1.1.250",
+        )
+
+    # Nobody on the bus took the first one: there is no value yet.
+    service.on_raw_cemi(_negative(confirmed(1)))
+    assert service.latest("1/2/3") is None
+    service.on_raw_cemi(confirmed(1))
+    before = service.latest("1/2/3")
+    assert before is not None and before.payload == DPTBinary(1)
+
+    version = service.values_version
+    service.on_raw_cemi(_negative(confirmed(0)))
+    assert service.latest("1/2/3") is before
+    assert service.values_version == version
+    # It was on the bus all the same, and Bus Activity has it.
+    assert service.bus_load() > 0
+    assert _telegram_raws(service, MonitorKind.ACTIVITY)[-1] == _negative(confirmed(0))
+
+
 def test_bus_activity_records_other_message_codes() -> None:
     service, _ = _connected()
     reset = bytes.fromhex("F0")  # M_Reset.ind
