@@ -52,7 +52,6 @@ from editor_gui.plugins.project.ui.link_objects_dialog import ChosenObject, Obje
 from editor_gui.plugins.project.ui.linked_devices_menu import LinkedDownloads
 from editor_gui.plugins.project.ui.linked_object_rows import LinkedObjectRows
 from editor_gui.plugins.project.ui.linked_objects import LinkActions
-from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.object_drop import GroupObjectDrop
@@ -112,6 +111,10 @@ from xknxeditor.app.plugins.project.extended_copy import (
 from xknxeditor.app.plugins.project.function_search import FunctionSearcher
 from xknxeditor.app.plugins.project.ga_name_template import (
     render_name_template,
+)
+from xknxeditor.app.plugins.project.group_address_text import (
+    group_address_allowed,
+    group_address_in_use_text,
 )
 from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.app.plugins.project.messages import S as M
@@ -1432,9 +1435,7 @@ class ProjectPlugin(ParamEdits):
 
     def _group_address_in_use(self, error: GroupAddressInUseError) -> str:
         """Tell the user which group address has the address, and return that text."""
-        reason = M.TOPOLOGY_ADDRESS_IN_USE.format(
-            address=f"{error.address} {error.name}".strip()
-        )
+        reason = group_address_in_use_text(error)
         self._api.tell_refused(reason)
         return reason
 
@@ -2433,7 +2434,7 @@ class ProjectPlugin(ParamEdits):
             if start_address:
                 parse_ga(start_address, style)
         except ValueError:
-            text = start_address_allowed(WIDGET_S.GROUP_OBJECTS_BATCH_START, style)
+            text = group_address_allowed(WIDGET_S.GROUP_OBJECTS_BATCH_START, style)
             self._api.tell_refused(text)
             return text
         try:

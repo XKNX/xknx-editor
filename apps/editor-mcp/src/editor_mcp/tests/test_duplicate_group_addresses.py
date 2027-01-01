@@ -11,6 +11,7 @@ from fastmcp import Client
 
 from editor_mcp.tests.project_tools_support import _device, _error, _server
 from editor_mcp.tests.server_support import _FIXTURE, _data
+from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.tests.duplicate_group_addresses_support import (
     make_duplicate,
 )
@@ -73,8 +74,13 @@ async def test_every_tool_names_the_group_address_that_has_the_address(
         linked = await _data(client, "project_link_com_objects", pairs=[pair])
         assert linked == {
             "linked": 0,
-            "errors": [f"Pair: {in_use}"],
+            "errors": [
+                "Pair: " + S.TOPOLOGY_ADDRESS_IN_USE.format(address="1/1/3 Light")
+            ],
             "already_linked": [],
+            "address_in_use": [
+                {"index": 0, "group_address_ids": [project.group_addresses[0].id]}
+            ],
         }
         # In a batch, also after an operation that worked.
         batch = await _data(
@@ -223,10 +229,9 @@ async def test_two_pairs_with_one_address_name_the_group_address(
         (made,) = project.group_addresses
         assert linked == {
             "linked": 1,
-            "errors": [
-                f"B: group address 1/1/3 is already in use by 'A' (id {made.id})"
-            ],
+            "errors": ["B: " + S.TOPOLOGY_ADDRESS_IN_USE.format(address="1/1/3 A")],
             "already_linked": [],
+            "address_in_use": [{"index": 1, "group_address_ids": [made.id]}],
         }
 
 

@@ -5085,12 +5085,6 @@ class ProjectStrings:
         return _("Add Group Ranges")
 
     @property
-    def RANGE_ALLOWED(self) -> str:
-        # Why what was typed in the field named is refused: the first and the last number (or
-        # group address) it takes.
-        return _('Allowed for "{field}": {low} to {high}.')
-
-    @property
     def NO_ROOM_FROM(self) -> str:
         # The new elements do not all fit from the start number (or group address) on.
         return _("There is not enough room for all of them from {start} on.")

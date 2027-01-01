@@ -23,11 +23,17 @@ from xknxeditor.app.plugins.project.group_address_files import (
     csv_headings,
     explaining_csv,
 )
+from xknxeditor.app.plugins.project.group_address_text import (
+    InvalidGroupAddressError,
+    group_address_allowed,
+    group_move_error_text,
+)
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.project_info import (
     _INSTALLATION,
 )
+from xknxeditor.proj import GroupAddressInUseError, GroupMoveError
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
     format_ga,
@@ -165,10 +171,12 @@ class GroupAddressesMixin(Declared):
 
     def set_group_address_address(self, ga_id: int, address: str) -> bool:
         """Renumber a group address (ETS-style change-address): its com-object links move with it.
-        ``address`` is a style-formatted string (e.g. ``"1/2/3"``). Returns False on an invalid
-        address or when another group address already uses it; raises
-        ``GroupAddressSecurityError``, with the reason to show, when a linked device cannot take
-        the Security of the group it would be in, or has no room for it in its security tables."""
+        ``address`` is a style-formatted string (e.g. ``"1/2/3"``). Returns False while a
+        linked device is being programmed or when its plug-in data cannot take the address.
+        Raises ``InvalidGroupAddressError``, ``GroupAddressInUseError`` when another group
+        address already uses it, and ``GroupAddressSecurityError``, with the reason to show,
+        when a linked device cannot take the Security of the group it would be in, or has no
+        room for it in its security tables."""
         renumbered = self._renumber_group_address(
             ga_id, address, self._native_group_edit
         )
@@ -192,7 +200,9 @@ class GroupAddressesMixin(Declared):
             (value,) = self._typed_group_addresses([address])
         except ValueError as exc:
             self._log.warning(str(exc), address=address)
-            return False
+            raise InvalidGroupAddressError(
+                group_address_allowed(S.GA_ADDRESS, self.group_address_style)
+            ) from exc
         step = functools.partial(
             self._svc.set_group_address_address,
             self._pid,
@@ -211,6 +221,8 @@ class GroupAddressesMixin(Declared):
             raise GroupAddressSecurityError(
                 self._new_place_refused(exc), mode=exc.mode
             ) from exc
+        except GroupAddressInUseError:
+            raise
         except ValueError:
             return False
         return True
@@ -274,9 +286,10 @@ class GroupAddressesMixin(Declared):
             return False, str(exc.args[0])
         except GroupAddressSecurityError as exc:
             return False, self._new_place_refused(exc)
+        except GroupMoveError as exc:
+            return False, group_move_error_text(exc)
         except ValueError as exc:
-            # The menu offers only groups that hold group addresses; others come from MCP.
-            return False, S.GA_MOVE_NO_FREE if "no free" in str(exc) else str(exc)
+            return False, str(exc)
         return True, None
 
     def move_group_range(self, range_id: int, parent_id: int | None) -> str | None:
@@ -308,18 +321,11 @@ class GroupAddressesMixin(Declared):
             return str(exc.args[0])
         except GroupAddressSecurityError as exc:
             return self._new_place_refused(exc)
+        except GroupMoveError as exc:
+            return group_move_error_text(exc)
         except ValueError as exc:
             # The menu offers only the places it may go; others come from MCP.
-            text = str(exc)
-            if "no free" in text:
-                return S.GROUP_MOVE_NO_FREE
-            if "does not fit" in text:
-                return S.GROUP_MOVE_NO_ROOM
-            if "into itself" in text:
-                return S.GROUP_MOVE_INTO_ITSELF
-            if "is taken" in text:
-                return S.GROUP_MOVE_ADDRESS_TAKEN
-            return text
+            return str(exc)
         self._bump()
         return None
 
