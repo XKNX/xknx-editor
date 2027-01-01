@@ -1233,15 +1233,17 @@ class ChangeDeviceApplication(Event):
         device = session.get(Device, self.device_id)
         if device is None:
             return
-        for model, ids in (
-            (ComObject, self.com_object_ids),
-            (Parameter, self.parameter_ids),
-            (ModuleInstance, self.module_instance_ids),
+        # Also the rows a calculation added since, which are no step: they belong to the
+        # application the device leaves.
+        for rows in (
+            device.parameters,
+            device.module_instances,
+            device.com_objects,
+            device.binary_data,
+            device.addin_data,
         ):
-            for row_id in ids:
-                row = session.get(model, row_id)
-                if row is not None:
-                    session.delete(row)
+            for row in list(rows):
+                session.delete(row)
         session.flush()
         device.hardware2program_ref_id = self.old_hardware2program_ref_id
         device.application_program_ref_id = self.old_app_id
