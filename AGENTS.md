@@ -46,6 +46,12 @@ A folder without `apps/` or `packages/` before it, such as `monitor/`, is a plug
 
 A new feature adds one line of at most about 150 characters here. Write details into `docs/features/` only where the code does not show them: reasons, special cases, what must never happen.
 
+## Skills
+
+Guides for longer tasks. Not every agent finds them by itself, so read the matching one first:
+
+- A device rejects a download ("entered ERROR state"), or it differs from an ETS recording: [fix-application-download](.agents/skills/fix-application-download/SKILL.md)
+
 ## Commands
 
 ```bash
