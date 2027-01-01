@@ -314,6 +314,9 @@ msgstr "找到的 DALI 设备及其分配"
 msgid "Saved configuration of the B.E.G. DALI gateway"
 msgstr "B.E.G. DALI 网关的已保存配置"
 
+msgid "Saved symbols and symbol library of the MDT display"
+msgstr "MDT 显示屏的已保存符号和符号库"
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "网关中有而项目中没有的灯具和传感器：{count}。此次下载会使网关忘记它们。若要保留，请先在“{tab}”选项卡中读取 DALI 线路，并将结果导入项目。"
 

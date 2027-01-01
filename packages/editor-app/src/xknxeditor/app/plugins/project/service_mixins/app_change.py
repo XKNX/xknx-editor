@@ -27,7 +27,7 @@ from xknxeditor.app.plugins.project.application_update import (
     has_other_value,
 )
 from xknxeditor.app.plugins.project.dali_data import kept_by_update, plugin_data_name
-from xknxeditor.app.plugins.project.kept_data import tool_data_kept
+from xknxeditor.app.plugins.project.kept_data import symbols_kept, tool_data_kept
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.com_objects import (
@@ -37,7 +37,7 @@ from xknxeditor.app.plugins.project.service_mixins.parameters import parameter_p
 from xknxeditor.app.plugins.project.service_mixins.views import RemovedLink
 from xknxeditor.prod import Application
 from xknxeditor.proj import ProjectWriteError
-from xknxeditor.proj.core.service import BinaryDataEntry
+from xknxeditor.proj.core.service import AddinDataEntry, BinaryDataEntry
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable, Mapping, Sequence
@@ -549,6 +549,7 @@ class AppChangeMixin(Declared):
             },
             target.id,
         )
+        symbols = symbols_kept(device, probe, map(AddinDataEntry.of, row.addin_data))
         probe.release_dynamic_ui()
         instances, new_objects, _ = self._initial_rows(device.name, new_app, values)
         objects = carry_com_objects(
@@ -570,6 +571,7 @@ class AppChangeMixin(Declared):
             com_object_data=objects.data,
             additional_addresses=new_app.facts.additional_addresses_count or 0,
             binary_data=binary_data.values(),
+            addin_data=symbols,
             bus_interfaces=self._changed_bus_interfaces(device, new_app),
         )
         if reason := self._step_conflict(step):
@@ -585,7 +587,7 @@ class AppChangeMixin(Declared):
                 if new not in refused_refs
             },
             objects.lost,
-            binary_data,
+            {*binary_data, *(entry.app_id for entry in symbols)},
         )
         step()
         self._complete_ip_secrets(device.node_id, new_app, target.id)
@@ -622,7 +624,8 @@ class AppChangeMixin(Declared):
     ) -> ApplicationUpdateLoss:
         """What an update removes from ``device``, stored as ``row``, of the application
         ``indexer`` indexes: the new one takes the parameters ``taken`` and the plug-in data
-        ``kept_data``, but not the group objects ``lost_objects``."""
+        ``kept_data`` (by its name or the id of its app), but not the group objects
+        ``lost_objects``."""
         parameters: list[LostParameter] = []
         ui = None
         for stored in row.parameters:
@@ -642,12 +645,14 @@ class AppChangeMixin(Declared):
         # Older versions of B.E.G.'s app left more than one entry.
         data = list(
             dict.fromkeys(
-                plugin_data_name(r.name)
-                for r in row.binary_data
-                if r.name not in kept_data
+                plugin_data_name(name)
+                for name in (
+                    *(r.name for r in row.binary_data),
+                    *(r.app_id for r in row.addin_data),
+                )
+                if name not in kept_data
             )
         )
-        data += [r.app_id for r in row.addin_data]
         return ApplicationUpdateLoss(
             parameters=tuple(parameters),
             links=tuple(self._links_of_objects(device, lost_objects)),
@@ -655,7 +660,7 @@ class AppChangeMixin(Declared):
             channels=tuple(
                 channel_names((row.extra_subtrees or {}).get("ChannelInstances"))
             ),
-            plugin_data=tuple(dict.fromkeys(data)),
+            plugin_data=tuple(data),
         )
 
     @staticmethod

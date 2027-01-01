@@ -166,7 +166,8 @@ class ApplicationUpdateLoss:
     default the new version did not take, and the texts parameters had of their own; the links of
     the group objects it lacks or has in another size, and the names of those of them with flags,
     priority, datapoint type or a description of their own; the names of the channels; and the
-    data of configuration plug-ins, by its technical name or, that of a DALI gateway, in words."""
+    data of configuration plug-ins, by its technical name or, that of a DALI gateway and the
+    symbols of an MDT display, in words."""
 
     parameters: tuple[LostParameter, ...] = ()
     links: tuple[RemovedLink, ...] = ()

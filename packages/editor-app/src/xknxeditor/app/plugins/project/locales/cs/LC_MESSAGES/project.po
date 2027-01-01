@@ -316,6 +316,9 @@ msgstr "Nalezená zařízení DALI a jejich přiřazení"
 msgid "Saved configuration of the B.E.G. DALI gateway"
 msgstr "Uložená konfigurace brány DALI od B.E.G."
 
+msgid "Saved symbols and symbol library of the MDT display"
+msgstr "Uložené symboly a knihovna symbolů displeje MDT"
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Svítidla a senzory v bráně, které projekt nezná: {count}. Tímto stažením je brána zapomene. Chcete-li je zachovat, nejprve načtěte linku DALI na kartě „{tab}“ a převezměte výsledek do projektu."
 

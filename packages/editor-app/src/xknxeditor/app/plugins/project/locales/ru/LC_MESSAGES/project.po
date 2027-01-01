@@ -316,6 +316,9 @@ msgstr "Найденные устройства DALI и их назначени�
 msgid "Saved configuration of the B.E.G. DALI gateway"
 msgstr "Сохранённая конфигурация шлюза DALI от B.E.G."
 
+msgid "Saved symbols and symbol library of the MDT display"
+msgstr "Сохранённые символы и библиотека символов дисплея MDT"
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Светильники и датчики в шлюзе, которых нет в проекте: {count}. После этой загрузки шлюз их забудет. Чтобы сохранить их, сначала прочитайте линию DALI на вкладке «{tab}» и перенесите результат в проект."
 

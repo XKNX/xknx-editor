@@ -146,6 +146,7 @@ from xknxeditor.proj.core.events import (
     SetComObjectPriority,
     SetComObjectSending,
     SetCompletionStatus,
+    SetDeviceAddinData,
     SetDeviceAdditionalAddresses,
     SetDeviceCertificates,
     SetDeviceCommissioning,
@@ -349,6 +350,7 @@ from xknxeditor.proj.models import (
     ComObject,
     ComObjectLink,
     Device,
+    DeviceAddinData,
     DeviceAdditionalAddress,
     DeviceBinaryData,
     DeviceExportInputSnapshot,
@@ -430,6 +432,20 @@ class BinaryDataEntry:
     @classmethod
     def of(cls, row: DeviceBinaryData) -> BinaryDataEntry:
         return cls(row.name, bytes(row.data or b""), row.ref_id, row.do_not_copy)
+
+
+@dataclass(frozen=True)
+class AddinDataEntry:
+    """An ``AddinData`` entry of a device, what a configuration app keeps in the project."""
+
+    app_id: str
+    suffix: str
+    data: bytes
+    metadata_xml: str = ""
+
+    @classmethod
+    def of(cls, row: DeviceAddinData) -> AddinDataEntry:
+        return cls(row.app_id, row.suffix, bytes(row.data), row.metadata_xml)
 
 
 class ComObjectRef(NamedTuple):
@@ -1431,6 +1447,24 @@ def _device_line(device: Device) -> Line:
             AdditionalAddressError.NO_LINE, "The device is on no line."
         )
     return device.segment.line
+
+
+def _addin_data_events(
+    device_id: int, entries: Iterable[AddinDataEntry]
+) -> list[SetDeviceAddinData]:
+    """The events that give the device ``entries``, one per configuration app."""
+    by_app: dict[str, list[AddinDataEntry]] = {}
+    for entry in entries:
+        by_app.setdefault(entry.app_id, []).append(entry)
+    return [
+        SetDeviceAddinData(
+            device_id,
+            app_id,
+            {e.suffix: base64.b64encode(e.data).decode("ascii") for e in rows},
+            metadata={e.suffix: e.metadata_xml for e in rows},
+        )
+        for app_id, rows in by_app.items()
+    ]
 
 
 def _empty_additional_entry() -> dict[str, Any]:
@@ -7413,10 +7447,6 @@ class ProjectService:
         metadata: Mapping[str, str] | None = None,
     ) -> None:
         """Persist app attachment changes together; None removes an entry."""
-        import base64
-
-        from .events import SetDeviceAddinData
-
         previous = self.device_addin_data(project_id, device_id, app_id)
         old_metadata = {
             r.suffix: r.metadata_xml
@@ -7697,13 +7727,14 @@ class ProjectService:
         com_object_data: list[dict[str, Any] | None] | None = None,
         additional_addresses: int = 0,
         binary_data: Iterable[BinaryDataEntry] = (),
+        addin_data: Iterable[AddinDataEntry] = (),
         bus_interfaces: Mapping[str, str] | None = None,
     ) -> None:
         """Switch a device to another application program of its hardware, starting from that
         application's defaults plus ``parameters`` and ``com_object_data`` (see
-        :class:`ChangeDeviceApplication`), and the ``binary_data`` entries in place of the
-        removed ones. The device gets the additional addresses the new application has more
-        of (``additional_addresses``) in the same undo step, see
+        :class:`ChangeDeviceApplication`), and the ``binary_data`` and ``addin_data``
+        entries in place of the removed ones. The device gets the additional addresses the new
+        application has more of (``additional_addresses``) in the same undo step, see
         :meth:`_more_additional_addresses`. ``bus_interfaces``: the ``@RefId`` of each bus
         interface in the new application, by the one it is stored with."""
         state = self._state(project_id)
@@ -7734,6 +7765,7 @@ class ProjectService:
                     )
                     for entry in binary_data
                 ),
+                *_addin_data_events(device_id, addin_data),
             )
         )
 

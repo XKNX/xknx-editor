@@ -2507,6 +2507,12 @@ class ProjectMessages:
         return _("Saved configuration of the B.E.G. DALI gateway")
 
     @property
+    def MDT_SAVED_SYMBOLS(self) -> str:
+        # What the project keeps for the display of an MDT push button or central unit, when a
+        # device does not get it: the symbols the user drew and the library chosen for the others.
+        return _("Saved symbols and symbol library of the MDT display")
+
+    @property
     def COPY_LOST_LINE(self) -> str:
         # What the copy of a device does not get when the medium of the line does not suit it.
         return _("Line and individual address")
