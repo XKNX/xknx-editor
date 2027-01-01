@@ -1387,11 +1387,9 @@ class ProjectPlugin(ParamEdits):
 
     def _set_ga_name_template(self, template: str) -> None:
         """Persist the group-address name template program-wide (``app.json``)."""
-        from xknxeditor.app.settings import load_settings, save_settings
+        from xknxeditor.app.settings import change_settings
 
-        data = load_settings("app")
-        data["ga_name_template"] = template
-        save_settings("app", data)
+        change_settings("app", ga_name_template=template)
 
     def _address_users(self, ga_id: int) -> LinkedAddressUsers | None:
         objects = self._api.project.linked_group_objects(ga_id)
@@ -1405,11 +1403,9 @@ class ProjectPlugin(ParamEdits):
         return load_settings("app").get("keep_link_window") is True
 
     def _set_keep_link_window(self, keep: bool) -> None:
-        from xknxeditor.app.settings import load_settings, save_settings
+        from xknxeditor.app.settings import change_settings
 
-        data = load_settings("app")
-        data["keep_link_window"] = keep
-        save_settings("app", data)
+        change_settings("app", keep_link_window=keep)
 
     def _next_free_sub(self, main: int, middle: int) -> int:
         """First free sub-group (0..255) within a 3-level main/middle block, so entering "2/1"
@@ -2822,11 +2818,9 @@ class ProjectPlugin(ParamEdits):
 
     @staticmethod
     def _dont_ask_certificate(dont_ask: bool) -> None:
-        from xknxeditor.app.settings import load_settings, save_settings
+        from xknxeditor.app.settings import change_settings
 
-        data = load_settings(_SECURITY_SETTINGS)
-        data["ask_certificate_on_add"] = not dont_ask
-        save_settings(_SECURITY_SETTINGS, data)
+        change_settings(_SECURITY_SETTINGS, ask_certificate_on_add=not dont_ask)
 
     def _add_project_certificate(self) -> None:
         """ "Add Device Certificate…" from the project's certificate list (no device chosen)."""

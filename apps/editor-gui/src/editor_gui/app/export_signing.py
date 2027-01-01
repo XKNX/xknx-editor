@@ -40,7 +40,7 @@ from xknxeditor.app.myknx_oauth import (
 )
 from xknxeditor.app.myknx_oauth import resolve_credentials as resolve_oauth_credentials
 from xknxeditor.app.myknx_oauth import save_credentials as save_myknx_oauth_credentials
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 from xknxeditor.proj import (
     MYKNX_DLL_NAME,
     MyKnxError,
@@ -264,11 +264,9 @@ class ExportSigningMixin(Declared):
 
     def _set_myknx_products(self, products: list[dict[str, object]]) -> None:
         # Login succeeded: remember the username (not the password) for next time.
-        if self._myknx_username:
-            data = load_settings("app")
-            if data.get("myknx_username") != self._myknx_username:
-                data["myknx_username"] = self._myknx_username
-                save_settings("app", data)
+        username = self._myknx_username
+        if username and load_settings("app").get("myknx_username") != username:
+            change_settings("app", myknx_username=username)
         items: list[tuple[str, str, bool]] = []
         if products:
             # The label falls back to the raw id when no name field is recognized; log the actual
@@ -499,9 +497,9 @@ class ExportSigningMixin(Declared):
             S.EXPORT_REMOVE_UNUSED, self._export_remove_unused
         )
         if changed:
-            data = load_settings("app")
-            data["export_remove_unused_products"] = self._export_remove_unused
-            save_settings("app", data)
+            change_settings(
+                "app", export_remove_unused_products=self._export_remove_unused
+            )
         # The note next to the checkbox; it wraps below its start where the line is too short.
         imgui.same_line()
         _dim_text(S.EXPORT_REMOVE_UNUSED_HELP)
