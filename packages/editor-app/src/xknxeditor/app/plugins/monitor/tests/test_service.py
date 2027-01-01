@@ -420,6 +420,19 @@ def test_without_a_connection_group_telegrams_go_over_another_programs() -> None
     assert len(sent) == 2
 
 
+def test_a_telegram_another_program_could_not_send_is_not_told_as_sent() -> None:
+    connection = FakeConnection()
+    service = MonitorService(connection)  # type: ignore[arg-type]
+    tried: list[str] = []
+    connection.send_group_telegram = lambda address, _payload: tried.append(address)  # type: ignore[attr-defined]
+    service.send_elsewhere = lambda _address, _apci: False
+    service.elsewhere_available = lambda: True
+    assert not service.send_payload("1/2/3", DPTBinary(1))
+    assert not service.send_read("1/2/4")
+    # The connection tells the user that there is none.
+    assert tried == ["1/2/3", "1/2/4"]
+
+
 def test_a_telegram_recorded_in_the_clear_is_not_replayed_to_a_secured_address() -> (
     None
 ):

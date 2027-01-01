@@ -66,6 +66,9 @@ class _ProjectTypes:
         )
 
 
+_NOT_SENT = "not sent: the connection refused it, see the log"
+
+
 def _raw(address: str) -> int | None:
     """The 16 bits of a group address in any spelling, None for anything else."""
     try:
@@ -335,7 +338,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         _refuse_protected(address)
         _refuse_without_secure_sender(address, write=False)
         sent_at = datetime.now()
-        monitor.send_read(address)
+        if not monitor.send_read(address):
+            raise ToolError(_NOT_SENT)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             value = monitor.latest(address)
@@ -447,7 +451,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             # What refuses it was checked above, and has changed since.
             if ctx.api.connection.block_bus_writes:
                 raise ToolError(blocked)
-            raise ToolError("not sent: the connection refused it, see the log")
+            raise ToolError(_NOT_SENT)
         # Fire-and-forget: the value was encoded and queued onto the bus loop; actual delivery is not
         # awaited here. Read it back with monitor_latest to confirm the effect.
         return {
@@ -471,5 +475,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         _refuse_broadcast(address)
         _refuse_protected(address)
         _refuse_without_secure_sender(address, write=False)
-        monitor.send_read(address)
+        if not monitor.send_read(address):
+            raise ToolError(_NOT_SENT)
         return {"status": "queued", "address": address}

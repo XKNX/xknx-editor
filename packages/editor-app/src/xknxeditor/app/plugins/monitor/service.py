@@ -800,14 +800,16 @@ class MonitorService:
             return False
         # Without a connection of its own: through another program's (Home Assistant's), which
         # shows the telegram as its own (see on_foreign_cemi).
+        connected = self.is_connected()
         if (
-            not self.is_connected()
+            not connected
             and self.send_elsewhere is not None
             and self.send_elsewhere(address, payload)
         ):
             return True
+        # Without a connection nothing is sent; it tells that there is none.
         self._connection.send_group_telegram(address, payload)
-        return True
+        return connected
 
     def _warn(self, event: str, **kwargs: Any) -> None:
         if self._log is not None:
