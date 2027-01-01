@@ -528,6 +528,82 @@ def test_decode_float_dpt9_encodes_as_the_calculated_number() -> None:
         )
 
 
+def _float_range(
+    encoding: ParameterTypeTypeFloatEncoding, low: float, high: float
+) -> ParameterTypeTypeFloat:
+    return ParameterTypeTypeFloat(
+        encoding=encoding, min_inclusive=low, max_inclusive=high
+    )
+
+
+_ANY = 1e39  # further than two octets and single precision reach
+
+
+@pytest.mark.parametrize("little_endian", [False, True])
+@pytest.mark.parametrize(
+    ("low", "high", "limit", "held"),
+    [
+        (0, 1500, "1500.0", "1500.16"),
+        (0, 100000, "100000.0", "100024.32"),
+        (0, 199, "199.0", "199.04"),
+        (-99, 99, "-99.0", "-99.04"),
+    ],
+)
+def test_decode_float_dpt9_gives_the_limit_the_device_holds_outside_the_range(
+    low: float, high: float, limit: str, held: str, little_endian: bool
+) -> None:
+    dpt9 = ParameterTypeTypeFloatEncoding.DPT_9
+    tc = _float_range(dpt9, low, high)
+    raw = _encode_value(limit, 16, tc, little_endian=little_endian)
+    assert raw is not None
+    everything = _float_range(dpt9, -_ANY, _ANY)
+    assert _decode_value(raw, 16, everything, little_endian=little_endian) == held
+    assert _decode_value(raw, 16, tc, little_endian=little_endian) == limit
+
+
+@pytest.mark.parametrize(("low", "high"), [(0, 1500), (-99, 199), (0, 0)])
+def test_decode_float_dpt9_changes_only_the_octets_of_a_limit(
+    low: float, high: float
+) -> None:
+    dpt9 = ParameterTypeTypeFloatEncoding.DPT_9
+    tc = _float_range(dpt9, low, high)
+    everything = _float_range(dpt9, -_ANY, _ANY)
+    limits = {_encode_value(str(limit), 16, tc) for limit in (low, high)}
+    for raw in range(0x10000):
+        text = _decode_value(raw, 16, tc, little_endian=False)
+        if raw not in limits:
+            # Also one step inside the range (1499.84), one outside (1500.32) and far outside.
+            assert text == _decode_value(raw, 16, everything, little_endian=False)
+        assert text is not None
+        number = float(text)
+        assert low <= number <= high or raw not in limits, hex(raw)
+
+
+@pytest.mark.parametrize("little_endian", [False, True])
+@pytest.mark.parametrize(
+    ("low", "high", "set_value", "read"),
+    [
+        # Nine digits are enough for the octets, but lie above or below these limits.
+        (0, 0.1234567891, "0.1234567891", "0.1234567891"),
+        (-0.1234567891, 0, "-0.1234567891", "-0.1234567891"),
+        # Held as 16777220.
+        (0, 16777219, "16777219", "16777219.0"),
+        # As before: a limit that is held as it is, one inside, one outside the range.
+        (0, 1500, "1500", "1500.0"),
+        (0, 1500, "1499.9", "1499.9"),
+        (0, 1500, "1500.1", "1500.1"),
+        (0, 1500, "-3000000", "-3000000.0"),
+    ],
+)
+def test_decode_float_ieee_single_at_the_limits_of_its_range(
+    low: float, high: float, set_value: str, read: str, little_endian: bool
+) -> None:
+    tc = _float_range(ParameterTypeTypeFloatEncoding.IEEE_754_SINGLE, low, high)
+    raw = _encode_value(set_value, 32, tc, little_endian=little_endian)
+    assert raw is not None
+    assert _decode_value(raw, 32, tc, little_endian=little_endian) == read
+
+
 @pytest.mark.parametrize("little_endian", [False, True])
 @pytest.mark.parametrize(
     "text",
