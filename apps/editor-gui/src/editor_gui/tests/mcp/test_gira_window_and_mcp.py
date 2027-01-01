@@ -6,7 +6,6 @@ from __future__ import annotations
 from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
-from unittest.mock import AsyncMock
 
 import pytest
 from editor_mcp.context import McpContext
@@ -19,7 +18,6 @@ from fastmcp import Client
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.gira_dali_window import GiraWindow
 from editor_gui.plugins.project.tests.gira_dali_window import gira_window as gira_window
-from editor_gui.plugins.project.ui import gira_dali as dali_ui
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.dali.gira_model import PID_EVG_ADDRESSES
 
@@ -37,7 +35,7 @@ def _ctx(
     monkeypatch.setattr(
         ctx.api.project, "find_device_by_node_id", {30: window.device}.get
     )
-    window.panel._project.dali_lamps = ctx.api.project.dali_lamps
+    window.project.dali_lamps = ctx.api.project.dali_lamps
     return ctx
 
 
@@ -72,9 +70,7 @@ async def test_an_old_scan_is_neither_saved_nor_programmed(
     tool: str,
     options: dict[str, Any],
     renumbers: bool,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_, **_options: None)
     window.gateway._tables[11, PID_EVG_ADDRESSES] = (
         (0x0ABCDE).to_bytes(3, "big") + b"\xff" * 189,
         3,
@@ -91,8 +87,8 @@ async def test_an_old_scan_is_neither_saved_nor_programmed(
     await _scan(window)
     # The project takes over the ECG the gateway has there now.
     window.frame(S.GIRA_DALI_SYNC_TO_PROJECT)
-    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_, **_options: 0)
     window.frame(M.DALI_PROGRAM_GROUPS)
+    window.frame(S.DALI_CONTINUE)
     await window.execute(writes=True)
     assert window.gateway.writes
 
@@ -100,10 +96,11 @@ async def test_an_old_scan_is_neither_saved_nor_programmed(
 async def test_a_search_in_the_window_that_failed_needs_a_scan(
     window: GiraWindow, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    async def fail(*_: Any, **__: Any) -> bytes:
+        raise OSError("no answer")
+
     await _scan(window)
-    monkeypatch.setattr(
-        dali_ui, "search_evgs", AsyncMock(side_effect=OSError("no answer"))
-    )
+    monkeypatch.setattr(window.gateway, "write_property", fail)
     window.frame(M.GIRA_DALI_SEARCH_NEW)
     with pytest.raises(OSError, match="no answer"):
         await window.execute(writes=True)
@@ -113,11 +110,11 @@ async def test_a_search_in_the_window_that_failed_needs_a_scan(
 
 
 async def test_groups_queued_behind_a_search_are_refused(
-    window: GiraWindow, ctx: McpContext, monkeypatch: pytest.MonkeyPatch
+    window: GiraWindow, ctx: McpContext
 ) -> None:
     await _scan(window)
-    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_, **_options: 0)
     window.frame(M.DALI_PROGRAM_GROUPS)
+    window.frame(S.DALI_CONTINUE)
     _bind_programmer(ctx, _FakeGiraProgrammer())
     await _call(ctx, _SEARCH, node_id=30)
     with pytest.raises(ValueError, match="new addresses"):
@@ -126,11 +123,11 @@ async def test_groups_queued_behind_a_search_are_refused(
 
 
 async def test_a_result_is_saved_before_a_later_search(
-    window: GiraWindow, ctx: McpContext, monkeypatch: pytest.MonkeyPatch
+    window: GiraWindow, ctx: McpContext
 ) -> None:
     """Not in the next frame the window is shown in, which can be much later."""
-    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_, **_options: 0)
     window.frame(M.DALI_PROGRAM_GROUPS)
+    window.frame(S.DALI_CONTINUE)
     await window.execute(writes=True)
     _bind_programmer(ctx, _FakeGiraProgrammer())
     assert len(window.edits) == 1
@@ -141,18 +138,14 @@ async def test_a_result_is_saved_before_a_later_search(
 
 
 async def test_a_question_open_during_the_search_programs_nothing(
-    window: GiraWindow, ctx: McpContext, monkeypatch: pytest.MonkeyPatch
+    window: GiraWindow, ctx: McpContext
 ) -> None:
     await _scan(window)
-    answers: list[int | None] = [None, 0]
-    monkeypatch.setattr(
-        dali_ui, "dialog_buttons", lambda *_, **_options: answers.pop(0)
-    )
     window.frame(M.DALI_PROGRAM_GROUPS)
     _bind_programmer(ctx, _FakeGiraProgrammer())
     await _call(ctx, _SEARCH, node_id=30)
-    window.frame()
-    assert not answers and not window.pending
+    window.frame(S.DALI_CONTINUE)
+    assert window.clicked and not window.pending
     assert M.DALI_SCAN_OUTDATED in window.messages
 
 

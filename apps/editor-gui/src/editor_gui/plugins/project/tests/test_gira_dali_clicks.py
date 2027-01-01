@@ -9,11 +9,9 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.gira_dali_clicks_support import _queued_plugin
-from editor_gui.plugins.project.ui import gira_dali as ui
 from xknxeditor.app.gira_dali import (
     edit_ecg_groups,
     read_ecg_names,
@@ -31,7 +29,6 @@ from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.tests.gira_dali_support import _gateway_app
 from xknxeditor.dali.gira import encode_ibn_b64
 from xknxeditor.dali.gira_codecs import (
-    encode_device_types_table,
     encode_group_assignments,
     encode_long_addresses,
 )
@@ -45,6 +42,7 @@ from xknxeditor.dali.gira_model import (
     GiraCommissioningCommand,
 )
 
+from .gira_dali_lines_support import add_second_line, line_tables, name_ecgs, set_line
 from .gira_dali_window import GiraWindow, imgui_screen
 from .gira_dali_window import gira_window as gira_window
 
@@ -69,42 +67,6 @@ def _bitmap(short_address: int) -> bytes:
     return (1 << short_address).to_bytes(8, "big")
 
 
-def _tables(
-    ecgs: dict[int, int], groups: dict[int, tuple[int, ...]]
-) -> tuple[bytes, bytes, bytes, bytes]:
-    """Long addresses, groups and types (DT8 with every colour) of the ECGs by short address."""
-    return (
-        encode_long_addresses(
-            [ecgs.get(sa, UNASSIGNED_LONG_ADDRESS) for sa in range(64)]
-        ),
-        encode_group_assignments(groups),
-        encode_device_types_table([[8] if sa in ecgs else [] for sa in range(64)]),
-        encode_device_types_table([[0x82] if sa in ecgs else [] for sa in range(64)]),
-    )
-
-
-def _set_line(
-    values: dict[str, str],
-    ecgs: dict[int, int],
-    groups: dict[int, tuple[int, ...]],
-    line: int = 0,
-) -> None:
-    for number, table in enumerate(_tables(ecgs, groups), start=2):
-        values[f"R_{line}_{number}"] = encode_ibn_b64(table)
-
-
-def _add_second_line(window: GiraWindow) -> None:
-    """Give the project the parameters of the gateway's second DALI line too."""
-    indexer = window.device.dynamic_ui.indexer
-    for ref in [r for r in indexer.parameter_refs if r.startswith("R_0_")]:
-        second = ref.replace("R_0_", "R_1_")
-        name = indexer.parameters[f"P_{ref}"].name.replace("_S1_", "_S2_")
-        indexer.parameter_refs[second] = SimpleNamespace(ref_id=f"P_{second}")
-        indexer.parameters[f"P_{second}"] = SimpleNamespace(name=name)
-        indexer.ref_owner[second] = None
-        window.values[second] = window.values[ref]
-
-
 def _other_gateway(node_id: int = 31, address: str = "1.1.31") -> Any:
     from .gira_dali_support import _configured_device
 
@@ -112,18 +74,6 @@ def _other_gateway(node_id: int = 31, address: str = "1.1.31") -> Any:
     device.node_id = node_id
     device.individual_address = address
     return device
-
-
-@pytest.fixture(name="open_sections", autouse=True)
-def _open_sections(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Every tree node and collapsing section is open."""
-
-    def expand(label: str) -> bool:
-        imgui.tree_push(label)
-        return True
-
-    monkeypatch.setattr(ui, "tree_node", expand)
-    monkeypatch.setattr(ui, "collapsing_header", lambda *_: True)
 
 
 # --- the project -------------------------------------------------------------------------------
@@ -148,7 +98,7 @@ def _project_window(
             window = GiraWindow(monkeypatch, project=project)
             window.device = project.devices[0]
             app_id = window.device.app.id
-            tables = _tables(
+            tables = line_tables(
                 {0: 0x111111, 5: 0x555555, 6: 0x666666}, {1: (0,), 2: (5,)}
             )
             project.edit_params(
@@ -285,7 +235,7 @@ def test_the_name_field_follows_an_undo(project_window: GiraWindow) -> None:
 def test_assign_and_unassign_change_the_group_clicked(
     window: GiraWindow, group: int
 ) -> None:
-    _set_line(window.values, {0: 0x111111, 5: 0x555555}, {1: (0,), 17: (0,)})
+    set_line(window.values, {0: 0x111111, 5: 0x555555}, {1: (0,), 17: (0,)})
     others = {g: (0,) for g in (1, 17) if g != group}
     window.frame(connected=False)
     window.frame(_row(5), connected=False)
@@ -304,7 +254,7 @@ def test_assign_and_unassign_change_the_group_clicked(
 def test_an_ecg_takes_one_group_only_while_several_are_not_allowed(
     window: GiraWindow,
 ) -> None:
-    _set_line(window.values, {5: 0x555555}, {1: (5,)})
+    set_line(window.values, {5: 0x555555}, {1: (5,)})
     window.frame(_row(5), connected=False)
     window.frame(S.GIRA_DALI_ALLOW_MULTI_GROUP, connected=False)
     window.frame(S.GIRA_DALI_ASSIGN, connected=False)  # group 17: 1 has it already
@@ -315,8 +265,22 @@ def test_an_ecg_takes_one_group_only_while_several_are_not_allowed(
     assert line is not None and line.groups == {1: (5,), 17: (5,)}
 
 
+def test_several_typed_groups_need_the_option_for_them(window: GiraWindow) -> None:
+    set_line(window.values, {5: 0x555555}, {})
+    window.frame(_row(5), connected=False)
+    window.frame(S.GIRA_DALI_ALLOW_MULTI_GROUP, connected=False)
+    window.inputs[f"{S.E64_GROUPS} (1..32)"] = "1, 17"
+    window.frame(f"{S.E64_APPLY}##edit_groups", connected=False)
+    assert window.clicked and not window.edits
+    window.frame(S.GIRA_DALI_ALLOW_MULTI_GROUP, connected=False)
+    assert any("multiple" in text for text in window.messages)
+    window.frame(f"{S.E64_APPLY}##edit_groups", connected=False)
+    line = read_project_line(window.device, 0)
+    assert line is not None and line.groups == {1: (5,), 17: (5,)}
+
+
 def test_the_single_device_clicked_is_changed(window: GiraWindow) -> None:
-    _set_line(window.values, {0: 0x111111, 7: 0x777777}, {})
+    set_line(window.values, {0: 0x111111, 7: 0x777777}, {})
     window.frame(connected=False)
     window.frame(_row(7), connected=False)
     # Two groups come first, then the single devices.
@@ -342,10 +306,15 @@ def test_the_address_a_single_device_has_by_default_can_be_assigned(
     # An ECG in a group cannot be a single device too.
     edit_ecg_groups(window.project, window.project.devices[0], 0, 0, (), label="Groups")
     assert first() == (0, False)
+    unassigned = f"-> {S.E64_UNASSIGNED} (SA 0)"
     window.frame(connected=False)
+    assert any(text.endswith(unassigned) for text in window.messages)
     window.frame(_row(0), connected=False)
     window.frame(S.GIRA_DALI_ASSIGN, connected=False)
     assert first() == (0, True)
+    window.frame(connected=False)
+    assert not any(text.endswith(unassigned) for text in window.messages)
+    assert any(text.endswith("-> SA 0 (Mirror)") for text in window.messages)
     # Now the button of the second one is the first to press.
     window.frame(S.GIRA_DALI_ASSIGN, connected=False)
     assert first() == (1, False)
@@ -372,8 +341,8 @@ def test_the_sensor_clicked_is_named(window: GiraWindow) -> None:
 
 
 def test_the_second_line_is_edited_on_its_own(window: GiraWindow) -> None:
-    _add_second_line(window)
-    _set_line(window.values, {3: 0x333333}, {}, line=1)
+    add_second_line(window)
+    set_line(window.values, {3: 0x333333}, {}, line=1)
     first = read_project_line(window.device, 0)
     window.inputs[_LINE] = 1
     window.frame(_row(3), connected=False)
@@ -551,9 +520,9 @@ async def test_a_read_shows_the_answer_for_what_is_chosen(
 
 
 async def test_rgb_is_sent_and_read_without_white(window: GiraWindow) -> None:
-    for tab, set_rgb, read_rgb in (
-        ("ecg", [17, 8, 0, 1, 2, 3, 0, 254], [18, 8, 0, 0, 0, 0, 0, 0]),
-        ("groups", [27, 0, 5, 0, 1, 2, 3, 0], [28, 0, 5, 0, 0, 0, 0, 0, 0]),
+    for tab, set_rgb, read_rgb, shown in (
+        ("ecg", [17, 8, 0, 1, 2, 3, 0, 254], [18, 8, 0, 0, 0, 0, 0, 0], "10, 20, 30"),
+        ("groups", [27, 0, 5, 0, 1, 2, 3, 0], [28, 0, 5, 0, 0, 0, 0, 0, 0], "1, 2, 3"),
     ):
         if tab == "ecg":
             _choose(window, tab)
@@ -569,6 +538,42 @@ async def test_rgb_is_sent_and_read_without_white(window: GiraWindow) -> None:
         window.frame(_READ, skip=1)
         await window.execute(writes=False)
         assert window.gateway.sent == [(12, bytes(set_rgb)), (12, bytes(read_rgb))]
+        window.gateway.sent.clear()
+        window.frame()
+        assert f"{M.E64_STATUS}: {shown}" in window.messages
+
+
+@pytest.mark.parametrize(
+    ("tab", "field", "button", "low", "high"),
+    [
+        ("ecg", _KELVIN, S.E64_TEST, [15, 8, 3, 232, 254], [15, 8, 78, 32, 254]),
+        ("groups", _KELVIN, S.E64_TEST, [25, 0, 5, 3, 232], [25, 0, 5, 78, 32]),
+        (
+            "groups",
+            _BRIGHTNESS,
+            f"{S.E64_APPLY}##ch_b_set",
+            [22, 0, 5, 0],
+            [22, 0, 5, 254],
+        ),
+    ],
+)
+async def test_a_value_out_of_range_becomes_the_limit(
+    window: GiraWindow,
+    tab: str,
+    field: str,
+    button: str,
+    low: list[int],
+    high: list[int],
+) -> None:
+    limits = (1000, 20000) if field == _KELVIN else (0, 254)
+    _choose(window, tab)
+    for entered, limit, sent in zip((-1, 30000), limits, (low, high), strict=True):
+        window.inputs[field] = entered
+        window.frame()
+        window.frame(button)
+        assert window.value(field) == limit
+        await window.execute(writes=True)
+        assert window.gateway.sent == [(12, bytes(sent))]
         window.gateway.sent.clear()
 
 
@@ -590,8 +595,8 @@ def _commands(window: GiraWindow) -> list[list[int]]:
 async def test_commissioning_asks_before_what_cannot_be_undone(
     window: GiraWindow, button: str, question: str, commands: list[list[int]]
 ) -> None:
-    _add_second_line(window)
-    _set_line(window.values, {3: 0x333333}, {4: (3,)}, line=1)
+    add_second_line(window)
+    set_line(window.values, {3: 0x333333}, {4: (3,)}, line=1)
     line = read_project_line(window.device, 1)
     assert line is not None
     window.gateway._tables[12, PID_EVG_ADDRESSES] = (line.long_addresses_raw, 3)
@@ -637,22 +642,88 @@ async def test_a_scan_is_shown_for_its_own_line(window: GiraWindow) -> None:
     assert S.GIRA_DALI_NO_BUS_SCAN in window.messages
 
 
-async def test_the_search_uses_the_options_shown(window: GiraWindow) -> None:
+@pytest.mark.parametrize(
+    ("button", "as_in_project", "not_compatible", "adapted"),
+    [
+        (M.GIRA_DALI_SEARCH_NEW, [1, 3, 0, 0], [1, 2, 0, 0], [1, 6, 0, 0]),
+        (M.GIRA_DALI_SEARCH_FULL, [1, 1, 0, 0], [1, 0, 0, 0], [1, 4, 0, 0]),
+        # Which only the compatibility changes.
+        (
+            M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES,
+            [4, 255, 1, 0],
+            [4, 255, 0, 0],
+            [4, 255, 0, 0],
+        ),
+    ],
+)
+async def test_the_commands_use_the_options_shown(
+    window: GiraWindow,
+    button: str,
+    as_in_project: list[int],
+    not_compatible: list[int],
+    adapted: list[int],
+) -> None:
     # The project of this device: compatibility on, brightness not adapted.
-    for click, flags in (("", 3), (S.GIRA_DALI_COMPAT_MODE, 2)):
+    for click, command in (
+        ("", as_in_project),
+        (S.GIRA_DALI_COMPAT_MODE, not_compatible),
+        (S.GIRA_DALI_ADAPT_BRIGHTNESS, adapted),
+    ):
         window.frame(click)
         window.gateway.writes.clear()
-        window.frame(M.GIRA_DALI_SEARCH_NEW)
+        window.frame(button)
+        if button != M.GIRA_DALI_SEARCH_NEW:
+            window.frame(S.DALI_CONTINUE)
         await window.execute(writes=True)
-        assert (11, PID_COMMISSIONING, bytes([1, flags, 0, 0])) in window.gateway.writes
-    window.frame(S.GIRA_DALI_ADAPT_BRIGHTNESS)
-    window.frame(M.GIRA_DALI_SEARCH_NEW)
-    await window.execute(writes=True)
-    assert (11, PID_COMMISSIONING, bytes([1, 6, 0, 0])) in window.gateway.writes
+        sent = [d for _, p, d in window.gateway.writes if p == PID_COMMISSIONING]
+        assert [d for d in sent if d[0] == command[0]] == [bytes(command)]
+
+
+@pytest.mark.parametrize(
+    ("button", "question"),
+    [(b, q) for b, q, _ in _COMMISSIONING],
+    ids=[b for b, *_ in _COMMISSIONING],
+)
+async def test_a_command_that_may_renumber_outdates_the_scan_before_it(
+    window: GiraWindow, monkeypatch: pytest.MonkeyPatch, button: str, question: str
+) -> None:
+    """Also when it does not finish, as here: nobody knows how far it got."""
+
+    async def fail(*_: Any, **__: Any) -> bytes:
+        raise TimeoutError("No answer")
+
+    await window.scan()
+    window.frame(button)
+    if question:
+        window.frame(S.DALI_CONTINUE)
+    monkeypatch.setattr(window.gateway, "write_property", fail)
+    with pytest.raises(TimeoutError):
+        await window.execute(writes=True)
+    window.frame()
+    assert (M.DALI_SCAN_OUTDATED in window.messages) == (
+        button not in (M.DALI_PROGRAM_GROUPS, M.GIRA_DALI_DELETE_GROUPS)
+    )
+    assert window.tone(f"No answer {M.GIRA_DALI_MAY_BE_LOCKED}") == "error"
+
+
+@pytest.mark.parametrize(
+    ("button", "warned"),
+    [(M.DALI_PROGRAM_GROUPS, True), (M.GIRA_DALI_SEARCH_NEW, False)],
+)
+async def test_the_question_warns_of_another_project_id(
+    window: GiraWindow, button: str, warned: bool
+) -> None:
+    """The question before Search New says it in its own words."""
+    window.gateway._tables[11, PID_PROJECT_DEVICE_ID] = (bytes(6), 6)
+    await window.scan()
+    window.frame(button)
+    told = [text for _, kind, text, _ in window.shown(S.DALI_CONFIRM_TITLE)]
+    assert len(told) >= 3  # the question and two buttons
+    assert (S.GIRA_DALI_PROJECT_ID_MISMATCH in told) == warned
 
 
 async def test_the_live_state_is_read_for_every_ecg_shown(window: GiraWindow) -> None:
-    _set_line(window.values, {0: 0x111111, 5: 0x555555}, {})
+    set_line(window.values, {0: 0x111111, 5: 0x555555}, {})
     window.frame(S.GIRA_DALI_READ_LIVE_STATE)
     await window.execute(writes=False)
     assert [data[:2] for _, data in window.gateway.sent] == [
@@ -666,7 +737,7 @@ async def test_the_live_state_is_read_for_every_ecg_shown(window: GiraWindow) ->
 
 
 async def test_blinking_follows_the_selection_and_the_line(window: GiraWindow) -> None:
-    _set_line(window.values, {0: 0x111111, 5: 0x555555}, {})
+    set_line(window.values, {0: 0x111111, 5: 0x555555}, {})
     window.frame()
     window.frame(_row(5))
     assert not window.pending  # only while it is on
@@ -855,8 +926,8 @@ async def test_a_blinking_lamp_stops_after_the_running_operation(
 async def test_nothing_else_starts_while_something_runs(
     window: GiraWindow, tab: str
 ) -> None:
+    add_second_line(window)  # without its data some could not be used anyway
     _choose(window, tab)
-    window.frame(M.SIEMENS_DALI_SCAN_BUS)
     clicks = [
         *[(button, skip) for t, _, button, skip, _ in _ON_THE_GATEWAY if t == tab],
         *[(button, skip) for t, button, skip, *_ in _READS if t == tab],
@@ -865,10 +936,10 @@ async def test_nothing_else_starts_while_something_runs(
         (S.GIRA_DALI_READ_LIVE_STATE, 0),
         (S.GIRA_DALI_AUTO_BLINK, 0),
         (S.GIRA_DALI_AUTO_IDENTIFY, 0),
-        (S.GIRA_DALI_SYNC_TO_PROJECT, 0),
-        (S.GIRA_DALI_MOVE_OR_SWAP, 0),
-        (f"{S.E64_REMOVE}##remove_ecg", 0),
     ]
+    for button, skip in clicks:
+        assert window.usable(button, skip), button
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
     for button, skip in clicks:
         window.frame(button, skip=skip)
         assert not window.clicked, button
@@ -879,15 +950,52 @@ async def test_nothing_else_starts_while_something_runs(
     assert not window.pending and not window.edits
 
 
+async def test_the_project_cannot_be_edited_while_something_runs(
+    window: GiraWindow,
+) -> None:
+    name_ecgs(window, {0: "Mirror"})
+    set_line(window.values, {0: 0x111111, 5: 0x555555}, {1: (0,)})
+    await window.scan()  # the gateway has other ECGs
+    window.frame(_row(5))  # in no group, and no single device
+    window.frame()
+    labels = {
+        S.GIRA_DALI_SYNC_TO_PROJECT,
+        S.GIRA_DALI_ALLOW_MULTI_GROUP,
+        S.GIRA_DALI_ASSIGN,  # at each group and single device
+        f"{S.GIRA_DALI_UNASSIGN}##u_0",
+        f"{M.CONFIGURE_NAME}##edit_name",
+        f"{S.E64_APPLY}##edit_name",
+        f"{S.E64_GROUPS} (1..32)",
+        f"{S.E64_APPLY}##edit_groups",
+        _TARGET,
+        S.GIRA_DALI_MOVE_OR_SWAP,
+        f"{S.E64_REMOVE}##remove_ecg",
+        f"{M.CONFIGURE_NAME}##edit_sensor_name",
+        f"{S.E64_APPLY}##edit_sensor_name",
+    }
+
+    def usable() -> set[tuple[str, bool]]:
+        return {(i.label, i.usable) for i in window.items if i.label in labels}
+
+    assert usable() == {(label, True) for label in labels}
+    window.frame(M.DALI_SWITCH_ON)
+    window.frame()
+    assert usable() == {(label, False) for label in labels}
+    await window.execute(writes=True)
+    window.frame()
+    assert usable() == {(label, True) for label in labels}
+
+
 async def test_a_question_open_while_something_runs_starts_nothing(
     window: GiraWindow,
 ) -> None:
+    await _automatic(window)
+    window.inputs[_SHORT_ADDRESS] = 7
     window.frame(M.GIRA_DALI_RESET_EVGS)
-    state = window.panel._state(window.device)
-    state.busy = M.DALI_BLINK
+    window.frame()  # blinking moves on to ECG 7
     window.frame(S.DALI_CONTINUE)
     assert not window.clicked
-    state.busy = ""
+    await window.execute(writes=True)
     window.frame(S.DALI_CONTINUE)
     assert window.clicked and len(window.pending) == 1
 
@@ -986,32 +1094,43 @@ async def test_a_late_result_is_not_shown_for_another_gateway(
         assert S.GIRA_DALI_NO_BUS_SCAN not in window.messages
 
 
+@pytest.mark.parametrize(
+    "change", ["", "project", "address", "application", "gone", "renumbered"]
+)
 async def test_a_programmed_line_is_stored_in_its_own_project(
-    window: GiraWindow,
+    window: GiraWindow, monkeypatch: pytest.MonkeyPatch, change: str
 ) -> None:
     """What programming read back goes into the project of the gateway, also while another
-    device is shown, never into another project or a device that took its place."""
-    first = window.device
-    for change in ("", "project", "address", "application", "gone"):
-        window.frame(M.DALI_PROGRAM_GROUPS)
-        window.frame(S.DALI_CONTINUE)
-        window.device = _other_gateway()
-        with pytest.MonkeyPatch.context() as patch:
-            if change == "project":
-                window.project.generation += 1
-            elif change == "address":
-                patch.setattr(first, "individual_address", "1.1.32")
-            elif change == "application":
-                patch.setattr(first.app, "id", "M-0008_A-C030-21-8D1A-O000A")
-            elif change == "gone":
-                patch.setattr(window.project, "find_device_by_node_id", lambda _: None)
-            await window.execute(writes=True)
-            assert len(window.edits) == (0 if change else 1), change
-        window.frame()
-        window.device = first
-        window.frame()
-        assert len(window.edits) == (0 if change else 1), change
-        window.edits.clear()
+    device is shown, never into another project or a device that took its place, nor when the
+    lamps got other numbers meanwhile.
+
+    One window for each: a second programming within the same second has the same project id, and
+    would have nothing to store."""
+    first, write = window.device, window.gateway.write_property
+
+    async def renumbering(*args: Any, **kwargs: Any) -> bytes:
+        window.project.dali_lamps.changed(first.node_id, 0)
+        return await write(*args, **kwargs)
+
+    window.frame(M.DALI_PROGRAM_GROUPS)
+    window.frame(S.DALI_CONTINUE)
+    window.device = _other_gateway()
+    if change == "project":
+        window.project.generation += 1
+    elif change == "address":
+        first.individual_address = "1.1.32"
+    elif change == "application":
+        first.app.id = "M-0008_A-C030-21-8D1A-O000A"
+    elif change == "gone":
+        monkeypatch.setattr(window.project, "find_device_by_node_id", lambda _: None)
+    elif change == "renumbered":
+        monkeypatch.setattr(window.gateway, "write_property", renumbering)
+    await window.execute(writes=True)
+    assert len(window.edits) == (0 if change else 1)
+    window.frame()
+    window.device = first
+    window.frame()
+    assert len(window.edits) == (0 if change else 1)
 
 
 async def test_groups_changed_while_they_are_programmed_stay(
@@ -1169,10 +1288,9 @@ def test_without_a_connection_nothing_starts_and_the_window_says_so(
     window: GiraWindow, tab: str, without: str
 ) -> None:
     connected = without != "connection"
+    add_second_line(window)
     _choose(window, tab)
-    if without == "address":
-        window.device.individual_address = ""
-    for button, skip in [
+    clicks = [
         *[(button, skip) for t, _, button, skip, _ in _ON_THE_GATEWAY if t == tab],
         *[(button, skip) for t, button, skip, *_ in _READS if t == tab],
         *[(button, 0) for button, *_ in _COMMISSIONING],
@@ -1180,7 +1298,12 @@ def test_without_a_connection_nothing_starts_and_the_window_says_so(
         (S.GIRA_DALI_READ_LIVE_STATE, 0),
         (S.GIRA_DALI_AUTO_BLINK, 0),
         (S.GIRA_DALI_AUTO_IDENTIFY, 0),
-    ]:
+    ]
+    for button, skip in clicks:
+        assert window.usable(button, skip), button
+    if without == "address":
+        window.device.individual_address = ""
+    for button, skip in clicks:
         window.frame(button, skip=skip, connected=connected)
         assert not window.clicked, button
         assert S.GIRA_DALI_CONNECT_FIRST in window.messages
@@ -1215,7 +1338,7 @@ def test_block_bus_writes_sends_nothing_and_the_window_says_why(
     with imgui_screen():
         window = GiraWindow(monkeypatch)
         plugin = _queued_plugin(window.project, connection)
-        window.panel = ui.GiraDaliPanel(plugin._run_gira_dali, window.project)
+        window.run_with(plugin._run_gira_dali)
         window.frame(M.DALI_SWITCH_ON)
         assert window.clicked
         window.frame()

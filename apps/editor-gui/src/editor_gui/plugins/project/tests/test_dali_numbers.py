@@ -1,19 +1,16 @@
 """The numbers typed in the windows of the DALI gateways that choose what an action reaches: one out
 of range reaches nothing, and every other one gets the telegrams it always got."""
 
-# pyright: reportPrivateUsage=false
-
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable, Iterator
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
-from editor_gui.widgets.tabs import forget_shown_tab_bars
 from xknxeditor.app.gira_dali import read_project_line, set_identifying
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.tests.gira_dali_window import Gateway
@@ -27,9 +24,11 @@ from xknxeditor.dali.gira import (
     switch_evg,
 )
 
-from .gira_dali_window import GiraWindow, imgui_screen
+from .gira_dali_mouse import MouseWindow
+from .gira_dali_mouse import gira_mouse as gira_mouse
+from .gira_dali_window import LINE, GiraWindow
+from .gira_dali_window import gira_window as gira_window
 
-Rect = tuple[float, float, float, float]
 _ADDRESS = f"{M.E64_SHORT_ADDRESS} (0..63)"
 _TARGET = f"{S.GIRA_DALI_TARGET_SA} (0..63)"
 _GROUP = f"{S.E64_GROUP} (1..32)"
@@ -38,123 +37,9 @@ _SCENE = f"{S.DALI_SCENE} (1..64)"
 _SENSOR = f"{S.GIRA_DALI_CONTROL_DEVICES} (0..63)##sensor_sa"
 
 
-def _choose_line(window: GiraWindow, line: int) -> None:
-    """Line 0 has an ECG and a list of the groups and single ECGs; line 1 has neither, so that
-    their numbers are typed."""
-    window.panel._state(window.device).line = line
-
-
-class MouseWindow:
-    """The Gira window used with the mouse and the keyboard, its operations as in
-    :class:`GiraWindow`."""
-
-    def __init__(self, tab: str, line: int, monkeypatch: pytest.MonkeyPatch) -> None:
-        with pytest.MonkeyPatch.context() as scripted:
-            self.window = GiraWindow(scripted)
-        _choose_line(self.window, line)
-        self.tab = tab
-        self.ids: list[str] = []
-        self.rects: dict[str, Rect] = {}
-        self.texts: list[str] = []
-        real = {n: getattr(imgui, n) for n in ("push_id", "pop_id", "text_wrapped")}
-
-        def push(key: Any) -> None:
-            self.ids.append(str(key))
-            real["push_id"](key)
-
-        def pop() -> None:
-            self.ids.pop()
-            real["pop_id"]()
-
-        def text(shown: str) -> None:
-            self.texts.append(shown)
-            real["text_wrapped"](shown)
-
-        monkeypatch.setattr(imgui, "push_id", push)
-        monkeypatch.setattr(imgui, "pop_id", pop)
-        monkeypatch.setattr(imgui, "text_wrapped", text)
-        for name in ("button", "input_text", "selectable"):
-            monkeypatch.setattr(imgui, name, self._noted(getattr(imgui, name)))
-        tab_item = imgui.begin_tab_item
-
-        def begin_tab_item(label: str) -> Any:
-            chosen = label.endswith("###gira_test_" + self.tab)
-            return tab_item(
-                label, flags=imgui.TabItemFlags_.set_selected if chosen else 0
-            )
-
-        monkeypatch.setattr(imgui, "begin_tab_item", begin_tab_item)
-        monkeypatch.setattr(
-            "editor_gui.plugins.project.ui.gira_dali.collapsing_header", lambda *_: True
-        )
-        self.frames(4)
-
-    def _noted(self, real: Any) -> Any:
-        def item(label: str, *args: Any, **kwargs: Any) -> Any:
-            result = real(label, *args, **kwargs)
-            low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
-            # The parts of a number field are told apart by its label.
-            name = label if label not in ("##number", "+", "-") else self.ids[-1]
-            if label in ("+", "-"):
-                name += label
-            self.rects.setdefault(name, (low.x, low.y, high.x, high.y))
-            return result
-
-        return item
-
-    def frames(self, count: int = 1) -> None:
-        for _ in range(count):
-            self.rects.clear()
-            self.texts.clear()
-            imgui.new_frame()
-            imgui.set_next_window_pos(imgui.ImVec2(0, 0))
-            imgui.set_next_window_size(imgui.ImVec2(1300, 1700))
-            imgui.begin("DALI")
-            self.window.panel.render(self.window.device, connected=True)
-            imgui.end()
-            imgui.end_frame()
-
-    def click(self, label: str) -> None:
-        left, top, _, bottom = self.rects[label]
-        io = imgui.get_io()
-        io.add_mouse_pos_event(left + 5, (top + bottom) / 2)
-        self.frames()
-        for down in (True, False):
-            io.add_mouse_button_event(0, down)
-            self.frames()
-        self.frames(2)
-
-    def key(self, key: imgui.Key) -> None:
-        for down in (True, False):
-            imgui.get_io().add_key_event(key, down)
-            self.frames()
-
-    def type(self, field: str, text: str, *, enter: bool) -> None:
-        self.click(field)
-        io = imgui.get_io()
-        io.add_key_event(imgui.Key.mod_ctrl, True)
-        self.key(imgui.Key.a)
-        io.add_key_event(imgui.Key.mod_ctrl, False)
-        self.key(imgui.Key.delete)
-        io.add_input_characters_utf8(text)
-        self.frames(2 + len(text))
-        if enter:
-            self.key(imgui.Key.enter)
-
-    def sent(self) -> list[tuple[int, bytes]]:
-        """What the gateway gets from the operation the last click queued."""
-        self.window.gateway.sent.clear()
-        asyncio.run(self.window.execute(writes=True))
-        self.frames(2)  # without the note that it runs, which moves what is below
-        return list(self.window.gateway.sent)
-
-
-@pytest.fixture
-def mouse(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[..., MouseWindow]]:
-    with imgui_screen():
-        imgui.get_io().config_mac_osx_behaviors = False
-        yield lambda tab, line=1: MouseWindow(tab, line, monkeypatch)
-    forget_shown_tab_bars()
+# Line 0 has an ECG and a list of the groups and single ECGs; line 1 has neither, so that their
+# numbers are typed.
+_SECOND_LINE = 1
 
 
 # --- the telegrams -----------------------------------------------------------------------------
@@ -241,25 +126,20 @@ async def _awaited(sending: Awaitable[object]) -> None:
 
 @pytest.mark.parametrize("name", _FIELDS)
 def test_every_valid_number_sends_what_it_always_sent(
-    name: str, monkeypatch: pytest.MonkeyPatch
+    window: GiraWindow, name: str
 ) -> None:
     tab, field, numbers, actions = _FIELDS[name]
-    with imgui_screen():
-        window = GiraWindow(monkeypatch)
-        window.tab = tab
-        _choose_line(window, 1)
-        monkeypatch.setattr(
-            "editor_gui.plugins.project.ui.gira_dali.collapsing_header", lambda *_: True
-        )
-        for number in numbers:
-            window.inputs[field] = number
-            for button, send in actions.items():
-                window.frame(button)
-                assert window.clicked, (number, button)
-                window.gateway.sent.clear()
-                asyncio.run(window.execute(writes=True))
-                expected = _telegrams(send, number)
-                assert expected and window.gateway.sent == expected, (number, button)
+    window.tab = tab
+    window.inputs[LINE] = _SECOND_LINE
+    for number in numbers:
+        window.inputs[field] = number
+        for button, send in actions.items():
+            window.frame(button)
+            assert window.clicked, (number, button)
+            window.gateway.sent.clear()
+            asyncio.run(window.execute(writes=True))
+            expected = _telegrams(send, number)
+            assert expected and window.gateway.sent == expected, (number, button)
 
 
 @pytest.mark.parametrize("name", _FIELDS)
@@ -268,7 +148,7 @@ def test_a_typed_number_reaches_what_it_names(
     mouse: Callable[..., MouseWindow], name: str, enter: bool
 ) -> None:
     tab, field, numbers, actions = _FIELDS[name]
-    window = mouse(tab)
+    window = mouse(tab, _SECOND_LINE)
     button, send = next(iter(actions.items()))
     for number in (numbers[-1], numbers[0], 17):
         window.type(field, str(number), enter=enter)
@@ -286,17 +166,17 @@ def test_a_number_out_of_range_reaches_nothing(
     mouse: Callable[..., MouseWindow], name: str, typed: str, enter: bool
 ) -> None:
     tab, field, numbers, actions = _FIELDS[name]
-    window = mouse(tab)
+    window = mouse(tab, _SECOND_LINE)
     named = f"Enter a value from {numbers[0]} to {numbers[-1]}."
-    assert named not in window.texts
+    assert named not in window.messages
     window.type(field, str(numbers[-1] + 1) if typed == "over" else typed, enter=enter)
     for button in actions:
         window.click(button)
-        assert not window.window.pending, button
-        assert named in window.texts
+        assert not window.pending, button
+        assert named in window.messages
     # Correcting it is enough.
     window.type(field, "5", enter=enter)
-    assert named not in window.texts
+    assert named not in window.messages
     button, send = next(iter(actions.items()))
     window.click(button)
     assert window.sent() == _telegrams(send, 5)
@@ -307,7 +187,7 @@ def test_plus_and_minus_end_at_the_range(
     mouse: Callable[..., MouseWindow], name: str
 ) -> None:
     tab, field, numbers, actions = _FIELDS[name]
-    window = mouse(tab)
+    window = mouse(tab, _SECOND_LINE)
     button, send = next(iter(actions.items()))
     for typed, sign in ((numbers[-1], "+"), (numbers[0], "-")):
         window.type(field, str(typed), enter=False)
@@ -325,16 +205,16 @@ def test_plus_and_minus_end_at_the_range(
 def test_an_ecg_is_not_moved_to_another_target(
     mouse: Callable[..., MouseWindow], typed: str, enter: bool
 ) -> None:
-    window = mouse("ecg", 0)
-    before = read_project_line(window.window.device, 0)
+    window = mouse("ecg")
+    before = read_project_line(window.device, 0)
     window.type(_TARGET, typed, enter=enter)
     window.click(S.GIRA_DALI_MOVE_OR_SWAP)
-    assert "Enter a value from 0 to 63." in window.texts
-    assert not window.window.edits
-    assert read_project_line(window.window.device, 0) == before
+    assert "Enter a value from 0 to 63." in window.messages
+    assert not window.edits
+    assert read_project_line(window.device, 0) == before
     window.type(_TARGET, "9", enter=enter)
     window.click(S.GIRA_DALI_MOVE_OR_SWAP)
-    line = read_project_line(window.window.device, 0)
+    line = read_project_line(window.device, 0)
     assert line is not None and line.groups == {1: (9,)}
 
 
@@ -342,7 +222,7 @@ def test_a_short_address_out_of_range_changes_nothing_in_the_project(
     mouse: Callable[..., MouseWindow],
 ) -> None:
     """Address 0, the one valid last, has an ECG in the project."""
-    window = mouse("ecg", 0)
+    window = mouse("ecg")
     window.type(_ADDRESS, "64", enter=False)
     window.type(_TARGET, "9", enter=False)
     for button in (
@@ -351,17 +231,16 @@ def test_a_short_address_out_of_range_changes_nothing_in_the_project(
         f"{S.E64_APPLY}##edit_groups",
     ):
         window.click(button)
-        assert not window.window.edits, button
+        assert not window.edits, button
 
 
 def test_an_ecg_chosen_in_the_list_replaces_a_number_out_of_range(
     mouse: Callable[..., MouseWindow],
 ) -> None:
-    window = mouse("ecg", 0)
+    window = mouse("ecg")
     window.type(_ADDRESS, "64", enter=False)
-    row = next(label for label in window.rects if label.startswith("0##"))
-    window.click(row)
-    assert "Enter a value from 0 to 63." not in window.texts
+    window.click("0##ecg_row_0")
+    assert "Enter a value from 0 to 63." not in window.messages
     window.click(M.DALI_SWITCH_OFF)
     expected = Gateway()
     asyncio.run(switch_evg(expected, 0, False, line=0))
@@ -376,32 +255,26 @@ def test_an_ecg_chosen_in_the_list_replaces_a_number_out_of_range(
     ],
 )
 def test_identifying_by_itself_stops_while_the_number_is_out_of_range(
-    monkeypatch: pytest.MonkeyPatch, option: str, field: str, kind: str
+    window: GiraWindow, option: str, field: str, kind: str
 ) -> None:
-    with imgui_screen():
-        window = GiraWindow(monkeypatch)
-        monkeypatch.setattr(
-            "editor_gui.plugins.project.ui.gira_dali.collapsing_header", lambda *_: True
-        )
+    window.inputs[LINE] = _SECOND_LINE
 
-        _choose_line(window, 1)
+    def sent() -> list[tuple[int, bytes]]:
+        window.gateway.sent.clear()
+        asyncio.run(window.execute(writes=True))
+        return list(window.gateway.sent)
 
-        def sent() -> list[tuple[int, bytes]]:
-            window.gateway.sent.clear()
-            asyncio.run(window.execute(writes=True))
-            return list(window.gateway.sent)
-
-        window.inputs[field] = 6
-        window.frame()
-        window.frame(option)
-        window.frame()
-        assert sent() == _telegrams(_identify(kind, True), 6)
-        window.inputs[field] = 64
-        window.frame()
-        window.frame()
-        assert sent() == _telegrams(_identify(kind, False), 6)
-        window.frame()
-        assert not window.pending
+    window.inputs[field] = 6
+    window.frame()
+    window.frame(option)
+    window.frame()
+    assert sent() == _telegrams(_identify(kind, True), 6)
+    window.inputs[field] = 64
+    window.frame()
+    window.frame()
+    assert sent() == _telegrams(_identify(kind, False), 6)
+    window.frame()
+    assert not window.pending
 
 
 class Typing:
@@ -415,18 +288,17 @@ class Typing:
         self.kind = kind
         self.sent: list[tuple[int, bytes]] = []
         window.type(field, "5", enter=True)
-        # "auto_blink" or "auto_identify_sensor": the checkbox
-        setattr(window.window.panel._state(window.window.device), option, True)
+        window.click(option)
         self.frames(3)
         assert self.taken() == self.telegrams(True, 5)
 
     def frames(self, count: int) -> None:
         for _ in range(count):
             self.window.frames()
-            if self.window.window.pending:
-                gateway = self.window.window.gateway
+            if self.window.pending:
+                gateway = self.window.gateway
                 gateway.sent.clear()
-                asyncio.run(self.window.window.execute(writes=True))
+                asyncio.run(self.window.execute(writes=True))
                 self.sent += gateway.sent
 
     def taken(self) -> list[tuple[int, bytes]]:
@@ -455,10 +327,10 @@ class Typing:
 @pytest.fixture(params=["blink", "identify"])
 def typing(request: pytest.FixtureRequest, mouse: Callable[..., MouseWindow]) -> Typing:
     return Typing(
-        mouse("ecg"),
+        mouse("ecg", _SECOND_LINE),
         *{
-            "blink": ("auto_blink", _ADDRESS, "ecg"),
-            "identify": ("auto_identify_sensor", _SENSOR, "sensor"),
+            "blink": (S.GIRA_DALI_AUTO_BLINK, _ADDRESS, "ecg"),
+            "identify": (S.GIRA_DALI_AUTO_IDENTIFY, _SENSOR, "sensor"),
         }[request.param],
     )
 
@@ -502,7 +374,7 @@ def test_a_number_typed_into_an_emptied_field_is_not_identified_in_part(
 
 def test_plus_held_down_is_not_followed_number_by_number(typing: Typing) -> None:
     window = typing.window
-    left, top, right, bottom = window.rects[typing.field + "+"]
+    left, top, right, bottom = window.find(typing.field + "+").rect
     io = imgui.get_io()
     io.add_mouse_pos_event((left + right) / 2, (top + bottom) / 2)
     typing.frames(2)
@@ -511,17 +383,15 @@ def test_plus_held_down_is_not_followed_number_by_number(typing: Typing) -> None
     assert not typing.taken()
     io.add_mouse_button_event(0, False)
     typing.frames(3)
-    panel, device = window.window.panel, window.window.device
-    state = panel._state(device)
-    number = state.selected_sa if typing.kind == "ecg" else state.selected_sensor_sa
-    assert number is not None and number > 5
+    number = int(window.value(typing.field))
+    assert number > 5
     assert typing.taken() == typing.telegrams(False, 5) + typing.telegrams(True, number)
 
 
 def test_a_typed_address_is_identified_when_another_tab_is_opened(
     mouse: Callable[..., MouseWindow],
 ) -> None:
-    typing = Typing(mouse("ecg"), "auto_blink", _ADDRESS, "ecg")
+    typing = Typing(mouse("ecg", _SECOND_LINE), S.GIRA_DALI_AUTO_BLINK, _ADDRESS, "ecg")
     typing.over("12")
     typing.window.tab = "groups"
     typing.frames(4)
@@ -531,11 +401,11 @@ def test_a_typed_address_is_identified_when_another_tab_is_opened(
 def test_why_the_project_buttons_are_disabled_shows_in_every_tab(
     mouse: Callable[..., MouseWindow],
 ) -> None:
-    window = mouse("ecg", 0)
+    window = mouse("ecg")
     reason = f"{M.E64_SHORT_ADDRESS}: Enter a value from 0 to 63."
-    assert reason not in window.texts
+    assert reason not in window.messages
     window.type(_ADDRESS, "64", enter=True)
     window.tab = "groups"
     window.frames(4)
-    assert _ADDRESS not in window.rects
-    assert reason in window.texts
+    assert not window.offers(_ADDRESS)
+    assert reason in window.messages

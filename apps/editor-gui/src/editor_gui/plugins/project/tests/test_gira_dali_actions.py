@@ -5,10 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import gira_dali as ui
 from xknxeditor.app.gira_dali import read_project_line
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.dali.gira import encode_ibn_b64
@@ -25,14 +23,7 @@ from .gira_dali_window import GiraWindow
 from .gira_dali_window import gira_window as gira_window
 
 
-def test_offline_group_assignment_and_validation(
-    window: GiraWindow, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def expand(label: str) -> bool:
-        imgui.tree_push(label)
-        return True
-
-    monkeypatch.setattr(ui, "tree_node", expand)
+def test_offline_group_assignment_and_validation(window: GiraWindow) -> None:
     window.frame(M.SIEMENS_DALI_SCAN_BUS, connected=False)
     assert S.GIRA_DALI_CONNECT_FIRST in window.messages
     assert S.GIRA_DALI_NO_BUS_SCAN in window.messages
@@ -65,7 +56,7 @@ def test_offline_move_and_remove_selected_ecg(window: GiraWindow) -> None:
 
 @pytest.mark.parametrize("addresses", [False, True])
 async def test_programming_requires_confirmation_and_syncs_readback(
-    window: GiraWindow, monkeypatch: pytest.MonkeyPatch, addresses: bool
+    window: GiraWindow, addresses: bool
 ) -> None:
     button = M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES if addresses else M.DALI_PROGRAM_GROUPS
     prompt = (
@@ -73,14 +64,13 @@ async def test_programming_requires_confirmation_and_syncs_readback(
         if addresses
         else S.GIRA_DALI_CONFIRM_PROGRAM_GROUPS
     )
-    choice = 1
-    monkeypatch.setattr(ui, "dialog_buttons", lambda *_, **__: choice)
     window.frame(button)
     assert prompt in window.messages
+    window.frame(S.DALI_CANCEL)
     assert not window.pending and not window.edits
 
-    choice = 0
     window.frame(button)
+    window.frame(S.DALI_CONTINUE)
     await window.execute(writes=True)
     assert len(window.edits) == 1
     writes = window.gateway.writes
@@ -105,15 +95,15 @@ async def test_programming_requires_confirmation_and_syncs_readback(
 
 
 async def test_an_ecg_keeps_its_types_at_its_new_short_address(
-    window: GiraWindow, monkeypatch: pytest.MonkeyPatch
+    window: GiraWindow,
 ) -> None:
     """The gateway leaves them at the old one until the next download."""
-    monkeypatch.setattr(ui, "dialog_buttons", lambda *_, **__: 0)
     window.inputs[f"{S.GIRA_DALI_TARGET_SA} (0..63)"] = 63
     window.frame(S.GIRA_DALI_MOVE_OR_SWAP)
     planned = read_project_line(window.device, 0)
     assert planned is not None and planned.ecgs[0].device_types == (8,)
     window.frame(M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES)
+    window.frame(S.DALI_CONTINUE)
     await window.execute(writes=True)
     window.frame()
     line = read_project_line(window.device, 0)
@@ -131,15 +121,15 @@ async def test_an_ecg_keeps_its_types_at_its_new_short_address(
 
 
 async def test_an_ecg_keeps_its_types_when_the_move_was_undone_meanwhile(
-    window: GiraWindow, monkeypatch: pytest.MonkeyPatch
+    window: GiraWindow,
 ) -> None:
-    monkeypatch.setattr(ui, "dialog_buttons", lambda *_, **__: 0)
     before = dict(window.values)
     window.inputs[f"{S.GIRA_DALI_TARGET_SA} (0..63)"] = 63
     window.frame(S.GIRA_DALI_MOVE_OR_SWAP)
     planned = read_project_line(window.device, 0)
     assert planned is not None
     window.frame(M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES)
+    window.frame(S.DALI_CONTINUE)
     window.values.update(before)
     await window.execute(writes=True)
     window.frame()
@@ -200,9 +190,8 @@ async def test_live_read_failure_is_visible_until_retry(
 
 
 async def test_sensor_identification(
-    window: GiraWindow, monkeypatch: pytest.MonkeyPatch
+    window: GiraWindow,
 ) -> None:
-    monkeypatch.setattr(ui, "collapsing_header", lambda *_: True)
     window.inputs[f"{S.GIRA_DALI_CONTROL_DEVICES} (0..63)##sensor_sa"] = 8
     window.frame(f"{M.GIRA_DALI_IDENTIFY}##sensor_ident")
     await window.execute(writes=True)
@@ -214,19 +203,18 @@ async def test_sensor_identification(
 
 
 async def test_window_search_new_warns_on_project_id_mismatch(
-    window: GiraWindow, monkeypatch: pytest.MonkeyPatch
+    window: GiraWindow,
 ) -> None:
     window.values["R_0_1"] = encode_ibn_b64(bytes([25, 1, 2, 3, 4, 5]))
     window.frame(M.SIEMENS_DALI_SCAN_BUS)
     await window.execute(writes=False)
-    choice = 1
-    monkeypatch.setattr(ui, "dialog_buttons", lambda *_, **__: choice)
     window.frame(M.GIRA_DALI_SEARCH_NEW)
     assert S.GIRA_DALI_PROJECT_ID_MISMATCH in window.messages
     assert S.GIRA_DALI_CONFIRM_SEARCH_NEW in window.messages
+    window.frame(S.DALI_CANCEL)
     assert not window.pending and not window.gateway.writes
-    choice = 0
     window.frame(M.GIRA_DALI_SEARCH_NEW)
+    window.frame(S.DALI_CONTINUE)
     await window.execute(writes=True)
     # Partial search with compatibility enabled and no brightness adaptation.
     assert (11, PID_COMMISSIONING, bytes([1, 3, 0, 0])) in window.gateway.writes
