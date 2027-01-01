@@ -558,10 +558,10 @@ def test_devices_are_copied_and_cut_from_tree_to_tree(both: TreeUser) -> None:
     assert both.steps() == steps
 
 
-def test_the_buildings_paste_a_configuration_into_the_device_clicked(
+def test_the_buildings_paste_a_configuration_into_the_devices_marked(
     both: TreeUser,
 ) -> None:
-    """The devices marked in the Topology do not show as marked there."""
+    """Those marked in the Topology tree show as marked there too."""
     into: list[int] = []
     both.project.paste_device_config = lambda node, *_a, **_o: (  # pyright: ignore[reportAttributeAccessIssue]
         into.append(node) or (True, 0, 0)
@@ -569,9 +569,9 @@ def test_the_buildings_paste_a_configuration_into_the_device_clicked(
     both.menu("##dev3", S.CONTEXT_COPY_CONFIG)
     both.mark("##dev1", "##dev2")
     both.menu("##spdev2", S.CONTEXT_PASTE_CONFIG)
-    assert S.CONFIG_PASTE_INTO.format(name="1.1.2  Beta") in both.texts
+    assert S.CONFIG_PASTE_INTO_MULTI(2).format(count=2) in both.texts
     both.press(S.CONFIG_PASTE_BTN)
-    assert into == [both.id("Beta")]
+    assert into == [both.id("Alpha"), both.id("Beta")]
 
 
 @pytest.mark.parametrize("filtered", [False, True])

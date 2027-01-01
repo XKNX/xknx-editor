@@ -1,6 +1,6 @@
 import contextlib
 import functools
-from collections.abc import Callable, Collection, Generator, Mapping, Sequence
+from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -730,8 +730,10 @@ class ProjectPlugin(ParamEdits):
             on_copy_config=self._on_copy_config,
             get_parameter_reset=api.project.parameter_reset,
             on_reset_parameters=self._parameter_reset_dialog.ask,
-            # This tree marks one device: only that one gets it.
-            on_paste_config=self._on_paste_config_alone,
+            on_paste_config=self._on_paste_config_in_buildings,
+            count_paste_targets=lambda node_id: len(
+                self._paste_config_targets_in_buildings(node_id)
+            ),
             on_duplicate_config=self._on_duplicate_config,
             can_paste_config=self._can_paste_config,
             on_device_info=self._open_read_dialog,
@@ -742,6 +744,12 @@ class ProjectPlugin(ParamEdits):
             on_select_element=self._select_in_buildings,
             on_show_group_address=self._navigate_to_group_address,
             get_selected_node_id=self._selected_node_id,
+            on_select_devices=self._select_devices_by_id,
+            get_selected_node_ids=lambda: api.project.selected_node_ids,
+            # One without its product data is not selected, as in the Topology tree.
+            can_select_device=lambda node_id: (
+                api.project.find_device_by_node_id(node_id) is not None
+            ),
             on_create_trade=api.project.create_trade,
             on_move_trade=api.project.move_trade,
             on_remove_trade=api.project.remove_trade,
@@ -1047,14 +1055,21 @@ class ProjectPlugin(ParamEdits):
 
     def _paste_config_targets(self, node_id: int) -> list[int]:
         """Devices a paste onto ``node_id`` in the Topology tree should reach: all devices marked
-        there when the clicked one is one of them, otherwise just that device. Filtered to
-        devices whose application matches the clipboard (paste_device_config is a no-op for a
-        mismatched app)."""
+        there when the clicked one is one of them, otherwise just that device."""
+        return self._with_copied_application(self._topology_panel.marked_with(node_id))
+
+    def _paste_config_targets_in_buildings(self, node_id: int) -> list[int]:
+        """As :meth:`_paste_config_targets`, in the Buildings tree."""
+        return self._with_copied_application(self._spaces_panel.marked_with(node_id))
+
+    def _with_copied_application(self, node_ids: Iterable[int]) -> list[int]:
+        """Those of the devices whose application matches the clipboard (paste_device_config is
+        a no-op for a mismatched app)."""
         clip = self._device_config_clipboard
         if clip is None:
             return []
         targets: list[int] = []
-        for nid in self._topology_panel.marked_with(node_id):
+        for nid in node_ids:
             device = self._api.project.find_device_by_node_id(nid)
             if device is not None and getattr(device.app, "id", None) == clip.app_id:
                 targets.append(nid)
@@ -1087,18 +1102,20 @@ class ProjectPlugin(ParamEdits):
             ),
         )
 
-    def _on_paste_config_alone(
+    def _on_paste_config_in_buildings(
         self,
         node_id: int,
         include_params: bool,
         include_links: bool,
         include_objects: bool = True,
     ) -> None:
-        """Paste the copied configuration to the device ``node_id`` only."""
+        """Paste the copied configuration to the devices
+        :meth:`_paste_config_targets_in_buildings` names."""
+        targets = self._paste_config_targets_in_buildings(node_id)
         self._edit_shortly(
             S.PASTING,
             lambda: self._paste_config_into(
-                [node_id], include_params, include_links, include_objects
+                targets, include_params, include_links, include_objects
             ),
         )
 
@@ -1309,6 +1326,11 @@ class ProjectPlugin(ParamEdits):
             # Bring the editor to the front so the jump target is visible (e.g. from the GA
             # assignment list or a Health finding).
             self._api.project.focus_editor()
+
+    def _select_devices_by_id(self, primary: int, node_ids: list[int]) -> None:
+        """Select several devices, ``primary`` the one shown, and bring the editor to the front."""
+        self._api.project.set_multi_selection(primary, node_ids)
+        self._api.project.focus_editor()
 
     def _selected_node_id(self) -> int | None:
         """Node id of the globally selected device (Tools/Mass Linker 'selected device' scope)."""
