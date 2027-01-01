@@ -10,6 +10,7 @@ request is fetched on the imgui thread first (``ctx.run_on_ui``).
 from __future__ import annotations
 
 import contextlib
+import functools
 import time
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any, Literal
@@ -1673,7 +1674,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         ``use_serial_number`` addresses the device by its project serial (project_set_serial_number)
         instead of programming mode — for INDIVIDUAL_ADDRESS, or a FULL commissioning download of a
-        device that does not answer at its address yet. A device on a KNX RF line gets the line's
+        device that does not answer at its address yet. Refused when another device of the project
+        has the same serial number. A device on a KNX RF line gets the line's
         domain address with its individual address (also when its own is unknown; by serial number
         and with Data Secure keys secured), and a KNX RF USB interface gets that domain address
         before the download; a new KNX IP device addressed by serial number gets the routing
@@ -1732,6 +1734,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(
                     f"device {nid} has no serial number; set one with "
                     "project_set_serial_number"
+                )
+            operations = ctx.api.operations
+            if operations is not None and (
+                owner := ctx.run_locked(
+                    functools.partial(operations.address_serial_owner, nid, serial)
+                )
+            ):
+                raise ToolError(
+                    f"device {owner} has the same serial number in the project, so it could get "
+                    f"the address of device {nid}; correct the wrong number with "
+                    "project_set_serial_number, or program without use_serial_number, with the "
+                    "device in programming mode"
                 )
         from xknxeditor.app.device_plugins import (
             PluginConfirmation,

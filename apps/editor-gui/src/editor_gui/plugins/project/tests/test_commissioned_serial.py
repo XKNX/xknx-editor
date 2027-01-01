@@ -56,6 +56,7 @@ def _recorded(
     item = SimpleNamespace(
         script=None,
         read_serial=None,
+        shared_serial_number=False,
         download_target=DownloadTarget(1, 7, "1.0.58", None),
         action=None,
         device_info=None,
@@ -135,6 +136,7 @@ def test_a_taken_over_serial_number_queues_the_download_again(at_address: bool) 
     item = SimpleNamespace(
         script=None,
         read_serial=None,
+        shared_serial_number=False,
         download_target=DownloadTarget(1, 7, "1.0.58", None),
         generation=1,
         action=None,

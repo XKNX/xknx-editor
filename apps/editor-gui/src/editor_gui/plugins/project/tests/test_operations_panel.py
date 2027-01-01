@@ -557,6 +557,8 @@ def _test_plugin(
             require_unchanged=lambda: None,
             get_device_info=lambda n: None,
             find_device_by_node_id=lambda _n: device,
+            devices=[device],
+            unloaded_devices=[],
             group_communication_for=lambda _d: None,
             download_parts=lambda _n, scope: PartialDownload(scope),
             download_ip_config=lambda _d, _parts: None,

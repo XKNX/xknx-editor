@@ -38,6 +38,9 @@ from xknxeditor.download.scope import DownloadScope, PartialDownload
 from xknxeditor.prod.parser_v2.ui import UiButton
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 
+_SERIAL = bytes.fromhex("00FAD6B25D85")
+_OTHER_SERIAL = bytes.fromhex("00FAE70AA822")
+
 
 def _setup() -> tuple[OperationsService, Mock, Mock]:
     device = SimpleNamespace(
@@ -335,6 +338,57 @@ def test_a_cancel_after_the_takeover_starts_no_download_again() -> None:
     assert item.state is OperationState.CANCELED
     assert item.message == S.OPERATION_CANCELED_BY_USER
     assert service.program_queue.active == []
+
+
+@pytest.mark.parametrize(
+    ("scope", "starts"),
+    [
+        (DownloadScope.FULL, False),
+        (DownloadScope.INDIVIDUAL_ADDRESS, False),
+        (DownloadScope.APPLICATION, True),
+    ],
+)
+def test_the_serial_number_of_two_devices_gives_neither_an_address(
+    scope: DownloadScope, starts: bool
+) -> None:
+    service, project, connection = _setup()
+    project.devices.append(
+        SimpleNamespace(node_id=8, name="Switch", individual_address="1.1.8", app=None)
+    )
+    project.get_device_info.return_value = SimpleNamespace(
+        serial_number=serial_to_project(_SERIAL)
+    )
+    project.download_parts.return_value = PartialDownload(scope)
+    connection.program_device.return_value = Future[Any]()
+    item = service.enqueue_program(7, scope, origin=ORIGIN_MCP, serial_number=_SERIAL)
+    assert item is not None
+    assert connection.program_device.called is starts
+    if not starts:
+        assert item.state is OperationState.FAILED
+        assert item.message == S.SERIAL_NUMBER_ALREADY_USED.format(
+            device="1.1.8 Switch"
+        )
+
+
+def test_a_confirmed_takeover_from_another_device_is_not_refused() -> None:
+    """Its question named the device that has the serial number."""
+    service, project, connection = _setup()
+    project.devices.append(
+        SimpleNamespace(node_id=8, name="Switch", individual_address="1.1.8", app=None)
+    )
+    project.get_device_info.side_effect = lambda node_id: SimpleNamespace(
+        serial_number=serial_to_project(_OTHER_SERIAL) if node_id == 8 else ""
+    )
+    first: Future[Any] = Future()
+    connection.program_device.side_effect = [first, Future[Any]()]
+    service.enqueue_program(
+        7, DownloadScope.FULL, origin=ORIGIN_MCP, serial_number=_SERIAL
+    )
+    first.set_exception(SerialNumberTakenOver(_OTHER_SERIAL))
+    service.tick()
+    service.tick()
+    assert connection.program_device.call_count == 2
+    assert connection.program_device.call_args.kwargs["serial_number"] == _OTHER_SERIAL
 
 
 @pytest.mark.parametrize("kind", ["download", "test", "info", "restart", "script"])

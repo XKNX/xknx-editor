@@ -531,7 +531,12 @@ class ProjectPlugin(ParamEdits):
             get_ip_settings=api.project.ip_settings,
             on_ip_settings_change=api.project.set_ip_settings,
             use_serial_number_default=lambda: api.connection.use_serial_number,
-            find_serial_owner=self._serial_owner,
+            find_serial_owner=lambda device, serial: (
+                self.operations.address_serial_owner(device.node_id, serial)
+            ),
+            get_program_scope=lambda device, scope: (
+                api.project.download_parts(device.node_id, scope).scope
+            ),
             is_coupler=api.project.is_coupler,
             get_unloaded_address=self._unloaded_address,
             find_product=api.catalog.find_product,
@@ -2699,8 +2704,12 @@ class ProjectPlugin(ParamEdits):
         parts = self._api.project.download_parts(device.node_id, request.scope)
         scope = parts.scope
         target = DownloadTarget.capture(self._api.project, device)
+        by_serial = (
+            self._api.connection.use_serial_number
+            and request.shared_serial_number is not False
+        )
         use_serial = request.use_serial_number or (
-            scope is DownloadScope.FULL and self._api.connection.use_serial_number
+            scope is DownloadScope.FULL and by_serial
         )
         info = self._api.project.get_device_info(device.node_id) if use_serial else None
         serial = serial_from_project(info.serial_number) if info else None
@@ -2708,7 +2717,7 @@ class ProjectPlugin(ParamEdits):
         if request.use_serial_number and serial is None:
             read_serial = "required"
         elif (use_serial and info is None) or (
-            scope is DownloadScope.PARTIAL and self._api.connection.use_serial_number
+            scope is DownloadScope.PARTIAL and by_serial
         ):
             read_serial = "preferred"
         self._api.log.debug(
@@ -2728,6 +2737,7 @@ class ProjectPlugin(ParamEdits):
                 without_plugin=request.without_plugin,
                 current_address=request.current_address,
                 serial_number=serial,
+                shared_serial_number=request.shared_serial_number is True,
                 read_serial=read_serial,
             )
         )
@@ -2771,6 +2781,7 @@ class ProjectPlugin(ParamEdits):
                     without_plugin=item.without_plugin,
                     current_address=item.current_address,
                     serial_number=item.serial_number,
+                    shared_serial_number=item.shared_serial_number,
                 )
             )
 

@@ -968,6 +968,16 @@ class OperationsService:
             return None
         return f"{other.individual_address or '-'} {other.name}".strip()
 
+    def address_serial_owner(self, node_id: int, serial: bytes) -> str | None:
+        """``serial_owner`` for a download that can write the individual address by ``serial``:
+        that other device could take the address. None for a serial number that cannot tell
+        devices apart, which no download uses for it."""
+        from xknxeditor.download.serial_numbers import suspicious_serial_number
+
+        if suspicious_serial_number(serial):
+            return None
+        return self.serial_owner(node_id, serial)
+
     def set_serial_number(
         self,
         device: "Device",
@@ -1161,6 +1171,8 @@ class OperationsService:
             without_plugin=item.without_plugin,
             current_address=item.current_address,
             serial_number=serial_number if item.serial_number is not None else None,
+            # The question named the other device that has it.
+            shared_serial_number=True,
             reservation=item.reservation,
             origin=item.origin,
         )
@@ -1578,6 +1590,14 @@ class OperationsService:
             if item.read_serial == "required" and item.serial_number is None:
                 item.message = S.DEVICE_CHANGED
                 return None
+        if (
+            item.scope in (DownloadScope.INDIVIDUAL_ADDRESS, DownloadScope.FULL)
+            and item.serial_number is not None
+            and not item.shared_serial_number
+            and (owner := self.address_serial_owner(item.node_id, item.serial_number))
+        ):
+            item.message = S.SERIAL_NUMBER_ALREADY_USED.format(device=owner)
+            return None
         from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.proj import ProjectPasswordRequired
 
