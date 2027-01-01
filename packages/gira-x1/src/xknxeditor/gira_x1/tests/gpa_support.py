@@ -360,11 +360,12 @@ def write_gpa(folder: Path) -> Path:
 # Fixed parameters of a logic node that hold secrets, and one that does not.
 SECRET_PARAMETERS = "".join(
     f'<conf:Parameter Name="{name}" IsNull="FALSE" Value="{value}" IsVisible="True" '
-    'EffectivePortType="STRING" IsInput="False" />'
-    for name, value in (
-        ("Password", "sample one, two"),
-        ("Url", "http://me:sample3@cam/?token=sample4"),
-        ("Threshold", "42"),
+    f'EffectivePortType="{kind}" IsInput="False" />'
+    for name, value, kind in (
+        ("Password", "sample one, two", "STRING"),
+        ("Url", "http://me:sample3@cam/?token=sample4", "STRING"),
+        ("LicenseKey", "sample-5", "LICENSE"),
+        ("Threshold", "42", "STRING"),
     )
 )
 

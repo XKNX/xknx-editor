@@ -40,7 +40,11 @@ SECRET_FIELDS = frozenset(
     }
 )
 # Parts of a name that mark a field, an attribute or a tile's parameter as secret as well.
-_SECRET_PARTS = ("password", "passwort", "passwd", "secret", "token", "pincode")
+SECRET_NAME = re.compile(
+    r"password|passwort|passwd|secret|token|pincode"
+    r"|(?:licen[cs]e|api|access|private|shared|activation|product|encryption)[ _-]?key",
+    re.IGNORECASE,
+)
 _HIDDEN_USERS = frozenset({"System"})
 _PLACE_KINDS = frozenset({"Location", "Trade"})
 _TILE_LINKS = ("locations", "trades", "devices", "users")
@@ -48,8 +52,7 @@ _SLOT = re.compile(r"/channelviews/\$[^/]+/datapointviews/\$[^/]+$")
 
 
 def is_secret(name: str) -> bool:
-    lower = name.casefold()
-    return name in SECRET_FIELDS or any(part in lower for part in _SECRET_PARTS)
+    return name in SECRET_FIELDS or SECRET_NAME.search(name) is not None
 
 
 def shown_value(name: str, value: str) -> str:

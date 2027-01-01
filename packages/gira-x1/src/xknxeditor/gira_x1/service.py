@@ -7,6 +7,7 @@ them one at a time and keeps what the editor shows of the loaded logic.
 from __future__ import annotations
 
 import io
+import re
 import threading
 import xml.etree.ElementTree as ET
 import zipfile
@@ -63,8 +64,20 @@ class _Upstream:
 @cache
 def _upstream() -> _Upstream:
     # Imported when first used: few sessions open the logic of an X1.
-    from xknxeditor.gira_x1.gira_logic import edit, knx, project, server, validate
+    from xknxeditor.gira_x1.gira_logic import (
+        edit,
+        knx,
+        livepage,
+        project,
+        server,
+        validate,
+    )
 
+    # The copy masks what it shows by its own list of names. It also takes the editor's, so
+    # that every tool hides the same parameters, those read from the X1 included.
+    known = cast("re.Pattern[str]", vars(livepage)["_SECRET_PORT"])
+    names = f"{known.pattern}|{gpa_content.SECRET_NAME.pattern}"
+    setattr(livepage, "_SECRET_PORT", re.compile(names, known.flags))  # noqa: B010
     return _Upstream(
         server,
         server.HANDLERS,  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
@@ -261,24 +274,44 @@ def _parameters(prj: Project | None) -> set[tuple[str, str]]:
 
 def _given(arguments: Mapping[str, Any]) -> set[tuple[str, str]]:
     """Name and value of the parameters the operations of ``edit_logic`` set."""
-    return {
-        (str(name), str(value))
-        for op in cast(list[dict[str, Any]], arguments["operations"])
-        for name, value in cast(dict[str, Any], op.get("values") or {}).items()
-    }
+    found: set[tuple[str, str]] = set()
+    operations = arguments.get("operations")
+    # The copy has not checked them yet.
+    for op in cast(list[object], operations) if isinstance(operations, list) else []:
+        values = (
+            cast(dict[str, object], op).get("values") if isinstance(op, dict) else None
+        )
+        if isinstance(values, dict):
+            given = cast(dict[object, object], values)
+            found |= {(str(name), str(value)) for name, value in given.items()}
+    return found
+
+
+# A line of the comparison with the X1: the port, then its value in the project and on the X1.
+_DIFFERS = re.compile(r"^( *value differs: .*\.([^.\n]*)) project=.*$", re.MULTILINE)
 
 
 def _without_secrets(text: str, parameters: Iterable[tuple[str, str]]) -> str:
-    """``text`` with the secret ones of ``parameters`` masked where it lists them as name=value.
+    """``text`` of the copy without the secret ones of ``parameters``.
 
-    The copy lists the parameters of an added node as they are.
+    Most tools of the copy mask them. It lists those of an added node as they are (name=value),
+    gives the values an enumeration knows in an error, and compares a value with an empty one on
+    the X1.
     """
     # The longest first, as one value can begin with another.
     for name, value in sorted(parameters, key=lambda p: len(p[1]), reverse=True):
         shown = gpa_content.shown_value(name, value)
         if shown != value:
             text = text.replace(f"{name}={value}", f"{name}={shown}")
-    return text
+            text = text.replace(repr(value), repr(shown))
+    return _DIFFERS.sub(
+        lambda m: (
+            f"{m[1]} (not shown)"
+            if gpa_content.shown_value(m[2], "x") == "***"
+            else m[0]
+        ),
+        text,
+    )
 
 
 class GiraX1Service(Integration):
@@ -334,17 +367,17 @@ class GiraX1Service(Integration):
             return text
 
     def _run(self, tool: str, handler: Handler, arguments: Mapping[str, Any]) -> str:
-        edits = tool == "edit_logic"
         # An added node can be changed or deleted again by a later operation of the same call.
-        before = _parameters(self._state["prj"]) if edits else set[tuple[str, str]]()
+        secrets = _parameters(self._state["prj"])
+        if tool == "edit_logic":
+            secrets |= _given(arguments)
         try:
             text = handler(dict(arguments))
         except Exception as exc:
             # The tool's own error handling: every failure is a reason for the caller.
-            raise GiraLogicError(f"{type(exc).__name__}: {exc}") from exc
-        if edits:
-            after = _parameters(self._state["prj"])
-            text = _without_secrets(text, before | after | _given(arguments))
+            reason = _without_secrets(f"{type(exc).__name__}: {exc}", secrets)
+            raise GiraLogicError(reason) from exc
+        text = _without_secrets(text, secrets | _parameters(self._state["prj"]))
         if self._log is not None and tool in _CHANGING:
             self._log.info("gira logic changed", tool=tool, result=text.splitlines()[0])
         return text
