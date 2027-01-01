@@ -355,3 +355,37 @@ def write_gpa(folder: Path) -> Path:
     path = folder / "home.gpa"
     path.write_bytes(gpa())
     return path
+
+
+# Fixed parameters of a logic node that hold secrets, and one that does not.
+SECRET_PARAMETERS = "".join(
+    f'<conf:Parameter Name="{name}" IsNull="FALSE" Value="{value}" IsVisible="True" '
+    f'EffectivePortType="{kind}" IsInput="False" />'
+    for name, value, kind in (
+        ("Password", "sample one, two", "STRING"),
+        ("Url", "http://me:sample3@cam/?token=sample4", "STRING"),
+        ("LicenseKey", "sample-5", "LICENSE"),
+        ("ICSUri", "https://cal/ical/me/private-sample7/basic.ics", "STRING"),
+        ("Threshold", "42", "STRING"),
+    )
+)
+
+
+def write_gpa_with_secrets(folder: Path) -> Path:
+    """The project with :data:`SECRET_PARAMETERS` in the node "Invert"."""
+    path = folder / "secrets.gpa"
+    with (
+        zipfile.ZipFile(io.BytesIO(gpa())) as source,
+        zipfile.ZipFile(path, "w") as target,
+    ):
+        for name in source.namelist():
+            data = source.read(name)
+            if name.endswith(f"/logicnodes/${GATE}.xml"):
+                # A node that is copied needs its place on the page as well.
+                place = "<conf:Location><conf:X>0</conf:X><conf:Y>0</conf:Y></conf:Location>"
+                data = data.replace(
+                    b"<conf:Inputs>",
+                    f"{place}<conf:Inputs>{SECRET_PARAMETERS}".encode(),
+                )
+            target.writestr(name, data)
+    return path

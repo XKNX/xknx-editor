@@ -377,6 +377,11 @@ def update_tile(
             ("True" if value else "False") if isinstance(value, bool) else str(value)
         )
         if wanted != known[key].value:
+            if "***" in known[key].value and "***" in wanted:
+                raise EditError(
+                    f"the value of {key!r} is shown with *** in place of a secret; give the "
+                    "whole value to change it"
+                )
             out = _set_parameter(out, key, wanted)
             changed = True
     edit = Edit()
