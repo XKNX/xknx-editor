@@ -4,11 +4,16 @@ have their tunnels in their product data: the hardware and the mask version tell
 from __future__ import annotations
 
 from collections.abc import Iterator
+from concurrent.futures import Future
 from pathlib import Path
+from typing import Any
+from unittest.mock import Mock
 
 import pytest
 
 from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.base import PluginAPI
+from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.tests._couplers import add, open_project, segment_of
 from xknxeditor.download.ip_secure import (
@@ -19,6 +24,7 @@ from xknxeditor.download.ip_secure import (
 )
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.proj.models import Device as StoredDevice
+from xknxeditor.proj.models import Installation
 
 _MEDIUM = ("medium_config",)
 _LOADED_KEY = "LoadedIPRoutingBackboneKey"
@@ -140,15 +146,123 @@ def test_switched_off_a_router_without_passwords_is_told_too(
     assert _written(project, router) == (None, [0])
 
 
+def _forget_key(project: ProjectService, *routers: Device) -> None:
+    """Make it a project of an earlier version: no backbone key for routers that were
+    commissioned securely, and downloaded without one."""
+    assert project._pid is not None
+    session = project._svc._state(project._pid).session
+    installation = session.query(Installation).one()
+    attributes = dict(installation.extra_attributes or {})
+    del attributes["IPRoutingBackboneKey"]
+    installation.extra_attributes = attributes
+    session.commit()
+    project._bump(structural=False)
+    for router in routers:
+        project.record_download(router.node_id, "full")
+    assert project.secure_backbone() is None
+    assert project.pending_downloads() == {}
+
+
 @pytest.mark.parametrize("product", _ROUTERS)
 def test_only_without_a_key_the_routing_is_left_alone(
     project: ProjectService, product: str
 ) -> None:
-    project.set_backbone_security("Off")
     router = _add(project, product)
-    project.set_backbone_security(None)
-    assert project.secure_backbone() is None
+    _forget_key(project, router)
     assert _written(project, router) == (None, [])
+
+
+@pytest.mark.parametrize("product", _ROUTERS)
+def test_a_project_without_the_key_gets_it_before_a_download(
+    project: ProjectService, product: str
+) -> None:
+    router = _add(project, product)
+    other = _add(project, "secure ip interface", 10)
+    _forget_key(project, router, other)
+    project.prepare_backbone_key()
+    backbone = project.secure_backbone()
+    assert backbone is not None
+    assert project.pending_downloads() == {router.node_id: _MEDIUM}
+    assert _written(project, router) == (backbone[0], [1])
+    _download(project, router)
+    assert project.pending_downloads() == {} and _holds_key(project, router)
+    # Once only.
+    project.prepare_backbone_key()
+    assert project.secure_backbone() == backbone
+    assert project.pending_downloads() == {}
+
+
+@pytest.mark.parametrize("product", _ROUTERS)
+def test_switched_off_and_to_auto_a_project_without_the_key_gets_it(
+    project: ProjectService, product: str
+) -> None:
+    router = _add(project, product)
+    _forget_key(project, router)
+    project.set_backbone_security("Off")
+    _download(project, router)
+    # Never while it is switched off.
+    project.prepare_backbone_key()
+    assert project.secure_backbone() is None
+    assert project.pending_downloads() == {}
+    project.set_backbone_security(None)
+    backbone = project.secure_backbone()
+    assert backbone is not None
+    assert project.pending_downloads() == {router.node_id: _MEDIUM}
+    assert _written(project, router) == (backbone[0], [1])
+
+
+def test_opening_a_project_without_the_key_makes_it(
+    project: ProjectService, tmp_path: Path
+) -> None:
+    router = _add(project, "secure tunnel router")
+    _forget_key(project, router)
+    path = project.path
+    assert path is not None
+    project.close()
+    project.open(path, "secret")
+    backbone = project.secure_backbone()
+    assert backbone is not None
+    assert project.pending_downloads() == {router.node_id: _MEDIUM}
+
+
+def test_no_key_is_made_without_need(project: ProjectService) -> None:
+    """Not for a router commissioned in the clear, nor for an interface."""
+    project.set_backbone_security("Off")
+    router = _add(project, "secure tunnel router")
+    assert project.set_secure_commissioning(router, False)
+    _add(project, "secure ip interface", 10)
+    project.set_backbone_security(None)
+    project.prepare_backbone_key()
+    assert project.secure_backbone() is None
+
+
+def test_no_key_is_made_without_a_password(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    router = _add(project, "secure tunnel router")
+    _forget_key(project, router)
+    with monkeypatch.context() as patch:
+        patch.setattr(ProjectService, "project_password", None)
+        project.prepare_backbone_key()
+        assert project.secure_backbone() is None
+    # Once a password is set, it is made.
+    project.set_project_password("another")
+    assert project.secure_backbone() is not None
+    assert project.pending_downloads() == {router.node_id: _MEDIUM}
+
+
+def test_no_key_is_made_while_the_router_is_programmed(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The download that runs does not write it, but would count as having done so."""
+    router = _add(project, "secure tunnel router")
+    _forget_key(project, router)
+    with monkeypatch.context() as patch:
+        patch.setattr(project, "_programming", lambda _node: "being programmed")
+        project.prepare_backbone_key()
+        assert project.secure_backbone() is None
+    project.prepare_backbone_key()
+    assert project.secure_backbone() is not None
 
 
 def test_an_interface_does_not_route(project: ProjectService) -> None:
@@ -171,3 +285,35 @@ def test_a_router_without_knx_secure_gets_nothing(project: ProjectService) -> No
         project.set_backbone_security(mode)
         assert project.ip_secure_config(device) is None
         assert project.pending_downloads() == {}
+
+
+@pytest.mark.parametrize("test", [False, True])
+def test_a_queued_download_writes_the_key_it_makes(
+    project: ProjectService, test: bool
+) -> None:
+    """A partial one too, though nothing was pending; a test of the programming makes none."""
+    router = _add(project, "secure tunnel router")
+    _forget_key(project, router)
+    connection = Mock()
+    connection.busy_for_queue.return_value = test
+    connection.take_refusal.return_value = None
+    connection.take_ended_operations.return_value = []
+    connection.identifying.stop_all.return_value = []
+    connection.connection_label.return_value = "USB"
+    connection.keyring = None
+    running: Future[Any] = Future()
+    connection.program_device.return_value = running
+    operations = OperationsService(
+        PluginAPI(1, project, project.catalog, connection, Mock())
+    )
+    item = operations.enqueue_program(
+        router.node_id, DownloadScope.PARTIAL, origin="MCP", test=test
+    )
+    assert item is not None
+    backbone = project.secure_backbone()
+    if test:
+        assert backbone is None
+        return
+    assert backbone is not None
+    ip_secure = connection.program_device.call_args.kwargs["ip_secure"]
+    assert ip_secure.backbone_key == backbone[0]

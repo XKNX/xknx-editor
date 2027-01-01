@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import pytest
 
+from editor_gui.plugins.project.ui.configure import ProgramRequest
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -21,6 +22,7 @@ from xknxeditor.download.ip_config import applies, ip_config_controls
 from xknxeditor.download.ip_secure import ip_secure_controls
 from xknxeditor.download.scope import DownloadScope, PartialDownload
 from xknxeditor.prod.application import parse_application_xml
+from xknxeditor.proj.models import Installation
 
 _PASSWORD = "Projekt-Passwort-9"
 _FULL = PartialDownload(DownloadScope.FULL)
@@ -229,12 +231,26 @@ def test_the_backbone_security(site: _Site) -> None:
     assert config is not None and config.backbone_key is not None
 
 
+def _forget_key(project: ProjectService) -> None:
+    """As in a project of an earlier version, which made no backbone key for most routers."""
+    assert project._pid is not None
+    session = project._svc._state(project._pid).session
+    installation = session.query(Installation).one()
+    attributes = dict(installation.extra_attributes or {})
+    del attributes["IPRoutingBackboneKey"]
+    installation.extra_attributes = attributes
+    session.commit()
+    project._bump(structural=False)
+
+
 def test_a_new_backbone_key(project: ProjectService) -> None:
-    """Made for a router that is commissioned securely, it goes to those that are already."""
+    """Made once the backbone security is Auto again, or for a router that is commissioned
+    securely, it goes to those that are already."""
     project.set_backbone_security("Off")
     site = _Site(project, {"secure router": _add(project, "secure router")})
     site.nodes["secure interface"] = _add(project, "secure interface")
-    assert not site.change(lambda: project.set_backbone_security(None))
+    assert site.change(lambda: project.set_backbone_security(None)) == {"secure router"}
+    _forget_key(project)
     site.load_all()
     added = _add(project, "own settings")
     pending = project.pending_downloads()
@@ -283,6 +299,33 @@ def test_keys_and_passwords_of_the_loaded_keyring(
             site.load_all()
             project.set_backbone_security(None)
             assert site.pending() == named - {"secure interface"}
+    finally:
+        project.close()
+
+
+def test_program_device_makes_the_missing_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.classic import KnxGuiApp
+
+    with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
+        app: Any = KnxGuiApp(tmp_path / "c.xknxcatalog")
+    _ip_products(app._catalog_service, monkeypatch)
+    project: ProjectService = app._project_service
+    project.new(tmp_path / "p.xknx")
+    try:
+        project.set_project_password(_PASSWORD)
+        site = _Site(project, {"tunnel router": _add(project, "tunnel router")})
+        _forget_key(project)
+        site.load_all()
+        queued: list[Any] = []
+        plugin = app._project_plugin
+        monkeypatch.setattr(plugin.operations.program_queue, "enqueue", queued.append)
+        plugin._program_device(
+            site.device("tunnel router"), ProgramRequest(DownloadScope.PARTIAL)
+        )
+        assert project.secure_backbone() is not None
+        assert [item.medium_config for item in queued] == [True]
     finally:
         project.close()
 

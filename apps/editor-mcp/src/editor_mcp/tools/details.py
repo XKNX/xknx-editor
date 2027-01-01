@@ -578,7 +578,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (the rules of project_set_medium apply); ``latency_ms`` the network latency (400 LAN,
         1000 WLAN, 2000 WAN, 4000 Mobile, 8000 Satellite); ``multicast_address`` of the IP
         routing (224.0.0.0 to 239.255.255.255); ``security`` of the IP routing (On needs a
-        project password: it creates the backbone key); ``bus_connection`` "" for Automatic, or
+        project password: it creates the backbone key, as Auto does for a router commissioned
+        securely); ``bus_connection`` "" for Automatic, or
         the parameter of one of project_get_backbone's configured_connections or
         found_interfaces or of its current bus_connection: an online operation (programming, a device test, a group value read or
         write …) that finds no open connection connects through it and closes it afterwards.

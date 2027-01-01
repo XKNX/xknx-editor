@@ -1420,7 +1420,8 @@ class SecurityMixin(Declared):
     def set_backbone_security(self, mode: str | None) -> None:
         """Set the installation's KNX IP Secure routing; On needs a project password
         (``ProjectPasswordRequired``) for its key. The devices that route with the key have to
-        be downloaded once it is secured or switched off."""
+        be downloaded once it is secured or switched off. Auto makes the key as well when a
+        router needs it (see :meth:`prepare_backbone_key`)."""
         if self._pid is None:
             return
         if self._refuse_edit(self._routing_conflict()):
@@ -1430,6 +1431,39 @@ class SecurityMixin(Declared):
                 self._pid, mode, self.backbone_key_devices()
             )
         self._bump(structural=False)
+        self.prepare_backbone_key()
+
+    def prepare_backbone_key(self) -> None:
+        """Make the backbone key a router commissioned securely needs, when the project has none
+        and its backbone security is not switched off: earlier versions commissioned most routers
+        without one. All devices that route with the key have to be downloaded then. On opening a
+        project and before a download; without a project password, which the key needs, once it
+        is set."""
+        if self._pid is None or self._read_only or self.project_password is None:
+            return
+        # Not to wait for a catalog import on the UI thread.
+        if not self._io_lock.acquire(blocking=False):
+            return
+        try:
+            if (
+                self._svc.backbone_security(self._pid) == "Off"
+                or self._svc.ip_backbone_key(self._pid) is not None
+                or not (secure := self.secure_device_ids())
+                or secure.isdisjoint(routers := self.backbone_key_devices())
+                # A download that runs does not write it. The next one makes it.
+                or self._routing_conflict() is not None
+            ):
+                return
+            # Another editor may have made one.
+            self._svc.require_unchanged(self._pid)
+            self._svc.ensure_backbone_key(self._pid, routers)
+            self._log.info("backbone key made", devices=len(routers))
+            self._bump(structural=False)
+        except Exception as e:
+            # The project works without it, and is given one the next time.
+            self._log.warning("backbone key not made", error=f"{type(e).__name__}: {e}")
+        finally:
+            self._io_lock.release()
 
     @io_guarded(list)
     @revision_cached
@@ -1655,6 +1689,7 @@ class SecurityMixin(Declared):
         with self._io_lock:
             self._svc.set_project_password(self._pid, password or None)
         self._bump(structural=False)
+        self.prepare_backbone_key()
         self._log.info(
             "project password set" if password else "project password removed"
         )
