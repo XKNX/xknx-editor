@@ -40,6 +40,7 @@ from xknxeditor.dali.gira_model import (
     PID_CONTROL_DEVICE_ADDRESSES,
     PID_EVG_ADDRESSES,
     PID_EVG_GROUP_ASSIGNMENTS,
+    PID_PROJECT_DEVICE_ID,
     UNASSIGNED_LONG_ADDRESS,
     GiraCommissioningCommand,
 )
@@ -988,22 +989,155 @@ async def test_a_late_result_is_not_shown_for_another_gateway(
 async def test_a_programmed_line_is_stored_in_its_own_project(
     window: GiraWindow,
 ) -> None:
-    """What programming read back goes into the project of the gateway, when it is shown again;
-    never into the other device or project chosen meanwhile."""
+    """What programming read back goes into the project of the gateway, also while another
+    device is shown, never into another project or a device that took its place."""
     first = window.device
-    for other_project in (False, True):
+    for change in ("", "project", "address", "application", "gone"):
         window.frame(M.DALI_PROGRAM_GROUPS)
         window.frame(S.DALI_CONTINUE)
         window.device = _other_gateway()
-        await window.execute(writes=True)
+        with pytest.MonkeyPatch.context() as patch:
+            if change == "project":
+                window.project.generation += 1
+            elif change == "address":
+                patch.setattr(first, "individual_address", "1.1.32")
+            elif change == "application":
+                patch.setattr(first.app, "id", "M-0008_A-C030-21-8D1A-O000A")
+            elif change == "gone":
+                patch.setattr(window.project, "find_device_by_node_id", lambda _: None)
+            await window.execute(writes=True)
+            assert len(window.edits) == (0 if change else 1), change
         window.frame()
-        assert not window.edits
-        if other_project:
-            window.project.generation += 1
         window.device = first
         window.frame()
-        assert len(window.edits) == (0 if other_project else 1)
+        assert len(window.edits) == (0 if change else 1), change
         window.edits.clear()
+
+
+async def test_groups_changed_while_they_are_programmed_stay(
+    project_window: GiraWindow,
+) -> None:
+    """The window does not lock the project for MCP meanwhile."""
+    window = project_window
+    line = read_project_line(window.device, 0)
+    assert line is not None
+    window.gateway._tables[11, PID_EVG_ADDRESSES] = (line.long_addresses_raw, 3)
+    window.frame(M.DALI_PROGRAM_GROUPS)
+    window.frame(S.DALI_CONTINUE)
+    edit_ecg_groups(window.project, window.device, 0, 5, (7,), label="Edit")
+    await window.execute(writes=True)
+    window.device = window.project.devices[0]
+    saved = read_project_line(window.device, 0)
+    assert saved is not None
+    assert saved.groups == {1: (0,), 7: (5,)}
+    assert saved.project_id.raw == window.gateway._tables[11, PID_PROJECT_DEVICE_ID][0]
+    window.frame()
+    assert S.GIRA_DALI_DIFFERS in window.messages
+
+
+async def test_a_line_that_cannot_be_saved_is_told(
+    window: GiraWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refused(*_: Any, **__: Any) -> None:
+        raise ValueError("The device is being programmed")
+
+    window.frame(M.DALI_PROGRAM_GROUPS)
+    window.frame(S.DALI_CONTINUE)
+    monkeypatch.setattr(window.project, "edit_params", refused)
+    with pytest.raises(ValueError, match="being programmed"):
+        await window.execute(writes=True)
+    # As the queue does when saving fails.
+    window.queued[-1][1].message = "The device is being programmed"
+    window.queued[-1][1].state = OperationState.FAILED
+    window.frame()
+    assert "The device is being programmed" in window.messages
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
+    assert window.clicked
+
+
+@pytest.mark.parametrize("end", ["undo", "download"])
+def test_the_download_is_asked_for_only_while_it_is_needed(
+    project_window: GiraWindow, end: str
+) -> None:
+    window = project_window
+    node_id = window.device.node_id
+
+    def asked() -> bool:
+        window.device = window.project.devices[0]
+        window.frame(connected=False)
+        return S.GIRA_DALI_DOWNLOAD_NEEDED in window.messages
+
+    window.project.record_download(node_id, "full")
+    assert not asked()
+    window.inputs[_TARGET] = 9
+    window.frame(S.GIRA_DALI_MOVE_OR_SWAP, connected=False)
+    assert asked()
+    if end == "undo":
+        assert window.project.undo()
+    else:
+        window.project.record_download(node_id, "par")
+    assert not asked()
+    if end == "undo":
+        assert window.project.redo()
+        assert asked()
+
+
+async def test_types_the_gateway_has_wrong_ask_for_a_download(
+    window: GiraWindow,
+) -> None:
+    """Also when nothing in the project has changed."""
+    window.project.pending_downloads = dict
+    window.inputs[_TARGET] = 9
+    window.frame(S.GIRA_DALI_MOVE_OR_SWAP)
+    window.frame(M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES)
+    assert S.GIRA_DALI_DOWNLOAD_NEEDED not in window.messages
+    window.frame(S.DALI_CONTINUE)
+    await window.execute(writes=True)
+    window.frame()
+    assert S.GIRA_DALI_DOWNLOAD_NEEDED in window.messages
+    window.project.dali_lamps.downloaded(30)
+    window.frame()
+    assert S.GIRA_DALI_DOWNLOAD_NEEDED not in window.messages
+
+
+async def test_a_search_asks_for_another_project_id_also_after_a_download(
+    window: GiraWindow,
+) -> None:
+    window.gateway._tables[11, PID_PROJECT_DEVICE_ID] = (bytes([26, 1, 2, 3, 4, 5]), 6)
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
+    await window.execute(writes=False)
+    window.project.dali_lamps.downloaded(30)
+    window.frame(M.GIRA_DALI_SEARCH_NEW)
+    assert window.clicked and not window.pending
+    assert S.GIRA_DALI_CONFIRM_SEARCH_NEW in window.messages
+
+
+async def test_a_scan_from_before_a_download_is_not_saved(window: GiraWindow) -> None:
+    window.gateway._tables[11, PID_EVG_GROUP_ASSIGNMENTS] = (
+        encode_group_assignments({9: (0,)}),
+        8,
+    )
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
+    await window.execute(writes=False)
+    window.frame()
+    assert S.GIRA_DALI_GROUPS_OUTDATED not in window.messages
+    assert S.GIRA_DALI_DIFFERS in window.messages
+    window.project.dali_lamps.downloaded(30)
+    window.frame(S.GIRA_DALI_SYNC_TO_PROJECT)
+    assert not window.clicked and not window.edits
+    # No comparison with what the gateway had.
+    for text in (
+        S.GIRA_DALI_DIFFERS,
+        S.GIRA_DALI_IN_SYNC,
+        S.GIRA_DALI_STATUS_CHANGED,
+        S.GIRA_DALI_STATUS_MATCH,
+    ):
+        assert text not in window.messages
+    assert S.GIRA_DALI_GROUPS_OUTDATED in window.messages
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
+    await window.execute(writes=False)
+    window.frame(S.GIRA_DALI_SYNC_TO_PROJECT)
+    assert window.clicked and window.edits
 
 
 async def test_a_late_failure_is_shown_only_at_its_device(window: GiraWindow) -> None:

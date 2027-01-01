@@ -7530,3 +7530,6 @@ msgstr "Gruppen nicht geschrieben: Das Gateway hat diese EVG des Projekts unter 
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Gruppen nicht geschrieben: Das Gateway kennt diese EVG des Projekts nicht: {addresses}. Scannen Sie den Bus und übernehmen Sie ihn ins Projekt, prüfen Sie danach Gruppen, Namen und Einzelgeräte."
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "Das Gateway hat jetzt vielleicht andere Gruppen. Scannen Sie den Bus, bevor Sie ihn ins Projekt übernehmen."
