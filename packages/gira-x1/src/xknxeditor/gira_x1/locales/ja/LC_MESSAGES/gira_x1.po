@@ -1,0 +1,267 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "ロジックプロジェクトを開く…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "Gira Project Assistant の .gpa プロジェクト、または X1 のエクスポート"
+
+msgid "Save Edited Logic As…"
+msgstr "編集したロジックに名前を付けて保存…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "変更は新しいファイルに書き込まれ、開いたファイルは変わりません。AI ツールは MCP 経由でロジック、データポイント、タイルを編集します。"
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Gira プロジェクト (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "ロジックが読み込まれていません。.gpa プロジェクトまたは X1 のエクスポートを開いてください。"
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} 件の変更が保存されていません"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "プロジェクトが閉じられました。Gira X1 ロジックの {count} 件の変更は保存されていません"
+
+msgid "Logic Pages"
+msgstr "ロジックページ"
+
+msgid "Checks"
+msgstr "チェック"
+
+msgid "Group Addresses"
+msgstr "グループ・アドレス"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "State"
+msgstr "状態"
+
+msgid "Nodes"
+msgstr "ブロック"
+
+msgid "Connections"
+msgstr "接続"
+
+msgid "Severity"
+msgstr "重大度"
+
+msgid "Code"
+msgstr "コード"
+
+msgid "Page"
+msgstr "ページ"
+
+msgid "Node"
+msgstr "ブロック"
+
+msgid "Message"
+msgstr "メッセージ"
+
+msgid "Address"
+msgstr "アドレス"
+
+msgid "Name in Project"
+msgstr "プロジェクト内の名前"
+
+msgid "Data Points"
+msgstr "データポイント"
+
+msgid "Sent By"
+msgstr "送信元"
+
+msgid "Triggers"
+msgstr "トリガー先"
+
+msgid "Use"
+msgstr "利用"
+
+msgid "Runs"
+msgstr "実行中"
+
+msgid "Switched off"
+msgstr "オフ"
+
+msgid "On no device"
+msgstr "どのデバイスにもない"
+
+msgid "Error"
+msgstr "エラー"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Info"
+msgstr "情報"
+
+msgid "No findings"
+msgstr "指摘なし"
+
+msgid "Not in the project"
+msgstr "プロジェクトにありません"
+
+msgid "The running logic pages use no group addresses."
+msgstr "実行中のロジックページはグループアドレスを使用していません。"
+
+msgid "Sends on it"
+msgstr "このアドレスに送信"
+
+msgid "Triggered by it"
+msgstr "これによってトリガー"
+
+msgid "Logic loaded: {name}"
+msgstr "ロジックを読み込みました: {name}"
+
+msgid "Logic saved to {path}"
+msgstr "ロジックを {path} に保存しました"
+
+msgid "Discard Logic Edits"
+msgstr "ロジックの変更を破棄"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "読み込まれたロジックには保存されていない変更があります。別のファイルを開いて変更を破棄しますか？"
+
+msgid "Discard and Open"
+msgstr "破棄して開く"
+
+msgid "Loading the Gira X1 logic"
+msgstr "Gira X1 ロジックを読み込み中"
+
+msgid "Saving the Gira X1 logic"
+msgstr "Gira X1 ロジックを保存中"
+
+msgid "Tiles"
+msgstr "タイル"
+
+msgid "Sends On"
+msgstr "送信先"
+
+msgid "Reads From"
+msgstr "読み取り元"
+
+msgid "Listens To"
+msgstr "受信"
+
+msgid "Type"
+msgstr "タイプ"
+
+msgid "Logical Name"
+msgstr "論理名"
+
+msgid "Device"
+msgstr "デバイス"
+
+msgid "Status"
+msgstr "状態"
+
+msgid "New Name"
+msgstr "新しい名前"
+
+msgid "Timers"
+msgstr "タイマー"
+
+msgid "Rooms"
+msgstr "部屋"
+
+msgid "Check"
+msgstr "チェック"
+
+msgid "Details"
+msgstr "詳細"
+
+msgid "The project has no KNX data points."
+msgstr "プロジェクトに KNX データポイントがありません。"
+
+msgid "The project has no tiles."
+msgstr "プロジェクトにタイルがありません。"
+
+msgid "Same"
+msgstr "同じ"
+
+msgid "Different"
+msgstr "相違あり"
+
+msgid "Only the spaces differ"
+msgstr "空白のみ異なる"
+
+msgid "Its group addresses have different names"
+msgstr "グループ・アドレスの名前が異なります"
+
+msgid "Another data point sends on its group address too"
+msgstr "別のデータポイントも同じグループ・アドレスに送信します"
+
+msgid "Take Names from the KNX Project…"
+msgstr "KNX プロジェクトから名前を取得…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "グループ・アドレスの名前が KNX プロジェクトで異なるデータポイントの名前を変更します。論理名は変わらないため、タイルとロジックはそのまま参照できます。"
+
+msgid "Take Names from the KNX Project"
+msgstr "KNX プロジェクトから名前を取得"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} 個のデータポイントが KNX プロジェクトのグループ・アドレスの名前になります。"
+
+msgid "Rename"
+msgstr "名前を変更"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "{count} 個のデータポイントの名前を変更しました"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "その間にデータポイントが変更されました。名前をもう一度確認してください。"
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "Gira X1 のデータポイントの名前を変更中"
+
+msgid "Export CSV…"
+msgstr "CSV をエクスポート…"
+
+msgid "Export Data Points"
+msgstr "データポイントをエクスポート"
+
+msgid "Data points exported to {path}"
+msgstr "データポイントを {path} にエクスポートしました"
+
+msgid "Data Points and Tiles"
+msgstr "データポイントとタイル"
+
+msgid "Data points of different types on one address"
+msgstr "1 つのアドレスに異なるタイプのデータポイント"
+
+msgid "Several data points send on one address"
+msgstr "複数のデータポイントが 1 つのアドレスに送信"
+
+msgid "Data point without a group address"
+msgstr "グループ・アドレスのないデータポイント"
+
+msgid "Data point nothing uses"
+msgstr "何も使用していないデータポイント"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "データポイントにリンクされていないタイルのスロット"
+
+msgid "Password of the Gira Project"
+msgstr "Gira プロジェクトのパスワード"
+
+msgid "The file is protected by a password."
+msgstr "ファイルはパスワードで保護されています。"
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "パスワードで開きました。編集したロジックはパスワードなしで保存されます。"

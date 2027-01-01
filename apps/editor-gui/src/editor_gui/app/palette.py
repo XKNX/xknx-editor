@@ -259,7 +259,8 @@ class PaletteMixin(Declared):
             *(
                 item
                 for plugin in self._integrations
-                for item in menu_items(plugin.menu_label, plugin.menu_actions())
+                if (label := plugin.menu_label) is not None
+                for item in menu_items(label, plugin.menu_actions())
             ),
             *menu_items("", self._monitor_plugin.menu_actions()),
         ]

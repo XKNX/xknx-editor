@@ -250,6 +250,9 @@ msgstr "Στην εφαρμογή ChatGPT σε αυτόν τον υπολογι�
 msgid "Enter this command in a terminal:"
 msgstr "Εισαγάγετε αυτή την εντολή σε ένα τερματικό:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Ή εισαγάγετε αυτή την εντολή σε ένα τερματικό. Το ChatGPT και το Codex χρησιμοποιούν τις ίδιες ρυθμίσεις:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Προσθέστε το παρακάτω στο αρχείο {file} και επανεκκινήστε την εφαρμογή:"
 
@@ -1657,6 +1660,12 @@ msgstr "Εξήχθη μέσω ETS και πιστοποιήθηκε για {name
 
 msgid "Add the project to ETS 6 instead of saving a file"
 msgstr "Προσθήκη του έργου στο ETS 6 αντί για αποθήκευση αρχείου"
+
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "Αντικατάσταση μιας προηγούμενης κατάστασης του έργου στο ETS 6"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "Το ETS 6 θα έχει τότε μόνο αυτή την κατάσταση: ό,τι άλλαξε εκεί στο μεταξύ χάνεται, και τα κλειδιά των συσκευών KNX Secure που προγραμματίστηκαν εκεί."
 
 msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
 msgstr "Το έργο βρίσκεται τώρα στο ETS 6 με το αναγνωριστικό {project}, με άδεια για {name}. Ανοίξτε το στο ETS 6."

@@ -1,0 +1,275 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "Abrir proyecto de lógica…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "Un proyecto .gpa del Gira Project Assistant o una exportación del X1"
+
+msgid "Save Edited Logic As…"
+msgstr "Guardar lógica editada como…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "Los cambios se escriben en un archivo nuevo; el archivo abierto no cambia. Las herramientas de IA editan la lógica, los puntos de datos y los mosaicos mediante MCP."
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Proyectos Gira (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "No hay ninguna lógica cargada. Abra un proyecto .gpa o una exportación del X1."
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} cambio no está guardado"
+msgstr[1] "{count} cambios no están guardados"
+msgstr[2] "{count} cambios no están guardados"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "El proyecto se cerró; {count} cambio de la lógica Gira X1 no se guardó"
+msgstr[1] "El proyecto se cerró; {count} cambios de la lógica Gira X1 no se guardaron"
+msgstr[2] "El proyecto se cerró; {count} cambios de la lógica Gira X1 no se guardaron"
+
+msgid "Logic Pages"
+msgstr "Páginas lógicas"
+
+msgid "Checks"
+msgstr "Comprobaciones"
+
+msgid "Group Addresses"
+msgstr "Direcciones de Grupo"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "State"
+msgstr "Estado"
+
+msgid "Nodes"
+msgstr "Bloques"
+
+msgid "Connections"
+msgstr "Conexiones"
+
+msgid "Severity"
+msgstr "Gravedad"
+
+msgid "Code"
+msgstr "Código"
+
+msgid "Page"
+msgstr "Página"
+
+msgid "Node"
+msgstr "Bloque"
+
+msgid "Message"
+msgstr "Mensaje"
+
+msgid "Address"
+msgstr "Dirección"
+
+msgid "Name in Project"
+msgstr "Nombre en el proyecto"
+
+msgid "Data Points"
+msgstr "Puntos de datos"
+
+msgid "Sent By"
+msgstr "Enviado por"
+
+msgid "Triggers"
+msgstr "Activa"
+
+msgid "Use"
+msgstr "Uso"
+
+msgid "Runs"
+msgstr "En ejecución"
+
+msgid "Switched off"
+msgstr "Apagado"
+
+msgid "On no device"
+msgstr "En ningún dispositivo"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Warning"
+msgstr "Advertencia"
+
+msgid "Info"
+msgstr "Información"
+
+msgid "No findings"
+msgstr "Sin hallazgos"
+
+msgid "Not in the project"
+msgstr "No está en el proyecto"
+
+msgid "The running logic pages use no group addresses."
+msgstr "Las páginas lógicas en ejecución no usan direcciones de grupo."
+
+msgid "Sends on it"
+msgstr "Envía a ella"
+
+msgid "Triggered by it"
+msgstr "Activado por ella"
+
+msgid "Logic loaded: {name}"
+msgstr "Lógica cargada: {name}"
+
+msgid "Logic saved to {path}"
+msgstr "Lógica guardada en {path}"
+
+msgid "Discard Logic Edits"
+msgstr "Descartar cambios de la lógica"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "La lógica cargada tiene cambios sin guardar. ¿Abrir el otro archivo y descartarlos?"
+
+msgid "Discard and Open"
+msgstr "Descartar y abrir"
+
+msgid "Loading the Gira X1 logic"
+msgstr "Cargando la lógica Gira X1"
+
+msgid "Saving the Gira X1 logic"
+msgstr "Guardando la lógica Gira X1"
+
+msgid "Tiles"
+msgstr "Mosaicos"
+
+msgid "Sends On"
+msgstr "Envía en"
+
+msgid "Reads From"
+msgstr "Lee de"
+
+msgid "Listens To"
+msgstr "Escucha en"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Logical Name"
+msgstr "Nombre lógico"
+
+msgid "Device"
+msgstr "Dispositivo"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "New Name"
+msgstr "Nombre nuevo"
+
+msgid "Timers"
+msgstr "Temporizadores"
+
+msgid "Rooms"
+msgstr "Estancias"
+
+msgid "Check"
+msgstr "Comprobación"
+
+msgid "Details"
+msgstr "Detalles"
+
+msgid "The project has no KNX data points."
+msgstr "El proyecto no tiene puntos de datos KNX."
+
+msgid "The project has no tiles."
+msgstr "El proyecto no tiene mosaicos."
+
+msgid "Same"
+msgstr "Igual"
+
+msgid "Different"
+msgstr "Diferente"
+
+msgid "Only the spaces differ"
+msgstr "Solo difieren los espacios"
+
+msgid "Its group addresses have different names"
+msgstr "Sus direcciones de grupo tienen nombres distintos"
+
+msgid "Another data point sends on its group address too"
+msgstr "Otro punto de datos también envía en su dirección de grupo"
+
+msgid "Take Names from the KNX Project…"
+msgstr "Tomar nombres del proyecto KNX…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "Cambia el nombre de los puntos de datos cuya dirección de grupo tiene otro nombre en el proyecto KNX. Sus nombres lógicos se mantienen, así los mosaicos y la lógica los conservan."
+
+msgid "Take Names from the KNX Project"
+msgstr "Tomar nombres del proyecto KNX"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} punto de datos recibe el nombre de su dirección de grupo en el proyecto KNX."
+msgstr[1] "{count} puntos de datos reciben los nombres de sus direcciones de grupo en el proyecto KNX."
+msgstr[2] "{count} puntos de datos reciben los nombres de sus direcciones de grupo en el proyecto KNX."
+
+msgid "Rename"
+msgstr "Cambiar nombre"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "{count} punto de datos renombrado"
+msgstr[1] "{count} puntos de datos renombrados"
+msgstr[2] "{count} puntos de datos renombrados"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "Los puntos de datos han cambiado entretanto; revise de nuevo sus nombres."
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "Cambiando el nombre de los puntos de datos del Gira X1"
+
+msgid "Export CSV…"
+msgstr "Exportar CSV…"
+
+msgid "Export Data Points"
+msgstr "Exportar puntos de datos"
+
+msgid "Data points exported to {path}"
+msgstr "Puntos de datos exportados a {path}"
+
+msgid "Data Points and Tiles"
+msgstr "Puntos de datos y mosaicos"
+
+msgid "Data points of different types on one address"
+msgstr "Puntos de datos de tipos distintos en una dirección"
+
+msgid "Several data points send on one address"
+msgstr "Varios puntos de datos envían en una dirección"
+
+msgid "Data point without a group address"
+msgstr "Punto de datos sin dirección de grupo"
+
+msgid "Data point nothing uses"
+msgstr "Punto de datos que nada usa"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "Ranura de un mosaico sin punto de datos vinculado"
+
+msgid "Password of the Gira Project"
+msgstr "Contraseña del proyecto Gira"
+
+msgid "The file is protected by a password."
+msgstr "El archivo está protegido con una contraseña."
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "Abierto con su contraseña; la lógica editada se guarda sin ella."

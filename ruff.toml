@@ -1,4 +1,4 @@
-exclude = ["**/files", "**/intermediate", "**/dist", "**/.venv", "**/build"]
+exclude = ["**/files", "**/intermediate", "**/dist", "**/.venv", "**/build", "**/gira_logic"]
 
 [lint]
 select = [

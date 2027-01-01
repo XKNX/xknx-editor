@@ -1882,6 +1882,21 @@ def require_group_address_id(
     return group_address_id
 
 
+def require_group_address_ids(
+    project: ProjectService,
+    group_address_ids: list[int] | None = None,
+    group_addresses: list[str] | None = None,
+) -> list[int]:
+    """The ids of the group addresses given in both forms, each once."""
+    ids = [
+        *(require_group_address_id(project, i, None) for i in group_address_ids or ()),
+        *(require_group_address_id(project, None, a) for a in group_addresses or ()),
+    ]
+    if not ids:
+        raise ToolError("pass group_address_ids or group_addresses")
+    return list(dict.fromkeys(ids))
+
+
 def _ets_result(outcome: ExportOutcome) -> dict[str, Any]:
     return {
         "ets": outcome.target.ets_name,
@@ -3395,6 +3410,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         dest: HostPath | None = None,
         accept_untested: bool = False,
         add_to_ets: bool = False,
+        replace_in_ets: bool = False,
     ) -> dict[str, Any]:
         """Export the open project through a locally installed, licensed ETS so it is signed and
         certified with your own licence, lifting the import device cap, or, with ``add_to_ets``,
@@ -3423,8 +3439,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         store of the installed ETS 6 instead of writing a file, after the same licence check; ETS
         shows it at its next start. It fails without changing anything when ETS has a project with
         the same ID or GUID, or restore points of that ID; export a file then, whose import in ETS
-        offers to replace it or add a copy. Returns {status: "added_to_ets", project_id,
-        project_path, license, devices} plus notes, cleaned_texts and missing_products as above."""
+        offers to replace it or add a copy. With ``replace_in_ets=True`` as well, an earlier state
+        of the same project (the same ID and GUID) is replaced as a whole: ETS then has only this
+        state, and what was changed in ETS since is lost, also the keys of KNX Secure devices
+        programmed there; another project with the ID still stops it. Returns {status:
+        "added_to_ets", project_id, project_path, license, devices, replaced} plus notes,
+        cleaned_texts and missing_products as above."""
         require_project(ctx)
         import shutil
         import tempfile
@@ -3447,6 +3467,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         if not add_to_ets and dest is None:
             raise ToolError("dest is needed unless add_to_ets is true")
+        if replace_in_ets and not add_to_ets:
+            raise ToolError("replace_in_ets needs add_to_ets")
         if ets_local_available():
             sign_local, target = ets_local_sign, ExportTarget.ETS6
             schema = export_schema()
@@ -3506,6 +3528,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         build_dir=helper_build_dir(),
                         password=prepared.password or None,
                         accept_untested=accept_untested,
+                        replace=replace_in_ets,
                     )
                     if dest is None
                     else sign_local(
@@ -3534,6 +3557,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "project_path": outcome.project_path,
                 "license": outcome.license_name,
                 "devices": outcome.licensed_devices,
+                "replaced": outcome.replaced,
             }
             if outcome.notes:
                 result["notes"] = list(outcome.notes)
@@ -6843,15 +6867,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _group_address_ids_of(
         group_address_ids: list[int] | None, group_addresses: list[str] | None
     ) -> list[int]:
-        """The ids of the group addresses given in both forms, each once."""
         require_project(ctx)
-        ids = [
-            *(_require_group_address_id(i, None) for i in group_address_ids or ()),
-            *(_require_group_address_id(None, a) for a in group_addresses or ()),
-        ]
-        if not ids:
-            raise ToolError("pass group_address_ids or group_addresses")
-        return list(dict.fromkeys(ids))
+        return require_group_address_ids(project, group_address_ids, group_addresses)
 
     @tool("write", edits_project=True)
     def project_move_group_addresses(

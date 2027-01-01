@@ -26,6 +26,7 @@ from editor_gui.plugins.project.ui.address_users import LinkedAddressUsers
 from editor_gui.plugins.project.ui.button_progress import render_button_progress
 from editor_gui.plugins.project.ui.comment import CommentPanel, ProjectCommentField
 from editor_gui.plugins.project.ui.configure import (
+    ProgramRequest,
     edit_being_stored,
     leave_text_field,
 )
@@ -48,6 +49,7 @@ from editor_gui.plugins.project.ui.label_settings import (
 )
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.link_objects_dialog import ChosenObject, ObjectKey
+from editor_gui.plugins.project.ui.linked_devices_menu import LinkedDownloads
 from editor_gui.plugins.project.ui.linked_object_rows import LinkedObjectRows
 from editor_gui.plugins.project.ui.linked_objects import LinkActions
 from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
@@ -101,6 +103,7 @@ from xknxeditor.app.device_info import (
 )
 from xknxeditor.app.dpt_formats import cached_master_formats, shown_master_names
 from xknxeditor.app.plugins.base import Logger, PanelDefinition, PluginAPI
+from xknxeditor.app.plugins.connection.messages import S as CONNECTION_M
 from xknxeditor.app.plugins.health.service import HealthService
 from xknxeditor.app.plugins.project.bulk_edits import LinkResult, NotLinked
 from xknxeditor.app.plugins.project.extended_copy import (
@@ -161,7 +164,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
     from editor_gui.plugins.project.ui.beg_dali import BegDaliPanel
     from editor_gui.plugins.project.ui.carel import CarelPanel
-    from editor_gui.plugins.project.ui.configure import ProgramRequest
+    from editor_gui.plugins.project.ui.configure import DeviceTab
     from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
     from editor_gui.plugins.project.ui.griesser import GriesserPanel
@@ -468,6 +471,11 @@ class ProjectPlugin(ParamEdits):
             render_griesser=self._render_griesser_tab,
             render_griesser_jax=self._render_griesser_jax_tab,
             render_beg_dali=self._render_beg_dali_tab,
+            integration_tabs=lambda device: (
+                self.integration_tabs(device)
+                if self.integration_tabs is not None
+                else ()
+            ),
             render_plugin_params=self._render_plugin_params_tab,
             has_plugin_params=lambda d: (
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
@@ -611,6 +619,11 @@ class ProjectPlugin(ParamEdits):
             integration_label=api.project.integration_label,
             on_link_objects=self._link_chosen,
             branches=self._tree_branches("group_addresses"),
+            linked_downloads=LinkedDownloads(
+                devices=api.project.linked_devices,
+                blocked=self._download_blocked,
+                program=self._program_devices,
+            ),
         )
 
         api.project.subscribe("closing", self._group_addresses_panel.cancel_reads)
@@ -627,6 +640,9 @@ class ProjectPlugin(ParamEdits):
         # The group addresses the program behind a tunnel uses that are not assigned to it (Home
         # Assistant); set by the app.
         self.suggest_tunnel_group_addresses: SuggestGroupAddresses | None = None
+        # The tabs integrations add to the device editor for a device (the Gira X1's logic); set
+        # by the app.
+        self.integration_tabs: Callable[[Device], Sequence[DeviceTab]] | None = None
         # The group address selected last in the Buildings tree, unless one was selected in the
         # Group Addresses tree since: only its details list its group objects, as those are below
         # the other tree.
@@ -2675,7 +2691,7 @@ class ProjectPlugin(ParamEdits):
     ) -> None:
         self._api.project.set_com_object_description(device, co_id, value)
 
-    def _program_device(self, device: "Device", request: "ProgramRequest") -> None:
+    def _program_device(self, device: "Device", request: ProgramRequest) -> None:
         """Program button: enqueue the device. Runs immediately if the bus is free, otherwise it is
         appended to the programming queue (dedupe per device) and drained one at a time."""
         from xknxeditor.download.scope import DownloadScope
@@ -2715,6 +2731,24 @@ class ProjectPlugin(ParamEdits):
                 read_serial=read_serial,
             )
         )
+
+    def _program_devices(self, node_ids: Sequence[int], scope: "DownloadScope") -> None:
+        """Queue a download of each device, as Program Device does for one. What a device needs a
+        question for first (e.g. the manufacturer's plugin) is refused when its turn comes, with
+        the reason in the Operations panel."""
+        for node_id in node_ids:
+            device = self._api.project.find_device_by_node_id(node_id)
+            if device is not None:
+                self._program_device(device, ProgramRequest(scope))
+
+    def _download_blocked(self) -> str | None:
+        """Why no device can be programmed at the moment, None when it can."""
+        connection = self._api.connection
+        if connection.writes_blocked():
+            return CONNECTION_M.REFUSED_WRITES_BLOCKED
+        if not connection.can_reach_bus():
+            return connection.no_connection_reason() or S.GA_NOT_CONNECTED
+        return None
 
     def _ask_certificate(self, device: "Device", item: QueueItem) -> None:
         """Ask for the device's FDSK; once added, the same download is queued again. "Plain"

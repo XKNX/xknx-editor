@@ -250,6 +250,9 @@ msgstr "Åbn Indstillinger > MCP-servere > Tilføj server i ChatGPT-appen på de
 msgid "Enter this command in a terminal:"
 msgstr "Indtast denne kommando i en terminal:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Eller indtast denne kommando i en terminal. ChatGPT og Codex bruger de samme indstillinger:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Føj dette til filen {file}, og genstart derefter appen:"
 
@@ -1657,6 +1660,12 @@ msgstr "Eksporteret via ETS og certificeret til {name}."
 
 msgid "Add the project to ETS 6 instead of saving a file"
 msgstr "Føj projektet til ETS 6 i stedet for at gemme en fil"
+
+msgid "Replace an earlier state of the project in ETS 6"
+msgstr "Erstat en tidligere udgave af projektet i ETS 6"
+
+msgid "ETS 6 then has only this state: what was changed there since is lost, also the keys of KNX Secure devices programmed there."
+msgstr "ETS 6 har derefter kun denne udgave: det, der er ændret der siden, går tabt, også nøglerne til KNX Secure-enheder, der er programmeret der."
 
 msgid "The project is in ETS 6 now, with the ID {project}, licensed for {name}. Open it in ETS 6."
 msgstr "Projektet er nu i ETS 6 med ID'et {project}, licenseret til {name}. Åbn det i ETS 6."

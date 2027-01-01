@@ -8,12 +8,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from xknxeditor.vendor.numbers import float32
+
 from .model import (
     EvaluatedChannel,
     PowerToolConfig,
     channel_exists,
     channel_number,
-    float32,
 )
 
 
