@@ -15,6 +15,7 @@ import zlib
 from collections.abc import Callable
 from contextlib import closing
 from pathlib import Path
+from typing import Any
 
 import pytest
 import pyzipper
@@ -35,7 +36,7 @@ from xknxeditor.proj.core.knxproj_protect import (
 )
 from xknxeditor.proj.core.knxproj_signing import verify_directory_signature
 from xknxeditor.proj.core.project_secrets import SECRET_ATTRIBUTES
-from xknxeditor.proj.models import Event, GroupRange
+from xknxeditor.proj.models import Event, GroupAddress, GroupRange
 
 _FILES = {"project.xml": b"<KNX/>", "0.xml": b"<KNX>" + b"x" * 5000 + b"</KNX>"}
 
@@ -477,3 +478,92 @@ def test_opening_encrypts_what_an_earlier_version_left_in_the_clear(
     before = path.read_bytes()
     svc.close(svc.open(path, "geheim"))
     assert path.read_bytes() == before
+
+
+def _group_keys(path: Path) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """The data of the steps by their type, and the keys of the group addresses, as stored."""
+    with closing(sqlite3.connect(path)) as db:
+        steps = {
+            kind: json.loads(data)
+            for kind, data in db.execute("SELECT type, data FROM events")
+        }
+        keys = db.execute("SELECT security_key FROM group_addresses").fetchall()
+    return steps, [key for (key,) in keys]
+
+
+@pytest.mark.parametrize(
+    "place", ["keys", "security_key", "old_key", "composite", "column"]
+)
+def test_opening_encrypts_group_keys_left_in_the_clear(
+    tmp_path: Path, place: str
+) -> None:
+    """Up to 0.18.0, changing the password left the keys in "keys" and "old_key" in the clear, and
+    undo and redo of such a step wrote them to the group addresses, where later steps read them."""
+    path = tmp_path / "p.xknx"
+    svc = ProjectService()
+    pid = svc.create(path, "P-1234")
+    svc.set_project_password(pid, "geheim")
+    address = svc.create_group_address(pid, 0, 0x0801, "Secure")
+    svc.set_group_range_security(pid, svc.root_group_ranges(pid, 0)[0].id, "On")
+    (stored,) = svc._state(pid).session.query(GroupAddress.security_key).one()
+    clear = svc.reveal(pid, stored.encode()).decode()
+    svc.close(pid)
+
+    steps, _ = _group_keys(path)
+    kind, data = "SetGroupRangeSecurity", steps["SetGroupRangeSecurity"]
+    assert data["keys"] == {str(address): stored}
+    if place in ("security_key", "old_key"):
+        kind, data = "SetGroupAddressSecurity", {place: clear}
+    elif place != "column":
+        # Behind one that is encrypted.
+        data["keys"] = {"99": stored, str(address): clear}
+    if place == "composite":
+        data = {"events": [{"type": kind, "data": data}]}
+        kind = "Composite"
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute(
+            "UPDATE events SET type = ?, data = ? WHERE type = 'SetGroupRangeSecurity'",
+            (kind, json.dumps(data)),
+        )
+        if place == "column":
+            db.execute("UPDATE group_addresses SET security_key = ?", (clear,))
+    assert clear.encode() in path.read_bytes()
+
+    pid = svc.open(path, "geheim")
+    svc.close(pid)
+    assert clear.encode() not in path.read_bytes()
+    steps, keys = _group_keys(path)
+    sealed = {
+        "keys": lambda: steps[kind]["keys"][str(address)],
+        "security_key": lambda: steps[kind]["security_key"],
+        "old_key": lambda: steps[kind]["old_key"],
+        "composite": lambda: steps[kind]["events"][0]["data"]["keys"][str(address)],
+        "column": lambda: keys[0],
+    }[place]()
+    pid = svc.open(path, "geheim")
+    assert svc.reveal(pid, sealed.encode()).decode() == clear
+    svc.close(pid)
+
+    # Once is enough: the next time nothing is written.
+    before = path.read_bytes()
+    svc.close(svc.open(path, "geheim"))
+    assert path.read_bytes() == before
+
+
+def test_a_damaged_step_with_a_key_in_the_clear(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The project opens as it is, which the log tells without the key."""
+    path = tmp_path / "p.xknx"
+    svc = ProjectService()
+    pid = svc.create(path, "P-1234")
+    svc.set_project_password(pid, "geheim")
+    svc.close(pid)
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute(
+            "INSERT INTO events (type, data, timestamp, reverted) VALUES "
+            """('SetGroupRangeSecurity', '{"keys": {"1": "clear"', '2026-01-01', 0)"""
+        )
+    svc.close(svc.open(path, "geheim"))
+    assert "not encrypted: JSONDecodeError" in caplog.text
+    assert 'clear"' not in caplog.text
