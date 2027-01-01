@@ -116,6 +116,23 @@ class BaseStrings(EditorMessages):
         return _("Problems at the Last Exit")
 
     @property
+    def NEWER_PROJECT_TITLE(self) -> str:
+        return _("Project of a Newer Version")
+
+    @property
+    def NEWER_PROJECT_TEXT(self) -> str:
+        return _(
+            "A newer version of the editor has written {name}. This version does not know "
+            "everything in it: changes you make here can lose data. It is best to update the "
+            "editor first.\n\n"
+            "{copy}: A copy is made beside the project, which then stays as it is."
+        )
+
+    @property
+    def NEWER_PROJECT_COPY(self) -> str:
+        return _("Open a Copy")
+
+    @property
     def COPY_CONFLICT_TITLE(self) -> str:
         return _("Two Versions of the Project")
 

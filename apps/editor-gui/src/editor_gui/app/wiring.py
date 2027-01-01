@@ -71,7 +71,7 @@ from xknxeditor.app.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
 )
 from xknxeditor.app.plugins.base import Logger, PanelDefinition
-from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
+from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict, Newer
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.app.runtime import RuntimeHooks, RuntimeOptions, build_runtime
 from xknxeditor.app.settings import export_schema, load_settings
@@ -87,6 +87,7 @@ from xknxeditor.proj import (
     EtsDetection,
     ExportResult,
     MyKnxSession,
+    NewerProject,
 )
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -96,6 +97,8 @@ from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 if TYPE_CHECKING:
     from editor_gui.classic import KnxGuiApp
     from editor_gui.integration_plugin import IntegrationPlugin
+    from editor_gui.plugins.project.ui.configure import DeviceTab
+    from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
         SuggestedGroupAddresses,
@@ -309,6 +312,11 @@ class WiringMixin(Declared):
         self._open_password_error: str | None = None
         # The version chosen before the password was asked for (see _copy_conflict).
         self._open_password_conflict: Choice | None = None
+        # The answer for a project of a newer version, given before it too.
+        self._open_password_newer: Newer | None = None
+        # A newer version has written the project: whether to open a copy of it is asked, and the
+        # function then opens it.
+        self._newer_project: tuple[NewerProject, Callable[[Newer], None]] | None = None
         # The file on a network drive and its local copy both changed: which one to open is asked,
         # and the function then opens it.
         self._copy_conflict: (
@@ -693,6 +701,7 @@ class WiringMixin(Declared):
         self._project_plugin.restore_step = self._backups_plugin.restore_step
         self._project_plugin.group_address_extras = self._render_group_address_extras
         self._project_plugin.suggest_tunnel_group_addresses = self._addresses_for_tunnel
+        self._project_plugin.integration_tabs = self._integration_tabs
         # The Settings window, its pages built once (their settings read the live state).
         self._settings_page_list: list[SettingsPage] | None = None
         self._settings_window = SettingsWindow(
@@ -725,6 +734,13 @@ class WiringMixin(Declared):
     def _render_group_address_extras(self, raw: int) -> None:
         for integration in self._integrations:
             integration.render_group_address(raw)
+
+    def _integration_tabs(self, device: "Device") -> list["DeviceTab"]:
+        return [
+            (label, integration.name, integration.render_device_tab)
+            for integration in self._integrations
+            if (label := integration.device_tab(device)) is not None
+        ]
 
     def _addresses_for_tunnel(
         self, interface: "BusInterfaceInfo"

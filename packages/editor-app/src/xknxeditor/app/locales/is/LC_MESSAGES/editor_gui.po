@@ -819,6 +819,15 @@ msgstr "Ekki hægt að skrifa í möppuna"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "Ritillinn getur ekki skrifað í þessa möppu:\n{folder}\n\nVeldu aðra möppu fyrir verkefnið."
 
+msgid "Project of a Newer Version"
+msgstr "Verkefni úr nýrri útgáfu"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Nýrri útgáfa ritilsins hefur skrifað {name}. Þessi útgáfa þekkir ekki allt í því: breytingar sem þú gerir hér geta valdið gagnatapi. Best er að uppfæra ritilinn fyrst.\n\n{copy}: Afritið er búið til við hlið verkefnisins, sem helst þá óbreytt."
+
+msgid "Open a Copy"
+msgstr "Opna afrit"
+
 msgid "Two Versions of the Project"
 msgstr "Tvær útgáfur af verkefninu"
 

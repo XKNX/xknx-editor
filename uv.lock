@@ -20,6 +20,7 @@ members = [
     "xknxeditor-dali",
     "xknxeditor-datasecure",
     "xknxeditor-download",
+    "xknxeditor-gira-x1",
     "xknxeditor-gui",
     "xknxeditor-home-assistant",
     "xknxeditor-monorepo",
@@ -89,6 +90,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz", hash = "sha256:d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32", size = 952055, upload-time = "2026-03-19T14:22:25.026Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl", hash = "sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309", size = 67548, upload-time = "2026-03-19T14:22:23.645Z" },
+]
+
+[[package]]
+name = "babel"
+version = "2.19.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/32/44/744169ce3677a541439bc9506ef08bd85674e9d6e3895ebe5a87ff65fb7a/babel-2.19.0.tar.gz", hash = "sha256:fddd2cbbbac7c299af3c2880be23609c331bd94f0912baca6cb0abfe054dfc27", size = 10695455, upload-time = "2026-11-24T20:14:32.427Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/71/3b/ddf4b07be846bfa361683729b5948c9c61a87fbdf09e69540d8e586bb7c5/babel-2.19.0-py3-none-any.whl", hash = "sha256:6d49734aed1d595b2c065d012174df8c83964692f26fc461702281634dd7555b", size = 10983582, upload-time = "2026-11-24T20:14:30.163Z" },
 ]
 
 [[package]]
@@ -2365,6 +2375,24 @@ requires-dist = [
 ]
 
 [[package]]
+name = "xknxeditor-gira-x1"
+source = { editable = "packages/gira-x1" }
+dependencies = [
+    { name = "fastmcp" },
+    { name = "xknx-editor-app" },
+    { name = "xknx-editor-mcp" },
+    { name = "xknxeditor-proj" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fastmcp", specifier = ">=4.2.6" },
+    { name = "xknx-editor-app", editable = "packages/editor-app" },
+    { name = "xknx-editor-mcp", editable = "apps/editor-mcp" },
+    { name = "xknxeditor-proj", editable = "packages/proj" },
+]
+
+[[package]]
 name = "xknxeditor-gui"
 source = { editable = "apps/editor-gui" }
 dependencies = [
@@ -2394,6 +2422,7 @@ dependencies = [
     { name = "xknxeditor-dali" },
     { name = "xknxeditor-datasecure" },
     { name = "xknxeditor-download" },
+    { name = "xknxeditor-gira-x1" },
     { name = "xknxeditor-home-assistant" },
     { name = "xknxeditor-namespaces" },
     { name = "xknxeditor-prod" },
@@ -2447,6 +2476,7 @@ requires-dist = [
     { name = "xknxeditor-dali", editable = "packages/dali" },
     { name = "xknxeditor-datasecure", editable = "packages/datasecure" },
     { name = "xknxeditor-download", editable = "packages/download" },
+    { name = "xknxeditor-gira-x1", editable = "packages/gira-x1" },
     { name = "xknxeditor-home-assistant", editable = "packages/home-assistant" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
     { name = "xknxeditor-prod", editable = "packages/prod" },
@@ -2496,6 +2526,7 @@ dependencies = [
     { name = "xknxeditor-dali" },
     { name = "xknxeditor-datasecure" },
     { name = "xknxeditor-download" },
+    { name = "xknxeditor-gira-x1" },
     { name = "xknxeditor-gui" },
     { name = "xknxeditor-home-assistant" },
     { name = "xknxeditor-namespaces" },
@@ -2507,6 +2538,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "babel" },
     { name = "pyright" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
@@ -2526,6 +2558,7 @@ requires-dist = [
     { name = "xknxeditor-dali", editable = "packages/dali" },
     { name = "xknxeditor-datasecure", editable = "packages/datasecure" },
     { name = "xknxeditor-download", editable = "packages/download" },
+    { name = "xknxeditor-gira-x1", editable = "packages/gira-x1" },
     { name = "xknxeditor-gui", editable = "apps/editor-gui" },
     { name = "xknxeditor-home-assistant", editable = "packages/home-assistant" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
@@ -2537,6 +2570,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "babel", specifier = ">=2.17" },
     { name = "pyright", specifier = ">=1.1" },
     { name = "pytest", specifier = ">=8.0" },
     { name = "pytest-asyncio", specifier = ">=0.23" },

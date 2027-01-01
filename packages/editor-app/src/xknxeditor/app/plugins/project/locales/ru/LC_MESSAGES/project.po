@@ -1861,6 +1861,9 @@ msgstr "Этому устройству нужны основные данные
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Несовместимая версия маски: {found} вместо {expected}"
 
+msgid "The application is from the manufacturer {expected}, but the device that answered is from {found}. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Производитель приложения — {expected}, а производитель ответившего устройства — {found}. Приложение устройства не изменено. Проверьте, что это нужное устройство и что его адрес не используется другим устройством."
+
 msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
 msgstr "Ответившее устройство другого типа, чем устройство в проекте. Его приложение не изменено. Проверьте, что это нужное устройство и что его адрес не используется другим устройством."
 
@@ -6464,6 +6467,18 @@ msgstr "Не подтверждено"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (локальная копия редактора)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "Открыта копия проекта: {path}. Проект более новой версии остаётся без изменений."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Не удалось скопировать проект в {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "Эта резервная копия записана более новой версией редактора, и этой версии известно не всё её содержимое: внесённые здесь изменения могут привести к потере данных. Резервная копия остаётся без изменений."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Этот шаг выполнен более новой версией редактора, поэтому эта версия не может ни отменить, ни повторить его. Для этого обновите редактор."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Другая версия проекта сохранена как {path}."
 
@@ -7452,6 +7467,27 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} устройство пропущено: тем временем оно было перемещено или удалено."
 msgstr[1] "{count} устройства пропущены: тем временем они были перемещены или удалены."
 msgstr[2] "{count} устройств пропущено: тем временем они были перемещены или удалены."
+
+msgid "Program Linked Devices"
+msgstr "Программировать связанные устройства"
+
+msgid "Partial Download"
+msgstr "Частичная загрузка"
+
+msgid "Full Download"
+msgstr "Полная загрузка"
+
+msgid "Only with a Pending Download"
+msgstr "Только ожидающие программирования"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Ни одно связанное устройство нельзя запрограммировать: нужны индивидуальный адрес и данные продукта."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} связанное устройство пропущено: у него нет индивидуального адреса или данных продукта."
+msgstr[1] "{count} связанных устройства пропущено: у них нет индивидуального адреса или данных продукта."
+msgstr[2] "{count} связанных устройств пропущено: у них нет индивидуального адреса или данных продукта."
 
 msgid "{needed} of {supplied}"
 msgstr "{needed} из {supplied}"

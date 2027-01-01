@@ -1,0 +1,2100 @@
+{
+"mapping": {
+"1.x": {
+"urn": "de.gira.schema.datapoints.Binary",
+"min": "0",
+"max": "1",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"2.x": {
+"urn": "de.gira.schema.datapoints.Byte",
+"min": "0",
+"max": "3",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"3.x": {
+"urn": "de.gira.schema.datapoints.Percentage",
+"min": "-100",
+"max": "100",
+"resolution": "1",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"4.x": {
+"urn": "de.gira.schema.datapoints.Ascii",
+"min": "0",
+"max": "127",
+"resolution": "",
+"unit": "",
+"max_len": 1,
+"format": ""
+},
+"4.001": {
+"urn": "de.gira.schema.datapoints.Ascii",
+"min": "0",
+"max": "127",
+"resolution": "",
+"unit": "",
+"max_len": 1,
+"format": ""
+},
+"4.002": {
+"urn": "de.gira.schema.datapoints.Iso88591",
+"min": "0",
+"max": "255",
+"resolution": "",
+"unit": "",
+"max_len": 1,
+"format": ""
+},
+"5.x": {
+"urn": "de.gira.schema.datapoints.Byte",
+"min": "0",
+"max": "255",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"5.001": {
+"urn": "de.gira.schema.datapoints.Percent",
+"min": "0",
+"max": "100",
+"resolution": "0.4",
+"unit": "%",
+"max_len": 2147483647,
+"format": ""
+},
+"5.003": {
+"urn": "de.gira.schema.datapoints.Degree",
+"min": "0.0",
+"max": "360.0",
+"resolution": "1.4",
+"unit": "°",
+"max_len": 2147483647,
+"format": ""
+},
+"5.004": {
+"urn": "de.gira.schema.datapoints.Percent",
+"min": "0",
+"max": "255",
+"resolution": "1",
+"unit": "%",
+"max_len": 2147483647,
+"format": ""
+},
+"6.x": {
+"urn": "de.gira.schema.datapoints.Integer",
+"min": "-128",
+"max": "127",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"6.001": {
+"urn": "de.gira.schema.datapoints.Percent",
+"min": "-128",
+"max": "127",
+"resolution": "1",
+"unit": "%",
+"max_len": 2147483647,
+"format": ""
+},
+"7.x": {
+"urn": "de.gira.schema.datapoints.Word",
+"min": "0",
+"max": "65535",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"8.x": {
+"urn": "de.gira.schema.datapoints.Integer",
+"min": "-32768",
+"max": "32767",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"8.010": {
+"urn": "de.gira.schema.datapoints.Percent",
+"min": "-327.68",
+"max": "327.67",
+"resolution": "0.01",
+"unit": "%",
+"max_len": 2147483647,
+"format": ""
+},
+"9.x": {
+"urn": "de.gira.schema.datapoints.Float",
+"min": "-671088.64",
+"max": "670760.96",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"9.001": {
+"urn": "de.gira.schema.datapoints.Temperature",
+"min": "-273",
+"max": "670760",
+"resolution": "0.01",
+"unit": "°C",
+"max_len": 2147483647,
+"format": ""
+},
+"10.x": {
+"urn": "de.gira.schema.datapoints.Time",
+"min": "",
+"max": "",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"10.001": {
+"urn": "de.gira.schema.datapoints.Time",
+"min": "",
+"max": "",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"11.x": {
+"urn": "de.gira.schema.datapoints.Date",
+"min": "",
+"max": "",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"11.001": {
+"urn": "de.gira.schema.datapoints.Date",
+"min": "1990-01-01",
+"max": "2089-12-31",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"12.x": {
+"urn": "de.gira.schema.datapoints.DWord",
+"min": "0",
+"max": "4294967295",
+"resolution": "1",
+"unit": "pulses",
+"max_len": 2147483647,
+"format": ""
+},
+"13.x": {
+"urn": "de.gira.schema.datapoints.Integer",
+"min": "-2147483648",
+"max": "2147483647",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"13.100": {
+"urn": "de.gira.schema.datapoints.TimeSpan",
+"min": "-2147483648",
+"max": "2147483647",
+"resolution": "",
+"unit": "s",
+"max_len": 2147483647,
+"format": ""
+},
+"14.x": {
+"urn": "de.gira.schema.datapoints.Float",
+"min": "-671088.64",
+"max": "670760.96",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"15.x": {
+"urn": "de.gira.schema.datapoints.DWord",
+"min": "0",
+"max": "4294967295",
+"resolution": "1",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"16.x": {
+"urn": "de.gira.schema.datapoints.Ascii",
+"min": "0",
+"max": "127",
+"resolution": "",
+"unit": "",
+"max_len": 14,
+"format": ""
+},
+"16.000": {
+"urn": "de.gira.schema.datapoints.Ascii",
+"min": "0",
+"max": "127",
+"resolution": "",
+"unit": "",
+"max_len": 14,
+"format": ""
+},
+"16.001": {
+"urn": "de.gira.schema.datapoints.Iso88591",
+"min": "0",
+"max": "255",
+"resolution": "",
+"unit": "",
+"max_len": 14,
+"format": ""
+},
+"17.x": {
+"urn": "de.gira.schema.datapoints.Scene",
+"min": "1",
+"max": "64",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"17.001": {
+"urn": "de.gira.schema.datapoints.Scene",
+"min": "1",
+"max": "64",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"18.x": {
+"urn": "de.gira.schema.datapoints.Scene",
+"min": "-64",
+"max": "64",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"18.001": {
+"urn": "de.gira.schema.datapoints.Scene",
+"min": "-64",
+"max": "64",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"19.001": {
+"urn": "de.gira.schema.datapoints.DateTime",
+"min": "",
+"max": "",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"20.x": {
+"urn": "de.gira.schema.datapoints.Byte",
+"min": "0",
+"max": "255",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"21.x": {
+"urn": "de.gira.schema.datapoints.Byte",
+"min": "0",
+"max": "255",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"22.x": {
+"urn": "de.gira.schema.datapoints.Word",
+"min": "0",
+"max": "65535",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"23.x": {
+"urn": "de.gira.schema.datapoints.Byte",
+"min": "0",
+"max": "3",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"26.x": {
+"urn": "de.gira.schema.datapoints.Byte",
+"min": "0",
+"max": "255",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"27.x": {
+"urn": "de.gira.schema.datapoints.DWord",
+"min": "0",
+"max": "4294967295",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"232.600": {
+"urn": "de.gira.schema.datapoints.DWord",
+"min": "0",
+"max": "16777216",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"242.600": {
+"urn": "de.gira.schema.datapoints.QWord",
+"min": "0",
+"max": "18446744073709551615",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"250.600": {
+"urn": "de.gira.schema.datapoints.DWord",
+"min": "0",
+"max": "4294967295",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+},
+"251.600": {
+"urn": "de.gira.schema.datapoints.QWord",
+"min": "0",
+"max": "18446744073709551615",
+"resolution": "",
+"unit": "",
+"max_len": 2147483647,
+"format": ""
+}
+},
+"mains": {
+"DPT-1": {
+"name": "1.xxx",
+"text": "",
+"size": 1
+},
+"DPT-2": {
+"name": "2.xxx",
+"text": "",
+"size": 2
+},
+"DPT-3": {
+"name": "3.xxx",
+"text": "",
+"size": 4
+},
+"DPT-4": {
+"name": "4.xxx",
+"text": "",
+"size": 8
+},
+"DPT-5": {
+"name": "5.xxx",
+"text": "",
+"size": 8
+},
+"DPT-6": {
+"name": "6.xxx",
+"text": "",
+"size": 8
+},
+"DPT-7": {
+"name": "7.xxx",
+"text": "",
+"size": 16
+},
+"DPT-8": {
+"name": "8.xxx",
+"text": "",
+"size": 16
+},
+"DPT-9": {
+"name": "9.xxx",
+"text": "",
+"size": 16
+},
+"DPT-10": {
+"name": "10.xxx",
+"text": "",
+"size": 24
+},
+"DPT-11": {
+"name": "11.xxx",
+"text": "",
+"size": 24
+},
+"DPT-12": {
+"name": "12.xxx",
+"text": "",
+"size": 32
+},
+"DPT-13": {
+"name": "13.xxx",
+"text": "",
+"size": 32
+},
+"DPT-14": {
+"name": "14.xxx",
+"text": "",
+"size": 32
+},
+"DPT-15": {
+"name": "15.xxx",
+"text": "",
+"size": 32
+},
+"DPT-16": {
+"name": "16.xxx",
+"text": "",
+"size": 112
+},
+"DPT-17": {
+"name": "17.xxx",
+"text": "",
+"size": 8
+},
+"DPT-18": {
+"name": "18.xxx",
+"text": "",
+"size": 8
+},
+"DPT-19": {
+"name": "19.xxx",
+"text": "",
+"size": 64
+},
+"DPT-20": {
+"name": "20.xxx",
+"text": "",
+"size": 8
+},
+"DPT-21": {
+"name": "21.xxx",
+"text": "",
+"size": 8
+},
+"DPT-22": {
+"name": "22.xxx",
+"text": "",
+"size": 16
+},
+"DPT-23": {
+"name": "23.xxx",
+"text": "",
+"size": 2
+},
+"DPT-25": {
+"name": "25.xxx",
+"text": "",
+"size": 8
+},
+"DPT-26": {
+"name": "26.xxx",
+"text": "",
+"size": 8
+},
+"DPT-27": {
+"name": "27.xxx",
+"text": "",
+"size": 32
+},
+"DPT-29": {
+"name": "29.xxx",
+"text": "",
+"size": 64
+},
+"DPT-30": {
+"name": "30.xxx",
+"text": "",
+"size": 24
+},
+"DPT-206": {
+"name": "206.xxx",
+"text": "",
+"size": 24
+},
+"DPT-217": {
+"name": "217.xxx",
+"text": "",
+"size": 16
+},
+"DPT-219": {
+"name": "219.xxx",
+"text": "",
+"size": 48
+},
+"DPT-222": {
+"name": "222.xxx",
+"text": "",
+"size": 48
+},
+"DPT-225": {
+"name": "225.xxx",
+"text": "",
+"size": 24
+},
+"DPT-229": {
+"name": "229.xxx",
+"text": "",
+"size": 48
+},
+"DPT-230": {
+"name": "230.xxx",
+"text": "",
+"size": 64
+},
+"DPT-232": {
+"name": "232.xxx",
+"text": "",
+"size": 24
+},
+"DPT-234": {
+"name": "234.xxx",
+"text": "",
+"size": 16
+},
+"DPT-235": {
+"name": "235.xxx",
+"text": "",
+"size": 48
+},
+"DPT-236": {
+"name": "236.xxx",
+"text": "",
+"size": 8
+},
+"DPT-237": {
+"name": "237.xxx",
+"text": "",
+"size": 16
+},
+"DPT-238": {
+"name": "238.xxx",
+"text": "",
+"size": 8
+},
+"DPT-240": {
+"name": "240.xxx",
+"text": "",
+"size": 24
+},
+"DPT-241": {
+"name": "241.xxx",
+"text": "",
+"size": 32
+},
+"DPT-242": {
+"name": "242.xxx",
+"text": "",
+"size": 48
+},
+"DPT-244": {
+"name": "244.xxx",
+"text": "",
+"size": 16
+},
+"DPT-245": {
+"name": "245.xxx",
+"text": "",
+"size": 48
+},
+"DPT-246": {
+"name": "246.xxx",
+"text": "",
+"size": 16
+},
+"DPT-249": {
+"name": "249.xxx",
+"text": "",
+"size": 48
+},
+"DPT-250": {
+"name": "250.xxx",
+"text": "",
+"size": 24
+},
+"DPT-251": {
+"name": "251.xxx",
+"text": "",
+"size": 48
+},
+"DPT-252": {
+"name": "252.xxx",
+"text": "",
+"size": 40
+},
+"DPT-254": {
+"name": "254.xxx",
+"text": "",
+"size": 24
+},
+"DPT-255": {
+"name": "255.xxx",
+"text": "",
+"size": 64
+},
+"DPT-275": {
+"name": "275.xxx",
+"text": "",
+"size": 64
+}
+},
+"subs": {
+"DPST-1-1": {
+"name": "DPT_Switch",
+"text": ""
+},
+"DPST-1-2": {
+"name": "DPT_Bool",
+"text": ""
+},
+"DPST-1-3": {
+"name": "DPT_Enable",
+"text": ""
+},
+"DPST-1-4": {
+"name": "DPT_Ramp",
+"text": ""
+},
+"DPST-1-5": {
+"name": "DPT_Alarm",
+"text": ""
+},
+"DPST-1-6": {
+"name": "DPT_BinaryValue",
+"text": ""
+},
+"DPST-1-7": {
+"name": "DPT_Step",
+"text": ""
+},
+"DPST-1-8": {
+"name": "DPT_UpDown",
+"text": ""
+},
+"DPST-1-9": {
+"name": "DPT_OpenClose",
+"text": ""
+},
+"DPST-1-10": {
+"name": "DPT_Start",
+"text": ""
+},
+"DPST-1-11": {
+"name": "DPT_State",
+"text": ""
+},
+"DPST-1-12": {
+"name": "DPT_Invert",
+"text": ""
+},
+"DPST-1-13": {
+"name": "DPT_DimSendStyle",
+"text": ""
+},
+"DPST-1-14": {
+"name": "DPT_InputSource",
+"text": ""
+},
+"DPST-1-15": {
+"name": "DPT_Reset",
+"text": ""
+},
+"DPST-1-16": {
+"name": "DPT_Ack",
+"text": ""
+},
+"DPST-1-17": {
+"name": "DPT_Trigger",
+"text": ""
+},
+"DPST-1-18": {
+"name": "DPT_Occupancy",
+"text": ""
+},
+"DPST-1-19": {
+"name": "DPT_Window_Door",
+"text": ""
+},
+"DPST-1-21": {
+"name": "DPT_LogicalFunction",
+"text": ""
+},
+"DPST-1-22": {
+"name": "DPT_Scene_AB",
+"text": ""
+},
+"DPST-1-23": {
+"name": "DPT_ShutterBlinds_Mode",
+"text": ""
+},
+"DPST-1-24": {
+"name": "DPT_DayNight",
+"text": ""
+},
+"DPST-1-100": {
+"name": "DPT_Heat_Cool",
+"text": ""
+},
+"DPST-2-1": {
+"name": "DPT_Switch_Control",
+"text": ""
+},
+"DPST-2-2": {
+"name": "DPT_Bool_Control",
+"text": ""
+},
+"DPST-2-3": {
+"name": "DPT_Enable_Control",
+"text": ""
+},
+"DPST-2-4": {
+"name": "DPT_Ramp_Control",
+"text": ""
+},
+"DPST-2-5": {
+"name": "DPT_Alarm_Control",
+"text": ""
+},
+"DPST-2-6": {
+"name": "DPT_BinaryValue_Control",
+"text": ""
+},
+"DPST-2-7": {
+"name": "DPT_Step_Control",
+"text": ""
+},
+"DPST-2-8": {
+"name": "DPT_Direction1_Control",
+"text": ""
+},
+"DPST-2-9": {
+"name": "DPT_Direction2_Control",
+"text": ""
+},
+"DPST-2-10": {
+"name": "DPT_Start_Control",
+"text": ""
+},
+"DPST-2-11": {
+"name": "DPT_State_Control",
+"text": ""
+},
+"DPST-2-12": {
+"name": "DPT_Invert_Control",
+"text": ""
+},
+"DPST-3-7": {
+"name": "DPT_Control_Dimming",
+"text": ""
+},
+"DPST-3-8": {
+"name": "DPT_Control_Blinds",
+"text": ""
+},
+"DPST-4-1": {
+"name": "DPT_Char_ASCII",
+"text": ""
+},
+"DPST-4-2": {
+"name": "DPT_Char_8859_1",
+"text": ""
+},
+"DPST-5-1": {
+"name": "DPT_Scaling",
+"text": ""
+},
+"DPST-5-3": {
+"name": "DPT_Angle",
+"text": ""
+},
+"DPST-5-4": {
+"name": "DPT_Percent_U8",
+"text": ""
+},
+"DPST-5-5": {
+"name": "DPT_DecimalFactor",
+"text": ""
+},
+"DPST-5-6": {
+"name": "DPT_Tariff",
+"text": ""
+},
+"DPST-5-10": {
+"name": "DPT_Value_1_Ucount",
+"text": ""
+},
+"DPST-5-100": {
+"name": "DPT_FanStage",
+"text": ""
+},
+"DPST-6-1": {
+"name": "DPT_Percent_V8",
+"text": ""
+},
+"DPST-6-10": {
+"name": "DPT_Value_1_Count",
+"text": ""
+},
+"DPST-6-20": {
+"name": "DPT_Status_Mode3",
+"text": ""
+},
+"DPST-7-1": {
+"name": "DPT_Value_2_Ucount",
+"text": ""
+},
+"DPST-7-2": {
+"name": "DPT_TimePeriodMsec",
+"text": ""
+},
+"DPST-7-3": {
+"name": "DPT_TimePeriod10Msec",
+"text": ""
+},
+"DPST-7-4": {
+"name": "DPT_TimePeriod100Msec",
+"text": ""
+},
+"DPST-7-5": {
+"name": "DPT_TimePeriodSec",
+"text": ""
+},
+"DPST-7-6": {
+"name": "DPT_TimePeriodMin",
+"text": ""
+},
+"DPST-7-7": {
+"name": "DPT_TimePeriodHrs",
+"text": ""
+},
+"DPST-7-10": {
+"name": "DPT_PropDataType",
+"text": ""
+},
+"DPST-7-11": {
+"name": "DPT_Length_mm",
+"text": ""
+},
+"DPST-7-12": {
+"name": "DPT_UElCurrentmA",
+"text": ""
+},
+"DPST-7-13": {
+"name": "DPT_Brightness",
+"text": ""
+},
+"DPST-7-600": {
+"name": "DPT_Absolute_Colour_Temperature",
+"text": ""
+},
+"DPST-8-1": {
+"name": "DPT_Value_2_Count",
+"text": ""
+},
+"DPST-8-2": {
+"name": "DPT_DeltaTimeMsec",
+"text": ""
+},
+"DPST-8-3": {
+"name": "DPT_DeltaTime10Msec",
+"text": ""
+},
+"DPST-8-4": {
+"name": "DPT_DeltaTime100Msec",
+"text": ""
+},
+"DPST-8-5": {
+"name": "DPT_DeltaTimeSec",
+"text": ""
+},
+"DPST-8-6": {
+"name": "DPT_DeltaTimeMin",
+"text": ""
+},
+"DPST-8-7": {
+"name": "DPT_DeltaTimeHrs",
+"text": ""
+},
+"DPST-8-10": {
+"name": "DPT_Percent_V16",
+"text": ""
+},
+"DPST-8-11": {
+"name": "DPT_Rotation_Angle",
+"text": ""
+},
+"DPST-8-12": {
+"name": "DPT_Length_m",
+"text": ""
+},
+"DPST-9-1": {
+"name": "DPT_Value_Temp",
+"text": ""
+},
+"DPST-9-2": {
+"name": "DPT_Value_Tempd",
+"text": ""
+},
+"DPST-9-3": {
+"name": "DPT_Value_Tempa",
+"text": ""
+},
+"DPST-9-4": {
+"name": "DPT_Value_Lux",
+"text": ""
+},
+"DPST-9-5": {
+"name": "DPT_Value_Wsp",
+"text": ""
+},
+"DPST-9-6": {
+"name": "DPT_Value_Pres",
+"text": ""
+},
+"DPST-9-7": {
+"name": "DPT_Value_Humidity",
+"text": ""
+},
+"DPST-9-8": {
+"name": "DPT_Value_AirQuality",
+"text": ""
+},
+"DPST-9-9": {
+"name": "DPT_Value_AirFlow",
+"text": ""
+},
+"DPST-9-10": {
+"name": "DPT_Value_Time1",
+"text": ""
+},
+"DPST-9-11": {
+"name": "DPT_Value_Time2",
+"text": ""
+},
+"DPST-9-20": {
+"name": "DPT_Value_Volt",
+"text": ""
+},
+"DPST-9-21": {
+"name": "DPT_Value_Curr",
+"text": ""
+},
+"DPST-9-22": {
+"name": "DPT_PowerDensity",
+"text": ""
+},
+"DPST-9-23": {
+"name": "DPT_KelvinPerPercent",
+"text": ""
+},
+"DPST-9-24": {
+"name": "DPT_Power",
+"text": ""
+},
+"DPST-9-25": {
+"name": "DPT_Value_Volume_Flow",
+"text": ""
+},
+"DPST-9-26": {
+"name": "DPT_Rain_Amount",
+"text": ""
+},
+"DPST-9-27": {
+"name": "DPT_Value_Temp_F",
+"text": ""
+},
+"DPST-9-28": {
+"name": "DPT_Value_Wsp_kmh",
+"text": ""
+},
+"DPST-9-29": {
+"name": "DPT_Value_Absolute_Humidity",
+"text": ""
+},
+"DPST-9-30": {
+"name": "DPT_Concentration_µgm3",
+"text": ""
+},
+"DPST-10-1": {
+"name": "DPT_TimeOfDay",
+"text": ""
+},
+"DPST-11-1": {
+"name": "DPT_Date",
+"text": ""
+},
+"DPST-12-1": {
+"name": "DPT_Value_4_Ucount",
+"text": ""
+},
+"DPST-12-100": {
+"name": "DPT_LongTimePeriod_Sec",
+"text": ""
+},
+"DPST-12-101": {
+"name": "DPT_LongTimePeriod_Min",
+"text": ""
+},
+"DPST-12-102": {
+"name": "DPT_LongTimePeriod_Hrs",
+"text": ""
+},
+"DPST-12-1200": {
+"name": "DPT_VolumeLiquid_Litre",
+"text": ""
+},
+"DPST-12-1201": {
+"name": "DPT_Volume_m³",
+"text": ""
+},
+"DPST-13-1": {
+"name": "DPT_Value_4_Count",
+"text": ""
+},
+"DPST-13-2": {
+"name": "DPT_FlowRate_m3/h",
+"text": ""
+},
+"DPST-13-10": {
+"name": "DPT_ActiveEnergy",
+"text": ""
+},
+"DPST-13-11": {
+"name": "DPT_ApparantEnergy",
+"text": ""
+},
+"DPST-13-12": {
+"name": "DPT_ReactiveEnergy",
+"text": ""
+},
+"DPST-13-13": {
+"name": "DPT_ActiveEnergy_kWh",
+"text": ""
+},
+"DPST-13-14": {
+"name": "DPT_ApparantEnergy_kVAh",
+"text": ""
+},
+"DPST-13-15": {
+"name": "DPT_ReactiveEnergy_kVARh",
+"text": ""
+},
+"DPST-13-16": {
+"name": "DPT_ActiveEnergy_MWh",
+"text": ""
+},
+"DPST-13-100": {
+"name": "DPT_LongDeltaTimeSec",
+"text": ""
+},
+"DPST-13-1200": {
+"name": "DPT_DeltaVolumeLiquid_Litre ",
+"text": ""
+},
+"DPST-13-1201": {
+"name": "DPT_DeltaVolume_m³",
+"text": ""
+},
+"DPST-14-0": {
+"name": "DPT_Value_Acceleration",
+"text": ""
+},
+"DPST-14-1": {
+"name": "DPT_Value_Acceleration_Angular",
+"text": ""
+},
+"DPST-14-2": {
+"name": "DPT_Value_Activation_Energy",
+"text": ""
+},
+"DPST-14-3": {
+"name": "DPT_Value_Activity",
+"text": ""
+},
+"DPST-14-4": {
+"name": "DPT_Value_Mol",
+"text": ""
+},
+"DPST-14-5": {
+"name": "DPT_Value_Amplitude",
+"text": ""
+},
+"DPST-14-6": {
+"name": "DPT_Value_AngleRad",
+"text": ""
+},
+"DPST-14-7": {
+"name": "DPT_Value_AngleDeg",
+"text": ""
+},
+"DPST-14-8": {
+"name": "DPT_Value_Angular_Momentum",
+"text": ""
+},
+"DPST-14-9": {
+"name": "DPT_Value_Angular_Velocity",
+"text": ""
+},
+"DPST-14-10": {
+"name": "DPT_Value_Area",
+"text": ""
+},
+"DPST-14-11": {
+"name": "DPT_Value_Capacitance",
+"text": ""
+},
+"DPST-14-12": {
+"name": "DPT_Value_Charge_DensitySurface",
+"text": ""
+},
+"DPST-14-13": {
+"name": "DPT_Value_Charge_DensityVolume",
+"text": ""
+},
+"DPST-14-14": {
+"name": "DPT_Value_Compressibility",
+"text": ""
+},
+"DPST-14-15": {
+"name": "DPT_Value_Conductance",
+"text": ""
+},
+"DPST-14-16": {
+"name": "DPT_Value_Electrical_Conductivity",
+"text": ""
+},
+"DPST-14-17": {
+"name": "DPT_Value_Density",
+"text": ""
+},
+"DPST-14-18": {
+"name": "DPT_Value_Electric_Charge",
+"text": ""
+},
+"DPST-14-19": {
+"name": "DPT_Value_Electric_Current",
+"text": ""
+},
+"DPST-14-20": {
+"name": "DPT_Value_Electric_CurrentDensity",
+"text": ""
+},
+"DPST-14-21": {
+"name": "DPT_Value_Electric_DipoleMoment",
+"text": ""
+},
+"DPST-14-22": {
+"name": "DPT_Value_Electric_Displacement",
+"text": ""
+},
+"DPST-14-23": {
+"name": "DPT_Value_Electric_FieldStrength",
+"text": ""
+},
+"DPST-14-24": {
+"name": "DPT_Value_Electric_Flux",
+"text": ""
+},
+"DPST-14-25": {
+"name": "DPT_Value_Electric_FluxDensity",
+"text": ""
+},
+"DPST-14-26": {
+"name": "DPT_Value_Electric_Polarization",
+"text": ""
+},
+"DPST-14-27": {
+"name": "DPT_Value_Electric_Potential",
+"text": ""
+},
+"DPST-14-28": {
+"name": "DPT_Value_Electric_PotentialDifference",
+"text": ""
+},
+"DPST-14-29": {
+"name": "DPT_Value_ElectromagneticMoment",
+"text": ""
+},
+"DPST-14-30": {
+"name": "DPT_Value_Electromotive_Force",
+"text": ""
+},
+"DPST-14-31": {
+"name": "DPT_Value_Energy",
+"text": ""
+},
+"DPST-14-32": {
+"name": "DPT_Value_Force",
+"text": ""
+},
+"DPST-14-33": {
+"name": "DPT_Value_Frequency",
+"text": ""
+},
+"DPST-14-34": {
+"name": "DPT_Value_Angular_Frequency",
+"text": ""
+},
+"DPST-14-35": {
+"name": "DPT_Value_Heat_Capacity",
+"text": ""
+},
+"DPST-14-36": {
+"name": "DPT_Value_Heat_FlowRate",
+"text": ""
+},
+"DPST-14-37": {
+"name": "DPT_Value_Heat_Quantity",
+"text": ""
+},
+"DPST-14-38": {
+"name": "DPT_Value_Impedance",
+"text": ""
+},
+"DPST-14-39": {
+"name": "DPT_Value_Length",
+"text": ""
+},
+"DPST-14-40": {
+"name": "DPT_Value_Light_Quantity",
+"text": ""
+},
+"DPST-14-41": {
+"name": "DPT_Value_Luminance",
+"text": ""
+},
+"DPST-14-42": {
+"name": "DPT_Value_Luminous_Flux",
+"text": ""
+},
+"DPST-14-43": {
+"name": "DPT_Value_Luminous_Intensity",
+"text": ""
+},
+"DPST-14-44": {
+"name": "DPT_Value_Magnetic_FieldStrength",
+"text": ""
+},
+"DPST-14-45": {
+"name": "DPT_Value_Magnetic_Flux",
+"text": ""
+},
+"DPST-14-46": {
+"name": "DPT_Value_Magnetic_FluxDensity",
+"text": ""
+},
+"DPST-14-47": {
+"name": "DPT_Value_Magnetic_Moment",
+"text": ""
+},
+"DPST-14-48": {
+"name": "DPT_Value_Magnetic_Polarization",
+"text": ""
+},
+"DPST-14-49": {
+"name": "DPT_Value_Magnetization",
+"text": ""
+},
+"DPST-14-50": {
+"name": "DPT_Value_MagnetomotiveForce",
+"text": ""
+},
+"DPST-14-51": {
+"name": "DPT_Value_Mass",
+"text": ""
+},
+"DPST-14-52": {
+"name": "DPT_Value_MassFlux",
+"text": ""
+},
+"DPST-14-53": {
+"name": "DPT_Value_Momentum",
+"text": ""
+},
+"DPST-14-54": {
+"name": "DPT_Value_Phase_AngleRad",
+"text": ""
+},
+"DPST-14-55": {
+"name": "DPT_Value_Phase_AngleDeg",
+"text": ""
+},
+"DPST-14-56": {
+"name": "DPT_Value_Power",
+"text": ""
+},
+"DPST-14-57": {
+"name": "DPT_Value_Power_Factor",
+"text": ""
+},
+"DPST-14-58": {
+"name": "DPT_Value_Pressure",
+"text": ""
+},
+"DPST-14-59": {
+"name": "DPT_Value_Reactance",
+"text": ""
+},
+"DPST-14-60": {
+"name": "DPT_Value_Resistance",
+"text": ""
+},
+"DPST-14-61": {
+"name": "DPT_Value_Resistivity",
+"text": ""
+},
+"DPST-14-62": {
+"name": "DPT_Value_SelfInductance",
+"text": ""
+},
+"DPST-14-63": {
+"name": "DPT_Value_SolidAngle",
+"text": ""
+},
+"DPST-14-64": {
+"name": "DPT_Value_Sound_Intensity",
+"text": ""
+},
+"DPST-14-65": {
+"name": "DPT_Value_Speed",
+"text": ""
+},
+"DPST-14-66": {
+"name": "DPT_Value_Stress",
+"text": ""
+},
+"DPST-14-67": {
+"name": "DPT_Value_Surface_Tension",
+"text": ""
+},
+"DPST-14-68": {
+"name": "DPT_Value_Common_Temperature",
+"text": ""
+},
+"DPST-14-69": {
+"name": "DPT_Value_Absolute_Temperature",
+"text": ""
+},
+"DPST-14-70": {
+"name": "DPT_Value_TemperatureDifference",
+"text": ""
+},
+"DPST-14-71": {
+"name": "DPT_Value_Thermal_Capacity",
+"text": ""
+},
+"DPST-14-72": {
+"name": "DPT_Value_Thermal_Conductivity",
+"text": ""
+},
+"DPST-14-73": {
+"name": "DPT_Value_ThermoelectricPower",
+"text": ""
+},
+"DPST-14-74": {
+"name": "DPT_Value_Time",
+"text": ""
+},
+"DPST-14-75": {
+"name": "DPT_Value_Torque",
+"text": ""
+},
+"DPST-14-76": {
+"name": "DPT_Value_Volume",
+"text": ""
+},
+"DPST-14-77": {
+"name": "DPT_Value_Volume_Flux",
+"text": ""
+},
+"DPST-14-78": {
+"name": "DPT_Value_Weight",
+"text": ""
+},
+"DPST-14-79": {
+"name": "DPT_Value_Work",
+"text": ""
+},
+"DPST-14-1200": {
+"name": "DPT_Volume_Flux_Meter",
+"text": ""
+},
+"DPST-14-1201": {
+"name": "DPT_Volume_Flux_ls",
+"text": ""
+},
+"DPST-15-0": {
+"name": "DPT_Access_Data",
+"text": ""
+},
+"DPST-16-0": {
+"name": "DPT_String_ASCII",
+"text": ""
+},
+"DPST-16-1": {
+"name": "DPT_String_8859_1",
+"text": ""
+},
+"DPST-17-1": {
+"name": "DPT_SceneNumber",
+"text": ""
+},
+"DPST-18-1": {
+"name": "DPT_SceneControl",
+"text": ""
+},
+"DPST-19-1": {
+"name": "DPT_DateTime",
+"text": ""
+},
+"DPST-20-1": {
+"name": "DPT_SCLOMode",
+"text": ""
+},
+"DPST-20-2": {
+"name": "DPT_BuildingMode",
+"text": ""
+},
+"DPST-20-3": {
+"name": "DPT_OccMode",
+"text": ""
+},
+"DPST-20-4": {
+"name": "DPT_Priority",
+"text": ""
+},
+"DPST-20-5": {
+"name": "DPT_LightApplicationMode",
+"text": ""
+},
+"DPST-20-6": {
+"name": "DPT_ApplicationArea",
+"text": ""
+},
+"DPST-20-7": {
+"name": "DPT_AlarmClassType",
+"text": ""
+},
+"DPST-20-8": {
+"name": "DPT_PSUMode",
+"text": ""
+},
+"DPST-20-11": {
+"name": "DPT_ErrorClass_System",
+"text": ""
+},
+"DPST-20-12": {
+"name": "DPT_ErrorClass_HVAC",
+"text": ""
+},
+"DPST-20-13": {
+"name": "DPT_Time_Delay",
+"text": ""
+},
+"DPST-20-14": {
+"name": "DPT_Beaufort_Wind_Force_Scale",
+"text": ""
+},
+"DPST-20-17": {
+"name": "DPT_SensorSelect",
+"text": ""
+},
+"DPST-20-20": {
+"name": "DPT_ActuatorConnectType",
+"text": ""
+},
+"DPST-20-21": {
+"name": "DPT_Cloud_Cover",
+"text": ""
+},
+"DPST-20-22": {
+"name": "DPT_PowerReturnMode",
+"text": ""
+},
+"DPST-20-100": {
+"name": "DPT_FuelType",
+"text": ""
+},
+"DPST-20-101": {
+"name": "DPT_BurnerType",
+"text": ""
+},
+"DPST-20-102": {
+"name": "DPT_HVACMode",
+"text": ""
+},
+"DPST-20-103": {
+"name": "DPT_DHWMode",
+"text": ""
+},
+"DPST-20-104": {
+"name": "DPT_LoadPriority",
+"text": ""
+},
+"DPST-20-105": {
+"name": "DPT_HVACContrMode",
+"text": ""
+},
+"DPST-20-106": {
+"name": "DPT_HVACEmergMode",
+"text": ""
+},
+"DPST-20-107": {
+"name": "DPT_ChangeoverMode",
+"text": ""
+},
+"DPST-20-108": {
+"name": "DPT_ValveMode",
+"text": ""
+},
+"DPST-20-109": {
+"name": "DPT_DamperMode",
+"text": ""
+},
+"DPST-20-110": {
+"name": "DPT_HeaterMode",
+"text": ""
+},
+"DPST-20-111": {
+"name": "DPT_FanMode",
+"text": ""
+},
+"DPST-20-112": {
+"name": "DPT_MasterSlaveMode",
+"text": ""
+},
+"DPST-20-113": {
+"name": "DPT_StatusRoomSetp",
+"text": ""
+},
+"DPST-20-114": {
+"name": "DPT_Metering_DeviceType",
+"text": ""
+},
+"DPST-20-115": {
+"name": "DPT_HumDehumMode",
+"text": ""
+},
+"DPST-20-116": {
+"name": "DPT_EnableHCStage",
+"text": ""
+},
+"DPST-20-120": {
+"name": "DPT_ADAType",
+"text": ""
+},
+"DPST-20-121": {
+"name": "DPT_BackupMode",
+"text": ""
+},
+"DPST-20-122": {
+"name": "DPT_StartSynchronization",
+"text": ""
+},
+"DPST-20-600": {
+"name": "DPT_Behaviour_Lock_Unlock",
+"text": ""
+},
+"DPST-20-601": {
+"name": "DPT_Behaviour_Bus_Power_Up_Down",
+"text": ""
+},
+"DPST-20-602": {
+"name": "DPT_DALI_Fade_Time",
+"text": ""
+},
+"DPST-20-603": {
+"name": "DPT_BlinkingMode",
+"text": ""
+},
+"DPST-20-604": {
+"name": "DPT_LightControlMode",
+"text": ""
+},
+"DPST-20-605": {
+"name": "DPT_SwitchPBModel",
+"text": ""
+},
+"DPST-20-606": {
+"name": "DPT_PBAction",
+"text": ""
+},
+"DPST-20-607": {
+"name": "DPT_DimmPBModel",
+"text": ""
+},
+"DPST-20-608": {
+"name": "DPT_SwitchOnMode",
+"text": ""
+},
+"DPST-20-609": {
+"name": "DPT_LoadTypeSet",
+"text": ""
+},
+"DPST-20-610": {
+"name": "DPT_LoadTypeDetected",
+"text": ""
+},
+"DPST-20-611": {
+"name": "DPT_Converter_Test_Control",
+"text": ""
+},
+"DPST-20-801": {
+"name": "DPT_SABExcept-Behaviour",
+"text": ""
+},
+"DPST-20-802": {
+"name": "DPT_SABBehaviour_Lock_Unlock",
+"text": ""
+},
+"DPST-20-803": {
+"name": "DPT_SSSBMode",
+"text": ""
+},
+"DPST-20-804": {
+"name": "DPT_BlindsControlMode",
+"text": ""
+},
+"DPST-20-1000": {
+"name": "DPT_CommMode",
+"text": ""
+},
+"DPST-20-1001": {
+"name": "DPT_AddInfoTypes",
+"text": ""
+},
+"DPST-20-1002": {
+"name": "DPT_RF_ModeSelect",
+"text": ""
+},
+"DPST-20-1003": {
+"name": "DPT_RF_FilterSelect",
+"text": ""
+},
+"DPST-21-1": {
+"name": "DPT_StatusGen",
+"text": ""
+},
+"DPST-21-2": {
+"name": "DPT_Device_Control",
+"text": ""
+},
+"DPST-21-100": {
+"name": "DPT_ForceSign",
+"text": ""
+},
+"DPST-21-101": {
+"name": "DPT_ForceSignCool",
+"text": ""
+},
+"DPST-21-102": {
+"name": "DPT_StatusRHC",
+"text": ""
+},
+"DPST-21-103": {
+"name": "DPT_StatusSDHWC",
+"text": ""
+},
+"DPST-21-104": {
+"name": "DPT_FuelTypeSet",
+"text": ""
+},
+"DPST-21-105": {
+"name": "DPT_StatusRCC",
+"text": ""
+},
+"DPST-21-106": {
+"name": "DPT_StatusAHU",
+"text": ""
+},
+"DPST-21-107": {
+"name": "DPT_CombinedStatus_RTSM",
+"text": ""
+},
+"DPST-21-601": {
+"name": "DPT_LightActuatorErrorInfo",
+"text": ""
+},
+"DPST-21-1000": {
+"name": "DPT_RF_ModeInfo",
+"text": ""
+},
+"DPST-21-1001": {
+"name": "DPT_RF_FilterInfo",
+"text": ""
+},
+"DPST-21-1010": {
+"name": "DPT_Channel_Activation_8",
+"text": ""
+},
+"DPST-22-100": {
+"name": "DPT_StatusDHWC",
+"text": ""
+},
+"DPST-22-101": {
+"name": "DPT_StatusRHCC",
+"text": ""
+},
+"DPST-22-102": {
+"name": "DPT_CombinedStatus_HVA",
+"text": ""
+},
+"DPST-22-103": {
+"name": "DPT_CombinedStatus_RTC",
+"text": ""
+},
+"DPST-22-1000": {
+"name": "DPT_Media",
+"text": ""
+},
+"DPST-22-1010": {
+"name": "DPT_Channel_Activation_16",
+"text": ""
+},
+"DPST-23-1": {
+"name": "DPT_OnOffAction",
+"text": ""
+},
+"DPST-23-2": {
+"name": "DPT_Alarm_Reaction",
+"text": ""
+},
+"DPST-23-3": {
+"name": "DPT_UpDown_Action",
+"text": ""
+},
+"DPST-23-102": {
+"name": "DPT_HVAC_PB_Action",
+"text": ""
+},
+"DPST-25-1000": {
+"name": "DPT_DoubleNibble",
+"text": ""
+},
+"DPST-26-1": {
+"name": "DPT_SceneInfo",
+"text": ""
+},
+"DPST-27-1": {
+"name": "DPT_CombinedInfoOnOff",
+"text": ""
+},
+"DPST-29-10": {
+"name": "DPT_ActiveEnergy_V64",
+"text": ""
+},
+"DPST-29-11": {
+"name": "DPT_ApparantEnergy_V64",
+"text": ""
+},
+"DPST-29-12": {
+"name": "DPT_ReactiveEnergy_V64",
+"text": ""
+},
+"DPST-30-1010": {
+"name": "DPT_Channel_Activation_24",
+"text": ""
+},
+"DPST-206-100": {
+"name": "DPT_HVACModeNext",
+"text": ""
+},
+"DPST-206-102": {
+"name": "DPT_DHWModeNext",
+"text": ""
+},
+"DPST-206-104": {
+"name": "DPT_OccModeNext",
+"text": ""
+},
+"DPST-206-105": {
+"name": "DPT_BuildingModeNext",
+"text": ""
+},
+"DPST-217-1": {
+"name": "DPT_Version",
+"text": ""
+},
+"DPST-219-1": {
+"name": "DPT_AlarmInfo",
+"text": ""
+},
+"DPST-222-100": {
+"name": "DPT_TempRoomSetpSetF16[3]",
+"text": ""
+},
+"DPST-222-101": {
+"name": "DPT_TempRoomSetpSetShiftF16[3]",
+"text": ""
+},
+"DPST-225-1": {
+"name": "Scaling speed",
+"text": ""
+},
+"DPST-225-2": {
+"name": "Scaling step time",
+"text": ""
+},
+"DPST-229-1": {
+"name": "DPT_MeteringValue",
+"text": ""
+},
+"DPST-230-1000": {
+"name": "DPT_MBus_Address",
+"text": ""
+},
+"DPST-232-600": {
+"name": "DPT_Colour_RGB",
+"text": ""
+},
+"DPST-234-1": {
+"name": "DPT_LanguageCodeAlpha2_ASCII",
+"text": ""
+},
+"DPST-235-1": {
+"name": "DPT_Tariff_ActiveEnergy",
+"text": ""
+},
+"DPST-236-1": {
+"name": "DPT_Prioritised_Mode_Control",
+"text": ""
+},
+"DPST-237-600": {
+"name": "DPT_DALI_Control_Gear_Diagnostic",
+"text": ""
+},
+"DPST-238-600": {
+"name": "DPT_DALI_Diagnostics",
+"text": ""
+},
+"DPST-240-800": {
+"name": "DPT_CombinedPosition",
+"text": ""
+},
+"DPST-241-800": {
+"name": "DPT_StatusSAB",
+"text": ""
+},
+"DPST-242-600": {
+"name": "DPT_Colour_xyY",
+"text": ""
+},
+"DPST-244-600": {
+"name": "DPT_Converter_Status",
+"text": ""
+},
+"DPST-245-600": {
+"name": "Converter Test Result",
+"text": ""
+},
+"DPST-246-600": {
+"name": "DPT_Battery_Info",
+"text": ""
+},
+"DPST-249-600": {
+"name": "DPT_Brightness_Colour_Temperature_Transition",
+"text": ""
+},
+"DPST-250-600": {
+"name": "DPT_Brightness_Colour_Temperature_Control",
+"text": ""
+},
+"DPST-251-600": {
+"name": "DPT_Colour_RGBW",
+"text": ""
+},
+"DPST-252-600": {
+"name": "DPT_Relative_Control_RGBW",
+"text": ""
+},
+"DPST-254-600": {
+"name": "DPT_Relative_Control_RGB",
+"text": ""
+},
+"DPST-255-1": {
+"name": "DPT_GeographicalLocation",
+"text": ""
+},
+"DPST-275-100": {
+"name": "DPT_TempRoomSetpSetF16[4]",
+"text": ""
+},
+"DPST-275-101": {
+"name": "DPT_TempRoomSetpSetShiftF16[4]",
+"text": ""
+}
+},
+"defs": {
+"de.gira.schema.datapoints.Binary": [
+"de.gira.schema.valuetypes.Binary",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.Float": [
+"de.gira.schema.valuetypes.Float",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.Integer": [
+"de.gira.schema.valuetypes.Integer",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.Int64": [
+"de.gira.schema.valuetypes.Int64",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.Byte": [
+"de.gira.schema.valuetypes.Byte",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.Word": [
+"de.gira.schema.valuetypes.Word",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.DWord": [
+"de.gira.schema.valuetypes.DWord",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.QWord": [
+"de.gira.schema.valuetypes.QWord",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.String": [
+"de.gira.schema.valuetypes.String",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.Date": [
+"de.gira.schema.valuetypes.Date",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.Time": [
+"de.gira.schema.valuetypes.Time",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.DateTime": [
+"de.gira.schema.valuetypes.DateTime",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.TimeSpan": [
+"de.gira.schema.valuetypes.TimeSpan",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.DayTime": [
+"de.gira.schema.valuetypes.DayTime",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.ObjectId": [
+"de.gira.schema.valuetypes.ObjectId",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.Bool": [
+"de.gira.schema.valuetypes.Binary",
+"de.gira.schema.subtypes.Bool"
+],
+"de.gira.schema.datapoints.Switch": [
+"de.gira.schema.valuetypes.Binary",
+"de.gira.schema.subtypes.Switch"
+],
+"de.gira.schema.datapoints.UpDown": [
+"de.gira.schema.valuetypes.Binary",
+"de.gira.schema.subtypes.UpDown"
+],
+"de.gira.schema.datapoints.Trigger": [
+"de.gira.schema.valuetypes.Binary",
+"de.gira.schema.subtypes.Trigger"
+],
+"de.gira.schema.datapoints.StopStart": [
+"de.gira.schema.valuetypes.Binary",
+"de.gira.schema.subtypes.StopStart"
+],
+"de.gira.schema.datapoints.OpenClose": [
+"de.gira.schema.valuetypes.Binary",
+"de.gira.schema.subtypes.OpenClose"
+],
+"de.gira.schema.datapoints.Percent": [
+"de.gira.schema.valuetypes.Float",
+"de.gira.schema.subtypes.Percent"
+],
+"de.gira.schema.datapoints.Percentage": [
+"de.gira.schema.valuetypes.Float",
+"de.gira.schema.subtypes.Percentage"
+],
+"de.gira.schema.datapoints.Temperature": [
+"de.gira.schema.valuetypes.Float",
+"de.gira.schema.subtypes.Temperature"
+],
+"de.gira.schema.datapoints.Degree": [
+"de.gira.schema.valuetypes.Float",
+"de.gira.schema.subtypes.Degree"
+],
+"de.gira.schema.datapoints.Lux": [
+"de.gira.schema.valuetypes.Float",
+"de.gira.schema.subtypes.Lux"
+],
+"de.gira.schema.datapoints.Enumeration": [
+"de.gira.schema.valuetypes.Integer",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.BitField": [
+"de.gira.schema.valuetypes.Integer",
+"de.gira.schema.subtypes.Generic"
+],
+"de.gira.schema.datapoints.Scene": [
+"de.gira.schema.valuetypes.Integer",
+"de.gira.schema.subtypes.Scene"
+],
+"de.gira.schema.datapoints.Ascii": [
+"de.gira.schema.valuetypes.String",
+"de.gira.schema.subtypes.Ascii"
+],
+"de.gira.schema.datapoints.Iso88591": [
+"de.gira.schema.valuetypes.String",
+"de.gira.schema.subtypes.Iso88591"
+],
+"de.gira.schema.datapoints.Utf8": [
+"de.gira.schema.valuetypes.String",
+"de.gira.schema.subtypes.Utf8"
+],
+"de.gira.schema.datapoints.Uri": [
+"de.gira.schema.valuetypes.String",
+"de.gira.schema.subtypes.Uri"
+],
+"de.gira.schema.datapoints.Xml": [
+"de.gira.schema.valuetypes.String",
+"de.gira.schema.subtypes.Xml"
+],
+"de.gira.schema.datapoints.Json": [
+"de.gira.schema.valuetypes.String",
+"de.gira.schema.subtypes.Json"
+]
+}
+}

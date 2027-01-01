@@ -22,7 +22,7 @@ The launcher sets up the host and languages. Each interface must show `Start.mes
 
 ## Plugin architecture
 
-Features live under `src/editor_gui/plugins/<name>/`, one directory per plugin. Current plugins: `catalog`, `project`, `connection`, `monitor`, `keyring`, `signing`, `backups`, `recover`, `cockpit`, `health`, `bus_diagram`, `timeline`, `logger`, `home_assistant` (plus `base`, and the MCP server in `apps/editor-mcp`). (The old `proxy`, `virtual`, `cat` and `network` plugins were removed; the network capture is now the Monitor's Group Monitor + Bus Activity.) A plugin typically has:
+Features live under `src/editor_gui/plugins/<name>/`, one directory per plugin. Current plugins: `catalog`, `project`, `connection`, `monitor`, `keyring`, `signing`, `backups`, `recover`, `cockpit`, `health`, `bus_diagram`, `timeline`, `logger`, `home_assistant`, `gira_x1` (plus `base`, and the MCP server in `apps/editor-mcp`). (The old `proxy`, `virtual`, `cat` and `network` plugins were removed; the network capture is now the Monitor's Group Monitor + Bus Activity.) A plugin typically has:
 - `plugin.py` — lifecycle class implementing the `Plugin` protocol (`packages/editor-app/src/xknxeditor/app/plugins/base/registry.py`): `__init__(self, api: PluginAPI)`, a `panels` property, `on_load`/`on_unload`
 - `service.py` — plugin logic decoupled from imgui, sometimes exposed to other plugins as a shared service on `PluginAPI` (e.g. `connection`, `catalog`, `project`, `log`)
 - `strings.py` — user-facing strings for this plugin's i18n domain (see below)
@@ -32,7 +32,7 @@ Plugins are instantiated and wired directly in `app/wiring.py::WiringMixin.__ini
 
 Plugins that need to interact (e.g. the Monitor listening to the CEMI frames of the KNX connection) only do so through a shared service on `PluginAPI`, never by holding a reference to another plugin instance directly.
 
-Give each integration a package under `packages/` like `packages/home-assistant` with the service, locales and MCP tools. Only the GUI depends on it. Use the same name for its Python module and GUI plugin under `editor_gui/plugins/`. Include the package in `test_import_layers.py`, `test_translations.py` and `test_text_properties.py` and match its `messages.py` to the plugin’s `strings.py`. List its service, window and MCP registration function together in `INTEGRATIONS` in `editor_gui/app/integrations.py`. Import the tools inside that function so they load only when the server starts.
+Give each integration a package under `packages/` like `packages/home-assistant` with the service, locales and MCP tools. Only the GUI depends on it. Use the same name for its Python module and GUI plugin under `editor_gui/plugins/`. Include the package in `test_import_layers.py`, `test_translations.py` and `test_text_properties.py` and match its `messages.py` to the plugin’s `strings.py`. List its service, window and MCP registration function together in `INTEGRATIONS` in `editor_gui/app/integrations.py`. Import the tools inside that function so they load only when the server starts. An integration without a menu returns no `menu_label`; one that belongs to a device adds a tab to the device editor (`device_tab`, `render_device_tab`).
 
 An integration can supply a `program_socket` factory on `GuiIntegration` that takes the wake callback and returns a `ProgramSocket` with its path, enabled check and handler. The web server owns the route and all access checks and passes only an accepted websocket to the handler.
 

@@ -550,7 +550,7 @@ class AppChangeMixin(Declared):
             target.id,
         )
         probe.release_dynamic_ui()
-        instances, new_objects = self._initial_rows(device.name, new_app, values)
+        instances, new_objects, _ = self._initial_rows(device.name, new_app, values)
         objects = carry_com_objects(
             row.com_objects,
             {co.id: co.object_size for co in device.com_objects},
@@ -751,7 +751,7 @@ class AppChangeMixin(Declared):
         # What a calculation anew wrote belongs to the old application: stored before the step,
         # not into the changed device after it.
         self._store_calculated()
-        module_instances, com_objects = self._initial_rows(device.name, new_app, [])
+        module_instances, com_objects, _ = self._initial_rows(device.name, new_app, [])
         step = functools.partial(
             self._svc.change_device_application,
             self._pid,

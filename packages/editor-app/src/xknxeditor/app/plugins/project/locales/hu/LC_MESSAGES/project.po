@@ -1322,6 +1322,9 @@ msgstr "Ehhez a készülékhez szükség van a KNX törzsadatokra, amelyeket mé
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibilis maszkverzió: {found} a várt {expected} helyett"
 
+msgid "The application is from the manufacturer {expected}, but the device that answered is from {found}. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Az alkalmazás gyártója {expected}, a válaszoló készülék gyártója azonban {found}. A készülék alkalmazása nem változott. Ellenőrizze, hogy ez-e a megfelelő készülék, és hogy más készülék nem használja-e a címét."
+
 msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
 msgstr "A válaszoló készülék más típusú, mint a projektben lévő. Az alkalmazása nem változott. Ellenőrizze, hogy ez-e a megfelelő készülék, és hogy más készülék nem használja-e a címét."
 
@@ -6415,6 +6418,18 @@ msgstr "Nincs megerősítve"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (a szerkesztő helyi másolata)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "A projekt másolata nyílt meg: {path}. Az újabb verzió projektje változatlan marad."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "A projektet nem sikerült ide másolni: {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "Ezt a biztonsági mentést a szerkesztő egy újabb verziója írta, és ez a verzió nem ismer mindent benne: az itt végzett módosítások adatvesztést okozhatnak. A biztonsági mentés változatlan marad."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Ezt a lépést a szerkesztő egy újabb verziója végezte, ezért ez a verzió nem tudja visszavonni vagy újra végrehajtani. Ehhez frissítse a szerkesztőt."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "A projekt másik változata itt található: {path}"
 
@@ -7368,6 +7383,26 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} készülék kimaradt: időközben áthelyezték vagy törölték."
 msgstr[1] "{count} készülék kimaradt: időközben áthelyezték vagy törölték őket."
+
+msgid "Program Linked Devices"
+msgstr "Összekapcsolt készülékek programozása"
+
+msgid "Partial Download"
+msgstr "Részleges programozás"
+
+msgid "Full Download"
+msgstr "Teljes programozás"
+
+msgid "Only with a Pending Download"
+msgstr "Csak a programozásra várók"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Egyetlen összekapcsolt készülék sem programozható: fizikai cím és termékadatok kellenek hozzá."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} összekapcsolt készülék kimarad: nincs fizikai címe vagy nincsenek termékadatai."
+msgstr[1] "{count} összekapcsolt készülék kimarad: nincs fizikai címük vagy nincsenek termékadataik."
 
 msgid "{needed} of {supplied}"
 msgstr "{needed} / {supplied}"

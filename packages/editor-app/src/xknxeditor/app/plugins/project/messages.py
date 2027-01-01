@@ -88,6 +88,32 @@ class ProjectMessages:
         return _("{path} (the editor's local copy of it)")
 
     @property
+    def NEWER_COPY_OPENED(self) -> str:
+        return _(
+            "A copy of the project was opened: {path}. The project of the newer version stays as "
+            "it is."
+        )
+
+    @property
+    def NEWER_COPY_FAILED(self) -> str:
+        return _("The project could not be copied to {path}: {error}")
+
+    @property
+    def NEWER_BACKUP(self) -> str:
+        return _(
+            "A newer version of the editor has written this backup, and this version does not "
+            "know everything in it: changes you make here can lose data. The backup stays as it "
+            "is."
+        )
+
+    @property
+    def STEP_OF_NEWER_VERSION(self) -> str:
+        return _(
+            "A newer version of the editor made this step, so this version cannot undo or redo "
+            "it. Update the editor to do that."
+        )
+
+    @property
     def LOCAL_COPY_KEPT(self) -> str:
         return _("The other version of the project is kept as {path}.")
 
@@ -2951,6 +2977,14 @@ class ProjectMessages:
     @property
     def INCOMPATIBLE_MASK_VERSION(self) -> str:
         return _("Incompatible mask version: {found} instead of {expected}")
+
+    @property
+    def OTHER_MANUFACTURER(self) -> str:
+        return _(
+            "The application is from the manufacturer {expected}, but the device that "
+            "answered is from {found}. Its application was not changed. Check that it is the "
+            "right device and that no other device uses its address."
+        )
 
     @property
     def OTHER_DEVICE_TYPE_HINT(self) -> str:

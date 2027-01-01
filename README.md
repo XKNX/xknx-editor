@@ -15,6 +15,7 @@ KNX building-automation projects, based on KNX Standard Vol. 3. It builds on the
 - DALI DCA support for DALI gateways (read, edit and commission over the bus), and displays that keep their setup in a blob (Busch-Jaeger Triton) with LVS `.prj` load and export
 - Browser UI in Docker, with Unraid and TrueNAS templates
 - Home Assistant integration: run it in the sidebar and work together with its KNX integration
+- Gira X1: see the logic, data points and tiles of a Gira Project Assistant project beside the KNX project, give its data points the names of the KNX project, and let AI tools check and edit it
 
 > [!WARNING]
 > **Not affiliated with the KNX Association.** See
@@ -134,11 +135,11 @@ detail table, and a properties panel. Communication objects are linked to group 
 compatibility checks, and every change has full undo/redo. The context menu of a linked group
 address chooses the one an object sends on. Several selected group addresses are moved, copied,
 deleted or given a data type together, and linked by dragging them from the tree onto a row of the
-Group Objects tab. The list below the tree shows, links, unlinks and opens the objects of a group address,
+Group Objects tab; their menu programs the devices linked with them. The list below the tree shows, links, unlinks and opens the objects of a group address,
 and a switch leaves only the group addresses without a link. The trees remember for each project
-which branches are open. In the Group Objects tab, flags,
-priority and links of all checked objects are changed together, the menu of an object lists the
-parameters that control it, and the searchable
+which branches are open. In the Group Objects tab, an arrow shows whether an object receives, sends
+or does both; flags, priority and links of all checked objects are changed together, the menu of an
+object lists the parameters that control it, and the searchable
 Modules dropdown shows the product's channel and group-object folder hierarchy and can show
 several groups together. Selecting a parent includes its subgroups. Select All modules to clear
 the filter, or Without module for ungrouped objects. The search field above the table looks through
@@ -311,7 +312,7 @@ to ChatGPT with Codex, Grok Build (Cursor), VS Code and Claude Code, and example
 it out. With **Read Only**, AI tools can look at everything but change nothing. For AI
 models with a small context, **Tool Discovery: Search** lists only a search for its tools; **Tool catalog** adds a compact
 inventory of every available tool. The `home_assistant_*` tools appear only inside Home Assistant,
-except for `home_assistant_project_model`, which works everywhere. Clients with `subscriptions/listen` can subscribe to
+except for `home_assistant_project_model`, which works everywhere. The `gira_*` tools read and edit the logic, data points and tiles of a Gira X1. Clients with `subscriptions/listen` can subscribe to
 `xknx://editor/operations` for queue and progress updates and `xknx://editor/project`
 for edits, undo, redo and project switches. The server can edit the
 project and program hardware, so only expose it to clients you trust.

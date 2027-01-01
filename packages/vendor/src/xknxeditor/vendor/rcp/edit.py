@@ -7,6 +7,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, cast
 
+from xknxeditor.vendor.numbers import (
+    float32,
+    float32_text,
+    in_float32_range,
+    parse_decimal,
+    parse_integer,
+)
 from xknxeditor.vendor.powertool.nrbf import Record, Reference, Value
 
 from .blob import RcpError
@@ -207,7 +214,11 @@ class Editor(InputBuilder):
             if kind in (11, 22, 24, 25):
                 return text if isinstance(text, str) else ""
             if kind == 18:
-                return str(number)
+                return (
+                    float32_text(number)
+                    if isinstance(number, int | float)
+                    else str(number)
+                )
             return value
 
         text = self.layout.text(fields.get("StringValue"), self.culture)
@@ -295,30 +306,28 @@ class Editor(InputBuilder):
             self.graph.set(parameter, "stringValueInitialized", True)
         else:
             number = (
-                float(value)
+                float(parse_decimal(value))
                 if kind == 18
                 else parse_duration(value)
                 if kind in (12, 13, 14)
                 else parse_clock(value)
                 if kind == 17
-                else int(value, 10)
+                else parse_integer(value)
             )
-            if not math.isfinite(number):
-                raise RcpError("Parameter value must be finite")
             if info.choices and value not in dict(info.choices):
                 raise RcpError(f"Value is not an allowed choice: {key}")
-            for bound, lower in (("Min", True), ("Max", False)):
-                limit = context.evaluate(bounds.get(bound))
-                if isinstance(limit, int | float) and (
-                    (number < limit) if lower else (number > limit)
-                ):
-                    raise RcpError(f"Value is outside the allowed range: {key}")
+            self._check_range(key, kind, number, bounds, context)
             if kind == 18:
+                number = float32(number)
+                if number == float32(float(info.value)):
+                    return
                 self.graph.set(parameter, "floatValue", number)
                 self.graph.set(parameter, "floatValueInitialized", True)
             else:
                 assert isinstance(number, int)
                 if kind in (12, 13, 14):
+                    if duration_text(number) == info.value:
+                        return
                     units, minimum, maximum, range_record, factor_record = self._timer(
                         channel, definition, context
                     )
@@ -361,6 +370,41 @@ class Editor(InputBuilder):
                 if definition.type_name in self.layout.shared
                 else self.text(channel, "fullTypeName")
             )
+
+    @staticmethod
+    def _check_range(
+        key: str,
+        kind: int,
+        number: float,
+        bounds: Mapping[str, Any],
+        context: Values,
+    ) -> None:
+        low, high = (context.evaluate(bounds.get(bound)) for bound in ("Min", "Max"))
+        least = low if isinstance(low, int | float) else -math.inf
+        most = high if isinstance(high, int | float) else math.inf
+        if (
+            in_float32_range(number, least, most)
+            if kind == 18
+            else least <= number <= most
+        ):
+            return
+
+        def shown(limit: float) -> str:
+            if kind == 18:
+                return float32_text(limit)
+            if kind in (12, 13, 14):
+                return duration_text(int(limit))
+            return clock_text(int(limit)) if kind == 17 else str(limit)
+
+        allowed = " and ".join(
+            f"{word} {shown(limit)}"
+            for word, limit in (("at least", least), ("at most", most))
+            if math.isfinite(limit)
+        )
+        raise RcpError(
+            f"Value is outside the allowed range: {key}"
+            + (f" must be {allowed}" if allowed else "")
+        )
 
     def _object(self, channel: Record, key: str) -> Record:
         application, _, _ = self.context(channel)

@@ -298,20 +298,19 @@ def apply_edit(
         edit = e64pro.edit_from_ref(data, ref_id, new_value, e64pro.GC16)
         assert edit is not None  # the templates are in ``SLOTS``
         return e64pro.apply(data, edit, e64pro.GC16, colour_types)
+    if root.get("type") == "gc16" and container == "scenes" and not names:
+        from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+
+        # A number has to be in its range and a color has to fit its type, and no known file
+        # shows a flag in ``setting``.
+        edit = e64pro.edit_from_ref(data, ref_id, new_value, e64pro.GC16, root=root)
+        assert edit is not None  # the scenes are in ``SLOTS``
+        return e64pro.apply(data, edit, e64pro.GC16, root=root)
     if (
         attr in ("fadeTime", "fadetime", "delay")
         and new_value not in EDITABLE_ENUMS[attr]
     ):
         raise ValueError("Select a supported time value")
-    if root.get("type") == "gc16" and container == "scenes" and len(parts) == 7:
-        from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
-
-        # The color has to fit its type, and no known file shows a flag in ``setting``.
-        if attr in ("color", "setting"):
-            slot = e64pro.slot_element(root, container, index)
-            row = e64pro.rows(slot, container).index(target)
-            edit = e64pro.Edit(container, index, "set", row, attr, new_value)
-            return e64pro.apply(data, edit, e64pro.GC16)
     if names:
         if container == "scenes":
             from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro

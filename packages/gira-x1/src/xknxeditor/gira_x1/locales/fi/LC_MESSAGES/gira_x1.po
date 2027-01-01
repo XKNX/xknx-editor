@@ -1,0 +1,271 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "Avaa logiikkaprojekti…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "Gira Project Assistantin .gpa-projekti tai X1:n vienti"
+
+msgid "Save Edited Logic As…"
+msgstr "Tallenna muokattu logiikka nimellä…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "Muutokset kirjoitetaan uuteen tiedostoon; avattu tiedosto pysyy ennallaan. Tekoälytyökalut muokkaavat logiikkaa, datapisteitä ja ruutuja MCP:n kautta."
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Gira-projektit (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "Logiikkaa ei ole ladattu. Avaa .gpa-projekti tai X1:n vienti."
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} muutos on tallentamatta"
+msgstr[1] "{count} muutosta on tallentamatta"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "Projekti suljettiin; {count} Gira X1 -logiikan muutos jäi tallentamatta"
+msgstr[1] "Projekti suljettiin; {count} Gira X1 -logiikan muutosta jäi tallentamatta"
+
+msgid "Logic Pages"
+msgstr "Logiikkasivut"
+
+msgid "Checks"
+msgstr "Tarkistukset"
+
+msgid "Group Addresses"
+msgstr "Ryhmäosoitteet"
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "State"
+msgstr "Tila"
+
+msgid "Nodes"
+msgstr "Lohkot"
+
+msgid "Connections"
+msgstr "Yhteydet"
+
+msgid "Severity"
+msgstr "Vakavuus"
+
+msgid "Code"
+msgstr "Koodi"
+
+msgid "Page"
+msgstr "Sivu"
+
+msgid "Node"
+msgstr "Lohko"
+
+msgid "Message"
+msgstr "Viesti"
+
+msgid "Address"
+msgstr "Osoite"
+
+msgid "Name in Project"
+msgstr "Nimi projektissa"
+
+msgid "Data Points"
+msgstr "Datapisteet"
+
+msgid "Sent By"
+msgstr "Lähettäjä"
+
+msgid "Triggers"
+msgstr "Laukaisee"
+
+msgid "Use"
+msgstr "Käyttö"
+
+msgid "Runs"
+msgstr "Käynnissä"
+
+msgid "Switched off"
+msgstr "Pois päältä"
+
+msgid "On no device"
+msgstr "Ei missään laitteessa"
+
+msgid "Error"
+msgstr "Virhe"
+
+msgid "Warning"
+msgstr "Varoitus"
+
+msgid "Info"
+msgstr "Tieto"
+
+msgid "No findings"
+msgstr "Ei havaintoja"
+
+msgid "Not in the project"
+msgstr "Ei projektissa"
+
+msgid "The running logic pages use no group addresses."
+msgstr "Käynnissä olevat logiikkasivut eivät käytä ryhmäosoitteita."
+
+msgid "Sends on it"
+msgstr "Lähettää siihen"
+
+msgid "Triggered by it"
+msgstr "Sen laukaisema"
+
+msgid "Logic loaded: {name}"
+msgstr "Logiikka ladattu: {name}"
+
+msgid "Logic saved to {path}"
+msgstr "Logiikka tallennettu: {path}"
+
+msgid "Discard Logic Edits"
+msgstr "Hylkää logiikan muutokset"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "Ladatussa logiikassa on tallentamattomia muutoksia. Avataanko toinen tiedosto ja hylätäänkö muutokset?"
+
+msgid "Discard and Open"
+msgstr "Hylkää ja avaa"
+
+msgid "Loading the Gira X1 logic"
+msgstr "Ladataan Gira X1 -logiikkaa"
+
+msgid "Saving the Gira X1 logic"
+msgstr "Tallennetaan Gira X1 -logiikkaa"
+
+msgid "Tiles"
+msgstr "Ruudut"
+
+msgid "Sends On"
+msgstr "Lähettää osoitteeseen"
+
+msgid "Reads From"
+msgstr "Lukee osoitteesta"
+
+msgid "Listens To"
+msgstr "Kuuntelee osoitetta"
+
+msgid "Type"
+msgstr "Tyyppi"
+
+msgid "Logical Name"
+msgstr "Looginen nimi"
+
+msgid "Device"
+msgstr "Laite"
+
+msgid "Status"
+msgstr "Tila"
+
+msgid "New Name"
+msgstr "Uusi nimi"
+
+msgid "Timers"
+msgstr "Ajastimet"
+
+msgid "Rooms"
+msgstr "Huoneet"
+
+msgid "Check"
+msgstr "Tarkistus"
+
+msgid "Details"
+msgstr "Yksityiskohdat"
+
+msgid "The project has no KNX data points."
+msgstr "Projektissa ei ole KNX-datapisteitä."
+
+msgid "The project has no tiles."
+msgstr "Projektissa ei ole ruutuja."
+
+msgid "Same"
+msgstr "Sama"
+
+msgid "Different"
+msgstr "Erilainen"
+
+msgid "Only the spaces differ"
+msgstr "Vain välilyönnit eroavat"
+
+msgid "Its group addresses have different names"
+msgstr "Sen ryhmäosoitteilla on eri nimet"
+
+msgid "Another data point sends on its group address too"
+msgstr "Myös toinen datapiste lähettää sen ryhmäosoitteeseen"
+
+msgid "Take Names from the KNX Project…"
+msgstr "Ota nimet KNX-projektista…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "Nimeää uudelleen datapisteet, joiden ryhmäosoitteella on KNX-projektissa toinen nimi. Niiden loogiset nimet säilyvät, joten ruudut ja logiikka pitävät ne."
+
+msgid "Take Names from the KNX Project"
+msgstr "Ota nimet KNX-projektista"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} datapiste saa ryhmäosoitteensa nimen KNX-projektista."
+msgstr[1] "{count} datapistettä saa ryhmäosoitteidensa nimet KNX-projektista."
+
+msgid "Rename"
+msgstr "Nimeä uudelleen"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "{count} datapiste nimetty uudelleen"
+msgstr[1] "{count} datapistettä nimetty uudelleen"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "Datapisteet ovat muuttuneet sillä välin; tarkista niiden nimet uudelleen."
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "Gira X1:n datapisteitä nimetään uudelleen"
+
+msgid "Export CSV…"
+msgstr "Vie CSV…"
+
+msgid "Export Data Points"
+msgstr "Vie datapisteet"
+
+msgid "Data points exported to {path}"
+msgstr "Datapisteet viety: {path}"
+
+msgid "Data Points and Tiles"
+msgstr "Datapisteet ja ruudut"
+
+msgid "Data points of different types on one address"
+msgstr "Eri tyyppisiä datapisteitä samassa osoitteessa"
+
+msgid "Several data points send on one address"
+msgstr "Useampi datapiste lähettää samaan osoitteeseen"
+
+msgid "Data point without a group address"
+msgstr "Datapiste ilman ryhmäosoitetta"
+
+msgid "Data point nothing uses"
+msgstr "Datapiste, jota mikään ei käytä"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "Ruudun paikka ilman linkitettyä datapistettä"
+
+msgid "Password of the Gira Project"
+msgstr "Gira-projektin salasana"
+
+msgid "The file is protected by a password."
+msgstr "Tiedosto on suojattu salasanalla."
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "Avattu salasanalla; muokattu logiikka tallennetaan ilman salasanaa."

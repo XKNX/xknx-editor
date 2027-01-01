@@ -897,6 +897,15 @@ msgstr "Ordner nicht beschreibbar"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "Der Editor kann nicht in diesen Ordner schreiben:\n{folder}\n\nWählen Sie einen anderen Ordner für das Projekt."
 
+msgid "Project of a Newer Version"
+msgstr "Projekt einer neueren Version"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Eine neuere Version des Editors hat {name} geschrieben. Diese Version kennt nicht alles darin: Bei Änderungen, die Sie hier vornehmen, können Daten verloren gehen. Aktualisieren Sie am besten zuerst den Editor.\n\n{copy}: Die Kopie wird neben dem Projekt angelegt, das dann unverändert bleibt."
+
+msgid "Open a Copy"
+msgstr "Kopie öffnen"
+
 msgid "Two Versions of the Project"
 msgstr "Zwei Versionen des Projekts"
 

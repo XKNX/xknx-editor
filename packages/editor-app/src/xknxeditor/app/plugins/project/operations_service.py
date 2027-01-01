@@ -1671,7 +1671,10 @@ class OperationsService:
                 PartialDownloadError,
                 SerialNumberTakenOver,
             )
-            from xknxeditor.download.partial import GroupTablesNotLoaded
+            from xknxeditor.download.partial import (
+                GroupTablesNotLoaded,
+                ProgramNotLoaded,
+            )
 
             error = None if f.cancelled() else f.exception()
             # Canceled right after the answer: nothing was written, and nothing starts again.
@@ -1698,10 +1701,12 @@ class OperationsService:
                     tool_key_loaded=error.tool_key_loaded,
                     tool_key_sent=error.tool_key_sent,
                 )
-            if isinstance(error, GroupTablesNotLoaded):
+            # Not for its base class DifferentProgramLoaded: the next partial download would
+            # overwrite another application.
+            if isinstance(error, GroupTablesNotLoaded | ProgramNotLoaded):
                 target = item.download_target
                 if target is not None and target.matches(self._api.project):
-                    self._api.project.record_group_tables_not_loaded(item.node_id)
+                    self._api.project.record_application_not_loaded(item.node_id)
             if f.cancelled() or error is not None:
                 self._drop_running_download(item)
                 self._api.log.debug(

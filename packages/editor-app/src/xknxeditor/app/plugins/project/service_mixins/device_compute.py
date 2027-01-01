@@ -168,6 +168,7 @@ class _DeviceInputs:
     factory_image: Callable[[], FactoryData | None] | None = None
     # Gives the product's second application program (see Device.second_application).
     second_application: Callable[[], Application | None] | None = None
+    hardware2program_ref: str | None = None
     plugin_baggage: Callable[[str], bytes | None] | None = None
     order_number: str = ""
     # Gives the project's codepage (see Device.project_code_page).
@@ -202,6 +203,7 @@ def _compute_device(
         com_object_instance_refs=inputs.com_object_instance_refs,
         binary_data=list(inputs.binary_data),
         second_application=inputs.second_application,
+        hardware2program_ref=inputs.hardware2program_ref,
         plugin_baggage=inputs.plugin_baggage,
         order_number=inputs.order_number,
     )

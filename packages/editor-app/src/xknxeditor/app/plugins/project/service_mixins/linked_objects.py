@@ -3,23 +3,29 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Collection
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from xknxeditor.app.concurrency import (
     io_guarded,
     revision_cached,
     revision_cached_by_args,
 )
-from xknxeditor.app.device import com_object_display_name
+from xknxeditor.app.device import (
+    UnloadedDevice,
+    address_order,
+    com_object_display_name,
+)
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 
 if TYPE_CHECKING:
-    from xknxeditor.app.device import Device, UnloadedDevice
+    from xknxeditor.app.device import Device
     from xknxeditor.proj.core.service import DeviceLinkInfo
 
 __all__ = [
     "FunctionAddress",
+    "LinkedDevice",
     "LinkedGroupObject",
     "LinkedObjectsMixin",
     "ValueType",
@@ -47,6 +53,19 @@ class LinkedGroupObject:
     sends: bool
     receives: bool
     is_sending: bool
+
+
+@dataclass(frozen=True, slots=True)
+class LinkedDevice:
+    """A device with a group object linked with one of several group addresses. ``pending``: the
+    parts it needs a download for (``pending_downloads``); ``obstacle``: why it cannot be
+    programmed, None when it can."""
+
+    node_id: int
+    individual_address: str
+    name: str
+    pending: tuple[str, ...]
+    obstacle: Literal["no_product_data", "no_application", "no_address"] | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,6 +140,41 @@ class LinkedObjectsMixin(Declared):
             found.append((order, linked))
         found.sort(key=lambda entry: entry[0])
         return tuple(linked for _order, linked in found)
+
+    @io_guarded(lambda: None)
+    def linked_devices(
+        self, ga_ids: Collection[int], *, pending_only: bool = False
+    ) -> tuple[LinkedDevice, ...] | None:
+        """The devices with a group object linked with one of the group addresses, each once and
+        in the order of their individual addresses, those without one last; with ``pending_only``
+        only those that need a download. None while another thread holds the project."""
+        devices = self._devices_in_order()
+        links = self._links_by_group_address()
+        pending = self.pending_downloads()
+        node_ids = {link.device_id for ga_id in ga_ids for link in links.get(ga_id, ())}
+        found: list[LinkedDevice] = []
+        for node_id in node_ids & devices.keys():
+            if pending_only and node_id not in pending:
+                continue
+            _index, device = devices[node_id]
+            address = device.individual_address or ""
+            found.append(
+                LinkedDevice(
+                    node_id=node_id,
+                    individual_address=address,
+                    name=device.display_name,
+                    pending=pending.get(node_id, ()),
+                    obstacle="no_product_data"
+                    if isinstance(device, UnloadedDevice)
+                    else "no_application"
+                    if not device.has_application
+                    else None
+                    if address
+                    else "no_address",
+                )
+            )
+        found.sort(key=lambda d: (address_order(d.individual_address), d.node_id))
+        return tuple(found)
 
     @io_guarded(dict)
     @revision_cached

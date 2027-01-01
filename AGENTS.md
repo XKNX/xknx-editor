@@ -41,9 +41,16 @@ A folder without `apps/` or `packages/` before it, such as `monitor/`, is a plug
 - **Gira SmartSensor** (`packages/vendor/src/xknxeditor/vendor/lkext`): Plugin Config — [gira-smartsensor.md](docs/features/gira-smartsensor.md)
 - **Griesser Actuators** (`packages/vendor/src/xknxeditor/vendor/griesser`): device tab — [griesser.md](docs/features/griesser.md)
 - **Griesser JAX** (`packages/vendor/src/xknxeditor/vendor/griesser/jax`): device tab, read only — [griesser-jax.md](docs/features/griesser-jax.md)
+- **Gira X1** (`packages/gira-x1`, `gira_x1/`): device tab, the X1's logic, data points and tiles (.gpa) beside the project; copy of gira-gpa-mcp — [gira-x1.md](docs/features/gira-x1.md)
 - **Other Manufacturers' Tools** (`packages/vendor`, `plugin_providers/` in `packages/editor-app`): PowerTool, MDT, SMARTtouch (RCP), Siemens, triton
 
 A new feature adds one line of at most about 150 characters here. Write details into `docs/features/` only where the code does not show them: reasons, special cases, what must never happen.
+
+## Skills
+
+Guides for longer tasks. Not every agent finds them by itself, so read the matching one first:
+
+- A device rejects a download ("entered ERROR state"), or it differs from an ETS recording: [fix-application-download](.agents/skills/fix-application-download/SKILL.md)
 
 ## Commands
 
@@ -60,7 +67,7 @@ All Python commands must use `uv run` — do not activate the venv manually.
 
 ## Architecture
 
-UV monorepo: `packages/` holds nine core libraries, the editor's services and the Home Assistant integration; `apps/` holds the GUI and the MCP server.
+UV monorepo: `packages/` holds nine core libraries, the editor's services and the Home Assistant and Gira X1 integrations; `apps/` holds the GUI and the MCP server.
 
 **Package dependency order** (bottom to top):
 - `xknxeditor-namespaces` — foundation: KNX XML dataclass bindings for versions 10–14 and 20–23 (`files/`), one version-independent intermediate model (`intermediate/`) with `adapters` converting each version into it, plus `detect_version()`, `load_xml()`, `serialize_xml()`
@@ -74,6 +81,7 @@ UV monorepo: `packages/` holds nine core libraries, the editor's services and th
 - `xknxeditor-recover` — reconstructs devices by reading them back from the bus, depends on namespaces, prod, catalog and download
 - `xknx-editor-app` (`packages/editor-app`) — the editor's services without a user interface (project editing, connection, monitor, backups, recover, integrations interface, …), used by both apps; depends on all packages above
 - `xknx-editor-mcp` (`apps/editor-mcp`) — the MCP server; depends on the services
+- `xknxeditor-gira-x1` (`packages/gira-x1`) — the logic of a Gira X1 (an unchanged copy of gira-gpa-mcp in `gira_logic`), the data points and tiles of its .gpa (`content`, `edits`), its service and MCP tools; depends on the services, MCP and proj
 - `xknxeditor-home-assistant` (`packages/home-assistant`) — Home Assistant service, host link and MCP tools, depends on the services, MCP and proj
 - `apps/editor-gui` — project editor GUI app; consumes all packages; see `apps/editor-gui/AGENTS.md` (also for the browser UI, `--web`, which every GUI feature has to support)
 
@@ -125,8 +133,7 @@ These rules apply to every English text the GUI shows (the msgids in each `strin
 - **Texts from data** (KNX master data, xknx field names) shown as labels go through `editor_gui.widgets.dpt_value.title_case`.
 - **Counts:** a text with a number in it uses the right singular or plural word, in English and in every language, never a suffix like "device(s)" or "Gerät(e)". It goes through the translator's plural form (gettext `msgid_plural`, one `msgstr[n]` per form the language's `Plural-Forms` has, e.g. three in Czech, Polish and Russian, one in Japanese and Chinese). A sentence with several counts is put together from parts, each with its own count. A count that only stands beside a label ("Parameters (12)", "3/20") needs no plural form.
 - **Translations** (`locales/<language>`, one folder per UI language in `xknxeditor.app.languages`) follow the conventions of their own language, not these rules.
-  - When a msgid changes, update the entry in the `.po` file of every language and compile them to `.mo` again.
-  - Compile with Babel, which needs no gettext installation (same on Windows, Linux and macOS): `uv run --with babel pybabel compile -d <locales dir> -D <domain>` compiles every language of a domain, `-l <language>` only one. The domain is the name of the `.po` file, e.g. `project` in `packages/editor-app/src/xknxeditor/app/plugins/project/locales`, or `editor_gui` in `packages/editor-app/src/xknxeditor/app/locales`.
+  - After adding or changing a msgid, run `uv run python scripts/translations.py missing`, fill in the texts it lists for every language, and give them to `add`: it writes and compiles all `.po` files. Its docstring tells the format, also for a changed msgid. After editing a `.po` by hand, run `compile`. Do not use `pybabel compile`, it changes every `.mo` each time.
   - `apps/editor-gui/tests/test_translations.py` checks that every msgid is translated; `test_text_properties.py` that every text can be shown in every language, keeps the `{placeholders}` of the English text, and that a label per field (a dict) has no label twice.
 
 ## MCP

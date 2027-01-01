@@ -3,6 +3,7 @@ none, as those of the checked ones in the Group Objects tab are."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,8 @@ from fastmcp import Client
 
 from editor_mcp.tests.project_tools_support import _device, _error, _server
 from editor_mcp.tests.server_support import _FIXTURE, _data
+from editor_mcp.tools.details import _link_object_direction
+from xknxeditor.proj.core.service import DeviceLinkInfo
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -326,6 +329,59 @@ async def test_locked_flags_are_named_wherever_flags_are_returned(
             **this,
         )
         assert changed["locked_flags"] == locked
+
+
+async def test_the_direction_is_told_wherever_flags_are_returned(
+    tmp_path: Path,
+) -> None:
+    mcp, _project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node = await _device(client)
+        ref = (await _objects(client, node))[0]["ref_id"]
+        this = {"node_id": node, "com_object_ref_id": ref}
+        await _data(client, "project_create_group_address", address="1/1/1")
+        await _data(client, "project_link_com_object", group_address="1/1/1", **this)
+        for flags, direction in (
+            ({"write": True, "transmit": False}, "input"),
+            ({"write": False, "transmit": True}, "output"),
+            ({"write": True}, "input_output"),
+            ({"communication": False}, "none"),
+        ):
+            changed: dict[str, Any] = {}
+            for flag, value in {"read": False, "update": False, **flags}.items():
+                changed = await _data(
+                    client,
+                    "project_set_com_object_flag",
+                    flag=flag,
+                    value=value,
+                    **this,
+                )
+            assert changed["direction"] == direction
+            listed = {co["ref_id"]: co for co in await _objects(client, node)}
+            assert listed[ref]["direction"] == direction
+            read = await _data(client, "project_get_com_object", **this)
+            assert read["direction"] == direction
+            for tool, args in (
+                ("project_get_ga_assignments", {"group_address": "1/1/1"}),
+                ("project_list_links", {"node_id": node}),
+            ):
+                (row,) = (await _data(client, tool, **args))["items"]
+                assert row["direction"] == direction, tool
+            described = await _data(
+                client, "project_set_com_object_properties", description="Hall", **this
+            )
+            assert described["direction"] == direction
+
+
+@pytest.mark.parametrize("missing", ["communication", "read", "update"])
+def test_a_link_with_an_unknown_flag_has_no_direction(missing: str) -> None:
+    flags: dict[str, bool | None] = dict.fromkeys(
+        ("communication", "read", "write", "transmit", "update"), True
+    )
+    link = DeviceLinkInfo(1, 1, True, **flags)
+    assert _link_object_direction(link) == "input_output"
+    assert _link_object_direction(replace(link, **{missing: None})) is None
 
 
 @pytest.mark.parametrize("locked", [(), ("write",), _ALL_FLAGS[1:]])

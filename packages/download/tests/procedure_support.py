@@ -26,6 +26,8 @@ def _application(*controls: object) -> Application:
         load_procedure_style=LoadProcedureStyle.PRODUCT_PROCEDURE,
         manufacturer_id="M-0072",
         program=SimpleNamespace(
+            id="M-0072_A-0001-01-0000",
+            original_manufacturer=None,
             pei_type=1,
             application_number=1,
             application_version=1,

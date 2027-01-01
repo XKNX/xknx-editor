@@ -1844,6 +1844,9 @@ msgstr "此设备需要 KNX 主数据，但尚未能下载。请在编辑器连�
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "掩码版本不兼容：{found}，应为 {expected}"
 
+msgid "The application is from the manufacturer {expected}, but the device that answered is from {found}. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "应用程序来自制造商 {expected}，但响应的设备来自 {found}。设备中的应用程序未被更改。请检查设备是否正确，以及是否没有其他设备使用其地址。"
+
 msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
 msgstr "响应的设备与项目中的设备类型不同。其应用程序未被更改。请检查设备是否正确，以及是否没有其他设备使用其地址。"
 
@@ -6306,6 +6309,18 @@ msgstr "未确认"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path}（编辑器的本地副本）"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "已打开项目的副本：{path}。较新版本的项目保持不变。"
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "无法将项目复制到 {path}：{error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "此备份由较新版本的编辑器写入，此版本无法识别其中的全部内容：在此处所做的更改可能导致数据丢失。备份保持不变。"
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "此步骤由较新版本的编辑器执行，因此此版本无法撤销或重做。如需执行，请更新编辑器。"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "项目的另一个版本已保留为 {path}。"
 
@@ -7224,6 +7239,25 @@ msgstr[0] "已将 {count} 个设备分配到“{target}”。"
 msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "已跳过 {count} 个设备：在此期间已被移动或删除。"
+
+msgid "Program Linked Devices"
+msgstr "编程已链接的设备"
+
+msgid "Partial Download"
+msgstr "部分下载"
+
+msgid "Full Download"
+msgstr "完整下载"
+
+msgid "Only with a Pending Download"
+msgstr "仅等待编程的设备"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "没有可编程的已链接设备：设备需要物理地址和产品数据。"
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "已略过 {count} 个已链接的设备：没有物理地址或产品数据。"
 
 msgid "{needed} of {supplied}"
 msgstr "{needed} / {supplied}"

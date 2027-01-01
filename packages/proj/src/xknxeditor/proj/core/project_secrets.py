@@ -96,6 +96,15 @@ _SECURE_ATTRIBUTE = re.compile(
 _ADDED_LATER = ("LoadedDeviceAuthenticationCode", "LoadedDeviceManagementPassword")
 # One of them with a value that is not encrypted, in XML or in XML inside JSON.
 _LEFT_IN_THE_CLEAR = re.compile(rf'\b(?:{"|".join(_ADDED_LATER)})=\\?"(?!enc1:|\\?")')
+# A value that is a secret itself and not encrypted.
+_NO_TOKEN = re.compile(rf"\A(?!{_PREFIX}|\Z)")
+# The names a step can keep the key of a group address under: up to 0.18.0, changing the password left
+# some of them in the clear, and undo and redo of such a step wrote the key to the group address.
+_GROUP_KEYS = ("security_key", "old_security_key", "old_key", _KEYS)
+# One of them that is not encrypted, in a step's JSON: its own value or one of the map of keys.
+_GROUP_KEY_IN_THE_CLEAR = re.compile(
+    rf'"(?:{"|".join(_GROUP_KEYS)})":\s*(?:{{[^{{}}]*?:\s*)?"(?!enc1:|")'
+)
 # A cheap filter for the rows that can hold a secret or a token at all.
 _CANDIDATES = (
     "%Key%",
@@ -337,16 +346,23 @@ def recrypt(
 def seal_left_in_the_clear(session: Session, cipher: ProjectCipher) -> bool:
     """Encrypt what an earlier version left in the clear in a project with a password. Whether
     there was any (the caller commits then); without, nothing but a search is done."""
-    for column in (
-        Device.extra_subtrees,
-        Installation.unassigned_devices_xml,
-        Event.data,
+    attributes = [f"{name}=" for name in _ADDED_LATER]
+    group_keys = [f'"{name}"' for name in _GROUP_KEYS]
+    for column, parts, in_the_clear in (
+        (Device.extra_subtrees, attributes, _LEFT_IN_THE_CLEAR),
+        (Installation.unassigned_devices_xml, attributes, _LEFT_IN_THE_CLEAR),
+        (Event.data, attributes, _LEFT_IN_THE_CLEAR),
+        (Event.data, group_keys, _GROUP_KEY_IN_THE_CLEAR),
+        # The key itself.
+        (GroupAddress.security_key, [""], _NO_TOKEN),
     ):
         text = column.cast(String)
         rows = session.execute(
-            select(text).where(or_(*(text.contains(f"{n}=") for n in _ADDED_LATER)))
+            select(text).where(
+                or_(*(text.contains(part, autoescape=True) for part in parts))
+            )
         ).scalars()
-        if any(_LEFT_IN_THE_CLEAR.search(row) for row in rows):
+        if any(in_the_clear.search(row) for row in rows):
             recrypt(session, None, cipher)
             return True
     return False

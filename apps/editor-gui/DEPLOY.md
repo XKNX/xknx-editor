@@ -87,6 +87,22 @@ bundles, unsupported architectures and releases without that digest open the rel
 A start of the app more than a day later removes leftover downloads and staging entries, skipping
 any staging folder that still holds the `old` backup from an interrupted macOS swap.
 
+## Repository rules
+
+In-place updates trust what is published as a release, so the history of `main` should not be
+rewritten and release tags should stay where they are. Two rulesets in
+[`.github/rulesets`](../../.github/rulesets) see to that. GitHub does not read them from there: an
+administrator imports each file once, under Settings > Rules > Rulesets > New ruleset > Import a
+ruleset.
+
+- `main.json`: nobody can delete the default branch or force-push to it. Direct pushes and merges
+  work as before.
+- `release-tags.json`: nobody can move or delete a tag `v*` or `xknx-editor-v*`. Creating one works
+  as before, so a release that went wrong gets a new version number.
+
+The rules do not cover the files of a release. GitHub's immutable releases would, but they need the
+files attached before the release is published, and the desktop build attaches them afterwards.
+
 ## WinGet
 
 The package is `XKNX.Editor`. For every app release, the `winget` job of the desktop-build workflow

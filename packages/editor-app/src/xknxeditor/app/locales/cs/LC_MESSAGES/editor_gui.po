@@ -73,6 +73,15 @@ msgstr "Do složky nelze zapisovat"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "Editor nemůže zapisovat do této složky:\n{folder}\n\nVyberte pro projekt jinou složku."
 
+msgid "Project of a Newer Version"
+msgstr "Projekt novější verze"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Soubor {name} zapsala novější verze editoru. Tato verze nezná vše, co obsahuje: změny provedené zde mohou způsobit ztrátu dat. Nejlepší je nejprve aktualizovat editor.\n\n{copy}: Kopie se vytvoří vedle projektu, který pak zůstane beze změny."
+
+msgid "Open a Copy"
+msgstr "Otevřít kopii"
+
 msgid "Two Versions of the Project"
 msgstr "Dvě verze projektu"
 

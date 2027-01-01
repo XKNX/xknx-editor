@@ -1854,6 +1854,9 @@ msgstr "Den här apparaten behöver KNX-masterdata, som ännu inte har kunnat h�
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibel maskversion: {found} i stället för {expected}"
 
+msgid "The application is from the manufacturer {expected}, but the device that answered is from {found}. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Applikationen är från tillverkaren {expected}, men enheten som svarade är från {found}. Dess applikation ändrades inte. Kontrollera att det är rätt enhet och att ingen annan enhet använder dess adress."
+
 msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
 msgstr "Enheten som svarade är av en annan typ än enheten i projektet. Dess applikation ändrades inte. Kontrollera att det är rätt enhet och att ingen annan enhet använder dess adress."
 
@@ -6387,6 +6390,18 @@ msgstr "Inte bekräftad"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (redigerarens lokala kopia)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "En kopia av projektet öppnades: {path}. Projektet från den nyare versionen förblir oförändrat."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Projektet kunde inte kopieras till {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "En nyare version av redigeraren har skrivit den här säkerhetskopian, och den här versionen känner inte till allt i den: ändringar du gör här kan leda till att data går förlorade. Säkerhetskopian förblir oförändrad."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "En nyare version av redigeraren gjorde det här steget, så den här versionen kan varken ångra det eller göra om det. Uppdatera redigeraren för att göra det."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Den andra versionen av projektet finns kvar som {path}."
 
@@ -7340,6 +7355,26 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} enhet utelämnades: den har flyttats eller tagits bort under tiden."
 msgstr[1] "{count} enheter utelämnades: de har flyttats eller tagits bort under tiden."
+
+msgid "Program Linked Devices"
+msgstr "Programmera förbundna apparater"
+
+msgid "Partial Download"
+msgstr "Delvis programmering"
+
+msgid "Full Download"
+msgstr "Fullständig programmering"
+
+msgid "Only with a Pending Download"
+msgstr "Endast med väntande programmering"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Ingen förbunden apparat kan programmeras: den behöver en individuell adress och produktdata."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} förbunden apparat utelämnas: den saknar individuell adress eller produktdata."
+msgstr[1] "{count} förbundna apparater utelämnas: de saknar individuell adress eller produktdata."
 
 msgid "{needed} of {supplied}"
 msgstr "{needed} av {supplied}"
