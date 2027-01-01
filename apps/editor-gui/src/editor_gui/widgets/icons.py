@@ -348,3 +348,45 @@ def draw_icon(icon: Icon, pos: imgui.ImVec2, size: float) -> None:
         imgui.ImVec2(1, 1),
         colour,
     )
+
+
+def draw_direction_arrow(
+    pos: imgui.ImVec2, side: int, color: int, *, up: bool, down: bool
+) -> None:
+    """Draw an arrow that points up, down or both ways, or a dash for neither, as a ``side``
+    square at screen position ``pos``. Its edges are on whole pixels, sharp at every scaling."""
+    draw = imgui.get_window_draw_list()
+    stroke = max(1, round(side / 6))
+    # As odd or even as the square, so that the stem is exactly in its middle.
+    stroke += (side - stroke) % 2
+    left, top = round(pos.x), round(pos.y)
+    right, bottom = left + side, top + side
+    near, far = (side - stroke) // 2, (side + stroke) // 2
+    if not (up or down):
+        draw.add_rect_filled(
+            imgui.ImVec2(left, top + near), imgui.ImVec2(right, top + far), color
+        )
+        return
+    # Two heads leave room for the stem between them.
+    head = side // 3 if up and down else side // 2
+    middle = left + side / 2
+    draw.add_rect_filled(
+        # One pixel into the heads, whose smoothed edges would leave a gap.
+        imgui.ImVec2(left + near, top + (head - 1 if up else 0)),
+        imgui.ImVec2(left + far, bottom - (head - 1 if down else 0)),
+        color,
+    )
+    if up:
+        draw.add_triangle_filled(
+            imgui.ImVec2(middle, top),
+            imgui.ImVec2(right, top + head),
+            imgui.ImVec2(left, top + head),
+            color,
+        )
+    if down:
+        draw.add_triangle_filled(
+            imgui.ImVec2(middle, bottom),
+            imgui.ImVec2(left, bottom - head),
+            imgui.ImVec2(right, bottom - head),
+            color,
+        )

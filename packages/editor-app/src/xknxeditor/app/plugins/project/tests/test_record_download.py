@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 import sqlite3
+import zipfile
 from collections.abc import Callable, Iterator
 from contextlib import closing
 from pathlib import Path
@@ -11,6 +13,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from packages.proj.tests.project_model_fixture import knxproj_fixture
 from xknxeditor.app.device_info import serial_to_project
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
@@ -183,6 +186,48 @@ def test_a_partial_download_loads_what_the_device_needs() -> None:
         PartialDownload(DownloadScope.PARAMETERS, medium_config=True)
     )
     assert _parts(individual_address_loaded=False).scope is DownloadScope.FULL
+
+
+@pytest.mark.parametrize(("yes", "no"), [("1", "0"), ("true", "false")])
+@pytest.mark.parametrize("addressed", [True, False])
+def test_an_imported_device_needs_only_its_group_communication(
+    tmp_path: Path, yes: str, no: str, addressed: bool
+) -> None:
+    """ETS 4 writes what is loaded as "1" and "0", later versions as "true" and "false"."""
+    from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.download.scope import DownloadScope, PartialDownload
+
+    loaded = (
+        f'IndividualAddressLoaded="{yes}" ApplicationProgramLoaded="{yes}" '
+        f'CommunicationPartLoaded="{no}" MediumConfigLoaded="{yes}" '
+        f'ParametersLoaded="{yes}"'
+    )
+    source = tmp_path / "ets.knxproj"
+    with (
+        zipfile.ZipFile(knxproj_fixture()) as original,
+        zipfile.ZipFile(source, "w") as changed,
+    ):
+        for name in original.namelist():
+            data = original.read(name)
+            if name.endswith("/0.xml"):
+                data, count = re.subn(
+                    rb'(<DeviceInstance [^>]*?)Address="1"',
+                    rb"\1" + (b'Address="1" ' if addressed else b"") + loaded.encode(),
+                    data,
+                )
+                assert count == 1
+            changed.writestr(name, data)
+    service = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    service.set_logger(Logger(LogService(), "project"))
+    service.import_knxproj(source, tmp_path / "p.xknx")
+    try:
+        (device,) = service.devices
+        assert service.download_parts(
+            device.node_id, DownloadScope.PARTIAL
+        ) == PartialDownload(DownloadScope.GROUP_COMMUNICATION)
+        assert service.pending_downloads() == {device.node_id: ("group_communication",)}
+    finally:
+        service.close()
 
 
 def test_other_scopes_are_loaded_as_they_are() -> None:
@@ -432,7 +477,7 @@ def test_a_changed_ip_secure_password_has_to_be_loaded(
         assert service.pending_downloads() == {}
 
 
-def test_an_unloaded_group_table_makes_the_next_partial_download_load_the_application(
+def test_a_device_that_is_not_loaded_gets_the_application_with_the_next_partial_download(
     loaded: tuple[ProjectService, Any],
 ) -> None:
     from xknxeditor.download.scope import DownloadScope
@@ -442,7 +487,7 @@ def test_an_unloaded_group_table_makes_the_next_partial_download_load_the_applic
     service.record_download(node, "full", _SERIAL)
     # Recorded while the queue still holds the device.
     service.set_programming_guard(lambda _: "busy")
-    service.record_group_tables_not_loaded(node)
+    service.record_application_not_loaded(node)
     service.set_programming_guard(lambda _: None)
 
     lost = {"application_program", "group_communication"}

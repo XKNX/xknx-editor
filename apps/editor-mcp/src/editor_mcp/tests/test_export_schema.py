@@ -160,8 +160,9 @@ async def test_local_export_uses_the_export_format(
         project.close()
 
 
+@pytest.mark.parametrize("replace", [False, True])
 async def test_a_project_is_added_to_ets_instead_of_a_file(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replace: bool
 ) -> None:
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
@@ -180,6 +181,7 @@ async def test_a_project_is_added_to_ets_instead_of_a_file(
         license_name="Owner",
         license_number="42",
         licensed_devices=255,
+        replaced=replace,
     )
     add = Mock(return_value=added)
     sign = Mock()
@@ -194,8 +196,11 @@ async def test_a_project_is_added_to_ets_instead_of_a_file(
                 "project_export_via_ets",
                 dest=str(tmp_path / "ignored"),
                 add_to_ets=True,
+                replace_in_ets=replace,
             )
         assert result["status"] == "added_to_ets"
+        assert result["replaced"] is replace
+        assert add.call_args.kwargs["replace"] is replace
         assert result["project_id"] == "P-02DF"
         assert result["project_path"] == added.project_path
         assert result["license"] == "Owner"
@@ -213,6 +218,7 @@ async def test_a_project_is_added_to_ets_instead_of_a_file(
     [
         (False, {"add_to_ets": True}, "installed ETS 6"),
         (True, {}, "dest is needed"),
+        (True, {"dest": "out", "replace_in_ets": True}, "needs add_to_ets"),
     ],
 )
 async def test_adding_to_ets_needs_ets6_and_a_file_needs_a_destination(

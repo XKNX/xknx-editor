@@ -1,0 +1,271 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "Logikprojekt öffnen…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "Ein .gpa-Projekt des Gira Projekt Assistenten oder ein Export des X1"
+
+msgid "Save Edited Logic As…"
+msgstr "Bearbeitete Logik speichern unter…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "Die Änderungen werden in eine neue Datei geschrieben; die geöffnete Datei bleibt unverändert. KI-Werkzeuge bearbeiten die Logik, Datenpunkte und Kacheln über MCP."
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Gira-Projekte (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "Es ist keine Logik geladen. Öffnen Sie ein .gpa-Projekt oder einen Export des X1."
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} Änderung ist nicht gespeichert"
+msgstr[1] "{count} Änderungen sind nicht gespeichert"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "Das Projekt wurde geschlossen; {count} Änderung der Gira-X1-Logik wurde nicht gespeichert"
+msgstr[1] "Das Projekt wurde geschlossen; {count} Änderungen der Gira-X1-Logik wurden nicht gespeichert"
+
+msgid "Logic Pages"
+msgstr "Logikseiten"
+
+msgid "Checks"
+msgstr "Prüfungen"
+
+msgid "Group Addresses"
+msgstr "Gruppenadressen"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "State"
+msgstr "Status"
+
+msgid "Nodes"
+msgstr "Bausteine"
+
+msgid "Connections"
+msgstr "Verbindungen"
+
+msgid "Severity"
+msgstr "Schweregrad"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Page"
+msgstr "Seite"
+
+msgid "Node"
+msgstr "Baustein"
+
+msgid "Message"
+msgstr "Meldung"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Name in Project"
+msgstr "Name im Projekt"
+
+msgid "Data Points"
+msgstr "Datenpunkte"
+
+msgid "Sent By"
+msgstr "Gesendet von"
+
+msgid "Triggers"
+msgstr "Löst aus"
+
+msgid "Use"
+msgstr "Nutzung"
+
+msgid "Runs"
+msgstr "Läuft"
+
+msgid "Switched off"
+msgstr "Ausgeschaltet"
+
+msgid "On no device"
+msgstr "Auf keinem Gerät"
+
+msgid "Error"
+msgstr "Fehler"
+
+msgid "Warning"
+msgstr "Warnung"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "No findings"
+msgstr "Keine Befunde"
+
+msgid "Not in the project"
+msgstr "Nicht im Projekt"
+
+msgid "The running logic pages use no group addresses."
+msgstr "Die laufenden Logikseiten verwenden keine Gruppenadressen."
+
+msgid "Sends on it"
+msgstr "Sendet darauf"
+
+msgid "Triggered by it"
+msgstr "Wird davon ausgelöst"
+
+msgid "Logic loaded: {name}"
+msgstr "Logik geladen: {name}"
+
+msgid "Logic saved to {path}"
+msgstr "Logik gespeichert in {path}"
+
+msgid "Discard Logic Edits"
+msgstr "Logikänderungen verwerfen"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "Die geladene Logik hat Änderungen, die nicht gespeichert sind. Die andere Datei öffnen und die Änderungen verwerfen?"
+
+msgid "Discard and Open"
+msgstr "Verwerfen und öffnen"
+
+msgid "Loading the Gira X1 logic"
+msgstr "Gira-X1-Logik wird geladen"
+
+msgid "Saving the Gira X1 logic"
+msgstr "Gira-X1-Logik wird gespeichert"
+
+msgid "Tiles"
+msgstr "Kacheln"
+
+msgid "Sends On"
+msgstr "Sendet auf"
+
+msgid "Reads From"
+msgstr "Liest von"
+
+msgid "Listens To"
+msgstr "Hört auf"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Logical Name"
+msgstr "Logischer Name"
+
+msgid "Device"
+msgstr "Gerät"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "New Name"
+msgstr "Neuer Name"
+
+msgid "Timers"
+msgstr "Zeitschaltuhren"
+
+msgid "Rooms"
+msgstr "Räume"
+
+msgid "Check"
+msgstr "Prüfung"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "The project has no KNX data points."
+msgstr "Das Projekt hat keine KNX-Datenpunkte."
+
+msgid "The project has no tiles."
+msgstr "Das Projekt hat keine Kacheln."
+
+msgid "Same"
+msgstr "Gleich"
+
+msgid "Different"
+msgstr "Unterschiedlich"
+
+msgid "Only the spaces differ"
+msgstr "Nur die Leerzeichen unterscheiden sich"
+
+msgid "Its group addresses have different names"
+msgstr "Seine Gruppenadressen haben verschiedene Namen"
+
+msgid "Another data point sends on its group address too"
+msgstr "Ein anderer Datenpunkt sendet auch auf seiner Gruppenadresse"
+
+msgid "Take Names from the KNX Project…"
+msgstr "Namen aus dem KNX-Projekt übernehmen…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "Benennt die Datenpunkte um, deren Gruppenadresse im KNX-Projekt einen anderen Namen hat. Ihre logischen Namen bleiben, damit Kacheln und Logik sie behalten."
+
+msgid "Take Names from the KNX Project"
+msgstr "Namen aus dem KNX-Projekt übernehmen"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} Datenpunkt bekommt den Namen seiner Gruppenadresse im KNX-Projekt."
+msgstr[1] "{count} Datenpunkte bekommen die Namen ihrer Gruppenadressen im KNX-Projekt."
+
+msgid "Rename"
+msgstr "Umbenennen"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "{count} Datenpunkt umbenannt"
+msgstr[1] "{count} Datenpunkte umbenannt"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "Die Datenpunkte haben sich inzwischen geändert; sehen Sie sich ihre Namen erneut an."
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "Datenpunkte des Gira X1 werden umbenannt"
+
+msgid "Export CSV…"
+msgstr "CSV exportieren…"
+
+msgid "Export Data Points"
+msgstr "Datenpunkte exportieren"
+
+msgid "Data points exported to {path}"
+msgstr "Datenpunkte exportiert nach {path}"
+
+msgid "Data Points and Tiles"
+msgstr "Datenpunkte und Kacheln"
+
+msgid "Data points of different types on one address"
+msgstr "Datenpunkte verschiedener Typen auf einer Adresse"
+
+msgid "Several data points send on one address"
+msgstr "Mehrere Datenpunkte senden auf einer Adresse"
+
+msgid "Data point without a group address"
+msgstr "Datenpunkt ohne Gruppenadresse"
+
+msgid "Data point nothing uses"
+msgstr "Datenpunkt, den nichts verwendet"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "Platz einer Kachel ohne verknüpften Datenpunkt"
+
+msgid "Password of the Gira Project"
+msgstr "Passwort des Gira-Projekts"
+
+msgid "The file is protected by a password."
+msgstr "Die Datei ist mit einem Passwort geschützt."
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "Mit seinem Passwort geöffnet; die bearbeitete Logik wird ohne Passwort gespeichert."

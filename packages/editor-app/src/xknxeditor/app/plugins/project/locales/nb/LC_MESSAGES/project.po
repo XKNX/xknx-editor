@@ -1854,6 +1854,9 @@ msgstr "Denne enheten trenger KNX-masterdataene, som ennå ikke kunne lastes ned
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibel maskeversjon: {found} i stedet for {expected}"
 
+msgid "The application is from the manufacturer {expected}, but the device that answered is from {found}. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Applikasjonen er fra produsenten {expected}, men enheten som svarte, er fra {found}. Applikasjonen dens ble ikke endret. Kontroller at det er riktig enhet, og at ingen annen enhet bruker adressen dens."
+
 msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
 msgstr "Enheten som svarte, er av en annen type enn enheten i prosjektet. Applikasjonen dens ble ikke endret. Kontroller at det er riktig enhet, og at ingen annen enhet bruker adressen dens."
 
@@ -7340,6 +7343,26 @@ msgid "{count} device was left out: it was moved or deleted in the meantime."
 msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
 msgstr[0] "{count} enhet ble utelatt: den er flyttet eller slettet i mellomtiden."
 msgstr[1] "{count} enheter ble utelatt: de er flyttet eller slettet i mellomtiden."
+
+msgid "Program Linked Devices"
+msgstr "Programmer koblede enheter"
+
+msgid "Partial Download"
+msgstr "Delvis nedlasting"
+
+msgid "Full Download"
+msgstr "Full nedlasting"
+
+msgid "Only with a Pending Download"
+msgstr "Bare med ventende programmering"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Ingen koblet enhet kan programmeres: den trenger en individuell adresse og produktdata."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} koblet enhet er utelatt: den har ingen individuell adresse eller ingen produktdata."
+msgstr[1] "{count} koblede enheter er utelatt: de har ingen individuell adresse eller ingen produktdata."
 
 msgid "{needed} of {supplied}"
 msgstr "{needed} av {supplied}"

@@ -56,7 +56,7 @@ _GROUP_TABLES: Mapping[int, tuple[LoadablePart, ResourceName]] = MappingProxyTyp
     }
 )
 # Manufacturer id the legacy task segment patch accepts on the device.
-_PATCHED_MANUFACTURER = 0x0002
+PATCHED_MANUFACTURER = 0x0002
 
 
 class DifferentProgramLoaded(DownloadError):
@@ -154,6 +154,18 @@ async def read_resource(
     return await programmer.read_memory(address, length)
 
 
+async def require_fitting_mask(
+    programmer: DeviceProgrammer, mask_check: DeviceMaskCheck
+) -> None:
+    """Raise :class:`IncompatibleMaskVersion` unless the device's mask version fits, which is
+    read unless ``mask_check`` has done so already."""
+    if mask_check.descriptor is None:
+        mask_check.check(await programmer.read_device_descriptor())
+    # Also a device that does not tell its mask is no device for a partial download.
+    if mask_check.descriptor is not None and not mask_check.fits(mask_check.descriptor):
+        raise mask_check.error(mask_check.descriptor)
+
+
 async def partial_download_refusal(
     programmer: DeviceProgrammer,
     application: Application,
@@ -171,11 +183,7 @@ async def partial_download_refusal(
     program = application.program
     if mask_check is None:
         mask_check = DeviceMaskCheck(application)
-    if mask_check.descriptor is None:
-        mask_check.check(await programmer.read_device_descriptor())
-    # Also a device that does not tell its mask is no device for a partial download.
-    if mask_check.descriptor is not None and not mask_check.fits(mask_check.descriptor):
-        raise mask_check.error(mask_check.descriptor)
+    await require_fitting_mask(programmer, mask_check)
     if resources is None:
         return None
     status = await read_resource(
@@ -195,7 +203,7 @@ async def partial_download_refusal(
                 options is not None
                 and options.legacy_patch_manufacturer_id_in_task_segment
                 and found is not None
-                and found[0] == _PATCHED_MANUFACTURER
+                and found[0] == PATCHED_MANUFACTURER
                 and found[1:] == expected[1:]
             ):
                 logger.info(

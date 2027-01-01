@@ -9,8 +9,15 @@ from functools import lru_cache
 from types import MappingProxyType
 from typing import Any
 
+from xknxeditor.vendor.numbers import (
+    float32,
+    in_float32_range,
+    parse_decimal,
+    parse_integer,
+)
+
 from .metadata import decision_tables, family_schemas
-from .model import float32, object_flag_overrides, timer_code
+from .model import object_flag_overrides, timer_code
 from .presentation import Presentation
 from .project_blob import read_project_blob, schema_version
 from .rules import decide
@@ -652,13 +659,13 @@ def from_saved(data: bytes, *, qualified: bool = False) -> FamilyConfig:
 def edit(config: FamilyConfig, path: str, text: str) -> FamilyConfig:
     evaluated = FamilyEvaluation(config)
     if path in evaluated.product_choices:
-        return _edit_product(config, evaluated, path, int(text))
+        return _edit_product(config, evaluated, path, parse_integer(text))
     if path.endswith("/channel_count"):
         import uuid
 
         device_path = path.removesuffix("/channel_count")
         limit = evaluated.count_limits.get(device_path)
-        count = int(text)
+        count = parse_integer(text)
         if limit is None or not 1 <= count <= limit:
             raise ValueError("Invalid PowerTool channel count")
         prefix = device_path + "/channels/"
@@ -696,7 +703,7 @@ def edit(config: FamilyConfig, path: str, text: str) -> FamilyConfig:
     ):
         raise ValueError("PowerTool field is unavailable")
     if node.spec["kind"] == "channel":
-        option = int(text)
+        option = parse_integer(text)
         if not 0 <= option < len(node.spec["applications"]):
             raise ValueError("Invalid PowerTool function")
         if option == config.options.get(path, 0):
@@ -746,11 +753,12 @@ def edit(config: FamilyConfig, path: str, text: str) -> FamilyConfig:
     value: Scalar = (
         text
         if kind in ("V_STRING", "V_STRINGPTR")
-        else float32(float(text))
+        else float(parse_decimal(text))
         if kind == "V_FLOAT"
-        else int(text)
+        else parse_integer(text)
     )
-    if value == evaluated.display(node):
+    shown = evaluated.display(node)
+    if value == shown:
         return config
     from .panel import choices as panel_choices
 
@@ -769,12 +777,20 @@ def edit(config: FamilyConfig, path: str, text: str) -> FamilyConfig:
         if kind in ("V_ENUM", "V_SYMBOL"):
             if not 0 <= value < len(spec["options"]):
                 raise ValueError("Invalid PowerTool enum index")
-        elif not math.isfinite(value) or not (
-            float32(bounds["min"]) if kind == "V_FLOAT" else bounds["min"]
-        ) <= value - bounds.get("displayoffset", 0) <= (
-            float32(bounds["max"]) if kind == "V_FLOAT" else bounds["max"]
-        ):
-            raise ValueError("PowerTool value is outside its allowed range")
+        else:
+            offset = bounds.get("displayoffset", 0)
+            low, high = bounds["min"] + offset, bounds["max"] + offset
+            if not (
+                in_float32_range(value, low, high)
+                if kind == "V_FLOAT"
+                else low <= value <= high
+            ):
+                raise ValueError(f"PowerTool value must be from {low} to {high}")
+        if kind == "V_FLOAT":
+            value = float32(value)
+            assert isinstance(shown, (int, float))
+            if value == float32(shown):
+                return config
         if kind in (
             "V_UNSIGNED",
             "V_SIGNED",

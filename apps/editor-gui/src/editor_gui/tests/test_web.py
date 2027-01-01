@@ -1192,6 +1192,14 @@ def test_save_dialog_adds_the_extension_and_downloads(
     assert chosen == {target: True}
 
 
+def test_save_dialog_keeps_every_extension_of_its_file_type(hub: WebHub) -> None:
+    filters = ["Gira Projects (.gpa, .zip)", "*.gpa *.zip"]
+    for name, saved in (("edited.zip", "edited.zip"), ("edited", "edited.gpa")):
+        dialog = WebSaveFile(hub, "Save", "", filters)
+        dialog.answer({"ok": True, "name": name, "filter": 0, "download": False})
+        assert dialog.result() == str(hub.files.root / saved)
+
+
 def test_download_box_starts_unticked_when_saving_a_project(
     hub: WebHub, monkeypatch: pytest.MonkeyPatch
 ) -> None:

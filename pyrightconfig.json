@@ -4,6 +4,7 @@
     "apps/editor-mcp/src",
     "packages/editor-app/src",
     "packages/home-assistant/src",
+    "packages/gira-x1/src",
     "apps/editor-gui/scripts",
     "packages/catalog/src",
     "packages/dali/src",
@@ -18,7 +19,8 @@
   "exclude": [
     "**/files",
     "**/intermediate",
-    "**/tests"
+    "**/tests",
+    "**/gira_logic"
   ],
   "pythonVersion": "3.13",
   "typeCheckingMode": "strict",

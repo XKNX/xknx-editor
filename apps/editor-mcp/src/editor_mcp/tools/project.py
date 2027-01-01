@@ -50,6 +50,7 @@ from xknxeditor.app.device import (
     UnloadedDevice,
     com_object_display_name,
     com_object_search_texts,
+    object_direction,
     object_size_text,
 )
 from xknxeditor.app.device import (
@@ -208,6 +209,7 @@ def com_object_dict(co: ComObject) -> dict[str, Any]:
         "object_size": object_size_text(co.object_size),
         "flags": _flags_dict(co),
         "locked_flags": locked_flags(co),
+        "direction": object_direction(co.flags).value,
         "description": co.description,
         "priority": co.priority,
     }
@@ -1882,6 +1884,21 @@ def require_group_address_id(
     return group_address_id
 
 
+def require_group_address_ids(
+    project: ProjectService,
+    group_address_ids: list[int] | None = None,
+    group_addresses: list[str] | None = None,
+) -> list[int]:
+    """The ids of the group addresses given in both forms, each once."""
+    ids = [
+        *(require_group_address_id(project, i, None) for i in group_address_ids or ()),
+        *(require_group_address_id(project, None, a) for a in group_addresses or ()),
+    ]
+    if not ids:
+        raise ToolError("pass group_address_ids or group_addresses")
+    return list(dict.fromkeys(ids))
+
+
 def _ets_result(outcome: ExportOutcome) -> dict[str, Any]:
     return {
         "ets": outcome.target.ets_name,
@@ -3395,6 +3412,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         dest: HostPath | None = None,
         accept_untested: bool = False,
         add_to_ets: bool = False,
+        replace_in_ets: bool = False,
     ) -> dict[str, Any]:
         """Export the open project through a locally installed, licensed ETS so it is signed and
         certified with your own licence, lifting the import device cap, or, with ``add_to_ets``,
@@ -3423,8 +3441,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         store of the installed ETS 6 instead of writing a file, after the same licence check; ETS
         shows it at its next start. It fails without changing anything when ETS has a project with
         the same ID or GUID, or restore points of that ID; export a file then, whose import in ETS
-        offers to replace it or add a copy. Returns {status: "added_to_ets", project_id,
-        project_path, license, devices} plus notes, cleaned_texts and missing_products as above."""
+        offers to replace it or add a copy. With ``replace_in_ets=True`` as well, an earlier state
+        of the same project (the same ID and GUID) is replaced as a whole: ETS then has only this
+        state, and what was changed in ETS since is lost, also the keys of KNX Secure devices
+        programmed there; another project with the ID still stops it. Returns {status:
+        "added_to_ets", project_id, project_path, license, devices, replaced} plus notes,
+        cleaned_texts and missing_products as above."""
         require_project(ctx)
         import shutil
         import tempfile
@@ -3447,6 +3469,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         if not add_to_ets and dest is None:
             raise ToolError("dest is needed unless add_to_ets is true")
+        if replace_in_ets and not add_to_ets:
+            raise ToolError("replace_in_ets needs add_to_ets")
         if ets_local_available():
             sign_local, target = ets_local_sign, ExportTarget.ETS6
             schema = export_schema()
@@ -3506,6 +3530,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         build_dir=helper_build_dir(),
                         password=prepared.password or None,
                         accept_untested=accept_untested,
+                        replace=replace_in_ets,
                     )
                     if dest is None
                     else sign_local(
@@ -3534,6 +3559,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "project_path": outcome.project_path,
                 "license": outcome.license_name,
                 "devices": outcome.licensed_devices,
+                "replaced": outcome.replaced,
             }
             if outcome.notes:
                 result["notes"] = list(outcome.notes)
@@ -3831,12 +3857,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Read a long list in parts with ``offset`` and ``limit``: ``total`` counts all objects that
         match, ``count`` those returned. An edit between two parts can move entries.
         Returns {items, count, total}; each item has {ref_id, db_id, linkable, name, number, dpt, dpt_name,
-        object_size, flags, locked_flags, description, priority, links}. object_size is the text the tab shows
+        object_size, flags, locked_flags, direction, description, priority, links}. object_size is the text the tab shows
         ("1 Bit", "2 Bytes", "Variable" for a variable-length object). dpt and dpt_name are null
         when the product data gives no datapoint type: choose one for its group address by the
         object's name and size. flags contains
         communication, read, write, transmit, update, read_on_init; locked_flags names those the
-        product locks, whose change is refused (often none). links are the object's
+        product locks, whose change is refused (often none). direction is what the flags let the
+        object do on the bus: "input" (receives: write or update), "output" (sends: transmit or
+        read), "input_output" (both) or "none" (neither, or without communication). links are the object's
         group-address links as project_get_com_object_links returns them ({assignment_id,
         group_address_id, address, name, is_sending}); empty when it has none: one call shows which group address is on which
         object, and gives the assignment_id project_unlink_com_object takes.
@@ -3936,9 +3964,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Read a project com-object. Identify the device by ``node_id`` OR ``device_address`` (an
         individual address like "1.0.30"); pass exactly one. Pass the object's ref_id from
         project_list_com_objects as com_object_ref_id. Returns {ref_id, db_id, linkable, name, number,
-        dpt, dpt_name, object_size, flags, locked_flags, description, priority, controlled_by}; flags
+        dpt, dpt_name, object_size, flags, locked_flags, direction, description, priority, controlled_by}; flags
         contains communication, read, write, transmit, update, read_on_init; locked_flags names those
-        the product locks, whose change is refused. linkable=true is required for linking and flag edits.
+        the product locks, whose change is refused; direction is "input" (receives), "output"
+        (sends), "input_output" or "none", by the flags. linkable=true is required for linking and flag edits.
         ``controlled_by`` lists the visible parameters that decide whether the device has this
         object, from the outer to the inner one: change one of them (project_set_parameter) to
         get another object, e.g. dimming instead of switching. Each has ref_id, label, value
@@ -4736,9 +4765,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in
         the project's style); pass exactly one. Returns {items, count}; each item has
         {id, com_object_db_id, group_address_id, is_sending, node_id, individual_address,
-        com_object_ref_id, com_object_number, com_object_name, flags, locked_flags}. Device/object
+        com_object_ref_id, com_object_number, com_object_name, flags, locked_flags, direction}. Device/object
         details are null when unresolved. locked_flags names the flags the product locks, whose
-        change is refused. is_sending marks the group address an object would send on: it only
+        change is refused. direction is "input" (receives), "output" (sends), "input_output" or
+        "none", by the object's flags alone. is_sending marks the group address an object would send on: it only
         sends with the communication and transmit flags, and only takes a value with
         communication and write or update.
         Pass id as assignment_id to project_unlink_com_object, or use node_id with com_object_ref_id
@@ -4769,6 +4799,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "com_object_name": com_object_display_name(co) if co else None,
                         "flags": _flags_dict(co) if co else None,
                         "locked_flags": locked_flags(co) if co else None,
+                        "direction": object_direction(co.flags).value if co else None,
                     }
                 )
             return result
@@ -5341,6 +5372,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         below a main line (e.g. 1.1, not 1.0 or 0.0), and only if there is none on a main line
         or the backbone. In a project without lines it goes on none and has no individual
         address.
+        A new device starts with the initial texts its product brings (e.g. the captions on a
+        display), stored as its values.
         A product without an application program (e.g. a power supply) is added as a device with
         a name and an address only. A coupler is refused when a KNX Secure table of another
         device would outgrow what its application allows, because it sends as Security Proxy (the
@@ -5746,8 +5779,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         what its application allows (the error names that device).
 
         Returns {ref_id, db_id, linkable, name, number, dpt, dpt_name, object_size, flags,
-        locked_flags, description, priority}, or only {ref_id} if the updated object cannot be
-        found. flags contains the six named flags, locked_flags the names of the locked ones."""
+        locked_flags, direction, description, priority}, or only {ref_id} if the updated object cannot be
+        found. flags contains the six named flags, locked_flags the names of the locked ones;
+        direction is "input", "output", "input_output" or "none", by the flags after the change."""
 
         def _set() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
@@ -6843,15 +6877,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _group_address_ids_of(
         group_address_ids: list[int] | None, group_addresses: list[str] | None
     ) -> list[int]:
-        """The ids of the group addresses given in both forms, each once."""
         require_project(ctx)
-        ids = [
-            *(_require_group_address_id(i, None) for i in group_address_ids or ()),
-            *(_require_group_address_id(None, a) for a in group_addresses or ()),
-        ]
-        if not ids:
-            raise ToolError("pass group_address_ids or group_addresses")
-        return list(dict.fromkeys(ids))
+        return require_group_address_ids(project, group_address_ids, group_addresses)
 
     @tool("write", edits_project=True)
     def project_move_group_addresses(

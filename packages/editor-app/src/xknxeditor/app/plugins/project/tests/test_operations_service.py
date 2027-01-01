@@ -9,6 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 from xknx.exceptions import ConfirmationError, ManagementConnectionTimeout
+from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.device_info import serial_text, serial_to_project
 from xknxeditor.app.identifying import Identifying
@@ -20,13 +21,18 @@ from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP, OperationSt
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import (
     DownloadError,
+    OtherManufacturer,
     PartialDownloadError,
     SerialNumberDeclined,
     SerialNumberDiffers,
     SerialNumberTakenOver,
 )
 from xknxeditor.download.load_state import LoadState
-from xknxeditor.download.partial import GroupTablesNotLoaded
+from xknxeditor.download.partial import (
+    DifferentProgramLoaded,
+    GroupTablesNotLoaded,
+    ProgramNotLoaded,
+)
 from xknxeditor.download.preflight import LoadablePart
 from xknxeditor.download.scope import DownloadScope, PartialDownload
 from xknxeditor.prod.parser_v2.ui import UiButton
@@ -178,6 +184,7 @@ def test_a_takeover_loads_everything_into_the_other_device(
     [
         SerialNumberDeclined("not taken over"),
         SerialNumberDiffers("another device", b"654321", b"123456"),
+        OtherManufacturer(IndividualAddress("1.1.7"), 8, 0x64, "GIRA", "Example"),
     ],
 )
 def test_a_refused_device_does_not_stop_the_downloads_behind_it(
@@ -203,6 +210,10 @@ def test_a_refused_device_does_not_stop_the_downloads_behind_it(
     service.tick()
     assert refused.state in (OperationState.FAILED, OperationState.CANCELED)
     assert loaded.state is OperationState.FINISHED
+    if isinstance(error, OtherManufacturer):
+        # What connection_operations returns, too.
+        assert refused.message is not None
+        assert "GIRA" in refused.message and "Example" in refused.message
 
 
 def test_a_master_reset_knows_the_serial_number_of_the_project() -> None:
@@ -465,8 +476,44 @@ def test_a_download_that_wrote_nothing_is_not_recorded_as_interrupted(
 
 
 @pytest.mark.parametrize("changed", [False, True])
-def test_a_device_with_an_unloaded_table_is_marked_and_the_next_one_starts(
-    changed: bool,
+@pytest.mark.parametrize(
+    ("error", "message", "marked"),
+    [
+        (
+            GroupTablesNotLoaded([(LoadablePart.ADDRESS_TABLE, LoadState.UNLOADED)]),
+            S.GROUP_TABLES_NOT_LOADED.format(
+                tables=S.TABLE_NAME_ADDRESS, scope=S.SCOPE_APPLICATION
+            ),
+            True,
+        ),
+        (
+            ProgramNotLoaded("load status=0", LoadState.UNLOADED),
+            S.APPLICATION_PROGRAM_NOT_LOADED.format(
+                state=S.LOAD_STATE_UNLOADED, scope=S.SCOPE_APPLICATION
+            ),
+            True,
+        ),
+        (
+            ProgramNotLoaded("load status=0", LoadState.UNLOADED, pei_program=True),
+            S.PEI_PROGRAM_NOT_LOADED.format(
+                state=S.LOAD_STATE_UNLOADED, scope=S.SCOPE_APPLICATION
+            ),
+            True,
+        ),
+        (
+            ProgramNotLoaded("load status=7", 7),
+            S.APPLICATION_PROGRAM_NOT_LOADED.format(
+                state=S.LOAD_STATE_UNKNOWN.format(number=7), scope=S.SCOPE_APPLICATION
+            ),
+            True,
+        ),
+        # Another application must not be overwritten by the next partial download.
+        (DifferentProgramLoaded("other program"), S.DIFFERENT_PROGRAM_LOADED, False),
+    ],
+    ids=["table", "application", "pei", "unknown-state", "different-program"],
+)
+def test_a_device_that_is_not_loaded_is_marked_and_the_next_one_starts(
+    error: DownloadError, message: str, marked: bool, changed: bool
 ) -> None:
     service, project, connection = _setup()
     other = SimpleNamespace(
@@ -483,20 +530,18 @@ def test_a_device_with_an_unloaded_table_is_marked_and_the_next_one_starts(
     if changed:
         # Another project is open by now.
         project.download_generation += 1
-    futures[0].set_exception(
-        GroupTablesNotLoaded([(LoadablePart.ADDRESS_TABLE, LoadState.UNLOADED)])
-    )
+    futures[0].set_exception(error)
     service.tick()
     assert first.state is OperationState.FAILED
-    assert first.message == S.GROUP_TABLES_NOT_LOADED.format(
-        tables=S.TABLE_NAME_ADDRESS, scope=S.SCOPE_APPLICATION
-    )
-    if changed:
-        project.record_group_tables_not_loaded.assert_not_called()
-        return
-    project.record_group_tables_not_loaded.assert_called_once_with(7)
+    assert first.message == message
     project.record_interrupted_download.assert_not_called()
     project.record_download.assert_not_called()
+    if marked and not changed:
+        project.record_application_not_loaded.assert_called_once_with(7)
+    else:
+        project.record_application_not_loaded.assert_not_called()
+    if changed:
+        return
     assert second.state is OperationState.RUNNING, second.message
 
 

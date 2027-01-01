@@ -24,9 +24,14 @@ from editor_mcp.context import (
     make_tool,
     no_connection,
     note_operation,
+    require_project,
     send_progress,
 )
-from editor_mcp.tools.project import require_device
+from editor_mcp.tools.project import (
+    require_device,
+    require_group_address_id,
+    require_group_address_ids,
+)
 from xknxeditor.app.canceled_operation import CanceledWithHint, gira_lock_hint
 from xknxeditor.app.device import address_order
 from xknxeditor.app.plugins.connection.service import ConnectionState
@@ -66,6 +71,10 @@ Scope = Literal[
     "INDIVIDUAL_ADDRESS",
     "OVERWRITE_INDIVIDUAL_ADDRESS",
 ]
+
+
+# The scopes connection_program_linked_devices takes, as the window offers them.
+LinkedScope = Literal["PARTIAL", "FULL"]
 
 
 # The resets of a Master Reset and their erase codes (KNX Application Layer, A_Restart).
@@ -1454,6 +1463,105 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return {"status": "disconnecting", "state": ctx.run_on_ui(disconnect).value}
 
+    @tool("destructive", open_world=True)
+    def connection_program_linked_devices(
+        group_address_id: int | None = None,
+        group_address: str | None = None,
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+        scope: LinkedScope = "PARTIAL",
+        pending_only: bool = False,
+    ) -> dict[str, Any]:
+        """Queue a download of every device with a group object linked with a group address, as
+        "Program Linked Devices" in the Group Addresses tree does. Pass one group address as
+        ``group_address_id`` OR ``group_address`` (its printed address like "10/1/2"), or several
+        as ``group_address_ids`` and/or ``group_addresses``. Each device is programmed once, in the
+        order of the individual addresses. ``scope``: PARTIAL (default: what each device still
+        needs since its last download) or FULL, as for connection_program_device.
+        ``pending_only`` leaves out the devices that need no download.
+
+        It WRITES to the real devices, which project_undo does not take back; run it only when the
+        user asked for it. Needs an open connection, and Block Bus Writes off.
+
+        It does not wait for the downloads: they run one after the other in the editor's
+        operations queue, labelled MCP, where the user sees and can cancel them. Follow them with
+        connection_operations by their ``operation_id``, also for a question one of them waits
+        with, and cancel them with connection_cancel_operations. Do not call it again while they
+        run. A device that needs a decision first (e.g. the manufacturer's plugin or its
+        device certificate) fails there with the reason: program it with
+        connection_program_device.
+
+        Returns {scope, operations, left_out}. ``operations``: [{operation_id, node_id,
+        device_address, name, scope, state, message}], ``scope`` the one PARTIAL resolved to,
+        ``state`` "failed" with the reason in ``message`` when it was refused at once (e.g.
+        another download of the device waits or runs already). ``left_out``: the linked devices
+        that cannot be programmed, [{node_id, device_address, name, reason}], reason
+        "no_product_data", "no_application" (nothing to program) or "no_address"
+        (project_set_individual_address)."""
+        from xknxeditor.app.plugins.connection.messages import S as CONNECTION_S
+        from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP
+        from xknxeditor.download.scope import DownloadScope
+
+        def queue_all() -> dict[str, Any]:
+            require_project(ctx)
+            project = ctx.api.project
+            single = group_address_id is not None or group_address is not None
+            several = bool(group_address_ids or group_addresses)
+            if single and several:
+                raise ToolError(
+                    "pass one group address (group_address_id or group_address) or several "
+                    "(group_address_ids and/or group_addresses), not both"
+                )
+            ids = (
+                [require_group_address_id(project, group_address_id, group_address)]
+                if single
+                else require_group_address_ids(
+                    project, group_address_ids, group_addresses
+                )
+            )
+            if service.writes_blocked():
+                raise ToolError(CONNECTION_S.REFUSED_WRITES_BLOCKED)
+            _ensure_connected()
+            queue = ctx.api.queue_program
+            if queue is None:
+                raise ToolError("the Operations panel is not available here")
+            linked = project.linked_devices(ids, pending_only=pending_only)
+            if linked is None:
+                raise ToolError("the project is busy; try again")
+            items = [
+                queue(device.node_id, DownloadScope[scope], origin=ORIGIN_MCP)
+                for device in linked
+                if device.obstacle is None
+            ]
+            return {
+                "scope": scope,
+                "operations": [
+                    {
+                        "operation_id": item.operation_id,
+                        "node_id": item.node_id,
+                        "device_address": item.address,
+                        "name": item.name,
+                        "scope": item.scope.name if item.scope else None,
+                        "state": item.state.value,
+                        "message": item.message,
+                    }
+                    for item in items
+                    if item is not None
+                ],
+                "left_out": [
+                    {
+                        "node_id": device.node_id,
+                        "device_address": device.individual_address or None,
+                        "name": device.name,
+                        "reason": device.obstacle,
+                    }
+                    for device in linked
+                    if device.obstacle is not None
+                ],
+            }
+
+        return ctx.run_locked(queue_all)
+
     @tool("destructive", open_world=True, queued=True)
     def connection_program_device(
         node_id: int | None = None,
@@ -1520,9 +1628,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is not loaded or unloaded: the call fails with the mask version that answered and the
         expected one. Check which device uses the address before retrying.
 
+        A device of another manufacturer than the application's gets nothing of the application
+        either: the call fails and names both manufacturers (not compared for mask 0701, a BCU 1,
+        an unload, an address download and a device that does not tell its manufacturer). A new
+        device has its individual address by then.
+
         A download of a part also fails before it writes anything when the application program in
         the device, or the product's PEI program, is not completely loaded, e.g. after an
-        interrupted download: the error names the load state. Program with scope APPLICATION then.
+        interrupted download: the error names the load state, and the project marks the application
+        as not loaded: program with scope APPLICATION then (PARTIAL does so by itself).
+        When another application is loaded in the device, the call fails too, but marks nothing.
 
         A download of a part fails before it writes anything when the device tells that its address
         table or association table is not loaded and that part does not load it. The error names the
@@ -1650,7 +1765,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from xknxeditor.app.device_info import serial_from_project
         from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.errors import PartialDownloadError
-        from xknxeditor.download.partial import GroupTablesNotLoaded
+        from xknxeditor.download.partial import GroupTablesNotLoaded, ProgramNotLoaded
         from xknxeditor.proj import ProjectPasswordRequired
 
         try:
@@ -1742,11 +1857,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         ),
                         completed=True,
                     )
-            if isinstance(error, GroupTablesNotLoaded):
+            # Not for its base class DifferentProgramLoaded; see OperationsService.
+            if isinstance(error, GroupTablesNotLoaded | ProgramNotLoaded):
                 with contextlib.suppress(ToolError):
                     _for_target(
                         target,
-                        lambda: ctx.api.project.record_group_tables_not_loaded(nid),
+                        lambda: ctx.api.project.record_application_not_loaded(nid),
                         completed=True,
                     )
             raise

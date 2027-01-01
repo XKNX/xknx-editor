@@ -1,0 +1,271 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor gira_x1 1.0\n"
+"Language: sq\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Gira X1"
+msgstr "Gira X1"
+
+msgid "Open Logic Project…"
+msgstr "Hap projektin e logjikës…"
+
+msgid "A .gpa project of the Gira Project Assistant or an export of the X1"
+msgstr "Një projekt .gpa i Gira Project Assistant ose një eksport i X1"
+
+msgid "Save Edited Logic As…"
+msgstr "Ruaj logjikën e redaktuar si…"
+
+msgid "The edits are written to a new file; the file opened stays unchanged. AI tools edit the logic, data points and tiles over MCP."
+msgstr "Ndryshimet shkruhen në një skedar të ri; skedari i hapur mbetet i pandryshuar. Mjetet e AI-së redaktojnë logjikën, pikat e të dhënave dhe pllakat përmes MCP."
+
+msgid "Gira Projects (.gpa, .zip)"
+msgstr "Projekte Gira (.gpa, .zip)"
+
+msgid "No logic is loaded. Open a .gpa project or an export of the X1."
+msgstr "Nuk është ngarkuar asnjë logjikë. Hapni një projekt .gpa ose një eksport të X1."
+
+msgid "{count} edit is not saved"
+msgid_plural "{count} edits are not saved"
+msgstr[0] "{count} ndryshim nuk është ruajtur"
+msgstr[1] "{count} ndryshime nuk janë ruajtur"
+
+msgid "The project closed; {count} edit of the Gira X1 logic was not saved"
+msgid_plural "The project closed; {count} edits of the Gira X1 logic were not saved"
+msgstr[0] "Projekti u mbyll; {count} ndryshim i logjikës Gira X1 nuk u ruajt"
+msgstr[1] "Projekti u mbyll; {count} ndryshime të logjikës Gira X1 nuk u ruajtën"
+
+msgid "Logic Pages"
+msgstr "Faqet e logjikës"
+
+msgid "Checks"
+msgstr "Kontrollet"
+
+msgid "Group Addresses"
+msgstr "Adresat e grupeve"
+
+msgid "Name"
+msgstr "Emri"
+
+msgid "State"
+msgstr "Gjendja"
+
+msgid "Nodes"
+msgstr "Blloqet"
+
+msgid "Connections"
+msgstr "Lidhjet"
+
+msgid "Severity"
+msgstr "Rëndësia"
+
+msgid "Code"
+msgstr "Kodi"
+
+msgid "Page"
+msgstr "Faqe"
+
+msgid "Node"
+msgstr "Blloku"
+
+msgid "Message"
+msgstr "Mesazhi"
+
+msgid "Address"
+msgstr "Adresa"
+
+msgid "Name in Project"
+msgstr "Emri në projekt"
+
+msgid "Data Points"
+msgstr "Pikat e të dhënave"
+
+msgid "Sent By"
+msgstr "Dërgohet nga"
+
+msgid "Triggers"
+msgstr "Aktivizon"
+
+msgid "Use"
+msgstr "Përdorimi"
+
+msgid "Runs"
+msgstr "Po funksionon"
+
+msgid "Switched off"
+msgstr "Fikur"
+
+msgid "On no device"
+msgstr "Në asnjë pajisje"
+
+msgid "Error"
+msgstr "Gabim"
+
+msgid "Warning"
+msgstr "Paralajmërim"
+
+msgid "Info"
+msgstr "Informacion"
+
+msgid "No findings"
+msgstr "Asnjë gjetje"
+
+msgid "Not in the project"
+msgstr "Nuk është në projekt"
+
+msgid "The running logic pages use no group addresses."
+msgstr "Faqet e logjikës që po funksionojnë nuk përdorin adresa grupi."
+
+msgid "Sends on it"
+msgstr "Dërgon në të"
+
+msgid "Triggered by it"
+msgstr "Aktivizohet prej saj"
+
+msgid "Logic loaded: {name}"
+msgstr "Logjika u ngarkua: {name}"
+
+msgid "Logic saved to {path}"
+msgstr "Logjika u ruajt te {path}"
+
+msgid "Discard Logic Edits"
+msgstr "Hidh poshtë ndryshimet e logjikës"
+
+msgid "The loaded logic has edits that are not saved. Open the other file and discard them?"
+msgstr "Logjika e ngarkuar ka ndryshime që nuk janë ruajtur. Të hapet skedari tjetër dhe të hidhen poshtë?"
+
+msgid "Discard and Open"
+msgstr "Hidh poshtë dhe hap"
+
+msgid "Loading the Gira X1 logic"
+msgstr "Po ngarkohet logjika Gira X1"
+
+msgid "Saving the Gira X1 logic"
+msgstr "Po ruhet logjika Gira X1"
+
+msgid "Tiles"
+msgstr "Pllakat"
+
+msgid "Sends On"
+msgstr "Dërgon në"
+
+msgid "Reads From"
+msgstr "Lexon nga"
+
+msgid "Listens To"
+msgstr "Dëgjon në"
+
+msgid "Type"
+msgstr "Lloji"
+
+msgid "Logical Name"
+msgstr "Emri logjik"
+
+msgid "Device"
+msgstr "Pajisja"
+
+msgid "Status"
+msgstr "Gjendja"
+
+msgid "New Name"
+msgstr "Emri i ri"
+
+msgid "Timers"
+msgstr "Kohëmatësit"
+
+msgid "Rooms"
+msgstr "Dhomat"
+
+msgid "Check"
+msgstr "Kontrolli"
+
+msgid "Details"
+msgstr "Detajet"
+
+msgid "The project has no KNX data points."
+msgstr "Projekti nuk ka pika të dhënash KNX."
+
+msgid "The project has no tiles."
+msgstr "Projekti nuk ka pllaka."
+
+msgid "Same"
+msgstr "Njësoj"
+
+msgid "Different"
+msgstr "Ndryshe"
+
+msgid "Only the spaces differ"
+msgstr "Ndryshojnë vetëm hapësirat"
+
+msgid "Its group addresses have different names"
+msgstr "Adresat e tij të grupit kanë emra të ndryshëm"
+
+msgid "Another data point sends on its group address too"
+msgstr "Edhe një pikë tjetër të dhënash dërgon në adresën e tij të grupit"
+
+msgid "Take Names from the KNX Project…"
+msgstr "Merr emrat nga projekti KNX…"
+
+msgid "Renames the data points whose group address has another name in the KNX project. Their logical names stay, so tiles and logic keep them."
+msgstr "Riemërton pikat e të dhënave, adresa e grupit e të cilave ka emër tjetër në projektin KNX. Emrat e tyre logjikë mbeten, që pllakat dhe logjika t'i ruajnë."
+
+msgid "Take Names from the KNX Project"
+msgstr "Merr emrat nga projekti KNX"
+
+msgid "{count} data point gets the name of its group address in the KNX project."
+msgid_plural "{count} data points get the names of their group addresses in the KNX project."
+msgstr[0] "{count} pikë të dhënash merr emrin e adresës së saj të grupit në projektin KNX."
+msgstr[1] "{count} pika të dhënash marrin emrat e adresave të tyre të grupit në projektin KNX."
+
+msgid "Rename"
+msgstr "Riemërto"
+
+msgid "{count} data point renamed"
+msgid_plural "{count} data points renamed"
+msgstr[0] "{count} pikë të dhënash u riemërtua"
+msgstr[1] "{count} pika të dhënash u riemërtuan"
+
+msgid "The data points changed meanwhile; look at their names again."
+msgstr "Pikat e të dhënash ndryshuan ndërkohë; shikoni përsëri emrat e tyre."
+
+msgid "Renaming the data points of the Gira X1"
+msgstr "Po riemërtohen pikat e të dhënave të Gira X1"
+
+msgid "Export CSV…"
+msgstr "Eksporto CSV…"
+
+msgid "Export Data Points"
+msgstr "Eksporto pikat e të dhënave"
+
+msgid "Data points exported to {path}"
+msgstr "Pikat e të dhënave u eksportuan në {path}"
+
+msgid "Data Points and Tiles"
+msgstr "Pikat e të dhënave dhe pllakat"
+
+msgid "Data points of different types on one address"
+msgstr "Pika të dhënash të llojeve të ndryshme në një adresë"
+
+msgid "Several data points send on one address"
+msgstr "Disa pika të dhënash dërgojnë në një adresë"
+
+msgid "Data point without a group address"
+msgstr "Pikë të dhënash pa adresë grupi"
+
+msgid "Data point nothing uses"
+msgstr "Pikë të dhënash që nuk e përdor asgjë"
+
+msgid "Slot of a tile linked to no data point"
+msgstr "Vend i një pllake pa pikë të dhënash të lidhur"
+
+msgid "Password of the Gira Project"
+msgstr "Fjalëkalimi i projektit Gira"
+
+msgid "The file is protected by a password."
+msgstr "Skedari mbrohet me fjalëkalim."
+
+msgid "Opened with its password; the edited logic is saved without one."
+msgstr "U hap me fjalëkalimin e tij; logjika e redaktuar ruhet pa të."

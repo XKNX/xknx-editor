@@ -14,6 +14,7 @@ from xknxeditor.vendor.powertool import (
     Association,
     ChannelConfig,
     HostProfile,
+    PowerToolConfig,
     compile_image,
     default_config,
     from_json_bytes,
@@ -72,3 +73,40 @@ def test_allocation_holes_are_not_visible_number_offsets() -> None:
     image = compile_image(cfg)
     assert any(o.index != o.number + 1 for o in image.objects if o.visible)
     assert (0, 0) in image.allocation[1:]
+
+
+def _value_button() -> PowerToolConfig:
+    """A push button that sends a 2-byte float (from -671088.6 to 670760.938)."""
+    from xknxeditor.vendor.powertool.model import edit_config, functions
+
+    config = edit_config(default_config("02"), 0, "function", "value_rocker")
+    function = functions()["value_rocker"]
+    return edit_config(config, 0, function.fields[0].key, "3")
+
+
+def test_a_comma_is_a_decimal_separator() -> None:
+    from xknxeditor.vendor.powertool.model import edit_config
+
+    config = _value_button()
+    comma = edit_config(config, 0, "value_1_8", "0,1")
+    point = edit_config(config, 0, "value_1_8", "0.1")
+    assert comma == point != config
+    assert compile_image(comma).pid == compile_image(point).pid
+    assert edit_config(comma, 0, "value_1_8", "0,10") is comma
+    # The shown default, entered again.
+    assert edit_config(config, 0, "value_2_9", "1") is config
+
+
+def test_numbers_are_checked_and_the_bounds_named() -> None:
+    from xknxeditor.vendor.powertool.model import edit_config
+
+    config = _value_button()
+    for text in ("abc", "1.000,5", "1_0"):
+        with pytest.raises(ValueError, match="is not a number"):
+            edit_config(config, 0, "value_1_8", text)
+    for text in ("670761", "1e39"):
+        with pytest.raises(ValueError, match=r"-671088\.6\.\.670760\.938"):
+            edit_config(config, 0, "value_1_8", text)
+    timer = edit_config(config, 2, "function", "blind_rocker")
+    with pytest.raises(ValueError, match="is not a whole number"):
+        edit_config(timer, 2, "duration_of_long_operation_s", "400,5")
