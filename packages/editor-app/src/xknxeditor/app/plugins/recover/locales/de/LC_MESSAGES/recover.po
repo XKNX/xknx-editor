@@ -431,6 +431,9 @@ msgstr "%(place)s: Gerät %(device)s, geplant %(planned)s"
 msgid "%(place)s: %(device)s, part of a value that no settings give"
 msgstr "%(place)s: %(device)s, Teil eines Werts, den keine Einstellungen ergeben"
 
+msgid "%(place)s: %(device)s, not explained by the number found for \"%(setting)s\""
+msgstr "%(place)s: %(device)s, nicht erklärt durch die für „%(setting)s“ gefundene Anzahl"
+
 msgid "setting %(names)s"
 msgstr "Einstellung %(names)s"
 

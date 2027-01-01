@@ -423,6 +423,9 @@ msgstr "%(place)s: pajisja %(device)s, planifikuar %(planned)s"
 msgid "%(place)s: %(device)s, part of a value that no settings give"
 msgstr "%(place)s: %(device)s, pjesë e një vlere që nuk e jep asnjë cilësim"
 
+msgid "%(place)s: %(device)s, not explained by the number found for \"%(setting)s\""
+msgstr "%(place)s: %(device)s, nuk shpjegohet nga numri i gjetur për \"%(setting)s\""
+
 msgid "setting %(names)s"
 msgstr "cilësimi %(names)s"
 

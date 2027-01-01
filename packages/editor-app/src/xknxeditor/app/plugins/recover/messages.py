@@ -268,6 +268,12 @@ class RecoverMessages:
         return _("%(place)s: %(device)s, part of a value that no settings give")
 
     @property
+    def PLACE_BEYOND(self) -> str:
+        return _(
+            '%(place)s: %(device)s, not explained by the number found for "%(setting)s"'
+        )
+
+    @property
     def PLACE_SETTING(self) -> str:
         return _("setting %(names)s")
 

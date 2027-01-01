@@ -467,6 +467,9 @@ msgstr "%(place)s: naprava %(device)s, načrtovano %(planned)s"
 msgid "%(place)s: %(device)s, part of a value that no settings give"
 msgstr "%(place)s: %(device)s, del vrednosti, ki je ne da nobena nastavitev"
 
+msgid "%(place)s: %(device)s, not explained by the number found for \"%(setting)s\""
+msgstr "%(place)s: %(device)s, tega ne pojasni število, najdeno za »%(setting)s«"
+
 msgid "setting %(names)s"
 msgstr "nastavitev %(names)s"
 

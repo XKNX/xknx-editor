@@ -429,6 +429,9 @@ msgstr "%(place)s: készülék %(device)s, tervezett %(planned)s"
 msgid "%(place)s: %(device)s, part of a value that no settings give"
 msgstr "%(place)s: %(device)s, olyan érték része, amelyet egyetlen beállítás sem ad"
 
+msgid "%(place)s: %(device)s, not explained by the number found for \"%(setting)s\""
+msgstr "%(place)s: %(device)s, a(z) „%(setting)s” beállításhoz talált szám nem magyarázza"
+
 msgid "setting %(names)s"
 msgstr "beállítás: %(names)s"
 

@@ -404,6 +404,9 @@ msgstr "%(place)s: デバイス %(device)s、予定 %(planned)s"
 msgid "%(place)s: %(device)s, part of a value that no settings give"
 msgstr "%(place)s: %(device)s、どの設定からも得られない値の一部"
 
+msgid "%(place)s: %(device)s, not explained by the number found for \"%(setting)s\""
+msgstr "%(place)s: %(device)s、「%(setting)s」で見つかった数では説明できない値"
+
 msgid "setting %(names)s"
 msgstr "設定 %(names)s"
 

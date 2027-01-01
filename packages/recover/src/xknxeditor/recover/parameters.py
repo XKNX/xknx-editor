@@ -42,6 +42,7 @@ from xknxeditor.prod.script.sandbox import AbortToken
 
 from .differences import DifferingByte, Place, differing_bytes
 from .errors import RecoverError
+from .instance_counts import CountingSelectors, counting_selectors
 from .object_choices import ShownObjects
 
 if TYPE_CHECKING:
@@ -156,6 +157,11 @@ _DEEP_ROUNDS = 1
 _DEEP_TAKEN = 2
 # A linked group object a result does not show weighs as many differing bytes.
 _OBJECT_WEIGHT = 3
+# Settings that hold a number of instances found one after the other at most (one inside an
+# instance of another, see _find_counts), and the values above the current one looked at for a
+# setting whose chooses place the instances.
+_COUNT_ROUNDS = 32
+_COUNT_VALUES = 64
 # How many times the corrections, the values tried for one and the deeper starts each effort
 # allows (``None``: no limit).
 _EFFORT_SCALE: dict[RecoveryEffort, int | None] = {
@@ -299,6 +305,8 @@ class _SearchCache:
         # The code segments the group communication tables are in (``None``: not resolved
         # yet).
         self.table_segments: frozenset[str] | None = None
+        # The selectors that count module instances (``None``: not looked for yet).
+        self.counting: CountingSelectors | None = None
         # The absolute code segments outside the user memory (``None``: not resolved yet), and
         # the octets of them the download of each of the last UIs writes (see written_octets).
         self.absolute: frozenset[str] | None = None
@@ -1164,6 +1172,18 @@ def _search_once(
         # The fast search leaves out the search of pairs the other efforts make: with
         # selectors left to try, more effort may find a result that fits.
         result = replace(result, limited=True)
+    result = _find_counts(
+        application,
+        parameter_segments,
+        property_values,
+        project_code_page,
+        linked,
+        sizes,
+        result,
+        fixed,
+        _EFFORT_SCALE[effort],
+        cancel,
+    )
     # Told for a result more effort cannot change only (a limited one is searched further).
     cache = _search_cache(application)
     if cache is not None and not result.limited:
@@ -1177,6 +1197,501 @@ def _search_once(
         sizes,
         result,
         cancel,
+    )
+
+
+class _Count(NamedTuple):
+    """A setting holding a number of module instances, where the device holds something in the
+    bytes of further ones (see :func:`_further_instances`)."""
+
+    ref_id: str
+    label: str
+    # The numbers above the current one the product has room for, and the UI with the last.
+    numbers: Sequence[int]
+    most: DynamicUI
+    # The bytes only instances above the current number store settings at, and those of them
+    # the device holds something in.
+    further: frozenset[_Cell]
+    left: frozenset[_Cell]
+    # Whether a higher number leaves the settings there are now at their bytes.
+    steady: bool
+
+
+def _find_counts(
+    application: Application,
+    parameter_segments: Mapping[str, bytes],
+    property_values: Mapping[TypedPropertyKey, bytes] | None,
+    project_code_page: str | None,
+    linked: set[int],
+    sizes: Mapping[int, str],
+    recovered: RecoveredParameters,
+    fixed: _ValueMap,
+    scale: int | None,
+    cancel: Callable[[], bool] | None,
+) -> RecoveredParameters:
+    """``recovered`` with the numbers of module instances (tiles, messages) the device keeps no
+    copy of raised where the bytes of further instances hold something.
+
+    Those bytes belong to no setting of the result, so the search before does not compare
+    them. A higher number is taken only when all of them are explained: the instances it makes
+    write every byte as the device holds it, those of the instances above hold what a download
+    leaves there, and nothing else fits worse (see :func:`_with_count`). Otherwise (bytes of
+    another origin, remains of an earlier configuration) the number stays, and the bytes count
+    as differing (see :attr:`~.differences.DifferingByte.beyond`). After ``cancel`` no number
+    is tried, the bytes are still told."""
+    ui = _seeded(application, recovered.values, project_code_page)
+    if ui is None:
+        return recovered
+    result = recovered
+    refused: set[tuple[str, frozenset[_Cell]]] = set()
+    limited = False
+    counts: list[_Count] = []
+    for _ in range(_COUNT_ROUNDS):
+        counts = _further_instances(
+            application, result.values, project_code_page, ui, parameter_segments
+        )
+        raised = None
+        for found in counts:
+            others = {
+                cell for other in counts if other is not found for cell in other.left
+            }
+            if (
+                not found.steady
+                # The bytes are in the instances of two numbers: either can explain them.
+                or not found.left.isdisjoint(others)
+                or (found.ref_id, found.left) in refused
+            ):
+                continue
+            try:
+                _check(cancel)
+                raised, stopped = _with_count(
+                    application,
+                    parameter_segments,
+                    property_values,
+                    project_code_page,
+                    linked,
+                    sizes,
+                    result,
+                    ui,
+                    found,
+                    fixed,
+                    scale,
+                    cancel,
+                )
+            except _Cancelled:
+                limited = True
+                break
+            if raised is not None:
+                break
+            limited = limited or stopped
+            refused.add((found.ref_id, found.left))
+        if raised is None:
+            break
+        result, ui = raised
+    else:
+        counts = _further_instances(
+            application, result.values, project_code_page, ui, parameter_segments
+        )
+        limited = limited or bool(counts)
+    return _with_surplus(result, ui, counts, parameter_segments, limited=limited)
+
+
+def _further_instances(
+    application: Application,
+    values: Mapping[str, str],
+    project_code_page: str | None,
+    ui: DynamicUI,
+    parameter_segments: Mapping[str, bytes],
+) -> list[_Count]:
+    """The settings holding a number of module instances (see :func:`_count_settings`) where
+    the device holds something in the bytes only further instances store settings at. ``ui`` is
+    seeded with ``values``."""
+    planned = _planned_memory(ui, parameter_segments)
+    if not planned:
+        return []
+    stored = ui.stored_parameter_cells()
+    free = {cell for cell in planned if cell not in stored}
+    if not free:
+        # The usual case, told without evaluating anything.
+        return []
+    # Where a download writes nothing the device keeps what was there: not even an erased byte
+    # tells anything.
+    free -= {
+        cell
+        for cell in _unwritten_memory_cells(ui, free)
+        if planned[cell][1] in (0x00, 0xFF)
+    }
+    if not free:
+        return []
+    made = frozenset(ui.get_module_instances())
+    found: list[_Count] = []
+    for ref_id, (parameter, repeats) in _count_settings(ui).items():
+        numbers = _numbers_above(
+            parameter, ui.get_value(ref_id) or parameter.default_value
+        )
+        if not repeats:
+            numbers = numbers[:_COUNT_VALUES]
+
+        def with_number(number: int, ref_id: str = ref_id) -> DynamicUI | None:
+            return _with_number(application, values, project_code_page, ref_id, number)
+
+        room = _first(
+            len(numbers),
+            lambda at, numbers=numbers, seed=with_number: seed(numbers[at]) is None,
+        )
+        numbers = numbers[:room]
+        most = with_number(numbers[-1]) if numbers else None
+        if most is None:
+            continue
+        cells = most.stored_parameter_cells()
+        further = frozenset(cells.keys() - stored.keys())
+        left = frozenset(free & further)
+        if not left:
+            continue
+        # A number only ever adds instances; what a calculation makes of a setting need not.
+        before, adds = made, True
+        for number in numbers if not repeats else (numbers[-1],):
+            step = with_number(number)
+            instances = (
+                frozenset(step.get_module_instances())
+                if step
+                else frozenset[tuple[str, str]]()
+            )
+            adds = adds and before <= instances
+            before = instances
+        if not adds or before == made:
+            continue
+        found.append(
+            _Count(
+                ref_id,
+                parameter.label,
+                numbers,
+                most,
+                further,
+                left,
+                all(owners <= cells[cell] for cell, owners in stored.items()),
+            )
+        )
+    return found
+
+
+def _count_settings(ui: DynamicUI) -> dict[str, tuple[UiParameter, bool]]:
+    """The shown settings the device keeps no copy of that can hold a number of module
+    instances, each with whether a Repeat counts to it: the selectors that count them (see
+    :func:`~.instance_counts.counting_selectors`), or what a calculation or an Assign makes
+    those from."""
+    from xknxeditor.prod.parser_v2.activation import shown_parameters
+
+    cache: _SearchCache | None = getattr(_SEARCH, "cache", None)
+    counting = cache.counting if cache is not None else None
+    if counting is None:
+        counting = counting_selectors(ui)
+        if cache is not None:
+            cache.counting = counting
+    shown = shown_parameters(ui.ui())
+    known = _known_values()
+
+    def in_instances(selectors: Collection[str]) -> set[str]:
+        """The ``selectors``, those of a module definition in each of its instances."""
+        found = {ref_id for ref_id in selectors if "_MD-" not in ref_id}
+        for instance in ui.get_module_instances():
+            found |= _qualified(
+                [
+                    ref_id
+                    for ref_id in selectors
+                    if "_MD-" in ref_id and _definition_of(ref_id) == instance[1]
+                ],
+                instance,
+            )
+        return found
+
+    found: dict[str, tuple[UiParameter, bool]] = {}
+    for start, repeats in (
+        (in_instances(counting.repeated), True),
+        (in_instances(counting.chosen), False),
+    ):
+        frontier = set(start)
+        for depth in range(_REFINE_DEPTH):
+            sources: set[str] = set()
+            for ref_id in sorted(frontier):
+                parameter = shown.get(ref_id)
+                if parameter is not None and _inferable(ui, ref_id, parameter):
+                    if ref_id not in known and not _calculated_from_reads(ui, ref_id):
+                        found.setdefault(ref_id, (parameter, repeats and not depth))
+                    continue
+                if not _is_unstored(ui, ref_id):
+                    # Read from the device: what it holds above that number is no instance's.
+                    continue
+                sources |= _calculation_inputs(ui, ref_id)
+                source = ui.assigned_source(ref_id)
+                if source is not None:
+                    sources.add(source)
+            frontier = sources
+    return found
+
+
+def _numbers_above(parameter: UiParameter, current: str) -> Sequence[int]:
+    """The numbers above ``current`` a setting can hold, in order; none when it holds others."""
+    from xknxeditor.prod.parser_v2.ui import (
+        EnumWidget,
+        NumberSliderWidget,
+        NumberWidget,
+    )
+
+    if not current.isdecimal():
+        return ()
+    now, widget = int(current), parameter.widget
+    if isinstance(widget, EnumWidget):
+        choices = [str(choice.value) for choice in widget.choices]
+        if not all(choice.isdecimal() for choice in choices):
+            return ()
+        return sorted({int(choice) for choice in choices if int(choice) > now})
+    if isinstance(widget, (NumberWidget, NumberSliderWidget)):
+        return range(max(now + 1, widget.min), widget.max + 1)
+    return ()
+
+
+def _first(size: int, holds: Callable[[int], bool]) -> int:
+    """The first of ``size`` positions ``holds`` is true at (``size``: none), where it is at
+    every one after it too. The last is asked first."""
+    if not size or not holds(size - 1):
+        return size
+    low, high = 0, size - 1
+    while low < high:
+        middle = (low + high) // 2
+        if holds(middle):
+            high = middle
+        else:
+            low = middle + 1
+    return low
+
+
+def _with_number(
+    application: Application,
+    values: Mapping[str, str],
+    project_code_page: str | None,
+    ref_id: str,
+    number: int,
+) -> DynamicUI | None:
+    """The UI of ``values`` with the setting ``ref_id`` at ``number``, the further instances at
+    their defaults; ``None`` when the product has no room for them."""
+    try:
+        seeded = _seeded(
+            application,
+            _with_calculated(
+                application, {**values, ref_id: str(number)}, project_code_page
+            ),
+            project_code_page,
+        )
+        if seeded is not None:
+            seeded.ui()
+    except AllocatorOverflow:
+        return None
+    return seeded
+
+
+def _with_count(
+    application: Application,
+    parameter_segments: Mapping[str, bytes],
+    property_values: Mapping[TypedPropertyKey, bytes] | None,
+    project_code_page: str | None,
+    linked: set[int],
+    sizes: Mapping[int, str],
+    recovered: RecoveredParameters,
+    ui: DynamicUI,
+    found: _Count,
+    fixed: _ValueMap,
+    scale: int | None,
+    cancel: Callable[[], bool] | None,
+) -> tuple[tuple[RecoveredParameters, DynamicUI] | None, bool]:
+    """``recovered`` (``ui`` seeded with it) with the setting ``found`` at the lowest number
+    whose instances take in all the bytes left, and its UI; ``None`` when that explains them
+    no better. Second, whether the limit of the effort ended the search for the settings of
+    the instances."""
+
+    def takes_in(number: int) -> bool:
+        seeded = _with_number(
+            application, recovered.values, project_code_page, found.ref_id, number
+        )
+        return (
+            seeded is not None and found.left <= seeded.stored_parameter_cells().keys()
+        )
+
+    at = _first(len(found.numbers), lambda at: takes_in(found.numbers[at]))
+    if at == len(found.numbers):
+        return None, False
+    number = found.numbers[at]
+    default = _with_number(
+        application, recovered.values, project_code_page, found.ref_id, number
+    )
+    before = _misfit(ui, parameter_segments, linked, sizes, property_values)
+    if (
+        default is None
+        or before is None
+        or _holds_a_gap(ui, default, found.further, parameter_segments)
+    ):
+        return None, False
+
+    def measured(
+        values: Mapping[str, str],
+    ) -> tuple[RecoveredParameters, DynamicUI] | None:
+        """The result decoded with the settings of ``values`` the device keeps no copy of, when
+        it explains the bytes and fits as well otherwise."""
+        seeded = _seeded(application, values, project_code_page)
+        if seeded is None:
+            return None
+        trial = _decode_trial(
+            application,
+            parameter_segments,
+            property_values,
+            project_code_page,
+            _guessed(seeded, values),
+            None,
+            linked,
+            sizes,
+            cancel,
+            fixed,
+        )
+        if trial is None or trial[-1] is None:
+            return None
+        _chosen, trial_values, unknown, trial_ui, fit = trial
+        assert fit is not None
+        planned = _planned_memory(trial_ui, parameter_segments)
+        if planned is None or trial_ui.get_value(found.ref_id) != str(number):
+            return None
+        left = planned.keys() & found.further
+        left -= {
+            cell
+            for cell in _unwritten_memory_cells(trial_ui, left)
+            if planned[cell][1] in (0x00, 0xFF)
+        }
+        # The same bytes on both sides: those of the further instances are all explained.
+        if (
+            left
+            or fit[0][0] > before[0][0]
+            or len(fit[1] - found.further) > len(before[1] - found.further)
+        ):
+            return None
+        return (
+            _with_misfit(
+                trial_values,
+                unknown,
+                (fit[0], fit[1], _contradicting_objects(trial_ui, linked, sizes)),
+                trial_ui,
+                parameter_segments,
+                property_values,
+                limited=recovered.limited,
+            ),
+            trial_ui,
+        )
+
+    start = {**_guessed(ui, recovered.values), found.ref_id: str(number)}
+    cache = _search_cache(application)
+    assert cache is not None
+    known = cache.known_values
+    # The corrections inside the instances must not take them away again.
+    cache.known_values = {**known, found.ref_id: str(number)}
+    try:
+        values, unknown, inferred = _infer_all(
+            application,
+            parameter_segments,
+            property_values,
+            project_code_page,
+            linked,
+            sizes,
+            fixed,
+            start,
+            set(),
+            cancel,
+        )
+        raised = measured(values)
+        if raised is not None:
+            return raised, False
+        _check(cancel)
+        refined = _refine(
+            application,
+            parameter_segments,
+            property_values,
+            project_code_page,
+            linked,
+            sizes,
+            fixed,
+            values,
+            unknown,
+            inferred,
+            set(),
+            scale,
+            cancel,
+        )
+        _check(cancel)
+        return measured(refined.values), refined.limited
+    except AllocatorOverflow:
+        return None, False
+    finally:
+        cache.known_values = known
+
+
+def _holds_a_gap(
+    ui: DynamicUI,
+    default: DynamicUI,
+    further: Collection[_Cell],
+    parameter_segments: Mapping[str, bytes],
+) -> bool:
+    """Whether one of the instances ``default`` makes beside those of ``ui`` was never written:
+    its settings would write something by default, and the device holds at none of those bytes
+    anything else than a download without the instance leaves there. What lies in or behind it
+    is no instance's then."""
+    without = _planned_memory(ui, parameter_segments, further) or {}
+    written = _planned_memory(default, parameter_segments, further) or {}
+    touched: dict[str, bool] = {}
+    for cell, owners in default.stored_parameter_cells().items():
+        if cell not in further or cell not in without or cell not in written:
+            continue
+        empty, held = without[cell]
+        if written[cell][0] == empty:
+            continue
+        for instance in {_scope_of(owner) for owner in owners}:
+            touched[instance] = touched.get(instance, False) or held != empty
+    return not all(touched.values())
+
+
+def _with_surplus(
+    result: RecoveredParameters,
+    ui: DynamicUI,
+    counts: Sequence[_Count],
+    parameter_segments: Mapping[str, bytes],
+    *,
+    limited: bool,
+) -> RecoveredParameters:
+    """``result`` (``ui`` seeded with it) with the bytes left in further instances of
+    ``counts`` counted as differing."""
+    surplus: dict[_Cell, _Count] = {}
+    for found in counts:
+        for cell in found.left:
+            surplus.setdefault(cell, found)
+    if not surplus:
+        return result
+    planned = _planned_memory(ui, parameter_segments) or {}
+    added: list[DifferingByte] = []
+    for found in counts:
+        places: dict[Place, tuple[int, int]] = {
+            cell: planned[cell] for cell, count in surplus.items() if count is found
+        }
+        added += (
+            replace(place, beyond=found.label)
+            for place in differing_bytes(
+                found.most, places, (), _hidden_fixed_values(ui.program, ui)
+            )
+        )
+    memory = [place for place in result.differences if place.segment_id is not None]
+    return replace(
+        result,
+        differing_bytes=result.differing_bytes + len(added),
+        limited=result.limited or limited,
+        differences=(
+            *sorted([*memory, *added], key=lambda p: (p.segment_id or "", p.offset)),
+            *(place for place in result.differences if place.segment_id is None),
+        ),
     )
 
 

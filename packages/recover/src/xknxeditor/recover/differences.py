@@ -45,6 +45,9 @@ class DifferingByte:
     # The byte counts as no settings give the value stored there, whether or not the recovered
     # values would write the same byte.
     implausible: bool = False
+    # The setting holding a number (of tiles, messages) whose further instances alone store
+    # something there: the values found have no such instance, yet the device holds something.
+    beyond: str | None = None
 
 
 def differing_bytes(

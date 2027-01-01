@@ -442,6 +442,9 @@ msgstr "%(place)s: устройство %(device)s, запланировано %
 msgid "%(place)s: %(device)s, part of a value that no settings give"
 msgstr "%(place)s: %(device)s, часть значения, которое не дают никакие настройки"
 
+msgid "%(place)s: %(device)s, not explained by the number found for \"%(setting)s\""
+msgstr "%(place)s: %(device)s, не объясняется числом, найденным для «%(setting)s»"
+
 msgid "setting %(names)s"
 msgstr "настройка %(names)s"
 

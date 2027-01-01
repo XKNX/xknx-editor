@@ -423,6 +423,9 @@ msgstr "%(place)s: enhed %(device)s, planlagt %(planned)s"
 msgid "%(place)s: %(device)s, part of a value that no settings give"
 msgstr "%(place)s: %(device)s, del af en værdi, som ingen indstillinger giver"
 
+msgid "%(place)s: %(device)s, not explained by the number found for \"%(setting)s\""
+msgstr "%(place)s: %(device)s, forklares ikke af det antal, der er fundet for \"%(setting)s\""
+
 msgid "setting %(names)s"
 msgstr "indstilling %(names)s"
 

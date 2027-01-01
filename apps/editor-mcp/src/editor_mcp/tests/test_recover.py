@@ -384,6 +384,15 @@ _IN_MEMORY = DifferingByte(
     parameters=("ETS-Download",),
     setting=False,
 )
+_IN_FURTHER_TILE = DifferingByte(
+    offset=12,
+    device=9,
+    planned=0,
+    segment_id="M-00FA_A-1_RS-04-00000",
+    parameters=("Scene",),
+    setting=True,
+    beyond="Number of tiles",
+)
 _IN_PROPERTY = DifferingByte(
     offset=0,
     device=7,
@@ -423,7 +432,12 @@ async def test_an_incomplete_device_is_searched_again(
                 unknown=[],
                 differing_bytes=24,
                 limited=True,
-                differences=(_IN_MEMORY, _IN_PROPERTY, *(_IN_MEMORY,) * 20),
+                differences=(
+                    _IN_MEMORY,
+                    _IN_PROPERTY,
+                    _IN_FURTHER_TILE,
+                    *(_IN_MEMORY,) * 19,
+                ),
             ),
         )
         _see_the_catalog(service)
@@ -444,7 +458,7 @@ async def test_an_incomplete_device_is_searched_again(
         entry = added["entries"][0]["recovered"]
         assert (entry["complete"], entry["differing_bytes"]) == (False, 24)
         assert len(entry["differences"]) == 20
-        assert entry["differences"][:2] == [
+        assert entry["differences"][:3] == [
             {
                 "segment": "M-00FA_A-1_AS-5000",
                 "address": "0x5060",
@@ -452,6 +466,7 @@ async def test_an_incomplete_device_is_searched_again(
                 "device": "0x00",
                 "planned": "0xff",
                 "reason": "differs",
+                "number_setting": None,
                 "stored": "fixed",
                 "parameters": ["ETS-Download"],
                 "more_parameters": 0,
@@ -465,9 +480,22 @@ async def test_an_incomplete_device_is_searched_again(
                 "device": "0x07",
                 "planned": "0x07",
                 "reason": "no_settings_give_it",
+                "number_setting": None,
                 "stored": "setting",
                 "parameters": ["Level"],
                 "more_parameters": 2,
+            },
+            {
+                "segment": "M-00FA_A-1_RS-04-00000",
+                "address": None,
+                "offset": 12,
+                "device": "0x09",
+                "planned": "0x00",
+                "reason": "beyond_number",
+                "number_setting": "Number of tiles",
+                "stored": "setting",
+                "parameters": ["Scene"],
+                "more_parameters": 0,
             },
         ]
         assert entry["more_differences"] == 2

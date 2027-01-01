@@ -429,6 +429,9 @@ msgstr "%(place)s: tæki %(device)s, áætlað %(planned)s"
 msgid "%(place)s: %(device)s, part of a value that no settings give"
 msgstr "%(place)s: %(device)s, hluti af gildi sem engar stillingar gefa"
 
+msgid "%(place)s: %(device)s, not explained by the number found for \"%(setting)s\""
+msgstr "%(place)s: %(device)s, skýrist ekki af fjöldanum sem fannst fyrir „%(setting)s“"
+
 msgid "setting %(names)s"
 msgstr "stilling %(names)s"
 

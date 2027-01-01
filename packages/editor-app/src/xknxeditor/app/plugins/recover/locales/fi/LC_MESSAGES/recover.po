@@ -423,6 +423,9 @@ msgstr "%(place)s: laite %(device)s, suunniteltu %(planned)s"
 msgid "%(place)s: %(device)s, part of a value that no settings give"
 msgstr "%(place)s: %(device)s, osa arvoa, jota mitkään asetukset eivät anna"
 
+msgid "%(place)s: %(device)s, not explained by the number found for \"%(setting)s\""
+msgstr "%(place)s: %(device)s, asetukselle ”%(setting)s” löytynyt määrä ei selitä tätä"
+
 msgid "setting %(names)s"
 msgstr "asetus %(names)s"
 
