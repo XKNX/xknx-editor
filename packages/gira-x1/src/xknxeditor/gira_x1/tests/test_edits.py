@@ -18,14 +18,17 @@ from xknxeditor.gira_x1.tests.gpa_support import (
     HALL_BRIGHTNESS,
     HALL_LIGHT,
     HALL_ROOM,
+    INTERNAL,
     KITCHEN_ROOM,
     LIGHT,
     LIGHTS,
+    LINK_INTERNAL,
     LINK_LIGHT,
     LOCKED_GPA,
     PROJECT,
     SWITCH,
     TILE,
+    internal_datapoint,
     write_gpa,
 )
 
@@ -631,3 +634,31 @@ def test_nothing_of_the_logic_stays_in_the_copied_module(tmp_path: Path) -> None
     assert service.project is not None
     state = vars(service_module._upstream().server)["_state"]
     assert state == {"prj": None, "editor": None}
+
+
+@pytest.mark.parametrize("once", [False, True])
+def test_a_slot_linked_to_an_internal_data_point_is_only_replaced_when_asked(
+    tmp_path: Path, once: bool
+) -> None:
+    service = _loaded(tmp_path)
+    entries = internal_datapoint()
+    if once:
+        # Kept below the internal data point only.
+        entries.pop(
+            next(n for n in entries if "/datapointviews/" in n and INTERNAL not in n)
+        )
+    service.change(lambda a, c: edits.Edit(entries=entries, messages=["linked"]))
+
+    def link(replace: bool) -> edits.Edit:
+        return service.change(
+            lambda a, c: edits.link_datapoint(
+                a, c, c.tiles[TILE], "Status", c.datapoints[SWITCH], replace=replace
+            )
+        )
+
+    with pytest.raises(GiraLogicError, match="linked to a data point already"):
+        link(False)
+    link(True)
+    assert not any(LINK_INTERNAL in n for n in service.archive().names)
+    slot = _content(service).tiles[TILE].slots[1]
+    assert (slot.datapoints, slot.others) == ((SWITCH,), ())
