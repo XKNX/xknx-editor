@@ -167,6 +167,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.configure import DeviceTab
     from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
+    from editor_gui.plugins.project.ui.gira_gateway import GiraGatewayPanel
     from editor_gui.plugins.project.ui.griesser import GriesserPanel
     from editor_gui.plugins.project.ui.griesser_jax import GriesserJaxPanel
     from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
@@ -1624,12 +1625,24 @@ class ProjectPlugin(ParamEdits):
     @functools.cached_property
     def _gira_dali_panel(self) -> "GiraDaliPanel":
         from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
+        from xknxeditor.app.plugins.project.gira_dali.session import GiraDaliSessions
 
-        return GiraDaliPanel(self._run_gira_dali, self._api.project)
+        api = self._api
+        return GiraDaliPanel(
+            GiraDaliSessions(
+                self._run_gira_dali, api.project, api.connection.can_reach_bus
+            )
+        )
+
+    @functools.cached_property
+    def _gira_gateway_panel(self) -> "GiraGatewayPanel":
+        from editor_gui.plugins.project.ui.gira_gateway import GiraGatewayPanel
+
+        return GiraGatewayPanel(self._run_gira_dali, self._api.project)
 
     def _end_gira_dali_frame(self) -> None:
-        """Stop the Gira DALI panel's blinking on devices it did not show; nothing to do before
-        the panel was first shown."""
+        """Let the lamp chosen in the Gira DALI panel blink, and stop those on devices it did not
+        show; nothing to do before the panel was first shown."""
         panel: GiraDaliPanel | None = self.__dict__.get("_gira_dali_panel")
         if panel is not None:
             panel.end_frame(connected=self._api.connection.can_reach_bus())
@@ -1740,10 +1753,15 @@ class ProjectPlugin(ParamEdits):
         )
 
     def _render_gira_dali_tab(self, device: "Device") -> None:
-        """Render the Gira / Insta DALI bus scan, test/identify, project edit, and commissioning tab."""
-        self._gira_dali_panel.render(
-            device, connected=self._api.connection.can_reach_bus()
-        )
+        """Render the tab of a Gira / Insta DALI gateway, in the panel for its kind."""
+        from xknxeditor.dali.profiles import is_gira_gateway
+
+        if is_gira_gateway(device.app.id if device.app else None):
+            self._gira_gateway_panel.render(
+                device, connected=self._api.connection.can_reach_bus()
+            )
+        else:
+            self._gira_dali_panel.render(device)
 
     def _run_gira_dali(
         self,

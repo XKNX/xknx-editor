@@ -99,6 +99,7 @@ def test_app_construction_defers_features(tmp_path: Path) -> None:
         "xknxeditor.dali.siemens",
         "xknxeditor.dali.siemens_dali2",
         "xknxeditor.app.gira_dali",
+        "xknxeditor.app.plugins.project.gira_dali.session",
         "xknxeditor.app.programming_dali",
         "xknxeditor.app.programming_gira_dali",
         "xknxeditor.app.programming_siemens_dali2",

@@ -104,8 +104,8 @@ from xknxeditor.dali.profiles import GIRA_TW, GiraGatewayProfile
 from xknxeditor.proj.core.whole_file import write_whole, write_whole_text
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.ui.gira_dali import GiraDaliRunner
     from xknxeditor.app.device import Device
+    from xknxeditor.app.plugins.project.gira_dali.session import GiraDaliRunner
     from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.download import DeviceProgrammer
 
@@ -302,7 +302,7 @@ class GiraGatewayPanel:
                                 expected,
                             )
                         elif action == "status" and state.profile.classic:
-                            from editor_gui.plugins.project.ui.gira_dali import (
+                            from xknxeditor.app.plugins.project.gira_dali.texts import (
                                 live_status_details,
                             )
                             from xknxeditor.dali.gira_model import GiraEvgLiveState
@@ -1338,11 +1338,11 @@ class GiraGatewayPanel:
                 else {
                     "program_addresses": S.GIRA_GATEWAY_CONFIRM_ADDRESSES,
                     "program_groups": S.DALI_CONFIRM_GROUPS,
-                    "reset": S.GIRA_DALI_CONFIRM_RESET_EVGS,
-                    "clear_groups": S.GIRA_DALI_CONFIRM_DELETE_GROUPS,
+                    "reset": M.GIRA_DALI_CONFIRM_RESET_EVGS,
+                    "clear_groups": M.GIRA_DALI_CONFIRM_DELETE_GROUPS,
                     "search": S.DALI_CONFIRM_POST
                     if state.partial
-                    else S.GIRA_DALI_CONFIRM_SEARCH_FULL,
+                    else M.GIRA_DALI_CONFIRM_SEARCH_FULL,
                     "scene_write": S.DALI_CONFIRM_SCENES,
                 }[state.pending]
             )
@@ -1378,13 +1378,13 @@ class GiraGatewayPanel:
             imgui.pop_id()
         for label, action, value in (
             (M.GIRA_DALI_IDENTIFY, "identify", 5),
-            (S.GIRA_DALI_EMERGENCY_IDENT, "emergency_identify", 5),
+            (M.GIRA_DALI_EMERGENCY_IDENT, "emergency_identify", 5),
             (M.DALI_SWITCH_ON, "switch", 1),
             (M.DALI_SWITCH_OFF, "switch", 0),
             (M.E64_BRIGHTNESS, "brightness", state.live_levels.brightness),
             (M.E64_COLOR_TEMPERATURE, "colour", 0),
-            (S.GIRA_DALI_READ_LIVE_STATE, "status", 0),
-            (S.GIRA_DALI_READ_LIVE_STATE + " (K)", "read_colour", 0),
+            (M.GIRA_DALI_READ_LIVE_STATE, "status", 0),
+            (M.GIRA_DALI_READ_LIVE_STATE + " (K)", "read_colour", 0),
         ):
             if state.profile.classic and action == "emergency_identify":
                 continue
@@ -1400,8 +1400,8 @@ class GiraGatewayPanel:
                 (M.DALI_SWITCH_OFF, "group_switch", 0),
                 (M.E64_BRIGHTNESS, "group_brightness", state.live_levels.brightness),
                 (M.E64_COLOR_TEMPERATURE, "group_colour", 0),
-                (S.GIRA_DALI_READ_LIVE_STATE, "group_read_brightness", 0),
-                (S.GIRA_DALI_READ_LIVE_STATE + " (K)", "group_read_colour", 0),
+                (M.GIRA_DALI_READ_LIVE_STATE, "group_read_brightness", 0),
+                (M.GIRA_DALI_READ_LIVE_STATE + " (K)", "group_read_colour", 0),
                 (M.GIRA_DALI_DIM_UP, "group_dim", 9),
                 (M.GIRA_DALI_DIM_DOWN, "group_dim", 1),
                 (M.DALI_STOP, "group_dim", 0),
@@ -1435,7 +1435,7 @@ class GiraGatewayPanel:
                 (M.DALI_STOP, "effect_stop", 0),
                 (M.GIRA_GATEWAY_STEP, "effect_step", state.test_step),
                 (S.GIRA_GATEWAY_ACCELERATION, "effect_speed", state.effect_speed),
-                (S.GIRA_DALI_READ_LIVE_STATE, "effect_status", 0),
+                (M.GIRA_DALI_READ_LIVE_STATE, "effect_status", 0),
             ):
                 if imgui.button(label + "###" + action):
                     self._bus(
@@ -1553,7 +1553,7 @@ class GiraGatewayPanel:
             (M.DALI_SWITCH_ON, 1, 1),
             (M.DALI_SWITCH_OFF, 1, 0),
             (M.DALI_BLINK, 2, state.blink_count),
-            (S.GIRA_DALI_EMERGENCY_IDENT, 3, 1),
+            (M.GIRA_DALI_EMERGENCY_IDENT, 3, 1),
         ):
             if state.profile.classic and function == 3:
                 continue

@@ -3497,10 +3497,6 @@ class ProjectStrings:
         )
 
     @property
-    def GIRA_DALI_READ_LIVE_STATE(self) -> str:
-        return _("Read Live State")
-
-    @property
     def GIRA_DALI_IN_SYNC(self) -> str:
         return _("Bus and project are in sync.")
 
@@ -3525,38 +3521,6 @@ class ProjectStrings:
         return _("Control Devices")
 
     @property
-    def GIRA_DALI_STATUS_MATCH(self) -> str:
-        return _("Synced")
-
-    @property
-    def GIRA_DALI_STATUS_ONLY_BUS(self) -> str:
-        return _("Only on bus")
-
-    @property
-    def GIRA_DALI_STATUS_ONLY_PROJECT(self) -> str:
-        return _("Only in project")
-
-    @property
-    def GIRA_DALI_STATUS_CHANGED(self) -> str:
-        return _("Changed")
-
-    @property
-    def GIRA_DALI_LAMP_ON(self) -> str:
-        return _("On")
-
-    @property
-    def GIRA_DALI_FAULT_GEAR(self) -> str:
-        return _("Gear fault")
-
-    @property
-    def GIRA_DALI_FAULT_LAMP(self) -> str:
-        return _("Lamp fault")
-
-    @property
-    def GIRA_DALI_FAULT_MISSING(self) -> str:
-        return _("Missing")
-
-    @property
     def GIRA_DALI_PROJECT_EDIT(self) -> str:
         return _("Edit Project Configuration")
 
@@ -3569,48 +3533,8 @@ class ProjectStrings:
         return _("Target Short Address")
 
     @property
-    def GIRA_DALI_CONFIRM_SEARCH_FULL(self) -> str:
-        return _(
-            "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
-        )
-
-    @property
-    def GIRA_DALI_CONFIRM_PROGRAM_GROUPS(self) -> str:
-        return _("Write the project group assignments to the DALI gateway?")
-
-    @property
-    def GIRA_DALI_CONFIRM_PROGRAM_ADDRESSES(self) -> str:
-        return _(
-            "Write the project short addresses and group assignments to the DALI gateway?"
-        )
-
-    @property
     def GIRA_GATEWAY_CONFIRM_ADDRESSES(self) -> str:
         return _("Write the project short addresses to the DALI gateway?")
-
-    @property
-    def GIRA_DALI_CONFIRM_DELETE_GROUPS(self) -> str:
-        return _("Delete all group assignments on this DALI line?")
-
-    @property
-    def GIRA_DALI_CONFIRM_RESET_EVGS(self) -> str:
-        return _(
-            "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
-        )
-
-    @property
-    def GIRA_DALI_CONFIRM_SEARCH_SENSORS_FULL(self) -> str:
-        return _("Re-discover all DALI-2 control devices on this line?")
-
-    @property
-    def GIRA_DALI_CONFIRM_RESET_SENSORS(self) -> str:
-        return _("Factory reset all DALI-2 control devices on this line?")
-
-    @property
-    def GIRA_DALI_CONFIRM_SEARCH_NEW(self) -> str:
-        return _(
-            "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
-        )
 
     @property
     def GIRA_DALI_GATEWAY_BUSY(self) -> str:
@@ -3620,12 +3544,6 @@ class ProjectStrings:
     def GIRA_DALI_SEARCH_WITHOUT_NUMBERS(self) -> str:
         return _(
             "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
-        )
-
-    @property
-    def GIRA_DALI_PROJECT_ID_MISMATCH(self) -> str:
-        return _(
-            "Bus Project ID differs from the saved project. Confirm before overwriting."
         )
 
     @property
@@ -3655,32 +3573,12 @@ class ProjectStrings:
         return _("Auto-identify selected control device")
 
     @property
-    def GIRA_DALI_EMERGENCY_IDENT(self) -> str:
-        return _("Emergency Ident")
-
-    @property
     def GIRA_DALI_COMPAT_MODE(self) -> str:
         return _("Compatibility mode")
 
     @property
     def GIRA_DALI_ADAPT_BRIGHTNESS(self) -> str:
         return _("Adapt brightness")
-
-    @property
-    def GIRA_DALI_FLAG_LIMIT_ERROR(self) -> str:
-        return _("Limit error")
-
-    @property
-    def GIRA_DALI_FLAG_FADE_RUNNING(self) -> str:
-        return _("Fading")
-
-    @property
-    def GIRA_DALI_FLAG_RESET_STATE(self) -> str:
-        return _("Reset state")
-
-    @property
-    def GIRA_DALI_FLAG_POWER_CYCLE(self) -> str:
-        return _("Power cycle")
 
     @property
     def GIRA_DALI_SHORT_ADDRESS(self) -> str:

@@ -364,7 +364,7 @@ _ON_THE_GATEWAY: list[Any] = [
     ("ecg", {}, M.DALI_STOP, 0, [2, *_bitmap(7), 0]),
     ("ecg", {}, M.DALI_SWITCH_ON, 0, [10, 8, 1]),
     ("ecg", {}, M.DALI_SWITCH_OFF, 0, [10, 8, 0]),
-    ("ecg", {}, S.GIRA_DALI_EMERGENCY_IDENT, 0, [3, *_bitmap(7), 1]),
+    ("ecg", {}, M.GIRA_DALI_EMERGENCY_IDENT, 0, [3, *_bitmap(7), 1]),
     ("ecg", {}, f"{M.DALI_STOP}##em_stop", 0, [3, *_bitmap(7), 0]),
     ("ecg", {_BRIGHTNESS: 100}, f"{S.E64_APPLY}##brightness", 0, [12, 8, 100]),
     (
@@ -431,22 +431,22 @@ _READS: list[Any] = [
 _COMMISSIONING: list[Any] = [
     # button, question (none: it starts at once), commands to the gateway
     (M.GIRA_DALI_SEARCH_NEW, "", [[1, 6, 0, 0]]),
-    (M.GIRA_DALI_SEARCH_FULL, S.GIRA_DALI_CONFIRM_SEARCH_FULL, [[1, 4, 0, 0]]),
-    (M.DALI_PROGRAM_GROUPS, S.GIRA_DALI_CONFIRM_PROGRAM_GROUPS, [[3, 255, 0, 0]]),
+    (M.GIRA_DALI_SEARCH_FULL, M.GIRA_DALI_CONFIRM_SEARCH_FULL, [[1, 4, 0, 0]]),
+    (M.DALI_PROGRAM_GROUPS, M.GIRA_DALI_CONFIRM_PROGRAM_GROUPS, [[3, 255, 0, 0]]),
     (
         M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES,
-        S.GIRA_DALI_CONFIRM_PROGRAM_ADDRESSES,
+        M.GIRA_DALI_CONFIRM_PROGRAM_ADDRESSES,
         [[4, 255, 0, 0], [3, 255, 0, 0]],
     ),
-    (M.GIRA_DALI_DELETE_GROUPS, S.GIRA_DALI_CONFIRM_DELETE_GROUPS, [[2, 0, 0, 0]]),
-    (M.GIRA_DALI_RESET_EVGS, S.GIRA_DALI_CONFIRM_RESET_EVGS, [[5, 0, 0, 0]]),
+    (M.GIRA_DALI_DELETE_GROUPS, M.GIRA_DALI_CONFIRM_DELETE_GROUPS, [[2, 0, 0, 0]]),
+    (M.GIRA_DALI_RESET_EVGS, M.GIRA_DALI_CONFIRM_RESET_EVGS, [[5, 0, 0, 0]]),
     (M.GIRA_DALI_SEARCH_SENSORS_NEW, "", [[9, 1, 0, 0]]),
     (
         M.GIRA_DALI_SEARCH_SENSORS_FULL,
-        S.GIRA_DALI_CONFIRM_SEARCH_SENSORS_FULL,
+        M.GIRA_DALI_CONFIRM_SEARCH_SENSORS_FULL,
         [[9, 0, 0, 0]],
     ),
-    (M.GIRA_DALI_RESET_SENSORS, S.GIRA_DALI_CONFIRM_RESET_SENSORS, [[11, 0, 0, 0]]),
+    (M.GIRA_DALI_RESET_SENSORS, M.GIRA_DALI_CONFIRM_RESET_SENSORS, [[11, 0, 0, 0]]),
 ]
 
 
@@ -719,18 +719,18 @@ async def test_the_question_warns_of_another_project_id(
     window.frame(button)
     told = [text for _, kind, text, _ in window.shown(S.DALI_CONFIRM_TITLE)]
     assert len(told) >= 3  # the question and two buttons
-    assert (S.GIRA_DALI_PROJECT_ID_MISMATCH in told) == warned
+    assert (M.GIRA_DALI_PROJECT_ID_MISMATCH in told) == warned
 
 
 async def test_the_live_state_is_read_for_every_ecg_shown(window: GiraWindow) -> None:
     set_line(window.values, {0: 0x111111, 5: 0x555555}, {})
-    window.frame(S.GIRA_DALI_READ_LIVE_STATE)
+    window.frame(M.GIRA_DALI_READ_LIVE_STATE)
     await window.execute(writes=False)
     assert [data[:2] for _, data in window.gateway.sent] == [
         bytes(d) for d in ([14, 1], [13, 1], [14, 6], [13, 6])
     ]
     window.frame()
-    assert window.messages.count(S.GIRA_DALI_LAMP_ON) == 2
+    assert window.messages.count(M.GIRA_DALI_LAMP_ON) == 2
 
 
 # --- the automatic functions -------------------------------------------------------------------
@@ -933,7 +933,7 @@ async def test_nothing_else_starts_while_something_runs(
         *[(button, skip) for t, button, skip, *_ in _READS if t == tab],
         *[(button, 0) for button, *_ in _COMMISSIONING],
         (M.SIEMENS_DALI_SCAN_BUS, 0),
-        (S.GIRA_DALI_READ_LIVE_STATE, 0),
+        (M.GIRA_DALI_READ_LIVE_STATE, 0),
         (S.GIRA_DALI_AUTO_BLINK, 0),
         (S.GIRA_DALI_AUTO_IDENTIFY, 0),
     ]
@@ -1228,7 +1228,7 @@ async def test_a_search_asks_for_another_project_id_also_after_a_download(
     window.project.dali_lamps.downloaded(30)
     window.frame(M.GIRA_DALI_SEARCH_NEW)
     assert window.clicked and not window.pending
-    assert S.GIRA_DALI_CONFIRM_SEARCH_NEW in window.messages
+    assert M.GIRA_DALI_CONFIRM_SEARCH_NEW in window.messages
 
 
 async def test_a_scan_from_before_a_download_is_not_saved(window: GiraWindow) -> None:
@@ -1248,8 +1248,8 @@ async def test_a_scan_from_before_a_download_is_not_saved(window: GiraWindow) ->
     for text in (
         S.GIRA_DALI_DIFFERS,
         S.GIRA_DALI_IN_SYNC,
-        S.GIRA_DALI_STATUS_CHANGED,
-        S.GIRA_DALI_STATUS_MATCH,
+        M.GIRA_DALI_STATUS_CHANGED,
+        M.GIRA_DALI_STATUS_MATCH,
     ):
         assert text not in window.messages
     assert S.GIRA_DALI_GROUPS_OUTDATED in window.messages
@@ -1295,7 +1295,7 @@ def test_without_a_connection_nothing_starts_and_the_window_says_so(
         *[(button, skip) for t, button, skip, *_ in _READS if t == tab],
         *[(button, 0) for button, *_ in _COMMISSIONING],
         (M.SIEMENS_DALI_SCAN_BUS, 0),
-        (S.GIRA_DALI_READ_LIVE_STATE, 0),
+        (M.GIRA_DALI_READ_LIVE_STATE, 0),
         (S.GIRA_DALI_AUTO_BLINK, 0),
         (S.GIRA_DALI_AUTO_IDENTIFY, 0),
     ]

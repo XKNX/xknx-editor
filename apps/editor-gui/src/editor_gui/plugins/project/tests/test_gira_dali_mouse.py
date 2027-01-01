@@ -21,12 +21,12 @@ def test_a_question_is_answered(mouse: Callable[..., MouseWindow]) -> None:
     for answer, started in ((S.DALI_CANCEL, 0), (S.DALI_CONTINUE, 1)):
         window.click(M.GIRA_DALI_RESET_EVGS)
         window.frames(8)  # until the dialog has its size and place
-        assert S.GIRA_DALI_CONFIRM_RESET_EVGS in window.messages
+        assert M.GIRA_DALI_CONFIRM_RESET_EVGS in window.messages
         # The window behind it takes no click.
         window.click(M.SIEMENS_DALI_SCAN_BUS)
         assert not window.pending
         window.click(answer)
-        assert S.GIRA_DALI_CONFIRM_RESET_EVGS not in window.messages
+        assert M.GIRA_DALI_CONFIRM_RESET_EVGS not in window.messages
         assert len(window.pending) == started
 
 

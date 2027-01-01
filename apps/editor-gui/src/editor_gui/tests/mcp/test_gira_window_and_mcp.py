@@ -83,7 +83,7 @@ async def test_an_old_scan_is_neither_saved_nor_programmed(
     assert (S.GIRA_DALI_GROUPS_OUTDATED in window.messages) is not renumbers
     assert (M.DALI_SCAN_OUTDATED in window.messages) is renumbers
     window.frame(M.DALI_PROGRAM_GROUPS)
-    assert (S.GIRA_DALI_CONFIRM_PROGRAM_GROUPS in window.messages) is not renumbers
+    assert (M.GIRA_DALI_CONFIRM_PROGRAM_GROUPS in window.messages) is not renumbers
     await _scan(window)
     # The project takes over the ECG the gateway has there now.
     window.frame(S.GIRA_DALI_SYNC_TO_PROJECT)

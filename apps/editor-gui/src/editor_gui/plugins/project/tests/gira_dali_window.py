@@ -9,12 +9,13 @@ import functools
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.theme import status_color
 from editor_gui.widgets.tabs import forget_shown_tab_bars
 from xknxeditor.app.plugins.project.messages import S as M
@@ -87,6 +88,7 @@ class GiraWindow:
         self.pending: list[tuple[Any, Callable[[], None], bool]] = []
         # What was queued: the device and its entry in the queue.
         self.queued: list[tuple[Any, QueueItem]] = []
+        self.connected = True
         self.run_with(runner or self.queue)
         self.tab = "ecg"
         # What is entered in a field (by its label) or chosen in a drop-down (by its index).
@@ -110,7 +112,13 @@ class GiraWindow:
 
     def run_with(self, runner: Any) -> None:
         """Start with a new panel, whose operations go to ``runner``."""
-        self.panel = GiraDaliPanel(runner, self.project)
+        plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+        plugin._api = SimpleNamespace(
+            project=self.project,
+            connection=SimpleNamespace(can_reach_bus=lambda: self.connected),
+        )
+        plugin._run_gira_dali = runner
+        self.plugin = plugin
 
     # --- what the last frame showed ----------------------------------------------------------
 
@@ -460,6 +468,7 @@ class GiraWindow:
     ) -> None:
         """Draw one frame. ``click`` is the label of what is clicked, after ``skip`` others with
         the same label; ``shown`` whether the tab is open; ``hover`` the text the mouse is over."""
+        self.connected = connected
         self._click = click
         self._skip = skip
         self._hover = hover
@@ -477,10 +486,10 @@ class GiraWindow:
         imgui.begin("DALI")
         if shown:
             self._sections = [""]
-            self.panel.render(self.device, connected=connected)
+            self.plugin._render_gira_dali_tab(self.device)
         imgui.end()
         imgui.end_frame()
-        self.panel.end_frame(connected=connected)
+        self.plugin._end_gira_dali_frame()
 
     async def scan(self) -> None:
         """Read the DALI line from the gateway and show it."""

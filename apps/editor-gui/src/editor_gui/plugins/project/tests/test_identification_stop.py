@@ -111,7 +111,7 @@ def test_the_window_leaves_nothing_blinking(
         window.inputs[address] = 6
         window.frame()
         editor.until(lambda: ended(3))
-        window.frame(S.GIRA_DALI_EMERGENCY_IDENT)
+        window.frame(M.GIRA_DALI_EMERGENCY_IDENT)
         assert window.clicked
         editor.until(lambda: ended(4))
         editor.project.close()

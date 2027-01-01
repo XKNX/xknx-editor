@@ -238,10 +238,10 @@ async def test_the_lamp_table_shows_the_project_and_the_gateway(
     await window.scan()
     found = ["7", "-", "0x777777", "DT6 LED", "-"]
     status = (
-        S.GIRA_DALI_STATUS_MATCH,
-        S.GIRA_DALI_STATUS_CHANGED,
-        S.GIRA_DALI_STATUS_ONLY_PROJECT,
-        S.GIRA_DALI_STATUS_ONLY_BUS,
+        M.GIRA_DALI_STATUS_MATCH,
+        M.GIRA_DALI_STATUS_CHANGED,
+        M.GIRA_DALI_STATUS_ONLY_PROJECT,
+        M.GIRA_DALI_STATUS_ONLY_BUS,
     )
     assert window.rows(_LAMPS) == [
         [*row, *unread, text]
@@ -256,11 +256,11 @@ async def test_the_lamp_table_tells_faults_and_the_tooltip_every_state(
     lamps = {sa: 0x100000 + sa for sa in range(6)}
     set_line(window.values, lamps, {})
     window.gateway = Lamps({0: 0x04, 2: 0x47, 3: 0x01, 4: 0xBC}, failing=(5,))
-    window.frame(S.GIRA_DALI_READ_LIVE_STATE)
+    window.frame(M.GIRA_DALI_READ_LIVE_STATE)
     await window.execute(writes=False)
     window.frame()
-    on, missing = S.GIRA_DALI_LAMP_ON, S.GIRA_DALI_FAULT_MISSING
-    gear, lamp = S.GIRA_DALI_FAULT_GEAR, S.GIRA_DALI_FAULT_LAMP
+    on, missing = M.GIRA_DALI_LAMP_ON, M.GIRA_DALI_FAULT_MISSING
+    gear, lamp = M.GIRA_DALI_FAULT_GEAR, M.GIRA_DALI_FAULT_LAMP
     assert [row[5:7] for row in window.rows(_LAMPS)] == [
         ["200", on],
         ["200", S.E64_OFF],
@@ -279,10 +279,10 @@ async def test_the_lamp_table_tells_faults_and_the_tooltip_every_state(
                 ", ".join(
                     (
                         on,
-                        S.GIRA_DALI_FLAG_LIMIT_ERROR,
-                        S.GIRA_DALI_FLAG_FADE_RUNNING,
-                        S.GIRA_DALI_FLAG_RESET_STATE,
-                        S.GIRA_DALI_FLAG_POWER_CYCLE,
+                        M.GIRA_DALI_FLAG_LIMIT_ERROR,
+                        M.GIRA_DALI_FLAG_FADE_RUNNING,
+                        M.GIRA_DALI_FLAG_RESET_STATE,
+                        M.GIRA_DALI_FLAG_POWER_CYCLE,
                     )
                 ),
             ],
@@ -375,10 +375,10 @@ async def test_the_project_ids_are_shown_and_compared(window: GiraWindow) -> Non
     assert not any(text.startswith(on_bus) for text in window.messages)
     await window.scan()
     assert {saved, f"{on_bus}2026-10-18 12:29:49"} <= set(window.messages)
-    assert S.GIRA_DALI_PROJECT_ID_MISMATCH not in window.messages
+    assert M.GIRA_DALI_PROJECT_ID_MISMATCH not in window.messages
     window.gateway._tables[11, PID_PROJECT_DEVICE_ID] = (bytes(6), 6)
     await window.scan()
-    assert {saved, f"{on_bus}-", S.GIRA_DALI_PROJECT_ID_MISMATCH} <= set(
+    assert {saved, f"{on_bus}-", M.GIRA_DALI_PROJECT_ID_MISMATCH} <= set(
         window.messages
     )
 
@@ -514,7 +514,7 @@ async def test_live_values_belong_to_their_line_until_the_next_scan(
 ) -> None:
     set_line(window.values, {0: 0x111111}, {})
     add_second_line(window)
-    for button, skip in ((S.GIRA_DALI_READ_LIVE_STATE, 0), (_READ, 0), (_READ, 1)):
+    for button, skip in ((M.GIRA_DALI_READ_LIVE_STATE, 0), (_READ, 0), (_READ, 1)):
         window.frame(button, skip=skip)
         await window.execute(writes=False)
     window.tab = "groups"
@@ -529,7 +529,7 @@ async def test_live_values_belong_to_their_line_until_the_next_scan(
             status.append(len(_status(window)))
         return window.rows(_LAMPS)[0][5:7], status[0], status[1]
 
-    read, nothing = (["200", S.GIRA_DALI_LAMP_ON], 3, 1), (["-", "-"], 0, 0)
+    read, nothing = (["200", M.GIRA_DALI_LAMP_ON], 3, 1), (["-", "-"], 0, 0)
     assert shown() == read
     for line, expected in ((1, nothing), (0, read)):
         window.inputs[LINE] = line
@@ -579,7 +579,7 @@ def test_the_project_is_read_again_only_after_a_change(window: GiraWindow) -> No
 
 _TOOLBAR = (
     M.SIEMENS_DALI_SCAN_BUS,
-    S.GIRA_DALI_READ_LIVE_STATE,
+    M.GIRA_DALI_READ_LIVE_STATE,
     f"{M.DALI_ALL_ON}##toolbar_all_on",
     f"{M.DALI_ALL_OFF}##toolbar_all_off",
     S.GIRA_DALI_SYNC_TO_PROJECT,

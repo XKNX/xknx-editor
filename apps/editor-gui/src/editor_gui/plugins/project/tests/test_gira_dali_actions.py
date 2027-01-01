@@ -61,9 +61,9 @@ async def test_programming_requires_confirmation_and_syncs_readback(
 ) -> None:
     button = M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES if addresses else M.DALI_PROGRAM_GROUPS
     prompt = (
-        S.GIRA_DALI_CONFIRM_PROGRAM_ADDRESSES
+        M.GIRA_DALI_CONFIRM_PROGRAM_ADDRESSES
         if addresses
-        else S.GIRA_DALI_CONFIRM_PROGRAM_GROUPS
+        else M.GIRA_DALI_CONFIRM_PROGRAM_GROUPS
     )
     window.frame(button)
     assert prompt in window.messages
@@ -181,7 +181,7 @@ async def test_live_read_failure_is_visible_until_retry(
         assert M.E64_STATUS in window.messages
         with pytest.raises(TimeoutError):
             await window.execute(writes=False)
-    window.frame(S.GIRA_DALI_READ_LIVE_STATE)
+    window.frame(M.GIRA_DALI_READ_LIVE_STATE)
     assert "Gateway timed out" in window.messages
     await window.execute(writes=False)
     window.frame()
@@ -210,8 +210,8 @@ async def test_window_search_new_warns_on_project_id_mismatch(
     window.frame(M.SIEMENS_DALI_SCAN_BUS)
     await window.execute(writes=False)
     window.frame(M.GIRA_DALI_SEARCH_NEW)
-    assert S.GIRA_DALI_PROJECT_ID_MISMATCH in window.messages
-    assert S.GIRA_DALI_CONFIRM_SEARCH_NEW in window.messages
+    assert M.GIRA_DALI_PROJECT_ID_MISMATCH in window.messages
+    assert M.GIRA_DALI_CONFIRM_SEARCH_NEW in window.messages
     window.frame(S.DALI_CANCEL)
     assert not window.pending and not window.gateway.writes
     window.frame(M.GIRA_DALI_SEARCH_NEW)

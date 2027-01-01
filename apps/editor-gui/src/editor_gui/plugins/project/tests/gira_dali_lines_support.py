@@ -213,7 +213,7 @@ async def show_everything(window: GiraWindow) -> None:
     }
     set_bus(window, {0: 0x111111, 7: 0x777777}, groups, {7: led})
     await window.scan()
-    for button in (S.GIRA_DALI_READ_LIVE_STATE, M.E64_BUS_ACTIONS["read"]):
+    for button in (M.GIRA_DALI_READ_LIVE_STATE, M.E64_BUS_ACTIONS["read"]):
         window.frame(button)
         await window.execute(writes=False)
     window.inputs[f"{M.CONFIGURE_NAME}##edit_name"] = "Mirror left"

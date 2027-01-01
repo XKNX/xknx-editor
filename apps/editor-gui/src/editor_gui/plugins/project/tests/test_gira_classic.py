@@ -275,7 +275,7 @@ def test_classic_panel_renders_only_supported_controls(project, monkeypatch):
             imgui.end_frame()
         assert not panel._state(device).error
         assert S.GIRA_GATEWAY_CONTINUOUS_BLINK in labels
-        assert S.GIRA_DALI_EMERGENCY_IDENT not in labels
+        assert M.GIRA_DALI_EMERGENCY_IDENT not in labels
         assert not any(label.startswith(M.E64_EFFECTS) for label in labels)
         assert not any(label.startswith(M.E64_COLOR_TEMPERATURE) for label in labels)
         assert M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES.removesuffix("…") not in labels

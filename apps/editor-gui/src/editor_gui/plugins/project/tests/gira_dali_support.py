@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
 from types import SimpleNamespace
 from typing import Any
 
@@ -126,6 +127,7 @@ def _project_svc(
         generation=1,
         revision=1,
         dali_lamps=LampNumbers(),
+        reading=lambda: nullcontext(True),
         find_device_by_node_id=lambda nid: device if nid == 30 else None,
         edit_params=edit_params,
         pending_downloads=lambda: {30: ("parameters",)} if recorded else {},
