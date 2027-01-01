@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from xknxeditor.app import running_tasks
 from xknxeditor.app.dali_lamps import LampNumbers
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.project.abb_ibus.strings import S, label
@@ -628,19 +629,6 @@ class AbbIbusSessions:
         return session
 
 
-def _in_thread[T](work: Callable[[], T]) -> Future[T]:
-    future: Future[T] = Future()
-
-    def run() -> None:
-        try:
-            future.set_result(work())
-        except BaseException as exc:
-            future.set_exception(exc)
-
-    threading.Thread(target=run, name="ibus-descriptions", daemon=True).start()
-    return future
-
-
 @dataclass
 class DescriptionLoader:
     """Loads device descriptions from a file of the i-bus Tool, read in a thread."""
@@ -656,7 +644,9 @@ class DescriptionLoader:
 
     def start(self, path: str) -> None:
         self.message = ""
-        self._reading = _in_thread(functools.partial(read_descriptions, path))
+        self._reading = running_tasks.start_result(
+            functools.partial(read_descriptions, path), name="ibus-descriptions"
+        )
 
     def update(self) -> None:
         """Load what was read, once the file is read."""

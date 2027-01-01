@@ -3,6 +3,7 @@ the sorting changes, not every frame."""
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
@@ -16,6 +17,7 @@ from editor_gui.plugins.project.tests.application_change_support import _setup
 from editor_gui.plugins.project.ui import project_log
 from editor_gui.plugins.project.ui.project_log import ProjectLogPanel, _trace_assembly
 from xknxeditor.app.plugins.project.service import ProjectTrace
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.proj import KeyExtractionError, reset_trace_key, set_trace_key
 from xknxeditor.proj.models import ProjectTrace as StoredTrace
 
@@ -110,30 +112,6 @@ def test_the_assembly_among_the_files_chosen() -> None:
     )
     assert _trace_assembly(["/files/knx.ets.common.dll"]) == "/files/knx.ets.common.dll"
     assert _trace_assembly(["/files/other.dll"]) == "/files/other.dll"
-
-
-def test_a_missing_log4net_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
-    def extract(path: str, *, build_dir: Path) -> tuple[bytes, bytes, str]:
-        raise KeyExtractionError(
-            "extractor failed: System.IO.FileNotFoundException: Could not load file or "
-            "assembly 'log4net, Version=3.0.3.0'"
-        )
-
-    monkeypatch.setattr(project_log, "extract_trace_key", extract)
-    monkeypatch.setattr(project_log.threading, "Thread", _Inline)
-    panel = ProjectLogPanel(_traces)
-    panel._start_extraction("/files/Knx.Ets.Common.dll")
-    assert panel._result_error == S.PROJECT_LOG_NEEDS_LOG4NET
-
-
-class _Inline:
-    """A thread that runs its work at once."""
-
-    def __init__(self, target, daemon: bool) -> None:
-        self._target = target
-
-    def start(self) -> None:
-        self._target()
 
 
 def test_the_date_is_shown_in_local_time_in_the_regional_formats(
@@ -318,11 +296,21 @@ def test_only_the_entries_in_view_are_drawn(log_text: list[str]) -> None:
 @pytest.fixture
 def extraction(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     """The key extraction without the tools and the files it needs; ``answer`` is what comes out,
-    ``saved`` the keys stored, ``asked`` the assemblies read."""
-    state = SimpleNamespace(answer=None, saved=[], asked=[], chosen=["/x/common.dll"])
+    ``saved`` the keys stored, ``asked`` the assemblies read. It waits for ``go``, and ``busy``
+    tells whether the last frame showed it running."""
+    state = SimpleNamespace(
+        answer=None,
+        saved=[],
+        asked=[],
+        chosen=["/x/common.dll"],
+        go=threading.Event(),
+        busy=False,
+    )
+    state.go.set()
 
     def extract(path: str, *, build_dir: Path) -> tuple[bytes, bytes, str]:
         state.asked.append(path)
+        assert state.go.wait(60)
         if isinstance(state.answer, Exception):
             raise state.answer
         return state.answer
@@ -335,11 +323,28 @@ def extraction(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     monkeypatch.setattr(project_log, "default_trace_dll_path", lambda: "")
     monkeypatch.setattr(project_log.file_dialogs, "open_file", dialog)
     monkeypatch.setattr(project_log, "extract_trace_key", extract)
-    monkeypatch.setattr(project_log.threading, "Thread", _Inline)
+    draw_disabled = imgui.text_disabled
+
+    def text_disabled(text: str) -> None:
+        state.busy = state.busy or text == S.PROJECT_LOG_EXTRACTING
+        draw_disabled(text)
+
+    monkeypatch.setattr(imgui, "text_disabled", text_disabled)
     monkeypatch.setattr(
         project_log.trace_key, "save_key", lambda *key: state.saved.append(key)
     )
     return state
+
+
+def _extracted(panel: ProjectLogPanel, extraction: SimpleNamespace) -> None:
+    """Draw until the chosen assembly is read and what came out is shown."""
+
+    def frame() -> None:
+        extraction.busy = False
+        _draw_log(panel)
+
+    frame()
+    wait_until(lambda: not extraction.busy, "the end of the extraction", step=frame)
 
 
 def test_an_extracted_key_is_stored_and_its_button_goes(
@@ -360,10 +365,16 @@ def test_an_extracted_key_is_stored_and_its_button_goes(
     panel = ProjectLogPanel(_traces)
     _draw_log(panel)
     assert buttons == [S.PROJECT_LOG_EXTRACT]
+    buttons.clear()
+    extraction.go.clear()
     _draw_log(panel)
+    assert extraction.busy and buttons == []  # no second one meanwhile
+    assert extraction.saved == []
+    extraction.go.set()
+    _extracted(panel, extraction)
     assert extraction.asked == ["/x/common.dll"]
     assert extraction.saved == [(b"key", b"iv", "marker")]
-    assert not panel._extracting
+    assert buttons[-1] == S.PROJECT_LOG_EXTRACT
     monkeypatch.setattr(project_log, "trace_key_available", lambda: True)
     buttons.clear()
     _draw_log(panel)
@@ -375,8 +386,15 @@ def test_an_extracted_key_is_stored_and_its_button_goes(
     [
         (KeyExtractionError("no key inside"), "KeyExtractionError: no key inside"),
         (TimeoutError(), "TimeoutError"),
+        (
+            KeyExtractionError(
+                "extractor failed: System.IO.FileNotFoundException: Could not load file or "
+                "assembly 'log4net, Version=3.0.3.0'"
+            ),
+            S.PROJECT_LOG_NEEDS_LOG4NET,
+        ),
     ],
-    ids=["text", "no text"],
+    ids=["text", "no text", "without log4net"],
 )
 def test_a_failed_extraction_is_told_and_can_be_repeated(
     log_text: list[str],
@@ -387,12 +405,11 @@ def test_a_failed_extraction_is_told_and_can_be_repeated(
     extraction.answer = error
     panel = ProjectLogPanel(_traces)
     panel._begin_extract()
-    _draw_log(panel)
+    _extracted(panel, extraction)
     assert panel._error == text
-    assert not panel._extracting
     extraction.answer = (b"key", b"iv", "marker")
     panel._begin_extract()
-    _draw_log(panel)
+    _extracted(panel, extraction)
     assert panel._error is None
     assert len(extraction.saved) == 1
 
@@ -403,6 +420,6 @@ def test_a_canceled_file_dialog_starts_nothing(
     extraction.chosen = []
     panel = ProjectLogPanel(_traces)
     panel._begin_extract()
-    _draw_log(panel)
+    _extracted(panel, extraction)
     assert extraction.asked == []
     assert panel._dialog is None

@@ -14,7 +14,6 @@ from imgui_bundle import imgui
 from editor_gui import web
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import function_suggestions
-from xknxeditor.app.plugins.project import function_search
 from xknxeditor.app.plugins.project.function_search import FunctionSearcher
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
@@ -681,7 +680,7 @@ def test_a_search_stops_when_it_is_cancelled(user: _User) -> None:
 
 
 def test_the_searcher_waits_for_a_closed_project(user: _User) -> None:
-    searcher = FunctionSearcher(user.project, function_search._start_worker)
+    searcher = FunctionSearcher(user.project)
     user.project.close()
     assert not searcher.update()
     assert searcher.found is None and user.project.capture_function_search() is None

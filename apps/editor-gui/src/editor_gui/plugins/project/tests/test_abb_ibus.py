@@ -1,6 +1,5 @@
 """The ABB i-bus tab: operations, the tab's rendering and dialogs."""
 
-from concurrent.futures import Future
 from types import SimpleNamespace
 
 import pytest
@@ -32,6 +31,7 @@ from xknxeditor.app.programming_abb_ibus import (
     DESCRIPTIONS_FILE,
     report_text,
 )
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.vendor.ibus import _epos, missing_descriptions, sahs
 from xknxeditor.vendor.ibus.model import (
     Action,
@@ -412,20 +412,15 @@ def _load(monkeypatch, panel, target, read):
         f"{prefix}.file_dialogs.open_file", lambda *_, **__: _Chosen(["tool.msi"])
     )
     monkeypatch.setattr(f"{session}.read_descriptions", read)
-
-    def now(work):
-        future = Future()
-        try:
-            future.set_result(work())
-        except Exception as exc:
-            future.set_exception(exc)
-        return future
-
-    monkeypatch.setattr(f"{session}._in_thread", now)
     _click(monkeypatch, S.LOAD_DESCRIPTIONS)
     _render(panel, target, frames=1)
     monkeypatch.setattr(imgui, "button", lambda *_: False)
     _render(panel, target, frames=1)
+    wait_until(
+        lambda: not panel._loader.reading,
+        "the file to be read",
+        step=lambda: _render(panel, target, frames=1),
+    )
 
 
 def test_the_descriptions_a_device_lacks_are_loaded_and_kept(
