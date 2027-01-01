@@ -40,7 +40,7 @@ from xknxeditor.app.plugins.bus_diagram.flow import (
     Scope,
     build_flow,
     chosen_device,
-    main_of,
+    main_groups,
 )
 
 # Unscaled geometry: margins, the column titles above, the three columns and the gaps for the links.
@@ -101,7 +101,7 @@ def _links_to_draw(
     others: list[tuple[NodeKey, NodeKey, int]] = []
     lit: list[tuple[NodeKey, NodeKey, int]] = []
     for link in layout.edges:
-        source, target, _main = link
+        source, target, _color = link
         y0, y1 = nodes[source].y, nodes[target].y
         if (y0 < first_y and y1 < first_y) or (y0 > last_y and y1 > last_y):
             continue
@@ -181,7 +181,7 @@ class LinkView:
                     candidate = Scope("room", key)
                     if combo_entry(f"{label}##{key}", scope == candidate):
                         self.show(candidate)
-            mains = sorted({main_of(h.address) for h in hubs if len(h.members) > 1})
+            mains = main_groups(hubs)
             if mains:
                 imgui.separator_text(S.BUS_DIAGRAM_SCOPE_MAINS)
                 for main in mains:
@@ -559,7 +559,7 @@ class LinkView:
                 )
 
         # Links first, the highlighted ones last (on top).
-        for source, target, main in _links_to_draw(
+        for source, target, color in _links_to_draw(
             layout, nodes, focus, first_y, last_y
         ):
             a, b = nodes[source], nodes[target]
@@ -569,7 +569,7 @@ class LinkView:
                 continue
             on = bool(focus) and source in focus and target in focus
             alpha = 1.0 if on else 0.08 if focus else 0.45
-            col = palette.hue(main, alpha)
+            col = palette.hue(color, alpha)
             dx = (p3.x - p0.x) * 0.5
             dl.add_bezier_cubic(
                 p0,
@@ -772,15 +772,17 @@ class LinkView:
         text_pos = imgui.ImVec2(p0.x + _TEXT_PAD * z, p0.y + 3 * z)
         if n.column == 1:
             rounding = _BOX_H / 2 * z
-            dl.add_rect_filled(p0, p1, palette.hue(n.main, 0.16 * fade), rounding)
+            dl.add_rect_filled(p0, p1, palette.hue(n.color, 0.16 * fade), rounding)
             dl.add_rect(
                 p0,
                 p1,
-                palette.hue(n.main, fade),
+                palette.hue(n.color, fade),
                 rounding,
                 thickness=2.0 if hovered else 1.0,
             )
-            dl.add_text(font, font_size, text_pos, palette.hue(n.main, fade), n.address)
+            dl.add_text(
+                font, font_size, text_pos, palette.hue(n.color, fade), n.address
+            )
             offset = self._text_width(n.address) + 8
             # A little spare room: text drawn at another zoom is not exactly as wide.
             room = _COL_W - 3 * _TEXT_PAD - offset

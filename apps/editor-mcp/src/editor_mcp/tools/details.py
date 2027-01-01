@@ -937,7 +937,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           group objects send or receive on;
         - a group address (group_address_id, or group_address: a printed address like "10/1/2"):
           that one, also with a single device;
-        - main_group (e.g. 1): the group addresses of that main group;
+        - main_group (e.g. 1): the group addresses of that main group (refused in a project with
+          free group addresses, which has no main groups);
         - space_id (from project_spaces): the group addresses of the devices placed directly in
           that space.
         Except for a single group address, group addresses with only one device are left out
@@ -1006,6 +1007,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     require_group_address_id(project, group_address_id, group_address),
                 )
             elif main_group is not None:
+                from xknxeditor.proj.core.addressing import GroupAddressStyle
+
+                if project.group_address_style is GroupAddressStyle.FREE:
+                    raise ToolError(
+                        "the project has free group addresses, which are in no main group; "
+                        "leave main_group out"
+                    )
                 scope = Scope("main", main_group)
             elif space_id is not None:
                 placed = _space_devices(project.get_space_tree(), space_id)
