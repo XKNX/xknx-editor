@@ -7538,3 +7538,6 @@ msgstr "Grupurile nu au fost scrise: gateway-ul are aceste balasturi ale proiect
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Grupurile nu au fost scrise: gateway-ul nu cunoaște aceste balasturi ale proiectului: {addresses}. Scanați magistrala și sincronizați-o în proiect, apoi verificați grupurile, numele și dispozitivele individuale."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "O configurație a plugin-ului producătorului poate fi încărcată doar printr-o programare completă."

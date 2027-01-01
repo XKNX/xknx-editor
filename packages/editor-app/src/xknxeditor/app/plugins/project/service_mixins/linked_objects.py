@@ -13,6 +13,7 @@ from xknxeditor.app.concurrency import (
     revision_cached_by_args,
 )
 from xknxeditor.app.device import (
+    Device,
     UnloadedDevice,
     address_order,
     com_object_display_name,
@@ -20,7 +21,6 @@ from xknxeditor.app.device import (
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 
 if TYPE_CHECKING:
-    from xknxeditor.app.device import Device
     from xknxeditor.proj.core.service import DeviceLinkInfo
 
 __all__ = [
@@ -59,13 +59,16 @@ class LinkedGroupObject:
 class LinkedDevice:
     """A device with a group object linked with one of several group addresses. ``pending``: the
     parts it needs a download for (``pending_downloads``); ``obstacle``: why it cannot be
-    programmed, None when it can."""
+    programmed, None when it can. ``full_only``: a partial download of it is refused, as its
+    configuration from a manufacturer's plugin is only loaded as a whole (see
+    ``_takes_only_full_download``)."""
 
     node_id: int
     individual_address: str
     name: str
     pending: tuple[str, ...]
     obstacle: Literal["no_product_data", "no_application", "no_address"] | None
+    full_only: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,6 +161,9 @@ class LinkedObjectsMixin(Declared):
                 continue
             _index, device = devices[node_id]
             address = device.individual_address or ""
+            full_only = isinstance(device, Device) and self._takes_only_full_download(
+                device
+            )
             found.append(
                 LinkedDevice(
                     node_id=node_id,
@@ -171,10 +177,29 @@ class LinkedObjectsMixin(Declared):
                     else None
                     if address
                     else "no_address",
+                    full_only=full_only,
                 )
             )
         found.sort(key=lambda d: (address_order(d.individual_address), d.node_id))
         return tuple(found)
+
+    def _takes_only_full_download(self, device: Device) -> bool:
+        """Whether what a partial download of the device would load now is not allowed for it.
+
+        The menu asks in the window's frames, so no application is loaded only for this: a device
+        whose application is not loaded and that has no configuration of such a plugin counts as
+        one that takes every scope. The download checks it again when it starts."""
+        from xknxeditor.app.plugin_providers import providers
+        from xknxeditor.download.scope import DownloadScope
+
+        if device.app is None:
+            return False
+        if not device.app.loaded:
+            configurations = {p.blob_name for p in providers()}
+            if all(row.name not in configurations for row in device.binary_data):
+                return False
+        scope = self.download_parts(device.node_id, DownloadScope.PARTIAL).scope
+        return not self.allows_scope(device, scope)
 
     @io_guarded(dict)
     @revision_cached

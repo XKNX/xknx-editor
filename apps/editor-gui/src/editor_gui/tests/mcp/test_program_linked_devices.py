@@ -4,6 +4,7 @@ addresses, as "Program Linked Devices" in the window does. Nothing reaches a bus
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -13,6 +14,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from editor_gui.tests.mcp.operations_support import _setup
+from xknxeditor.download.scope import DownloadScope
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -159,3 +161,29 @@ async def test_without_the_operations_queue_it_is_refused(
         await _linked(client, tmp_path)
         with pytest.raises(ToolError, match="Operations panel"):
             await client.call_tool(_TOOL, {"group_address": "0/0/1"})
+
+
+async def test_a_device_that_takes_only_a_full_download_is_left_out_of_a_partial_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx, mcp, _plugin, _started = _setup(tmp_path)
+    _reachable(ctx, monkeypatch)
+    async with Client(mcp) as client:
+        nodes, _groups = await _linked(client, tmp_path)
+        only_full = SimpleNamespace(download_scopes=(DownloadScope.FULL,))
+        monkeypatch.setattr(
+            ctx.api.project,
+            "plugin_capabilities",
+            lambda device: only_full if device.node_id == nodes[0] else None,
+        )
+        ctx.api.project.record_download(nodes[0], "full")
+        result = await _data(client, _TOOL, group_address="0/0/1")
+        assert [e["node_id"] for e in result["operations"]] == [nodes[1]]
+        (left_out,) = result["left_out"]
+        assert (left_out["node_id"], left_out["reason"]) == (
+            nodes[0],
+            "only_full_download",
+        )
+        result = await _data(client, _TOOL, group_address="0/0/1", scope="FULL")
+        assert result["left_out"] == []
+        assert nodes[0] in [e["node_id"] for e in result["operations"]]

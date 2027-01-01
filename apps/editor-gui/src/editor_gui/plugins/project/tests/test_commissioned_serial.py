@@ -37,6 +37,7 @@ def _recorded(
         project=SimpleNamespace(
             download_generation=1,
             require_unchanged=lambda: None,
+            allows_scope=lambda _d, _scope: True,
             get_device_info=lambda n: None,
             find_device_by_node_id=lambda node_id: device,
             download_tool_key=lambda d: None,
@@ -111,6 +112,7 @@ def test_a_taken_over_serial_number_queues_the_download_again(at_address: bool) 
         project=SimpleNamespace(
             download_generation=1,
             require_unchanged=lambda: None,
+            allows_scope=lambda _d, _scope: True,
             get_device_info=lambda n: None,
             find_device_by_node_id=lambda node_id: device,
             download_tool_key=lambda d: None,

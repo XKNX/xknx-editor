@@ -2913,6 +2913,12 @@ class ProjectMessages:
         )
 
     @property
+    def ONLY_FULL_DOWNLOAD(self) -> str:
+        return _(
+            "A configuration of the manufacturer's plugin can only be loaded with a full download."
+        )
+
+    @property
     def OPERATION_DOWNLOADING(self) -> str:
         return _("Downloading")
 

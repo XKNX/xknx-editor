@@ -877,3 +877,25 @@ def test_ip_discovery_after_download_updates_only_on_a_matching_answer(
         project.record_found_ip.assert_called_once_with(7, "192.0.2.7")
     else:
         project.record_found_ip.assert_not_called()
+
+
+@pytest.mark.parametrize("test", [False, True])
+def test_a_scope_the_device_does_not_allow_is_refused_before_the_bus(
+    test: bool,
+) -> None:
+    service, project, connection = _setup()
+    project.download_parts.return_value = PartialDownload(
+        DownloadScope.GROUP_COMMUNICATION
+    )
+    project.allows_scope.return_value = False
+    item = service.enqueue_program(
+        7, DownloadScope.PARTIAL, origin=ORIGIN_MCP, test=test
+    )
+    assert item is not None
+    assert (item.state, item.message) == (OperationState.FAILED, S.ONLY_FULL_DOWNLOAD)
+    (device,) = project.devices
+    project.allows_scope.assert_called_once_with(
+        device, DownloadScope.GROUP_COMMUNICATION
+    )
+    connection.program_device.assert_not_called()
+    connection.evaluate_device.assert_not_called()

@@ -7405,3 +7405,6 @@ msgstr "Grupet nuk u shkruan: porta i ka këta ECG të projektit në adresa të 
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Grupet nuk u shkruan: porta nuk i njeh këta ECG të projektit: {addresses}. Skanoni busin dhe sinkronizojeni me projektin, pastaj kontrolloni grupet, emrat dhe pajisjet e vetme."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "Një konfigurim i plugin-it të prodhuesit mund të ngarkohet vetëm me një programim të plotë."

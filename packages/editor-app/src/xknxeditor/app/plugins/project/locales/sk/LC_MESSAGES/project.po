@@ -7538,3 +7538,6 @@ msgstr "Skupiny neboli zapísané: brána má tieto predradníky projektu na in�
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Skupiny neboli zapísané: brána nepozná tieto predradníky projektu: {addresses}. Naskenujte zbernicu a synchronizujte ju do projektu, potom skontrolujte skupiny, názvy a jednotlivé zariadenia."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "Konfiguráciu pluginu výrobcu možno nahrať iba úplným nahratím."

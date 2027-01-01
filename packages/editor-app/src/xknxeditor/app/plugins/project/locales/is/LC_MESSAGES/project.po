@@ -7425,3 +7425,6 @@ msgstr "Hópar ekki skrifaðir: gáttin er með þessa straumfesta verkefnisins 
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Hópar ekki skrifaðir: gáttin þekkir ekki þessa straumfesta verkefnisins: {addresses}. Skannaðu brautina og samstilltu hana við verkefnið, athugaðu síðan hópa, heiti og stök tæki."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "Stillingar úr viðbót framleiðandans er aðeins hægt að hlaða með fullri niðurhleðslu."

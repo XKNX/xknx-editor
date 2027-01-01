@@ -7519,3 +7519,6 @@ msgstr "Gruppi non scritti: il gateway ha questi alimentatori del progetto su al
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Gruppi non scritti: il gateway non conosce questi alimentatori del progetto: {addresses}. Scansionare il bus e sincronizzarlo nel progetto, poi controllare gruppi, nomi e dispositivi singoli."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "Una configurazione del plugin del costruttore può essere caricata solo con una programmazione completa."

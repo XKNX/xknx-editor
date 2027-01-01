@@ -524,6 +524,7 @@ def test_the_operation_notes_at_its_start_that_no_key_is_used(
         project=SimpleNamespace(
             find_device_by_node_id=lambda _node: device,
             require_unchanged=lambda: None,
+            allows_scope=lambda _device, _scope: True,
             download_tool_key=lambda _device: tool_key,
         ),
     )

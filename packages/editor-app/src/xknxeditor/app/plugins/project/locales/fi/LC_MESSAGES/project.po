@@ -7399,3 +7399,6 @@ msgstr "Ryhmiä ei kirjoitettu: yhdyskäytävässä näillä projektin liitänt�
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Ryhmiä ei kirjoitettu: yhdyskäytävä ei tunne näitä projektin liitäntälaitteita: {addresses}. Skannaa väylä ja synkronoi se projektiin, ja tarkista sitten ryhmät, nimet ja yksittäiset laitteet."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "Valmistajan laajennuksen määritys voidaan ladata vain täydellä latauksella."
