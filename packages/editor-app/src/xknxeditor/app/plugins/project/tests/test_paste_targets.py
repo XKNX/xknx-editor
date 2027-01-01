@@ -10,6 +10,11 @@ import pytest
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.extended_copy import (
+    CopyOptionsError,
+    ExtendedCopyOptions,
+    SourceKind,
+)
 from xknxeditor.app.plugins.project.paste import (
     _ALLOWED_TARGETS,
     PasteError,
@@ -18,6 +23,7 @@ from xknxeditor.app.plugins.project.paste import (
     TargetKind,
 )
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
 
 _APP_ID = "M-0008_A-7072-21-5CC3-O000A"
@@ -302,3 +308,91 @@ def test_device_without_target_makes_no_group_for_new_addresses(
 
     assert raised.value.reason == "target"
     assert _state(proj) == before
+
+
+def test_group_addresses_are_not_pasted_into_a_main_group_of_three_levels(
+    project_with_all_kinds: tuple[
+        ProjectService, dict[PasteKind, int], dict[TargetKind, int]
+    ],
+) -> None:
+    proj, sources, targets = project_with_all_kinds
+    _redo_branch(proj)
+    before = _state(proj)
+    light, main = sources["group_address"], targets["group_range"]
+
+    with pytest.raises(PasteError) as raised:
+        proj.paste(
+            "group_address", [light], PasteTarget("group_range", main), PasteOptions()
+        )
+
+    assert raised.value.reason == "target"
+    assert _state(proj) == before
+    # The same words as for moving it there.
+    assert raised.value.text == "this group holds no group addresses"
+    assert proj.move_group_address(light, main) == raised.value.text
+
+    (copy,) = proj.paste(
+        "group_address",
+        [light],
+        PasteTarget("group_range", sources["group_range"]),
+        PasteOptions(),
+    )
+    info = proj.get_group_address(copy)
+    assert info is not None
+    assert (info.address, info.name) == ("1/1/0", "Light")
+
+
+@pytest.mark.parametrize(
+    ("style", "address", "copied"),
+    [
+        (GroupAddressStyle.TWO_LEVEL, "1/5", "1/0"),
+        (GroupAddressStyle.FREE, "5", "1"),
+    ],
+)
+def test_group_addresses_are_pasted_into_a_top_group_of_the_other_styles(
+    tmp_path: Path, style: GroupAddressStyle, address: str, copied: str
+) -> None:
+    proj = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    proj.set_logger(Logger(LogService(), "project"))
+    proj.new(tmp_path / "p.xknx", group_address_style=style)
+    light = proj.create_group_address(address, "Light")
+    assert light is not None
+    (group,) = proj.get_group_range_tree()
+
+    (copy,) = proj.paste(
+        "group_address",
+        [light],
+        PasteTarget("group_range", group.id),
+        PasteOptions(),
+    )
+
+    info = proj.get_group_address(copy)
+    assert info is not None
+    assert (info.address, info.name) == (copied, "Light")
+
+
+def test_an_extended_copy_follows_the_same_rule(
+    project_with_all_kinds: tuple[
+        ProjectService, dict[PasteKind, int], dict[TargetKind, int]
+    ],
+) -> None:
+    proj, sources, targets = project_with_all_kinds
+    before = _state(proj)
+    light = sources["group_address"]
+
+    with pytest.raises(CopyOptionsError, match="go to a middle group"):
+        proj.extended_copy(
+            [light],
+            ExtendedCopyOptions(
+                source=SourceKind.GROUP_ADDRESSES, target_id=targets["group_range"]
+            ),
+        )
+
+    assert _state(proj) == before
+    created = proj.extended_copy(
+        [light],
+        ExtendedCopyOptions(
+            source=SourceKind.GROUP_ADDRESSES, target_id=sources["group_range"]
+        ),
+    )
+    assert len(created) == 1

@@ -795,7 +795,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         segment for the line itself), a "space" (it has to hold devices) or a "trade"; building
         parts into a "space" (``target_id`` none: the top, for buildings); trades into a
         "trade" (none: the top); functions into a "space"; group addresses into a
-        "group_range" that holds them; middle groups into a main "group_range", main groups to
+        "group_range" that holds them (a middle group with three levels, a main group with two, any
+        range in free style; another is refused); middle groups into a main "group_range", main groups to
         the top ("group_range", none); lines into an "area"; segments onto a "line". Where no
         top is named, a missing ``target_id`` is refused, with nothing changed.
 

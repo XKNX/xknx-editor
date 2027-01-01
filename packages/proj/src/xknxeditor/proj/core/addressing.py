@@ -41,6 +41,18 @@ def is_group_address(address: int) -> bool:
     return 1 <= address <= 0xFFFF
 
 
+# Why a group address cannot go into a group of the wrong level (see holds_group_addresses).
+HOLDS_NO_GROUP_ADDRESSES = "this group holds no group addresses"
+
+
+def holds_group_addresses(style: GroupAddressStyle, *, main: bool) -> bool:
+    """Whether a group of this level holds group addresses: with three levels a middle group,
+    with two a main group (``main``, one without a group above it), in the free style any."""
+    if style is GroupAddressStyle.FREE:
+        return True
+    return main is (style is GroupAddressStyle.TWO_LEVEL)
+
+
 def _group_span(style: GroupAddressStyle) -> int:
     """How many numbers a middle group (three levels) or main group (two levels) spans, a power of
     two; in the free style, which has no such groups, the whole address space."""
