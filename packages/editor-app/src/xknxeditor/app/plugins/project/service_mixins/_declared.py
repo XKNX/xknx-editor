@@ -583,6 +583,9 @@ class Declared:
         def _ip_secure_application(
             self, app: Application, hardware_ref: str | None
         ) -> bool: ...
+        def _secures_routing(
+            self, app: Application | None, hardware_ref: str | None
+        ) -> bool: ...
         def _ensure_ip_secrets(
             self, node_id: int, app: Application | None, hardware_ref: str | None
         ) -> None: ...

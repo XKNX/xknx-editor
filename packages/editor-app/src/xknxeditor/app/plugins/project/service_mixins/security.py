@@ -43,6 +43,7 @@ from xknxeditor.app.plugins.project.service_mixins.security_rules import (
 )
 from xknxeditor.prod import Application
 from xknxeditor.proj.core.ip_secure import PASSWORD_ACCESS_TYPES
+from xknxeditor.proj.core.medium import IP_ROUTER_MASKS
 from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
@@ -1308,6 +1309,26 @@ class SecurityMixin(Declared):
             for _ref, access, _index in _app_bus_interfaces(app)
         )
 
+    def _secures_routing(
+        self, app: Application | None, hardware_ref: str | None
+    ) -> bool:
+        """Whether a device with this application and hardware program can secure the KNXnet/IP
+        routing: one that supports KNX Secure and is a KNXnet/IP router. Most applications of
+        routers have bus interfaces for their tunnels only, so the hardware tells it: a coupler
+        whose application has the mask version of a router (see :meth:`_device_roles`)."""
+        if app is None or not app.facts.is_secure_enabled:
+            return False
+        if any(
+            access == "Routing" for _ref, access, _index in _app_bus_interfaces(app)
+        ):
+            return True
+        if not hardware_ref:
+            return False
+        is_coupler, mask = self._catalog.program_roles([hardware_ref]).get(
+            hardware_ref, (False, "")
+        )
+        return is_coupler and mask in IP_ROUTER_MASKS
+
     def _ensure_ip_secrets(
         self, node_id: int, app: Application | None, hardware_ref: str | None
     ) -> None:
@@ -1321,7 +1342,7 @@ class SecurityMixin(Declared):
         refs = [ref for ref, access, _index in kinds if access in PASSWORD_ACCESS_TYPES]
         self._svc.ensure_ip_secrets(self._pid, node_id, refs)
         # A secure IP router routes with the installation's backbone key.
-        if any(access == "Routing" for _ref, access, _index in kinds):
+        if self._secures_routing(app, hardware_ref):
             # Those the project has already do not hold the key it gets now.
             self._svc.ensure_backbone_key(
                 self._pid,
@@ -1399,7 +1420,7 @@ class SecurityMixin(Declared):
     def set_backbone_security(self, mode: str | None) -> None:
         """Set the installation's KNX IP Secure routing; On needs a project password
         (``ProjectPasswordRequired``) for its key. The devices that route with the key have to
-        be downloaded once it is secured."""
+        be downloaded once it is secured or switched off."""
         if self._pid is None:
             return
         if self._refuse_edit(self._routing_conflict()):

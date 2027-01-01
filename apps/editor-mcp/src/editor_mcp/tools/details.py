@@ -583,10 +583,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         found_interfaces or of its current bus_connection: an online operation (programming, a device test, a group value read or
         write …) that finds no open connection connects through it and closes it afterwards.
         All changes are one undo step (project_undo), except the security, which is not undone;
-        when one is refused, none is made. The devices whose
-        download writes the new latency, multicast address or backbone key get medium_config
-        among their pending_download_parts (project_list_devices). Returns
-        what project_get_backbone returns."""
+        when one is refused, none is made. The devices whose download writes the new latency,
+        multicast address, backbone key or that the routing is not secured any more get
+        medium_config among their pending_download_parts (project_list_devices). Returns what
+        project_get_backbone returns."""
         require_project(ctx)
 
         def _set() -> dict[str, Any]:

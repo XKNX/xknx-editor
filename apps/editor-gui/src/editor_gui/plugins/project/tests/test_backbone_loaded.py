@@ -56,12 +56,14 @@ _PRODUCTS: dict[str, Callable[[], Any]] = {
     "secure router": lambda: _application(2, _ROUTER, secure=True),
     # Supports KNX IP Secure, but is commissioned in the clear.
     "plain secure router": lambda: _application(2, _ROUTER, secure=True),
+    # As most routers: its product data lists its tunnels only.
+    "tunnel router": lambda: _application(6, ("Tunneling",), secure=True),
     "secure interface": lambda: _application(3, ("Internal", "Tunneling"), secure=True),
     # Its application sets its IP settings itself.
     "own settings": lambda: _application(4, _ROUTER, secure=True, custom=True),
     "dimmer": lambda: _application(5, (), secure=False),
 }
-_SECURE = {"secure router", "secure interface", "own settings"}
+_SECURE = {"secure router", "tunnel router", "secure interface", "own settings"}
 _IP = {name for name in _PRODUCTS if name != "dimmer"}
 
 
@@ -131,6 +133,11 @@ def _ip_products(catalog: CatalogService, monkeypatch: pytest.MonkeyPatch) -> No
         catalog,
         "ip_config",
         lambda ref: "Custom" if ref == "HP-own settings" else "Tool",
+    )
+    monkeypatch.setattr(
+        catalog,
+        "program_roles",
+        lambda refs: {ref: ("router" in ref, "MV-091A") for ref in refs},
     )
 
 
@@ -207,12 +214,12 @@ def test_the_latency_goes_with_the_ip_secure_settings(site: _Site) -> None:
 
 def test_the_backbone_security(site: _Site) -> None:
     project = site.project
-    routes = {"secure router", "own settings"}
+    routes = {"secure router", "tunnel router", "own settings"}
     # The routers gave the backbone its key: secured with Auto as with On.
     for mode in ("On", None, "On"):
         assert not site.change(lambda mode=mode: project.set_backbone_security(mode))
-    # Off is not written: a download leaves the key and the setting in the device.
-    assert not site.change(lambda: project.set_backbone_security("Off"))
+    # Off is written too, or the device would go on requiring secured routing.
+    assert site.change(lambda: project.set_backbone_security("Off")) == routes
     assert not site.change(lambda: project.set_backbone_security("Off"))
     assert site.change(lambda: project.set_backbone_security(None)) == routes
     config = project.download_ip_secure(
