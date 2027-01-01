@@ -30,7 +30,6 @@ from editor_gui.plugins.project.ui.group_addresses import (
     chosen_start_range,
     fit_from_start,
     group_choice,
-    group_text,
 )
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.move_menu import render_move_menu
@@ -72,6 +71,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.group_text import group_text
 from editor_gui.widgets.project_session import (
     GetSession,
     Reading,

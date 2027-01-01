@@ -92,6 +92,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import GroupValueBus, type_label
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
+from editor_gui.widgets.group_text import group_text
 from editor_gui.widgets.project_session import (
     GetSession,
     Reading,
@@ -168,16 +169,6 @@ def _address_room(group: "GroupRangeInfo") -> int:
 def _range_text(node: "GroupRangeInfo") -> str:
     """A group as a "Move to" target: its number and name ("1/2  Lights")."""
     return f"{group_text(node)}##mvgr{node.id}"
-
-
-def group_text(node: "GroupRangeInfo") -> str:
-    """A group as lists show it: its number and name ("1/2  Lights"), a Free style range its
-    addresses and name ("1-1024  Lights")."""
-    base = node.name or f"[{node.id}]"
-    number = node.address or (
-        f"{node.range_start}-{node.range_end}" if node.range_end else ""
-    )
-    return f"{number}  {base}" if number else base
 
 
 def address_groups(
@@ -942,11 +933,7 @@ class GroupAddressesPanel:
     def _render_range(self, node: "GroupRangeInfo", is_root: bool = False) -> None:
         if self._filtering and node.id not in self._matches:
             return  # while filtering, hide ranges with no match in them
-        # Show the folder's main/middle-group number before its name (like the leaf GA rows),
-        # e.g. "0  Safety" and "0/1  Alarm". Free style has no number, so this stays the name only.
-        base = node.name or f"[{node.id}]"
-        number = getattr(node, "address", "")
-        shown = f"{number}  {base}" if number else base
+        shown = group_text(node)
         branch = f"gr{node.id}"
         label = node_label(shown, branch)
         # Force-open the folders on the path to a GA we were asked to reveal, and to what was

@@ -38,6 +38,7 @@ from editor_gui.widgets.flow import (
     same_line_if_fits,
     text_width,
 )
+from editor_gui.widgets.group_text import group_text
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
@@ -286,13 +287,6 @@ def _link_button_size() -> imgui.ImVec2:
     if (_row_room() - height) % 2:
         height += 1
     return imgui.ImVec2(width + (width - side) % 2, height + (height - side) % 2)
-
-
-def ga_range_label(node: Any) -> str:
-    """A group range as the group-address tree shows it: number and name ("1/2  Lights")."""
-    base = node.name or f"[{node.id}]"
-    number = getattr(node, "address", "")
-    return f"{number}  {base}" if number else base
 
 
 def _link_gap() -> int:
@@ -2494,7 +2488,7 @@ def _groups_to_pick(
             rows = [row for row in rows if row.fits(size)]
         if (words or size is not None) and not inner and not rows:
             continue
-        label = ga_range_label(node).replace("\n", " ")
+        label = group_text(node).replace("\n", " ")
         addresses = [row for row in rows if row.id not in linked]
         groups.append(_PickerGroup(node.id, label, inner, addresses))
     return groups
