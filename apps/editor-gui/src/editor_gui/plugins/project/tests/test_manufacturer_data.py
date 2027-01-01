@@ -69,6 +69,8 @@ from xknxeditor.vendor.lkext.blob import Section, read_blob, write_blob
 from xknxeditor.vendor.lkext.smartsensor.model import Kind
 from xknxeditor.vendor.powertool.model import BLOB_NAME as POWERTOOL
 from xknxeditor.vendor.powertool.project_blob import PLUGIN_BLOB_NAME as POWERTOOL_ETS
+from xknxeditor.vendor.siemens_generic import parse_settings
+from xknxeditor.vendor.siemens_generic.configuration import downloaded_config
 from xknxeditor.vendor.smarttouch.blob import BLOB_NAME as SMARTTOUCH
 from xknxeditor.vendor.triton import DeviceType, default_device, to_json_bytes
 
@@ -413,6 +415,7 @@ DATA = {
         _plain,
         _stores(**{SIEMENS_CLASSIC: b"found"}),
         mapping="siemens_classic_dali",
+        kept=True,
         closed="mostly the devices found, and not copied",
     ),
     "Siemens DALI-2": Data(
@@ -422,6 +425,7 @@ DATA = {
         _plain,
         _stores(**{SIEMENS_DALI2: cached_blob()}),
         mapping="siemens_dali2_protobuf",
+        kept=True,
         closed="the devices found, and not copied",
     ),
     "Carel": Data(
@@ -432,6 +436,7 @@ DATA = {
         lambda project, node: project.service.carel_import(
             node, PLANT_2CF, PLANT_2CT, 1
         ),
+        kept=True,
         closed=BINARY,
     ),
     "Griesser JAX": Data(
@@ -442,6 +447,7 @@ DATA = {
             griesser_jax_support.synthetic_xml(), griesser_jax_support.SYNTHETIC_ID
         ),
         _stores(**{jax.CONFIG_STORE: config_data()}),
+        kept=True,
         closed="never changed by the editor",
     ),
     "SMARTtouch (RCP)": Data(
@@ -484,6 +490,7 @@ DATA = {
         _with_id(siemens.application_xml(SIEMENS_APP), SIEMENS_APP),
         _set_up_plugin,
         mapping="siemens_generic",
+        kept=True,
         unknown=Unknown(_xml_add, _xml_held, _edit_siemens),
     ),
     "PowerTool": Data(
@@ -509,6 +516,7 @@ DATA = {
             }
         ),
         mapping="busch_jaeger_triton",
+        kept=True,
         has_address=True,
         closed="the editor's own format",
     ),
@@ -624,7 +632,7 @@ def test_an_update_keeps_the_data_or_names_it(project: Project) -> None:
     assert result is not None
     after = project.entries(node)
     kept = set(project.data.names) if project.data.kept else set()
-    assert set(after) == kept
+    assert after == {name: before[name] for name in kept}
     assert set(result.lost.plugin_data) == {
         plugin_data_name(name) for name in before.keys() - kept
     }
@@ -635,6 +643,89 @@ def test_an_update_keeps_the_data_or_names_it(project: Project) -> None:
     assert project.entries(node) == before
     assert project.service.redo()
     assert project.entries(node) == after
+
+
+GENERIC = pytest.mark.parametrize("project", ["Siemens Generic Plug-in"], indirect=True)
+
+
+def _update_generic(
+    project: Project, monkeypatch: pytest.MonkeyPatch, description: bytes | None
+) -> tuple[int, tuple[str, ...]]:
+    """A changed and downloaded configuration, updated to a version with ``description``: the
+    device and what the update names as lost."""
+    node = project.source()
+    _edit_siemens(project, node)
+    memory = bytes(65535)
+    settings = project.entries(node)["BLOB_STRING"]
+    downloaded = downloaded_config(settings, memory, memory, bytes(8))
+    project.store(node, "BLOB_STRING", downloaded)
+    monkeypatch.setattr(
+        project.service,
+        "plugin_baggage_source",
+        lambda program: (
+            lambda ref: (
+                None
+                if ref != DESCRIPTION_ID
+                else description
+                if program == f"HP-{project.new}"
+                else description_xml()
+            )
+        ),
+    )
+    result = project.service.update_application(project.device(node))
+    assert result is not None
+    return node, result.lost.plugin_data
+
+
+@GENERIC
+def test_generic_settings_that_fit_can_be_programmed_after_the_update(
+    project: Project, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    node, lost = _update_generic(project, monkeypatch, description_xml())
+    assert lost == ()
+    settings = parse_settings(project.entries(node)["BLOB_STRING"])
+    assert settings is not None and settings.values["r_level"] == "9"
+    # The memory of the old version is not taken for that of the new one.
+    assert (settings.memory_image, settings.last_download) == (None, "")
+    assert project.service.prepared_download(project.device(node)) is not None
+
+
+@GENERIC
+@pytest.mark.parametrize(
+    "description",
+    [
+        pytest.param(None, id="no description"),
+        pytest.param(
+            description_xml().replace(b"r_level", b"r_other"), id="other parameter"
+        ),
+        pytest.param(
+            description_xml().replace(b'Number="0"', b'Number="5"'), id="other object"
+        ),
+    ],
+)
+def test_generic_settings_that_do_not_fit_are_named_as_lost(
+    project: Project, monkeypatch: pytest.MonkeyPatch, description: bytes | None
+) -> None:
+    assert description != description_xml()
+    node, lost = _update_generic(project, monkeypatch, description)
+    assert lost == ("BLOB_STRING",)
+    assert project.entries(node) == {}
+
+
+def test_data_of_another_tool_is_not_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Under the name of a tool the device does not have."""
+    project = Project(tmp_path, monkeypatch, DATA["MDT DALI"])
+    node = project.source()
+    names = {CAREL, jax.CONFIG_STORE, TRITON, SIEMENS_CLASSIC, SIEMENS_DALI2}
+    for name in names:
+        project.store(node, name, b"1")
+    result = project.service.update_application(project.device(node))
+    assert result is not None
+    assert set(result.lost.plugin_data) == names
+    assert set(project.entries(node)) == set(project.data.names)
+    project.service.close()
 
 
 def _held(project: Project, node: int) -> list[bool]:
