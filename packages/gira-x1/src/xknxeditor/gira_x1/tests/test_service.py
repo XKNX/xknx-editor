@@ -9,7 +9,8 @@ from typing import Any
 import pytest
 
 from xknxeditor.gira_x1 import service as service_module
-from xknxeditor.gira_x1.gira_logic import server, x1
+from xknxeditor.gira_x1.content import shown_value
+from xknxeditor.gira_x1.gira_logic import livepage, server, x1
 from xknxeditor.gira_x1.service import (
     LEFT_OUT,
     AddressUse,
@@ -20,11 +21,13 @@ from xknxeditor.gira_x1.service import (
     tools,
 )
 from xknxeditor.gira_x1.tests.gpa_support import (
+    GATE,
     KITCHEN,
     LIGHT_ADDRESS,
     SWITCH_ADDRESS,
     gpa,
     write_gpa,
+    write_gpa_with_secrets,
 )
 
 _RENAME = [{"op": "rename_page", "page": "Drafts", "name": "Ideas"}]
@@ -367,3 +370,126 @@ def test_what_changed_while_the_x1_sent_its_project_is_kept(
         service.load(str(tmp_path / "home.gpa"), discard_changes=True)
     assert results == [refused]
     assert service.project.source == str(tmp_path / "home.gpa")
+
+
+class _Log:
+    def __init__(self) -> None:
+        self.entries: list[str] = []
+
+    def info(self, event: str, **values: object) -> None:
+        self.entries.append(f"{event} {values}")
+
+    warning = info
+
+
+@pytest.mark.parametrize(
+    "later",
+    [
+        [],
+        [{"op": "delete_node", "page": "Kitchen", "node": "new"}],
+        [
+            {
+                "op": "set_node",
+                "page": "Kitchen",
+                "node": "new",
+                "values": {"Password": "other"},
+            }
+        ],
+    ],
+)
+@pytest.mark.parametrize("values", [{}, {"Password": "sample given"}])
+def test_an_added_node_shows_no_secret_of_the_node_it_copies(
+    tmp_path: Path, later: list[dict[str, object]], values: dict[str, str]
+) -> None:
+    service = GiraX1Service()
+    log = _Log()
+    service.set_logger(log)  # pyright: ignore[reportArgumentType]
+    service.load(str(write_gpa_with_secrets(tmp_path)))
+    add = {"op": "add_node", "page": "Kitchen", "type": "NotGate", "ref": "new"}
+    place = {"name": "New", "x": 1, "y": 1, "values": values}
+    text = service.call("edit_logic", {"operations": [{**add, **place}, *later]})
+    first = text.splitlines()[0]
+    assert "Password=***, Url=http://***@cam/?token=***, LicenseKey=***" in first
+    assert "ICSUri=https://cal/ical/me/private-***/basic.ics, Threshold=42" in first
+    assert "sample" not in text
+    assert "Password=***" in log.entries[-1]
+    assert "sample" not in "".join(log.entries)
+    # Only what is shown is masked, the project keeps the values.
+    records = service.archive()
+    nodes = [records.read(f"{path}.xml") for path in records.records("logicnodes")]
+    assert any(b"sample one, two" in node for node in nodes)
+
+
+def test_a_described_page_and_an_error_show_no_secret(tmp_path: Path) -> None:
+    service = GiraX1Service()
+    service.load(str(write_gpa_with_secrets(tmp_path)))
+    text = service.call("describe_logic_page", {"page": "Kitchen"})
+    assert "LicenseKey=***, ICSUri=https://cal/ical/me/private-***/basic.ics" in text
+    assert "sample" not in text
+    # A type the copy takes for a list of words: the error names those the project uses.
+    change = {"op": "set_node", "page": "Kitchen", "node": GATE}
+    with pytest.raises(GiraLogicError, match="LICENSE takes one of") as refused:
+        service.call(
+            "edit_logic",
+            {"operations": [{**change, "values": {"LicenseKey": "other"}}]},
+        )
+    assert "sample" not in str(refused.value)
+    for malformed in ({}, {"operations": None}, {"operations": ["x"]}):
+        with pytest.raises(GiraLogicError):
+            service.call("edit_logic", malformed)
+
+
+@pytest.mark.parametrize("on_x1", ["", "sample-6"])
+def test_the_x1_and_its_comparison_show_no_secret(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, on_x1: str
+) -> None:
+    def cell(value: str) -> dict[str, str]:
+        return {"value": value}
+
+    rows = [("Password", on_x1), ("LicenseKey", on_x1), ("Threshold", "41")]
+    content = [
+        {
+            "type": "panel",
+            "title": "Kitchen",
+            "children": [
+                {"type": "title", "title": "Invert"},
+                {
+                    "type": "table",
+                    "header": [cell("logic.input-name"), cell(""), cell("")],
+                    "body": [
+                        [cell(name), cell(value), cell("")] for name, value in rows
+                    ],
+                },
+            ],
+        }
+    ]
+    service = GiraX1Service()
+    service.load(str(write_gpa_with_secrets(tmp_path)))
+    monkeypatch.setattr(server, "_x1_content", lambda: content)
+    compared = service.call("x1_logic_verify", {})
+    assert "value differs: Invert.Threshold project='42' X1='41'" in compared
+    assert "sample" not in compared
+    # An empty one on the X1 is still told.
+    assert ("value differs: Invert.LicenseKey (not shown)" in compared) is (not on_x1)
+    for raw in (False, True):
+        page = service.call("x1_logic_page", {"page": "Kitchen", "raw": raw})
+        assert "LicenseKey" in page and "41" in page
+        assert "sample" not in page
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["LicenseKey", "licence_key", "ApiKey", "AccessKey", "PrivateKey", "Kennwort"],
+)
+def test_names_the_copy_hides(name: str) -> None:
+    tools()
+    assert livepage.mask_value(name, "x") == "***"  # pyright: ignore[reportUnknownMemberType]
+    assert livepage.mask_value("KeyCount", "3") == "3"  # pyright: ignore[reportUnknownMemberType]
+
+
+def test_only_the_key_of_a_private_calendar_is_hidden() -> None:
+    public = "https://cal/ical/me/public/basic.ics"
+    private = "https://cal/ical/me/private-***/basic.ics"
+    assert shown_value("ICSUri", public) == public
+    assert shown_value("ICSUri", private.replace("***", "1a2b")) == private
+    assert shown_value("ICSUri", private) == private

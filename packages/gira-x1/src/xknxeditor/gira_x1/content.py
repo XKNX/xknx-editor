@@ -40,16 +40,37 @@ SECRET_FIELDS = frozenset(
     }
 )
 # Parts of a name that mark a field, an attribute or a tile's parameter as secret as well.
-_SECRET_PARTS = ("password", "passwort", "passwd", "secret", "token", "pincode")
+SECRET_NAME = re.compile(
+    r"password|passwort|passwd|secret|token|pincode"
+    r"|(?:licen[cs]e|api|access|private|shared|activation|product|encryption)[ _-]?key",
+    re.IGNORECASE,
+)
+# The secret address of a private Google calendar: its key is part of the path.
+SECRET_PATH = re.compile(r"(/private-)[^/\s\"'<>]+(?=/)", re.IGNORECASE)
 _HIDDEN_USERS = frozenset({"System"})
 _PLACE_KINDS = frozenset({"Location", "Trade"})
 _TILE_LINKS = ("locations", "trades", "devices", "users")
+# The timers of the tiles, and the switch times of the X1.
+_TIMERS = ("FunctionTimer", "SwitchTimeSet")
 _SLOT = re.compile(r"/channelviews/\$[^/]+/datapointviews/\$[^/]+$")
 
 
 def is_secret(name: str) -> bool:
-    lower = name.casefold()
-    return name in SECRET_FIELDS or any(part in lower for part in _SECRET_PARTS)
+    return name in SECRET_FIELDS or SECRET_NAME.search(name) is not None
+
+
+def shown_value(name: str, value: str) -> str:
+    """The value of the field or parameter ``name`` as it may be shown.
+
+    One with a secret name is hidden as a whole, any other without the passwords and keys inside
+    it, such as the login in the address of a camera.
+    """
+    # Only imported when a project is read, as the rest of the copy.
+    from xknxeditor.gira_x1.gira_logic.livepage import mask_value
+
+    if value and is_secret(name):
+        return "***"
+    return SECRET_PATH.sub(r"\1***", mask_value(name, value))
 
 
 def entity_id(path: str) -> str:
@@ -192,6 +213,10 @@ class Archive:
                 found[link.uid].append(link.file)
         return {uid: tuple(files) for uid, files in found.items()}
 
+    def record_of(self, record_id: str) -> ET.Element | None:
+        """The record with this id, wherever it is."""
+        return self.record(self._by_id.get(record_id.lower(), ""))
+
     @cached_property
     def _by_id(self) -> Mapping[str, str]:
         return {
@@ -266,6 +291,8 @@ class Slot:
     type: str
     urn: str
     datapoints: tuple[str, ...]  # ids of the linked KNX data points
+    # Ids of other data points linked: the X1's internal ones, which have no group address.
+    others: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -295,6 +322,8 @@ class Tile:
     trades: tuple[str, ...]
     devices: tuple[str, ...]  # device names
     users: tuple[str, ...]  # user names
+    # Shows a channel of the device, such as an audio player: its slots need no data points.
+    shows_channel: bool
 
 
 @dataclass(frozen=True)
@@ -310,11 +339,15 @@ class Device:
 
 @dataclass(frozen=True)
 class Schedule:
-    time: str
-    kind: str
+    time: str  # "" at dawn and dusk
+    kind: str  # "pointInTime", "dawn" or "dusk"
     weekdays: str
     recurrence: str
     enabled: bool
+    # At dawn and dusk: how long "before" or "after" it, and the earliest time of day.
+    offset: str
+    direction: str
+    earliest: str
 
 
 @dataclass(frozen=True)
@@ -323,7 +356,7 @@ class Timer:
     id: str
     name: str
     tile: str  # name of the tile that shows it, "" if none
-    datapoints: tuple[str, ...]  # ids
+    datapoints: tuple[str, ...]  # ids, also of internal data points
     schedules: tuple[Schedule, ...]
 
 
@@ -398,6 +431,12 @@ class Content:
     changes: tuple[Change, ...]  # newest first
     references: Mapping[str, References]  # by data point id
     check: ProjectCheck
+    # Names of the data points without a group address that tiles and timers use, by id.
+    others: Mapping[str, str]
+
+    def datapoint_name(self, dp_id: str) -> str:
+        dp = self.datapoints.get(dp_id)
+        return dp.name if dp is not None else self.others.get(dp_id) or dp_id
 
     def place_name(self, place_id: str) -> str:
         place = self.places.get(place_id)
@@ -477,8 +516,9 @@ def _parameters(element: ET.Element | None) -> tuple[TileParameter, ...]:
 def _parameter(element: ET.Element) -> TileParameter:
     name, kind = local(element.tag), element.get("type", "")
     value, default = (element.text or "").strip(), element.get("defaultValue", "")
-    if is_secret(name) or is_secret(kind):
+    if is_secret(kind):
         value, default = "***" if value else "", "***" if default else ""
+    value, default = shown_value(name, value), shown_value(name, default)
     return TileParameter(name, value, element.get("label", ""), default, kind)
 
 
@@ -503,6 +543,11 @@ def _tiles(
         for _, target in archive.linked(dp.path, "datapointviews"):
             if _SLOT.search(target):
                 from_datapoints[target].append(dp.id)
+    from_others: dict[str, list[str]] = defaultdict(list)
+    for path in archive.records(r"/internaldatapoints/\$[^/]+$"):
+        for _, target in archive.linked(path, "datapointviews"):
+            if _SLOT.search(target):
+                from_others[target].append(entity_id(path))
     found: dict[str, Tile] = {}
     for path in archive.children(f"{archive.root}/channelviews"):
         element = archive.record(path)
@@ -514,6 +559,11 @@ def _tiles(
                 for _, target in archive.linked(slot_path, "knxdatapoints")
                 if target
             ] + from_datapoints.get(slot_path, [])
+            others = [
+                entity_id(target)
+                for link, target in archive.linked(slot_path)
+                if target and link.kind != "knxdatapoints"
+            ] + from_others.get(slot_path, [])
             slots.append(
                 Slot(
                     slot_path,
@@ -522,6 +572,7 @@ def _tiles(
                     text(slot, "DataPointTypeUrn").rsplit(".", 1)[-1],
                     text(slot, "DataPointUrn"),
                     tuple(dict.fromkeys(linked)),
+                    tuple(dict.fromkeys(others)),
                 )
             )
         targets: dict[str, list[str]] = defaultdict(list)
@@ -561,6 +612,7 @@ def _tiles(
                     key=str.casefold,
                 )
             ),
+            shows_channel=any(t for _, t in archive.linked(path, "channels")),
         )
     return found
 
@@ -604,6 +656,9 @@ def _schedule(element: ET.Element) -> Schedule:
         weekdays=next(iter(values["WeekDays"]), ""),
         recurrence=kinds[1] if len(kinds) > 1 else "",
         enabled=next(iter(values["Enabled"]), "").lower() != "false",
+        offset=next(iter(values["Offset"]), ""),
+        direction=next(iter(values["Direction"]), ""),
+        earliest=next(iter(values["AtEarliest"]), ""),
     )
 
 
@@ -611,9 +666,7 @@ def _timers(archive: Archive, tiles: Mapping[str, Tile]) -> tuple[Timer, ...]:
     found: list[Timer] = []
     for path in archive.records(r"/channels/\$[^/]+$"):
         element = archive.record(path)
-        if element is None or not text(element, "ChannelTypeUrn").endswith(
-            "FunctionTimer"
-        ):
+        if element is None or not text(element, "ChannelTypeUrn").endswith(_TIMERS):
             continue
         datapoints = tuple(
             dict.fromkeys(
@@ -622,6 +675,12 @@ def _timers(archive: Archive, tiles: Mapping[str, Tile]) -> tuple[Timer, ...]:
                 if local(e.tag) == "SceneDataPoint" and e.get("EntityId")
             )
         )
+        schedules = tuple(
+            _schedule(e) for e in element.iter() if local(e.tag) == "Timer"
+        )
+        if not datapoints and not schedules:
+            # One of the hundreds the X1 keeps ready, not set up.
+            continue
         shown = [
             tiles[entity_id(target)].name
             for _, target in archive.linked(path, "channelviewtrigger")
@@ -634,7 +693,7 @@ def _timers(archive: Archive, tiles: Mapping[str, Tile]) -> tuple[Timer, ...]:
                 text(element, "EntityName"),
                 shown[0] if shown else "",
                 datapoints,
-                tuple(_schedule(e) for e in element.iter() if local(e.tag) == "Timer"),
+                schedules,
             )
         )
     return tuple(found)
@@ -747,8 +806,9 @@ def _check(
         empty_slots=tuple(
             (tile.id, slot.name)
             for tile in tiles.values()
+            if not tile.shows_channel
             for slot in tile.slots
-            if not slot.datapoints
+            if not slot.datapoints and not slot.others
         ),
     )
 
@@ -773,6 +833,10 @@ def read(
         },
         key=str.casefold,
     )
+    others = {
+        *(i for t in tiles.values() for s in t.slots for i in s.others),
+        *(i for t in timers for i in t.datapoints if i not in datapoints),
+    }
     return Content(
         project_id=entity_id(archive.root),
         project_name=text(project, "EntityName") or text(project, "ProjectName"),
@@ -787,6 +851,7 @@ def read(
         changes=_changes(archive),
         references=references,
         check=_check(datapoints, tiles, references),
+        others={i: text(archive.record_of(i), "EntityName") for i in sorted(others)},
     )
 
 
@@ -800,9 +865,16 @@ def redacted(element: ET.Element) -> str:
             item.text = "***"
             for child in list(item):
                 item.remove(child)
-        for attribute in item.attrib:
-            if is_secret(local(attribute)) or (secret and attribute == "defaultValue"):
+        elif item.text:
+            item.text = shown_value(local(item.tag), item.text)
+        # A parameter of a logic node has its name and its value in attributes.
+        parameter = item.get("Name", "")
+        for attribute, value in item.attrib.items():
+            if secret and attribute == "defaultValue":
                 item.attrib[attribute] = "***"
+            else:
+                name = parameter if attribute == "Value" else local(attribute)
+                item.attrib[attribute] = shown_value(name, value)
     return ET.tostring(copy, encoding="unicode")
 
 
