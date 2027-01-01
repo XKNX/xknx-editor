@@ -241,6 +241,15 @@ msgstr "其地址已被 {entities} 使用"
 msgid "Being checked…"
 msgstr "正在检查…"
 
+msgid "Not checked"
+msgstr "未检查"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Home Assistant 未检查这些实体：{error}"
+
+msgid "Check Again"
+msgstr "重新检查"
+
 msgid "Not taken: {error}"
 msgstr "未被接受：{error}"
 

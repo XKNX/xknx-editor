@@ -241,6 +241,15 @@ msgstr "Adresa e tij përdoret nga {entities}"
 msgid "Being checked…"
 msgstr "Po kontrollohet…"
 
+msgid "Not checked"
+msgstr "E pakontrolluar"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Home Assistant nuk i kontrolloi entitetet: {error}"
+
+msgid "Check Again"
+msgstr "Kontrollo përsëri"
+
 msgid "Not taken: {error}"
 msgstr "Nuk u pranua: {error}"
 

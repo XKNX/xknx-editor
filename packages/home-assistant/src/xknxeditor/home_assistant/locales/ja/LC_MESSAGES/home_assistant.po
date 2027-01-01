@@ -241,6 +241,15 @@ msgstr "このアドレスは {entities} が使用しています"
 msgid "Being checked…"
 msgstr "確認中…"
 
+msgid "Not checked"
+msgstr "未確認"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Home Assistant はエンティティを確認しませんでした: {error}"
+
+msgid "Check Again"
+msgstr "再確認"
+
 msgid "Not taken: {error}"
 msgstr "受け入れられませんでした: {error}"
 

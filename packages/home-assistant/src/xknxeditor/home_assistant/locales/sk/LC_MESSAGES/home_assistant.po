@@ -241,6 +241,15 @@ msgstr "Jej adresu používa {entities}"
 msgid "Being checked…"
 msgstr "Prebieha kontrola…"
 
+msgid "Not checked"
+msgstr "Nekontrolované"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Home Assistant entity neskontroloval: {error}"
+
+msgid "Check Again"
+msgstr "Skontrolovať Znova"
+
 msgid "Not taken: {error}"
 msgstr "Neprevzaté: {error}"
 

@@ -241,6 +241,15 @@ msgstr "Її адресу використовує {entities}"
 msgid "Being checked…"
 msgstr "Перевіряється…"
 
+msgid "Not checked"
+msgstr "Не перевірено"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Home Assistant не перевірив сутності: {error}"
+
+msgid "Check Again"
+msgstr "Перевірити Знову"
+
 msgid "Not taken: {error}"
 msgstr "Не прийнято: {error}"
 

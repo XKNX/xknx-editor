@@ -399,6 +399,18 @@ class HomeAssistantStrings:
         return _("Being checked…")
 
     @property
+    def ENTITIES_NOT_CHECKED(self) -> str:
+        return _("Not checked")
+
+    @property
+    def ENTITIES_CHECK_FAILED(self) -> str:
+        return _("Home Assistant did not check the entities: {error}")
+
+    @property
+    def BTN_CHECK_AGAIN(self) -> str:
+        return _("Check Again")
+
+    @property
     def ENTITIES_NOT_POSSIBLE(self) -> str:
         return _("Not taken: {error}")
 

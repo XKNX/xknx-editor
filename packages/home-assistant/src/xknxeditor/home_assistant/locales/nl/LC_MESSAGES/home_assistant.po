@@ -241,6 +241,15 @@ msgstr "Het adres wordt gebruikt door {entities}"
 msgid "Being checked…"
 msgstr "Wordt gecontroleerd…"
 
+msgid "Not checked"
+msgstr "Niet gecontroleerd"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Home Assistant heeft de entiteiten niet gecontroleerd: {error}"
+
+msgid "Check Again"
+msgstr "Opnieuw controleren"
+
 msgid "Not taken: {error}"
 msgstr "Niet overgenomen: {error}"
 

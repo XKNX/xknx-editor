@@ -53,6 +53,33 @@ def lights(env: _Env) -> dict[str, str]:
     return keys
 
 
+def test_a_failed_check_says_why_and_is_repeated(env: _Env) -> None:
+    key = env.light(env.space("Room", "Kitchen"), "Ceiling", 0x0901)
+
+    def checks() -> int:
+        env.screen.frames(5)
+        return sum(m["type"] == "check_entities" for m in env.link.sent)
+
+    env.connect()
+    env.screen.choose_in_menu(S.MENU_ENTITIES)
+    failed = S.ENTITIES_CHECK_FAILED.format(error="KNX not loaded")
+    env.answer(error="KNX not loaded")
+    assert checks() == 1
+    assert env.shows(failed)
+    assert S.ENTITIES_NOT_CHECKED in env.screen.rows[key]
+
+    env.screen.click(S.BTN_CHECK_AGAIN)
+    assert checks() == 2 and not env.shows(failed)
+    assert S.ENTITIES_CHECKING in env.screen.rows[key]
+    env.answer(error="KNX not loaded")
+    # Opening the window again asks again too.
+    env.screen.click(app_strings.BTN_CLOSE)
+    env.screen.choose_in_menu(S.MENU_ENTITIES)
+    assert checks() == 3
+    env.answer(checks={key: None})
+    assert not env.shows(failed) and S.AREAS_NEW in env.screen.rows[key]
+
+
 def test_only_the_ticked_entities_are_created(
     env: _Env, lights: dict[str, str]
 ) -> None:
@@ -612,6 +639,11 @@ def test_switching_from_one_untitled_project_to_another_closes_a_menu_question(
 
     # Still open while the connection is lost for a moment.
     env.lose_connection()
+    assert env.screen.dialog() == "home_assistant_question"
+    # What Home Assistant holds is not claimed then, and nothing can be sent.
+    assert env.shows(S.DETAIL_UNAVAILABLE)
+    assert not any("KNX integration holds" in text for text in env.screen.texts)
+    env.screen.click(S.BTN_REPLACE)
     assert env.screen.dialog() == "home_assistant_question"
 
     # Another untitled project closes the dialog for the first one.
