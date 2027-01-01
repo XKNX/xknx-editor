@@ -413,8 +413,8 @@ _ON_THE_GATEWAY: list[Any] = [
     ),
     ("groups", {}, M.DALI_SWITCH_ON, 0, [20, 0, 5, 1]),
     ("groups", {}, M.DALI_SWITCH_OFF, 0, [20, 0, 5, 0]),
-    ("groups", {}, S.GIRA_DALI_DIM_UP, 0, [24, 0, 5, 9]),
-    ("groups", {}, S.GIRA_DALI_DIM_DOWN, 0, [24, 0, 5, 1]),
+    ("groups", {}, M.GIRA_DALI_DIM_UP, 0, [24, 0, 5, 9]),
+    ("groups", {}, M.GIRA_DALI_DIM_DOWN, 0, [24, 0, 5, 1]),
     ("groups", {}, M.DALI_STOP, 0, [24, 0, 5, 8]),
     ("groups", {_BRIGHTNESS: 100}, f"{S.E64_APPLY}##ch_b_set", 0, [22, 0, 5, 100]),
     (
