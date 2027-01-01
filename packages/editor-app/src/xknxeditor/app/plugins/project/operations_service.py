@@ -555,21 +555,20 @@ class OperationsService:
             current = self._api.project.find_device_by_node_id(node_id)
             if current is None:
                 return None
-            if kind in (
-                "read_memory",
-                "read_plugin_memory",
-                "dali",
-                "gira_dali",
-                "siemens_dali",
-                "abb_ibus",
-                "mdt_symbols",
-                "read_mdt_symbols",
-                "mdt_firmware",
-                "programming_mode_on",
-            ) and (
-                self._api.project.generation != generation
-                or current.individual_address != item.address
-                or (current.app.id if current.app else None) != app_id
+            # A restart or reset acts on the device at the address, whatever its application is.
+            # Save As (a new generation of the same project) matters to none of the three kinds
+            # left out below, as they use nothing opened before it. The queue itself refuses
+            # another project.
+            if (
+                current.individual_address != item.address
+                or (
+                    kind not in ("restart", "reset")
+                    and (current.app.id if current.app else None) != app_id
+                )
+                or (
+                    kind not in ("restart", "reset", "siemens_dca")
+                    and self._api.project.generation != generation
+                )
             ):
                 raise ValueError(S.DEVICE_CHANGED)
             if kind == "read_memory":
@@ -601,9 +600,7 @@ class OperationsService:
             ):
                 raise ValueError("Symbols changed while the operation was queued")
             future = start(current)
-            if future is not None:
-                item.address = current.individual_address or ""
-            elif conn.xknx is None:
+            if future is None and conn.xknx is None:
                 item.message = conn.no_connection_reason() or S.SCRIPT_NOT_CONNECTED
             return future
 
