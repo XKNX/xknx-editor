@@ -297,8 +297,9 @@ async def _load_state(
 
 
 class _MemoryLoadStates:
-    """The load states a device keeps in memory. Each is asked for in a single telegram, and
-    none any more once the device did not answer: it is not waited for once per state."""
+    """Reads the load states a device keeps in memory, each in a single telegram. ``answered``
+    tells whether the device answered the last one: if not, it is not asked for the others, as
+    it would be waited for once per state."""
 
     def __init__(self) -> None:
         self.answered = True
