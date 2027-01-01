@@ -21,6 +21,19 @@ if TYPE_CHECKING:
 _REMOVED_LINKS_SHOWN = 5
 
 
+def removed_links_text(removed: list[RemovedLink]) -> str:
+    """The notice with the links a parameter change removed."""
+    count = len(removed)
+    lines = [S.PARAMETER_REMOVED_LINKS(count).format(count=count)]
+    lines += [
+        f"{link.group_object}: {link.group_address}"
+        for link in removed[:_REMOVED_LINKS_SHOWN]
+    ]
+    if (more := count - _REMOVED_LINKS_SHOWN) > 0:
+        lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+    return "\n".join(lines)
+
+
 class ParamEdits(BulkEdits):
     def _device_baggages(self, device: "Device") -> Baggages | None:
         return self._api.generic_views.device_baggages(device)
@@ -220,17 +233,8 @@ class ParamEdits(BulkEdits):
         # The notice of a warning stays long enough to read a list; the other one is gone after
         # two seconds.
         show = self._api.warn or self._api.notify
-        if show is None:
-            return
-        count = len(removed)
-        lines = [S.PARAMETER_REMOVED_LINKS(count).format(count=count)]
-        lines += [
-            f"{link.group_object}: {link.group_address}"
-            for link in removed[:_REMOVED_LINKS_SHOWN]
-        ]
-        if (more := count - _REMOVED_LINKS_SHOWN) > 0:
-            lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
-        show("\n".join(lines))
+        if show is not None:
+            show(removed_links_text(removed))
 
     def _apply_siemens_blob_edit(
         self,

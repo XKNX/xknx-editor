@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from concurrent.futures import Future
 from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.prod.script import AbortToken, ScriptAborted, ScriptError
@@ -16,7 +17,7 @@ from xknxeditor.prod.script.worker import default_worker
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.base import Logger
-    from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service import ProjectService, RemovedLink
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
     from xknxeditor.prod.parser_v2.ui import UiButton
 
@@ -24,12 +25,14 @@ if TYPE_CHECKING:
 @dataclass
 class ButtonOutcome:
     """How an offline handler ended: the parameters it stored (each with its value before and
-    after, by ref id; none when it failed), its error (None: it succeeded) and what it logged, as
-    (level, message)."""
+    after, by ref id; none when it failed), its error (None: it succeeded), what it logged, as
+    (level, message), and the group address links its changes removed (as
+    ``Device.last_lost_links``)."""
 
     changes: ChangeSet
     error: str | None
     log: list[tuple[str, str]]
+    lost_links: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
 
 
 @dataclass
@@ -46,10 +49,19 @@ class ButtonRun:
     ended: Future[ButtonOutcome] | None = None
     # Its dialog cannot be drawn: the script goes on without it.
     hidden: bool = False
+    # Tells the user of the group address links its changes removed.
+    tell_removed_links: Callable[[list[RemovedLink]], None] | None = None
 
-    def end(self, changes: ChangeSet, error: str | None) -> None:
+    def end(
+        self,
+        changes: ChangeSet,
+        error: str | None,
+        lost_links: list[dict[str, Any]] | None = None,
+    ) -> None:
         if self.ended is not None:
-            self.ended.set_result(ButtonOutcome(changes, error, self.log))
+            self.ended.set_result(
+                ButtonOutcome(changes, error, self.log, lost_links or [])
+            )
 
 
 class ButtonRunner:
@@ -75,8 +87,10 @@ class ButtonRunner:
         button: UiButton,
         *,
         ended: Future[ButtonOutcome] | None = None,
+        tell_removed_links: Callable[[list[RemovedLink]], None] | None = None,
     ) -> bool:
-        """Run ``button``'s handler on ``device``; ``ended`` is resolved with its outcome. False
+        """Run ``button``'s handler on ``device``; ``ended`` is resolved with its outcome,
+        ``tell_removed_links`` called with the group address links its changes removed. False
         when it could not start: another handler runs, or one runs on the device."""
         if self._run is not None or device.script_running:
             return False
@@ -106,6 +120,7 @@ class ButtonRunner:
             self._project.download_generation,
             log,
             ended,
+            tell_removed_links=tell_removed_links,
         )
         try:
             future.result(timeout=self.WAIT)
@@ -148,19 +163,22 @@ class ButtonRunner:
             run.end({}, str(exc))
             return
         try:
-            self._project.commit_param_changes(
-                run.device,
-                changes,
-                run.old_active,
-                label=S.BUTTON_EXECUTED.format(run.button.text),
-            )
+            with self._project.collect_removed_links() as removed:
+                self._project.commit_param_changes(
+                    run.device,
+                    changes,
+                    run.old_active,
+                    label=S.BUTTON_EXECUTED.format(run.button.text),
+                )
         except ValueError as exc:
             # Refused: the project built the device again without the values.
             device = self._project.find_device_by_node_id(run.device.node_id)
             (device or run.device).param_errors[run.button.id] = str(exc)
             run.end({}, str(exc))
             return
-        run.end(changes, None)
+        if removed and run.tell_removed_links is not None:
+            run.tell_removed_links(removed)
+        run.end(changes, None, list(run.device.last_lost_links) if removed else None)
 
     @property
     def current(self) -> ButtonRun | None:

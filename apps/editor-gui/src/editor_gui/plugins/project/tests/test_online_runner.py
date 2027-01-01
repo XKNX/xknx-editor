@@ -97,7 +97,7 @@ def loop() -> Iterator[asyncio.AbstractEventLoop]:
     loop.close()
 
 
-def test_online_writes_are_kept_one_step_each(
+def test_online_writes_are_kept_as_one_step_after_a_failure(
     tmp_path: Path, loop: asyncio.AbstractEventLoop, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # The download package's fake device, loaded by its path: a plain ``import conftest`` gets
@@ -166,8 +166,9 @@ def test_online_writes_are_kept_one_step_each(
     )
     stored = {p.ref_id: p.value for p in device.parameter_instance_refs}
     assert (stored[_ref(3)], stored[_ref(4)]) == ("10", "20")
-    assert len(proj.history()) == history + 2
-    # The write outside a group of its own is named after the button.
-    texts = [entry.display_text for entry in proj.history()[:2]]
-    assert S.BUTTON_EXECUTED.format("Online") in texts
-    assert not any("_R-" in text for text in texts)
+    assert len(proj.history()) == history + 1
+    assert proj.history()[0].display_text == S.BUTTON_EXECUTED.format("Online")
+    assert proj.undo()
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    assert not {_ref(3), _ref(4)} & {p.ref_id for p in device.parameter_instance_refs}

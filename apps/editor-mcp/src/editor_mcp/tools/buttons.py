@@ -109,6 +109,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "error": ended.error,
             "changed_parameters": _changed_parameters(device, ended.changes),
             "log": _log(ended.log),
+            **({"lost_links": ended.lost_links} if ended.lost_links else {}),
         }
 
     def _online(item: QueueItem, button: UiButton, wait: float) -> dict[str, Any]:
@@ -134,6 +135,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "error": error,
                 "changed_parameters": _changed_parameters(device, dict(run.changes)),
                 "log": _log(list(run.log)),
+                **({"lost_links": list(run.lost_links)} if run.lost_links else {}),
                 "operation": item_dict(item, ctx.api.connection),
             }
 
@@ -161,8 +163,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           undo step ("Button … executed."); one that fails stores nothing.
         - Online handler: it is queued as a "Parameter Script" operation in the Operations panel
           (origin "MCP"), behind the operations already queued. It needs a KNX connection and a
-          device whose individual address has been downloaded. Each parameter it writes is its
-          own undo step, kept also when it fails or is canceled later.
+          device whose individual address has been downloaded. What it writes is stored when it
+          ends, as one undo step, also when it fails or is canceled.
         Refused when the button is read-only, another handler runs on the device, or, for an
         online one, the device's individual address has not been downloaded or there is no KNX
         connection.
@@ -175,11 +177,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         check; Force Stop follows when it ignores that). The editor offers Force Stop for an
         offline one that runs longer than 10 s.
 
-        Returns {button_id, text, online, state, error, changed_parameters, log, operation?}:
+        Returns {button_id, text, online, state, error, changed_parameters, log, lost_links?,
+        operation?}:
         ``state`` "finished", "failed", "canceled", "running" or "waiting"; ``error`` the
         handler's message when it failed (also shown under the button); ``changed_parameters``
-        the parameters stored so far, each {ref_id, label, old_value, new_value}; ``log`` what the
-        handler logged, each {level, message}; ``operation`` (online only) the operation's entry as
+        the parameters it changed in the project, each {ref_id, label, old_value, new_value}
+        (empty until it has ended); ``log`` what the
+        handler logged, each {level, message}; ``lost_links`` the group address links that went
+        with the group objects its changes switched off, each {com_object_ref_id,
+        group_address_id, address} (undo brings them back; for an online one that outlasts
+        ``wait`` they are in its entry of connection_operations); ``operation`` (online only) the operation's entry as
         connection_operations lists it. A handler may show or hide parameters: re-read the tree
         (its ``tree_token`` may change)."""
         wait = max(0.0, wait)

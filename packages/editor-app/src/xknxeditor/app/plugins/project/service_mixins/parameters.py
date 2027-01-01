@@ -376,31 +376,18 @@ class ParametersMixin(Declared):
         generation: int | None = None,
         app_id: str | None = None,
     ) -> bool:
-        """Store values a running parameter script already applied to its locked device; whether
+        """Store values a running parameter script already applied to its locked device, without
+        the group objects they start and end (:meth:`finish_script_changes` does both); whether
         they are stored now.
 
         ``generation`` is the project session (:attr:`download_generation`) captured when the
         operation started; a mismatch means the project was closed or replaced while the operation
         ran, so the write is dropped rather than applied to the wrong project. So it is when the
         device was deleted or no longer has the application ``app_id``."""
-        if generation is not None and generation != self._download_generation:
-            self._log.warning(
-                "dropping script changes for a project that is no longer open",
-                node_id=node_id,
-            )
+        device = self._script_device(node_id, changes, generation, app_id)
+        if self._pid is None or device is None:
             return False
         values = [(ref, new) for ref, (_, new) in changes.items() if new is not None]
-        if self._pid is None:
-            return False
-        device = self.find_device_by_node_id(node_id)
-        if app_id is not None and (
-            device is None or device.app is None or device.app.id != app_id
-        ):
-            self._log.warning(
-                "dropping script changes for a device that was changed meanwhile",
-                node_id=node_id,
-            )
-            return False
         if not values:
             return True
         self._svc.set_parameters(
@@ -408,41 +395,79 @@ class ParametersMixin(Declared):
             node_id,
             values,
             label=label,
-            binary_data=self._synced_binary_data(device, dict(values))
-            if device
-            else None,
+            binary_data=self._synced_binary_data(device, dict(values)),
         )
-        if device is not None:
-            self._forget_replaced_inputs(device, changes)
+        self._forget_replaced_inputs(device, changes)
         self._bump(structural=False)
         return True
 
     def finish_script_changes(
-        self, node_id: int, old_active: set[str], *, generation: int | None = None
-    ) -> None:
-        """After a parameter script: reconcile com-objects and rebuild the device from the project."""
-        if generation is not None and generation != self._download_generation:
-            return
-        device = self.find_device_by_node_id(node_id)
-        if self._pid is None or device is None or device.app is None:
-            return
-        target, new_instances, ended_instances = self._com_object_changes(
-            device, old_active
+        self,
+        node_id: int,
+        old_active: set[str],
+        changes: "ChangeSet | None" = None,
+        label: str | None = None,
+        *,
+        generation: int | None = None,
+        app_id: str | None = None,
+    ) -> Device | None:
+        """After a parameter script: store its ``changes`` with the group objects they start and
+        end (``old_active``: those active before it) as one undo step called ``label``, and build
+        the device again from the project. The links this removes are reported like those of an
+        edit.
+
+        Returns the device they were stored for, with its ``last_lost_links``; None when they were
+        dropped (see :meth:`persist_script_changes`)."""
+        changes = changes or {}
+        device = self._script_device(node_id, changes, generation, app_id)
+        if device is None or device.app is None:
+            return None
+        # Another edit may have built the device again while the script ran: without its values.
+        device.apply_param_values(
+            {
+                ref: new
+                for ref, (_, new) in changes.items()
+                if new is not None and device.get_param_value(ref) != new
+            }
         )
-        if target is not None or new_instances or ended_instances:
-            self._svc.set_parameters(
-                self._pid,
-                node_id,
-                [],
-                com_object_target=None
-                if target is None
-                else [(r, None) for r in sorted(target)],
-                app_program_id=device.app.id,
-                module_instances=new_instances,
-                removed_module_instances=ended_instances,
+        try:
+            self._persist_param_changes(
+                device, changes, old_active, label=label, after_script=True
             )
-        self._refresh_device(node_id)
-        self._bump(structural=False)
+        except Exception:
+            self._refresh_device(node_id)
+            raise
+        return device
+
+    def _script_device(
+        self,
+        node_id: int,
+        changes: "ChangeSet",
+        generation: int | None,
+        app_id: str | None,
+    ) -> Device | None:
+        """The device the ``changes`` of a script are for (None: they are dropped, see
+        :meth:`persist_script_changes`)."""
+        if generation is not None and generation != self._download_generation:
+            if changes:
+                self._log.warning(
+                    "dropping script changes for a project that is no longer open",
+                    node_id=node_id,
+                )
+            return None
+        if self._pid is None:
+            return None
+        device = self.find_device_by_node_id(node_id)
+        if app_id is not None and (
+            device is None or device.app is None or device.app.id != app_id
+        ):
+            if changes:
+                self._log.warning(
+                    "dropping script changes for a device that was changed meanwhile",
+                    node_id=node_id,
+                )
+            return None
+        return device
 
     def commit_param_changes(
         self,
@@ -471,12 +496,19 @@ class ParametersMixin(Declared):
         binary_data: dict[str, bytes] | None = None,
         sync_navigation: bool = True,
         ui: "list[UiNode] | None" = None,
+        after_script: bool = False,
     ) -> None:
         """Store ``changes`` as one undo step. Without a ``label`` the history names the first
-        parameter as ``ui`` shows it (the parameter view before the edit, else the one now)."""
+        parameter as ``ui`` shows it (the parameter view before the edit, else the one now).
+
+        ``after_script``: of a script that has talked to the device. The group objects are
+        brought in line also without a changed value, and the changes are never refused because
+        of a download: what was read from the device would be lost."""
         device.last_lost_links = []
         values = [(ref, new) for ref, (_, new) in changes.items() if new is not None]
-        if self._pid is None or (not values and not binary_data) or device.app is None:
+        if self._pid is None or device.app is None:
+            return
+        if not values and not binary_data and not after_script:
             return
         shown_as = None
         if label is None and values:
@@ -505,7 +537,11 @@ class ParametersMixin(Declared):
             shown_as=shown_as,
         )
         # A group object that goes takes its links with it, also from the tables of others.
-        if target is not None and (reason := self._step_conflict(step)):
+        if (
+            target is not None
+            and not after_script
+            and (reason := self._step_conflict(step))
+        ):
             raise ValueError(reason)
         removed: list[RemovedLink] = []
         if target is not None:
@@ -524,6 +560,7 @@ class ParametersMixin(Declared):
         # Config view) would see stale values until the next structural change.
         if (
             values
+            or after_script
             or target is not None
             or new_instances
             or ended_instances

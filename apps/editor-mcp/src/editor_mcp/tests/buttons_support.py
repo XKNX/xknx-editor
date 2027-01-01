@@ -40,12 +40,16 @@ def _offline_handlers_end_in_start(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(button_runner.ButtonRunner, "WAIT", 30.0)
 
 
-def _setup(tmp_path: Path) -> tuple[Any, OperationsService, int]:
+def _setup(
+    tmp_path: Path, change: Callable[[str], str] = lambda application: application
+) -> tuple[Any, OperationsService, int]:
+    """A project with one device of the made-up application (its XML after ``change``)."""
     ctx = _build_ctx(tmp_path)
     assert ctx.api.operations is not None
     project = ctx.api.project
     project.new(tmp_path / "p.xknx")
-    app = parse_application_xml(_fixture().read_bytes(), "M-00FA")[0]
+    text = change(_fixture().read_text(encoding="utf-8"))
+    app = parse_application_xml(text.encode(), "M-00FA")[0]
     node_id = project.add_device("P-1", "HP-1", "Calc", app, address=5)
     assert node_id is not None
     return ctx, ctx.api.operations, node_id

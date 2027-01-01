@@ -4,7 +4,9 @@ both with the checks of the parameter view."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import asyncio
+import threading
+from collections.abc import Callable, Iterator
 from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
@@ -19,12 +21,19 @@ from editor_mcp.tests.buttons_support import (
     _offline_handlers_end_in_start as _offline_handlers_end_in_start,
 )
 from editor_mcp.tests.server_support import _data
+from editor_mcp.tools.buttons import shown_button
 from xknxeditor.app.plugins.project import button_runner
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.app.plugins.project.program_queue import (
     QueueItem,
     ScriptRun,
 )
+from xknxeditor.app.plugins.project.tests.online_runner_ends_support import (
+    _Connection,
+    with_group_object,
+)
+from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.parser_v2.ui import UiButton
 from xknxeditor.prod.script import ScriptError
@@ -65,6 +74,106 @@ async def test_an_offline_button_runs_as_one_undo_step(tmp_path: Path) -> None:
     assert history[0].display_text == S.BUTTON_EXECUTED.format("Run")
     device = ctx.api.project.find_device_by_node_id(node_id)
     assert device.get_param_value(_ref(1)) == "3"
+
+
+def _with_link(tmp_path: Path) -> tuple[Any, OperationsService, int, list[str]]:
+    """A device whose buttons take away its only group object, which is linked to 1/1/1; the
+    notices the window shows."""
+
+    def change(application: str) -> str:
+        text = with_group_object(application)
+        for name in ("offlineButton", "onlineButton"):
+            head = f"function {name}(device, online, progress, context) {{"
+            assert head in text
+            body = 'device.getParameterByName("C").value = 9; return;'
+            text = text.replace(head, f"{head} {body}")
+        return text
+
+    ctx, operations, node_id = _setup(tmp_path, change)
+    project = ctx.api.project
+    (obj,) = project.find_device_by_node_id(node_id).com_objects
+    group = project.create_group_address("1/1/1", "Light")
+    assert project.link_com_object_to_ga(obj.db_id, group, is_sending=True)
+    shown: list[str] = []
+    ctx.api.warn = shown.append
+    return ctx, operations, node_id, shown
+
+
+def _check_links_undone(ctx: Any, node_id: int, history: int) -> None:
+    """The links are gone with one step, and back after it is undone."""
+    project = ctx.api.project
+    assert len(project.history()) == history + 1
+    assert project.find_device_by_node_id(node_id).com_objects == []
+    assert project.undo()
+    (obj,) = project.find_device_by_node_id(node_id).com_objects
+    assert len(project.get_links_for_com_object(obj.db_id)) == 1
+
+
+@pytest.fixture
+def online_bus(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[..., None]]:
+    """Runs online handlers of a context on a simulated device, without a connection."""
+    loop = asyncio.new_event_loop()
+    thread = threading.Thread(target=loop.run_forever, daemon=True)
+    thread.start()
+
+    def connect(ctx: Any, operations: OperationsService, node_id: int) -> None:
+        ctx.api.project.set_device_commissioning(
+            node_id, individual_address_loaded=True
+        )
+        monkeypatch.setattr(ctx.api.connection, "can_reach_bus", lambda: True)
+        runner = operations._online_runner
+        monkeypatch.setattr(runner, "_connection", _Connection(loop))
+
+    yield connect
+    loop.call_soon_threadsafe(loop.stop)
+    thread.join()
+    loop.close()
+
+
+@pytest.mark.parametrize("button_id", [RUN, ONLINE])
+async def test_links_a_button_removes_are_in_its_result(
+    tmp_path: Path, online_bus: Callable[..., None], button_id: str
+) -> None:
+    ctx, operations, node_id, shown = _with_link(tmp_path)
+    online_bus(ctx, operations, node_id)
+    history = len(ctx.api.project.history())
+    async with Client(build_server(ctx)) as client:
+        result = await _data(
+            client, "project_press_button", button_id=button_id, node_id=node_id
+        )
+        listed = (await _data(client, "connection_operations"))["history"]
+    assert (result["state"], result["error"]) == ("finished", None)
+    (lost,) = result["lost_links"]
+    assert lost["address"] == "1/1/1"
+    assert lost["com_object_ref_id"] == f"{APP}_O-1_R-1"
+    assert [e["lost_links"] for e in listed] == (
+        [[lost]] if button_id == ONLINE else []
+    )
+    # Told in the result, not in the window.
+    assert shown == []
+    _check_links_undone(ctx, node_id, history)
+
+
+@pytest.mark.parametrize("button_id", [RUN, ONLINE])
+def test_links_a_button_removes_are_told_in_the_window(
+    tmp_path: Path, online_bus: Callable[..., None], button_id: str
+) -> None:
+    ctx, operations, node_id, shown = _with_link(tmp_path)
+    online_bus(ctx, operations, node_id)
+    project = ctx.api.project
+    history = len(project.history())
+    device = project.find_device_by_node_id(node_id)
+    button = shown_button(device, button_id)
+    assert button is not None
+    operations.press_button(device, button)
+    wait_until(
+        lambda: not operations.program_queue.active and bool(shown), "the script"
+    )
+    (notice,) = shown
+    first, link = notice.splitlines()
+    assert first == S.PARAMETER_REMOVED_LINKS(1).format(count=1)
+    assert link.endswith("1/1/1 Light") and "Lamp" in link
+    _check_links_undone(ctx, node_id, history)
 
 
 async def test_an_offline_handler_blocks_programming_until_polled(

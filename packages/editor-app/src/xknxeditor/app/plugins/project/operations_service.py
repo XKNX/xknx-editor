@@ -37,6 +37,7 @@ from xknxeditor.app.plugins.project.operation_text import (
     reset_presets,
     scope_label,
 )
+from xknxeditor.app.plugins.project.param_edits import removed_links_text
 from xknxeditor.app.plugins.project.problem_report import (
     ProblemReport,
     problem_report,
@@ -65,7 +66,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.identifying import Gateway, OnMainThread
     from xknxeditor.app.plugins.project.download_error_text import DeviceText
     from xknxeditor.app.plugins.project.preflight_names import TestedProject
-    from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service import ProjectService, RemovedLink
     from xknxeditor.app.programming_led import Led
     from xknxeditor.download.errors import SerialNumberTakenOver
     from xknxeditor.download.image import GroupCommunication
@@ -221,6 +222,7 @@ class OperationsService:
             api.connection,
             self._when_project_free,
             Logger(api.log, "project"),
+            self._tell_removed_links,
         )
         self.program_queue = ProgramQueue(
             is_busy=lambda: api.connection.busy_for_queue(self._resume_queue),
@@ -378,8 +380,17 @@ class OperationsService:
             self._api.tell_refused(reason)
             return None
         outcome: Future[ButtonOutcome] = Future()
-        started = self.button_runner.start(device, button, ended=outcome)
+        started = self.button_runner.start(
+            device,
+            button,
+            ended=outcome,
+            # Others read them in the outcome.
+            tell_removed_links=self._tell_removed_links if origin is None else None,
+        )
         return outcome if started else None
+
+    def _tell_removed_links(self, removed: "list[RemovedLink]") -> None:
+        self._api.tell_refused(removed_links_text(removed))
 
     def _log_button(self, button: "UiButton", origin: str | None) -> None:
         self._api.log.info(
@@ -1847,8 +1858,10 @@ class OperationsService:
     def _on_project_closing(self) -> None:
         """The project closes while a download to one of its devices runs (the editor ends, or
         another project is opened): how it ends can't be recorded any more, and the device may
-        be left partially loaded. What was started to find a device is stopped."""
+        be left partially loaded. What a running parameter script has written so far is stored.
+        What was started to find a device is stopped."""
         self._record_cut_download()
+        self._online_runner.store_open_changes()
         self.stop_identifying()
 
     def stop_identifying(self) -> None:

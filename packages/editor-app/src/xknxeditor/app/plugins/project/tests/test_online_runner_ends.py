@@ -33,11 +33,12 @@ from xknxeditor.app.plugins.project.program_queue import (
     QueueItem,
     ScriptRun,
 )
-from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service import ProjectService, RemovedLink
 from xknxeditor.app.plugins.project.tests.online_runner_ends_support import (
     _Connection,
     _Device,
     _packages,
+    with_group_object,
 )
 from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.download.data_secure import DeviceSecurity
@@ -74,11 +75,14 @@ class _Editor:
         self.project.new(tmp_path / "p.xknx")
         self.connection = _Connection(loop)
         self.pending: list[Callable[[], None]] = []
+        # The group address links the user was told of, per notice.
+        self.told: list[list[RemovedLink]] = []
         self.runner = OnlineButtonRunner(
             self.project,
             cast(Any, self.connection),
             self.pending.append,
             Logger(self.logs, "project"),
+            self.told.append,
         )
         self.queue = ProgramQueue(
             is_busy=lambda: self.connection.busy is not None,
@@ -95,7 +99,7 @@ class _Editor:
         text = xml.read_text(encoding="utf-8")
         escaped = script.replace("&", "&amp;").replace("<", "&lt;")
         text = text.replace("</Script>", f"{escaped}\n</Script>")
-        app = parse_application_xml(text.encode(), "M-00FA")[0]
+        app = parse_application_xml(with_group_object(text).encode(), "M-00FA")[0]
         node_id = self.project.add_device("P-1", "HP-1", "Calc", app, address=address)
         assert node_id is not None
         return node_id
@@ -494,6 +498,163 @@ def test_a_group_of_changes_is_one_undo_step(editor: _Editor) -> None:
     assert editor.project.history()[0].display_text == "Two values"
     editor.project.undo()
     assert (editor.value(node_id, 3), editor.value(node_id, 4)) == before
+
+
+# Writes three times outside a group: C takes the group object away, D does not.
+SEPARATE = _handler(
+    "online.connect(); online.readProperty(1, 60, 0, 1, 1);"
+    'device.getParameterByName("C").value = 9;'
+    'device.getParameterByName("C").value = 10;'
+    'device.getParameterByName("D").value = 20;'
+)
+
+
+def _link(editor: _Editor, node_id: int) -> int:
+    """Link the device's only group object to a group address; the id of that."""
+    device = editor.project.find_device_by_node_id(node_id)
+    assert device is not None
+    (obj,) = device.com_objects
+    group = editor.project.create_group_address("1/1/1", "Light")
+    assert obj.db_id is not None and group is not None
+    assert editor.project.link_com_object_to_ga(obj.db_id, group, is_sending=True)
+    return group
+
+
+def _links(editor: _Editor, node_id: int) -> list[int]:
+    device = editor.project.find_device_by_node_id(node_id)
+    assert device is not None
+    return [
+        link.group_address_id
+        for obj in device.com_objects
+        if obj.db_id is not None
+        for link in editor.project.get_links_for_com_object(obj.db_id)
+    ]
+
+
+@pytest.mark.parametrize(
+    ("script", "label", "failure"),
+    [
+        (STORES, "Two values", None),
+        (SEPARATE, S.BUTTON_EXECUTED.format("Online"), None),
+        # Also when the handler fails after it has written.
+        (
+            SEPARATE.removesuffix("}") + 'throw new Error("late"); }',
+            S.BUTTON_EXECUTED.format("Online"),
+            "late",
+        ),
+    ],
+    ids=["group", "separate", "fails"],
+)
+def test_links_a_script_removes_are_told_and_come_back_with_one_undo(
+    editor: _Editor, script: str, label: str, failure: str | None
+) -> None:
+    node_id = editor.add(script)
+    group = _link(editor, node_id)
+    history = len(editor.project.history())
+    before = (editor.value(node_id, 3), editor.value(node_id, 4))
+    item = _while_it_runs(editor, node_id, lambda: None)
+    assert item.message == failure
+    after = ("10", "20")
+    assert (editor.value(node_id, 3), editor.value(node_id, 4)) == after
+    assert _links(editor, node_id) == []
+
+    (told,) = editor.told
+    assert [link.group_address for link in told] == ["1/1/1 Light"]
+    assert "Lamp" in told[0].group_object
+    assert item.script is not None
+    assert [link["address"] for link in item.script.lost_links] == ["1/1/1"]
+    assert item.script.changes == {_ref(3): ("3", "10"), _ref(4): ("4", "20")}
+    events = [r.event for r in editor.logs.get_records()]
+    assert events.count("parameter change removed links") == 1
+
+    assert len(editor.project.history()) == history + 1
+    assert editor.project.history()[0].display_text == label
+    assert editor.project.undo()
+    assert (editor.value(node_id, 3), editor.value(node_id, 4)) == before
+    assert _links(editor, node_id) == [group]
+    assert editor.project.redo()
+    assert (editor.value(node_id, 3), editor.value(node_id, 4)) == after
+    assert _links(editor, node_id) == []
+
+
+def test_an_edit_while_a_script_runs_stays_a_step_of_its_own(editor: _Editor) -> None:
+    node_id = editor.add(STORES)
+    _link(editor, node_id)
+    other = editor.add(STORES, address=6)
+
+    def rename() -> None:
+        # The device of the script is built again too, without what the script wrote.
+        editor.project.set_device_name(node_id, "Calc", "Renamed")
+        editor.project.set_device_name(other, "Calc", "Other")
+
+    item = _while_it_runs(editor, node_id, rename)
+    assert item.state is OperationState.FINISHED, item.message
+    assert (editor.value(node_id, 3), editor.value(node_id, 4)) == ("10", "20")
+    assert _links(editor, node_id) == []
+    assert editor.project.undo()
+    assert editor.value(node_id, 3) != "10"
+    assert len(_links(editor, node_id)) == 1
+    device = editor.project.find_device_by_node_id(node_id)
+    assert device is not None and device.name == "Renamed"
+
+
+def test_nothing_is_told_when_no_link_goes(editor: _Editor) -> None:
+    node_id = editor.add(STORES)
+    item = _while_it_runs(editor, node_id, lambda: None)
+    assert item.script is not None and item.script.lost_links == []
+    assert editor.told == []
+
+
+def test_what_a_script_wrote_is_stored_before_its_project_closes(
+    editor: _Editor,
+) -> None:
+    node_id = editor.add(
+        _handler(
+            'online.connect(); device.getParameterByName("C").value = 10;'
+            "online.readProperty(1, 60, 0, 1, 1);"
+            'device.getParameterByName("D").value = 20;'
+        )
+    )
+    project = editor.project
+    project.subscribe("closing", editor.runner.store_open_changes)
+    item = _while_it_runs(
+        editor, node_id, lambda: project.new(editor.folder / "other.xknx")
+    )
+    assert item.message == S.DEVICE_CHANGED
+    project.open(editor.folder / "p.xknx")
+    assert project._pid is not None  # pyright: ignore[reportPrivateUsage]
+    (row,) = project._svc.devices(project._pid, with_contents=True)  # pyright: ignore[reportPrivateUsage]
+    stored = {p.ref_id: p.value for p in row.parameters}
+    assert stored.get(_ref(3)) == "10"
+    assert stored.get(_ref(4)) != "20"
+    # Nothing is left to store for the next project.
+    editor.runner.store_open_changes()
+    editor.assert_free()
+
+
+def test_a_project_closes_also_when_the_script_changes_cannot_be_stored(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    node_id = editor.add(
+        _handler(
+            'online.connect(); device.getParameterByName("C").value = 10;'
+            "online.readProperty(1, 60, 0, 1, 1);"
+        )
+    )
+
+    def refuse(*_args: Any, **_kwargs: Any) -> None:
+        raise ValueError("cannot be stored")
+
+    def close() -> None:
+        monkeypatch.setattr(editor.project._svc, "set_parameters", refuse)  # pyright: ignore[reportPrivateUsage]
+        editor.runner.store_open_changes()
+        monkeypatch.undo()
+        editor.project.new(editor.folder / "other.xknx")
+
+    item = _while_it_runs(editor, node_id, close)
+    assert item.script is not None and item.script.changes == {}
+    assert "script changes not stored" in editor.logged()
+    editor.assert_free()
 
 
 def test_nothing_is_stored_in_another_project(editor: _Editor) -> None:

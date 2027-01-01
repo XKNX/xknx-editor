@@ -37,6 +37,32 @@ def _fake_device() -> Any:
     return fakes.FakeDevice(descriptor=0x07B0)
 
 
+_APP = "M-00FA_A-0001-01-0000"
+
+
+def with_group_object(application: str) -> str:
+    """The made-up application of the script tests (its XML), with a group object that is there
+    only while its parameter C has its default 3."""
+    flags = (
+        'ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" '
+        'TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled"'
+    )
+    static = (
+        f'</ParameterRefs><ComObjectTable><ComObject Id="{_APP}_O-1" Name="Lamp" Text="Lamp" '
+        f'Number="1" FunctionText="Switch" ObjectSize="1 Bit" {flags} /></ComObjectTable>'
+        f'<ComObjectRefs><ComObjectRef Id="{_APP}_O-1_R-1" RefId="{_APP}_O-1" /></ComObjectRefs>'
+    )
+    dynamic = (
+        f'<choose ParamRefId="{_APP}_P-3_R-3"><when test="3">'
+        f'<ComObjectRefRef RefId="{_APP}_O-1_R-1" /></when></choose>'
+    )
+    # The first ones are those of the program itself, the others of its modules.
+    application = application.replace("</ParameterRefs>", static, 1)
+    block = f'<ParameterBlock Id="{_APP}_PB-1" Text="Main">'
+    assert block in application
+    return application.replace(block, block + dynamic)
+
+
 class _Device(SimulatedDevice):
     """Answers what a script asks from the model of the download tests; ``silent`` names the
     services it takes and never answers."""
