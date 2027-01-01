@@ -1,11 +1,15 @@
 """The Gira X1 logic loaded, edited and saved through the service."""
 
+import threading
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from xknxeditor.gira_x1 import service as service_module
-from xknxeditor.gira_x1.gira_logic import server
+from xknxeditor.gira_x1.gira_logic import server, x1
 from xknxeditor.gira_x1.service import (
     LEFT_OUT,
     AddressUse,
@@ -19,6 +23,7 @@ from xknxeditor.gira_x1.tests.gpa_support import (
     KITCHEN,
     LIGHT_ADDRESS,
     SWITCH_ADDRESS,
+    gpa,
     write_gpa,
 )
 
@@ -188,3 +193,177 @@ def test_logic_that_cannot_be_read_is_not_shown(
         service.call("edit_logic", {"operations": _RENAME})
     assert service.project is None
     assert service.uses() == frozenset()
+
+
+class _SlowX1:
+    """Answers once released; tells when it was asked."""
+
+    def __init__(self, answer: object) -> None:
+        self._answer = answer
+        self.asked = threading.Event()
+        self.release = threading.Event()
+
+    def __call__(self) -> Any:
+        self.asked.set()
+        assert self.release.wait(20)
+        if isinstance(self._answer, Exception):
+            raise self._answer
+        return self._answer
+
+
+@contextmanager
+def _while_asked(slow: _SlowX1, work: Callable[[], str]) -> Iterator[list[str]]:
+    """Runs ``work`` on a thread of its own; the block runs while the X1 is asked. Its result,
+    or what it was refused with, is in the list after the block."""
+    results: list[str] = []
+
+    def run() -> None:
+        try:
+            results.append(work())
+        except GiraLogicError as exc:
+            results.append(f"refused: {exc}")
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    try:
+        assert slow.asked.wait(20)
+        yield results
+    finally:
+        slow.release.set()
+        thread.join(20)
+    assert not thread.is_alive()
+
+
+def _close(service: GiraX1Service) -> None:
+    """Close on another thread, so a close that waits fails instead of hanging."""
+    thread = threading.Thread(target=service.close, daemon=True)
+    thread.start()
+    thread.join(5)
+    assert not thread.is_alive(), "closing waits for the X1"
+
+
+@pytest.fixture
+def export(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> _SlowX1:
+    slow = _SlowX1(gpa())
+    monkeypatch.setattr(x1, "fetch_export", slow)
+    for name in ("X1_USER", "X1_PASS", "X1_CERT_SHA256", "GIRA_CACHE_DIR"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("X1_HOST", "x1.invalid")
+    return slow
+
+
+@pytest.fixture
+def page(monkeypatch: pytest.MonkeyPatch) -> _SlowX1:
+    slow = _SlowX1([])
+    monkeypatch.setattr(server, "_x1_content", slow)
+    return slow
+
+
+def test_the_export_of_the_x1_is_loaded(
+    export: _SlowX1, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GIRA_CACHE_DIR", str(tmp_path / "cache"))
+    export.release.set()
+    service = GiraX1Service()
+    text = service.load(" X1 ")
+    assert "no certificate fingerprint configured" in text
+    assert service.project is not None
+    assert service.project.project_name == "Home"
+    assert service.project.source.startswith("X1 x1.invalid")
+    assert (tmp_path / "cache" / "x1_export.zip").read_bytes() == gpa()
+    # The copy downloads by itself again, and keeps nothing of the logic.
+    assert vars(server)["x1"] is x1
+    assert vars(server)["_state"] == {"prj": None, "editor": None}
+
+
+def test_closing_does_not_wait_for_the_export_of_the_x1(export: _SlowX1) -> None:
+    service = GiraX1Service()
+    with _while_asked(export, lambda: service.load("x1")) as results:
+        _close(service)
+    assert results == ["refused: the KNX project closed while the logic was loading"]
+    assert service.project is None
+
+
+def test_closing_does_not_wait_for_the_comparison(
+    page: _SlowX1, tmp_path: Path
+) -> None:
+    service = _loaded(tmp_path)
+    with _while_asked(page, lambda: service.call("x1_logic_verify", {})) as results:
+        _close(service)
+    assert results == [
+        "refused: the KNX project closed while the logic was compared with the X1"
+    ]
+
+
+def test_the_loaded_logic_is_compared_with_the_x1(
+    page: _SlowX1, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page.release.set()
+    service = GiraX1Service()
+    with pytest.raises(GiraLogicError, match="RuntimeError: No project loaded"):
+        service.call("x1_logic_verify", {})
+    assert not page.asked.is_set()
+    service.load(str(write_gpa(tmp_path)))
+    text = service.call("x1_logic_verify", {})
+    assert "== Kitchen" in text and "not loaded on the X1" in text
+    with pytest.raises(GiraLogicError, match="ValueError: Page 'Attic' is neither"):
+        service.call("x1_logic_verify", {"page": "Attic"})
+    monkeypatch.setattr(server, "MAX_CHARS", 10)
+    assert "[truncated, " in service.call("x1_logic_verify", {})
+
+
+def test_what_the_x1_refuses_is_told_and_changes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service = _loaded(tmp_path)
+    before = service.project
+    failing = _SlowX1(RuntimeError("X1 not reachable: timed out"))
+    failing.release.set()
+    monkeypatch.setattr(x1, "fetch_export", failing)
+    monkeypatch.setattr(server, "_x1_content", failing)
+    for work in (
+        lambda: service.load("x1"),
+        lambda: service.call("x1_logic_verify", {}),
+    ):
+        with pytest.raises(
+            GiraLogicError, match=r"^RuntimeError: X1 not reachable: timed out$"
+        ):
+            work()
+    assert service.project is before
+
+
+def test_unsaved_edits_are_not_replaced_by_the_export_of_the_x1(
+    export: _SlowX1, tmp_path: Path
+) -> None:
+    service = _loaded(tmp_path)
+    # Edited while the X1 sends its project.
+    with _while_asked(export, lambda: service.load("x1")) as results:
+        service.call("edit_logic", {"operations": _RENAME})
+    assert "There are unsaved edits" in results[0]
+    assert service.project is not None and service.project.unsaved_edits == 1
+    # Edits there before are discarded when asked.
+    service.load("x1", discard_changes=True)
+    assert service.project.unsaved_edits == 0
+    assert service.project.source.startswith("X1 ")
+
+
+def test_what_changed_while_the_x1_sent_its_project_is_kept(
+    export: _SlowX1, tmp_path: Path
+) -> None:
+    service = _loaded(tmp_path)
+
+    def load() -> str:
+        return service.call("load_project", {"source": "x1", "discard_changes": True})
+
+    refused = "refused: the logic changed while the X1 sent its project; load it again"
+    with _while_asked(export, load) as results:
+        service.call("edit_logic", {"operations": _RENAME})
+    assert results == [refused]
+    assert service.project is not None and service.project.unsaved_edits == 1
+    # Another file opened meanwhile.
+    export.release.clear()
+    export.asked.clear()
+    with _while_asked(export, load) as results:
+        service.load(str(tmp_path / "home.gpa"), discard_changes=True)
+    assert results == [refused]
+    assert service.project.source == str(tmp_path / "home.gpa")

@@ -231,6 +231,68 @@ def test_records_are_found_by_id_name_or_part_of_the_name() -> None:
         content.find_tile(found, "garage")
 
 
+def test_an_exact_room_name_is_found_beside_a_longer_one() -> None:
+    found = read(gpa(), {}, None)
+    hall = found.places[HALL_ROOM]
+    pantry = replace(
+        hall, name="Kitchen Pantry", names=(hall.names[0], "Kitchen Pantry")
+    )
+    beside = replace(found, places={**found.places, HALL_ROOM: pantry})
+    for ref in ("Kitchen", " kitchen ", "Ground floor / Kitchen", KITCHEN_ROOM):
+        assert content.find_place(beside, ref, "Location").id == KITCHEN_ROOM
+    assert content.find_place(beside, "pantry", "Location").id == HALL_ROOM
+    with pytest.raises(NotFound, match="2 places match 'kitch'"):
+        content.find_place(beside, "kitch", "Location")
+
+
+def test_the_end_of_a_path_names_a_room() -> None:
+    found = read(gpa(), {}, None)
+    kitchen, hall = found.places[KITCHEN_ROOM], found.places[HALL_ROOM]
+    places = {
+        KITCHEN_ROOM: replace(kitchen, names=("House", "Ground floor", "Kitchen")),
+        HALL_ROOM: replace(hall, names=("House", "Ground floor", "Kitchen Pantry")),
+    }
+    below = replace(found, places=places)
+    assert content.find_place(below, "ground floor / kitchen").id == KITCHEN_ROOM
+
+
+def test_two_rooms_of_one_name_are_refused_with_both_paths() -> None:
+    found = read(gpa(), {}, None)
+    upstairs = replace(
+        found.places[HALL_ROOM], name="Kitchen", names=("First floor", "Kitchen")
+    )
+    twice = replace(found, places={**found.places, HALL_ROOM: upstairs})
+    with pytest.raises(NotFound, match="2 places match 'Kitchen'") as refused:
+        content.find_place(twice, "Kitchen", "Location")
+    assert "First floor / Kitchen [" in str(refused.value)
+    assert "Ground floor / Kitchen [" in str(refused.value)
+    assert content.find_place(twice, "First floor / Kitchen").id == HALL_ROOM
+
+
+def test_a_tab_or_line_break_in_a_project_name_is_one_space() -> None:
+    found = read(gpa(), {}, None)
+    rows = {
+        r.name: r
+        for r in compare_names(
+            found,
+            {
+                SWITCH_ADDRESS: ["Kitchen\tSwitch\n"],
+                LIGHT_ADDRESS: [
+                    "Ceiling \r\n\t Lamp  \U0001f4a1",
+                    "Ceiling Lamp  \U0001f4a1",
+                ],
+                HALL_ADDRESS: ["\t"],
+            },
+        )
+    }
+    assert rows["Kitchen Switch"].status == "same"
+    light = rows["Kitchen Light"]
+    # Two names that are one once shown, and other spaces stay as they are.
+    assert light.status == "different"
+    assert light.project_name == light.new_name == "Ceiling Lamp  \U0001f4a1"
+    assert rows["Hall Light"].status == "not_in_project"
+
+
 def test_an_archive_without_a_project_is_refused() -> None:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:

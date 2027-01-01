@@ -20,6 +20,7 @@ from xknxeditor.gira_x1.tests.gpa_support import (
     HALL_ROOM,
     KITCHEN_ROOM,
     LIGHT,
+    LIGHT_ADDRESS,
     LIGHTS,
     LINK_LIGHT,
     LOCKED_GPA,
@@ -83,6 +84,39 @@ def test_a_name_another_data_point_has_or_an_empty_one_is_refused(
         service.change(lambda a, c: edits.rename_datapoints(a, c, {LIGHT: "  "}))
     assert service.project is not None
     assert service.project.unsaved_edits == 0
+
+
+def test_names_with_an_emoji_or_a_tab_are_taken_over(tmp_path: Path) -> None:
+    service = _loaded(tmp_path)
+    project = {LIGHT_ADDRESS: ["Kitchen \U0001f4a1"], HALL_ADDRESS: ["Hall\tLamp"]}
+    service.change(lambda a, c: edits.take_project_names(a, c, project))
+    names = {
+        d.id: d.name
+        for d in _saved_and_loaded_again(service, tmp_path).datapoints.values()
+    }
+    assert names[LIGHT] == "Kitchen \U0001f4a1"
+    assert names[HALL_LIGHT] == "Hall Lamp"
+
+
+@pytest.mark.parametrize(
+    "character", ["\x00", "\x0b", "\x1f", "\ud83d", "\udca1", "\ufffe", "\uffff"]
+)
+def test_a_name_that_cannot_be_stored_is_named(tmp_path: Path, character: str) -> None:
+    service = _loaded(tmp_path)
+    project = {LIGHT_ADDRESS: ["Ceiling"], HALL_ADDRESS: [f"Hall{character}Lamp"]}
+    with pytest.raises(GiraLogicError) as refused:
+        service.change(lambda a, c: edits.take_project_names(a, c, project))
+    text = str(refused.value)
+    assert repr(f"Hall{character}Lamp") in text
+    assert "characters that cannot be stored" in text
+    assert text.isprintable()
+    assert _content(service).datapoints[LIGHT].name == "Kitchen Light"
+
+
+def test_a_tile_can_be_named_with_an_emoji(tmp_path: Path) -> None:
+    service = _loaded(tmp_path)
+    service.change(lambda a, c: edits.update_tile(a, c.tiles[TILE], name="\U0001f373"))
+    assert _saved_and_loaded_again(service, tmp_path).tiles[TILE].name == "\U0001f373"
 
 
 def test_a_dry_run_changes_nothing(tmp_path: Path) -> None:
@@ -307,6 +341,69 @@ def test_a_project_protected_by_a_password(tmp_path: Path) -> None:
     service.load(str(write_gpa(tmp_path)), discard_changes=True)
     assert service.project.protected is False
     assert service._protected is None
+
+
+def _open_error(path: Path, data: bytes, password: str) -> str:
+    path.write_bytes(data)
+    with pytest.raises(GiraLogicError) as refused:
+        GiraX1Service().load(str(path), password=password)
+    return str(refused.value)
+
+
+def test_every_wrong_password_is_told(tmp_path: Path) -> None:
+    locked = base64.b64decode(LOCKED_GPA)
+    passed = 0
+    for password in ["", *(f"pw{i}" for i in range(1500))]:
+        with zipfile.ZipFile(io.BytesIO(locked)) as archive:
+            try:
+                archive.open(archive.infolist()[0], pwd=password.encode()).close()
+                passed += 1
+            except RuntimeError:
+                continue
+        assert _open_error(tmp_path / "l.gpa", locked, password) == (
+            "the password is wrong"
+        ), password
+    # Those the archive's own check lets through: pw69 and some more.
+    assert passed > 2
+    for password in ("", "pw69", "pw1"):
+        text = _open_error(tmp_path / "l.gpa", locked, password)
+        assert text == "the password is wrong"
+
+
+def _locked_twice(first: bytes, second: bytes) -> bytes:
+    """An archive of the protected entry twice, with these bytes as the two entries."""
+    data = base64.b64decode(LOCKED_GPA)
+    start = data.index(b"PK\x01\x02")
+    end = data.index(b"PK\x05\x06")
+    directory = data[start:end]
+    other = bytearray(directory)
+    other[42:46] = start.to_bytes(4, "little")
+    tail = bytearray(data[end:])
+    tail[8:10] = tail[10:12] = (2).to_bytes(2, "little")
+    tail[12:16] = (2 * len(directory)).to_bytes(4, "little")
+    tail[16:20] = (2 * start).to_bytes(4, "little")
+    return first + second + directory + bytes(other) + bytes(tail)
+
+
+def test_a_damaged_protected_file_is_not_a_wrong_password(tmp_path: Path) -> None:
+    locked = base64.b64decode(LOCKED_GPA)
+    path = tmp_path / "l.gpa"
+    # Cut off; damaged inside its one entry; with a wrong checksum.
+    entry = bytearray(locked[: locked.index(b"PK\x01\x02")])
+    inside = bytearray(locked)
+    inside[110] ^= 0xFF
+    checksum = bytearray(locked)
+    checksum[locked.index(b"PK\x01\x02") + 16] ^= 0xFF
+    for data in (locked[:-30], bytes(inside), bytes(checksum)):
+        assert _open_error(path, data, "secret").startswith("the file cannot be read")
+    # Damaged right at its start, but another entry tells that the password is right.
+    broken = bytearray(entry)
+    for at in range(57, 70):
+        broken[at] ^= 0xFF
+    for pair in ((entry, broken), (broken, entry)):
+        data = _locked_twice(*map(bytes, pair))
+        assert _open_error(path, data, "secret").startswith("the file cannot be read")
+        assert _open_error(path, data, "pw69") == "the password is wrong"
 
 
 def test_an_edit_needs_a_loaded_project() -> None:

@@ -845,8 +845,21 @@ def find_tile(content: Content, ref: str) -> Tile:
 
 
 def find_place(content: Content, ref: str, kind: str | None = None) -> Place:
+    """By id, by its whole path, by its own name (or the end of its path), then by a part."""
     places = [p for p in content.places.values() if kind is None or p.kind == kind]
+    wanted = ref.strip().casefold()
+    if not any(wanted in (p.id.casefold(), _path(p.names)) for p in places):
+        # "Kitchen" is the kitchen, also beside a "Kitchen Pantry".
+        places = [
+            p
+            for p in places
+            if wanted in (_path(p.names[i:]) for i in range(len(p.names)))
+        ] or places
     return _find(places, ref, "place", lambda p: (p.id, " / ".join(p.names)))
+
+
+def _path(names: Sequence[str]) -> str:
+    return " / ".join(names).casefold()
 
 
 @dataclass(frozen=True)
@@ -866,8 +879,16 @@ class NameRow:
     new_name: str
 
 
+_BREAKS = re.compile(r" *[\t\r\n][\t\r\n ]*")
+
+
 def _spaced(name: str) -> str:
     return " ".join(name.split())
+
+
+def _one_line(name: str) -> str:
+    """``name`` with each tab or line break, and the spaces around it, as one space."""
+    return _BREAKS.sub(" ", name).strip()
 
 
 def compare_names(
@@ -877,9 +898,13 @@ def compare_names(
     (``project``: the names of each raw address there).
 
     The address it sends on decides; else all of its addresses the project names have to lead to
-    one name. Addresses without a name count as not in the project.
+    one name. Addresses without a name count as not in the project. A tab or line break in a
+    project's name becomes a space.
     """
-    named = {a: {n.strip() for n in names if n.strip()} for a, names in project.items()}
+    named = {
+        a: {line for n in names if (line := _one_line(n))}
+        for a, names in project.items()
+    }
     named = {a: names for a, names in named.items() if names}
     senders = Counter(d.write for d in content.datapoints.values() if d.write in named)
     rows: dict[str, NameRow] = {}
