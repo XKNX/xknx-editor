@@ -86,6 +86,8 @@ async def test_tiles_rooms_checks_and_records(tmp_path: Path) -> None:
         assert {p["path"] for p in places["places"]} >= {"Ground floor / Kitchen"}
         assert places["users"] == ["Owner"]
         assert places["timers"][0]["datapoints"] == ["Kitchen Switch"]
+        assert places["timers"][0]["schedules"][0]["time"] == "08:00:00"
+        assert [s["internal_datapoints"] for s in tile["slots"]] == [[], []]
         check = await _data(client, "gira_check_project")
         assert check["type_clashes"] == [
             {"group_address": "1/2/5", "datapoints": ["Hall Light", "Hall Brightness"]}
