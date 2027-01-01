@@ -9,6 +9,7 @@ import pytest
 from editor_gui.plugins.project.strings import S
 from xknxeditor.app.gira_dali import read_project_line
 from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.program_queue import OperationState
 from xknxeditor.dali.gira import encode_ibn_b64
 from xknxeditor.dali.gira_codecs import encode_group_assignments
 from xknxeditor.dali.gira_model import (
@@ -236,3 +237,17 @@ def test_offline_single_assignment(window: GiraWindow) -> None:
     assert M.GIRA_DALI_SINGLE_DEVICE_KEEPS_ADDRESS in window.messages
     assert len(window.edits) == 1
     assert not window.pending
+
+
+def test_what_was_started_is_bound_to_the_gateway(window: GiraWindow) -> None:
+    """The connection service asks again once the connection is open."""
+    for click in (M.SIEMENS_DALI_SCAN_BUS, f"{M.DALI_ALL_ON}##toolbar_all_on"):
+        window.frame(click)
+        operation = window.pending[0][0]
+        operation.validate_device(window.device)
+        address = window.device.individual_address
+        window.device.individual_address = "1.1.99"
+        with pytest.raises(ValueError, match=M.DEVICE_CHANGED):
+            operation.validate_device(window.device)
+        window.device.individual_address = address
+        window.end(OperationState.CANCELED)

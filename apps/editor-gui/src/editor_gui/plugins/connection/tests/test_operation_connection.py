@@ -151,7 +151,7 @@ def test_operations_connect_while_none_is_open() -> None:
 
 
 @pytest.mark.parametrize("blocked", [False, True])
-@pytest.mark.parametrize("method", ["run_dali", "run_siemens_dali"])
+@pytest.mark.parametrize("method", ["run_dali", "run_siemens_dali", "run_gira_dali"])
 def test_dali_guard_and_write_block_precede_connection(blocked, method):
     from unittest.mock import Mock
 
@@ -228,13 +228,13 @@ def test_a_write_to_a_schneider_gateway_with_the_verified_version_connects():
     assert connector.users == 1
 
 
-@pytest.mark.parametrize("method", ["run_dali", "run_siemens_dali"])
+@pytest.mark.parametrize("method", ["run_dali", "run_siemens_dali", "run_gira_dali"])
 def test_dali_guard_runs_again_after_connection_opens(method):
     from unittest.mock import Mock
 
     service, connector = _service()
     service.set_logger(Mock())
-    operation = Mock()
+    operation = Mock(spec=["validate_device"])
     operation.validate_device.side_effect = [
         None,
         ValueError("changed while connecting"),

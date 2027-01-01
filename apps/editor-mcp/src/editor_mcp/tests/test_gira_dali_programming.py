@@ -3,8 +3,10 @@ it meanwhile."""
 
 from __future__ import annotations
 
+from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from fastmcp import Client
@@ -19,7 +21,10 @@ from editor_mcp.tests.gira_lamps_support import (
 from editor_mcp.tests.server_support import _data
 from editor_mcp.tests.structure_support import _error
 from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.tests.gira_bus import LockProgrammer, command_timeouts, gira_bus
 from xknxeditor.dali.gira_model import (
+    PID_COMMISSIONING,
     PID_EVG_ADDRESSES,
     PID_PROJECT_DEVICE_ID,
     GiraCommissioningCommand,
@@ -299,6 +304,24 @@ async def test_a_result_is_not_saved_for_another_gateway(
         assert gira.line() == before
 
 
+async def test_a_result_is_not_saved_after_a_later_search(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with gira_project(tmp_path, {0: LAMP_A}, {1: (0,)}) as gira:
+        run = gira.ctx.api.connection.run_gira_dali
+
+        def then_search(device: Device, op: Any, *, writes: bool) -> Any:
+            future = run(device, op, writes=writes)
+            gira.ctx.api.project.dali_lamps.changed(gira.node_id, 0)
+            return future
+
+        monkeypatch.setattr(gira.ctx.api.connection, "run_gira_dali", then_search)
+        before = gira.line()
+        async with Client(build_server(gira.ctx)) as client:
+            await _error(client, _PROGRAM, "new addresses", node_id=gira.node_id)
+        assert gira.line() == before
+
+
 @pytest.mark.parametrize("queued", [True, False])
 @pytest.mark.parametrize(
     ("tool", "options"),
@@ -334,6 +357,85 @@ async def test_nothing_reaches_a_gateway_changed_since_it_was_prepared(
                 client, tool, "changed meanwhile", node_id=gira.node_id, **options
             )
         assert not started and not gira.gateway.writes
+
+
+@pytest.mark.parametrize(
+    ("tool", "options"),
+    [
+        ("connection_gira_dali_scan", {}),
+        (_SEARCH, {}),
+        (_PROGRAM, {}),
+        ("connection_gira_dali_reset", {"target": "groups"}),
+    ],
+)
+async def test_nothing_reaches_a_gateway_changed_while_the_connection_opens(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tool: str, options: dict[str, Any]
+) -> None:
+    with gira_project(tmp_path, {0: LAMP_A}, {1: (0,)}) as gira:
+        project, service = gira.ctx.api.project, gira.ctx.api.connection
+        monkeypatch.delattr(service, "run_gira_dali")  # the real one
+
+        def opens() -> Future[None]:
+            device = project.find_device_by_node_id(gira.node_id)
+            assert device is not None
+            assert project.set_device_individual_address(
+                gira.node_id, device.individual_address, "1.1.99"
+            )
+            opening: Future[None] = Future()
+            opening.set_result(None)
+            return opening
+
+        connector = MagicMock()
+        connector.submit.side_effect = lambda fn: fn()
+        connector.open.side_effect = opens
+        service.operation_connector = connector
+        read = AsyncMock(side_effect=gira.gateway.read_property)
+        monkeypatch.setattr(gira.gateway, "read_property", read)
+        programmer = LockProgrammer(gira.gateway, "ends", releases=True)
+        with gira_bus(monkeypatch, service, programmer):
+            async with Client(build_server(gira.ctx)) as client:
+                await _error(
+                    client, tool, S.DEVICE_CHANGED, node_id=gira.node_id, **options
+                )
+        connector.open.assert_called_once()
+        read.assert_not_awaited()
+        assert not gira.gateway.writes
+
+
+@pytest.mark.parametrize(
+    ("tool", "options", "commands"),
+    [
+        (_SEARCH, {"compatibility": True, "adapt_brightness": False}, ["01030000"]),
+        (_SEARCH, {"adapt_brightness": True, "partial": False}, ["01040000"]),
+        (_SEARCH, {"sensors": True}, ["09010000"]),
+        (_PROGRAM, {"mode": "groups"}, ["03ff0000"]),
+        (
+            _PROGRAM,
+            {"mode": "all", "compatibility": True},
+            ["04ff0100", "03ff0000"],
+        ),
+        ("connection_gira_dali_reset", {"target": "groups"}, ["02000000"]),
+        ("connection_gira_dali_reset", {"target": "evgs"}, ["05000000"]),
+        ("connection_gira_dali_reset", {"target": "control_devices"}, ["0b000000"]),
+    ],
+)
+async def test_the_arguments_reach_the_gateway(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    tool: str,
+    options: dict[str, Any],
+    commands: list[str],
+) -> None:
+    timeouts = command_timeouts(monkeypatch)
+    with gira_project(tmp_path, {0: LAMP_A}, {1: (0,)}) as gira:
+        async with Client(build_server(gira.ctx)) as client:
+            await _data(client, tool, node_id=gira.node_id, timeout=600, **options)
+        assert [
+            data.hex()
+            for _, pid, _, data in gira.gateway.writes
+            if pid == PID_COMMISSIONING and data[0] != GiraCommissioningCommand.LOCK
+        ] == commands
+    assert timeouts == [600] * len(commands)
 
 
 async def test_two_ecgs_with_one_long_address_do_not_stop_the_editor(
