@@ -3335,7 +3335,8 @@ class ProjectService:
         installation. ``On`` is refused (``GroupAddressSecurityError``) while a linked device is
         not commissioned securely, or the group address is assigned to a bus interface that is not
         secured. Below a group that forces its Security, the mode is kept for
-        when the group no longer does, and changes nothing until then."""
+        when the group no longer does, and changes nothing until then. The mode set already
+        records nothing, unless a secured group address has no key yet."""
         if mode not in AUTO_MODES and mode not in FORCED_MODES:
             raise ValueError(f"Unknown group address security mode {mode!r}")
         state = self._state(project_id)
@@ -3354,6 +3355,12 @@ class ProjectService:
             self._check_assignments(state.session, {ga.id})
         secured = is_secured(effective, devices, commissioned)
         key = ga.security_key
+        # The stored data_secure can differ, as links and groups change what counts without
+        # setting it. That alone is no reason to load the devices again.
+        if (ga.security_mode or "Auto") == (mode or "Auto") and not (
+            secured and key is None
+        ):
+            return
         if secured and key is None:
             key = self._new_group_key(state)
         state.store.append(
@@ -6917,8 +6924,13 @@ class ProjectService:
         self, project_id: str, kind: str, element_id: int, description: str
     ) -> None:
         """The description of a group range or a group address (``kind`` "group_range" or
-        "group_address"); undoable."""
-        self._state(project_id).store.append(
+        "group_address"); undoable. The description already set records nothing."""
+        state = self._state(project_id)
+        model = GroupRange if kind == "group_range" else GroupAddress
+        element = state.session.get(model, element_id)
+        if element is not None and element.description == description:
+            return
+        state.store.append(
             SetGroupDescription(
                 kind=kind, element_id=element_id, description=description
             )
