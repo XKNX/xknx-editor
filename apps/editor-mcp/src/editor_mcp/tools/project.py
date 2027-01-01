@@ -43,7 +43,7 @@ from editor_mcp.full_tables import outgrown_tables
 from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.parts import check_part, list_part, part_of
 from editor_mcp.type_sizes import listed_mismatches, size_mismatches
-from xknxeditor.app import __version__, running_tasks
+from xknxeditor.app import running_tasks
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.controlling_parameters import controlling_parameters
 from xknxeditor.app.device import (
@@ -94,7 +94,6 @@ from xknxeditor.app.plugins.project.element_status import usage_label, usage_opt
 from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict, Newer
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.app.plugins.project.paste import PasteTarget
-from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
 from xknxeditor.app.plugins.project.schema_products import devices_of_manufacturers
 from xknxeditor.app.plugins.project.service import DeviceProduct
 from xknxeditor.app.plugins.project.service_mixins.app_change import (
@@ -104,7 +103,7 @@ from xknxeditor.app.plugins.project.service_mixins.app_change import (
 from xknxeditor.app.plugins.project.space_text import default_name, space_error_text
 from xknxeditor.app.plugins.project.space_usages import SPACE_USAGES
 from xknxeditor.app.runtime.projects import OpenFailed, ProjectFiles
-from xknxeditor.app.settings import config_dir, export_schema
+from xknxeditor.app.settings import export_schema
 from xknxeditor.app.time_format import time_pattern, time_text, unit_text
 from xknxeditor.app.word_search import (
     Words,
@@ -3309,8 +3308,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         cleaned_texts: list[dict[str, str]] = []
         dest = str(with_ending(dest, ".knxproj"))
 
-        from xknxeditor.proj import export_knxproj
-
         with (
             running_tasks.running(
                 APP_S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name)
@@ -3321,21 +3318,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             target = export_target(schema, stored_for_editor())
 
             def _write(target: Path) -> ExportResult:
-                inputs = _evaluated(prepared)
-                return export_knxproj(
-                    prepared.source,
-                    target,
-                    schema=schema,
-                    password=prepared.password,
-                    catalog_sources=prepared.catalog_sources,
-                    # The current signed master, cached with the app's master data.
-                    fetch_master=True,
-                    master_cache_dir=config_dir(),
-                    module_arguments=inputs.module_arguments,
-                    group_object_trees=inputs.group_object_trees,
-                    outdated_couplers=inputs.outdated_couplers,
-                    binary_data_transform=binary_data_for_export,
-                    editor_version=__version__,
+                return prepared.write_knxproj(
+                    target, _evaluated(prepared), schema=schema
                 )
 
             with writing(dest):
@@ -3474,7 +3458,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ets_local_add,
             ets_local_available,
             ets_local_sign,
-            export_knxproj,
         )
 
         if add_to_ets and not ets_local_available():
@@ -3511,20 +3494,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ):
                 # The slow ETS run happens after this, when the next export can start.
                 with _exported_copy() as prepared:
-                    inputs = _evaluated(prepared)
-                    staged_export = export_knxproj(
-                        prepared.source,
-                        staged,
-                        schema=schema,
-                        password=prepared.password,
-                        catalog_sources=prepared.catalog_sources,
-                        fetch_master=True,
-                        master_cache_dir=config_dir(),
-                        module_arguments=inputs.module_arguments,
-                        group_object_trees=inputs.group_object_trees,
-                        outdated_couplers=inputs.outdated_couplers,
-                        binary_data_transform=binary_data_for_export,
-                        editor_version=__version__,
+                    staged_export = prepared.write_knxproj(
+                        staged, _evaluated(prepared), schema=schema
                     )
                 if staged_export.missing_references:
                     raise ToolError(
