@@ -4,13 +4,19 @@ from __future__ import annotations
 
 import json
 import math
-import struct
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from importlib.resources import files
 from types import MappingProxyType
 from typing import Any, Literal
+
+from xknxeditor.vendor.numbers import (
+    float32,
+    in_float32_range,
+    parse_decimal,
+    parse_integer,
+)
 
 from .metadata import native_nodes
 from .presentation import Presentation, free_timer_label
@@ -77,9 +83,11 @@ class Field:
                 raise ValueError(f"{self.label}: invalid choice")
         else:
             low, high = self.constraints["min"], self.constraints["max"]
-            if self.kind == "float":
-                value, low, high = float32(value), float32(low), float32(high)
-            if not low <= value <= high:
+            if not (
+                in_float32_range(value, low, high)
+                if self.kind == "float"
+                else low <= value <= high
+            ):
                 raise ValueError(f"{self.label}: expected {low}..{high}")
 
 
@@ -166,13 +174,6 @@ def functions() -> Mapping[str, Function]:
             objects,
         )
     return MappingProxyType(result)
-
-
-def float32(value: Number) -> float:
-    try:
-        return struct.unpack(">f", struct.pack(">f", value))[0]
-    except (OverflowError, struct.error) as exc:
-        raise ValueError("number exceeds float32 range") from exc
 
 
 def timer_code(milliseconds: int) -> int:
@@ -344,8 +345,19 @@ def edit_config(
         )
         if match is None or not match[1].visible or not evaluated.exists(match[0]):
             raise ValueError("field is not editable in this configuration")
-        number = float(value) if match[1].kind == "float" else int(value)
-        match[1].validate(number)
+        index, edited = match
+        number = (
+            float(parse_decimal(value))
+            if edited.kind == "float"
+            else parse_integer(value)
+        )
+        edited.validate(number)
+        if edited.default is not None:
+            shown = evaluated.value(index)
+            if number == shown or (
+                edited.kind == "float" and float32(number) == float32(shown)
+            ):
+                return config
         channels[channel] = replace(current, values={**current.values, key: number})
     return replace(
         config,

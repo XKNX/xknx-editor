@@ -3,6 +3,7 @@
 from xknxeditor.app.languages import plugin_language
 from xknxeditor.app.plugin_params import PluginParameter, PluginSectionView
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.vendor.numbers import float32_text
 from xknxeditor.vendor.powertool import BLOB_NAME
 from xknxeditor.vendor.powertool.family import FamilyConfig
 from xknxeditor.vendor.powertool.model import (
@@ -19,6 +20,11 @@ from xknxeditor.vendor.powertool.project_blob import (
     SavedParameter,
     read_project_blob,
 )
+
+
+def _text(value: object) -> str:
+    """``value`` as shown; the device keeps a decimal number as a 32-bit float."""
+    return float32_text(value) if isinstance(value, float) else str(value)
 
 
 def read_original(data: bytes) -> list[PluginSectionView]:
@@ -196,7 +202,7 @@ def read_configuration(config: Configuration) -> list[PluginSectionView]:
                     ref_id=f"powertool:{channel}:{f.key}",
                     name=f.key,
                     label=free_timer_label(label) if f.kind == "freetimer" else label,
-                    value=str(evaluated.value(index)),
+                    value=_text(evaluated.value(index)),
                     default_value=str(f.default),
                     section=group,
                     display_order=index + 1,
@@ -249,7 +255,7 @@ def read_family(config: "FamilyConfig") -> list[PluginSectionView]:
                     label=free_timer_label(spec["label"])
                     if spec["value_kind"] == "V_FREETIMER"
                     else spec["label"],
-                    value=str(evaluated.display(parameter)),
+                    value=_text(evaluated.display(parameter)),
                     default_value=str(spec.get("default_text", spec["default"])),
                     section=title,
                     display_order=len(rows) + len(internal),
@@ -264,7 +270,7 @@ def read_family(config: "FamilyConfig") -> list[PluginSectionView]:
                     ),
                     group=group,
                     group_key=group_key,
-                    raw_value=str(evaluated.stored(parameter)),
+                    raw_value=_text(evaluated.stored(parameter)),
                 )
                 (rows if visible else internal).append(row)
                 walk(parameter, group, group_key)

@@ -3,6 +3,8 @@
 from collections.abc import Sequence
 from decimal import Decimal, InvalidOperation
 
+from xknxeditor.vendor.numbers import parse_decimal
+
 from .blob import RcpError
 
 
@@ -12,7 +14,7 @@ def duration_text(microseconds: int) -> str:
 
 def parse_duration(text: str) -> int:
     try:
-        value = Decimal(text.strip().removesuffix("s").strip()) * 1_000_000
+        value = parse_decimal(text.strip().removesuffix("s")) * 1_000_000
         if not value.is_finite() or value < 0 or value != value.to_integral_value():
             raise ValueError
         return int(value)
