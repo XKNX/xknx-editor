@@ -47,12 +47,14 @@ from xknxeditor.app.plugins.backups.store import (
     delete_backup,
     expired,
     extract_project,
+    journal_of,
     list_backups,
     machine_name,
     move_aside,
     of_file,
     project_folder,
     project_identity,
+    put_back,
     same_path,
     set_pinned,
     snapshot,
@@ -428,9 +430,9 @@ class BackupService:
                 self._current = None
                 with self._lock:
                     self._unfinished.remove(job)
-                    # What waits for that backup (an import, a new project, Save As) tells the
-                    # outcome.
-                    if tell and job.kind not in ("list", KIND_IMPORT):
+                    # What waits for that backup (an import, a new project, Save As, a restore)
+                    # tells the outcome.
+                    if tell and job.kind not in ("list", KIND_IMPORT, KIND_RESTORE):
                         self._finished.append(job)
                     self._pending -= 1
                     if self._pending == 0:
@@ -629,12 +631,25 @@ class BackupService:
         return newest is not None and newest.info.state == meta.state
 
     def _kept(self, root: Path, meta: ProjectMeta) -> bool:
-        """Whether the newest backup of the project's file holds all that a restore replaces: the
-        project's state and the steps undone in it."""
+        """Whether the newest backup of the project's file holds all that a restore replaces, the
+        project's state and the steps undone in it, and is intact. Waits for the backup thread,
+        which reads it through."""
         found = self._of_file(root, meta)
         if not found or found[0].info.state != meta.state:
             return False
-        return not meta.undone or found[0].info.undone == meta.undone
+        if meta.undone and found[0].info.undone != meta.undone:
+            return False
+        newest = found[0]
+
+        def work(job: BackupJob) -> Backup | None:
+            job.progress("check")(0, 0)
+            if check_backup(newest.path) is None:
+                return newest
+            self._log.warning("backup not reused, it is damaged", path=str(newest.path))
+            return None
+
+        job = self._submit(BackupJob(KIND_RESTORE, meta.source, root), work)
+        return job.future.result() is not None
 
     # --- before a project file is replaced ---------------------------------------------
 
@@ -1137,19 +1152,23 @@ class BackupService:
     def restore_file(self, backup: Backup, path: Path) -> Path | None:
         """Write the project of ``backup`` to ``path`` (a project file that is damaged or gone);
         a file there is renamed first, and its new path returned; it gets its name back when
-        the backup cannot be written (raises :class:`BackupError`)."""
-        kept = move_aside(path, self._now()) if path.exists() else None
+        the backup cannot be written (raises :class:`BackupError`). So is the journal a crash left
+        beside it, also without the file: SQLite would apply it to the restored one."""
+        had_file, had_journal = path.exists(), journal_of(path).exists()
+        aside = move_aside(path, self._now()) if had_file or had_journal else None
         try:
             extract_project(backup.path, path)
         except BackupError:
-            if kept is not None:
-                kept.replace(path)
+            if aside is not None:
+                put_back(aside, path)
             raise
+        kept = aside if had_file else None
         self._log.info(
             "project file restored",
             path=str(path),
             backup=str(backup.path),
             kept=str(kept) if kept else None,
+            kept_journal=str(journal_of(aside)) if aside and had_journal else None,
         )
         return kept
 

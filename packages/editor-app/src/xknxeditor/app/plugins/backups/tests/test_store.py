@@ -3,6 +3,7 @@ deleted and expired."""
 
 from __future__ import annotations
 
+import shutil
 import zipfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -29,6 +30,7 @@ from xknxeditor.app.plugins.backups.store import (
     move_aside,
     of_file,
     project_folder,
+    put_back,
     read_backup,
     safe_name,
     same_path,
@@ -369,6 +371,45 @@ def test_a_damaged_file_is_kept_under_another_name(tmp_path: Path) -> None:
     assert kept.name.startswith("home (damaged ")
     path.write_bytes(b"again")
     assert move_aside(path, _NOW) != kept
+
+
+def test_a_damaged_file_takes_its_journal_along_and_back(tmp_path: Path) -> None:
+    path, journal = tmp_path / "home.xknx", tmp_path / "home.xknx-journal"
+    path.write_bytes(b"first")
+    journal.write_bytes(b"journal 1")
+    first = move_aside(path, _NOW)
+    assert list(tmp_path.glob("home.xknx*")) == []
+
+    # A journal alone takes no name that belongs to another kept file or journal.
+    journal.write_bytes(b"journal 2")
+    second = move_aside(path, _NOW)
+    journal.write_bytes(b"journal 3")
+    third = move_aside(path, _NOW)
+    kept = [Path(f"{p}-journal").read_bytes() for p in (first, second, third)]
+    assert kept == [b"journal 1", b"journal 2", b"journal 3"]
+
+    put_back(first, path)
+    assert (path.read_bytes(), journal.read_bytes()) == (b"first", b"journal 1")
+    assert not first.exists() and not Path(f"{first}-journal").exists()
+
+
+def test_a_damaged_file_stays_when_its_journal_cannot_be_moved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, journal = tmp_path / "home.xknx", tmp_path / "home.xknx-journal"
+    path.write_bytes(b"damaged")
+    journal.write_bytes(b"journal")
+    move = shutil.move
+
+    def locked(source: Path, target: Path) -> object:
+        if str(source).endswith("-journal"):
+            raise PermissionError("in use")
+        return move(source, target)
+
+    monkeypatch.setattr(shutil, "move", locked)
+    with pytest.raises(PermissionError):
+        move_aside(path, _NOW)
+    assert sorted(tmp_path.glob("home*")) == [path, journal]
 
 
 def test_a_snapshot_of_an_open_project_is_complete(tmp_path: Path) -> None:
