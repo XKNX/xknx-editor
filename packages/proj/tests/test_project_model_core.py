@@ -777,8 +777,11 @@ def test_the_security_digest_knows_module_instances_and_unknown_objects() -> Non
     assert set(digest.refs) >= {f"{_APP}_MD-1_O-1_R-1", f"{_APP}_MD-1_SM-1_O-1_R-1"}
     assert digest.requires_security(f"{_APP}_MD-1_SM-1_O-1_R-1")
     assert _set_flags(digest, f"{_APP}_MD-1_M-1_MI-1_O-1_R-1") == {"communication"}
-    # By the end of its id, as an object of the program itself comes first.
-    assert digest.requires_security(f"{_APP}_MD-1_M-1_MI-1_O-1_R-1")
+    # The program and the other module have an object with the same number, only the
+    # program's and the submodule's have to be secured.
+    assert not digest.requires_security(f"{_APP}_MD-1_M-1_MI-1_O-1_R-1")
+    assert not digest.requires_security(f"{_APP}_MD-2_M-2_MI-1_O-1_R-1")
+    assert digest.requires_security(f"{_APP}_MD-1_M-1_MI-1_SM-1_M-1_MI-1-1-1_O-1_R-1")
     assert digest.flags("M-9_A-9_O-9_R-9") == {}
     assert not digest.requires_security("M-9_A-9_O-9_R-9")
 
