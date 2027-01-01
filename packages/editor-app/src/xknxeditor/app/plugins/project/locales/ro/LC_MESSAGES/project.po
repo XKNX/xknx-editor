@@ -7482,6 +7482,27 @@ msgstr[0] "{count} dispozitiv a fost omis: a fost mutat sau șters între timp."
 msgstr[1] "{count} dispozitive au fost omise: au fost mutate sau șterse între timp."
 msgstr[2] "{count} de dispozitive au fost omise: au fost mutate sau șterse între timp."
 
+msgid "Program Linked Devices"
+msgstr "Programare dispozitive legate"
+
+msgid "Partial Download"
+msgstr "Programare parțială"
+
+msgid "Full Download"
+msgstr "Programare completă"
+
+msgid "Only with a Pending Download"
+msgstr "Doar cu programare în așteptare"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Niciun dispozitiv legat nu poate fi programat: are nevoie de o adresă fizică și de date de produs."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} dispozitiv legat este omis: nu are adresă fizică sau date de produs."
+msgstr[1] "{count} dispozitive legate sunt omise: nu au adresă fizică sau date de produs."
+msgstr[2] "{count} de dispozitive legate sunt omise: nu au adresă fizică sau date de produs."
+
 msgid "{needed} of {supplied}"
 msgstr "{needed} din {supplied}"
 

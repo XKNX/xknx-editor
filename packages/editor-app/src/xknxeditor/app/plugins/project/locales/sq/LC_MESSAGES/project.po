@@ -7350,6 +7350,26 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} pajisje u la jashtë: ndërkohë u zhvendos ose u fshi."
 msgstr[1] "{count} pajisje u lanë jashtë: ndërkohë u zhvendosën ose u fshinë."
 
+msgid "Program Linked Devices"
+msgstr "Programo pajisjet e lidhura"
+
+msgid "Partial Download"
+msgstr "Programim i pjesshëm"
+
+msgid "Full Download"
+msgstr "Programim i plotë"
+
+msgid "Only with a Pending Download"
+msgstr "Vetëm me programim në pritje"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Asnjë pajisje e lidhur nuk mund të programohet: i duhen një adresë individuale dhe të dhënat e produktit."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} pajisje e lidhur lihet jashtë: nuk ka adresë individuale ose të dhëna të produktit."
+msgstr[1] "{count} pajisje të lidhura lihen jashtë: nuk kanë adresë individuale ose të dhëna të produktit."
+
 msgid "{needed} of {supplied}"
 msgstr "{needed} nga {supplied}"
 

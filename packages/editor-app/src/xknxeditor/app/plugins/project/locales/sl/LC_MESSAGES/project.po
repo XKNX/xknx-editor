@@ -7593,6 +7593,28 @@ msgstr[1] "{count} napravi sta bili izpuščeni: medtem sta bili premaknjeni ali
 msgstr[2] "{count} naprave so bile izpuščene: medtem so bile premaknjene ali izbrisane."
 msgstr[3] "{count} naprav je bilo izpuščenih: medtem so bile premaknjene ali izbrisane."
 
+msgid "Program Linked Devices"
+msgstr "Programiraj povezane naprave"
+
+msgid "Partial Download"
+msgstr "Delno programiranje"
+
+msgid "Full Download"
+msgstr "Popolno programiranje"
+
+msgid "Only with a Pending Download"
+msgstr "Samo s čakajočim programiranjem"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Nobene povezane naprave ni mogoče programirati: potrebuje fizični naslov in podatke o izdelku."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} povezana naprava je izpuščena: nima fizičnega naslova ali podatkov o izdelku."
+msgstr[1] "{count} povezani napravi sta izpuščeni: nimata fizičnega naslova ali podatkov o izdelku."
+msgstr[2] "{count} povezane naprave so izpuščene: nimajo fizičnega naslova ali podatkov o izdelku."
+msgstr[3] "{count} povezanih naprav je izpuščenih: nimajo fizičnega naslova ali podatkov o izdelku."
+
 msgid "{needed} of {supplied}"
 msgstr "{needed} od {supplied}"
 

@@ -7463,6 +7463,27 @@ msgstr[0] "{count} dispositivo è stato tralasciato: nel frattempo è stato spos
 msgstr[1] "{count} di dispositivi sono stati tralasciati: nel frattempo sono stati spostati o eliminati."
 msgstr[2] "{count} dispositivi sono stati tralasciati: nel frattempo sono stati spostati o eliminati."
 
+msgid "Program Linked Devices"
+msgstr "Programma dispositivi collegati"
+
+msgid "Partial Download"
+msgstr "Programmazione parziale"
+
+msgid "Full Download"
+msgstr "Programmazione completa"
+
+msgid "Only with a Pending Download"
+msgstr "Solo con programmazione in sospeso"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Nessun dispositivo collegato può essere programmato: servono un indirizzo individuale e i dati prodotto."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} dispositivo collegato viene escluso: non ha un indirizzo individuale o i dati prodotto."
+msgstr[1] "{count} di dispositivi collegati vengono esclusi: non hanno un indirizzo individuale o i dati prodotto."
+msgstr[2] "{count} dispositivi collegati vengono esclusi: non hanno un indirizzo individuale o i dati prodotto."
+
 msgid "{needed} of {supplied}"
 msgstr "{needed} di {supplied}"
 

@@ -7462,6 +7462,27 @@ msgstr[0] "{count} participant a été laissé de côté : il a été déplacé 
 msgstr[1] "{count} de participants ont été laissés de côté : ils ont été déplacés ou supprimés entre-temps."
 msgstr[2] "{count} participants ont été laissés de côté : ils ont été déplacés ou supprimés entre-temps."
 
+msgid "Program Linked Devices"
+msgstr "Programmer les participants liés"
+
+msgid "Partial Download"
+msgstr "Téléchargement partiel"
+
+msgid "Full Download"
+msgstr "Téléchargement complet"
+
+msgid "Only with a Pending Download"
+msgstr "Seulement avec programmation en attente"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Aucun participant lié ne peut être programmé : il lui faut une adresse individuelle et des données produit."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} participant lié est ignoré : il n'a pas d'adresse individuelle ou pas de données produit."
+msgstr[1] "{count} de participants liés sont ignorés : ils n'ont pas d'adresse individuelle ou pas de données produit."
+msgstr[2] "{count} participants liés sont ignorés : ils n'ont pas d'adresse individuelle ou pas de données produit."
+
 msgid "{needed} of {supplied}"
 msgstr "{needed} sur {supplied}"
 

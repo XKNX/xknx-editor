@@ -7344,6 +7344,26 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} cihaz dışarıda bırakıldı: bu arada taşındı veya silindi."
 msgstr[1] "{count} cihaz dışarıda bırakıldı: bu arada taşındı veya silindi."
 
+msgid "Program Linked Devices"
+msgstr "Bağlı Cihazları Programla"
+
+msgid "Partial Download"
+msgstr "Kısmi Yükleme"
+
+msgid "Full Download"
+msgstr "Tam Yükleme"
+
+msgid "Only with a Pending Download"
+msgstr "Yalnızca Programlama Bekleyenler"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Bağlı hiçbir cihaz programlanamıyor: bireysel adres ve ürün verileri gerekiyor."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} bağlı cihaz atlanıyor: bireysel adresi veya ürün verileri yok."
+msgstr[1] "{count} bağlı cihaz atlanıyor: bireysel adresleri veya ürün verileri yok."
+
 msgid "{needed} of {supplied}"
 msgstr "{needed} / {supplied}"
 

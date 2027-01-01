@@ -7461,6 +7461,27 @@ msgstr[0] "{count} dispositivo foi deixado de fora: foi movido ou excluído entr
 msgstr[1] "{count} de dispositivos foram deixados de fora: foram movidos ou excluídos entretanto."
 msgstr[2] "{count} dispositivos foram deixados de fora: foram movidos ou excluídos entretanto."
 
+msgid "Program Linked Devices"
+msgstr "Programar Dispositivos Vinculados"
+
+msgid "Partial Download"
+msgstr "Programação Parcial"
+
+msgid "Full Download"
+msgstr "Programação Completa"
+
+msgid "Only with a Pending Download"
+msgstr "Apenas com Programação Pendente"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Nenhum dispositivo vinculado pode ser programado: precisa de um endereço individual e de dados do produto."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} dispositivo vinculado é ignorado: não tem endereço individual ou dados do produto."
+msgstr[1] "{count} de dispositivos vinculados são ignorados: não têm endereço individual ou dados do produto."
+msgstr[2] "{count} dispositivos vinculados são ignorados: não têm endereço individual ou dados do produto."
+
 msgid "{needed} of {supplied}"
 msgstr "{needed} de {supplied}"
 

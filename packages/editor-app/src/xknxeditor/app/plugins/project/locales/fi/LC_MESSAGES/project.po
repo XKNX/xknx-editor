@@ -7344,6 +7344,26 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} laite jätettiin pois: se on sillä välin siirretty tai poistettu."
 msgstr[1] "{count} laitetta jätettiin pois: ne on sillä välin siirretty tai poistettu."
 
+msgid "Program Linked Devices"
+msgstr "Ohjelmoi linkitetyt laitteet"
+
+msgid "Partial Download"
+msgstr "Osittainen lataus"
+
+msgid "Full Download"
+msgstr "Täysi lataus"
+
+msgid "Only with a Pending Download"
+msgstr "Vain ohjelmointia odottavat"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Yhtään linkitettyä laitetta ei voi ohjelmoida: laite tarvitsee yksilöllisen osoitteen ja tuotetiedot."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} linkitetty laite jätetään pois: siltä puuttuu yksilöllinen osoite tai tuotetiedot."
+msgstr[1] "{count} linkitettyä laitetta jätetään pois: niiltä puuttuu yksilöllinen osoite tai tuotetiedot."
+
 msgid "{needed} of {supplied}"
 msgstr "{needed} / {supplied}"
 

@@ -135,7 +135,7 @@ detail table, and a properties panel. Communication objects are linked to group 
 compatibility checks, and every change has full undo/redo. The context menu of a linked group
 address chooses the one an object sends on. Several selected group addresses are moved, copied,
 deleted or given a data type together, and linked by dragging them from the tree onto a row of the
-Group Objects tab. The list below the tree shows, links, unlinks and opens the objects of a group address,
+Group Objects tab; their menu programs the devices linked with them. The list below the tree shows, links, unlinks and opens the objects of a group address,
 and a switch leaves only the group addresses without a link. The trees remember for each project
 which branches are open. In the Group Objects tab, flags,
 priority and links of all checked objects are changed together, the menu of an object lists the

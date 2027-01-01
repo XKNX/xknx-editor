@@ -7344,6 +7344,26 @@ msgid_plural "{count} devices were left out: they were moved or deleted in the m
 msgstr[0] "{count} enhet utelämnades: den har flyttats eller tagits bort under tiden."
 msgstr[1] "{count} enheter utelämnades: de har flyttats eller tagits bort under tiden."
 
+msgid "Program Linked Devices"
+msgstr "Programmera förbundna apparater"
+
+msgid "Partial Download"
+msgstr "Delvis programmering"
+
+msgid "Full Download"
+msgstr "Fullständig programmering"
+
+msgid "Only with a Pending Download"
+msgstr "Endast med väntande programmering"
+
+msgid "No linked device can be programmed: it needs an individual address and product data."
+msgstr "Ingen förbunden apparat kan programmeras: den behöver en individuell adress och produktdata."
+
+msgid "{count} linked device is left out: it has no individual address or no product data."
+msgid_plural "{count} linked devices are left out: they have no individual address or no product data."
+msgstr[0] "{count} förbunden apparat utelämnas: den saknar individuell adress eller produktdata."
+msgstr[1] "{count} förbundna apparater utelämnas: de saknar individuell adress eller produktdata."
+
 msgid "{needed} of {supplied}"
 msgstr "{needed} av {supplied}"
 
