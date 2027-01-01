@@ -190,7 +190,8 @@ def _actuation(ctx: Context, keys: View, count: int, parent: int) -> None:
             rec[0x24 + 2 * (key - 1)] = 0 if empty else keys.bits(offset + 1, 3, 1) + 1
         address = keys.start + offset
         if empty:
-            key += 2
+            # An unused first key stands for its pair, an unused second one for itself.
+            key += 2 if key % 2 else 1
         elif keys.sub(address, _KEY_SIZE).bits(1, 3, 1):
             _rocker(ctx, keys.sub(address, 2 * _KEY_SIZE), (key + 1) >> 1, rec.handle)
             key += 2

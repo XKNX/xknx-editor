@@ -232,13 +232,19 @@ def _lcd(ctx: Context, rec: Rec, more: Rec) -> None:
     if fan != NO_OBJECT:
         rec[0x71] = 1
         obj(fan, "Wert 'Lüfter'", _VALUE, 0x31, -4500)
-    controller = allg.word(0x30)
-    if controller == NO_OBJECT:
+    # The symbols of the controller, each there without the others.
+    if all(allg.word(offset) == NO_OBJECT for offset in range(0x30, 0x3C, 2)):
         return
     more[0x48] = 1
     modes = allg.bits(9, 7, 1)
     more[0x4C] = modes
     switch = "Schalten, EIS1"
+
+    def symbol(offset: int, name: str, text: str, function: int, position: int) -> None:
+        number = allg.word(offset)
+        if number != NO_OBJECT:
+            obj(number, name, text, function, position)
+
     if modes:
         for offset, name, function, position in (
             (0x30, "Symbol Komfortbetrieb", 0x39, -4960),
@@ -246,12 +252,12 @@ def _lcd(ctx: Context, rec: Rec, more: Rec) -> None:
             (0x34, "Symbol Nachtbetrieb", 0x3B, -4940),
             (0x36, "Symbol Frost-/Hitzeschutz", 0x3C, -4930),
         ):
-            obj(allg.word(offset), name, switch, function, position)
+            symbol(offset, name, switch, function, position)
     else:
         name = "Symbole Regler allgemein"
-        obj(controller, name, "Statusmeldung allgemein", 0x3D, -4970)
-    obj(allg.word(0x38), "Symbol Heizen", switch, 0x37, -4990)
-    obj(allg.word(0x3A), "Symbol Kühlen", switch, 0x38, -4989)
+        symbol(0x30, name, "Statusmeldung allgemein", 0x3D, -4970)
+    symbol(0x38, "Symbol Heizen", switch, 0x37, -4990)
+    symbol(0x3A, "Symbol Kühlen", switch, 0x38, -4989)
 
 
 def _general(ctx: Context, rec: Rec) -> None:
