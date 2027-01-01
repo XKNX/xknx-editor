@@ -93,6 +93,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 120,
     ) -> dict[str, Any]:
         """Read device CRCs and compare all symbols including defaults, without writing or restarting.
+        Fails when the device runs another application than in the project.
         Address by node_id OR device_address. Missing default pixels must be available in
         the attached app library; otherwise the operation fails before bus access.
         Returns {equal: {zero-based slot: whether it is}}.
@@ -338,6 +339,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         include_defaults: bool = False,
     ) -> dict[str, Any]:
         """Write every stored custom MDT symbol, verify CRCs, then restart the device.
+        Fails before the first write when the device runs another application than in the project.
         Address by node_id OR device_address. Honors Block Bus Writes. Returns {written}: the number of symbols.
         Set include_defaults=true for the entire library, including protected original defaults.
         Requires the attached library for missing slots. Does not program firmware.
@@ -356,6 +358,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 120,
     ) -> dict[str, Any]:
         """Refresh Smart device CRCs, then compare all custom and default symbols.
+        Fails before the first write when the device runs another application than in the project.
         Address by node_id OR device_address. Requires the complete attached library.
         Writes checksum control on Smart, only reads on Central. Honors Block Bus Writes.
         Does not write pixels, restart, or change the project.
