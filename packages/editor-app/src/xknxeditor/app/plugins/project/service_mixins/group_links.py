@@ -99,8 +99,6 @@ __all__ = [
     "OutgrownGroupTables",
     "SuggestedGroupAddresses",
     "_effective_flags",
-    "_parse_group_address",
-    "_three_level_address",
 ]
 
 # Up to so many group addresses are read one by one, not with all of the project.
@@ -147,12 +145,6 @@ class _NoneChanged(Exception):
     the reason."""
 
 
-def _three_level_address(raw: int) -> str:
-    """A raw 16-bit group-address value as a three-level string ("1/2/3"); a fallback for a
-    routed address the project has no group address for."""
-    return f"{(raw >> 11) & 0x1F}/{(raw >> 8) & 0x7}/{raw & 0xFF}"
-
-
 def _none_changed_text(headline: Callable[[int], str], refused: Sequence[str]) -> str:
     """The message (``headline``, by their number) that nothing was changed, with the first of
     those ``refused`` and why."""
@@ -161,22 +153,6 @@ def _none_changed_text(headline: Callable[[int], str], refused: Sequence[str]) -
     if (more := count - _REFUSED_SHOWN) > 0:
         lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
     return "\n".join(lines)
-
-
-def _parse_group_address(text: str) -> int | None:
-    """Parse a 3-level (``a/b/c``), 2-level (``a/b``) or free group address into a raw value."""
-    parts = text.split("/")
-    try:
-        nums = [int(p) for p in parts]
-    except ValueError:
-        return None
-    if len(nums) == 3:
-        return (nums[0] << 11) | (nums[1] << 8) | nums[2]
-    if len(nums) == 2:
-        return (nums[0] << 11) | nums[1]
-    if len(nums) == 1:
-        return nums[0]
-    return None
 
 
 def _effective_flags(
@@ -406,20 +382,16 @@ class GroupLinksMixin(Declared):
     @io_guarded(list)
     def group_address_ids(self, address: str) -> list[int]:
         """The ids of the group addresses shown as ``address``, without reading the others if it
-        is a valid one. Several when the project uses an address more than once."""
+        is a valid one. Spaces around it do not matter. Several when the project uses an address
+        more than once."""
         if self._pid is None:
             return []
-        style = self.group_address_style
         try:
-            value = parse_ga(address, style)
+            value = parse_ga(address, self.group_address_style)
         except ValueError:
-            value = -1
-        if not 0 <= value <= 0xFFFF:
             # A project can contain and show an address beyond the KNX range.
-            return [g.id for g in self.group_addresses if g.address == address]
-        # parse_ga also reads "1/8/1" or "01/0/1", which no group address is shown as.
-        if format_ga(value, style) != address:
-            return []
+            shown = address.strip()
+            return [g.id for g in self.group_addresses if g.address == shown]
         return self._svc.group_address_ids(self._pid, value)
 
     def group_address_link_count(self, ga_ids: Collection[int]) -> int:
@@ -1027,7 +999,7 @@ class GroupLinksMixin(Declared):
         links: defaultdict[int, list[DeviceLinkInfo]] = defaultdict(list)
         for link in self.device_links():
             links[link.device_id].append(link)
-        raw: dict[int, int | None] | None = None
+        raw: dict[int, int] | None = None
         out: list[OutgrownGroupTables] = []
         for device in devices:
             limits = device.table_limits
@@ -1041,10 +1013,7 @@ class GroupLinksMixin(Declared):
             ):
                 continue
             if raw is None:
-                raw = {
-                    ga.id: _parse_group_address(ga.address)
-                    for ga in self.group_addresses
-                }
+                raw = {ga.id: ga.raw for ga in self.group_addresses}
             active = {co.db_id for co in device.get_visible_com_objects()}
             addresses = [
                 address
@@ -1113,12 +1082,7 @@ class GroupLinksMixin(Declared):
 
     def group_address_names(self) -> dict[int, str]:
         """Map of group-address value (16-bit int) -> name, for labelling read-out addresses."""
-        out: dict[int, str] = {}
-        for ga in self.group_addresses:
-            address = _parse_group_address(ga.address)
-            if address is not None and ga.name:
-                out[address] = ga.name
-        return out
+        return {ga.raw: ga.name for ga in self.group_addresses if ga.name}
 
     def expected_group_addresses(self, device: Device) -> dict[int, set[int]]:
         """The project's planned group-address values (16-bit ints) per group-object number, for the
@@ -1129,11 +1093,8 @@ class GroupLinksMixin(Declared):
                 continue
             for assignment in self.get_links_for_com_object(com_object.db_id):
                 ga = self.get_group_address(assignment.group_address_id)
-                if ga is None:
-                    continue
-                address = _parse_group_address(ga.address)
-                if address is not None:
-                    out.setdefault(com_object.number, set()).add(address)
+                if ga is not None:
+                    out.setdefault(com_object.number, set()).add(ga.raw)
         return out
 
     def group_communication_for(self, device: Device) -> "GroupCommunication | None":
@@ -1227,15 +1188,12 @@ class GroupLinksMixin(Declared):
                 ga = self.get_group_address(assignment.group_address_id)
                 if ga is None:
                     continue
-                address = _parse_group_address(ga.address)
-                if address is None:
-                    continue
                 links.append(
                     GroupObjectLink(
                         com_object_ref_id=reference,
-                        group_address=address,
+                        group_address=ga.raw,
                         sending=assignment.is_sending,
-                        group_speaker=(reference, address) in speakers,
+                        group_speaker=(reference, ga.raw) in speakers,
                     )
                 )
         # A linked group object always sends on one of its group addresses.
@@ -1410,6 +1368,7 @@ class GroupLinksMixin(Declared):
         if routed is None:
             return None
         by_raw = {g.raw: g for g in self.group_addresses}
+        style = self.group_address_style
         entries: list[FilterTableEntry] = []
         for raw in routed:
             info = by_raw.get(raw)
@@ -1418,9 +1377,7 @@ class GroupLinksMixin(Declared):
                     FilterTableEntry(raw, info.address, info.name, info.datapoint_type)
                 )
             else:
-                entries.append(
-                    FilterTableEntry(raw, _three_level_address(raw), "", None)
-                )
+                entries.append(FilterTableEntry(raw, format_ga(raw, style), "", None))
         return CouplerFilterTable(device.individual_address, device.name, entries)
 
     def _coupler_sides(

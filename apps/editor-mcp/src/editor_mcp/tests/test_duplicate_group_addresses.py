@@ -175,7 +175,6 @@ async def test_the_dry_run_frees_only_what_a_removal_removes(tmp_path: Path) -> 
         light = project.create_group_address("1/1/1", "Light")
         for params in (
             {"group_address_id": light, "group_address": "1/1/1"},
-            {"group_address": " 1/1/1"},
             {"group_address": "1/1"},
             {"group_address_id": 999},
             {"group_address_id": "x"},
@@ -193,6 +192,10 @@ async def test_the_dry_run_frees_only_what_a_removal_removes(tmp_path: Path) -> 
         # The id as a text is taken, as when the operation is applied.
         assert await _dry_and_applied(
             client, [_remove(group_address_id=str(light)), _create("1/1/1")]
+        ) == [True, True]
+        # Spaces around the address do not matter.
+        assert await _dry_and_applied(
+            client, [_remove(group_address=" 1/1/1"), _create("1/1/1")]
         ) == [True, True]
 
 
