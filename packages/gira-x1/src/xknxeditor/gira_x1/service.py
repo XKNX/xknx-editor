@@ -10,7 +10,7 @@ import io
 import threading
 import xml.etree.ElementTree as ET
 import zipfile
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -246,6 +246,41 @@ def _snapshot(prj: Project, editor: LogicEditor, protected: bool) -> LogicProjec
     )
 
 
+def _parameters(prj: Project | None) -> set[tuple[str, str]]:
+    """Name and value of every fixed parameter of the logic nodes."""
+    if prj is None:
+        return set()
+    return {
+        (port.name, port.value)
+        for page in prj.pages.values()
+        for node in page.nodes.values()
+        for port in node.inputs
+        if port.value
+    }
+
+
+def _given(arguments: Mapping[str, Any]) -> set[tuple[str, str]]:
+    """Name and value of the parameters the operations of ``edit_logic`` set."""
+    return {
+        (str(name), str(value))
+        for op in cast(list[dict[str, Any]], arguments["operations"])
+        for name, value in cast(dict[str, Any], op.get("values") or {}).items()
+    }
+
+
+def _without_secrets(text: str, parameters: Iterable[tuple[str, str]]) -> str:
+    """``text`` with the secret ones of ``parameters`` masked where it lists them as name=value.
+
+    The copy lists the parameters of an added node as they are.
+    """
+    # The longest first, as one value can begin with another.
+    for name, value in sorted(parameters, key=lambda p: len(p[1]), reverse=True):
+        shown = gpa_content.shown_value(name, value)
+        if shown != value:
+            text = text.replace(f"{name}={value}", f"{name}={shown}")
+    return text
+
+
 class GiraX1Service(Integration):
     """The loaded logic, read on any thread; changed through :meth:`call`."""
 
@@ -299,11 +334,17 @@ class GiraX1Service(Integration):
             return text
 
     def _run(self, tool: str, handler: Handler, arguments: Mapping[str, Any]) -> str:
+        edits = tool == "edit_logic"
+        # An added node can be changed or deleted again by a later operation of the same call.
+        before = _parameters(self._state["prj"]) if edits else set[tuple[str, str]]()
         try:
             text = handler(dict(arguments))
         except Exception as exc:
             # The tool's own error handling: every failure is a reason for the caller.
             raise GiraLogicError(f"{type(exc).__name__}: {exc}") from exc
+        if edits:
+            after = _parameters(self._state["prj"])
+            text = _without_secrets(text, before | after | _given(arguments))
         if self._log is not None and tool in _CHANGING:
             self._log.info("gira logic changed", tool=tool, result=text.splitlines()[0])
         return text

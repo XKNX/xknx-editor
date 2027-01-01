@@ -20,6 +20,7 @@ from xknxeditor.gira_x1.tests.gpa_support import (
     LIGHT_ADDRESS,
     SWITCH_ADDRESS,
     write_gpa,
+    write_gpa_with_secrets,
 )
 
 _RENAME = [{"op": "rename_page", "page": "Drafts", "name": "Ideas"}]
@@ -188,3 +189,50 @@ def test_logic_that_cannot_be_read_is_not_shown(
         service.call("edit_logic", {"operations": _RENAME})
     assert service.project is None
     assert service.uses() == frozenset()
+
+
+class _Log:
+    def __init__(self) -> None:
+        self.entries: list[str] = []
+
+    def info(self, event: str, **values: object) -> None:
+        self.entries.append(f"{event} {values}")
+
+    warning = info
+
+
+@pytest.mark.parametrize(
+    "later",
+    [
+        [],
+        [{"op": "delete_node", "page": "Kitchen", "node": "new"}],
+        [
+            {
+                "op": "set_node",
+                "page": "Kitchen",
+                "node": "new",
+                "values": {"Password": "other"},
+            }
+        ],
+    ],
+)
+@pytest.mark.parametrize("values", [{}, {"Password": "sample given"}])
+def test_an_added_node_shows_no_secret_of_the_node_it_copies(
+    tmp_path: Path, later: list[dict[str, object]], values: dict[str, str]
+) -> None:
+    service = GiraX1Service()
+    log = _Log()
+    service.set_logger(log)  # pyright: ignore[reportArgumentType]
+    service.load(str(write_gpa_with_secrets(tmp_path)))
+    add = {"op": "add_node", "page": "Kitchen", "type": "NotGate", "ref": "new"}
+    place = {"name": "New", "x": 1, "y": 1, "values": values}
+    text = service.call("edit_logic", {"operations": [{**add, **place}, *later]})
+    first = text.splitlines()[0]
+    assert "Password=***, Url=http://***@cam/?token=***, Threshold=42" in first
+    assert "sample" not in text
+    assert "Password=***" in log.entries[-1]
+    assert "sample" not in "".join(log.entries)
+    # Only what is shown is masked, the project keeps the values.
+    records = service.archive()
+    nodes = [records.read(f"{path}.xml") for path in records.records("logicnodes")]
+    assert any(b"sample one, two" in node for node in nodes)

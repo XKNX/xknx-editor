@@ -52,6 +52,20 @@ def is_secret(name: str) -> bool:
     return name in SECRET_FIELDS or any(part in lower for part in _SECRET_PARTS)
 
 
+def shown_value(name: str, value: str) -> str:
+    """The value of the field or parameter ``name`` as it may be shown.
+
+    One with a secret name is hidden as a whole, any other without the passwords and keys inside
+    it, such as the login in the address of a camera.
+    """
+    # Only imported when a project is read, as the rest of the copy.
+    from xknxeditor.gira_x1.gira_logic.livepage import mask_value
+
+    if value and is_secret(name):
+        return "***"
+    return mask_value(name, value)
+
+
 def entity_id(path: str) -> str:
     """The id of the record at ``path`` (the part after its last ``$``)."""
     return path.rsplit("$", 1)[-1]
@@ -477,8 +491,9 @@ def _parameters(element: ET.Element | None) -> tuple[TileParameter, ...]:
 def _parameter(element: ET.Element) -> TileParameter:
     name, kind = local(element.tag), element.get("type", "")
     value, default = (element.text or "").strip(), element.get("defaultValue", "")
-    if is_secret(name) or is_secret(kind):
+    if is_secret(kind):
         value, default = "***" if value else "", "***" if default else ""
+    value, default = shown_value(name, value), shown_value(name, default)
     return TileParameter(name, value, element.get("label", ""), default, kind)
 
 
@@ -800,9 +815,16 @@ def redacted(element: ET.Element) -> str:
             item.text = "***"
             for child in list(item):
                 item.remove(child)
-        for attribute in item.attrib:
-            if is_secret(local(attribute)) or (secret and attribute == "defaultValue"):
+        elif item.text:
+            item.text = shown_value(local(item.tag), item.text)
+        # A parameter of a logic node has its name and its value in attributes.
+        parameter = item.get("Name", "")
+        for attribute, value in item.attrib.items():
+            if secret and attribute == "defaultValue":
                 item.attrib[attribute] = "***"
+            else:
+                name = parameter if attribute == "Value" else local(attribute)
+                item.attrib[attribute] = shown_value(name, value)
     return ET.tostring(copy, encoding="unicode")
 
 

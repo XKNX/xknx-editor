@@ -18,6 +18,7 @@ from xknxeditor.gira_x1.tests.gpa_support import (
     LOCKED_GPA,
     SWITCH,
     write_gpa,
+    write_gpa_with_secrets,
 )
 from xknxeditor.gira_x1.wiring import register_tools
 
@@ -238,3 +239,14 @@ async def test_a_file_with_a_password_is_opened_in_the_device_editor(
     async with Client(build_server(_context(tmp_path))) as client:
         with pytest.raises(ToolError, match="Gira X1 tab of the device editor"):
             await client.call_tool("gira_load_project", {"source": str(locked)})
+
+
+async def test_records_of_logic_nodes_show_no_secret(tmp_path: Path) -> None:
+    async with Client(build_server(_context(tmp_path))) as client:
+        source = str(write_gpa_with_secrets(tmp_path))
+        await _data(client, "gira_load_project", source=source)
+        found = await _data(client, "gira_read_records", pattern="logicnodes")
+        shown = "".join(record["xml"] for record in found["records"])
+        assert "sample" not in shown
+        assert 'Value="http://***@cam/?token=***"' in shown
+        assert 'Value="42"' in shown
