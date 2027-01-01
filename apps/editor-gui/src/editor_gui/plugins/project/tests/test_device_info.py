@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import functools
+from collections.abc import Iterator
 from concurrent.futures import Future
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -19,6 +22,8 @@ from xknxeditor.app.device_info import (
     group_objects,
     hex_value,
     is_system_b,
+    read_device_info,
+    reports_application,
     same_application,
     serial_text,
     size_text,
@@ -31,7 +36,11 @@ from xknxeditor.app.plugins.project.program_queue import (
     ProgramQueue,
     QueueItem,
 )
+from xknxeditor.download.errors import VerificationError
 from xknxeditor.download.load_state import LoadState
+from xknxeditor.namespaces.intermediate.application_program_static_t_options import (
+    ApplicationProgramStaticOptions,
+)
 from xknxeditor.recover import AppId, RawGroupCommunication
 from xknxeditor.recover.tables_decode import DecodedGroupObject, DecodedLink
 
@@ -379,6 +388,159 @@ def test_another_application_names_the_one_of_the_project(tmp_path: Path) -> Non
         assert not isinstance(rows["Application Version"], Toned)
     finally:
         project.close()
+
+
+# The project's application is M-0008 7072 21; a download may write 0002 as its manufacturer.
+_PATCHED = AppId("M-0002", 0x7072, 0x21)
+
+
+@pytest.fixture
+def house(tmp_path: Path) -> Iterator[SimpleNamespace]:
+    """A project device, and ``patch(bool)`` to set its application's option."""
+    from editor_mcp.tests.server_support import _build_ctx
+
+    from editor_gui.plugins.project.tests.device_reuse_support import _project
+    from xknxeditor.app.plugins.project.operations_service import OperationsService
+
+    project, (node_id, _other) = _project(tmp_path)
+    device = project.find_device_by_node_id(node_id)
+    assert device is not None and device.app is not None
+    # Held, so that the option set below stays.
+    program = device.app.program
+
+    def patch(value: bool) -> None:
+        program.static.options = ApplicationProgramStaticOptions(
+            legacy_patch_manufacturer_id_in_task_segment=value
+        )
+
+    patch(True)
+    api = replace(_build_ctx(tmp_path).api, project=project)
+    yield SimpleNamespace(
+        project=project,
+        device=device,
+        app=device.app,
+        program=program,
+        patch=patch,
+        operations=OperationsService(api),
+    )
+    project.close()
+
+
+def _finish(house: SimpleNamespace, application: AppId) -> dict[str, str]:
+    """A readout of a device that runs ``application``, as its Application Program rows."""
+    item = QueueItem(
+        node_id=house.device.node_id,
+        address="1.1.1",
+        name="A",
+        scope=None,
+        device_info=False,
+        download_target=DownloadTarget.capture(house.project, house.device),
+    )
+    house.operations._on_operation_finished(
+        item,
+        DeviceInfo(
+            individual_address="1.1.1", serial_number=_READ, application=application
+        ),
+    )
+    assert item.details is not None
+    return dict(dict(item.details)["Application Program"])
+
+
+def test_a_patched_manufacturer_is_the_projects_application(
+    house: SimpleNamespace,
+) -> None:
+    patched = _finish(house, _PATCHED)
+    assert house.operations.project_serial(house.device.node_id) == _READ
+    assert not any(isinstance(value, Toned) for value in patched.values())
+    # Shown like one with its own manufacturer.
+    assert patched == _finish(house, replace(_PATCHED, manufacturer_id="M-0008"))
+
+
+@pytest.mark.parametrize(
+    ("flag", "application"),
+    [
+        (False, _PATCHED),
+        (None, _PATCHED),
+        (True, replace(_PATCHED, application_number=0x7073)),
+        (True, replace(_PATCHED, application_version=0x22)),
+        (True, replace(_PATCHED, manufacturer_id="M-0003")),
+    ],
+)
+def test_another_application_is_not_taken_for_a_patched_one(
+    house: SimpleNamespace, flag: bool | None, application: AppId
+) -> None:
+    if flag is None:
+        house.program.static.options = None
+    else:
+        house.patch(flag)
+    assert not reports_application(house.app, application)
+    rows = _finish(house, application)
+    assert house.operations.project_serial(house.device.node_id) is None
+    assert isinstance(rows["Application Program"], Toned)
+    # The catalog has the project's product, which 0002 alone does not name.
+    assert house.operations._resolve_application(house.device, application) is None
+
+
+def test_an_id_that_names_no_application_matches_none(house: SimpleNamespace) -> None:
+    app = SimpleNamespace(id="HP-1", program=house.program)
+    assert not reports_application(app, _PATCHED)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+
+
+@pytest.mark.parametrize("flag", [True, False])
+async def test_the_tables_are_read_with_a_patched_manufacturer(
+    house: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, flag: bool
+) -> None:
+    house.patch(flag)
+    read_with: list[object] = []
+
+    class Programmer:
+        """A device with mask 0705, whose tables are only found through its application."""
+
+        max_apdu_length = 15
+
+        def __init__(self, *_: object, **__: object) -> None: ...
+
+        async def read_device_descriptor(self) -> int:
+            return 0x0705
+
+        def __getattr__(self, _name: str) -> Any:
+            async def refuse(*_: object, **__: object) -> object:
+                raise VerificationError("refused")
+
+            return refuse
+
+    class Manager:
+        async def open(self) -> object:
+            return object()
+
+        async def close(self) -> None: ...
+
+    async def read_application_id(*_: object, **__: object) -> AppId:
+        return _PATCHED
+
+    async def read_group_communication(
+        _programmer: object, application: object, **_: object
+    ) -> RawGroupCommunication:
+        read_with.append(application)
+        return RawGroupCommunication(None, [0x0801], [DecodedLink(0x0801, 5, True)], {})
+
+    monkeypatch.setattr("xknxeditor.recover.read_application_id", read_application_id)
+    monkeypatch.setattr(
+        "xknxeditor.recover.read_group_communication", read_group_communication
+    )
+    monkeypatch.setattr("xknxeditor.download.DeviceProgrammer", Programmer)
+    monkeypatch.setattr(
+        "xknxeditor.download.session.management_session", lambda *_: Manager()
+    )
+    info = await read_device_info(
+        None,  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+        "1.1.1",
+        functools.partial(house.operations._resolve_application, house.device),
+        group_communication=True,
+    )
+    assert read_with == ([house.app] if flag else [])
+    assert info.application_unknown is not flag
+    assert info.group_objects_read is flag
 
 
 def test_long_values_wrap_in_a_narrow_panel(monkeypatch: pytest.MonkeyPatch) -> None:

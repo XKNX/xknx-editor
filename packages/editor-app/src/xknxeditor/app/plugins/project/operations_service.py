@@ -13,7 +13,7 @@ from xknxeditor.app.device import device_label
 from xknxeditor.app.device_info import (
     application_of_id,
     application_program_label,
-    same_application,
+    reports_application,
     serial_from_project,
     serial_text,
     serial_to_project,
@@ -1406,8 +1406,17 @@ class OperationsService:
             name = names.get(value)
             return f"{text}  {name}" if name else text
 
+        shown = result
+        if (
+            app is not None
+            and project_application is not None
+            and result.application is not None
+            and reports_application(app, result.application)
+        ):
+            # Not with the manufacturer a download may have written into its id.
+            shown = replace(result, application=project_application)
         item.details = device_info_sections(
-            result,
+            shown,
             manufacturers=self._manufacturer_names(),
             application_name=self._application_name(device, result),
             group_address=group_address,
@@ -1455,7 +1464,7 @@ class OperationsService:
             or suspicious_serial_number(serial)
             or result.application is None
             or device.app is None
-            or not same_application(device.app.id, result.application)
+            or not reports_application(device.app, result.application)
             or self.project_serial(device.node_id) == serial
         ):
             return
@@ -1471,7 +1480,7 @@ class OperationsService:
         self, device: "Device", app_id: "AppId"
     ) -> "Application | None":
         """The application a device reports: the project's when it is the same, else the catalog's."""
-        if device.app is not None and same_application(device.app.id, app_id):
+        if device.app is not None and reports_application(device.app, app_id):
             return device.app
         for product in self._api.catalog.find_products_for_application(
             manufacturer_id=app_id.manufacturer_id,
@@ -1498,7 +1507,7 @@ class OperationsService:
         if (
             device is not None
             and device.app is not None
-            and same_application(device.app.id, app_id)
+            and reports_application(device.app, app_id)
         ):
             return device.app.name
         products = match_application(self._api.catalog, app_id)

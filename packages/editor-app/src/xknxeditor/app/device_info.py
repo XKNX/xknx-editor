@@ -13,7 +13,7 @@ import binascii
 import contextlib
 import functools
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from xknx.dpt.dpt_217 import DPTVersion
@@ -99,6 +99,24 @@ def application_of_id(application_id: str) -> AppId | None:
 def same_application(application_id: str, app_id: AppId) -> bool:
     """Whether a catalog application id is the one a device reports."""
     return application_of_id(application_id) == app_id
+
+
+def reports_application(application: Application, app_id: AppId) -> bool:
+    """Whether a device with ``application`` reports ``app_id``: its own id, or the one a download
+    writes for an application with ``LegacyPatchManufacturerIdInTaskSegment``, which names another
+    manufacturer. A partial download accepts the same two."""
+    from xknxeditor.download.partial import PATCHED_MANUFACTURER
+
+    own = application_of_id(application.id)
+    if own == app_id:
+        return True
+    if own is None or app_id != replace(
+        own, manufacturer_id=f"M-{PATCHED_MANUFACTURER:04X}"
+    ):
+        return False
+    # Only now, as it may have to load the program.
+    options = application.program.static.options
+    return options is not None and options.legacy_patch_manufacturer_id_in_task_segment
 
 
 def hex_value(data: bytes | None) -> str | None:
