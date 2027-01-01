@@ -11,9 +11,13 @@ from xknxeditor.dali.configuration import (
     color_bytes,
     compile_configuration,
 )
-from xknxeditor.dali.configuration_readback import color_text
+from xknxeditor.dali.configuration_readback import color_text, merge_scenes
+from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.model import DaliBusState, Scene, SceneValue
-from xknxeditor.dali.project_persistence import merge_commissioning_blob
+from xknxeditor.dali.project_persistence import (
+    build_backup_store_xml,
+    merge_commissioning_blob,
+)
 from xknxeditor.dali.verification import verify_scenes
 
 _KELVIN = (3000).to_bytes(4, "little")
@@ -119,3 +123,72 @@ def test_no_step_of_an_xy_colour_is_rounded_away() -> None:
 def test_the_colours_an_earlier_version_saved_are_read(color: bytes) -> None:
     """It saved the bytes of every colour as a colour temperature."""
     assert color_bytes(2, ";".join(map(str, color))) == color
+
+
+def _read_into(blob: bytes, scenes: list[Scene]) -> bytes:
+    return merge_scenes(blob.decode("utf-16-le").encode(), scenes)
+
+
+def _typed(target: int, color_type: str | None) -> bytes:
+    """An empty backup in which ``target`` has ``color_type``, as Recover makes it."""
+    root = ET.fromstring(
+        build_backup_store_xml(
+            state=DaliBusState(channel=0), individual_address="1.1.5"
+        ).decode("utf-16-le")
+    )
+    section, index = ("groups", target) if target < 16 else ("ecgs", target - 16)
+    row = root.find(f"{section}/*[@index='{index}']")
+    assert row is not None
+    if color_type is not None:
+        row.set("ctype", color_type)
+    return ET.tostring(root, encoding="unicode").encode("utf-16-le")
+
+
+@pytest.mark.parametrize("target", [2, 16 + 9])
+@pytest.mark.parametrize("color_type", [None, "0"])
+@pytest.mark.parametrize("flags", [0, 4])
+def test_a_scene_read_from_an_mdt_gateway_keeps_a_colour_of_an_unknown_type(
+    target: int, color_type: str | None, flags: int
+) -> None:
+    read = Scene(3, 5, 7, [SceneValue(3, target, 255, bytes((184, 11, 3, 4)), flags)])
+    saved = _read_into(_typed(target, color_type), [read])
+    item = ET.fromstring(saved).find("scenes/Scene[@index='3']/SceneItem")
+    assert item is not None
+    assert (item.get("color-type"), item.get("color")) == ("8", "184;11;3;4")
+    assert _programmed(saved)[3] == read
+    # Read again, now with the colour type of the value before.
+    assert _programmed(merge_scenes(saved, [read]))[3] == read
+
+
+def test_a_colour_that_does_not_fit_the_one_before_is_kept_too() -> None:
+    before = _saved(SceneValue(3, 2, 255, _KELVIN), {2: 4})
+    read = Scene(3, 5, 7, [SceneValue(3, 2, 255, bytes((1, 2, 3, 4)))])
+    saved = _read_into(before, [read])
+    assert _programmed(saved)[3] == read
+    kelvin = Scene(3, 5, 7, [SceneValue(3, 2, 255, _KELVIN)])
+    item = ET.fromstring(_read_into(before, [kelvin])).find("scenes/Scene/SceneItem")
+    assert item is not None
+    assert (item.get("color-type"), item.get("color")) == ("2", "3000")
+
+
+def test_a_value_read_without_colour_gets_none() -> None:
+    read = Scene(3, 5, 7, [SceneValue(3, 2, 255)])
+    saved = _read_into(_typed(2, "0"), [read])
+    item = ET.fromstring(saved).find("scenes/Scene[@index='3']/SceneItem")
+    assert item is not None and "color-type" not in item.attrib
+    assert _programmed(saved)[3] == read
+
+
+@pytest.mark.parametrize(
+    ("color_type", "kind", "color"), [("4", "8", "1;2;3;4"), ("0", "2", "3000")]
+)
+def test_a_colour_that_does_not_match_its_target_is_still_refused(
+    color_type: str, kind: str, color: str
+) -> None:
+    read = Scene(3, 5, 7, [SceneValue(3, 2, 255, bytes((1, 2, 3, 4)))])
+    root = ET.fromstring(_read_into(_typed(2, color_type), [read]))
+    item = root.find("scenes/Scene[@index='3']/SceneItem")
+    assert item is not None
+    item.attrib.update({"color-type": kind, "color": color})
+    with pytest.raises(DaliCommissioningError, match="does not match target"):
+        compile_configuration(root)

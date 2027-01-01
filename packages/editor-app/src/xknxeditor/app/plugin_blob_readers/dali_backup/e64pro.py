@@ -290,7 +290,9 @@ def _validate_slot(slot: ET.Element, section: str, root: ET.Element) -> None:
                 _number(item.attrib["setting"], 255)
             mode = item.get("color-type")
             if mode is not None and mode != "0":
-                if mode not in colour_modes(root, item):
+                modes = colour_modes(root, item)
+                # A colour read for a target without a known colour type is kept as RGBW.
+                if mode not in (modes or ("8",)):
                     raise ValueError(S.E64_INVALID_COLOR)
                 _colour_value(mode, item.get("color", ""))
 

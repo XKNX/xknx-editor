@@ -206,14 +206,15 @@ def for_profile(
                 channel, offset = divmod(
                     entry.number - (112 if second_bank else 0), 6 if second_bank else 7
                 )
+                group = channel + (17 if second_bank else 1)
                 if offset == (5 if second_bank else 6):
                     offset = 11 + (
                         document.parameters.get(
-                            channel_parameter(channel + 1, _LEGACY_EXTRA_FUNCTION)
+                            channel_parameter(group, _LEGACY_EXTRA_FUNCTION)
                         )
                         == "2"
                     )
-                number = (channel + (16 if second_bank else 0)) * 13 + offset + 1
+                number = (group - 1) * 13 + offset + 1
             else:
                 number = _LEGACY_GLOBAL_OBJECTS.get(entry.number)
                 if number is None:

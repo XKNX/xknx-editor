@@ -28,6 +28,21 @@ def group_present(group_index: int) -> bool:
     return group_index != GROUP_MISSING
 
 
+def group_valid(group_index: int) -> bool:
+    """Whether a slot can have this group. Only the lower six bits tell which one it is, the
+    gateway may give more (64 for the first group); 255 as a whole means no ballast."""
+    return group_index == GROUP_MISSING or (
+        0 <= group_index < GROUP_MISSING
+        and group_index & 0x3F in (*range(MAX_GROUP), GROUP_SINGLE, GROUP_UNASSIGNED)
+    )
+
+
+def slot_empty(ecg_type: int, group_index: int) -> bool:
+    """Whether a saved slot holds no ballast. Earlier versions saved the 255 the gateway gives as
+    the type of an empty slot; a ballast of several DALI device types has that type too."""
+    return ecg_type == -1 or (ecg_type == 255 and group_index == GROUP_MISSING)
+
+
 def group_assigned(group_index: int) -> bool:
     """Whether the slot is assigned to a real group (0-15)."""
     return 0 <= group_index < MAX_GROUP

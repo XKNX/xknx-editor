@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from xml.etree import ElementTree as ET
 
-from xknxeditor.dali.model import GROUP_MISSING, SHORT_ADDR_UNASSIGNED
+from xknxeditor.dali.model import GROUP_MISSING, SHORT_ADDR_UNASSIGNED, slot_empty
 from xknxeditor.namespaces.xml_text import readable_utf16
 
 _SCENES_AND_TEMPLATES = {
@@ -58,7 +58,10 @@ def _clear_control_gears(root: ET.Element) -> bool:
     found = False
     for table in root.findall("devecgs"):
         for gear in table.findall("DevECG"):
-            found |= gear.get("type", "-1") != "-1"
+            found |= not slot_empty(
+                int(gear.get("type", "-1")),
+                int(gear.get("groupindex", str(GROUP_MISSING))),
+            )
             if root.get("type") == "e64pro":
                 table.remove(gear)
                 continue

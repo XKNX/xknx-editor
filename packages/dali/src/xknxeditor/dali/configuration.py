@@ -17,6 +17,7 @@ from xknxeditor.dali.model import (
     SceneValue,
     Template,
     TemplateCommand,
+    group_valid,
 )
 from xknxeditor.namespaces.xml_text import readable_utf16
 
@@ -155,6 +156,8 @@ def _value(root: ET.Element, item: ET.Element) -> tuple[int, bytes, int]:
     if (
         "ctype" in row.attrib
         and kind not in (0, 255)
+        # Recover gives a target without a known colour type 0, and its colour is kept as RGBW.
+        and not (kind == 8 and not modes)
         and (
             kind not in modes
             or (len(modes) > 1 and bool(flags & 4) != (kind == modes[-1]))
@@ -376,8 +379,7 @@ def validate_configuration(configuration: Configuration) -> None:
 
     assigned = [a.ets_index for a in configuration.assignments if a.ets_index != 255]
     if len(set(assigned)) != len(assigned) or any(
-        a.group_index not in (*range(16), 16, 32, 255)
-        for a in configuration.assignments
+        not group_valid(a.group_index) for a in configuration.assignments
     ):
         raise DaliCommissioningError("invalid or duplicate ECG assignment")
     if sum(len(s.values) for s in configuration.scenes) > 1024:

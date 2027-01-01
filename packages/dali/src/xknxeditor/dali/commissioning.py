@@ -22,7 +22,6 @@ if TYPE_CHECKING:
 from xknxeditor.dali.connection import DaliCommissioningError, MdtDaliConnection
 from xknxeditor.dali.model import (
     GROUP_MISSING,
-    GROUP_SINGLE,
     GROUP_UNASSIGNED,
     MAX_ECG,
     MAX_GROUP,
@@ -40,6 +39,7 @@ from xknxeditor.dali.model import (
     Template,
     TemplateCommand,
     group_present,
+    group_valid,
 )
 from xknxeditor.dali.properties import (
     BLINK_AUTO,
@@ -407,13 +407,7 @@ class MdtDaliCommissioner:
             or any(
                 not 0 <= a.slot < MAX_ECG
                 or a.ets_index not in (*range(MAX_ECG), 255)
-                or a.group_index
-                not in (
-                    *range(MAX_GROUP),
-                    GROUP_SINGLE,
-                    GROUP_UNASSIGNED,
-                    GROUP_MISSING,
-                )
+                or not group_valid(a.group_index)
                 for a in assignments
             )
         ):
