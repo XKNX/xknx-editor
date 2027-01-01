@@ -112,3 +112,17 @@ async def test_the_broadcast_address_is_refused(tmp_path: Path, address: str) ->
         # the lowest group address there is
         await client.call_tool("monitor_send_read", {"address": "0/0/1"})
     assert sent == ["0/0/1"]
+
+
+async def test_what_home_assistant_could_not_send_is_an_error(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    ctx.monitor.send_elsewhere = lambda _address, _apci: False
+    ctx.monitor.elsewhere_available = lambda: True
+    async with Client(build_server(ctx)) as client:
+        for tool, args in (
+            ("monitor_send_read", {"address": "1/0/1"}),
+            ("monitor_read_value", {"address": "1/0/1", "timeout": 5.0}),
+            ("monitor_send_write", {"address": "1/0/1", "value": "1", "dpt": "1.001"}),
+        ):
+            with pytest.raises(Exception, match="not sent: the connection refused it"):
+                await client.call_tool(tool, args)

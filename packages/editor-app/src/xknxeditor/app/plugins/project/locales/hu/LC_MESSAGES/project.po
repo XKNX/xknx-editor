@@ -6421,6 +6421,18 @@ msgstr "Nincs megerősítve"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (a szerkesztő helyi másolata)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "A projekt másolata nyílt meg: {path}. Az újabb verzió projektje változatlan marad."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "A projektet nem sikerült ide másolni: {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "Ezt a biztonsági mentést a szerkesztő egy újabb verziója írta, és ez a verzió nem ismer mindent benne: az itt végzett módosítások adatvesztést okozhatnak. A biztonsági mentés változatlan marad."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Ezt a lépést a szerkesztő egy újabb verziója végezte, ezért ez a verzió nem tudja visszavonni vagy újra végrehajtani. Ehhez frissítse a szerkesztőt."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "A projekt másik változata itt található: {path}"
 

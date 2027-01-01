@@ -6496,6 +6496,18 @@ msgstr "Nepotvrdené"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (lokálna kópia editora)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "Otvorila sa kópia projektu: {path}. Projekt novšej verzie zostáva nezmenený."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Projekt sa nepodarilo skopírovať do {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "Túto zálohu zapísala novšia verzia editora a táto verzia nepozná všetko, čo obsahuje: zmeny vykonané tu môžu spôsobiť stratu údajov. Záloha zostáva nezmenená."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Tento krok vykonala novšia verzia editora, preto ho táto verzia nemôže vrátiť späť ani zopakovať. Na to aktualizujte editor."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Druhá verzia projektu je uložená ako {path}."
 

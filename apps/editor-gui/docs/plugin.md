@@ -279,11 +279,11 @@ msgid "Do Thing"
 msgstr "Doe Ding"
 ```
 
-2. Compile to `.mo` with Babel (no gettext installation needed; see "UI Texts" in the root
+2. Compile to `.mo` (see "UI Texts" in the root
 `AGENTS.md`):
 
 ```bash
-uv run --with babel pybabel compile -d src/editor_gui/plugins/myplugin/locales -D myplugin
+uv run python scripts/translations.py compile myplugin   # in the main folder
 ```
 
 A missing catalog falls back to the literal string (`create_translator` catches

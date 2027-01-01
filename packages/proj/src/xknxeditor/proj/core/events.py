@@ -84,15 +84,38 @@ def _register[E: Event](cls: type[E]) -> type[E]:
     return cls
 
 
+class UnreadableStep(ValueError):
+    """A step of the history that a newer version of the editor has written: of a kind this one
+    does not know, or with a field it does not know."""
+
+
 def deserialize_event(event_type: str, data: dict[str, Any]) -> Event:
+    """The event as stored by :func:`event_data`. Raises :class:`UnreadableStep`."""
     cls = EVENT_TYPES.get(event_type)
     if cls is None:
-        raise ValueError(f"Unknown event type: {event_type}")
-    if "cleared" not in data or "cleared" in {f.name for f in fields(cast(Any, cls))}:
-        return cls.from_dict(data)
-    event = cls.from_dict({k: v for k, v in data.items() if k != "cleared"})
+        raise UnreadableStep(f"Unknown event type: {event_type}")
+    try:
+        if "cleared" not in data or "cleared" in {
+            f.name for f in fields(cast(Any, cls))
+        }:
+            return cls.from_dict(data)
+        event = cls.from_dict({k: v for k, v in data.items() if k != "cleared"})
+    except TypeError as exc:
+        # ``cls(**data)`` with a field it does not have. Any other is a defect.
+        if "unexpected keyword argument" not in str(exc):
+            raise
+        raise UnreadableStep(f"Unknown data of {event_type}: {exc}") from exc
     event.cleared = data["cleared"]
     return event
+
+
+def is_readable(event_type: str, data: dict[str, Any]) -> bool:
+    """Whether this version can undo and redo the stored step."""
+    try:
+        deserialize_event(event_type, data)
+    except UnreadableStep:
+        return False
+    return True
 
 
 def event_data(event: Event) -> dict[str, Any]:
@@ -1796,6 +1819,8 @@ class CompositeEvent(Event):
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> CompositeEvent:
+        if unknown := data.keys() - {"events", "label", "label_as"}:
+            raise UnreadableStep(f"Unknown data of Composite: {sorted(unknown)}")
         events = [deserialize_event(sub["type"], sub["data"]) for sub in data["events"]]
         # Earlier versions did not tell what a download wrote into the project beside its record.
         records = {

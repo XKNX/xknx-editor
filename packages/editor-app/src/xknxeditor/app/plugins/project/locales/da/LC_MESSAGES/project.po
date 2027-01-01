@@ -6393,6 +6393,18 @@ msgstr "Ikke bekræftet"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (editorens lokale kopi)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "En kopi af projektet blev åbnet: {path}. Projektet fra den nyere version forbliver uændret."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Projektet kunne ikke kopieres til {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "En nyere version af editoren har skrevet denne sikkerhedskopi, og denne version kender ikke alt i den: ændringer, du foretager her, kan medføre tab af data. Sikkerhedskopien forbliver uændret."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "En nyere version af editoren har udført dette trin, så denne version kan hverken fortryde eller gentage det. Opdater editoren for at gøre det."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Den anden version af projektet er gemt som {path}."
 

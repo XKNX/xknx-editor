@@ -6419,6 +6419,18 @@ msgstr "Ekki staðfest"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (staðbundið afrit ritilsins)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "Afrit af verkefninu var opnað: {path}. Verkefni nýrri útgáfunnar helst óbreytt."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Ekki tókst að afrita verkefnið í {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "Nýrri útgáfa ritilsins hefur skrifað þetta öryggisafrit og þessi útgáfa þekkir ekki allt í því: breytingar sem þú gerir hér geta valdið gagnatapi. Öryggisafritið helst óbreytt."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Nýrri útgáfa ritilsins framkvæmdi þetta skref og því getur þessi útgáfa hvorki afturkallað það né endurtekið. Uppfærðu ritilinn til þess."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Hin útgáfan af verkefninu er geymd sem {path}."
 

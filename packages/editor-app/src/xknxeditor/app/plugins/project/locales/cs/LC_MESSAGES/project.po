@@ -6469,6 +6469,18 @@ msgstr "Nepotvrzeno"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (místní kopie editoru)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "Byla otevřena kopie projektu: {path}. Projekt novější verze zůstává beze změny."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Projekt se nepodařilo zkopírovat do {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "Tuto zálohu zapsala novější verze editoru a tato verze nezná vše, co obsahuje: změny provedené zde mohou způsobit ztrátu dat. Záloha zůstává beze změny."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Tento krok provedla novější verze editoru, proto ho tato verze nemůže vrátit zpět ani zopakovat. K tomu aktualizujte editor."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Druhá verze projektu je uložena jako {path}."
 

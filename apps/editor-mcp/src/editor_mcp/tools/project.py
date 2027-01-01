@@ -91,7 +91,7 @@ from xknxeditor.app.plugins.project.device_names import (
     numbered_names,
 )
 from xknxeditor.app.plugins.project.element_status import usage_label, usage_options
-from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
+from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict, Newer
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
@@ -113,6 +113,7 @@ from xknxeditor.app.word_search import (
     search_text,
     search_words,
 )
+from xknxeditor.proj import NewerProject
 from xknxeditor.proj.core.addressing import format_ga, parse_ga
 from xknxeditor.proj.core.control_characters import CleanedText
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
@@ -2525,6 +2526,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         path: HostPath,
         password: str | None = None,
         on_conflict: Choice | None = None,
+        newer: Newer | None = None,
     ) -> dict[str, Any]:
         """Open an existing .xknx project at path on the editor host, closing the current project
         (it stays open when there is neither a file at path nor a local copy of it).
@@ -2548,18 +2550,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project may lack their last changes. "network" also opens the file on the drive when only
         the local copy changed, for a copy that cannot be opened though no damage was found.
 
+        A project that a newer version of the editor has written may hold what this one does not
+        know, and changes made here can lose it. The call then fails with "NewerProject", changes
+        nothing and keeps the current project open. Ask the user, then call again with ``newer``:
+        "copy" (make a copy beside the project and open that, ``path`` in the result tells which)
+        or "anyway" (open the project itself). Updating the editor first is best.
+
         ``notices`` also tells when another editor on this computer has the project open. Tell
         the user, and close it in one of the two before changing it: once one editor has changed
         the project, every change in the other fails until the project is opened there again."""
 
         def _open() -> None:
             try:
-                files.open(Path(path), password, on_conflict)
+                files.open(Path(path), password, on_conflict, newer)
             except LocalCopyConflict as exc:
                 raise ToolError(
                     f"LocalCopyConflict: {exc}. Nothing was changed. Call project_open again "
                     'with on_conflict="local" or "network" to choose the version to open; the '
                     "other one is kept as a separate file."
+                ) from exc
+            except NewerProject as exc:
+                raise ToolError(
+                    f"NewerProject: {exc}. Nothing was changed. Call project_open again with "
+                    'newer="copy" to open a copy made beside it, or newer="anyway" to open the '
+                    "project itself."
                 ) from exc
             except OpenFailed as exc:
                 ctx.log.error(
@@ -7252,7 +7266,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         with the revision after the call. Steps go back in
         order, the newest first (project_jump_to goes back several at once): to take back an older
         one and keep what came after it, set its old values again. Bus programming, address
-        assignment, and file replacements are outside project history and are not reverted."""
+        assignment, and file replacements are outside project history and are not reverted. Fails
+        for a step that a newer version of the editor made: only that one can undo it."""
         return ctx.run_project_edit(lambda: {"undone": project.undo()})
 
     @tool("write", edits_project=True)

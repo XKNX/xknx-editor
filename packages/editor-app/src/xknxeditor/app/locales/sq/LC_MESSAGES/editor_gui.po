@@ -73,6 +73,15 @@ msgstr "Nuk mund të shkruhet në dosje"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "Editori nuk mund të shkruajë në këtë dosje:\n{folder}\n\nZgjidhni një dosje tjetër për projektin."
 
+msgid "Project of a Newer Version"
+msgstr "Projekt i një versioni më të ri"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Një version më i ri i editorit ka shkruar {name}. Ky version nuk njeh gjithçka në të: ndryshimet që bëni këtu mund të shkaktojnë humbje të dhënash. Më mirë përditësoni fillimisht editorin.\n\n{copy}: Kopja krijohet pranë projektit, i cili mbetet i pandryshuar."
+
+msgid "Open a Copy"
+msgstr "Hap një kopje"
+
 msgid "Two Versions of the Project"
 msgstr "Dy versione të projektit"
 

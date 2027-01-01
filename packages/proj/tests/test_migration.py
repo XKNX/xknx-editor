@@ -11,10 +11,12 @@ from sqlalchemy import inspect
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DatabaseError
 
+from xknxeditor.proj.core.events import CreateArea, is_readable
 from xknxeditor.proj.core.service import ProjectService
 from xknxeditor.proj.db import (
     SCHEMA_VERSION,
     ProjectStorageError,
+    is_newer,
     make_engine,
     url_for,
 )
@@ -385,4 +387,82 @@ def test_an_older_editor_can_add_a_device_to_a_new_file(tmp_path: Path) -> None:
     devices = {device.name: device for device in svc.devices(pid)}
     assert devices.keys() == {"Newer", "Older"}
     assert devices["Older"].loaded_revision == 0
+    svc.close(pid)
+
+
+def test_a_file_of_a_newer_version_keeps_its_number(tmp_path: Path) -> None:
+    """Also when a column has to be added: else the newer version takes it for an older file, and
+    the next older one does not ask."""
+    path = tmp_path / "proj.xknx"
+    svc = ProjectService()
+    svc.close(svc.create(path))
+    assert not is_newer(path)
+    con = sqlite3.connect(path)
+    con.execute(f"PRAGMA user_version = {SCHEMA_VERSION + 1}")
+    con.execute("ALTER TABLE devices DROP COLUMN serial_number")
+    con.commit()
+    con.close()
+    before = path.read_bytes()
+    assert is_newer(path)
+    assert path.read_bytes() == before
+
+    svc = ProjectService()
+    pid = svc.open(path)
+    svc.create_area(pid, 0, 2, "A")
+    svc.close(pid)
+    assert is_newer(path)
+
+
+def test_a_newer_file_is_told_while_another_program_writes_it(tmp_path: Path) -> None:
+    path = tmp_path / "proj.xknx"
+    svc = ProjectService()
+    svc.close(svc.create(path))
+    con = sqlite3.connect(path, isolation_level=None)
+    con.execute(f"PRAGMA user_version = {SCHEMA_VERSION + 1}")
+    con.execute("BEGIN EXCLUSIVE")
+    assert is_newer(path)
+    con.execute("ROLLBACK")
+    con.close()
+
+
+def test_a_defect_is_not_told_as_a_step_of_a_newer_version(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def broken(_data: dict[str, object]) -> None:
+        raise TypeError("'NoneType' object is not iterable")
+
+    monkeypatch.setattr(CreateArea, "from_dict", broken)
+    with pytest.raises(TypeError, match="NoneType"):
+        is_readable("CreateArea", {})
+
+
+def test_what_is_no_project_is_not_newer(tmp_path: Path) -> None:
+    path = tmp_path / "p.xknx"
+    assert not is_newer(path)
+    assert not path.exists()
+    path.write_bytes(b"no database" * 1000)
+    assert not is_newer(path)
+
+
+@pytest.mark.parametrize(
+    ("kind", "data", "readable"),
+    [
+        ("CreateArea", {}, True),
+        ("CreateArea", {"later": 1}, False),
+        ("CreateArea", {"later": 1, "cleared": {"1": [True, 1]}}, False),
+        ("LaterStep", {}, False),
+    ],
+)
+def test_a_step_of_a_newer_version(
+    tmp_path: Path, kind: str, data: dict[str, object], readable: bool
+) -> None:
+    svc = ProjectService()
+    pid = svc.create(tmp_path / "proj.xknx")
+    svc.create_area(pid, 0, 2, "A")
+    (step,) = [s for s in svc.history(pid) if s.event_type == "CreateArea"]
+    stored = {**step.data, **data}
+    assert is_readable(kind, stored) is readable
+    inner = {"events": [{"type": kind, "data": stored}]}
+    assert is_readable("Composite", inner) is readable
+    assert not is_readable("Composite", {**inner, "later": 1})
     svc.close(pid)

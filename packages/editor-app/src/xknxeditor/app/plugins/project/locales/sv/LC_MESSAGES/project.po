@@ -6393,6 +6393,18 @@ msgstr "Inte bekräftad"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (redigerarens lokala kopia)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "En kopia av projektet öppnades: {path}. Projektet från den nyare versionen förblir oförändrat."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Projektet kunde inte kopieras till {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "En nyare version av redigeraren har skrivit den här säkerhetskopian, och den här versionen känner inte till allt i den: ändringar du gör här kan leda till att data går förlorade. Säkerhetskopian förblir oförändrad."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "En nyare version av redigeraren gjorde det här steget, så den här versionen kan varken ångra det eller göra om det. Uppdatera redigeraren för att göra det."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Den andra versionen av projektet finns kvar som {path}."
 

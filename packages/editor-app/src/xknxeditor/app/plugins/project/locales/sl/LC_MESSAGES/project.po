@@ -6572,6 +6572,18 @@ msgstr "Ni potrjeno"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (lokalna kopija urejevalnika)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "Odprta je bila kopija projekta: {path}. Projekt novejše različice ostane nespremenjen."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Projekta ni bilo mogoče kopirati v {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "To varnostno kopijo je zapisala novejša različica urejevalnika in ta različica ne pozna vsega v njej: zaradi sprememb, ki jih naredite tukaj, se lahko izgubijo podatki. Varnostna kopija ostane nespremenjena."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Ta korak je naredila novejša različica urejevalnika, zato ga ta različica ne more ne razveljaviti ne ponoviti. Za to posodobite urejevalnik."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Druga različica projekta je shranjena kot {path}."
 

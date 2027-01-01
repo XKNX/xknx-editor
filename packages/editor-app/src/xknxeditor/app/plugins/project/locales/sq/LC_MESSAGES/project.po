@@ -6399,6 +6399,18 @@ msgstr "E pakonfirmuar"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (kopja lokale e editorit)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "U hap një kopje e projektit: {path}. Projekti i versionit më të ri mbetet i pandryshuar."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Projekti nuk mund të kopjohej te {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "Një version më i ri i editorit ka shkruar këtë kopje rezervë dhe ky version nuk njeh gjithçka në të: ndryshimet që bëni këtu mund të shkaktojnë humbje të dhënash. Kopja rezervë mbetet e pandryshuar."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Këtë hap e ka bërë një version më i ri i editorit, prandaj ky version nuk mund ta zhbëjë as ta ribëjë. Për këtë, përditësoni editorin."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Versioni tjetër i projektit është ruajtur si {path}."
 

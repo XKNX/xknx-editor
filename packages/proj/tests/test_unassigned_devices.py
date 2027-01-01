@@ -8,7 +8,12 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
+import pytest
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
+
 from xknxeditor.proj import ProjectService, export_knxproj, import_knxproj
+from xknxeditor.proj.models import Installation
 
 
 def _project(tmp_path: Path) -> tuple[ProjectService, str, int]:
@@ -54,13 +59,16 @@ def test_a_device_is_unlinked_and_back_on_a_line(tmp_path: Path) -> None:
     assert svc.individual_address(pid, device) is None
 
 
-def test_devices_on_no_line_are_exported_and_imported(tmp_path: Path) -> None:
+@pytest.mark.parametrize("schema", ["23", "14"])
+def test_devices_on_no_line_are_exported_and_imported(
+    tmp_path: Path, schema: str
+) -> None:
     svc, pid, device = _project(tmp_path)
     svc.unlink_device(pid, device)
     svc.close(pid)
 
     out = tmp_path / "out.knxproj"
-    export_knxproj(tmp_path / "p.xknx", out, schema="23")
+    export_knxproj(tmp_path / "p.xknx", out, schema=schema)
     with zipfile.ZipFile(out) as archive:
         name = next(n for n in archive.namelist() if n.endswith("/0.xml"))
         root = ET.fromstring(archive.read(name))
@@ -76,6 +84,34 @@ def test_devices_on_no_line_are_exported_and_imported(tmp_path: Path) -> None:
     (row,) = [d for d in svc2.devices(pid2) if d.name == "Switch"]
     assert (row.segment_id, row.address) == (None, None)
     svc2.close(pid2)
+
+
+def test_captured_unassigned_devices_are_left_out_of_an_older_project(
+    tmp_path: Path,
+) -> None:
+    """They are kept as they were imported, with elements an older project does not have."""
+    svc, pid, device = _project(tmp_path)
+    svc.unlink_device(pid, device)
+    svc.close(pid)
+    engine = create_engine(f"sqlite:///{tmp_path / 'p.xknx'}")
+    with Session(engine) as session:
+        session.scalars(select(Installation)).one().unassigned_devices_xml = [
+            '<DeviceInstance Id="P-1_DI-9" Name="Captured" ProductRefId="M-1_H-1_P-1" />'
+        ]
+        session.commit()
+    engine.dispose()
+
+    names: dict[str, set[str | None]] = {}
+    for schema in ("23", "14"):
+        out = tmp_path / f"{schema}.knxproj"
+        export_knxproj(tmp_path / "p.xknx", out, schema=schema)
+        with zipfile.ZipFile(out) as archive:
+            name = next(n for n in archive.namelist() if n.endswith("/0.xml"))
+            root = ET.fromstring(archive.read(name))
+        names[schema] = {
+            e.get("Name") for e in root.iter() if e.tag.endswith("}DeviceInstance")
+        }
+    assert names == {"23": {"Switch", "Captured"}, "14": {"Switch"}}
 
 
 def test_a_parked_device_stays_on_its_line(tmp_path: Path) -> None:

@@ -442,6 +442,15 @@ msgstr "Map niet beschrijfbaar"
 msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
 msgstr "De editor kan niet naar deze map schrijven:\n{folder}\n\nKies een andere map voor het project."
 
+msgid "Project of a Newer Version"
+msgstr "Project van een nieuwere versie"
+
+msgid "A newer version of the editor has written {name}. This version does not know everything in it: changes you make here can lose data. It is best to update the editor first.\n\n{copy}: A copy is made beside the project, which then stays as it is."
+msgstr "Een nieuwere versie van de editor heeft {name} geschreven. Deze versie kent niet alles wat erin staat: door wijzigingen die u hier maakt, kunnen gegevens verloren gaan. Werk bij voorkeur eerst de editor bij.\n\n{copy}: De kopie wordt naast het project gemaakt, dat dan ongewijzigd blijft."
+
+msgid "Open a Copy"
+msgstr "Kopie openen"
+
 msgid "Two Versions of the Project"
 msgstr "Twee versies van het project"
 

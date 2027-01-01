@@ -6469,6 +6469,18 @@ msgstr "Niepotwierdzony"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (kopia lokalna edytora)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "Otwarto kopię projektu: {path}. Projekt nowszej wersji pozostaje bez zmian."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Nie udało się skopiować projektu do {path}: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "Tę kopię zapasową zapisała nowsza wersja edytora, a ta wersja nie zna całej jej zawartości: zmiany wprowadzone tutaj mogą spowodować utratę danych. Kopia zapasowa pozostaje bez zmian."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Ten krok wykonała nowsza wersja edytora, dlatego ta wersja nie może go cofnąć ani ponowić. Aby to zrobić, zaktualizuj edytor."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Druga wersja projektu została zachowana jako {path}."
 

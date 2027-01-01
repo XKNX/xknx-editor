@@ -6312,6 +6312,18 @@ msgstr "未确认"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path}（编辑器的本地副本）"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "已打开项目的副本：{path}。较新版本的项目保持不变。"
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "无法将项目复制到 {path}：{error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "此备份由较新版本的编辑器写入，此版本无法识别其中的全部内容：在此处所做的更改可能导致数据丢失。备份保持不变。"
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "此步骤由较新版本的编辑器执行，因此此版本无法撤销或重做。如需执行，请更新编辑器。"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "项目的另一个版本已保留为 {path}。"
 

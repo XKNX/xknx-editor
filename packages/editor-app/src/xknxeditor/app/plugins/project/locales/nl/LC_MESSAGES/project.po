@@ -6427,6 +6427,18 @@ msgstr "Niet bevestigd"
 msgid "{path} (the editor's local copy of it)"
 msgstr "{path} (lokale kopie van de editor)"
 
+msgid "A copy of the project was opened: {path}. The project of the newer version stays as it is."
+msgstr "Er is een kopie van het project geopend: {path}. Het project van de nieuwere versie blijft ongewijzigd."
+
+msgid "The project could not be copied to {path}: {error}"
+msgstr "Het project kon niet naar {path} worden gekopieerd: {error}"
+
+msgid "A newer version of the editor has written this backup, and this version does not know everything in it: changes you make here can lose data. The backup stays as it is."
+msgstr "Een nieuwere versie van de editor heeft deze back-up geschreven, en deze versie kent niet alles wat erin staat: door wijzigingen die u hier maakt, kunnen gegevens verloren gaan. De back-up blijft ongewijzigd."
+
+msgid "A newer version of the editor made this step, so this version cannot undo or redo it. Update the editor to do that."
+msgstr "Een nieuwere versie van de editor heeft deze stap gemaakt, dus deze versie kan hem niet ongedaan maken of opnieuw uitvoeren. Werk daarvoor de editor bij."
+
 msgid "The other version of the project is kept as {path}."
 msgstr "De andere versie van het project is bewaard als {path}."
 
