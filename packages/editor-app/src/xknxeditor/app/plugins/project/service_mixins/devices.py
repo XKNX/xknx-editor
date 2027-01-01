@@ -855,7 +855,8 @@ class DevicesMixin(Declared):
         out as their group addresses are deleted (see :meth:`paste_com_object_links`).
         A DALI line of a Gira / Insta gateway that has lamps or sensors keeps them all, with their
         names, groups and single devices; another gets the short addresses of all single devices
-        from the source, also those at their default there.
+        from the source, also those at their default there. A DALI channel of a gateway with a gc16
+        backup (MDT, Eelectron, …) that has lamps keeps the names, groups and types of its ECGs.
         The links of a configuration copied in another project are left out: their ids are other
         group addresses here. A B.E.G. DALI gateway that has a configuration keeps it, with the
         parameters that follow its device numbers."""
@@ -864,6 +865,7 @@ class DevicesMixin(Declared):
             single_device_values,
             without_line_data,
         )
+        from xknxeditor.app.plugin_blob_readers.dali_backup import gc16
         from xknxeditor.dali.gira import line_count
 
         if self._pid is None or self._edit_blocked(node_id):
@@ -882,6 +884,19 @@ class DevicesMixin(Declared):
         gone: list[MissingLinks] = []
         own_lines = lines_with_devices(device) if include_params else frozenset[int]()
         params = without_line_data(device, clip.params, own_lines)
+        # Left out before they are stored: the saved data follows the parameters.
+        own_channels = (
+            gc16.channels_with_lamps(self.plugin_data(node_id).entries)
+            if include_params
+            else frozenset[int]()
+        )
+        own_lamps = gc16.lamp_parameters(device, params, own_channels)
+        params = [item for item in params if item[0] not in own_lamps]
+        lamps_left = (
+            bool(own_lines & clip.dali_lines)
+            or bool(own_channels & gc16.channels_with_lamps(clip.plugin_data.entries))
+            or gc16.names_lamps(device, own_lamps)
+        )
         # Only some of them could give one lamp to two single devices.
         singles = single_device_values(
             device, params, set(range(line_count(clip.app_id))) - own_lines
@@ -908,7 +923,7 @@ class DevicesMixin(Declared):
                     self.apply_carel_objects(node_id, clip.carel_types)
                 if include_params:
                     clip.copied.tell_lost(on_lost)
-                    if own_lines & clip.dali_lines and on_lost is not None:
+                    if lamps_left and on_lost is not None:
                         on_lost(clip.copied.label, S.COPY_LOST_DALI_DEVICES)
                 plugin_copied = include_params and self.copy_plugin_data(
                     node_id, clip.plugin_data, on_lost, links=include_links

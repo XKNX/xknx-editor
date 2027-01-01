@@ -627,7 +627,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         devices on its line, and so does an RCP panel without ``include_links``. A Gira / Insta
         DALI gateway keeps its own per DALI line that has lamps or sensors: the project ID, long
         addresses, device types, group assignments, names and the short addresses of all single
-        devices. removed_links
+        devices. An MDT DALI gateway (and others with the same data) keeps the names, groups and
+        types of its lamps per DALI channel that has lamps. removed_links
         names the group address links the target lost ({group_object, group_address}), e.g.
         because the parameters hide the group object; links replaced by those of the source are
         not among them. missing_links names the group addresses that were deleted after the
