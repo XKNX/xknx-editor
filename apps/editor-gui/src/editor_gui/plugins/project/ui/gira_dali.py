@@ -2417,15 +2417,18 @@ class GiraDaliPanel:
         if supports_rgb or supports_rgbw:
             imgui.push_id("rgbw")
             try:
-                if radio_button("RGB", not is_rgbw):
-                    is_rgbw = False
-                    with self._lock:
-                        state.colour_is_rgbw = False
-                imgui.same_line()
-                if radio_button("RGBW", is_rgbw):
-                    is_rgbw = True
-                    with self._lock:
-                        state.colour_is_rgbw = True
+                # An ECG without a white channel gets no RGBW command.
+                is_rgbw = is_rgbw and supports_rgbw
+                if supports_rgbw:
+                    if radio_button("RGB", not is_rgbw):
+                        is_rgbw = False
+                        with self._lock:
+                            state.colour_is_rgbw = False
+                    imgui.same_line()
+                    if radio_button("RGBW", is_rgbw):
+                        is_rgbw = True
+                        with self._lock:
+                            state.colour_is_rgbw = True
                 col_type = GiraColourType.RGBW if is_rgbw else GiraColourType.RGB
                 if is_rgbw:
                     changed_col, new_rgbw = imgui.input_int4(

@@ -80,11 +80,29 @@ def test_an_ecg_gets_the_colours_it_has(
     assert window.usable(f"{S.E64_APPLY}##brightness")
 
 
-def test_an_rgb_ecg_gets_rgb_and_no_color_temperature(window: GiraWindow) -> None:
-    set_line(window.values, {0: 0x111111}, {}, types={0: ([8], [0x60])})
-    window.frame("RGB")
-    assert window.offers(_RGB_VALUES)
-    assert not window.offers(_KELVIN)
+async def test_an_rgb_ecg_gets_no_rgbw_command(window: GiraWindow) -> None:
+    """Also when RGBW is still chosen from an ECG that has it."""
+    set_line(
+        window.values,
+        {0: 0x111111, 1: 0x222222},
+        {},
+        types={0: ([8], [0x80]), 1: ([8], [0x60])},
+    )
+    window.frame("RGBW")
+    assert window.offers(_RGBW_VALUES)
+    window.inputs[_ADDRESS] = 1
+    window.frame()
+    window.frame()
+    assert _colours(window) == {_RGB_VALUES}
+    window.inputs[_RGB_VALUES] = [1, 2, 3]
+    window.frame(S.E64_TEST)
+    await window.execute(writes=True)
+    window.frame(_READ)
+    await window.execute(writes=False)
+    assert window.gateway.sent == [
+        (11, bytes([17, 2, 0, 1, 2, 3, 0, 254])),
+        (11, bytes([18, 2, 0, 0, 0, 0, 0, 0])),
+    ]
 
 
 def test_a_short_address_without_an_ecg_gets_every_colour(window: GiraWindow) -> None:
