@@ -20,6 +20,7 @@ from xknxeditor.app.plugins.recover.tests.choose_product_support import (
     _imported,
     _Products,
 )
+from xknxeditor.app.plugins.recover.tests.matching_support import project_with
 from xknxeditor.app.tests.waiting import wait_until
 from xknxeditor.download.preflight import PreflightReport
 
@@ -100,6 +101,7 @@ def test_a_device_added_during_the_search_keeps_its_product(
     service.choose_candidate("1.1.5", 1)
     with pytest.raises(ValueError, match="still running"):
         service.choose_candidate("1.1.5", 0)
+    service._api.project = project_with("1.1.5")  # type: ignore[assignment]
     entry.applied, entry.session = True, 1
     go_on.set()
     _finish(service)

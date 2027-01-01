@@ -15,6 +15,7 @@ from xknxeditor.app.plugins.recover.tests.matching_support import (
     identify,
     master_data,
     product,
+    project_with,
 )
 from xknxeditor.recover import AppId
 
@@ -135,12 +136,16 @@ def test_candidate_change_guards() -> None:
     service, entry = identify(Catalog(product()), master=master_data())
     with pytest.raises(ValueError, match="out of range"):
         service.choose_candidate(entry.address, -1)
-    project = SimpleNamespace(download_generation=1)
+    project = project_with(entry.address)
     service._api.project = project  # type: ignore[assignment]
     entry.applied, entry.session = True, 1
     with pytest.raises(ValueError, match="in the open project"):
         service.choose_candidate(entry.address, 0)
+    # Deleted there.
+    project.devices, project.revision = [], 1
+    service.choose_candidate(entry.address, 0)
     # Added to another project than the one open now.
+    entry.applied = True
     project.download_generation = 2
     service.choose_candidate(entry.address, 0)
 

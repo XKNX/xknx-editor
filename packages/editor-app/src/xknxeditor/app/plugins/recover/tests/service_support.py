@@ -23,6 +23,8 @@ class _FakeDevice:
     def __init__(self, node_id: int, refs: list[str]) -> None:
         self.node_id = node_id
         self.individual_address = "1.1.3"
+        self.display_name = ""
+        self.app = None
         self._by_ref = {ref: _FakeComObject(ref, i + 1) for i, ref in enumerate(refs)}
 
     def find_com_object(self, ref_id: str) -> _FakeComObject | None:
@@ -46,6 +48,8 @@ class _FakeProject:
         self.programs_for: list[str | None] = []
         self.path = Path("site.xknx")
         self.download_generation = 1
+        self.revision = 0
+        self.unloaded_devices: list[Any] = []
         # The error the next ``add_device`` calls raise (None: they add the device).
         self.add_error: Exception | None = None
         self.add_calls = 0
@@ -61,6 +65,9 @@ class _FakeProject:
         self.places: list[DevicePlace] = []
         # The product of the device added last.
         self.product: tuple[str, str | None] = ("", None)
+
+    def reading(self) -> contextlib.AbstractContextManager[bool]:
+        return contextlib.nullcontext(True)
 
     def device_settings(self, node_id: int) -> Any:
         """Nobody changes the device here."""
