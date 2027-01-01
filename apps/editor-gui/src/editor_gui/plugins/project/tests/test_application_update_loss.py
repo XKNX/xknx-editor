@@ -21,7 +21,10 @@ from editor_gui.plugins.project.tests.application_update_loss_support import (
     DialogFrames,
     UpdateSetup,
 )
-from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
+from editor_gui.plugins.project.ui.update_loss import (
+    UpdateLossDialog,
+    update_loss_sections,
+)
 from editor_gui.tests.mcp.server_support import _build_project_plugin
 from xknxeditor.app.plugins.project.application_update import (
     ApplicationUpdateLoss,
@@ -139,9 +142,11 @@ def test_texts_of_group_objects_are_named_and_not_carried_over(
     address = device.individual_address
     # The first one stays, the second one has another size.
     lost = setup.update()
-    assert lost == ApplicationUpdateLoss(
-        group_objects=(f"{address} #1 Hall lamp", f"{address} #2 Object 2")
-    )
+    names = (f"{address} #1 Hall lamp", f"{address} #2 Object 2")
+    assert lost == ApplicationUpdateLoss(group_objects=names)
+    # As the window lists them.
+    heading = S.CHANGE_APP_LOSS_OBJECTS.format(count=2)
+    assert update_loss_sections(lost) == [(heading, list(names))]
     assert setup.project.redo()
     assert not any(
         o.text_override or o.function_text_override for o in setup.row.com_objects
