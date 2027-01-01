@@ -352,8 +352,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
     ) -> dict[str, Any]:
         """Delete the datapoint on group object number, as Delete does: the later datapoints
-        move down by one group object with their flags, data point types and links. A
-        datapoint with links fails asking for confirm: true. One undo step. Returns {}."""
+        move down by one group object with their flags, data point types, links, priorities,
+        descriptions and texts. A datapoint with links fails asking for confirm: true. One
+        undo step. Returns {}."""
         return change("delete", node_id, device_address, number=number, confirm=confirm)
 
     @tool("destructive", edits_project=True)
@@ -367,10 +368,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Set a datapoint's KNX type by a data point type of the main types 1, 2, 4, 5, 6,
         7, 8, 9, 12, 13, 14, 16, 17, 18, 20, 21, 22, 23, 27 (DPT-9, DPST-9-1; DPST-5-1 and
         DPST-5-3 are the percentage and the angle); the group object takes it. A type of
-        another size switches the group object, which keeps its flags and loses its links:
-        with links the call fails asking for confirm: true. The sending difference becomes
-        the type's smallest, a send condition the type does not offer becomes 0. One undo
-        step. Returns {}."""
+        another size switches the group object, which keeps its flags, priority, description
+        and texts and loses its links: with links the call fails asking for confirm: true.
+        The sending difference becomes the type's smallest, a send condition the type does
+        not offer becomes 0. One undo step. Returns {}."""
         return change(
             "set_knx_type",
             node_id,

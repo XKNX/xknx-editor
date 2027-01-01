@@ -1463,7 +1463,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return {"status": "disconnecting", "state": ctx.run_on_ui(disconnect).value}
 
-    @tool("write", open_world=True)
+    @tool("destructive", open_world=True)
     def connection_program_linked_devices(
         group_address_id: int | None = None,
         group_address: str | None = None,
@@ -1628,9 +1628,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is not loaded or unloaded: the call fails with the mask version that answered and the
         expected one. Check which device uses the address before retrying.
 
+        A device of another manufacturer than the application's gets nothing of the application
+        either: the call fails and names both manufacturers (not compared for mask 0701, a BCU 1,
+        an unload, an address download and a device that does not tell its manufacturer). A new
+        device has its individual address by then.
+
         A download of a part also fails before it writes anything when the application program in
         the device, or the product's PEI program, is not completely loaded, e.g. after an
-        interrupted download: the error names the load state. Program with scope APPLICATION then.
+        interrupted download: the error names the load state, and the project marks the application
+        as not loaded: program with scope APPLICATION then (PARTIAL does so by itself).
+        When another application is loaded in the device, the call fails too, but marks nothing.
 
         A download of a part fails before it writes anything when the device tells that its address
         table or association table is not loaded and that part does not load it. The error names the
@@ -1758,7 +1765,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from xknxeditor.app.device_info import serial_from_project
         from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.errors import PartialDownloadError
-        from xknxeditor.download.partial import GroupTablesNotLoaded
+        from xknxeditor.download.partial import GroupTablesNotLoaded, ProgramNotLoaded
         from xknxeditor.proj import ProjectPasswordRequired
 
         try:
@@ -1850,11 +1857,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         ),
                         completed=True,
                     )
-            if isinstance(error, GroupTablesNotLoaded):
+            # Not for its base class DifferentProgramLoaded; see OperationsService.
+            if isinstance(error, GroupTablesNotLoaded | ProgramNotLoaded):
                 with contextlib.suppress(ToolError):
                     _for_target(
                         target,
-                        lambda: ctx.api.project.record_group_tables_not_loaded(nid),
+                        lambda: ctx.api.project.record_application_not_loaded(nid),
                         completed=True,
                     )
             raise

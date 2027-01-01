@@ -132,7 +132,7 @@ def _state_read(mask: str) -> APCI:
 
 @pytest.mark.parametrize("scope", _PARTIAL)
 @pytest.mark.parametrize("mask", _MASKS)
-async def test_only_the_mask_and_the_state_are_read(
+async def test_only_the_mask_the_manufacturer_and_the_state_are_read(
     monkeypatch: pytest.MonkeyPatch, mask: str, scope: DownloadScope
 ) -> None:
     for state in _NOT_LOADED:
@@ -141,6 +141,11 @@ async def test_only_the_mask_and_the_state_are_read(
         await _refused(monkeypatch, product, scope, expected=DownloadError)
         assert list(map(str, product[2].sent)) == [
             str(DeviceDescriptorRead(descriptor=0)),
+            str(
+                PropertyValueRead(
+                    object_index=0, property_id=12, count=1, start_index=1
+                )
+            ),
             str(_state_read(mask)),
         ]
 

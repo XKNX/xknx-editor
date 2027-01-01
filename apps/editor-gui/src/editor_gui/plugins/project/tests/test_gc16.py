@@ -136,6 +136,32 @@ def test_edit_of_current_blob_parses_once_and_guards_against_newer_edits(
     assert current.get_param_value(_ref(current, 1, 2, "DCA1-Description")) == ""
 
 
+def test_edit_of_a_scene_parses_the_blob_once(gateway, monkeypatch):
+    from xknxeditor.app.plugin_blob_readers import dali_backup
+    from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+
+    project, node = gateway
+    device = project.find_device_by_node_id(node)
+    ref = f"dali_backup:{NAME}:scenes:0:"
+    scene = e64pro.Edit("scenes", "0", "add", target="groups", index="0")
+    data = e64pro.apply(BLOB, scene, e64pro.GC16)
+    parser = Mock(wraps=parse_device)
+    monkeypatch.setattr(dali_backup, "parse_device", parser)
+    monkeypatch.setattr(e64pro, "parse_device", parser)
+    for field, value in (("knxScene", "64"), ("leaf:0:value", "55")):
+        project.persist_device_blob(device, NAME, data)
+        device = project.find_device_by_node_id(node)
+        e64pro.document.cache_clear()
+        parser.reset_mock()
+        project.edit_dali_backup(device, NAME, data, ref + field, value)
+        parser.assert_called_once_with(data)
+        device = project.find_device_by_node_id(node)
+        root = parse_device(project.device_binary_data(device, NAME))
+        row = root.find("scenes/Scene[@index='0']")
+        row = row[0] if ":" in field else row
+        assert row.get(field.rpartition(":")[2]) == value
+
+
 def test_assignment_sets_the_read_only_group_parameter(gateway):
     project, node = gateway
     device = project.find_device_by_node_id(node)
