@@ -440,6 +440,29 @@ def test_choose_a_radio_button(fields: Fields, differs: bool) -> None:
     assert fields.stored == ["7"]
 
 
+@pytest.mark.parametrize("widget", [_ENUM, _RADIO])
+def test_a_stored_value_without_a_choice_is_shown_as_it_is(
+    fields: Fields, monkeypatch: pytest.MonkeyPatch, widget: EnumWidget
+) -> None:
+    previews: list[str] = []
+    real = parameter_widgets.begin_combo
+
+    def begin_combo(label: str, preview: str, *args: Any) -> bool:
+        previews.append(preview)
+        return real(label, preview, *args)
+
+    monkeypatch.setattr(parameter_widgets, "begin_combo", begin_combo)
+    fields.show(widget, "42")
+    assert set(previews) == {"42"}
+    fields.click("##p0")
+    fields.key(imgui.Key.escape)
+    assert fields.stored == []
+    # Also the first choice, which looked as if it were set.
+    fields.click("##p0")
+    fields.click("Off##0")
+    assert fields.stored == ["3"]
+
+
 def test_tick_and_untick_a_checkbox(fields: Fields) -> None:
     fields.show(CheckBoxWidget(), "0")
     fields.click("##p0")
@@ -507,6 +530,62 @@ def test_a_slider_shows_that_the_devices_differ(
     fields.key(imgui.Key.enter)
     assert fields.stored == ["10"]
     assert shown[-1] == "10"
+
+
+@pytest.mark.parametrize("place", [0.0, 0.1, 0.5, 1.0])
+def test_a_click_on_a_slider_of_devices_that_differ_stores_nothing(
+    fields: Fields, place: float
+) -> None:
+    fields.show(_SLIDER, "50", differs=True)
+    fields.click("##p0", place)
+    # Nor does a hand that is not quite still.
+    left, top, right, bottom = fields.rects["##p0"]
+    fields.button(True)
+    imgui.get_io().add_mouse_pos_event(
+        left + (right - left) * place + 2, (top + bottom) / 2
+    )
+    fields.frames(2)
+    fields.button(False)
+    assert fields.stored == []
+
+
+@pytest.mark.parametrize(
+    ("start", "stop", "low", "high"),
+    [
+        (0.5, 0.8, 75, 85),
+        (0.9, 0.2, 15, 25),
+        (0.02, -0.5, 0, 0),  # the minimum, where a slider without a value begins
+        (0.9, 1.5, 100, 100),
+    ],
+)
+def test_dragging_a_slider_of_devices_that_differ_chooses_the_value(
+    fields: Fields, start: float, stop: float, low: int, high: int
+) -> None:
+    fields.show(_SLIDER, "50", differs=True)
+    _drag(fields, start, stop)
+    assert len(fields.stored) == 1
+    assert low <= int(fields.stored[0]) <= high
+
+
+@pytest.mark.parametrize("value", ["0", "50", "100"])
+def test_a_slider_of_devices_that_differ_suggests_no_value(
+    fields: Fields, monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    drawn: list[tuple[float, float]] = []
+    real = imgui.slider_float
+
+    def slider_float(label: str, v: float, *args: Any) -> Any:
+        drawn.append((v, imgui.get_style_color_vec4(imgui.Col_.slider_grab).w))
+        return real(label, v, *args)
+
+    monkeypatch.setattr(imgui, "slider_float", slider_float)
+    fields.show(_SLIDER, value, differs=True)
+    assert set(drawn) == {(0.0, 0.0)}  # the same for every value, and no grip
+    drawn.clear()
+    fields.differs = False
+    fields.frames()
+    assert drawn[0][0] == float(value)
+    assert drawn[0][1] > 0
 
 
 # --- Colour picker ---------------------------------------------------------
@@ -711,7 +790,10 @@ def test_the_calendar_goes_over_the_turn_of_the_year(fields: Fields) -> None:
 class _Page:
     """A parameter in the row of a list or in the cell of a grid."""
 
-    def __init__(self, fields: Fields, param: UiParameter, *, grid: bool) -> None:
+    def __init__(
+        self, fields: Fields, param: UiParameter, *, grid: bool, differs: bool = False
+    ) -> None:
+        differing = frozenset({param.ref_id} if differs else ())
         self.changes: list[tuple[str, str]] = []
         device = cast(Any, SimpleNamespace(node_id=1, param_errors={}, param_inputs={}))
 
@@ -721,11 +803,11 @@ class _Page:
         def draw() -> None:
             if grid:
                 parameter_widgets._render_grid_param(  # pyright: ignore[reportPrivateUsage]
-                    device, param, change, False, frozenset()
+                    device, param, change, False, differing
                 )
             else:
                 parameter_widgets._render_param_table(  # pyright: ignore[reportPrivateUsage]
-                    device, [param], change, False, "p"
+                    device, [param], change, False, "p", differing
                 )
 
         fields.draw = draw
@@ -753,6 +835,29 @@ def test_reset_to_the_default(
     assert page.changes == []
     fields.click(S.PARAM_RESET_DEFAULT)
     assert page.changes == [("P-1", default)]
+
+
+@pytest.mark.parametrize("grid", [False, True])
+@pytest.mark.parametrize(
+    ("widget", "value"), [(_NUMBER, "10"), (_SLIDER, "50"), (_ENUM, "7")]
+)
+def test_devices_that_differ_have_no_reset_and_no_mark(
+    fields: Fields, monkeypatch: pytest.MonkeyPatch, widget: Any, value: str, grid: bool
+) -> None:
+    marks: list[str] = []
+    real = parameter_widgets.theme.status_color
+
+    def status_color(name: Any) -> Any:
+        marks.append(name)
+        return real(name)
+
+    monkeypatch.setattr(parameter_widgets.theme, "status_color", status_color)
+    param = UiParameter("P-1", "Name", value, widget, default_value="0")
+    page = _Page(fields, param, grid=grid, differs=True)
+    fields.click("##1_P-1", button=RIGHT)
+    assert S.PARAM_RESET_DEFAULT not in fields.rects
+    assert marks == []
+    assert page.changes == []
 
 
 @pytest.mark.parametrize("grid", [False, True])

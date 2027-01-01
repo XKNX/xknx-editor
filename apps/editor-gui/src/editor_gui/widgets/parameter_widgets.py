@@ -325,6 +325,22 @@ def _stepless(param: UiParameter) -> bool:
     return isinstance(param.widget, FloatWidget) and not param.widget.increment
 
 
+def _chosen(param: UiParameter, widget: EnumWidget) -> EnumChoice | None:
+    """The choice ``param`` is set to; None when its value is none of them."""
+    return next((c for c in widget.choices if str(c.value) == param.value), None)
+
+
+def _shows_radio(param: UiParameter) -> bool:
+    """Whether ``param`` is shown as radio buttons. A value that is none of the choices shows in
+    a drop-down instead: no button could tell it."""
+    widget = param.widget
+    return (
+        isinstance(widget, EnumWidget)
+        and widget.radio
+        and _chosen(param, widget) is not None
+    )
+
+
 def _radio_lines(widget: EnumWidget, width: float) -> list[int]:
     """The line each of ``widget``'s radio buttons is on in a field ``width`` wide: one that
     doesn't fit beside the ones before (with the room after it) starts the next line."""
@@ -347,7 +363,7 @@ def _control(
     pad = imgui.get_style().frame_padding.y
     if text_row:
         return px(_LINE_CONTENT), 0.0
-    if isinstance(param.widget, EnumWidget) and param.widget.radio:
+    if isinstance(param.widget, EnumWidget) and _shows_radio(param):
         lines = _radio_lines(param.widget, value_width) if value_width else [0]
         count = max(lines, default=0) + 1
         control = max(px(_RADIO_CONTENT), count * px(_RADIO_PITCH))
@@ -579,18 +595,13 @@ def render_param_widget(
     chosen value to all of them via ``on_change``."""
     match param.widget:
         case EnumWidget() as w:
-            current_idx = 0
-            for i, choice in enumerate(w.choices):
-                if str(choice.value) == param.value:
-                    current_idx = i
-                    break
-            preview = choice_text(w.choices[current_idx]) if w.choices else param.value
-            if differs:
-                preview = S.PARAM_DIFFERS
+            current = None if differs else _chosen(param, w)
+            # A value that is none of the choices is shown as it is stored.
+            preview = S.PARAM_DIFFERS if differs else value_display(param, param.value)
             if deferred_enum:
                 if imgui.button(f"{preview}##{widget_id}", imgui.ImVec2(-1, 0)):
                     return EnumPopupRequest(device=None, param=param)  # type: ignore[arg-type]
-            elif w.radio:
+            elif _shows_radio(param):
                 # Wrapped in the field's width (see _radio_lines).
                 lines = _radio_lines(w, imgui.calc_item_width())
                 start = imgui.get_cursor_pos()
@@ -608,7 +619,6 @@ def render_param_widget(
                     ):
                         on_change(str(choice.value))
             else:
-                current = None if differs or not w.choices else w.choices[current_idx]
                 _render_enum_combo(widget_id, w, current, preview, on_change)
         case NumberWidget() as w:
             _render_int_param(
@@ -775,13 +785,17 @@ def _render_slider(
     is_float: bool = False,
 ) -> None:
     """A slider in steps of ``increment`` that shows its value; stored when released. A number
-    typed into it (Ctrl+click, or Enter on it) is stored when editing ends."""
+    typed into it (Ctrl+click, or Enter on it) is stored when editing ends.
+
+    While the devices differ it has no grip, as that would stand at the value of one of them. A
+    value is chosen by dragging over it; a click alone stores nothing."""
     try:
         current = float(value)
     except ValueError:
         current = minimum
-    current = _slider_values.get(widget_id, current)
-    if differs and widget_id not in _slider_values:
+    undecided = differs and widget_id not in _slider_values
+    current = minimum if undecided else _slider_values.get(widget_id, current)
+    if undecided:
         shown = S.PARAM_DIFFERS
     elif is_float:
         shown = general_float(current).replace(".", regional_format().decimal)
@@ -789,9 +803,20 @@ def _render_slider(
         shown = str(round(current))
     item = imgui.get_id(f"##{widget_id}")
     typing = widget_id in _slider_texts
+    if undecided:
+        clear = imgui.ImVec4(0.0, 0.0, 0.0, 0.0)
+        imgui.push_style_color(imgui.Col_.slider_grab, clear)
+        imgui.push_style_color(imgui.Col_.slider_grab_active, clear)
     changed, moved = imgui.slider_float(
         f"##{widget_id}", current, minimum, maximum, shown.replace("%", "%%")
     )
+    if undecided:
+        imgui.pop_style_color(2)
+        if imgui.is_item_active() and imgui.is_mouse_down(imgui.MouseButton_.left):
+            # Also at the minimum, which is no change for imgui.
+            changed = imgui.is_mouse_dragging(
+                imgui.MouseButton_.left
+            ) and not internal.temp_input_is_active(item)
     # imgui reads a typed text as a single precision number (0.1 as 0.100000001490116).
     entered = _typed_number(widget_id, item)
     if entered is not None:
@@ -1370,7 +1395,9 @@ def _split_pages(
             # page. Some devices carry empty placeholder blocks (ABB AE/S4 "Blank 1"/"Blank 2":
             # the only parameters they reference are Dummy-type with Access="None", so the block
             # emits with no children). ETS does not list them; dropping them here matches.
-            if not _has_content(inner) and _first_selectable(tuple(sub)) is None:
+            # One that only leads to sub-pages is not selectable, like such a channel.
+            selectable = _has_content(inner)
+            if not selectable and _first_selectable(tuple(sub)) is None:
                 continue
             pages.append(
                 ParameterPage(
@@ -1380,6 +1407,7 @@ def _split_pages(
                     content=inner,
                     children=tuple(sub),
                     block=node,
+                    selectable=selectable,
                 )
             )
         elif (
@@ -1733,7 +1761,9 @@ def render_ui_tree(
         # Nothing is found otherwise: the page stays when an option on it is.
         path = _page_path(pages, chosen_page + _BY_OPTION)
     if path is None or not path[-1].selectable:
-        first = _first_selectable(pages)
+        # A page that only leads to others opens the first of them.
+        below = path[-1].children if path is not None else ()
+        first = _first_selectable(below) or _first_selectable(pages)
         path = _page_path(pages, first.key) if first is not None else None
         if first is not None and not words:
             _selected_pages[device.node_id] = first.key
@@ -2249,7 +2279,14 @@ def _render_page(
     if block is not None and block.layout != ParameterBlockLayout.LIST:
         _closer_to_last(grid=True)
         req = _render_grid_block(
-            device, block, on_change, deferred_enum, page.key, differing_refs, buttons
+            device,
+            block,
+            on_change,
+            deferred_enum,
+            page.key,
+            differing_refs,
+            buttons,
+            words,
         )
     else:
         req = _render_children(
@@ -2466,6 +2503,7 @@ def _render_block(
             block_prefix,
             differing_refs,
             buttons,
+            words,
         )
 
     if block.inline:
@@ -2591,6 +2629,40 @@ def _column_width(spec: str, avail: float) -> float | None:
         return None
 
 
+_Pos = tuple[int, int]  # the 1-based row and column of a grid's cell
+_Cell = UiParameter | UiButton | UiParameterBlock
+
+
+def _found_cells(
+    cells: dict[_Pos, _Cell], labels: dict[_Pos, UiSeparator], words: Words
+) -> tuple[dict[_Pos, _Cell], dict[_Pos, UiSeparator]]:
+    """The cells of a grid with every one of ``words``, and the texts that tell what they are: in
+    their row, the nearest one above them in their column, and the nearest rows above them that
+    hold nothing but texts (a heading or the heads of the columns)."""
+    found = {pos for pos, node in cells.items() if _node_matches(node, words)}
+    texts = {pos for pos, sep in labels.items() if sep.text} | {
+        pos
+        for pos, node in cells.items()
+        if isinstance(node, UiParameter) and shows_as_text(node) and node.value
+    }
+    text_rows = {row for row, _ in texts} - {row for row, _ in cells.keys() - texts}
+    kept = set(found)
+    for row, col in found:
+        rows = {row}
+        above = max((r for r in text_rows if r < row), default=0)
+        while above in text_rows:
+            rows.add(above)
+            above -= 1
+        kept |= {pos for pos in texts if pos[0] in rows}
+        head = max((r for r, c in texts if c == col and r < row), default=None)
+        if head is not None:
+            kept.add((head, col))
+    return (
+        {pos: node for pos, node in cells.items() if pos in kept},
+        {pos: sep for pos, sep in labels.items() if pos in kept},
+    )
+
+
 def _render_grid_block(
     device: Device,
     block: UiParameterBlock,
@@ -2599,11 +2671,13 @@ def _render_grid_block(
     prefix: str,
     differing_refs: frozenset[str] = frozenset(),
     buttons: ButtonActions | None = None,
+    words: Words = (),
 ) -> EnumPopupRequest | None:
-    """Lay out parameters, buttons and nested blocks positioned by their cell attribute into a grid."""
+    """Lay out parameters, buttons and nested blocks positioned by their cell attribute into a grid.
+    ``words``: what a cell has to have to be shown while searching."""
     popup_request: EnumPopupRequest | None = None
-    cells_by_pos: dict[tuple[int, int], UiParameter | UiButton | UiParameterBlock] = {}
-    labels_by_pos: dict[tuple[int, int], UiSeparator] = {}
+    cells_by_pos: dict[_Pos, _Cell] = {}
+    labels_by_pos: dict[_Pos, UiSeparator] = {}
     uncelled: list[UiParameter | UiButton] = []
     uncelled_blocks: list[UiParameterBlock] = []
     rows, columns = len(block.row_labels), len(block.column_widths)
@@ -2626,6 +2700,20 @@ def _render_grid_block(
                 labels_by_pos[pos] = node
                 cells_by_pos.pop(pos, None)
 
+    # The labels the blocks share are those of the whole grid, also while searching.
+    repeated = _repeated_labels(uncelled_blocks)
+    # (Where another thing covers the cell that is found, the grid stays whole.)
+    if words and any(
+        _node_matches(node, words)
+        for node in (*cells_by_pos.values(), *uncelled, *uncelled_blocks)
+    ):
+        cells_by_pos, labels_by_pos = _found_cells(cells_by_pos, labels_by_pos, words)
+        uncelled = [node for node in uncelled if _node_matches(node, words)]
+        uncelled_blocks = [b for b in uncelled_blocks if _node_matches(b, words)]
+        # The rows left out take no room.
+        last = max((row for row, _ in (*cells_by_pos, *labels_by_pos)), default=0)
+        block = replace(block, collapsed_rows=frozenset(range(1, last + 1)))
+
     if cells_by_pos or labels_by_pos:
         req = _render_grid_cells(
             device,
@@ -2637,6 +2725,7 @@ def _render_grid_block(
             prefix,
             differing_refs,
             buttons,
+            words,
         )
         if req is not None:
             popup_request = req
@@ -2654,10 +2743,10 @@ def _render_grid_block(
             on_change,
             deferred_enum,
             prefix,
-            (),
+            words,
             differing_refs,
             buttons,
-            _repeated_labels(uncelled_blocks),
+            repeated,
         )
         if req is not None:
             popup_request = req
@@ -2668,13 +2757,14 @@ def _render_grid_block(
 def _render_grid_cells(
     device: Device,
     block: UiParameterBlock,
-    cells_by_pos: dict[tuple[int, int], UiParameter | UiButton | UiParameterBlock],
-    labels_by_pos: dict[tuple[int, int], UiSeparator],
+    cells_by_pos: dict[_Pos, _Cell],
+    labels_by_pos: dict[_Pos, UiSeparator],
     on_change: Callable[[Device, str, str], None],
     deferred_enum: bool,
     prefix: str,
     differing_refs: frozenset[str],
     buttons: ButtonActions | None,
+    words: Words,
 ) -> EnumPopupRequest | None:
     popup_request: EnumPopupRequest | None = None
     occupied = set(cells_by_pos) | set(labels_by_pos)
@@ -2810,7 +2900,7 @@ def _render_grid_cells(
                     on_change,
                     deferred_enum,
                     prefix,
-                    (),
+                    words,
                     differing_refs,
                     buttons,
                 )
@@ -2822,7 +2912,7 @@ def _render_grid_cells(
                 req = _render_grid_param(
                     device, node, on_change, deferred_enum, differing_refs
                 )
-                if isinstance(node.widget, EnumWidget) and node.widget.radio:
+                if _shows_radio(node):
                     # Wrapped radio buttons (their group, drawn last) make their row higher.
                     drawn = max(imgui.get_item_rect_size().y, frame_height)
                     _label_heights[radio_key] = drawn
@@ -2914,8 +3004,10 @@ def _render_grid_param(
         return None
     widget_id = f"{device.node_id}_{param.ref_id}"
     # GRID/TABLE cells carry no label to tint, so mark a changed value by tinting
-    # the widget's own text (combo preview / input), matching the table view.
-    changed = is_changed(param)
+    # the widget's own text (combo preview / input), matching the table view: there too, a value
+    # that differs between the devices has no "changed" state and no reset.
+    differs = param.ref_id in differing_refs
+    changed = not differs and is_changed(param)
     tinted = changed and _highlight_changes
     if tinted:
         imgui.push_style_color(imgui.Col_.text, theme.status_color("info"))
@@ -2936,7 +3028,7 @@ def _render_grid_param(
         widget_id,
         lambda v, d=device, p=param.ref_id: on_change(d, p, v),
         deferred_enum=deferred_enum,
-        differs=param.ref_id in differing_refs,
+        differs=differs,
     )
     imgui.end_disabled()
     _track_help(param.help_context)
