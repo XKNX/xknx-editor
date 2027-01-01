@@ -59,7 +59,6 @@ from xknxeditor.app.device_plugins import (
 )
 from xknxeditor.app.hardware_text import bus_current_text, rail_text
 from xknxeditor.app.local_time import stamp_text
-from xknxeditor.app.native_pages import native_pages
 from xknxeditor.app.plugins.health.type_sizes import datapoint_type_size
 from xknxeditor.app.plugins.project.abb_ibus.strings import S as IBUS
 from xknxeditor.app.plugins.project.beg_dali.strings import S as BEG_DALI
@@ -74,19 +73,7 @@ from xknxeditor.app.plugins.project.manufacturer_tool import (
 )
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.operation_text import reset_presets
-from xknxeditor.app.plugins.project.service_mixins.beg_dali import is_beg_dali
-from xknxeditor.app.plugins.project.service_mixins.carel import is_carel
-from xknxeditor.app.plugins.project.service_mixins.griesser import is_griesser
-from xknxeditor.app.plugins.project.service_mixins.griesser_jax import (
-    is_griesser_jax,
-)
 from xknxeditor.app.plugins.project.smarttouch import is_smarttouch
-from xknxeditor.app.programming_abb_ibus import ibus_device
-from xknxeditor.dali.gira_model import line_count as gira_dali_line_count
-from xknxeditor.dali.profiles import (
-    is_dali_dca_app,
-    siemens_dali2_line_count,
-)
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.parser_v2.ui import UiNode
 from xknxeditor.proj.core.ip_settings import (
@@ -160,9 +147,6 @@ from editor_gui.widgets.project_session import (
 )
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_selection import TextSelection
-from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import (
-    line_count as siemens_classic_line_count,
-)
 from xknxeditor.app.plugin_params import mapping_for_device
 from xknxeditor.app.plugin_providers import PluginCapabilities, provider_for
 from xknxeditor.app.settings import (
@@ -176,6 +160,7 @@ _log = structlog.get_logger("configure")
 
 
 def tool_tab_label(tab: ToolTab) -> str:
+    """The text of the tab in the user's language."""
     match tab:
         case ToolTab.PLUGIN_CONFIG:
             return S.EDITOR_TAB_PLUGIN_PARAMS
@@ -185,6 +170,8 @@ def tool_tab_label(tab: ToolTab) -> str:
             return M.EDITOR_TAB_GIRA_DALI
         case ToolTab.SIEMENS_DALI:
             return M.EDITOR_TAB_SIEMENS_DALI
+        case ToolTab.ABB_IBUS:
+            return IBUS.TAB
         case ToolTab.CAREL:
             return CAREL.TAB
         case ToolTab.GRIESSER:
@@ -334,8 +321,11 @@ def edit_being_stored() -> bool:
     )
 
 
-# A tab of an integration for a device: its label, a key no other tab has, and what it shows.
-type DeviceTab = tuple[str, IntegrationPlugin]
+# The tab of a manufacturer's tool for a device: its label, a key no other tab has, and what it
+# shows.
+type ToolTabView = tuple[str, str, Callable[[Device], None]]
+# The tab of an integration for a device: its label and the integration, which draws it.
+type IntegrationTab = tuple[str, IntegrationPlugin]
 
 
 @dataclass(frozen=True, slots=True)
@@ -483,15 +473,8 @@ class ConfigurePanel:
         on_param_change_selected: Callable[[list[int], str, str], None] | None = None,
         on_param_change_channels: Callable[[Device, str, str], None] | None = None,
         on_param_change_everywhere: Callable[[Device, str, str], None] | None = None,
-        render_dali: Callable[[Device], None] | None = None,
-        render_gira_dali: Callable[[Device], None] | None = None,
-        render_siemens_dali: Callable[[Device], None] | None = None,
-        render_abb_ibus: Callable[[Device], None] | None = None,
-        render_carel: Callable[[Device], None] | None = None,
-        render_griesser: Callable[[Device], None] | None = None,
-        render_griesser_jax: Callable[[Device], None] | None = None,
-        render_beg_dali: Callable[[Device], None] | None = None,
-        integration_tabs: Callable[[Device], Sequence[DeviceTab]] = lambda _d: (),
+        tool_tabs: Callable[[Device], Sequence[ToolTabView]] = lambda _d: (),
+        integration_tabs: Callable[[Device], Sequence[IntegrationTab]] = lambda _d: (),
         render_plugin_params: Callable[[Device], None] | None = None,
         has_plugin_params: Callable[[Device], bool] | None = None,
         plugin_capabilities: Callable[[Device], PluginCapabilities | None]
@@ -758,16 +741,7 @@ class ConfigurePanel:
         self._is_coupler = is_coupler
         # The individual address an unload of everything gives a device.
         self._get_unloaded_address = get_unloaded_address
-        self._render_dali = (
-            render_dali  # DALI commissioning tab body (MDT DALI devices only)
-        )
-        self._render_gira_dali = render_gira_dali
-        self._render_siemens_dali = render_siemens_dali
-        self._render_abb_ibus = render_abb_ibus
-        self._render_carel = render_carel
-        self._render_griesser = render_griesser
-        self._render_griesser_jax = render_griesser_jax
-        self._render_beg_dali = render_beg_dali
+        self._tool_tabs = tool_tabs
         self._integration_tabs = integration_tabs
         self._render_plugin_params = render_plugin_params
         self._has_plugin_params = has_plugin_params
@@ -1807,87 +1781,10 @@ class ConfigurePanel:
                     imgui.end_disabled()
                     imgui.end_tab_item()
 
-            # "DALI (Bus)" tab: live commissioning of an MDT DALI gateway (scan/identify/install).
-            # Only for MDT DALI apps and only when a renderer is wired (needs a bus connection).
-            if (
-                self._render_dali is not None
-                and device.app is not None
-                and is_dali_dca_app(device.app.id)
-                and imgui.begin_tab_item(f"{M.EDITOR_TAB_DALI}###editor_tab_dali")[0]
-            ):
-                self._render_dali(device)
-                imgui.end_tab_item()
-
-            if (
-                self._render_siemens_dali is not None
-                and device.app is not None
-                and (
-                    siemens_classic_line_count(device.app.id)
-                    or siemens_dali2_line_count(device.app.id)
-                )
-                and imgui.begin_tab_item(
-                    f"{M.EDITOR_TAB_SIEMENS_DALI}###editor_tab_siemens_dali"
-                )[0]
-            ):
-                self._render_siemens_dali(device)
-                imgui.end_tab_item()
-
-            if (
-                self._render_abb_ibus is not None
-                and device.app is not None
-                and ibus_device(device.app.id) is not None
-                and imgui.begin_tab_item(f"{IBUS.TAB}###editor_tab_abb_ibus")[0]
-            ):
-                self._render_abb_ibus(device)
-                imgui.end_tab_item()
-
-            if (
-                self._render_carel is not None
-                and is_carel(device)
-                and imgui.begin_tab_item(f"{CAREL.TAB}###editor_tab_carel")[0]
-            ):
-                self._render_carel(device)
-                imgui.end_tab_item()
-
-            if (
-                self._render_griesser is not None
-                and is_griesser(device)
-                and imgui.begin_tab_item(f"{GRIESSER.TAB}###editor_tab_griesser")[0]
-            ):
-                self._render_griesser(device)
-                imgui.end_tab_item()
-
-            if (
-                self._render_griesser_jax is not None
-                and is_griesser_jax(device)
-                and imgui.begin_tab_item(
-                    f"{GRIESSER_JAX.TAB}###editor_tab_griesser_jax"
-                )[0]
-            ):
-                self._render_griesser_jax(device)
-                imgui.end_tab_item()
-
-            if (
-                self._render_beg_dali is not None
-                and is_beg_dali(device)
-                and imgui.begin_tab_item(f"{BEG_DALI.TAB}###editor_tab_beg_dali")[0]
-            ):
-                self._render_beg_dali(device)
-                imgui.end_tab_item()
-
-            if (
-                self._render_gira_dali is not None
-                and device.app is not None
-                and (
-                    gira_dali_line_count(device.app.id)
-                    or native_pages(device.app.id) is not None
-                )
-                and imgui.begin_tab_item(
-                    f"{M.EDITOR_TAB_GIRA_DALI}###editor_tab_gira_dali"
-                )[0]
-            ):
-                self._render_gira_dali(device)
-                imgui.end_tab_item()
+            for label, key, render in self._tool_tabs(device):
+                if imgui.begin_tab_item(f"{label}###editor_tab_{key}")[0]:
+                    render(device)
+                    imgui.end_tab_item()
 
             if (
                 self._render_plugin_params is not None

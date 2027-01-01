@@ -15,6 +15,7 @@ from xknxeditor.app.plugins.project.manufacturer_tool import (
     ManufacturerTool,
     ToolTab,
     manufacturer_tool,
+    tool_tabs,
 )
 from xknxeditor.app.plugins.project.tests.smarttouch_support import (
     project_with,
@@ -135,6 +136,46 @@ def test_devices_told_by_their_parameters(
         assert project.manufacturer_tool(device) == expected
     finally:
         project.close()
+
+
+@pytest.mark.parametrize(
+    ("app_id", "tabs"),
+    [
+        ("M-0083_A-0154-40-0F69-O00EF", [ToolTab.DALI]),
+        # The device has the tab although the tool is not told for it.
+        ("M-0002_A-A0AC-10-0000", [ToolTab.ABB_IBUS]),
+        # Its functions are in Plugin Config.
+        ("M-0083_A-0054-10-0000", []),
+        ("M-0008_A-9999-10-0000", []),
+        (None, []),
+    ],
+)
+def test_the_tabs_for_tools(app_id: str | None, tabs: list[ToolTab]) -> None:
+    assert tool_tabs(_device(app_id)) == tabs
+
+
+def test_the_tabs_for_tools_have_a_fixed_order(monkeypatch: Any) -> None:
+    for name in (
+        "is_dali_dca_app",
+        "siemens_classic_line_count",
+        "ibus_device",
+        "is_carel",
+        "is_griesser",
+        "is_griesser_jax",
+        "is_beg_dali",
+        "gira_dali_line_count",
+    ):
+        monkeypatch.setattr(module, name, lambda _of: 1)
+    assert tool_tabs(_device("M-0008_A-9999-10-0000")) == [
+        ToolTab.DALI,
+        ToolTab.SIEMENS_DALI,
+        ToolTab.ABB_IBUS,
+        ToolTab.CAREL,
+        ToolTab.GRIESSER,
+        ToolTab.GRIESSER_JAX,
+        ToolTab.BEG_DALI,
+        ToolTab.GIRA_DALI,
+    ]
 
 
 def _capabilities(

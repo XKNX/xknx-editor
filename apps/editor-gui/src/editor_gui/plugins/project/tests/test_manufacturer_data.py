@@ -526,6 +526,7 @@ DATA = {
 NO_DATA = {
     ToolTab.GIRA_DALI: "the parameters of the application",
     ToolTab.GRIESSER: "the parameters of the application",
+    ToolTab.ABB_IBUS: "read from and written to the device",
 }
 
 

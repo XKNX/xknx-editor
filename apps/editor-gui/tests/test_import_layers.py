@@ -177,7 +177,6 @@ _IMPORT_TOOL_LIBRARIES = {
     "plugins/project/plugin.py",
     "plugins/project/ui/beg_dali.py",
     "plugins/project/ui/carel.py",
-    "plugins/project/ui/configure.py",
     "plugins/project/ui/dali_commissioning.py",
     "plugins/project/ui/e64pro.py",
     "plugins/project/ui/e64pro_bus.py",

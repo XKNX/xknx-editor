@@ -219,33 +219,13 @@ def _shown_tabs(
         _object_jump=None,
         _parameter_jump=ParameterJump(),
         _ui_derived_tables=lambda _ui: (0, []),
-        _render_dali=None,
-        _render_siemens_dali=None,
-        _render_abb_ibus=None,
-        _render_carel=None,
-        _render_griesser=None,
-        _render_griesser_jax=None,
-        _render_beg_dali=None,
-        _render_gira_dali=None,
         _render_plugin_params=None,
-        _integration_tabs=lambda _device: (),
+        _tool_tabs=lambda _device: (),
     )
     for name, render in renders.items():
         setattr(panel, name, render)
     ConfigurePanel.render(cast(Any, panel))
     return tabs
-
-
-def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    rendered: list[Any] = []
-    device, _ = _fake_gira_device("M-0008_A-C031-21-ABCD")
-    tabs = _shown_tabs(
-        monkeypatch, device, "editor_tab_gira_dali", _render_gira_dali=rendered.append
-    )
-    assert rendered == [device]
-    assert any("editor_tab_gira_dali" in t for t in tabs)
 
 
 def test_configure_panel_shows_the_tabs_of_integrations(
