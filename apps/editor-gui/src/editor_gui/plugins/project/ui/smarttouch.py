@@ -296,7 +296,7 @@ def _failure(exc: Exception) -> str:
     if isinstance(exc, ValueError):
         return error_text(exc)
     _log.error("SmartTouch change failed", exc_info=exc)
-    return S.SMARTTOUCH_FAILED.format(error=str(exc) or type(exc).__name__)
+    return M.PLUGIN_CHANGE_FAILED.format(error=str(exc) or type(exc).__name__)
 
 
 def _buttons(actions: list[Action]) -> Callable[[], object] | None:

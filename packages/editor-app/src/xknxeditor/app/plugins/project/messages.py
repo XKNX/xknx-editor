@@ -3427,6 +3427,10 @@ class ProjectMessages:
         return _("The change was not accepted: {error}")
 
     @property
+    def PLUGIN_CHANGE_FAILED(self) -> str:
+        return _("The change could not be made: {error}")
+
+    @property
     def PLUGIN_SETTINGS_UNREADABLE(self) -> str:
         return _("The plug-in settings of {device} cannot be read and are not shown.")
 

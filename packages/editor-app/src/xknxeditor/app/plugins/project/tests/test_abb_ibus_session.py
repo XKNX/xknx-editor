@@ -7,6 +7,8 @@ import pytest
 from packages.vendor.tests.ibus_epos_support import Fn, description_files
 from xknxeditor.app.plugins.project.abb_ibus.session import ChangesNotAllowed
 from xknxeditor.app.plugins.project.abb_ibus.strings import S
+from xknxeditor.app.plugins.project.messages import S as PROJECT
+from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 from xknxeditor.app.plugins.project.tests.abb_ibus_support import (
     APP,
     REPORT,
@@ -194,6 +196,44 @@ async def test_a_failed_operation_keeps_the_edits_and_shows_the_error(fake):
         ("items", 0, None, "rows"): {"0": {"level": 50}}
     }
     assert not session.busy
+
+
+@pytest.mark.parametrize(
+    ("state", "message", "answered", "shown"),
+    [
+        (OperationState.FINISHED, None, False, ""),
+        (OperationState.CANCELED, "Canceled by you", False, "Canceled by you"),
+        (OperationState.CANCELED, "Canceled by you", True, "Canceled by you"),
+        (OperationState.CANCELED, None, True, PROJECT.OPERATION_CANCELED),
+        (OperationState.FAILED, "Not connected", False, "Not connected"),
+        (OperationState.FAILED, "Not connected", True, "no answer"),
+        (OperationState.FAILED, None, False, PROJECT.OPERATION_FAILED),
+    ],
+)
+async def test_an_operation_that_did_not_finish_says_why(
+    fake, state, message, answered, shown
+):
+    calls = []
+    item = QueueItem(3, "1.1.20", "Gateway", None)
+
+    def run(*args):
+        calls.append(args)
+        return item
+
+    session = _session(run)
+    session.run("status", "blink", seen=session.seen)
+    if answered:
+
+        async def fail(*args, **kwargs):
+            raise IbusError("no answer")
+
+        fake.run = fake.read = fail
+        with pytest.raises(IbusError):
+            await calls[-1][1](object())
+    calls[-1][3]()
+    item.state, item.message = state, message
+    session.update()
+    assert session.error == shown
 
 
 async def test_edits_belong_to_the_item_they_were_made_for(fake):

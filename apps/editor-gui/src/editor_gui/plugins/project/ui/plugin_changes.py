@@ -1,5 +1,5 @@
 """What the windows of manufacturer plug-ins share around a change: the question before group
-address links are lost, and the text of a failure."""
+address links are lost."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-import structlog
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
@@ -17,18 +16,8 @@ from xknxeditor.app.plugins.project.messages import S as M
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service import RemovesLinks
 
-_log = structlog.get_logger(__name__)
 # The links named in the question, at most.
 _LINKS_SHOWN = 12
-
-
-def failure(exc: Exception) -> str:
-    """The text of a change or a file refused (``ValueError``, ``OSError``), or of a plug-in
-    that failed: that is logged with its traceback."""
-    if isinstance(exc, (ValueError, OSError)):
-        return str(exc)
-    _log.error("plug-in failed", exc_info=exc)
-    return S.SMARTTOUCH_FAILED.format(error=f"{type(exc).__name__}: {exc}")
 
 
 @dataclass(frozen=True)

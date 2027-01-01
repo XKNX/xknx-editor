@@ -11,7 +11,7 @@ from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 from xml.etree import ElementTree as ET
 
 import pytest
@@ -38,9 +38,11 @@ from xknxeditor.app.plugins.project.program_queue import OperationState, Program
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.dali.configuration import compile_configuration
 from xknxeditor.dali.configuration_readback import merge_inputs
+from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.inputs import InputDevice, InputInstance
 from xknxeditor.prod import parse_application_xml
 from xknxeditor.prod.application import Application
+from xknxeditor.proj import ProjectWriteError, WriteProblem
 
 from .e64pro_window import Change, E64Window, changes, dirty, imgui_screen, undone
 
@@ -49,6 +51,13 @@ APP_ID = "M-00EF_A-DA11-22-A545"
 GROUP = "Dalie64.DcaApp.Group"
 KELVIN = f"{M.E64_COLOR_TEMPERATURE} (K)"
 PROGRAM = S.E64_PROGRAM
+# Errors whose own text tells the user what is wrong.
+READABLE = [
+    ValueError("The configuration was changed"),
+    OSError("No access to the file"),
+    DaliCommissioningError("incomplete groups slots"),
+    ProjectWriteError(WriteProblem.FULL, "The disk is full"),
+]
 
 
 def _payload() -> bytes:
@@ -1296,8 +1305,7 @@ def test_a_configuration_that_cannot_be_programmed_is_not_queued(
         dca.BACKUP_NAME,
         ET.tostring(root, encoding="unicode").encode("utf-16le"),
     )
-    known = set(window.settle())
-    assert set(window.click(PROGRAM)) - known
+    assert "incomplete or duplicate groups slots" in window.click(PROGRAM)
     assert _question(window) not in window.settle()
     assert not window.queued
 
@@ -1398,15 +1406,94 @@ def test_a_gateway_that_is_gone_does_not_block_the_window() -> None:
     assert ended == [True]
 
 
-@pytest.mark.parametrize("view", ["report", "service"])
-@pytest.mark.parametrize("state", [OperationState.FAILED, OperationState.CANCELED])
+@pytest.mark.parametrize("view", ["report", "service", "program"])
+@pytest.mark.parametrize(
+    ("state", "message", "shown"),
+    [
+        (OperationState.FAILED, "The reason", "The reason"),
+        (OperationState.CANCELED, "The reason", "The reason"),
+        (OperationState.FAILED, None, M.OPERATION_FAILED),
+        (OperationState.CANCELED, None, M.OPERATION_CANCELED),
+    ],
+)
 def test_an_operation_that_never_reached_the_gateway_says_why(
-    window: E64Window, view: str, state: OperationState
+    window: E64Window,
+    view: str,
+    state: OperationState,
+    message: str | None,
+    shown: str,
 ) -> None:
+    _start(window, view)
+    window.end(state, message)
+    assert shown in window.settle()
+
+
+def _start(window: E64Window, view: str) -> None:
+    """Start an operation of the gateway in the window."""
+    if view == "program":
+        _program(window)
+        return
     window.show(view)
     window.click(M.E64_READ_REPORT if view == "report" else M.E64_BUS_ACTIONS["read"])
-    window.end(state, "The reason")
-    assert "The reason" in window.settle()
+
+
+@pytest.mark.parametrize("view", ["report", "service", "program"])
+@pytest.mark.parametrize("error", READABLE, ids=lambda error: type(error).__name__)
+def test_an_operation_that_cannot_be_queued_says_why(
+    project: ProjectService,
+    monkeypatch: pytest.MonkeyPatch,
+    view: str,
+    error: Exception,
+) -> None:
+    def refuse(*_args: Any) -> None:
+        raise error
+
+    with imgui_screen():
+        window = E64Window(project, monkeypatch, refuse)
+        _start(window, view)
+        assert str(error) in window.settle()
+
+
+@pytest.mark.parametrize("view", ["report", "service", "program"])
+def test_an_error_in_the_program_is_named_as_one(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch, view: str
+) -> None:
+    with imgui_screen():
+        window = E64Window(project, monkeypatch, Mock(side_effect=KeyError("row")))
+        _start(window, view)
+        shown = M.PLUGIN_CHANGE_FAILED.format(error="KeyError: 'row'")
+        assert shown in window.settle()
+
+
+@pytest.mark.parametrize("error", READABLE, ids=lambda error: type(error).__name__)
+@pytest.mark.parametrize(
+    ("view", "store"),
+    [("program", "persist_dali_backup"), ("service", "apply_e64pro_readback")],
+)
+def test_what_was_done_but_not_stored_says_why(
+    window: E64Window,
+    monkeypatch: pytest.MonkeyPatch,
+    view: str,
+    store: str,
+    error: Exception,
+) -> None:
+    monkeypatch.setattr(window.project, store, Mock(side_effect=error))
+    _start(window, view)
+    window.execute(_answering(monkeypatch))
+    assert str(error) in window.settle()
+    _start(window, view)  # not left busy
+    assert window.queued
+
+
+def _answering(monkeypatch: pytest.MonkeyPatch) -> Any:
+    """A gateway that takes the configuration, and has the saved scenes when they are read."""
+    monkeypatch.setattr(
+        "xknxeditor.dali.configuration_readback.merge_scenes",
+        lambda data, _scenes: data,
+    )
+    return SimpleNamespace(
+        write_configuration=AsyncMock(), read_scenes=AsyncMock(return_value=[])
+    )
 
 
 # --- the numbers that choose what a gateway operation reaches ----------------------------------

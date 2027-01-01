@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.e64pro import cells, failure, pick, table
+from editor_gui.plugins.project.ui.e64pro import cells, pick, table
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
@@ -20,7 +20,9 @@ from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.number_field import number_field
 from xknxeditor.app.concurrency import raise_on_refusal
 from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+from xknxeditor.app.plugins.project.failure_text import failure
 from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operation_text import not_done
 from xknxeditor.app.plugins.project.program_queue import QueueItem
 from xknxeditor.app.programming_dali import (
     GuardedDaliOperation,
@@ -174,7 +176,7 @@ class BusView:
                             project, device, plan, generation, pending[0]
                         )
                     except Exception as exc:
-                        self.error = str(exc)
+                        self.error = failure(exc)
                         if raise_on_refusal.get():
                             raise
 
@@ -197,7 +199,7 @@ class BusView:
             )
         except Exception as exc:
             self.busy = False
-            self.error = str(exc)
+            self.error = failure(exc)
 
     def render(self, device: Device, project: ProjectService, run: DaliRunner) -> None:
         sections = {
@@ -237,7 +239,11 @@ class BusView:
             self.section = next(iter(sections))
         if self.motion_section not in motion_sections:
             self.motion_section = next(iter(motion_sections))
-        if not self.busy and (reason := failure(self.operation)):
+        if (
+            not self.busy
+            and self.operation is not None
+            and (reason := not_done(self.operation))
+        ):
             self.error = self.error or reason
             self.operation = None
         imgui.begin_disabled(self.busy)

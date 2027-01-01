@@ -641,6 +641,7 @@ def prepare_dali_replacement(
     from xknxeditor.app.plugins.project.messages import S
     from xknxeditor.app.plugins.recover.dali import color_types
     from xknxeditor.dali.backup_store import backup_store_element
+    from xknxeditor.dali.configuration import configuration_root
     from xknxeditor.dali.profiles import backup_blob_name
     from xknxeditor.dali.project_persistence import (
         build_backup_store,
@@ -659,7 +660,9 @@ def prepare_dali_replacement(
         raise ValueError(S.E64_INCOMPLETE_CONFIGURATION)
     root = None
     if expected is not None:
-        root = ET.fromstring(expected) if profile.gc16 else e64pro.document(expected)
+        root = (
+            configuration_root(expected) if profile.gc16 else e64pro.document(expected)
+        )
     if root is not None and (
         root.tag != "device"
         or root.get("type") != ("gc16" if profile.gc16 else "e64pro")

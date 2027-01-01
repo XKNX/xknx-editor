@@ -7,6 +7,7 @@ import asyncio
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 from xml.etree import ElementTree as ET
 
 import pytest
@@ -36,6 +37,8 @@ from xknxeditor.dali.backup_store import (
     BackupTplMember,
     dump_backup_store,
 )
+from xknxeditor.dali.connection import DaliCommissioningError
+from xknxeditor.proj import ProjectWriteError, WriteProblem
 
 from .dali_window import DaliWindow
 
@@ -685,6 +688,41 @@ def test_the_saved_scenes_are_named_programmed_and_shown(window: DaliWindow) -> 
     # The levels below are those the gateway has now.
     levels = window.dali._ui[window.dali._key(window.device), 0].scene_levels
     assert levels == {1: {2: 102}, 4: {}}
+
+
+@pytest.mark.parametrize("button", [SAVED_SCENES, TEMPLATES])
+@pytest.mark.parametrize(
+    "error",
+    [
+        ValueError("The project is being saved"),
+        DaliCommissioningError("incomplete scenes"),
+        ProjectWriteError(WriteProblem.FULL, "The disk is full"),
+    ],
+    ids=lambda error: type(error).__name__,
+)
+def test_what_was_sent_but_not_stored_says_why(
+    window: DaliWindow,
+    monkeypatch: pytest.MonkeyPatch,
+    button: str,
+    error: Exception,
+) -> None:
+    _plan_scenes(window) if button == SAVED_SCENES else _plan(window)
+    monkeypatch.setattr(window.project, "persist_dali_backup", Mock(side_effect=error))
+    window.confirm(button)
+    assert window.gateway.sent and str(error) in window.settle()
+
+
+@pytest.mark.parametrize("button", [SAVED_SCENES, TEMPLATES, REPLACE])
+def test_saved_data_that_cannot_be_read_says_why(
+    window: DaliWindow, button: str
+) -> None:
+    _scan(window)
+    window.project.persist_device_blob(window.device, BLOB, b"broken")
+    window.click(button)
+    if button == REPLACE:
+        window.click(S.DALI_CONTINUE)
+    assert any("syntax error" in text for text in window.settle())
+    assert not window.gateway.sent
 
 
 def test_with_only_an_emptied_scene_the_tick_is_needed(window: DaliWindow) -> None:

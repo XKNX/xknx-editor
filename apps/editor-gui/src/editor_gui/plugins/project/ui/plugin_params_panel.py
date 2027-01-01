@@ -21,7 +21,7 @@ from editor_gui.plugins.project.ui.e64pro import EditHandler, Workspace
 from editor_gui.plugins.project.ui.e64pro_bus import BusView
 from editor_gui.plugins.project.ui.e64pro_report import ReportView
 from editor_gui.plugins.project.ui.insta_dgwd import Exchange as DgwdExchange
-from editor_gui.plugins.project.ui.plugin_changes import LinksQuestion, failure
+from editor_gui.plugins.project.ui.plugin_changes import LinksQuestion
 from editor_gui.plugins.project.ui.refused_edit import refused
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
@@ -43,6 +43,7 @@ from xknxeditor.app.plugin_params import (
     shown_only_sections,
 )
 from xknxeditor.app.plugin_providers import PluginConfirmation
+from xknxeditor.app.plugins.project.failure_text import failure
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.dali.profiles import is_read_only
 from xknxeditor.proj.core.whole_file import write_whole

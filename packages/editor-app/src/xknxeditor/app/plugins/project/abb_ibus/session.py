@@ -17,8 +17,8 @@ from typing import TYPE_CHECKING
 from xknxeditor.app.dali_lamps import LampNumbers
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.project.abb_ibus.strings import S, label
-from xknxeditor.app.plugins.project.messages import S as PROJECT
-from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
+from xknxeditor.app.plugins.project.operation_text import not_done
+from xknxeditor.app.plugins.project.program_queue import QueueItem
 from xknxeditor.app.plugins.project.tab_blocks import InputValue
 from xknxeditor.app.programming_abb_ibus import (
     GuardedOperation,
@@ -86,17 +86,6 @@ def complete(entered: Mapping[str, ParamValue | None]) -> dict[str, ParamValue] 
     """``entered``, None when one of its numbers is not valid."""
     values = {key: value for key, value in entered.items() if value is not None}
     return values if len(values) == len(entered) else None
-
-
-def _not_done(operation: QueueItem, error: str) -> str:
-    """Why an ended operation did not do what was asked, "" when it did. ``error`` is what the
-    device answered; one refused before (Block Bus Writes, no connection) has only the queue's
-    reason."""
-    if operation.state is OperationState.CANCELED:
-        return operation.message or PROJECT.OPERATION_CANCELED
-    if operation.state is OperationState.FAILED:
-        return error or operation.message or PROJECT.OPERATION_FAILED
-    return error
 
 
 @dataclass(frozen=True)
@@ -355,7 +344,7 @@ class AbbIbusSession:
         the state is shown."""
         with self._lock:
             if not self.busy and self._operation is not None:
-                self.error = _not_done(self._operation, self.error)
+                self.error = not_done(self._operation, self.error)
                 self._operation = None
             lacking = missing_descriptions(self._device()) is not None
             if self.lacking and not lacking:

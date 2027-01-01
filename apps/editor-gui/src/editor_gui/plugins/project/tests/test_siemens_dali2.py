@@ -10,6 +10,7 @@ from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
 from xknxeditor.app.dali_lamps import LampNumbers
 from xknxeditor.app.plugins.project.tests.siemens_dali2_support import APP, inventory
 from xknxeditor.app.programming_siemens_dali2 import prepare_operation
+from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.siemens_dali2 import (
     ColorTemperatureState,
     GearState,
@@ -519,7 +520,12 @@ def test_panel_cancellation_generation_and_late_completion():
     assert not new_state.busy and not new_state.scans
 
 
-async def test_panel_displays_execution_and_queue_errors(monkeypatch):
+@pytest.mark.parametrize(
+    "error",
+    [ValueError("queue failed"), DaliCommissioningError("queue failed")],
+    ids=["ValueError", "DaliCommissioningError"],
+)
+async def test_panel_displays_execution_and_queue_errors(monkeypatch, error):
     calls = []
     commissioner = SimpleNamespace(
         read_cached=AsyncMock(side_effect=ValueError("broken cache"))
@@ -538,7 +544,7 @@ async def test_panel_displays_execution_and_queue_errors(monkeypatch):
     assert not panel._state(gateway).busy
 
     def fail(*args):
-        raise ValueError("queue failed")
+        raise error
 
     panel._run = fail
     panel._start(gateway, "read", "read")

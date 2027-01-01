@@ -17,10 +17,11 @@ from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, right_edge, same_line_if_fits
 from xknxeditor.app.plugin_providers import ProjectFileProvider
+from xknxeditor.app.plugins.project.failure_text import failure
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.whole_file import write_whole
 
-from .plugin_changes import LinksQuestion, failure
+from .plugin_changes import LinksQuestion
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device

@@ -45,8 +45,10 @@ from xknxeditor.app.concurrency import raise_on_refusal, refusals_raised
 from xknxeditor.app.device import Device, device_label
 from xknxeditor.app.plugin_blob_readers.dali_backup import COLOUR_FADE, EDITABLE_ENUMS
 from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro as dca
+from xknxeditor.app.plugins.project.failure_text import failure
 from xknxeditor.app.plugins.project.messages import S as M
-from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
+from xknxeditor.app.plugins.project.operation_text import not_done
+from xknxeditor.app.plugins.project.program_queue import QueueItem
 from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
@@ -193,18 +195,6 @@ def target_key(e: ET.Element, fmt: dca.Format = dca.E64PRO) -> str:
     kind = e.get("itemtype", "")
     prefix = next((k for k, v in fmt.targets().items() if kind == v), kind)
     return prefix + ":" + e.get("itemindex", "?")
-
-
-def failure(operation: QueueItem | None) -> str:
-    """Why an operation that has ended did not finish, also when it never reached the gateway:
-    refused, canceled while it waited, or no connection. Empty when it finished."""
-    if operation is None:
-        return ""
-    if operation.state is OperationState.CANCELED:
-        return operation.message or M.OPERATION_CANCELED
-    if operation.state is OperationState.FAILED:
-        return operation.message or M.OPERATION_FAILED
-    return ""
 
 
 def _xml_text(payload: bytes, parser: ET.XMLParser | None = None) -> str:
@@ -426,7 +416,11 @@ class Workspace:
     read_only: bool = False
 
     def program(self, device: Device, project: ProjectService, run: DaliRunner) -> None:
-        if not self.programming and (reason := failure(self.operation)):
+        if (
+            not self.programming
+            and self.operation is not None
+            and (reason := not_done(self.operation))
+        ):
             # An error of the operation itself says more than the queue's.
             self.program_error = self.program_error or reason
             self.operation = None
@@ -441,7 +435,7 @@ class Workspace:
                 self.asked_for = (project.generation, project.revision)
                 imgui.open_popup(title)
             except Exception as exc:
-                self.program_error = str(exc)
+                self.program_error = failure(exc)
         imgui.end_disabled()
         if begin_dialog(title, width=QUESTION_WIDTH):
             imgui.text_wrapped(
@@ -493,7 +487,7 @@ class Workspace:
                     try:
                         complete_dali_configuration(project, device, plan, generation)
                     except Exception as exc:
-                        self.program_error = str(exc)
+                        self.program_error = failure(exc)
                         if raise_on_refusal.get():
                             raise
 
@@ -514,7 +508,7 @@ class Workspace:
             )
         except Exception as exc:
             self.programming = False
-            self.program_error = str(exc)
+            self.program_error = failure(exc)
 
     def choice(self, key: str, label: str, options: dict[str, str]) -> str:
         current = self.selections.get(key, "")

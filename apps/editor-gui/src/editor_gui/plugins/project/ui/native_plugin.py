@@ -12,10 +12,11 @@ from editor_gui import file_dialogs
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from xknxeditor.app.plugin_providers import provider_named
+from xknxeditor.app.plugins.project.failure_text import failure
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.whole_file import write_whole
 
-from .plugin_changes import LinksQuestion, failure
+from .plugin_changes import LinksQuestion
 from .plugin_files import ButtonRows, PluginFilesPanel
 
 if TYPE_CHECKING:
