@@ -2,20 +2,24 @@
 
 **Backups** (`backups/`, File → Backups; also opened from Project Diff): backups as self-contained ZIPs (`<name>.xknx` + `backup.json`) in a folder per project (`<name> (<guid8>)`) under the backup folder.
 
-- Made by hand, on close (`ProjectService` emits `closing`/`closed` in `_teardown_current`) and at an interval, only when `ProjectService.state_key()` changed.
+- Made by hand, always.
+- Made on close (`ProjectService` emits `closing`/`closed` in `_teardown_current`) and at an interval, both off by default, only when `ProjectService.state_key()` differs from that of the newest backup of the file.
+- Made before something would be lost, also with automatic backups off: before a restore, before an import replaces a project file, and before the History goes back to an older step (`begin_step`), as the next change deletes the later steps. For the History and a restore, a backup that has all of it already is enough.
 - Written through a temp file and checked (SQLite `integrity_check`, ZIP CRC).
 - Pin = `<zip>.pinned`.
-- Old automatic ones expire, but for the newest of each project file (`BackupInfo.source`; Save As and a second import share the GUID and so the folder).
+- Old automatic ones expire (all but those made by hand), but for the newest `keep_newest` of each project file (`BackupInfo.source`; Save As and a second import share the GUID and so the folder).
 
 ## Imports That Replace a Project
 
-An import (.knxproj, group address table), a new project (also from recovered devices) and Save As that replace a project file save the project in it first, open or not (`back_up_replaced`, called by `_place_project` and `save_as` through `_keep_replaced`; no backup, no replacement; Save As to the project's own file is a plain save); as that file can hold another GUID afterwards, the list and the expiry also take the backups made from the open file (`backups_of_project`).
+An import (.knxproj, group address table), a new project (also from recovered devices) and Save As that replace a project file save the project in it first, open or not (`back_up_replaced`, called by `_place_project` and `save_as` through `_keep_replaced`; no backup, no replacement; Save As to the project's own file is a plain save). A file without an intact project cannot be backed up: it is kept beside the new one, its name saying that it is damaged. As that file can hold another GUID afterwards, the list and the expiry also take the backups made from the open file (`backups_of_project`).
 
 ## Restore
 
-Restore saves the current state first and carries what the devices hold into the restored project, so what was loaded since shows as pending and their KNX Secure keys and serial numbers stay (`replace_with`, `xknxeditor.proj.core.carry_loaded`, `carry_keys`); scanned certificates stay too, all of them unless another project was imported since.
+Restore saves the current state first (see above) and carries what the devices hold into the restored project, so what was loaded since shows as pending and their KNX Secure keys and serial numbers stay (`replace_with`, `xknxeditor.proj.core.carry_loaded`, `carry_keys`). Scanned certificates stay too: all of them, or when another project was imported since, only those of devices the restored project has.
 
-Keys of devices the backup lacks and certificates left out raise `KeysLost`, which asks first.
+Keys of devices the backup lacks and certificates left out raise `KeysLost`, which asks first. The current state is always saved as a new, pinned backup then, as nothing else has them.
+
+A damaged open project cannot be saved first (`ProjectDamaged`): `restore_over_damaged` keeps its file under another name instead, and carries over what can still be read from it.
 
 ## Errors, Settings and MCP
 
