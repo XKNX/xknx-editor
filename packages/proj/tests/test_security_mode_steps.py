@@ -7,8 +7,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from secured_group_moves_support import _ga, _Project
 
-from packages.proj.tests.test_secured_group_moves import _ga, _Project
 from xknxeditor.proj import GroupAddressSecurityError
 from xknxeditor.proj.models import Device
 
