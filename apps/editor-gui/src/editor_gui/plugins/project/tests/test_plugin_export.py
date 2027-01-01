@@ -4,6 +4,7 @@ import pytest
 
 from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
 from xknxeditor.app.plugins.project.tests.powertool_blob_support import (
+    stored_blob_cases,
     stored_linked_project,
 )
 from xknxeditor.app.plugins.project.tests.powertool_support import (
@@ -16,8 +17,9 @@ from xknxeditor.vendor.powertool import BLOB_NAME
 from xknxeditor.vendor.powertool.native import compile_native, from_original
 
 
-def test_archive_contains_current_plugin_and_links(tmp_path, monkeypatch):
-    project, nid, original = stored_linked_project(tmp_path, monkeypatch)
+@stored_blob_cases()
+def test_archive_contains_current_plugin_and_links(tmp_path, monkeypatch, case):
+    project, nid, original = stored_linked_project(tmp_path, monkeypatch, case=case)
     project.import_stored_plugin_config(current(project, nid))
     project.edit_plugin_parameter(
         current(project, nid), "powertool:0:function", "dim_rocker"
@@ -91,13 +93,14 @@ def test_export_invalid_native_aborts_without_replacing_destination(
 
 
 @pytest.mark.parametrize("format_name", ["ETS5", "ETS6"])
+@stored_blob_cases()
 def test_direct_store_contains_current_plugin_without_backup(
-    tmp_path, monkeypatch, format_name
+    tmp_path, monkeypatch, format_name, case
 ):
     from xknxeditor.proj.core.project_store import StoreFormat, ets5hash, project_mask
     from xknxeditor.proj.core.project_store_serialize import write_project_store
 
-    project, nid, original = stored_linked_project(tmp_path, monkeypatch)
+    project, nid, original = stored_linked_project(tmp_path, monkeypatch, case=case)
     project.edit_plugin_parameter(
         current(project, nid), "powertool:0:function", "dim_rocker"
     )
@@ -168,8 +171,11 @@ def test_export_reads_one_snapshot_during_live_edit(tmp_path, monkeypatch):
     project.close()
 
 
-def test_flag_and_priority_edits_update_blob_and_undo_together(tmp_path, monkeypatch):
-    project, nid, original = stored_linked_project(tmp_path, monkeypatch)
+@stored_blob_cases()
+def test_flag_and_priority_edits_update_blob_and_undo_together(
+    tmp_path, monkeypatch, case
+):
+    project, nid, original = stored_linked_project(tmp_path, monkeypatch, case=case)
     project.import_stored_plugin_config(current(project, nid))
     reference = current(project, nid).get_visible_com_objects()[0].id
     before = assert_current_blob(project, nid)
@@ -203,10 +209,11 @@ def test_flag_and_priority_edits_update_blob_and_undo_together(tmp_path, monkeyp
 
 
 @pytest.mark.parametrize("failure", ["writer", "persistence"])
+@stored_blob_cases()
 def test_write_failure_keeps_blobs_links_history_and_redo(
-    tmp_path, monkeypatch, failure
+    tmp_path, monkeypatch, failure, case
 ):
-    project, nid, original = stored_linked_project(tmp_path, monkeypatch)
+    project, nid, original = stored_linked_project(tmp_path, monkeypatch, case=case)
     project.edit_plugin_parameter(
         current(project, nid), "powertool:0:function", "dim_rocker"
     )
@@ -249,12 +256,13 @@ def test_write_failure_keeps_blobs_links_history_and_redo(
 
 
 @pytest.mark.parametrize("missing", [False, True])
+@stored_blob_cases()
 def test_native_import_repairs_older_blob_and_preserves_links(
-    tmp_path, monkeypatch, missing
+    tmp_path, monkeypatch, missing, case
 ):
     from sqlalchemy.orm import object_session
 
-    project, nid, original = stored_linked_project(tmp_path, monkeypatch)
+    project, nid, original = stored_linked_project(tmp_path, monkeypatch, case=case)
     project.edit_plugin_parameter(
         current(project, nid), "powertool:0:function", "dim_rocker"
     )

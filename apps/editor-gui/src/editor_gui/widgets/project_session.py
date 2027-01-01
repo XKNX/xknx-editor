@@ -11,6 +11,8 @@ from contextlib import AbstractContextManager, nullcontext
 
 from imgui_bundle import imgui
 
+from editor_gui.imgui_context import current_context
+
 # Gives the session of the open project.
 GetSession = Callable[[], int]
 
@@ -35,7 +37,7 @@ def drop_active_edit() -> None:
     the field's id, so the same field of another project would show it and store it there."""
     imgui.internal.clear_active_id()
     # What would still report the field as left after an edit.
-    context = imgui.get_current_context()
+    context = current_context()
     context.deactivated_item_data.id_ = 0
     context.input_text_deactivated_state.id_ = 0
 

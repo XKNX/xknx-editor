@@ -8,6 +8,7 @@ from editor_mcp.tests.server_support import _build_ctx, _data
 from xknxeditor.app.plugin_providers.powertool import configuration
 from xknxeditor.app.plugins.project.tests.powertool_blob_support import (
     original_blob,
+    stored_blob_cases,
     stored_linked_project,
 )
 from xknxeditor.app.plugins.project.tests.powertool_dpts_support import stored_project
@@ -98,13 +99,17 @@ async def test_first_conversion_keeps_effective_flags_via_batch(
     project.close()
 
 
-async def test_mcp_imports_stored_blob_and_batch_rolls_back(tmp_path, monkeypatch):
+@stored_blob_cases("matrix/01-00018-App_DimmenWippeTBA")
+async def test_mcp_imports_stored_blob_and_batch_rolls_back(
+    tmp_path, monkeypatch, case
+):
     ctx = _build_ctx(tmp_path)
     project, nid, original = stored_linked_project(
         tmp_path,
         monkeypatch,
         ctx.api.project,
-        case="matrix/01-00018-App_DimmenWippeTBA",
+        function="dim_rocker",
+        case=case,
     )
     links = project.group_communication_for(current(project, nid)).links
     async with Client(build_server(ctx)) as client:
@@ -281,13 +286,26 @@ async def test_mcp_rtc_pages_raw_values_and_search_match_gui(tmp_path, monkeypat
     project.close()
 
 
-async def test_mcp_archive_export_uses_plugin_writeback(tmp_path, monkeypatch):
+@stored_blob_cases()
+async def test_mcp_archive_export_uses_plugin_writeback(tmp_path, monkeypatch, case):
 
     from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
     from xknxeditor.proj import export_knxproj
 
     ctx = _build_ctx(tmp_path)
-    project, nid, _ = stored_linked_project(tmp_path, monkeypatch, ctx.api.project)
+    project, nid, _ = stored_linked_project(
+        tmp_path, monkeypatch, ctx.api.project, case=case
+    )
+    # The export evaluates a copy of the project, which resolves the application itself.
+    from xknxeditor.app.plugins.project.service import ProjectService
+
+    app = project._resolve_app("", None)
+    second = project._second_application_source("")
+    monkeypatch.setattr(ProjectService, "_resolve_app", lambda *_args: app)
+    monkeypatch.setattr(
+        ProjectService, "_second_application_source", lambda *_args: second
+    )
+    monkeypatch.setattr(ProjectService, "_application_source", lambda *_args: None)
     project.import_stored_plugin_config(current(project, nid))
     active_blob = assert_current_blob(project, nid)
     captured = {}

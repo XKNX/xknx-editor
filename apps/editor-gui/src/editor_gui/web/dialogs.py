@@ -1097,7 +1097,7 @@ class DialogHost:
         if item not in self._items:
             self._items.append(item)
             # (Without an imgui context, in tests, there is no frame to wait for.)
-            if cast("object | None", imgui.get_current_context()) is not None:
+            if imgui.get_current_context() is not None:
                 self._added[id(item)] = imgui.get_frame_count()
 
     @property

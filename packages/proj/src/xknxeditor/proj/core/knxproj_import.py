@@ -1082,14 +1082,14 @@ def _read_one_device_extras(
     coir_overrides = _read_com_object_text_overrides(device)
     if coir_overrides:
         by_key: dict[tuple[str, str | None], _CoirOverride] = {}
-        for key, override in coir_overrides:
+        for key, text_override in coir_overrides:
             if key in by_key:
                 logger.warning(
                     "duplicate ComObjectInstanceRef %s on device %s; keeping the last override",
                     key,
                     device_id,
                 )
-            by_key[key] = override
+            by_key[key] = text_override
         extras.com_object_text_overrides[device_id] = by_key
     param_overrides = {
         rid: attrs
