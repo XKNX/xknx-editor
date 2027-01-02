@@ -22,6 +22,7 @@ from pathlib import Path
 
 from imgui_bundle import imgui
 
+from editor_gui.imgui_context import current_context
 from editor_gui.widgets import line_break_table as table
 from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.dpi import px
@@ -163,9 +164,7 @@ def font_size() -> float:
     headline 14/12 times the text size."""
     style = imgui.get_style()
     return (
-        imgui.get_current_context().font_size_base
-        * style.font_scale_main
-        * style.font_scale_dpi
+        current_context().font_size_base * style.font_scale_main * style.font_scale_dpi
     )
 
 

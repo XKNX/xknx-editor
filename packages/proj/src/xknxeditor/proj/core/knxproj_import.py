@@ -414,11 +414,13 @@ def _damaged_files_note(damaged: list[str]) -> ImportLoss:
 
 
 @dataclass(frozen=True, slots=True)
-class _BinaryEntry:
+class BinaryEntry:
     """A DeviceInstance ``<BinaryData>``: metadata + the raw payload from its ``.dat`` file."""
 
     name: str
-    data: bytes
+    data: bytes = field(repr=False)
+    entry_id: str = ""
+    present: bool = False
     ref_id: str = ""
     do_not_copy: bool = False
 
@@ -475,7 +477,7 @@ class _SegmentDesc:
 
 
 @dataclass(frozen=True, slots=True)
-class _LoadedParts:
+class LoadedParts:
     """What a ``DeviceInstance`` says is loaded in the device (its ``@…Loaded`` attributes)."""
 
     individual_address: bool
@@ -485,8 +487,8 @@ class _LoadedParts:
     parameters: bool
 
 
-def _read_loaded_parts(device: ET.Element) -> _LoadedParts:
-    return _LoadedParts(
+def read_loaded_parts(device: ET.Element) -> LoadedParts:
+    return LoadedParts(
         individual_address=_is_true(device.get("IndividualAddressLoaded")),
         application_program=_is_true(device.get("ApplicationProgramLoaded")),
         communication_part=_is_true(device.get("CommunicationPartLoaded")),
@@ -495,9 +497,9 @@ def _read_loaded_parts(device: ET.Element) -> _LoadedParts:
     )
 
 
-def _loaded_parts_of(xdevice: DeviceInstance | _AddresslessDevice) -> _LoadedParts:
+def _loaded_parts_of(xdevice: DeviceInstance | _AddresslessDevice) -> LoadedParts:
     """What xknxproject read (getattr with defaults: only present on newer xknxproject)."""
-    return _LoadedParts(
+    return LoadedParts(
         individual_address=getattr(xdevice, "individual_address_loaded", False),
         application_program=getattr(xdevice, "application_program_loaded", False),
         communication_part=getattr(xdevice, "communication_part_loaded", False),
@@ -544,7 +546,7 @@ class _AddresslessDevice:
 def _addressless_device(element: ET.Element) -> _AddresslessDevice | None:
     if element.get("Address") is not None or not (identifier := element.get("Id")):
         return None
-    loaded = _read_loaded_parts(element)
+    loaded = read_loaded_parts(element)
     return _AddresslessDevice(
         identifier=identifier,
         name=element.get("Name", ""),
@@ -582,7 +584,7 @@ class _TradeEntry:
 
 # Per-device data read straight from the raw project XML because xknxproject drops it. Keyed by
 # DeviceInstance @Id (== xknxproject's ``DeviceInstance.identifier``).
-BinaryDataMap = dict[str, list[_BinaryEntry]]
+BinaryDataMap = dict[str, list[BinaryEntry]]
 # instance_id -> (RepeatIndex, [{"ref_id", "value"}]) for that ModuleInstance's <Arguments>.
 ModuleArgs = dict[str, tuple[str, list[dict[str, str]]]]
 ModuleArgsMap = dict[str, ModuleArgs]
@@ -709,7 +711,7 @@ class _RawExtras:
         self.ga_security: dict[int, dict[str, str]] = {}
         # DeviceInstance @Id -> what is loaded in the device (xknxproject takes only "true" for
         # yes, but ETS 4 writes "1").
-        self.loaded_parts: dict[str, _LoadedParts] = {}
+        self.loaded_parts: dict[str, LoadedParts] = {}
         # DeviceInstance @Id -> DeviceInstance @Comment.
         self.device_comment: dict[str, str] = {}
         # DeviceInstance @Id -> DeviceInstance @InstallationHints.
@@ -1055,11 +1057,11 @@ def _read_one_device_extras(
     Every field here is enrichment xknxproject drops; wrapped per device by the caller so one bad
     device never aborts the import.
     """
-    extras.loaded_parts[device_id] = _read_loaded_parts(device)
-    binary = _read_binary_data(device, device_id, contents)
+    extras.loaded_parts[device_id] = read_loaded_parts(device)
+    binary = read_binary_data(device, lambda path: _read_project_file(contents, path))
     if binary:
         extras.binary_data[device_id] = binary
-    modules = _read_module_args(device)
+    modules = read_module_args(device)
     if modules:
         extras.module_args[device_id] = modules
     tree = _read_group_object_tree(device)
@@ -1082,14 +1084,14 @@ def _read_one_device_extras(
     coir_overrides = _read_com_object_text_overrides(device)
     if coir_overrides:
         by_key: dict[tuple[str, str | None], _CoirOverride] = {}
-        for key, override in coir_overrides:
+        for key, text_override in coir_overrides:
             if key in by_key:
                 logger.warning(
                     "duplicate ComObjectInstanceRef %s on device %s; keeping the last override",
                     key,
                     device_id,
                 )
-            by_key[key] = override
+            by_key[key] = text_override
         extras.com_object_text_overrides[device_id] = by_key
     param_overrides = {
         rid: attrs
@@ -1645,6 +1647,10 @@ def _read_com_object_text_overrides(
     return result
 
 
+ObjectOverrides = _CoirOverride
+read_object_overrides = _read_com_object_text_overrides
+
+
 def _connector_acknowledges(elem: ET.Element) -> str | None:
     """Acknowledged group-address tokens of the direct ``<Connectors>`` child (project/14)."""
     return (
@@ -1812,15 +1818,14 @@ def _read_project_meta(
     return comment, traces, extra, subtrees, project_subtrees
 
 
-def _read_binary_data(
-    device: ET.Element, device_id: str, contents: _ProjectContents
-) -> list[_BinaryEntry]:
-    """Every ``<BinaryData>`` entry on ``device`` with its payload.
-
-    ETS stores the payload in ``P-XXXX/BinaryData/{Id}.dat`` (raw bytes), with the ``0.xml`` element
-    carrying only metadata. Older/other writers may inline it as ``<Data>`` base64 — read that too.
-    """
-    entries: list[_BinaryEntry] = []
+def read_binary_data(
+    device: ET.Element,
+    read_file: Callable[[str], bytes | None],
+    *,
+    strict: bool = False,
+) -> list[BinaryEntry]:
+    """Read binary entries, optionally requiring unambiguous payloads."""
+    entries: list[BinaryEntry] = []
     for elem in device.iter():
         if _localname(elem.tag) != "BinaryData":
             continue
@@ -1828,35 +1833,35 @@ def _read_binary_data(
         entry_id = elem.get("Id")
         if name is None and entry_id is None:
             continue  # the wrapper element carries neither; only the entries do
-        data = _binary_payload(elem, entry_id, contents)
+        raw = read_file(f"BinaryData/{entry_id}.dat") if entry_id else None
+        inline = next((c for c in elem if _localname(c.tag) == "Data"), None)
+        if inline is not None and (raw is None or strict):
+            try:
+                value = base64.b64decode(
+                    "".join((inline.text or "").split()), validate=strict
+                )
+            except (ValueError, TypeError):
+                if strict:
+                    raise
+                logger.debug(
+                    "skipping malformed inline BinaryData Data on %s", entry_id
+                )
+            else:
+                if raw is not None and raw != value:
+                    raise ValueError("Conflicting binary payloads")
+                raw = value
         entries.append(
-            _BinaryEntry(
+            BinaryEntry(
                 name=name or "",
-                data=data,
+                entry_id=entry_id or "",
+                present=raw is not None,
+                data=raw or b"",
                 ref_id=elem.get("RefId") or "",
                 # Copy flag: "DoNotCopy" (project/23) or "AutoCopy" (project/20; same meaning).
                 do_not_copy=_is_true(elem.get("DoNotCopy") or elem.get("AutoCopy")),
             )
         )
     return entries
-
-
-def _binary_payload(
-    elem: ET.Element, entry_id: str | None, contents: _ProjectContents
-) -> bytes:
-    """The raw bytes for a ``<BinaryData>``: its external ``.dat`` file (authoritative in ETS 6.4),
-    falling back to an inline ``<Data>`` (legacy/other writers)."""
-    if entry_id:
-        raw = _read_project_file(contents, f"BinaryData/{entry_id}.dat")
-        if raw is not None:
-            return raw
-    data_elem = next((c for c in elem if _localname(c.tag) == "Data"), None)
-    if data_elem is not None and data_elem.text:
-        try:
-            return base64.b64decode(data_elem.text)
-        except (ValueError, TypeError):
-            logger.debug("skipping malformed inline BinaryData Data on %s", entry_id)
-    return b""  # a RefId-only entry (content borrowed from the application program) has no file
 
 
 # The files of the installations in the project folder; only ``0.xml`` is read.
@@ -1905,7 +1910,7 @@ def _read_project_file(contents: _ProjectContents, relpath: str) -> bytes | None
         return None
 
 
-def _read_module_args(device: ET.Element) -> ModuleArgs:
+def read_module_args(device: ET.Element) -> ModuleArgs:
     """The ``RepeatIndex`` + ``<Arguments>`` of every ``<ModuleInstance>``, keyed by its ``@Id``."""
     result: ModuleArgs = {}
     for mi in device.iter():

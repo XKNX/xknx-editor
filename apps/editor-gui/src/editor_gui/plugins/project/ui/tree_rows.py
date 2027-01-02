@@ -11,6 +11,7 @@ from typing import Any
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
+from editor_gui.imgui_context import current_context
 from editor_gui.widgets import tree
 
 # How many frames the tree has to show the row that takes the keyboard (its tab may come to the
@@ -86,7 +87,7 @@ class TreeRows:
         """Whether the keyboard is still where it was given back."""
         return (
             self._renaming is not None
-            and self._renaming.item == imgui.get_current_context().nav_id
+            and self._renaming.item == current_context().nav_id
         )
 
     def begin(self) -> None:
@@ -96,7 +97,7 @@ class TreeRows:
         if self._target is not None and (
             imgui.get_frame_count() - self._since > _FRAMES
             # The user has gone on in another field.
-            or imgui.get_current_context().active_id != 0
+            or current_context().active_id != 0
         ):
             self._target = self._renaming = None
         renaming = self._renaming
@@ -188,4 +189,4 @@ class TreeRows:
             self._took = True
             tree.focus_tree()
         if self._took and self._renaming is not None:
-            self._renaming.item = imgui.get_current_context().nav_id
+            self._renaming.item = current_context().nav_id

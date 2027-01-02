@@ -1,0 +1,1470 @@
+@@ drop.txt
+# Files of WPF that are not compiled: what they do is done by our own, or not at all.
+WindowsBase/System/Windows/SplashScreen.cs                        # draws with GDI
+PresentationCore/GlobalUsings.cs                                  # ours is without the clipboard code of Windows Forms
+PresentationCore/System/Windows/clipboard.cs
+PresentationCore/System/Windows/DataFormat.cs
+PresentationCore/System/Windows/DataFormats.cs
+PresentationCore/System/Windows/dataobject.cs
+PresentationCore/System/Windows/Ole/DataObjectAdapter.cs
+PresentationCore/System/Windows/Ole/WpfOleServices.cs
+PresentationCore/System/Windows/Nrbf/SerializationRecordExtensions.cs
+PresentationCore/System/Windows/Nrbf/WpfNrbfSerializer.cs
+PresentationCore/MS/internal/SystemDrawingHelper.cs               # reaches for System.Drawing
+PresentationCore/MS/internal/Text/TextInterface/Factory.cs        # DirectWrite
+PresentationCore/MS/internal/Text/TextInterface/DWriteInterfaces.cs
+PresentationCore/MS/internal/Text/TextInterface/DWriteLoader.cs
+PresentationCore/MS/internal/Text/TextInterface/DWriteUtil.cs
+PresentationCore/MS/internal/Text/TextInterface/FontCollectionLoader.cs
+UIAutomation/UIAutomationClient/MS/Internal/Automation/QueueProcessor.cs # waits with a window and its messages
+PresentationFramework/MS/Internal/Printing/Win32PrintDialog.cs    # replaced by PrintWindow
+PresentationFramework/MS/Internal/Printing/PrintDlgExMarshaler.cs
+@@ PresentationCore/MS/internal/DpiUtil/DpiUtil+SystemDpiHelper.cs
+<<<<<<< a cell of a terminal is twice as high as wide
+                return DpiScale2.FromPixelsPerInch(dpi, dpi);
+=======
+                return Portable.Windows.Cells.On ? new DpiScale2(1.0 / Portable.Windows.Cells.Width, 1.0 / Portable.Windows.Cells.Height) : DpiScale2.FromPixelsPerInch(dpi, dpi);
+>>>>>>>
+@@ PresentationCore/MS/internal/DpiUtil/DpiUtil+WindowDpiScaleHelper.cs
+<<<<<<< a cell of a terminal is twice as high as wide
+                return DpiScale2.FromPixelsPerInch(dpi, dpi);
+=======
+                return Portable.Windows.Cells.On ? new DpiScale2(1.0 / Portable.Windows.Cells.Width, 1.0 / Portable.Windows.Cells.Height) : DpiScale2.FromPixelsPerInch(dpi, dpi);
+>>>>>>>
+@@ PresentationCore/MS/internal/FontCache/FontCacheUtil.cs
+<<<<<<< the same names are refused everywhere; elsewhere only a slash would be
+        private static readonly char[] InvalidFileNameChars = Path.GetInvalidFileNameChars();
+=======
+        private static readonly char[] InvalidFileNameChars = [.. System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(0, 32), i => (char)i), '"', '<', '>', '|', ':', '*', '?', '\\', '/'];
+>>>>>>>
+<<<<<<< the folder stands for all the fonts of the system
+            string s = Environment.GetEnvironmentVariable(WinDir) + @"\Fonts\";
+
+            _windowsFontsLocalPath = s.ToUpperInvariant();
+=======
+            _windowsFontsLocalPath = OperatingSystem.IsWindows() ? (Environment.GetEnvironmentVariable(WinDir) + @"\Fonts\").ToUpperInvariant()
+                : OperatingSystem.IsMacOS() ? "/System/Library/Fonts/" : "/usr/share/fonts/";
+>>>>>>>
+<<<<<<< files are mapped the same way on every system
+            NativeMethods.SECURITY_ATTRIBUTES sa = new NativeMethods.SECURITY_ATTRIBUTES();
+            try
+            {
+                unsafe
+                {
+                    long size;
+
+                    using (SafeFileHandle fileHandle = UnsafeNativeMethods.CreateFile(
+                        fileName,
+                        NativeMethods.GENERIC_READ,
+                        NativeMethods.FILE_SHARE_READ,
+                        null,
+                        NativeMethods.OPEN_EXISTING,
+                        0,
+                        IntPtr.Zero
+                        ))
+                    {
+                        if (fileHandle.IsInvalid)
+                        {
+                            Util.ThrowWin32Exception(Marshal.GetLastWin32Error(), fileName);
+                        }
+
+                        UnsafeNativeMethods.LARGE_INTEGER fileSize = new UnsafeNativeMethods.LARGE_INTEGER();
+                        if (!UnsafeNativeMethods.GetFileSizeEx(fileHandle, ref fileSize))
+                            throw new IOException(SR.Format(SR.IOExceptionWithFileName, fileName));
+
+                        size = (long)fileSize.QuadPart;
+                        if (size == 0)
+                            throw new FileFormatException(new Uri(fileName));
+
+                        _mappingHandle = UnsafeNativeMethods.CreateFileMapping(
+                            fileHandle,
+                            sa,
+                            UnsafeNativeMethods.PAGE_READONLY,
+                            0,
+                            0,
+                            null);
+                    }
+
+                    if (_mappingHandle.IsInvalid)
+                        throw new IOException(SR.Format(SR.IOExceptionWithFileName, fileName));
+
+                    _viewHandle = UnsafeNativeMethods.MapViewOfFileEx(_mappingHandle, UnsafeNativeMethods.FILE_MAP_READ, 0, 0, IntPtr.Zero, IntPtr.Zero);
+                    if (_viewHandle.IsInvalid)
+                        throw new IOException(SR.Format(SR.IOExceptionWithFileName, fileName));
+
+                    Initialize((byte*)_viewHandle.Memory, size, size, FileAccess.Read);
+                }
+            }
+            finally
+            {
+                sa.Release();
+                sa = null;
+            }
+        }
+=======
+            System.IO.MemoryMappedFiles.MemoryMappedFile map;
+            using (FileStream file = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+            {
+                if (file.Length == 0)
+                    throw new FileFormatException(new Uri(fileName));
+                _size = file.Length;
+                map = System.IO.MemoryMappedFiles.MemoryMappedFile.CreateFromFile(file, null, 0, System.IO.MemoryMappedFiles.MemoryMappedFileAccess.Read, HandleInheritability.None, true);
+            }
+            unsafe
+            {
+                _mappingHandle = map;
+                _viewHandle = map.CreateViewAccessor(0, _size, System.IO.MemoryMappedFiles.MemoryMappedFileAccess.Read);
+                byte* first = null;
+                _viewHandle.SafeMemoryMappedViewHandle.AcquirePointer(ref first);
+                Initialize(first, _size, _size, FileAccess.Read);
+            }
+        }
+>>>>>>>
+<<<<<<< 
+        private UnsafeNativeMethods.SafeViewOfFileHandle _viewHandle;
+        private UnsafeNativeMethods.SafeFileMappingHandle _mappingHandle;
+=======
+        private System.IO.MemoryMappedFiles.MemoryMappedViewAccessor _viewHandle;
+        private System.IO.MemoryMappedFiles.MemoryMappedFile _mappingHandle;
+        private long _size;
+>>>>>>>
+@@ PresentationCore/MS/internal/Interop/TipTsfHelper.cs
+<<<<<<< only Windows has this keyboard, and only windows of its own can ask for it
+        private static bool s_PlatformSupported = true;
+=======
+        private static bool s_PlatformSupported = global::System.OperatingSystem.IsWindows() && global::Portable.Windows.Host.Current.ShowsOthers;
+>>>>>>>
+@@ PresentationCore/MS/internal/MediaTrace.cs
+<<<<<<< a debug build must not write what it finds odd into the terminal of the user; the program has a log for that
+            System.Diagnostics.Trace.Listeners.Add(new TextWriterTraceListener(Console.Out));
+=======
+>>>>>>>
+@@ PresentationCore/MS/internal/Resources/ResourceManagerWrapper.cs
+<<<<<<< it is kept by the name of the library, and that may be there more than once
+            Stream stream = null;
+
+            //
+            // Try to search the resource from localizable resourceManager.
+=======
+            Assembly mine = Portable.Copies.Mine(_assembly);
+            if (mine != _assembly) return s_others.GetOrAdd(mine, static a => new ResourceManagerWrapper(a)).GetStream(name);
+            Stream stream = null;
+
+            //
+            // Try to search the resource from localizable resourceManager.
+>>>>>>>
+<<<<<<< the same for the pages in it
+                return _assembly;
+=======
+                return Portable.Copies.Mine(_assembly);
+>>>>>>>
+<<<<<<< the other libraries of that name
+        private ResourceManager _resourceManager = null;  // For localizable resources.
+=======
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<Assembly, ResourceManagerWrapper> s_others = new();
+        private ResourceManager _resourceManager = null;  // For localizable resources.
+>>>>>>>
+@@ PresentationCore/MS/internal/Shaping/TypefaceMap.cs
+<<<<<<< the scripts are told apart by our own analyzer
+                        (MS.Internal.Text.TextInterface.Native.IDWriteFactory*)MS.Internal.FontCache.DWriteFactory.Instance.DWriteFactory,
+=======
+>>>>>>>
+<<<<<<<
+                        ClassificationUtility.Instance,
+                        UnsafeNativeMethods.CreateTextAnalysisSink,
+                        UnsafeNativeMethods.GetScriptAnalysisList,
+                        UnsafeNativeMethods.GetNumberSubstitutionList,
+                        UnsafeNativeMethods.CreateTextAnalysisSource
+=======
+                        ClassificationUtility.Instance
+>>>>>>>
+<<<<<<< outside Windows the families of the tables are not there: any that has the character will do
+                    // The top-level call has to map all the input.
+                    cchAdvance = MapUnresolvedCharacters(
+                        new CharacterBufferRange(
+                            unicodeString,
+                            ich,
+                            cchNextValid
+                            ),
+                        culture,
+                        digitCulture,
+                        firstValidFamily,
+                        ref firstValidLength,
+                        scaledTypefaceSpans,
+                        firstCharIndex + ich,
+                        out cchNextValid
+                        );
+=======
+                    cchAdvance = MapByAnyFamily(
+                        new CharacterBufferRange(
+                            unicodeString,
+                            ich,
+                            cchNextValid
+                            ),
+                        culture,
+                        digitCulture,
+                        ref firstValidFamily,
+                        ref firstValidLength,
+                        scaledTypefaceSpans,
+                        firstCharIndex + ich
+                        );
+
+                    if (cchAdvance > 0)
+                        cchNextValid = 0;
+                    else
+                    // The top-level call has to map all the input.
+                    cchAdvance = MapUnresolvedCharacters(
+                        new CharacterBufferRange(
+                            unicodeString,
+                            ich,
+                            cchNextValid
+                            ),
+                        culture,
+                        digitCulture,
+                        firstValidFamily,
+                        ref firstValidLength,
+                        scaledTypefaceSpans,
+                        firstCharIndex + ich,
+                        out cchNextValid
+                        );
+>>>>>>>
+<<<<<<<
+        /// <summary>
+        /// Maps characters to one of the font families in the specified FontFamilyList. This
+=======
+        private int MapByAnyFamily(
+            CharacterBufferRange    unicodeString,
+            CultureInfo             culture,
+            CultureInfo             digitCulture,
+            ref PhysicalFontFamily  firstValidFamily,
+            ref int                 firstValidLength,
+            SpanVector              scaledTypefaceSpans,
+            int                     firstCharIndex
+            )
+        {
+            if (OperatingSystem.IsWindows()) return 0;
+
+            // The same character has to come to the same family each time, so it goes only as far as one is the first for all.
+            DigitMap digitMap = new DigitMap(digitCulture);
+            Portable.Fonts.Family family = null;
+            int length = 0;
+            while (length < unicodeString.Length)
+            {
+                int ch = digitMap[Classification.UnicodeScalar(new CharacterBufferRange(unicodeString, length, unicodeString.Length - length), out int size)];
+                if (length == 0 || !Classification.IsCombining(ch) && !Classification.IsJoiner(ch))
+                {
+                    Portable.Fonts.Family one = Portable.Fonts.FontSet.System.Covering(ch, culture);
+                    if (one == null || family != null && one != family) break;
+                    family = one;
+                }
+                length += size;
+            }
+            if (family == null) return 0;
+
+            return MapOnceByFontFamilyList(
+                new CharacterBufferRange(unicodeString, 0, length),
+                culture,
+                digitCulture,
+                new FontFamily[] { new FontFamily(family.Name) },
+                ref firstValidFamily,
+                ref firstValidLength,
+                null,
+                1.0,
+                1,
+                scaledTypefaceSpans,
+                firstCharIndex,
+                out _
+                );
+        }
+
+        /// <summary>
+        /// Maps characters to one of the font families in the specified FontFamilyList. This
+>>>>>>>
+@@ PresentationCore/MS/internal/WindowsRuntime/Windows/UI/ViewManagement/UISettings.cs
+<<<<<<< the colors come from the layer: those of Windows where it has them, the usual ones elsewhere
+                _isSupported = false;
+
+                try
+                {
+                    _uisettings = GetWinRTInstance() as UISettingsRCW.IUISettings3;
+                }
+                catch (COMException)
+                {
+                    // We don't want to throw any exceptions here.
+                    // If we can't get the instance, we will use the default accent color.
+                }
+
+                if (_uisettings != null)
+                {
+                    _isSupported = true;
+                    TryUpdateAccentColors();
+                }
+=======
+                _isSupported = true;
+                TryUpdateAccentColors();
+>>>>>>>
+<<<<<<< the same
+                        var uiColor = _uisettings.GetColorValue(desiredColor);
+                        color = Color.FromArgb(uiColor.A, uiColor.R, uiColor.G, uiColor.B);
+=======
+                        var argb = global::Portable.Accent.Of((int)desiredColor);
+                        color = Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);
+>>>>>>>
+@@ PresentationCore/ModuleInitializer.cs
+<<<<<<< there is no DirectWrite to load, and no process whose scaling is to be told to Windows
+        IsProcessDpiAware();
+
+        DWriteLoader.LoadDWrite();
+
+        AppDomain.CurrentDomain.ProcessExit += static (object sender, EventArgs e) =>
+        {
+            DWriteLoader.UnloadDWrite();
+        };
+
+        MS.Internal.NativeWPFDLLLoader.LoadDwrite();
+=======
+>>>>>>>
+@@ PresentationCore/System/Windows/Input/MouseDevice.cs
+<<<<<<< in a terminal the mouse is on a cell, and not on its corner: what begins in the middle of one is not missed, and a letter is clicked on its first half
+            ptRoot      = PointUtil.TryClientToRoot(ptClient, relativePresentationSource, false, out success);
+=======
+            ptRoot      = PointUtil.TryClientToRoot(InCell(ptClient), relativePresentationSource, false, out success);
+>>>>>>>
+<<<<<<<
+                                Point ptRoot = PointUtil.TryClientToRoot(ptClient, rawMouseInputReport.InputSource, false, out success);
+=======
+                                Point ptRoot = PointUtil.TryClientToRoot(InCell(ptClient), rawMouseInputReport.InputSource, false, out success);
+>>>>>>>
+<<<<<<<
+                    Point rootPt = clientUnits ? PointUtil.ClientToRoot(pt, inputSource) : pt;
+=======
+                    Point rootPt = clientUnits ? PointUtil.ClientToRoot(InCell(pt), inputSource) : pt;
+>>>>>>>
+<<<<<<<
+        internal bool IsSameSpot(Point newPosition, StylusDevice stylusDevice)
+=======
+        private static Point InCell(Point p) => Portable.Windows.Cells.On ? new Point(p.X + .3, p.Y + .45) : p;
+
+        internal bool IsSameSpot(Point newPosition, StylusDevice stylusDevice)
+>>>>>>>
+@@ PresentationCore/System/Windows/Media/FormattedText.cs
+<<<<<<< all letters of a terminal have one size
+            ValidateFontSize(emSize);
+            _pixelsPerDip = pixelsPerDip;
+
+            _textFormattingMode = textFormattingMode;
+=======
+            ValidateFontSize(emSize);
+            if (Portable.Windows.Cells.On) (emSize, textFormattingMode) = (Portable.Windows.Cells.FontSize, TextFormattingMode.Ideal);
+            _pixelsPerDip = pixelsPerDip;
+
+            _textFormattingMode = textFormattingMode;
+>>>>>>>
+<<<<<<<
+            ValidateFontSize(emSize);
+
+            int limit = ValidateRange(startIndex, count);
+=======
+            ValidateFontSize(emSize);
+            if (Portable.Windows.Cells.On) emSize = Portable.Windows.Cells.FontSize;
+
+            int limit = ValidateRange(startIndex, count);
+>>>>>>>
+@@ PresentationCore/System/Windows/Media/GlyphRun.cs
+<<<<<<< 0 is as designed, 1 is in whole pixels, with DirectWrite as here
+            command.DWriteTextMeasuringMethod = (UInt16)DWriteTypeConverter.
+                                                        Convert(_textFormattingMode);
+=======
+            command.DWriteTextMeasuringMethod = (UInt16)_textFormattingMode;
+>>>>>>>
+@@ PresentationCore/System/Windows/Media/Imaging/BitmapSource.cs
+<<<<<<< a picture of the program's own goes to the renderer as an object of ours, not through COM
+                    ManagedBitmapSource managedBitmapSource = new ManagedBitmapSource(this);
+                    _wicSource = new BitmapSourceSafeMILHandle(Marshal.GetComInterfaceForObject(
+                            managedBitmapSource,
+                            typeof(System.Windows.Media.Imaging.BitmapSource.IWICBitmapSource)));
+=======
+                    _wicSource = new BitmapSourceSafeMILHandle(global::Portable.Native.FromSource.Make(this));
+>>>>>>>
+@@ PresentationCore/System/Windows/Media/Imaging/ImagingCache.cs
+<<<<<<< the same address may be in the libraries of two apps
+        private static void AddToCache(Uri uri, object obj, Hashtable table)
+        {
+=======
+        private static void AddToCache(Uri address, object obj, Hashtable table)
+        {
+            object uri = Portable.Copies.Key(address);
+>>>>>>>
+<<<<<<< the same
+        private static void RemoveFromCache(Uri uri, Hashtable table)
+        {
+=======
+        private static void RemoveFromCache(Uri address, Hashtable table)
+        {
+            object uri = Portable.Copies.Key(address);
+>>>>>>>
+<<<<<<< the same
+                return table[uri];
+=======
+                return table[Portable.Copies.Key(uri)];
+>>>>>>>
+@@ PresentationCore/System/Windows/Media/MediaContext.cs
+<<<<<<< The last plan may lie a little ahead of now. The clocks cannot bear a step back: with one that has a frame rate of its own, as the caret has, a program ends here
+                    else
+                    {
+                        _estimatedNextPresentationTime = TimeSpan.FromTicks(countsTicks);
+                    }
+                }
+                else
+                {
+                    _estimatedNextPresentationTime = TimeSpan.FromTicks(countsTicks);
+                }
+=======
+                    else
+                    {
+                        _estimatedNextPresentationTime = TimeSpan.FromTicks(Math.Max(countsTicks, _estimatedNextPresentationTime.Ticks));
+                    }
+                }
+                else
+                {
+                    _estimatedNextPresentationTime = TimeSpan.FromTicks(Math.Max(countsTicks, _estimatedNextPresentationTime.Ticks));
+                }
+>>>>>>>
+@@ PresentationFramework/MS/Internal/Data/DefaultValueConverter.cs
+<<<<<<< a text may be the address of a picture in the library of an app
+                            value = _typeConverter.ConvertFrom(ctx, culture, o);
+=======
+                            value = Portable.Copies.AreNone ? _typeConverter.ConvertFrom(ctx, culture, o) : Portable.Pages.Convert(destinationType, targetElement, () => _typeConverter.ConvertFrom(ctx, culture, o));
+>>>>>>>
+@@ PresentationFramework/MS/Internal/Data/PropertyPathWorker.cs
+<<<<<<< a type in the text of a path may be another one in each app
+            bool cacheAccessor = !PropertyPath.IsParameterIndex(SVI[k].name, out index);
+=======
+            bool cacheAccessor = !PropertyPath.IsParameterIndex(SVI[k].name, out index) && (Portable.Copies.AreNone || !PropertyPath.IsPropertyReference(SVI[k].name));
+>>>>>>>
+@@ PresentationFramework/MS/Internal/DataStreams.cs
+<<<<<<< a page that is gone back to gets its values back as they are: they never leave the process
+using System.Formats.Nrbf;
+=======
+>>>>>>>
+<<<<<<< 
+using System.Private.Windows.BinaryFormat;
+using System.Runtime.Serialization.Formatters.Binary;
+=======
+>>>>>>>
+<<<<<<< 
+        internal SubStream(string propertyName, byte[] dataBytes)
+=======
+        internal SubStream(string propertyName, object dataBytes)
+>>>>>>>
+<<<<<<< 
+        internal byte[] _data;
+=======
+        internal object _data;
+>>>>>>>
+<<<<<<< 
+                        byte[] bytes = null;
+=======
+                        object bytes = null;
+>>>>>>>
+<<<<<<< 
+                            // Convert the value of the DP into a byte array
+                            MemoryStream byteStream = new MemoryStream();
+
+                            bool success = false;
+                            try
+                            {
+                                success = BinaryFormatWriter.TryWriteFrameworkObject(byteStream, currentValue);
+                            }
+                            catch (Exception ex) when (!ex.IsCriticalException())
+                            {
+                                // Being extra cautious here, but the Try method above should never throw in normal circumstances.
+                                Debug.Fail($"Unexpected exception writing binary formatted data. {ex.Message}");
+                            }
+
+                            if(!success)
+                            {
+                                #pragma warning disable SYSLIB0011 // BinaryFormatter is obsolete 
+                                this.Formatter.Serialize(byteStream, currentValue);
+                                #pragma warning restore SYSLIB0011 // BinaryFormatter is obsolete 
+                            }
+                            
+                            
+                            bytes = byteStream.ToArray();
+                            // Dispose the stream
+                            ((IDisposable)byteStream).Dispose( );
+=======
+                            bytes = currentValue;
+>>>>>>>
+<<<<<<< 
+                        using MemoryStream dataStream = new(subStream._data);
+
+                        try
+                        {
+                            NrbfDecoder.Decode(dataStream, leaveOpen: true).TryGetFrameworkObject(out object val);
+                            newValue = val;
+                        }
+                        catch (Exception ex) when (!ex.IsCriticalException())
+                        {
+                            // Being extra cautious here, but the Try method above should never throw in normal circumstances.
+                            Debug.Fail($"Unexpected exception reading binary formatted data. {ex.Message}");
+                        }
+
+                        //Using Binary formatter
+                        if(newValue == null)
+                        {
+                            dataStream.Position = 0;
+                            #pragma warning disable SYSLIB0011 // BinaryFormatter is obsolete 
+                            newValue = this.Formatter.Deserialize(dataStream);
+                            #pragma warning restore SYSLIB0011 // BinaryFormatter is obsolete 
+                        }
+                        
+=======
+                        newValue = subStream._data;
+>>>>>>>
+<<<<<<< 
+#pragma warning disable SYSLIB0011 // Type or member is obsolete
+        #region Private and internal fields and properties
+        private BinaryFormatter Formatter
+        {
+            get
+            {
+                if (_formatter == null)
+                {
+                    _formatter = new BinaryFormatter();
+                }
+
+                return _formatter;
+            }
+        }
+
+        [ThreadStatic]
+        private static BinaryFormatter _formatter;
+
+=======
+        #region Private and internal fields and properties
+>>>>>>>
+@@ PresentationFramework/Microsoft/Win32/CommonDialog.cs
+<<<<<<< the host shows them: a terminal has them too, also where nobody sits at the desktop of Windows, as over ssh
+            CheckPermissionsToShowDialog();
+
+            // Don't allow file dialogs to be shown if not in interactive mode
+            // (for example, if we're running as a service)
+            if (!Environment.UserInteractive)
+            {
+                throw new InvalidOperationException(SR.CantShowModalOnNonInteractive);
+            }
+
+=======
+            CheckPermissionsToShowDialog();
+
+>>>>>>>
+<<<<<<<
+            // Don't allow file dialogs to be shown if not in interactive mode
+            // (for example, if we're running as a service)
+            if (!Environment.UserInteractive)
+            {
+                throw new InvalidOperationException(SR.CantShowModalOnNonInteractive);
+            }
+
+=======
+>>>>>>>
+@@ PresentationFramework/Microsoft/Win32/CommonItemDialog.cs
+<<<<<<< the host has the dialogs of the system it runs on
+            IFileDialog dialog = CreateDialog();
+
+            PrepareDialog(dialog);
+
+            using (VistaDialogEvents events = new VistaDialogEvents(dialog, HandleItemOk))
+            {
+                return dialog.Show(hwndOwner).Succeeded;
+            }
+        }
+=======
+            while (true)
+            {
+                var request = WhatToPick();
+                var chosen = global::Portable.Windows.Desktop.ForCaller(() => global::Portable.Windows.Host.Current.Pick(global::Portable.Windows.Window.Find(hwndOwner), request));
+                if (chosen is not { Length: > 0 }) return false;
+                if (this is FileDialog file && request.SelectedFilter > 0) file.FilterIndex = request.SelectedFilter;
+                if (!HandleItemOk(chosen)) continue;
+                request.Accepted?.Invoke(MutableItemNames[0]);
+                return true;
+            }
+        }
+
+        private protected virtual global::Portable.Windows.Pick WhatToPick() =>
+            new(Title, Start: string.IsNullOrEmpty(InitialDirectory) ? DefaultDirectory : InitialDirectory, Name: MutableItemNames is { Length: > 0 } names ? names[0] : null, Many: GetOption(FOS.ALLOWMULTISELECT), Folder: GetOption(FOS.PICKFOLDERS), AskBeforeReplacing: false);
+>>>>>>>
+<<<<<<<
+        private bool HandleItemOk(IFileDialog dialog)
+        {
+            // When this callback occurs, the HWND is visible and we need to
+            // grab it because it is used for various things like looking up the
+            // DialogCaption.
+            UnsafeNativeMethods.IOleWindow oleWindow = (UnsafeNativeMethods.IOleWindow)dialog;
+            oleWindow.GetWindow(out _hwndFileDialog);
+=======
+        private bool HandleItemOk(string[] chosen)
+        {
+>>>>>>>
+<<<<<<<
+                IShellItem[] shellItems = ResolveResults(dialog);
+                _itemNames = GetParsingNames(shellItems);
+
+                if (TryHandleItemOk(dialog, out saveState))
+=======
+                _itemNames = chosen;
+
+                if (TryHandleItemOk(null, out saveState))
+>>>>>>>
+@@ PresentationFramework/Microsoft/Win32/FileDialog.cs
+<<<<<<< the filter index comes from the picker
+            uint filterIndexTemp = dialog.GetFileTypeIndex();
+            _filterIndex = unchecked((int)filterIndexTemp);
+            return ProcessFileNames();
+        }
+=======
+            return ProcessFileNames();
+        }
+
+        private protected override global::Portable.Windows.Pick WhatToPick()
+        {
+            string[] parts = (Filter ?? "").Split('|');
+            var filters = new (string, string[])[parts.Length / 2];
+            for (int i = 0; i < filters.Length; i++)
+                filters[i] = (parts[i * 2], parts[i * 2 + 1].Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+            return base.WhatToPick() with { Save = this is SaveFileDialog, Extension = DefaultExt, Filters = filters, Filter = FilterIndex };
+        }
+>>>>>>>
+@@ PresentationFramework/System/Windows/Application.cs
+<<<<<<< a stage, which is a thread with a desktop of its own, has an application of its own; what that lacks is taken from the one of the program
+                if (!_appCreatedInThisAppDomain)
+                {
+                    Debug.Assert(_appInstance == null, "_appInstance must be null here.");
+=======
+                var desktop = global::Portable.Windows.Desktop.Current;
+                if (desktop != global::Portable.Windows.Desktop.Main)
+                {
+                    if (desktop.Application != null) throw new InvalidOperationException(SR.MultiSingleton);
+                    desktop.Application = this;
+                    _stage = desktop;
+                    _onStages = [.. _onStages, this];
+                    Dispatcher.ShutdownFinished += (_, _) => LeaveStage();
+                }
+                else if (!_appCreatedInThisAppDomain)
+                {
+                    desktop.Take();
+                    Debug.Assert(_appInstance == null, "_appInstance must be null here.");
+>>>>>>>
+<<<<<<<
+            VerifyAccess();
+            //Already called once??
+=======
+            VerifyAccess();
+            if (_stage != null)
+            {
+                // Only what is on the stage ends, and the program goes on.
+                Dispatcher.BeginInvokeShutdown(DispatcherPriority.Normal);
+                return;
+            }
+            //Already called once??
+>>>>>>>
+<<<<<<<
+        public object FindResource(object resourceKey)
+        {
+            ResourceDictionary resources = _resources;
+=======
+        public object FindResource(object resourceKey)
+        {
+            ResourceDictionary resources = ResourcesFor(resourceKey);
+>>>>>>>
+<<<<<<<
+        public object TryFindResource(object resourceKey)
+        {
+            ResourceDictionary resources = _resources;
+=======
+        public object TryFindResource(object resourceKey)
+        {
+            ResourceDictionary resources = ResourcesFor(resourceKey);
+>>>>>>>
+<<<<<<<
+        internal object FindResourceInternal(object resourceKey, bool allowDeferredResourceReference, bool mustReturnDeferredResourceReference)
+        {
+            ResourceDictionary resources = _resources;
+=======
+        internal object FindResourceInternal(object resourceKey, bool allowDeferredResourceReference, bool mustReturnDeferredResourceReference)
+        {
+            ResourceDictionary resources = ResourcesFor(resourceKey);
+>>>>>>>
+<<<<<<<
+                // also causes risk of re-entrancy because it pumps messages.
+
+                return _appInstance;
+            }
+        }
+=======
+                // also causes risk of re-entrancy because it pumps messages.
+
+                return global::Portable.Windows.Desktop.IsAlone ? _appInstance : global::Portable.Windows.Desktop.Asking.Application as Application ?? _appInstance;
+            }
+        }
+
+        private readonly global::Portable.Windows.Desktop _stage;
+        private static Application[] _onStages = [];
+
+        /// <summary>The resources that have this one: its own, or on a stage those of the program.</summary>
+        private ResourceDictionary ResourcesFor(object key) => _stage == null || _resources?.Contains(key) == true ? _resources : _appInstance?._resources;
+
+        /// <summary>Whoever takes something out of the resources of the program holds this, on whichever thread that is.</summary>
+        internal static object ResourcesLock => ((ICollection)(_appInstance ?? Current).Resources).SyncRoot;
+
+        private void LeaveStage()
+        {
+            lock (_globalLock) _onStages = Array.FindAll(_onStages, a => a != this);
+            _stage.Application = null;
+            _events?.Dispose();
+            _parkingHwnd?.Dispose();
+        }
+>>>>>>>
+<<<<<<<
+            get { return _hasImplicitStylesInResources; }
+=======
+            get { return _hasImplicitStylesInResources || _stage != null && _appInstance?._hasImplicitStylesInResources == true; }
+>>>>>>>
+<<<<<<<
+            InvalidateResourceReferenceOnWindowCollection(NonAppWindowsInternal.Clone(), info);
+=======
+            InvalidateResourceReferenceOnWindowCollection(NonAppWindowsInternal.Clone(), info);
+            if (_stage == null)
+                foreach (var other in _onStages) other.Dispatcher.BeginInvoke(DispatcherPriority.Send, () => other.InvalidateResourceReferences(info));
+>>>>>>>
+@@ PresentationFramework/System/Windows/Controls/DataGrid.cs
+<<<<<<< a table of an app shows the columns that it names, and not one more for each property of its rows
+        private void AddAutoColumns()
+        {
+=======
+        private void AddAutoColumns()
+        {
+            if (Portable.Pages.HasAllColumns(this)) return;
+>>>>>>>
+@@ PresentationFramework/System/Windows/Controls/DataGridColumn.cs
+<<<<<<< letters of a terminal are wider than those the programs reckon with: a column that takes what is left would get next to nothing. The least width has whole cells like the width itself: WPF gives more room only to a column that is exactly as wide as it wanted to be
+            var column = d as DataGridColumn;
+            return DataGridHelper.GetCoercedTransferPropertyValue(
+                column,
+                baseValue,
+                MinWidthProperty,
+                column.DataGridOwner,
+                DataGrid.MinColumnWidthProperty);
+=======
+            var column = d as DataGridColumn;
+            var least = DataGridHelper.GetCoercedTransferPropertyValue(
+                column,
+                baseValue,
+                MinWidthProperty,
+                column.DataGridOwner,
+                DataGrid.MinColumnWidthProperty);
+            if (!Portable.Windows.Cells.On) return least;
+            return column.Width.IsStar && least is 20d ? Math.Min(10d * Portable.Windows.Cells.Width, column.MaxWidth) : Math.Ceiling((double)least / Portable.Windows.Cells.Width - .01) * Portable.Windows.Cells.Width;
+>>>>>>>
+@@ PresentationFramework/System/Windows/Controls/DataGridLength.cs
+<<<<<<< in a terminal a column has whole cells, or the heads and what is below them would be rounded apart
+            _displayValue = displayValue;
+        }
+=======
+            _displayValue = Portable.Windows.Cells.On && !double.IsNaN(displayValue) ? (type == DataGridLengthUnitType.Star ? Math.Floor(displayValue / Portable.Windows.Cells.Width + .01) : Math.Ceiling(displayValue / Portable.Windows.Cells.Width - .01)) * Portable.Windows.Cells.Width : displayValue;
+        }
+>>>>>>>
+@@ PresentationFramework/System/Windows/Controls/Grid.cs
+<<<<<<< all of it: the second half is used too, and what stays there keeps the window of another grid alive
+                    Array.Clear(extData.TempDefinitions, 0, Math.Max(DefinitionsU.Length, DefinitionsV.Length));
+=======
+                    Array.Clear(extData.TempDefinitions);
+>>>>>>>
+@@ PresentationFramework/System/Windows/Controls/PopupControlService.cs
+<<<<<<< what a tooltip belongs to may be in another window by now, and the one it was in may be closed. A window that is gone cannot tell where the mouse is
+            if (presentationSource == null)
+                return true;
+=======
+            if (presentationSource == null || !SafeArea.IsIn(presentationSource))
+                return true;
+>>>>>>>
+<<<<<<<
+            internal ConvexHull(PresentationSource source, List<NativeMethods.RECT> rects)
+            {
+=======
+            internal bool IsIn(PresentationSource source) => _source == source;
+
+            internal ConvexHull(PresentationSource source, List<NativeMethods.RECT> rects)
+            {
+>>>>>>>
+@@ PresentationFramework/System/Windows/Controls/Primitives/Selector.cs
+<<<<<<< A program may make its page anew as soon as it hears of a choice. New items that come meanwhile must not end the change that is still going on.
+                SelectionChange.Begin();
+                try
+                {
+                    // Things could have been added to _selectedItems before the containers were generated, so now push
+=======
+                bool isWithin = SelectionChange.IsActive;
+                if (!isWithin) SelectionChange.Begin();
+                try
+                {
+                    // Things could have been added to _selectedItems before the containers were generated, so now push
+>>>>>>>
+<<<<<<< The same.
+                        ItemSetIsSelected(_selectedItems[i], true);
+                    }
+                }
+                finally
+                {
+                    SelectionChange.Cancel();
+                }
+=======
+                        ItemSetIsSelected(_selectedItems[i], true);
+                    }
+                }
+                finally
+                {
+                    if (!isWithin) SelectionChange.Cancel();
+                }
+>>>>>>>
+@@ PresentationFramework/System/Windows/Controls/WebBrowser.cs
+<<<<<<< where there is no Internet Explorer, the page is made of our own elements
+            _hostingAdaptor = new WebOCHostingAdaptor(this);
+        }
+=======
+            _hostingAdaptor = new WebOCHostingAdaptor(this);
+            if (!global::Portable.Html.Page.IsNeeded) return;
+            _page = new global::Portable.Html.Page();
+            _page.Navigating += OnNavigating;
+            _page.Navigated += OnNavigated;
+            _page.Loaded += OnLoadCompleted;
+            SetCurrentValue(FocusableProperty, false);
+            KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.Continue);
+            AddLogicalChild(_page.Viewer);
+            AddVisualChild(_page.Viewer);
+        }
+
+        private readonly global::Portable.Html.Page _page;
+        private protected override bool HasWindow => _page == null;
+        protected override int VisualChildrenCount => _page == null ? base.VisualChildrenCount : 1;
+        protected override System.Windows.Media.Visual GetVisualChild(int index) => _page == null ? base.GetVisualChild(index) : index == 0 ? _page.Viewer : throw new ArgumentOutOfRangeException(nameof(index));
+        protected internal override System.Collections.IEnumerator LogicalChildren => _page == null ? base.LogicalChildren : new object[] { _page.Viewer }.GetEnumerator();
+
+        protected override Size MeasureOverride(Size constraint)
+        {
+            if (_page == null) return base.MeasureOverride(constraint);
+            var size = new Size(double.IsPositiveInfinity(constraint.Width) ? 150 : constraint.Width, double.IsPositiveInfinity(constraint.Height) ? 150 : constraint.Height);
+            _page.Viewer.Measure(size);
+            return size;
+        }
+
+        protected override Size ArrangeOverride(Size size)
+        {
+            if (_page == null) return base.ArrangeOverride(size);
+            _page.Viewer.Arrange(new Rect(size));
+            return size;
+        }
+>>>>>>>
+<<<<<<<
+            DocumentStream = stream;            
+=======
+            if (_page != null) { VerifyAccess(); _page.Go(stream); return; }
+            DocumentStream = stream;            
+>>>>>>>
+<<<<<<<
+            AxIWebBrowser2.GoBack();
+=======
+            if (_page != null) { _page.Go(-1); return; }
+            AxIWebBrowser2.GoBack();
+>>>>>>>
+<<<<<<<
+            AxIWebBrowser2.GoForward();            
+=======
+            if (_page != null) { _page.Go(1); return; }
+            AxIWebBrowser2.GoForward();            
+>>>>>>>
+<<<<<<<
+            AxIWebBrowser2.Refresh();
+=======
+            if (_page != null) { _page.Refresh(); return; }
+            AxIWebBrowser2.Refresh();
+>>>>>>>
+<<<<<<<
+            int refreshOption = noCache ? 3 : 0;
+=======
+            if (_page != null) { _page.Refresh(); return; }
+            int refreshOption = noCache ? 3 : 0;
+>>>>>>>
+<<<<<<<
+            UnsafeNativeMethods.IDispatchEx scriptObjectEx = null;
+=======
+            // As for a script that the page does not have.
+            if (_page != null) throw new COMException("Scripts are not run here.", unchecked((int)0x80020006));
+            UnsafeNativeMethods.IDispatchEx scriptObjectEx = null;
+>>>>>>>
+<<<<<<<
+                // Current url, return IWebBrowser2.LocationURL.
+=======
+                if (_page != null) return _page.Source;
+                // Current url, return IWebBrowser2.LocationURL.
+>>>>>>>
+<<<<<<<
+                return (!IsDisposed && _canGoBack);
+=======
+                return (!IsDisposed && (_page?.CanGoBack ?? _canGoBack));
+>>>>>>>
+<<<<<<<
+                return (!IsDisposed && _canGoForward);
+=======
+                return (!IsDisposed && (_page?.CanGoForward ?? _canGoForward));
+>>>>>>>
+<<<<<<<
+                return AxIWebBrowser2.Document;
+=======
+                return _page != null ? null : AxIWebBrowser2.Document;
+>>>>>>>
+<<<<<<<
+            NativeMethods.IOleCommandTarget cmdTarget = (NativeMethods.IOleCommandTarget)AxIWebBrowser2;
+=======
+            if (_page != null)
+            {
+                if (source is { IsAbsoluteUri: false }) throw new ArgumentException(SR.AbsoluteUriOnly, nameof(source));
+                if (source == null) _page.Go(new MemoryStream());
+                else _page.Go(PackUriHelper.IsPackUri(source) ? BaseUriHelper.ConvertPackUriToAbsoluteExternallyVisibleUri(source) : source);
+                return;
+            }
+            NativeMethods.IOleCommandTarget cmdTarget = (NativeMethods.IOleCommandTarget)AxIWebBrowser2;
+>>>>>>>
+@@ PresentationFramework/System/Windows/Documents/SpellerInteropBase.cs
+<<<<<<< spell checking without WinRT, also outside Windows
+            SpellerInteropBase spellerInterop = null;
+
+            bool winRTSupport = false;
+            
+            try
+            {
+                spellerInterop = new WinRTSpellerInterop();
+                winRTSupport = true;
+            }
+            catch (PlatformNotSupportedException)
+            {
+                winRTSupport = false;
+            }
+            catch (NotSupportedException)
+            {
+                // Any other exception besides PlatformNotSupportedException
+                // indicates that WinRT API's are supportable on this OS 
+                // platform, but failed to initialize for some reason.
+                winRTSupport = true;
+            }
+
+            if (!winRTSupport)
+            {
+                try
+                {
+                    spellerInterop = new NLGSpellerInterop();
+                }
+                catch (Exception ex) when 
+                    (ex is DllNotFoundException || ex is EntryPointNotFoundException)
+                {
+                    return null;
+                }
+            }
+
+            return spellerInterop;
+=======
+            // WinRT is not on this layer. The spell checker of Windows is asked without it, and elsewhere the dictionaries of the system.
+            return PortableSpellerInterop.Create();
+>>>>>>>
+@@ PresentationFramework/System/Windows/Documents/TextElement.cs
+<<<<<<< all letters of a terminal have one size
+                                SystemFonts.ThemeMessageFontSize,
+                                FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits),
+                        new ValidateValueCallback(IsValidFontSize));
+=======
+                                SystemFonts.ThemeMessageFontSize,
+                                FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits,
+                                null,
+                                Portable.Windows.Cells.On ? static (_, _) => Portable.Windows.Cells.FontSize : null),
+                        new ValidateValueCallback(IsValidFontSize));
+>>>>>>>
+@@ PresentationFramework/System/Windows/FrameworkElement.cs
+<<<<<<< where a point of the screen is a cell of a terminal, nothing may lie between two of them
+                        new FrameworkPropertyMetadata(
+                            false,
+                            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure,
+                            new PropertyChangedCallback(OnUseLayoutRoundingChanged)
+                            ));
+=======
+                        new FrameworkPropertyMetadata(
+                            Portable.Windows.Cells.On,
+                            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure,
+                            new PropertyChangedCallback(OnUseLayoutRoundingChanged)
+                            ));
+>>>>>>>
+<<<<<<<
+            bool newValue = (bool)e.NewValue;
+            fe.SetFlags(newValue, VisualFlags.UseLayoutRounding);
+=======
+            bool newValue = (bool)e.NewValue || Portable.Windows.Cells.On;
+            fe.SetFlags(newValue, VisualFlags.UseLayoutRounding);
+>>>>>>>
+<<<<<<<
+            // Initialize the _styleCache to the default value for StyleProperty.
+            // If the default value is non-null then wire it to the current instance.
+            PropertyMetadata metadata = StyleProperty.GetMetadata(DependencyObjectType);
+=======
+            if (Portable.Windows.Cells.On) SetFlags(true, VisualFlags.UseLayoutRounding);
+
+            // Initialize the _styleCache to the default value for StyleProperty.
+            // If the default value is non-null then wire it to the current instance.
+            PropertyMetadata metadata = StyleProperty.GetMetadata(DependencyObjectType);
+>>>>>>>
+<<<<<<< all letters of a terminal have one size, and elements have a rule of their own for it
+        private static object CoerceFontSize(DependencyObject o, object value)
+        {
+=======
+        private static object CoerceFontSize(DependencyObject o, object value)
+        {
+            if (Portable.Windows.Cells.On) return Portable.Windows.Cells.FontSize;
+
+>>>>>>>
+@@ PresentationFramework/System/Windows/FrameworkTemplate.cs
+<<<<<<< a template is filled when nobody of its app is on the way any more
+            LoadTemplateXaml(templateReader, objectWriter);
+=======
+            if (Portable.Copies.AreNone) LoadTemplateXaml(templateReader, objectWriter);
+            else Portable.Pages.Read(templateReader.SchemaContext, () => { LoadTemplateXaml(templateReader, objectWriter); return true; });
+>>>>>>>
+@@ PresentationFramework/System/Windows/Interop/ActiveXHost.cs
+<<<<<<< without a window of its own it only has others in it that get the focus
+            ActiveXHost axhost = sender as ActiveXHost;
+
+            if (axhost != null)
+            {
+                Invariant.Assert(axhost.ActiveXState >= ActiveXHelper.ActiveXState.InPlaceActive, "Should at least be InPlaceActive when getting focus");
+=======
+            ActiveXHost axhost = sender as ActiveXHost;
+
+            if (axhost is { HasWindow: true })
+            {
+                Invariant.Assert(axhost.ActiveXState >= ActiveXHelper.ActiveXState.InPlaceActive, "Should at least be InPlaceActive when getting focus");
+>>>>>>>
+<<<<<<<
+            if (axhost != null)
+            {
+                // If the focus goes from our control window to one of the child windows,
+=======
+            if (axhost is { HasWindow: true })
+            {
+                // If the focus goes from our control window to one of the child windows,
+>>>>>>>
+@@ PresentationFramework/System/Windows/Interop/HwndHost.cs
+<<<<<<< a WebBrowser may have none
+        private void BuildOrReparentWindow()
+        {
+=======
+        private protected virtual bool HasWindow => true;
+
+        private void BuildOrReparentWindow()
+        {
+            if (!HasWindow) return;
+>>>>>>>
+@@ PresentationFramework/System/Windows/Markup/Baml2006/Baml2006SchemaContext.cs
+<<<<<<< of two libraries with one name it has to be the one of the page
+            bamlAssembly.Assembly = MS.Internal.WindowsBase.SafeSecurityHelper.GetLoadedAssembly(assemblyName);
+=======
+            bamlAssembly.Assembly = Portable.Copies.Own(Portable.Copies.Of(_localAssembly), assemblyName.Name) ?? MS.Internal.WindowsBase.SafeSecurityHelper.GetLoadedAssembly(assemblyName);
+>>>>>>>
+<<<<<<< the shared one remembers types by their names, and the types of each app are its own
+            return _parentSchemaContext.GetXamlType(fullTypeName);
+=======
+            return (Portable.Copies.Of(_localAssembly) is { } app ? System.Windows.Markup.XamlReader.BamlSchemaContextFor(app) : _parentSchemaContext).GetXamlType(fullTypeName);
+>>>>>>>
+@@ PresentationFramework/System/Windows/Markup/WpfXamlLoader.cs
+<<<<<<< what a page names is looked for in the libraries of its app
+        private static object Load(System.Xaml.XamlReader xamlReader, IXamlObjectWriterFactory writerFactory,
+            bool skipJournaledProperties, Object rootObject, XamlObjectWriterSettings settings, Uri baseUri)
+        {
+=======
+        private static object Load(System.Xaml.XamlReader xamlReader, IXamlObjectWriterFactory writerFactory,
+            bool skipJournaledProperties, Object rootObject, XamlObjectWriterSettings settings, Uri baseUri) =>
+            Portable.Pages.Read(xamlReader.SchemaContext, () => LoadNow(xamlReader, writerFactory, skipJournaledProperties, rootObject, settings, baseUri));
+
+        private static object LoadNow(System.Xaml.XamlReader xamlReader, IXamlObjectWriterFactory writerFactory,
+            bool skipJournaledProperties, Object rootObject, XamlObjectWriterSettings settings, Uri baseUri)
+        {
+>>>>>>>
+@@ PresentationFramework/System/Windows/Markup/XamlReader.cs
+<<<<<<< it remembers types by their names, and the types of each app are its own
+        public static XamlSchemaContext GetWpfSchemaContext()
+        {
+            return _xamlSharedContext.Value;
+        }
+=======
+        // WPF itself asks it only by types, and there one does for all.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static XamlSchemaContext GetWpfSchemaContext() => SchemaContextFor(Portable.Copies.Of(System.Reflection.Assembly.GetCallingAssembly()));
+
+        internal static XamlSchemaContext SchemaContextFor(Portable.LibrariesOfApp app) =>
+            Portable.Copies.Each<XamlSchemaContext>(app, _xamlSharedContext.Value, static () => CreateXamlSchemaContext(false));
+
+        internal static WpfSharedBamlSchemaContext BamlSchemaContextFor(Portable.LibrariesOfApp app) =>
+            Portable.Copies.Each(app, BamlSharedSchemaContext, static () => CreateBamlSchemaContext());
+>>>>>>>
+<<<<<<< the same for a page that comes as text
+                    parserContext.XamlTypeMapper.SchemaContext : GetWpfSchemaContext();
+=======
+                    parserContext.XamlTypeMapper.SchemaContext : SchemaContextFor(Portable.Copies.Asking());
+>>>>>>>
+<<<<<<< the same for one that comes in parts
+                parserContext.XamlTypeMapper.SchemaContext : GetWpfSchemaContext();
+=======
+                parserContext.XamlTypeMapper.SchemaContext : SchemaContextFor(Portable.Copies.Asking());
+>>>>>>>
+<<<<<<< the shared ones are not made for the app that is the first to need them
+            new Lazy<WpfSharedBamlSchemaContext>(() => CreateBamlSchemaContext());
+=======
+            new Lazy<WpfSharedBamlSchemaContext>(() => Portable.Copies.For(null, static () => CreateBamlSchemaContext()));
+>>>>>>>
+<<<<<<< the same
+            new Lazy<WpfSharedXamlSchemaContext>(() => CreateXamlSchemaContext(false));
+=======
+            new Lazy<WpfSharedXamlSchemaContext>(() => Portable.Copies.For(null, static () => CreateXamlSchemaContext(false)));
+>>>>>>>
+<<<<<<< the same
+            new Lazy<WpfSharedXamlSchemaContext>(() => CreateXamlSchemaContext(true));
+=======
+            new Lazy<WpfSharedXamlSchemaContext>(() => Portable.Copies.For(null, static () => CreateXamlSchemaContext(true)));
+>>>>>>>
+@@ PresentationFramework/System/Windows/Markup/XamlTypeMapperSchemaContext.cs
+<<<<<<< the types of each app are its own
+                _sharedSchemaContext = (WpfSharedXamlSchemaContext)XamlReader.GetWpfSchemaContext();
+=======
+                _sharedSchemaContext = (WpfSharedXamlSchemaContext)XamlReader.SchemaContextFor(Portable.Copies.Asking());
+>>>>>>>
+@@ PresentationFramework/System/Windows/Media/TextOptions.cs
+<<<<<<< a letter of a terminal is one point wide, and needs no rounding of its own
+                                TextFormattingMode.Ideal,
+                                FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits),
+=======
+                                TextFormattingMode.Ideal,
+                                FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits,
+                                null,
+                                Portable.Windows.Cells.On ? static (_, _) => TextFormattingMode.Ideal : null),
+>>>>>>>
+@@ PresentationFramework/System/Windows/Navigation/NavigationService.cs
+<<<<<<< the page belongs to the app that has the frame, or that wants to go there
+            _postedOp = Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Normal, new DispatcherOperationCallback(this.Dispatch), null);
+=======
+            _postedOp = Portable.Copies.Later(Portable.Pages.Around(_nc.INavigatorHost as DependencyObject),
+                () => Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Normal, new DispatcherOperationCallback(this.Dispatch), null));
+>>>>>>>
+@@ PresentationFramework/System/Windows/PropertyPath.cs
+<<<<<<< the types of each app are its own
+            var wpfSharedSchemaContext = XamlReader.BamlSharedSchemaContext;
+            Type type = wpfSharedSchemaContext.ResolvePrefixedNameWithAdditionalWpfSemantics(name, hostElement);
+            return type;
+=======
+            return Portable.Pages.Named(name, hostElement);
+>>>>>>>
+@@ PresentationFramework/System/Windows/ResourceDictionary.cs
+<<<<<<< windows on two threads ask the resources of the program at the same time, and both write down here what they were promised
+            this._weakDeferredResourceReferencesMap ??= new();
+
+            if (!this._weakDeferredResourceReferencesMap.TryGetValue(resourceKey, out var weakDeferredResourceReferences))
+            {
+                weakDeferredResourceReferences = new WeakReferenceList();
+                this._weakDeferredResourceReferencesMap[resourceKey] = weakDeferredResourceReferences;
+            }
+
+            return weakDeferredResourceReferences;
+        }
+=======
+            lock (_baseDictionary)
+            {
+                this._weakDeferredResourceReferencesMap ??= new();
+
+                if (!this._weakDeferredResourceReferencesMap.TryGetValue(resourceKey, out var weakDeferredResourceReferences))
+                {
+                    weakDeferredResourceReferences = new WeakReferenceList();
+                    this._weakDeferredResourceReferencesMap[resourceKey] = weakDeferredResourceReferences;
+                }
+
+                return weakDeferredResourceReferences;
+            }
+        }
+
+        private WeakReferenceList[] PromisedFor(object resourceKey)
+        {
+            lock (_baseDictionary)
+                return _weakDeferredResourceReferencesMap is not { } all ? [] : resourceKey is null ? [.. all.Values] : all.TryGetValue(resourceKey, out var its) ? [its] : [];
+        }
+>>>>>>>
+<<<<<<<
+            if (this._weakDeferredResourceReferencesMap?.TryGetValue(deferredResourceReference.Key, out var weakDeferredResourceReferences) is true)
+            {
+                weakDeferredResourceReferences.Remove(deferredResourceReference);
+            }
+=======
+            if (deferredResourceReference.Key is { } key)
+                foreach (var its in PromisedFor(key)) its.Remove(deferredResourceReference);
+>>>>>>>
+<<<<<<<
+                foreach (var weakDeferredResourceReferences in _weakDeferredResourceReferencesMap.Values)
+                {
+                    foreach (var weakResourceReference in weakDeferredResourceReferences)
+                    {
+                        DeferredResourceReference deferredResourceReference = weakResourceReference as DeferredResourceReference;
+=======
+                foreach (var weakDeferredResourceReferences in PromisedFor(null))
+                {
+                    foreach (var weakResourceReference in weakDeferredResourceReferences)
+                    {
+                        DeferredResourceReference deferredResourceReference = weakResourceReference as DeferredResourceReference;
+>>>>>>>
+<<<<<<<
+                if (_weakDeferredResourceReferencesMap.TryGetValue(resourceKey, out var weakDeferredResourceReferences))
+                {
+                    foreach (var weakResourceReference in weakDeferredResourceReferences)
+=======
+                if (PromisedFor(resourceKey) is [var weakDeferredResourceReferences])
+                {
+                    foreach (var weakResourceReference in weakDeferredResourceReferences)
+>>>>>>>
+@@ PresentationFramework/System/Windows/SystemResources.cs
+<<<<<<< a terminal has a theme of its own over that of the system, and a program may bring one too
+                            if ((dictionary == null) && !external)
+=======
+                            if (Portable.Windows.Cells.On && external && _assemblyName == PresentationFrameworkName && Assembly.Load(ReflectionUtils.GetFullAssemblyNameFromPartialName(_assembly, "PresentationFramework.Terminal")) is { } terminal)
+                            {
+                                _themedDictionaryAssembly = terminal;
+                                dictionary = LoadDictionary(terminal, "PresentationFramework.Terminal", "themes/terminal.normalcolor", isTraceEnabled, out _themedDictionarySourceUri);
+                            }
+                            else if (Portable.Look.Now.Own is var (own, inIt) && external && _assemblyName == PresentationFrameworkName && Assembly.Load(ReflectionUtils.GetFullAssemblyNameFromPartialName(_assembly, own)) is { } brought)
+                            {
+                                _themedDictionaryAssembly = brought;
+                                dictionary = LoadDictionary(brought, own, inIt, isTraceEnabled, out _themedDictionarySourceUri);
+                            }
+                            if ((dictionary == null) && !external)
+>>>>>>>
+<<<<<<< the application of a stage lends the resources of the program, and those have one lock for all threads
+            lock (((ICollection)Application.Current.Resources).SyncRoot)
+            {
+                return base.GetValue(valueSource);
+=======
+            lock (Application.ResourcesLock)
+            {
+                return base.GetValue(valueSource);
+>>>>>>>
+<<<<<<<
+            lock (((ICollection)Application.Current.Resources).SyncRoot)
+            {
+                return base.GetValueType();
+=======
+            lock (Application.ResourcesLock)
+            {
+                return base.GetValueType();
+>>>>>>>
+@@ ReachFramework/PrintConfig/PTProviderBase.cs
+<<<<<<< no driver here knows print tickets itself; they are made from its settings
+            try
+            {
+                if (!TestHook._isFallbackPrintingEnabled)
+                {
+                    result = new PTProvider(deviceName, maxVersion, clientVersion);
+                }
+            }
+            catch (PrintingNotSupportedException)
+            {
+                result = null;
+            }
+
+=======
+>>>>>>>
+@@ ReachFramework/PrintConfig/PrintSchemaShim.cs
+<<<<<<< an inch has 254 tenths of a millimetre
+            return ((double)tenthOfMillimeterValue / 2540.0) * (double)WpfPixelsPerInch;
+=======
+            return ((double)tenthOfMillimeterValue / 254.0) * (double)WpfPixelsPerInch;
+>>>>>>>
+<<<<<<<
+            return (int)(((dipValue / (double)WpfPixelsPerInch) * 2540) + 0.5);
+=======
+            return (int)(((dipValue / (double)WpfPixelsPerInch) * 254) + 0.5);
+>>>>>>>
+@@ Shared/MS/Internal/SafeSecurityHelper.cs
+<<<<<<< of two libraries with one name it has to be the one of whoever asks
+                    return assemblies[i];
+=======
+                    return Portable.Copies.Mine(assemblies[i]);
+>>>>>>>
+@@ Shared/MS/Internal/SecurityHelper.cs
+<<<<<<< the zones of Windows: what is on this machine, what is on one nearby, and the rest of the world
+              int targetZone = NativeMethods.URLZONE_LOCAL_MACHINE ; // fail securely this is the most priveleged zone
+              int hr = NativeMethods.S_OK ;
+=======
+              if (uri.IsAbsoluteUri) return !uri.IsFile ? 3 : uri.IsUnc ? 1 : 0;
+              int targetZone = NativeMethods.URLZONE_LOCAL_MACHINE ; // fail securely this is the most priveleged zone
+              int hr = NativeMethods.S_OK ;
+>>>>>>>
+@@ Shared/MS/Utility/Trace.cs
+<<<<<<< the registry is there on Windows only
+            return int.Equals(1, Microsoft.Win32.Registry.GetValue(regKey, "ClassicETW", 0));
+=======
+            return int.Equals(1, global::Portable.Registry.GetValue(regKey, "ClassicETW", 0));
+>>>>>>>
+@@ Shared/System/Windows/Markup/ReflectionHelper.cs
+<<<<<<< the one that is remembered may belong to another app
+            Assembly retassem = (Assembly)_loadedAssembliesHash[assemblyShortName];
+=======
+            Assembly retassem = Portable.Copies.Mine((Assembly)_loadedAssembliesHash[assemblyShortName]);
+>>>>>>>
+@@ System.Xaml/System/Xaml/XamlSchemaContext.cs
+<<<<<<< what an app reads has its types in the libraries of this app, and not in those of another
+                _assemblyLoadHandler = new AssemblyLoadHandler(this);
+                _assemblyLoadHandler.Hook();
+=======
+                _app = Portable.Copies.Asking();
+                _assemblyLoadHandler = new AssemblyLoadHandler(this);
+                _assemblyLoadHandler.Hook();
+>>>>>>>
+<<<<<<< the same
+        private void InitializeAssemblyLoadHook()
+        {
+=======
+        private Portable.LibrariesOfApp _app;
+
+        private void InitializeAssemblyLoadHook()
+        {
+>>>>>>>
+<<<<<<< the same
+                        _unexaminedAssemblies.Add(assembly);
+                        if (assembly.IsDynamic)
+=======
+                        if (Portable.Copies.IsOfAnother(_app, assembly)) continue;
+                        _unexaminedAssemblies.Add(assembly);
+                        if (assembly.IsDynamic)
+>>>>>>>
+<<<<<<< the same for what is loaded later
+                if (!args.LoadedAssembly.ReflectionOnly && !_unexaminedAssemblies.Contains(args.LoadedAssembly))
+=======
+                if (!args.LoadedAssembly.ReflectionOnly && !Portable.Copies.IsOfAnother(_app, args.LoadedAssembly) && !_unexaminedAssemblies.Contains(args.LoadedAssembly))
+>>>>>>>
+<<<<<<< the same for a library that is named
+            Assembly result = SafeSecurityHelper.GetLoadedAssembly(parsedAsmName);
+=======
+            Assembly result = Portable.Copies.Own(_app, parsedAsmName.Name) ?? SafeSecurityHelper.GetLoadedAssembly(parsedAsmName);
+>>>>>>>
+@@ UIAutomation/UIAutomationClient/MS/Internal/Automation/ClientEventManager.cs
+<<<<<<< The events of the windows themselves. Ours do not have them: what an element says comes the other way.
+            _winEventTrackers[(int)idx] = eventWrapper;
+            _callbackQueue.PostSyncWorkItem(new WinEventQueueItem(eventWrapper, WinEventQueueItem.StartListening));
+=======
+>>>>>>>
+@@ UIAutomation/UIAutomationClient/MS/Internal/Automation/ProxyManager.cs
+<<<<<<< UIAutomationClientsideProviders speaks for the controls of Windows itself, and there are none here.
+        private static bool _defaultProxiesNeeded = true;
+=======
+        private static bool _defaultProxiesNeeded = false;
+>>>>>>>
+@@ UIAutomation/UIAutomationClient/MS/Internal/Automation/UiaCoreApi.cs
+<<<<<<< Our functions read the request itself.
+        private class UiaMiniCacheRequest
+        {
+=======
+        internal class UiaMiniCacheRequest
+        {
+            internal readonly UiaCacheRequest Whole;
+>>>>>>>
+<<<<<<<
+                _pCondition = conditionPtr;
+                _scope = cr._scope;
+=======
+                Whole = cr;
+                _pCondition = conditionPtr;
+                _scope = cr._scope;
+>>>>>>>
+<<<<<<< An event comes as what it is.
+            UiaEventArgs args = Marshal.PtrToStructure<UiaEventArgs>(argsAddr);
+=======
+            if (GCHandle.FromIntPtr(argsAddr).Target is AutomationEventArgs given) return given;
+            UiaEventArgs args = Marshal.PtrToStructure<UiaEventArgs>(argsAddr);
+>>>>>>>
+@@ UIAutomation/UIAutomationClient/System/Windows/Automation/Condition.cs
+<<<<<<< A handle to the condition itself, not to a copy in memory that Windows can read.
+            Marshal.FreeCoTaskMem(handle);
+            return true;
+=======
+            GCHandle.FromIntPtr(handle).Free();
+            return true;
+>>>>>>>
+<<<<<<<
+        internal static SafeConditionMemoryHandle AllocateConditionHandle<T>(T uiaCondition)
+            where T : struct
+        {
+            // Allocate SafeHandle first to avoid failure later.
+            SafeConditionMemoryHandle sh = new SafeConditionMemoryHandle();
+            int size = Marshal.SizeOf(uiaCondition);
+
+            try { }
+            finally
+            {
+                IntPtr mem = Marshal.AllocCoTaskMem(size);
+                sh.SetHandle(mem);
+            }
+            Marshal.StructureToPtr(uiaCondition, sh.handle, false);
+            return sh;
+        }
+=======
+        internal static SafeConditionMemoryHandle Of(Condition condition)
+        {
+            SafeConditionMemoryHandle sh = new SafeConditionMemoryHandle();
+            sh.SetHandle(GCHandle.ToIntPtr(GCHandle.Alloc(condition, GCHandleType.Weak)));
+            return sh;
+        }
+>>>>>>>
+<<<<<<<
+            try { }
+            finally
+            {
+                IntPtr mem = Marshal.AllocCoTaskMem(conditions.Length * IntPtr.Size);
+                sh.SetHandle(mem);
+            }
+
+            unsafe
+            {
+                IntPtr* pdata = (IntPtr*)sh.handle;
+                for (int i = 0; i < conditions.Length; i++)
+                {
+                    *pdata++ = conditions[i]._safeHandle.handle;
+                }
+            }
+            return sh;
+=======
+            return sh; // The condition knows its parts.
+>>>>>>>
+<<<<<<<
+            _safeHandle = SafeConditionMemoryHandle.AllocateConditionHandle(uiaCondition);
+=======
+            _safeHandle = SafeConditionMemoryHandle.Of(this);
+>>>>>>>
+@@ WindowsBase/MS/Internal/Utilities.cs
+<<<<<<< Windows is always drawn in layers here
+                if (!IsOSVistaOrNewer)
+                {
+                    return false;
+                }
+
+                PInvoke.DwmIsCompositionEnabled(out BOOL isDesktopCompositionEnabled).ThrowOnFailure();
+                return isDesktopCompositionEnabled;
+=======
+                return true;
+>>>>>>>
+<<<<<<<
+using Windows.Win32;
+using Windows.Win32.Foundation;
+=======
+>>>>>>>

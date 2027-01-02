@@ -106,6 +106,7 @@ from xknxeditor.proj.core.events import (
     CreateSegment,
     CreateSpace,
     CreateTrade,
+    EditDeviceInstances,
     Event,
     ImportGroupAddresses,
     ImportWithDescriptions,
@@ -7367,6 +7368,31 @@ class ProjectService:
         else:
             store.append(CompositeEvent(events=[event], label=label))
 
+    def edit_device_instances(
+        self,
+        project_id: str,
+        device_id: int,
+        reset: list[str],
+        remove: list[str],
+        modules: list[dict[str, Any]],
+    ) -> None:
+        self._state(project_id).store.append(
+            EditDeviceInstances(device_id, reset, remove, modules)
+        )
+
+    def rebind_object_fields(
+        self, project_id: str, device_id: int, fields: Mapping[int, dict[str, Any]]
+    ) -> None:
+        state = self._state(project_id)
+        device = self._require_device(state, device_id)
+        if fields.keys() - {co.id for co in device.com_objects}:
+            raise ValueError("Missing group object")
+        targets = [
+            {"source_id": co.id, "fields": fields.get(co.id, {})}
+            for co in device.com_objects
+        ]
+        state.store.append(RebindDeviceComObjects(device_id, targets))
+
     def copy_device_binary_data(
         self,
         project_id: str,
@@ -8124,10 +8150,12 @@ class ProjectService:
             yield
 
     @contextlib.contextmanager
-    def as_one_event(self, project_id: str) -> Generator[None]:
+    def as_one_event(
+        self, project_id: str, *, label_as: str | None = None
+    ) -> Generator[None]:
         """Make the edits inside one event of the history (see
         :meth:`.EventStore.as_one_event`)."""
-        with self._state(project_id).store.as_one_event():
+        with self._state(project_id).store.as_one_event(label_as=label_as):
             yield
 
     def require_own_steps(self, project_id: str) -> None:
