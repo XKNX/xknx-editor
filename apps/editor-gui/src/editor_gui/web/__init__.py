@@ -350,16 +350,17 @@ def tell_open_proxy(options: WebOptions, password: str | None) -> None:
 def windowless(runner_params: hello_imgui.RunnerParams) -> None:
     """Run without a window or a renderer (the browser draws), and with the input as the browser
     sends it."""
-    from imgui_bundle import hello_imgui
+    from imgui_bundle import hello_imgui, imgui_touch
 
     runner_params.platform_backend_type = hello_imgui.PlatformBackendType.null
     runner_params.renderer_backend_type = hello_imgui.RendererBackendType.null
     # A finger reaches the app already turned into mouse input by TouchGestures (web.touch):
     # Hello ImGui's own touch gestures would take that for the finger and act on it again.
-    runner_params.touch_scroll_mode = hello_imgui.TouchScrollMode.disabled
-    runner_params.touch_long_press_is_right_click = False
-    runner_params.touch_thin_scrollbars = False
-    runner_params.touch_pinch_mode = hello_imgui.TouchPinchMode.disabled
+    touch = runner_params.touch_config
+    touch.scroll_mode = imgui_touch.ScrollMode_.disabled
+    touch.long_press_is_right_click = False
+    touch.thin_scrollbars = False
+    touch.pinch_scales_font = False
 
 
 def frame_period(
@@ -395,6 +396,7 @@ def enable_web_mode(
     global active_hub, page_url
     from imgui_bundle import hello_imgui, imgui
 
+    from editor_gui.imgui_context import current_context
     from editor_gui.web.frames import Frame, encode_frame
     from editor_gui.web.server import WebHub
     from editor_gui.web.touch import ImGuiTouchUi, TouchGestures, TouchLook
@@ -578,7 +580,7 @@ def enable_web_mode(
             "imgui.internal.Window | None",
             imgui.internal.get_top_most_and_visible_popup_modal(),
         )
-        imgui.get_current_context().dim_bg_ratio = 0.0 if modal is None else 1.0
+        current_context().dim_bg_ratio = 0.0 if modal is None else 1.0
         areas = [list(a) for a in _pinch_areas]
         _pinch_areas.clear()
         if areas != hub.pinch_areas:
@@ -586,7 +588,7 @@ def enable_web_mode(
         # The page shows a touch screen's keyboard only while a text field takes typing, and
         # keeps the line typed in visible above that keyboard.
         wanted = imgui.get_io().want_text_input
-        ime = imgui.get_current_context().platform_ime_data
+        ime = current_context().platform_ime_data
         caret = (
             (
                 round(ime.input_pos.x),
@@ -597,7 +599,7 @@ def enable_web_mode(
             else None
         )
         # A field for numbers gets a touch screen's number keyboard.
-        state = imgui.get_current_context().input_text_state
+        state = current_context().input_text_state
         # The selected text (not of a password) is with the page before Ctrl+C or Ctrl+X: some
         # browsers (Safari) let a page copy only in the key press itself.
         selected = ""
@@ -832,7 +834,9 @@ def _keys_waiting() -> bool:
     """Whether ImGui has key events it has not handled yet (it spreads them over frames)."""
     from imgui_bundle import imgui
 
-    queue = imgui.get_current_context().input_events_queue
+    from editor_gui.imgui_context import current_context
+
+    queue = current_context().input_events_queue
     return any(event.type == imgui.internal.InputEventType.key for event in queue)
 
 

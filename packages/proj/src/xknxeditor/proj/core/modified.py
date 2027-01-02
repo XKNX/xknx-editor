@@ -26,6 +26,7 @@ from xknxeditor.proj.core.events import (
     AddDevice,
     ChangeDeviceApplication,
     CompositeEvent,
+    EditDeviceInstances,
     Event,
     ResetDeviceParameters,
     SetComObjectFlag,
@@ -76,7 +77,12 @@ def _own_device(event: Event, *, reverting: bool) -> int | None:
     """The device a parameter change, the adding of a device, a change of its application, of
     its IP settings or of its commissioning state modified; None for other events."""
     if isinstance(
-        event, SetParameter | ResetDeviceParameters | AddDevice | SetDeviceAddinData
+        event,
+        EditDeviceInstances
+        | SetParameter
+        | ResetDeviceParameters
+        | AddDevice
+        | SetDeviceAddinData,
     ):
         return None if reverting else event.device_id
     if isinstance(

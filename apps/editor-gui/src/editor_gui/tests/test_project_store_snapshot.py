@@ -379,7 +379,7 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
                 cleaned_texts=[],
             )
 
-        patch_app_global(monkeypatch, "export_knxproj", write_archive)
+        monkeypatch.setattr(export_snapshot, "export_knxproj", write_archive)
         patch_app_global(
             monkeypatch,
             "ets_local_sign",

@@ -552,7 +552,7 @@ class MonitorPanel:
     def _sorting() -> Sorting | None:
         """What the current table is sorted by, None for the order of the project."""
         specs = imgui.table_get_sort_specs()
-        if not specs.specs_count:
+        if specs is None or not specs.specs_count:
             return None
         spec = specs.get_specs(0)
         return Sorting(

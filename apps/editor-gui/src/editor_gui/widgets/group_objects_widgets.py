@@ -16,6 +16,7 @@ from imgui_bundle.imgui import internal
 # The module, not status_color: the theme module imports the widgets package itself.
 from editor_gui import theme
 from editor_gui.color import sending_green
+from editor_gui.imgui_context import current_context
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, combo, combo_entry, end_combo
@@ -509,21 +510,21 @@ class _RowSize(NamedTuple):
 
 def _on_table(window: internal.Window) -> bool:
     """Whether the keyboard is in the table that scrolls in ``window``."""
-    focused = imgui.get_current_context().nav_window
+    focused = current_context().nav_window
     return focused is not None and focused.id_ == window.id_  # pyright: ignore[reportUnnecessaryComparison]
 
 
 def _focus(window: internal.Window) -> tuple[int, bool]:
     """The item of the table the keyboard is on (0: none), and whether it was drawn yet in this
     frame: which it is with its row."""
-    context = imgui.get_current_context()
+    context = current_context()
     return context.nav_id if _on_table(window) else 0, context.nav_id_is_alive
 
 
 def _open_popup(level: int) -> tuple[bool, bool]:
     """Whether a menu or a drop-down is open, ``level`` popups deep, and whether it was drawn yet
     in this frame: which it is with the row it belongs to."""
-    popups = imgui.get_current_context().open_popup_stack
+    popups = current_context().open_popup_stack
     if len(popups) <= level:
         return False, False
     window = popups[level].window
@@ -533,7 +534,7 @@ def _open_popup(level: int) -> tuple[bool, bool]:
 def _key_looks_for_target(window: internal.Window) -> bool:
     """Whether a pressed key (an arrow, Page Down, End, Tab, …) looks among the items drawn in
     this frame for the one to move to."""
-    return imgui.get_current_context().nav_any_request and _on_table(window)
+    return current_context().nav_any_request and _on_table(window)
 
 
 class GroupObjectsTable:
@@ -550,7 +551,7 @@ class GroupObjectsTable:
         on_create_and_link: Callable[[Device, ComObject, str, str], str | None]
         | None = None,
         group_style: Callable[[], object] | None = None,
-        next_free_sub: Callable[[int, int], int] | None = None,
+        next_free_sub: Callable[[int, int], int | None] | None = None,
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
         on_navigate_ga: Callable[[int], None] | None = None,
         on_paste_links: PasteLinks | None = None,
@@ -903,7 +904,7 @@ class GroupObjectsTable:
         view = table.inner_clip_rect
         first, last = view.min.y, view.max.y
         # Below the popups the table itself may be in.
-        level = len(imgui.get_current_context().begin_popup_stack)
+        level = len(current_context().begin_popup_stack)
         if not _open_popup(level)[0]:
             self._open_row = None
         tops: list[float] = []
@@ -1896,8 +1897,8 @@ class GroupObjectsTable:
 
     def _render_address_inputs(self) -> None:
         """Address entry for the new GA. In 3-level style three int fields (main/middle/sub) where
-        changing main or middle auto-fills the next free sub, with the reason below when they were
-        refused; otherwise a single text field."""
+        changing main or middle auto-fills the next free sub (none when the group is full), with
+        the reason below when they were refused; otherwise a single text field."""
         if not self._three_level():
             imgui.set_next_item_width(px(_PICKER_WIDTH))
             _, self._create_addr = imgui.input_text_with_hint(
@@ -1943,7 +1944,8 @@ class GroupObjectsTable:
             main = whole_number(self._create_main, _HIGHEST_MAIN)
             middle = whole_number(self._create_middle, _HIGHEST_MIDDLE)
             if main is not None and middle is not None:
-                self._create_sub = str(self._next_free_sub(main, middle))
+                free = self._next_free_sub(main, middle)
+                self._create_sub = "" if free is None else str(free)
             self._sub_recompute_at = None
         if self._create_error:
             imgui.push_text_wrap_pos(0.0)
@@ -2053,7 +2055,7 @@ class GroupObjectsTable:
         ``linked`` in the window just now. The keyboard stays in the search field: the arrow keys
         choose an address, Enter links it."""
         field = imgui.get_id("##ga_filter")
-        active = imgui.get_current_context().active_id
+        active = current_context().active_id
         typing = active == field
         pressed = _pressed_in_field(field) if typing else None
         if imgui.is_key_pressed(imgui.Key.escape, False) and (

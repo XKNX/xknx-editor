@@ -19,7 +19,7 @@ from editor_gui import file_dialogs
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.tests.project_switch_dialogs_support import _App, _FileDialog
-from xknxeditor.app import settings
+from xknxeditor.app import export_snapshot, settings
 from xknxeditor.proj import EtsDetection, EtsInstall
 from xknxeditor.proj.core.knxproj_export import ExportResult
 from xknxeditor.proj.core.project_store import StoreFormat
@@ -162,7 +162,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_ExportApp]
         made.exported.append(project.name)
         return StoreStreams(pid=folder.name, guid="", streams={})
 
-    patch_app_global(monkeypatch, "export_knxproj", export)
+    monkeypatch.setattr(export_snapshot, "export_knxproj", export)
     patch_app_global(monkeypatch, "ets_local_sign", sign)
     patch_app_global(monkeypatch, "write_project_store", write_store)
     buttons = main.dialog_buttons

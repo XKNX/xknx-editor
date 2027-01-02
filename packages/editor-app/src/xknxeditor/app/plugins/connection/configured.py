@@ -4,9 +4,10 @@ Connection, also interfaces a gateway search cannot find (another network).
 
 A connection is written as the connection string of a Bus Connection (the ``Parameter`` of a
 ``<BusAccess>``): ``Type=IpTunneling;HostAddress=…;IpPort=…;ProtocolType=…;UseNat=True;Name=…``
-with the values at their defaults left out. Two connections are the same interface when their
-address and port are; protocol, NAT and name don't count. They are exported and imported as a
-``BusConnections`` XML file."""
+with the values at their defaults left out. Projects from ETS 5 may hold an older notation,
+which is only read: ``Name=…;IpAddr=…;Port=…;``, without a ``Type``. Two connections are the same
+interface when their address and port are; protocol, NAT and name don't count. They are exported
+and imported as a ``BusConnections`` XML file."""
 
 from __future__ import annotations
 
@@ -125,17 +126,30 @@ def parse_fields(text: str) -> dict[str, str]:
     return fields
 
 
-def parse_parameter(text: str) -> ConfiguredConnection | None:
-    """The KNXnet/IP tunnelling connection of a connection string; None for any other kind or one
-    without an address. ``Port`` is read like ``IpPort`` (older projects of this editor)."""
-    fields = parse_fields(text)
-    if fields.get("type", "").lower() != "iptunneling" or not fields.get("hostaddress"):
-        return None
-    port_text = fields.get("ipport") or fields.get("port") or ""
+def _port(text: str) -> int:
+    """The port ``text`` names; the default one when it names none."""
     try:
-        port = int(port_text) if port_text.isdigit() else DEFAULT_PORT
+        port = int(text) if text.isdigit() else DEFAULT_PORT
     except ValueError:
         port = DEFAULT_PORT
+    return port if 0 < port < 65536 else DEFAULT_PORT
+
+
+def parse_parameter(text: str) -> ConfiguredConnection | None:
+    """The KNXnet/IP tunnelling connection of a connection string; None for any other kind or one
+    without an address. ``Port`` is read like ``IpPort`` (older projects of this editor). Without
+    any ``Type`` it is the older notation of ETS 5, a tunnel when ``IpAddr`` is an address an
+    interface can have; only its name, address and port are known."""
+    fields = parse_fields(text)
+    if "type" not in fields:
+        host = fields.get("ipaddr", "").strip()
+        if not host_valid(host):
+            return None
+        return ConfiguredConnection(
+            name=fields.get("name", ""), host=host, port=_port(fields.get("port", ""))
+        )
+    if fields.get("type", "").lower() != "iptunneling" or not fields.get("hostaddress"):
+        return None
     protocol: Protocol = "Auto"
     for candidate in PROTOCOLS:
         if fields.get("protocoltype", "").lower() == candidate.lower():
@@ -143,7 +157,7 @@ def parse_parameter(text: str) -> ConfiguredConnection | None:
     return ConfiguredConnection(
         name=fields.get("name", ""),
         host=fields["hostaddress"],
-        port=port if 0 < port < 65536 else DEFAULT_PORT,
+        port=_port(fields.get("ipport") or fields.get("port") or ""),
         protocol=protocol,
         use_nat=fields.get("usenat", "").lower() == "true",
     )

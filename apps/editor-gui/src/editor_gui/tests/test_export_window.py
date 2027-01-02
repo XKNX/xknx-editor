@@ -27,7 +27,7 @@ from editor_gui.tests.project_switch_exports_support import (
     dialog,
     target,
 )
-from xknxeditor.app import settings
+from xknxeditor.app import export_snapshot, settings
 from xknxeditor.app.export_outcome import (
     ExportTarget,
     Opens,
@@ -338,14 +338,14 @@ def test_an_export_for_the_editor_asks_nothing_about_ets(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _key(monkeypatch, False)
-    export = main.export_knxproj
+    export = export_snapshot.export_knxproj
 
     def export_without_key(*args: Any, **options: Any) -> ExportResult:
         result = export(*args, **options)
         result.placeholder_key = True
         return result
 
-    patch_app_global(monkeypatch, "export_knxproj", export_without_key)
+    monkeypatch.setattr(export_snapshot, "export_knxproj", export_without_key)
     app._export_schema = "20"
     _choose(app, dialog, target)
     seen.look(app, "for_editor")
@@ -450,7 +450,7 @@ def test_the_files_are_those_the_former_window_wrote(
 
     version = MagicMock(side_effect=sign_locally)
     other = MagicMock()
-    patch_app_global(monkeypatch, "export_knxproj", export)
+    monkeypatch.setattr(export_snapshot, "export_knxproj", export)
     patch_app_global(
         monkeypatch, "ets_local_sign", version if target_of is ETS6 else other
     )

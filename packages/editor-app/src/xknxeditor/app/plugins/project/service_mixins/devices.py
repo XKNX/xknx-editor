@@ -4,12 +4,13 @@ from collections.abc import (
     Mapping,
     Sequence,
 )
+from contextlib import nullcontext
 from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 
 from xknxeditor.app.concurrency import (
     io_guarded,
-    raise_on_refusal,
+    refusals_raised,
 )
 from xknxeditor.app.device import (
     ComObject,
@@ -447,33 +448,32 @@ class DevicesMixin(Declared):
             return AddedDevices(added)
         segment_id = self._segment_for_new_device(segment_id, space_id)
         # The reason of a refusal is returned with the number, not shown on its own.
-        token = raise_on_refusal.set(True)
-        try:
-            with self.one_undo_step(lambda: label(len(added)), atomic=True):
-                for device_name in names:
-                    if self._line_full(segment_id, hardware2program_ref_id):
-                        return AddedDevices(added, line_full=True)
-                    try:
-                        node_id = self.add_device(
-                            product_ref_id,
-                            hardware2program_ref_id=hardware2program_ref_id,
-                            name=device_name,
-                            app=app,
-                            product=product,
-                            secure_commissioning=secure_commissioning,
-                            space_id=space_id,
-                            segment_id=segment_id,
-                        )
-                    except MediumError:
-                        # The same for every device: the first one is refused already.
-                        raise
-                    except ValueError as exc:
-                        return AddedDevices(added, refused=str(exc))
-                    if node_id is None:
-                        break
-                    added.append(node_id)
-        finally:
-            raise_on_refusal.reset(token)
+        with (
+            refusals_raised(),
+            self.one_undo_step(lambda: label(len(added)), atomic=True),
+        ):
+            for device_name in names:
+                if self._line_full(segment_id, hardware2program_ref_id):
+                    return AddedDevices(added, line_full=True)
+                try:
+                    node_id = self.add_device(
+                        product_ref_id,
+                        hardware2program_ref_id=hardware2program_ref_id,
+                        name=device_name,
+                        app=app,
+                        product=product,
+                        secure_commissioning=secure_commissioning,
+                        space_id=space_id,
+                        segment_id=segment_id,
+                    )
+                except MediumError:
+                    # The same for every device: the first one is refused already.
+                    raise
+                except ValueError as exc:
+                    return AddedDevices(added, refused=str(exc))
+                if node_id is None:
+                    break
+                added.append(node_id)
         return AddedDevices(added)
 
     def _segment_for_new_device(
@@ -922,8 +922,7 @@ class DevicesMixin(Declared):
                     device = self.find_device_by_node_id(node_id)
                     # The panel has lost its own links already: a refused one ends the paste.
                     ends = plugin_copied and clip.plugin_data.holds_links
-                    token = raise_on_refusal.set(ends or raise_on_refusal.get())
-                    try:
+                    with refusals_raised() if ends else nullcontext():
                         if device is not None:
                             links_mapped = self._apply_links(
                                 device,
@@ -932,8 +931,6 @@ class DevicesMixin(Declared):
                                 addresses=clip.addresses,
                                 missing=gone,
                             )
-                    finally:
-                        raise_on_refusal.reset(token)
                 if plugin_copied:
                     self.copy_plugin_groups(
                         node_id,

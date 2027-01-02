@@ -234,7 +234,7 @@ class DeviceViewsMixin(Declared):
         caller builds again, and ``edited``, which its caller goes on editing: that one takes
         over the new group objects). Compared with what the project has now: edits may have
         come since."""
-        if self._pid is None:
+        if self._pid is None or self._warnings_of_attempt is not None:
             return
         with self._calculated_lock:
             pending, self._calculated_pending = self._calculated_pending, {}
@@ -404,6 +404,15 @@ class DeviceViewsMixin(Declared):
                 return app
         return None
 
+    def configuration_packages(
+        self, application_id: str | None = None
+    ) -> list[ConfigurationApp]:
+        return [
+            a
+            for a in self._configuration_apps()
+            if not application_id or a.applies_to(application_id)
+        ]
+
     def _configuration_apps(self) -> list[ConfigurationApp]:
         """The device configuration apps among the open project's kept files."""
         if self._pid is None:
@@ -520,6 +529,8 @@ class DeviceViewsMixin(Declared):
         if self._pid is None or not self._new_snapshots:
             return
         snapshots, self._new_snapshots = self._new_snapshots, {}
+        if self._warnings_of_attempt is not None:
+            return
         try:
             self._svc.store_device_snapshots(self._pid, snapshots)
         except ProjectWriteError as e:

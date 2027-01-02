@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import contextlib
+from collections.abc import Generator
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -28,11 +30,15 @@ from xknxeditor.app.plugins.backups.store import (
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
-    from xknxeditor.app.plugins.backups.service import BackupService
+    from xknxeditor.app.plugins.backups.service import BackupService, UnpackedBackup
     from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service_mixins.device_restore import (
+        RestoredDevice,
+    )
     from xknxeditor.app.plugins.project.service_mixins.project_file import (
         DeviceWithKey,
     )
+    from xknxeditor.proj.core.device_restore import StoredDeviceInfo
 
 # Restoring replaces and reopens the project, which takes a while on a large one.
 _SLOW = 600.0
@@ -70,6 +76,80 @@ def _to_download(
     ]
 
 
+def _stored_device(device: StoredDeviceInfo) -> dict[str, Any]:
+    return {
+        "node_id": device.device_id,
+        "individual_address": device.individual_address or None,
+        "name": device.name,
+        "description": device.description,
+        "product_name": device.product["product_name"],
+        "order_number": device.product["order_number"],
+        "manufacturer": device.product["manufacturer_name"],
+        "product_ref_id": device.product["product_ref_id"],
+        "application_program": device.application_program_ref_id,
+        "room": " / ".join(device.room) or None,
+        "project_node_id": device.open_id,
+    }
+
+
+def _find_stored(
+    devices: list[StoredDeviceInfo], node_id: int | None, address: str | None
+) -> StoredDeviceInfo:
+    """The device of a backup with the id or the individual address it has there."""
+    if (node_id is None) == (address is None):
+        raise ToolError("pass either node_id or device_address (as in the backup)")
+    found = [
+        device
+        for device in devices
+        if (
+            device.device_id == node_id
+            if address is None
+            else device.individual_address == address.strip()
+        )
+    ]
+    if not found:
+        raise ToolError(
+            f"no device {node_id if address is None else address} in the backup; see "
+            "backup_list_devices"
+        )
+    if len(found) > 1:
+        raise ToolError(
+            f"the backup has {len(found)} devices with the address {address}; pass node_id"
+        )
+    return found[0]
+
+
+def _restored_device(
+    project: ProjectService, restored: RestoredDevice
+) -> dict[str, Any]:
+    left_out = [
+        {
+            "com_object_number": link.number,
+            "com_object_name": link.name,
+            "group_address": link.group_address,
+            "reason": link.reason,
+        }
+        for link in restored.left_out_links
+    ]
+    (device,) = (
+        d
+        for d in (*project.devices, *project.unloaded_devices)
+        if d.node_id == restored.node_id
+    )
+    return {
+        "node_id": restored.node_id,
+        "individual_address": device.individual_address or None,
+        "name": device.name,
+        "created": restored.created,
+        "changed": restored.changed,
+        "skipped_links": left_out,
+        "not_restored": list(restored.not_restored),
+        "parts_to_download": list(
+            project.pending_downloads().get(restored.node_id, ())
+        ),
+    }
+
+
 def _settings(settings: BackupSettings) -> dict[str, Any]:
     notice = settings.folder_notice
     return {
@@ -93,6 +173,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         try:
             return ctx.run_locked(lambda: service().find(path))
         except BackupError as e:
+            raise ToolError(str(e)) from e
+
+    @contextlib.contextmanager
+    def unpacked(path: str, password: str | None) -> Generator[UnpackedBackup]:
+        from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
+
+        backup = find(path)
+        try:
+            with service().unpacked(backup, password) as files:
+                yield files
+        except (ProjectPasswordRequired, InvalidProjectPassword) as e:
+            if password is None:
+                raise ToolError(
+                    "the backup has another password than the project; pass password"
+                ) from e
+            raise ToolError("wrong password for the backup") from e
+        except (BackupError, OSError) as e:
             raise ToolError(str(e)) from e
 
     @tool("read")
@@ -335,6 +432,75 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "devices_to_download_complete": not kept,
             "damaged_file_kept": str(kept[0]) if kept else None,
         }
+
+    @tool("read")
+    def backup_list_devices(
+        path: HostPath, password: str | None = None
+    ) -> dict[str, Any]:
+        """The devices in the backup at ``path`` (see backup_list), in the order of their
+        individual addresses, e.g. to bring one back with backup_restore_device. Changes nothing.
+        Fails, as backup_restore_device does, for a backup a newer version of the editor wrote.
+        ``password``: the project's password when the backup was made, when it differs from the
+        current one. Returns {path, created, devices: [{node_id and individual_address (null for
+        none) as they are in the backup, name, description, product_name, order_number,
+        manufacturer, product_ref_id, application_program (its id), room (the building parts from
+        the outermost to the room, separated by " / "; null for none), project_node_id (the same
+        device in the open project, null when that has it no more)}]}. A device is the same one
+        when it has the same id, or the same individual address and product."""
+        with unpacked(path, password) as files:
+            devices = ctx.run_locked(lambda: service().devices_in(files), timeout=_SLOW)
+            return {
+                "path": str(files.backup.path),
+                "created": files.backup.info.created.isoformat(),
+                "devices": [_stored_device(device) for device in devices],
+            }
+
+    @tool("write", edits_project=True)
+    def backup_restore_device(
+        path: HostPath,
+        node_id: int | None = None,
+        device_address: str | None = None,
+        password: str | None = None,
+    ) -> dict[str, Any]:
+        """Bring one device of the backup at ``path`` back into the open project, as one undo step;
+        all else in the project stays as it is (backup_restore replaces the whole project). Give
+        its ``node_id`` OR its ``device_address`` as they are in the backup (see
+        backup_list_devices). ``password`` as there.
+
+        A device the project still has gets the application, parameters, flags, priorities, data
+        types and texts of its group objects, plug-in data, name, description and links it has in
+        the backup. Its place, individual address, KNX Secure keys, serial number and IP settings
+        stay as they are now. A device the project has no more is added again on its line, and in
+        its room when that still exists, also with its other texts, IP settings, serial number and
+        KNX Secure keys, and counts as never downloaded. Product data the catalog lacks is imported
+        from the backup. Group addresses, lines and rooms are not created: without its line the
+        device is refused, and nothing is changed.
+
+        Returns {node_id (in the open project), individual_address, name, created (it was added
+        again), changed (false: it was in that state already), skipped_links, not_restored,
+        parts_to_download (as pending_download_parts of project_list_devices)}. Nothing is sent to
+        the device: connection_program_device loads the parts.
+
+        ``skipped_links``: the links it did not get, [{com_object_number, com_object_name,
+        group_address, reason}], reason "deleted" (the project has the group address no more) or
+        "secured" (it is secured and the device is not commissioned securely). ``not_restored``:
+        what else could not be brought back; tell the user: "individual_address" (another device
+        uses it, so it has none), "additional_addresses" (some are used by other devices), "room"
+        (it no longer exists), "serial_number" (another device has it; the KNX Secure keys are left
+        out too), "knx_secure" (the project has no password to store the keys with), "product_data"
+        (neither the catalog nor the backup has it, so the device cannot be edited), "plugin_data"
+        (removed, as skipped group addresses could not be taken out of it), "parameter_labels",
+        "channel_names" and "rf_fast_ack" (came from an import and cannot be set)."""
+        with unpacked(path, password) as files:
+
+            def restore() -> dict[str, Any]:
+                device = _find_stored(
+                    service().devices_in(files), node_id, device_address
+                )
+                restored = service().restore_device(files, device.device_id)
+                return _restored_device(ctx.api.project, restored)
+
+            return ctx.run_locked(restore, timeout=_SLOW)
 
     @tool("write")
     def backup_pin(path: HostPath, pinned: bool = True) -> dict[str, Any]:

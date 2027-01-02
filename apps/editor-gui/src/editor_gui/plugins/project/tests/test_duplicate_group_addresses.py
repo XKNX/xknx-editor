@@ -120,15 +120,13 @@ def test_create_group_addresses_refuses_a_start_address_that_runs_into_one_in_us
 def test_the_mass_linker_names_the_pair_whose_address_is_in_use(
     proj: ProjectService,
 ) -> None:
-    light = _with_undone_step(proj)
+    _with_undone_step(proj)
     first, second, third, *_ = _objects(proj)
     count, errors = _plugin(proj).mass_link_objects(
         [(first, second, "1/1/3", "Taken"), (first, third, "1/1/4", "Free")]
     )
     assert count == 1
-    assert errors == [
-        f"Taken: group address 1/1/3 is already in use by 'Light' (id {light})"
-    ]
+    assert errors == [f"Taken: {_IN_USE}"]
     assert [(ga.address, ga.name) for ga in proj.group_addresses] == [
         ("1/1/3", "Light"),
         ("1/1/4", "Free"),
@@ -252,7 +250,7 @@ def test_create_group_addresses_refuses_an_invalid_start_address(
     plugin, told = _telling(proj)
     device, objects = proj.devices[0], _objects(proj)[:3]
     create = plugin._create_gas_or_tell  # pyright: ignore[reportPrivateUsage]
-    allowed = GUI_S.RANGE_ALLOWED.format(
+    allowed = S.RANGE_ALLOWED.format(
         field=GUI_S.ML_START_ADDRESS, low="0/0/1", high="31/7/255"
     )
     # With a text the dialog stays open, with what was typed.
