@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping
 
+import pytest
+
 from xknxeditor.prod.parser_v2._name import apply_text_args, fill_name
 
 
@@ -58,6 +60,26 @@ def test_multiple_placeholders_in_one_text() -> None:
         )
         == "Pair Light #3"
     )
+
+
+@pytest.mark.parametrize(
+    ("value", "offset", "shown"),
+    [
+        ("0", 0, "A"),
+        ("25", 0, "Z"),
+        ("-1", 1, "A"),
+        ("-66", 0, "-66"),
+        ("-1", 0, "-1"),
+        ("26", 0, "26"),
+        ("25", 1, "25"),
+        ("99999999", 0, "99999999"),
+    ],
+)
+def test_format_alpha_shows_a_value_without_a_letter_as_it_is(
+    value: str, offset: int, shown: str
+) -> None:
+    text = f"Row {{{{N Format=Alpha Offset={offset}}}}}"
+    assert apply_text_args(text, {"N": value}) == f"Row {shown}"
 
 
 def test_an_empty_argument_shows_the_fallback() -> None:

@@ -56,6 +56,7 @@ from ..application import EvaluationPin, pin_program
 from ..errors import EncodingError
 from ..script.errors import ParameterValidationError
 from ..script.values import check_value, has_value
+from ._repeat import count_parameter
 from .allocator import AllocatorOverflow
 from .application_indexer import ApplicationIndexer
 from .calculation import (
@@ -579,11 +580,10 @@ class DynamicTreeBuilder:
                         walking.append((_Tested(elem.param_ref_id, when.test), ()))
                 continue
             if isinstance(elem, Repeat):
-                inner = (
-                    (*gates, elem.parameter_ref_id) if elem.parameter_ref_id else gates
-                )
-                if elem.parameter_ref_id:
-                    explored.add(elem.parameter_ref_id)
+                count_param = count_parameter(elem)
+                inner = (*gates, count_param) if count_param else gates
+                if count_param:
+                    explored.add(count_param)
                 walking.extend((child, inner) for child in reversed(elem.choice))
                 continue
             if isinstance(elem, Module):

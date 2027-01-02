@@ -56,6 +56,9 @@ _STRING_TYPES = (
     ParameterTypeTypeRawData,
 )
 _INT_LITERAL = re.compile(r"^\s*[+-]?\d+\s*$")
+# What the two-digit year of DPT 11.001 stores: 90..99 is 1990..1999, 0..89 is 2000..2089.
+_FIRST_DATE = datetime.date(1990, 1, 1)
+_LAST_DATE = datetime.date(2089, 12, 31)
 _COLOR = re.compile(r"^#?[0-9A-Fa-f]{6}$")
 # A colour text a script sets: upper case hex digits only.
 _SCRIPT_COLOR = re.compile(r"^#?[A-F0-9]{6}$")
@@ -364,6 +367,9 @@ def check_value(value: str, tc: object, *, text_encoding: str = "latin-1") -> st
             date = datetime.date.fromisoformat(value)
         except ValueError as exc:
             raise ValueError(f"value {value!r} is not a date") from exc
+        # Without a shown year, the year is not stored.
+        if tc.display_the_year is not False and not _FIRST_DATE <= date <= _LAST_DATE:
+            raise ValueError(f"value {value!r} outside {_FIRST_DATE}..{_LAST_DATE}")
         return date.isoformat()
     if isinstance(tc, ParameterTypeTypeIpaddress):
         addr = parse_ip_address(value)

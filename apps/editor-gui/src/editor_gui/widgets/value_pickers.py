@@ -81,7 +81,7 @@ def parse_date(
 
     Accepts the short date pattern and ``YYYY-MM-DD``; without a shown year the day-and-month
     pattern or the short date pattern without its year. What the pattern does not show (the year,
-    the century of a two-digit year) is kept from ``stored``."""
+    the century of an unchanged two-digit year) is kept from ``stored``."""
     if year_shown:
         patterns = (regional.short_date, ISO_DATE)
     else:
@@ -102,7 +102,9 @@ def parse_date(
         if match["y"]:
             year = int(match["y"])
         elif match["yy"] and int(match["yy"]) != year % 100:
-            year = 2000 + int(match["yy"])
+            # As the device stores it: 90 to 99 is 1990 to 1999.
+            year = int(match["yy"])
+            year += 1900 if year >= 90 else 2000
         if name := (match["name"] or match["abbr"] or "").casefold():
             both = zip(
                 regional.months, month_abbreviations(regional.months), strict=True

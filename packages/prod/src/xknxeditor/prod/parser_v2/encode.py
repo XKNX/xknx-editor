@@ -106,6 +106,7 @@ from xknxeditor.namespaces.intermediate.union_parameter_t import UnionParameter
 from ..errors import EncodingError
 from ..plugin_ids import is_byte_swapper
 from ._name import apply_text_args
+from ._repeat import count_parameter
 from .application_indexer import ApplicationIndexer
 from .ip_text import parse_ip_address
 from .state import GlobalState, ModuleState
@@ -1946,7 +1947,7 @@ def _placed_modules(dynamic: object) -> Iterator[tuple[Module, bool]]:
         for when in getattr(elem, "when", None) or ():
             walking.extend((child, True) for child in when.choice)
         selected = selected or (
-            isinstance(elem, Repeat) and bool(elem.parameter_ref_id)
+            isinstance(elem, Repeat) and count_parameter(elem) is not None
         )
         walking.extend(
             (child, selected) for child in getattr(elem, "choice", None) or ()

@@ -142,6 +142,26 @@ def test_ctrl_s_tells_why_a_value_is_not_saved(tmp_path: Path) -> None:
     _run(tmp_path, _save_a_refused_value)
 
 
+def _enter_a_date_that_cannot_be_stored(phone: Phone) -> Steps:
+    yield from _select_device(phone)
+    date = ref("Date")
+    steps = len(phone.project.history())
+    yield from _type(phone, f"##1_{date}", "2090-01-15")
+    yield from _ctrl_s(phone)
+    device = _device(phone)
+    assert device.get_param_value(date) == "2026-12-24"
+    assert "1990-01-01..2089-12-31" in device.param_errors[date]
+    assert len(phone.project.history()) == steps
+    yield from _type(phone, f"##1_{date}", "2089-12-31")
+    yield from _ctrl_s(phone)
+    assert device.get_param_value(date) == "2089-12-31"
+    assert date not in device.param_errors
+
+
+def test_a_date_the_device_cannot_store_is_refused(tmp_path: Path) -> None:
+    _run(tmp_path, _enter_a_date_that_cannot_be_stored)
+
+
 def _save_a_taken_address(phone: Phone) -> Steps:
     from editor_gui.strings import S
     from xknxeditor.app.plugins.project.messages import S as M

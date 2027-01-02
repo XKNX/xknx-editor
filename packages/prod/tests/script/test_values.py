@@ -289,6 +289,31 @@ def test_coerce_date(js: str, expected: str) -> None:
     assert coerce_script_value(js, DATE) == expected
 
 
+@pytest.mark.parametrize("value", ["1990-01-01", "1999-12-31", "2089-12-31"])
+def test_a_date_the_type_can_store(value: str) -> None:
+    assert check_value(value, DATE) == value
+
+
+@pytest.mark.parametrize("value", ["1989-12-31", "2090-01-01", "2090-01-15"])
+def test_a_date_whose_year_cannot_be_stored_is_refused(value: str) -> None:
+    for check in (check_value, coerce_script_value):
+        with pytest.raises(ValueError) as err:
+            check(value, DATE)
+        assert str(err.value) == f"value {value!r} outside 1990-01-01..2089-12-31"
+    # The year is not stored when the type does not show it.
+    day = ParameterTypeTypeDate(
+        encoding=ParameterTypeTypeDateEncoding.DPT_11, display_the_year=False
+    )
+    assert check_value(value, day) == value
+
+
+def test_edit_parameter_refuses_a_date_that_cannot_be_stored() -> None:
+    ui = DynamicUI(parse_application_xml(_DATE_XML.encode(), "M-00FA")[0].program)
+    with pytest.raises(ValueError, match=r"outside 1990-01-01\.\.2089-12-31"):
+        ui.edit_parameter(_DATE_REF, "2090-01-15")
+    assert ui.get_value(_DATE_REF) == "2000-01-01"
+
+
 def test_edit_parameter_normalizes_a_date_for_the_memory_image() -> None:
     program = parse_application_xml(_DATE_XML.encode(), "M-00FA")[0].program
     ui = DynamicUI(program)
