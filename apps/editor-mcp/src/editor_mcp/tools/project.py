@@ -154,7 +154,6 @@ if TYPE_CHECKING:
         GroupAddressUse,
     )
     from xknxeditor.catalog import ProductSummary
-    from xknxeditor.prod import Application
     from xknxeditor.prod.parser_v2.activation import Goal, GoalsPlan, PlanStep
     from xknxeditor.prod.parser_v2.ui import UiParameter
     from xknxeditor.proj import CompactResult, ExportInputs
@@ -1766,6 +1765,15 @@ def product_data_error(device: UnloadedDevice) -> str:
     return f"device {device.node_id}: {PROJECT_S.DEVICE_PRODUCT_DATA_MISSING}"
 
 
+class SelectorError(ToolError):
+    """A call names no single device or group address. The client of a tool is told the ``reason``
+    and the advice what to do, the one of project_batch the reason only."""
+
+    def __init__(self, reason: str, advice: str = "") -> None:
+        super().__init__(f"{reason}; {advice}" if advice else reason)
+        self.reason = reason
+
+
 @overload
 def require_device(
     project: ProjectService,
@@ -1782,7 +1790,7 @@ def require_device(
     node_id: int | None = None,
     device_address: str | None = None,
     *,
-    include_unloaded: Literal[True],
+    include_unloaded: bool,
 ) -> Device | UnloadedDevice: ...
 
 
@@ -1799,7 +1807,7 @@ def require_device(
     data is missing is refused with that reason; ``include_unloaded`` resolves it too, for reading
     its metadata and for what the window can do with it."""
     if (node_id is None) == (device_address is None):
-        raise ToolError(
+        raise SelectorError(
             "pass exactly one of node_id (int) or device_address (str, e.g. '1.0.30')"
         )
     if device_address is not None:
@@ -1810,15 +1818,15 @@ def require_device(
         if not matches:
             if missing := without_product_data(project, device_address=device_address):
                 raise ToolError(product_data_error(missing))
-            raise ToolError(
-                f"no device with individual_address {device_address!r}; "
-                "call project_list_devices for the configured addresses"
+            raise SelectorError(
+                f"no device with individual_address {device_address!r}",
+                "call project_list_devices for the configured addresses",
             )
         if len(matches) > 1:
             nids = sorted(d.node_id for d in matches)
-            raise ToolError(
-                f"individual_address {device_address!r} is ambiguous "
-                f"(node_ids: {nids}); pass node_id explicitly"
+            raise SelectorError(
+                f"individual_address {device_address!r} is ambiguous (node_ids: {nids})",
+                "pass node_id explicitly",
             )
         return matches[0]
     assert node_id is not None  # proven by the exactly-one check above
@@ -1828,8 +1836,9 @@ def require_device(
             return missing
         raise ToolError(product_data_error(missing))
     if device is None:
-        raise ToolError(
-            f"no device with node_id {node_id}; call project_list_devices for valid ids"
+        raise SelectorError(
+            f"no device with node_id {node_id}",
+            "call project_list_devices for valid ids",
         )
     return device
 
@@ -1843,27 +1852,28 @@ def require_group_address_id(
     the project's style). Exactly one must be given, and the group address must exist. Keeps
     callers off the extra project_list_group_addresses round-trip in the common case."""
     if (group_address_id is None) == (group_address is None):
-        raise ToolError(
+        raise SelectorError(
             "pass exactly one of group_address_id (int) or group_address (str, e.g. '10/1/2')"
         )
     if group_address is not None:
         ids = sorted(project.group_address_ids(group_address))
         if not ids:
-            raise ToolError(
-                f"no group address {group_address!r}; call project_list_group_addresses "
-                "or create it with project_create_group_address first"
+            raise SelectorError(
+                f"no group address {group_address!r}",
+                "call project_list_group_addresses or create it with "
+                "project_create_group_address first",
             )
         if len(ids) > 1:
-            raise ToolError(
-                f"group_address {group_address!r} is ambiguous "
-                f"(ids: {ids}); pass group_address_id explicitly"
+            raise SelectorError(
+                f"group_address {group_address!r} is ambiguous (ids: {ids})",
+                "pass group_address_id explicitly",
             )
         return ids[0]
     assert group_address_id is not None  # proven by the exactly-one check above
-    if project.get_group_address(group_address_id) is None:
-        raise ToolError(
-            f"no group address with id {group_address_id}; call "
-            "project_list_group_addresses for valid ids"
+    if not project.has_group_address(group_address_id):
+        raise SelectorError(
+            f"no group address with id {group_address_id}",
+            "call project_list_group_addresses for valid ids",
         )
     return group_address_id
 
@@ -2034,11 +2044,10 @@ def check_new_devices(count: int, name: str) -> None:
             raise ToolError(str(error)) from error
 
 
-def add_several_devices(
+def add_catalog_product(
     project: ProjectService,
     catalog: CatalogService,
     product: ProductSummary,
-    app: Application | None,
     *,
     count: int,
     name: str,
@@ -2046,8 +2055,33 @@ def add_several_devices(
     segment_id: int | None = None,
 ) -> list[int]:
     """Add ``count`` devices of ``product`` as the catalog does, but all of them or none. Gives
-    their node ids; raises a ToolError with the reason when they cannot all be added."""
+    their node ids; raises a ToolError with the reason when they cannot all be added, and a
+    MediumError when the line is none for the product."""
+    # A product without an application program (e.g. a power supply) has none to load.
+    app = (
+        catalog.get_application(product.application_id)
+        if product.application_id is not None
+        else None
+    )
+    if product.application_id is not None and app is None:
+        raise ToolError(
+            f"application {product.application_id!r} for product {product.product_ref_id!r} "
+            "is not in the catalog"
+        )
     shown = catalog.product_name(product)
+    if count == 1:
+        node_id = project.add_device(
+            product_ref_id=product.product_ref_id,
+            hardware2program_ref_id=product.hardware2program_ref_id,
+            name=name,
+            app=app,
+            product=DeviceProduct.of(product, shown),
+            space_id=space_id,
+            segment_id=segment_id,
+        )
+        if node_id is None:
+            raise ToolError("add_device did not return a device id")
+        return [node_id]
     title = shown or (app.name if app is not None else "")
     # What one that is refused left behind is undone with the others.
     with project.one_undo_step(
@@ -5417,45 +5451,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(
                     f"no catalog product {product_ref_id!r}; call catalog_list_products"
                 )
-            app = (
-                ctx.api.catalog.get_application(product.application_id)
-                if product.application_id is not None
-                else None
-            )
-            if product.application_id is not None and app is None:
-                raise ToolError(
-                    f"application {product.application_id!r} for product {product_ref_id!r} "
-                    "is not in the catalog"
-                )
             try:
-                if count > 1:
-                    ids = add_several_devices(
-                        project,
-                        ctx.api.catalog,
-                        product,
-                        app,
-                        count=count,
-                        name=name or "",
-                        space_id=space_id,
-                        segment_id=segment_id,
-                    )
-                    return {"node_ids": ids, **_items([_described(i) for i in ids])}
-                device_id = project.add_device(
-                    product_ref_id=product.product_ref_id,
-                    hardware2program_ref_id=product.hardware2program_ref_id,
+                ids = add_catalog_product(
+                    project,
+                    ctx.api.catalog,
+                    product,
+                    count=count,
                     name=name or "",
-                    app=app,
-                    product=DeviceProduct.of(
-                        product, ctx.api.catalog.product_name(product)
-                    ),
                     space_id=space_id,
                     segment_id=segment_id,
                 )
             except MediumError as error:
                 raise ToolError(str(error)) from error
-            if device_id is None:
-                raise ToolError("add_device did not return a device id")
-            return _described(device_id)
+            if count > 1:
+                return {"node_ids": ids, **_items([_described(i) for i in ids])}
+            return _described(ids[0])
 
         return ctx.run_locked(_add, timeout=_SLOW)
 
@@ -6025,7 +6035,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for number in numbers:
                     try:
                         area_id = project.create_area(number, name, MEDIA[medium])
-                    except (MediumError, ValueError) as error:
+                    except ValueError as error:
                         raise ToolError(str(error)) from error
                     assert area_id is not None
                     ids.append(area_id)
@@ -6117,7 +6127,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             name,
                             MEDIA[medium] if medium is not None else None,
                         )
-                    except (MediumError, ValueError) as error:
+                    except ValueError as error:
                         raise ToolError(str(error)) from error
                     assert line_id is not None
                     ids.append(line_id)
@@ -6368,8 +6378,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
             try:
                 project.move_device_to_segment(device.node_id, segment_id)
-            except MediumError as error:
-                raise ToolError(str(error)) from error
             except ValueError as error:
                 raise ToolError(str(error)) from error
             return _device_dict(
