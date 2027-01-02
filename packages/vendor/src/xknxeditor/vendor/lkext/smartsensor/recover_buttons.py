@@ -173,31 +173,44 @@ def _lock(ctx: Context, header: View, base: int, parent: int) -> None:
     )
 
 
+def _unused(keys: View, key: int) -> bool:
+    """Whether the slot of ``key`` is unused. A key without function still has its status
+    object, an unused one has none."""
+    offset = _KEY_SIZE * (key - 1)
+    return (
+        keys.word(offset + 0xC) == NO_OBJECT
+        and keys.byte(offset) == 0xFF
+        and keys.bits(offset + 1, 0, 3) == 0
+    )
+
+
+def _is_rocker(keys: View, key: int) -> bool:
+    """Whether the slot of ``key`` says that it belongs to a rocker."""
+    return bool(keys.bits(_KEY_SIZE * (key - 1) + 1, 3, 1))
+
+
 def _actuation(ctx: Context, keys: View, count: int, parent: int) -> None:
     """The keys and rockers: a pair of keys is one rocker when its first key says so."""
     rec = ctx.db.create(RecordType.PUSH_BUTTON_ACTUATION, parent, "Betätigung")
     rec[0x1C] = 2
     key = 1
     while key <= count:
-        offset = _KEY_SIZE * (key - 1)
-        # A key without function still has its status object, an unused one has none.
-        empty = (
-            keys.word(offset + 0xC) == NO_OBJECT
-            and keys.byte(offset) == 0xFF
-            and keys.bits(offset + 1, 0, 3) == 0
+        unused = _unused(keys, key)
+        # An unused first key stands for its pair, unless the second one is a key in use.
+        pair_unused = (
+            unused
+            and key % 2 == 1
+            and (_unused(keys, key + 1) or _is_rocker(keys, key + 1))
         )
+        rocker = not unused and _is_rocker(keys, key)
         if key % 2:
-            rec[0x24 + 2 * (key - 1)] = 0 if empty else keys.bits(offset + 1, 3, 1) + 1
-        address = keys.start + offset
-        if empty:
-            # An unused first key stands for its pair, an unused second one for itself.
-            key += 2 if key % 2 else 1
-        elif keys.sub(address, _KEY_SIZE).bits(1, 3, 1):
+            rec[0x24 + 2 * (key - 1)] = 0 if pair_unused else rocker + 1
+        address = keys.start + _KEY_SIZE * (key - 1)
+        if rocker:
             _rocker(ctx, keys.sub(address, 2 * _KEY_SIZE), (key + 1) >> 1, rec.handle)
-            key += 2
-        else:
+        elif not unused:
             _key(ctx, keys.sub(address, _KEY_SIZE), key, rec.handle)
-            key += 1
+        key += 2 if rocker or pair_unused else 1
 
 
 def _object(

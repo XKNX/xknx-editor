@@ -455,12 +455,26 @@ def test_keys_and_rockers() -> None:
     assert (obj.strings[1], obj.params[3], obj.params[0]) == ("Status", 14, -100)
 
 
-def test_an_empty_key_skips_the_next_key_too() -> None:
+def test_an_unused_first_key_leaves_the_second_key_of_its_pair() -> None:
     image = Image()
     image.put(HEADER, b"\x19")
-    # Key 1 is empty; key 2 would switch.
-    image.put(KEYS, _key(0xFF, 0) + _key(0x01, 0) + _key(0x01, 0) + _key(0x01, 0))
+    # Key 1 is unused; keys 2 to 4 switch.
+    image.put(KEYS, _key(0xFF, 0) + _key(0x01, 0, first=9) + _key(0x01, 0) * 2)
     result = reconstruct(image.image())
+    keys = of_type(result, T.BUTTON)
+    assert [r.name for r in keys] == ["Taste 2", "Taste 3", "Taste 4"]
+    assert [obj.params[3] for obj in objects(result, keys[0])] == [9]
+    (actuation,) = of_type(result, T.PUSH_BUTTON_ACTUATION)
+    assert actuation.params[2:4] == (1, 1)
+
+
+def test_half_a_rocker_beside_an_unused_first_key_is_no_key() -> None:
+    image = Image()
+    image.put(HEADER, b"\x19")
+    # The second slot says that it belongs to a rocker, and the first one is unused.
+    image.put(KEYS, _key(0xFF, 0) + _key(0x01, 0b1_000) + _key(0x01, 0) * 2)
+    result = reconstruct(image.image())
+    assert of_type(result, T.ROCKER) == []
     assert [r.name for r in of_type(result, T.BUTTON)] == ["Taste 3", "Taste 4"]
     (actuation,) = of_type(result, T.PUSH_BUTTON_ACTUATION)
     assert actuation.params[2:4] == (0, 1)

@@ -521,8 +521,14 @@ def _without(device: Device, *removed: int) -> Device:
 
 
 @pytest.mark.parametrize("rocker", [None, 1, 3])
-@pytest.mark.parametrize("unused", [(2,), (4,), (6,), (2, 4, 6), (8,)])
-def test_what_follows_an_unused_even_key_is_kept(
+@pytest.mark.parametrize(
+    "unused",
+    [
+        *((2,), (4,), (6,), (2, 4, 6), (8,)),
+        *((1,), (3,), (5,), (7,), (1, 3, 5, 7), (1, 4, 5, 8)),
+    ],
+)
+def test_what_follows_an_unused_key_is_kept(
     unused: tuple[int, ...], rocker: int | None
 ) -> None:
     device = _new()
