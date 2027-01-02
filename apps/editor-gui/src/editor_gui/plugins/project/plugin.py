@@ -2672,7 +2672,7 @@ class ProjectPlugin(ParamEdits):
 
     def _program_device(self, device: "Device", request: ProgramRequest) -> None:
         """Program button: enqueue the device. Runs immediately if the bus is free, otherwise it is
-        appended to the programming queue (dedupe per device) and drained one at a time."""
+        appended to the programming queue (see ``enqueue``) and drained one at a time."""
         from xknxeditor.download.scope import DownloadScope
 
         self._api.project.prepare_backbone_key()
