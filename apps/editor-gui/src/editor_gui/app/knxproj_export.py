@@ -28,7 +28,6 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.fonts import heading
-from editor_gui.widgets.text_util import human_size
 from xknxeditor.app import running_tasks
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.export_outcome import (
@@ -41,6 +40,12 @@ from xknxeditor.app.export_snapshot import (
     ExportSnapshot,
     OtherProjectOpen,
     capture_export,
+)
+from xknxeditor.app.export_summary import (
+    ExportSummary,
+    Notice,
+    summary_notices,
+    summary_rows,
 )
 from xknxeditor.app.file_names import file_name
 from xknxeditor.app.import_note_texts import notes_intro
@@ -90,10 +95,20 @@ def _bullet_list(list_id: str, labels: Sequence[str]) -> None:
     imgui.pop_style_color()
 
 
-# How many of the texts with control characters a message names, and the window after an export
-# (the log has them all).
+def _render_notice(list_id: str, notice: Notice) -> None:
+    imgui.spacing()
+    if notice.kind == "note":
+        imgui.text_wrapped(notice.text)
+    else:
+        imgui.push_style_color(imgui.Col_.text, status_color(notice.kind))
+        imgui.text_wrapped(notice.text)
+        imgui.pop_style_color()
+    if notice.items is not None:
+        _bullet_list(list_id, notice.items)
+
+
+# How many of the texts with control characters a message names (the log has them all).
 _TEXTS_NAMED = 5
-_TEXTS_LISTED = 200
 
 
 def cleaned_notice(cleaned: Sequence[CleanedText]) -> str:
@@ -293,40 +308,32 @@ class KnxprojExportMixin(Declared):
                     remove_unused_products=remove_unused,
                     log=self._log,
                 )
-                used_schema = result.schema
                 self._last_export_path = dest
                 file_dialogs.saved(dest)
                 # Read from what was exported, another project may be open by now.
-                incompatible = result.schema_incompatible_products
-                self._export_summary_incompat_rows = (
-                    devices_of_manufacturers(run.prepared.source, incompatible)
-                    if incompatible
+                too_new = result.schema_incompatible_products
+                incompatible = (
+                    devices_of_manufacturers(run.prepared.source, too_new)
+                    if too_new
                     else []
                 )
-                self._export_summary_left_out = left_out
-                self._export_summary_leave_out = [*leave_out, *incompatible]
-                self._export_summary_session = session
-                self._export_summary_target = target
-                # Report the schema actually written (it follows the device product data, so it may
-                # differ from the selection -- e.g. project/20 when the catalog is schema-20-era).
-                labels = {
-                    "14": "ETS4",
-                    "20": "ETS5/6 (project/20)",
-                    "22": "ETS6",
-                    "23": "ETS6 (project/23)",
-                }
                 # An export that references manufacturer data missing from the bundle is not a
                 # usable archive (ETS aborts the import); do not report it as a success. The error
-                # below surfaces the reason. Otherwise show the success summary window (set state
-                # here on the worker thread; the modal opens on the next UI frame via the flag).
-                if not result.missing_references:
-                    self._export_summary = result
-                    self._export_summary_path = dest
-                    self._export_summary_schema = labels.get(
-                        used_schema, f"project/{used_schema}"
+                # below surfaces the reason. The window with the devices the chosen ETS cannot read
+                # opens all the same. Set here on the worker thread, it opens on the next UI frame
+                # via the flag.
+                if too_new or not result.missing_references:
+                    self._export_summary = ExportSummary(
+                        result=result,
+                        path=dest,
+                        exported_at=date_time_text(datetime.now()),
+                        target=target,
+                        session=session,
+                        signer=signer,
+                        incompatible=tuple(label for _nid, label in incompatible),
+                        left_out=tuple(label for _nid, label in left_out),
+                        leave_out=(*leave_out, *too_new),
                     )
-                    self._export_summary_at = date_time_text(datetime.now())
-                    self._export_summary_signer = signer
                     self._export_summary_requested = True
                 if result.import_notes:
                     # Remind the user what the source .knxproj carried that this export omits. Set
@@ -371,15 +378,6 @@ class KnxprojExportMixin(Declared):
                         products=", ".join(result.schema_incompatible_products),
                         path=dest,
                     )
-                    # Ensure the export-complete window opens even if it was gated out above.
-                    self._export_summary = result
-                    self._export_summary_path = dest
-                    self._export_summary_schema = labels.get(
-                        used_schema, f"project/{used_schema}"
-                    )
-                    self._export_summary_at = date_time_text(datetime.now())
-                    self._export_summary_signer = signer
-                    self._export_summary_requested = True
             except MyKnxError as e:
                 # Clean, actionable text goes to the toast (error=); full server detail + HTTP
                 # status stay in the Log record for debugging.
@@ -716,9 +714,9 @@ class KnxprojExportMixin(Declared):
         self._start_export(str(store), session, work, into_store=True)
 
     def _render_export_summary_modal(self) -> None:
-        """A window shown after a completed .knxproj export: first whether ETS will open the file, in
-        the words of the window before the export, then the archive's details: file size, device/building/group-address counts, bundled manufacturer folders, and whether
-        it carries a folder signature and a MyKnx certificate."""
+        """A window shown after a completed .knxproj export: first whether ETS will open the file,
+        in the words of the window before the export, then the facts about the file and what may
+        keep ETS from opening it (see :mod:`xknxeditor.app.export_summary`)."""
         if self._export_summary_requested:
             imgui.open_popup(S.EXPORT_SUMMARY_TITLE)
             self._export_summary_requested = False
@@ -728,139 +726,40 @@ class KnxprojExportMixin(Declared):
         if summary is None:
             end_dialog()
             return
-        outcome = result_outcome(self._export_summary_target, summary)
+        open_session = self._project_service.download_generation
+        path = Path(summary.path)
+        outcome = result_outcome(summary.target, summary.result)
         imgui.push_style_color(imgui.Col_.text, outcome_color(outcome))
         imgui.text_wrapped(outcome.text)
         imgui.pop_style_color()
         imgui.spacing()
-        imgui.text_wrapped(
-            S.EXPORT_SUMMARY_INTRO.format(name=Path(self._export_summary_path).name)
-        )
+        imgui.text_wrapped(S.EXPORT_SUMMARY_INTRO.format(name=path.name))
         imgui.spacing()
-        yes, no = S.EXPORT_SUMMARY_YES, S.EXPORT_SUMMARY_NO
-        rows = [
-            (S.EXPORT_SUMMARY_PROJECT, summary.project_name),
-            (S.EXPORT_SUMMARY_FILE_SIZE, human_size(summary.file_size)),
-            (S.EXPORT_SUMMARY_FORMAT, self._export_summary_schema),
-            (S.EXPORT_SUMMARY_MASTER_VERSION, str(summary.master_version)),
-            (S.EXPORT_SUMMARY_EXPORTED_AT, self._export_summary_at),
-            (S.EXPORT_SUMMARY_DEVICES, str(summary.device_count)),
-            (
-                S.EXPORT_SUMMARY_TOPOLOGY,
-                f"{summary.area_count} / {summary.line_count}",
-            ),
-            (S.EXPORT_SUMMARY_BUILDINGS, str(summary.building_count)),
-            (
-                S.EXPORT_SUMMARY_FLOORS_ROOMS,
-                f"{summary.floor_count} / {summary.room_count}",
-            ),
-            (S.EXPORT_SUMMARY_GROUP_ADDRESSES, str(summary.group_address_count)),
-            (S.EXPORT_SUMMARY_GROUP_OBJECT_LINKS, str(summary.com_object_link_count)),
-            (S.EXPORT_SUMMARY_FUNCTIONS, str(summary.function_count)),
-            (S.EXPORT_SUMMARY_MANUFACTURERS, str(summary.manufacturer_count)),
-            (
-                S.EXPORT_SUMMARY_SIGNED,
-                yes if summary.signed and not summary.placeholder_key else no,
-            ),
-            (S.EXPORT_SUMMARY_CERTIFICATE, yes if summary.certificate else no),
-        ]
         if imgui.begin_table("##export_summary", 2, imgui.TableFlags_.sizing_fixed_fit):
-            for label, value in rows:
+            for label, value in summary_rows(summary):
                 imgui.table_next_row()
                 imgui.table_next_column()
                 imgui.text_disabled(label)
                 imgui.table_next_column()
                 imgui.text(value)
             imgui.end_table()
-        if summary.placeholder_key and outcome.target is not ExportTarget.EDITOR:
-            imgui.spacing()
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(
-                S.EXPORT_SUMMARY_NO_KEY.format(place=S.SIGNING_KEY_PLACE)
+        for number, notice in enumerate(summary_notices(summary, open_session)):
+            _render_notice(f"##export_notice_{number}", notice)
+        buttons = [S.BTN_OPEN_FOLDER, S.EXPORT_SUMMARY_CLOSE]
+        leave_out = S.EXPORT_INCOMPAT_LEAVE_OUT(len(summary.incompatible))
+        if summary.can_leave_out(open_session):
+            buttons.insert(0, leave_out)
+        clicked = dialog_buttons(*buttons)
+        pressed = buttons[clicked] if clicked is not None else None
+        if pressed == leave_out:
+            imgui.close_current_popup()
+            self._do_export_knxproj(
+                summary.path, summary.session, summary.signer, summary.leave_out
             )
-            imgui.pop_style_color()
-        if summary.unverifiable_folders:
-            # The signature is a best-effort one the importer may reject: say why and name the files.
-            imgui.spacing()
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            text = S.EXPORT_SUMMARY_UNSIGNED
-            if self._export_summary_signer is not None and not summary.certificate:
-                text += f" {S.EXPORT_SUMMARY_NOT_CERTIFIED}"
-            imgui.text_wrapped(text)
-            imgui.pop_style_color()
-            _bullet_list("##export_unsigned_files", summary.unverifiable_files)
-        if left_out := self._export_summary_left_out:
-            imgui.spacing()
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(S.EXPORT_SUMMARY_LEFT_OUT(len(left_out)))
-            imgui.pop_style_color()
-            _bullet_list("##export_left_out", [label for _nid, label in left_out])
-        if summary.missing_products:
-            imgui.spacing()
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(
-                S.EXPORT_SUMMARY_NO_PRODUCT(len(summary.missing_products))
-            )
-            imgui.pop_style_color()
-            _bullet_list(
-                "##export_missing_products", list(map(str, summary.missing_products))
-            )
-        if summary.cleaned_texts:
-            imgui.spacing()
-            imgui.text_wrapped(S.EXPORT_CLEANED_TEXTS)
-            names = [str(text) for text in summary.cleaned_texts[:_TEXTS_LISTED]]
-            if len(summary.cleaned_texts) > _TEXTS_LISTED:
-                names.append("…")
-            _bullet_list("##export_cleaned_texts", names)
-        incompatible = bool(summary.schema_incompatible_products)
-        # Only offered while the exported project is open.
-        count = len(self._export_summary_incompat_rows)
-        can_leave_out = (
-            incompatible
-            and count > 0
-            and self._export_summary_session
-            == self._project_service.download_generation
-        )
-        if incompatible:
-            # The chosen ETS version cannot read some device's product data; this file will not
-            # import. Flag it in red and list the affected devices, with an export without them
-            # below.
-            imgui.spacing()
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            text = S.EXPORT_SUMMARY_INCOMPAT
-            if can_leave_out:
-                text += f" {S.EXPORT_SUMMARY_INCOMPAT_LEAVE_OUT(count)}"
-            imgui.text_wrapped(text)
-            imgui.pop_style_color()
-            _bullet_list(
-                "##export_incompat_devices",
-                [label for _nid, label in self._export_summary_incompat_rows],
-            )
-        if can_leave_out:
-            labels = [
-                S.EXPORT_INCOMPAT_LEAVE_OUT(count),
-                S.BTN_OPEN_FOLDER,
-                S.EXPORT_SUMMARY_CLOSE,
-            ]
-            clicked = dialog_buttons(*labels)
-            if clicked == 0:
-                imgui.close_current_popup()
-                self._do_export_knxproj(
-                    self._export_summary_path,
-                    self._export_summary_session,
-                    self._export_summary_signer,
-                    self._export_summary_leave_out,
-                )
-            elif clicked == 1:
-                self._open_folder(Path(self._export_summary_path).parent)
-            elif clicked == 2:
-                imgui.close_current_popup()
-        else:
-            clicked = dialog_buttons(S.BTN_OPEN_FOLDER, S.EXPORT_SUMMARY_CLOSE)
-            if clicked == 0:
-                self._open_folder(Path(self._export_summary_path).parent)
-            elif clicked == 1:
-                imgui.close_current_popup()
+        elif pressed == S.BTN_OPEN_FOLDER:
+            self._open_folder(path.parent)
+        elif pressed == S.EXPORT_SUMMARY_CLOSE:
+            imgui.close_current_popup()
         end_dialog()
 
     def _render_export_failure_modal(self) -> None:

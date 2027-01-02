@@ -30,6 +30,7 @@ from editor_gui.tests.export_run_support import (
 from xknxeditor.app import export_snapshot, running_tasks
 from xknxeditor.app.export_snapshot import ExportSnapshot
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.proj.core.knxproj_export import ExportResult
 
 # pyright: reportPrivateUsage=false
 
@@ -342,3 +343,34 @@ def test_a_separate_copy_in_the_store_has_an_id_and_a_name_of_its_own(
         return root.find("ProjInfo").get("Name")  # type: ignore[union-attr]
 
     assert name(copy) == f"{name(first)} ({S.MYKNX_DONGLE_COPY_SUFFIX})"
+
+
+@pytest.mark.parametrize(
+    ("missing", "incompatible", "summary"),
+    [
+        ([], [], True),
+        ([], ["M-0001"], True),
+        # The Export Failed window alone says that no ETS can import the file.
+        (["M-0001_A-1"], [], False),
+        (["M-0001_A-1"], ["M-0001"], True),
+    ],
+)
+def test_the_windows_after_an_export_depend_on_what_the_file_lacks(
+    app: _App,
+    monkeypatch: pytest.MonkeyPatch,
+    missing: list[str],
+    incompatible: list[str],
+    summary: bool,
+) -> None:
+    result = ExportResult(
+        schema="23",
+        missing_references=missing,
+        schema_incompatible_products=incompatible,
+    )
+    monkeypatch.setattr(export_snapshot, "export_knxproj", lambda *_, **__: result)
+    app._export_summary_requested = False
+    app.export()
+    app.finish()
+
+    assert app._export_summary_requested is summary
+    assert app._show_export_failure.called is bool(missing)

@@ -345,6 +345,160 @@ class EditorMessages:
         )
 
     @property
+    def EXPORT_SUMMARY_FILE_SIZE(self) -> str:
+        return _("File Size")
+
+    @property
+    def EXPORT_SUMMARY_PROJECT(self) -> str:
+        return _("Project")
+
+    @property
+    def EXPORT_SUMMARY_FORMAT(self) -> str:
+        return _("Format")
+
+    @property
+    def EXPORT_SUMMARY_DEVICES(self) -> str:
+        return _("Devices")
+
+    @property
+    def EXPORT_SUMMARY_BUILDINGS(self) -> str:
+        return _("Buildings")
+
+    @property
+    def EXPORT_SUMMARY_GROUP_ADDRESSES(self) -> str:
+        return _("Group Addresses")
+
+    @property
+    def EXPORT_SUMMARY_GROUP_OBJECT_LINKS(self) -> str:
+        return _("Group Object Links")
+
+    @property
+    def EXPORT_SUMMARY_TOPOLOGY(self) -> str:
+        return _("Areas/Lines")
+
+    @property
+    def EXPORT_SUMMARY_FLOORS_ROOMS(self) -> str:
+        return _("Floors/Rooms")
+
+    @property
+    def EXPORT_SUMMARY_FUNCTIONS(self) -> str:
+        return _("Functions")
+
+    @property
+    def EXPORT_SUMMARY_MASTER_VERSION(self) -> str:
+        return _("KNX Master Version")
+
+    @property
+    def EXPORT_SUMMARY_EXPORTED_AT(self) -> str:
+        return _("Exported at")
+
+    @property
+    def EXPORT_SUMMARY_MANUFACTURERS(self) -> str:
+        return _("Manufacturer Data (M Folders)")
+
+    @property
+    def EXPORT_SUMMARY_SIGNED(self) -> str:
+        return _("Signed")
+
+    @property
+    def EXPORT_SUMMARY_CERTIFICATE(self) -> str:
+        return _("Certificate")
+
+    @property
+    def EXPORT_SUMMARY_YES(self) -> str:
+        return _("yes")
+
+    @property
+    def EXPORT_SUMMARY_NO(self) -> str:
+        return _("no")
+
+    @property
+    def EXPORT_CLEANED_TEXTS(self) -> str:
+        # A list of the texts follows.
+        return _(
+            "These texts contain invisible control characters, which the file cannot hold. They "
+            "were left out of the file or became a space:"
+        )
+
+    def EXPORT_SUMMARY_LEFT_OUT(self, count: int) -> str:
+        return _.plural(
+            "This device is missing in the file, as the chosen ETS version cannot read its "
+            "product data. The project still has it:",
+            "These devices are missing in the file, as the chosen ETS version cannot read their "
+            "product data. The project still has them:",
+            count,
+        )
+
+    def EXPORT_SUMMARY_NO_PRODUCT(self, count: int) -> str:
+        # A list of the devices follows.
+        return _.plural(
+            "Import the missing product into the catalog and export again. The file does not have "
+            "the product of this device:",
+            "Import the missing products into the catalog and export again. The file does not have "
+            "the products of these devices:",
+            count,
+        )
+
+    @property
+    def EXPORT_SUMMARY_UNSIGNED(self) -> str:
+        return _(
+            "The signature of this export may be invalid, so ETS may reject the import: the file "
+            "names below contain special characters whose sort order is unknown (e.g. Cyrillic or "
+            "Japanese). Rename these files in the original project and import it again."
+        )
+
+    @property
+    def EXPORT_SUMMARY_NO_KEY(self) -> str:
+        return _(
+            "ETS will reject this file: it has to be signed with a signing key, and none was set "
+            "for the export. The editor can still open it. For ETS, set the key under {place} and "
+            "export the project again."
+        )
+
+    @property
+    def EXPORT_SUMMARY_NOT_CERTIFIED(self) -> str:
+        return _(
+            "No certificate was requested, as it would not be valid without a correct signature."
+        )
+
+    @property
+    def EXPORT_SUMMARY_INCOMPAT(self) -> str:
+        return _(
+            "This file will NOT import into the chosen ETS version: the product data of these "
+            "manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 "
+            "export), so the whole project is rejected."
+        )
+
+    def EXPORT_SUMMARY_INCOMPAT_LEAVE_OUT(self, count: int) -> str:
+        return _.plural(
+            "Export for the newer ETS, or leave the affected device out of the file. The project "
+            "keeps it.",
+            "Export for the newer ETS, or leave the affected devices out of the file. The project "
+            "keeps them.",
+            count,
+        )
+
+    @property
+    def SETTINGS_TITLE(self) -> str:
+        return _("Settings")
+
+    @property
+    def SETTINGS_PAGE_GENERAL(self) -> str:
+        return _("General")
+
+    @property
+    def SIGNING_KEY_TITLE(self) -> str:
+        return _(".knxproj Signing Key")
+
+    @property
+    def SIGNING_KEY_PLACE(self) -> str:
+        """Where the signing key is set, by the names the Settings window shows."""
+        return (
+            f"{self.SETTINGS_TITLE} > {self.SETTINGS_PAGE_GENERAL} > "
+            f"{self.SIGNING_KEY_TITLE}"
+        )
+
+    @property
     def PROGRESS_DEVICES(self) -> str:
         return _("{done}/{total} devices")
 

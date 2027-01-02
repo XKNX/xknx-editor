@@ -267,7 +267,6 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.tabs import begin_tab_bar as begin_tab_bar
 from editor_gui.widgets.text_selection import TextSelection as TextSelection
 from editor_gui.widgets.text_util import fit_text as fit_text
-from editor_gui.widgets.text_util import human_size as human_size
 from editor_gui.widgets.text_util import text_clipped_tooltip as text_clipped_tooltip
 from editor_gui.widgets.toasts import Toasts as Toasts
 from editor_gui.widgets.toasts import log_toast as log_toast

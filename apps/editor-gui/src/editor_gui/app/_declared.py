@@ -37,6 +37,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.concurrency import MainThreadExecutor
     from xknxeditor.app.exit_notes import ExitNote
     from xknxeditor.app.export_outcome import ExportTarget
+    from xknxeditor.app.export_summary import ExportSummary
     from xknxeditor.app.instances import Instance, Registry
     from xknxeditor.app.master_data import MasterDataInfo
     from xknxeditor.app.plugins.base import Logger, PanelDefinition
@@ -56,7 +57,6 @@ if TYPE_CHECKING:
     from xknxeditor.proj import (
         CompactResult,
         EtsDetection,
-        ExportResult,
         MyKnxSession,
         NewerProject,
         ProjectWriteError,
@@ -119,17 +119,8 @@ class Declared:
         _export_pending: tuple[str, int] | None
         _export_remove_unused: bool
         _export_schema: str
-        _export_summary: ExportResult | None
-        _export_summary_at: str
-        _export_summary_incompat_rows: list[tuple[int, str]]
-        _export_summary_leave_out: list[str]
-        _export_summary_left_out: list[tuple[int, str]]
-        _export_summary_path: str
+        _export_summary: ExportSummary | None
         _export_summary_requested: bool
-        _export_summary_schema: str
-        _export_summary_session: int
-        _export_summary_target: ExportTarget
-        _export_summary_signer: Callable[[str, bytes, str], bytes | None] | None
         _file_dialog_error_requested: bool
         _file_dialog_install_command: str
         _file_dialog_missing: list[str]
