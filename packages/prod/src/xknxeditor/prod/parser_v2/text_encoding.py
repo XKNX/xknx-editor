@@ -19,6 +19,7 @@ for the same language.
 from __future__ import annotations
 
 import locale
+from bisect import bisect_right
 
 from xknxeditor.namespaces.intermediate import ApplicationProgram
 from xknxeditor.namespaces.intermediate.application_program_static_t_options_text_parameter_encoding_selector import (
@@ -146,3 +147,39 @@ def text_parameter_encoding(
     if options.text_parameter_encoding is None:
         return system_code_page()
     return project_text_encoding(options.text_parameter_encoding.value)
+
+
+def _encode(text: str, encoding: str) -> bytes:
+    """``text`` as a device stores it: ``?`` for what the encoding cannot write."""
+    return text.encode(encoding, errors="replace")
+
+
+def text_fits(text: str, max_bytes: int, encoding: str) -> bool:
+    """Whether the whole ``text`` has room in ``max_bytes`` bytes."""
+    return len(_encode(text, encoding)) <= max(max_bytes, 0)
+
+
+def fit_text_bytes(text: str, max_bytes: int, encoding: str) -> str:
+    """The longest start of ``text`` that has room in ``max_bytes`` bytes.
+
+    It ends between two characters, also where one takes several bytes (UTF-8, UTF-16, the East
+    Asian code pages). A character the encoding cannot write counts as the ``?`` stored for it,
+    and stays in the returned text.
+    """
+    if text_fits(text, max_bytes, encoding):
+        return text
+    # A character takes at least one byte.
+    text = text[: max(max_bytes, 0)]
+    fitting = bisect_right(
+        range(len(text) + 1),
+        max_bytes,
+        key=lambda length: len(_encode(text[:length], encoding)),
+    )
+    return text[: max(fitting - 1, 0)]
+
+
+def encode_text_bytes(text: str, max_bytes: int, encoding: str) -> bytes:
+    """``text`` encoded into at most ``max_bytes`` bytes, without padding; what has no room is
+    left out by whole characters (see :func:`fit_text_bytes`)."""
+    fitting = fit_text_bytes(text, max_bytes, encoding)
+    return _encode(fitting, encoding) if fitting else b""

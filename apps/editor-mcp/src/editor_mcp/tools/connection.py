@@ -57,6 +57,7 @@ if TYPE_CHECKING:
     from xknxeditor.download.ip_secure import IpSecureConfig
     from xknxeditor.download.master_reset import MasterResetResult
     from xknxeditor.download.preflight import ByteRange, PreflightReport, SegmentDiff
+    from xknxeditor.download.scope import PartialDownload
 
 # Download scopes (schema enum); maps to xknxeditor.download.scope.DownloadScope in _resolve_scope.
 Scope = Literal[
@@ -1216,13 +1217,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Set the domain address of the connected KNX RF USB interface, as the Domain Address
         row of Gateway menu > USB Interface… does. ``domain_address`` is written as lines show
         it, 4 and 8 hexadecimal digits like "0001:23456789" (project_topology lists the RF
-        lines' ones). The connection is opened again and sets it on the interface, which keeps
-        it; the interface then sends with it and receives only the telegrams of devices with
-        it. Nothing is written when the interface has that address already. Waits for the
-        result and returns ``{rf_domain_address, usb_interface}``, the latter as in
-        connection_status. Fails with the reason when it is no domain address, no USB interface
-        or one that is not a KNX RF interface is connected, or the interface did not take it
-        (then it is connected again with its domain address as it was)."""
+        lines' ones). It is written to the interface on the open connection, which stays open,
+        and the interface keeps it: from then on the interface sends with it and receives only
+        the telegrams of devices with it. Nothing is written when the interface has that address
+        already. Waits for the result and returns ``{rf_domain_address, usb_interface}``, the
+        latter as in connection_status. Fails with the reason when it is no domain address, no
+        USB interface or one that is not a KNX RF interface is connected, or the interface did
+        not take it."""
         future = _start_usb_operation(
             lambda controller: controller.set_usb_interface_domain_address(
                 domain_address
@@ -1719,7 +1720,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(capabilities.programming_error)
         group_communication = _programmable_device(device)
         nid = device.node_id
-        parts = ctx.run_locked(lambda: ctx.api.project.download_parts(nid, requested))
+
+        def prepare() -> PartialDownload:
+            # A router may need a backbone key first, which a partial download writes then.
+            ctx.api.project.prepare_backbone_key()
+            return ctx.api.project.download_parts(nid, requested)
+
+        parts = ctx.run_locked(prepare)
         resolved = parts.scope
         if resolved.name == "OVERWRITE_INDIVIDUAL_ADDRESS" and not current_address:
             raise ToolError("OVERWRITE_INDIVIDUAL_ADDRESS needs current_address")

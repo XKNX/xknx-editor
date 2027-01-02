@@ -22,7 +22,7 @@ internal static class Program
 
     private static int Forward(string output, string[] contracts)
     {
-        using var host = Mono.Cecil.AssemblyDefinition.ReadAssembly(Path.Combine(output, "config-app-host.dll"));
+        using var host = Mono.Cecil.AssemblyDefinition.ReadAssembly(Path.Combine(output, "etsapp-host.dll"));
         var names = contracts.OrderByDescending(n => n.Length).ToArray();
         string? Contract(string ns) => names.FirstOrDefault(n => ns == n || ns.StartsWith(n + ".", StringComparison.Ordinal));
         foreach (var name in names)

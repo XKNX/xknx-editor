@@ -845,6 +845,12 @@ TEST_COMMANDS: dict[str, tuple[Command, str]] = {
         ),
         "110100ff00ff00fe",
     ),
+    "colour with an unused white": (
+        lambda p, n: gira_test.set_evg_colour(
+            p, 0, 1, 2, 3, 200, 5, colour_type=GiraColourType.RGB, line=n
+        ),
+        "1101000102030005",
+    ),
     "switch group": (
         lambda p, n: gira_test.switch_channel(p, _GROUP, 32, True, line=n),
         "14002001",
@@ -882,6 +888,12 @@ TEST_COMMANDS: dict[str, tuple[Command, str]] = {
     "group colour": (
         lambda p, n: gira_test.set_channel_colour(p, _GROUP, 1, 1, 2, 3, 4, line=n),
         "1b00010101020304",
+    ),
+    "group colour with an unused white": (
+        lambda p, n: gira_test.set_channel_colour(
+            p, _GROUP, 1, 1, 2, 3, 200, colour_type=GiraColourType.RGB, line=n
+        ),
+        "1b00010001020300",
     ),
     "scene": (lambda p, n: gira_test.activate_scene(p, 64, line=n), "2840"),
     "learn scene": (lambda p, n: gira_test.learn_scene(p, 1, line=n), "2901"),

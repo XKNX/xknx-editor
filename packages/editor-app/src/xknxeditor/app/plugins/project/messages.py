@@ -950,6 +950,10 @@ class ProjectMessages:
     def HISTORY_EV_COPIED(self) -> str:
         return _("Copied '{name}' to '{target}'.")
 
+    @property
+    def HISTORY_RESTORED_DEVICE(self) -> str:
+        return _("Restored '{device}' from a backup.")
+
     def HISTORY_EV_COPIED_DEVICES(self, count: int) -> str:
         return _.plural(
             "Copied {count} device to '{target}'.",
@@ -1696,6 +1700,14 @@ class ProjectMessages:
     @property
     def GIRA_DALI_IDENTIFY(self) -> str:
         return _("Identify")
+
+    @property
+    def GIRA_DALI_DIM_UP(self) -> str:
+        return _("Dim Up")
+
+    @property
+    def GIRA_DALI_DIM_DOWN(self) -> str:
+        return _("Dim Down")
 
     @property
     def GIRA_DALI_LEARN_SCENE(self) -> str:

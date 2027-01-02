@@ -3346,6 +3346,9 @@ msgstr "Ryhmäalueiden enimmäismäärä on saavutettu."
 msgid "There is no group for the new group addresses."
 msgstr "Uusille ryhmäosoitteille ei ole ryhmää."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' palautettu varmuuskopiosta."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' kopioitu kohteeseen '{target}'."
 

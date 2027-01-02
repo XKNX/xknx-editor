@@ -3346,6 +3346,9 @@ msgstr "Azami grup aralığı sayısına ulaşıldı."
 msgid "There is no group for the new group addresses."
 msgstr "Yeni grup adresleri için grup yok."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' bir yedekten geri yüklendi."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}', '{target}' konumuna kopyalandı."
 
