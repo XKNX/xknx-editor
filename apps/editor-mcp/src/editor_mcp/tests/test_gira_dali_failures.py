@@ -260,6 +260,28 @@ async def test_elsner_v11_allows_dali2_sensor_search(tmp_path: Path) -> None:
             )
 
 
+@pytest.mark.parametrize(("action", "sa"), [("rename_ecg", 0), ("rename_sensor", 2)])
+async def test_nothing_is_renamed_when_the_line_cannot_be_read(
+    tmp_path: Path, action: str, sa: int
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    _, values, edits = _attach_fake_gira_device(ctx)
+    missing = values.pop("R_0_2")
+    call = {
+        "node_id": 30,
+        "action": action,
+        "short_address": sa,
+        "name": "Kitchen",
+    }
+    async with Client(build_server(ctx)) as client:
+        with pytest.raises(ToolError, match="has no value"):
+            await _data(client, "project_gira_dali_edit", **call)
+        assert edits == []
+        values["R_0_2"] = missing
+        await _data(client, "project_gira_dali_edit", **call)
+    assert len(edits) == 1
+
+
 async def test_invalid_edits_leave_project_untouched(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
     _, values, edits = _attach_fake_gira_device(ctx)

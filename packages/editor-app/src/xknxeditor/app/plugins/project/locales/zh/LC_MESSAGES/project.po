@@ -3332,6 +3332,9 @@ msgstr "已达到组范围的最大数量。"
 msgid "There is no group for the new group addresses."
 msgstr "没有用于新组地址的组。"
 
+msgid "Restored '{device}' from a backup."
+msgstr "已从备份恢复 '{device}'。"
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "已将“{name}”复制到“{target}”。"
 
@@ -7275,3 +7278,9 @@ msgstr "独立版编辑器支持 ETSApp。"
 
 msgid "Apply ETSApp changes"
 msgstr "应用 ETSApp 的更改"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "未写入组：网关中项目的这些镇流器使用了其他短地址：{addresses}。请先写入短地址。"
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "未写入组：网关不认识项目中的这些镇流器：{addresses}。请扫描总线并同步到项目，然后检查组、名称和单个设备。"

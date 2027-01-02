@@ -173,7 +173,9 @@ def editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setattr(
         export_inputs, "group_object_tree_xml", steps["evaluation"].__call__
     )
-    monkeypatch.setattr("xknxeditor.proj.export_knxproj", steps["writing"].__call__)
+    monkeypatch.setattr(
+        "xknxeditor.app.export_snapshot.export_knxproj", steps["writing"].__call__
+    )
     monkeypatch.setattr("xknxeditor.proj.ets_local_available", lambda: True)
     monkeypatch.setattr("xknxeditor.proj.ets_local_sign", sign)
     (tmp_path / "temp").mkdir()

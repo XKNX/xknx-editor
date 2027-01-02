@@ -10,7 +10,11 @@ import pytest
 
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.toasts import log_toast
-from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.concurrency import (
+    MainThreadExecutor,
+    raise_on_refusal,
+    refusals_raised,
+)
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.runtime import RuntimeHooks, build_runtime
 from xknxeditor.prod import MasterData
@@ -271,3 +275,12 @@ def test_the_editor_tells_a_change_that_is_not_saved_the_same_way_everywhere(
     assert runtime.api.not_saved is not None
     runtime.api.not_saved(error)
     assert told == [error, error]
+
+
+def test_refusals_are_raised_only_within():
+    """An error ends it as well, and an inner one leaves the outer one as it was."""
+    with refusals_raised():
+        with pytest.raises(ValueError, match="refused"), refusals_raised():
+            raise ValueError("refused")
+        assert raise_on_refusal.get()
+    assert not raise_on_refusal.get()

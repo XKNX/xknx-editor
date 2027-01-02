@@ -983,6 +983,7 @@ class ProjectFileMixin(Declared):
                 self._sync_product_data()
                 self._note_loaded_filter_tables()
                 self._record_downloads_cut_off()
+                self.prepare_backbone_key()
                 self._emit("opened")
                 self._log.info(
                     "project opened",
