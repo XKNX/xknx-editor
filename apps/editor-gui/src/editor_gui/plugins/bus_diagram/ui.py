@@ -21,7 +21,11 @@ from editor_gui.plugins.bus_diagram.canvas import (
     crisp_zoom,
     zoom_with_wheel,
 )
-from editor_gui.plugins.bus_diagram.links_view import LinkView
+from editor_gui.plugins.bus_diagram.links_view import (
+    GetVersion,
+    LinkView,
+    one_version,
+)
 from editor_gui.plugins.bus_diagram.strings import S
 from editor_gui.shortcuts import modifier_key
 from editor_gui.widgets.backgrounds import child_background, content_background
@@ -94,16 +98,18 @@ class BusDiagramPanel:
         get_group_names: Callable[[], dict[str, str]] | None = None,
         get_group_objects: Callable[[int], Mapping[int, GroupObject]] | None = None,
         take_request: Callable[[], tuple[int, str] | None] | None = None,
-        get_revision: Callable[[], int] = lambda: 0,
+        get_version: GetVersion = one_version,
         get_session: GetSession = one_session,
         reading: Reading = never_busy,
     ) -> None:
         """``take_request`` gives the device and channel (its id, or ``""``) the Links view was
-        asked to show from elsewhere ("Show in Bus Diagram"), once."""
+        asked to show from elsewhere ("Show in Bus Diagram"), once. ``get_version`` gives
+        another value whenever the devices or the buildings can be others."""
         self._session = SessionWatch(get_session)
         self._get_devices = get_devices
         self._get_space_tree = get_space_tree
-        self._get_revision = get_revision
+        self._get_version = get_version
+        self._reading = reading
         self._on_select = on_select
         self._is_open = is_open
         self._zoom = 1.0
@@ -114,10 +120,10 @@ class BusDiagramPanel:
         self._drag = DragToMove()
         # (label, width in unscaled pixels) -> the label cut to fit that width
         self._fitted: dict[tuple[str, float], str] = {}
-        # Built layout cached by (mode, project revision, source-list identity): a renamed device
-        # stays the same object in the same list. The layout geometry is zoom-independent (zoom is
-        # applied in _draw), so it need not be regrouped/re-sorted every frame.
-        self._layout_key: tuple[bool, int, int] | None = None
+        # Built layout cached by (mode, version of the project). The layout geometry is
+        # zoom-independent (zoom is applied in _draw), so it need not be regrouped/re-sorted every
+        # frame.
+        self._layout_key: tuple[bool, tuple[int, int]] | None = None
         self._layout_cache: _Layout | None = None
         self._take_request = take_request
         self._links = (
@@ -129,6 +135,7 @@ class BusDiagramPanel:
                 on_select,
                 _device_tooltip,
                 get_group_objects or (lambda _n: {}),
+                get_version=get_version,
                 reading=reading,
             )
             if get_link_graph is not None
@@ -210,16 +217,20 @@ class BusDiagramPanel:
 
     def _tree_layout(self) -> _Layout:
         building = self._mode == "building"
-        source = self._get_space_tree() if building else self._get_devices()
-        key = (building, self._get_revision(), id(source))
-        if self._layout_key != key or self._layout_cache is None:
-            self._layout_cache = (
-                self._build_building_layout(source)
-                if building
-                else self._build_physical_layout(source)
-            )
-            self._layout_key = key
-        return self._layout_cache
+        with self._reading() as real:
+            if not real:
+                # Nothing to keep: the project is busy, and its reads are empty.
+                return _Layout()
+            source = self._get_space_tree() if building else self._get_devices()
+            key = (building, self._get_version())
+            if self._layout_key != key or self._layout_cache is None:
+                self._layout_cache = (
+                    self._build_building_layout(source)
+                    if building
+                    else self._build_physical_layout(source)
+                )
+                self._layout_key = key
+            return self._layout_cache
 
     def _build_physical_layout(self, devices: list[Device]) -> _Layout:
         grouped: dict[str, dict[str, list[Device]]] = {}

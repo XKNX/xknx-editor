@@ -21,6 +21,7 @@ def test_group_objects_get_their_channels_once_the_application_is_loaded(
     device = SimpleNamespace(node_id=1)
     project = SimpleNamespace(
         loading=False,
+        generation=1,
         revision=1,
         download_generation=1,
         devices=[device],

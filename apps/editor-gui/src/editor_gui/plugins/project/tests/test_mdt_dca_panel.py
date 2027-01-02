@@ -234,6 +234,44 @@ def test_visucontrol_files_and_lost_links(project, frame, tmp_path, monkeypatch)
     assert path.read_bytes() == b"new configuration"
 
 
+def test_visucontrol_import_after_a_change_is_refused(
+    project, frame, tmp_path, monkeypatch
+):
+    node = project.devices[0].node_id
+    monkeypatch.setattr(
+        project, "mdt_dca_profile", lambda _: SimpleNamespace(kind="visucontrol")
+    )
+    load = Mock()
+    monkeypatch.setattr(project, "import_mdt_visucontrol", load)
+    path = tmp_path / "panel.etsvcp"
+    path.write_bytes(b"configuration")
+    choose_file(monkeypatch, path)
+    frame(S.PLUGIN_NATIVE_IMPORT)
+    # Changed while the file dialog is open, for example over MCP.
+    project.set_device_description(node, "", "Changed")
+    assert S.MDT_IMPORT_STALE in frame()
+    load.assert_not_called()
+    # Imported again, it knows the change.
+    frame(S.PLUGIN_NATIVE_IMPORT)
+    assert S.MDT_IMPORT_STALE not in frame()
+    load.assert_called_once_with(node, b"configuration")
+
+
+def test_symbol_import_after_a_change_is_refused(project, frame, tmp_path, monkeypatch):
+    node = project.devices[0].node_id
+    path = tmp_path / "input.png"
+    pixels = bytes(range(256)) * 16
+    path.write_bytes(export_symbol_image(pixels))
+    choose_file(monkeypatch, path)
+    frame(S.MDT_IMPORT_SYMBOL)
+    project.set_mdt_symbol(node, 0, "ff" * 4096)
+    assert S.MDT_IMPORT_STALE in frame()
+    assert project.mdt_symbol_payload(node) == {0: encode_symbol(b"\xff" * 4096)}
+    frame(S.MDT_IMPORT_SYMBOL)
+    assert S.MDT_IMPORT_STALE not in frame()
+    assert project.mdt_symbol_payload(node) == {0: encode_symbol(pixels)}
+
+
 @pytest.mark.parametrize("project", [b"M-0083_A-008A-11"], indirect=True)
 def test_read_back_displays_protected_symbol_until_undo(project, frame, monkeypatch):
     node = project.devices[0].node_id

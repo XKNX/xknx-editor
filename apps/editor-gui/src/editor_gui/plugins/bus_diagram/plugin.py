@@ -16,8 +16,8 @@ class BusDiagramPlugin:
 
     def __init__(self, api: PluginAPI) -> None:
         self._api = api
-        # Group-address hubs for the link view and the group names, cached per project and
-        # revision (rebuilt only on an edit or when another project opens).
+        # Group-address hubs for the link view and the group names, cached per version of the
+        # project (rebuilt only on an edit or when another project opens).
         self._links_key: tuple[int, int] | None = None
         self._links_cache: list[Hub] = []
         self._names_key: tuple[int, int] | None = None
@@ -35,7 +35,7 @@ class BusDiagramPlugin:
             get_group_names=self._group_names,
             get_group_objects=self._group_objects,
             take_request=api.project.take_bus_diagram_request,
-            get_revision=lambda: api.project.revision,
+            get_version=self._version,
             get_session=lambda: api.project.download_generation,
             reading=api.project.reading,
         )
@@ -88,12 +88,14 @@ class BusDiagramPlugin:
         return objects
 
     def _source_key(self) -> tuple[int, int] | None:
-        """What the cached reads depend on: the revision and the device list (a new one for every
-        project opened); ``None`` while a project is still loading."""
+        """What the cached reads depend on; ``None`` while a project is still loading."""
+        return None if self._api.project.loading else self._version()
+
+    def _version(self) -> tuple[int, int]:
+        """The open project (another number for every project opened, and after Save As) and its
+        revision, which starts again in each."""
         project = self._api.project
-        if project.loading:
-            return None
-        return (project.revision, id(project.devices))
+        return (project.generation, project.revision)
 
     def _group_names(self) -> dict[str, str]:
         """The names of the main groups ("1") and middle groups ("1/2") by their number, from the

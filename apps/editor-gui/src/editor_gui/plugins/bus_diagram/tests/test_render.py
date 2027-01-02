@@ -107,9 +107,20 @@ def _panel(
     hubs: list[Hub] | None = None,
 ) -> BusDiagramPanel:
     asked = requests if requests is not None else []
+    read_tree = get_space_tree or (lambda: _TREE)
+    trees: list[Any] = []
+
+    def version() -> tuple[int, int]:
+        """Another revision for every other tree, as after an edit."""
+        tree = read_tree()
+        if not trees or trees[-1] is not tree:
+            trees.append(tree)
+        return (1, len(trees))
+
     return BusDiagramPanel(
         get_devices=get_devices or (lambda: _DEVICES),
-        get_space_tree=get_space_tree or (lambda: _TREE),
+        get_space_tree=read_tree,
+        get_version=version,
         on_select=opened.append,
         is_open=lambda: is_open,
         get_link_graph=lambda: hubs if hubs is not None else _HUBS,
